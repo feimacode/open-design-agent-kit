@@ -23,6 +23,7 @@ If you don't say whether it's for print or screens, the agent asks first. You do
 | Wall poster | `a2`, `a1`, `poster-18x24`, `poster-24x36` | 420×594 mm, 594×841 mm, 18×24 in, 24×36 in |
 | Conference or research poster | `a0` | 841×1189 mm |
 | Instagram, Stories, X, square | `ig-portrait`, `story`, `x-image`, `ig-square` | 1080×1350, 1080×1920, 1600×900, 1080×1080 px |
+| Podcast show cover | `podcast-cover` | 3000×3000 px |
 | Pinterest Pin | `pinterest-pin` | 1000×1500 px (2:3), up to 20 MB |
 | Facebook Event Cover | `facebook-event-cover` | 1920×1005 px |
 | YouTube thumbnail, Xiaohongshu card | `yt-thumbnail`, `xhs-card` | 1280×720, 1080×1440 px |
@@ -33,6 +34,8 @@ If you don't say whether it's for print or screens, the agent asks first. You do
 | Digital ebook cover (Kindle) | `ebook-cover` | 1600×2560 px |
 
 **Note:** For Kindle ebook covers, export using `format: "jpeg"`. Amazon KDP accepts JPEG or TIFF formats for ebook covers and does not accept PNG covers.
+
+For podcast covers, use PNG or JPEG in RGB with no transparency. Apple Podcasts prefers 3000×3000 px show art ([Apple's artwork requirements](https://podcasters.apple.com/support/5514-show-cover-template)); Spotify's show-art guidance uses the same 1:1 shape and 1400–3000 px range.
 
 Every id, with its safe area, bleed and minimum type size, is in [Canvas formats](../reference/tools.md#canvas-formats). Pinterest recommends a 2:3 image at 1000×1500 px; the desktop upload limit is 20 MB ([official Pinterest specs](https://help.pinterest.com/en/business/article/pinterest-product-specs)).
 

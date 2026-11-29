@@ -319,6 +319,7 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 |---|---|---|---|---|---|---|
 | `x-image` | screen | 1600×900 px | 48 px | | | 5 MB |
 | `ig-square` | screen | 1080×1080 px per card | 48 px | | | 8 MB |
+| `podcast-cover` | screen | 3000×3000 px | 48 px | | | |
 | `ig-portrait` | screen | 1080×1350 px | 48 px | | | 8 MB |
 | `pinterest-pin` | screen | 1000×1500 px (2:3) | 48 px | | | 20 MB |
 | `story` | screen | 1080×1920 px | 48 px | | | 8 MB |

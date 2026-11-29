@@ -50,6 +50,7 @@ const US_BLEED = 3.175;
 const LIST: CanvasFormat[] = [
   { id: 'x-image', label: 'X single image', fileLabel: 'x-post', medium: 'screen', width: 1600, height: 900, unit: 'px', safeInset: 48, maxBytes: 5_000_000, skillHint: 'od:prototype:card-twitter' },
   { id: 'ig-square', label: 'Square carousel (Instagram / LinkedIn)', fileLabel: 'instagram-square', medium: 'screen', width: 1080, height: 1080, unit: 'px', safeInset: 48, maxBytes: 8_000_000, multiCard: true, skillHint: 'od:prototype:social-carousel' },
+  { id: 'podcast-cover', label: 'Podcast cover (Apple Podcasts)', fileLabel: 'podcast-cover', medium: 'screen', width: 3000, height: 3000, unit: 'px', safeInset: 48, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'ig-portrait', label: 'Instagram portrait', fileLabel: 'instagram-portrait', medium: 'screen', width: 1080, height: 1350, unit: 'px', safeInset: 48, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'pinterest-pin', label: 'Pinterest Pin', fileLabel: 'pinterest-pin', medium: 'screen', width: 1000, height: 1500, unit: 'px', safeInset: 48, maxBytes: 20_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'story', label: 'Story / Reels / TikTok cover', fileLabel: 'story', medium: 'screen', width: 1080, height: 1920, unit: 'px', safeInset: 48, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero' },
