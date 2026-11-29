@@ -21,11 +21,18 @@ describe('poster formats', () => {
       ['yt-thumbnail', 1280, 720, 2_000_000, 'od:prototype:social-youtube-thumbnail'],
       ['facebook-event-cover', 1920, 1005, 8_000_000, 'od:prototype:poster-hero'],
       ['ebook-cover', 1600, 2560, 50_000_000, 'od:prototype:poster-hero'],
+      ['wechat-cover', 900, 383, undefined, 'od:prototype:poster-hero'],
     ];
     for (const [id, w, h, bytes, skill] of rows) {
       const f = FORMATS[id];
       assert.deepStrictEqual([f.medium, f.width, f.height, f.unit, f.maxBytes, f.skillHint], ['screen', w, h, 'px', bytes, skill], id);
     }
+  });
+
+  it('keeps the WeChat cover inside its centered square crop', () => {
+    const wechat = getFormat('wechat-cover')!;
+    assert.deepStrictEqual([wechat.width, wechat.height, wechat.safeInset, wechat.fileLabel], [900, 383, 259, 'wechat-cover']);
+    assert.strictEqual(wechat.safeInset, Math.ceil((wechat.width - wechat.height) / 2));
   });
 
   it('carries print parameters and computes the bleed box', () => {
