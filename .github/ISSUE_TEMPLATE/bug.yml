@@ -41,7 +41,7 @@ body:
     id: logs
     attributes:
       label: Error messages or logs
-      description: Anything the agent or the Open Design output channel printed.
+      description: Anything the agent or the Feima Design output channel printed.
       render: text
   - type: input
     id: os

@@ -13,7 +13,7 @@ export function protectedResourceMetadata(resource: string, issuer: string): Rec
     authorization_servers: [issuer],
     scopes_supported: [PROJECT_SCOPE, 'offline_access'],
     bearer_methods_supported: ['header'],
-    resource_name: 'Open Design',
+    resource_name: 'Feima Design',
     resource_documentation: 'https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/remote-server.md',
   };
 }

@@ -123,7 +123,7 @@ describe('visual check (real browser; skipped when none is installed)', function
   it('does not flag a scrolling code block inside a rounded overflow: hidden box, a © sign, or contrast just under 4.5 as 4.5', async () => {
     const code = '<div class="code-box" style="overflow:hidden;border-radius:8px;width:300px"><pre style="overflow-x:auto;margin:0"><span>// project root — commit it so your team gets the same server config</span></pre></div>';
     // #777 on white is 4.48:1.
-    const root = await workspace(page(`${code}<p>© 2026 Open Design contributors</p><p>Party 🎉</p><span style="color:#777">2 viewports</span>`));
+    const root = await workspace(page(`${code}<p>© 2026 Feima Design contributors</p><p>Party 🎉</p><span style="color:#777">2 viewports</span>`));
     const result = ok(await check(root, { maxImages: 0 }));
     assert.deepStrictEqual(result.findings.filter((f) => f.check === 'overflow'), []);
     const emoji = result.findings.filter((f) => f.check === 'emoji');

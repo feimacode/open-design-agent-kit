@@ -348,7 +348,7 @@ export function composeFigmaReadInstructions(input: ComposeFigmaReadInstructions
 
   return `# Read a Figma file's design system
 
-You passed a Figma link to \`extract_open_design_design_system\`. Open Design doesn't contact Figma: ${sourceOfReading}, then call the tool again with the replies as a \`figma\` source.
+You passed a Figma link to \`extract_open_design_design_system\`. Feima Design doesn't contact Figma: ${sourceOfReading}, then call the tool again with the replies as a \`figma\` source.
 
 ## Step 1 — check the Figma connector
 
@@ -764,7 +764,7 @@ export interface FigmaStylesReply {
  * A draft from the file's published styles, for when Figma isn't connected
  * and only a REST token is available. Styles are `declared`; fills are
  * candidates named from the style, since a published style name doesn't say
- * which Open Design role it plays.
+ * which Feima Design role it plays.
  */
 export function parseFigmaStyles(reply: FigmaStylesReply, name?: string): SourceDraft {
   const draft = emptyDraft(name ?? 'Figma styles', 'declared');

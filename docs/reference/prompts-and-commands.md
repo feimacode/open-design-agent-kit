@@ -45,39 +45,39 @@ All of them are explicit-only. To see the current list, type `/od-` in the chat 
 | `/open-design-integrations` | [See which services are connected](../guides/integrations.md#see-whats-connected) (Canva, Figma, Notion, Drive, Slack, social posting) and set one up. |
 | `/od-<mode>-<id>` | The [curated entries](#curated-entries). |
 
-Copilot also receives Open Design's chat instructions on every request, so a plain request ("make me a pricing page") works without any command.
+Copilot also receives Feima Design's chat instructions on every request, so a plain request ("make me a pricing page") works without any command.
 
 ### Commands (Command Palette)
 
 | Command | Id | What it does |
 |---|---|---|
-| Open Design: Browse Design Systems | `openDesign.browseDesignSystems` | Fuzzy-search the design systems and set the active one (also on the status bar). |
-| Open Design: Import Design System | `openDesign.importDesignSystem` | Import a design system from a file, pasted text or a GitHub repo. No model is involved. |
-| Open Design: Design System from Website | `openDesign.designSystemFromWebsite` | Ask for a website, theme and whether it's your brand, then prefill Copilot Chat with `/open-design-design-system-from-url` (not sent). Also on the Design Systems view's title bar. |
-| Open Design: Preview Design System | `openDesign.previewDesignSystem` | Open the read-only preview (Visualize, Showcase, DESIGN.md / tokens.css) of a design system. Doesn't change the active one. |
-| Open Design: Set as Active Design System | `openDesign.setActiveDesignSystem` | Make the selected design system active (Design Systems view). |
-| Open Design: Use Design System in Chat | `openDesign.useDesignSystemInChat` | Prefill Copilot Chat naming the selected design system (not sent). |
-| Open Design: Generate tokens.css | `openDesign.generateDesignSystemTokens` | Prefill Copilot Chat asking the agent to write a custom design system's `tokens.css` (not sent). |
-| Open Design: Refresh Design Systems | `openDesign.refreshDesignSystems` | Rescan the Design Systems view. |
-| Open Design: Browse Gallery | `openDesign.browseGallery` | Quick-pick the remixable examples; picking one remixes it. |
-| Open Design: Open Gallery Grid | `openDesign.openGalleryGrid` | **New design** tiles (one per [surface](tools.md#surfaces); a click prefills `/open-design-new` in chat), then a searchable card grid of examples with live thumbnails. |
-| Open Design: Open Artifact Preview | `openDesign.openArtifactPreview` | Open an HTML file in the preview (also on the Explorer's right-click menu). |
-| Open Design: Remix | `openDesign.remixExample` | Remix the selected gallery example (Gallery view). |
-| Open Design: Preview Example | `openDesign.previewExample` | Read-only preview of a gallery example. |
-| Open Design: Use in Chat | `openDesign.chatWithExample` | Prefill Copilot Chat with a gallery example's brief (not sent). |
-| Open Design: Set Figma Access Token | `openDesign.setFigmaToken` | Store a Figma personal access token, encrypted. |
-| Open Design: Show Figma Import Plugin Folder | `openDesign.revealFigmaPlugin` | Reveal the bundled Figma import plugin for a one-time import into Figma desktop. |
-| Open Design: Refresh Collections | `openDesign.refreshCollections` | Rescan the Collections view. |
-| Open Design: Refresh Integrations | `openDesign.refreshIntegrations` | Re-check which [integrations](../guides/integrations.md#see-whats-connected) are connected (Integrations view). |
-| Open Design: Show Integration Setup | `openDesign.showIntegration` | Open an integration's setup view (from the Integrations view). |
-| Open Design: Open Comparison in Browser | `openDesign.openExplorationComparison` | Open an [exploration's](../guides/explore-directions.md) comparison page in your browser (from the Collections view). |
-| Open Design: Open Flow Map in Browser | `openDesign.openFlowMap` | Write a collection's [flow map](../guides/app-screens.md#check-a-flow) and open it in your browser (from the Collections view). |
-| Open Design: Sync Community Designs | `openDesign.syncCommunityContent` | Fetch the community catalog at [`openDesign.communityContentRef`](settings-and-env.md#opendesigncommunitycontentref). |
-| Open Design: Open Docs | `openDesign.openDocs` | Open this documentation in the browser. |
+| Feima Design: Browse Design Systems | `openDesign.browseDesignSystems` | Fuzzy-search the design systems and set the active one (also on the status bar). |
+| Feima Design: Import Design System | `openDesign.importDesignSystem` | Import a design system from a file, pasted text or a GitHub repo. No model is involved. |
+| Feima Design: Design System from Website | `openDesign.designSystemFromWebsite` | Ask for a website, theme and whether it's your brand, then prefill Copilot Chat with `/open-design-design-system-from-url` (not sent). Also on the Design Systems view's title bar. |
+| Feima Design: Preview Design System | `openDesign.previewDesignSystem` | Open the read-only preview (Visualize, Showcase, DESIGN.md / tokens.css) of a design system. Doesn't change the active one. |
+| Feima Design: Set as Active Design System | `openDesign.setActiveDesignSystem` | Make the selected design system active (Design Systems view). |
+| Feima Design: Use Design System in Chat | `openDesign.useDesignSystemInChat` | Prefill Copilot Chat naming the selected design system (not sent). |
+| Feima Design: Generate tokens.css | `openDesign.generateDesignSystemTokens` | Prefill Copilot Chat asking the agent to write a custom design system's `tokens.css` (not sent). |
+| Feima Design: Refresh Design Systems | `openDesign.refreshDesignSystems` | Rescan the Design Systems view. |
+| Feima Design: Browse Gallery | `openDesign.browseGallery` | Quick-pick the remixable examples; picking one remixes it. |
+| Feima Design: Open Gallery Grid | `openDesign.openGalleryGrid` | **New design** tiles (one per [surface](tools.md#surfaces); a click prefills `/open-design-new` in chat), then a searchable card grid of examples with live thumbnails. |
+| Feima Design: Open Artifact Preview | `openDesign.openArtifactPreview` | Open an HTML file in the preview (also on the Explorer's right-click menu). |
+| Feima Design: Remix | `openDesign.remixExample` | Remix the selected gallery example (Gallery view). |
+| Feima Design: Preview Example | `openDesign.previewExample` | Read-only preview of a gallery example. |
+| Feima Design: Use in Chat | `openDesign.chatWithExample` | Prefill Copilot Chat with a gallery example's brief (not sent). |
+| Feima Design: Set Figma Access Token | `openDesign.setFigmaToken` | Store a Figma personal access token, encrypted. |
+| Feima Design: Show Figma Import Plugin Folder | `openDesign.revealFigmaPlugin` | Reveal the bundled Figma import plugin for a one-time import into Figma desktop. |
+| Feima Design: Refresh Collections | `openDesign.refreshCollections` | Rescan the Collections view. |
+| Feima Design: Refresh Integrations | `openDesign.refreshIntegrations` | Re-check which [integrations](../guides/integrations.md#see-whats-connected) are connected (Integrations view). |
+| Feima Design: Show Integration Setup | `openDesign.showIntegration` | Open an integration's setup view (from the Integrations view). |
+| Feima Design: Open Comparison in Browser | `openDesign.openExplorationComparison` | Open an [exploration's](../guides/explore-directions.md) comparison page in your browser (from the Collections view). |
+| Feima Design: Open Flow Map in Browser | `openDesign.openFlowMap` | Write a collection's [flow map](../guides/app-screens.md#check-a-flow) and open it in your browser (from the Collections view). |
+| Feima Design: Sync Community Designs | `openDesign.syncCommunityContent` | Fetch the community catalog at [`openDesign.communityContentRef`](settings-and-env.md#opendesigncommunitycontentref). |
+| Feima Design: Open Docs | `openDesign.openDocs` | Open this documentation in the browser. |
 
-The Open Design activity-bar icon has four views: **Gallery** (examples by category), **Design Systems** (every design system by category, with a [preview](../guides/design-systems.md#preview-a-design-system)), **Collections** (multi-screen collections and [explorations](../guides/explore-directions.md) in the workspace) and **Integrations** ([which services are connected](../guides/integrations.md#see-whats-connected)).
+The Feima Design activity-bar icon has four views: **Gallery** (examples by category), **Design Systems** (every design system by category, with a [preview](../guides/design-systems.md#preview-a-design-system)), **Collections** (multi-screen collections and [explorations](../guides/explore-directions.md) in the workspace) and **Integrations** ([which services are connected](../guides/integrations.md#see-whats-connected)).
 
-For a guided tour, open **Welcome → Walkthroughs → Get started with Open Design** (five steps: first design, gallery, design system, social post, export).
+For a guided tour, open **Welcome → Walkthroughs → Get started with Feima Design** (five steps: first design, gallery, design system, social post, export).
 
 ## Claude Code
 
@@ -96,7 +96,7 @@ Installed by the plugin (`/plugin install open-design`) or by [`init --tools cla
 | `open-design-deck-from-source` | `/open-design:open-design-deck-from-source` (plugin) or `/open-design-deck-from-source` (init) | yes, from requests to make slides or a one-pager from a document |
 | `open-design-integrations` | `/open-design:open-design-integrations` (plugin) or `/open-design-integrations` (init) | yes, from questions about integrations, connectors or what's connected |
 | `open-design-dashboard` | `/open-design:open-design-dashboard` (plugin) or `/open-design-dashboard` (init) | yes, from requests for a dashboard, KPI page, metrics report or scorecard. See [Dashboards](../guides/dashboards.md) |
-| `open-design-recurring` | `/open-design:open-design-recurring` (plugin) or `/open-design-recurring` (init) | yes, from requests for a design every day, week or month, and from "Run the Open Design job …" prompts. See [Recurring design jobs](../guides/recurring-jobs.md) |
+| `open-design-recurring` | `/open-design:open-design-recurring` (plugin) or `/open-design-recurring` (init) | yes, from requests for a design every day, week or month, and from "Run the Feima Design job …" prompts. See [Recurring design jobs](../guides/recurring-jobs.md) |
 | `open-design-preview` | `/open-design:open-design-preview` (plugin) or `/open-design-preview` (init) | yes, from requests to see, preview or comment on a design. Opens the [browser preview](../guides/browser-preview.md) |
 | `open-design-design-system-from-url` | `/open-design:open-design-design-system-from-url` (plugin) or `/open-design-design-system-from-url` (init) | yes, from requests to take a design system, theme or tokens from a website |
 | `open-design-critique` | `/open-design:open-design-critique` (plugin) or `/open-design-critique` (init) | yes, before a design is called done and from requests for a second opinion. See [Second opinion](../guides/generate-a-design.md#second-opinion) |

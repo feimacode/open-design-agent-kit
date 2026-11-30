@@ -1,6 +1,6 @@
 # Architecture
 
-Open Design Agent Kit is an npm-workspaces monorepo. One framework-agnostic core does the work, a content package holds the vendored catalog, one MCP server exposes the core as tools, and thin host packages adapt both to each agent: VS Code, Claude Code, Claude Desktop, Codex, ChatGPT desktop, and a hosted gateway for the Claude and ChatGPT directory listings.
+Feima Design is an npm-workspaces monorepo. One framework-agnostic core does the work, a content package holds the vendored catalog, one MCP server exposes the core as tools, and thin host packages adapt both to each agent: VS Code, Claude Code, Claude Desktop, Codex, ChatGPT desktop, and a hosted gateway for the Claude and ChatGPT directory listings.
 
 ## Packages
 
@@ -87,7 +87,7 @@ Two rules keep these consistent:
 sequenceDiagram
   participant U as User
   participant A as Agent (its own model)
-  participant T as Open Design tools (core)
+  participant T as Feima Design tools (core)
   participant FS as Workspace files
   participant C as Critic (fresh context)
   U->>A: "Make a poster for our jazz night"
@@ -140,7 +140,7 @@ The Artifact Preview editor, the Gallery grid and the example preview panel foll
 - frosted-glass floating panels and a named radius ladder from 2 to 16 px;
 - Albert Sans (SIL OFL, vendored) at weight 600.
 
-They switch between Open Design's light and dark token sets based on VS Code's theme kind, rather than taking colors from the active theme. Gallery thumbnails are rendered from the bundled assets into `iframe.srcdoc`, lazily as cards scroll into view.
+They switch between Feima Design's light and dark token sets based on VS Code's theme kind, rather than taking colors from the active theme. Gallery thumbnails are rendered from the bundled assets into `iframe.srcdoc`, lazily as cards scroll into view.
 
 ## Local and hosted
 

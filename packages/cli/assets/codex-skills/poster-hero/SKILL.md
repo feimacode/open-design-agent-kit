@@ -1,11 +1,11 @@
 ---
 name: poster-hero
-description: Marketing Poster (Open Design) — use only when explicitly invoked, not for general design requests
+description: Marketing Poster (Feima Design) — use only when explicitly invoked, not for general design requests
 ---
 
 <!-- generated:open-design-agent-kit -->
 
-Use the Open Design skill `od:prototype:poster-hero` (Marketing Poster).
+Use the Feima Design skill `od:prototype:poster-hero` (Marketing Poster).
 
 Treat the rest of the user's message as the brief. If nothing more specific was given, use: "Use the Marketing Poster template to turn my content into a vertical poster or Moments-style share image with strong visual impact. Preserve the template's visual signature, use real content and data, and avoid lorem ipsum or placeholder images."
 

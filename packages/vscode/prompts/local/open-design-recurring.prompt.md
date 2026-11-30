@@ -4,11 +4,11 @@ description: Set up a design that rebuilds itself on a schedule (a weekly report
 mode: agent
 ---
 
-Recurring Open Design jobs: one job file describes what to make each period, and a scheduler runs it.
+Recurring Feima Design jobs: one job file describes what to make each period, and a scheduler runs it.
 
 Request: ${input:brief:What should be rebuilt, from which sources, and how often?}
 
-**How to talk to the user.** Many people using Open Design don't write code, so:
+**How to talk to the user.** Many people using Feima Design don't write code, so:
 - Use the user's own words. If they say "artifact", "design tokens" or give a file path, use those terms back; otherwise use the plain words below.
 - Keep the machinery out of replies: no tool names, no ids like `od:prototype:poster-hero`, no internal files (`.artifact.json`, `.comments.json`, `config.json`), and not the words "register", "manifest", "sidecar", "entry" or "surface", unless the user used them first.
 - Explain a print term the first time it comes up, in one short clause, and not again.
@@ -28,9 +28,9 @@ Request: ${input:brief:What should be rebuilt, from which sources, and how often
 | export | save as PDF, save as an image |
 | inline preview, MCP App | the preview above |
 
-If the request names a job file (".open-design/jobs/<id>.job.md", usually "Run the Open Design job …"), go to **Run**. Otherwise go to **Set up**.
+If the request names a job file (".open-design/jobs/<id>.job.md", usually "Run the Feima Design job …"), go to **Run**. Otherwise go to **Set up**.
 
-If `start_open_design_job_run` isn't one of your tools (VS Code has no scheduler, so it doesn't offer it), you can still write the job file in **Set up**, but say that scheduled runs need Claude Code or Claude Desktop with the Open Design MCP server, and stop there.
+If `start_open_design_job_run` isn't one of your tools (VS Code has no scheduler, so it doesn't offer it), you can still write the job file in **Set up**, but say that scheduled runs need Claude Code or Claude Desktop with the Feima Design MCP server, and stop there.
 
 ## Run
 
@@ -92,11 +92,11 @@ Run it now, with the person watching: call `start_open_design_job_run` and follo
 
 Give the person the exact prompt to save, and the steps for where they work:
 
-> Run the Open Design job `.open-design/jobs/<id>.job.md`
+> Run the Feima Design job `.open-design/jobs/<id>.job.md`
 
-- **Claude Code cloud scheduled task** (claude.ai/code/routines, or `/schedule`): runs without their computer. The repository needs the Open Design MCP server and skills committed (set up as in the [Claude Code guide](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/claude-code.md), then commit `.mcp.json`, `.claude/skills` and the job file). There's no browser by default, so PNG, PDF and PowerPoint outputs are skipped unless the environment's setup script installs one. The run log lives on the state branch `claude/open-design-job-<id>`. Schedule a few minutes past the hour, mid-period.
+- **Claude Code cloud scheduled task** (claude.ai/code/routines, or `/schedule`): runs without their computer. The repository needs the Feima Design MCP server and skills committed (set up as in the [Claude Code guide](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/claude-code.md), then commit `.mcp.json`, `.claude/skills` and the job file). There's no browser by default, so PNG, PDF and PowerPoint outputs are skipped unless the environment's setup script installs one. The run log lives on the state branch `claude/open-design-job-<id>`. Schedule a few minutes past the hour, mid-period.
 - **Claude Desktop local scheduled task** (Code tab, Routines, New, Local): runs on their computer with local files and a browser, only while the app is open and the computer is awake; a missed run gets one catch-up run, which the job skips if the period is already done. Tell them to click **Run now** once and approve each tool, so later runs aren't stopped by a prompt.
 - **`/loop`** in an open session: only for trying the job out; it stops when the session closes.
-- **Cowork scheduled tasks** aren't supported yet: the Open Design server runs only on the desktop.
+- **Cowork scheduled tasks** aren't supported yet: the Feima Design server runs only on the desktop.
 
 Point them to the [recurring jobs guide](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/recurring-jobs.md) for details.

@@ -1,6 +1,6 @@
 # Prompts to try
 
-Copy-and-paste prompts that produce real Open Design outputs, grouped by what you want to make. Each one lists the expected output and the guide that goes deeper.
+Copy-and-paste prompts that produce real Feima Design outputs, grouped by what you want to make. Each one lists the expected output and the guide that goes deeper.
 
 ## Posters
 

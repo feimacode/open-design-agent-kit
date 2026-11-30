@@ -33,7 +33,7 @@ import { ArtifactEditorProvider } from './customEditors/artifactEditorProvider';
 
 export function activate(context: vscode.ExtensionContext): void {
   const log = createLogService(context);
-  log.info('Activating Open Design Tools');
+  log.info('Activating Feima Design Tools');
 
   const assetsRoot = path.join(context.extensionUri.fsPath, 'assets', 'open-design');
   const communityContentDir = getCommunityContentDir(context);
@@ -69,7 +69,7 @@ export function activate(context: vscode.ExtensionContext): void {
 
   maybeAutoSyncCommunityContent(context, log, () => galleryTreeProvider.refresh());
 
-  log.info('Open Design Tools activated');
+  log.info('Feima Design Tools activated');
 }
 
 // Fire-and-forget: activate() stays synchronous (matching every other call
@@ -88,7 +88,7 @@ function maybeAutoSyncCommunityContent(context: vscode.ExtensionContext, log: Re
       onSynced();
       vscode.window
         .showInformationMessage(
-          `Open Design: synced ${outcome.exampleCount} community design(s) from awesome-open-design@${outcome.ref}. These aren't reviewed by the extension author.`,
+          `Feima Design: synced ${outcome.exampleCount} community design(s) from awesome-open-design@${outcome.ref}. These aren't reviewed by the extension author.`,
           'Disable',
         )
         .then((choice) => {

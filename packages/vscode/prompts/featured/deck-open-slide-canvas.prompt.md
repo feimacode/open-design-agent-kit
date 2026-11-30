@@ -1,10 +1,10 @@
 ---
 name: "od-deck-deck-open-slide-canvas"
-description: Open-Slide 1920 Canvas Deck (Open Design)
+description: Open-Slide 1920 Canvas Deck (Feima Design)
 mode: agent
 ---
 
-Use the Open Design skill `od:deck:deck-open-slide-canvas` (Open-Slide 1920 Canvas Deck).
+Use the Feima Design skill `od:deck:deck-open-slide-canvas` (Open-Slide 1920 Canvas Deck).
 
 Brief: ${input:brief:Use the Open-Slide 1920 Canvas Deck template to turn my content into a locked 1920x1080 free-composition deck with React component-level layout. Preserve the template's visual signature, use real content and data, and avoid lorem ipsum or placeholder images.}
 

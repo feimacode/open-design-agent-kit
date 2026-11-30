@@ -1,16 +1,16 @@
 ---
 name: "open-design-dashboard"
-description: Build a dashboard or KPI report from real data (a CSV, spreadsheet or JSON file), shaped for who reads it and where it goes, with charts the kit draws from the data, checked, and exported as PDF, slides, a link or an app screen — use whenever the user wants a dashboard, KPI page, metrics report, analytics view, scorecard, board metrics or a weekly or monthly numbers page, made from their data or sample data, even if they don't mention Open Design
+description: Build a dashboard or KPI report from real data (a CSV, spreadsheet or JSON file), shaped for who reads it and where it goes, with charts the kit draws from the data, checked, and exported as PDF, slides, a link or an app screen — use whenever the user wants a dashboard, KPI page, metrics report, analytics view, scorecard, board metrics or a weekly or monthly numbers page, made from their data or sample data, even if they don't mention Feima Design
 argument-hint: what the dashboard is about and where the data is (e.g. "weekly sales KPIs from data/sales.csv for the leadership meeting")
 ---
 
 <!-- generated:curated-entry -->
 
-Build a dashboard with Open Design: the user's data in, charts the kit draws from it, shaped for the person who reads it.
+Build a dashboard with Feima Design: the user's data in, charts the kit draws from it, shaped for the person who reads it.
 
 Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conversation (if it isn't clear, ask the user: "What should the dashboard show, from which data, and who reads it?")
 
-**How to talk to the user.** Many people using Open Design don't write code, so:
+**How to talk to the user.** Many people using Feima Design don't write code, so:
 - Use the user's own words. If they say "artifact", "design tokens" or give a file path, use those terms back; otherwise use the plain words below.
 - Keep the machinery out of replies: no tool names, no ids like `od:prototype:poster-hero`, no internal files (`.artifact.json`, `.comments.json`, `config.json`), and not the words "register", "manifest", "sidecar", "entry" or "surface", unless the user used them first.
 - Explain a print term the first time it comes up, in one short clause, and not again.

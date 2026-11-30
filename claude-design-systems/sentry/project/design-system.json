@@ -3,7 +3,7 @@
   "layout": "files",
   "createdOnFiles": {
     "v": 1,
-    "at": "2026-10-22T11:49:23.587Z"
+    "at": "2026-11-25T20:52:47.286Z"
   },
   "title": "Sentry",
   "namespace": "Sentry",
@@ -16,9 +16,9 @@
     "sections": []
   },
   "lastChange": {
-    "by": "Open Design",
-    "at": "2026-10-22T11:49:23.587Z",
-    "via": "Open Design · sentry@open-design-v0.24.1",
+    "by": "Feima Design",
+    "at": "2026-11-25T20:52:47.286Z",
+    "via": "Feima Design · sentry@open-design-v0.24.1",
     "note": "Built by scripts/build-claude-design-systems.ts."
   }
 }

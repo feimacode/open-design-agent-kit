@@ -1,6 +1,6 @@
 # Design from your app
 
-When the workspace has an app already, designs for it should use its colours, type and spacing and be built from its own components, so promoting a design is reuse, not translation. Open Design reads the app once, saves what it found as a design system, and builds from it.
+When the workspace has an app already, designs for it should use its colours, type and spacing and be built from its own components, so promoting a design is reuse, not translation. Feima Design reads the app once, saves what it found as a design system, and builds from it.
 
 ## Before you start
 

@@ -3,7 +3,7 @@
 //
 //   POST /mcp                                   MCP over streamable HTTP
 //   GET  /healthz                               health check
-//   GET  /, /favicon.ico, /icon.svg, /icon.png   the Open Design icon, for connector screens and chat avatars
+//   GET  /, /favicon.ico, /icon.svg, /icon.png   the Feima Design icon, for connector screens and chat avatars
 //   GET  /files/<ref>/<path>?exp&sig            signed export downloads
 //   GET  /.well-known/openai-apps-challenge     OpenAI domain verification
 //   GET  /.well-known/oauth-protected-resource  sign-in metadata (when sign-in is on)
@@ -36,7 +36,7 @@ import { Viewer } from './viewer';
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const SESSION_IDLE_MS = 2 * 60 * 60 * 1000;
-export const READ_ONLY_MESSAGE = 'Open Design is in maintenance for a short while, so nothing can be made or changed right now. Browsing still works. Please try again later.';
+export const READ_ONLY_MESSAGE = 'Feima Design is in maintenance for a short while, so nothing can be made or changed right now. Browsing still works. Please try again later.';
 
 const DOWNLOAD_TYPES: Record<string, string> = {
   '.png': 'image/png',
@@ -64,7 +64,7 @@ const ICON_CACHE = 'public, max-age=86400';
 /** Hosts show this for the connector: Claude and ChatGPT read MCP serverInfo icons, and fall back to the host's favicon. */
 export function gatewayServerInfo(origin: string): NonNullable<RemoteSession['serverInfo']> {
   return {
-    title: 'Open Design',
+    title: 'Feima Design',
     websiteUrl: 'https://github.com/feimacode/open-design-agent-kit',
     icons: [
       { src: `${origin}/icon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] },
@@ -74,10 +74,10 @@ export function gatewayServerInfo(origin: string): NonNullable<RemoteSession['se
 }
 
 /** A minimal home page, so favicon lookups that read the page's <link rel="icon"> find ours, not the parent domain's. */
-const HOME_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Open Design</title>
+const HOME_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feima Design</title>
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <style>body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:15vh auto;padding:0 16px;background:#fff;color:#202020}img{width:64px;height:64px}a{color:inherit}@media (prefers-color-scheme:dark){body{background:#151515;color:#eee}}</style></head>
-<body><img src="/icon.svg" alt=""><h1>Open Design</h1><p>This is the Open Design MCP server. Add <code>/mcp</code> on this address as a connector in Claude or ChatGPT.</p><p><a href="https://github.com/feimacode/open-design-agent-kit">About Open Design</a></p></body></html>`;
+<body><img src="/icon.svg" alt=""><h1>Feima Design</h1><p>This is the Feima Design MCP server. Add <code>/mcp</code> on this address as a connector in Claude or ChatGPT.</p><p><a href="https://github.com/feimacode/open-design-agent-kit">About Feima Design</a></p></body></html>`;
 
 function sendIcon(res: ServerResponse, url: URL): boolean {
   const icons: Record<string, [string, string | Buffer]> = {
@@ -218,7 +218,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
         return jsonRpcError(res, 400, err instanceof Error ? err.message : 'Bad request body');
       }
       if (auth && !user && calledTools(body).some((name) => ACCOUNT_TOOLS.has(name))) {
-        return jsonRpcError(res, 401, 'Sign in to use your Open Design library.', { 'www-authenticate': challengeHeader(metadataUrl(origin)) });
+        return jsonRpcError(res, 401, 'Sign in to use your Feima Design library.', { 'www-authenticate': challengeHeader(metadataUrl(origin)) });
       }
     }
     const context = { user, ip: clientIp(req, config.trustProxy), origin };

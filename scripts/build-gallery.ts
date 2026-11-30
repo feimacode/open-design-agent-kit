@@ -174,9 +174,9 @@ ${input.index ? '' : '<meta name="robots" content="noindex">\n'}<title>${esc(inp
 </head>
 <body>
 <div class="wrap">
-<header class="site"><a class="home" href="${up}">Open Design gallery</a><nav>${nav('design-systems', 'Design systems')}${nav('examples', 'Examples')}</nav></header>
+<header class="site"><a class="home" href="${up}">Feima Design gallery</a><nav>${nav('design-systems', 'Design systems')}${nav('examples', 'Examples')}</nav></header>
 ${input.body}
-<footer>Made with the <a href="https://github.com/${REPO}">Open Design Agent Kit</a>. Design systems and examples are synced from <a href="https://github.com/nexu-io/open-design">Open Design</a>.</footer>
+<footer>Made with the <a href="https://github.com/${REPO}">Feima Design</a>. Design systems and examples are synced from <a href="https://github.com/nexu-io/open-design">Open Design</a>.</footer>
 </div>
 ${input.script ? `<script>${input.script}</script>` : ''}
 </body>
@@ -205,7 +205,7 @@ export function renderHub(input: { kind: 'design-systems' | 'examples'; title: s
 ${cards}
 </ul>
 <p id="empty" class="empty" hidden>Nothing matches. Clear the search or the tag.</p>`;
-  return page({ title: `${input.title} · Open Design gallery`, body, depth: 1, current: input.kind, script: FILTER_JS, index: input.index, description: input.lede });
+  return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: FILTER_JS, index: input.index, description: input.lede });
 }
 
 /** The prompts a spoke offers, and a new-chat link that opens Claude with one filled in. */
@@ -217,13 +217,13 @@ export function designSystemPrompts(id: string, title: string): { githubFolder: 
   const githubFolder = `https://github.com/${REPO}/tree/main/claude-design-systems/${id}`;
   return {
     githubFolder,
-    kit: `Use the Open Design design system "${id}" for my designs.`,
+    kit: `Use the Feima Design design system "${id}" for my designs.`,
     claudeDesign: `Add the "${title}" design system to my Claude design systems. Its files, already in Claude's Design System format, are in ${githubFolder}/project. Build a Design System artifact from them.`,
   };
 }
 
 export function remixPrompt(id: string): string {
-  return `Remix the Open Design example ${id}.`;
+  return `Remix the Feima Design example ${id}.`;
 }
 
 function promptBlock(id: string, text: string, label: string, newChat: boolean): string {
@@ -248,18 +248,18 @@ export function renderDesignSystemSpoke(input: {
 <ul class="tags" style="margin-bottom:20px">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
 <div class="spoke">
 <div>
-${input.claudeView ? `<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Open Design</button><button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button></div>` : ''}
+${input.claudeView ? `<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Feima Design</button><button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button></div>` : ''}
 <div class="frame"><iframe id="view" src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>
 </div>
 <aside>
-<section><h2>Use it with Open Design</h2><p>In a chat or editor where the Open Design Agent Kit is installed, paste this.</p>${promptBlock('p-use', usePrompt, 'Copy prompt', false)}</section>
+<section><h2>Use it with Feima Design</h2><p>In a chat or editor where the Feima Design is installed, paste this.</p>${promptBlock('p-use', usePrompt, 'Copy prompt', false)}</section>
 <section><h2>Add it to Claude Design</h2><p>Claude builds the design system for you from its files.</p>${promptBlock('p-claude', claudePrompt, 'Copy prompt', true)}
 <p class="note">Or in Claude's <b>Add design system</b>, pick the GitHub repo option with <code>${esc(REPO)}</code> and the folder <code>claude-design-systems/${esc(id)}</code>.</p></section>
 ${input.claudeFiles.length ? `<section><h2>Claude Design files</h2>${fileList('claude', input.claudeFiles)}<p class="note"><a href="${esc(githubFolder)}">The folder on GitHub</a></p></section>` : ''}
-${input.kitFiles.length ? `<section><h2>Open Design files</h2>${fileList('kit', input.kitFiles)}</section>` : ''}
+${input.kitFiles.length ? `<section><h2>Feima Design files</h2>${fileList('kit', input.kitFiles)}</section>` : ''}
 </aside>
 </div>`;
-  return page({ title: `${item.title} · Open Design gallery`, body, depth: 2, current: 'design-systems', script: COPY_JS + TABS_JS, index: input.index, description: item.summary });
+  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'design-systems', script: COPY_JS + TABS_JS, index: input.index, description: item.summary });
 }
 
 export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean }): string {
@@ -273,23 +273,23 @@ export function renderExampleSpoke(input: { item: GalleryItem; id: string; examp
 <div class="spoke">
 ${preview}
 <aside>
-<section><h2>Remix it with Open Design</h2><p>In a chat or editor where the Open Design Agent Kit is installed, paste this. Claude asks what to make, then starts from this example.</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', false)}</section>
+<section><h2>Remix it with Feima Design</h2><p>In a chat or editor where the Feima Design is installed, paste this. Claude asks what to make, then starts from this example.</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', false)}</section>
 ${input.examplePrompt ? `<section><h2>Make one like it in Claude</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', true)}</section>` : ''}
 <section><h2>Source</h2><p><a href="https://github.com/${REPO}/blob/main/${esc(input.sourcePath)}">example.html on GitHub</a></p></section>
 </aside>
 </div>`;
-  return page({ title: `${item.title} · Open Design gallery`, body, depth: 2, current: 'examples', script: COPY_JS, index: input.index, description: item.summary });
+  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'examples', script: COPY_JS, index: input.index, description: item.summary });
 }
 
 function renderLanding(counts: { designSystems: number; examples: number }, index: boolean): string {
-  const body = `<h1>Open Design gallery</h1>
-<p class="lede">Design systems and finished examples you can use with the Open Design Agent Kit, or take into Claude Design. Open one to see it full size, copy a prompt, or download its files.</p>
+  const body = `<h1>Feima Design gallery</h1>
+<p class="lede">Design systems and finished examples you can use with the Feima Design, or take into Claude Design. Open one to see it full size, copy a prompt, or download its files.</p>
 <div class="big">
-<a href="design-systems/"><strong>Design systems</strong><span>${counts.designSystems} systems: colors, type and spacing as tokens, ready for Open Design or Claude Design.</span></a>
+<a href="design-systems/"><strong>Design systems</strong><span>${counts.designSystems} systems: colors, type and spacing as tokens, ready for Feima Design or Claude Design.</span></a>
 <a href="examples/"><strong>Examples</strong><span>${counts.examples} finished designs to remix: posters, landing pages, decks and more.</span></a>
 </div>
 <p class="note" style="margin-top:24px">For agents: <a href="gallery.json">gallery.json</a> lists every item with its links, tags and prompts.</p>`;
-  return page({ title: 'Open Design gallery', body, depth: 0, index, description: 'Design systems and remixable examples for the Open Design Agent Kit and Claude Design.' });
+  return page({ title: 'Feima Design gallery', body, depth: 0, index, description: 'Design systems and remixable examples for the Feima Design and Claude Design.' });
 }
 
 // ── gallery.json ──────────────────────────────────────────────────────────
@@ -694,7 +694,7 @@ async function main(): Promise<void> {
     }
     await fs.writeFile(
       path.join(opts.out, 'design-systems', 'index.html'),
-      renderHub({ kind: 'design-systems', title: 'Design systems', lede: 'Each one sets colors, type and spacing as tokens. Open one to see it, then use it with Open Design or add it to Claude Design.', items: dsItems, index: opts.index }),
+      renderHub({ kind: 'design-systems', title: 'Design systems', lede: 'Each one sets colors, type and spacing as tokens. Open one to see it, then use it with Feima Design or add it to Claude Design.', items: dsItems, index: opts.index }),
     );
     log(`Design systems: ${dsItems.length} (${dsItems.filter((i) => i.thumb).length} thumbnails)`);
 
@@ -719,7 +719,7 @@ async function main(): Promise<void> {
     }
     await fs.writeFile(
       path.join(opts.out, 'examples', 'index.html'),
-      renderHub({ kind: 'examples', title: 'Examples', lede: 'Finished designs made with Open Design. Open one to see it full size, then remix it with the kit or take its brief into Claude.', items: exItems, index: opts.index }),
+      renderHub({ kind: 'examples', title: 'Examples', lede: 'Finished designs made with Feima Design. Open one to see it full size, then remix it with the kit or take its brief into Claude.', items: exItems, index: opts.index }),
     );
     log(`Examples: ${exItems.length} (${exItems.filter((i) => i.thumb).length} thumbnails)`);
 

@@ -422,7 +422,7 @@ describe('preview MCP App pickers over MCP', function () {
     it('artifact: feedback chips post a quick reply', async () => {
       await show('show_open_design_artifact', { entryPath: LANDING }, '[data-feedback]');
       const message = await clickAndWaitForMessage('[data-feedback="change"]');
-      assert.match(message, /change something in the Open Design artifact "\.open-design\/launch-landing\/index\.html"/);
+      assert.match(message, /change something in the Feima Design artifact "\.open-design\/launch-landing\/index\.html"/);
     });
 
     it('campaign: error dot and "Fix this piece", and a page-type tile opens the artifact view', async () => {

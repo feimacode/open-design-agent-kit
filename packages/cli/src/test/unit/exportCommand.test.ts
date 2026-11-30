@@ -117,11 +117,11 @@ describe('export command', () => {
   });
 
   it('resolves a design Claude Desktop saved in a visible Open Design/ folder', async () => {
-    const managed = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'od-cli-managed-')), 'Open Design');
+    const managed = path.join(await fs.mkdtemp(path.join(os.tmpdir(), 'od-cli-managed-')), 'Feima Design');
     await fs.mkdir(path.join(managed, 'coffee-poster'), { recursive: true });
     assert.strictEqual(await resolveWorkspaceRoot('coffee-poster.html', undefined, path.join(managed, 'coffee-poster')), managed);
     const project = await fs.mkdtemp(path.join(os.tmpdir(), 'od-cli-connected-'));
-    await fs.mkdir(path.join(project, 'Open Design', 'flyer'), { recursive: true });
+    await fs.mkdir(path.join(project, 'Feima Design', 'flyer'), { recursive: true });
     await fs.mkdir(path.join(project, '.open-design'));
     assert.strictEqual(await resolveWorkspaceRoot('Open Design/flyer/flyer.html', undefined, project), project);
   });

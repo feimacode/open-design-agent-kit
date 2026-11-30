@@ -611,7 +611,7 @@ ${band}
 <p class="lead">${input.pages.length} page${input.pages.length === 1 ? '' : 's'} compared${all.length ? `; ${fixed} of ${all.length} problems the audit found are fixed on the new design` : ''}. Drag across a screenshot to compare.</p>
 ${summary}
 ${sections}
-<p class="fine">Made ${when(input.generatedAt)} with Open Design. Problems come from an automated audit of contrast, layout, tap targets and phone use; it doesn't measure search ranking, real-visitor speed or sales.</p>
+<p class="fine">Made ${when(input.generatedAt)} with Feima Design. Problems come from an automated audit of contrast, layout, tap targets and phone use; it doesn't measure search ranking, real-visitor speed or sales.</p>
 </main>
 <script>
 document.querySelectorAll('.cmp').forEach(function (fig) {

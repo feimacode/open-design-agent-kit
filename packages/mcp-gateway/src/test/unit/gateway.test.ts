@@ -91,7 +91,7 @@ describe('hosted gateway over HTTP', function () {
     assert.strictEqual((await fetch(`${base}/mcp`)).status, 405);
   });
 
-  it('serves the Open Design icon and names it in serverInfo', async () => {
+  it('serves the Feima Design icon and names it in serverInfo', async () => {
     for (const [p, type] of [['/favicon.ico', 'image/x-icon'], ['/icon.svg', 'image/svg+xml'], ['/icon.png', 'image/png'], ['/apple-touch-icon.png', 'image/png']]) {
       const r = await fetch(`${base}${p}`);
       assert.strictEqual(r.status, 200, p);
@@ -102,7 +102,7 @@ describe('hosted gateway over HTTP', function () {
     assert.match(home, /<link rel="icon" href="\/favicon.ico"/);
     const client = await connect();
     const info = client.getServerVersion();
-    assert.strictEqual(info?.title, 'Open Design');
+    assert.strictEqual(info?.title, 'Feima Design');
     assert.deepStrictEqual(info?.icons?.map((i) => i.src), [`${base}/icon.svg`, `${base}/icon.png`]);
     await client.close();
   });

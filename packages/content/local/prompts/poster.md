@@ -3,10 +3,10 @@ name: open-design-poster
 description: Design a poster or flyer for print or screen, check it, and export print-ready PDFs or upload-ready images, including other sizes and one version per row of a spreadsheet
 argument_hint: what the poster is for, and optionally the size (e.g. "A3 poster for our hackathon, with a QR code to the signup page")
 placeholder: What is the poster for, and is it for print (which size) or screens?
-model_trigger: use whenever the user wants a poster, flyer, event or gig poster, print piece, handout, certificate or name card set, or wants an existing design in other sizes or as a print-ready PDF, even if they don't mention Open Design
+model_trigger: use whenever the user wants a poster, flyer, event or gig poster, print piece, handout, certificate or name card set, or wants an existing design in other sizes or as a print-ready PDF, even if they don't mention Feima Design
 ---
 
-Design a poster with Open Design, check it, and export files that are ready to print or post.
+Design a poster with Feima Design, check it, and export files that are ready to print or post.
 
 Brief: {{brief}}
 

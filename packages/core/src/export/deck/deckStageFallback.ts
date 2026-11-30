@@ -1,4 +1,4 @@
-// Open Design's <deck-stage> fallback custom element, ported verbatim from
+// Feima Design's <deck-stage> fallback custom element, ported verbatim from
 // upstream packages/contracts/src/runtime/deck-stage-fallback.ts (commit
 // 1b47e60bd466, Apache-2.0 — see ../../vendored/SOURCE.md). Decks authored
 // against <deck-stage> but served without its runtime script get this minimal

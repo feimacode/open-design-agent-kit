@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates one explicit-only Claude Code skill per curated Open Design
+// Generates one explicit-only Claude Code skill per curated Feima Design
 // entry (see packages/content/scripts/curatedEntries.mjs for the shared
 // detection logic shared with packages/vscode's chatPromptFiles generator).
 // `disable-model-invocation: true` gives each one exactly the old
@@ -46,14 +46,14 @@ function skillMdContent(entry) {
   const invocationName = skillDirName(entry);
   return `---
 name: "${invocationName}"
-description: ${entry.displayName} (Open Design) — use only when the user explicitly runs this skill
+description: ${entry.displayName} (Feima Design) — use only when the user explicitly runs this skill
 disable-model-invocation: true
 argument-hint: a brief describing what to build (optional — defaults to a starting example)
 ---
 
 ${GENERATED_MARKER}
 
-Use the Open Design skill \`${entry.publicId}\` (${entry.displayName}).
+Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Brief: "$ARGUMENTS", or if empty: "${placeholder}"
 
@@ -127,7 +127,7 @@ async function main() {
   const voice = await loadVoice(assetsRoot);
   for (const file of VOICE_OVERVIEWS) await fs.writeFile(file, fillVoiceRegion(await fs.readFile(file, 'utf8'), voice));
 
-  console.log(`Generated ${entries.length} curated and ${localPrompts.length} local-prompt Open Design skills under ${path.relative(pluginRoot, skillsDir)}/.`);
+  console.log(`Generated ${entries.length} curated and ${localPrompts.length} local-prompt Feima Design skills under ${path.relative(pluginRoot, skillsDir)}/.`);
 }
 
 main().catch((err) => {

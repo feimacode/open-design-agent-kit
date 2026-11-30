@@ -136,7 +136,7 @@ function serverOwned(relativeToOutput: string): string | undefined {
   const base = segments[segments.length - 1];
   if (base.endsWith('.artifact.json')) return 'it is an artifact manifest; register_open_design_artifact writes it';
   if (base.endsWith('.comments.json')) return 'it holds the user\'s comments; the preview writes it';
-  if (base === 'config.json') return 'it is Open Design\'s settings file; set_active_design_system writes it';
+  if (base === 'config.json') return 'it is Feima Design\'s settings file; set_active_design_system writes it';
   if (segments.includes('exports')) return 'it is in an exports/ folder; export_open_design_artifact writes those';
   if (segments.includes('.checks')) return 'it is a check screenshot; check_open_design_artifact writes those';
   if (segments[0] === 'portfolio') return 'it is in the work library; save_open_design_project, save_open_design_portfolio_target and import_open_design_work write it';

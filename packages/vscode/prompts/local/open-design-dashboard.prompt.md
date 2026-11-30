@@ -4,11 +4,11 @@ description: Build a dashboard or KPI report from real data (a CSV, spreadsheet 
 mode: agent
 ---
 
-Build a dashboard with Open Design: the user's data in, charts the kit draws from it, shaped for the person who reads it.
+Build a dashboard with Feima Design: the user's data in, charts the kit draws from it, shaped for the person who reads it.
 
 Request: ${input:brief:What should the dashboard show, from which data, and who reads it?}
 
-**How to talk to the user.** Many people using Open Design don't write code, so:
+**How to talk to the user.** Many people using Feima Design don't write code, so:
 - Use the user's own words. If they say "artifact", "design tokens" or give a file path, use those terms back; otherwise use the plain words below.
 - Keep the machinery out of replies: no tool names, no ids like `od:prototype:poster-hero`, no internal files (`.artifact.json`, `.comments.json`, `config.json`), and not the words "register", "manifest", "sidecar", "entry" or "surface", unless the user used them first.
 - Explain a print term the first time it comes up, in one short clause, and not again.

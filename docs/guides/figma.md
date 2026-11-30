@@ -11,9 +11,9 @@ Either of these:
 - **Figma connected to your agent** (recommended). In Claude Code, connect Figma at [claude.ai/customize/connectors](https://claude.ai/customize/connectors). In other agents, the agent offers to add Figma's server (`https://mcp.figma.com/mcp`) when you first need it. No token is needed.
 - **A Figma personal access token** (Figma → Settings → Personal access tokens):
 
-  > **In VS Code:** run **Open Design: Set Figma Access Token** and paste it. It's stored encrypted and never shown again.
+  > **In VS Code:** run **Feima Design: Set Figma Access Token** and paste it. It's stored encrypted and never shown again.
 
-  > **In the Claude Desktop extension:** enter it under **Settings → Extensions → Open Design → Figma access token**. Desktop keeps it in your system keychain.
+  > **In the Claude Desktop extension:** enter it under **Settings → Extensions → Feima Design → Figma access token**. Desktop keeps it in your system keychain.
 
   > **In the Claude Code or Claude Desktop plugin:** save it as the only line of `~/.config/open-design/figma-token` on your machine. The server reads it on each call, so there's nothing to restart. Keep the file private to your user (`chmod 600` on macOS and Linux).
 
@@ -40,7 +40,7 @@ Ask:
 
 > Make a design system from my Figma file: https://www.figma.com/design/…
 
-A file link (or a `node-id` for the foundations frame) is enough. Open Design never contacts Figma: the agent reads the file through its connector, and the tool maps the replies into `DESIGN.md` and `tokens.css`.
+A file link (or a `node-id` for the foundations frame) is enough. Feima Design never contacts Figma: the agent reads the file through its connector, and the tool maps the replies into `DESIGN.md` and `tokens.css`.
 
 1. [`extract_open_design_design_system`](../reference/tools.md#extract_open_design_design_system) sees the Figma link and returns `status: "needs-figma-read"` with `instructions`. The agent follows them: it finds the token, logo and primary-button frames with `get_metadata`, reads their variables with `get_variable_defs`, reads the collections and scopes with `search_design_system`, exports the logos and names the fonts.
 2. It calls the tool again with a `figma` source carrying those replies. Roles come from variable names and scopes (`color/bg/default` → `--bg`), one mode per collection, aliases resolved. The accent is the variable named for it, or the primary button's fill.
@@ -71,7 +71,7 @@ A push always adds a new frame beside what's already in the file and never chang
 
 ### Without a Figma connection
 
-1. **One-time setup:** run **Open Design: Show Figma Import Plugin Folder** in VS Code. In Figma desktop, choose **Plugins → Development → Import plugin from manifest…** and pick the `manifest.json` it revealed. This installs the bundled "OD Figma Import" plugin.
+1. **One-time setup:** run **Feima Design: Show Figma Import Plugin Folder** in VS Code. In Figma desktop, choose **Plugins → Development → Import plugin from manifest…** and pick the `manifest.json` it revealed. This installs the bundled "OD Figma Import" plugin.
 2. Capture the layers: in VS Code, **Export → Figma** in the preview. In other agents, ask to push to Figma and decline the connection; the capture is still written. Either way it lands in `<entry>.od-figma.json`.
 3. In VS Code choose **Copy JSON** (or copy the file's contents), then in Figma run **OD Figma Import** and paste it.
 

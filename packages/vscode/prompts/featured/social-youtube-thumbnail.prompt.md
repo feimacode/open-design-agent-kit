@@ -1,10 +1,10 @@
 ---
 name: "od-prototype-social-youtube-thumbnail"
-description: YouTube Thumbnail (Open Design)
+description: YouTube Thumbnail (Feima Design)
 mode: agent
 ---
 
-Use the Open Design skill `od:prototype:social-youtube-thumbnail` (YouTube Thumbnail).
+Use the Feima Design skill `od:prototype:social-youtube-thumbnail` (YouTube Thumbnail).
 
 Brief: ${input:brief:Use the YouTube Thumbnail template to design a thumbnail for my video. Make the promise of the video readable in under a second: one short hook line, one strong focal subject, high contrast. Use real content from my brief and avoid lorem ipsum or placeholder images.}
 

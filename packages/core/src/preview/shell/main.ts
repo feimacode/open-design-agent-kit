@@ -57,7 +57,7 @@ function toast(text: string): void {
 // ── No entry: the artifact picker ─────────────────────────────────────────
 async function renderPicker(note?: string): Promise<void> {
   root.innerHTML = `<div class="od-picker"><div class="od-picker-inner">
-    <h1>Open Design preview</h1>
+    <h1>Feima Design preview</h1>
     <p>${note ? escapeHtml(note) : 'Pick a design to preview and comment on.'}</p>
     <ul class="od-picker-list" id="od-picker-list"><li><p>Loading…</p></li></ul>
   </div></div>`;
@@ -81,7 +81,7 @@ async function startPreview(entryPath: string): Promise<void> {
     await renderPicker(err instanceof Error ? err.message : String(err));
     return;
   }
-  document.title = `${state.title} · Open Design`;
+  document.title = `${state.title} · Feima Design`;
   const query = `entry=${encodeURIComponent(entryPath)}`;
 
   root.innerHTML = `
@@ -374,7 +374,7 @@ async function startPreview(entryPath: string): Promise<void> {
   sendBtn.addEventListener('click', async () => {
     const open = comments.open();
     if (open.length === 0) return;
-    const instruction = `Apply my ${open.length === 1 ? 'comment' : `${open.length} comments`} on the Open Design artifact "${entryPath}": call get_open_design_artifact for it, address each open comment, then pass their ids as resolvedCommentIds when you re-register it.`;
+    const instruction = `Apply my ${open.length === 1 ? 'comment' : `${open.length} comments`} on the Feima Design artifact "${entryPath}": call get_open_design_artifact for it, address each open comment, then pass their ids as resolvedCommentIds when you re-register it.`;
     comments.markOpenSent();
     await copyForAgent(instruction);
   });

@@ -52,7 +52,7 @@ type Mode = 'view' | 'comment';
 const EXPORT_LABELS: Record<string, string> = { png: 'PNG', pdf: 'PDF', standalone: 'HTML file', pptx: 'PowerPoint' };
 
 const root = document.getElementById('root')!;
-const app = new App({ name: 'Open Design preview', version: '1.0.0' });
+const app = new App({ name: 'Feima Design preview', version: '1.0.0' });
 const transport = createMcpAppTransport(app);
 
 const toastEl = document.createElement('div');

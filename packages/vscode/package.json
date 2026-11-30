@@ -1,6 +1,6 @@
 {
   "name": "open-design-agent-kit",
-  "displayName": "Open Design Agent Kit",
+  "displayName": "Feima Design",
   "description": "Design in GitHub Copilot Chat: landing pages, prototypes, slide decks, posters and social posts, with 270+ design skills, 198 design systems and 160+ remixable examples. No desktop app, no daemon, no API keys. Your agent's own model builds them as real files in your repo.",
   "version": "0.4.0",
   "publisher": "feima",
@@ -63,9 +63,9 @@
     "languageModelTools": [
       {
         "name": "list_open_design_skills",
-        "displayName": "List Open Design Skills",
-        "modelDescription": "Lists available Open Design skills, design templates, and remixable examples — reusable design-task recipes, rendering styles, and (for 'example' entries) actual starting artifacts (e.g. landing page, pitch deck, dashboard) bundled with this extension. Each result's id is namespaced as 'od:<mode>:<name>' (e.g. 'od:deck:guizang-ppt') where mode is one of: prototype, deck, design-system, image, video, template, utility, audio — pass this full id as skillId to prepare_open_design_brief or remix_open_design_example. Note: mode 'design-system' means a skill that helps AUTHOR a design-system deliverable; it is unrelated to designSystemId, which selects from a separate library of ~150 prebuilt brand design systems. Each result's 'source' field is 'skill', 'design-template', 'example', or 'community' (all interchangeable as skillId) — 'community' entries are fetched at runtime from a separate, unreviewed community repo (awesome-open-design) and should be flagged to the user as such if it matters to their request. Some results include an 'examplePrompt' — a curated, ready-to-use brief — which you should prefer verbatim (or lightly adapted) over inventing your own brief when the user's request closely matches one. A result with remixable: true has an actual rendered starting artifact, bundled inside this server and never a file you can find on disk — prefer remix_open_design_example (which copies it into the workspace for you) over prepare_open_design_brief when the user wants to start from or riff on an existing example. Optionally filter by a free-text query matched against name/description/triggers, an exact mode, an exact source, and/or remixableOnly to see only entries with a rendered starting artifact. SURFACES: when the user names a kind of thing to make — a prototype or landing page, mobile app, slides, document, wireframe, animation, résumé, research synthesis, data report, poster or flier, social post, diagram — call this tool with surface set to that surface's id first (call with surface \"list\" to see the ids) and pick from its entries; if the surface names a prompt, follow that flow. STUBS: an entry with stub: true only advertises an upstream skill and has no instructions here — never pick one; choose a non-stub entry instead. PAGING: with more than 40 matches the result is { total, offset, nextOffset, modes, note, entries }, 100 compact entries (id, name, one-line summary, mode, source) per page; narrow with mode, source, query or surface for the full entries, or pass nextOffset as offset for the next page. If a query returns few or no results, call this tool again with a broader query or no arguments at all to browse the full catalog — do NOT search the filesystem, grep, or read any file (this catalog is not stored anywhere as a single readable file such as a content.json, index, or schema file; it exists only inside this extension's own runtime and is reachable exclusively through this tool).",
-        "userDescription": "Browse Open Design's bundled design skills",
+        "displayName": "List Feima Design Skills",
+        "modelDescription": "Lists available Feima Design skills, design templates, and remixable examples — reusable design-task recipes, rendering styles, and (for 'example' entries) actual starting artifacts (e.g. landing page, pitch deck, dashboard) bundled with this extension. Each result's id is namespaced as 'od:<mode>:<name>' (e.g. 'od:deck:guizang-ppt') where mode is one of: prototype, deck, design-system, image, video, template, utility, audio — pass this full id as skillId to prepare_open_design_brief or remix_open_design_example. Note: mode 'design-system' means a skill that helps AUTHOR a design-system deliverable; it is unrelated to designSystemId, which selects from a separate library of ~150 prebuilt brand design systems. Each result's 'source' field is 'skill', 'design-template', 'example', or 'community' (all interchangeable as skillId) — 'community' entries are fetched at runtime from a separate, unreviewed community repo (awesome-open-design) and should be flagged to the user as such if it matters to their request. Some results include an 'examplePrompt' — a curated, ready-to-use brief — which you should prefer verbatim (or lightly adapted) over inventing your own brief when the user's request closely matches one. A result with remixable: true has an actual rendered starting artifact, bundled inside this server and never a file you can find on disk — prefer remix_open_design_example (which copies it into the workspace for you) over prepare_open_design_brief when the user wants to start from or riff on an existing example. Optionally filter by a free-text query matched against name/description/triggers, an exact mode, an exact source, and/or remixableOnly to see only entries with a rendered starting artifact. SURFACES: when the user names a kind of thing to make — a prototype or landing page, mobile app, slides, document, wireframe, animation, résumé, research synthesis, data report, poster or flier, social post, diagram — call this tool with surface set to that surface's id first (call with surface \"list\" to see the ids) and pick from its entries; if the surface names a prompt, follow that flow. STUBS: an entry with stub: true only advertises an upstream skill and has no instructions here — never pick one; choose a non-stub entry instead. PAGING: with more than 40 matches the result is { total, offset, nextOffset, modes, note, entries }, 100 compact entries (id, name, one-line summary, mode, source) per page; narrow with mode, source, query or surface for the full entries, or pass nextOffset as offset for the next page. If a query returns few or no results, call this tool again with a broader query or no arguments at all to browse the full catalog — do NOT search the filesystem, grep, or read any file (this catalog is not stored anywhere as a single readable file such as a content.json, index, or schema file; it exists only inside this extension's own runtime and is reachable exclusively through this tool).",
+        "userDescription": "Browse Feima Design's bundled design skills",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-skills",
         "icon": "$(list-unordered)",
@@ -123,9 +123,9 @@
       },
       {
         "name": "list_open_design_design_systems",
-        "displayName": "List Open Design Design Systems",
-        "modelDescription": "Lists available Open Design design systems — brand-inspired visual token sets (palette, typography, spacing, component rules) bundled with this extension, each with a 'category' (e.g. 'E-Commerce & Retail', 'AI & LLM', 'Fintech & Crypto' — call with no arguments to see which categories are present) and an 'active' flag marking the current active design system, if any. Use this to discover which designSystemId to pass to prepare_open_design_brief, or to check what's currently active before asking the user to repeat it. MOBILE: category 'Mobile Apps' holds systems adapted from real iOS apps (ids ending in '-ios', e.g. 'spotify-ios'). For phone screens prefer them, even over a same-brand web system ('spotify'), which stays the one for web pages. Optionally filter by a free-text query matched against name/summary/category, and/or an exact category. If a query returns few or no results, call this tool again with a broader query or no arguments at all to browse the full catalog — do NOT search the filesystem, grep, or read any file (this catalog is not stored anywhere as a single readable file such as a content.json, index, or schema file; it exists only inside this extension's own runtime and is reachable exclusively through this tool).",
-        "userDescription": "Browse Open Design's bundled design systems",
+        "displayName": "List Feima Design Design Systems",
+        "modelDescription": "Lists available Feima Design design systems — brand-inspired visual token sets (palette, typography, spacing, component rules) bundled with this extension, each with a 'category' (e.g. 'E-Commerce & Retail', 'AI & LLM', 'Fintech & Crypto' — call with no arguments to see which categories are present) and an 'active' flag marking the current active design system, if any. Use this to discover which designSystemId to pass to prepare_open_design_brief, or to check what's currently active before asking the user to repeat it. MOBILE: category 'Mobile Apps' holds systems adapted from real iOS apps (ids ending in '-ios', e.g. 'spotify-ios'). For phone screens prefer them, even over a same-brand web system ('spotify'), which stays the one for web pages. Optionally filter by a free-text query matched against name/summary/category, and/or an exact category. If a query returns few or no results, call this tool again with a broader query or no arguments at all to browse the full catalog — do NOT search the filesystem, grep, or read any file (this catalog is not stored anywhere as a single readable file such as a content.json, index, or schema file; it exists only inside this extension's own runtime and is reachable exclusively through this tool).",
+        "userDescription": "Browse Feima Design's bundled design systems",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-design-systems",
         "icon": "$(symbol-color)",
@@ -145,8 +145,8 @@
       },
       {
         "name": "recommend_open_design_design_systems",
-        "displayName": "Recommend Open Design Design Systems",
-        "modelDescription": "Recommends 3 to 5 Open Design design systems for a design, ranked the same way every time, each with a one-line reason and its look (light or dark, accent, display type, corner shape). Use it before prepare_open_design_brief when the user hasn't named a design system or a look, no design system is active, and they want a new design (not an edit, remix or export). Fill the profile from the request, the conversation and the workspace; leave out what you don't know. If the result includes `questions`, ask them once, in one message, and accept \"you pick\" (then use the first recommendation). Otherwise use the first recommendation, say which one you used and that they can switch (or browse with the 'OpenDesign: Browse Design Systems' command). Does NOT change the active design system: pass the chosen id to prepare_open_design_brief. Product-named looks (Stripe, Linear…) are recommended only when the user names that product, via likeBrands or the brief.",
+        "displayName": "Recommend Feima Design Design Systems",
+        "modelDescription": "Recommends 3 to 5 Feima Design design systems for a design, ranked the same way every time, each with a one-line reason and its look (light or dark, accent, display type, corner shape). Use it before prepare_open_design_brief when the user hasn't named a design system or a look, no design system is active, and they want a new design (not an edit, remix or export). Fill the profile from the request, the conversation and the workspace; leave out what you don't know. If the result includes `questions`, ask them once, in one message, and accept \"you pick\" (then use the first recommendation). Otherwise use the first recommendation, say which one you used and that they can switch (or browse with the 'OpenDesign: Browse Design Systems' command). Does NOT change the active design system: pass the chosen id to prepare_open_design_brief. Product-named looks (Stripe, Linear…) are recommended only when the user names that product, via likeBrands or the brief.",
         "userDescription": "Recommend a design system for what you're making",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-recommend-design-system",
@@ -258,7 +258,7 @@
       },
       {
         "name": "scan_open_design_app",
-        "displayName": "Scan the App for Open Design",
+        "displayName": "Scan the App for Feima Design",
         "userDescription": "Read your app's tokens, components and screens so designs reuse them",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-scan-app",
@@ -280,7 +280,7 @@
       },
       {
         "name": "read_open_design_source",
-        "displayName": "Read Open Design Source",
+        "displayName": "Read Feima Design Source",
         "modelDescription": "Converts a workspace document (DOCX, PPTX, XLSX, PDF, Markdown, text or CSV) into Markdown under the output directory's sources/ folder, extracts its embedded images, and returns an outline (headings with line ranges and sizes), never the full text. Read the returned markdownPath yourself, by line range, for the sections you need. Cached by content hash. Use it to look into a source before deciding how to use it; prepare_open_design_brief with `sources` calls it for you. PDFs need `pdftotext` (poppler); without it the result says to read the PDF with your own tools.",
         "userDescription": "Read a document (DOCX, PPTX, XLSX, PDF, Markdown) as source material",
         "canBeReferencedInPrompt": true,
@@ -301,9 +301,9 @@
       },
       {
         "name": "prepare_open_design_brief",
-        "displayName": "Prepare Open Design Brief",
-        "modelDescription": "Composes generation instructions for an Open Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath' for where to author the artifact's entry file in the current workspace. This tool does NOT write any files — after calling it, author the artifact's entry file (and any supporting files) yourself using your normal file-editing tools, following the returned instructions, then call register_open_design_artifact.",
-        "userDescription": "Prepare an Open Design generation brief",
+        "displayName": "Prepare Feima Design Brief",
+        "modelDescription": "Composes generation instructions for an Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath' for where to author the artifact's entry file in the current workspace. This tool does NOT write any files — after calling it, author the artifact's entry file (and any supporting files) yourself using your normal file-editing tools, following the returned instructions, then call register_open_design_artifact.",
+        "userDescription": "Prepare an Feima Design generation brief",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-prepare-brief",
         "icon": "$(sparkle)",
@@ -585,7 +585,7 @@
       },
       {
         "name": "prepare_open_design_exploration",
-        "displayName": "Prepare Open Design Exploration",
+        "displayName": "Prepare Feima Design Exploration",
         "modelDescription": "Use INSTEAD of prepare_open_design_brief when the user explicitly asks for options, directions, alternatives or several versions of a design. Assigns 2–4 deliberately different directions (visual styles when no design system is active, layout/narrative structures when one is, or labels you pass for a named axis), writes the exploration's plan, and returns sharedInstructions plus one short instructions block, entry path and directionId per direction. Directions are quick sketches; only the one the user picks is built out. Writes no design files: write each direction yourself (follow sharedInstructions + that direction's instructions), register it with explorationId and directionId, then call compare_open_design_exploration. STYLE TILES: with skillId od:design-system:style-tile the directions are compact color + type tiles (default 4, visual axis even with an active design system; axis \"custom\" with an active system evolves it). Choosing one with next \"save-design-system\" copies the tile's tokens verbatim.",
         "userDescription": "Plan several different design directions to compare",
         "canBeReferencedInPrompt": true,
@@ -657,7 +657,7 @@
       },
       {
         "name": "compare_open_design_exploration",
-        "displayName": "Compare Open Design Exploration",
+        "displayName": "Compare Feima Design Exploration",
         "modelDescription": "Call after registering an exploration's directions. Refreshes and returns the path of its comparison page (compare.html: every direction side by side, opens in any browser from the file system), lists registered and missing directions, and with contactSheet: true renders a PNG of the comparison with the installed browser. If you can view images, check the contact sheet that the directions really differ before showing the user.",
         "userDescription": "Compare an exploration's directions side by side",
         "canBeReferencedInPrompt": true,
@@ -682,7 +682,7 @@
       },
       {
         "name": "choose_open_design_direction",
-        "displayName": "Choose Open Design Direction",
+        "displayName": "Choose Feima Design Direction",
         "modelDescription": "Call when the user picks a direction from an exploration. Records the choice (marked on the comparison page) and returns instructions for the next step: 'build-out' builds the chosen sketch out at full fidelity, 'merge' does the same while taking named aspects from other directions (needs mergeFrom), and 'save-design-system' turns the direction into a reusable custom design system. Writes no design files.",
         "userDescription": "Take a chosen direction forward",
         "canBeReferencedInPrompt": true,
@@ -742,9 +742,9 @@
       },
       {
         "name": "register_open_design_artifact",
-        "displayName": "Register Open Design Artifact",
-        "modelDescription": "Call this AFTER you have written an artifact's entry file (and any supporting files) into the workspace with your normal file-editing tools. Validates the artifact and writes its manifest sidecar (<entry>.artifact.json) next to the entry file, so it's recognized as an Open Design artifact. Fails clearly if entryPath does not exist yet — write the file first.",
-        "userDescription": "Register a generated file as an Open Design artifact",
+        "displayName": "Register Feima Design Artifact",
+        "modelDescription": "Call this AFTER you have written an artifact's entry file (and any supporting files) into the workspace with your normal file-editing tools. Validates the artifact and writes its manifest sidecar (<entry>.artifact.json) next to the entry file, so it's recognized as an Feima Design artifact. Fails clearly if entryPath does not exist yet — write the file first.",
+        "userDescription": "Register a generated file as an Feima Design artifact",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-register-artifact",
         "icon": "$(check)",
@@ -1116,9 +1116,9 @@
       },
       {
         "name": "get_open_design_artifact",
-        "displayName": "Get Open Design Artifact",
-        "modelDescription": "Reads back a registered Open Design artifact: its manifest, entry file content, supporting file list, and the user's unaddressed preview comments ('openComments', status open or sent) from the Open Design Artifact Preview editor or the browser preview, with up to 4 comment screenshots attached. Use this to review what was generated, and check 'openComments' before telling the user you're done — address any pending ones, then pass their ids as resolvedCommentIds to register_open_design_artifact. With critique: true it instead returns what the design critic judges (the open-design-critique prompt): the recorded brief, title and skill id, the design system's DESIGN.md, the latest saved check run's findings and screenshot paths, and the last critique, with that run's screenshots attached.",
-        "userDescription": "Read back an Open Design artifact",
+        "displayName": "Get Feima Design Artifact",
+        "modelDescription": "Reads back a registered Feima Design artifact: its manifest, entry file content, supporting file list, and the user's unaddressed preview comments ('openComments', status open or sent) from the Feima Design Artifact Preview editor or the browser preview, with up to 4 comment screenshots attached. Use this to review what was generated, and check 'openComments' before telling the user you're done — address any pending ones, then pass their ids as resolvedCommentIds to register_open_design_artifact. With critique: true it instead returns what the design critic judges (the open-design-critique prompt): the recorded brief, title and skill id, the design system's DESIGN.md, the latest saved check run's findings and screenshot paths, and the last critique, with that run's screenshots attached.",
+        "userDescription": "Read back an Feima Design artifact",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-artifact",
         "icon": "$(preview)",
@@ -1141,9 +1141,9 @@
       },
       {
         "name": "set_active_design_system",
-        "displayName": "Set Active Open Design Design System",
-        "modelDescription": "Sets (or clears, if designSystemId is omitted/empty) the active Open Design design system, persisted for this workspace. The active design system is used automatically by prepare_open_design_brief whenever it's called without an explicit designSystemId. Call this when the user says something like 'let's use the Starbucks look from now on' before you've generated anything yet.",
-        "userDescription": "Set or clear the active Open Design design system",
+        "displayName": "Set Active Feima Design Design System",
+        "modelDescription": "Sets (or clears, if designSystemId is omitted/empty) the active Feima Design design system, persisted for this workspace. The active design system is used automatically by prepare_open_design_brief whenever it's called without an explicit designSystemId. Call this when the user says something like 'let's use the Starbucks look from now on' before you've generated anything yet.",
+        "userDescription": "Set or clear the active Feima Design design system",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-set-design-system",
         "icon": "$(symbol-color)",
@@ -1159,9 +1159,9 @@
       },
       {
         "name": "remix_open_design_example",
-        "displayName": "Remix Open Design Example",
-        "modelDescription": "Copies a curated Open Design example artifact (identified by its skillId, which must have remixable: true from list_open_design_skills) into the workspace as a starting point, registers it as an artifact, and returns instructions telling you to MODIFY the copied file rather than regenerate it from scratch. Use this when the user wants to start from or riff on an existing example rather than build something brand new.",
-        "userDescription": "Remix a curated Open Design example into the workspace",
+        "displayName": "Remix Feima Design Example",
+        "modelDescription": "Copies a curated Feima Design example artifact (identified by its skillId, which must have remixable: true from list_open_design_skills) into the workspace as a starting point, registers it as an artifact, and returns instructions telling you to MODIFY the copied file rather than regenerate it from scratch. Use this when the user wants to start from or riff on an existing example rather than build something brand new.",
+        "userDescription": "Remix a curated Feima Design example into the workspace",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-remix-example",
         "icon": "$(repo-forked)",
@@ -1182,7 +1182,7 @@
         "name": "create_open_design_design_system",
         "displayName": "Create Custom Design System",
         "modelDescription": "Composes instructions for authoring a brand-new, custom design system as a DESIGN.md file plus a sibling tokens.css following the Open Design token contract. Writes no DESIGN.md or tokens.css; with kind it writes the system's brand.json (own brand or reference, descriptor, and from evidenceDir the source URLs, the site screenshot as reference.png and a review.html comparing the site with a sample styled by tokens.css), which the recommender, the check and the critic read. If sourceUrl is given, performs a best-effort extraction of candidate colors/fonts from that page. After writing the files, call set_active_design_system with the returned id. To write ONLY a tokens.css for an existing custom design system (id starting with user:), pass existingDesignSystemId instead of name/brief.",
-        "userDescription": "Create a custom Open Design design system for your own brand",
+        "userDescription": "Create a custom Feima Design design system for your own brand",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-create-design-system",
         "icon": "$(paintcan)",
@@ -1258,7 +1258,7 @@
         "name": "export_open_design_design_system",
         "displayName": "Export Design System for Claude Design",
         "modelDescription": "Writes a design system in Claude Design's Design System format (project/design-system.json, project/tokens.json, project/README.md) into <output folder>/claude-design/<id>/, checked against that format, plus a brand.html page (the showcase, marks, voice, do and don't) registered as an artifact. For the user's own brand it also copies the logo, icons and licensed font files to project/assets/ and adds a fonts note; a reference system gets no marks. Writes files only. Works for bundled and custom systems.",
-        "userDescription": "Export an Open Design design system in Claude Design's format",
+        "userDescription": "Export an Feima Design design system in Claude Design's format",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-export-design-system",
         "icon": "$(export)",
@@ -2317,7 +2317,7 @@
       {
         "name": "audit_open_design_site",
         "displayName": "Audit Website",
-        "modelDescription": "Audits a live website with Open Design's own checks, for a redesign pitch or an owner's own site. Renders each page in an installed Chrome, Edge or Chromium at desktop (1440×900) and phone (390×844) sizes and reports what a visitor runs into: text contrast, tap targets, sideways scrolling, 320 px reflow, layout with larger text, overflowing or covered text, the first phone screen with nothing to tap, broken images, styles or scripts, images without alt text, a missing viewport tag, download size and request count, and default-template looks. Checks that need Open Design markup (states, flows, sample data, tokens) don't run. Writes <output folder>/.audits/<site>/: audit.json with every finding, screenshots, crops of the top problems and index.html, a short plain-language report with the 5 biggest problems ranked by what they cost a visitor and a statement of what wasn't measured. Gives no score and makes no speed or SEO claims. Only public http(s) pages; at most 4 pages on one site, 20 seconds each; no logins, cookies or form submissions. A bot check, login wall or empty page comes back as blocked with its screenshot.",
+        "modelDescription": "Audits a live website with Feima Design's own checks, for a redesign pitch or an owner's own site. Renders each page in an installed Chrome, Edge or Chromium at desktop (1440×900) and phone (390×844) sizes and reports what a visitor runs into: text contrast, tap targets, sideways scrolling, 320 px reflow, layout with larger text, overflowing or covered text, the first phone screen with nothing to tap, broken images, styles or scripts, images without alt text, a missing viewport tag, download size and request count, and default-template looks. Checks that need Feima Design markup (states, flows, sample data, tokens) don't run. Writes <output folder>/.audits/<site>/: audit.json with every finding, screenshots, crops of the top problems and index.html, a short plain-language report with the 5 biggest problems ranked by what they cost a visitor and a statement of what wasn't measured. Gives no score and makes no speed or SEO claims. Only public http(s) pages; at most 4 pages on one site, 20 seconds each; no logins, cookies or form submissions. A bot check, login wall or empty page comes back as blocked with its screenshot.",
         "userDescription": "Check a live website for design and accessibility problems, with a plain-language report",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-audit-site",
@@ -2346,8 +2346,8 @@
       {
         "name": "port_open_design_artifact_to_app",
         "displayName": "Promote Artifact to App Code",
-        "modelDescription": "Composes instructions for porting a finished Open Design artifact's design into this workspace's actual, existing application as real, idiomatic production code (not a standalone file). Does NOT write any files. Reads the artifact's current content and, if the app has a recognizable components directory, suggests a target file path. The returned instructions direct the model to find and follow a real existing component in the workspace as its pattern reference (styling approach, conventions, file organization) rather than copying the artifact's HTML/CSS verbatim, and to leave routing/navigation wiring out of scope as a separate step for the user.",
-        "userDescription": "Port a finished Open Design artifact into the app's real code",
+        "modelDescription": "Composes instructions for porting a finished Feima Design artifact's design into this workspace's actual, existing application as real, idiomatic production code (not a standalone file). Does NOT write any files. Reads the artifact's current content and, if the app has a recognizable components directory, suggests a target file path. The returned instructions direct the model to find and follow a real existing component in the workspace as its pattern reference (styling approach, conventions, file organization) rather than copying the artifact's HTML/CSS verbatim, and to leave routing/navigation wiring out of scope as a separate step for the user.",
+        "userDescription": "Port a finished Feima Design artifact into the app's real code",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-port-to-app",
         "icon": "$(rocket)",
@@ -2375,7 +2375,7 @@
       {
         "name": "prepare_open_design_component_library",
         "displayName": "Build a Component Set from a Design",
-        "modelDescription": "Composes staged instructions for turning reviewed Open Design artifacts into a reusable component set on a named React library: Material UI themed to Material 3 (\"mui\"), shadcn/ui (\"shadcn\"), or React Native components styled with NativeWind for Expo apps (\"nativewind\"). Use it when the user asks for components, a component library or a component set from a design; for putting one page into the app, use port_open_design_artifact_to_app instead. Returns a repeated-element inventory to turn into components.md (then stop for the user's approval), a ready theme generated from the design system's tokens, component and gallery rules, and how to record the set. Does NOT write app code. Call it again with record after the set builds: that writes metadata.componentLibrary on the artifacts' manifests so a later run updates the same set.",
+        "modelDescription": "Composes staged instructions for turning reviewed Feima Design artifacts into a reusable component set on a named React library: Material UI themed to Material 3 (\"mui\"), shadcn/ui (\"shadcn\"), or React Native components styled with NativeWind for Expo apps (\"nativewind\"). Use it when the user asks for components, a component library or a component set from a design; for putting one page into the app, use port_open_design_artifact_to_app instead. Returns a repeated-element inventory to turn into components.md (then stop for the user's approval), a ready theme generated from the design system's tokens, component and gallery rules, and how to record the set. Does NOT write app code. Call it again with record after the set builds: that writes metadata.componentLibrary on the artifacts' manifests so a later run updates the same set.",
         "userDescription": "Turn a reviewed design into a reusable MUI or shadcn component set",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-component-library",
@@ -2466,8 +2466,8 @@
       {
         "name": "share_open_design_artifact_to_community",
         "displayName": "Share Artifact to Community",
-        "modelDescription": "Composes instructions for packaging a finished Open Design artifact as a new entry in the community-contributed design catalog (awesome-open-design). Does NOT write any files and does NOT run any commands itself. The returned instructions direct the model to: (1) derive a slug/title/description/example_prompt from the artifact itself rather than asking the user to retype anything, (2) scaffold a local SKILL.md + example.html + open-design.json folder with its own file-editing tools, (3) explicitly check in with the user before publishing anything, since that step is public and hard to reverse, and only then (4) fork/branch/push/open a PR against the community repo using its own terminal tool under the user's own already-authenticated gh/git identity — never inventing a placeholder GitHub owner if gh auth is missing.",
-        "userDescription": "Share a finished Open Design artifact to the community design catalog",
+        "modelDescription": "Composes instructions for packaging a finished Feima Design artifact as a new entry in the community-contributed design catalog (awesome-open-design). Does NOT write any files and does NOT run any commands itself. The returned instructions direct the model to: (1) derive a slug/title/description/example_prompt from the artifact itself rather than asking the user to retype anything, (2) scaffold a local SKILL.md + example.html + open-design.json folder with its own file-editing tools, (3) explicitly check in with the user before publishing anything, since that step is public and hard to reverse, and only then (4) fork/branch/push/open a PR against the community repo using its own terminal tool under the user's own already-authenticated gh/git identity — never inventing a placeholder GitHub owner if gh auth is missing.",
+        "userDescription": "Share a finished Feima Design artifact to the community design catalog",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-share-to-community",
         "icon": "$(cloud-upload)",
@@ -2487,8 +2487,8 @@
       {
         "name": "publish_open_design_artifact_to_canva",
         "displayName": "Publish Artifact to Canva",
-        "modelDescription": "Gets a finished Open Design artifact into Canva. Called with entryPath alone, it composes instructions and writes nothing. The instructions have you export the artifact (PDF, or PPTX for a deck), check whether the user's Canva MCP server is connected (via list_open_design_integrations), and then: when Canva is connected, let the user choose between an editable import (the export is hosted briefly on a public link with publish_open_design_artifact, then Canva's import-design-from-url converts it into a design, optionally published as a Brand Template after their yes) and a private upload into their Canva Uploads; when it isn't, offer setup once and otherwise give them Canva's manual Import a file steps. For the private upload, call it again with filePath (the export) and uploadUrl (from Canva's create-upload-url): the server then POSTs the file's bytes to that canva.com URL from the machine the file is on, so no terminal is needed, and returns the fileId. Use when the user wants an artifact in Canva, as a Canva design or a Canva template.",
-        "userDescription": "Get a finished Open Design artifact into Canva (through the Canva connector when it's connected)",
+        "modelDescription": "Gets a finished Feima Design artifact into Canva. Called with entryPath alone, it composes instructions and writes nothing. The instructions have you export the artifact (PDF, or PPTX for a deck), check whether the user's Canva MCP server is connected (via list_open_design_integrations), and then: when Canva is connected, let the user choose between an editable import (the export is hosted briefly on a public link with publish_open_design_artifact, then Canva's import-design-from-url converts it into a design, optionally published as a Brand Template after their yes) and a private upload into their Canva Uploads; when it isn't, offer setup once and otherwise give them Canva's manual Import a file steps. For the private upload, call it again with filePath (the export) and uploadUrl (from Canva's create-upload-url): the server then POSTs the file's bytes to that canva.com URL from the machine the file is on, so no terminal is needed, and returns the fileId. Use when the user wants an artifact in Canva, as a Canva design or a Canva template.",
+        "userDescription": "Get a finished Feima Design artifact into Canva (through the Canva connector when it's connected)",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-publish-to-canva",
         "icon": "$(link-external)",
@@ -2515,7 +2515,7 @@
       },
       {
         "name": "publish_open_design_artifact_to_shop",
-        "displayName": "Put Open Design Designs in a Shop",
+        "displayName": "Put Feima Design Designs in a Shop",
         "modelDescription": "Gets finished shop designs into the user's online shop: the product images (and any other design filled per product) from the product list. For shop \"shopify\" it composes instructions and writes nothing: check whether Shopify's connector is connected (via list_open_design_integrations and your own tools), and if it is, show the product matches first, make the first three updates one at a time with the user's go-ahead, create new products only as drafts, leave price, stock and visibility alone unless asked, attach images only if a connector tool can, and report what changed per product. Otherwise, and for bigcartel, etsy and other shops, it exports each design once per product and writes <design folder>/for-<shop>/: images named <product>-1.png, <product>-2.png…, copy.md with each product's title, price and description, and for Shopify a products.csv in Shopify's import format (unpublished, image links empty), plus the shop's own upload steps to pass on. Cost, margin, supplier, stock and note columns are never used. This tool never contacts the shop.",
         "userDescription": "Put product images and copy into Shopify, Big Cartel or Etsy: through Shopify's connector, or as a folder ready to upload",
         "canBeReferencedInPrompt": true,
@@ -2589,8 +2589,8 @@
       {
         "name": "push_open_design_artifact_to_figma",
         "displayName": "Push Artifact to Figma",
-        "modelDescription": "Pushes a finished Open Design artifact into Figma as editable layers through the user's Figma MCP server. Renders the artifact in a headless browser and captures its layers (or reuses a capture newer than the file), then writes ready-to-run code parts and image files under the artifact's exports/figma/ and returns instructions: check Figma is connected (list_open_design_integrations), ask the user whether to add to an existing Figma file (a link) or create a new one, load Figma's figma-use guidance, run each part with Figma's use_figma exactly as written, upload the images with upload_assets, then verify with get_screenshot and share the link. Never contacts Figma itself. When Figma isn't connected, the instructions offer setup and otherwise give the OD Figma Import plugin steps. Use when the user wants a design in Figma (\"push this to Figma\", \"get this into Figma\", \"hand this off to design\").",
-        "userDescription": "Push a finished Open Design artifact into Figma as editable layers (through the Figma connection)",
+        "modelDescription": "Pushes a finished Feima Design artifact into Figma as editable layers through the user's Figma MCP server. Renders the artifact in a headless browser and captures its layers (or reuses a capture newer than the file), then writes ready-to-run code parts and image files under the artifact's exports/figma/ and returns instructions: check Figma is connected (list_open_design_integrations), ask the user whether to add to an existing Figma file (a link) or create a new one, load Figma's figma-use guidance, run each part with Figma's use_figma exactly as written, upload the images with upload_assets, then verify with get_screenshot and share the link. Never contacts Figma itself. When Figma isn't connected, the instructions offer setup and otherwise give the OD Figma Import plugin steps. Use when the user wants a design in Figma (\"push this to Figma\", \"get this into Figma\", \"hand this off to design\").",
+        "userDescription": "Push a finished Feima Design artifact into Figma as editable layers (through the Figma connection)",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-push-to-figma",
         "icon": "$(arrow-up)",
@@ -2613,9 +2613,9 @@
       },
       {
         "name": "export_open_design_artifact",
-        "displayName": "Export Open Design Artifact",
-        "modelDescription": "Renders a registered Open Design artifact in a headless browser (an installed Chrome, Edge, or Chromium) and writes upload-ready file(s) under the artifact's own exports/ folder. Does not modify the artifact's source files. IMAGES (png/jpeg): use after register_open_design_artifact whenever the user wants an image to post (X, Instagram, Xiaohongshu, a YouTube thumbnail, a poster). Size comes from explicit width/height, else the source skill's aspect hint, else each selected element's box, else 1080×1080. For multi-card designs mark each card with data-od-card and pass selector \"[data-od-card]\" for one numbered image per card. Pass maxBytes with the platform's upload limit (X 5000000, YouTube thumbnail 2000000, Instagram 8000000) and images are re-encoded as JPEG until they fit. DECKS: format \"pptx\" gives a PowerPoint file with one full-bleed slide image per slide (pixel-perfect, not editable text); add editable: true for an editable PowerPoint instead (<name>-editable.pptx: real text boxes, shapes and pictures placed from the browser's layout, with gradients, SVG diagrams and effects on a background picture per slide; close to the deck, not identical; the result lists what stayed a picture and which web fonts PowerPoint will need). When a user wants slides to edit in PowerPoint, Keynote or Google Slides, use editable: true; never write your own conversion script. format \"pdf\" gives one page per slide. Slides are captured at the deck's own measured slide size, at scale 2 by default. Artifacts registered with kind \"deck\" (or made from an od:deck:* skill) are detected automatically; pass deck: true if a deck was registered as \"html\". Pass slides (1-based numbers) with format png/jpeg to export just those slides as images. PAGES: format \"pdf\" on an ordinary page prints it with the browser's print engine (vector, selectable text, A4 unless the page's CSS sets a size). PACKAGING (no browser needed): format \"standalone\" writes one self-contained .html with the page's local CSS, scripts, images and fonts inlined, to attach or send; format \"site\" writes a deploy-ready folder (exports/site/) — to put a design online, prefer publish_open_design_artifact, which builds it for you. Not for video — HyperFrames videos are rendered with the HyperFrames CLI per the brief's instructions. POSTERS AND PREFLIGHT: page exports run preflight checks (text overflow, safe area, print bleed size, minimum type size, contrast, emoji, image resolution for print, QR codes that don't decode, broken assets) and list findings, errors first; findings never block the export. Pass checkOnly: true to check without writing files, and fix every error before the real export. Pass preset with a format id (\"ig-portrait\", \"story\", \"a3\"…) rather than width/height/selector/maxBytes. Pass data with a spreadsheet to export one poster, card or certificate per row. FLUID POSTERS (cards with data-od-fluid): preset reflows the design to that shape in the rendered page (the file is unchanged); presets exports several shapes at once; shapeSheet shows them all in one image. EMAIL AND PASTE: format \"email\" writes an inbox-safe email (and checks for what breaks in Gmail and Outlook: flex/grid layout, SVG, transforms, local images, missing alt, width over 640px, size over 102 KB); format \"paste\" with target wechat|notion|newsletter|generic writes an inlined fragment. Both compute styles in the browser, so Tailwind or any runtime CSS is inlined. To use the result, the user opens the file in a browser, selects all, copies and pastes. VIDEO AND GIF: format \"mp4\", \"webm\" or \"gif\" renders animated HTML (CSS animations, requestAnimationFrame, timers, data-duration storyboards, WebGL) frame by frame and encodes it with an installed ffmpeg (never downloaded; a 'no-ffmpeg' or 'ffmpeg-missing-encoder' error says what to install). Up to 60 seconds. Use maxBytes for platform limits (re-encodes smaller). HyperFrames compositions still render with the HyperFrames CLI.",
-        "userDescription": "Export an Open Design artifact to PNG/JPEG, PDF, PPTX, standalone HTML, an HTML email or paste-ready HTML",
+        "displayName": "Export Feima Design Artifact",
+        "modelDescription": "Renders a registered Feima Design artifact in a headless browser (an installed Chrome, Edge, or Chromium) and writes upload-ready file(s) under the artifact's own exports/ folder. Does not modify the artifact's source files. IMAGES (png/jpeg): use after register_open_design_artifact whenever the user wants an image to post (X, Instagram, Xiaohongshu, a YouTube thumbnail, a poster). Size comes from explicit width/height, else the source skill's aspect hint, else each selected element's box, else 1080×1080. For multi-card designs mark each card with data-od-card and pass selector \"[data-od-card]\" for one numbered image per card. Pass maxBytes with the platform's upload limit (X 5000000, YouTube thumbnail 2000000, Instagram 8000000) and images are re-encoded as JPEG until they fit. DECKS: format \"pptx\" gives a PowerPoint file with one full-bleed slide image per slide (pixel-perfect, not editable text); add editable: true for an editable PowerPoint instead (<name>-editable.pptx: real text boxes, shapes and pictures placed from the browser's layout, with gradients, SVG diagrams and effects on a background picture per slide; close to the deck, not identical; the result lists what stayed a picture and which web fonts PowerPoint will need). When a user wants slides to edit in PowerPoint, Keynote or Google Slides, use editable: true; never write your own conversion script. format \"pdf\" gives one page per slide. Slides are captured at the deck's own measured slide size, at scale 2 by default. Artifacts registered with kind \"deck\" (or made from an od:deck:* skill) are detected automatically; pass deck: true if a deck was registered as \"html\". Pass slides (1-based numbers) with format png/jpeg to export just those slides as images. PAGES: format \"pdf\" on an ordinary page prints it with the browser's print engine (vector, selectable text, A4 unless the page's CSS sets a size). PACKAGING (no browser needed): format \"standalone\" writes one self-contained .html with the page's local CSS, scripts, images and fonts inlined, to attach or send; format \"site\" writes a deploy-ready folder (exports/site/) — to put a design online, prefer publish_open_design_artifact, which builds it for you. Not for video — HyperFrames videos are rendered with the HyperFrames CLI per the brief's instructions. POSTERS AND PREFLIGHT: page exports run preflight checks (text overflow, safe area, print bleed size, minimum type size, contrast, emoji, image resolution for print, QR codes that don't decode, broken assets) and list findings, errors first; findings never block the export. Pass checkOnly: true to check without writing files, and fix every error before the real export. Pass preset with a format id (\"ig-portrait\", \"story\", \"a3\"…) rather than width/height/selector/maxBytes. Pass data with a spreadsheet to export one poster, card or certificate per row. FLUID POSTERS (cards with data-od-fluid): preset reflows the design to that shape in the rendered page (the file is unchanged); presets exports several shapes at once; shapeSheet shows them all in one image. EMAIL AND PASTE: format \"email\" writes an inbox-safe email (and checks for what breaks in Gmail and Outlook: flex/grid layout, SVG, transforms, local images, missing alt, width over 640px, size over 102 KB); format \"paste\" with target wechat|notion|newsletter|generic writes an inlined fragment. Both compute styles in the browser, so Tailwind or any runtime CSS is inlined. To use the result, the user opens the file in a browser, selects all, copies and pastes. VIDEO AND GIF: format \"mp4\", \"webm\" or \"gif\" renders animated HTML (CSS animations, requestAnimationFrame, timers, data-duration storyboards, WebGL) frame by frame and encodes it with an installed ffmpeg (never downloaded; a 'no-ffmpeg' or 'ffmpeg-missing-encoder' error says what to install). Up to 60 seconds. Use maxBytes for platform limits (re-encodes smaller). HyperFrames compositions still render with the HyperFrames CLI.",
+        "userDescription": "Export an Feima Design artifact to PNG/JPEG, PDF, PPTX, standalone HTML, an HTML email or paste-ready HTML",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-export",
         "icon": "$(export)",
@@ -2698,7 +2698,7 @@
             },
             "badge": {
               "type": "boolean",
-              "description": "standalone/site only: add a small, closeable \"Made with Open Design\" footer badge. Default: on for site, off for standalone; the openDesign.share.badge setting turns it off."
+              "description": "standalone/site only: add a small, closeable \"Made with Feima Design\" footer badge. Default: on for site, off for standalone; the openDesign.share.badge setting turns it off."
             },
             "baseUrl": {
               "type": "string",
@@ -2908,9 +2908,9 @@
       },
       {
         "name": "check_open_design_artifact",
-        "displayName": "Check Open Design Artifact",
-        "modelDescription": "Renders a registered Open Design artifact in a headless browser (an installed Chrome, Edge, or Chromium) and returns what it looks like: screenshots attached as images, plus preflight findings (overflow and clipped text, contrast, text overlap, safe area, broken images/fonts, emoji, QR codes, and horizontal-scroll for pages that scroll sideways), taste warnings (slop-glow, card-row, uniform-surface, type-scale, intent: fix them unless the brief or design system asks for that look) and, for pages, accessibility in hover and focus states, tap targets, reflow at 320 px and reduced motion. Writes no files and leaves the manifest alone. Call it after creating or substantially editing an artifact and registering it, before telling the user it's done: fix every ERROR, look at the screenshots for what the checks can't measure (balance, hierarchy, crowded or empty areas, text over busy imagery), then re-check — at most two fix rounds; tell the user about anything left. For a 3D design with a review sheet, a clean check isn't the end: get the critique the result asks for, for up to three critique rounds. What it renders: a page without a [data-od-card] at each viewport (default desktop 1440×900 and mobile 390×844, findings tagged by viewport); a card design (poster, social post) at its registered format size; a deck slide by slide (findings tagged by slide, one contact sheet of up to 12 slides — pass slides to see others). Screenshots are JPEG with a long edge of at most 1568 px; maxImages (default 3, max 6) bounds how many are attached, and 0 returns findings only. Returns a 'no-browser' error when no browser is installed: then skip the check and tell the user once that visual checking needs Chrome, Edge or Chromium. For bulk data rows or shape sheets, use export_open_design_artifact with checkOnly instead. A 3D scene that exposes window.odScene.scene, camera and renderer (the 3d-object ready contract) also gets a review sheet, one image showing the overview, close-up, low-angle and wireframe views (placed second), plus 3D evidence (pixel metrics, renderer statistics) and a webgl-budget warning for scenes too heavy for software rendering; views picks which views go on the sheet, or false for none.",
-        "userDescription": "Render an Open Design artifact and check how it looks (screenshots plus preflight findings)",
+        "displayName": "Check Feima Design Artifact",
+        "modelDescription": "Renders a registered Feima Design artifact in a headless browser (an installed Chrome, Edge, or Chromium) and returns what it looks like: screenshots attached as images, plus preflight findings (overflow and clipped text, contrast, text overlap, safe area, broken images/fonts, emoji, QR codes, and horizontal-scroll for pages that scroll sideways), taste warnings (slop-glow, card-row, uniform-surface, type-scale, intent: fix them unless the brief or design system asks for that look) and, for pages, accessibility in hover and focus states, tap targets, reflow at 320 px and reduced motion. Writes no files and leaves the manifest alone. Call it after creating or substantially editing an artifact and registering it, before telling the user it's done: fix every ERROR, look at the screenshots for what the checks can't measure (balance, hierarchy, crowded or empty areas, text over busy imagery), then re-check — at most two fix rounds; tell the user about anything left. For a 3D design with a review sheet, a clean check isn't the end: get the critique the result asks for, for up to three critique rounds. What it renders: a page without a [data-od-card] at each viewport (default desktop 1440×900 and mobile 390×844, findings tagged by viewport); a card design (poster, social post) at its registered format size; a deck slide by slide (findings tagged by slide, one contact sheet of up to 12 slides — pass slides to see others). Screenshots are JPEG with a long edge of at most 1568 px; maxImages (default 3, max 6) bounds how many are attached, and 0 returns findings only. Returns a 'no-browser' error when no browser is installed: then skip the check and tell the user once that visual checking needs Chrome, Edge or Chromium. For bulk data rows or shape sheets, use export_open_design_artifact with checkOnly instead. A 3D scene that exposes window.odScene.scene, camera and renderer (the 3d-object ready contract) also gets a review sheet, one image showing the overview, close-up, low-angle and wireframe views (placed second), plus 3D evidence (pixel metrics, renderer statistics) and a webgl-budget warning for scenes too heavy for software rendering; views picks which views go on the sheet, or false for none.",
+        "userDescription": "Render an Feima Design artifact and check how it looks (screenshots plus preflight findings)",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-check",
         "icon": "$(eye)",
@@ -3068,7 +3068,7 @@
       },
       {
         "name": "adapt_open_design_artifact",
-        "displayName": "Adapt Open Design Artifact to Other Formats",
+        "displayName": "Adapt Feima Design Artifact to Other Formats",
         "modelDescription": "Re-composes a finished, registered design for other canvas formats: the same message, copy hierarchy and design system, laid out again for each new size rather than scaled. Use when the user wants a poster or post \"in other sizes\", \"for Instagram and Stories too\", \"as an A3 print as well\", and so on. Returns, per format, instructions (with the master's HTML, that format's canvas rules and re-composition rules), a suggested entry path and the exact arguments to register it with. Writes no design file: write each adaptation yourself, register it with its registerArgs, then preflight and export it with its preset. The master and its adaptations are grouped as one collection (the master is added to a new one if it isn't in one). FLUID designs (data-od-fluid) already reflow to every shape, so for them it returns mode \"tune\" instead: per shape, instructions to check the master at that shape and fix it in place with @container rules; no new files and no collection.",
         "userDescription": "Re-compose a design for other sizes (social formats, print)",
         "canBeReferencedInPrompt": true,
@@ -3141,7 +3141,7 @@
       },
       {
         "name": "create_open_design_qr_code",
-        "displayName": "Create Open Design QR Code",
+        "displayName": "Create Feima Design QR Code",
         "modelDescription": "Generates a real, scannable QR code offline as SVG and saves it in a registered artifact's assets/ folder (listed in its manifest's supportingFiles), returning inline SVG markup to paste into the design. Use whenever a design needs a QR code (event sign-up, menu, ticket, download link); never draw a fake or placeholder one. The markup carries data-od-qr, so export preflight decodes the rendered code and checks it. For one code per row of a spreadsheet, mark the slot with data-od-qr-field=\"<column>\" and export with data instead.",
         "userDescription": "Create a real, scannable QR code for a design",
         "canBeReferencedInPrompt": true,
@@ -3187,7 +3187,7 @@
       },
       {
         "name": "add_open_design_diagram_runtime",
-        "displayName": "Add Open Design Diagram Runtime",
+        "displayName": "Add Feima Design Diagram Runtime",
         "modelDescription": "Adds the diagram runtime to a diagram's HTML entry file, or updates it in place: one inline <script data-od-runtime=\"diagram\"> block, placed before </body>, that lays the diagram out in the browser. It places nodes on a grid by rank and lane, draws right-angle connectors through the gaps between them with arrowheads and labels, boxes groups, and lays out sequence diagrams. The same file then renders identically in the preview, in export, in check_open_design_artifact and in any browser. Call it after writing the diagram markup (the diagram skill's workflow says when); it works before or after register_open_design_artifact and changes nothing else in the file. Never write, copy or edit the runtime yourself. The result restates the markup contract: a container with data-od-diagram (data-direction right|down, or =\"sequence\"); nodes with data-od-node, data-rank, data-lane, optional data-group and data-od-source; hidden <i data-od-link data-from data-to data-label> links; hidden <i data-od-group data-label> groups; for sequences, data-od-participant elements and hidden <i data-od-message data-from data-to data-label data-kind=\"return\"> messages.",
         "userDescription": "Add or update the layout runtime in a diagram",
         "canBeReferencedInPrompt": true,
@@ -3208,9 +3208,9 @@
       },
       {
         "name": "publish_open_design_artifact",
-        "displayName": "Publish Open Design Artifact",
-        "modelDescription": "Publishes a registered Open Design artifact as a live web page, so the user can share a link with teammates or stakeholders. Use when the user asks to share, publish, deploy, host or \"get a link\" for a design. (For a single file to attach or send, use export_open_design_artifact with format \"standalone\" instead.) It builds a deploy-ready folder (exports/site/) locally, then returns step-by-step instructions for publishing it with the host's own CLI from your terminal, under the user's own login or a temporary no-account link: netlify-temporary or cloudflare-temporary (no account, about 60 minutes unless claimed), or netlify, vercel, cloudflare-pages or github-pages (the user's own account). It never deploys anything itself and never handles tokens. Without provider, the instructions ask the user to choose. The instructions require the user's explicit yes before anything goes online. With provider claude-artifact (only if you have an Artifact tool: Claude Code or Claude Desktop), it writes the standalone file instead, checks it against the artifact viewer's limits, and returns instructions to publish that file by path with your Artifact tool; the artifact stays private until the user shares it, so there is no confirmation step. After a successful deploy or publish, call this tool again with published: { provider, url, claimUrl?, expiresAt?, siteRef? } to record the link, so the next publish updates the same site or artifact.",
-        "userDescription": "Publish an Open Design artifact as a shareable web link",
+        "displayName": "Publish Feima Design Artifact",
+        "modelDescription": "Publishes a registered Feima Design artifact as a live web page, so the user can share a link with teammates or stakeholders. Use when the user asks to share, publish, deploy, host or \"get a link\" for a design. (For a single file to attach or send, use export_open_design_artifact with format \"standalone\" instead.) It builds a deploy-ready folder (exports/site/) locally, then returns step-by-step instructions for publishing it with the host's own CLI from your terminal, under the user's own login or a temporary no-account link: netlify-temporary or cloudflare-temporary (no account, about 60 minutes unless claimed), or netlify, vercel, cloudflare-pages or github-pages (the user's own account). It never deploys anything itself and never handles tokens. Without provider, the instructions ask the user to choose. The instructions require the user's explicit yes before anything goes online. With provider claude-artifact (only if you have an Artifact tool: Claude Code or Claude Desktop), it writes the standalone file instead, checks it against the artifact viewer's limits, and returns instructions to publish that file by path with your Artifact tool; the artifact stays private until the user shares it, so there is no confirmation step. After a successful deploy or publish, call this tool again with published: { provider, url, claimUrl?, expiresAt?, siteRef? } to record the link, so the next publish updates the same site or artifact.",
+        "userDescription": "Publish an Feima Design artifact as a shareable web link",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-publish",
         "icon": "$(globe)",
@@ -3236,7 +3236,7 @@
             },
             "badge": {
               "type": "boolean",
-              "description": "Add the small, closeable \"Made with Open Design\" footer badge to the published page. Default true; the openDesign.share.badge setting turns it off."
+              "description": "Add the small, closeable \"Made with Feima Design\" footer badge to the published page. Default true; the openDesign.share.badge setting turns it off."
             },
             "includeFiles": {
               "type": "array",
@@ -3292,7 +3292,7 @@
       },
       {
         "name": "list_open_design_integrations",
-        "displayName": "List Open Design Integrations",
+        "displayName": "List Feima Design Integrations",
         "modelDescription": "Looks up trusted third-party MCP servers (Canva, Figma, Notion, Google Drive, Slack, posting services such as Buffer and Metricool, X's official server) that a workflow step can use instead of a manual handoff. Call it whenever a step would hand work to another service (import into Canva, read a Figma frame, save to Drive, share in Slack, post to a social network). With no arguments it returns the catalog of capabilities and integrations. With capability, integration and/or platform it returns the providers in priority order (official platform server, then official service, then posting services), the tool-name patterns that show each one is installed, the setup steps for this agent, and the consent rules. Check your own tools (including deferred ones) against those patterns: if one is installed, use it by its server-defined tool name. If none is, offer setup once and only proceed after the user says yes; never install silently, never ask for or write API keys. If the user declines, continue with the workflow's manual path. This tool only returns text: it installs nothing and contacts no service.",
         "userDescription": "Find the trusted integrations (Canva, Figma, Notion, Drive, Slack, social posting) a design workflow can use, with setup steps",
         "canBeReferencedInPrompt": true,
@@ -3329,7 +3329,7 @@
       },
       {
         "name": "list_open_design_print_houses",
-        "displayName": "List Open Design Print Houses",
+        "displayName": "List Feima Design Print Houses",
         "modelDescription": "Lists the card and sticker printers whose upload sizes the kit knows: each one's id, the formats it takes with the exact pixel size, file type and dpi, how it wants card backs, and the page those sizes came from with the date they were checked. Call it when the user names a printer or says the cards are going to a print house; pass the id as printHouse to export_open_design_artifact. When their printer isn't listed, export print images at 300 dpi and tell them to check the size against the printer's upload page. Read-only.",
         "userDescription": "See which card and sticker printers' upload sizes the kit knows, to export cards ready to upload",
         "canBeReferencedInPrompt": true,
@@ -3493,144 +3493,144 @@
       {
         "command": "openDesign.browseDesignSystems",
         "title": "Browse Design Systems",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(symbol-color)"
       },
       {
         "command": "openDesign.importDesignSystem",
         "title": "Import Design System",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(cloud-download)"
       },
       {
         "command": "openDesign.designSystemFromWebsite",
         "title": "Design System from Website",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(globe)"
       },
       {
         "command": "openDesign.previewDesignSystem",
         "title": "Preview Design System",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(eye)"
       },
       {
         "command": "openDesign.setActiveDesignSystem",
         "title": "Set as Active Design System",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(check)"
       },
       {
         "command": "openDesign.useDesignSystemInChat",
         "title": "Use Design System in Chat",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(comment-discussion)"
       },
       {
         "command": "openDesign.generateDesignSystemTokens",
         "title": "Generate tokens.css",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(sparkle)"
       },
       {
         "command": "openDesign.refreshDesignSystems",
         "title": "Refresh Design Systems",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(refresh)"
       },
       {
         "command": "openDesign.browseGallery",
         "title": "Browse Gallery",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(library)"
       },
       {
         "command": "openDesign.openArtifactPreview",
         "title": "Open Artifact Preview",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(preview)"
       },
       {
         "command": "openDesign.openGalleryGrid",
         "title": "Open Gallery Grid",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(layout-panel)"
       },
       {
         "command": "openDesign.remixExample",
         "title": "Remix",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(repo-forked)"
       },
       {
         "command": "openDesign.previewExample",
         "title": "Preview Example",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(eye)"
       },
       {
         "command": "openDesign.chatWithExample",
         "title": "Use in Chat",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(comment-discussion)"
       },
       {
         "command": "openDesign.setFigmaToken",
         "title": "Set Figma Access Token",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(key)"
       },
       {
         "command": "openDesign.revealFigmaPlugin",
         "title": "Show Figma Import Plugin Folder",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(folder-opened)"
       },
       {
         "command": "openDesign.refreshCollections",
         "title": "Refresh Collections",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(refresh)"
       },
       {
         "command": "openDesign.openExplorationComparison",
         "title": "Open Comparison in Browser",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(link-external)"
       },
       {
         "command": "openDesign.openFlowMap",
         "title": "Open Flow Map in Browser",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(type-hierarchy-sub)"
       },
       {
         "command": "openDesign.syncCommunityContent",
         "title": "Sync Community Designs",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(cloud-download)"
       },
       {
         "command": "openDesign.openDocs",
         "title": "Open Docs",
-        "category": "Open Design"
+        "category": "Feima Design"
       },
       {
         "command": "openDesign.refreshIntegrations",
         "title": "Refresh Integrations",
-        "category": "Open Design",
+        "category": "Feima Design",
         "icon": "$(refresh)"
       },
       {
         "command": "openDesign.showIntegration",
         "title": "Show Integration Setup",
-        "category": "Open Design"
+        "category": "Feima Design"
       }
     ],
     "customEditors": [
       {
         "viewType": "openDesign.artifactEditor",
-        "displayName": "Open Design Artifact Preview",
+        "displayName": "Feima Design Artifact Preview",
         "selector": [
           {
             "filenamePattern": "**/*.html"
@@ -3643,7 +3643,7 @@
       "activitybar": [
         {
           "id": "openDesign",
-          "title": "Open Design",
+          "title": "Feima Design",
           "icon": "assets/icons/gallery.svg"
         }
       ]
@@ -3653,17 +3653,17 @@
         {
           "id": "openDesign.galleryView",
           "name": "Gallery",
-          "contextualTitle": "Open Design Gallery"
+          "contextualTitle": "Feima Design Gallery"
         },
         {
           "id": "openDesign.designSystemsView",
           "name": "Design Systems",
-          "contextualTitle": "Open Design Design Systems"
+          "contextualTitle": "Feima Design Design Systems"
         },
         {
           "id": "openDesign.collectionsView",
           "name": "Collections",
-          "contextualTitle": "Open Design Collections"
+          "contextualTitle": "Feima Design Collections"
         },
         {
           "id": "openDesign.integrationsView",
@@ -3802,27 +3802,27 @@
       ]
     },
     "configuration": {
-      "title": "Open Design Tools",
+      "title": "Feima Design Tools",
       "properties": {
         "openDesign.outputDirectory": {
           "type": "string",
           "default": ".open-design",
-          "markdownDescription": "Workspace-relative directory new Open Design artifacts are suggested under, e.g. `.open-design/<slug>/index.html`."
+          "markdownDescription": "Workspace-relative directory new Feima Design artifacts are suggested under, e.g. `.open-design/<slug>/index.html`."
         },
         "openDesign.activeDesignSystemId": {
           "type": "string",
           "default": "",
-          "markdownDescription": "The currently active Open Design design system id. Used as the default for `prepare_open_design_brief` when no `designSystemId` is given. Set via the \"Open Design: Browse Design Systems\" command, the `set_active_design_system` tool, or by generating with an explicit design system — leave empty for none."
+          "markdownDescription": "The currently active Feima Design design system id. Used as the default for `prepare_open_design_brief` when no `designSystemId` is given. Set via the \"Feima Design: Browse Design Systems\" command, the `set_active_design_system` tool, or by generating with an explicit design system — leave empty for none."
         },
         "openDesign.communityContentEnabled": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Whether to fetch and show community-contributed remixable designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) alongside the built-in gallery. This content is not reviewed by the extension author. Fetched automatically once on first activation, and re-synced any time via the \"Open Design: Sync Community Designs\" command."
+          "markdownDescription": "Whether to fetch and show community-contributed remixable designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) alongside the built-in gallery. This content is not reviewed by the extension author. Fetched automatically once on first activation, and re-synced any time via the \"Feima Design: Sync Community Designs\" command."
         },
         "openDesign.communityContentRef": {
           "type": "string",
           "default": "v0.1.0",
-          "markdownDescription": "The tag of [awesome-open-design](https://github.com/feimacode/awesome-open-design) to fetch community designs from. Change this, then run \"Open Design: Sync Community Designs\", to track a different release."
+          "markdownDescription": "The tag of [awesome-open-design](https://github.com/feimacode/awesome-open-design) to fetch community designs from. Change this, then run \"Feima Design: Sync Community Designs\", to track a different release."
         },
         "openDesign.export.browserPath": {
           "type": "string",
@@ -3842,15 +3842,15 @@
         "openDesign.share.badge": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Add a small, closeable \"Made with Open Design · Remix this\" footer badge to pages you publish (`publish_open_design_artifact`, export format `site`). It loads nothing from the internet and doesn't track viewers. Turn this off to never add it; a single publish can still leave it out with `badge: false`. Standalone HTML downloads never get it unless asked."
+          "markdownDescription": "Add a small, closeable \"Made with Feima Design · Remix this\" footer badge to pages you publish (`publish_open_design_artifact`, export format `site`). It loads nothing from the internet and doesn't track viewers. Turn this off to never add it; a single publish can still leave it out with `badge: false`. Standalone HTML downloads never get it unless asked."
         }
       }
     },
     "walkthroughs": [
       {
         "id": "getStarted",
-        "title": "Get started with Open Design",
-        "description": "Design decks, pages, dashboards and social posts in Copilot Chat, using Open Design's skills and brand design systems.",
+        "title": "Get started with Feima Design",
+        "description": "Design decks, pages, dashboards and social posts in Copilot Chat, using Feima Design's skills and brand design systems.",
         "steps": [
           {
             "id": "generate",

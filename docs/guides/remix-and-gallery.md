@@ -12,10 +12,10 @@ The agent finds remixable entries with [`list_open_design_skills`](../reference/
 
 ## The online gallery
 
-The [Open Design gallery](https://feimacode.github.io/open-design-agent-kit/) shows every example and design system as a web page, with no install. Search or filter by tag (a link can carry the filter, such as `examples/#tag=poster`), open one full size, and download its files. Each page hands the next step to your agent:
+The [Feima Design gallery](https://feimacode.github.io/open-design-agent-kit/) shows every example and design system as a web page, with no install. Search or filter by tag (a link can carry the filter, such as `examples/#tag=poster`), open one full size, and download its files. Each page hands the next step to your agent:
 
-- **An example** gives the remix prompt ("Remix the Open Design example …") and the brief it was made from. Paste it into any agent with Open Design.
-- **A design system** gives a prompt to use it with Open Design, and one to add it to Claude Design, with **Open in Claude** to start that chat. See [Use one in Claude Design](design-systems.md#use-one-in-claude-design). Systems you made yourself aren't in the online gallery; the agent exports one for Claude Design with `export_open_design_design_system`.
+- **An example** gives the remix prompt ("Remix the Feima Design example …") and the brief it was made from. Paste it into any agent with Feima Design.
+- **A design system** gives a prompt to use it with Feima Design, and one to add it to Claude Design, with **Open in Claude** to start that chat. See [Use one in Claude Design](design-systems.md#use-one-in-claude-design). Systems you made yourself aren't in the online gallery; the agent exports one for Claude Design with `export_open_design_design_system`.
 
 Agents can read the same list as data from `gallery.json` at the site root. How the site is built: [gallery/README.md](../../gallery/README.md).
 
@@ -29,9 +29,9 @@ Three ways into the same examples:
 
 | Where | How | Clicking an example… |
 |---|---|---|
-| **Open Design: Open Gallery Grid** | **New design** tiles for starting from a kind of thing (wireframe, poster, diagram…), then a searchable card grid with live thumbnails and category filters | a tile prefills `/open-design-new` in chat; a card's Remix remixes it |
-| **Gallery view** (Open Design activity-bar icon) | Tree grouped by category | prefills Copilot Chat with the example's brief (not sent). Inline icons preview or remix directly |
-| **Open Design: Browse Gallery** | Keyboard quick-pick | remixes it |
+| **Feima Design: Open Gallery Grid** | **New design** tiles for starting from a kind of thing (wireframe, poster, diagram…), then a searchable card grid with live thumbnails and category filters | a tile prefills `/open-design-new` in chat; a card's Remix remixes it |
+| **Gallery view** (Feima Design activity-bar icon) | Tree grouped by category | prefills Copilot Chat with the example's brief (not sent). Inline icons preview or remix directly |
+| **Feima Design: Browse Gallery** | Keyboard quick-pick | remixes it |
 
 ## Community designs (VS Code)
 

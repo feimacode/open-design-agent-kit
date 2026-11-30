@@ -176,7 +176,7 @@ export function composeCanvaExportInstructions(input: ComposeCanvaExportInstruct
     : 'If they would rather not connect it, ask them to download the design from Canva themselves (Share → Download: PPTX, and PNG for up to 4 pages) into the workspace, and pass the files by `path` as a `template` and `screenshot` sources.';
   return `# Read a Canva design's design system
 
-You passed a Canva link to \`extract_open_design_design_system\`. Open Design doesn't contact Canva, and Canva's connector can't read a Brand Kit's colours, fonts or logos. So the design is read from its exports: export it with the Canva connector, then call the tool again with the export links as sources. The server downloads them only from Canva's export host.
+You passed a Canva link to \`extract_open_design_design_system\`. Feima Design doesn't contact Canva, and Canva's connector can't read a Brand Kit's colours, fonts or logos. So the design is read from its exports: export it with the Canva connector, then call the tool again with the export links as sources. The server downloads them only from Canva's export host.
 
 ## Step 1 — check the Canva connector
 

@@ -5,7 +5,7 @@
 // Kept short because hosts truncate instructions; a unit test checks the size
 // and that every tool named here exists.
 
-export const GATEWAY_INSTRUCTIONS = `Open Design makes posters, flyers, social posts, slide decks, landing pages and other designs, with a library of design systems (saved styles: colours, fonts, spacing), checks and exports.
+export const GATEWAY_INSTRUCTIONS = `Feima Design makes posters, flyers, social posts, slide decks, landing pages and other designs, with a library of design systems (saved styles: colours, fonts, spacing), checks and exports.
 
 Projects: call start_open_design_project once at the start (a short title is enough) and pass its "project" handle on every later call in this conversation. If a call says the project is unknown or expired, start a new one. Anonymous projects are deleted after 7 days without use; signed-in users keep theirs (list_open_design_projects).
 
@@ -21,4 +21,4 @@ Flow for a new design:
 
 A design system from a website: the server can't open sites. extract_open_design_design_system's reply to a url gives a script to run on the page in your browser tool; pass its result back as a measured source. Never estimate a value nobody measured: leave it on its default and tell the user which ones.
 
-Talk to the user in plain words: say "your design", "your style", "save as PDF"; never show tool names, ids or file names unless they used them. Files live on the Open Design server, not on the user's computer, so give links, not paths. End a finished step with one line on what they can do next.`;
+Talk to the user in plain words: say "your design", "your style", "save as PDF"; never show tool names, ids or file names unless they used them. Files live on the Feima Design server, not on the user's computer, so give links, not paths. End a finished step with one line on what they can do next.`;

@@ -1,10 +1,10 @@
 # Generate a design
 
-Ask for a design in plain words; your agent picks a recipe from Open Design's catalog, writes the files and registers them as an **artifact**.
+Ask for a design in plain words; your agent picks a recipe from Feima Design's catalog, writes the files and registers them as an **artifact**.
 
 ## Before you start
 
-Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [Claude Code](../getting-started/claude-code.md) or [Codex](../getting-started/codex.md).
+Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [Claude Code](../getting-started/claude-code.md) or [Codex](../getting-started/codex.md).
 
 ## Steps
 
@@ -54,7 +54,7 @@ Whatever the agent decides without asking (a dark theme, one sign-up button) it 
 
 ## Why designs vary
 
-Ask for five designs in a week and, left alone, they come out alike. Each time a design is registered, Open Design writes a line to `.open-design/history.json`: its title, recipe, design system, collection, date and a small **look signature** read from the HTML (accent colour, display and body fonts, light or dark, and the hero layout: centred, split, full-bleed image or none). It keeps the latest 50 and stores no HTML and no brief text.
+Ask for five designs in a week and, left alone, they come out alike. Each time a design is registered, Feima Design writes a line to `.open-design/history.json`: its title, recipe, design system, collection, date and a small **look signature** read from the HTML (accent colour, display and body fonts, light or dark, and the hero layout: centred, split, full-bleed image or none). It keeps the latest 50 and stores no HTML and no brief text.
 
 The next brief lists up to five recent designs and asks for one that is recognisably different in at least two of theme, hero layout, display font and accent, unless you asked for the same look or the design system decides it (its tokens always win). Screens of the same [collection](#collections) are listed as ones to keep consistent with instead, and exploration sketches are left out.
 
@@ -90,7 +90,7 @@ The agent generates each screen as its own artifact with a shared `collectionId`
 
 For screens that link to each other, the agent plans the flow first (screens, links and a shared navigation) and the screens link with real links, so you can click through them, check the whole flow at once and export it as one clickable prototype. See [App screens and flows](app-screens.md#linked-flows).
 
-> **In VS Code:** the **Collections** view (Open Design activity-bar icon) lists each collection's screens and its flow map, and the preview gets previous and next buttons.
+> **In VS Code:** the **Collections** view (Feima Design activity-bar icon) lists each collection's screens and its flow map, and the preview gets previous and next buttons.
 
 ## What you get
 
@@ -103,7 +103,7 @@ Plain files: diff, review and commit them. See [Artifact manifest](../reference/
 
 ## Troubleshooting
 
-- [The agent doesn't use Open Design](../troubleshooting.md#the-agent-doesnt-use-open-design)
+- [The agent doesn't use Feima Design](../troubleshooting.md#the-agent-doesnt-use-feima-design)
 - [Unknown skillId](../troubleshooting.md#unknown-skillid)
 
 ## Related

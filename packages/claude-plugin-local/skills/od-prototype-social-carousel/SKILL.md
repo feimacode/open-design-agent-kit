@@ -1,13 +1,13 @@
 ---
 name: "od-prototype-social-carousel"
-description: social-carousel (Open Design) — use only when the user explicitly runs this skill
+description: social-carousel (Feima Design) — use only when the user explicitly runs this skill
 disable-model-invocation: true
 argument-hint: a brief describing what to build (optional — defaults to a starting example)
 ---
 
 <!-- generated:curated-entry -->
 
-Use the Open Design skill `od:prototype:social-carousel` (social-carousel).
+Use the Feima Design skill `od:prototype:social-carousel` (social-carousel).
 
 Brief: "$ARGUMENTS", or if empty: "Design a 3-card cinematic social carousel — ‘onwards.’, ‘to the next one.’, ‘looking ahead.’. 1080×1080 squares, drop-into-Instagram ready."
 

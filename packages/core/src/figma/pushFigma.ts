@@ -130,7 +130,7 @@ export function composeFigmaPushInstructions(input: ComposeFigmaPushInstructions
   );
 
   out.push(
-    `\n\n## Step 4 — build the layers\n\nFor each file below, in this order, read it and call Figma's \`use_figma\` with the chosen \`fileKey\`, a short \`description\` ("Open Design push, part N of ${partFiles.length}") and \`code\` set to the file's contents **exactly as written**. Never edit, shorten or reformat the code: each part finds the layers the previous parts made by name. If a call fails, show the user the error and stop; don't write replacement code.\n\n${buildParts.map((p, i) => `${i + 1}. \`${p}\``).join('\n')}\n${buildParts.length + 1}. \`${cleanupPart}\` (clean-up: removes the build markers from layer names and returns \`containerId\` and \`imageNodes\`)\n\nEach build part returns \`failedFonts\`: fonts Figma doesn't have, which fell back to Inter. Mention them to the user.`,
+    `\n\n## Step 4 — build the layers\n\nFor each file below, in this order, read it and call Figma's \`use_figma\` with the chosen \`fileKey\`, a short \`description\` ("Feima Design push, part N of ${partFiles.length}") and \`code\` set to the file's contents **exactly as written**. Never edit, shorten or reformat the code: each part finds the layers the previous parts made by name. If a call fails, show the user the error and stop; don't write replacement code.\n\n${buildParts.map((p, i) => `${i + 1}. \`${p}\``).join('\n')}\n${buildParts.length + 1}. \`${cleanupPart}\` (clean-up: removes the build markers from layer names and returns \`containerId\` and \`imageNodes\`)\n\nEach build part returns \`failedFonts\`: fonts Figma doesn't have, which fell back to Inter. Mention them to the user.`,
   );
 
   out.push(
@@ -144,7 +144,7 @@ export function composeFigmaPushInstructions(input: ComposeFigmaPushInstructions
   );
 
   out.push(
-    `\n\n## Manual route (Figma not connected)\n\nThe capture is saved at \`${input.sidecar}\`. Tell the user:\n1. One-time setup: install the "OD Figma Import" plugin in Figma desktop (Plugins → Development → Import plugin from manifest…). In VS Code, the command **Open Design: Show Figma Import Plugin Folder** reveals its \`manifest.json\`.\n2. In Figma, run **OD Figma Import** and paste the contents of \`${input.sidecar}\`.`,
+    `\n\n## Manual route (Figma not connected)\n\nThe capture is saved at \`${input.sidecar}\`. Tell the user:\n1. One-time setup: install the "OD Figma Import" plugin in Figma desktop (Plugins → Development → Import plugin from manifest…). In VS Code, the command **Feima Design: Show Figma Import Plugin Folder** reveals its \`manifest.json\`.\n2. In Figma, run **OD Figma Import** and paste the contents of \`${input.sidecar}\`.`,
   );
   return out.join('');
 }

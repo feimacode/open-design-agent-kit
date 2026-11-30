@@ -1,6 +1,6 @@
 # Claude Code
 
-In Claude Code, Open Design comes as **skills** (they tell Claude when and how to design) plus the **MCP server** (the tools). You can install both as a plugin, or write them into your project with one command.
+In Claude Code, Feima Design comes as **skills** (they tell Claude when and how to design) plus the **MCP server** (the tools). You can install both as a plugin, or write them into your project with one command.
 
 ## Before you start
 
@@ -23,7 +23,7 @@ This installs:
 
 - the `open-design` overview skill, which triggers on design requests;
 - workflow skills that also trigger on their own kind of request: social posts, posters, campaigns, exploring several directions, decks from a document, Markdown docs as pages, sharing a link, and integrations (see [Prompts and commands](../reference/prompts-and-commands.md#claude-code));
-- `/open-design:open-design-new`, to see what Open Design can make and start one;
+- `/open-design:open-design-new`, to see what Feima Design can make and start one;
 - one explicit-only skill per [curated entry](../reference/prompts-and-commands.md#curated-entries), named `/open-design:od-<mode>-<id>`;
 - the MCP server, registered automatically.
 
@@ -63,7 +63,7 @@ You get the [tools](../reference/tools.md) without the skills. Claude can still 
 
 Claude loads the `open-design` skill, browses the catalog, prepares a brief, writes the HTML with its own tools and registers it under `.open-design/<name>/`.
 
-Not sure what to ask for? Run `/open-design:open-design-new` (or `/open-design-new` after `init`) to see what Open Design can make: wireframes, slides, posters, diagrams and more. Claude then opens the design in a [browser preview](../guides/browser-preview.md) that reloads as it changes. Click **Comment** there to point at elements and say what should change, then **Send to agent** and paste into Claude Code. The preview's **Checks** panel shows the screenshots Claude checked its work with, before and after.
+Not sure what to ask for? Run `/open-design:open-design-new` (or `/open-design-new` after `init`) to see what Feima Design can make: wireframes, slides, posters, diagrams and more. Claude then opens the design in a [browser preview](../guides/browser-preview.md) that reloads as it changes. Click **Comment** there to point at elements and say what should change, then **Send to agent** and paste into Claude Code. The preview's **Checks** panel shows the screenshots Claude checked its work with, before and after.
 
 When a design is ready, Claude ends with a **Files** list: the design's HTML file and every export, each a link you can click. Signed in to claude.ai (Pro, Max, Team or Enterprise), Claude also offers once to put the design on claude.ai as a private **Claude artifact** you can open from any device. Say yes and it publishes one, then updates the same artifact after each round of your feedback, so an open tab shows the latest version. Only you can see it; to show someone, share it from claude.ai. See [Share and publish](../guides/share-and-publish.md#a-claude-artifact).
 

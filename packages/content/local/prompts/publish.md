@@ -1,12 +1,12 @@
 ---
 name: open-design-publish
-description: Share an Open Design artifact as a live link (a temporary no-account link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages), or as one self-contained HTML file
+description: Share an Feima Design artifact as a live link (a temporary no-account link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages), or as one self-contained HTML file
 argument_hint: which design to share, and optionally where (e.g. "the pitch deck, temporary link")
 placeholder: Which design should we share, and how?
-model_trigger: use whenever the user wants to share, publish, deploy or host an Open Design artifact, or get a link to send to teammates or stakeholders; also when they want a single HTML file to attach or send
+model_trigger: use whenever the user wants to share, publish, deploy or host an Feima Design artifact, or get a link to send to teammates or stakeholders; also when they want a single HTML file to attach or send
 ---
 
-Share an Open Design artifact with people who don't have this project open.
+Share an Feima Design artifact with people who don't have this project open.
 
 Request: {{brief}}
 
@@ -39,7 +39,7 @@ Without a provider, the tool returns the choices: show them to the user and call
 For `claude-artifact`, they name one file: publish it by its path with your Artifact tool, without reading it into the conversation, and mention what they say won't load in the artifact. There's no confirmation step, since the artifact stays private until the user shares it. For the other providers:
 <!-- /claude-only -->
 
-They check the host's CLI, then **stop for the user's explicit yes** before anything goes online. That stop is mandatory: say what goes out, who can see it, how long it lasts, and that the small "Made with Open Design" footer badge is included unless they ask for `badge: false`. Deploy only the bundle folder the tool names.
+They check the host's CLI, then **stop for the user's explicit yes** before anything goes online. That stop is mandatory: say what goes out, who can see it, how long it lasts, and that the small "Made with Feima Design" footer badge is included unless they ask for `badge: false`. Deploy only the bundle folder the tool names.
 
 ## 5. Finish
 

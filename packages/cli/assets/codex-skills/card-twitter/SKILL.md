@@ -1,11 +1,11 @@
 ---
 name: card-twitter
-description: Twitter Share Card (Open Design) — use only when explicitly invoked, not for general design requests
+description: Twitter Share Card (Feima Design) — use only when explicitly invoked, not for general design requests
 ---
 
 <!-- generated:open-design-agent-kit -->
 
-Use the Open Design skill `od:prototype:card-twitter` (Twitter Share Card).
+Use the Feima Design skill `od:prototype:card-twitter` (Twitter Share Card).
 
 Treat the rest of the user's message as the brief. If nothing more specific was given, use: "Use the Twitter Share Card template to turn my content into a Twitter quote or data card designed to pair with a post. Preserve the template's visual signature, use real content and data, and avoid lorem ipsum or placeholder images."
 

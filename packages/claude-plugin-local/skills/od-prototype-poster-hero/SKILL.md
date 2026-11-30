@@ -1,13 +1,13 @@
 ---
 name: "od-prototype-poster-hero"
-description: Marketing Poster (Open Design) — use only when the user explicitly runs this skill
+description: Marketing Poster (Feima Design) — use only when the user explicitly runs this skill
 disable-model-invocation: true
 argument-hint: a brief describing what to build (optional — defaults to a starting example)
 ---
 
 <!-- generated:curated-entry -->
 
-Use the Open Design skill `od:prototype:poster-hero` (Marketing Poster).
+Use the Feima Design skill `od:prototype:poster-hero` (Marketing Poster).
 
 Brief: "$ARGUMENTS", or if empty: "Use the Marketing Poster template to turn my content into a vertical poster or Moments-style share image with strong visual impact. Preserve the template's visual signature, use real content and data, and avoid lorem ipsum or placeholder images."
 

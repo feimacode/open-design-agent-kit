@@ -47,11 +47,11 @@ function promptFileContent(entry) {
   const invocationName = entry.publicId.replace(/:/g, '-');
   return `---
 name: "${invocationName}"
-description: ${entry.displayName} (Open Design)
+description: ${entry.displayName} (Feima Design)
 mode: agent
 ---
 
-Use the Open Design skill \`${entry.publicId}\` (${entry.displayName}).
+Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Brief: \${input:brief:${placeholder}}
 

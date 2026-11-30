@@ -104,7 +104,7 @@ export interface CheckArtifactOptions {
   readyTimeoutMs?: number;
   /** Extra settle time after load for entrance animations, ms. Default 500. */
   settleMs?: number;
-  /** The workspace's Open Design output directory, for resolving recorded sources. Default ".open-design". */
+  /** The workspace's Feima Design output directory, for resolving recorded sources. Default ".open-design". */
   outputDir?: string;
   /** Up to 6 times in seconds: also capture the artifact at those moments on a virtual clock (animations). */
   at?: number[];

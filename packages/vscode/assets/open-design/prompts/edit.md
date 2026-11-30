@@ -3,7 +3,7 @@ name: open-design-edit
 description: Steer one part of an existing design in one direction — bolder, quieter, denser, roomier, simpler, more polished, sturdier, or calmer, snappier or smoother in motion — and change nothing else, with a check that proves only that part changed and a before and after to show
 argument_hint: what to change and where (e.g. "make the pricing section bolder", "the table feels cramped")
 placeholder: Which part should change, and how?
-model_trigger: use whenever the user wants one part of an existing Open Design design changed in a direction rather than redesigned ("make the hero pop", "tone down the footer", "the table feels cramped", "simplify this section", "clean up the pricing cards", "what if the names are really long?", "make it bolder"), or clicked a verb in the preview, even if they don't mention Open Design; not for a new design or a whole new direction
+model_trigger: use whenever the user wants one part of an existing Feima Design design changed in a direction rather than redesigned ("make the hero pop", "tone down the footer", "the table feels cramped", "simplify this section", "clean up the pricing cards", "what if the names are really long?", "make it bolder"), or clicked a verb in the preview, even if they don't mention Feima Design; not for a new design or a whole new direction
 ---
 
 Steer one part of a design: one verb, one part, nothing else changes.

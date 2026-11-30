@@ -34,7 +34,7 @@ import { OD_TOKENS_CSS } from '../theme';
 /** Formats the page offers as export buttons, in this order, when the kind supports them. */
 const EXPORT_BUTTONS = ['png', 'pdf', 'standalone', 'pptx'];
 
-/** The MCP App page: Open Design's tokens, the preview chrome shared with VS Code and the browser preview, and the app script, all inline. */
+/** The MCP App page: Feima Design's tokens, the preview chrome shared with VS Code and the browser preview, and the app script, all inline. */
 export function renderPreviewAppPage(appJs: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -42,7 +42,7 @@ export function renderPreviewAppPage(appJs: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Open Design preview</title>
+<title>Feima Design preview</title>
 <style>
 ${OD_TOKENS_CSS}
 ${PREVIEW_CHROME_CSS}

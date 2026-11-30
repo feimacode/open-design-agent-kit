@@ -29,13 +29,13 @@ async function readMarket() {
 
 async function build() {
   const view = await esbuild.build({ entryPoints: [path.join(here, 'view.ts')], bundle: true, write: false, format: 'iife', platform: 'browser', target: 'es2020', minify: true });
-  const viewHtml = `<!doctype html><html><head><meta charset="utf-8"><title>Open Design probe</title><style>body{font:13px/1.5 system-ui,sans-serif;margin:12px}pre{white-space:pre-wrap}</style></head><body><strong>Open Design MCP Apps probe</strong><pre id="out"></pre><script>${view.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
+  const viewHtml = `<!doctype html><html><head><meta charset="utf-8"><title>Feima Design probe</title><style>body{font:13px/1.5 system-ui,sans-serif;margin:12px}pre{white-space:pre-wrap}</style></head><body><strong>Feima Design MCP Apps probe</strong><pre id="out"></pre><script>${view.outputFiles[0].text.replace(/<\/script/gi, '<\\/script')}</script></body></html>`;
   await fs.rm(outDir, { recursive: true, force: true });
   await fs.mkdir(outDir, { recursive: true });
   await esbuild.build({ entryPoints: [path.join(here, 'server.ts')], bundle: true, platform: 'node', format: 'cjs', target: 'node18', outfile: path.join(outDir, 'server.js'), define: { VIEW_HTML: JSON.stringify(viewHtml) } });
   await fs.writeFile(
     path.join(outDir, 'plugin.json'),
-    `${JSON.stringify({ name: NAME, version: '0.1.0', description: 'Records how this app handles MCP Apps views (Open Design test tool).', extensions: { 'com.openai': { interface: { displayName: 'Open Design probe', shortDescription: 'MCP Apps host probe', developerName: 'feimacode', category: 'Developer tools' } } } }, null, 2)}\n`,
+    `${JSON.stringify({ name: NAME, version: '0.1.0', description: 'Records how this app handles MCP Apps views (Feima Design test tool).', extensions: { 'com.openai': { interface: { displayName: 'Feima Design probe', shortDescription: 'MCP Apps host probe', developerName: 'feimacode', category: 'Developer tools' } } } }, null, 2)}\n`,
   );
   await fs.writeFile(
     path.join(outDir, 'mcp.json'),
@@ -53,7 +53,7 @@ async function install() {
   market.plugins.push({ name: NAME, source: { source: 'local', path: `./.codex/plugins/${NAME}` }, policy: { installation: 'AVAILABLE', authentication: 'ON_INSTALL' }, category: 'Developer tools' });
   await fs.mkdir(path.dirname(marketplace), { recursive: true });
   await fs.writeFile(marketplace, `${JSON.stringify(market, null, 2)}\n`);
-  console.log(`Installed to ${installDir} and listed in ${marketplace}.\nRestart ChatGPT, turn on "Open Design probe" under Plugins → Personal, then in a Work thread ask: "run the Open Design probe".\nThe log is written to ${path.join(installDir, 'probe-log.jsonl')}.`);
+  console.log(`Installed to ${installDir} and listed in ${marketplace}.\nRestart ChatGPT, turn on "Feima Design probe" under Plugins → Personal, then in a Work thread ask: "run the Feima Design probe".\nThe log is written to ${path.join(installDir, 'probe-log.jsonl')}.`);
 }
 
 async function uninstall() {

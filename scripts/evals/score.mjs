@@ -1,5 +1,5 @@
 #!/usr/bin/env -S npx tsx
-// Scores Open Design eval runs (openspec add-output-quality-evals). Every
+// Scores Feima Design eval runs (openspec add-output-quality-evals). Every
 // number comes from the kit's own tools: the CLI `check` command (findings by
 // code), the artifact manifests (critique, brief assumptions), the agent's
 // transcript (questions, assumptions, tool calls) and a look signature per
@@ -192,7 +192,7 @@ export async function writeContactSheet(scores, outFile, browserPath) {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 2448, height: 800 });
-    await page.setContent(renderShapeSheetHtml(thumbs, undefined, 'Open Design evals — every design'), { waitUntil: 'load' });
+    await page.setContent(renderShapeSheetHtml(thumbs, undefined, 'Feima Design evals — every design'), { waitUntil: 'load' });
     png = Buffer.from(await page.screenshot({ type: 'png', fullPage: true }));
   } finally {
     await browser.close();

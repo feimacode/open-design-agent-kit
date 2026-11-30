@@ -1,5 +1,5 @@
 #!/usr/bin/env -S npx tsx
-// Runs the Open Design eval briefs (openspec add-output-quality-evals)
+// Runs the Feima Design eval briefs (openspec add-output-quality-evals)
 // headless, one fresh temporary workspace per brief and repeat, then scores
 // every design with scripts/evals/score.mjs and appends a section to
 // evals/RESULTS.md. Two drivers:

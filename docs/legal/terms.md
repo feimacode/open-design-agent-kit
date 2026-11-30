@@ -2,21 +2,21 @@
 
 Last updated: 1 November 2026
 
-These terms cover your use of Open Design Agent Kit (“Open Design”): the ChatGPT plugin, the Claude plugin and desktop extension, the VS Code extension, the npm packages and the CLI, and the hosted Open Design server used by the Open Design connector in Claude's directory and the Open Design plugin in ChatGPT's directory, published by feimacode at [github.com/feimacode/open-design-agent-kit](https://github.com/feimacode/open-design-agent-kit).
+These terms cover your use of Feima Design (“Feima Design”): the ChatGPT plugin, the Claude plugin and desktop extension, the VS Code extension, the npm packages and the CLI, and the hosted Feima Design server used by the Feima Design connector in Claude's directory and the Feima Design plugin in ChatGPT's directory, published by feimacode at [github.com/feimacode/open-design-agent-kit](https://github.com/feimacode/open-design-agent-kit).
 
 ## Licence
 
-Open Design is open-source software under the [MIT licence](https://github.com/feimacode/open-design-agent-kit/blob/main/LICENSE). You may use, copy, change and share it under that licence. Design systems, examples, fonts and other content bundled with it keep the licences noted with them.
+Feima Design is open-source software under the [MIT licence](https://github.com/feimacode/open-design-agent-kit/blob/main/LICENSE). You may use, copy, change and share it under that licence. Design systems, examples, fonts and other content bundled with it keep the licences noted with them.
 
 ## Your designs
 
-What you make with Open Design is yours. You're responsible for the content you ask for and publish, including having the rights to the text, images, logos and brands you use, and for following the terms of any service you publish to or connect, such as Netlify, Cloudflare, Figma or Canva.
+What you make with Feima Design is yours. You're responsible for the content you ask for and publish, including having the rights to the text, images, logos and brands you use, and for following the terms of any service you publish to or connect, such as Netlify, Cloudflare, Figma or Canva.
 
 Designs inspired by a brand's style are for your own work. Don't use them to pass yourself off as that brand.
 
 ## Acceptable use
 
-Don't use Open Design to make content that is illegal, that infringes someone else's rights, or that deceives people, such as fake receipts, phishing pages or impersonation.
+Don't use Feima Design to make content that is illegal, that infringes someone else's rights, or that deceives people, such as fake receipts, phishing pages or impersonation.
 
 ## The hosted server
 
@@ -24,15 +24,15 @@ The hosted server is free to use within fair limits: each project has limits on 
 
 ## No warranty
 
-Open Design is provided “as is”, without warranty of any kind, as the MIT licence says. Check designs before you print, publish or send them: automated checks catch many problems, not all of them.
+Feima Design is provided “as is”, without warranty of any kind, as the MIT licence says. Check designs before you print, publish or send them: automated checks catch many problems, not all of them.
 
 ## Limitation of liability
 
-To the extent the law allows, feimacode is not liable for any damages arising from your use of Open Design.
+To the extent the law allows, feimacode is not liable for any damages arising from your use of Feima Design.
 
 ## Assistants and other services
 
-Open Design works inside assistants such as ChatGPT and Claude. Your use of those assistants is covered by their own terms.
+Feima Design works inside assistants such as ChatGPT and Claude. Your use of those assistants is covered by their own terms.
 
 ## Changes
 

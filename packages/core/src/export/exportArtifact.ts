@@ -85,7 +85,7 @@ export interface ExportArtifactOptions {
   readyTimeoutMs?: number;
   /** Extra settle time after load for entrance animations, ms. Default 500. */
   settleMs?: number;
-  /** standalone/site: add the "Made with Open Design" footer badge (default: on for site, off for standalone). */
+  /** standalone/site: add the "Made with Feima Design" footer badge (default: on for site, off for standalone). */
   badge?: boolean;
   /** standalone/site: the host's badge setting; false turns the badge off unless `badge` or the env var says otherwise. */
   badgeSetting?: boolean;
@@ -125,7 +125,7 @@ export interface ExportArtifactOptions {
   target?: PasteTarget;
   /** Fluid designs: also write exports/campaign-sheet.png — every shape plus the first screen of every other piece in the master's collection. */
   campaignSheet?: boolean;
-  /** The workspace's Open Design output directory, for finding the collection's other pieces. Default ".open-design". */
+  /** The workspace's Feima Design output directory, for finding the collection's other pieces. Default ".open-design". */
   outputDir?: string;
   /**
    * Where image, PDF and PPTX files go (openspec desktop-visible-design-folder): "classic" (default) writes

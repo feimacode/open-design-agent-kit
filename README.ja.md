@@ -1,18 +1,18 @@
-# Open Design Agent Kit
+# Feima Design
 
 [English](README.md) | [简体中文](README.zh-CN.md) | 日本語
 
 **プロレベルのデザインを、普段お使いのコーディングエージェントに直接組み込みます。**
 
-Open Design Agent Kit は、[Open Design](https://github.com/nexu-io/open-design) のデザインスキル、ブランドデザインシステム、リミックス可能なサンプルを、**GitHub Copilot Chat、Claude Code、Codex、Cursor**、その他 MCP に対応したあらゆるエージェントに提供します。すでに開いているチャットで、ピッチデッキ、ランディングページ、ダッシュボード、モバイルプロトタイプを依頼してください。エージェント自身のモデルが、自身のファイルツールを使って作成します。その際、結果が AI 生成っぽく見えないようにするライブラリがガイドします。
+Feima Design は、[Open Design](https://github.com/nexu-io/open-design) のデザインスキル、ブランドデザインシステム、リミックス可能なサンプルを、**GitHub Copilot Chat、Claude Code、Codex、Cursor**、その他 MCP に対応したあらゆるエージェントに提供します。すでに開いているチャットで、ピッチデッキ、ランディングページ、ダッシュボード、モバイルプロトタイプを依頼してください。エージェント自身のモデルが、自身のファイルツールを使って作成します。その際、結果が AI 生成っぽく見えないようにするライブラリがガイドします。
 
 **デスクトップアプリも、デーモンも、追加のアカウント、API キー、モデル設定も不要です。** インストールして依頼すれば、ファイルがリポジトリに現れます。
 
 ## 別のアプリより組み込み型が優れている理由
 
-Open Design 自体は、独自のデーモン、プロジェクトデータベース、モデル設定を備えた、ローカルファーストの本格的なデスクトップアプリです。優れたアプリですが、インストールし、起動し続け、設定し、切り替えて使うものがもう 1 つ増えることになります。日々の作業で価値をもたらしているものの大半は、アプリそのものではありません。それは**コンテンツ**です：181 のスキル、114 のデザインテンプレート、198 のブランドデザインシステム、193 のリミックス可能なサンプル成果物、そして 13 のクラフトドキュメント（タイポグラフィ、カラー、アクセシビリティ、「AI スロップ」対策）。Agent Kit は、そのコンテンツとそれを取り巻く生成ワークフローを、エージェントに直接組み込みます：
+Open Design 自体は、独自のデーモン、プロジェクトデータベース、モデル設定を備えた、ローカルファーストの本格的なデスクトップアプリです。優れたアプリですが、インストールし、起動し続け、設定し、切り替えて使うものがもう 1 つ増えることになります。日々の作業で価値をもたらしているものの大半は、アプリそのものではありません。それは**コンテンツ**です：181 のスキル、114 のデザインテンプレート、198 のブランドデザインシステム、193 のリミックス可能なサンプル成果物、そして 13 のクラフトドキュメント（タイポグラフィ、カラー、アクセシビリティ、「AI スロップ」対策）。Feima Design は、そのコンテンツとそれを取り巻く生成ワークフローを、エージェントに直接組み込みます：
 
-| | Open Design デスクトップアプリ | Open Design Agent Kit |
+| | Open Design デスクトップアプリ | Feima Design |
 |---|---|---|
 | **インストール** | デスクトップアプリとバックグラウンドデーモン | VS Code 拡張機能、Claude Code プラグイン、または `npx` コマンドの 1 つだけ |
 | **作業する場所** | 別のアプリウィンドウ | すでに開いているエージェントのチャット |
@@ -82,7 +82,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 
 ## はじめに
 
-- **VS Code（GitHub Copilot Chat）：** [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit) から「Open Design Agent Kit」をインストールしてください。[入門ガイド](docs/getting-started/vscode.md)を参照してください。
+- **VS Code（GitHub Copilot Chat）：** [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit) から「Feima Design」をインストールしてください。[入門ガイド](docs/getting-started/vscode.md)を参照してください。
 - **Claude Code：** `/plugin marketplace add feimacode/open-design-agent-kit` の後、`/plugin install open-design` を実行します。または、プロジェクトで `npx @feimacode/open-design-agent-kit init --tools claude` を実行します。[入門ガイド](docs/getting-started/claude-code.md)を参照してください。
 - **Claude Desktop：** **Customize → Plugins** から同じプラグインをインストールし、Code タブ、またはフォルダを指定した Chat で使用します。必要に応じてデスクトップ拡張機能（[releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) の `open-design-<version>.mcpb`）を追加すると、Node.js なしでのツール利用、Figma トークンの入力フォーム、フォルダなしでの Chat が可能になります。[入門ガイド](docs/getting-started/claude-desktop.md)を参照してください。
 - **Codex CLI：** `npx @feimacode/open-design-agent-kit init --tools codex`。[入門ガイド](docs/getting-started/codex.md)を参照してください。
@@ -92,7 +92,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 
 ## 普段お使いのツールと連携
 
-エージェントがこれらのサービスの公式 MCP サーバーに接続されている場合、Open Design のワークフローは、アップロード用のファイルを渡す代わりにそれらを直接使用します：Canva へのインポート、Figma へのデザインのプッシュ、Drive への保存、スケジューラー経由での投稿などです。あなたの許可なしに何かがインストールされることはありません。[他のサービスとの接続](docs/guides/integrations.md)を参照してください。
+エージェントがこれらのサービスの公式 MCP サーバーに接続されている場合、Feima Design のワークフローは、アップロード用のファイルを渡す代わりにそれらを直接使用します：Canva へのインポート、Figma へのデザインのプッシュ、Drive への保存、スケジューラー経由での投稿などです。あなたの許可なしに何かがインストールされることはありません。[他のサービスとの接続](docs/guides/integrations.md)を参照してください。
 
 <!-- integrations:start -->
 | インテグレーション | エージェントができること |

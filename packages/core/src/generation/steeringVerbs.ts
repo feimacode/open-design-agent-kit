@@ -51,5 +51,5 @@ export function verbCommentNote(verb: SteeringVerb): string {
 export function steerCommentMessage(entryPath: string, comment: Pick<ArtifactComment, 'id' | 'verb' | 'note' | 'text'>): string {
   const verb = comment.verb ?? 'polish';
   const where = comment.text ? ` (the part that reads "${comment.text.slice(0, 60)}")` : '';
-  return `${comment.note} on the Open Design artifact "${entryPath}"${where}: call prepare_open_design_edit with verb "${verb}" and scope { "commentId": "${comment.id}" }, follow its instructions, then check it with the editId and pass "${comment.id}" in resolvedCommentIds when you re-register it.`;
+  return `${comment.note} on the Feima Design artifact "${entryPath}"${where}: call prepare_open_design_edit with verb "${verb}" and scope { "commentId": "${comment.id}" }, follow its instructions, then check it with the editId and pass "${comment.id}" in resolvedCommentIds when you re-register it.`;
 }

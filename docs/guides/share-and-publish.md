@@ -4,7 +4,7 @@ Get a design in front of people who don't have your repo: as **one HTML file** y
 
 ## Before you start
 
-- **A registered artifact.** Designs made or remixed through Open Design already are.
+- **A registered artifact.** Designs made or remixed through Feima Design already are.
 - **No browser needed.** Unlike image and PDF export, packaging works on any machine.
 - **For a link:** Node.js (for `npx`). For your own hosting, you also need to be logged in to that host's CLI (`netlify login`, `vercel login`, `wrangler login` or `gh auth login`). The agent never asks for or stores a token.
 
@@ -99,11 +99,11 @@ To pick it back up, give the agent the artifact link in the new session:
 
 The agent reads the artifact with its Artifact tool and calls [`restore_open_design_artifact`](../reference/tools.md#restore_open_design_artifact), which writes the files into your workspace and records the link, so the next preview updates the same artifact. If a file here differs from the artifact's copy, nothing is written until you say which to keep.
 
-In a Claude chat without Open Design's tools, the agent can still change a synced design: it edits the entry inside the artifact's sync block and republishes to the same link. A later restore lists that file as edited outside the kit.
+In a Claude chat without Feima Design's tools, the agent can still change a synced design: it edits the entry inside the artifact's sync block and republishes to the same link. A later restore lists that file as edited outside the kit.
 
-## The "Made with Open Design" badge
+## The "Made with Feima Design" badge
 
-Published pages get a small "Made with Open Design · Remix this" note in the bottom corner. Viewers can close it. It's inline HTML: it loads nothing from the internet and doesn't track anyone. Standalone HTML files don't get it unless you ask.
+Published pages get a small "Made with Feima Design · Remix this" note in the bottom corner. Viewers can close it. It's inline HTML: it loads nothing from the internet and doesn't track anyone. Standalone HTML files don't get it unless you ask.
 
 To leave it out:
 

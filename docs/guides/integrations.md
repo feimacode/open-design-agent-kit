@@ -2,7 +2,7 @@
 
 Some steps end in another service: importing a design into Canva, reading a Figma frame, saving to Google Drive, writing a Notion page, sharing in Slack or posting to a social network. When that service's own MCP server is connected to your agent, the agent can do the step itself instead of handing you a file to upload by hand.
 
-Open Design keeps a short list of **trusted integrations**: official servers run by the vendors, plus well-known posting services. The agent looks them up with [`list_open_design_integrations`](../reference/tools.md#list_open_design_integrations). If one is already connected, it uses it. If not, it can help you connect one, but only after you say yes.
+Feima Design keeps a short list of **trusted integrations**: official servers run by the vendors, plus well-known posting services. The agent looks them up with [`list_open_design_integrations`](../reference/tools.md#list_open_design_integrations). If one is already connected, it uses it. If not, it can help you connect one, but only after you say yes.
 
 ## Supported integrations
 
@@ -32,7 +32,7 @@ Every integration has one of three statuses:
 
 **In chat (any agent):** run `/open-design-integrations` (`/open-design:open-design-integrations` with the Claude Code plugin), or just ask "which integrations are connected?". The agent lists them by purpose with their status and next step, and offers to set up any you pick. In Claude Code and Codex it also checks `claude mcp list` / `codex mcp list` to spot 🟡 ones.
 
-> **In VS Code:** the **Integrations** view in the Open Design sidebar shows the same list with coloured dots. Click one to open its setup view:
+> **In VS Code:** the **Integrations** view in the Feima Design sidebar shows the same list with coloured dots. Click one to open its setup view:
 > - **Install in VS Code** opens VS Code's own install page; you confirm there, and API keys go into VS Code's secure prompt.
 > - Or copy the `mcp.json` snippet and add it yourself (**Open User MCP Configuration**).
 > - It also shows how to manage without the integration.
@@ -42,7 +42,7 @@ Every integration has one of three statuses:
 ## What the agent does
 
 1. **Looks up the providers** for the step, then **checks its own tools** for one that's already connected.
-2. **Uses it** if it's there. Each action that touches your account still goes through your agent's normal approval prompt. Open Design never pre-approves another service's tools.
+2. **Uses it** if it's there. Each action that touches your account still goes through your agent's normal approval prompt. Feima Design never pre-approves another service's tools.
 3. **Offers setup once** if none is connected, saying what the integration does and what sign-in it needs. **Nothing is installed until you say yes.**
 4. After your yes, it adds the server to **your user-level configuration**, never to a file committed to the project. It then helps you sign in, reloads if needed, and checks that the tools appeared.
 5. **If you say no**, it carries on with the manual steps the workflow already had, such as exporting a file for you to upload.

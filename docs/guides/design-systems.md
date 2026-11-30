@@ -2,7 +2,7 @@
 
 A **design system** is a brand's visual language written down: color palette, typography, spacing and grid, layout, components, motion, voice, and what to avoid. When one is active, every design the agent generates follows it, so a landing page, a deck and a dashboard made on different days still look like they belong to the same brand.
 
-Open Design bundles 198 design systems, most inspired by real products (Apple, Stripe, Linear, Notion, Vercel, Airbnb, Claude…), plus neutral starters. You can also invent your own or import one your organization already has.
+Feima Design bundles 198 design systems, most inspired by real products (Apple, Stripe, Linear, Notion, Vercel, Airbnb, Claude…), plus neutral starters. You can also invent your own or import one your organization already has.
 
 ## The key idea: one active design system per workspace
 
@@ -109,8 +109,8 @@ When you [extract a design system from a website](#take-one-from-a-website) only
 ### In VS Code
 
 - **Status bar:** the bottom-right item shows the active system (e.g. `Stripe`, or `No design system`). Click it to change it.
-- **Open Design: Browse Design Systems:** a searchable list grouped by category, with the active one ticked. Picking one makes it active and prefills Copilot Chat with `Using the Open Design design system "<id>" (<name>) — ` so your next request names it explicitly. The list also has **Clear active design system** and **Import a design system…**.
-- **Design Systems view:** in the Open Design activity bar, every design system grouped by category, your custom ones first under **Custom**, the active one ticked. Clicking one opens its [preview](#preview-a-design-system); it doesn't make it active. Hover for **Use in chat**, **Set as active** and **Preview**; custom ones also have **Generate tokens.css** on the right-click menu. The title bar has **Import** and **Refresh**.
+- **Feima Design: Browse Design Systems:** a searchable list grouped by category, with the active one ticked. Picking one makes it active and prefills Copilot Chat with `Using the Feima Design design system "<id>" (<name>) — ` so your next request names it explicitly. The list also has **Clear active design system** and **Import a design system…**.
+- **Design Systems view:** in the Feima Design activity bar, every design system grouped by category, your custom ones first under **Custom**, the active one ticked. Clicking one opens its [preview](#preview-a-design-system); it doesn't make it active. Hover for **Use in chat**, **Set as active** and **Preview**; custom ones also have **Generate tokens.css** on the right-click menu. The title bar has **Import** and **Refresh**.
 
 ### Mobile app design systems
 
@@ -139,7 +139,7 @@ These systems are adapted from [awesome-ios-design-md](https://github.com/Meliwa
 
 ### Preview a design system
 
-See what a design system looks like before you commit to it. Open it from the Design Systems view, or run **Open Design: Preview Design System**. The preview is read-only: it writes nothing and doesn't change the active system.
+See what a design system looks like before you commit to it. Open it from the Design Systems view, or run **Feima Design: Preview Design System**. The preview is read-only: it writes nothing and doesn't change the active system.
 
 - **Visualize:** identity, typography specimens, palette (each token with its value and role, plus any other colours the `DESIGN.md` names), voice, imagery and layout (radius, spacing, elevation), and the **component kit**, with a Light/Dark switch.
 - **Showcase:** a full product page (navigation, hero, features, pricing, FAQ…) styled with the system. For a `Mobile Apps` system this is still a web page, so judge those by **Visualize**.
@@ -187,7 +187,7 @@ The agent calls [`create_open_design_design_system`](../reference/tools.md#creat
 
 > Make a design system from https://example.com. It's our brand, light and dark.
 
-The agent uses `/open-design-design-system-from-url` (in VS Code, also **Open Design: Design System from Website**, on the Design Systems view's title bar). It asks only what you left out: the address, light, dark or both, and whether the site is your brand or a reference. Then it:
+The agent uses `/open-design-design-system-from-url` (in VS Code, also **Feima Design: Design System from Website**, on the Design Systems view's title bar). It asks only what you left out: the address, light, dark or both, and whether the site is your brand or a reference. Then it:
 
 1. **Measures the rendered site** with [`extract_open_design_design_system`](../reference/tools.md#extract_open_design_design_system) in your installed Chrome, Edge or Chromium. Cookie banners and chat launchers are hidden first (never accepted), and the page is scrolled once so content that loads on scroll counts. It measures the colours of the elements that carry them (background, cards, text tiers, borders, the main button and its hover, pressed and focus states, and success, warning and error colours where the page shows them), the fonts the page actually loaded, text sizes, radii, spacing, gutters and section padding at desktop and phone widths, and motion. Where the site names a value in its own CSS variables (`--color-brand-500`), the draft says so. The screenshots, one crop per colour and the logo go to `.open-design/.extract/<site>/`. Unless you name other pages, it also measures up to three from the site's navigation (pricing, product, about, docs; never sign-in or legal pages). Each colour then takes the value most pages use, so a dark campaign home page doesn't turn your whole system dark, and a value only one page uses is listed for you to choose. If the site uses the same buttons for two colours, it shows you both and asks which is your brand's.
 2. **Writes `DESIGN.md` and `tokens.css` from the same measurements**, so the two agree. Anything nothing measured is left to the token contract's defaults rather than guessed.
@@ -198,13 +198,13 @@ The review is `review.html` in the design system's folder: the site's screenshot
 
 For a reference site, the design system is named "<Name>-inspired" and no logos or images are copied. Dark values are only measured when the site has a dark theme. A page behind a bot check or login comes back as blocked, with its screenshot; give the agent the CSS or a screenshot instead. Without a browser, the agent reads the page source and stylesheets, takes roles from the names the CSS gives them, and asks you to confirm the brand colour and font.
 
-**On the hosted server** (Claude or ChatGPT on the web, or the hosted plugin), the server can't open websites. If the agent has a browser tool, such as Claude in Chrome, it runs Open Design's measurement script on the page in your browser and sends the measurements back, so you get the same draft as a local extraction; hover and focus styles come from the site's stylesheets. Without one, it asks for a screenshot, the CSS, a brand guide or a template. Either way it never guesses a value: whatever wasn't measured stays on the default, DESIGN.md lists those tokens under "Not measured", and checking the review flags any guessed value (`brand-unmeasured`). You get links to the review and the brand page, and a download of the Claude Design files, never a folder on the server.
+**On the hosted server** (Claude or ChatGPT on the web, or the hosted plugin), the server can't open websites. If the agent has a browser tool, such as Claude in Chrome, it runs Feima Design's measurement script on the page in your browser and sends the measurements back, so you get the same draft as a local extraction; hover and focus styles come from the site's stylesheets. Without one, it asks for a screenshot, the CSS, a brand guide or a template. Either way it never guesses a value: whatever wasn't measured stays on the default, DESIGN.md lists those tokens under "Not measured", and checking the review flags any guessed value (`brand-unmeasured`). You get links to the review and the brand page, and a download of the Claude Design files, never a folder on the server.
 
 ### Take one from Figma
 
 > Make a design system from my Figma file: https://www.figma.com/design/…
 
-The same skill does it. Open Design never contacts Figma: the agent reads the file through Figma's own MCP server (the [Figma connector](integrations.md)) and the tool maps what it returns. Pass a link to the whole file, or to the frame that holds the foundations.
+The same skill does it. Feima Design never contacts Figma: the agent reads the file through Figma's own MCP server (the [Figma connector](integrations.md)) and the tool maps what it returns. Pass a link to the whole file, or to the frame that holds the foundations.
 
 1. **The tool asks for the read.** Called with the link, [`extract_open_design_design_system`](../reference/tools.md#extract_open_design_design_system) returns `status: "needs-figma-read"` and the steps: check the connector, find the token, logo and primary-button frames, read their variables, read the variable collections and scopes, export the logos, and name the fonts. The agent follows them with its Figma tools (`get_metadata`, `get_variable_defs`, `search_design_system`, `get_screenshot`, `get_design_context`) and calls the tool again with a `figma` source.
 2. **Roles come from names and scopes.** Variable names decide most roles (`color/bg/default` → `--bg`, `radius/md` → `--radius-md`); a Figma scope decides the ones a name leaves open (a fill scoped for text is a text colour, a stroke colour is `--border`). The accent is a variable named for it, or else the primary button's fill. Numbers map to the type scale, spacing and radius, and colours no role claims stay candidates with their Figma names. One mode per collection is read and the others are listed as not read; aliases arrive from Figma already resolved.
@@ -220,7 +220,7 @@ Without the connector, the local server can read the file's published fill and t
 The same skill does it. Canva's connector can't read a Brand Kit's colours, fonts or logos (it lists only each kit's name and thumbnail), so the design is read from its exports instead.
 
 1. **The tool asks for the exports.** Called with the link, [`extract_open_design_design_system`](../reference/tools.md#extract_open_design_design_system) returns `status: "needs-canva-export"` and the steps. The agent exports the design through the [Canva connector](integrations.md) as PowerPoint, plus PNG for up to 4 pages, and calls the tool again with the download links.
-2. **Open Design downloads only from Canva.** A link is fetched only when it is an `https` link on Canva's export host (`export-download.canva.com`), with no credentials, at most 20 MB and 30 seconds. Any other host is refused. This works on the hosted connector too.
+2. **Feima Design downloads only from Canva.** A link is fetched only when it is an `https` link on Canva's export host (`export-download.canva.com`), with no credentials, at most 20 MB and 30 seconds. Any other host is refused. This works on the hosted connector too.
 3. **Fonts come from the slides, colours from the pages.** Canva sets the font on each piece of text and often leaves a stock Office theme in the file, so fonts are counted from the text itself (most-used is the body font, the most-used large font is the display font) and a stock theme's colours are only candidates. Colour roles are sampled from the page images. An image that sits on most pages, usually the logo, is kept as a mark.
 4. **Review and save** work as for a site, with page 1 as the reference image and `source: "canva"` in `brand.json` (the design link, the pages and the date).
 
@@ -292,7 +292,7 @@ To **evolve** the active design system instead ("the same, but warmer"), ask for
 
 ### Import one you already have (VS Code)
 
-**Open Design: Import Design System** (also in the Browse list) asks for a name, a source and an optional category. The source can be:
+**Feima Design: Import Design System** (also in the Browse list) asks for a name, a source and an optional category. The source can be:
 
 | Source | What's read |
 |---|---|
@@ -343,15 +343,15 @@ Claude Design keeps design systems as "Design System" artifacts in Claude (Setti
 - **Upload from files.** Choose the upload starting point and drop the files of the folder's `project/`.
 - **Several at once, from Claude Code.** In a checkout of this repository, ask:
 
-  > Publish these Open Design design systems to Claude Design: kami, lingo, stripe.
+  > Publish these Feima Design design systems to Claude Design: kami, lingo, stripe.
 
   The agent creates a Design System artifact for each, under your account, and publishes that system's folder to it.
 
-The **connector** starting point is for design tools (Figma, Canva and the like). It reads a design file through that tool's connector, so it doesn't apply to Open Design systems.
+The **connector** starting point is for design tools (Figma, Canva and the like). It reads a design file through that tool's connector, so it doesn't apply to Feima Design systems.
 
 For a custom system (yours, or one made from a website), ask the agent to "put it into Claude Design". It calls [`export_open_design_design_system`](../reference/tools.md#export_open_design_design_system), which writes `.open-design/claude-design/<name>/project/` in the same format (and fails if the result wouldn't pass Claude's format rules), plus a `brand.html` page to look at. For your own brand, the logo, icons and font files go along in `project/assets/` and the README lists your fonts and where they come from. Then the agent publishes it with its Artifact tool, or you upload the folder. In a checkout of this repository, `npx tsx scripts/claude-design-system.ts export <design-system-folder> <out-dir>` still does the same without the assets.
 
-To bring one back from Claude, ask the agent to read `project/design-system.json`, `project/tokens.json` and `project/README.md` from the system into a folder, then run `npx tsx scripts/claude-design-system.ts import <that-folder> .open-design/design-systems` (your Open Design output folder). The result shows up as `user:<name>`.
+To bring one back from Claude, ask the agent to read `project/design-system.json`, `project/tokens.json` and `project/README.md` from the system into a folder, then run `npx tsx scripts/claude-design-system.ts import <that-folder> .open-design/design-systems` (your Feima Design output folder). The result shows up as `user:<name>`.
 
 Both directions are lossy, and each README's last section lists what was left out:
 

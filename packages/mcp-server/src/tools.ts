@@ -288,7 +288,7 @@ export async function listRemixablePrompts(ctx: ToolContext): Promise<RemixableP
 }
 
 /**
- * Deliberately does NOT say `Use the Open Design skill "<id>"` — VS Code's
+ * Deliberately does NOT say `Use the Feima Design skill "<id>"` — VS Code's
  * chatWithExample.ts uses exactly that phrasing safely, but on Claude Code
  * this text becomes a fresh user message with no surrounding skill context,
  * and the model reflexively tried invoking its own built-in Skill tool with
@@ -299,7 +299,7 @@ export async function listRemixablePrompts(ctx: ToolContext): Promise<RemixableP
  */
 export function buildRemixPromptMessage(prompt: RemixablePrompt): string {
   const brief = prompt.examplePrompt ? ` ${prompt.examplePrompt}` : '';
-  return `Remix the Open Design example "${prompt.displayName}" — call the open-design MCP server's remix_open_design_example tool with skillId "${prompt.publicId}".${brief}`;
+  return `Remix the Feima Design example "${prompt.displayName}" — call the open-design MCP server's remix_open_design_example tool with skillId "${prompt.publicId}".${brief}`;
 }
 
 export async function listDesignSystems(ctx: ToolContext, input: { query?: string; category?: string }): Promise<unknown> {
@@ -998,18 +998,18 @@ export async function setActiveDesignSystemTool(
   input: { designSystemId?: string; writeProjectDesignMd?: boolean },
 ): Promise<string> {
   const result = await setActiveDesignSystem(input.designSystemId, ctx.store, (id) => ctx.contentIndex.getDesignSystem(id));
-  if (result.outcome === 'cleared') return 'Cleared the active Open Design design system.';
+  if (result.outcome === 'cleared') return 'Cleared the active Feima Design design system.';
   if (result.outcome === 'unknown') {
     const available = (await ctx.contentIndex.listDesignSystems()).map((d) => d.id).slice(0, 20);
     return `Unknown designSystemId "${result.unknownId}". Call list_open_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`;
   }
-  const set = `Active Open Design design system set to "${input.designSystemId}" (${result.designSystem.name}).`;
+  const set = `Active Feima Design design system set to "${input.designSystemId}" (${result.designSystem.name}).`;
   if (!input.writeProjectDesignMd) return set;
   // openspec add-impeccable-interop: a project DESIGN.md other tools (Impeccable) read, written only when none exists.
   if (ctx.managedWorkspace) return `${set} Did not write a project DESIGN.md: this is the managed designs folder, not a code project.`;
   const written = await writeProjectDesignMd(ctx.workspaceRoot, result.designSystem);
   return written.outcome === 'written'
-    ? `${set} Wrote ${written.path} at the project root (design tokens in its front matter, then the design system's text). Open Design won't change it again.`
+    ? `${set} Wrote ${written.path} at the project root (design tokens in its front matter, then the design system's text). Feima Design won't change it again.`
     : `${set} Kept your existing ${written.path}; it was not changed.`;
 }
 

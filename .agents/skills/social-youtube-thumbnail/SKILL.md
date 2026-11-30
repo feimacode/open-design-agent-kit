@@ -1,11 +1,11 @@
 ---
 name: social-youtube-thumbnail
-description: YouTube Thumbnail (Open Design) — use only when explicitly invoked, not for general design requests
+description: YouTube Thumbnail (Feima Design) — use only when explicitly invoked, not for general design requests
 ---
 
 <!-- generated:open-design-agent-kit -->
 
-Use the Open Design skill `od:prototype:social-youtube-thumbnail` (YouTube Thumbnail).
+Use the Feima Design skill `od:prototype:social-youtube-thumbnail` (YouTube Thumbnail).
 
 Treat the rest of the user's message as the brief. If nothing more specific was given, use: "Use the YouTube Thumbnail template to design a thumbnail for my video. Make the promise of the video readable in under a second: one short hook line, one strong focal subject, high contrast. Use real content from my brief and avoid lorem ipsum or placeholder images."
 

@@ -1,6 +1,6 @@
 // Recurring design jobs (openspec add-recurring-design-jobs): the job file,
 // `.open-design/jobs/<id>.job.md`, is YAML frontmatter followed by the brief.
-// The scheduler only holds "Run the Open Design job <path>"; everything a run
+// The scheduler only holds "Run the Feima Design job <path>"; everything a run
 // needs lives here, versioned with the work (design D1).
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';

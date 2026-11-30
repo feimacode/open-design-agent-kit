@@ -49,7 +49,7 @@ function bundleSummary(input: ComposePublishInstructionsInput): string {
     ...bundle.files.map((f) => `- ${f.path} (${kb(f.bytes)})`),
     '',
     bundle.badge
-      ? `Footer badge: **included** — a small "Made with Open Design · Remix this" note in the bottom corner, which viewers can close. To leave it out, call \`${PUBLISH_TOOL_NAME}\` again with \`badge: false\`.`
+      ? `Footer badge: **included** — a small "Made with Feima Design · Remix this" note in the bottom corner, which viewers can close. To leave it out, call \`${PUBLISH_TOOL_NAME}\` again with \`badge: false\`.`
       : 'Footer badge: not included.',
   ];
   if (bundle.collection?.website) {

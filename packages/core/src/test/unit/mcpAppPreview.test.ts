@@ -82,7 +82,7 @@ describe('preview MCP App', () => {
 
     it('writes chat messages that name the entry, the comment ids and the tools to call', () => {
       const apply = applyCommentsMessage(ENTRY, [comment()]);
-      assert.match(apply, /comment on the Open Design artifact "\.open-design\/poster\/index\.html"/);
+      assert.match(apply, /comment on the Feima Design artifact "\.open-design\/poster\/index\.html"/);
       assert.match(apply, /- c-1: too dark/);
       assert.match(apply, /resolvedCommentIds/);
       assert.match(apply, /updates by itself, so don't call show_open_design_artifact again/);

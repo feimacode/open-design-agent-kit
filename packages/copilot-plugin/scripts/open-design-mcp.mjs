@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Starts the Open Design MCP server for GitHub Copilot. Copilot installs no
+// Starts the Feima Design MCP server for GitHub Copilot. Copilot installs no
 // plugin dependencies, so this runs the pinned server with `npx` (downloaded
 // once, then cached). The server runs on this computer and saves designs in
 // the workspace folder. No dependencies of its own.
