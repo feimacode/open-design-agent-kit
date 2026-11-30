@@ -81,7 +81,7 @@ describe('mcp-server tools', () => {
     const [prompt] = await tools.listRemixablePrompts(ctx);
     assert.strictEqual(
       tools.buildRemixPromptMessage(prompt),
-      'Remix the Feima Design example "holo-hero" — call the feima-design MCP server\'s remix_open_design_example tool with skillId "od:prototype:holo-hero". Build a holographic hero section.',
+      'Remix the Feima Design example "holo-hero" — call the feima-design MCP server\'s remix_feima_design_example tool with skillId "od:prototype:holo-hero". Build a holographic hero section.',
     );
     // Regression guard for the live-observed bug: this phrasing must never read as an instruction to invoke Claude Code's own Skill tool.
     assert.ok(!/\bskill "/i.test(tools.buildRemixPromptMessage(prompt)), 'message must not contain the ambiguous `skill "<id>"` phrasing');
@@ -89,7 +89,7 @@ describe('mcp-server tools', () => {
 
   it('buildRemixPromptMessage omits the trailing brief when examplePrompt is absent', () => {
     const message = tools.buildRemixPromptMessage({ name: 'od-prototype-x', publicId: 'od:prototype:x', displayName: 'X' });
-    assert.strictEqual(message, 'Remix the Feima Design example "X" — call the feima-design MCP server\'s remix_open_design_example tool with skillId "od:prototype:x".');
+    assert.strictEqual(message, 'Remix the Feima Design example "X" — call the feima-design MCP server\'s remix_feima_design_example tool with skillId "od:prototype:x".');
   });
 
   it('listDesignSystems marks the active one', async () => {
@@ -112,7 +112,7 @@ describe('mcp-server tools', () => {
   it('prepareBrief hints at the recommend tool only when no design system was used', async () => {
     const ctx = await makeContext();
     const without = JSON.parse(await tools.prepareBrief(ctx, { skillId: 'od:prototype:landing-page', brief: 'A page' }));
-    assert.match(without.designSystemHint, /recommend_open_design_design_systems/);
+    assert.match(without.designSystemHint, /recommend_feima_design_design_systems/);
     const withOne = JSON.parse(await tools.prepareBrief(ctx, { skillId: 'od:prototype:landing-page', designSystemId: 'acme', brief: 'A page' }));
     assert.strictEqual(withOne.designSystemHint, undefined);
   });
@@ -186,7 +186,7 @@ describe('mcp-server tools', () => {
 
     const raw = await tools.registerArtifact(ctx, { entryPath: '.open-design/x/x.html', kind: 'html', title: 'X' });
     assert.match(raw, /Artifact registered/);
-    assert.match(raw, /open_open_design_preview/);
+    assert.match(raw, /open_feima_design_preview/);
     assert.doesNotMatch(raw, /no live preview editor/);
 
     const manifestRaw = await fs.readFile(`${entryAbs}.artifact.json`, 'utf8');
@@ -340,7 +340,7 @@ describe('mcp-server tools', () => {
     await fs.mkdir(path.join(ctx.workspaceRoot, '.open-design/n'), { recursive: true });
     await fs.writeFile(path.join(ctx.workspaceRoot, entry), '<h1>N</h1>');
     await tools.registerArtifact(ctx, { entryPath: entry, kind: 'html', title: 'N' });
-    assert.match((await tools.getArtifact(ctx, { entryPath: entry, critique: true })).text, /call check_open_design_artifact first/);
+    assert.match((await tools.getArtifact(ctx, { entryPath: entry, critique: true })).text, /call check_feima_design_artifact first/);
   });
 
   it('openPreview refuses unregistered entries and honours OPEN_DESIGN_PREVIEW=off', async () => {
@@ -695,7 +695,7 @@ describe('mcp-server image content', () => {
   });
 });
 
-describe('check_open_design_artifact (real browser; skipped when none is installed)', function () {
+describe('check_feima_design_artifact (real browser; skipped when none is installed)', function () {
   this.timeout(120000);
   before(async function () {
     if (!(await findBrowser()).ok) this.skip();
@@ -716,7 +716,7 @@ describe('check_open_design_artifact (real browser; skipped when none is install
   });
 });
 
-describe('list_open_design_integrations (shipped registry)', () => {
+describe('list_feima_design_integrations (shipped registry)', () => {
   const assetsRoot = path.resolve(__dirname, '..', '..', '..', '..', 'content', 'assets', 'open-design');
   const ctxFor = (clientName?: string): ToolContext => ({
     contentIndex: new ContentIndex(assetsRoot),
@@ -755,7 +755,7 @@ describe('list_open_design_integrations (shipped registry)', () => {
   });
 });
 
-describe('publish_open_design_artifact_to_canva', () => {
+describe('publish_feima_design_artifact_to_canva', () => {
   it('composes the connector-aware Canva flow from the artifact, like the VS Code tool', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-canva-'));
     const entryPath = '.open-design/poster/poster.html';
@@ -769,7 +769,7 @@ describe('publish_open_design_artifact_to_canva', () => {
     const ctx = { workspaceRoot: root, outputDir: '.open-design' } as ToolContext;
     const text = await tools.publishToCanva(ctx, { entryPath });
     assert.match(text, /intended_design_type: "poster"/);
-    assert.match(text, /list_open_design_integrations/);
+    assert.match(text, /list_feima_design_integrations/);
     assert.strictEqual(
       text,
       composePublishCanvaTemplateInstructions({ artifactEntryPath: entryPath, artifactContent: '<!doctype html><h1>Poster</h1>', manifestTitle: 'Poster', manifestKind: 'html', manifestFormat: 'a3' }),
@@ -785,7 +785,7 @@ describe('publish_open_design_artifact_to_canva', () => {
   });
 });
 
-describe('push_open_design_artifact_to_figma', () => {
+describe('push_feima_design_artifact_to_figma', () => {
   it('reuses a fresh capture, writes the parts and returns the push instructions', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-figma-'));
     const entryPath = '.open-design/card/card.html';
@@ -803,7 +803,7 @@ describe('push_open_design_artifact_to_figma', () => {
   });
 });
 
-describe('prepare_open_design_component_library', () => {
+describe('prepare_feima_design_component_library', () => {
   async function withDesign(pkg: unknown): Promise<ToolContext> {
     const ctx = await makeContext();
     await fs.writeFile(path.join(ctx.workspaceRoot, 'package.json'), JSON.stringify(pkg));

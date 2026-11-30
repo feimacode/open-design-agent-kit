@@ -17,7 +17,7 @@ Any animated design works: the motion templates in the gallery's **Animation** t
 
 ## How it works
 
-1. **The agent checks a few moments first.** [`check_open_design_artifact`](../reference/tools.md#check_open_design_artifact) with `at`, for example `[0, 1.5, 3]`, returns screenshots of those moments, so it can see the start, middle and end before exporting.
+1. **The agent checks a few moments first.** [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact) with `at`, for example `[0, 1.5, 3]`, returns screenshots of those moments, so it can see the start, middle and end before exporting.
 2. **The page runs on a virtual clock.** Before any page script runs, the exporter takes over time: `performance.now`, `Date`, `requestAnimationFrame`, timers, and CSS and Web Animations. It then advances exactly one frame at a time. A slow machine produces the same frames as a fast one, and two exports of the same design are identical.
 3. **The length comes from the page.** In order:
    - the `duration` you ask for;
@@ -86,7 +86,7 @@ The check reports `caption-too-fast` for a cue over 20 characters a second, and 
 
 Attach the video as a file in the workspace (`.mp4`, `.mov`, `.m4v`, `.webm` or `.mkv`, up to 200 MB and 3 minutes). Links to YouTube, Vimeo or TikTok aren't downloaded: download the video and attach it.
 
-1. **The agent measures it.** [`inspect_open_design_reference_video`](../reference/tools.md#inspect_open_design_reference_video) finds the shot cuts with ffmpeg's scene detection and pulls a frame early in each shot, a contact sheet and the soundtrack. Timing is measured, never eyeballed: guessing beats from stills has been off by more than a second in a 15-second film.
+1. **The agent measures it.** [`inspect_feima_design_reference_video`](../reference/tools.md#inspect_feima_design_reference_video) finds the shot cuts with ffmpeg's scene detection and pulls a frame early in each shot, a contact sheet and the soundtrack. Timing is measured, never eyeballed: guessing beats from stills has been off by more than a second in a 15-second film.
 2. **The brief carries the measurements.** With the `referenceId`, the brief lists the cuts and adds the rules for building from a reference. "Like this" keeps the reference's rhythm, beat structure, motion and composition and takes colours, type and motion from your design system. The reference's logos, people, footage and words aren't reused unless you say it's your own material or you have the right to; ask for "the same film" only then.
 3. **The check compares them.** Checking with the `referenceId` pairs each reference frame with your film at the same moment, in one image, and reports `reference-timing-drift` for a beat more than 0.25 s from the nearest cut.
 

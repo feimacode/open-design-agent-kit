@@ -7,7 +7,7 @@ interface Pick<T> extends vscode.QuickPickItem {
 
 // Asks the three questions the feima-design-design-system-from-url prompt
 // would otherwise ask, then hands over to chat, where the model measures the
-// site with extract_open_design_design_system, writes DESIGN.md and
+// site with extract_feima_design_design_system, writes DESIGN.md and
 // tokens.css from the draft and shows the side-by-side review.
 export function registerDesignSystemFromWebsiteCommand(context: vscode.ExtensionContext, log: ILogService): void {
   context.subscriptions.push(

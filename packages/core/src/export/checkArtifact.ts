@@ -112,7 +112,7 @@ export interface CheckArtifactOptions {
   filmstrip?: boolean;
   /** false skips playing the design for the motion checks (default: on when the source has motion). */
   motion?: boolean;
-  /** A reference video inspected with inspect_open_design_reference_video: pairs the design with it at each cut and reports reference-timing-drift (openspec add-reference-video-replication). */
+  /** A reference video inspected with inspect_feima_design_reference_video: pairs the design with it at each cut and reports reference-timing-drift (openspec add-reference-video-replication). */
   referenceId?: string;
   /** 3D pages exposing odScene handles: the review views on the sheet (default all four), or false for none. */
   views?: ReviewView[] | false;
@@ -308,7 +308,7 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
   }
   if (!artifact) return fail('not-found', `No artifact entry file found at ${options.entryPath}.`);
   if (!artifact.manifest) {
-    return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_open_design_artifact first.`);
+    return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.`);
   }
   const manifest = artifact.manifest;
   const renderer = typeof manifest.renderer === 'string' ? manifest.renderer : 'html';
@@ -412,7 +412,7 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
     let reference: ReferenceFacts | undefined;
     if (options.referenceId) {
       reference = await readReferenceFacts(options.workspaceRoot, options.outputDir ?? '.open-design', options.referenceId);
-      if (!reference) return fail('invalid-args', `No reference video "${options.referenceId}". Inspect the video with inspect_open_design_reference_video and pass the referenceId it returns.`);
+      if (!reference) return fail('invalid-args', `No reference video "${options.referenceId}". Inspect the video with inspect_feima_design_reference_video and pass the referenceId it returns.`);
     }
     if (playable && (options.filmstrip || reference || (options.motion !== false && hasMotionSource(artifact.entryContent)))) {
       try {
@@ -606,7 +606,7 @@ async function guardEdit(options: CheckArtifactOptions, result: Extract<CheckArt
   const editId = options.editId!.trim();
   const saved = await readEditRecord(options.workspaceRoot, outputDir, entryPath, editId);
   if (!saved) {
-    result.findings.push({ check: 'edit-unknown', severity: 'error', message: `No steering edit "${editId}" for ${entryPath}. Use the editId prepare_open_design_edit returned for this design.` });
+    result.findings.push({ check: 'edit-unknown', severity: 'error', message: `No steering edit "${editId}" for ${entryPath}. Use the editId prepare_feima_design_edit returned for this design.` });
     return;
   }
   const { record } = saved;

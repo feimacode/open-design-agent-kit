@@ -2,7 +2,7 @@
 // design. This module resolves the scope, stamps it with a data-od-id,
 // snapshots the design, writes the edit log and composes the instructions.
 // It never writes design content: the agent makes the edit with its own file
-// tools, and check_open_design_artifact with the editId proves it
+// tools, and check_feima_design_artifact with the editId proves it
 // (export/editGuard.ts).
 import { createHash, randomBytes } from 'node:crypto';
 import { promises as fs } from 'node:fs';
@@ -155,7 +155,7 @@ export function resolveEditScope(html: string, scope: EditScopeInput, verb: Stee
 
   if (scope.region === 'page') {
     if (!PAGE_SCOPE_VERBS.includes(verb)) {
-      return { ok: false, error: `A whole page can't be made ${verb}: that's a new direction, not an edit. Pick one part (a region, a section by its heading, or an element), or explore directions with prepare_open_design_exploration.` };
+      return { ok: false, error: `A whole page can't be made ${verb}: that's a new direction, not an edit. Pick one part (a region, a section by its heading, or an element), or explore directions with prepare_feima_design_exploration.` };
     }
     return { ok: true, page: true, label: 'the whole page' };
   }
@@ -317,7 +317,7 @@ export interface PrepareEditInput {
   undo?: unknown;
   /** steering-verbs.md from the content index. */
   verbsDoc?: string;
-  /** True on the hosted server, where files are written with write_open_design_file. */
+  /** True on the hosted server, where files are written with write_feima_design_file. */
   managedWorkspace?: boolean;
 }
 
@@ -341,13 +341,13 @@ function parseScope(raw: unknown): EditScopeInput | undefined {
   return out;
 }
 
-/** prepare_open_design_edit: resolves and stamps the scope, snapshots the design, logs the edit and returns the instructions; or undoes an edit. */
+/** prepare_feima_design_edit: resolves and stamps the scope, snapshots the design, logs the edit and returns the instructions; or undoes an edit. */
 export async function prepareEdit(input: PrepareEditInput): Promise<PrepareEditResult> {
   const { workspaceRoot, outputDir } = input;
   const entryPath = input.entryPath.replace(/\\/g, '/').replace(/^\.\//, '');
   const artifact = await readArtifact({ workspaceRoot, entryPath }).catch(() => null);
   if (!artifact) return { status: 'error', error: `No design at ${entryPath}.` };
-  if (!artifact.manifest) return { status: 'error', error: `${entryPath} isn't registered yet. Call register_open_design_artifact first, then prepare the edit.` };
+  if (!artifact.manifest) return { status: 'error', error: `${entryPath} isn't registered yet. Call register_feima_design_artifact first, then prepare the edit.` };
   const renderer = typeof artifact.manifest.renderer === 'string' ? artifact.manifest.renderer : 'html';
   if (!['html', 'mini-app', 'deck-html', 'diagram'].includes(renderer)) return { status: 'error', error: `Steering edits work on HTML designs; ${entryPath} is rendered as "${renderer}".` };
 
@@ -475,11 +475,11 @@ export function composeEditInstructions(input: {
     const cut = input.scopeHtml.length > SCOPE_HTML_LIMIT;
     parts.push(`## The part as it is now\n\n\`\`\`html\n${cut ? `${input.scopeHtml.slice(0, SCOPE_HTML_LIMIT)}\n<!-- …cut here; read the file for the rest -->` : input.scopeHtml}\n\`\`\``);
   }
-  const write = input.managedWorkspace ? 'Read the file and write the whole file back with write_open_design_file' : 'Edit the file with your own file tools';
+  const write = input.managedWorkspace ? 'Read the file and write the whole file back with write_feima_design_file' : 'Edit the file with your own file tools';
   const steps = [
     `1. ${write}. ${input.stamped ? `The element now carries \`data-od-id="${scope.id}"\` (added for this edit); keep it.` : ''}`.trim(),
-    `2. Call check_open_design_artifact with entryPath "${entryPath}" and editId "${editId}". Fix every \`edit-out-of-scope\` and \`edit-regression\` finding. If it reports \`edit-no-effect\`, the change was too timid: go one step further, once.`,
-    `3. Show the user the before and after image from the check, in a sentence on what changed. Offer to undo it (prepare_open_design_edit with undo "${editId}") or to steer it again.`,
+    `2. Call check_feima_design_artifact with entryPath "${entryPath}" and editId "${editId}". Fix every \`edit-out-of-scope\` and \`edit-regression\` finding. If it reports \`edit-no-effect\`, the change was too timid: go one step further, once.`,
+    `3. Show the user the before and after image from the check, in a sentence on what changed. Offer to undo it (prepare_feima_design_edit with undo "${editId}") or to steer it again.`,
   ];
   if (input.commentId) steps.push(`4. Re-register the design with resolvedCommentIds ["${input.commentId}"] so the comment is marked done.`);
   parts.push(`## Steps\n\n${steps.join('\n')}`);

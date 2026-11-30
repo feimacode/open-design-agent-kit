@@ -23,7 +23,7 @@ Design a newsletter or launch email that renders properly in real inboxes (Gmail
    - web-safe font fallbacks, and a solid color behind every gradient;
    - a button that also works in Outlook;
    - a hidden preheader, and a footer with unsubscribe and view-in-browser links.
-2. **It checks it** with [`check_open_design_artifact`](../reference/tools.md#check_open_design_artifact). On an email, the check adds rules for what inboxes break:
+2. **It checks it** with [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact). On an email, the check adds rules for what inboxes break:
 
    | Check | What it catches |
    |---|---|
@@ -35,7 +35,7 @@ Design a newsletter or launch email that renders properly in real inboxes (Gmail
    | `email-width` | Content wider than 640px |
    | `email-clip` | HTML over 102 KB (Gmail cuts it off behind "View entire message") |
 
-3. **It exports it** with [`export_open_design_artifact`](../reference/tools.md#export_open_design_artifact) and `format: "email"`, which writes two files:
+3. **It exports it** with [`export_feima_design_artifact`](../reference/tools.md#export_feima_design_artifact) and `format: "email"`, which writes two files:
    - `exports/<name>.email.html`: every style inlined onto its element, in a standard email wrapper with dark-mode meta tags.
    - `exports/<name>.email.txt`: a plain-text version, with its links listed.
 

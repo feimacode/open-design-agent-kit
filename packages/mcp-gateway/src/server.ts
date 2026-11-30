@@ -33,6 +33,7 @@ import { ExportJobs } from './jobs';
 import { downloadUrl, verifyDownload } from './links';
 import { ProjectStore, type GatewayUser, type ProjectRef } from './projects';
 import { Viewer } from './viewer';
+import { canonicalToolName } from '@feimacode/open-design-agent-kit-mcp/src/session';
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const SESSION_IDLE_MS = 2 * 60 * 60 * 1000;
@@ -132,7 +133,7 @@ export function calledTools(body: unknown): string[] {
   const messages = Array.isArray(body) ? body : [body];
   return messages
     .filter((m): m is { method: string; params?: { name?: unknown } } => typeof m === 'object' && m !== null && (m as { method?: unknown }).method === 'tools/call')
-    .map((m) => (typeof m.params?.name === 'string' ? m.params.name : ''))
+    .map((m) => (typeof m.params?.name === 'string' ? canonicalToolName(m.params.name) : ''))
     .filter(Boolean);
 }
 
@@ -172,7 +173,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     openProject: async (handle) => {
       const { user, origin } = caller();
       if (handle === undefined || handle === '') {
-        return { ok: false, message: 'This tool needs a project. Call start_open_design_project first, then pass its handle as "project". Nothing was changed.' };
+        return { ok: false, message: 'This tool needs a project. Call start_feima_design_project first, then pass its handle as "project". Nothing was changed.' };
       }
       const ref = await store.find(handle, user);
       if (!ref) return { ok: false, message: UNKNOWN_PROJECT };
@@ -300,7 +301,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
         if (url.pathname.startsWith('/measure/') && (req.method === 'GET' || req.method === 'HEAD')) {
           // Content-addressed, so cached for good; any page may fetch it (the agent runs it in the user's browser).
           const script = browserMeasureScript();
-          if (url.pathname !== browserMeasurePath(script.hash)) return send(res, 404, 'Not found: this script version is gone. Call extract_open_design_design_system again for the current one.', { 'access-control-allow-origin': '*' });
+          if (url.pathname !== browserMeasurePath(script.hash)) return send(res, 404, 'Not found: this script version is gone. Call extract_feima_design_design_system again for the current one.', { 'access-control-allow-origin': '*' });
           return send(res, 200, script.source, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' });
         }
         if (url.pathname.startsWith('/files/')) {

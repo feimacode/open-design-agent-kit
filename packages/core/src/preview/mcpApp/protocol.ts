@@ -15,12 +15,12 @@ export const MCP_APP_LEGACY_RESOURCE_KEY = 'ui/resourceUri';
 
 export const PREVIEW_APP_URI = 'ui://open-design/preview';
 
-export const SHOW_ARTIFACT_TOOL = 'show_open_design_artifact';
-export const SHOW_EXAMPLES_TOOL = 'show_open_design_examples';
-export const SHOW_DESIGN_SYSTEMS_TOOL = 'show_open_design_design_systems';
-export const SAVE_COMMENT_TOOL = 'save_open_design_comment';
-export const PREVIEW_STATE_TOOL = 'get_open_design_preview_state';
-export const SHOW_QUESTIONS_TOOL = 'show_open_design_questions';
+export const SHOW_ARTIFACT_TOOL = 'show_feima_design_artifact';
+export const SHOW_EXAMPLES_TOOL = 'show_feima_design_examples';
+export const SHOW_DESIGN_SYSTEMS_TOOL = 'show_feima_design_design_systems';
+export const SAVE_COMMENT_TOOL = 'save_feima_design_comment';
+export const PREVIEW_STATE_TOOL = 'get_feima_design_preview_state';
+export const SHOW_QUESTIONS_TOOL = 'show_feima_design_questions';
 
 /** Remote hosts every preview may load from: Google Fonts' stylesheets and font files. */
 export const PREVIEW_APP_BASE_DOMAINS: readonly string[] = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
@@ -51,10 +51,10 @@ export const TOOL_INVOKED_KEY = 'openai/toolInvocation/invoked';
 
 /** The render tools' status lines (openspec chatgpt-mcp-apps-compat), short and plain. */
 export const RENDER_TOOL_STATUS: Record<string, ToolStatusText> = {
-  show_open_design_artifact: { invoking: 'Opening the preview…', invoked: 'Preview ready' },
-  show_open_design_examples: { invoking: 'Finding examples…', invoked: 'Examples ready' },
-  show_open_design_design_systems: { invoking: 'Finding design systems…', invoked: 'Design systems ready' },
-  show_open_design_questions: { invoking: 'Preparing a few questions…', invoked: 'Questions ready' },
+  show_feima_design_artifact: { invoking: 'Opening the preview…', invoked: 'Preview ready' },
+  show_feima_design_examples: { invoking: 'Finding examples…', invoked: 'Examples ready' },
+  show_feima_design_design_systems: { invoking: 'Finding design systems…', invoked: 'Design systems ready' },
+  show_feima_design_questions: { invoking: 'Preparing a few questions…', invoked: 'Questions ready' },
 };
 
 /** `_meta` for a tool only the preview page calls: hosts keep it out of the model's tool list. */
@@ -138,7 +138,7 @@ export interface PreviewAppExplorationState {
 }
 
 export interface PreviewAppExample {
-  /** The skill id remix_open_design_example takes. */
+  /** The skill id remix_feima_design_example takes. */
   id: string;
   name: string;
   mode: string;
@@ -232,17 +232,17 @@ export const PREVIEW_APP_VIEWS: readonly PreviewAppState['view'][] = ['artifact'
 /** The chat message "Ask Claude to apply" sends. */
 export function applyCommentsMessage(entryPath: string, comments: Pick<ArtifactComment, 'id' | 'note'>[]): string {
   const list = comments.map((c) => `- ${c.id}: ${c.note}`).join('\n');
-  return `Apply my ${comments.length === 1 ? 'comment' : `${comments.length} comments`} on the Feima Design artifact "${entryPath}":\n${list}\n\nCall get_open_design_artifact for it, address each comment, and pass their ids as resolvedCommentIds when you re-register it. The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
+  return `Apply my ${comments.length === 1 ? 'comment' : `${comments.length} comments`} on the Feima Design artifact "${entryPath}":\n${list}\n\nCall get_feima_design_artifact for it, address each comment, and pass their ids as resolvedCommentIds when you re-register it. The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
 }
 
 /** The chat message an export button sends; the server tool writes the file, the page never downloads. */
 export function exportRequestMessage(entryPath: string, format: string): string {
-  return `Export the Feima Design artifact "${entryPath}" as ${format}: call export_open_design_artifact with format "${format}" and tell me where the file was written.`;
+  return `Export the Feima Design artifact "${entryPath}" as ${format}: call export_feima_design_artifact with format "${format}" and tell me where the file was written.`;
 }
 
-/** The chat message "Take this one" sends; the agent confirms before calling choose_open_design_direction. */
+/** The chat message "Take this one" sends; the agent confirms before calling choose_feima_design_direction. */
 export function pickDirectionMessage(explorationId: string, direction: Pick<PreviewAppDirection, 'id' | 'label'>): string {
-  return `I'd like direction "${direction.label}" (${direction.id}) from the Feima Design exploration "${explorationId}". Ask me whether to build it out, merge in parts of other directions, or save it as a design system, then call choose_open_design_direction with my answer.`;
+  return `I'd like direction "${direction.label}" (${direction.id}) from the Feima Design exploration "${explorationId}". Ask me whether to build it out, merge in parts of other directions, or save it as a design system, then call choose_feima_design_direction with my answer.`;
 }
 
 // Picks (openspec add-mcp-app-pickers): each names the tool and arguments the
@@ -250,7 +250,7 @@ export function pickDirectionMessage(explorationId: string, direction: Pick<Prev
 
 /** "Remix this": the agent asks what to make first when the person hasn't said. */
 export function remixExampleMessage(example: Pick<PreviewAppExample, 'id' | 'name'>): string {
-  return `I'd like to remix the Feima Design example "${example.name}" (skillId "${example.id}"). If I haven't said what to make with it, ask me first; then call remix_open_design_example with skillId "${example.id}".`;
+  return `I'd like to remix the Feima Design example "${example.name}" (skillId "${example.id}"). If I haven't said what to make with it, ask me first; then call remix_feima_design_example with skillId "${example.id}".`;
 }
 
 /** "Use this design system": a direct instruction. */
@@ -260,7 +260,7 @@ export function useDesignSystemMessage(system: Pick<PreviewAppDesignSystemTile, 
 
 /** "Use as design system" on a style-tile exploration: a direct instruction. */
 export function saveTileMessage(explorationId: string, direction: Pick<PreviewAppDirection, 'id' | 'label'>): string {
-  return `Save tile "${direction.label}" (${direction.id}) from the Feima Design style-tile exploration "${explorationId}" as a design system: call choose_open_design_direction with explorationId "${explorationId}", directionId "${direction.id}" and next: "save-design-system".`;
+  return `Save tile "${direction.label}" (${direction.id}) from the Feima Design style-tile exploration "${explorationId}" as a design system: call choose_feima_design_direction with explorationId "${explorationId}", directionId "${direction.id}" and next: "save-design-system".`;
 }
 
 /** "Fix this piece" on the campaign sheet. */
@@ -477,7 +477,7 @@ export function askShowText(schema: AskSchema): string {
   return `Showing ${schema.questions.length} question${schema.questions.length === 1 ? '' : 's'} inline; don't repeat them in chat. The user taps answers and Send, which posts a message starting "Answers:" with a line <!-- ${ASK_ANSWERS_MARKER} {...} -->. Read that JSON: keys are question ids, values are option ids (an array for multi), typed text, or "${ASK_YOU_PICK}" (choose for them and say what you chose). The user may type answers instead; accept those too.`;
 }
 
-/** An option picture for the ask view, from get_open_design_preview_state with `imageRef`. */
+/** An option picture for the ask view, from get_feima_design_preview_state with `imageRef`. */
 export interface PreviewAppAskImage {
   imageRef: string;
   /** A `data:image/…` URL (an artifact's or check run's screenshot). */

@@ -1,6 +1,6 @@
 // Which folder the server works in, and when tools must wait for the agent to
-// name one. Precedence: a folder the agent set (set_open_design_workspace or
-// use_open_design_managed_workspace), OPEN_DESIGN_WORKSPACE_ROOT, the
+// name one. Precedence: a folder the agent set (set_feima_design_workspace or
+// use_feima_design_managed_workspace), OPEN_DESIGN_WORKSPACE_ROOT, the
 // client's MCP roots, OPEN_DESIGN_DEFAULT_WORKSPACE, the working directory.
 // main() in index.ts holds the state; the rules live here so they can be tested.
 import * as os from 'node:os';
@@ -8,9 +8,9 @@ import { isHomeFolder } from './env';
 
 export type WorkspaceSource = 'agent' | 'managed' | 'override' | 'roots' | 'default' | 'cwd';
 
-export const SET_WORKSPACE_TOOL = 'set_open_design_workspace';
-export const MANAGED_WORKSPACE_TOOL = 'use_open_design_managed_workspace';
-export const WRITE_FILE_TOOL = 'write_open_design_file';
+export const SET_WORKSPACE_TOOL = 'set_feima_design_workspace';
+export const MANAGED_WORKSPACE_TOOL = 'use_feima_design_managed_workspace';
+export const WRITE_FILE_TOOL = 'write_feima_design_file';
 
 /** The root before the client reports its roots: OPEN_DESIGN_WORKSPACE_ROOT, then the default folder, then the cwd. */
 export function initialWorkspace(input: { override?: string; defaultWorkspace?: string; cwd: string }): { root: string; source: WorkspaceSource } {

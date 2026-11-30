@@ -216,7 +216,7 @@ export function composeFlowSection(plan: FlowPlan, screenId: string, collectionD
     );
   }
   parts.push(
-    `### When you register\n\nPass \`flow\` (this same plan) and use \`${screenId}\` as screenRole. After the last screen, call check_open_design_artifact with this collection's \`collectionId\` to check links, dead ends, missing screens and navigation drift, and open the flow map it reports.`,
+    `### When you register\n\nPass \`flow\` (this same plan) and use \`${screenId}\` as screenRole. After the last screen, call check_feima_design_artifact with this collection's \`collectionId\` to check links, dead ends, missing screens and navigation drift, and open the flow map it reports.`,
   );
   return parts.join('\n\n');
 }

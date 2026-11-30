@@ -6,7 +6,7 @@ Use it before a redesign pitch ("what's wrong with this site?"), on your own sit
 
 > Audit https://rosas-trattoria.example, plus the menu page.
 
-The agent calls `audit_open_design_site` and tells you the biggest problems in plain words. The report is saved as a folder you can open, zip or publish.
+The agent calls `audit_feima_design_site` and tells you the biggest problems in plain words. The report is saved as a folder you can open, zip or publish.
 
 ## What it checks
 
@@ -32,7 +32,7 @@ Checks that only make sense for Feima Design's own markup (states, flows, sample
 
 ### Template looks
 
-The pattern checks were written for Feima Design's own designs, and plenty of hand-made sites use an indigo gradient or a row of three cards on purpose. So on a live site each one is held to a measured bar: it is run on about 40 hand-made sites (government, publishers, museums, studios and well-known brands), and it counts as a problem only if it fires on 5% of them or fewer. A check over the bar, or one not yet calibrated, is listed under **Notes** ("a common pattern, but many hand-made sites do this too"), not among the problems. A single pattern is named for what was seen ("Stock indigo glows and gradients"); the report says a page **looks like a stock template** only when two or more different patterns appear on it, and that combination is held to the same bar. The report names the date of the calibration it used. The [design check](../reference/tools.md#check_open_design_artifact) on your own designs is not affected.
+The pattern checks were written for Feima Design's own designs, and plenty of hand-made sites use an indigo gradient or a row of three cards on purpose. So on a live site each one is held to a measured bar: it is run on about 40 hand-made sites (government, publishers, museums, studios and well-known brands), and it counts as a problem only if it fires on 5% of them or fewer. A check over the bar, or one not yet calibrated, is listed under **Notes** ("a common pattern, but many hand-made sites do this too"), not among the problems. A single pattern is named for what was seen ("Stock indigo glows and gradients"); the report says a page **looks like a stock template** only when two or more different patterns appear on it, and that combination is held to the same bar. The report names the date of the calibration it used. The [design check](../reference/tools.md#check_feima_design_artifact) on your own designs is not affected.
 
 ## The report
 

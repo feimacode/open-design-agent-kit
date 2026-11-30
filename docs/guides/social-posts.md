@@ -34,7 +34,7 @@ For several platforms, the agent makes one artifact per format.
 
 1. **Generate:** the agent prepares a brief with the recipe and the [canvas format](../reference/tools.md#canvas-formats) for your platform, and writes the HTML. Each card is a fixed-size element at exactly the canvas size, marked with a `data-od-card` attribute, with copy taken from your brief.
 2. **Register:** the artifact is registered with `sourceSkillId` and `format` set, so export knows the canvas size.
-3. **Export:** [`export_open_design_artifact`](../reference/tools.md#export_open_design_artifact) with the format as `preset`, which means `selector: "[data-od-card]"` and the platform's `maxBytes`. The export's [preflight checks](posters.md#preflight-checks) flag text that's cut off, too small or too close to the edge, and the agent fixes errors and exports again. Carousels come out as `<name>-01.png`, `<name>-02.png`…; a single card keeps the plain `<name>.png`. A file over the limit is re-encoded as JPEG. See [Export images](export-images.md).
+3. **Export:** [`export_feima_design_artifact`](../reference/tools.md#export_feima_design_artifact) with the format as `preset`, which means `selector: "[data-od-card]"` and the platform's `maxBytes`. The export's [preflight checks](posters.md#preflight-checks) flag text that's cut off, too small or too close to the edge, and the agent fixes errors and exports again. Carousels come out as `<name>-01.png`, `<name>-02.png`…; a single card keeps the plain `<name>.png`. A file over the limit is re-encoded as JPEG. See [Export images](export-images.md).
 4. **Report:** the agent lists each file's path, pixel size and file size, plus the caption and hashtags if it wrote any. It never posts anything itself.
 
 ## Tips

@@ -140,7 +140,7 @@ describe('steering edits: prepare, log and undo', () => {
     assert.ok(r.status === 'prepared' && /resolvedCommentIds \["c-1"\]/.test(r.instructions));
     const html = await fs.readFile(path.join(root, entry), 'utf8');
     assert.match(html, /<section data-od-id="[^"]+"><h2>Questions/);
-    assert.match(steerCommentMessage(entry, { id: 'c-1', verb: 'distill', note: 'Distill this', text: 'Questions' }), /prepare_open_design_edit with verb "distill" and scope \{ "commentId": "c-1" \}/);
+    assert.match(steerCommentMessage(entry, { id: 'c-1', verb: 'distill', note: 'Distill this', text: 'Questions' }), /prepare_feima_design_edit with verb "distill" and scope \{ "commentId": "c-1" \}/);
   });
 
   it('rejects an unknown verb and an unregistered design', async () => {
@@ -149,7 +149,7 @@ describe('steering edits: prepare, log and undo', () => {
     assert.ok(bad.status === 'error' && /bolder, quieter, denser, roomier, distill, polish, harden/.test(bad.error));
     await fs.writeFile(path.join(root, '.open-design/acme/other.html'), PAGE);
     const unregistered = await prepareEdit({ workspaceRoot: root, outputDir: '.open-design', entryPath: '.open-design/acme/other.html', verb: 'bolder', scope: 'hero' });
-    assert.ok(unregistered.status === 'error' && /register_open_design_artifact/.test(unregistered.error));
+    assert.ok(unregistered.status === 'error' && /register_feima_design_artifact/.test(unregistered.error));
   });
 });
 

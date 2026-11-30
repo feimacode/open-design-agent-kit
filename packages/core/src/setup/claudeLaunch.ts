@@ -6,7 +6,7 @@ import * as path from 'node:path';
  * The browser preview as a Claude Desktop launch configuration, so the Code
  * tab can open it in its Browser pane (openspec add-claude-desktop-guide,
  * code-tab-browser-pane). Shared by the CLI's `init` and the MCP server's
- * set_up_open_design_browser_pane, so the two write the same entry.
+ * set_up_feima_design_browser_pane, so the two write the same entry.
  */
 export const LAUNCH_CONFIG_NAME = 'feima-design-preview';
 /** The configuration's name before the Feima Design rename; merging replaces it. */

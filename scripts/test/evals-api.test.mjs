@@ -67,8 +67,8 @@ test('fileTools write, read and list inside the folder and refuse paths outside 
 });
 
 test('mcpToFunctions hides tools that pick another folder or open windows, and mcpResultText flattens content', () => {
-  const tools = mcpToFunctions([...HIDDEN_KIT_TOOLS].map((name) => ({ name })).concat({ name: 'check_open_design_artifact', description: 'Checks', inputSchema: { type: 'object' } }));
-  assert.deepEqual(tools.map((t) => t.function.name), ['check_open_design_artifact']);
+  const tools = mcpToFunctions([...HIDDEN_KIT_TOOLS].map((name) => ({ name })).concat({ name: 'check_feima_design_artifact', description: 'Checks', inputSchema: { type: 'object' } }));
+  assert.deepEqual(tools.map((t) => t.function.name), ['check_feima_design_artifact']);
   assert.equal(mcpResultText({ content: [{ type: 'text', text: 'a' }, { type: 'image', mimeType: 'image/png' }] }), 'a\n\n[image: image/png, not shown]');
   assert.equal(mcpResultText({ isError: true, content: [{ type: 'text', text: 'no' }] }), 'Error: no');
 });

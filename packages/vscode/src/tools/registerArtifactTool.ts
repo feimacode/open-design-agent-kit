@@ -159,7 +159,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       if (explorationId) {
         const compare = await refreshExplorationCompare(getWorkspaceRoot(), getOutputDirectory(), explorationId);
         explorationNote = compare.ok
-          ? `\n\nExploration comparison page updated: ${compare.comparePath} (${compare.registered.length} of ${compare.plan.directions.length} directions registered${compare.missing.length > 0 ? `; still missing: ${compare.missing.join(', ')}` : '; all registered, so call compare_open_design_exploration next'}).${COMPARE_PAGE_NOTE}`
+          ? `\n\nExploration comparison page updated: ${compare.comparePath} (${compare.registered.length} of ${compare.plan.directions.length} directions registered${compare.missing.length > 0 ? `; still missing: ${compare.missing.join(', ')}` : '; all registered, so call compare_feima_design_exploration next'}).${COMPARE_PAGE_NOTE}`
           : `\n\nWarning: ${compare.warning}`;
       }
 

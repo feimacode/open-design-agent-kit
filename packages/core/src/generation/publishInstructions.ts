@@ -8,7 +8,7 @@ import type { PackageExportResult } from '../export/packageArtifact';
 import { CLAUDE_ARTIFACT_PROVIDER, HOSTING_PROVIDERS, latestShareFor, type HostingProvider, type ShareRecord } from '../workspace/shareRecords';
 import { CLAUDE_ARTIFACT_CHOICE, PUBLISH_RECIPES, type RecipeContext } from './publishProviders';
 
-export const PUBLISH_TOOL_NAME = 'publish_open_design_artifact';
+export const PUBLISH_TOOL_NAME = 'publish_feima_design_artifact';
 
 type PackagedSite = Extract<PackageExportResult, { ok: true }>;
 
@@ -139,13 +139,13 @@ export function composePublishInstructions(input: ComposePublishInstructionsInpu
         ? '\n\n## Link preview\n\nThe page already carries a preview image for link unfurls in Slack, X and similar.'
         : og?.file
           ? `\n\n## Stage 5 (optional) — link preview image\n\nLink previews currently show the title and description only, because \`og:image\` needs the site's own address. After recording, offer to redeploy once: call \`${PUBLISH_TOOL_NAME}\` again with the same provider (the bundle will then include the image tag), tell the user it's the same content plus the preview tag, and repeat Stage 3.`
-          : `\n\n## Link preview\n\nThere's no preview image yet. If the user wants one in Slack or X unfurls, export a PNG first (\`export_open_design_artifact\`), then publish again.`,
+          : `\n\n## Link preview\n\nThere's no preview image yet. If the user wants one in Slack or X unfurls, export a PNG first (\`export_feima_design_artifact\`), then publish again.`,
     );
   }
   return parts.join('');
 }
 
-export const RESTORE_TOOL_NAME = 'restore_open_design_artifact';
+export const RESTORE_TOOL_NAME = 'restore_feima_design_artifact';
 
 /** What happened to the sync bundle on this publish (openspec add-artifact-sync). */
 export interface ArtifactSyncSummary {

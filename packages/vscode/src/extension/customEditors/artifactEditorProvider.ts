@@ -364,7 +364,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
         case 'preview-errors-to-chat': {
           const errors = (Array.isArray(message.errors) ? message.errors : []).map(String).slice(0, 10);
           const where = location?.entryPath ?? document.uri.fsPath;
-          const query = `The Feima Design artifact at "${where}" has errors in the preview, and may render blank:\n\n${errors.map((e: string) => `- ${e}`).join('\n')}\n\nRegister it with register_open_design_artifact if it isn't registered, run check_open_design_artifact on it, and fix every error it reports. If it uses three.js, load it the way the 3d-object skill says (the pinned three@0.160.0 module build through an import map).`;
+          const query = `The Feima Design artifact at "${where}" has errors in the preview, and may render blank:\n\n${errors.map((e: string) => `- ${e}`).join('\n')}\n\nRegister it with register_feima_design_artifact if it isn't registered, run check_feima_design_artifact on it, and fix every error it reports. If it uses three.js, load it the way the 3d-object skill says (the pinned three@0.160.0 module build through an import map).`;
           await vscode.commands.executeCommand('workbench.action.chat.open', { query, isPartialQuery: true });
           break;
         }
@@ -469,8 +469,8 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
             this.log.info(`ArtifactEditorProvider: promoting ${location.entryPath} to app code (${picked.set ? 'component set' : 'one component'})`);
             await vscode.commands.executeCommand('workbench.action.chat.open', {
               query: picked.set
-                ? `Use the prepare_open_design_component_library tool to build a reusable component set from the Feima Design artifact at "${location.entryPath}" for this app.`
-                : `Use the port_open_design_artifact_to_app tool to promote the Feima Design artifact at "${location.entryPath}" into this app's real production code.`,
+                ? `Use the prepare_feima_design_component_library tool to build a reusable component set from the Feima Design artifact at "${location.entryPath}" for this app.`
+                : `Use the port_feima_design_artifact_to_app tool to promote the Feima Design artifact at "${location.entryPath}" into this app's real production code.`,
               isPartialQuery: true,
             });
           }
@@ -500,7 +500,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
           }
           this.log.info(`ArtifactEditorProvider: sharing ${location.entryPath} to the community`);
           await vscode.commands.executeCommand('workbench.action.chat.open', {
-            query: `Use the share_open_design_artifact_to_community tool to package the Feima Design artifact at "${location.entryPath}" as a new community design, then follow its instructions.`,
+            query: `Use the share_feima_design_artifact_to_community tool to package the Feima Design artifact at "${location.entryPath}" as a new community design, then follow its instructions.`,
             isPartialQuery: true,
           });
           break;
@@ -512,7 +512,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
           }
           this.log.info(`ArtifactEditorProvider: preparing ${location.entryPath} for Canva`);
           await vscode.commands.executeCommand('workbench.action.chat.open', {
-            query: `Use the publish_open_design_artifact_to_canva tool to prepare the Feima Design artifact at "${location.entryPath}" for Canva, then follow its instructions.`,
+            query: `Use the publish_feima_design_artifact_to_canva tool to prepare the Feima Design artifact at "${location.entryPath}" for Canva, then follow its instructions.`,
             isPartialQuery: true,
           });
           break;
@@ -546,7 +546,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
           if (!location || !getFormat(message.formatId)) break;
           const artifact = await readArtifact(location).catch(() => null);
           if (!artifact?.manifest) {
-            vscode.window.showWarningMessage('Feima Design: register this artifact first (register_open_design_artifact) to give it a default shape.');
+            vscode.window.showWarningMessage('Feima Design: register this artifact first (register_feima_design_artifact) to give it a default shape.');
             break;
           }
           const metadata = artifact.manifest.metadata && typeof artifact.manifest.metadata === 'object' ? (artifact.manifest.metadata as Record<string, unknown>) : {};
@@ -605,7 +605,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
   private async copyFor(location: { workspaceRoot: string; entryPath: string }, target: CopyTarget, webview: vscode.Webview): Promise<void> {
     const artifact = await readArtifact(location).catch(() => null);
     if (!artifact?.manifest) {
-      vscode.window.showWarningMessage('Feima Design: register this artifact first (register_open_design_artifact) to copy it.');
+      vscode.window.showWarningMessage('Feima Design: register this artifact first (register_feima_design_artifact) to copy it.');
       return;
     }
     const browserPath = vscode.workspace.getConfiguration('openDesign').get<string>('export.browserPath', '') || undefined;
@@ -641,7 +641,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
   private async share(location: { workspaceRoot: string; entryPath: string }): Promise<void> {
     const artifact = await readArtifact(location).catch(() => null);
     if (!artifact?.manifest) {
-      vscode.window.showWarningMessage('Feima Design: register this artifact first (register_open_design_artifact) to share it.');
+      vscode.window.showWarningMessage('Feima Design: register this artifact first (register_feima_design_artifact) to share it.');
       return;
     }
     type ShareItem = vscode.QuickPickItem & { action: 'download' | 'temporary' | 'own' | 'copy'; url?: string };
@@ -687,7 +687,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     }
     this.log.info(`ArtifactEditorProvider: publishing ${location.entryPath}${provider}`);
     await vscode.commands.executeCommand('workbench.action.chat.open', {
-      query: `Use the publish_open_design_artifact tool to publish the Feima Design artifact at "${location.entryPath}"${provider}, then follow its instructions.`,
+      query: `Use the publish_feima_design_artifact tool to publish the Feima Design artifact at "${location.entryPath}"${provider}, then follow its instructions.`,
       isPartialQuery: true,
     });
   }
@@ -728,7 +728,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     );
     if (choice === 'Push with Figma connection') {
       await vscode.commands.executeCommand('workbench.action.chat.open', {
-        query: `Use the push_open_design_artifact_to_figma tool to push the Feima Design artifact at "${location.entryPath}" into Figma, then follow its instructions.`,
+        query: `Use the push_feima_design_artifact_to_figma tool to push the Feima Design artifact at "${location.entryPath}" into Figma, then follow its instructions.`,
         isPartialQuery: true,
       });
     } else if (choice === 'Copy JSON') {

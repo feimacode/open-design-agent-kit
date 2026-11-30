@@ -30,15 +30,15 @@ Request: ${input:brief:What should be rebuilt, from which sources, and how often
 
 If the request names a job file (".open-design/jobs/<id>.job.md", usually "Run the Feima Design job …", or "Run the Open Design job …" in a job scheduled before the rename), go to **Run**. Otherwise go to **Set up**.
 
-If `start_open_design_job_run` isn't one of your tools (VS Code has no scheduler, so it doesn't offer it), you can still write the job file in **Set up**, but say that scheduled runs need Claude Code or Claude Desktop with the Feima Design MCP server, and stop there.
+If `start_feima_design_job_run` isn't one of your tools (VS Code has no scheduler, so it doesn't offer it), you can still write the job file in **Set up**, but say that scheduled runs need Claude Code or Claude Desktop with the Feima Design MCP server, and stop there.
 
 ## Run
 
-1. Call `start_open_design_job_run` with the job path (and `runNow: true` only when the person asked for a fresh run in this conversation, never from a scheduled prompt).
+1. Call `start_feima_design_job_run` with the job path (and `runNow: true` only when the person asked for a fresh run in this conversation, never from a scheduled prompt).
 2. If it returns `skip`, report the reason in one line and stop. Make no changes.
 3. If it asks you to check out the state branch, do that and call it again.
 4. Otherwise follow its steps in order. This run is unattended: don't ask questions, never publish publicly and never post to social networks.
-5. End with `finish_open_design_job_run`, follow the steps it returns, and reply with its summary.
+5. End with `finish_feima_design_job_run`, follow the steps it returns, and reply with its summary.
 
 ## Set up
 
@@ -86,7 +86,7 @@ The brief is the body: write everything a run needs to decide without asking, si
 
 ### 3. One supervised run
 
-Run it now, with the person watching: call `start_open_design_job_run` and follow **Run**. Here you may ask questions; fold the answers back into the brief so later runs don't need them. If the start result lists problems by field, fix the job file and start again.
+Run it now, with the person watching: call `start_feima_design_job_run` and follow **Run**. Here you may ask questions; fold the answers back into the brief so later runs don't need them. If the start result lists problems by field, fix the job file and start again.
 
 ### 4. Schedule it
 

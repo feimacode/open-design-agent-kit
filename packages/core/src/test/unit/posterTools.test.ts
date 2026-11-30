@@ -21,7 +21,7 @@ async function workspace(manifest: Record<string, unknown> | null = { kind: 'htm
   return root;
 }
 
-describe('create_open_design_qr_code', () => {
+describe('create_feima_design_qr_code', () => {
   it('writes an SVG asset, lists it once in supportingFiles, and returns inline markup', async () => {
     const root = await workspace();
     const result = await createArtifactQrCode({ workspaceRoot: root, entryPath: ENTRY, text: 'https://example.com/register', name: 'Register QR' });
@@ -69,7 +69,7 @@ describe('create_open_design_qr_code', () => {
   });
 });
 
-describe('adapt_open_design_artifact', () => {
+describe('adapt_feima_design_artifact', () => {
   it('returns one recomposition per format and puts the master in a new collection', async () => {
     const root = await workspace({ kind: 'html', renderer: 'html', exports: ['html'], title: 'Launch', sourceSkillId: 'od:prototype:poster-hero', metadata: { format: 'a3' } });
     const result = await adaptArtifact({ workspaceRoot: root, outputDir: '.open-design', entryPath: ENTRY, formats: ['ig-portrait', 'story', 'a2'], notes: 'Keep the orange.' });
@@ -138,7 +138,7 @@ describe('adapt_open_design_artifact', () => {
   it('rejects unregistered masters, unknown, duplicate or too many formats', async () => {
     const root = await workspace(null);
     const unregistered = await adaptArtifact({ workspaceRoot: root, outputDir: '.open-design', entryPath: ENTRY, formats: ['story'] });
-    assert.ok(!unregistered.ok && /register_open_design_artifact first/.test(unregistered.error));
+    assert.ok(!unregistered.ok && /register_feima_design_artifact first/.test(unregistered.error));
     const r2 = await workspace();
     for (const [formats, re] of [
       [['a9-sticker'], /Valid format ids/],

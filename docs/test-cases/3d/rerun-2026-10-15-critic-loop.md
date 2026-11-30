@@ -1,6 +1,6 @@
 # Rerun with the critic loop, 2026-10-15
 
-T1 and T2 rerun after `add-3d-critic-loop`, with the same host and model as the [baseline](baseline-2026-10-15.md): Claude Code with Claude Opus 5.5. Round 1 was the baseline scene plus the `odScene` handles, and for T2 the hall marked as stage. After each round a fresh critic subagent (Claude Code's Agent tool, as the skill directs) called `check_open_design_artifact` itself, scored the review sheet with the skill's scorecard, and listed flaws with fixes. The builder fixed them, up to the skill's limit of three critic rounds.
+T1 and T2 rerun after `add-3d-critic-loop`, with the same host and model as the [baseline](baseline-2026-10-15.md): Claude Code with Claude Opus 5.5. Round 1 was the baseline scene plus the `odScene` handles, and for T2 the hall marked as stage. After each round a fresh critic subagent (Claude Code's Agent tool, as the skill directs) called `check_feima_design_artifact` itself, scored the review sheet with the skill's scorecard, and listed flaws with fixes. The builder fixed them, up to the skill's limit of three critic rounds.
 
 ## Summary
 

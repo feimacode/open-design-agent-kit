@@ -5,17 +5,17 @@ import { extractLinks, headings, mentions, parseCliSurface, sectionText, slugify
 test('slugify follows GitHub heading anchors', () => {
   assert.equal(slugify('No Chrome, Edge, or Chromium browser was found'), 'no-chrome-edge-or-chromium-browser-was-found');
   assert.equal(slugify('openDesign.export.browserPath'), 'opendesignexportbrowserpath');
-  assert.equal(slugify('export_open_design_artifact'), 'export_open_design_artifact');
+  assert.equal(slugify('export_feima_design_artifact'), 'export_feima_design_artifact');
   assert.equal(slugify('Export failed (not-a-deck)'), 'export-failed-not-a-deck');
 });
 
 test('headings strip inline code, skip fenced code, and suffix duplicates', () => {
-  const md = '# Title\n\n### `export_open_design_artifact`\n\n```bash\n# not a heading\n```\n\n## Setup\n## Setup\n';
+  const md = '# Title\n\n### `export_feima_design_artifact`\n\n```bash\n# not a heading\n```\n\n## Setup\n## Setup\n';
   assert.deepEqual(
     headings(md).map((h) => [h.level, h.text, h.slug]),
     [
       [1, 'Title', 'title'],
-      [3, 'export_open_design_artifact', 'export_open_design_artifact'],
+      [3, 'export_feima_design_artifact', 'export_feima_design_artifact'],
       [2, 'Setup', 'setup'],
       [2, 'Setup', 'setup-1'],
     ],

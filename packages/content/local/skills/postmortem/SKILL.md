@@ -44,7 +44,7 @@ Write only what the sources say. Gather them yourself before writing a word:
 - the incident notes, chat or pager timeline, and dashboards the user provides. Ask for them if they're missing: **never invent an incident, a timestamp or an impact number**;
 - the commits that caused and fixed it (`git log --since … --until …`, `git show <sha>`), and the code paths involved.
 
-Keep the list of files, commits and refs you read: they go in a **Sources** section at the bottom of the page and in `sources` when you register (`register_open_design_artifact` with kind `html`). If something the document needs isn't in the sources, ask the user, or mark it plainly as an open question. Never invent numbers, dates, names or quotes.
+Keep the list of files, commits and refs you read: they go in a **Sources** section at the bottom of the page and in `sources` when you register (`register_feima_design_artifact` with kind `html`). If something the document needs isn't in the sources, ask the user, or mark it plainly as an open question. Never invent numbers, dates, names or quotes.
 
 ## Structure
 
@@ -65,4 +65,4 @@ Use blameless language: "the deploy pipeline allowed…", not "X forgot…".
 - One readable column (`max-width` 720–780px), body 16–17px with line-height 1.55–1.65, generous space between sections. It must read well on a phone: tables sit in an `overflow-x: auto` wrapper, nothing has a fixed width wider than the screen.
 - Style from the active design system (`--bg`, `--surface`, `--fg`, `--muted`, `--border`, `--accent`); status colours are the only extra colours (green for accepted/done, amber for proposed/in progress, red for rejected/high severity, grey for superseded).
 - Headings are short labels; the content does the talking. Code, paths and commands in a monospace face, with `overflow-wrap: anywhere` so long paths wrap on phones.
-- Finish with `check_open_design_artifact` and fix every error at desktop and mobile width.
+- Finish with `check_feima_design_artifact` and fix every error at desktop and mobile width.

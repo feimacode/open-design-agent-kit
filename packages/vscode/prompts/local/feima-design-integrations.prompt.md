@@ -30,7 +30,7 @@ Request: ${input:brief:Anything you'd like to connect? (or leave empty to just s
 
 ## 1. Get the list
 
-Call `list_open_design_integrations` with no arguments. It returns every integration grouped by purpose, each with what it does, the tool names that show it's connected on this agent, whether it can be set up here, and how to manage without it.
+Call `list_feima_design_integrations` with no arguments. It returns every integration grouped by purpose, each with what it does, the tool names that show it's connected on this agent, whether it can be set up here, and how to manage without it.
 
 ## 2. Work out each status
 
@@ -55,4 +55,4 @@ End with a one-line legend (🟢 connected · 🟡 installed, not connected · �
 
 ## 4. Setting one up (only when asked)
 
-Don't install anything from the list itself. If the request above, or the user's answer, names an integration to set up: call `list_open_design_integrations` with that `integration`, and follow its setup steps and rules. That means asking for and getting the user's yes before installing anything, and never asking for or writing an API key.
+Don't install anything from the list itself. If the request above, or the user's answer, names an integration to set up: call `list_feima_design_integrations` with that `integration`, and follow its setup steps and rules. That means asking for and getting the user's yes before installing anything, and never asking for or writing an API key.

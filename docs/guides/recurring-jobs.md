@@ -119,7 +119,7 @@ The scheduler's prompt is one line:
 
 > Run the Feima Design job `.open-design/jobs/weekly-kpis.job.md`
 
-The agent calls [`start_open_design_job_run`](../reference/tools.md#start_open_design_job_run), which returns `skip` (and the run ends there) or a run id with the steps to follow: pull connector data into its snapshots, follow the recipe without asking questions, check the design when a browser is available, export, and republish the preview. [`finish_open_design_job_run`](../reference/tools.md#finish_open_design_job_run) then checks the result without a browser (missing files, empty `data-od-field` elements, leftover `{{`, `TODO` or Lorem ipsum, numbers found in no source, and the artifact size limits), records the run in `.open-design/jobs/<id>.runs.json` (newest first, the last 52 runs), and returns a one-paragraph summary.
+The agent calls [`start_feima_design_job_run`](../reference/tools.md#start_feima_design_job_run), which returns `skip` (and the run ends there) or a run id with the steps to follow: pull connector data into its snapshots, follow the recipe without asking questions, check the design when a browser is available, export, and republish the preview. [`finish_feima_design_job_run`](../reference/tools.md#finish_feima_design_job_run) then checks the result without a browser (missing files, empty `data-od-field` elements, leftover `{{`, `TODO` or Lorem ipsum, numbers found in no source, and the artifact size limits), records the run in `.open-design/jobs/<id>.runs.json` (newest first, the last 52 runs), and returns a one-paragraph summary.
 
 A run is recorded `completed` only when those checks find no errors; otherwise it's `needs-review`, and the PR and connector deliveries wait for a person.
 
@@ -184,4 +184,4 @@ jobs:
 
 - [Dashboards](dashboards.md)
 
-[Tools: start_open_design_job_run](../reference/tools.md#start_open_design_job_run) · [Turn a document into a deck](deck-from-a-document.md) · [Social media posts](social-posts.md) · [Share and publish](share-and-publish.md)
+[Tools: start_feima_design_job_run](../reference/tools.md#start_feima_design_job_run) · [Turn a document into a deck](deck-from-a-document.md) · [Social media posts](social-posts.md) · [Share and publish](share-and-publish.md)

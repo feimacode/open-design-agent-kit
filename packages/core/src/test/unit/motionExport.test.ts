@@ -167,7 +167,7 @@ describe('motion export (real browser and ffmpeg; skipped when either is missing
     assert.ok(r.warnings.some((w) => /re-encoded|still over/.test(w)), JSON.stringify(r.warnings));
   });
 
-  it('captures the artifact at given times on the virtual clock in check_open_design_artifact', async () => {
+  it('captures the artifact at given times on the virtual clock in check_feima_design_artifact', async () => {
     const { checkArtifact } = await import('../../export/checkArtifact');
     const root = await workspace(anim);
     const r = await checkArtifact({ workspaceRoot: root, entryPath: ENTRY, browserPath, settleMs: 0, at: [1.5, 0], maxImages: 3, viewports: [{ name: 'desktop', width: 320, height: 180 }] });

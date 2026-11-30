@@ -98,7 +98,7 @@ export function diffBrand(input: {
 
 /** The URLs to measure again for a saved design system, or an error to show. */
 export function refreshUrls(detail: DesignSystemDetail | undefined, id: string): { ok: true; url: string; extraUrls: string[] } | { ok: false; error: string } {
-  if (!detail) return { ok: false, error: `No design system "${id}". list_open_design_design_systems lists them.` };
+  if (!detail) return { ok: false, error: `No design system "${id}". list_feima_design_design_systems lists them.` };
   if (!id.startsWith('user:')) return { ok: false, error: `"compareTo" names one of the user's own design systems (user:…); ${id} is bundled.` };
   const urls = detail.brand?.sources?.urls ?? [];
   if (urls.length === 0) return { ok: false, error: `${id} has no source URLs in its brand.json, so there is nothing to measure again. Pass url to extract the site afresh.` };

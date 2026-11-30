@@ -85,7 +85,7 @@ Playful material may overshoot; precise instruments shouldn't bounce.
 
 ## Make it exportable
 
-`export_open_design_artifact` renders films on a virtual clock, one frame at
+`export_feima_design_artifact` renders films on a virtual clock, one frame at
 a time, so a film must survive seeking:
 
 - No scene state from `Date.now()`, no unseeded randomness, no simulation
@@ -121,6 +121,6 @@ and writes a `.vtt` beside the video.
 
 A file that plays is not proof the film works. Check the opening, the key
 transformation, a transition, a text hold and the ending at the real size
-with `check_open_design_artifact` and `at` (or `filmstrip: true`). Fix the
+with `check_feima_design_artifact` and `at` (or `filmstrip: true`). Fix the
 biggest visible problem, then re-check only the moments it touched. Say what
 you looked at; don't claim measurements you didn't make.

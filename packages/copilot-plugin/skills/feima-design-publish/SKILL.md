@@ -32,16 +32,16 @@ Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conve
 
 ## 1. Find the artifact
 
-If the request names a design, find its entry file (`get_open_design_artifact`, or the `.open-design/` folder). If several match or none is named, ask the user which one. It must be registered; if it isn't, register it first with `register_open_design_artifact`.
+If the request names a design, find its entry file (`get_feima_design_artifact`, or the `.open-design/` folder). If several match or none is named, ask the user which one. It must be registered; if it isn't, register it first with `register_feima_design_artifact`.
 
 ## 2. A file, or a link?
 
-- **A file to attach or send** (email, Slack, a ticket): call `export_open_design_artifact` with `format: "standalone"`. It writes one self-contained `.html` under the artifact's `exports/` folder, with its local CSS, scripts, images and fonts inlined. Give the user the path, and mention anything it still loads from the internet (such as web fonts). Nothing goes online. Stop here.
+- **A file to attach or send** (email, Slack, a ticket): call `export_feima_design_artifact` with `format: "standalone"`. It writes one self-contained `.html` under the artifact's `exports/` folder, with its local CSS, scripts, images and fonts inlined. Give the user the path, and mention anything it still loads from the internet (such as web fonts). Nothing goes online. Stop here.
 - **A link**: continue below.
 
 ## 3. Prepare the link
 
-Call `publish_open_design_artifact` with the `entryPath`. Pass `provider` only if the user already said where:
+Call `publish_feima_design_artifact` with the `entryPath`. Pass `provider` only if the user already said where:
 
 - `netlify-temporary` or `cloudflare-temporary`: no account, the link lasts about an hour unless claimed
 - `netlify`, `vercel`, `cloudflare-pages` or `github-pages`: the user's own account, a link that lasts
@@ -54,7 +54,7 @@ They check the host's CLI, then **stop for the user's explicit yes** before anyt
 
 ## 5. Finish
 
-Give the user the link. For a temporary link, also give the claim URL and when it expires, for them only. Then record it by calling `publish_open_design_artifact` again with `published`, as the instructions show, so a later publish updates the same site.
+Give the user the link. For a temporary link, also give the claim URL and when it expires, for them only. Then record it by calling `publish_feima_design_artifact` again with `published`, as the instructions show, so a later publish updates the same site.
 
-For a redesign with a base screen, offer a before/after page for the client (`compare_open_design_before_after`). On a flow, run it before publishing: the published site links to it from the map. Otherwise publish the before/after page itself like any design.
+For a redesign with a base screen, offer a before/after page for the client (`compare_feima_design_before_after`). On a flow, run it before publishing: the published site links to it from the map. Otherwise publish the before/after page itself like any design.
 

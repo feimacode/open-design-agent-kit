@@ -44,7 +44,7 @@ export function appTokensCss(profile: Pick<AppProfile, 'tokens'>): string {
   }
   const block = (selector: string, tokens: Map<string, AppToken>) =>
     `${selector} {\n${[...tokens].map(([v, t]) => `  ${v}: ${t.name.startsWith('--') ? t.value : cssValue(t)}; /* ${t.source} */`).join('\n')}\n}`;
-  const parts = ['/* Tokens from the app, with the file and line each comes from. Regenerate with scan_open_design_app. */'];
+  const parts = ['/* Tokens from the app, with the file and line each comes from. Regenerate with scan_feima_design_app. */'];
   const light = byTheme.get('light');
   if (light) parts.push(block(':root', light));
   for (const [theme, tokens] of byTheme) if (theme !== 'light') parts.push(block(`[data-theme="${theme}"]${theme === 'dark' ? ', .dark' : ''}`, tokens));
@@ -231,7 +231,7 @@ function slug(name: string): string {
 }
 
 /**
- * scan_open_design_app's result: the profile in brief, the diff against a
+ * scan_feima_design_app's result: the profile in brief, the diff against a
  * design system saved from this app, and, with `name`, the three files to
  * write for a new (or refreshed) app design system. Writes nothing.
  */
@@ -259,7 +259,7 @@ export function formatAppScanResult(profile: AppProfile, options: { outputDir: s
       `\n## Save as a design system\n\nWrite these three files exactly (with your file tools), then call set_active_design_system with id \`user:${dir.split('/').pop()}\`. Briefs on it then list the app's components and the check reports token-undefined and token-hardcoded.\n\n### ${dir}/DESIGN.md\n\n\`\`\`markdown\n${appDesignMd(options.name, profile)}\`\`\`\n\n### ${dir}/tokens.css\n\n\`\`\`css\n${appTokensCss(profile)}\`\`\`\n\n### ${dir}/${APP_COMPONENTS_FILE}\n\n\`\`\`json\n${JSON.stringify(appComponentsFile(profile), null, 2)}\n\`\`\``,
     );
   } else {
-    lines.push(`\nTo build designs from this app, show the user what was found and, if they agree (a request to make a design match the app already counts), call scan_open_design_app again with name (e.g. "${profile.root === '.' ? 'Our app' : profile.root}") to get the design system files to save.`);
+    lines.push(`\nTo build designs from this app, show the user what was found and, if they agree (a request to make a design match the app already counts), call scan_feima_design_app again with name (e.g. "${profile.root === '.' ? 'Our app' : profile.root}") to get the design system files to save.`);
   }
   return lines.join('\n');
 }
@@ -296,7 +296,7 @@ export async function appDesignSystemStaleness(workspaceRoot: string, designSyst
     {
       check: 'app-design-system-stale',
       severity: 'info',
-      message: `The app's code moved on since ${designSystemId} was saved (${file.scannedAt}); ${what}. Its tokens and components may be out of date. Tell the user, and offer to run scan_open_design_app${root} to see what changed before saving it again.`,
+      message: `The app's code moved on since ${designSystemId} was saved (${file.scannedAt}); ${what}. Its tokens and components may be out of date. Tell the user, and offer to run scan_feima_design_app${root} to see what changed before saving it again.`,
     },
   ];
 }

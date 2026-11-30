@@ -28,6 +28,6 @@ export async function resolveLike(index: ContentIndex, workspaceRoot: string, ou
     if (!ev.draft?.tokens || Object.keys(ev.draft.tokens).length === 0) return { ok: false, error: `${rel} has no drafted tokens to compare.` };
     return { ok: true, tokens: ev.draft.tokens };
   } catch {
-    return { ok: false, error: `No evidence.json in ${rel}. Pass the bundleDir that extract_open_design_design_system returned.` };
+    return { ok: false, error: `No evidence.json in ${rel}. Pass the bundleDir that extract_feima_design_design_system returned.` };
   }
 }

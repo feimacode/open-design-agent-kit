@@ -78,7 +78,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 </tr>
 </table>
 
-これらはすべて、`remix_open_design_example`（実際のサンプルをコピーしてから修正）または `prepare_open_design_brief`（指示を組み立ててゼロから生成）から始まっています — 以下のどの利用方法でも、使うのはこの同じ 2 つのツールです。
+これらはすべて、`remix_feima_design_example`（実際のサンプルをコピーしてから修正）または `prepare_feima_design_brief`（指示を組み立ててゼロから生成）から始まっています — 以下のどの利用方法でも、使うのはこの同じ 2 つのツールです。
 
 ## はじめに
 

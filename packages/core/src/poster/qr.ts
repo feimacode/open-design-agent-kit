@@ -60,7 +60,7 @@ export type CreateQrCodeResult =
 const MAX_QR_TEXT = 2000;
 
 /**
- * create_open_design_qr_code: writes `<artifact-dir>/assets/<name>.svg` and lists
+ * create_feima_design_qr_code: writes `<artifact-dir>/assets/<name>.svg` and lists
  * it in the manifest's supportingFiles. A QR code is generated data, not design,
  * which is why this tool may write it (qr-codes spec).
  */
@@ -79,7 +79,7 @@ export async function createArtifactQrCode(input: CreateQrCodeInput): Promise<Cr
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
   if (!artifact) return { ok: false, error: `No artifact entry file found at ${input.entryPath}.` };
-  if (!artifact.manifest) return { ok: false, error: `${input.entryPath} isn't registered yet. Call register_open_design_artifact first, then create the QR code.` };
+  if (!artifact.manifest) return { ok: false, error: `${input.entryPath} isn't registered yet. Call register_feima_design_artifact first, then create the QR code.` };
 
   const svg = await qrSvg(input.text, { errorCorrection, margin });
   const assetPath = `assets/${stem}.svg`;

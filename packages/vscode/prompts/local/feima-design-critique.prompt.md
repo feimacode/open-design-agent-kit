@@ -30,13 +30,13 @@ Request: ${input:brief:Which design should get a second opinion?}
 
 ## 1. Find the artifact
 
-Use the artifact the request names; if it names none, use the one you made or changed most recently in this conversation. Registered artifacts are the files under the Feima Design output folder (default `.open-design/`) that have a `.artifact.json` file next to them. If it isn't registered yet, register it first with `register_open_design_artifact`.
+Use the artifact the request names; if it names none, use the one you made or changed most recently in this conversation. Registered artifacts are the files under the Feima Design output folder (default `.open-design/`) that have a `.artifact.json` file next to them. If it isn't registered yet, register it first with `register_feima_design_artifact`.
 
 ## 2. Gather what the critic sees
 
-Call `get_open_design_artifact` with its `entryPath` and `critique: true`. The result's `critiqueInput` holds the recorded brief (or, when there is none, the title and skill id), the design system's `DESIGN.md`, the latest saved check run's findings (including any taste and state findings) and its screenshot paths, and the last critique. The run's screenshots are attached.
+Call `get_feima_design_artifact` with its `entryPath` and `critique: true`. The result's `critiqueInput` holds the recorded brief (or, when there is none, the title and skill id), the design system's `DESIGN.md`, the latest saved check run's findings (including any taste and state findings) and its screenshot paths, and the last critique. The run's screenshots are attached.
 
-If it says there is no saved check run, call `check_open_design_artifact` for the artifact first, fix any **error** it reports, then ask for the critique input again.
+If it says there is no saved check run, call `check_feima_design_artifact` for the artifact first, fix any **error** it reports, then ask for the critique input again.
 
 ## 3. Get the critique
 
@@ -87,14 +87,14 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 ## 4. Act on the verdict
 
 - **`ship`:** the design is done. Record the critique (step 5) and tell the user.
-- **`polish`:** apply every finding once with your own file-editing tools, register the artifact again (with the critique, step 5), run `check_open_design_artifact`, and fix any new **error**. Then report it done: don't ask for a second critique unless the user wants one.
+- **`polish`:** apply every finding once with your own file-editing tools, register the artifact again (with the critique, step 5), run `check_feima_design_artifact`, and fix any new **error**. Then report it done: don't ask for a second critique unless the user wants one.
 - **`rework`:** don't rebuild yet. Record the critique, tell the user in a sentence or two what is wrong and what you would change, and ask whether to rebuild that way. Rebuilding is their call.
 
 When the user asked for this opinion themselves, show them the verdict and findings and ask which to apply, instead of applying them straight away.
 
 ## 5. Record it
 
-Pass the critique as `critique` (`verdict` and `findings`, as returned) on your next `register_open_design_artifact` call for the artifact, with the same other arguments as its last registration (kind, title, skill id, design system, format, supporting files). Only the latest critique is kept; it shows in the browser preview's Checks panel as "Second look". `checkRunId` and `at` are filled in for you. If registration rejects it as over 4 KB, shorten the findings and register again.
+Pass the critique as `critique` (`verdict` and `findings`, as returned) on your next `register_feima_design_artifact` call for the artifact, with the same other arguments as its last registration (kind, title, skill id, design system, format, supporting files). Only the latest critique is kept; it shows in the browser preview's Checks panel as "Second look". `checkRunId` and `at` are filled in for you. If registration rejects it as over 4 KB, shorten the findings and register again.
 
 ## 6. Tell the user
 

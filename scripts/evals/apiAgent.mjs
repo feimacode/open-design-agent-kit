@@ -14,11 +14,11 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 
 /** Kit tools that don't fit a headless run in a plain folder: they pick another folder, or open windows on a desktop. */
 export const HIDDEN_KIT_TOOLS = new Set([
-  'set_open_design_workspace',
-  'use_open_design_managed_workspace',
-  'write_open_design_file',
-  'set_up_open_design_browser_pane',
-  'open_open_design_preview',
+  'set_feima_design_workspace',
+  'use_feima_design_managed_workspace',
+  'write_feima_design_file',
+  'set_up_feima_design_browser_pane',
+  'open_feima_design_preview',
 ]);
 
 const MAX_TOOL_RESULT_CHARS = 60_000;

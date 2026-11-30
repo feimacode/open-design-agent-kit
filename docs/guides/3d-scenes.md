@@ -20,7 +20,7 @@ In VS Code, the gallery's **New design → 3D scene** tile asks what the setting
 ## What happens
 
 1. **The agent plans.** It writes a scene spec into the page: what you asked for, kept apart from what it filled in, a layout in meters, the camera views, a camera path and the assets. For anything non-trivial it shows you the layout first. For spatially exact scenes, such as a real place or a recreated photo, it draws a top-down plan with measurements and waits for your OK.
-2. **It finds assets.** [`find_open_design_3d_assets`](../reference/tools.md#find_open_design_3d_assets) searches Poly Haven for a sky, textures (stone, wood, plaster) and models (a lantern, a chair, a plant).
+2. **It finds assets.** [`find_feima_design_3d_assets`](../reference/tools.md#find_feima_design_3d_assets) searches Poly Haven for a sky, textures (stone, wood, plaster) and models (a lantern, a chair, a plant).
 3. **It builds a blockout first** for bigger scenes: simple boxes at the final positions, with the final camera and light. A critic checks the layout and framing before any detail goes in.
 4. **It builds the finished scene** from the spec: textured surfaces, models scaled to their real sizes, sky light plus one sun for shadows, and a slow camera move if you asked for one.
 5. **It checks and critiques it.** The check returns a review sheet (overview, close-up, low angle, wireframe) and how heavy the scene is. A critic scores it against your brief and lists flaws to fix, for up to three rounds, as for [3D objects](3d-objects.md#what-happens). Then the agent tells you the scores and anything still open.
@@ -53,4 +53,4 @@ Software rendering is slow for scenes: a 10-second 960×540 flythrough takes a f
 
 ## Related
 
-[3D objects](3d-objects.md) · [Export animations](export-animations.md) · [Remix and the gallery](remix-and-gallery.md) · [Tools: find_open_design_3d_assets](../reference/tools.md#find_open_design_3d_assets)
+[3D objects](3d-objects.md) · [Export animations](export-animations.md) · [Remix and the gallery](remix-and-gallery.md) · [Tools: find_feima_design_3d_assets](../reference/tools.md#find_feima_design_3d_assets)

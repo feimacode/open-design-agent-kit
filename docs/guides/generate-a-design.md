@@ -12,7 +12,7 @@ Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [
 
    > A pricing page for a developer tool, three tiers, dark, Linear-like.
 
-2. **The agent picks a recipe.** It calls [`list_open_design_skills`](../reference/tools.md#list_open_design_skills) and chooses from the catalog:
+2. **The agent picks a recipe.** It calls [`list_feima_design_skills`](../reference/tools.md#list_feima_design_skills) and chooses from the catalog:
    - about 160 **skills** (task recipes such as `guizang-ppt` or `data-report`);
    - about 115 **design templates** (rendering styles);
    - 167 **examples** (real rendered artifacts).
@@ -20,7 +20,7 @@ Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [
    Ids look like `od:<mode>:<name>`; the mode is `prototype`, `deck`, `design-system`, `image`, `video`, `template`, `utility` or `audio`.
 
 3. **The agent asks what's missing, if anything.** See [A few questions first](#a-few-questions-first).
-4. **The agent gets instructions.** [`prepare_open_design_brief`](../reference/tools.md#prepare_open_design_brief) combines:
+4. **The agent gets instructions.** [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief) combines:
    - the recipe's workflow;
    - your [active design system](design-systems.md), if any;
    - the craft rules the recipe asks for (for example typography, color, accessibility, or avoiding a generic "AI" look). Prototypes, landing pages, dashboards and mobile apps also get the state and words rules: every list and form shows its loading, empty and error states, buttons say what they do ("Save changes", not "Submit"), errors say how to fix them, and a busy button keeps its focus and label;
@@ -30,8 +30,8 @@ Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [
    It writes nothing.
 
 5. **The agent writes the files** with its own file tools, under `.open-design/<name>/`.
-6. **The agent registers the artifact** with [`register_open_design_artifact`](../reference/tools.md#register_open_design_artifact), which writes the `<entry>.artifact.json` manifest.
-7. **The agent looks at it.** [`check_open_design_artifact`](../reference/tools.md#check_open_design_artifact) renders the design (desktop and mobile for a page, slide by slide for a deck) and hands the agent screenshots plus the [preflight](posters.md#preflight-checks) findings. It fixes errors such as clipped text, a page that scrolls sideways on phones or at 320 px, or links that show nothing when focused from the keyboard, and anything that looks off, for up to two rounds, then tells you about anything left. The check also points at common "default AI" looks (a purple-blue hero glow, three identical feature cards, headings off the design system's type scale); the agent fixes those unless your brief asks for that look. See [Taste and accessibility checks](../reference/tools.md#taste-and-accessibility-checks). It needs an installed Chrome, Edge or Chromium; without one the agent skips this step and says so.
+6. **The agent registers the artifact** with [`register_feima_design_artifact`](../reference/tools.md#register_feima_design_artifact), which writes the `<entry>.artifact.json` manifest.
+7. **The agent looks at it.** [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact) renders the design (desktop and mobile for a page, slide by slide for a deck) and hands the agent screenshots plus the [preflight](posters.md#preflight-checks) findings. It fixes errors such as clipped text, a page that scrolls sideways on phones or at 320 px, or links that show nothing when focused from the keyboard, and anything that looks off, for up to two rounds, then tells you about anything left. The check also points at common "default AI" looks (a purple-blue hero glow, three identical feature cards, headings off the design system's type scale); the agent fixes those unless your brief asks for that look. See [Taste and accessibility checks](../reference/tools.md#taste-and-accessibility-checks). It needs an installed Chrome, Edge or Chromium; without one the agent skips this step and says so.
 8. **A second look.** Before calling it done, the agent gets a [second opinion](#second-opinion) from a design critic and, if it suggests fixes, applies them once.
 
 To skip the choosing, run a [curated recipe](../reference/prompts-and-commands.md#curated-entries) directly (e.g. `/od-deck-guizang-ppt …`), or [remix a real example](remix-and-gallery.md).

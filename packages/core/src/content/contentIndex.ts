@@ -104,7 +104,7 @@ export interface DesignSystemSummary {
   name: string;
   summary: string;
   category?: string;
-  /** 'built-in' = bundled with the extension (read-only); 'user' = written into the workspace via create_open_design_design_system. */
+  /** 'built-in' = bundled with the extension (read-only); 'user' = written into the workspace via create_feima_design_design_system. */
   source: DesignSystemSource;
   /** Whether the design system ships a `tokens.css` (upstream's canonical token source). Custom systems may not yet. */
   hasTokens: boolean;
@@ -508,7 +508,7 @@ async function loadDesignSystems(assetsRoot: string): Promise<Map<string, Design
   return result;
 }
 
-// User-created design systems (via create_open_design_design_system) live
+// User-created design systems (via create_feima_design_design_system) live
 // as a plain `DESIGN.md` under the workspace's Feima Design output directory
 // — no manifest.json support for these in v1, so they always go through
 // the same blockquote-convention fallback parser as legacy built-ins with

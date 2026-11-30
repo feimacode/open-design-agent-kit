@@ -97,7 +97,7 @@ Per design, all from the kit's own tools:
 
 | Column | From |
 |---|---|
-| Errors, error codes, warnings | `open-design-agent-kit check --json` (the same checks `check_open_design_artifact` runs), counted by finding code |
+| Errors, error codes, warnings | `open-design-agent-kit check --json` (the same checks `check_feima_design_artifact` runs), counted by finding code |
 | Critic | `metadata.critique` on the manifest: verdict and finding count, `n/a` until the design critic records one |
 | Questions | Lines with a `?` in the messages where the agent stopped without building anything (at least one per such stop); ⚠ when outside the brief's `expect.questions` |
 | Assumptions | `metadata.brief.assumptions` on the manifest, else lines in the agent's messages that start "Assumed…", "I picked…" |

@@ -26,7 +26,7 @@ Either of these:
 
    > Turn this Figma frame into code: https://www.figma.com/design/…?node-id=12-345
 
-3. The agent calls [`pull_open_design_figma_frame`](../reference/tools.md#pull_open_design_figma_frame).
+3. The agent calls [`pull_feima_design_figma_frame`](../reference/tools.md#pull_feima_design_figma_frame).
    - **With Figma connected,** it reads the frame through Figma's server: reference code, its variables (colors, type, spacing), the assets and a screenshot to compare against.
    - **With only a token,** the tool fetches the frame's structure and a rendered image instead.
    
@@ -42,7 +42,7 @@ Ask:
 
 A file link (or a `node-id` for the foundations frame) is enough. Feima Design never contacts Figma: the agent reads the file through its connector, and the tool maps the replies into `DESIGN.md` and `tokens.css`.
 
-1. [`extract_open_design_design_system`](../reference/tools.md#extract_open_design_design_system) sees the Figma link and returns `status: "needs-figma-read"` with `instructions`. The agent follows them: it finds the token, logo and primary-button frames with `get_metadata`, reads their variables with `get_variable_defs`, reads the collections and scopes with `search_design_system`, exports the logos and names the fonts.
+1. [`extract_feima_design_design_system`](../reference/tools.md#extract_feima_design_design_system) sees the Figma link and returns `status: "needs-figma-read"` with `instructions`. The agent follows them: it finds the token, logo and primary-button frames with `get_metadata`, reads their variables with `get_variable_defs`, reads the collections and scopes with `search_design_system`, exports the logos and names the fonts.
 2. It calls the tool again with a `figma` source carrying those replies. Roles come from variable names and scopes (`color/bg/default` → `--bg`), one mode per collection, aliases resolved. The accent is the variable named for it, or the primary button's fill.
 3. Logos are copied into `assets/` for your own brand; fonts are named by family. The draft is reviewed side by side with a sample styled by the tokens, like a website draft.
 4. On save, `brand.json` records `source: "figma"` with the file link, the frames read and the date.
@@ -59,7 +59,7 @@ Ask:
 
 > Push the pricing page into Figma.
 
-The agent calls [`push_open_design_artifact_to_figma`](../reference/tools.md#push_open_design_artifact_to_figma). It captures the page's layers in a headless browser and prepares them in parts. Then:
+The agent calls [`push_feima_design_artifact_to_figma`](../reference/tools.md#push_feima_design_artifact_to_figma). It captures the page's layers in a headless browser and prepares them in parts. Then:
 
 1. It asks whether to add the design to an **existing Figma file** (paste its link) or a **new file** in your drafts.
 2. It builds the layers with Figma's `use_figma`: frames, text, fills, strokes, corner radii and shadows. It then uploads the images onto the right layers.

@@ -69,7 +69,7 @@ The collection check follows the screens' real links from start to end and repor
 
 > Check the onboarding flow.
 
-The agent checks the whole collection at once (`check_open_design_artifact` with `collectionId`): every screen as above, with findings naming their screen, plus the links between them. It reports links to screens that don't exist (`flow-broken-link`), screens with no way on (`flow-dead-end`; a screen where the flow really ends says so with `data-od-end`), planned screens not built yet (`flow-unfilled`), planned links missing (`flow-unlinked`), a screen with its own navigation instead of the shared one (`flow-nav-drift`), and tasks that can't be finished or take too long (`task-unreachable`, `task-too-long`).
+The agent checks the whole collection at once (`check_feima_design_artifact` with `collectionId`): every screen as above, with findings naming their screen, plus the links between them. It reports links to screens that don't exist (`flow-broken-link`), screens with no way on (`flow-dead-end`; a screen where the flow really ends says so with `data-od-end`), planned screens not built yet (`flow-unfilled`), planned links missing (`flow-unlinked`), a screen with its own navigation instead of the shared one (`flow-nav-drift`), and tasks that can't be finished or take too long (`task-unreachable`, `task-too-long`).
 
 Sign-up and paywall flows also get **store rules**: a way to delete the account, a paywall with "Restore purchases", the price and period, and Terms and Privacy links, and a reason before any permission request. They are notes, or warnings when your brief says the app ships to the App Store or Google Play.
 

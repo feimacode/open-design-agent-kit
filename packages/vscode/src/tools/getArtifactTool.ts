@@ -58,7 +58,7 @@ export class GetArtifactTool implements vscode.LanguageModelTool<GetArtifactInpu
     }
     const note = run
       ? `Critique input for ${entryPath}. The ${images.length} attached image(s) are this check run's screenshots, in the order of checkRun.images.`
-      : `No saved check run for ${entryPath} yet: call check_open_design_artifact first, then ask for the critique input again.`;
+      : `No saved check run for ${entryPath} yet: call check_feima_design_artifact first, then ask for the critique input again.`;
     return new vscode.LanguageModelToolResult([
       new vscode.LanguageModelTextPart(`${note}\n\n${JSON.stringify({ critiqueInput }, null, 2)}`),
       ...images.map((data) => vscode.LanguageModelDataPart.image(data, 'image/jpeg')),

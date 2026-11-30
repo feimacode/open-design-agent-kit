@@ -14,7 +14,7 @@ Ask:
 
 > Export the pitch deck as a single HTML file I can email.
 
-The agent calls [`export_open_design_artifact`](../reference/tools.md#export_open_design_artifact) with `format: "standalone"`. You get `exports/<name>.html`, with the page's local stylesheets, scripts, modules, images and fonts inlined. It opens from anywhere, even offline, except for anything the page itself loads from the internet (typically web fonts). Those are listed in the result.
+The agent calls [`export_feima_design_artifact`](../reference/tools.md#export_feima_design_artifact) with `format: "standalone"`. You get `exports/<name>.html`, with the page's local stylesheets, scripts, modules, images and fonts inlined. It opens from anywhere, even offline, except for anything the page itself loads from the internet (typically web fonts). Those are listed in the result.
 
 > **In VS Code:** the artifact preview's **Share** button → **Download standalone HTML** saves it straight to a folder you choose, with no chat involved.
 
@@ -24,7 +24,7 @@ The agent calls [`export_open_design_artifact`](../reference/tools.md#export_ope
 
 > Export the onboarding flow as a clickable prototype.
 
-For a [collection](app-screens.md#linked-flows) of linked screens, `export_open_design_artifact` with `collectionId` writes one file, `exports/<collection>-prototype.html`, holding every screen. Its links move between the screens, offline too. See [Share a clickable prototype](app-screens.md#share-a-clickable-prototype).
+For a [collection](app-screens.md#linked-flows) of linked screens, `export_feima_design_artifact` with `collectionId` writes one file, `exports/<collection>-prototype.html`, holding every screen. Its links move between the screens, offline too. See [Share a clickable prototype](app-screens.md#share-a-clickable-prototype).
 
 ## A live link
 
@@ -32,7 +32,7 @@ Ask:
 
 > Publish the launch page so I can send the team a link.
 
-The agent calls [`publish_open_design_artifact`](../reference/tools.md#publish_open_design_artifact). It packages the design into a deploy-ready folder, `exports/site/`, and shows you where it can go:
+The agent calls [`publish_feima_design_artifact`](../reference/tools.md#publish_feima_design_artifact). It packages the design into a deploy-ready folder, `exports/site/`, and shows you where it can go:
 
 | Provider | Account | The link lasts | Who can see it |
 |---|---|---|---|
@@ -67,7 +67,7 @@ In Claude Code or the Claude desktop app, signed in to claude.ai on a Pro, Max, 
 
 > Publish the pitch deck as an artifact.
 
-The agent calls [`publish_open_design_artifact`](../reference/tools.md#publish_open_design_artifact) with `provider: "claude-artifact"`. It writes the one-file export, `exports/<name>.html`, and the agent publishes that file by its path with its Artifact tool, so the page itself doesn't pass through the conversation. You get a claude.ai link.
+The agent calls [`publish_feima_design_artifact`](../reference/tools.md#publish_feima_design_artifact) with `provider: "claude-artifact"`. It writes the one-file export, `exports/<name>.html`, and the agent publishes that file by its path with its Artifact tool, so the page itself doesn't pass through the conversation. You get a claude.ai link.
 
 - **Private.** Only you can open it until you share it from claude.ai, so the agent doesn't stop to confirm first. The badge is off unless you ask for it.
 - **One artifact per design.** The link is recorded in the manifest. Publishing again updates the same artifact as a new version, and an open tab shows it.
@@ -87,7 +87,7 @@ A design's files live in your workspace, but its Claude artifact lives in your c
 
 > I'll pick this poster up on my laptop later.
 
-The agent offers sync once and turns it on only if you agree (`sync: true` on [`publish_open_design_artifact`](../reference/tools.md#publish_open_design_artifact)). Later preview publishes keep the files up to date, until you ask to turn it off.
+The agent offers sync once and turns it on only if you agree (`sync: true` on [`publish_feima_design_artifact`](../reference/tools.md#publish_feima_design_artifact)). Later preview publishes keep the files up to date, until you ask to turn it off.
 
 - **What's carried:** the entry file, its manifest, its preview comments, the supporting files the manifest lists and a custom design system's `DESIGN.md`. Exports aren't (they can be made again), claim URLs of temporary links are removed, and the documents a deck was built from are listed but not copied.
 - **Who can read it:** anyone you share the artifact with can read these files. Each version keeps its own copy, so turning sync off later (`sync: false`) leaves earlier versions as they were.
@@ -97,7 +97,7 @@ To pick it back up, give the agent the artifact link in the new session:
 
 > Continue the gig poster: https://claude.ai/artifact/…
 
-The agent reads the artifact with its Artifact tool and calls [`restore_open_design_artifact`](../reference/tools.md#restore_open_design_artifact), which writes the files into your workspace and records the link, so the next preview updates the same artifact. If a file here differs from the artifact's copy, nothing is written until you say which to keep.
+The agent reads the artifact with its Artifact tool and calls [`restore_feima_design_artifact`](../reference/tools.md#restore_feima_design_artifact), which writes the files into your workspace and records the link, so the next preview updates the same artifact. If a file here differs from the artifact's copy, nothing is written until you say which to keep.
 
 In a Claude chat without Feima Design's tools, the agent can still change a synced design: it edits the entry inside the artifact's sync block and republishes to the same link. A later restore lists that file as edited outside the kit.
 

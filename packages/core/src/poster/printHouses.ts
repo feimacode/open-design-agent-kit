@@ -120,10 +120,10 @@ const BACKS_TEXT: Record<PrintHouseBacks, string> = {
   none: 'no backs',
 };
 
-/** list_open_design_print_houses: every profile, with its formats and where its sizes came from. */
+/** list_feima_design_print_houses: every profile, with its formats and where its sizes came from. */
 export function formatPrintHouses(printHouses: PrintHouse[]): string {
   if (printHouses.length === 0) return 'No print-house profiles are installed. Export print images at 300 dpi and ask the user to check the size against their printer.';
-  const lines = ['Print-house profiles (pass the id as printHouse to export_open_design_artifact):'];
+  const lines = ['Print-house profiles (pass the id as printHouse to export_feima_design_artifact):'];
   for (const h of printHouses) {
     const formats = h.formats.map((f) => `${f.format} (${f.width && f.height ? `${f.width}×${f.height} px ` : ''}${f.type.toUpperCase()}${f.dpi ? `, ${f.dpi} dpi` : ''})`).join('; ');
     lines.push(`- ${h.id}: ${h.label}. ${formats}. Backs: ${BACKS_TEXT[h.backs]}. From ${h.source}, checked ${h.checkedAt}.${h.notes ? ` ${h.notes}` : ''}`);
@@ -142,5 +142,5 @@ export async function resolvePrintHouse(
   const printHouse = await index.getPrintHouse(id);
   if (printHouse) return { ok: true, printHouse };
   const known = (await index.listPrintHouses()).map((h) => h.id);
-  return { ok: false, error: `Export failed (invalid-args): no print house "${id}". ${known.length > 0 ? `Known: ${known.join(', ')}` : 'None are installed'}; list_open_design_print_houses shows their sizes. For another printer, export at 300 dpi without printHouse.` };
+  return { ok: false, error: `Export failed (invalid-args): no print house "${id}". ${known.length > 0 ? `Known: ${known.join(', ')}` : 'None are installed'}; list_feima_design_print_houses shows their sizes. For another printer, export at 300 dpi without printHouse.` };
 }

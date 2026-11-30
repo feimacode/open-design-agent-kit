@@ -1,6 +1,6 @@
 // Saving a new design system's brand.json, and its review page when it comes
 // from an extraction (openspec connect-brand-design-systems). Shared by the
-// MCP and VS Code create_open_design_design_system tools.
+// MCP and VS Code create_feima_design_design_system tools.
 
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -66,7 +66,7 @@ export async function saveNewBrand(input: SaveNewBrandInput): Promise<{ brand: B
       canva = ev.canva;
       components = kit?.components;
     } catch {
-      throw new Error(`No evidence.json in ${rel}. Pass the bundleDir that extract_open_design_design_system returned.`);
+      throw new Error(`No evidence.json in ${rel}. Pass the bundleDir that extract_feima_design_design_system returned.`);
     }
     update.sources = { urls, extractedAt: measuredAt, bundleDir: rel, ...(figma ? { source: 'figma' as const, figma } : canva ? { source: 'canva' as const, canva } : {}) };
     if (kit) Object.assign(update, await brandKitRecord(kit, bundle, dir, input.kind, input.fontLicence === 'confirmed'));

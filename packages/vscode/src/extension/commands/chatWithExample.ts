@@ -17,7 +17,7 @@ function resolveSkillId(arg: unknown): string | undefined {
  * — nothing is generated or written until the user actually sends it. This
  * is the VS Code chat equivalent: a prefilled, still-editable message via
  * `workbench.action.chat.open`, naming the skillId so the model can call
- * remix_open_design_example/prepare_open_design_brief directly rather than
+ * remix_feima_design_example/prepare_feima_design_brief directly rather than
  * having to search for it. Writes nothing itself, same non-destructive
  * "just browsing" guarantee as the read-only preview panel.
  */

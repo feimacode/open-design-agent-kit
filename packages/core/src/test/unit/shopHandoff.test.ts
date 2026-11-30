@@ -58,7 +58,7 @@ describe('shop hand-off: instructions', () => {
     for (const shop of ['bigcartel', 'etsy'] as const) {
       const text = composeShopHandoffInstructions({ entryPaths: ['x.html'], shop });
       assert.match(text, /folder: true/);
-      assert.doesNotMatch(text, /connector|list_open_design_integrations/);
+      assert.doesNotMatch(text, /connector|list_feima_design_integrations/);
     }
     assert.match(uploadSteps('bigcartel', 'f'), /Add product/);
     assert.match(uploadSteps('etsy', 'f'), /Add a listing/);

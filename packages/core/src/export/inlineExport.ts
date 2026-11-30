@@ -178,7 +178,7 @@ export async function exportInline(options: InlineExportOptions): Promise<Inline
   }
   if (!artifact) return { ok: false, code: 'not-found', error: `No artifact entry file found at ${options.entryPath}.` };
   if (!artifact.manifest) {
-    return { ok: false, code: 'not-registered', error: `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_open_design_artifact first.` };
+    return { ok: false, code: 'not-registered', error: `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.` };
   }
   const manifest = artifact.manifest;
   const renderer = typeof manifest.renderer === 'string' ? manifest.renderer : 'html';

@@ -118,7 +118,7 @@ export async function portfolioPageFindings(input: { workspaceRoot: string; outp
   // Nothing internal: a project, or a picture by its data-od-asset or its copied file name.
   for (const [slug, p] of projects) {
     if (p.privacy === 'internal' && (input.record.projects.includes(slug) || caseStudy === slug)) {
-      findings.push({ check: 'portfolio-internal', severity: 'error', message: `"${p.title}" is internal in the work library, so it can't be in a portfolio. Remove it, or change its privacy with save_open_design_project if the designer may show it.` });
+      findings.push({ check: 'portfolio-internal', severity: 'error', message: `"${p.title}" is internal in the work library, so it can't be in a portfolio. Remove it, or change its privacy with save_feima_design_project if the designer may show it.` });
     }
   }
   const reported = new Set<string>();
@@ -138,7 +138,7 @@ export async function portfolioPageFindings(input: { workspaceRoot: string; outp
       if (p && asset && el.tagName === 'img') {
         const alt = $(el).attr('alt');
         if (!alt || !alt.trim()) findings.push({ check: 'portfolio-alt-missing', severity: 'warning', message: `${ref} has no alt text. Use the library's alt text for it.`, selector: `[data-od-asset="${ref}"]` });
-        else if (!asset.alt || asset.altDraft) findings.push({ check: 'portfolio-alt-draft', severity: 'warning', message: `The alt text of ${ref} is still a draft. Ask the designer to confirm it (save_open_design_project with confirmAlt) before publishing.`, selector: `[data-od-asset="${ref}"]` });
+        else if (!asset.alt || asset.altDraft) findings.push({ check: 'portfolio-alt-draft', severity: 'warning', message: `The alt text of ${ref} is still a draft. Ask the designer to confirm it (save_feima_design_project with confirmAlt) before publishing.`, selector: `[data-od-asset="${ref}"]` });
       }
       return;
     }

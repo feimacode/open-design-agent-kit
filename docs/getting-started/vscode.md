@@ -21,7 +21,7 @@ Search "Feima Design" in the Extensions view, or install it from the [Marketplac
 
    > Make me a pitch deck for a Series A fintech startup, editorial style.
 
-3. Copilot browses the catalog (`list_open_design_skills`), picks a recipe, gets instructions (`prepare_open_design_brief`), writes the files, and registers the artifact.
+3. Copilot browses the catalog (`list_feima_design_skills`), picks a recipe, gets instructions (`prepare_feima_design_brief`), writes the files, and registers the artifact.
 4. The result opens in the **Feima Design Artifact Preview**, and the files are in your workspace:
 
    ```

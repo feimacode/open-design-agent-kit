@@ -165,7 +165,7 @@ export class IntegrationSetupPanel {
           break;
         case 'useInChat':
           await vscode.commands.executeCommand('workbench.action.chat.open', {
-            query: `Use my ${entry.displayName} integration with Feima Design: call list_open_design_integrations with integration "${entry.id}" for what it can do here, then help me with `,
+            query: `Use my ${entry.displayName} integration with Feima Design: call list_feima_design_integrations with integration "${entry.id}" for what it can do here, then help me with `,
             isPartialQuery: true,
           });
           break;

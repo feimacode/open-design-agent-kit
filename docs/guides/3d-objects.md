@@ -25,7 +25,7 @@ In VS Code, the gallery's **New design → 3D object** tile asks what the object
    - **From a logo:** your SVG mark, extruded with a bevel. It needs filled paths (outlines alone don't extrude).
    - **From your model:** a `.glb` or `.gltf`, copied under `assets/` next to the design. Draco-compressed models work. Whatever the model's size, units or origin, it's set on the ground and framed automatically. Models over 50 MB load slowly; the agent suggests compressing them first (`npx @gltf-transform/cli optimize in.glb out.glb --compress draco`).
 2. **It builds the scene** as one HTML page: physically based materials in your design system's colors, studio lighting from a generated room, or a real sky from [Poly Haven](3d-scenes.md#free-assets-from-poly-haven) when reflections matter (glass, chrome, glossy paint), a ground shadow, orbit controls (drag to turn it, scroll to zoom), and a turntable that makes one full turn every 6–12 seconds. If you ask for a setting (a stone hall, a desk), it's built as a quieter environment behind the object.
-3. **It checks the result** with [`check_open_design_artifact`](../reference/tools.md#check_open_design_artifact). Besides the screenshot, the check reports `webgl` when a scene couldn't render:
+3. **It checks the result** with [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact). Besides the screenshot, the check reports `webgl` when a scene couldn't render:
    - an **error** when the canvas has no WebGL context;
    - a **warning** when the canvas is one flat color, usually because the model didn't load (look for a `broken-asset` finding next to it).
 
@@ -34,7 +34,7 @@ In VS Code, the gallery's **New design → 3D object** tile asks what the object
 
 ## Exports
 
-Ask for what you need, for example "export a transparent PNG and a turntable GIF". The agent calls [`export_open_design_artifact`](../reference/tools.md#export_open_design_artifact):
+Ask for what you need, for example "export a transparent PNG and a turntable GIF". The agent calls [`export_feima_design_artifact`](../reference/tools.md#export_feima_design_artifact):
 
 | You want | How it's exported |
 | --- | --- |

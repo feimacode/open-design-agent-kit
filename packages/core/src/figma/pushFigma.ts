@@ -1,4 +1,4 @@
-// push_open_design_artifact_to_figma (openspec connect-figma): captures the
+// push_feima_design_artifact_to_figma (openspec connect-figma): captures the
 // artifact (or reuses a fresh capture), writes ready-to-run use_figma parts and
 // image files under the artifact's exports/figma/, and composes instructions
 // for the agent to run them through the user's Figma MCP connection. Never
@@ -11,7 +11,7 @@ import { figmaCaptureSidecarPath, type FigmaCaptureDocument } from '../workspace
 import { captureArtifactForFigma } from './captureRunner';
 import { buildFigmaPushParts } from './pushParts';
 
-export const FIGMA_PUSH_TOOL_NAME = 'push_open_design_artifact_to_figma';
+export const FIGMA_PUSH_TOOL_NAME = 'push_feima_design_artifact_to_figma';
 /** Above this many parts, the agent warns the user before starting. */
 export const FIGMA_MANY_PARTS = 8;
 
@@ -118,7 +118,7 @@ export function composeFigmaPushInstructions(input: ComposeFigmaPushInstructions
   if (input.warnings?.length) out.push(`\n\nCapture notes:\n${input.warnings.map((w) => `- ${w}`).join('\n')}`);
 
   out.push(
-    `\n\n## Step 1 — is Figma connected?\n\nCall \`list_open_design_integrations\` with \`integration: "figma"\` and check your own tools, including deferred ones you can search for, for Figma's \`use_figma\`.\n\n- **Connected:** continue with step 2.\n- **Not connected:** offer to set it up once, using the steps that tool returns, and only after the user says yes. If they decline, use the manual route at the end.`,
+    `\n\n## Step 1 — is Figma connected?\n\nCall \`list_feima_design_integrations\` with \`integration: "figma"\` and check your own tools, including deferred ones you can search for, for Figma's \`use_figma\`.\n\n- **Connected:** continue with step 2.\n- **Not connected:** offer to set it up once, using the steps that tool returns, and only after the user says yes. If they decline, use the manual route at the end.`,
   );
 
   out.push(

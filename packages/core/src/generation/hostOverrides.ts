@@ -1,7 +1,7 @@
 // Upstream skill text is vendored verbatim and never edited (see
 // packages/content/local/README.md), but some of it assumes Open Design's
 // daemon (`$OD_BIN media …`), which this project deliberately doesn't ship.
-// Rather than patching vendored files, prepare_open_design_brief appends a
+// Rather than patching vendored files, prepare_feima_design_brief appends a
 // host-override section after the skill text: a daemon-free equivalent for
 // skills we've adapted, or an explicit "not available here" notice for any
 // other skill that still references the daemon — so the model neither
@@ -16,7 +16,7 @@ const HYPERFRAMES_OVERRIDE = `This host has **no Open Design daemon**. Ignore ev
 2. **Scaffold** (fast path): \`npx hyperframes init <artifact-dir> --non-interactive --example blank\` (add \`--resolution portrait\` for 1080×1920 Shorts/Reels). Then edit only \`<artifact-dir>/index.html\`, as the skill's fast path describes. Write from scratch only when the skill says to.
 3. **Size and timing**: default to **1920×1080 at 30 fps** (YouTube landscape) unless the user asks for vertical (1080×1920) or square.
 4. **Validate**: \`npx hyperframes check <artifact-dir>\` (it runs lint first). Fix any persistent findings before rendering.
-5. **Register** the artifact now: call register_open_design_artifact with \`<artifact-dir>/index.html\` as the entry path and kind \`html\`.
+5. **Register** the artifact now: call register_feima_design_artifact with \`<artifact-dir>/index.html\` as the entry path and kind \`html\`.
 6. **Check FFmpeg**: run \`ffmpeg -version\`. If it fails, **stop** and tell the user to install FFmpeg. Do not try another render path.
 7. **Render** from your own terminal: \`npx hyperframes render <artifact-dir> --quality high --output <artifact-dir>/exports/<descriptive-name>.mp4\`. It can take minutes: run it as a long-running or background command and let it finish. If your shell runs inside a sandbox and the render hangs partway through frame capture (headless Chrome is known to stall under some agent sandboxes), re-run the same command outside the sandbox, or ask the user to run it.
 8. If a flag is rejected, run \`npx hyperframes render --help\` and adapt. Don't switch to a different renderer.

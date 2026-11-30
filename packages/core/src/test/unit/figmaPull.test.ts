@@ -166,7 +166,7 @@ describe('composePullFigmaInstructions', () => {
     assert.match(result, /"Hero"/);
     assert.match(result, /"id": "1:1"/);
     assert.match(result, /\.open-design\/figma\/hero\.html/);
-    assert.match(result, /register_open_design_artifact/);
+    assert.match(result, /register_feima_design_artifact/);
   });
 
   it('references the image URL when given', () => {
@@ -208,7 +208,7 @@ describe('figma pull: connector-first (connect-figma)', () => {
       figmaRef: { fileKey: 'abc123', nodeId: '12:345' },
       tokenSetupHint: 'set OPEN_DESIGN_FIGMA_TOKEN',
     });
-    assert.match(result, /`list_open_design_integrations` with `integration: "figma"`/);
+    assert.match(result, /`list_feima_design_integrations` with `integration: "figma"`/);
     assert.match(result, /skill:\/\/figma\/figma-design-to-code\/SKILL\.md/);
     assert.match(result, /`fileKey: "abc123"` and `nodeId: "12:345"`/);
     assert.match(result, /`get_variable_defs`/);

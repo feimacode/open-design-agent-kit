@@ -32,7 +32,7 @@ Brief: ${input:brief:What should we explore directions for?}
 
 If the brief is empty, ask the user what to design before doing anything else.
 
-Call `list_open_design_skills` to find the skill that fits what's being designed (a landing page, a deck, a dashboard…). Then call `prepare_open_design_exploration` with that `skillId` and the brief:
+Call `list_feima_design_skills` to find the skill that fits what's being designed (a landing page, a deck, a dashboard…). Then call `prepare_feima_design_exploration` with that `skillId` and the brief:
 
 - `count`: the number of directions the user asked for (2–4). Default 3.
 - If the user named what should vary ("three hero concepts", "different pricing layouts"), pass `axis: "custom"` and `customDirections`, one `{ label, brief }` per direction.
@@ -43,13 +43,13 @@ If the result says the active design system was set aside, tell the user.
 
 ## 2. Generate each direction
 
-For each direction in the result, follow `sharedInstructions` followed by that direction's own `instructions`. Write its file at exactly its `suggestedEntryPath`, then call `register_open_design_artifact` with the `explorationId`, the direction's `directionId`, kind, title and `sourceSkillId`.
+For each direction in the result, follow `sharedInstructions` followed by that direction's own `instructions`. Write its file at exactly its `suggestedEntryPath`, then call `register_feima_design_artifact` with the `explorationId`, the direction's `directionId`, kind, title and `sourceSkillId`.
 
 These are **sketches**: one screen, or a cover plus two slides for a deck. Divergence matters more than polish. If you can delegate to sub-agents, generate the directions in parallel and give each one `sharedInstructions` plus its own `instructions`.
 
 ## 3. Compare
 
-Call `compare_open_design_exploration` with `contactSheet: true`. If you can view images, open the contact sheet and check that the directions look clearly different (layout and hero pattern, not just colour). Regenerate any direction that resembles another, then compare again.
+Call `compare_feima_design_exploration` with `contactSheet: true`. If you can view images, open the contact sheet and check that the directions look clearly different (layout and hero pattern, not just colour). Regenerate any direction that resembles another, then compare again.
 
 ## 4. Present
 
@@ -61,4 +61,4 @@ Give the user the comparison page path (it opens in any browser straight from th
 
 ## 5. Take the choice forward
 
-Call `choose_open_design_direction` with the `explorationId`, the chosen `directionId`, `next` (`build-out`, `merge` with `mergeFrom`, or `save-design-system`) and the user's own adjustments as `notes`. Follow the returned `instructions` and register the result as they say.
+Call `choose_feima_design_direction` with the `explorationId`, the chosen `directionId`, `next` (`build-out`, `merge` with `mergeFrom`, or `save-design-system`) and the user's own adjustments as `notes`. Follow the returned `instructions` and register the result as they say.

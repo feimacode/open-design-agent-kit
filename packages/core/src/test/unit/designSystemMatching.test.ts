@@ -65,7 +65,7 @@ describe('designSystemMatching', () => {
 
     it("match the VS Code tool's schema enums", async () => {
       const pkg = JSON.parse(await fs.readFile(path.resolve(__dirname, '../../../../vscode/package.json'), 'utf8'));
-      const tool = pkg.contributes.languageModelTools.find((t: { name: string }) => t.name === 'recommend_open_design_design_systems');
+      const tool = pkg.contributes.languageModelTools.find((t: { name: string }) => t.name === 'recommend_feima_design_design_systems');
       assert.deepStrictEqual(tool.inputSchema.properties.moods.items.enum, [...DESIGN_MOODS]);
       assert.deepStrictEqual(tool.inputSchema.properties.industries.items.enum, [...DESIGN_INDUSTRIES]);
       assert.deepStrictEqual(tool.inputSchema.properties.surface.enum, [...DESIGN_SURFACES]);

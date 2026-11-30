@@ -54,7 +54,7 @@ When the request names two verbs ("bolder and roomier"), do them as two edits, o
 
 ## 2. Prepare
 
-Call `prepare_open_design_edit` with `entryPath`, `verb`, `scope`, and the user's own words as `notes`. If it says the scope matches nothing or several parts, pick from the candidates it lists, or ask the user which one.
+Call `prepare_feima_design_edit` with `entryPath`, `verb`, `scope`, and the user's own words as `notes`. If it says the scope matches nothing or several parts, pick from the candidates it lists, or ask the user which one.
 
 ## 3. Edit
 
@@ -62,7 +62,7 @@ Follow the instructions it returns: change only the marked part, keep its `data-
 
 ## 4. Check
 
-Call `check_open_design_artifact` with the `editId`.
+Call `check_feima_design_artifact` with the `editId`.
 
 - `edit-out-of-scope`: something outside the part changed. Undo that change, usually by scoping a CSS rule to the part, and check again.
 - `edit-regression`: the edit made something worse (a tap target too small, contrast too low). Fix it inside the part and check again.
@@ -72,4 +72,4 @@ At most two fix rounds; tell the user about anything left.
 
 ## 5. Show it
 
-Show the before and after image the check attached, and say in one sentence what changed ("The pricing heading is now 44 px and the Team plan has a solid blue button; nothing else moved."). Offer, in one line: steer it again (the same verb again means more), try another verb, or undo it (`prepare_open_design_edit` with `undo` and the editId).
+Show the before and after image the check attached, and say in one sentence what changed ("The pricing heading is now 44 px and the Team plan has a solid blue button; nothing else moved."). Offer, in one line: steer it again (the same verb again means more), try another verb, or undo it (`prepare_feima_design_edit` with `undo` and the editId).

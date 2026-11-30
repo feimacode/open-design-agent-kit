@@ -1,5 +1,5 @@
 {
-  "$comment": "What scripts/build-gallery.ts builds without --all. Design systems are genre systems only, so the pilot names no brand. Example ids are list_open_design_skills ids.",
+  "$comment": "What scripts/build-gallery.ts builds without --all. Design systems are genre systems only, so the pilot names no brand. Example ids are list_feima_design_skills ids.",
   "designSystems": ["kami", "editorial", "brutalism", "bento", "glassmorphism", "claymorphism", "cafe", "dashboard", "elegant", "futuristic"],
   "examples": [
     "od:prototype:magazine-poster:example",

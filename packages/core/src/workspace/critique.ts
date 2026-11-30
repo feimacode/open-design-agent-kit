@@ -1,7 +1,7 @@
 // The design critic's last opinion on an artifact: `metadata.critique` in its
 // manifest, the latest only (openspec add-design-critic). Written when the
-// agent passes `critique` to register_open_design_artifact; read by the
-// browser preview's Checks panel and by get_open_design_artifact's critique
+// agent passes `critique` to register_feima_design_artifact; read by the
+// browser preview's Checks panel and by get_feima_design_artifact's critique
 // input, which gathers what the critic looks at.
 import { flowRecordOf } from '../generation/flowPlan';
 import { analyzeFlow } from '../export/flowCheck';

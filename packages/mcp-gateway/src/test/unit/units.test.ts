@@ -177,7 +177,7 @@ describe('viewer and requests', () => {
   });
 
   it('finds the tools a JSON-RPC body calls', () => {
-    assert.deepStrictEqual(calledTools({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_open_design_projects' } }), ['list_open_design_projects']);
+    assert.deepStrictEqual(calledTools({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_feima_design_projects' } }), ['list_feima_design_projects']);
     assert.deepStrictEqual(calledTools([{ method: 'tools/list' }, { method: 'tools/call', params: { name: 'a_b' } }]), ['a_b']);
     assert.deepStrictEqual(calledTools(undefined), []);
   });

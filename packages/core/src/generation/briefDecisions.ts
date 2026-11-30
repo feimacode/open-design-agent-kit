@@ -1,6 +1,6 @@
 // What was asked and what was assumed before a build (openspec add-brief-questions):
-// prepare_open_design_brief's `answers` and `assumptions`, the "Build to these
-// decisions" section, and register_open_design_artifact's `brief`, kept as
+// prepare_feima_design_brief's `answers` and `assumptions`, the "Build to these
+// decisions" section, and register_feima_design_artifact's `brief`, kept as
 // the manifest's `metadata.brief`.
 
 export const MAX_ASSUMPTIONS = 6;
@@ -15,7 +15,7 @@ export interface BriefDecisions {
   assumptions?: string[];
 }
 
-/** The `brief` input of register_open_design_artifact, stored as `metadata.brief`. */
+/** The `brief` input of register_feima_design_artifact, stored as `metadata.brief`. */
 export interface RegisteredBrief extends BriefDecisions {
   text?: string;
 }
@@ -54,7 +54,7 @@ export function validateBriefDecisions(answers: unknown, assumptions: unknown): 
 
 export type RegisteredBriefResult = { ok: true; brief?: RegisteredBrief } | { ok: false; error: string };
 
-/** Checks register_open_design_artifact's `brief`; undefined when there's nothing to keep. */
+/** Checks register_feima_design_artifact's `brief`; undefined when there's nothing to keep. */
 export function validateRegisteredBrief(brief: unknown): RegisteredBriefResult {
   if (brief === undefined) return { ok: true };
   if (!brief || typeof brief !== 'object' || Array.isArray(brief)) {

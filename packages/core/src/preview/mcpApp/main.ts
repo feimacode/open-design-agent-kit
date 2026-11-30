@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // The preview MCP App page (openspec add-mcp-app-preview, add-mcp-app-pickers):
 // shown inline in hosts that render MCP Apps (Claude Desktop Chat) for
-// show_open_design_artifact, the picker tools and show_open_design_questions
+// show_feima_design_artifact, the picker tools and show_feima_design_questions
 // (add-mcp-app-ask-view). The structured result's `view` picks the renderer:
 // an artifact, an exploration, the example gallery, the design-system tiles,
 // a campaign sheet or questions. Every pick is a chat message naming the tool
@@ -194,7 +194,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         : `<div class="od-fallback"><p>${escapeHtml(state.fallback ?? '')}</p>${
             state.checkImages.length
               ? state.checkImages.map((img) => `<figure><img src="${img.src}" alt="${escapeHtml(img.label)}"><figcaption>${escapeHtml(img.label)}</figcaption></figure>`).join('')
-              : '<p>No check screenshot yet. Ask Claude to run check_open_design_artifact.</p>'
+              : '<p>No check screenshot yet. Ask Claude to run check_feima_design_artifact.</p>'
           }</div>`
     }
     <div id="od-pins" class="od-pins"></div>
@@ -363,7 +363,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         // A link to another screen of a flow (openspec add-linked-flows) opens it here; Back returns.
         const next = localLinkTarget(entryPath, String(message.href ?? ''));
         if (next) navigate({ view: 'artifact', entryPath: next, title: next });
-        else toast('Links to other files open in the browser preview (open_open_design_preview).');
+        else toast('Links to other files open in the browser preview (open_feima_design_preview).');
         break;
       }
     }

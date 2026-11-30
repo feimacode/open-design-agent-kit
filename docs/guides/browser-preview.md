@@ -30,7 +30,7 @@ The **Live** dot in the toolbar shows the preview is connected. The **‹** butt
 2. Hover to highlight an element, click it, type what should change, and click **Add** (or press Ctrl/⌘-Enter). A pin marks the element.
 3. When you're done, click **Send to agent**. It copies a short instruction to your clipboard; paste it into your agent's chat.
 
-The agent reads your comments with [`get_open_design_artifact`](../reference/tools.md#get_open_design_artifact), changes only those elements, and marks the comments resolved, so their pins disappear from the preview. Click a pin to see its comment, resolve it yourself, or delete it.
+The agent reads your comments with [`get_feima_design_artifact`](../reference/tools.md#get_feima_design_artifact), changes only those elements, and marks the comments resolved, so their pins disappear from the preview. Click a pin to see its comment, resolve it yourself, or delete it.
 
 Each comment records:
 
@@ -42,7 +42,7 @@ Comments are saved next to the artifact in `<entry>.comments.json`, the same fil
 
 ## Checks
 
-The agent checks its work with [`check_open_design_artifact`](../reference/tools.md#check_open_design_artifact), which renders the design and returns screenshots to the agent. Terminal agents don't show you those images, so every run is also saved, and the preview's **Checks** button shows them: the latest run next to the one before it, image by image, with each run's findings. A dot on the button means a new run arrived. The runs are kept under `.open-design/.checks/`, the last 5 per design. When the design has had a [second opinion](generate-a-design.md#second-opinion), the panel starts with it: "Second look", the verdict and each suggested fix.
+The agent checks its work with [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact), which renders the design and returns screenshots to the agent. Terminal agents don't show you those images, so every run is also saved, and the preview's **Checks** button shows them: the latest run next to the one before it, image by image, with each run's findings. A dot on the button means a new run arrived. The runs are kept under `.open-design/.checks/`, the last 5 per design. When the design has had a [second opinion](generate-a-design.md#second-opinion), the panel starts with it: "Second look", the verdict and each suggested fix.
 
 App screens with [state frames](app-screens.md) get a states bar above the design: one button per state, and **All states** side by side. Links between the screens of a [flow](app-screens.md#linked-flows) open the next screen, and the shared navigation (`_shared/nav.html`) is filled in.
 

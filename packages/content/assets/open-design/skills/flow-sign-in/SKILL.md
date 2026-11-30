@@ -54,9 +54,9 @@ Main path: `sign-in` → `sign-up` → `forgot-password` → `verify-code` → `
 ## Workflow
 
 1. **Ask once, at most three questions, together:** which branches to include, which platform (web app, iPhone, Android), and the product name if the brief doesn't give it. Accept "you pick". Never more than eight screens.
-2. **Plan the flow before the first screen.** Pass `flow` to `prepare_open_design_brief` on every screen: the screens above (trimmed to the user's choice), the links between them (from, trigger label, to) and the shared navigation if the flow has one. Use the same `collectionId` and the screen id as `screenRole`.
-3. **Build each screen** with its own `prepare_open_design_brief` call, then register it with the same `collectionId`, `screenRole` and `flow`.
-4. **Check the collection** with `check_open_design_artifact` and `collectionId`, fix flow findings (broken links, dead ends, unfilled screens, navigation drift, store rules), then show the flow map.
+2. **Plan the flow before the first screen.** Pass `flow` to `prepare_feima_design_brief` on every screen: the screens above (trimmed to the user's choice), the links between them (from, trigger label, to) and the shared navigation if the flow has one. Use the same `collectionId` and the screen id as `screenRole`.
+3. **Build each screen** with its own `prepare_feima_design_brief` call, then register it with the same `collectionId`, `screenRole` and `flow`.
+4. **Check the collection** with `check_feima_design_artifact` and `collectionId`, fix flow findings (broken links, dead ends, unfilled screens, navigation drift, store rules), then show the flow map.
 
 ## Rules for this flow
 

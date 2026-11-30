@@ -17,7 +17,7 @@ When a design is right, turn it into reusable components for your React app inst
 
    > Build a shadcn component set from the checkout screens.
 
-2. The agent calls [`prepare_open_design_component_library`](../reference/tools.md#prepare_open_design_component_library). "Material 3" and "MUI" mean `mui`; with no library named, it picks from your `package.json` and asks once if it can't tell.
+2. The agent calls [`prepare_feima_design_component_library`](../reference/tools.md#prepare_feima_design_component_library). "Material 3" and "MUI" mean `mui`; with no library named, it picks from your `package.json` and asks once if it can't tell.
 3. **You approve the list.** The agent writes a `components.md` next to the design, listing each component with the design parts it comes from, its variants, props and states, and asks before writing any code. Edit the file or reply with changes.
 4. The agent writes:
    - **A theme** generated from the design system's tokens (colours, type scale, corner radius, spacing): `theme.ts` with `createTheme` for MUI, or the `:root` variables for shadcn/ui. Every component reads from it, so changing the brand later is one file.

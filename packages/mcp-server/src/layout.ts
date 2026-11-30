@@ -1,7 +1,7 @@
 // Where designs go in a workspace (openspec desktop-visible-design-folder).
 // Classic: everything under the hidden .open-design/ (or OPEN_DESIGN_OUTPUT_DIR),
 // as Claude Code, Codex and VS Code expect. Visible: when Claude Desktop names
-// the folder (set_open_design_workspace, use_open_design_managed_workspace),
+// the folder (set_feima_design_workspace, use_feima_design_managed_workspace),
 // designs go where people who don't write code will see them, "Open Design/"
 // in a connected folder or straight into the managed folder, and exports sit
 // beside each design. The settings file and job files stay in .open-design/.

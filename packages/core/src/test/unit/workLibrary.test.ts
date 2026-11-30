@@ -95,7 +95,7 @@ describe('work library', () => {
     });
   });
 
-  describe('save_open_design_project', () => {
+  describe('save_feima_design_project', () => {
     it('needs a title, role and privacy level for a new project, then lists what is missing', async () => {
       const bad = await saveProject({ workspaceRoot: root, outputDir: out, project: { title: 'Checkout redesign' } });
       assert.ok(!bad.ok && /needs a title, the designer's role and a privacy level/.test(bad.text));
@@ -117,7 +117,7 @@ describe('work library', () => {
     });
   });
 
-  describe('import_open_design_work', () => {
+  describe('import_feima_design_work', () => {
     beforeEach(async () => {
       // No browser in these tests: originals only.
       process.env.OPEN_DESIGN_BROWSER_PATH = path.join(root, 'no-browser');

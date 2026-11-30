@@ -97,7 +97,7 @@ Use exactly these pinned URLs, through an import map:
 Don't write three.js `<script src>` tags from memory: `three.min.js` is gone since r160 and `examples/js` since r148.
 
 - **Canvas and renderer:** one full-bleed `<canvas id="stage" data-od-webgl>`; `WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true })`, `outputColorSpace = SRGBColorSpace`, `toneMapping = ACESFilmicToneMapping`, pixel ratio capped at 2, sized from the canvas's CSS box on load and resize.
-- **Assets:** call `find_open_design_3d_assets` for what procedural code can't make convincingly: a sky, stone, wood, plaster, a lantern, a chair, a plant. It returns free CC0 files from Poly Haven with direct URLs. Use 1k files; 2k only for the hero object. If it can't reach Poly Haven, build procedurally and say so.
+- **Assets:** call `find_feima_design_3d_assets` for what procedural code can't make convincingly: a sky, stone, wood, plaster, a lantern, a chair, a plant. It returns free CC0 files from Poly Haven with direct URLs. Use 1k files; 2k only for the hero object. If it can't reach Poly Haven, build procedurally and say so.
   - **Sky (HDRI):** `new RGBELoader().loadAsync(url)`, then `scene.environment = pmrem.fromEquirectangular(tex).texture`, and `scene.background = tex` (with `tex.mapping = EquirectangularReflectionMapping`) when the sky should show. The lights go with it as in section 4.
   - **Textures:** load diffuse with `colorSpace = SRGBColorSpace`; normal, roughness and ARM stay linear. Set `wrapS`/`wrapT` to `RepeatWrapping` and `repeat` to the surface size in meters divided by about 2 (most Poly Haven textures cover about 2 m). An ARM map is AO in red, roughness in green, metalness in blue: use it as `aoMap`, `roughnessMap` and `metalnessMap` together.
   - **Models:** a Poly Haven `.gltf` refers to its `.bin` and textures by relative paths that don't exist on the CDN. Pass the tool's `includes` map through a loading manager:
@@ -240,8 +240,8 @@ Adapted from majidmanzarpour/threejs-game-skills (MIT) and checked against three
 
 ## 9. Register, check, critique, export
 
-1. `register_open_design_artifact` with kind `html` and this skill as the source.
-2. `check_open_design_artifact`. Fix every error, every `broken-asset` (a wrong asset URL or a missing URL map), `webgl` warnings, `webgl-budget` warnings, and every `framing` and `light` warning (sections 4 and 5). The second image is the review sheet (overview, close-up, low angle, wireframe).
+1. `register_feima_design_artifact` with kind `html` and this skill as the source.
+2. `check_feima_design_artifact`. Fix every error, every `broken-asset` (a wrong asset URL or a missing URL map), `webgl` warnings, `webgl-budget` warnings, and every `framing` and `light` warning (sections 4 and 5). The second image is the review sheet (overview, close-up, low angle, wireframe).
 3. **Critique (required).** A clean check only means the page renders. Get a critique of the review sheet and the desktop and mobile screenshots against the brief from someone who didn't build it: a subagent with the Agent tool in Claude Code, `runSubagent` in VS Code, otherwise a separate critic pass that judges only the images and the brief. The critic scores each category 0–3:
    - form: true proportions, recognizable shapes;
    - materials: each surface reads as its real material;
@@ -261,6 +261,6 @@ Adapted from majidmanzarpour/threejs-game-skills (MIT) and checked against three
 
    The critic lists at least three flaws, each with the view, where, and a fix. Fix them, check again and get a new critique until every category is at least 2 with no automatic failure, for at most three rounds. Then tell the user the scores and anything left.
 4. **Export:**
-   - **Still:** `export_open_design_artifact` with `format: "png"`; it shows `views.hero`.
+   - **Still:** `export_feima_design_artifact` with `format: "png"`; it shows `views.hero`.
    - **Flythrough:** `format: "mp4"` (or `"webm"`, or `"gif"` for a short loop). With `odScene.duration` set, no `duration` is needed.
-   - Viewers need a connection for three.js and CDN assets, including for `standalone` exports, unless you made offline copies. `export_open_design_artifact` with `format: "standalone"` and `embedAssets: true` embeds every asset in the spec's `assets` (and each file a glTF includes) in the file; publishing as a Claude artifact does it automatically. Keep `assets` complete, with each asset's own URL (a texture's folder URL is fine), or that file stays remote.
+   - Viewers need a connection for three.js and CDN assets, including for `standalone` exports, unless you made offline copies. `export_feima_design_artifact` with `format: "standalone"` and `embedAssets: true` embeds every asset in the spec's `assets` (and each file a glTF includes) in the file; publishing as a Claude artifact does it automatically. Keep `assets` complete, with each asset's own URL (a texture's folder URL is fine), or that file stays remote.

@@ -28,19 +28,19 @@ describe('Desktop previews', () => {
   it('register in an MCP Apps host asks for the inline view once, then says the copy updates by itself', async () => {
     const ctx = await makeContext(true);
     const first = await register(ctx);
-    assert.match(first, /Call show_open_design_artifact with this entryPath/);
-    assert.doesNotMatch(first, /open_open_design_preview/);
+    assert.match(first, /Call show_feima_design_artifact with this entryPath/);
+    assert.doesNotMatch(first, /open_feima_design_preview/);
     await tools.showArtifact(ctx, { entryPath: ENTRY });
     const second = await register(ctx);
     assert.match(second, /updates by itself; don't show it again/);
-    assert.doesNotMatch(second, /open_open_design_preview/);
+    assert.doesNotMatch(second, /open_feima_design_preview/);
   });
 
   it('register elsewhere still suggests the browser preview', async () => {
-    assert.match(await register(await makeContext(false)), /open_open_design_preview/);
+    assert.match(await register(await makeContext(false)), /open_feima_design_preview/);
   });
 
-  it('set_up_open_design_browser_pane writes the launch entry once, keeping other configurations', async () => {
+  it('set_up_feima_design_browser_pane writes the launch entry once, keeping other configurations', async () => {
     const ctx = await makeContext(false);
     await fs.mkdir(path.join(ctx.workspaceRoot, '.claude'), { recursive: true });
     const web = { name: 'web', runtimeExecutable: 'npm', runtimeArgs: ['run', 'dev'], port: 3000 };

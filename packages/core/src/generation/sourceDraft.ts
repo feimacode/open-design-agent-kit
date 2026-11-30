@@ -1,4 +1,4 @@
-// `sources` on extract_open_design_design_system (openspec
+// `sources` on extract_feima_design_design_system (openspec
 // add-brand-from-screenshot-or-css): screenshots, CSS, page source, brand
 // guides and PowerPoint templates, with or without a URL, into the same draft
 // and evidence bundle as a URL extraction. Values are preferred measured >
@@ -336,7 +336,7 @@ export async function extractFromSources(input: ExtractFromSourcesInput): Promis
     slug: input.urlResult?.slug ?? `sources-${slugBase}`,
     bundleDir: bundleRel,
     draft,
-    draftCss: draftTokensCss(draft, `Draft from ${summary.map((s) => s.name).join(', ')}${input.urlResult ? ' and the measured site' : ''} by extract_open_design_design_system`),
+    draftCss: draftTokensCss(draft, `Draft from ${summary.map((s) => s.name).join(', ')}${input.urlResult ? ' and the measured site' : ''} by extract_feima_design_design_system`),
     screenshots: [...(input.urlResult?.screenshots ?? []), ...input.sources.flatMap((s, i) => (s.kind === 'screenshot' ? [rel(`source-${i + 1}.png`)] : []))],
     blocked: input.urlResult?.blocked ?? [],
     candidates: input.urlResult?.candidates,

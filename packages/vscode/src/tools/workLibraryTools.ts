@@ -24,7 +24,7 @@ export class SaveProjectTool implements vscode.LanguageModelTool<Record<string, 
   async invoke(options: vscode.LanguageModelToolInvocationOptions<Record<string, unknown>>): Promise<vscode.LanguageModelToolResult> {
     const input = options.input;
     if (typeof input.style === 'string' && input.style.trim() && !(await this.contentIndex.getDesignSystem(input.style.trim()))) {
-      return text(`Nothing was saved: there is no design system "${input.style.trim()}". Pick one from list_open_design_design_systems, or build one first.`);
+      return text(`Nothing was saved: there is no design system "${input.style.trim()}". Pick one from list_feima_design_design_systems, or build one first.`);
     }
     const result = await saveProject({
       workspaceRoot: getWorkspaceRoot(),

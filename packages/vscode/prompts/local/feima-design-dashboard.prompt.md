@@ -36,7 +36,7 @@ Find the data before anything else:
 - **Pasted data.** Save it as a CSV in the workspace (for example `data/<topic>.csv`) and use that file.
 - **No data.** Offer sample data. If the user takes it, write realistic sample rows to a CSV and put a visible "Sample data" label on the dashboard.
 
-Read the file's columns (call `read_open_design_source` for a spreadsheet). Before building, tell the user in two or three lines which columns become KPI cards and which become charts, and which period each covers.
+Read the file's columns (call `read_feima_design_source` for a spreadsheet). Before building, tell the user in two or three lines which columns become KPI cards and which become charts, and which period each covers.
 
 **Live data.** The kit doesn't connect to live systems (databases, Notion, analytics tools). If the user asks for a "live" dashboard, say so in one sentence: the kit builds the dashboard from a file, and the same design can be refreshed from a new file every day, week or month (step 7).
 
@@ -50,15 +50,15 @@ Ask these together, each with its default, and go on with the defaults if the us
 
 ## 3. Build
 
-If the answer to "where does it go" is *an app screen*, follow the app screens route: `prepare_open_design_brief` with `skillId` `od:prototype:dashboard` and the brief saying it is an app screen; its states rules apply.
+If the answer to "where does it go" is *an app screen*, follow the app screens route: `prepare_feima_design_brief` with `skillId` `od:prototype:dashboard` and the brief saying it is an app screen; its states rules apply.
 
-Otherwise call `prepare_open_design_brief` with:
+Otherwise call `prepare_feima_design_brief` with:
 
 - `skillId`: `od:prototype:dashboard` for a dashboard, `od:prototype:data-report` for a written report with charts, `od:prototype:finance-report` for a finance summary;
 - the brief in the user's words, plus the reader, the destination and the period from step 2;
 - `sources`: the data file(s).
 
-Call `list_open_design_design_systems` first if the user names a brand, or `recommend_open_design_design_systems` if no design system is active.
+Call `list_feima_design_design_systems` first if the user names a brand, or `recommend_feima_design_design_systems` if no design system is active.
 
 Follow the returned instructions. Their **Charts** section is authoritative: put the data in the design's data file as `{ "from": "<the CSV>" }` collections, draw every chart with `data-od-chart`, and bind every other number with `data-od-bind`, so nothing on the page is typed by hand. Use the layout for the reader from the `dashboard-layout` craft section:
 
@@ -70,17 +70,17 @@ Every KPI card shows a label, the value with its unit, the period, and the chang
 
 ## 4. Register
 
-Call `register_open_design_artifact` with the entry path, kind `html`, a title, `sourceSkillId` and `sources` (the data files). The kit adds the design's data files to the sources itself. For every number its result says it couldn't find in the sources, fix it or bind it to the data.
+Call `register_feima_design_artifact` with the entry path, kind `html`, a title, `sourceSkillId` and `sources` (the data files). The kit adds the design's data files to the sources itself. For every number its result says it couldn't find in the sources, fix it or bind it to the data.
 
 ## 5. Check, critique and fix
 
-Call `check_open_design_artifact`. Fix every error. Chart notes (`chart-series-contrast`, `chart-unlabelled`, `chart-axis-truncated`, `chart-too-many-series`, `kpi-no-period`) are the most common dashboard mistakes: fix them unless the brief asks for it on purpose. Then load the `feima-design-critique` skill for a second opinion and apply its fixes. Check again after fixing.
+Call `check_feima_design_artifact`. Fix every error. Chart notes (`chart-series-contrast`, `chart-unlabelled`, `chart-axis-truncated`, `chart-too-many-series`, `kpi-no-period`) are the most common dashboard mistakes: fix them unless the brief asks for it on purpose. Then load the `feima-design-critique` skill for a second opinion and apply its fixes. Check again after fixing.
 
 ## 6. Hand it over
 
-- **Send it:** `export_open_design_artifact` with `format: "pdf"`, and offer PowerPoint (`format: "pptx"`, and `editable: true` for slides people can edit; charts stay as pictures).
+- **Send it:** `export_feima_design_artifact` with `format: "pdf"`, and offer PowerPoint (`format: "pptx"`, and `editable: true` for slides people can edit; charts stay as pictures).
 - **Share a link:** load the `feima-design-publish` skill.
-- **An app screen:** offer to port it to the app's code with `port_open_design_artifact_to_app`; the data file becomes the app's mocks.
+- **An app screen:** offer to port it to the app's code with `port_feima_design_artifact_to_app`; the data file becomes the app's mocks.
 
 End with the **Files** list: the dashboard, its data file and the source data, then each export.
 

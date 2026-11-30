@@ -172,7 +172,7 @@ describe('integration registry', () => {
 
   it('names each provider\'s manual path in lookups (Notion: the paste export)', () => {
     const text = formatIntegrations(registry, { capability: 'docs.write' }, 'vscode');
-    assert.match(text, /Manual path \(if it isn't set up\): Call export_open_design_artifact with format "paste" and target "notion"/);
+    assert.match(text, /Manual path \(if it isn't set up\): Call export_feima_design_artifact with format "paste" and target "notion"/);
   });
 });
 

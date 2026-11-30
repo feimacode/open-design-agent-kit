@@ -220,7 +220,7 @@ describe('recurring jobs: start and finish', () => {
     assert.strictEqual(start.periodKey, '2026-W43');
     assert.deepStrictEqual(start.capabilities, { browser: false, cloud: false });
     assert.deepStrictEqual(start.outputs.skip, [{ output: 'pdf', reason: 'no-browser' }]);
-    assert.ok(!start.steps.some((s) => s.includes('check_open_design_artifact')));
+    assert.ok(!start.steps.some((s) => s.includes('check_feima_design_artifact')));
     assert.ok(!start.steps.some((s) => s.includes('format "pdf"')));
 
     await writeEntry(root, BASE.target);
@@ -256,7 +256,7 @@ describe('recurring jobs: start and finish', () => {
     const root = await workspace();
     const start = await startJobRun(ctx(root, { browser: true }), { jobPath: JOB_PATH });
     assert.ok(start.ok && start.action === 'run');
-    assert.ok(start.steps.some((s) => s.includes('check_open_design_artifact')));
+    assert.ok(start.steps.some((s) => s.includes('check_feima_design_artifact')));
     const finish = await finishJobRun(ctx(root), { jobPath: JOB_PATH, runId: start.runId, status: 'completed' });
     assert.ok(finish.ok);
     assert.strictEqual(finish.status, 'needs-review');

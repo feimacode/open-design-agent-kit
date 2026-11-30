@@ -34,13 +34,13 @@ od:
 <!-- Kit skill (openspec add-tailored-portfolios). -->
 # Portfolio PDF
 
-A portfolio as pages: one `.slide` per page at the target's size, exported as a PDF within its size limit, or as one image per piece for a school. It is always built for a **target** (`save_open_design_portfolio_target`), which picks the projects, their order, the privacy ceiling, the cover note and the limits.
+A portfolio as pages: one `.slide` per page at the target's size, exported as a PDF within its size limit, or as one image per piece for a school. It is always built for a **target** (`save_feima_design_portfolio_target`), which picks the projects, their order, the privacy ceiling, the cover note and the limits.
 
 ## Before the first page
 
-1. **Read the library** (`get_open_design_library`) and the target. If there is no target for this situation, save one: its name and kind, the pasted ad, brief, rules or criteria as `notes`, and the projects. Show the suggested order with the words each project matched, and let the designer change it.
-2. **Brief** with `prepare_open_design_brief` and `portfolio: { target: "<slug>" }`. The brief lists the target's projects in order, only work within its ceiling, the cover note, the page size and the limits, and its kind's part. Register with the same `portfolio`.
-3. **Check** with `check_open_design_artifact`, then **export**: `export_open_design_artifact` with `format: "pdf"` and the target's `maxBytes`; for a school image set, `format: "jpeg"` with the image limit as `maxBytes`. If the PDF can't fit, the export names the heaviest pages: use smaller pictures there or split them.
+1. **Read the library** (`get_feima_design_library`) and the target. If there is no target for this situation, save one: its name and kind, the pasted ad, brief, rules or criteria as `notes`, and the projects. Show the suggested order with the words each project matched, and let the designer change it.
+2. **Brief** with `prepare_feima_design_brief` and `portfolio: { target: "<slug>" }`. The brief lists the target's projects in order, only work within its ceiling, the cover note, the page size and the limits, and its kind's part. Register with the same `portfolio`.
+3. **Check** with `check_feima_design_artifact`, then **export**: `export_feima_design_artifact` with `format: "pdf"` and the target's `maxBytes`; for a school image set, `format: "jpeg"` with the image limit as `maxBytes`. If the PDF can't fit, the export names the heaviest pages: use smaller pictures there or split them.
 
 ## Pages
 

@@ -162,7 +162,7 @@ export function getOutputDirectory(): string {
  * OPEN_DESIGN_FIGMA_TOKEN from this server's own env, else the token file
  * (figmaTokenFilePath). Read on every call, so a token saved while the server
  * runs is picked up without a restart. Undefined means
- * pull_open_design_figma_frame degrades to a clear instructional error rather
+ * pull_feima_design_figma_frame degrades to a clear instructional error rather
  * than throwing.
  *
  * Not taken from a Claude plugin setting: Claude Desktop refuses to start a
@@ -197,7 +197,7 @@ export function isHomeFolder(root: string, home: string = os.homedir()): boolean
 
 /**
  * Validates a workspace folder the agent names through
- * set_open_design_workspace: hosts like Claude Desktop start the server in the
+ * set_feima_design_workspace: hosts like Claude Desktop start the server in the
  * user's home folder and report no MCP roots, so the agent has to say which
  * folder the user connected. Returns the resolved path; throws a message the
  * agent can act on.

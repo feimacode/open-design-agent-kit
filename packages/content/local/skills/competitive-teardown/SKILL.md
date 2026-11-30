@@ -60,7 +60,7 @@ od:
 - Feature matrix 必须横向可读; 小屏可变成 stacked cards。
 - 不要做成营销落地页, 不要做成普通文章。
 
-【可选风格模板 — remixable examples (start from one with remix_open_design_example)】
+【可选风格模板 — remixable examples (start from one with remix_feima_design_example)】
 根据用户内容选择最贴合的一种, 不要三种混用:
 - `remixable example od:prototype:competitive-teardown-war-room-grid`: 默认风格。浅色战情室 / 咨询报告, 适合产品团队、PM、普通商业读者。
 - `remixable example od:prototype:competitive-teardown-radar-map`: 深色雷达图 / market intelligence console, 适合安全、AI、开发者工具、平台型竞品。

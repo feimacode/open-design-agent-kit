@@ -1,4 +1,4 @@
-// Resolves `prepare_open_design_brief`'s `sources` argument into the source
+// Resolves `prepare_feima_design_brief`'s `sources` argument into the source
 // context composeInstructions() renders, for every host. Extracts each source
 // (cached by hash) and fails on the first unreadable one, naming it.
 

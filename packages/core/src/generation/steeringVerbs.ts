@@ -47,9 +47,9 @@ export function verbCommentNote(verb: SteeringVerb): string {
   return verb === 'polish' || verb === 'harden' || verb === 'distill' ? `${STEERING_VERB_LABELS[verb]} this` : `Make this ${verb}`;
 }
 
-/** The chat message a verb comment sends: a scoped edit through prepare_open_design_edit, with the comment as its scope. */
+/** The chat message a verb comment sends: a scoped edit through prepare_feima_design_edit, with the comment as its scope. */
 export function steerCommentMessage(entryPath: string, comment: Pick<ArtifactComment, 'id' | 'verb' | 'note' | 'text'>): string {
   const verb = comment.verb ?? 'polish';
   const where = comment.text ? ` (the part that reads "${comment.text.slice(0, 60)}")` : '';
-  return `${comment.note} on the Feima Design artifact "${entryPath}"${where}: call prepare_open_design_edit with verb "${verb}" and scope { "commentId": "${comment.id}" }, follow its instructions, then check it with the editId and pass "${comment.id}" in resolvedCommentIds when you re-register it.`;
+  return `${comment.note} on the Feima Design artifact "${entryPath}"${where}: call prepare_feima_design_edit with verb "${verb}" and scope { "commentId": "${comment.id}" }, follow its instructions, then check it with the editId and pass "${comment.id}" in resolvedCommentIds when you re-register it.`;
 }

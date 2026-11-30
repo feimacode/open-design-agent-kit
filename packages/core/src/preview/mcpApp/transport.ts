@@ -9,7 +9,7 @@ import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import { PREVIEW_APP_VIEWS, PREVIEW_STATE_TOOL, SAVE_COMMENT_TOOL, type PreviewAppAskImage, type PreviewAppDesignSystemPreview, type PreviewAppExamplePreview, type PreviewAppState, type ShowTarget } from './protocol';
 
 export interface McpAppTransport {
-  /** A view's data from get_open_design_preview_state: the design with its comments, or one page of a picker (`cursor` for the next). */
+  /** A view's data from get_feima_design_preview_state: the design with its comments, or one page of a picker (`cursor` for the next). */
   loadState(target: ShowTarget, cursor?: string): Promise<PreviewAppState>;
   /** The shown design's revision, which changes when it does (openspec inline-preview-in-place). */
   loadRevision(target: ShowTarget): Promise<string>;
@@ -19,7 +19,7 @@ export interface McpAppTransport {
   loadDesignSystemPreview(designSystemId: string): Promise<PreviewAppDesignSystemPreview>;
   /** One question option's picture, by its imageRef. */
   loadAskImage(imageRef: string): Promise<PreviewAppAskImage>;
-  /** Persists the comment controller's changes: one save_open_design_comment call per comment. */
+  /** Persists the comment controller's changes: one save_feima_design_comment call per comment. */
   persist(entryPath: string, changed: ArtifactComment[], deletedIds: string[]): Promise<void>;
   /** Posts a message into the chat as the user. */
   sendToChat(text: string): Promise<void>;
@@ -47,7 +47,7 @@ async function callTool(app: App, name: string, args: Record<string, unknown>): 
   return result;
 }
 
-/** get_open_design_preview_state's arguments for a target: the show tool's target, minus its title. */
+/** get_feima_design_preview_state's arguments for a target: the show tool's target, minus its title. */
 export function stateArgs(target: ShowTarget, cursor?: string): Record<string, unknown> {
   switch (target.view) {
     case 'artifact':

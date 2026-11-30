@@ -14,7 +14,7 @@ export async function openChatWithDesignSystem(id: string, name: string): Promis
 
 /**
  * Opens Copilot Chat with an unsent request for the model to author a custom
- * design system's tokens.css via create_open_design_design_system's
+ * design system's tokens.css via create_feima_design_design_system's
  * tokens-only mode. Writes nothing itself.
  */
 export async function openGenerateTokensChat(id: string, name: string): Promise<void> {

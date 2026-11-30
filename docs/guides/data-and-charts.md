@@ -73,7 +73,7 @@ Notes, for the most common dashboard mistakes:
 
 ## Numbers and sources
 
-When you register the design, the kit adds its data file and every file a collection reads `from` to the design's sources. The [source number check](../reference/tools.md#register_open_design_artifact) then finds every number on the page in your files (numbers the kit filled in from binds and charts are skipped, because they come from the data), and the design is reported stale when one of those files changes.
+When you register the design, the kit adds its data file and every file a collection reads `from` to the design's sources. The [source number check](../reference/tools.md#register_feima_design_artifact) then finds every number on the page in your files (numbers the kit filled in from binds and charts are skipped, because they come from the data), and the design is reported stale when one of those files changes.
 
 ## Related
 

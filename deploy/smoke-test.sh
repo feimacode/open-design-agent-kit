@@ -13,9 +13,9 @@ sid=$(echo "$headers" | tr -d '\r' | sed -n 's/^[Mm]cp-[Ss]ession-[Ii]d: *//p')
 [ -n "$sid" ] || { echo "no Mcp-Session-Id in the initialize response"; exit 1; }
 curl -fsS -o /dev/null -X POST "$BASE/mcp" -H "$H" -H "$A" -H "mcp-session-id: $sid" -d '{"jsonrpc":"2.0","method":"notifications/initialized"}'
 tools=$(curl -fsS -X POST "$BASE/mcp" -H "$H" -H "$A" -H "mcp-session-id: $sid" -d '{"jsonrpc":"2.0","id":2,"method":"tools/list"}')
-echo "$tools" | grep -q 'start_open_design_project' || { echo "start_open_design_project is not listed"; exit 1; }
-if echo "$tools" | grep -q '"name":"set_open_design_workspace"'; then echo "a local-only tool is listed"; exit 1; fi
+echo "$tools" | grep -q 'start_feima_design_project' || { echo "start_feima_design_project is not listed"; exit 1; }
+if echo "$tools" | grep -q '"name":"set_feima_design_workspace"'; then echo "a local-only tool is listed"; exit 1; fi
 started=$(curl -fsS -X POST "$BASE/mcp" -H "$H" -H "$A" -H "mcp-session-id: $sid" \
-  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"start_open_design_project","arguments":{"title":"smoke"}}}')
-echo "$started" | grep -q 'odp_' || { echo "start_open_design_project returned no handle: $started"; exit 1; }
+  -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"start_feima_design_project","arguments":{"title":"smoke"}}}')
+echo "$started" | grep -q 'odp_' || { echo "start_feima_design_project returned no handle: $started"; exit 1; }
 echo "gateway OK at $BASE"
