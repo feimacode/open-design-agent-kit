@@ -6,7 +6,7 @@ Ask your agent:
 
 > Redesign https://rosas-trattoria.example so I can pitch it to the owner. Keep their real menu, hours and address.
 
-The agent uses the `open-design-redesign` skill. In VS Code it's the `/open-design-redesign` prompt, or the **Redesign a website** card in the picker.
+The agent uses the `feima-design-redesign` skill. In VS Code it's the `/feima-design-redesign` prompt, or the **Redesign a website** card in the picker.
 
 ## What happens
 

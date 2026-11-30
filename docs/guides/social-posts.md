@@ -9,9 +9,9 @@ Design a post for a specific platform and get files that are ready to upload: th
 
 ## Start
 
-> **In VS Code:** `/open-design-social-post An X post announcing our v2 launch`
+> **In VS Code:** `/feima-design-social-post An X post announcing our v2 launch`
 
-> **In Claude Code / Codex:** just ask ("make an Instagram carousel about our launch"). The `open-design-social-post` skill loads by itself for social-post requests. You can also invoke it explicitly: `/open-design:open-design-social-post` (plugin) or `/open-design-social-post` (`init`) in Claude Code, or the `open-design-social-post` skill in Codex.
+> **In Claude Code / Codex:** just ask ("make an Instagram carousel about our launch"). The `feima-design-social-post` skill loads by itself for social-post requests. You can also invoke it explicitly: `/feima-design:feima-design-social-post` (plugin) or `/feima-design-social-post` (`init`) in Claude Code, or the `feima-design-social-post` skill in Codex.
 
 If you don't say which platform, the agent asks before doing anything.
 

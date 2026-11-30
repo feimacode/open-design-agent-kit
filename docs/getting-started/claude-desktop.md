@@ -24,7 +24,7 @@ The plugin brings the skills (everywhere, including Chat) and its own copy of th
 
 **Feima Design Hosted** runs the tools on our [hosted server](claude-and-chatgpt-web.md) instead of your computer, so it needs no Node.js and its tools also work in a Chat without a folder, on the web and on your phone. Designs are kept on the server (deleted 7 days after you last used them) and you get links instead of files, and some things aren't offered, such as a folder of your own, the Browser pane preview and Figma or Canva hand-offs. See [Which plugin](claude-code.md#which-plugin).
 
-In the Code tab you can also install it the Claude Code way (`/plugin marketplace add feimacode/open-design-agent-kit`, then `/plugin install open-design`), or write it into your project with [`init`](claude-code.md#option-b-write-it-into-your-project).
+In the Code tab you can also install it the Claude Code way (`/plugin marketplace add feimacode/open-design-agent-kit`, then `/plugin install feima-design`), or write it into your project with [`init`](claude-code.md#option-b-write-it-into-your-project).
 
 ## Install the desktop extension
 
@@ -66,7 +66,7 @@ Click it and the design opens in the Browser pane. The same works for the compar
 
 The [browser preview](../guides/browser-preview.md), with its live reload, **Comment** button and **Checks** panel, can run inside the Browser pane too. Desktop opens local servers listed in `.claude/launch.json`.
 
-The easiest way is to ask Claude to "show the live preview". It adds an `open-design-preview` entry to `.claude/launch.json` in your project (with [`set_up_open_design_browser_pane`](../reference/tools.md#set_up_open_design_browser_pane), once per project), tells you so, and starts it in the Browser pane. The pane's address always opens the newest design you registered; reload it after Claude makes another, or pick one from the preview's list. If you set the project up with `npx @feimacode/open-design-agent-kit init --tools claude`, the entry is already there.
+The easiest way is to ask Claude to "show the live preview". It adds a `feima-design-preview` entry to `.claude/launch.json` in your project (with [`set_up_open_design_browser_pane`](../reference/tools.md#set_up_open_design_browser_pane), once per project), tells you so, and starts it in the Browser pane. The pane's address always opens the newest design you registered; reload it after Claude makes another, or pick one from the preview's list. If you set the project up with `npx @feimacode/open-design-agent-kit init --tools claude`, the entry is already there.
 
 Each project gets its own port between 5317 and 5416 (from the project's path), so two projects' previews can run at once, and the entry uses the `npx` beside the Node that runs Feima Design. To add it by hand, merge something like this into `configurations`:
 
@@ -75,7 +75,7 @@ Each project gets its own port between 5317 and 5416 (from the project's path), 
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "open-design-preview",
+      "name": "feima-design-preview",
       "runtimeExecutable": "npx",
       "runtimeArgs": ["-y", "@feimacode/open-design-agent-kit", "preview", "--no-open", "--root-latest", "--port", "5317"],
       "port": 5317
@@ -84,7 +84,7 @@ Each project gets its own port between 5317 and 5416 (from the project's path), 
 }
 ```
 
-Claude and `init` update an entry named `open-design-preview` to the current version; rename yours to keep custom settings. If the preview fails to start because `npx` isn't found (common when Node comes from nvm), set `runtimeExecutable` to the full path that `which npx` prints in a terminal. Comments you leave there are saved next to the design, the same as in any other browser. The pane has no chat box of its own, so when you're done, tell Claude in the Code tab "apply my comments on the coffee poster".
+Claude and `init` update an entry named `feima-design-preview` to the current version; rename yours to keep custom settings. If the preview fails to start because `npx` isn't found (common when Node comes from nvm), set `runtimeExecutable` to the full path that `which npx` prints in a terminal. Comments you leave there are saved next to the design, the same as in any other browser. The pane has no chat box of its own, so when you're done, tell Claude in the Code tab "apply my comments on the coffee poster".
 
 ## Your first design
 

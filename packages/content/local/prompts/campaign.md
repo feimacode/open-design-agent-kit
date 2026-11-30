@@ -1,5 +1,5 @@
 ---
-name: open-design-campaign
+name: feima-design-campaign
 description: Turn one brief into a whole campaign — one master design exported to every channel size (social, link previews, banners, display ads), plus an optional landing page and email, in every language you need, checked and shown on one campaign sheet
 argument_hint: what the campaign is for, and optionally the channels and languages (e.g. "launch of our reporting dashboard, Instagram + LinkedIn + display ads, English and German")
 placeholder: What is the campaign for, which channels, and which languages?

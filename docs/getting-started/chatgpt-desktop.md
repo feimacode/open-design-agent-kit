@@ -15,7 +15,7 @@ In a terminal:
 npx @feimacode/open-design-agent-kit install chatgpt
 ```
 
-It downloads the plugin for its own version from the [GitHub release](https://github.com/feimacode/open-design-agent-kit/releases/latest), checks its checksum, unpacks it into `~/.codex/plugins/open-design/` and lists it in `~/.agents/plugins/marketplace.json`. Every path it writes is printed. See [`install`](../reference/cli.md#install).
+It downloads the plugin for its own version from the [GitHub release](https://github.com/feimacode/open-design-agent-kit/releases/latest), checks its checksum, unpacks it into `~/.codex/plugins/feima-design/` and lists it in `~/.agents/plugins/marketplace.json`. Every path it writes is printed. See [`install`](../reference/cli.md#install).
 
 Then:
 

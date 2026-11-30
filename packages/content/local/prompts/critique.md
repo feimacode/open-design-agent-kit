@@ -1,9 +1,9 @@
 ---
-name: open-design-critique
+name: feima-design-critique
 description: Get a second opinion on a Feima Design artifact from a design critic, judged from its latest check screenshots, the brief and the design system against a fixed rubric, with one verdict (ship, polish or rework) and at most five fixes
 argument_hint: which design to review (e.g. "the landing page"); leave empty for the most recent one
 placeholder: Which design should get a second opinion?
-model_trigger: use before telling the user a design is done (the open-design skill's check step), and whenever the user asks for a second opinion, another opinion, a critique or a review of a Feima Design artifact, or asks "is this good?"
+model_trigger: use before telling the user a design is done (the feima-design skill's check step), and whenever the user asks for a second opinion, another opinion, a critique or a review of a Feima Design artifact, or asks "is this good?"
 ---
 
 Get a design critic's second opinion on one Feima Design artifact.
@@ -26,7 +26,7 @@ If it says there is no saved check run, call `check_open_design_artifact` for th
 
 The critic judges only what is in `critiqueInput` and the screenshots, never what the builder meant. Pick the first of these your host has:
 
-- **The `design-critic` agent** (Claude Code with the Feima Design plugin; it may be listed as `open-design:design-critic`). Start it with the entry path, the `critiqueInput` JSON exactly as returned, and the screenshot and entry file paths written as full paths your own file tools can read. Add nothing about what you intended or what the user said beyond the recorded brief. It reads, it never edits.
+- **The `design-critic` agent** (Claude Code with the Feima Design plugin; it may be listed as `feima-design:design-critic`). Start it with the entry path, the `critiqueInput` JSON exactly as returned, and the screenshot and entry file paths written as full paths your own file tools can read. Add nothing about what you intended or what the user said beyond the recorded brief. It reads, it never edits.
 - **A general subagent tool** (the Agent tool in Claude Code, `runSubagent` in VS Code). Give it the same material plus the rubric and output format below, and tell it not to edit any file.
 - **Neither: run it yourself, inline.** Judge the attached screenshots against the rubric as if you had never seen the design before: look for what is on the screen, not for what you meant to put there. In your reply, call it a self-review ("I looked it over again myself"), since it is weaker than a fresh critic.
 

@@ -17,9 +17,9 @@ import {
 
 function pluginZip(version: string, extra: Record<string, string> = {}): Uint8Array {
   return zipSync({
-    'plugin.json': strToU8(JSON.stringify({ name: 'open-design', version })),
+    'plugin.json': strToU8(JSON.stringify({ name: 'feima-design', version })),
     'mcp.json': strToU8('{}'),
-    'skills/open-design/SKILL.md': strToU8(`# v${version}`),
+    'skills/feima-design/SKILL.md': strToU8(`# v${version}`),
     ...Object.fromEntries(Object.entries(extra).map(([k, v]) => [k, strToU8(v)])),
   });
 }
@@ -36,8 +36,8 @@ describe('install chatgpt (add-chatgpt-desktop-plugin)', () => {
     assert.strictEqual(result.marketplace, 'created');
     const market = JSON.parse(await fs.readFile(paths.marketplace, 'utf8'));
     assert.deepStrictEqual(market.plugins, [marketplaceEntry(paths)]);
-    assert.strictEqual(market.plugins[0].source.path, './.codex/plugins/open-design');
-    assert.strictEqual(await fs.readFile(path.join(paths.pluginDir, 'skills', 'open-design', 'SKILL.md'), 'utf8'), '# v0.4.0');
+    assert.strictEqual(market.plugins[0].source.path, './.codex/plugins/feima-design');
+    assert.strictEqual(await fs.readFile(path.join(paths.pluginDir, 'skills', 'feima-design', 'SKILL.md'), 'utf8'), '# v0.4.0');
   });
 
   it('keeps other plugins and fields, and re-running the same version changes nothing', async () => {
@@ -65,7 +65,21 @@ describe('install chatgpt (add-chatgpt-desktop-plugin)', () => {
     assert.strictEqual(result.previousVersion, '0.4.0');
     await assert.rejects(fs.access(path.join(paths.pluginDir, 'skills', 'old')));
     const siblings = await fs.readdir(path.dirname(paths.pluginDir));
-    assert.deepStrictEqual(siblings, ['open-design']);
+    assert.deepStrictEqual(siblings, ['feima-design']);
+  });
+
+  it('removes the open-design plugin folder and entry left by an install before the rename', async () => {
+    const paths = chatGptPaths(await tempHome());
+    const legacyDir = path.join(paths.home, '.codex', 'plugins', 'open-design');
+    await fs.mkdir(legacyDir, { recursive: true });
+    await fs.writeFile(path.join(legacyDir, 'plugin.json'), JSON.stringify({ name: 'open-design', version: '0.4.0' }));
+    await fs.mkdir(path.dirname(paths.marketplace), { recursive: true });
+    const legacyEntry = { name: 'open-design', source: { source: 'local', path: './.codex/plugins/open-design' } };
+    await fs.writeFile(paths.marketplace, JSON.stringify({ name: 'personal', plugins: [legacyEntry] }));
+    await installChatGptPlugin(pluginZip('0.5.0'), paths);
+    await assert.rejects(fs.access(legacyDir));
+    const market = JSON.parse(await fs.readFile(paths.marketplace, 'utf8'));
+    assert.deepStrictEqual(market.plugins, [marketplaceEntry(paths)]);
   });
 
   it('leaves a malformed marketplace file alone', async () => {

@@ -86,7 +86,7 @@ async function main() {
     const pluginRoot = path.join(scratch, 'plugin');
     execFileSync('unzip', ['-q', file, '-d', pluginRoot], { stdio: 'inherit' });
     const manifest = JSON.parse(await fs.readFile(path.join(pluginRoot, 'plugin.json'), 'utf8'));
-    assert(manifest.name === 'open-design', `plugin.json name is ${manifest.name}`);
+    assert(manifest.name === 'feima-design', `plugin.json name is ${manifest.name}`);
     assert(manifest.version === expectedVersion, `plugin.json version is ${manifest.version}, not ${expectedVersion}`);
     const onboarding = manifest.extensions?.['com.openai']?.onboardingSkill;
     assert(onboarding && (await fs.stat(path.join(pluginRoot, onboarding)).catch(() => null)), `onboardingSkill ${onboarding} is missing`);
@@ -105,8 +105,8 @@ async function main() {
     log(`skills/ matches .agents/skills/ (${ours.length} files)`);
 
     const mcp = JSON.parse(await fs.readFile(path.join(pluginRoot, 'mcp.json'), 'utf8'));
-    const entry = mcp.mcpServers?.['open-design'];
-    assert(entry?.type === 'stdio' && entry.command === 'node', 'mcp.json open-design is not a node stdio server');
+    const entry = mcp.mcpServers?.['feima-design'];
+    assert(entry?.type === 'stdio' && entry.command === 'node', 'mcp.json feima-design is not a node stdio server');
     const args = entry.args.map((a) => a.replaceAll('${PLUGIN_ROOT}', pluginRoot));
 
     const home = path.join(scratch, 'home');
@@ -122,7 +122,7 @@ async function main() {
     server = startServer(process.execPath, args, { cwd: pluginRoot, env });
 
     const init = await server.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'chatgpt-desktop-smoke-test', version: '0' } });
-    assert(init.result?.serverInfo?.name === 'open-design', `unexpected serverInfo: ${JSON.stringify(init)}`);
+    assert(init.result?.serverInfo?.name === 'feima-design', `unexpected serverInfo: ${JSON.stringify(init)}`);
     assert(init.result.serverInfo.version === expectedVersion, `serverInfo version is ${init.result.serverInfo.version}`);
     server.notify('notifications/initialized');
 

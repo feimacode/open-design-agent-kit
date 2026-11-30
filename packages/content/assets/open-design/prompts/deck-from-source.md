@@ -1,5 +1,5 @@
 ---
-name: open-design-deck-from-source
+name: feima-design-deck-from-source
 description: Turn a document (a report, spec, spreadsheet, PDF, existing deck, or repository files such as a CHANGELOG) into a deck or one-pager, storyline first, with every number traced back to the source
 argument_hint: which document(s), and what to make (e.g. "docs/q3-report.docx as a 10-slide board update")
 placeholder: Which document should the deck be built from, and for whom?

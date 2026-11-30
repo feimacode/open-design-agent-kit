@@ -1,5 +1,5 @@
 ---
-name: open-design-redesign
+name: feima-design-redesign
 description: Redesign a live website — audit it, take its brand and its real words, photos, hours and prices, and design a new home page and up to 3 inner pages as one linked site that fixes the problems found, marked as a concept until the owner agrees
 argument_hint: the website address, and optionally up to 3 more pages (e.g. "https://rosas.example, plus /menu and /contact")
 placeholder: Which website should be redesigned?
@@ -29,7 +29,7 @@ If `audit_open_design_site` is available, call it with `url` and `extraUrls`. Te
 Call `extract_open_design_design_system` with the same `url` and `extraUrls`, and `content: true`. Add `localizeImages: true` only if the user said the site is theirs.
 
 - Pages `blocked` because robots.txt disallows them are left out. Say so and don't retry.
-- **Keep the brand**: write DESIGN.md and tokens.css from the draft, as the `open-design-design-system-from-url` skill does, and save it as a custom design system.
+- **Keep the brand**: write DESIGN.md and tokens.css from the draft, as the `feima-design-design-system-from-url` skill does, and save it as a custom design system.
 - **Refresh it**: keep the logo and the brand colour, and call `recommend_open_design_design_systems` for the rest.
 
 ## 4. Plan the pages
@@ -48,7 +48,7 @@ Follow the brief's redesign section: bind the site's own words from `content.jso
 
 ## 6. Check and critique
 
-Call `check_open_design_artifact` on each page and fix what it reports, including `copy-edit-original-missing` and `concept-unmarked`. Then get a second opinion with `open-design-critique`: the critic checks that the audit's problems are gone.
+Call `check_open_design_artifact` on each page and fix what it reports, including `copy-edit-original-missing` and `concept-unmarked`. Then get a second opinion with `feima-design-critique`: the critic checks that the audit's problems are gone.
 
 ## 7. Before and after
 
@@ -61,4 +61,4 @@ Call `compare_open_design_before_after` with the `collectionId` (or the `entryPa
 
 Show the user the before/after page and list the copy edits. Offer next:
 
-- **Send it**: export the before/after page as a PDF (one page per screen) for email, or publish the redesign with `open-design-publish`; a flow's published site links to the before/after page from its map. A page with the concept band gets a warning: send the link to the business rather than posting it publicly.
+- **Send it**: export the before/after page as a PDF (one page per screen) for email, or publish the redesign with `feima-design-publish`; a flow's published site links to the before/after page from its map. A page with the concept band gets a warning: send the link to the business rather than posting it publicly.

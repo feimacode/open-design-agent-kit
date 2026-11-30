@@ -1018,7 +1018,7 @@
             },
             "critique": {
               "type": "object",
-              "description": "The design critic's latest opinion (from the open-design-critique skill), stored as metadata.critique; only the latest is kept and it must be at most 4 KB. checkRunId defaults to the latest saved check run and at to now.",
+              "description": "The design critic's latest opinion (from the feima-design-critique skill), stored as metadata.critique; only the latest is kept and it must be at most 4 KB. checkRunId defaults to the latest saved check run and at to now.",
               "properties": {
                 "verdict": {
                   "type": "string",
@@ -1117,7 +1117,7 @@
       {
         "name": "get_open_design_artifact",
         "displayName": "Get Feima Design Artifact",
-        "modelDescription": "Reads back a registered Feima Design artifact: its manifest, entry file content, supporting file list, and the user's unaddressed preview comments ('openComments', status open or sent) from the Feima Design Artifact Preview editor or the browser preview, with up to 4 comment screenshots attached. Use this to review what was generated, and check 'openComments' before telling the user you're done — address any pending ones, then pass their ids as resolvedCommentIds to register_open_design_artifact. With critique: true it instead returns what the design critic judges (the open-design-critique prompt): the recorded brief, title and skill id, the design system's DESIGN.md, the latest saved check run's findings and screenshot paths, and the last critique, with that run's screenshots attached.",
+        "modelDescription": "Reads back a registered Feima Design artifact: its manifest, entry file content, supporting file list, and the user's unaddressed preview comments ('openComments', status open or sent) from the Feima Design Artifact Preview editor or the browser preview, with up to 4 comment screenshots attached. Use this to review what was generated, and check 'openComments' before telling the user you're done — address any pending ones, then pass their ids as resolvedCommentIds to register_open_design_artifact. With critique: true it instead returns what the design critic judges (the feima-design-critique prompt): the recorded brief, title and skill id, the design system's DESIGN.md, the latest saved check run's findings and screenshot paths, and the last critique, with that run's screenshots attached.",
         "userDescription": "Read back a Feima Design artifact",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-artifact",
@@ -1279,7 +1279,7 @@
       {
         "name": "extract_open_design_design_system",
         "displayName": "Extract Design System from Website",
-        "modelDescription": "Renders a website in an installed Chrome, Edge or Chromium (consent banners and chat launchers hidden, never clicked; each page scrolled once) and measures its design system: colour roles from the elements that carry them (page background, cards, text tiers, borders, the primary button and its forced :hover/:active/:focus-visible states, status colours from alerts and invalid fields), declared CSS custom properties, the fonts it loaded, text sizes, radii, spacing, container width and motion. Writes an evidence bundle (evidence.json, screenshots, one crop per role, the logo) under <output folder>/.extract/<site>/ and returns a draft token set on the Open Design token contract, with where each value came from and which tokens nothing measured. Does NOT write DESIGN.md or tokens.css: write both from the draft, keeping measured values as measured (the open-design-design-system-from-url prompt has the steps), then save it as a custom design system. Only public http(s) pages; at most 4 pages, 20 seconds each; no logins, cookies or form submissions. A bot check, login wall or empty page comes back as blocked with its screenshot. With no browser installed, falls back to reading the page source and marks the result partial. A Figma file or frame link in url is not opened: the tool returns the steps to read the file with the Figma connector and call back with the replies as a figma source. A Canva design link in url is not opened either: the tool returns the steps to export the design with the Canva connector (PPTX plus up to 4 PNG pages) and call back with the export links as template and screenshot sources (fileUrl).",
+        "modelDescription": "Renders a website in an installed Chrome, Edge or Chromium (consent banners and chat launchers hidden, never clicked; each page scrolled once) and measures its design system: colour roles from the elements that carry them (page background, cards, text tiers, borders, the primary button and its forced :hover/:active/:focus-visible states, status colours from alerts and invalid fields), declared CSS custom properties, the fonts it loaded, text sizes, radii, spacing, container width and motion. Writes an evidence bundle (evidence.json, screenshots, one crop per role, the logo) under <output folder>/.extract/<site>/ and returns a draft token set on the Open Design token contract, with where each value came from and which tokens nothing measured. Does NOT write DESIGN.md or tokens.css: write both from the draft, keeping measured values as measured (the feima-design-design-system-from-url prompt has the steps), then save it as a custom design system. Only public http(s) pages; at most 4 pages, 20 seconds each; no logins, cookies or form submissions. A bot check, login wall or empty page comes back as blocked with its screenshot. With no browser installed, falls back to reading the page source and marks the result partial. A Figma file or frame link in url is not opened: the tool returns the steps to read the file with the Figma connector and call back with the replies as a figma source. A Canva design link in url is not opened either: the tool returns the steps to export the design with the Canva connector (PPTX plus up to 4 PNG pages) and call back with the export links as template and screenshot sources (fileUrl).",
         "userDescription": "Measure a website's colours, fonts and spacing as a starting design system",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-extract-design-system",
@@ -3348,64 +3348,64 @@
     ],
     "chatPromptFiles": [
       {
-        "path": "./prompts/open-design-generate.prompt.md"
+        "path": "./prompts/feima-design-generate.prompt.md"
       },
       {
-        "path": "./prompts/open-design-list-skills.prompt.md"
+        "path": "./prompts/feima-design-list-skills.prompt.md"
       },
       {
-        "path": "./prompts/open-design-custom-design-system.prompt.md"
+        "path": "./prompts/feima-design-custom-design-system.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-campaign.prompt.md"
+        "path": "./prompts/local/feima-design-campaign.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-critique.prompt.md"
+        "path": "./prompts/local/feima-design-critique.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-dashboard.prompt.md"
+        "path": "./prompts/local/feima-design-dashboard.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-deck-from-source.prompt.md"
+        "path": "./prompts/local/feima-design-deck-from-source.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-design-system-from-url.prompt.md"
+        "path": "./prompts/local/feima-design-design-system-from-url.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-docs.prompt.md"
+        "path": "./prompts/local/feima-design-docs.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-edit.prompt.md"
+        "path": "./prompts/local/feima-design-edit.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-explore.prompt.md"
+        "path": "./prompts/local/feima-design-explore.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-integrations.prompt.md"
+        "path": "./prompts/local/feima-design-integrations.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-new.prompt.md"
+        "path": "./prompts/local/feima-design-new.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-portfolio.prompt.md"
+        "path": "./prompts/local/feima-design-portfolio.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-poster.prompt.md"
+        "path": "./prompts/local/feima-design-poster.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-publish.prompt.md"
+        "path": "./prompts/local/feima-design-publish.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-recurring.prompt.md"
+        "path": "./prompts/local/feima-design-recurring.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-redesign.prompt.md"
+        "path": "./prompts/local/feima-design-redesign.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-site-audit.prompt.md"
+        "path": "./prompts/local/feima-design-site-audit.prompt.md"
       },
       {
-        "path": "./prompts/local/open-design-social-post.prompt.md"
+        "path": "./prompts/local/feima-design-social-post.prompt.md"
       },
       {
         "path": "./prompts/featured/article-magazine.prompt.md"
@@ -3885,7 +3885,7 @@
           {
             "id": "socialPost",
             "title": "Make a social media post",
-            "description": "Design a post at the right size for X, Instagram, LinkedIn, Xiaohongshu, Stories or YouTube, and export it ready to upload.\n[Start a social post](command:workbench.action.chat.open?%7B%22query%22%3A%20%22/open-design-social-post%20%22%2C%20%22isPartialQuery%22%3A%20true%7D)",
+            "description": "Design a post at the right size for X, Instagram, LinkedIn, Xiaohongshu, Stories or YouTube, and export it ready to upload.\n[Start a social post](command:workbench.action.chat.open?%7B%22query%22%3A%20%22/feima-design-social-post%20%22%2C%20%22isPartialQuery%22%3A%20true%7D)",
             "media": {
               "markdown": "media/walkthrough/social-post.md"
             }

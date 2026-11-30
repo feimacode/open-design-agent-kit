@@ -1,5 +1,5 @@
 ---
-name: open-design-publish
+name: feima-design-publish
 description: Share a Feima Design artifact as a live link (a temporary no-account link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages), or as one self-contained HTML file
 argument_hint: which design to share, and optionally where (e.g. "the pitch deck, temporary link")
 placeholder: Which design should we share, and how?

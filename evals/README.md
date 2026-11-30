@@ -75,7 +75,7 @@ npm run evals -- --agent api --arm both --only gig-poster,saas-landing --repeat 
 
 | Arm | Tools | System prompt |
 |---|---|---|
-| `kit` (default) | file tools + this checkout's MCP server, connected over stdio (minus the tools that pick another folder or open windows) | the no-interactive-user line + the plugin's `open-design` skill |
+| `kit` (default) | file tools + this checkout's MCP server, connected over stdio (minus the tools that pick another folder or open windows) | the no-interactive-user line + the plugin's `feima-design` skill |
 | `bare` | file tools only | the no-interactive-user line + "save each design as a self-contained HTML page" |
 | `both` | each brief in both arms | |
 

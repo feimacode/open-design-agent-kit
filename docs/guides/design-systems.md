@@ -181,13 +181,13 @@ Custom design systems live in the workspace at `<outputDirectory>/design-systems
 
 The agent calls [`create_open_design_design_system`](../reference/tools.md#create_open_design_design_system). If you give a website, it first makes a quick best-effort pass over the page and up to three of its stylesheets for candidate colors, fonts and a logo. That's a starting point, not ground truth. The agent then writes the `DESIGN.md` and a matching `tokens.css`, and makes it active (`user:acme-corp`).
 
-> **In VS Code:** `/open-design-custom-design-system` starts this explicitly.
+> **In VS Code:** `/feima-design-custom-design-system` starts this explicitly.
 
 ### Take one from a website
 
 > Make a design system from https://example.com. It's our brand, light and dark.
 
-The agent uses `/open-design-design-system-from-url` (in VS Code, also **Feima Design: Design System from Website**, on the Design Systems view's title bar). It asks only what you left out: the address, light, dark or both, and whether the site is your brand or a reference. Then it:
+The agent uses `/feima-design-design-system-from-url` (in VS Code, also **Feima Design: Design System from Website**, on the Design Systems view's title bar). It asks only what you left out: the address, light, dark or both, and whether the site is your brand or a reference. Then it:
 
 1. **Measures the rendered site** with [`extract_open_design_design_system`](../reference/tools.md#extract_open_design_design_system) in your installed Chrome, Edge or Chromium. Cookie banners and chat launchers are hidden first (never accepted), and the page is scrolled once so content that loads on scroll counts. It measures the colours of the elements that carry them (background, cards, text tiers, borders, the main button and its hover, pressed and focus states, and success, warning and error colours where the page shows them), the fonts the page actually loaded, text sizes, radii, spacing, gutters and section padding at desktop and phone widths, and motion. Where the site names a value in its own CSS variables (`--color-brand-500`), the draft says so. The screenshots, one crop per colour and the logo go to `.open-design/.extract/<site>/`. Unless you name other pages, it also measures up to three from the site's navigation (pricing, product, about, docs; never sign-in or legal pages). Each colour then takes the value most pages use, so a dark campaign home page doesn't turn your whole system dark, and a value only one page uses is listed for you to choose. If the site uses the same buttons for two colours, it shows you both and asks which is your brand's.
 2. **Writes `DESIGN.md` and `tokens.css` from the same measurements**, so the two agree. Anything nothing measured is left to the token contract's defaults rather than guessed.

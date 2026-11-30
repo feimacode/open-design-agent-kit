@@ -5,7 +5,7 @@ interface Pick<T> extends vscode.QuickPickItem {
   value: T;
 }
 
-// Asks the three questions the open-design-design-system-from-url prompt
+// Asks the three questions the feima-design-design-system-from-url prompt
 // would otherwise ask, then hands over to chat, where the model measures the
 // site with extract_open_design_design_system, writes DESIGN.md and
 // tokens.css from the draft and shows the side-by-side review.
@@ -45,7 +45,7 @@ export function registerDesignSystemFromWebsiteCommand(context: vscode.Extension
       );
       if (!owner) return;
       await vscode.commands.executeCommand('workbench.action.chat.open', {
-        query: `/open-design-design-system-from-url ${url.trim()}, ${theme.value} theme, ${owner.value}`,
+        query: `/feima-design-design-system-from-url ${url.trim()}, ${theme.value} theme, ${owner.value}`,
         isPartialQuery: true,
       });
     }),

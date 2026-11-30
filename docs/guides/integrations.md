@@ -30,7 +30,7 @@ Every integration has one of three statuses:
 - 🟡 **Installed, not connected**: it's configured but not usable yet. It usually needs a sign-in or a restart.
 - ⚪ **Not installed**.
 
-**In chat (any agent):** run `/open-design-integrations` (`/open-design:open-design-integrations` with the Claude Code plugin), or just ask "which integrations are connected?". The agent lists them by purpose with their status and next step, and offers to set up any you pick. In Claude Code and Codex it also checks `claude mcp list` / `codex mcp list` to spot 🟡 ones.
+**In chat (any agent):** run `/feima-design-integrations` (`/feima-design:feima-design-integrations` with the Claude Code plugin), or just ask "which integrations are connected?". The agent lists them by purpose with their status and next step, and offers to set up any you pick. In Claude Code and Codex it also checks `claude mcp list` / `codex mcp list` to spot 🟡 ones.
 
 > **In VS Code:** the **Integrations** view in the Feima Design sidebar shows the same list with coloured dots. Click one to open its setup view:
 > - **Install in VS Code** opens VS Code's own install page; you confirm there, and API keys go into VS Code's secure prompt.

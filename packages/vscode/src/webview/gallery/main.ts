@@ -108,7 +108,7 @@ function renderThumbnail(thumbEl: HTMLElement, html: string, source?: string): v
 }
 
 // "What do you want to make?" (openspec add-surface-picker): one tile per ready surface; a click opens
-// chat with /open-design-new <surface> prefilled. Hidden while searching, so results stay in view.
+// chat with /feima-design-new <surface> prefilled. Hidden while searching, so results stay in view.
 function renderSurfaces(): void {
   newEl.hidden = surfaces.length === 0 || query.trim() !== '';
   surfacesEl.innerHTML = '';

@@ -1,6 +1,6 @@
 // Runtime reader for the hand-written, host-agnostic prompts that
 // packages/content's apply-local-overlay.mjs copies into
-// `<assetsRoot>/prompts/` (e.g. open-design-social-post). Mirrors
+// `<assetsRoot>/prompts/` (e.g. feima-design-social-post). Mirrors
 // packages/content/scripts/localPrompts.mjs, which the build-time
 // generators use (they have no TS build step to import this through).
 import { promises as fs } from 'node:fs';

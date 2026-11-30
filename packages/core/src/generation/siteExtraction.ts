@@ -6,7 +6,7 @@
 // and motion. Writes an evidence bundle (evidence.json, screenshots, role
 // crops, marks) under <outputDir>/.extract/<slug>/ and returns a draft token
 // set from evidenceToTokens.ts. Never writes DESIGN.md or tokens.css: the
-// model does, from the draft, in the open-design-design-system-from-url skill.
+// model does, from the draft, in the feima-design-design-system-from-url skill.
 //
 // Polite by construction: http(s) only, no private or loopback hosts (also
 // enforced on every subresource the page requests), at most 4 pages at 20 s
@@ -1455,7 +1455,7 @@ export function formatExtractSiteResult(result: ExtractSiteResult): string {
   }
   const next =
     result.status === 'ok'
-      ? 'Write DESIGN.md and tokens.css together from this draft, keeping every measured value as measured (the open-design-design-system-from-url skill has the steps). Unmeasured tokens are left to the contract fallbacks: omit them, don\'t invent them. Look at the screenshots before writing the prose.'
+      ? 'Write DESIGN.md and tokens.css together from this draft, keeping every measured value as measured (the feima-design-design-system-from-url skill has the steps). Unmeasured tokens are left to the contract fallbacks: omit them, don\'t invent them. Look at the screenshots before writing the prose.'
       : result.status === 'partial'
         ? 'Only fetch-based candidates are available. Use them as hints, ask the person to confirm the brand colour and font, or ask for a screenshot.'
         : 'Nothing could be measured. Show the person the screenshot and ask for the site\'s CSS, a screenshot of the page they mean, or another public page. Don\'t retry with other settings.';

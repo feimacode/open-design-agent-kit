@@ -255,7 +255,7 @@ async function checkLinks(problems) {
 // The overview skill (shipped to Claude Code, Codex and `init`) links to the
 // docs with bare URLs, not Markdown links: check that each points at a real file.
 async function checkBareRepoUrls(problems) {
-  const rel = 'packages/claude-plugin/skills/open-design/SKILL.md';
+  const rel = 'packages/claude-plugin/skills/feima-design/SKILL.md';
   const text = await readText(rel);
   const lines = text.split('\n');
   for (const [i, line] of lines.entries()) {

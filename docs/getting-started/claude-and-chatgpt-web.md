@@ -6,7 +6,7 @@ If you can install something, the local versions do more: they save designs in a
 
 ## Add it
 
-**Claude, with the skills:** install the **Feima Design Hosted** plugin: in **Customize → Plugins**, choose **Add marketplace**, enter `feimacode/open-design-agent-kit` and install **Feima Design Hosted** (in Claude Code, `/plugin install open-design-hosted`). It connects to this server and adds the skills, so results match the local plugin more closely. Needs no Node.js, so it suits work computers where Node is blocked.
+**Claude, with the skills:** install the **Feima Design Hosted** plugin: in **Customize → Plugins**, choose **Add marketplace**, enter `feimacode/open-design-agent-kit` and install **Feima Design Hosted** (in Claude Code, `/plugin install feima-design-hosted`). It connects to this server and adds the skills, so results match the local plugin more closely. Needs no Node.js, so it suits work computers where Node is blocked.
 
 **Claude:** find **Feima Design** in the connector directory once it's listed. Until then, add it as a custom connector: in **Settings → Connectors**, choose **Add custom connector** and give the URL above. No sign-in is needed. Custom connectors depend on your plan.
 

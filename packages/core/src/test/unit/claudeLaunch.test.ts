@@ -21,7 +21,7 @@ describe('Claude Desktop launch entry', () => {
   it('pins the CLI version and starts the preview on the newest design at the project port', () => {
     const entry = openDesignLaunchEntry({ workspaceRoot: '/w', version: '1.2.3', npx: 'npx' });
     assert.deepStrictEqual(entry, {
-      name: 'open-design-preview',
+      name: 'feima-design-preview',
       runtimeExecutable: 'npx',
       runtimeArgs: ['-y', '@feimacode/open-design-agent-kit@1.2.3', 'preview', '--no-open', '--root-latest', '--port', String(launchPortFor('/w'))],
       port: launchPortFor('/w'),

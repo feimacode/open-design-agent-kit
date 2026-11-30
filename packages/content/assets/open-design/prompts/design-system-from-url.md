@@ -1,5 +1,5 @@
 ---
-name: open-design-design-system-from-url
+name: feima-design-design-system-from-url
 description: Make a design system from a website, a Figma file or a Canva design — measure its real colours, fonts, spacing and button states, write DESIGN.md and tokens.css that agree, and check the result side by side with the source before saving
 argument_hint: the website address, Figma link or Canva design link, and optionally light/dark/both and whether it's your brand (e.g. "https://example.com, dark, our brand")
 placeholder: Which website, Figma file or Canva design should the design system come from?
@@ -94,7 +94,7 @@ Call `set_active_design_system` with the returned `id` if the user wants to desi
 
 For the user's own brand, also offer to write the project's root `DESIGN.md` (`set_active_design_system` with `writeProjectDesignMd: true`), saying that other design tools in the project (Claude Design, Cursor, v0, Stitch and other agents) read that file, so they will use the brand too. Skip the offer if the project already has a root `DESIGN.md` the user wrote.
 
-If the site is one the user wants to improve or pitch a redesign for, offer to audit it too: `audit_open_design_site` checks the same pages for contrast, phone layout and other problems (the `open-design-site-audit` skill has the steps).
+If the site is one the user wants to improve or pitch a redesign for, offer to audit it too: `audit_open_design_site` checks the same pages for contrast, phone layout and other problems (the `feima-design-site-audit` skill has the steps).
 
 <!-- claude-only -->
 **Claude Design.** If you have Claude's Artifact tool, offer to copy the design system into Claude Design as a Design System artifact — including one drafted from a Figma file, once it is saved. Call `export_open_design_design_system` with its id: it writes Claude's `project/` files (checked against Claude's format), the brand's logo and icons under `project/assets/` for the user's own brand, and a `brand.html` page. Then publish the `project/` files with your Artifact tool as a Design System artifact, and show the user `brand.html`.

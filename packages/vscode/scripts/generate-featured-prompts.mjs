@@ -20,7 +20,7 @@ const assetsRoot = path.join(repoRoot, 'assets', 'open-design');
 const featuredPromptsDir = path.join(repoRoot, 'prompts', 'featured');
 const GENERATED_PREFIX = './prompts/featured/';
 // Hand-written, host-agnostic prompts from packages/content/local/prompts/
-// (e.g. open-design-social-post), rendered as VS Code prompt files.
+// (e.g. feima-design-social-post), rendered as VS Code prompt files.
 const localPromptsDir = path.join(repoRoot, 'prompts', 'local');
 const LOCAL_PREFIX = './prompts/local/';
 

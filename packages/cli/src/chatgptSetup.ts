@@ -13,7 +13,9 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { unzipSync } from 'fflate';
 
-export const PLUGIN_NAME = 'open-design';
+export const PLUGIN_NAME = 'feima-design';
+/** The plugin's name before the Feima Design rename: install and uninstall remove its folder and entry. */
+export const LEGACY_PLUGIN_NAME = 'open-design';
 export const RELEASE_BASE_URL = 'https://github.com/feimacode/open-design-agent-kit/releases/download';
 
 export interface ChatGptPaths {
@@ -22,6 +24,15 @@ export interface ChatGptPaths {
   pluginDir: string;
   /** The marketplace entry's source.path: relative to the home folder. */
   sourcePath: string;
+}
+
+/** Where a plugin installed before the rename lives. */
+export function legacyPluginDir(paths: ChatGptPaths): string {
+  return path.join(paths.home, '.codex', 'plugins', LEGACY_PLUGIN_NAME);
+}
+
+function isLegacyEntry(p: Record<string, unknown> | undefined): boolean {
+  return p?.name === LEGACY_PLUGIN_NAME && (p.source as { path?: unknown } | undefined)?.path === `./.codex/plugins/${LEGACY_PLUGIN_NAME}`;
 }
 
 export function chatGptPaths(home = os.homedir()): ChatGptPaths {
@@ -78,15 +89,16 @@ async function readMarketplace(file: string): Promise<{ exists: boolean; data?: 
   }
 }
 
-/** Adds or replaces the open-design entry, keeping everything else. A malformed file is left alone. */
+/** Adds or replaces the feima-design entry, keeping everything else. A malformed file is left alone. */
 export async function mergeMarketplace(paths: ChatGptPaths): Promise<MarketplaceOutcome> {
   const { exists, data } = await readMarketplace(paths.marketplace);
   if (exists && !data) return 'malformed';
   const entry = marketplaceEntry(paths);
   const next: Marketplace = data ? { ...data } : { name: 'personal', interface: { displayName: 'Personal' }, plugins: [] };
-  const plugins = [...(next.plugins ?? [])];
+  const all = next.plugins ?? [];
+  const plugins = all.filter((p) => !isLegacyEntry(p));
   const index = plugins.findIndex((p) => p?.name === PLUGIN_NAME);
-  if (index >= 0 && JSON.stringify(plugins[index]) === JSON.stringify(entry)) return 'unchanged';
+  if (plugins.length === all.length && index >= 0 && JSON.stringify(plugins[index]) === JSON.stringify(entry)) return 'unchanged';
   if (index >= 0) plugins[index] = entry;
   else plugins.push(entry);
   next.plugins = plugins;
@@ -95,13 +107,13 @@ export async function mergeMarketplace(paths: ChatGptPaths): Promise<Marketplace
   return exists ? 'updated' : 'created';
 }
 
-/** Removes only the open-design entry. */
+/** Removes only the feima-design entry, and the open-design entry an install before the rename added. */
 export async function removeFromMarketplace(paths: ChatGptPaths): Promise<'removed' | 'absent' | 'malformed'> {
   const { exists, data } = await readMarketplace(paths.marketplace);
   if (!exists) return 'absent';
   if (!data) return 'malformed';
   const plugins = data.plugins ?? [];
-  const kept = plugins.filter((p) => p?.name !== PLUGIN_NAME);
+  const kept = plugins.filter((p) => p?.name !== PLUGIN_NAME && !isLegacyEntry(p));
   if (kept.length === plugins.length) return 'absent';
   await fs.writeFile(paths.marketplace, `${JSON.stringify({ ...data, plugins: kept }, null, 2)}\n`, 'utf8');
   return 'removed';
@@ -153,7 +165,7 @@ export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths)
   try {
     await unpackZip(zip, staging);
     const manifest = JSON.parse(await fs.readFile(path.join(staging, 'plugin.json'), 'utf8')) as { name?: string; version?: string };
-    if (manifest.name !== PLUGIN_NAME || !manifest.version) throw new Error('This zip is not the Feima Design ChatGPT plugin (plugin.json name is not open-design).');
+    if (manifest.name !== PLUGIN_NAME || !manifest.version) throw new Error('This zip is not the Feima Design ChatGPT plugin (plugin.json name is not feima-design).');
     version = manifest.version;
   } catch (err) {
     await fs.rm(staging, { recursive: true, force: true });
@@ -172,15 +184,29 @@ export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths)
     await fs.rename(staging, paths.pluginDir);
     if (hadOld) await fs.rm(old, { recursive: true, force: true });
   }
+  await removeLegacyPluginDir(paths);
   const marketplace = await mergeMarketplace(paths);
   const outcome = same ? 'unchanged' : previousVersion === undefined ? 'installed' : previousVersion === version ? 'reinstalled' : 'upgraded';
   return { version, previousVersion, outcome, marketplace, paths };
 }
 
 export async function uninstallChatGptPlugin(paths: ChatGptPaths): Promise<{ folder: 'removed' | 'absent'; marketplace: 'removed' | 'absent' | 'malformed' }> {
-  const folder = (await exists(paths.pluginDir)) ? 'removed' : 'absent';
+  const folder = (await exists(paths.pluginDir)) || (await removeLegacyPluginDir(paths)) ? 'removed' : 'absent';
   await fs.rm(paths.pluginDir, { recursive: true, force: true });
   return { folder, marketplace: await removeFromMarketplace(paths) };
+}
+
+/** Removes ~/.codex/plugins/open-design when it holds this kit's plugin from before the rename. */
+async function removeLegacyPluginDir(paths: ChatGptPaths): Promise<boolean> {
+  const dir = legacyPluginDir(paths);
+  try {
+    const manifest = JSON.parse(await fs.readFile(path.join(dir, 'plugin.json'), 'utf8')) as { name?: string };
+    if (manifest.name !== LEGACY_PLUGIN_NAME) return false;
+  } catch {
+    return false;
+  }
+  await fs.rm(dir, { recursive: true, force: true });
+  return true;
 }
 
 async function exists(p: string): Promise<boolean> {

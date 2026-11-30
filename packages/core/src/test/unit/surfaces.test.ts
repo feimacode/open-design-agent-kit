@@ -43,7 +43,7 @@ describe('surfaces and stubs (shipped catalog)', () => {
     const list = (await listSkillsPayload(index, { surface: 'list' })) as { surfaces: Array<{ id: string; entryCount: number }> };
     assert.ok(list.surfaces.some((s) => s.id === 'poster'));
     const poster = (await listSkillsPayload(index, { surface: 'poster' })) as { surface: { prompt: string; questions: SurfaceQuestion[] }; entries: unknown[] };
-    assert.strictEqual(poster.surface.prompt, 'open-design-poster');
+    assert.strictEqual(poster.surface.prompt, 'feima-design-poster');
     assert.ok(poster.surface.questions.length > 0 && poster.entries.length > 0);
     for (const q of poster.surface.questions) {
       assert.ok(q.options && q.options.length >= 2 && q.options.length <= 4, q.id);

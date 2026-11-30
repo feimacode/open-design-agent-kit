@@ -52,12 +52,12 @@ Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Brief: "$ARGUMENTS", or if empty: "${placeholder}"
 
-Call \`prepare_open_design_brief\` (the open-design MCP server's tool) with skillId "${entry.publicId}" and this brief — call \`list_open_design_design_systems\` first if the user names a brand or visual direction, or \`recommend_open_design_design_systems\` if they name none and no design system is active. Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_open_design_artifact\`.
+Call \`prepare_open_design_brief\` (the feima-design MCP server's tool) with skillId "${entry.publicId}" and this brief — call \`list_open_design_design_systems\` first if the user names a brand or visual direction, or \`recommend_open_design_design_systems\` if they name none and no design system is active. Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_open_design_artifact\`.
 `;
 }
 
 // Hand-written, host-agnostic prompts from packages/content/local/prompts/
-// (e.g. open-design-social-post), rendered as explicit-only skills.
+// (e.g. feima-design-social-post), rendered as explicit-only skills.
 // Unlike the per-entry curated skills, these are workflows the model should
 // reach on its own for a matching request — so no disable-model-invocation.
 function localPromptSkillMdContent(prompt) {
@@ -141,7 +141,7 @@ async function main() {
   // own cleanup check exactly, so a user's hand-authored skill under
   // skills/ (no marker) is never mistaken for drift.
   const existingDirs = (await fs.readdir(committedSkillsDir, { withFileTypes: true }))
-    .filter((e) => e.isDirectory() && e.name !== 'open-design')
+    .filter((e) => e.isDirectory() && e.name !== 'feima-design')
     .map((e) => e.name);
   for (const dirName of existingDirs) {
     if (expectedIds.has(dirName)) continue;
@@ -153,13 +153,13 @@ async function main() {
     }
   }
 
-  const referencePath = path.join(committedSkillsDir, 'open-design', 'references', 'remixable-examples.md');
+  const referencePath = path.join(committedSkillsDir, 'feima-design', 'references', 'remixable-examples.md');
   if (!(await pathExists(referencePath))) {
-    problems.push('missing skills/open-design/references/remixable-examples.md');
+    problems.push('missing skills/feima-design/references/remixable-examples.md');
   } else {
     const committedReference = await fs.readFile(referencePath, 'utf8');
     const expectedReference = await buildRemixableExamplesReference(assetsRoot);
-    if (committedReference !== expectedReference) problems.push('stale skills/open-design/references/remixable-examples.md');
+    if (committedReference !== expectedReference) problems.push('stale skills/feima-design/references/remixable-examples.md');
   }
 
   // Third-party MCP tools keep the agent's per-call approval, and every host's
@@ -177,10 +177,10 @@ async function main() {
       }
     }
     const overviewFiles = [
-      path.join(committedSkillsDir, 'open-design', 'SKILL.md'),
-      path.join(repoRoot, '.agents', 'skills', 'open-design', 'SKILL.md'),
-      path.join(repoRoot, 'packages', 'cli', 'assets', 'claude-skills', 'open-design', 'SKILL.md'),
-      path.join(repoRoot, 'packages', 'cli', 'assets', 'codex-skills', 'open-design', 'SKILL.md'),
+      path.join(committedSkillsDir, 'feima-design', 'SKILL.md'),
+      path.join(repoRoot, '.agents', 'skills', 'feima-design', 'SKILL.md'),
+      path.join(repoRoot, 'packages', 'cli', 'assets', 'claude-skills', 'feima-design', 'SKILL.md'),
+      path.join(repoRoot, 'packages', 'cli', 'assets', 'codex-skills', 'feima-design', 'SKILL.md'),
       path.join(repoRoot, 'packages', 'vscode', 'instructions', 'open-design.instructions.md'),
     ];
     const overviews = [];
@@ -194,10 +194,10 @@ async function main() {
   // Every overview carries the shared voice block (openspec plain-language-replies).
   const voice = await loadVoice(assetsRoot);
   for (const file of [
-    path.join(committedSkillsDir, 'open-design', 'SKILL.md'),
-    path.join(repoRoot, '.agents', 'skills', 'open-design', 'SKILL.md'),
-    path.join(repoRoot, 'packages', 'cli', 'assets', 'claude-skills', 'open-design', 'SKILL.md'),
-    path.join(repoRoot, 'packages', 'cli', 'assets', 'codex-skills', 'open-design', 'SKILL.md'),
+    path.join(committedSkillsDir, 'feima-design', 'SKILL.md'),
+    path.join(repoRoot, '.agents', 'skills', 'feima-design', 'SKILL.md'),
+    path.join(repoRoot, 'packages', 'cli', 'assets', 'claude-skills', 'feima-design', 'SKILL.md'),
+    path.join(repoRoot, 'packages', 'cli', 'assets', 'codex-skills', 'feima-design', 'SKILL.md'),
     path.join(repoRoot, 'packages', 'vscode', 'instructions', 'open-design.instructions.md'),
   ]) {
     if ((await pathExists(file)) && !voiceRegionIsCurrent(await fs.readFile(file, 'utf8'), voice)) problems.push(`stale or missing voice block in ${path.relative(repoRoot, file)}`);

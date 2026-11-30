@@ -2,15 +2,15 @@
 
 Make posters, flyers, social posts, slide decks, landing pages and app prototypes from the chat in GitHub Copilot (Copilot CLI and the Copilot app), with ready-made design systems, automatic checks, and PDF, PNG, MP4 or editable PowerPoint exports.
 
-The plugin bundles 45 skills (a router skill, task skills such as `open-design-poster`, `open-design-deck-from-source`, `open-design-design-system-from-url` and `open-design-site-audit`, and remixable examples), a read-only `design-critic` agent, and the local Feima Design MCP server. Copilot's own model writes the design files with its own file tools; the server supplies recipes, design-system tokens and craft rules, then renders, checks and exports what was built.
+The plugin bundles 45 skills (a router skill, task skills such as `feima-design-poster`, `feima-design-deck-from-source`, `feima-design-design-system-from-url` and `feima-design-site-audit`, and remixable examples), a read-only `design-critic` agent, and the local Feima Design MCP server. Copilot's own model writes the design files with its own file tools; the server supplies recipes, design-system tokens and craft rules, then renders, checks and exports what was built.
 
 ## Install
 
 ```
-copilot plugin install open-design@awesome-copilot
+copilot plugin install feima-design@awesome-copilot
 ```
 
-Or straight from this repo, which always has the latest version: `copilot plugin marketplace add feimacode/open-design-agent-kit`, then `copilot plugin install open-design@open-design-agent-kit`. Copilot reads the repo's `.github/plugin/marketplace.json`, which lists this folder (Claude Code reads `.claude-plugin/marketplace.json` instead).
+Or straight from this repo, which always has the latest version: `copilot plugin marketplace add feimacode/open-design-agent-kit`, then `copilot plugin install feima-design@open-design-agent-kit`. Copilot reads the repo's `.github/plugin/marketplace.json`, which lists this folder (Claude Code reads `.claude-plugin/marketplace.json` instead).
 
 Needs Node.js 18 or later on `PATH`. The first start downloads the pinned server (`@feimacode/open-design-agent-kit-mcp`) with `npx` and caches it.
 

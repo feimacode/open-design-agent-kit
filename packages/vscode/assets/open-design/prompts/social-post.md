@@ -1,5 +1,5 @@
 ---
-name: open-design-social-post
+name: feima-design-social-post
 description: Design a social media post (X, Instagram, LinkedIn, Xiaohongshu, Stories/Reels, YouTube thumbnail or video) and export upload-ready files
 argument_hint: what to post, and optionally where (e.g. "X post announcing our v2 launch")
 placeholder: What should the post say, and for which platform?

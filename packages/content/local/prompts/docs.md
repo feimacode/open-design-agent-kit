@@ -1,5 +1,5 @@
 ---
-name: open-design-docs
+name: feima-design-docs
 description: Turn a folder of Markdown documents (ADRs, RFCs, runbooks, notes) into designed HTML pages, one per file, all in one style, and keep them in step when the Markdown changes
 argument_hint: which files, and optionally the style (e.g. "docs/adr/*.md as ADR pages")
 placeholder: Which Markdown files should become pages, and in what style?

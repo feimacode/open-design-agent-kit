@@ -45,7 +45,7 @@ For the MCP server and the CLI, set these in the environment of the process that
 ```json
 {
   "mcpServers": {
-    "open-design": {
+    "feima-design": {
       "command": "npx",
       "args": ["-y", "@feimacode/open-design-agent-kit-mcp"],
       "env": { "OPEN_DESIGN_FIGMA_TOKEN": "figd_…" }
@@ -119,7 +119,7 @@ MCP server. Set to `claude-plugin` by the Claude plugin's launcher. While a desk
 
 MCP server. When the [browser preview](../guides/browser-preview.md) opens:
 
-- `manual` (default): when the agent calls [`open_open_design_preview`](tools.md#open_open_design_preview), which the `open-design` skill asks it to do once after the first design in a session.
+- `manual` (default): when the agent calls [`open_open_design_preview`](tools.md#open_open_design_preview), which the `feima-design` skill asks it to do once after the first design in a session.
 - `auto`: also by itself the first time an artifact is registered in a session.
 - `off`: never; the tool says the preview is off.
 

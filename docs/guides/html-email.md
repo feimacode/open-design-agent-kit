@@ -11,7 +11,7 @@ Design a newsletter or launch email that renders properly in real inboxes (Gmail
 
 > A launch email for our new reporting dashboard: one headline, three short benefits, one button to try it.
 
-> **In VS Code:** pick **HTML email** in the Gallery's **New design** tiles, or run `/open-design-new email`.
+> **In VS Code:** pick **HTML email** in the Gallery's **New design** tiles, or run `/feima-design-new email`.
 
 > **In Claude Code / Codex:** just ask; the `email-campaign` skill is picked for email requests.
 

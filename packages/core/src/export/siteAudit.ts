@@ -806,7 +806,7 @@ export function formatAuditSiteResult(result: AuditSiteResult): string {
   const next =
     result.status === 'blocked'
       ? 'Nothing could be audited. Show the person the screenshot and why, and ask for another public page. Don’t retry with other settings.'
-      : 'Tell the person the top findings in plain words (title, where, what it costs), and point them to the report. Quote only what the audit found; don’t add scores, speed or SEO claims. To redesign the site, the open-design-redesign skill starts from this audit.';
+      : 'Tell the person the top findings in plain words (title, where, what it costs), and point them to the report. Quote only what the audit found; don’t add scores, speed or SEO claims. To redesign the site, the feima-design-redesign skill starts from this audit.';
   return JSON.stringify(
     {
       status: result.status,

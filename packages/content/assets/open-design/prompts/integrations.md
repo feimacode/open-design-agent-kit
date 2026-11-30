@@ -1,5 +1,5 @@
 ---
-name: open-design-integrations
+name: feima-design-integrations
 description: Show which services Feima Design can use directly (Canva, Figma, Notion, Google Drive, Slack, social posting), whether each is connected, and how to set one up
 argument_hint: optionally, a service to set up (e.g. "set up Notion")
 placeholder: Anything you'd like to connect? (or leave empty to just see the list)

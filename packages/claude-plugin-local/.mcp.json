@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "open-design": {
+    "feima-design": {
       "command": "node",
       "args": ["${CLAUDE_PLUGIN_ROOT}/scripts/open-design-mcp.mjs"]
     }

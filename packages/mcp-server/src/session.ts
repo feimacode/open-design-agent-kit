@@ -131,7 +131,7 @@ const PORTFOLIO_INPUT_SCHEMA = {
 const CRITIQUE_INPUT_SCHEMA = {
   type: 'object',
   description:
-    "The design critic's latest opinion (from the open-design-critique skill), stored as metadata.critique; only the latest is kept and it must be at most 4 KB. checkRunId defaults to the latest saved check run and at to now.",
+    "The design critic's latest opinion (from the feima-design-critique skill), stored as metadata.critique; only the latest is kept and it must be at most 4 KB. checkRunId defaults to the latest saved check run and at to now.",
   properties: {
     verdict: { type: 'string', enum: [...CRITIQUE_VERDICTS], description: 'ship (nothing worth a round), polish (one round of the listed fixes) or rework (the direction is wrong).' },
     findings: {
@@ -309,7 +309,7 @@ const TOOL_DEFS: ToolDef[] = [
           redesign: {
             type: 'object',
             description:
-              'For a redesign of a live website: { site, owned }. Reads the content inventory that extract_open_design_design_system wrote with content: true (call that first) and the audit_open_design_site findings if the site was audited, and adds a section binding the site\'s own words, listing the problems to fix and, unless owned is true, the concept ribbon. Use the open-design-redesign skill.',
+              'For a redesign of a live website: { site, owned }. Reads the content inventory that extract_open_design_design_system wrote with content: true (call that first) and the audit_open_design_site findings if the site was audited, and adds a section binding the site\'s own words, listing the problems to fix and, unless owned is true, the concept ribbon. Use the feima-design-redesign skill.',
             properties: {
               site: { type: 'string', description: 'The site being redesigned, as given to extraction.' },
               owned: { type: 'boolean', description: 'True only when the user says the site is theirs or the work is commissioned: no concept ribbon.' },
@@ -561,7 +561,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'get_open_design_artifact',
       description:
-        "Reads back a registered Feima Design artifact: its manifest, entry file content, supporting file list, and the user's unaddressed comments from the browser preview or VS Code ('openComments', status open or sent). Each comment names its element (selector, text excerpt, htmlHint, rect) and its note; up to 4 comment screenshots are attached as images, newest first, and every comment's screenshot path is listed. Call it when the user says they left comments; address each one, then pass their ids as resolvedCommentIds to register_open_design_artifact. With critique: true it instead returns what the design critic judges (the open-design-critique skill): the recorded brief, title and skill id, the design system's DESIGN.md, the latest saved check run's findings and screenshot paths, and the last critique, with that run's screenshots attached.",
+        "Reads back a registered Feima Design artifact: its manifest, entry file content, supporting file list, and the user's unaddressed comments from the browser preview or VS Code ('openComments', status open or sent). Each comment names its element (selector, text excerpt, htmlHint, rect) and its note; up to 4 comment screenshots are attached as images, newest first, and every comment's screenshot path is listed. Call it when the user says they left comments; address each one, then pass their ids as resolvedCommentIds to register_open_design_artifact. With critique: true it instead returns what the design critic judges (the feima-design-critique skill): the recorded brief, title and skill id, the design system's DESIGN.md, the latest saved check run's findings and screenshot paths, and the last critique, with that run's screenshots attached.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -592,7 +592,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'set_up_open_design_browser_pane',
       description:
-        "For Claude Desktop's Code tab only (where its preview tool, named like preview_start, is in your tools): adds the open-design-preview configuration to this workspace's .claude/launch.json (created if missing; other configurations are kept; only its own entry is replaced), so the Code tab can run the live browser preview in its Browser pane. Returns the configuration name and port. Then start that configuration with the Code tab's preview tool; the pane opens on the newest registered design. Call it once per project, before the first time you show a design in the Code tab, and tell the user once that you added a preview entry to .claude/launch.json. Elsewhere use open_open_design_preview.",
+        "For Claude Desktop's Code tab only (where its preview tool, named like preview_start, is in your tools): adds the feima-design-preview configuration to this workspace's .claude/launch.json (created if missing; other configurations are kept; only its own entry is replaced), so the Code tab can run the live browser preview in its Browser pane. Returns the configuration name and port. Then start that configuration with the Code tab's preview tool; the pane opens on the newest registered design. Call it once per project, before the first time you show a design in the Code tab, and tell the user once that you added a preview entry to .claude/launch.json. Elsewhere use open_open_design_preview.",
       inputSchema: { type: 'object', properties: {} },
     },
     handler: (ctx) => tools.setUpBrowserPane(ctx, SERVER_VERSION),
@@ -934,7 +934,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'extract_open_design_design_system',
       description:
-        "Renders a website in an installed Chrome, Edge or Chromium (consent banners and chat launchers hidden, never clicked; each page scrolled once) and measures its design system: colour roles from the elements that carry them (page background, cards, text tiers, borders, the primary button and its forced :hover/:active/:focus-visible states, status colours from alerts and invalid fields), declared CSS custom properties, the fonts it loaded, text sizes, radii, spacing, container width and motion. Writes an evidence bundle (evidence.json, screenshots, one crop per role, the logo) under <output folder>/.extract/<site>/ and returns a draft token set on the Open Design token contract, with where each value came from and which tokens nothing measured. Does NOT write DESIGN.md or tokens.css: write both from the draft, keeping measured values as measured (the open-design-design-system-from-url skill has the steps), then save it as a custom design system. Only public http(s) pages; at most 4 pages, 20 seconds each; no logins, cookies or form submissions. A bot check, login wall or empty page comes back as blocked with its screenshot. With no browser installed, falls back to reading the page source and stylesheets and marks the result partial. Also takes sources instead of, or as well as, a url: a screenshot, pasted CSS (custom properties, Tailwind theme or design-tokens JSON), page source, a brand guide document or a PowerPoint template (.pptx, .potx). Each value then carries a confidence (measured, declared, stated, sampled); where sources disagree the more confident value wins and the other is listed under conflicts. A Figma file or frame link in url is not fetched: the tool returns the steps to read the file with the Figma connector and call back with the replies as a figma source. A Canva design link in url is not fetched either: the tool returns the steps to export the design with the Canva connector (PPTX plus up to 4 PNG pages) and call back with the export links as template and screenshot sources (fileUrl); Canva's connector can't read a Brand Kit's values.",
+        "Renders a website in an installed Chrome, Edge or Chromium (consent banners and chat launchers hidden, never clicked; each page scrolled once) and measures its design system: colour roles from the elements that carry them (page background, cards, text tiers, borders, the primary button and its forced :hover/:active/:focus-visible states, status colours from alerts and invalid fields), declared CSS custom properties, the fonts it loaded, text sizes, radii, spacing, container width and motion. Writes an evidence bundle (evidence.json, screenshots, one crop per role, the logo) under <output folder>/.extract/<site>/ and returns a draft token set on the Open Design token contract, with where each value came from and which tokens nothing measured. Does NOT write DESIGN.md or tokens.css: write both from the draft, keeping measured values as measured (the feima-design-design-system-from-url skill has the steps), then save it as a custom design system. Only public http(s) pages; at most 4 pages, 20 seconds each; no logins, cookies or form submissions. A bot check, login wall or empty page comes back as blocked with its screenshot. With no browser installed, falls back to reading the page source and stylesheets and marks the result partial. Also takes sources instead of, or as well as, a url: a screenshot, pasted CSS (custom properties, Tailwind theme or design-tokens JSON), page source, a brand guide document or a PowerPoint template (.pptx, .potx). Each value then carries a confidence (measured, declared, stated, sampled); where sources disagree the more confident value wins and the other is listed under conflicts. A Figma file or frame link in url is not fetched: the tool returns the steps to read the file with the Figma connector and call back with the replies as a figma source. A Canva design link in url is not fetched either: the tool returns the steps to export the design with the Canva connector (PPTX plus up to 4 PNG pages) and call back with the export links as template and screenshot sources (fileUrl); Canva's connector can't read a Brand Kit's values.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2146,10 +2146,10 @@ export function createSession(remote?: RemoteSession): Server {
   const managedRoot = (): string => (remote ? ctx.workspaceRoot : getManagedRoot());
   // One line in the host's server log (Claude Desktop: mcp-server-<name>.log), so a wrong folder can be traced.
   const problem = remote ? undefined : defaultWorkspaceProblem();
-  if (!remote) console.error(`[open-design] ${SERVER_VERSION} started in ${process.cwd()}; workspace ${initial.root} (${initial.source})${problem ? `; ${problem}` : ''}`);
+  if (!remote) console.error(`[feima-design] ${SERVER_VERSION} started in ${process.cwd()}; workspace ${initial.root} (${initial.source})${problem ? `; ${problem}` : ''}`);
 
   const server = new Server(
-    { name: 'open-design', version: SERVER_VERSION, ...remote?.serverInfo },
+    { name: 'feima-design', version: SERVER_VERSION, ...remote?.serverInfo },
     { capabilities: { tools: { listChanged: true }, prompts: {}, resources: {} }, ...(remote?.instructions ? { instructions: remote.instructions } : {}) },
   );
   const rendersMcpApps = (): boolean => clientSupportsMcpApps(server.getClientCapabilities());
@@ -2363,10 +2363,10 @@ export function createSession(remote?: RemoteSession): Server {
   });
 
   // Remixable-example prompts: lets an MCP client (e.g. Claude Code's
-  // /mcp__open-design__<name> picker) prefill a starting brief for the user
+  // /mcp__feima-design__<name> picker) prefill a starting brief for the user
   // to review/edit, mirroring packages/vscode's chatWithExample.ts. Selecting
   // one writes nothing — same non-destructive "just browsing" guarantee.
-  // Hand-written workflow prompts (e.g. open-design-social-post) are listed
+  // Hand-written workflow prompts (e.g. feima-design-social-post) are listed
   // first, each taking the user's brief as an optional argument.
   server.setRequestHandler(ListPromptsRequestSchema, async () => {
     await rootsReady;

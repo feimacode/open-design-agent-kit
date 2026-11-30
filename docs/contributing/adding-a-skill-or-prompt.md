@@ -36,7 +36,7 @@ To give an **upstream** entry a curated command instead, add its id to `packages
 
 ## Add a prompt
 
-A prompt is a named workflow the user (and, on Claude Code and Codex, the model) can start. Examples: `/open-design-social-post`.
+A prompt is a named workflow the user (and, on Claude Code and Codex, the model) can start. Examples: `/feima-design-social-post`.
 
 1. Create `packages/content/local/prompts/<file>.md`:
 

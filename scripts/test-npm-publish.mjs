@@ -257,7 +257,7 @@ async function testMcpServerResolution(scratchDir) {
     send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'list_open_design_skills', arguments: { query: 'landing' } } });
     const call = await waitForResponse(3);
 
-    assert(init?.result?.serverInfo?.name === 'open-design', 'initialize did not return the expected serverInfo');
+    assert(init?.result?.serverInfo?.name === 'feima-design', 'initialize did not return the expected serverInfo');
     // Expected names come from the server's own TOOL_DEFS source (session.ts), so adding a
     // tool needs no change here; a published bundle missing one still fails.
     const source = await fs.readFile(path.join(repoRoot, 'packages', 'mcp-server', 'src', 'session.ts'), 'utf8');
@@ -318,8 +318,8 @@ async function testCliInit(scratchDir) {
     );
   }
   assert(
-    JSON.parse(await fs.readFile(path.join(scratchDir, '.mcp.json'), 'utf8')).mcpServers['open-design'],
-    '.mcp.json missing the open-design entry',
+    JSON.parse(await fs.readFile(path.join(scratchDir, '.mcp.json'), 'utf8')).mcpServers['feima-design'],
+    '.mcp.json missing the feima-design entry',
   );
   await fs.access(path.join(scratchDir, '.codex', 'config.toml'));
   log('cli init OK (bundled skills for both hosts, .mcp.json and .codex/config.toml written)');

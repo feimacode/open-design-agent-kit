@@ -1,5 +1,5 @@
 ---
-name: open-design-explore
+name: feima-design-explore
 description: Explore 2–4 deliberately different design directions for one brief, compare them side by side, then build out the one you pick
 argument_hint: what to design, and optionally how many directions or what should vary (e.g. "pricing page, 3 directions")
 placeholder: What should we explore directions for?

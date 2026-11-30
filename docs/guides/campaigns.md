@@ -10,9 +10,9 @@ Turn one brief into a whole campaign: the same message and look in every channel
 
 > A campaign for the launch of our reporting dashboard: Instagram, LinkedIn and display ads, in English and German.
 
-> **In VS Code:** `/open-design-campaign …`, or pick **Campaign** in the Gallery's **New design** tiles.
+> **In VS Code:** `/feima-design-campaign …`, or pick **Campaign** in the Gallery's **New design** tiles.
 
-> **In Claude Code / Codex:** just ask; campaign requests load the `open-design-campaign` skill (`/open-design:open-design-campaign` with the plugin).
+> **In Claude Code / Codex:** just ask; campaign requests load the `feima-design-campaign` skill (`/feima-design:feima-design-campaign` with the plugin).
 
 ## What happens
 

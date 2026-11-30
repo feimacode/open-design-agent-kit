@@ -59,7 +59,7 @@
       "description": "A new version of a live site that keeps its words, photos and brand, fixes what's wrong with it, and shows as a concept until the owner agrees.",
       "icon": "refresh",
       "status": "ready",
-      "prompt": "open-design-redesign",
+      "prompt": "feima-design-redesign",
       "entries": [
         "web-prototype"
       ]
@@ -359,7 +359,7 @@
       "description": "Your design portfolio from your own work: a site with case studies, the deck for a portfolio interview, a PDF for one job, client, school or promotion, posts for Dribbble, Behance and LinkedIn, or an anonymous version for a community critique.",
       "icon": "briefcase",
       "status": "ready",
-      "prompt": "open-design-portfolio",
+      "prompt": "feima-design-portfolio",
       "entries": [
         "portfolio-site",
         "portfolio-interview-deck",
@@ -491,7 +491,7 @@
       "description": "Charts and KPIs from a CSV or spreadsheet: reports, dashboards, finance summaries.",
       "icon": "graph",
       "status": "ready",
-      "prompt": "open-design-dashboard",
+      "prompt": "feima-design-dashboard",
       "entries": [
         "data-report",
         "dashboard",
@@ -529,7 +529,7 @@
       "description": "A poster or flier for print or screens, in any size, with real QR codes.",
       "icon": "file-media",
       "status": "ready",
-      "prompt": "open-design-poster",
+      "prompt": "feima-design-poster",
       "entries": [
         "poster-hero",
         "magazine-poster",
@@ -579,7 +579,7 @@
       "description": "Images sized for X, Instagram, LinkedIn, Xiaohongshu or a YouTube thumbnail.",
       "icon": "comment-discussion",
       "status": "ready",
-      "prompt": "open-design-social-post",
+      "prompt": "feima-design-social-post",
       "entries": [
         "card-twitter",
         "social-carousel",
@@ -619,7 +619,7 @@
       "description": "One message across every channel: social sizes, banners, display ads, landing page and email, in every language.",
       "icon": "megaphone",
       "status": "ready",
-      "prompt": "open-design-campaign",
+      "prompt": "feima-design-campaign",
       "entries": [
         "poster-hero",
         "social-carousel"
