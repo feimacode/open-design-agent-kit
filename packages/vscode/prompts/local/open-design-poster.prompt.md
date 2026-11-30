@@ -4,11 +4,11 @@ description: Design a poster or flyer for print or screen, check it, and export 
 mode: agent
 ---
 
-Design a poster with Open Design, check it, and export files that are ready to print or post.
+Design a poster with Feima Design, check it, and export files that are ready to print or post.
 
 Brief: ${input:brief:What is the poster for, and is it for print (which size) or screens?}
 
-**How to talk to the user.** Many people using Open Design don't write code, so:
+**How to talk to the user.** Many people using Feima Design don't write code, so:
 - Use the user's own words. If they say "artifact", "design tokens" or give a file path, use those terms back; otherwise use the plain words below.
 - Keep the machinery out of replies: no tool names, no ids like `od:prototype:poster-hero`, no internal files (`.artifact.json`, `.comments.json`, `config.json`), and not the words "register", "manifest", "sidecar", "entry" or "surface", unless the user used them first.
 - Explain a print term the first time it comes up, in one short clause, and not again.

@@ -1,15 +1,15 @@
 ---
 name: open-design-preview
-description: Open an Open Design artifact in a live browser preview, where you can see it update as it changes, click elements to comment on them, and compare check screenshots before and after — use whenever the user asks to see, show, preview or open an Open Design artifact, or wants to comment on one visually
+description: Open a Feima Design artifact in a live browser preview, where you can see it update as it changes, click elements to comment on them, and compare check screenshots before and after — use whenever the user asks to see, show, preview or open a Feima Design artifact, or wants to comment on one visually
 ---
 
 <!-- generated:open-design-agent-kit -->
 
-Show an Open Design artifact in the browser preview.
+Show a Feima Design artifact in the browser preview.
 
 Request: the rest of the user's message (if there is none, ask the user: "Which design should the preview show?")
 
-**How to talk to the user.** Many people using Open Design don't write code, so:
+**How to talk to the user.** Many people using Feima Design don't write code, so:
 - Use the user's own words. If they say "artifact", "design tokens" or give a file path, use those terms back; otherwise use the plain words below.
 - Keep the machinery out of replies: no tool names, no ids like `od:prototype:poster-hero`, no internal files (`.artifact.json`, `.comments.json`, `config.json`), and not the words "register", "manifest", "sidecar", "entry" or "surface", unless the user used them first.
 - Explain a print term the first time it comes up, in one short clause, and not again.
@@ -29,7 +29,7 @@ Request: the rest of the user's message (if there is none, ask the user: "Which 
 | export | save as PDF, save as an image |
 | inline preview, MCP App | the preview above |
 
-1. Work out which artifact is meant. Registered artifacts are the files under the Open Design output folder (default `.open-design/`) that have a `.artifact.json` file next to them. Use the one the request names; if it names none, use the one you made or changed most recently in this conversation. If that still doesn't settle it, call `open_open_design_preview` without `entryPath`: the preview then lists every design, and the user picks there.
+1. Work out which artifact is meant. Registered artifacts are the files under the Feima Design output folder (default `.open-design/`) that have a `.artifact.json` file next to them. Use the one the request names; if it names none, use the one you made or changed most recently in this conversation. If that still doesn't settle it, call `open_open_design_preview` without `entryPath`: the preview then lists every design, and the user picks there.
 2. Call `open_open_design_preview` with that `entryPath`.
 3. Tell the user in one or two sentences what happened, using the tool's result: where the preview opened (or the URL to open, when it couldn't open a window), that it reloads by itself when the design changes, and that they can click **Comment**, then an element, to leave a comment, and **Send to agent** when they want you to apply them.
 4. If the design is a redesign with a base screen (the tool's result or the check names one under `.open-design/.bases/`), offer a before/after page: `compare_open_design_before_after` puts the old page beside the new one and re-checks what the audit found.

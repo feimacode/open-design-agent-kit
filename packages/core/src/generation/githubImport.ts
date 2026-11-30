@@ -105,7 +105,7 @@ export interface FetchGithubDesignTokensResult {
   warnings: string[];
   /**
    * The repository's root tokens.css, verbatim, when `content` is its root
-   * DESIGN.md — the bundled Open Design package shape (DESIGN.md + tokens.css
+   * DESIGN.md — the bundled Feima Design package shape (DESIGN.md + tokens.css
    * side by side). Written as the imported design system's tokens.css.
    */
   tokensCss?: string;

@@ -70,7 +70,7 @@ Release a prerelease first, test it, then release the same code as the stable ve
    - Claude Code and Codex: `npx -y @feimacode/open-design-agent-kit@next init` in a test project. `init` pins the server and the preview to its own version, so the project runs the beta's server with the beta's skills.
    - Claude Desktop extension: install the `.mcpb` from the pre-release.
    - ChatGPT desktop: `npx @feimacode/open-design-agent-kit@next install chatgpt`, or `install chatgpt --from` the zip from the pre-release.
-   - Plugin: on a local branch, pin the plugin to `0.3.0-beta.1` (step 4 below, without pushing), then in Claude Code add your checkout as a marketplace with `/plugin marketplace add <path to checkout>` and install Open Design from it. The public marketplace keeps the stable pin.
+   - Plugin: on a local branch, pin the plugin to `0.3.0-beta.1` (step 4 below, without pushing), then in Claude Code add your checkout as a marketplace with `/plugin marketplace add <path to checkout>` and install Feima Design from it. The public marketplace keeps the stable pin.
 4. Fix and repeat with `-beta.2` as needed. When it passes, `node scripts/bump-version.mjs 0.3.0`, release, publish (it goes to `latest` and the MCP registry, and `next` moves to it too so it's never older than `latest`), and pin the plugin to `0.3.0`.
 
 npm keeps every published version, so a prerelease stays downloadable by its exact version. It's public, just never picked by default.

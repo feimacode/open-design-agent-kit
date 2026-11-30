@@ -1,6 +1,6 @@
 # ChatGPT desktop
 
-Open Design runs in the ChatGPT desktop app (macOS and Windows) as a **desktop plugin**: the same skills Codex uses, plus the Open Design MCP server, running on your computer. ChatGPT marks plugins like this "Desktop only". They work in threads that run on your computer, in the **Work** and **Codex** tabs, not in ChatGPT on the web or on your phone.
+Feima Design runs in the ChatGPT desktop app (macOS and Windows) as a **desktop plugin**: the same skills Codex uses, plus the Feima Design MCP server, running on your computer. ChatGPT marks plugins like this "Desktop only". They work in threads that run on your computer, in the **Work** and **Codex** tabs, not in ChatGPT on the web or on your phone.
 
 ## What you need
 
@@ -20,14 +20,14 @@ It downloads the plugin for its own version from the [GitHub release](https://gi
 Then:
 
 1. Quit and reopen the ChatGPT desktop app.
-2. Open **Plugins**, find **Open Design** under **Personal**, and turn it on.
-3. In a new **Work** thread, type `@` and pick Open Design, or just ask for a design.
+2. Open **Plugins**, find **Feima Design** under **Personal**, and turn it on.
+3. In a new **Work** thread, type `@` and pick Feima Design, or just ask for a design.
 
 ## Your first design
 
 Try: "Make a poster for our café's Saturday jazz night, A3, warm and hand-made." The agent picks a recipe and a design system, writes the page, checks it in a browser and offers to export it.
 
-Designs are saved in **Documents/Open Design** (or **Open Design** in your home folder), one subfolder per design. To use a project folder instead, say so ("save designs in ~/Projects/menu").
+Designs are saved in **Documents/Open Design** (or **Feima Design** in your home folder), one subfolder per design. To use a project folder instead, say so ("save designs in ~/Projects/menu").
 
 ## Updating and removing
 
@@ -36,7 +36,7 @@ Designs are saved in **Documents/Open Design** (or **Open Design** in your home 
 
 ## Good to know
 
-- **In-chat previews.** Whether ChatGPT shows Open Design's inline preview, pickers and question cards for a desktop plugin is still being checked. Until then, the agent describes the design and gives you its file path; open it in a browser, or ask for a PNG or PDF export.
+- **In-chat previews.** Whether ChatGPT shows Feima Design's inline preview, pickers and question cards for a desktop plugin is still being checked. Until then, the agent describes the design and gives you its file path; open it in a browser, or ask for a PNG or PDF export.
 - **Claude-only features** (Claude Design systems, Claude artifacts) aren't offered in ChatGPT.
-- **Open Design's tools don't appear** after turning the plugin on: ChatGPT most likely couldn't start `node`. Install Node.js 18 or later, then restart ChatGPT.
+- **Feima Design's tools don't appear** after turning the plugin on: ChatGPT most likely couldn't start `node`. Install Node.js 18 or later, then restart ChatGPT.
 - **ChatGPT on the web** uses the hosted connector instead. See [Claude and ChatGPT on the web](claude-and-chatgpt-web.md).

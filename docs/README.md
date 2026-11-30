@@ -1,6 +1,6 @@
-# Open Design Agent Kit documentation
+# Feima Design documentation
 
-Open Design Agent Kit brings [Open Design](https://github.com/nexu-io/open-design)'s design skills, brand design systems and remixable examples into the agent you already use: GitHub Copilot Chat in VS Code, Claude Code, Claude Desktop, Codex, ChatGPT, or any MCP-capable agent. Your agent's own model writes the design as plain files, checks how it renders, and exports it.
+Feima Design brings [Open Design](https://github.com/nexu-io/open-design)'s design skills, brand design systems and remixable examples into the agent you already use: GitHub Copilot Chat in VS Code, Claude Code, Claude Desktop, Codex, ChatGPT, or any MCP-capable agent. Your agent's own model writes the design as plain files, checks how it renders, and exports it.
 
 ## Key concepts
 
@@ -41,7 +41,7 @@ Task-by-task, for every host ([how the guides are laid out](guides/README.md)):
 - [Figma](guides/figma.md): frame to code, and artifact to Figma layers
 - [Prompts to try](guides/prompts-to-try.md)
 - [Promote to app code](guides/promote-to-app-code.md): turn a prototype into real components
-- [Works with Impeccable](guides/impeccable.md): Open Design for the design, Impeccable for polishing the app code, sharing `PRODUCT.md` and `DESIGN.md`
+- [Works with Impeccable](guides/impeccable.md): Feima Design for the design, Impeccable for polishing the app code, sharing `PRODUCT.md` and `DESIGN.md`
 - [Build a component set](guides/component-library.md): reusable MUI (Material 3) or shadcn/ui components and a theme from a design
 - [Social media posts](guides/social-posts.md): X, Instagram, LinkedIn, Xiaohongshu, Stories, YouTube thumbnails
 - [HTML email](guides/html-email.md): newsletters and launch emails that render in real inboxes, ready to paste into your email tool

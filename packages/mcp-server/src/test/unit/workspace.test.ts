@@ -80,7 +80,7 @@ describe('home-folder guard', () => {
   });
 
   it('names use_open_design_managed_workspace when the chat may have no folder', () => {
-    const text = workspaceGuardMessage({ root: os.homedir(), source: 'cwd', toolName: 'prepare_open_design_brief', managedToolListed: true, managedRoot: '/home/me/Open Design' });
+    const text = workspaceGuardMessage({ root: os.homedir(), source: 'cwd', toolName: 'prepare_open_design_brief', managedToolListed: true, managedRoot: '/home/me/Feima Design' });
     assert.match(text, /set_open_design_workspace/);
     assert.match(text, /use_open_design_managed_workspace/);
     assert.match(text, /write_open_design_file/);
@@ -88,7 +88,7 @@ describe('home-folder guard', () => {
 
   it('starts with a sentence the agent can relay to the user as is', () => {
     for (const source of ['default', 'cwd'] as const) {
-      const text = workspaceGuardMessage({ root: os.homedir(), source, toolName: 'prepare_open_design_brief', managedToolListed: false, managedRoot: '/home/me/Open Design' });
+      const text = workspaceGuardMessage({ root: os.homedir(), source, toolName: 'prepare_open_design_brief', managedToolListed: false, managedRoot: '/home/me/Feima Design' });
       assert.ok(text.startsWith('I need a folder to save your designs in. '), text);
     }
   });

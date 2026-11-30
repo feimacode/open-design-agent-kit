@@ -232,17 +232,17 @@ export const PREVIEW_APP_VIEWS: readonly PreviewAppState['view'][] = ['artifact'
 /** The chat message "Ask Claude to apply" sends. */
 export function applyCommentsMessage(entryPath: string, comments: Pick<ArtifactComment, 'id' | 'note'>[]): string {
   const list = comments.map((c) => `- ${c.id}: ${c.note}`).join('\n');
-  return `Apply my ${comments.length === 1 ? 'comment' : `${comments.length} comments`} on the Open Design artifact "${entryPath}":\n${list}\n\nCall get_open_design_artifact for it, address each comment, and pass their ids as resolvedCommentIds when you re-register it. The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
+  return `Apply my ${comments.length === 1 ? 'comment' : `${comments.length} comments`} on the Feima Design artifact "${entryPath}":\n${list}\n\nCall get_open_design_artifact for it, address each comment, and pass their ids as resolvedCommentIds when you re-register it. The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
 }
 
 /** The chat message an export button sends; the server tool writes the file, the page never downloads. */
 export function exportRequestMessage(entryPath: string, format: string): string {
-  return `Export the Open Design artifact "${entryPath}" as ${format}: call export_open_design_artifact with format "${format}" and tell me where the file was written.`;
+  return `Export the Feima Design artifact "${entryPath}" as ${format}: call export_open_design_artifact with format "${format}" and tell me where the file was written.`;
 }
 
 /** The chat message "Take this one" sends; the agent confirms before calling choose_open_design_direction. */
 export function pickDirectionMessage(explorationId: string, direction: Pick<PreviewAppDirection, 'id' | 'label'>): string {
-  return `I'd like direction "${direction.label}" (${direction.id}) from the Open Design exploration "${explorationId}". Ask me whether to build it out, merge in parts of other directions, or save it as a design system, then call choose_open_design_direction with my answer.`;
+  return `I'd like direction "${direction.label}" (${direction.id}) from the Feima Design exploration "${explorationId}". Ask me whether to build it out, merge in parts of other directions, or save it as a design system, then call choose_open_design_direction with my answer.`;
 }
 
 // Picks (openspec add-mcp-app-pickers): each names the tool and arguments the
@@ -250,7 +250,7 @@ export function pickDirectionMessage(explorationId: string, direction: Pick<Prev
 
 /** "Remix this": the agent asks what to make first when the person hasn't said. */
 export function remixExampleMessage(example: Pick<PreviewAppExample, 'id' | 'name'>): string {
-  return `I'd like to remix the Open Design example "${example.name}" (skillId "${example.id}"). If I haven't said what to make with it, ask me first; then call remix_open_design_example with skillId "${example.id}".`;
+  return `I'd like to remix the Feima Design example "${example.name}" (skillId "${example.id}"). If I haven't said what to make with it, ask me first; then call remix_open_design_example with skillId "${example.id}".`;
 }
 
 /** "Use this design system": a direct instruction. */
@@ -260,14 +260,14 @@ export function useDesignSystemMessage(system: Pick<PreviewAppDesignSystemTile, 
 
 /** "Use as design system" on a style-tile exploration: a direct instruction. */
 export function saveTileMessage(explorationId: string, direction: Pick<PreviewAppDirection, 'id' | 'label'>): string {
-  return `Save tile "${direction.label}" (${direction.id}) from the Open Design style-tile exploration "${explorationId}" as a design system: call choose_open_design_direction with explorationId "${explorationId}", directionId "${direction.id}" and next: "save-design-system".`;
+  return `Save tile "${direction.label}" (${direction.id}) from the Feima Design style-tile exploration "${explorationId}" as a design system: call choose_open_design_direction with explorationId "${explorationId}", directionId "${direction.id}" and next: "save-design-system".`;
 }
 
 /** "Fix this piece" on the campaign sheet. */
 export function fixCampaignPieceMessage(masterEntryPath: string, tile: Pick<PreviewAppCampaignTile, 'label' | 'shape' | 'entryPath' | 'errors'>): string {
   const piece = tile.entryPath ? `the piece "${tile.entryPath}"` : `the "${tile.shape ?? tile.label}" shape of "${masterEntryPath}"`;
   const errors = tile.errors.length ? `\n${tile.errors.map((e) => `- ${e.check}: ${e.message}`).join('\n')}` : ' It has no errors listed; ask me what to change.';
-  return `Fix ${piece} on the Open Design campaign sheet (${tile.label}).${errors}\n\nThen export the master again with campaignSheet: true (entryPath "${masterEntryPath}"). The sheet I clicked in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
+  return `Fix ${piece} on the Feima Design campaign sheet (${tile.label}).${errors}\n\nThen export the master again with campaignSheet: true (entryPath "${masterEntryPath}"). The sheet I clicked in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
 }
 
 // ── The ask view (openspec add-mcp-app-ask-view) ──────────────────────────
@@ -503,10 +503,10 @@ export type FeedbackChipId = (typeof FEEDBACK_CHIPS)[number]['id'];
 export function feedbackChipMessage(entryPath: string, chip: FeedbackChipId): string {
   switch (chip) {
     case 'good':
-      return `The Open Design artifact "${entryPath}" looks good to me. Ask me whether I want it exported or shared, or something else made next.`;
+      return `The Feima Design artifact "${entryPath}" looks good to me. Ask me whether I want it exported or shared, or something else made next.`;
     case 'change':
-      return `I'd like to change something in the Open Design artifact "${entryPath}". Ask me what to change, in one short question; I can also comment on elements in the preview.`;
+      return `I'd like to change something in the Feima Design artifact "${entryPath}". Ask me what to change, in one short question; I can also comment on elements in the preview.`;
     case 'another':
-      return `Try another direction for the Open Design artifact "${entryPath}". Suggest two or three directions that differ from it (ask with ${SHOW_QUESTIONS_TOOL} if it's in your tools), then build the one I pick.`;
+      return `Try another direction for the Feima Design artifact "${entryPath}". Suggest two or three directions that differ from it (ask with ${SHOW_QUESTIONS_TOOL} if it's in your tools), then build the one I pick.`;
   }
 }

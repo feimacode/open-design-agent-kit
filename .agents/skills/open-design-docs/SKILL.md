@@ -5,11 +5,11 @@ description: Turn a folder of Markdown documents (ADRs, RFCs, runbooks, notes) i
 
 <!-- generated:open-design-agent-kit -->
 
-Turn existing Markdown documents into designed HTML pages with Open Design, one page per file.
+Turn existing Markdown documents into designed HTML pages with Feima Design, one page per file.
 
 Request: the rest of the user's message (if there is none, ask the user: "Which Markdown files should become pages, and in what style?")
 
-**How to talk to the user.** Many people using Open Design don't write code, so:
+**How to talk to the user.** Many people using Feima Design don't write code, so:
 - Use the user's own words. If they say "artifact", "design tokens" or give a file path, use those terms back; otherwise use the plain words below.
 - Keep the machinery out of replies: no tool names, no ids like `od:prototype:poster-hero`, no internal files (`.artifact.json`, `.comments.json`, `config.json`), and not the words "register", "manifest", "sidecar", "entry" or "surface", unless the user used them first.
 - Explain a print term the first time it comes up, in one short clause, and not again.

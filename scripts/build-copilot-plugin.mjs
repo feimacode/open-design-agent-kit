@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Builds packages/copilot-plugin, the Open Design plugin for GitHub Copilot
+// Builds packages/copilot-plugin, the Feima Design plugin for GitHub Copilot
 // (Copilot CLI and the Copilot app), listed in the awesome-copilot
 // marketplace. It is the same plugin as packages/claude-plugin-local, in the
 // Agent Plugins v1.0.0 layout Copilot expects: a root plugin.json, a root

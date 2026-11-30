@@ -7,7 +7,7 @@ import { getOutputDirectory } from '../../workspace/artifactWriter';
 /** Opens Copilot Chat with an unsent, editable message naming the design system. */
 export async function openChatWithDesignSystem(id: string, name: string): Promise<void> {
   await vscode.commands.executeCommand('workbench.action.chat.open', {
-    query: `Using the Open Design design system "${id}" (${name}) — `,
+    query: `Using the Feima Design design system "${id}" (${name}) — `,
     isPartialQuery: true,
   });
 }
@@ -19,7 +19,7 @@ export async function openChatWithDesignSystem(id: string, name: string): Promis
  */
 export async function openGenerateTokensChat(id: string, name: string): Promise<void> {
   await vscode.commands.executeCommand('workbench.action.chat.open', {
-    query: `Write the tokens.css for my custom Open Design design system "${name}": use #od-create-design-system with existingDesignSystemId "${id}", then write the file it describes.`,
+    query: `Write the tokens.css for my custom Feima Design design system "${name}": use #od-create-design-system with existingDesignSystemId "${id}", then write the file it describes.`,
     isPartialQuery: true,
   });
 }

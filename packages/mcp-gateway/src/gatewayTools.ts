@@ -42,7 +42,7 @@ export function gatewayTools(deps: GatewayToolDeps): RemoteTool[] {
         name: START_PROJECT_TOOL,
         title: 'Start a design project',
         description:
-          'Starts an Open Design project and returns its handle. Call it once at the start of a conversation, before any tool that makes, checks, shows or exports a design, and pass the handle as "project" on every later call. Browsing tools (list_open_design_skills, list_open_design_design_systems, recommend_open_design_design_systems) work without one. Signed-in users keep their projects; anonymous projects are deleted after 7 days without use, so tell the user to save what they want to keep.',
+          'Starts a Feima Design project and returns its handle. Call it once at the start of a conversation, before any tool that makes, checks, shows or exports a design, and pass the handle as "project" on every later call. Browsing tools (list_open_design_skills, list_open_design_design_systems, recommend_open_design_design_systems) work without one. Signed-in users keep their projects; anonymous projects are deleted after 7 days without use, so tell the user to save what they want to keep.',
         inputSchema: { type: 'object', properties: { title: { type: 'string', description: 'A short name for the project, e.g. "Café opening poster".' } } },
         annotations: { title: 'Start a design project', readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       },
@@ -52,9 +52,9 @@ export function gatewayTools(deps: GatewayToolDeps): RemoteTool[] {
           return text('Too many new projects from this network in the last hour. Keep using the current project handle, or try again later.', true);
         }
         const ref = await store.create({ title: typeof args.title === 'string' ? args.title : undefined, user });
-        const keep = user ? 'It is saved to the user’s Open Design library.' : 'It is kept for 7 days after its last use; tell the user once to save (export) what they want to keep.';
+        const keep = user ? 'It is saved to the user’s Feima Design library.' : 'It is kept for 7 days after its last use; tell the user once to save (export) what they want to keep.';
         return {
-          content: [{ type: 'text', text: `Project started. Pass project: "${ref.meta.id}" on every Open Design call in this conversation. ${keep}` }],
+          content: [{ type: 'text', text: `Project started. Pass project: "${ref.meta.id}" on every Feima Design call in this conversation. ${keep}` }],
           structuredContent: { project: ref.meta.id, ...(ref.meta.title ? { title: ref.meta.title } : {}), signedIn: Boolean(user) },
         };
       },
@@ -98,7 +98,7 @@ export function gatewayTools(deps: GatewayToolDeps): RemoteTool[] {
         tool: {
           name: LIST_PROJECTS_TOOL,
           title: 'List my design projects',
-          description: "Lists the signed-in user's Open Design projects, newest first, with their handles. Use when the user wants to continue an earlier design.",
+          description: "Lists the signed-in user's Feima Design projects, newest first, with their handles. Use when the user wants to continue an earlier design.",
           inputSchema: { type: 'object', properties: {} },
           annotations: { title: 'List my design projects', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
         },

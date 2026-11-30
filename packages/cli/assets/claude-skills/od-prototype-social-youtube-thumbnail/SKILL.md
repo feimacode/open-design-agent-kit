@@ -1,13 +1,13 @@
 ---
 name: "od-prototype-social-youtube-thumbnail"
-description: YouTube Thumbnail (Open Design) — use only when the user explicitly runs this skill
+description: YouTube Thumbnail (Feima Design) — use only when the user explicitly runs this skill
 disable-model-invocation: true
 argument-hint: a brief describing what to build (optional — defaults to a starting example)
 ---
 
 <!-- generated:curated-entry -->
 
-Use the Open Design skill `od:prototype:social-youtube-thumbnail` (YouTube Thumbnail).
+Use the Feima Design skill `od:prototype:social-youtube-thumbnail` (YouTube Thumbnail).
 
 Brief: "$ARGUMENTS", or if empty: "Use the YouTube Thumbnail template to design a thumbnail for my video. Make the promise of the video readable in under a second: one short hook line, one strong focal subject, high contrast. Use real content from my brief and avoid lorem ipsum or placeholder images."
 

@@ -35,21 +35,21 @@
       ],
       "negative": [
         {
-          "description": "General knowledge question with nothing to design. ChatGPT answers directly; Open Design is not called.",
+          "description": "General knowledge question with nothing to design. ChatGPT answers directly; Feima Design is not called.",
           "prompt": "What's the capital of Australia?"
         },
         {
-          "description": "Code request with no design. ChatGPT writes the code itself; Open Design is not called.",
+          "description": "Code request with no design. ChatGPT writes the code itself; Feima Design is not called.",
           "prompt": "Write me a Python function that reverses a list."
         },
         {
-          "description": "Text summary with nothing to design. ChatGPT summarises the text; Open Design is not called.",
+          "description": "Text summary with nothing to design. ChatGPT summarises the text; Feima Design is not called.",
           "prompt": "Summarise this article for me in three bullet points."
         }
       ]
     },
     "commerce": false,
-    "commerce_description": "Open Design is free. It sells nothing and takes no payments."
+    "commerce_description": "Feima Design is free. It sells nothing and takes no payments."
   },
   "publication": {
     "release_notes": "First release in the ChatGPT directory: make posters, slide decks, social posts and landing pages in the chat from about 150 ready-made styles, checked in a real browser and saved as PDF, PNG or PowerPoint. Nothing to install and no account needed."

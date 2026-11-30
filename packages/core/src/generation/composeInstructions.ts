@@ -232,7 +232,7 @@ export function composeInstructions(input: ComposeInstructionsInput): string {
   const parts: string[] = [];
 
   parts.push(
-    `# Open Design generation brief\n\nYou are authoring a new design artifact using the Open Design skill "${input.skillName}". Follow the skill's workflow below, treat the active design system's tokens (if any) as authoritative, and author the files yourself with your own file-editing tools — do not look for any tool that writes design content on your behalf.\n\n**Everything below is delivered to you as plain text; none of it is a file path you can open.** The skill text, craft rules, and design system notes below are copied verbatim from Open Design's own upstream catalog and may mention file names or source paths (e.g. "example.html", "apps/daemon/src/...", a "Resource map" of sibling files) that describe Open Design's own separate codebase or runtime — none of those exist in this workspace or are readable by you. Never search for, open, or navigate to any file path mentioned anywhere below; if you want reference examples, call remix_open_design_example or list_open_design_skills instead of searching the filesystem. Treat every path-looking string below as descriptive prose only.`,
+    `# Feima Design generation brief\n\nYou are authoring a new design artifact using the Feima Design skill "${input.skillName}". Follow the skill's workflow below, treat the active design system's tokens (if any) as authoritative, and author the files yourself with your own file-editing tools — do not look for any tool that writes design content on your behalf.\n\n**Everything below is delivered to you as plain text; none of it is a file path you can open.** The skill text, craft rules, and design system notes below are copied verbatim from Open Design's upstream catalog and may mention file names or source paths (e.g. "example.html", "apps/daemon/src/...", a "Resource map" of sibling files) that describe upstream Open Design's own separate codebase or runtime — none of those exist in this workspace or are readable by you. Never search for, open, or navigate to any file path mentioned anywhere below; if you want reference examples, call remix_open_design_example or list_open_design_skills instead of searching the filesystem. Treat every path-looking string below as descriptive prose only.`,
   );
 
   parts.push(`\n\n## User's brief\n\n${input.brief.trim()}`);
@@ -319,7 +319,7 @@ export function composeInstructions(input: ComposeInstructionsInput): string {
   }
   if (input.projectDesignMdPath && !input.designSystemBody?.trim()) {
     parts.push(
-      `\n\n## Project DESIGN.md found\n\nThis project has \`${input.projectDesignMdPath}\` describing its visual system, and no Open Design design system is active. Before building, offer once to make it the active design system: call create_open_design_design_system with name and brief taken from that file (read it yourself), write the DESIGN.md and tokens.css it asks for, then set_active_design_system. Never edit \`${input.projectDesignMdPath}\` itself.`,
+      `\n\n## Project DESIGN.md found\n\nThis project has \`${input.projectDesignMdPath}\` describing its visual system, and no Feima Design design system is active. Before building, offer once to make it the active design system: call create_open_design_design_system with name and brief taken from that file (read it yourself), write the DESIGN.md and tokens.css it asks for, then set_active_design_system. Never edit \`${input.projectDesignMdPath}\` itself.`,
     );
   }
 
@@ -338,7 +338,7 @@ export function composeInstructions(input: ComposeInstructionsInput): string {
   );
 
   parts.push(
-    `\n\n## Output\n\nAuthor the artifact's entry file at \`${input.suggestedEntryPath}\` (adjust the filename to follow the semantic-naming guidance above, or the skill's own fixed-name convention, but keep it under the same directory). Write any supporting files (stylesheets, scripts, imported assets) as siblings under that directory. After writing all files, call register_open_design_artifact with the entry path, a kind, a title, and the supporting file paths (relative to the entry file's own directory)${input.canvasFormat ? `, and \`format: "${input.canvasFormat.id}"\`` : ''} so it is recognized as an Open Design artifact. ${composeRegisterBriefNote(input.decisions)}`,
+    `\n\n## Output\n\nAuthor the artifact's entry file at \`${input.suggestedEntryPath}\` (adjust the filename to follow the semantic-naming guidance above, or the skill's own fixed-name convention, but keep it under the same directory). Write any supporting files (stylesheets, scripts, imported assets) as siblings under that directory. After writing all files, call register_open_design_artifact with the entry path, a kind, a title, and the supporting file paths (relative to the entry file's own directory)${input.canvasFormat ? `, and \`format: "${input.canvasFormat.id}"\`` : ''} so it is recognized as a Feima Design artifact. ${composeRegisterBriefNote(input.decisions)}`,
   );
 
   return parts.join('');

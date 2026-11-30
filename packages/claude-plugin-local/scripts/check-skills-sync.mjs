@@ -41,14 +41,14 @@ function skillMdContent(entry) {
   const invocationName = skillDirName(entry);
   return `---
 name: "${invocationName}"
-description: ${entry.displayName} (Open Design) — use only when the user explicitly runs this skill
+description: ${entry.displayName} (Feima Design) — use only when the user explicitly runs this skill
 disable-model-invocation: true
 argument-hint: a brief describing what to build (optional — defaults to a starting example)
 ---
 
 <!-- generated:curated-entry -->
 
-Use the Open Design skill \`${entry.publicId}\` (${entry.displayName}).
+Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Brief: "$ARGUMENTS", or if empty: "${placeholder}"
 

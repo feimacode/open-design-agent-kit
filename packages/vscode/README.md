@@ -1,12 +1,12 @@
-# Open Design Agent Kit
+# Feima Design
 
 **Pro-grade UI design, built right into GitHub Copilot Chat.**
 
-Ask Copilot for a pitch deck, a landing page, a dashboard, or a mobile prototype, and get something that looks designed, not generated. Agent Kit gives Copilot [Open Design](https://github.com/nexu-io/open-design)'s library: 270+ design skills, 150+ brand design systems, 160+ remixable examples, and the craft rules that keep output from looking like AI slop. Copilot's own model then builds the result as real files in your workspace.
+Ask Copilot for a pitch deck, a landing page, a dashboard, or a mobile prototype, and get something that looks designed, not generated. Feima Design gives Copilot [Open Design](https://github.com/nexu-io/open-design)'s library: 270+ design skills, 150+ brand design systems, 160+ remixable examples, and the craft rules that keep output from looking like AI slop. Copilot's own model then builds the result as real files in your workspace.
 
 **No desktop app. No daemon. No MCP server. No API keys, no model settings, no extra account.** Install it and ask.
 
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/vscode/gallery-grid.png" alt="Open Design Gallery Grid inside VS Code — searchable card grid of remixable examples with live thumbnails" width="100%"/>
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/vscode/gallery-grid.png" alt="Feima Design Gallery Grid inside VS Code — searchable card grid of remixable examples with live thumbnails" width="100%"/>
 
 ## Built into Copilot, not bolted on
 
@@ -49,8 +49,8 @@ Six of the ~280 bundled skills and templates, rendered exactly as-is:
 ## What you get
 
 - **A 277-entry skill catalog.** 163 skills and 114 design templates covering prototypes, decks, dashboards, images, video, and more. Browse with `#od-skills` or just ask; Copilot's agent mode calls `list_open_design_skills` on its own.
-- **152 brand design systems.** Use `#od-design-systems`, or **Open Design: Browse Design Systems** in the Command Palette or status bar (fuzzy-searchable, grouped into ~22 categories). Picking one makes it the workspace's active design system, and `prepare_open_design_brief` applies its tokens automatically from then on. Say "use Starbucks" once per session, not on every request.
-- **167 remixable examples,** browsable as a searchable card grid with live thumbnails (above) via **Open Design: Open Gallery Grid**, or from the Open Design activity-bar icon. Picking one copies it into your workspace and tells the model to modify it instead of starting from scratch.
+- **152 brand design systems.** Use `#od-design-systems`, or **Feima Design: Browse Design Systems** in the Command Palette or status bar (fuzzy-searchable, grouped into ~22 categories). Picking one makes it the workspace's active design system, and `prepare_open_design_brief` applies its tokens automatically from then on. Say "use Starbucks" once per session, not on every request.
+- **167 remixable examples,** browsable as a searchable card grid with live thumbnails (above) via **Feima Design: Open Gallery Grid**, or from the Feima Design activity-bar icon. Picking one copies it into your workspace and tells the model to modify it instead of starting from scratch.
 - **Community designs.** An optional, growing catalog of community-contributed designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) appears next to the built-in gallery. When you're proud of something you built, `#od-share-to-community` packages it up and opens a PR to share it back. It always checks with you before publishing.
 - **27 one-click slash commands** for the most-curated entries: `/od-deck-guizang-ppt`, `/od-prototype-data-report`, `/od-deck-deck-swiss-international` and more. There's also `/open-design-new` (pick what to make: a wireframe, a poster, a diagram…), `/open-design-generate` and `/open-design-list-skills` as general entry points, workflow commands such as `/open-design-social-post`, `/open-design-poster`, `/open-design-campaign` and `/open-design-explore`, and `/open-design-custom-design-system` for inventing a design system. [All prompts and commands](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/prompts-and-commands.md).
 - **Explore before you commit.** `/open-design-explore` builds 2–4 genuinely different directions (or style tiles) side by side, with a comparison page and contact sheet; pick one and it becomes the full design. [Guide](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/explore-directions.md).
@@ -61,16 +61,16 @@ Six of the ~280 bundled skills and templates, rendered exactly as-is:
 
   **Comment**: hover to highlight, then click an element to pin a note. The toolbar's **Send** button hands the notes you select to Copilot as a scoped edit request. Comments are saved as a plain, git-trackable `<entry>.html.comments.json` sidecar.
 
-  <img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/vscode/comment-mode.png" alt="Open Design Artifact Preview in Comment mode — a pinned note on the trend chart, and an in-progress comment on the '1,842' KPI with alignment guides" width="100%"/>
+  <img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/vscode/comment-mode.png" alt="Feima Design Artifact Preview in Comment mode — a pinned note on the trend chart, and an in-progress comment on the '1,842' KPI with alignment guides" width="100%"/>
 
   **Edit** (HTML only): click an element to open a panel. Its content fields adapt to what you clicked (text, link href, image src and alt, or raw HTML for containers), and a style section covers color, background, opacity, typography, border, and per-side padding and margin. Changes are written straight back to the file through a real `WorkspaceEdit`, so undo and redo work as usual.
 
-  <img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/vscode/edit-mode.png" alt="Open Design Artifact Preview in Edit mode — WYSIWYG style panel open on the '1,842' KPI value, with typography, border, padding, and margin fields" width="100%"/>
+  <img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/vscode/edit-mode.png" alt="Feima Design Artifact Preview in Edit mode — WYSIWYG style panel open on the '1,842' KPI value, with typography, border, padding, and margin fields" width="100%"/>
 
   **View**: just the rendered page.
 
   The toolbar also has **Tweaks** (live controls for a design's colors, type and spacing, saved as variants or applied to your own design system), a **Shape** picker with preflight **Check** for fluid posters, and **Export** and **Share** menus. If the page throws errors, a banner offers to send them to the agent to fix.
-- **Your own design systems** beyond the bundled 152. Invent one from a brief (`create_open_design_design_system`, optionally seeded from a reference URL), or import an existing one from a file, pasted content, or a GitHub repo with **Open Design: Import Design System**. Import doesn't use a model, and the original source is always kept.
+- **Your own design systems** beyond the bundled 152. Invent one from a brief (`create_open_design_design_system`, optionally seeded from a reference URL), or import an existing one from a file, pasted content, or a GitHub repo with **Feima Design: Import Design System**. Import doesn't use a model, and the original source is always kept.
 - **From prototype to production.** When you're happy with an artifact, `port_open_design_artifact_to_app` (or the "Promote to code" button in the preview toolbar) ports it into your real app as idiomatic production code, modeled on an existing component you point to or one it finds itself. It runs once rather than syncing, and it leaves routing and navigation for you to wire up. To get reusable components instead, `prepare_open_design_component_library` ("A component set" under the same button) builds a themed MUI (Material 3) or shadcn/ui set with a gallery from one or more designs, after you approve the component list.
 - **Social posts, ready to upload.** `/open-design-social-post` asks where you're posting (X, Instagram, LinkedIn, Xiaohongshu, Stories/Reels, a YouTube thumbnail or video), picks the right size and skill, and exports PNG/JPEG files into the artifact's `exports/` folder with `export_open_design_artifact` (`#od-export`). Carousels come out as one image per card, and files over the platform's size limit are re-encoded as JPEG. YouTube videos render to MP4 with the HyperFrames CLI.
 - **Posters, print and campaigns.** `/open-design-poster` makes one fluid design that reflows to any size, from A0 to an Instagram story, and exports print-ready PDFs with bleed, real QR codes, and one copy per spreadsheet row (name cards, certificates). `/open-design-campaign` takes one master design to every channel size and language. Preflight checks catch clipped text, low contrast and low-resolution photos before you export. [Posters](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/posters.md), [campaigns](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/campaigns.md).
@@ -89,7 +89,7 @@ Six of the ~280 bundled skills and templates, rendered exactly as-is:
 
 ## Install
 
-Search "Open Design Agent Kit" in the Extensions view, or install from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit). That's the whole setup.
+Search "Feima Design" in the Extensions view, or install from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit). That's the whole setup.
 
 ## Quick start
 
@@ -102,17 +102,17 @@ Copilot calls `list_open_design_skills` and `list_open_design_design_systems` on
 - `/od-deck-guizang-ppt A 10-slide pitch deck for...` runs one of the 27 curated one-click commands
 - `/open-design-social-post An X post announcing our v2 launch` designs the post and exports the PNG
 - "Use the Starbucks design system, then build me a landing page" sets it active and generates against it
-- Click a card in **Open Design: Open Gallery Grid** to remix a real example instead of starting blank
+- Click a card in **Feima Design: Open Gallery Grid** to remix a real example instead of starting blank
 - `/open-design-explore Three directions for our pricing page` sketches options side by side before building one
-- "Turn this Figma frame into code: <link>" rebuilds a frame (through your Figma connection, or after **Open Design: Set Figma Access Token**)
+- "Turn this Figma frame into code: <link>" rebuilds a frame (through your Figma connection, or after **Feima Design: Set Figma Access Token**)
 - `#od-artifact` has Copilot look at what's already registered in the workspace
 
 ## Learn more
 
-- **First steps:** [Get started in VS Code](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/vscode.md), or open **Welcome → Walkthroughs → Get started with Open Design**.
+- **First steps:** [Get started in VS Code](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/vscode.md), or open **Welcome → Walkthroughs → Get started with Feima Design**.
 - **Guides:** [explore design directions](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/explore-directions.md), [posters and print](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/posters.md), [share and publish](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/share-and-publish.md), [connect other services](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/integrations.md), [social media posts](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/social-posts.md), [export images](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/export-images.md), [export decks and PDFs](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/export-decks.md), [preview, comment and edit](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/preview-comments-edit.md), [Figma](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/figma.md), and more.
 - **Reference:** [settings](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/settings-and-env.md#vs-code-settings), [commands and prompts](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/prompts-and-commands.md#vs-code), [tools](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/tools.md).
-- **Help:** [troubleshooting](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/troubleshooting.md). The **Open Design: Open Docs** command opens [the full documentation](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/README.md).
+- **Help:** [troubleshooting](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/troubleshooting.md). The **Feima Design: Open Docs** command opens [the full documentation](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/README.md).
 
 ## Not using VS Code?
 

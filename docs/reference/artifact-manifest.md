@@ -1,6 +1,6 @@
 # Artifact manifest
 
-An **artifact** is a design written into your workspace: an entry file (usually HTML), any supporting files beside it, and a small JSON **manifest** that marks it as an Open Design artifact. Everything is a plain file you can diff, review and commit. There's no database.
+An **artifact** is a design written into your workspace: an entry file (usually HTML), any supporting files beside it, and a small JSON **manifest** that marks it as a Feima Design artifact. Everything is a plain file you can diff, review and commit. There's no database.
 
 ## Files on disk
 

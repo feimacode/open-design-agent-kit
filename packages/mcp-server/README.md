@@ -54,7 +54,7 @@ That's a plain stdio MCP server. Register it with your agent:
 claude mcp add open-design -- npx -y @feimacode/open-design-agent-kit-mcp
 ```
 
-Or install the [Claude Code plugin](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/claude-code.md) instead: it registers this server automatically and adds the Open Design skills on top.
+Or install the [Claude Code plugin](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/claude-code.md) instead: it registers this server automatically and adds the Feima Design skills on top.
 
 **Other MCP clients**
 

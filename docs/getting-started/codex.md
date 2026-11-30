@@ -1,6 +1,6 @@
 # Codex CLI
 
-Open Design works in Codex through two native pieces: the **MCP server** (the tools) and **skills** in Codex's own `.agents/skills/` format (when and how to use them).
+Feima Design works in Codex through two native pieces: the **MCP server** (the tools) and **skills** in Codex's own `.agents/skills/` format (when and how to use them).
 
 ## Before you start
 

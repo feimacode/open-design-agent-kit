@@ -362,7 +362,7 @@ export function composeComponentLibraryInstructions(input: ComposeComponentLibra
 
   parts.push(
     `# Build a ${LIBRARY_LABEL[library]} component set from ${artifacts.length === 1 ? 'this design' : `these ${artifacts.length} designs`}\n\n` +
-      `You are turning reviewed Open Design artifacts into a reusable component set in this workspace's ${native ? 'Expo / React Native' : 'React'} app${app.appDir ? ` (\`${app.appDir}\`)` : ''}. ` +
+      `You are turning reviewed Feima Design artifacts into a reusable component set in this workspace's ${native ? 'Expo / React Native' : 'React'} app${app.appDir ? ` (\`${app.appDir}\`)` : ''}. ` +
       `Work through the stages in order. Stage 1 ends with a question to the user; do not write any app code before they agree. ` +
       `This tool wrote nothing; you write every file with your own tools.`,
   );

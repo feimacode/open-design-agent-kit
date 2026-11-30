@@ -331,7 +331,7 @@ export function rewriteRootValues(source: string, values: Record<string, string>
 /** A chat request asking the agent to carry tweaked values through a design (design: "Send to chat"). */
 export function formatTweaksForChat(entryPath: string, values: Record<string, string>): string {
   const lines = Object.entries(values).map(([name, value]) => `- \`${name}\`: \`${value}\``);
-  return `In the Open Design artifact at "${entryPath}", I tried these values in the preview's Tweaks panel:\n\n${lines.join('\n')}\n\nApply them, and carry the change through anywhere the design hard-codes the old values instead of using these variables.`;
+  return `In the Feima Design artifact at "${entryPath}", I tried these values in the preview's Tweaks panel:\n\n${lines.join('\n')}\n\nApply them, and carry the change through anywhere the design hard-codes the old values instead of using these variables.`;
 }
 
 /** A sibling path for a variant: `dir/name.html` + "Warm sand" → `dir/name-warm-sand.html`. */

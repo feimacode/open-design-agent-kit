@@ -76,11 +76,11 @@ describe('install chatgpt (add-chatgpt-desktop-plugin)', () => {
     assert.strictEqual(await fs.readFile(paths.marketplace, 'utf8'), '{ not json');
   });
 
-  it('refuses a zip that is not the Open Design plugin, keeping what was installed', async () => {
+  it('refuses a zip that is not the Feima Design plugin, keeping what was installed', async () => {
     const paths = chatGptPaths(await tempHome());
     await installChatGptPlugin(pluginZip('0.4.0'), paths);
     const wrong = zipSync({ 'plugin.json': strToU8(JSON.stringify({ name: 'other', version: '1.0.0' })) });
-    await assert.rejects(installChatGptPlugin(wrong, paths), /not the Open Design ChatGPT plugin/);
+    await assert.rejects(installChatGptPlugin(wrong, paths), /not the Feima Design ChatGPT plugin/);
     assert.strictEqual(JSON.parse(await fs.readFile(path.join(paths.pluginDir, 'plugin.json'), 'utf8')).version, '0.4.0');
   });
 

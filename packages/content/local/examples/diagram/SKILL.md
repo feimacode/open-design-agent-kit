@@ -7,4 +7,4 @@ od:
   category: diagram
 ---
 
-A rendered example of the `diagram` skill: the Open Design Agent Kit's own packages, read from each `package.json` and the build scripts.
+A rendered example of the `diagram` skill: Feima Design's own packages, read from each `package.json` and the build scripts.

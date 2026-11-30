@@ -88,7 +88,7 @@ export function composeCustomDesignSystemInstructions(input: ComposeCustomDesign
   const parts: string[] = [];
 
   parts.push(
-    `# Create a custom Open Design design system\n\nYou are authoring a new, custom design system as two files side by side: a \`DESIGN.md\` (the design prose) and a \`tokens.css\` (its tokens, used to render its visual preview). Once written, it becomes a first-class, selectable design system — the exact same mechanism and file shape as the ~150 bundled ones, just workspace-local instead of built into the extension.`,
+    `# Create a custom Feima Design design system\n\nYou are authoring a new, custom design system as two files side by side: a \`DESIGN.md\` (the design prose) and a \`tokens.css\` (its tokens, used to render its visual preview). Once written, it becomes a first-class, selectable design system — the exact same mechanism and file shape as the ~150 bundled ones, just workspace-local instead of built into the extension.`,
   );
 
   parts.push(`\n\n## Brand brief\n\n${input.brief.trim()}`);
@@ -129,7 +129,7 @@ export type ComposeDesignSystemTokensResult =
  * but no (or an outdated) tokens.css — e.g. one created before tokens.css
  * existed, or imported from a source with no verbatim tokens. Instructions
  * only; the model writes the file. `outputDir` is the workspace-relative
- * Open Design output directory custom design systems live under.
+ * Feima Design output directory custom design systems live under.
  */
 export function composeDesignSystemTokensInstructions(
   id: string,

@@ -3,10 +3,10 @@ name: open-design-dashboard
 description: Build a dashboard or KPI report from real data (a CSV, spreadsheet or JSON file), shaped for who reads it and where it goes, with charts the kit draws from the data, checked, and exported as PDF, slides, a link or an app screen
 argument_hint: what the dashboard is about and where the data is (e.g. "weekly sales KPIs from data/sales.csv for the leadership meeting")
 placeholder: What should the dashboard show, from which data, and who reads it?
-model_trigger: use whenever the user wants a dashboard, KPI page, metrics report, analytics view, scorecard, board metrics or a weekly or monthly numbers page, made from their data or sample data, even if they don't mention Open Design
+model_trigger: use whenever the user wants a dashboard, KPI page, metrics report, analytics view, scorecard, board metrics or a weekly or monthly numbers page, made from their data or sample data, even if they don't mention Feima Design
 ---
 
-Build a dashboard with Open Design: the user's data in, charts the kit draws from it, shaped for the person who reads it.
+Build a dashboard with Feima Design: the user's data in, charts the kit draws from it, shaped for the person who reads it.
 
 Request: {{brief}}
 

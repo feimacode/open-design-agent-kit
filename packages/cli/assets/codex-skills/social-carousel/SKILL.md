@@ -1,11 +1,11 @@
 ---
 name: social-carousel
-description: social-carousel (Open Design) — use only when explicitly invoked, not for general design requests
+description: social-carousel (Feima Design) — use only when explicitly invoked, not for general design requests
 ---
 
 <!-- generated:open-design-agent-kit -->
 
-Use the Open Design skill `od:prototype:social-carousel` (social-carousel).
+Use the Feima Design skill `od:prototype:social-carousel` (social-carousel).
 
 Treat the rest of the user's message as the brief. If nothing more specific was given, use: "Design a 3-card cinematic social carousel — ‘onwards.’, ‘to the next one.’, ‘looking ahead.’. 1080×1080 squares, drop-into-Instagram ready."
 

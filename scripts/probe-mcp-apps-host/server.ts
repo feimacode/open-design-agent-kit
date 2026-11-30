@@ -29,7 +29,7 @@ const server = new Server({ name: 'od-mcp-apps-probe', version: '0.1.0' }, { cap
 const TOOLS = [
   {
     name: 'probe_show_view',
-    description: 'Shows the Open Design MCP Apps probe view. Call it once when the user asks to run the probe.',
+    description: 'Shows the Feima Design MCP Apps probe view. Call it once when the user asks to run the probe.',
     inputSchema: { type: 'object', properties: {} },
     annotations: { readOnlyHint: true, openWorldHint: false },
     _meta: { ui: { resourceUri: URI }, 'ui/resourceUri': URI, 'openai/outputTemplate': URI, 'openai/toolInvocation/invoking': 'Starting the probe…', 'openai/toolInvocation/invoked': 'Probe view ready' },
@@ -59,7 +59,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
   return { tools: TOOLS };
 });
 
-server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [{ uri: URI, name: 'Open Design probe', mimeType: MIME }] }));
+server.setRequestHandler(ListResourcesRequestSchema, async () => ({ resources: [{ uri: URI, name: 'Feima Design probe', mimeType: MIME }] }));
 
 server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
   log('resources/read', { uri: request.params.uri });

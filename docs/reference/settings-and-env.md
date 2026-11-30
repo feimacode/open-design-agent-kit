@@ -4,7 +4,7 @@ Nothing needs configuring for a first run. These change the defaults.
 
 ## VS Code settings
 
-Set them in VS Code's Settings (search "Open Design") or in `settings.json`.
+Set them in VS Code's Settings (search "Feima Design") or in `settings.json`.
 
 ### openDesign.outputDirectory
 
@@ -12,15 +12,15 @@ Default: `.open-design`. The workspace-relative folder new artifacts are suggest
 
 ### openDesign.activeDesignSystemId
 
-Default: empty (none). The workspace's active design system, applied by `prepare_open_design_brief` whenever no `designSystemId` is given. Usually set for you by **Open Design: Browse Design Systems**, the status bar item, [`set_active_design_system`](tools.md#set_active_design_system), or by generating with an explicit design system. See [Design systems](../guides/design-systems.md).
+Default: empty (none). The workspace's active design system, applied by `prepare_open_design_brief` whenever no `designSystemId` is given. Usually set for you by **Feima Design: Browse Design Systems**, the status bar item, [`set_active_design_system`](tools.md#set_active_design_system), or by generating with an explicit design system. See [Design systems](../guides/design-systems.md).
 
 ### openDesign.communityContentEnabled
 
-Default: `true`. Show community-contributed designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) next to the built-in gallery. This content isn't reviewed by the extension's authors. It's fetched once on first activation, then again whenever you run **Open Design: Sync Community Designs**. See [Community designs](../guides/community-designs.md).
+Default: `true`. Show community-contributed designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) next to the built-in gallery. This content isn't reviewed by the extension's authors. It's fetched once on first activation, then again whenever you run **Feima Design: Sync Community Designs**. See [Community designs](../guides/community-designs.md).
 
 ### openDesign.communityContentRef
 
-Default: `v0.1.0`. The awesome-open-design tag to fetch. Change it, then run **Open Design: Sync Community Designs**.
+Default: `v0.1.0`. The awesome-open-design tag to fetch. Change it, then run **Feima Design: Sync Community Designs**.
 
 ### openDesign.export.browserPath
 
@@ -36,7 +36,7 @@ Default: `false`. Experimental. In the preview's View mode, load the design from
 
 ### openDesign.share.badge
 
-Default: `true`. Adds a small, closeable "Made with Open Design · Remix this" badge to pages you publish ([`publish_open_design_artifact`](tools.md#publish_open_design_artifact), export format `site`). It loads nothing from the internet and doesn't track viewers. Turn it off to never add it; one publish can still leave it out with `badge: false`. Standalone HTML files never get it unless asked. See [the badge](../guides/share-and-publish.md#the-made-with-open-design-badge).
+Default: `true`. Adds a small, closeable "Made with Feima Design · Remix this" badge to pages you publish ([`publish_open_design_artifact`](tools.md#publish_open_design_artifact), export format `site`). It loads nothing from the internet and doesn't track viewers. Turn it off to never add it; one publish can still leave it out with `badge: false`. Standalone HTML files never get it unless asked. See [the badge](../guides/share-and-publish.md#the-made-with-feima-design-badge).
 
 ## Environment variables
 
@@ -60,7 +60,7 @@ MCP server. Default: the first workspace folder the client reports through MCP r
 
 ### OPEN_DESIGN_DEFAULT_WORKSPACE
 
-MCP server. A folder to use when nothing else names one: below a folder the agent sets, `OPEN_DESIGN_WORKSPACE_ROOT` and MCP roots, and in place of the working directory. It must exist. Unlike `OPEN_DESIGN_WORKSPACE_ROOT`, it doesn't switch off the home-folder check: tools wait until the agent calls [`set_open_design_workspace`](tools.md#set_open_design_workspace), so a chat with a different connected folder never writes into it by accident. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Default design folder** setting, and chats with no folder keep their designs under it (see [`OPEN_DESIGN_MANAGED_ROOT`](#open_design_managed_root)). A value that isn't an absolute path to an existing folder is ignored; the server says why in its startup line on stderr (in Claude Desktop, `mcp-server-Open Design.log`) and in the tools' folder message.
+MCP server. A folder to use when nothing else names one: below a folder the agent sets, `OPEN_DESIGN_WORKSPACE_ROOT` and MCP roots, and in place of the working directory. It must exist. Unlike `OPEN_DESIGN_WORKSPACE_ROOT`, it doesn't switch off the home-folder check: tools wait until the agent calls [`set_open_design_workspace`](tools.md#set_open_design_workspace), so a chat with a different connected folder never writes into it by accident. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Default design folder** setting, and chats with no folder keep their designs under it (see [`OPEN_DESIGN_MANAGED_ROOT`](#open_design_managed_root)). A value that isn't an absolute path to an existing folder is ignored; the server says why in its startup line on stderr (in Claude Desktop, `mcp-server-Feima Design.log`) and in the tools' folder message.
 
 ### OPEN_DESIGN_MANAGED_ROOT
 
@@ -74,7 +74,7 @@ In Claude Desktop, when this is unset, designs go in a visible folder instead: `
 
 ### OPEN_DESIGN_FIGMA_TOKEN
 
-MCP server. A Figma personal access token (Figma → Settings → Personal access tokens), needed by [`pull_open_design_figma_frame`](tools.md#pull_open_design_figma_frame) when Figma isn't connected. When it's unset, the server reads the token from the file `~/.config/open-design/figma-token` (under `$XDG_CONFIG_HOME` when that's set), so a token saved there works in the Claude Code plugin and Claude Desktop without editing any config. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Figma access token** setting; an empty setting falls back to the file. In VS Code, use **Open Design: Set Figma Access Token** instead; it stores the token encrypted.
+MCP server. A Figma personal access token (Figma → Settings → Personal access tokens), needed by [`pull_open_design_figma_frame`](tools.md#pull_open_design_figma_frame) when Figma isn't connected. When it's unset, the server reads the token from the file `~/.config/open-design/figma-token` (under `$XDG_CONFIG_HOME` when that's set), so a token saved there works in the Claude Code plugin and Claude Desktop without editing any config. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Figma access token** setting; an empty setting falls back to the file. In VS Code, use **Feima Design: Set Figma Access Token** instead; it stores the token encrypted.
 
 ### OPEN_DESIGN_SHARE_BADGE
 
@@ -113,7 +113,7 @@ MCP server. Set to `claude-desktop-extension` by the desktop extension's manifes
 
 ### OPEN_DESIGN_LAUNCHER
 
-MCP server. Set to `claude-plugin` by the Claude plugin's launcher. While a desktop extension holds its lock, a server started this way lists no tools to clients other than Claude Code, so Claude Desktop shows one set of Open Design tools. Set to `chatgpt-plugin` by the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md)'s `mcp.json`: the server then follows the folder rules of a chat with no folder. You don't set it yourself.
+MCP server. Set to `claude-plugin` by the Claude plugin's launcher. While a desktop extension holds its lock, a server started this way lists no tools to clients other than Claude Code, so Claude Desktop shows one set of Feima Design tools. Set to `chatgpt-plugin` by the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md)'s `mcp.json`: the server then follows the folder rules of a chat with no folder. You don't set it yourself.
 
 ### OPEN_DESIGN_PREVIEW
 

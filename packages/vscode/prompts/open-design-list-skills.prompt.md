@@ -1,5 +1,5 @@
 ---
-description: Browse Open Design's bundled design skills
+description: Browse Feima Design's bundled design skills
 mode: agent
 ---
 

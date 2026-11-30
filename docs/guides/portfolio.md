@@ -1,6 +1,6 @@
 # Portfolios
 
-Designers don't keep one portfolio. They keep one body of work and cut it again for each situation: a job application, the portfolio interview, a post asking peers for a review, a client pitch, a marketplace profile, a school application or a promotion packet. Open Design keeps that body of work in a **work library**, so the facts (role, team, dates, decisions, results) and the images are entered once and every portfolio output reads them.
+Designers don't keep one portfolio. They keep one body of work and cut it again for each situation: a job application, the portfolio interview, a post asking peers for a review, a client pitch, a marketplace profile, a school application or a promotion packet. Feima Design keeps that body of work in a **work library**, so the facts (role, team, dates, decisions, results) and the images are entered once and every portfolio output reads them.
 
 Ask for it in plain words, for example:
 

@@ -1,4 +1,4 @@
-# Hosted Open Design gateway
+# Hosted Feima Design gateway
 
 The container behind the Claude connector directory listing and the ChatGPT plugin directory listing (openspec `add-mcp-gateway`, `deploy-hosted-gateway`). Every other install keeps the local stdio server. The full reference is [docs/reference/remote-server.md](../docs/reference/remote-server.md).
 

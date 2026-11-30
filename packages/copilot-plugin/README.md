@@ -1,8 +1,8 @@
-# Open Design for GitHub Copilot
+# Feima Design for GitHub Copilot
 
 Make posters, flyers, social posts, slide decks, landing pages and app prototypes from the chat in GitHub Copilot (Copilot CLI and the Copilot app), with ready-made design systems, automatic checks, and PDF, PNG, MP4 or editable PowerPoint exports.
 
-The plugin bundles 45 skills (a router skill, task skills such as `open-design-poster`, `open-design-deck-from-source`, `open-design-design-system-from-url` and `open-design-site-audit`, and remixable examples), a read-only `design-critic` agent, and the local Open Design MCP server. Copilot's own model writes the design files with its own file tools; the server supplies recipes, design-system tokens and craft rules, then renders, checks and exports what was built.
+The plugin bundles 45 skills (a router skill, task skills such as `open-design-poster`, `open-design-deck-from-source`, `open-design-design-system-from-url` and `open-design-site-audit`, and remixable examples), a read-only `design-critic` agent, and the local Feima Design MCP server. Copilot's own model writes the design files with its own file tools; the server supplies recipes, design-system tokens and craft rules, then renders, checks and exports what was built.
 
 ## Install
 

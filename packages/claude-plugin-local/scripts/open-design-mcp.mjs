@@ -21,7 +21,7 @@ function command() {
 
 const { cmd, args } = command();
 // OPEN_DESIGN_LAUNCHER tells the server it runs for the plugin, so in Claude
-// Desktop it can hand its tools to the Open Design desktop extension when that
+// Desktop it can hand its tools to the Feima Design desktop extension when that
 // is running too (openspec add-desktop-extension-bundle).
 const env = { ...process.env, OPEN_DESIGN_LAUNCHER: 'claude-plugin' };
 // Windows can only start npx.cmd through a shell. Node itself starts without

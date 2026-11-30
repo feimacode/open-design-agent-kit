@@ -153,7 +153,7 @@ export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths)
   try {
     await unpackZip(zip, staging);
     const manifest = JSON.parse(await fs.readFile(path.join(staging, 'plugin.json'), 'utf8')) as { name?: string; version?: string };
-    if (manifest.name !== PLUGIN_NAME || !manifest.version) throw new Error('This zip is not the Open Design ChatGPT plugin (plugin.json name is not open-design).');
+    if (manifest.name !== PLUGIN_NAME || !manifest.version) throw new Error('This zip is not the Feima Design ChatGPT plugin (plugin.json name is not open-design).');
     version = manifest.version;
   } catch (err) {
     await fs.rm(staging, { recursive: true, force: true });

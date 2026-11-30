@@ -1,10 +1,10 @@
 ---
 name: "od-prototype-poster-hero"
-description: Marketing Poster (Open Design)
+description: Marketing Poster (Feima Design)
 mode: agent
 ---
 
-Use the Open Design skill `od:prototype:poster-hero` (Marketing Poster).
+Use the Feima Design skill `od:prototype:poster-hero` (Marketing Poster).
 
 Brief: ${input:brief:Use the Marketing Poster template to turn my content into a vertical poster or Moments-style share image with strong visual impact. Preserve the template's visual signature, use real content and data, and avoid lorem ipsum or placeholder images.}
 

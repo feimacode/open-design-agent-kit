@@ -22,10 +22,10 @@ export async function runInstallChatGpt(app: string, options: { from?: string },
     const result = await installChatGptPlugin(zip, paths);
     const what =
       result.outcome === 'unchanged'
-        ? `Open Design ${result.version} was already installed; nothing changed in`
+        ? `Feima Design ${result.version} was already installed; nothing changed in`
         : result.outcome === 'upgraded'
-          ? `Upgraded Open Design ${result.previousVersion} to ${result.version} in`
-          : `Installed Open Design ${result.version} in`;
+          ? `Upgraded Feima Design ${result.previousVersion} to ${result.version} in`
+          : `Installed Feima Design ${result.version} in`;
     console.log(`${what} ${paths.pluginDir}`);
     if (result.marketplace === 'malformed') {
       console.log(malformedMarketplaceHelp(paths));
@@ -33,7 +33,7 @@ export async function runInstallChatGpt(app: string, options: { from?: string },
       console.log(`${result.marketplace === 'unchanged' ? 'Kept' : result.marketplace === 'created' ? 'Created' : 'Updated'} ${paths.marketplace}`);
     }
     console.log(
-      '\nNext: quit and reopen the ChatGPT desktop app, open Plugins, and turn on Open Design under Personal. Then, in Work or Codex, ask for a design ("make a poster for our Saturday jazz night"). Designs are saved in Documents/Open Design. Node.js 18 or later must be installed.',
+      '\nNext: quit and reopen the ChatGPT desktop app, open Plugins, and turn on Feima Design under Personal. Then, in Work or Codex, ask for a design ("make a poster for our Saturday jazz night"). Designs are saved in Documents/Open Design. Node.js 18 or later must be installed.',
     );
     return 0;
   } catch (err) {

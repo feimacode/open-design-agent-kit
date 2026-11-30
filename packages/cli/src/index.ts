@@ -65,12 +65,12 @@ async function runInit(targetPathArg: string, toolsFlag: string | undefined): Pr
 const program = new Command();
 program
   .name('open-design-agent-kit')
-  .description("Set up Open Design's Claude Code and/or Codex integration in your project, and export or render Open Design artifacts")
+  .description("Set up Feima Design's Claude Code and/or Codex integration in your project, and export or render Feima Design artifacts")
   .addHelpText('after', cliHelpEpilogue());
 
 program
   .command('init [path]')
-  .description('Write Open Design skill files and MCP registration into the given project (default: current directory)')
+  .description('Write Feima Design skill files and MCP registration into the given project (default: current directory)')
   .option('--tools <list>', `Comma-separated tool ids (${ALL_TOOL_IDS.join(', ')}) or "all"; omit to be prompted interactively`)
   .action(async (targetPath: string = '.', options: { tools?: string }) => {
     try {
@@ -84,7 +84,7 @@ program
 
 program
   .command('install <app>')
-  .description('Install Open Design into a desktop app outside any project. Only "chatgpt" for now: unpacks the ChatGPT desktop plugin into ~/.codex/plugins/open-design and lists it in ~/.agents/plugins/marketplace.json (writes in your home folder)')
+  .description('Install Feima Design into a desktop app outside any project. Only "chatgpt" for now: unpacks the ChatGPT desktop plugin into ~/.codex/plugins/open-design and lists it in ~/.agents/plugins/marketplace.json (writes in your home folder)')
   .option('--from <file.zip>', 'Use this plugin zip instead of downloading the release that matches this CLI')
   .action(async (app: string, options: { from?: string }) => {
     process.exitCode = await runInstallChatGpt(app, options);
@@ -99,7 +99,7 @@ program
 
 program
   .command('export <entryPath>')
-  .description('Export a registered Open Design artifact to PNG/JPEG image(s), a deck to PPTX/PDF, a page to PDF (these need an installed Chrome, Edge, or Chromium), or package it as a self-contained HTML file or a deploy-ready site folder (no browser needed), under its exports/ folder')
+  .description('Export a registered Feima Design artifact to PNG/JPEG image(s), a deck to PPTX/PDF, a page to PDF (these need an installed Chrome, Edge, or Chromium), or package it as a self-contained HTML file or a deploy-ready site folder (no browser needed), under its exports/ folder')
   .option('--width <px>', 'Viewport width (give with --height); default: the source skill\'s size')
   .option('--height <px>', 'Viewport height (give with --width)')
   .option('--scale <n>', 'Device scale factor, 1-3 (default 2 for deck pdf/pptx, else 1)')
@@ -137,7 +137,7 @@ program
   .option('--campaign-sheet', 'Fluid designs: also write campaign-sheet.png, every shape plus the other pieces in the collection')
   .option('--shape-sheet', 'Fluid designs: also write <name>-shapes.png showing the design at every shape (all formats unless --presets)')
   .option('--split', 'PDF data exports: one PDF per row instead of one multi-page PDF')
-  .option('--badge', 'standalone/site: add the "Made with Open Design" footer badge (default: on for site, off for standalone)')
+  .option('--badge', 'standalone/site: add the "Made with Feima Design" footer badge (default: on for site, off for standalone)')
   .option('--no-badge', 'standalone/site: leave the footer badge out')
   .option('--browser <path>', 'Browser executable (default: OPEN_DESIGN_BROWSER_PATH, then auto-detect)')
   .option('--workspace <dir>', 'Workspace root (default: nearest ancestor containing .open-design/)')
@@ -167,7 +167,7 @@ program
 
 program
   .command('check <entryPath>')
-  .description('Render a registered Open Design artifact (needs an installed Chrome, Edge, or Chromium) and print its preflight findings: pages at desktop and mobile widths, card designs at their format size, decks slide by slide. Saves the run under .open-design/.checks/ (for the preview\'s Checks panel); writes screenshots elsewhere only with --screenshots')
+  .description('Render a registered Feima Design artifact (needs an installed Chrome, Edge, or Chromium) and print its preflight findings: pages at desktop and mobile widths, card designs at their format size, decks slide by slide. Saves the run under .open-design/.checks/ (for the preview\'s Checks panel); writes screenshots elsewhere only with --screenshots')
   .option('--viewport <name:WxH>', 'Pages: a viewport to check instead of desktop 1440x900 and mobile 390x844; repeat for several', (value: string, previous: string[] = []) => [...previous, value])
   .option('--slides <list>', 'Decks: comma-separated 1-based slide numbers to check, e.g. 1,3')
   .option('--max-images <n>', 'Screenshots to write with --screenshots, 0-6 (default 3)')
@@ -192,7 +192,7 @@ program
 
 program
   .command('preview [entryPath]')
-  .description('Show a registered Open Design artifact in a live browser preview (reloads on change; click to comment), or the list of designs without an entry. Runs until Ctrl-C')
+  .description('Show a registered Feima Design artifact in a live browser preview (reloads on change; click to comment), or the list of designs without an entry. Runs until Ctrl-C')
   .option('--no-open', 'Print the URL without opening a browser')
   .option('--port <n>', 'Port for the preview (default: a free one)')
   .option('--browser <path>', 'Browser executable (default: OPEN_DESIGN_BROWSER_PATH, then auto-detect)')

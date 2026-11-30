@@ -4,7 +4,7 @@ Design the screens people use to get something done in your app: a settings page
 
 ## Before you start
 
-- An agent with Open Design set up ([Getting started](../getting-started/README.md)).
+- An agent with Feima Design set up ([Getting started](../getting-started/README.md)).
 - If you have an app already, scan it first so the screens use its tokens and components: see [Design from your app](design-from-your-app.md).
 
 ## Steps

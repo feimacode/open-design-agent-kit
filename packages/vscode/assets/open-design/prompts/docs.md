@@ -6,7 +6,7 @@ placeholder: Which Markdown files should become pages, and in what style?
 model_trigger: use whenever the user wants several Markdown files (a docs folder, ADRs, RFCs, runbooks, meeting notes) turned into HTML pages, or wants HTML versions of existing docs refreshed after edits
 ---
 
-Turn existing Markdown documents into designed HTML pages with Open Design, one page per file.
+Turn existing Markdown documents into designed HTML pages with Feima Design, one page per file.
 
 Request: {{brief}}
 

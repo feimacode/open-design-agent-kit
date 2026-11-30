@@ -4,7 +4,7 @@ Turn a registered artifact into PNG or JPEG files, sized correctly and within a 
 
 ## Before you start
 
-- **A registered artifact.** Designs made or remixed through Open Design already are.
+- **A registered artifact.** Designs made or remixed through Feima Design already are.
 - **An installed Chrome, Edge or Chromium.** Export renders the page in a real headless browser, found automatically and never downloaded; see [the search order](../reference/settings-and-env.md#open_design_browser_path). On a machine without one, install Google Chrome, set `OPEN_DESIGN_BROWSER_PATH`, or run once:
 
   ```bash

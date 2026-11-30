@@ -4,7 +4,7 @@ Not sure what it should look like yet? Ask for **directions**. The agent sketche
 
 ## Before you start
 
-Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [Claude Code](../getting-started/claude-code.md) or [Codex](../getting-started/codex.md). A Chrome, Edge or Chromium install is needed only for the contact-sheet image.
+Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [Claude Code](../getting-started/claude-code.md) or [Codex](../getting-started/codex.md). A Chrome, Edge or Chromium install is needed only for the contact-sheet image.
 
 ## Steps
 
@@ -38,7 +38,7 @@ Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [C
 
 From there the result is an ordinary artifact: [export it](export-images.md), [comment on it](preview-comments-edit.md), or [promote it to app code](promote-to-app-code.md).
 
-> **In VS Code:** each exploration appears in the **Collections** view (Open Design activity-bar icon), listing its directions, which one you chose, and any built-out version. Each direction opens in the [preview](preview-comments-edit.md), whose ◀ ▶ buttons step through the directions ("Direction 2 of 3"). **Open comparison in browser** in the same view opens the side-by-side page in your own browser; VS Code's Simple Browser blocks local files.
+> **In VS Code:** each exploration appears in the **Collections** view (Feima Design activity-bar icon), listing its directions, which one you chose, and any built-out version. Each direction opens in the [preview](preview-comments-edit.md), whose ◀ ▶ buttons step through the directions ("Direction 2 of 3"). **Open comparison in browser** in the same view opens the side-by-side page in your own browser; VS Code's Simple Browser blocks local files.
 
 > **In Claude Code / Codex:** `/open-design-explore` (`/open-design:open-design-explore` with the plugin) runs the flow explicitly; the `open-design` skill also picks it up from a request for options. Open the comparison page the agent names in any browser; it works straight from the file system.
 
@@ -59,6 +59,6 @@ The comparison page and the plan are generated files, not artifacts: they don't 
 
 ## Troubleshooting
 
-- **No contact sheet:** no browser was found. The comparison page still works; see [troubleshooting](../troubleshooting.md) to point Open Design at a browser.
+- **No contact sheet:** no browser was found. The comparison page still works; see [troubleshooting](../troubleshooting.md) to point Feima Design at a browser.
 - **A card says "Not generated yet":** that direction wasn't written and registered. Ask the agent to finish it.
 - **Previews are blank in the comparison page:** some locked-down browsers block local pages inside frames. Use each card's "Open full size" link, or the contact sheet.

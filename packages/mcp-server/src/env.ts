@@ -235,7 +235,7 @@ export function getAssetsRoot(): string {
 
 /**
  * OPEN_DESIGN_SHARE_BADGE (1/true, 0/false) overrides the default for the
- * "Made with Open Design" footer badge on standalone/site exports and
+ * "Made with Feima Design" footer badge on standalone/site exports and
  * publish bundles. Read by core's resolveBadge() from this same process env,
  * so this server passes nothing; listed here so every env var this server
  * honours is in one place.

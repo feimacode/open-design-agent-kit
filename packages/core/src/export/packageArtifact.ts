@@ -333,7 +333,7 @@ export function formatPackageResult(result: PackageExportResult): string {
               ]
             : []),
         ];
-  lines.push(result.badge ? 'Footer badge: included ("Made with Open Design"; pass badge: false to leave it out).' : 'Footer badge: not included.');
+  lines.push(result.badge ? 'Footer badge: included ("Made with Feima Design"; pass badge: false to leave it out).' : 'Footer badge: not included.');
   if (result.ogImage) {
     lines.push(
       result.ogImage.tag

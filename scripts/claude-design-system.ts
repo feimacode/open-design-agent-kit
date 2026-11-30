@@ -1,5 +1,5 @@
 #!/usr/bin/env -S npx tsx
-// One-off sync between Open Design design systems and Claude Design System
+// One-off sync between Feima Design design systems and Claude Design System
 // artifacts (see packages/core/src/generation/claudeDesignSystem.ts).
 //
 //   npx tsx scripts/claude-design-system.ts export <design-system-dir> <out-dir> [--by <name>]
@@ -14,7 +14,7 @@
 //   npx tsx scripts/claude-design-system.ts import <artifact-dir> <design-systems-dir> [--id <slug>]
 //     Reads <artifact-dir>/project/{design-system.json,tokens.json,README.md} (as an
 //     Artifact `read` saves them) and writes <design-systems-dir>/<slug>/{DESIGN.md,tokens.css},
-//     which Open Design lists as `user:<slug>`.
+//     which Feima Design lists as `user:<slug>`.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { ContentIndex } from '../packages/core/src/content/contentIndex';

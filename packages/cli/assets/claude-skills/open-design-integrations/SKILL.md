@@ -1,16 +1,16 @@
 ---
 name: "open-design-integrations"
-description: Show which services Open Design can use directly (Canva, Figma, Notion, Google Drive, Slack, social posting), whether each is connected, and how to set one up — use whenever the user asks which integrations, connectors or services Open Design can use, what's connected, or how to connect Canva, Figma, Notion, Google Drive, Slack or a social posting service
+description: Show which services Feima Design can use directly (Canva, Figma, Notion, Google Drive, Slack, social posting), whether each is connected, and how to set one up — use whenever the user asks which integrations, connectors or services Feima Design can use, what's connected, or how to connect Canva, Figma, Notion, Google Drive, Slack or a social posting service
 argument-hint: optionally, a service to set up (e.g. "set up Notion")
 ---
 
 <!-- generated:curated-entry -->
 
-Show the user Open Design's integrations and whether each one is connected here.
+Show the user Feima Design's integrations and whether each one is connected here.
 
 Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conversation (if it isn't clear, ask the user: "Anything you'd like to connect? (or leave empty to just see the list)")
 
-**How to talk to the user.** Many people using Open Design don't write code, so:
+**How to talk to the user.** Many people using Feima Design don't write code, so:
 - Use the user's own words. If they say "artifact", "design tokens" or give a file path, use those terms back; otherwise use the plain words below.
 - Keep the machinery out of replies: no tool names, no ids like `od:prototype:poster-hero`, no internal files (`.artifact.json`, `.comments.json`, `config.json`), and not the words "register", "manifest", "sidecar", "entry" or "surface", unless the user used them first.
 - Explain a print term the first time it comes up, in one short clause, and not again.
@@ -47,7 +47,7 @@ If you can't run those commands, use only 🟢 and ⚪, and say that an integrat
 
 Show one short table per group (Design, Docs & storage, Team, Social posting), in the order the list gives:
 
-| | Integration | What it does in Open Design | Next step |
+| | Integration | What it does in Feima Design | Next step |
 |---|---|---|---|
 
 - The first column is the dot only.

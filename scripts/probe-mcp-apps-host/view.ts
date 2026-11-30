@@ -12,7 +12,7 @@ const say = (text: string) => {
   out.textContent = lines.join('\n');
 };
 
-const app = new App({ name: 'Open Design probe', version: '0.1.0' });
+const app = new App({ name: 'Feima Design probe', version: '0.1.0' });
 const report: Record<string, unknown> = { startedAt: new Date().toISOString(), userAgent: navigator.userAgent };
 const openai = (window as unknown as { openai?: Record<string, unknown> }).openai;
 report.windowOpenai = openai ? Object.keys(openai).sort() : null;
@@ -75,7 +75,7 @@ async function run(): Promise<void> {
   report.payload = await largestPayload();
   report.toolResultNotificationSeen = toolResultSeen;
   try {
-    await app.updateModelContext({ content: [{ type: 'text', text: 'Open Design probe ran.' }] });
+    await app.updateModelContext({ content: [{ type: 'text', text: 'Feima Design probe ran.' }] });
     report.updateModelContext = 'ok';
   } catch (err) {
     report.updateModelContext = err instanceof Error ? err.message : String(err);

@@ -39,7 +39,7 @@ const ENTRY_EXT = /\.(html?|svg)$/i;
 
 export interface PreviewServerOptions {
   workspaceRoot: string;
-  /** The workspace's Open Design output directory. Default ".open-design". */
+  /** The workspace's Feima Design output directory. Default ".open-design". */
   outputDir?: string;
   /** The bundled browser code: the shell script and the in-page bridge. */
   assets: { shellJs: string; bridgeJs: string };
@@ -190,7 +190,7 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
     if (!rel || rel.startsWith('..') || path.isAbsolute(rel)) throw new HttpError(403, 'Outside the workspace.');
     if (!ENTRY_EXT.test(rel)) throw new HttpError(400, 'Not an HTML or SVG entry.');
     const exists = await fs.stat(`${abs}.artifact.json`).then((s) => s.isFile()).catch(() => false);
-    if (!exists) throw new HttpError(404, `${rel.split(path.sep).join('/')} isn't a registered Open Design artifact.`);
+    if (!exists) throw new HttpError(404, `${rel.split(path.sep).join('/')} isn't a registered Feima Design artifact.`);
     return rel.split(path.sep).join('/');
   };
 

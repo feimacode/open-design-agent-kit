@@ -1,10 +1,10 @@
 ---
 name: "od-deck-deck-swiss-international"
-description: Swiss International Deck (Open Design)
+description: Swiss International Deck (Feima Design)
 mode: agent
 ---
 
-Use the Open Design skill `od:deck:deck-swiss-international` (Swiss International Deck).
+Use the Feima Design skill `od:deck:deck-swiss-international` (Swiss International Deck).
 
 Brief: ${input:brief:Use the Swiss International Deck template to turn my content into a 16-column-grid deck with one saturated accent and 22 locked layouts. Preserve the template's visual signature, use real content and data, and avoid lorem ipsum or placeholder images.}
 

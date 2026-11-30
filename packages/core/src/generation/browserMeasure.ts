@@ -343,7 +343,7 @@ export async function extractFromMeasured(input: ExtractFromMeasuredInput): Prom
   await fs.rm(bundleDir, { recursive: true, force: true });
   await fs.mkdir(path.join(bundleDir, 'crops'), { recursive: true });
   const rel = (f: string) => path.posix.join(bundleRel, f);
-  const notes: string[] = [`Measured in the user's browser by the Open Design measurement script (version ${first.parsed.scriptVersion}), not on the server. Hover, active and focus styles come from the site's stylesheet rules (declared), not from forcing the states.`];
+  const notes: string[] = [`Measured in the user's browser by the Feima Design measurement script (version ${first.parsed.scriptVersion}), not on the server. Hover, active and focus styles come from the site's stylesheet rules (declared), not from forcing the states.`];
   const screenshots: string[] = [];
   const pages: PageEvidence[] = [];
   let components: BrandComponents = {};

@@ -244,7 +244,7 @@ export interface ComposePullFigmaInstructionsInput {
 }
 
 /**
- * Instructions to rebuild a Figma frame as an Open Design artifact (openspec
+ * Instructions to rebuild a Figma frame as a Feima Design artifact (openspec
  * connect-figma). Figma's MCP server comes first when the user has it
  * connected; the token-based structural summary is extra ground truth when a
  * token is configured, and the fallback otherwise.
@@ -280,7 +280,7 @@ export function composePullFigmaInstructions(input: ComposePullFigmaInstructions
     );
   } else {
     parts.push(
-      `\n\n## Step 2 — if Figma isn't connected\n\nNo Figma access token is configured either, so there's nothing to read the frame with yet. Offer to connect Figma once, using the setup steps \`list_open_design_integrations\` returned, and only after the user says yes. If they'd rather not, they can use a personal access token instead: ${input.tokenSetupHint ?? 'configure a Figma personal access token for Open Design (Figma → Settings → Personal access tokens)'}, then ask again. Don't guess the design from the link alone.`,
+      `\n\n## Step 2 — if Figma isn't connected\n\nNo Figma access token is configured either, so there's nothing to read the frame with yet. Offer to connect Figma once, using the setup steps \`list_open_design_integrations\` returned, and only after the user says yes. If they'd rather not, they can use a personal access token instead: ${input.tokenSetupHint ?? 'configure a Figma personal access token for Feima Design (Figma → Settings → Personal access tokens)'}, then ask again. Don't guess the design from the link alone.`,
     );
   }
 

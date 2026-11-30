@@ -117,7 +117,7 @@ Each run then:
 
 The scheduler's prompt is one line:
 
-> Run the Open Design job `.open-design/jobs/weekly-kpis.job.md`
+> Run the Feima Design job `.open-design/jobs/weekly-kpis.job.md`
 
 The agent calls [`start_open_design_job_run`](../reference/tools.md#start_open_design_job_run), which returns `skip` (and the run ends there) or a run id with the steps to follow: pull connector data into its snapshots, follow the recipe without asking questions, check the design when a browser is available, export, and republish the preview. [`finish_open_design_job_run`](../reference/tools.md#finish_open_design_job_run) then checks the result without a browser (missing files, empty `data-od-field` elements, leftover `{{`, `TODO` or Lorem ipsum, numbers found in no source, and the artifact size limits), records the run in `.open-design/jobs/<id>.runs.json` (newest first, the last 52 runs), and returns a one-paragraph summary.
 
@@ -127,7 +127,7 @@ A run is recorded `completed` only when those checks find no errors; otherwise i
 
 [Cloud scheduled tasks](https://code.claude.com/docs/en/routines) (claude.ai/code/routines, or `/schedule` in Claude Code) run in Anthropic's cloud from a fresh clone of your repository, whether or not your computer is on. They're the most reliable choice.
 
-1. In the repository, run `npx @feimacode/open-design-agent-kit init --tool claude` and commit `.mcp.json` and `.claude/skills/`. A cloud run gets the Open Design tools only through these files. See [the CLI reference](../reference/cli.md#init).
+1. In the repository, run `npx @feimacode/open-design-agent-kit init --tool claude` and commit `.mcp.json` and `.claude/skills/`. A cloud run gets the Feima Design tools only through these files. See [the CLI reference](../reference/cli.md#init).
 2. Commit the job file, after its supervised first run, so `preview.url` is in it.
 3. Create the scheduled task with the one-line prompt above. Schedule it a few minutes past the hour and mid-period (Tuesday morning rather than Monday 00:00), since cloud runs can start late. Runs are at most hourly.
 
@@ -143,7 +143,7 @@ The exporter looks in `~/.cache/puppeteer` by itself. This hasn't been verified 
 
 ## Claude Desktop local scheduled tasks
 
-[Local scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks) (Code tab, **Routines**, **New**, **Local**) run on your computer, with your local files, the Open Design plugin and your installed Chrome, so captures work out of the box.
+[Local scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks) (Code tab, **Routines**, **New**, **Local**) run on your computer, with your local files, the Feima Design plugin and your installed Chrome, so captures work out of the box.
 
 - They run only while the app is open and the computer is awake. A missed run gets one catch-up run; if that period is already done, the job skips it.
 - After creating the task, click **Run now** once and approve each tool it asks for, choosing to always allow. Later runs then aren't stopped by a permission prompt.
@@ -154,12 +154,12 @@ The exporter looks in `~/.cache/puppeteer` by itself. This hasn't been verified 
 [`/loop`](https://code.claude.com/docs/en/scheduled-tasks) repeats a prompt inside an open Claude Code session, as often as every minute. It's for trying a job out: it runs only while the session is open, has the session's browser (if any), and its recurring tasks expire after 7 days.
 
 ```text
-/loop 1h Run the Open Design job .open-design/jobs/weekly-kpis.job.md
+/loop 1h Run the Feima Design job .open-design/jobs/weekly-kpis.job.md
 ```
 
 ## Cowork scheduled tasks
 
-Not supported yet. [Cowork scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) run in the cloud, where local MCP servers such as the Open Design plugin's aren't available, so the job tools are missing. Use a Claude Code cloud task or a Claude Desktop local task instead.
+Not supported yet. [Cowork scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) run in the cloud, where local MCP servers such as the Feima Design plugin's aren't available, so the job tools are missing. Use a Claude Code cloud task or a Claude Desktop local task instead.
 
 ## GitHub Actions
 

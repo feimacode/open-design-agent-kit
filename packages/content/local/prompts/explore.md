@@ -3,10 +3,10 @@ name: open-design-explore
 description: Explore 2–4 deliberately different design directions for one brief, compare them side by side, then build out the one you pick
 argument_hint: what to design, and optionally how many directions or what should vary (e.g. "pricing page, 3 directions")
 placeholder: What should we explore directions for?
-model_trigger: use whenever the user explicitly asks for several options, directions, alternatives or versions of a design to compare ("show me three directions for…", "a few different takes on…"), even if they don't mention Open Design; not for a single, ordinary design request
+model_trigger: use whenever the user explicitly asks for several options, directions, alternatives or versions of a design to compare ("show me three directions for…", "a few different takes on…"), even if they don't mention Feima Design; not for a single, ordinary design request
 ---
 
-Explore several deliberately different design directions with Open Design, compare them side by side, and take the chosen one forward.
+Explore several deliberately different design directions with Feima Design, compare them side by side, and take the chosen one forward.
 
 Brief: {{brief}}
 

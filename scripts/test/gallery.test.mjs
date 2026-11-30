@@ -21,7 +21,7 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   for (const id of pilot.designSystems) assert.ok(dsHub.includes(`href="${id}/"`), `hub links ${id}`);
 
   const kami = await fs.readFile(path.join(out, 'design-systems', 'kami', 'index.html'), 'utf8');
-  assert.match(kami, /Use the Open Design design system &quot;kami&quot; for my designs\./);
+  assert.match(kami, /Use the Feima Design design system &quot;kami&quot; for my designs\./);
   assert.match(kami, /https:\/\/claude\.ai\/new\?q=/);
   assert.match(kami, /href="claude\/tokens\.json" download/);
   assert.match(kami, /href="kit\/DESIGN\.md" download/);
@@ -40,7 +40,7 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   if (!site.live) assert.equal(exHub.match(/<li class="card/g)?.length, pilot.examples.length);
   const poster = await fs.readFile(path.join(out, 'examples', 'magazine-poster', 'index.html'), 'utf8');
   assert.match(poster, /<h1>Magazine poster<\/h1>/);
-  assert.match(poster, /Remix the Open Design example od:prototype:magazine-poster:example\./);
+  assert.match(poster, /Remix the Feima Design example od:prototype:magazine-poster:example\./);
   await fs.access(path.join(out, 'examples', 'magazine-poster', 'preview.html'));
   await fs.access(path.join(out, '.nojekyll'));
 
@@ -55,10 +55,10 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   assert.equal(kamiEntry.url, `${site.url}design-systems/kami/`);
   assert.equal(kamiEntry.claudeDesignUrl, `${site.url}design-systems/kami/#claude`);
   assert.ok(kamiEntry.files.claudeDesign.includes(`${site.url}design-systems/kami/claude/tokens.json`));
-  assert.equal(kamiEntry.prompts.kit, 'Use the Open Design design system "kami" for my designs.');
+  assert.equal(kamiEntry.prompts.kit, 'Use the Feima Design design system "kami" for my designs.');
   const posterEntry = json.examples.find((e) => e.slug === 'magazine-poster');
   assert.equal(posterEntry.id, 'od:prototype:magazine-poster:example');
-  assert.equal(posterEntry.prompts.remix, 'Remix the Open Design example od:prototype:magazine-poster:example.');
+  assert.equal(posterEntry.prompts.remix, 'Remix the Feima Design example od:prototype:magazine-poster:example.');
   assert.ok(json.hubs.examples.tags.length > 0);
 });
 

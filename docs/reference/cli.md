@@ -12,7 +12,7 @@ Requires Node.js 18 or later. `npx @feimacode/open-design-agent-kit --help` list
 
 ### init
 
-Writes Open Design's skills into a project in each agent's native format, and registers the MCP server.
+Writes Feima Design's skills into a project in each agent's native format, and registers the MCP server.
 
 ```bash
 npx @feimacode/open-design-agent-kit init [path] [--tools <list>]
@@ -41,7 +41,7 @@ Safe to re-run: generated skills are refreshed, stale generated ones are removed
 
 ### install
 
-Installs Open Design into a desktop app, outside any project. The only app so far is `chatgpt`: the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md).
+Installs Feima Design into a desktop app, outside any project. The only app so far is `chatgpt`: the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md).
 
 ```bash
 npx @feimacode/open-design-agent-kit install chatgpt [--from <file.zip>]
@@ -114,7 +114,7 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 | `--base-url <https-url>` | `site`, `email` and `paste`: where the files will be hosted, so image and link URLs become absolute. |
 | `--embed-assets` | `standalone` only: download the remote 3D assets the page declares (HDRIs, textures, models) and embed them, so the file works offline and as a Claude artifact. Above 16 MB the export fails. |
 | `--max-resolution <1k\|2k\|4k>` | With `--embed-assets`: the highest Poly Haven texture and HDRI resolution to fetch. Default `1k`. |
-| `--badge`, `--no-badge` | `standalone`/`site` only: add or leave out the "Made with Open Design" footer badge. Default: on for `site`, off for `standalone`, unless [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) says otherwise. |
+| `--badge`, `--no-badge` | `standalone`/`site` only: add or leave out the "Made with Feima Design" footer badge. Default: on for `site`, off for `standalone`, unless [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) says otherwise. |
 | `--browser <path>` | Browser executable. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
 | `--workspace <dir>` | Workspace root. Default: the nearest folder above the entry file that contains `.open-design/`, else the current directory. |
 

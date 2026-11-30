@@ -1,12 +1,12 @@
 # Directory listings kit
 
-The hosted gateway exists to list Open Design in two directories (openspec `deploy-hosted-gateway`). This page is the material both submissions ask for. Everything else installs the local server; see [Hosted server](../reference/remote-server.md).
+The hosted gateway exists to list Feima Design in two directories (openspec `deploy-hosted-gateway`). This page is the material both submissions ask for. Everything else installs the local server; see [Hosted server](../reference/remote-server.md).
 
 ## Shared facts
 
 | Field | Value |
 |---|---|
-| Name | Open Design |
+| Name | Feima Design |
 | One-liner | Make posters, social posts, slides and landing pages in your chat, with ready-made styles, checks and PDF or image exports. |
 | Server URL | `https://open-design.feimacode.com/mcp` |
 | Documentation | https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/remote-server.md |
@@ -19,7 +19,7 @@ The hosted gateway exists to list Open Design in two directories (openspec `depl
 
 Long description (under 2,000 characters):
 
-> Open Design turns a request like "a poster for our seed swap on Saturday" into a finished design in the chat. It picks a starting layout and one of about 150 ready-made styles (colours, fonts and spacing), builds the design, checks it in a real browser for problems such as text that overflows, low contrast, or print sizes and bleed that are off, and shows it right in the conversation. You can then save it as a PDF, PNG or PowerPoint file, adapt it to other sizes (Instagram, story, A3), or get a read-only link to share.
+> Feima Design turns a request like "a poster for our seed swap on Saturday" into a finished design in the chat. It picks a starting layout and one of about 150 ready-made styles (colours, fonts and spacing), builds the design, checks it in a real browser for problems such as text that overflows, low contrast, or print sizes and bleed that are off, and shows it right in the conversation. You can then save it as a PDF, PNG or PowerPoint file, adapt it to other sizes (Instagram, story, A3), or get a read-only link to share.
 >
 > It covers posters and flyers, social posts and carousels, slide decks, landing pages, menus, cards and more. You don't need an account: projects without one are kept for 7 days.
 

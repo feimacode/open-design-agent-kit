@@ -96,7 +96,7 @@ export function browserMeasureRefusal(url: string | undefined, scriptUrl?: strin
     next: `extract_open_design_design_system with no url and sources: [{ kind: "measured", url: "${url || '<the page>'}", data: <the text the script returned, unchanged>, screenshot: <optional PNG base64 of the viewport at the top> }]`,
   };
   return [
-    'The hosted Open Design server does not fetch websites. Measure the page in your own browser instead, with the Open Design measurement script below. Use it only if you have a browser tool that runs JavaScript in a page (for example Claude in Chrome\'s javascript_tool):',
+    'The hosted Feima Design server does not fetch websites. Measure the page in your own browser instead, with the Feima Design measurement script below. Use it only if you have a browser tool that runs JavaScript in a page (for example Claude in Chrome\'s javascript_tool):',
     `1. Open ${page} at desktop width (about 1280px) and wait for it to load. Don't sign in, accept cookies or click anything.`,
     `2. Run ${scriptUrl ? 'the loader (if the page blocks it, run the script itself)' : 'the script'} as one expression. It hides cookie banners, scrolls the page once in about 2 seconds, and resolves to a JSON text. It only reads styles and adds data-od-* marker attributes; reloading the page removes them.`,
     '3. If your browser tool can return a screenshot as base64 PNG, take one of the viewport at the top of the page.',
@@ -111,7 +111,7 @@ export function browserMeasureRefusal(url: string | undefined, scriptUrl?: strin
 /** Why a remote call with these arguments is refused, or undefined when it's fine. */
 export function remoteArgRefusal(tool: string, args: Record<string, unknown>, options: { measureScriptUrl?: string } = {}): string | undefined {
   if (tool === 'create_open_design_design_system' && typeof args.sourceUrl === 'string' && args.sourceUrl.trim()) {
-    return 'The hosted Open Design server does not fetch websites. Call create_open_design_design_system again without sourceUrl, and describe the brand in brief (colours, fonts, tone) from what the user tells you.';
+    return 'The hosted Feima Design server does not fetch websites. Call create_open_design_design_system again without sourceUrl, and describe the brand in brief (colours, fonts, tone) from what the user tells you.';
   }
   if (tool === 'extract_open_design_design_system') {
     const url = typeof args.url === 'string' ? args.url.trim() : '';
@@ -125,24 +125,24 @@ export function remoteArgRefusal(tool: string, args: Record<string, unknown>, op
       .filter((s) => s !== null && typeof s === 'object' && (s as { kind?: unknown }).kind === 'figma')
       .map((s) => ((s as { figma?: unknown }).figma !== null && typeof (s as { figma?: unknown }).figma === 'object' ? (s as { figma: Record<string, unknown> }).figma : (s as Record<string, unknown>)));
     if (figma.some((f) => f.styles === true)) {
-      return 'The hosted Open Design server does not call Figma\'s REST API with a token, so a figma source cannot use styles: true. Read the frames with the Figma connector instead and pass their get_variable_defs replies in frames, with styles left out or false.';
+      return 'The hosted Feima Design server does not call Figma\'s REST API with a token, so a figma source cannot use styles: true. Read the frames with the Figma connector instead and pass their get_variable_defs replies in frames, with styles left out or false.';
     }
     const logoFiles = figma.some((f) => Array.isArray(f.logos) && (f.logos as unknown[]).some((l) => l !== null && typeof l === 'object' && ((typeof (l as { data?: unknown }).data === 'string' && (l as { data: string }).data.length > 0) || (typeof (l as { path?: unknown }).path === 'string' && (l as { path: string }).path.length > 0))));
     if (logoFiles) {
-      return 'The hosted Open Design server cannot store Figma logo exports: it has no copy of the user\'s files and no Figma token. List each logo as needed instead (logos: [{ role, name }], with no data or path), and ask the person to export and attach them once the design system is saved.';
+      return 'The hosted Feima Design server cannot store Figma logo exports: it has no copy of the user\'s files and no Figma token. List each logo as needed instead (logos: [{ role, name }], with no data or path), and ask the person to export and attach them once the design system is saved.';
     }
   }
   if (tool === 'import_open_design_work') {
     const sources = Array.isArray(args.sources) ? (args.sources as Array<Record<string, unknown> | null>) : [];
     if (sources.some((s) => s?.kind === 'url')) {
-      return 'The hosted Open Design server does not fetch websites, so it can\'t capture a live page. Ask the person for screenshots of the page at desktop and phone sizes and import them as { kind: "data", data, name } sources.';
+      return 'The hosted Feima Design server does not fetch websites, so it can\'t capture a live page. Ask the person for screenshots of the page at desktop and phone sizes and import them as { kind: "data", data, name } sources.';
     }
     if (sources.some((s) => s?.kind === 'figma' && !(typeof s.data === 'string' && s.data))) {
-      return 'The hosted Open Design server does not call Figma with a token. Read the frame with the Figma connector\'s get_screenshot, then pass { kind: "figma", url, data: <the image as base64> }.';
+      return 'The hosted Feima Design server does not call Figma with a token. Read the frame with the Figma connector\'s get_screenshot, then pass { kind: "figma", url, data: <the image as base64> }.';
     }
   }
   if (tool === 'export_open_design_artifact' && args.embedAssets === true) {
-    return 'The hosted Open Design server does not download remote assets (embedAssets). Export again without embedAssets.';
+    return 'The hosted Feima Design server does not download remote assets (embedAssets). Export again without embedAssets.';
   }
   return undefined;
 }
@@ -275,7 +275,7 @@ export interface HostedLinks {
   view?(entryPath: string): Promise<string | undefined>;
 }
 
-const HOSTED_NO_PATHS = 'Files live on the Open Design server, not on the user\'s computer: never show the user a file or folder path. Give them links.';
+const HOSTED_NO_PATHS = 'Files live on the Feima Design server, not on the user\'s computer: never show the user a file or folder path. Give them links.';
 
 /**
  * Hosted results for create_open_design_design_system and

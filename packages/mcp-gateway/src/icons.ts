@@ -1,4 +1,4 @@
-// The Open Design icon, for hosts that show the gateway's icon: MCP serverInfo
+// The Feima Design icon, for hosts that show the gateway's icon: MCP serverInfo
 // icons, and the favicon that connector setup screens and chat avatars fetch
 // from the gateway's own host. Made from packages/claude-plugin/.claude-plugin/icon.png
 // (and packages/vscode/assets/icons/extension-icon.svg); regenerate if that changes.

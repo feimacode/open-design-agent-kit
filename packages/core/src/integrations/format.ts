@@ -33,9 +33,9 @@ function capabilityLines(entry: IntegrationEntry, registry: IntegrationRegistry,
 
 function catalog(registry: IntegrationRegistry, agent: IntegrationAgent): string {
   const lines = [
-    '# Open Design integrations',
+    '# Feima Design integrations',
     '',
-    `Trusted third-party MCP servers Open Design workflows can use, grouped by purpose, with hints for **${agent}**. Call again with \`capability\`, \`integration\` and/or \`platform\` for priority order and setup steps.`,
+    `Trusted third-party MCP servers Feima Design workflows can use, grouped by purpose, with hints for **${agent}**. Call again with \`capability\`, \`integration\` and/or \`platform\` for priority order and setup steps.`,
     '',
     'To show the user a status for each, check your own tools (including deferred ones) against the hints: a match means connected. If you have a shell, `claude mcp list` (Claude Code) or `codex mcp list` (Codex) also shows servers that are configured but not connected.',
   ];
