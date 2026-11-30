@@ -327,6 +327,7 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `yt-thumbnail` | screen | 1280×720 px | 48 px | | | 2 MB |
 | `linkedin-image` | screen | 1200×627 px | 48 px | | | 5 MB |
 | `og-image` | screen | 1200×630 px | 60 px | | | 5 MB |
+| `wechat-cover` | screen | 900×383 px (2.35:1) | 24 px | | | |
 | `x-header` | screen | 1500×500 px | 60 px | | | 5 MB |
 | `linkedin-banner` | screen | 1584×396 px | 60 px | | | 8 MB |
 | `facebook-event-cover` | screen | 1920×1005 px | 80 px | | | 8 MB |

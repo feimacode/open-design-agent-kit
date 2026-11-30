@@ -21,6 +21,10 @@ The agent calls [`export_open_design_artifact`](../reference/tools.md#export_ope
 
 The result warns about anything that can't survive pasting, such as text added with CSS `::before` or `::after`.
 
+## WeChat article covers
+
+For the cover image of a WeChat Official Account article, use the `wechat-cover` canvas format (900×383 px). WeChat also crops the cover to a centered 383×383 square (1:1) in some subscription views, so keep the title and key subject inside that central square (the middle 383 px, about 259 px in from each side). The format's 24 px safe area is ordinary edge padding; it does not enforce the square crop.
+
 ## Paste it
 
 > **In VS Code:** in the preview, **Export → Copy for → WeChat**, **Notion** or **Newsletter** puts the HTML on the clipboard. Paste it straight into the editor. If the copy isn't allowed, the file opens in your browser instead: select all and copy from there.

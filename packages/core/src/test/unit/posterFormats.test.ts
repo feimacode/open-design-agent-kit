@@ -21,11 +21,19 @@ describe('poster formats', () => {
       ['yt-thumbnail', 1280, 720, 2_000_000, 'od:prototype:social-youtube-thumbnail'],
       ['facebook-event-cover', 1920, 1005, 8_000_000, 'od:prototype:poster-hero'],
       ['ebook-cover', 1600, 2560, 50_000_000, 'od:prototype:poster-hero'],
+      ['wechat-cover', 900, 383, undefined, 'od:prototype:poster-hero'],
     ];
     for (const [id, w, h, bytes, skill] of rows) {
       const f = FORMATS[id];
       assert.deepStrictEqual([f.medium, f.width, f.height, f.unit, f.maxBytes, f.skillHint], ['screen', w, h, 'px', bytes, skill], id);
     }
+  });
+
+  it('keeps a non-empty WeChat cover safe area with a small uniform inset', () => {
+    const wechat = getFormat('wechat-cover')!;
+    assert.deepStrictEqual([wechat.width, wechat.height, wechat.safeInset, wechat.fileLabel], [900, 383, 24, 'wechat-cover']);
+    assert.ok(wechat.height - wechat.safeInset * 2 > 0, 'the vertical safe area is non-empty');
+    assert.ok(wechat.width - wechat.safeInset * 2 > 0, 'the horizontal safe area is non-empty');
   });
 
   it('carries print parameters and computes the bleed box', () => {
