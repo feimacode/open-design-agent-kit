@@ -9,8 +9,8 @@ const GENERATED_MARKER = '<!-- generated:open-design-agent-kit -->';
 
 async function makeAssetRoot(): Promise<string> {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-cli-codex-assets-'));
-  await fs.mkdir(path.join(root, 'open-design'), { recursive: true });
-  await fs.writeFile(path.join(root, 'open-design', 'SKILL.md'), `---\nname: open-design\n---\n\n${GENERATED_MARKER}\n\nOverview.\n`);
+  await fs.mkdir(path.join(root, 'feima-design'), { recursive: true });
+  await fs.writeFile(path.join(root, 'feima-design', 'SKILL.md'), `---\nname: feima-design\n---\n\n${GENERATED_MARKER}\n\nOverview.\n`);
   await fs.mkdir(path.join(root, 'guizang-ppt', 'agents'), { recursive: true });
   await fs.writeFile(path.join(root, 'guizang-ppt', 'SKILL.md'), `---\nname: guizang-ppt\n---\n\n${GENERATED_MARKER}\n\nCurated.\n`);
   await fs.writeFile(path.join(root, 'guizang-ppt', 'agents', 'openai.yaml'), '# generated:open-design-agent-kit\npolicy:\n  allow_implicit_invocation: false\n');
