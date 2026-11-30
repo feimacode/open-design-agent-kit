@@ -4,6 +4,10 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+## [0.5.0-beta.1] - 2026-12-01
+
+**Claude Desktop extension:** install open-design-0.5.0-beta.1.mcpb from this release to update it.
+
 - **Open Design Agent Kit is now Feima Design.** The product name changes everywhere you see it: plugin and extension names, skill text, the server's instructions, the VS Code commands and messages, the "Made with" badge and the docs. Content from upstream [Open Design](https://github.com/nexu-io/open-design) is still credited by that name.
 - **The plugin, server and skills are now `feima-design`.** Install `feima-design` (or `feima-design-hosted`) from the marketplace; the old `open-design` entries install a placeholder that says how to switch. Commands are now `/feima-design:feima-design-poster` (`/feima-design-poster` after `init` and in VS Code), MCP prompts `/mcp__feima-design__…`, the critic agent `feima-design:design-critic` and the Desktop launch configuration `feima-design-preview`. Every tool is renamed the same way, `*_open_design*` → `*_feima_design*` (for example `prepare_feima_design_brief`); the old names still work for one release but aren't listed. Saved tool permissions ask once again. Re-running `init` replaces its own `open-design` entries in `.mcp.json` and `.claude/launch.json` (it prints the snippet for `.codex/config.toml`), and `install chatgpt` removes the old plugin folder and entry. The VS Code extension id, npm packages, `.open-design/` and the `Documents/Open Design` folder don't change. [Switching from the open-design plugin](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/troubleshooting.md#switching-from-the-open-design-plugin)
 - **Podcast cover format.** New `podcast-cover` canvas preset at 3000×3000 px for podcast show art, matching Apple Podcasts' preferred PNG/JPG RGB artwork size.
