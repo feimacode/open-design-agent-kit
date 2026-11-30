@@ -13,6 +13,7 @@ describe('poster formats', () => {
     const rows: Array<[string, number, number, number | undefined, string]> = [
       ['x-image', 1600, 900, 5_000_000, 'od:prototype:card-twitter'],
       ['ig-square', 1080, 1080, 8_000_000, 'od:prototype:social-carousel'],
+      ['podcast-cover', 3000, 3000, undefined, 'od:prototype:poster-hero'],
       ['ig-portrait', 1080, 1350, 8_000_000, 'od:prototype:poster-hero'],
       ['pinterest-pin', 1000, 1500, 20_000_000, 'od:prototype:poster-hero'],
       ['story', 1080, 1920, 8_000_000, 'od:prototype:poster-hero'],
