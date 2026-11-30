@@ -29,10 +29,11 @@ describe('poster formats', () => {
     }
   });
 
-  it('keeps the WeChat cover inside its centered square crop', () => {
+  it('keeps a non-empty WeChat cover safe area with a small uniform inset', () => {
     const wechat = getFormat('wechat-cover')!;
-    assert.deepStrictEqual([wechat.width, wechat.height, wechat.safeInset, wechat.fileLabel], [900, 383, 259, 'wechat-cover']);
-    assert.strictEqual(wechat.safeInset, Math.ceil((wechat.width - wechat.height) / 2));
+    assert.deepStrictEqual([wechat.width, wechat.height, wechat.safeInset, wechat.fileLabel], [900, 383, 24, 'wechat-cover']);
+    assert.ok(wechat.height - wechat.safeInset * 2 > 0, 'the vertical safe area is non-empty');
+    assert.ok(wechat.width - wechat.safeInset * 2 > 0, 'the horizontal safe area is non-empty');
   });
 
   it('carries print parameters and computes the bleed box', () => {

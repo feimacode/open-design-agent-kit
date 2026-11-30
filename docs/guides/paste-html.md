@@ -23,7 +23,7 @@ The result warns about anything that can't survive pasting, such as text added w
 
 ## WeChat article covers
 
-For the cover image of a WeChat Official Account article, use the `wechat-cover` canvas format (900×383 px). WeChat also crops the cover to a centered square in some subscription views, so its safe area keeps the title inside that square.
+For the cover image of a WeChat Official Account article, use the `wechat-cover` canvas format (900×383 px). WeChat also crops the cover to a centered 383×383 square (1:1) in some subscription views, so keep the title and key subject inside that central square (the middle 383 px, about 259 px in from each side). The format's 24 px safe area is ordinary edge padding; it does not enforce the square crop.
 
 ## Paste it
 

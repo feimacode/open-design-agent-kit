@@ -58,8 +58,8 @@ const LIST: CanvasFormat[] = [
   { id: 'yt-thumbnail', label: 'YouTube thumbnail', fileLabel: 'youtube-thumbnail', medium: 'screen', width: 1280, height: 720, unit: 'px', safeInset: 48, maxBytes: 2_000_000, skillHint: 'od:prototype:social-youtube-thumbnail' },
   { id: 'linkedin-image', label: 'LinkedIn image', fileLabel: 'linkedin', medium: 'screen', width: 1200, height: 627, unit: 'px', safeInset: 48, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'og-image', label: 'Link preview (Open Graph)', fileLabel: 'link-preview', medium: 'screen', width: 1200, height: 630, unit: 'px', safeInset: 60, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero' },
-  // 259 px is ceil((900 - 383) / 2): it keeps content inside the centered square crop WeChat shows in some article views.
-  { id: 'wechat-cover', label: 'WeChat article cover', fileLabel: 'wechat-cover', medium: 'screen', width: 900, height: 383, unit: 'px', safeInset: 259, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  // A small uniform inset keeps the short canvas checkable; paste-html.md documents WeChat's centered square crop separately.
+  { id: 'wechat-cover', label: 'WeChat article cover', fileLabel: 'wechat-cover', medium: 'screen', width: 900, height: 383, unit: 'px', safeInset: 24, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'x-header', label: 'X header', fileLabel: 'x-header', medium: 'screen', width: 1500, height: 500, unit: 'px', safeInset: 60, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'linkedin-banner', label: 'LinkedIn banner', fileLabel: 'linkedin-banner', medium: 'screen', width: 1584, height: 396, unit: 'px', safeInset: 60, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'facebook-event-cover', label: 'Facebook Event Cover', fileLabel: 'facebook-event-cover', medium: 'screen', width: 1920, height: 1005, unit: 'px', safeInset: 80, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
