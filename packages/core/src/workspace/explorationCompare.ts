@@ -10,6 +10,7 @@ import { findBrowser, openHeadlessBrowser } from '../export/browserDiscovery';
 import { isStyleTileSkill } from '../generation/styleTiles';
 import { loadPage } from '../export/exportArtifact';
 import { startStaticServer, urlForPath } from '../export/staticServer';
+import { remoteServeOptions } from '../export/remoteServing';
 import {
   directionArtifactMap,
   explorationPaths,
@@ -184,7 +185,7 @@ export async function renderExplorationContactSheet(options: {
   if (!browser.ok) return { ok: false, reason: `Contact sheet skipped: ${browser.message}` };
 
   const warnings: string[] = [];
-  const server = await startStaticServer(options.workspaceRoot);
+  const server = await startStaticServer(options.workspaceRoot, remoteServeOptions());
   let target: { browser: Browser; close(): Promise<void> } | undefined;
   try {
     target = await openHeadlessBrowser({ executablePath: browser.executablePath });
