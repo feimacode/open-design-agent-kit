@@ -106,6 +106,6 @@ export function formatPreviewOutcome(outcome: PreviewOutcome, entryPath?: string
         ? [`${what} opened in the default browser: ${outcome.url}`]
         : [`${what} wasn't opened. Open this URL in a browser on this machine: ${outcome.url}`];
   if (outcome.note && outcome.how !== 'app-window') lines.push(outcome.note);
-  lines.push('It reloads when the design changes. In Comment mode the user clicks an element to leave a comment; "Send to agent" copies an instruction to paste here. Read comments with get_open_design_artifact.');
+  lines.push('It reloads when the design changes. In Comment mode the user clicks an element to leave a comment; "Send to agent" copies an instruction to paste here. Read comments with get_feima_design_artifact.');
   return lines.join('\n');
 }

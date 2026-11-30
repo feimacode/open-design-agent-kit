@@ -1,6 +1,6 @@
 # Remixable Feima Design examples
 
-193 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_open_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_open_design_brief`.
+193 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
 
 ## prototype
 

@@ -16,7 +16,7 @@ Ask:
 
 > Give me slides 1 and 3 as PNGs.
 
-The agent calls [`export_open_design_artifact`](../reference/tools.md#export_open_design_artifact) with `format: "pptx"`, `"pdf"`, or `"png"` plus `slides: [1, 3]`. After registering a new deck, the agent offers these exports on its own.
+The agent calls [`export_feima_design_artifact`](../reference/tools.md#export_feima_design_artifact) with `format: "pptx"`, `"pdf"`, or `"png"` plus `slides: [1, 3]`. After registering a new deck, the agent offers these exports on its own.
 
 > **In VS Code:** `#od-export`, or just ask.
 

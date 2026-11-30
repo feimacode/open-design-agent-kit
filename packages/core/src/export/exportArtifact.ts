@@ -502,7 +502,7 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
   }
   if (!artifact) return fail('not-found', `No artifact entry file found at ${options.entryPath}.`);
   if (!artifact.manifest) {
-    return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_open_design_artifact first.`);
+    return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.`);
   }
   if (isPackageFormat(options.format)) {
     // Browserless: never looks for Chrome, so it works on CI and bare machines.
@@ -547,7 +547,7 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
   if ((options.presets !== undefined || options.shapeSheet || options.campaignSheet) && !fluid) {
     return fail(
       'invalid-args',
-      `presets, shapeSheet and campaignSheet need a fluid design (a [data-od-card] with data-od-fluid), which reflows to any shape. ${options.entryPath} is fixed-size: use adapt_open_design_artifact to make other shapes.`,
+      `presets, shapeSheet and campaignSheet need a fluid design (a [data-od-card] with data-od-fluid), which reflows to any shape. ${options.entryPath} is fixed-size: use adapt_feima_design_artifact to make other shapes.`,
     );
   }
   const explicitSize = options.width !== undefined && options.height !== undefined;

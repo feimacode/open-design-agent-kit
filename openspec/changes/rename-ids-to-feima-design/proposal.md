@@ -17,7 +17,7 @@ Roadmap area: Hosts and distribution
   - The recurring skill accepts "Run the Open Design job <path>" from jobs scheduled before the rename.
 - **Docs:** a "Switching from the open-design plugin" section in troubleshooting, and every command and name updated.
 
-Kept: the VS Code extension id, npm package names, the repository and marketplace name `open-design-agent-kit`, MCP tool names (`*_open_design_*`), `OPEN_DESIGN_*` variables, `.open-design/`, the `Documents/Open Design` folder, the `.mcpb` manifest `name` (its identity; its display name already says Feima Design), the MCP registry name `io.github.feimacode/open-design`, the gateway's OAuth scope `open-design:projects`, and config and cache folders named `open-design`.
+Kept (tool names are renamed separately in [rename-tools-to-feima-design](../rename-tools-to-feima-design/)): the VS Code extension id, npm package names, the repository and marketplace name `open-design-agent-kit`, `OPEN_DESIGN_*` variables, `.open-design/`, the `Documents/Open Design` folder, the `.mcpb` manifest `name` (its identity; its display name already says Feima Design), the MCP registry name `io.github.feimacode/open-design`, the gateway's OAuth scope `open-design:projects`, and config and cache folders named `open-design`.
 
 ## Capabilities
 

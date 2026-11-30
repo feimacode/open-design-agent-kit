@@ -215,7 +215,7 @@ export function formatSourceResult(record: SourceRecord, cached: boolean): strin
   return JSON.stringify(payload, null, 2);
 }
 
-/** `read_open_design_source`, shared by every host. */
+/** `read_feima_design_source`, shared by every host. */
 export async function readSourceTool(ctx: { workspaceRoot: string | undefined; outputDir: string }, input: { path: string }): Promise<string> {
   if (!ctx.workspaceRoot) return 'No workspace folder is open. Open a folder before reading a source document.';
   if (!input.path?.trim()) return 'path is required: the workspace-relative path of the document to read.';

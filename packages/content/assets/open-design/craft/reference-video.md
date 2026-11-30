@@ -1,4 +1,4 @@
-<!-- Kit craft doc (openspec add-reference-video-replication). Adapted from upstream open-design's `skills/motion-design/references/replicate.md` (nexu-io/open-design @ 0701042f3d2957fe485bb8508652e40ec6dae832, Apache-2.0), with upstream's own commands (`od media reference`, `od media compare`) replaced by this kit's tools and its link downloads left out. Added to a brief when `prepare_open_design_brief` gets a `referenceId`. -->
+<!-- Kit craft doc (openspec add-reference-video-replication). Adapted from upstream open-design's `skills/motion-design/references/replicate.md` (nexu-io/open-design @ 0701042f3d2957fe485bb8508652e40ec6dae832, Apache-2.0), with upstream's own commands (`od media reference`, `od media compare`) replaced by this kit's tools and its link downloads left out. Added to a brief when `prepare_feima_design_brief` gets a `referenceId`. -->
 # Building from a reference video
 
 The user attached a video they like and asked for a film like it. These rules
@@ -8,7 +8,7 @@ apply on top of `motion-film`; where they disagree, these win.
 
 **Measure the timeline; never estimate it.** Eyeballing beat boundaries from
 a contact sheet has been wrong by more than a second in a 15-second film.
-`inspect_open_design_reference_video` gives the measured cuts; build every
+`inspect_feima_design_reference_video` gives the measured cuts; build every
 timing from them.
 
 ## Precedence
@@ -63,7 +63,7 @@ system, pick the closest freely licensed family and say which.
 
 ## 4. Check against the reference
 
-Check the design with `check_open_design_artifact` and the `referenceId`. It
+Check the design with `check_feima_design_artifact` and the `referenceId`. It
 captures the design at each reference cut and pairs it with the reference's
 frame, and reports `reference-timing-drift` for a beat more than 0.25 s off.
 Judge the pairs by eye in this order: beat timing, composition, palette, type,

@@ -51,7 +51,7 @@ export interface PreflightOptions {
   slide?: number;
 }
 
-const FIXED_DESIGN_HINT = ' This design is fixed-size; use adapt_open_design_artifact to make other shapes, or build it fluid (data-od-fluid) so export can reflow it.';
+const FIXED_DESIGN_HINT = ' This design is fixed-size; use adapt_feima_design_artifact to make other shapes, or build it fluid (data-od-fluid) so export can reflow it.';
 
 /** Screen text under this many px (scaled for canvases wider than 1080px) reads poorly in a feed. */
 const SCREEN_MIN_TYPE_PX = 14;

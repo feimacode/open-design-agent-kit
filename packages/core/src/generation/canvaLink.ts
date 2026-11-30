@@ -157,7 +157,7 @@ export interface ComposeCanvaExportInstructionsInput {
 
 /**
  * What the agent must do with a Canva link passed to
- * extract_open_design_design_system: check the connector, get to a design id,
+ * extract_feima_design_design_system: check the connector, get to a design id,
  * export PPTX plus up to 4 PNG pages, and call back with the export links.
  * Nothing here contacts Canva.
  */
@@ -176,11 +176,11 @@ export function composeCanvaExportInstructions(input: ComposeCanvaExportInstruct
     : 'If they would rather not connect it, ask them to download the design from Canva themselves (Share → Download: PPTX, and PNG for up to 4 pages) into the workspace, and pass the files by `path` as a `template` and `screenshot` sources.';
   return `# Read a Canva design's design system
 
-You passed a Canva link to \`extract_open_design_design_system\`. Feima Design doesn't contact Canva, and Canva's connector can't read a Brand Kit's colours, fonts or logos. So the design is read from its exports: export it with the Canva connector, then call the tool again with the export links as sources. The server downloads them only from Canva's export host.
+You passed a Canva link to \`extract_feima_design_design_system\`. Feima Design doesn't contact Canva, and Canva's connector can't read a Brand Kit's colours, fonts or logos. So the design is read from its exports: export it with the Canva connector, then call the tool again with the export links as sources. The server downloads them only from Canva's export host.
 
 ## Step 1 — check the Canva connector
 
-Call \`list_open_design_integrations\` with \`integration: "canva"\`, and check your own tools, including deferred ones you can search for, for \`export-design\`, \`get-export-formats\` and \`read-design\`.
+Call \`list_feima_design_integrations\` with \`integration: "canva"\`, and check your own tools, including deferred ones you can search for, for \`export-design\`, \`get-export-formats\` and \`read-design\`.
 
 If they aren't there, offer to connect Canva once, using the setup steps the integrations list returned, and only after the person says yes. ${manual}
 
@@ -201,7 +201,7 @@ Each call returns download links that expire within hours: call back right away.
 
 ## Step 5 — call back
 
-Call \`extract_open_design_design_system\` again with the same \`url\` and one source per export file (at most 6):
+Call \`extract_feima_design_design_system\` again with the same \`url\` and one source per export file (at most 6):
 
 \`\`\`json
 {

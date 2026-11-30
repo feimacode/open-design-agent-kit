@@ -1,4 +1,4 @@
-// save_open_design_project and get_open_design_library (openspec
+// save_feima_design_project and get_feima_design_library (openspec
 // add-work-library): the only way the library's facts change, so every
 // project is checked against the schema, the asset-not-looser privacy rule and
 // the outcome-source rule before it is written.
@@ -240,14 +240,14 @@ export async function formatLibrary(workspaceRoot: string, outputDir: string, sl
       const level = assetPrivacy(p, a);
       lines.push(`- ${a.id}: ${a.file}${a.width ? ` ${a.width}×${a.height}` : ''}, ${a.kind}${a.device ? ` (${a.device})` : ''}, ${level}${a.redactions?.length ? `, ${a.redactions.length} redaction box${a.redactions.length === 1 ? '' : 'es'}${a.copiesStale ? ' (copies not made yet)' : ''}` : ''}${a.alt ? `, alt${a.altDraft ? ' (draft)' : ''}: "${a.alt}"` : ', no alt text'}`);
     }
-    if (!p.assets.length) lines.push('- none yet (import_open_design_work)');
+    if (!p.assets.length) lines.push('- none yet (import_feima_design_work)');
     const gaps = projectGaps(p);
     if (gaps.length) lines.push('', `Missing: ${gaps.join('; ')}.`);
     return lines.join('\n');
   }
   const s = await summarizeLibrary(workspaceRoot, outputDir);
   if (!s.exists) {
-    return `The work library is empty. Start it with save_open_design_project: the designer's name and role (owner), then one project at a time (title, role, privacy), then import_open_design_work for its images. It lives in ${libraryPaths(outputDir).dir}/.`;
+    return `The work library is empty. Start it with save_feima_design_project: the designer's name and role (owner), then one project at a time (title, role, privacy), then import_feima_design_work for its images. It lives in ${libraryPaths(outputDir).dir}/.`;
   }
   const o = s.library.owner;
   const lines = [`Work library (${libraryPaths(outputDir).dir}/): ${[o.name, o.role, o.location].filter(Boolean).join(', ') || 'no owner details yet'}.`];

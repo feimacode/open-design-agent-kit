@@ -92,8 +92,8 @@ Style from the active design system: node background from `--surface`, border fr
 
 ## 4. Add the runtime, register, check
 
-1. Call `add_open_design_diagram_runtime` with the entry path. It inserts the layout runtime into the file. Never write, copy or edit that `<script data-od-runtime="diagram">` block yourself.
-2. Call `register_open_design_artifact` with kind `diagram`, the title, and `sources` set to the files you read in step 1.
-3. Call `check_open_design_artifact`. Fix every `diagram-error` (unknown ids, missing rank or lane). For `edge-through-node`, `node-overlap` or `group-overlap`, reorder lanes or ranks rather than nudging anything with CSS. Look at the screenshot: the main path should read left to right (or top to bottom) without the eye jumping back.
+1. Call `add_feima_design_diagram_runtime` with the entry path. It inserts the layout runtime into the file. Never write, copy or edit that `<script data-od-runtime="diagram">` block yourself.
+2. Call `register_feima_design_artifact` with kind `diagram`, the title, and `sources` set to the files you read in step 1.
+3. Call `check_feima_design_artifact`. Fix every `diagram-error` (unknown ids, missing rank or lane). For `edge-through-node`, `node-overlap` or `group-overlap`, reorder lanes or ranks rather than nudging anything with CSS. Look at the screenshot: the main path should read left to right (or top to bottom) without the eye jumping back.
 
 When `stale-sources` is reported later, offer to redraw from the changed files.

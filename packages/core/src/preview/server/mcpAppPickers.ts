@@ -1,7 +1,7 @@
 // The preview MCP App's picker views (openspec add-mcp-app-pickers): the
 // remixable-example gallery, the design-system tiles and the campaign sheet.
 // The show tools return only a target; the page reads everything here through
-// the app-only get_open_design_preview_state, one page or one preview a call.
+// the app-only get_feima_design_preview_state, one page or one preview a call.
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { ContentIndex, DesignSystemDetail, SkillSummary } from '../../content/contentIndex';
@@ -134,12 +134,12 @@ export async function exampleRemoteUrls(index: ContentIndex, assetsRoot: string)
   return [...urls];
 }
 
-/** The text a host without MCP Apps gets from show_open_design_examples. */
+/** The text a host without MCP Apps gets from show_feima_design_examples. */
 export function examplesFallbackText(examples: SkillSummary[], limit = 12): string {
-  if (examples.length === 0) return 'No remixable examples match. Call list_open_design_skills with remixableOnly: true to browse them all.';
+  if (examples.length === 0) return 'No remixable examples match. Call list_feima_design_skills with remixableOnly: true to browse them all.';
   const lines = examples.slice(0, limit).map((s) => `- ${s.id}: ${s.name}`);
   const more = examples.length > limit ? `\n…and ${examples.length - limit} more.` : '';
-  return `This host doesn't show MCP Apps inline. ${examples.length} remixable examples match:\n${lines.join('\n')}${more}\n\nCall list_open_design_skills with remixableOnly: true (and the same query or surface) for details, then remix_open_design_example with the chosen skillId.`;
+  return `This host doesn't show MCP Apps inline. ${examples.length} remixable examples match:\n${lines.join('\n')}${more}\n\nCall list_feima_design_skills with remixableOnly: true (and the same query or surface) for details, then remix_feima_design_example with the chosen skillId.`;
 }
 
 // ── Design systems ────────────────────────────────────────────────────────
@@ -211,13 +211,13 @@ export async function buildDesignSystemPreview(index: ContentIndex, designSystem
   return { ok: true, preview: { designSystemId, html: renderDesignSystemPreviewTab(detail, 'visualize') } };
 }
 
-/** The text a host without MCP Apps gets from show_open_design_design_systems. */
+/** The text a host without MCP Apps gets from show_feima_design_design_systems. */
 export function designSystemsFallbackText(state: PreviewAppDesignSystemsState, limit = 20): string {
   const missing = state.unknownIds?.length ? `\nUnknown ids: ${state.unknownIds.join(', ')}.` : '';
-  if (state.systems.length === 0) return `No design systems match.${missing} Call list_open_design_design_systems to browse them.`;
+  if (state.systems.length === 0) return `No design systems match.${missing} Call list_feima_design_design_systems to browse them.`;
   const lines = state.systems.slice(0, limit).map((s) => `- ${s.id}: ${s.name}${s.category ? ` (${s.category})` : ''}${s.active ? ' [active]' : ''}`);
   const more = state.systems.length > limit ? `\n…and ${state.systems.length - limit} more.` : '';
-  return `This host doesn't show MCP Apps inline. ${state.systems.length} design systems match:\n${lines.join('\n')}${more}${missing}\n\nCall list_open_design_design_systems for summaries, then set_active_design_system with the chosen id.`;
+  return `This host doesn't show MCP Apps inline. ${state.systems.length} design systems match:\n${lines.join('\n')}${more}${missing}\n\nCall list_feima_design_design_systems for summaries, then set_active_design_system with the chosen id.`;
 }
 
 // ── Campaign ──────────────────────────────────────────────────────────────
@@ -255,7 +255,7 @@ export async function buildCampaignState(input: { workspaceRoot: string; entryPa
   return { ...base, tiles: [], message: 'No campaign sheet yet. Ask Claude to export the master with campaignSheet: true.' };
 }
 
-/** show_open_design_artifact's text for `campaign: true`: the tiles and their errors, so a text-only host has the same facts. */
+/** show_feima_design_artifact's text for `campaign: true`: the tiles and their errors, so a text-only host has the same facts. */
 export async function campaignShowText(workspaceRoot: string, entryPath: string, title: string): Promise<string> {
   const sidecar = await readCampaignSheetSidecar(workspaceRoot, entryPath);
   if (!sidecar) {
@@ -266,7 +266,7 @@ export async function campaignShowText(workspaceRoot: string, entryPath: string,
     );
     return hasSheet
       ? `Showing the campaign sheet of "${title}" (${sheet}). It has no tile list yet; export again with campaignSheet: true for one.`
-      : `"${title}" has no campaign sheet yet. Call export_open_design_artifact with campaignSheet: true first.`;
+      : `"${title}" has no campaign sheet yet. Call export_feima_design_artifact with campaignSheet: true first.`;
   }
   const lines = [`Showing the campaign sheet of "${title}" (${sidecar.sheet}), ${sidecar.tiles.length} tiles:`];
   for (const t of sidecar.tiles) {

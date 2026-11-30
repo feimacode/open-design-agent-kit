@@ -35,7 +35,7 @@ You need the address. Up to 3 more pages on the same site are optional (a menu, 
 
 ## 2. Run the audit
 
-Call `audit_open_design_site` with `url` and `extraUrls` if there are any.
+Call `audit_feima_design_site` with `url` and `extraUrls` if there are any.
 
 - **`ok` or `partial`**: you get the top problems (`top`), the rest (`otherGroups`), page weight and the report path. `partial` means some pages were blocked; say which and why.
 - **`blocked`**: nothing could be audited (a bot check, a members-only page or an empty page). Show the screenshot, say why, and ask for another public page. Don't retry with other settings.

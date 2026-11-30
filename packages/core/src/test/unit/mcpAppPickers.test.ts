@@ -17,10 +17,10 @@ const tmp = (prefix: string): Promise<string> => fs.mkdtemp(path.join(os.tmpdir(
 
 describe('preview MCP App pickers', () => {
   describe('pick messages', () => {
-    it('"Remix this" names the skill id and remix_open_design_example, and asks for a brief first', () => {
+    it('"Remix this" names the skill id and remix_feima_design_example, and asks for a brief first', () => {
       const m = remixExampleMessage({ id: 'od:deck:swiss-international:example', name: 'Swiss deck' });
       assert.match(m, /skillId "od:deck:swiss-international:example"/);
-      assert.match(m, /remix_open_design_example/);
+      assert.match(m, /remix_feima_design_example/);
       assert.match(m, /ask me first/);
     });
 
@@ -39,7 +39,7 @@ describe('preview MCP App pickers', () => {
       assert.match(banner, /"banner-mobile" shape of "\.open-design\/launch\/launch\.html"/);
       assert.match(banner, /- overflow: Text overflows\./);
       assert.match(banner, /campaignSheet: true \(entryPath "\.open-design\/launch\/launch\.html"\)/);
-      assert.match(banner, /don't call show_open_design_artifact again/);
+      assert.match(banner, /don't call show_feima_design_artifact again/);
       const landing = fixCampaignPieceMessage('m.html', { label: 'Landing', entryPath: 'landing.html', errors: [] });
       assert.match(landing, /the piece "landing\.html"/);
       assert.match(landing, /ask me what to change/);

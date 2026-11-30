@@ -69,7 +69,7 @@ describe('redesign: brief section', () => {
     const root = await workspaceWith({});
     const result = await loadRedesignContext(root, '.open-design', { site: SITE });
     assert.ok(!result.ok);
-    assert.match(result.error, /extract_open_design_design_system with url "https:\/\/www\.rosa\.example\/" and content: true/);
+    assert.match(result.error, /extract_feima_design_design_system with url "https:\/\/www\.rosa\.example\/" and content: true/);
     assert.ok(!(await loadRedesignContext(root, '.open-design', { site: 'not a url' })).ok);
     assert.ok(!(await loadRedesignContext(root, '.open-design', { site: SITE, owned: 'yes' })).ok);
   });

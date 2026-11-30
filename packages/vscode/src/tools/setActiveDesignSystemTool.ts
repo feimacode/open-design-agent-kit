@@ -27,7 +27,7 @@ export class SetActiveDesignSystemTool implements vscode.LanguageModelTool<SetAc
       const available = (await this.contentIndex.listDesignSystems()).map((d) => d.id).slice(0, 20);
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          `Unknown designSystemId "${result.unknownId}". Call list_open_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`,
+          `Unknown designSystemId "${result.unknownId}". Call list_feima_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`,
         ),
       ]);
     }

@@ -262,6 +262,6 @@ export function referenceBriefSection(facts: ReferenceFacts, designSystemName?: 
     '',
     `${brand} The reference's logos, people, footage and words are not reused unless the user asks and has the right to. Only rebuild the film as it is ("make the same film") for the user's own material.`,
     '',
-    `After building, check it with \`check_open_design_artifact\` and \`referenceId: "${facts.referenceId}"\`: it pairs the design with the reference at each cut and reports \`reference-timing-drift\`.`,
+    `After building, check it with \`check_feima_design_artifact\` and \`referenceId: "${facts.referenceId}"\`: it pairs the design with the reference at each cut and reports \`reference-timing-drift\`.`,
   ].join('\n');
 }

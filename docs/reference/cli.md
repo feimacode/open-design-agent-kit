@@ -70,7 +70,7 @@ Removes `~/.codex/plugins/feima-design/` and the `feima-design` entry in `~/.age
 
 ### export
 
-Exports a registered artifact under its `exports/` folder: images (PNG/JPEG), a deck as PowerPoint or PDF, or a page as PDF, using an installed Chrome, Edge or Chromium (nothing is downloaded). It can also package the artifact as one self-contained HTML file or a deploy-ready site folder, which needs no browser. It calls the same code as the [`export_open_design_artifact`](tools.md#export_open_design_artifact) tool.
+Exports a registered artifact under its `exports/` folder: images (PNG/JPEG), a deck as PowerPoint or PDF, or a page as PDF, using an installed Chrome, Edge or Chromium (nothing is downloaded). It can also package the artifact as one self-contained HTML file or a deploy-ready site folder, which needs no browser. It calls the same code as the [`export_feima_design_artifact`](tools.md#export_feima_design_artifact) tool.
 
 ```bash
 npx @feimacode/open-design-agent-kit export <entryPath> [options]
@@ -149,7 +149,7 @@ See [Export images](../guides/export-images.md), [Export decks and PDFs](../guid
 
 ### check
 
-Renders a registered artifact with an installed Chrome, Edge or Chromium and prints its [preflight](../guides/posters.md#preflight-checks) findings: a page at desktop and mobile widths, a card design at its format size, a deck slide by slide. It saves the run's findings under `.open-design/.checks/` (see [Saved check runs](tools.md#saved-check-runs)) and writes screenshots only when you ask for them. It calls the same code as the [`check_open_design_artifact`](tools.md#check_open_design_artifact) tool.
+Renders a registered artifact with an installed Chrome, Edge or Chromium and prints its [preflight](../guides/posters.md#preflight-checks) findings: a page at desktop and mobile widths, a card design at its format size, a deck slide by slide. It saves the run's findings under `.open-design/.checks/` (see [Saved check runs](tools.md#saved-check-runs)) and writes screenshots only when you ask for them. It calls the same code as the [`check_feima_design_artifact`](tools.md#check_feima_design_artifact) tool.
 
 ```bash
 npx @feimacode/open-design-agent-kit check <entryPath> [options]
@@ -164,8 +164,8 @@ npx @feimacode/open-design-agent-kit check <entryPath> [options]
 | `--reference <id>` | Animations: pair the design with a reference video measured by [`reference`](#reference) and report `reference-timing-drift`. Write the pairs with `--screenshots`. |
 | `--at <seconds>` | Animations: also capture these moments, comma-separated (e.g. `0,1.5,3`). Write them with `--screenshots`. |
 | `--max-images <n>` | With `--screenshots`: how many, 0–6. Default 3. |
-| `--views <list\|none>` | 3D scenes exposing their `odScene` handles: the review views on the sheet, comma-separated from `overview,closeup,low,wireframe` (default all), or `none`. The sheet is written as `3d-views-<views>.jpg`. See [the check tool](tools.md#check_open_design_artifact). |
-| `--no-states` | Pages: skip the hover and focus, tap-target, 320 px reflow and reduced-motion checks, for a faster run. See [the check tool](tools.md#check_open_design_artifact). |
+| `--views <list\|none>` | 3D scenes exposing their `odScene` handles: the review views on the sheet, comma-separated from `overview,closeup,low,wireframe` (default all), or `none`. The sheet is written as `3d-views-<views>.jpg`. See [the check tool](tools.md#check_feima_design_artifact). |
+| `--no-states` | Pages: skip the hover and focus, tap-target, 320 px reflow and reduced-motion checks, for a faster run. See [the check tool](tools.md#check_feima_design_artifact). |
 | `--fail-on <error\|warning>` | Exit `1` when a finding at or above this severity exists, to gate CI. |
 | `--json` | Print the result as one JSON object instead of text: `findings`, `mode`, `savedRun`, `warnings`, and `images` as label, size and written file. On failure, `{ "ok": false, "code", "error" }` on stdout. Used by the [evals](../../evals/README.md) scorer. |
 | `--browser <path>` | Browser executable. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
@@ -199,7 +199,7 @@ Prints the facts and the `referenceId` to pass to `check --reference`. Exit code
 
 ### preview
 
-Shows a registered artifact in the [browser preview](../guides/browser-preview.md), the same one the [`open_open_design_preview`](tools.md#open_open_design_preview) tool opens: a live page that reloads when the design changes, where you can click elements to comment and compare check screenshots. It runs in the foreground until you press Ctrl-C. Without an entry path it shows the list of the workspace's designs.
+Shows a registered artifact in the [browser preview](../guides/browser-preview.md), the same one the [`open_feima_design_preview`](tools.md#open_feima_design_preview) tool opens: a live page that reloads when the design changes, where you can click elements to comment and compare check screenshots. It runs in the foreground until you press Ctrl-C. Without an entry path it shows the list of the workspace's designs.
 
 ```bash
 npx @feimacode/open-design-agent-kit preview [entryPath] [options]

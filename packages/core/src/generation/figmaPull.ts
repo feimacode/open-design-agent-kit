@@ -262,7 +262,7 @@ export function composePullFigmaInstructions(input: ComposePullFigmaInstructions
     ? `\`fileKey: "${figmaRef.fileKey}"\` and \`nodeId: "${figmaRef.nodeId}"\``
     : 'the file key and node id from the link';
   parts.push(
-    `\n\n## Step 1 — use Figma's own server when it's connected\n\nCall \`list_open_design_integrations\` with \`integration: "figma"\` and check your own tools, including deferred ones you can search for, for Figma's \`get_design_context\`.\n\nIf it's there:\n0. If your Figma tools include \`create_session\`, call it first with the file key and a short task description, and pass the \`sessionId\` it returns on every later Figma call that takes one (Figma's server requires a session before its file tools).\n1. Load Figma's guidance first (Figma requires it): call \`get_figma_skill\` with \`uri: "skill://figma/figma-design-to-code/SKILL.md"\`.\n2. Call \`get_design_context\` with ${ids}, \`clientLanguages: "html,css"\` and \`clientFrameworks: "unknown"\`. It returns reference code, a screenshot and download URLs for the frame's assets.\n3. Call \`get_variable_defs\` with the same ids for the frame's colors, type and spacing variables.\n4. Download the assets the design uses right away (their URLs are short-lived) into the artifact's folder, and reference them by relative path.\n5. Treat the returned code as a **reference**, not the final file: rebuild it as one self-contained HTML entry file (CSS in a \`<style>\` block) following the rules below, using the variables' real values.\n6. When the artifact is written, call \`get_screenshot\` with the same ids and compare it with your result; fix any visible differences.${frameSummary ? '\n\nThe structural summary below (from the access token) is extra ground truth either way.' : ''}`,
+    `\n\n## Step 1 — use Figma's own server when it's connected\n\nCall \`list_feima_design_integrations\` with \`integration: "figma"\` and check your own tools, including deferred ones you can search for, for Figma's \`get_design_context\`.\n\nIf it's there:\n0. If your Figma tools include \`create_session\`, call it first with the file key and a short task description, and pass the \`sessionId\` it returns on every later Figma call that takes one (Figma's server requires a session before its file tools).\n1. Load Figma's guidance first (Figma requires it): call \`get_figma_skill\` with \`uri: "skill://figma/figma-design-to-code/SKILL.md"\`.\n2. Call \`get_design_context\` with ${ids}, \`clientLanguages: "html,css"\` and \`clientFrameworks: "unknown"\`. It returns reference code, a screenshot and download URLs for the frame's assets.\n3. Call \`get_variable_defs\` with the same ids for the frame's colors, type and spacing variables.\n4. Download the assets the design uses right away (their URLs are short-lived) into the artifact's folder, and reference them by relative path.\n5. Treat the returned code as a **reference**, not the final file: rebuild it as one self-contained HTML entry file (CSS in a \`<style>\` block) following the rules below, using the variables' real values.\n6. When the artifact is written, call \`get_screenshot\` with the same ids and compare it with your result; fix any visible differences.${frameSummary ? '\n\nThe structural summary below (from the access token) is extra ground truth either way.' : ''}`,
   );
 
   if (frameSummary) {
@@ -280,7 +280,7 @@ export function composePullFigmaInstructions(input: ComposePullFigmaInstructions
     );
   } else {
     parts.push(
-      `\n\n## Step 2 — if Figma isn't connected\n\nNo Figma access token is configured either, so there's nothing to read the frame with yet. Offer to connect Figma once, using the setup steps \`list_open_design_integrations\` returned, and only after the user says yes. If they'd rather not, they can use a personal access token instead: ${input.tokenSetupHint ?? 'configure a Figma personal access token for Feima Design (Figma → Settings → Personal access tokens)'}, then ask again. Don't guess the design from the link alone.`,
+      `\n\n## Step 2 — if Figma isn't connected\n\nNo Figma access token is configured either, so there's nothing to read the frame with yet. Offer to connect Figma once, using the setup steps \`list_feima_design_integrations\` returned, and only after the user says yes. If they'd rather not, they can use a personal access token instead: ${input.tokenSetupHint ?? 'configure a Figma personal access token for Feima Design (Figma → Settings → Personal access tokens)'}, then ask again. Don't guess the design from the link alone.`,
     );
   }
 
@@ -291,7 +291,7 @@ export function composePullFigmaInstructions(input: ComposePullFigmaInstructions
   );
 
   parts.push(
-    `\n\n## Output\n\nWrite the artifact's entry file at \`${suggestedEntryPath}\` (adjust the filename if there's a clearly better one, e.g. if it collides with something already there) using your own file-editing tools, then call register_open_design_artifact.`,
+    `\n\n## Output\n\nWrite the artifact's entry file at \`${suggestedEntryPath}\` (adjust the filename if there's a clearly better one, e.g. if it collides with something already there) using your own file-editing tools, then call register_feima_design_artifact.`,
   );
 
   return parts.join('');
@@ -320,7 +320,7 @@ function frameSlug(input: string): string {
 }
 
 /**
- * The pull_open_design_figma_frame tool, shared by both hosts: parses the
+ * The pull_feima_design_figma_frame tool, shared by both hosts: parses the
  * link, fetches the token summary when a token is configured, and composes
  * connector-first instructions. Returns the tool's text result.
  */

@@ -97,7 +97,7 @@ describe('browser preview shell (real browser)', function () {
     await page.click('#od-send-comments');
     const copied = await until(async () => {
       const text = await page.evaluate(() => navigator.clipboard.readText()).catch(() => '');
-      return text.includes('get_open_design_artifact') ? text : undefined;
+      return text.includes('get_feima_design_artifact') ? text : undefined;
     }, 'the clipboard');
     assert.match(copied, /\.open-design\/landing\/index\.html/);
     await until(async () => (await readArtifactComments(root, ENTRY))[0]?.status === 'sent', 'the sent status');

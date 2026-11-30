@@ -1,7 +1,7 @@
 // Checks a job run can do without a browser (design D6): missing local
 // files, empty data-od-field elements, leftover placeholder text, the
 // registration number check, and the artifact viewer's size limits for the
-// preview's standalone file. Captures and check_open_design_artifact need
+// preview's standalone file. Captures and check_feima_design_artifact need
 // Chrome; these don't, so an unattended cloud run still gets a verdict.
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -98,7 +98,7 @@ export async function runJobChecks(input: { workspaceRoot: string; outputDir: st
     return [{ severity: 'error', code: 'entry-missing', message: `The target entry ${input.entryPath} doesn't exist: the run didn't write it.` }];
   }
   if (!artifact.manifest) {
-    findings.push({ severity: 'error', code: 'not-registered', message: `${input.entryPath} isn't registered: call register_open_design_artifact for it.` });
+    findings.push({ severity: 'error', code: 'not-registered', message: `${input.entryPath} isn't registered: call register_feima_design_artifact for it.` });
   }
   const isHtml = /\.html?$/i.test(input.entryPath);
   const html = artifact.entryContent;

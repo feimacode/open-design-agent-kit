@@ -82,7 +82,7 @@ Six of the ~280 vendored skills and templates, rendered exactly as-is — no ret
 </tr>
 </table>
 
-Every one of these started from `remix_open_design_example` (copy a real example, then modify it) or `prepare_open_design_brief` (compose instructions and generate from scratch) — the same two tools regardless of which surface below you use.
+Every one of these started from `remix_feima_design_example` (copy a real example, then modify it) or `prepare_feima_design_brief` (compose instructions and generate from scratch) — the same two tools regardless of which surface below you use.
 
 ## Get started
 

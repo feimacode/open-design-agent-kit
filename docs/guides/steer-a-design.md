@@ -8,7 +8,7 @@ Change one part of a design in one direction, and nothing else. Instead of askin
 >
 > Tone down the footer.
 
-The agent picks the verb from your words, finds the part, calls `prepare_open_design_edit`, makes the edit, and checks it. You get the part before and after, side by side, at desktop and phone width.
+The agent picks the verb from your words, finds the part, calls `prepare_feima_design_edit`, makes the edit, and checks it. You get the part before and after, side by side, at desktop and phone width.
 
 ## The verbs
 
@@ -39,7 +39,7 @@ The kit marks the part with a `data-od-id` attribute if it doesn't have one yet.
 
 ## How the kit proves it
 
-The check (`check_open_design_artifact` with the edit's id) compares the design with a snapshot taken just before the edit:
+The check (`check_feima_design_artifact` with the edit's id) compares the design with a snapshot taken just before the edit:
 
 - **Nothing outside the part changed**: not in the HTML, not in shared CSS, and not on screen at desktop and phone width. A taller part may push the rest down; that's fine. Anything else is `edit-out-of-scope`, with the changed area outlined. Motion counts too: a shared transition rule that now makes the footer's buttons move differently is out of scope, named by element.
 - **The part moved in the asked direction**: for **bolder**, the largest text grew or got heavier, or more of it is in the brand colour; for **denser**, the spacing went down; for **calmer**, fewer elements move, they travel less or overshoot less; for **snappier**, the mean duration went down; for **smoother**, fewer easing curves or abrupt starts. If nothing moved, you get `edit-no-effect` and the agent goes one step further.
@@ -49,7 +49,7 @@ The agent fixes what the check reports, at most twice, then shows you the before
 
 ## Undo
 
-Say "undo that". The agent calls `prepare_open_design_edit` with `undo` and the edit's id, and the design goes back to the snapshot. Edits are undone newest first: an older edit can't be undone while a later one stands. An edit that was prepared and then left without any change, because the agent picked a better part instead, is marked dropped. The design keeps a log of its last 20 edits, and the design critic sees them, so its suggestions don't reverse what you asked for.
+Say "undo that". The agent calls `prepare_feima_design_edit` with `undo` and the edit's id, and the design goes back to the snapshot. Edits are undone newest first: an older edit can't be undone while a later one stands. An edit that was prepared and then left without any change, because the agent picked a better part instead, is marked dropped. The design keeps a log of its last 20 edits, and the design critic sees them, so its suggestions don't reverse what you asked for.
 
 ## From the preview
 
@@ -71,4 +71,4 @@ In the comment panel of the preview (VS Code, the browser preview, and the inlin
 | `.open-design/.edits/<design>/<editId>/compare.png` | The part before and after, at desktop and phone width |
 | `.open-design/.edits/<design>/<editId>/leak-*.png` | A change outside the part, outlined |
 
-The manifest's `metadata.edits` lists the last 20 edits with their check results. See [`prepare_open_design_edit`](../reference/tools.md#prepare_open_design_edit) for every argument.
+The manifest's `metadata.edits` lists the last 20 edits with their check results. See [`prepare_feima_design_edit`](../reference/tools.md#prepare_feima_design_edit) for every argument.

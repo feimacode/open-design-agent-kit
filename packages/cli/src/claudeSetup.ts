@@ -73,7 +73,7 @@ export async function mergeClaudeMcpConfig(targetPath: string): Promise<{ create
  * `<targetPath>/.claude/launch.json`, pinned to this CLI's version, so Claude
  * Desktop's Code tab can open the preview in its Browser pane. The merge
  * itself lives in core, shared with the MCP server's
- * set_up_open_design_browser_pane (openspec code-tab-browser-pane).
+ * set_up_feima_design_browser_pane (openspec code-tab-browser-pane).
  */
 export async function mergeClaudeLaunchConfig(targetPath: string): Promise<{ outcome: 'created' | 'updated' | 'unchanged' }> {
   const { outcome } = await mergeLaunchConfig({ workspaceRoot: targetPath, version: cliVersion() });

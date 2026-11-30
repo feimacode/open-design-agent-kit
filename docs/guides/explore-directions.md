@@ -14,7 +14,7 @@ Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [
 
    Say how many (2–4; the default is 3) or what should vary ("three different hero concepts"). An ordinary request ("design a landing page") still produces one design: exploring costs several generations, so the agent only does it when you ask for options.
 
-2. **The tool picks the directions.** [`prepare_open_design_exploration`](../reference/tools.md#prepare_open_design_exploration) assigns them before anything is generated, so they really differ instead of drifting towards one look:
+2. **The tool picks the directions.** [`prepare_feima_design_exploration`](../reference/tools.md#prepare_feima_design_exploration) assigns them before anything is generated, so they really differ instead of drifting towards one look:
 
    | Situation | What varies |
    |---|---|
@@ -26,7 +26,7 @@ Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [
 
 3. **The agent sketches each direction** and registers it. Sketches are quick on purpose: one screen, or a cover plus two slides for a deck.
 
-4. **Compare them.** [`compare_open_design_exploration`](../reference/tools.md#compare_open_design_exploration) writes a comparison page and, with a browser installed, a contact-sheet image. Agents that can view images check the sheet and redo any direction that looks like another before showing you.
+4. **Compare them.** [`compare_feima_design_exploration`](../reference/tools.md#compare_feima_design_exploration) writes a comparison page and, with a browser installed, a contact-sheet image. Agents that can view images check the sheet and redo any direction that looks like another before showing you.
 
 5. **Pick one**, and say what to do with it:
 
@@ -34,7 +34,7 @@ Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [
    - **Merge:** "B, but with A's hero." The same, borrowing named parts from other directions.
    - **Save it as a design system:** "Keep B's look for everything." Later designs, including [collections](generate-a-design.md#collections), follow it.
 
-   [`choose_open_design_direction`](../reference/tools.md#choose_open_design_direction) records the choice (the comparison page marks it) and hands the agent the instructions.
+   [`choose_feima_design_direction`](../reference/tools.md#choose_feima_design_direction) records the choice (the comparison page marks it) and hands the agent the instructions.
 
 From there the result is an ordinary artifact: [export it](export-images.md), [comment on it](preview-comments-edit.md), or [promote it to app code](promote-to-app-code.md).
 

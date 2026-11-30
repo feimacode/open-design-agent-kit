@@ -260,7 +260,7 @@ export function validateMeasuredSource(raw: Record<string, unknown>, index: numb
   if (parsed.scriptVersion !== current) {
     return {
       ok: false,
-      error: `${at}: the measurement came from script version ${typeof parsed.scriptVersion === 'string' ? parsed.scriptVersion : '(none)'}, and this server reads ${current}. Nothing was drafted. Call extract_open_design_design_system with the url again to get the current script, run it, and pass its result.`,
+      error: `${at}: the measurement came from script version ${typeof parsed.scriptVersion === 'string' ? parsed.scriptVersion : '(none)'}, and this server reads ${current}. Nothing was drafted. Call extract_feima_design_design_system with the url again to get the current script, run it, and pass its result.`,
     };
   }
   const page = parsed.page;
@@ -438,7 +438,7 @@ export async function extractFromMeasured(input: ExtractFromMeasuredInput): Prom
     slug,
     bundleDir: bundleRel,
     draft,
-    draftCss: draftTokensCss(draft, `Draft measured from ${main.toString()} in the user's browser by extract_open_design_design_system`),
+    draftCss: draftTokensCss(draft, `Draft measured from ${main.toString()} in the user's browser by extract_feima_design_design_system`),
     screenshots,
     blocked: [],
     marks: [],

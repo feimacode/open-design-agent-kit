@@ -246,7 +246,7 @@ export async function saveTarget(input: SaveTargetInput): Promise<{ ok: boolean;
   if (!v || typeof v !== 'object' || Array.isArray(v)) return { ok: false, text: 'target must be an object: { name, kind, notes?, projects?, ceiling?, outputs?, coverNote?, limits?, criteria?, client?, review? }.' };
   const o = v as Record<string, unknown>;
   const library = await readLibrary(input.workspaceRoot, input.outputDir);
-  if (!library) return { ok: false, text: 'There is no work library yet. Save the designer\'s projects with save_open_design_project first.' };
+  if (!library) return { ok: false, text: 'There is no work library yet. Save the designer\'s projects with save_feima_design_project first.' };
   const slugIn = str(o.slug);
   const existing = slugIn ? await readTarget(input.workspaceRoot, input.outputDir, slugIn) : undefined;
   if (slugIn && !existing && !str(o.name)) return { ok: false, text: `No target "${slugIn}". Give a name and a kind to start one.` };
@@ -386,6 +386,6 @@ export function formatTarget(t: Target, libraryProjects: Project[]): string {
   }
   if (t.ceiling === 'internal') lines.push('', 'Internal: export it as a file (PDF, deck or images) only; it can\'t be published.');
   else if (t.ceiling === 'unlisted') lines.push('', 'Unlisted: publish only as a Claude artifact, or on a host where the designer adds a password; the site gets noindex and no link from the public portfolio.');
-  lines.push('', `Next: build its outputs with portfolio: { target: "${t.slug}" } in prepare_open_design_brief (the projects and order come from the target).`);
+  lines.push('', `Next: build its outputs with portfolio: { target: "${t.slug}" } in prepare_feima_design_brief (the projects and order come from the target).`);
   return lines.join('\n');
 }

@@ -22,7 +22,7 @@ portfolio/
     assets/                    your images: originals, WebP widths, redacted copies
 ```
 
-Only the portfolio tools write there: [`save_open_design_project`](../reference/tools.md#save_open_design_project) saves facts and asset edits, [`import_open_design_work`](../reference/tools.md#import_open_design_work) brings images in, and [`get_open_design_library`](../reference/tools.md#get_open_design_library) reads it all back. It is plain JSON and image files, so you can back it up or keep it in git.
+Only the portfolio tools write there: [`save_feima_design_project`](../reference/tools.md#save_feima_design_project) saves facts and asset edits, [`import_feima_design_work`](../reference/tools.md#import_feima_design_work) brings images in, and [`get_feima_design_library`](../reference/tools.md#get_feima_design_library) reads it all back. It is plain JSON and image files, so you can back it up or keep it in git.
 
 A project records its title, your role and its privacy level, and can record the company or client, team, dates, platforms, problem, constraints, key decisions (the choice, the options you rejected, why, and the trade-off), outcomes, links and tags.
 
@@ -94,9 +94,9 @@ A portfolio should look like you, not like a template. The library can name a de
 
 The pages are one collection planned as a website, so publishing any page publishes the whole site with home as its `index.html`. Pictures come from the library at 800, 1400 and 2800 px with `srcset`, with blur boxes baked in and internal pictures left out.
 
-**How I worked.** A case study can show your process only from what the kit recorded for the project's designs: the directions you explored and compared, the edits you checked, the review comments you addressed and before/after pages. Link designs to a project with `designs` in `save_open_design_project`. With no records, the block is left out rather than written from imagination.
+**How I worked.** A case study can show your process only from what the kit recorded for the project's designs: the directions you explored and compared, the edits you checked, the review comments you addressed and before/after pages. Link designs to a project with `designs` in `save_feima_design_project`. With no records, the block is left out rather than written from imagination.
 
-The check adds a portfolio group for these pages: the first screen on a phone and a desktop, each case study's summary and length (500 to 1,800 words), alt text you haven't confirmed, pages over 3 MB, live product links that don't resolve, and anything internal. See [check_open_design_artifact](../reference/tools.md#check_open_design_artifact).
+The check adds a portfolio group for these pages: the first screen on a phone and a desktop, each case study's summary and length (500 to 1,800 words), alt text you haven't confirmed, pages over 3 MB, live product links that don't resolve, and anything internal. See [check_feima_design_artifact](../reference/tools.md#check_feima_design_artifact).
 
 ## A portfolio interview deck
 
@@ -132,7 +132,7 @@ The `portfolio-review-round` recipe gets feedback from strangers without telling
 1. A **review target** (`kind: "review"`, the community's rules as `notes`, `review: { community, questions, notWanted, labels }`) is unlisted and builds as a site. At most three questions: with more, the agent asks which three to keep.
 2. Its brief lists every identifying fact to replace (your name, email and profile links, employers and clients, live links) with a neutral label ("Grocery company, 2025"). The check reports any left in the text, alt text, file names, `<title>`, Open Graph tags or link targets as `review-anonymity` errors, and publish refuses the version until they are gone. Pictures aren't searched: add redaction boxes for faces, logos and names in screenshots.
 3. `review-post.md` holds the context, the questions, the feedback not wanted and the unlisted link, ready to paste.
-4. Paste the replies back: `import_open_design_comments` with `source: "community"` records each point as an open comment on the page it is about (or the home page). Resolve them as you revise.
+4. Paste the replies back: `import_feima_design_comments` with `source: "community"` records each point as an open comment on the page it is about (or the home page). Resolve them as you revise.
 5. The follow-up compares the posted version with the revised one on a before/after page, and drafts `follow-up-post.md` with what changed for each resolved point.
 
 The kit never posts or reads the community for you: you paste the post and the replies.

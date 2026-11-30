@@ -34,33 +34,33 @@ Comments are saved to the same `<entry>.comments.json` file as the [browser prev
 
 ## Export
 
-The export buttons (PNG, PDF, HTML file, and PowerPoint for decks) post a request to Claude, which runs [`export_open_design_artifact`](../reference/tools.md#export_open_design_artifact) and tells you where the file was written. The preview never downloads anything itself, because Claude Desktop doesn't allow downloads from it.
+The export buttons (PNG, PDF, HTML file, and PowerPoint for decks) post a request to Claude, which runs [`export_feima_design_artifact`](../reference/tools.md#export_feima_design_artifact) and tells you where the file was written. The preview never downloads anything itself, because Claude Desktop doesn't allow downloads from it.
 
 ## Explorations
 
-When Claude [explores directions](explore-directions.md), it can show them side by side in one preview. **Take this one** posts your pick to the chat; Claude then asks whether to build it out, merge in parts of other directions, or save it as a design system before it calls `choose_open_design_direction`.
+When Claude [explores directions](explore-directions.md), it can show them side by side in one preview. **Take this one** posts your pick to the chat; Claude then asks whether to build it out, merge in parts of other directions, or save it as a design system before it calls `choose_feima_design_direction`.
 
-For an exploration of **style tiles**, each tile also has **Use as design system**. It asks Claude directly to save that tile as a design system (`choose_open_design_direction` with `next: "save-design-system"`), with no question in between.
+For an exploration of **style tiles**, each tile also has **Use as design system**. It asks Claude directly to save that tile as a design system (`choose_feima_design_direction` with `next: "save-design-system"`), with no question in between.
 
 ## Pick an example
 
 > Show me some deck examples I could start from.
 
-Claude calls [`show_open_design_examples`](../reference/tools.md#show_open_design_examples) and a gallery of the examples you can [remix](remix-and-gallery.md) appears: 24 cards at a time, each with a live preview that loads as it scrolls into view, and chips to filter by mode. **Show more** loads the next 24. Click **Remix this** on the one you want: a message naming the example appears in the chat, and Claude copies it into your folder with `remix_open_design_example`, asking first what to make with it if you haven't said. The gallery itself never writes a file.
+Claude calls [`show_feima_design_examples`](../reference/tools.md#show_feima_design_examples) and a gallery of the examples you can [remix](remix-and-gallery.md) appears: 24 cards at a time, each with a live preview that loads as it scrolls into view, and chips to filter by mode. **Show more** loads the next 24. Click **Remix this** on the one you want: a message naming the example appears in the chat, and Claude copies it into your folder with `remix_feima_design_example`, asking first what to make with it if you haven't said. The gallery itself never writes a file.
 
 ## Pick a design system
 
 > Which design systems would suit a fintech landing page?
 
-Claude calls [`show_open_design_design_systems`](../reference/tools.md#show_open_design_design_systems), with a shortlist or a filter. Each tile shows the system's palette, fonts and category, and marks the active one. Click a tile to see its full Visualize page (colors, type scale, components); **Use this design system** posts your pick, and Claude makes it the active design system with `set_active_design_system`.
+Claude calls [`show_feima_design_design_systems`](../reference/tools.md#show_feima_design_design_systems), with a shortlist or a filter. Each tile shows the system's palette, fonts and category, and marks the active one. Click a tile to see its full Visualize page (colors, type scale, components); **Use this design system** posts your pick, and Claude makes it the active design system with `set_active_design_system`.
 
 ## Campaign sheet
 
-After a [campaign](campaigns.md) export with the sheet, Claude can show it with `show_open_design_artifact` and `campaign: true`. Every tile is there with its label, a green or red dot, and its errors in words. Click a landing page or email tile to open that piece in the preview (the back arrow returns to the sheet), or **Fix this piece** to send the tile and its errors to Claude. A sheet exported by an older server shows as one image until you export again.
+After a [campaign](campaigns.md) export with the sheet, Claude can show it with `show_feima_design_artifact` and `campaign: true`. Every tile is there with its label, a green or red dot, and its errors in words. Click a landing page or email tile to open that piece in the preview (the back arrow returns to the sheet), or **Fix this piece** to send the tile and its errors to Claude. A sheet exported by an older server shows as one image until you export again.
 
 ## Answer questions with taps
 
-When Claude needs a few answers before it builds (where a poster will be used, the mood, which look), or a pick after an exploration, it asks with [`show_open_design_questions`](../reference/tools.md#show_open_design_questions) instead of a list in the chat. Each question shows its choices as chips, some with a picture (a design system's palette, an example, a direction's screenshot), plus **You pick** to let Claude choose. Tap your answers and **Send**: one message appears in the chat, such as `Answers: where = Printed; mood = Dark`, with a hidden line Claude reads. You can skip a question, or ignore the card and type instead.
+When Claude needs a few answers before it builds (where a poster will be used, the mood, which look), or a pick after an exploration, it asks with [`show_feima_design_questions`](../reference/tools.md#show_feima_design_questions) instead of a list in the chat. Each question shows its choices as chips, some with a picture (a design system's palette, an example, a direction's screenshot), plus **You pick** to let Claude choose. Tap your answers and **Send**: one message appears in the chat, such as `Answers: where = Printed; mood = Dark`, with a hidden line Claude reads. You can skip a question, or ignore the card and type instead.
 
 If Claude Desktop won't take the message, the card shows your answers with **Copy answers** so you can paste them.
 
@@ -74,4 +74,4 @@ Every button that changes something (Remix this, Use this design system, Use as 
 - Links to websites open in your system browser after a confirmation, not in Claude's built-in browser. Links to other designs next to it open in the view.
 - Designs larger than 5 MiB once inlined, and kinds that aren't HTML (Markdown, React components), show their latest check screenshot instead.
 
-See [`show_open_design_artifact`](../reference/tools.md#show_open_design_artifact), [`show_open_design_examples`](../reference/tools.md#show_open_design_examples), [`show_open_design_design_systems`](../reference/tools.md#show_open_design_design_systems) and [`show_open_design_questions`](../reference/tools.md#show_open_design_questions) for the tools themselves.
+See [`show_feima_design_artifact`](../reference/tools.md#show_feima_design_artifact), [`show_feima_design_examples`](../reference/tools.md#show_feima_design_examples), [`show_feima_design_design_systems`](../reference/tools.md#show_feima_design_design_systems) and [`show_feima_design_questions`](../reference/tools.md#show_feima_design_questions) for the tools themselves.

@@ -23,7 +23,8 @@ Feima Design used to be called Open Design, and its plugin, server and skills we
 
 - **Claude Code and Claude Desktop plugin:** the old `open-design` and `open-design-hosted` entries now install a placeholder that tells you to switch. Run `/plugin uninstall open-design@open-design-agent-kit`, then `/plugin install feima-design@open-design-agent-kit` (or `feima-design-hosted@open-design-agent-kit`). Keeping both shows the skills twice.
 - **Commands:** `/open-design:open-design-poster` is now `/feima-design:feima-design-poster`; after `init`, `/open-design-poster` is now `/feima-design-poster`. In VS Code, `/open-design-*` prompts are now `/feima-design-*`.
-- **Tool permissions:** rules you saved for `mcp__open-design__…` or `mcp__plugin_open-design_open-design__…` don't match the new server name, so Claude asks again once.
+- **Tool names:** every tool is now `*_feima_design_*` (`prepare_open_design_brief` is now `prepare_feima_design_brief`). The old names still work for one release, so a prompt or script that names one keeps running; update it before the next release.
+- **Tool permissions:** rules you saved for `mcp__open-design__…` or `mcp__plugin_open-design_open-design__…` don't match the new names, so Claude asks again once.
 - **Projects set up with `init`:** run `init` again. It replaces the old skills and its own `open-design` entry in `.mcp.json` and `.claude/launch.json`. It never rewrites `.codex/config.toml`: replace the `[mcp_servers.open-design]` table with the snippet it prints.
 - **ChatGPT desktop plugin:** run `install chatgpt` again. It removes the old `open-design` plugin folder and marketplace entry.
 
@@ -46,7 +47,7 @@ See [Inline preview](guides/inline-preview.md) for the full host table.
 
 ### Unknown skillId
 
-The tool returns `Unknown skillId "…"` with a few valid ids. Skill ids are full `od:<mode>:<name>` strings from [`list_open_design_skills`](reference/tools.md#list_open_design_skills). Bare names such as `guizang-ppt` also work when unambiguous. An example that shares a name with a skill has a `:example` suffix, e.g. `od:deck:deck-guizang-editorial:example`.
+The tool returns `Unknown skillId "…"` with a few valid ids. Skill ids are full `od:<mode>:<name>` strings from [`list_feima_design_skills`](reference/tools.md#list_feima_design_skills). Bare names such as `guizang-ppt` also work when unambiguous. An example that shares a name with a skill has a `:example` suffix, e.g. `od:deck:deck-guizang-editorial:example`.
 
 ### Figma: no access token
 
@@ -73,12 +74,12 @@ Desktop lists the `feima-design` server as `not_started`, and Claude has Feima D
 
 ### Claude Desktop: designs go to the home folder
 
-A tool refuses with "Feima Design would be working straight in the user's home folder", or designs appear under `~/.open-design/`. In a Chat, the server starts in your home folder until Claude calls `set_open_design_workspace` with the folder you connected.
+A tool refuses with "Feima Design would be working straight in the user's home folder", or designs appear under `~/.open-design/`. In a Chat, the server starts in your home folder until Claude calls `set_feima_design_workspace` with the folder you connected.
 
 - Connect a folder to the Chat if there isn't one.
 - Ask Claude to "set the Feima Design workspace to the connected folder", then repeat the request.
-- If Claude has no `set_open_design_workspace` tool, the plugin runs a server release from before it was added. Update the plugin once a newer one is out.
-- With the desktop extension and a default design folder, the message names that folder instead: Claude passes it when the chat has no folder, or calls `use_open_design_managed_workspace`.
+- If Claude has no `set_feima_design_workspace` tool, the plugin runs a server release from before it was added. Update the plugin once a newer one is out.
+- With the desktop extension and a default design folder, the message names that folder instead: Claude passes it when the chat has no folder, or calls `use_feima_design_managed_workspace`.
 
 ### Claude Desktop: every Feima Design tool appears twice
 
@@ -94,11 +95,11 @@ On Windows without Node.js, Desktop shows the plugin's `feima-design` server as 
 
 ### Claude Desktop: the token from the extension's settings isn't used
 
-`pull_open_design_figma_frame` says no token is configured although you entered one. Open **Settings → Extensions → Feima Design**, check the field, save, and start a new chat (Desktop restarts the extension with the new value). If the plugin's server answers instead (Code tab), it reads `~/.config/open-design/figma-token`, not the extension's settings.
+`pull_feima_design_figma_frame` says no token is configured although you entered one. Open **Settings → Extensions → Feima Design**, check the field, save, and start a new chat (Desktop restarts the extension with the new value). If the plugin's server answers instead (Code tab), it reads `~/.config/open-design/figma-token`, not the extension's settings.
 
 ### Claude Desktop: can't find designs from a chat with no folder
 
-They're in `~/Open Design/<name>/.open-design/`, or under the extension's **Default design folder** when you set one. Claude gives the folder's path when it opens it; ask it again ("where did you save the coffee poster?"). Files Claude made in its own sandbox before calling `use_open_design_managed_workspace` aren't on your disk: ask it to save them with `write_open_design_file`.
+They're in `~/Open Design/<name>/.open-design/`, or under the extension's **Default design folder** when you set one. Claude gives the folder's path when it opens it; ask it again ("where did you save the coffee poster?"). Files Claude made in its own sandbox before calling `use_feima_design_managed_workspace` aren't on your disk: ask it to save them with `write_feima_design_file`.
 
 ### Claude Desktop: Node not found on macOS
 
@@ -123,7 +124,7 @@ The error lists every location that was searched. Snap-packaged Chromium (Ubuntu
 
 ### Export failed (not-registered)
 
-The file exists but has no `<entry>.artifact.json` manifest. Ask the agent to register it ([`register_open_design_artifact`](reference/tools.md#register_open_design_artifact)), or remix or generate through Feima Design so registration happens automatically.
+The file exists but has no `<entry>.artifact.json` manifest. Ask the agent to register it ([`register_feima_design_artifact`](reference/tools.md#register_feima_design_artifact)), or remix or generate through Feima Design so registration happens automatically.
 
 ### Emoji show as empty boxes
 

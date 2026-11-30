@@ -3,7 +3,7 @@
 // add-redesign-from-url): headings, body copy, calls to action, navigation,
 // contact details, opening hours, prices and images, in reading order, each
 // with the page and a selector it came from. Written as content.json in the
-// extraction bundle when extract_open_design_design_system is called with
+// extraction bundle when extract_feima_design_design_system is called with
 // `content: true`, and bound into the redesign with data-od-bind like any
 // sample data file. Nothing is summarized or invented here.
 
@@ -280,7 +280,7 @@ export async function loadRedesignContext(workspaceRoot: string, outputDir: stri
   try {
     inventory = JSON.parse(await fs.readFile(path.join(workspaceRoot, contentPath), 'utf8')) as ContentInventory;
   } catch {
-    return { ok: false, error: `No content inventory for ${url.hostname} at ${contentPath}. Call extract_open_design_design_system with url "${url.toString()}" and content: true first.` };
+    return { ok: false, error: `No content inventory for ${url.hostname} at ${contentPath}. Call extract_feima_design_design_system with url "${url.toString()}" and content: true first.` };
   }
   const audit = await loadAuditFixes(workspaceRoot, outputDir, url);
   const auditPath = audit?.auditPath;
@@ -308,7 +308,7 @@ export function composeRedesignSection(ctx: RedesignContext): string {
     ? `\n\n### Problems to fix\n\nThe audit of the current site (\`${ctx.auditPath}\`) found these. The new design must fix each one; the critic checks them as tasks.\n\n${ctx.findings.map((f) => `- **${f.id} ${f.title}** (${f.where}). ${f.fix}`).join('\n')}`
     : ctx.auditPath
       ? `\n\nThe audit of the current site (\`${ctx.auditPath}\`) found no problems to fix.`
-      : '\n\nThe current site has not been audited. If the user wants problems fixed, not just a new look, call audit_open_design_site first and prepare this brief again.';
+      : '\n\nThe current site has not been audited. If the user wants problems fixed, not just a new look, call audit_feima_design_site first and prepare this brief again.';
   const concept = ctx.owned
     ? 'The user owns this site or the work is commissioned: no concept ribbon. Put `data-od-owned` on <body> beside `data-od-redesign`, so the check knows.'
     : `This is a concept of a site the user doesn't own. Put this element first inside <body>, above the header, unchanged except the names. It is a plain band in the page flow, not fixed, so it never covers the content:\n\n\`\`\`html\n<aside data-od-concept role="note" style="display:block;margin:0;background:#111;color:#fff;font:600 12px/1.4 system-ui,sans-serif;padding:6px 16px;text-align:center">Concept by <span data-od-concept-designer>DESIGNER</span>, not affiliated with ${ctx.siteName}</aside>\n\`\`\`\n\nReplace DESIGNER with the user's name or studio if you know it, else "an independent designer". Remove it only when the user says the site is theirs or the client has commissioned the work, and then put \`data-od-owned\` on <body>. The check reports \`concept-unmarked\` for a redesign with neither.`;

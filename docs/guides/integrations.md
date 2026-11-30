@@ -2,7 +2,7 @@
 
 Some steps end in another service: importing a design into Canva, reading a Figma frame, saving to Google Drive, writing a Notion page, sharing in Slack or posting to a social network. When that service's own MCP server is connected to your agent, the agent can do the step itself instead of handing you a file to upload by hand.
 
-Feima Design keeps a short list of **trusted integrations**: official servers run by the vendors, plus well-known posting services. The agent looks them up with [`list_open_design_integrations`](../reference/tools.md#list_open_design_integrations). If one is already connected, it uses it. If not, it can help you connect one, but only after you say yes.
+Feima Design keeps a short list of **trusted integrations**: official servers run by the vendors, plus well-known posting services. The agent looks them up with [`list_feima_design_integrations`](../reference/tools.md#list_feima_design_integrations). If one is already connected, it uses it. If not, it can help you connect one, but only after you say yes.
 
 ## Supported integrations
 
@@ -51,7 +51,7 @@ Publishing, sending or posting always waits for your go-ahead, connected or not.
 
 ## Canva
 
-The **Publish to Canva** button in the VS Code preview, and the [`publish_open_design_artifact_to_canva`](../reference/tools.md#publish_open_design_artifact_to_canva) tool on every agent, use your Canva connection when there is one. After exporting the design, the agent asks which route you want:
+The **Publish to Canva** button in the VS Code preview, and the [`publish_feima_design_artifact_to_canva`](../reference/tools.md#publish_feima_design_artifact_to_canva) tool on every agent, use your Canva connection when there is one. After exporting the design, the agent asks which route you want:
 
 - **Editable design (recommended):** the exported PDF or PowerPoint is put on a temporary public link (you confirm first; it lasts about an hour with `cloudflare-temporary`), and Canva converts it into a design. The agent checks the result and gives you the edit link, and can publish it as a Brand Template if you say yes.
 - **Private upload:** the file goes straight into your Canva **Uploads**, and nothing goes public. Open it there to start editing.

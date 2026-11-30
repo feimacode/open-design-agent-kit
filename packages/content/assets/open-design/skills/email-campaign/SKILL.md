@@ -94,6 +94,6 @@ Sender name and postal address line, an unsubscribe link and a view-in-browser l
 
 ## Check and export
 
-1. Register the artifact (kind `html`), then call `check_open_design_artifact`. Fix every `email-*` error (layout, SVG, unsupported CSS); local images show as notes until export.
-2. Export with `export_open_design_artifact` and `format: "email"` (plus `baseUrl` once images are hosted). It writes `exports/<name>.email.html` and a plain-text version, `.email.txt`. Fix any remaining errors and export again.
+1. Register the artifact (kind `html`), then call `check_feima_design_artifact`. Fix every `email-*` error (layout, SVG, unsupported CSS); local images show as notes until export.
+2. Export with `export_feima_design_artifact` and `format: "email"` (plus `baseUrl` once images are hosted). It writes `exports/<name>.email.html` and a plain-text version, `.email.txt`. Fix any remaining errors and export again.
 3. Tell the user how to send a test: open the `.email.html` in a browser, select all, copy, and paste into their email tool's HTML or rich-text editor (or import the file), then send a test to Gmail and Outlook before sending to the list.

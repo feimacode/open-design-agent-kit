@@ -70,7 +70,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       const available = (await this.contentIndex.listSkills()).map((s) => s.id).slice(0, 20);
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          `Unknown skillId "${skillId}". Call list_open_design_skills to see available ids. A few available ids: ${available.join(', ')}`,
+          `Unknown skillId "${skillId}". Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`,
         ),
       ]);
     }
@@ -95,7 +95,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       const available = (await this.contentIndex.listDesignSystems()).map((d) => d.id).slice(0, 20);
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          `Unknown designSystemId "${resolution.unknownExplicitId}". Call list_open_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`,
+          `Unknown designSystemId "${resolution.unknownExplicitId}". Call list_feima_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`,
         ),
       ]);
     }
@@ -228,7 +228,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       designSystemName: designSystem?.name,
       designSystemHint: designSystem
         ? undefined
-        : "No design system was used. If the user wants a look but hasn't named one, call recommend_open_design_design_systems with what you know about the design, then prepare the brief again with the chosen designSystemId.",
+        : "No design system was used. If the user wants a look but hasn't named one, call recommend_feima_design_design_systems with what you know about the design, then prepare the brief again with the chosen designSystemId.",
       brandHint: ownBrandHint(await this.contentIndex.ownBrandDesignSystems(), designSystem),
       outlinePath: sources.context?.outlinePath,
       sources: sources.context?.sources.map((s) => ({ path: s.path, markdownPath: s.markdownPath, kind: s.kind })),

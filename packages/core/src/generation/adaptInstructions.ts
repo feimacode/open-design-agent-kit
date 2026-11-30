@@ -1,4 +1,4 @@
-// adapt_open_design_artifact (openspec poster-format-pipeline,
+// adapt_feima_design_artifact (openspec poster-format-pipeline,
 // "artifact-adaptation"): instructions to RE-COMPOSE a finished design for
 // other canvas formats, the agent's equivalent of a "resize" that actually
 // re-lays-out. Writes no design file; the only write is giving the master a
@@ -60,7 +60,7 @@ function composeTuneInstructions(entry: string, html: string, title: string, for
     `# Tune "${title}" for ${format.label}`,
     `\`${entry}\` is a **fluid** design (\`data-od-fluid\`): it already reflows to ${format.label} by itself. Don't create a new file. Check how it looks at this shape and fix only what's wrong, in the master file.`,
     notes?.trim() ? `## The user's notes\n\n${notes.trim()}` : '',
-    `## Steps\n\n1. **Check it at this shape:** call export_open_design_artifact with \`{ "entryPath": "${entry}", "preset": "${format.id}", "checkOnly": true }\`. If you can view images, add \`"shapeSheet": true, "presets": ["${format.id}"]\` and look at the sheet it writes. (In VS Code, the preview's Shape dropdown shows the same thing.)\n2. **Decide whether it needs work.** Preflight errors (overflow, overlap, safe area) must be fixed. Beyond that, judge the composition: the headline should dominate, nothing important should be cropped, and there shouldn't be a large dead area.\n3. **Fix it in ${band.rule}.** That is the ${band.name} band, which ${sameBand.length > 0 ? `also covers ${sameBand.join(', ')}` : 'covers only this shape'}, so a change there applies to those shapes too. Keep sizes in container units. To make room, hide \`data-od-priority="3"\` and then \`"2"\` elements in this band; never hide the headline, date/time/place, call to action, QR code or logo. Adjust \`object-position\` if a photo's subject is cropped.\n4. **Re-check every shape:** call export_open_design_artifact with \`{ "entryPath": "${entry}", "shapeSheet": true, "checkOnly": true }\` and make sure you didn't break another band.`,
+    `## Steps\n\n1. **Check it at this shape:** call export_feima_design_artifact with \`{ "entryPath": "${entry}", "preset": "${format.id}", "checkOnly": true }\`. If you can view images, add \`"shapeSheet": true, "presets": ["${format.id}"]\` and look at the sheet it writes. (In VS Code, the preview's Shape dropdown shows the same thing.)\n2. **Decide whether it needs work.** Preflight errors (overflow, overlap, safe area) must be fixed. Beyond that, judge the composition: the headline should dominate, nothing important should be cropped, and there shouldn't be a large dead area.\n3. **Fix it in ${band.rule}.** That is the ${band.name} band, which ${sameBand.length > 0 ? `also covers ${sameBand.join(', ')}` : 'covers only this shape'}, so a change there applies to those shapes too. Keep sizes in container units. To make room, hide \`data-od-priority="3"\` and then \`"2"\` elements in this band; never hide the headline, date/time/place, call to action, QR code or logo. Adjust \`object-position\` if a photo's subject is cropped.\n4. **Re-check every shape:** call export_feima_design_artifact with \`{ "entryPath": "${entry}", "shapeSheet": true, "checkOnly": true }\` and make sure you didn't break another band.`,
     `## Keep\n\nThe same message, copy hierarchy, design tokens and every \`data-od-field\`, \`data-od-qr-field\` and \`data-od-qr\` attribute.`,
     `## The master\n\n\`\`\`html\n${html.trim()}\n\`\`\``,
   ]
@@ -115,7 +115,7 @@ export async function adaptArtifact(input: AdaptArtifactInput): Promise<AdaptArt
   }
   if (!artifact) return { ok: false, error: `No artifact entry file found at ${input.entryPath}.` };
   const manifest = artifact.manifest;
-  if (!manifest) return { ok: false, error: `${input.entryPath} isn't registered. Call register_open_design_artifact first, then adapt it.` };
+  if (!manifest) return { ok: false, error: `${input.entryPath} isn't registered. Call register_feima_design_artifact first, then adapt it.` };
   const renderer = typeof manifest.renderer === 'string' ? manifest.renderer : 'html';
   if (!ADAPTABLE_RENDERERS.has(renderer)) return { ok: false, error: `Only HTML designs can be adapted; this artifact is rendered as "${renderer}".` };
 
@@ -172,7 +172,7 @@ export async function adaptArtifact(input: AdaptArtifactInput): Promise<AdaptArt
       composeCanvasSection(format),
       `## Re-composition rules\n\n${recompositionRules({ medium: masterFormat?.medium }, format)}`,
       `## The master\n\n\`\`\`html\n${artifact.entryContent.trim()}\n\`\`\``,
-      `## Output\n\nWrite the adaptation at exactly \`${suggestedEntryPath}\`. Copy any supporting files it needs from the master's folder by relative path (it sits in the same folder, so \`assets/…\` paths keep working). Then call register_open_design_artifact with exactly these arguments (plus supportingFiles if any):\n\n\`\`\`json\n${JSON.stringify(registerArgs, null, 2)}\n\`\`\`\n\nThen run export_open_design_artifact with \`checkOnly: true\` and fix any preflight errors before exporting with \`preset: "${format.id}"\`.`,
+      `## Output\n\nWrite the adaptation at exactly \`${suggestedEntryPath}\`. Copy any supporting files it needs from the master's folder by relative path (it sits in the same folder, so \`assets/…\` paths keep working). Then call register_feima_design_artifact with exactly these arguments (plus supportingFiles if any):\n\n\`\`\`json\n${JSON.stringify(registerArgs, null, 2)}\n\`\`\`\n\nThen run export_feima_design_artifact with \`checkOnly: true\` and fix any preflight errors before exporting with \`preset: "${format.id}"\`.`,
     ]
       .filter(Boolean)
       .join('\n\n');

@@ -83,7 +83,7 @@ export async function ceilingViolations(
 
 export function formatViolations(v: PrivacyViolation[], ceiling: PrivacyLevel, action: 'export' | 'publish'): string {
   const items = v.map((x) => `- ${x.asset ? `the picture ${x.project}/${x.asset}` : `the project ${x.project}`} is ${x.level}, on ${x.page}`);
-  return `Not ${action === 'export' ? 'exported' : 'published'}: this version's privacy ceiling is ${ceiling}, and it holds work stricter than that:\n${items.join('\n')}\nRemove those from the pages, or raise the target's ceiling with save_open_design_portfolio_target if the designer may share them this way.`;
+  return `Not ${action === 'export' ? 'exported' : 'published'}: this version's privacy ceiling is ${ceiling}, and it holds work stricter than that:\n${items.join('\n')}\nRemove those from the pages, or raise the target's ceiling with save_feima_design_portfolio_target if the designer may share them this way.`;
 }
 
 /** The pages an export or publish of `entryPath` carries: the whole collection for a screen of one. */
@@ -117,10 +117,10 @@ export async function portfolioGuard(input: { workspaceRoot: string; outputDir: 
   const record = portfolioRecordOf(manifest.metadata);
   if (!record) return { ok: true, notes: [] };
   const target = record.target ? await readTarget(input.workspaceRoot, input.outputDir, record.target) : undefined;
-  if (record.target && !target) return { ok: false, text: `This design was made for the target "${record.target}", which no longer exists. Save it again with save_open_design_portfolio_target, or rebuild the design without it.` };
+  if (record.target && !target) return { ok: false, text: `This design was made for the target "${record.target}", which no longer exists. Save it again with save_feima_design_portfolio_target, or rebuild the design without it.` };
   const ceiling: PrivacyLevel = target?.ceiling ?? 'unlisted';
   if (input.action === 'publish' && ceiling === 'internal') {
-    return { ok: false, text: `Not published: "${target?.name ?? 'this version'}" is internal (a promotion packet or work under NDA), so it is only exported as a file. Export it as a PDF with export_open_design_artifact and give the designer the file.` };
+    return { ok: false, text: `Not published: "${target?.name ?? 'this version'}" is internal (a promotion packet or work under NDA), so it is only exported as a file. Export it as a PDF with export_feima_design_artifact and give the designer the file.` };
   }
   const pages = await pagesFor(input.workspaceRoot, input.outputDir, input.entryPath, manifest, artifact.entryContent);
   const violations = await ceilingViolations(input.workspaceRoot, input.outputDir, pages, ceiling);

@@ -159,7 +159,7 @@ export function checkIntegrationUsage(registry, skills, overviews) {
     }
   }
   for (const { file, content } of overviews) {
-    if (!content.includes(INTEGRATION_BLOCK_MARKER) || !content.includes('list_open_design_integrations')) {
+    if (!content.includes(INTEGRATION_BLOCK_MARKER) || !content.includes('list_feima_design_integrations')) {
       problems.push(`${file}: missing the shared integration block`);
     }
   }

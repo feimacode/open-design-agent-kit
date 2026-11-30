@@ -1,4 +1,4 @@
-// list_open_design_skills' result, shared by every host (openspec
+// list_feima_design_skills' result, shared by every host (openspec
 // add-surface-picker): the free catalog listing, a surface's entries, or the
 // surface catalog itself, or the surfaces a goal leads to.
 import type { ContentIndex, SkillSummary } from './contentIndex';

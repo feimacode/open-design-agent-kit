@@ -2,7 +2,7 @@
 // hosted export runs through one small queue so Chromium can't starve the
 // other services on the VM. A call waits up to a budget (20 s by default, well
 // under Cloudflare's idle limit for proxied requests); an export still running
-// then becomes a job the agent polls with get_open_design_export_status.
+// then becomes a job the agent polls with get_feima_design_export_status.
 // Video and PowerPoint skip the wait: they always run as jobs.
 import { randomBytes } from 'node:crypto';
 import { promises as fs } from 'node:fs';

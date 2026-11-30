@@ -190,7 +190,7 @@ export async function runExport(entryArg: string, flags: ExportCliOptions, cwd =
   if (flags.printHouse !== undefined) {
     const house = await resolvePrintHouse(contentIndex, flags.printHouse);
     if (!house.ok) {
-      console.error(house.error.replace('list_open_design_print_houses shows their sizes', 'the print guide lists their sizes'));
+      console.error(house.error.replace('list_feima_design_print_houses shows their sizes', 'the print guide lists their sizes'));
       return 1;
     }
     options.printHouse = house.printHouse;

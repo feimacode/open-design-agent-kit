@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BYTES = 40 * 1024 * 1024;
-const REQUIRED_TOOLS = ['list_open_design_skills', 'set_open_design_workspace', 'prepare_open_design_brief', 'register_open_design_artifact', 'use_open_design_managed_workspace', 'write_open_design_file'];
+const REQUIRED_TOOLS = ['list_feima_design_skills', 'set_feima_design_workspace', 'prepare_feima_design_brief', 'register_feima_design_artifact', 'use_feima_design_managed_workspace', 'write_feima_design_file'];
 
 function log(msg) {
   console.log(`[test-mcpb] ${msg}`);
@@ -116,11 +116,11 @@ async function main() {
     assert(lock.pid === server.child.pid, 'the extension did not hold its lock file');
 
     // The vendored content resolves from the bundle's own node_modules.
-    await server.request('tools/call', { name: 'set_open_design_workspace', arguments: { path: connected } });
-    const skills = await server.request('tools/call', { name: 'list_open_design_skills', arguments: { query: 'landing' } });
+    await server.request('tools/call', { name: 'set_feima_design_workspace', arguments: { path: connected } });
+    const skills = await server.request('tools/call', { name: 'list_feima_design_skills', arguments: { query: 'landing' } });
     const parsed = JSON.parse(skills.result?.content?.[0]?.text ?? 'null');
-    assert(Array.isArray(parsed) && parsed.length > 0, `list_open_design_skills returned no entries: ${JSON.stringify(skills).slice(0, 500)}`);
-    log(`list_open_design_skills OK (${parsed.length} entries for "landing")`);
+    assert(Array.isArray(parsed) && parsed.length > 0, `list_feima_design_skills returned no entries: ${JSON.stringify(skills).slice(0, 500)}`);
+    log(`list_feima_design_skills OK (${parsed.length} entries for "landing")`);
   } finally {
     server?.child.kill();
     await fs.rm(scratch, { recursive: true, force: true });

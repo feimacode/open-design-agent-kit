@@ -1,4 +1,4 @@
-// export_open_design_design_system (openspec connect-brand-design-systems):
+// export_feima_design_design_system (openspec connect-brand-design-systems):
 // writes a design system in Claude Design's `project/` format into the
 // output folder, with the brand's logo and icons under project/assets/ for an
 // own brand, a fonts note, and a brand.html page to look at. Publishing is

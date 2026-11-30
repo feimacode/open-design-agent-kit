@@ -21,7 +21,7 @@ describe('composePublishCanvaTemplateInstructions', () => {
 
   it('looks up the Canva integration before choosing a route', () => {
     const result = composePublishCanvaTemplateInstructions(base);
-    assert.match(result, /`list_open_design_integrations` with `integration: "canva"`/);
+    assert.match(result, /`list_feima_design_integrations` with `integration: "canva"`/);
     assert.match(result, /deferred or on-demand tools/);
     assert.match(result, /only after the user says yes/);
   });
@@ -35,7 +35,7 @@ describe('composePublishCanvaTemplateInstructions', () => {
 
   it('route A hosts the export through publish (never netlify-temporary) and imports by URL', () => {
     const result = composePublishCanvaTemplateInstructions(base);
-    assert.match(result, /`publish_open_design_artifact`[\s\S]*`includeFiles: \["<the exported PDF path/);
+    assert.match(result, /`publish_feima_design_artifact`[\s\S]*`includeFiles: \["<the exported PDF path/);
     assert.match(result, /`cloudflare-temporary`/);
     assert.match(result, /Never use `netlify-temporary`/);
     assert.match(result, /`import-design-from-url`/);
@@ -52,7 +52,7 @@ describe('composePublishCanvaTemplateInstructions', () => {
   it('route B has the server upload the bytes and never claims a design was created', () => {
     const result = composePublishCanvaTemplateInstructions(base);
     assert.match(result, /`create-upload-url`/);
-    assert.match(result, /Call `publish_open_design_artifact_to_canva` again with `entryPath: "[^"]+"`, `filePath`[^\n]*`uploadUrl`/);
+    assert.match(result, /Call `publish_feima_design_artifact_to_canva` again with `entryPath: "[^"]+"`, `filePath`[^\n]*`uploadUrl`/);
     assert.ok(!/curl/.test(result), 'no terminal step');
     assert.match(result, /never retry the same URL/);
     assert.match(result, /Don't claim a design was created/);

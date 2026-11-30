@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BYTES = 40 * 1024 * 1024;
-const REQUIRED_TOOLS = ['list_open_design_skills', 'prepare_open_design_brief', 'register_open_design_artifact', 'use_open_design_managed_workspace', 'write_open_design_file'];
+const REQUIRED_TOOLS = ['list_feima_design_skills', 'prepare_feima_design_brief', 'register_feima_design_artifact', 'use_feima_design_managed_workspace', 'write_feima_design_file'];
 
 const log = (msg) => console.log(`[test-chatgpt-plugin] ${msg}`);
 function assert(condition, message) {
@@ -132,8 +132,8 @@ async function main() {
     assert(missing.length === 0, `tools/list is missing ${missing.join(', ')}`);
     log(`tools/list OK (${names.length} tools, managed-folder tools offered)`);
 
-    const skills = await server.request('tools/call', { name: 'list_open_design_skills', arguments: { query: 'poster' } });
-    assert(!skills.result?.isError && /poster/i.test(JSON.stringify(skills.result)), 'list_open_design_skills found no poster entries from the bundled content');
+    const skills = await server.request('tools/call', { name: 'list_feima_design_skills', arguments: { query: 'poster' } });
+    assert(!skills.result?.isError && /poster/i.test(JSON.stringify(skills.result)), 'list_feima_design_skills found no poster entries from the bundled content');
     log('bundled content resolves');
     log('PASS');
   } finally {

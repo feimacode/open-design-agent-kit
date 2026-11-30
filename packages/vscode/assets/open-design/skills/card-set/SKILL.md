@@ -45,8 +45,8 @@ od:
 
 Ask once, in plain words:
 
-- **The card size and the printer.** Poker-size game cards are `trading-card` (2.5×3.5 in); tarot is `tarot-card`; small cards are `mini-card`. Ask which print house they use and call `list_open_design_print_houses`: if it's listed, export with its id; if not, export at 300 dpi and tell them to check the size against the printer's upload page.
-- **Their frame and style.** A frame image, a brand document or a few cards they've made. If they give a document or site, make their style first (`read_open_design_source`, then `extract_open_design_design_system`).
+- **The card size and the printer.** Poker-size game cards are `trading-card` (2.5×3.5 in); tarot is `tarot-card`; small cards are `mini-card`. Ask which print house they use and call `list_feima_design_print_houses`: if it's listed, export with its id; if not, export at 300 dpi and tell them to check the size against the printer's upload page.
+- **Their frame and style.** A frame image, a brand document or a few cards they've made. If they give a document or site, make their style first (`read_feima_design_source`, then `extract_feima_design_design_system`).
 - **The card list.** A CSV or spreadsheet, one row per card: name, cost, type, rules text, art, number. Without one, offer to write `cards.csv` with them.
 - **Their art.** A folder of card art. This recipe lays out **their own frame and art; it never generates card art**, and it never uses frames, logos, mana symbols or icons from published games. Say once that they're responsible for what they print and sell.
 
@@ -56,7 +56,7 @@ Propose which column fills which field (`name`, `cost`, `type`, `rules`, `art`, 
 
 ## 3. The front
 
-Pass the card format to `prepare_open_design_brief` and `register_open_design_artifact`. The front is one `[data-od-card]` at the bleed box:
+Pass the card format to `prepare_feima_design_brief` and `register_feima_design_artifact`. The front is one `[data-od-card]` at the bleed box:
 
 - **Bleed and safe area.** Art and frame colour run into the bleed. Name, cost, rules and set number stay inside the safe area.
 - **Corners.** The printer cuts the corners round. Keep the card itself square (never `border-radius`), and keep cost and other corner details clear of the curve; the check warns with `corner-clearance`.
@@ -73,6 +73,6 @@ Make a second artifact: a contact sheet showing every card small, in a grid, fro
 
 ## 6. Check and export
 
-- Check with `export_open_design_artifact`, `checkOnly: true`, `data` set to the list and `nameField` to the name column. Every card is checked and named; fix errors, and tell them which cards still overflow.
+- Check with `export_feima_design_artifact`, `checkOnly: true`, `data` set to the list and `nameField` to the name column. Every card is checked and named; fix errors, and tell them which cards still overflow.
 - Export with the same `data` and `nameField`, plus `printHouse` when their printer is listed (or `format: "png"` for 300 dpi images). The faces come out as `<name>-front` and `<name>-back`. For a printer that wants a PDF, export the print PDF: each back follows its front.
 - Offer mockups for their shop or socials: an HTML/CSS sleeve, a hand or a fan of cards holding the exported fronts. No generated photos.

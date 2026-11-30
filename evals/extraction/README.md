@@ -1,6 +1,6 @@
 # Extraction benchmark
 
-Real websites with known brand colours and body fonts, used to measure how often `extract_open_design_design_system` gets them right. It runs the kit's extraction directly (no agent, no model tokens) and scores the draft exactly as the agent sees it.
+Real websites with known brand colours and body fonts, used to measure how often `extract_feima_design_design_system` gets them right. It runs the kit's extraction directly (no agent, no model tokens) and scores the draft exactly as the agent sees it.
 
 ```bash
 npm run bench:extraction                                  # both sets, writes results/<date>.json and .md

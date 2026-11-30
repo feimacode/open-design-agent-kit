@@ -2,7 +2,7 @@
 // virtual clock (virtualClock.ts), captures one frame per 1/fps step into a
 // temporary folder, and encodes them with ffmpeg (ffmpeg.ts). Frames are
 // kept on disk rather than piped, so a size budget can re-encode without
-// capturing again. Host-agnostic: export_open_design_artifact routes the
+// capturing again. Host-agnostic: export_feima_design_artifact routes the
 // mp4/webm/gif formats here.
 import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
@@ -218,7 +218,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     return fail('invalid-args', err instanceof Error ? err.message : String(err));
   }
   if (!artifact) return fail('not-found', `No artifact entry file found at ${options.entryPath}.`);
-  if (!artifact.manifest) return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_open_design_artifact first.`);
+  if (!artifact.manifest) return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.`);
   const manifest = artifact.manifest;
   const renderer = typeof manifest.renderer === 'string' ? manifest.renderer : 'html';
   if (!MOTION_RENDERERS.has(renderer)) {

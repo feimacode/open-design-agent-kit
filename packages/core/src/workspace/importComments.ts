@@ -144,7 +144,7 @@ export async function importComments(input: { workspaceRoot: string; outputDir: 
   const lines = [`Imported ${parsed.value.length} ${src === 'community' ? 'community feedback point' : 'artifact comment'}${parsed.value.length === 1 ? '' : 's'}:`];
   for (const s of summary) lines.push(`- ${s.entryPath}: ${s.added} new (open)${s.known ? `, ${s.known} already imported (status kept)` : ''}`);
   if (misplaced.length) lines.push('', `Not pages of this design, so attached to the home page (${home}): ${[...new Set(misplaced)].join(', ')}.`);
-  lines.push('', 'They now appear in get_open_design_artifact\'s openComments for each page. Apply the changes, then resolve each with resolvedCommentIds when you register again.');
+  lines.push('', 'They now appear in get_feima_design_artifact\'s openComments for each page. Apply the changes, then resolve each with resolvedCommentIds when you register again.');
   if (src === 'community') lines.push('After revising, compare the posted version with the revised one on a before/after page and draft the follow-up post: one line per resolved point, saying what changed.');
   return { ok: true, text: lines.join('\n'), pages: summary };
 }

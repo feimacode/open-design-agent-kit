@@ -42,10 +42,10 @@ Every id, with its safe area, bleed and minimum type size, is in [Canvas formats
 
 ## How it works
 
-1. **Generate.** The agent passes a default shape as `format`, with `fluid: true`, to [`prepare_open_design_brief`](../reference/tools.md#prepare_open_design_brief). Its instructions get a **Canvas** section: one `[data-od-card data-od-fluid]` element whose size is two CSS variables, everything inside sized relative to the poster, and layout rules for wide and tall shapes. The poster [reflows to any shape](#change-the-shape).
-2. **QR code.** If the poster needs one, [`create_open_design_qr_code`](../reference/tools.md#create_open_design_qr_code) generates a real one, offline, into the artifact's `assets/` folder.
+1. **Generate.** The agent passes a default shape as `format`, with `fluid: true`, to [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief). Its instructions get a **Canvas** section: one `[data-od-card data-od-fluid]` element whose size is two CSS variables, everything inside sized relative to the poster, and layout rules for wide and tall shapes. The poster [reflows to any shape](#change-the-shape).
+2. **QR code.** If the poster needs one, [`create_feima_design_qr_code`](../reference/tools.md#create_feima_design_qr_code) generates a real one, offline, into the artifact's `assets/` folder.
 3. **Register** with the same `format`. It's recorded in the manifest as the default shape, [`metadata.format`](../reference/artifact-manifest.md#metadataformat).
-4. **Check.** [`check_open_design_artifact`](../reference/tools.md#check_open_design_artifact) runs the [preflight checks](#preflight-checks) without writing anything and shows the agent the poster as an image; the agent fixes every error. (`export_open_design_artifact` with `checkOnly: true` does the same check for spreadsheet rows and shape sheets.)
+4. **Check.** [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact) runs the [preflight checks](#preflight-checks) without writing anything and shows the agent the poster as an image; the agent fixes every error. (`export_feima_design_artifact` with `checkOnly: true` does the same check for spreadsheet rows and shape sheets.)
 5. **Export** with `preset` set to the size you want, or `presets` for several.
 
 ## Print-ready PDFs
@@ -75,7 +75,7 @@ For a printer the kit knows, pass its id as `printHouse` instead, and each face 
 |---|---|---|---|
 | [Board Games Maker](https://www.boardgamesmaker.com/) | `boardgamesmaker` | `trading-card` as 822×1122 px PNG, 300 dpi | One per card |
 
-[`list_open_design_print_houses`](../reference/tools.md#list_open_design_print_houses) lists them with the page each size came from. Sizes change, so compare with the printer's upload page before you order. For a printer that isn't listed, the 300 dpi images are the safe start; check their size.
+[`list_feima_design_print_houses`](../reference/tools.md#list_feima_design_print_houses) lists them with the page each size came from. Sizes change, so compare with the printer's upload page before you order. For a printer that isn't listed, the 300 dpi images are the safe start; check their size.
 
 **Backs.** Put the back in the same file as a second card, `<div data-od-card data-od-side="back">`. The faces come out as `cards-goblin-front.png`, `cards-goblin-back.png` and so on. A back that's the same on every card is written once, unless the printer wants one back per card. A print PDF puts each back on the page after its front, for double-sided printing.
 
@@ -108,7 +108,7 @@ Posters from this workflow are **fluid**: one file that reflows to every shape i
 - **Pick it at export.** `preset: "poster-24x36"` exports that size; `presets: ["a3", "ig-portrait", "story"]` exports several at once (up to 15), named `hack-night-a3.pdf`, `hack-night-ig-portrait.png` and so on. Print shapes come out as PDFs and screen shapes as PNGs. Each shape is checked at its own size. A custom size works too: `width` and `height` in pixels.
 - **See every shape at once.** `shapeSheet: true` makes `exports/hack-night-shapes.png`: the poster at every size (or only the `presets` you list), with a red dot on any size that has preflight errors. Add `checkOnly: true` to write nothing else.
 - **Look at it, not just the dots.** Preflight catches text that's cut off, overlapping or too small, but it can't judge composition. A shape can pass every check and still look wrong, for example a headline crammed into a corner with empty space below. The shape sheet is where you see that.
-- **Fix a shape that looks wrong.** Ask the agent. [`adapt_open_design_artifact`](../reference/tools.md#adapt_open_design_artifact) gives it instructions to **tune** that shape inside the same file, through the layout rule for wide or tall shapes, then re-check the others. No new files are made.
+- **Fix a shape that looks wrong.** Ask the agent. [`adapt_feima_design_artifact`](../reference/tools.md#adapt_feima_design_artifact) gives it instructions to **tune** that shape inside the same file, through the layout rule for wide or tall shapes, then re-check the others. No new files are made.
 - **Change the default.** The size used when none is given is [`metadata.format`](../reference/artifact-manifest.md#metadataformat). An export with no `preset` uses it, as a print PDF for a print size (add `format: "png"` for an image), and checks run at it. It survives the agent re-registering the poster after an edit.
 
 > **In VS Code:** the preview of a fluid poster has a **Shape** dropdown that shows it at any size (nothing is saved), **Check** to run preflight at that size, and **Use as default** to make it the default. The poster is shown as a page on a gray canvas. **Zoom** is **Fit** (the whole page, scaled to the panel) or a fixed 25–100%, where 100% is the poster's size in CSS pixels. Sizes with the same proportions, like A4 to A0, look the same at Fit; what differs is the printed size, so use **Check** to see whether type and photos still hold up. A fixed-size design shows "Fixed size" in its place.
@@ -119,7 +119,7 @@ Posters from this workflow are **fluid**: one file that reflows to every shape i
 
 Designs from the social-post recipes, remixed examples and anything without `data-od-fluid` have one fixed size. Exporting one at a different `preset` still runs, but preflight reports a `card-size` (or `bleed-size`) error saying the design is fixed-size. `presets` and `shapeSheet` are refused.
 
-For these designs, [`adapt_open_design_artifact`](../reference/tools.md#adapt_open_design_artifact) **re-composes** the design for each new size: the same message and design system, laid out again rather than shrunk, written next to the original (`launch-story.html`). The original and its versions form one [collection](generate-a-design.md#collections).
+For these designs, [`adapt_feima_design_artifact`](../reference/tools.md#adapt_feima_design_artifact) **re-composes** the design for each new size: the same message and design system, laid out again rather than shrunk, written next to the original (`launch-story.html`). The original and its versions form one [collection](generate-a-design.md#collections).
 
 ## One per row from a spreadsheet
 

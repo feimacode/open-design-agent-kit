@@ -30,7 +30,7 @@ Five document templates are ported from [html-anything](https://github.com/nexu-
 | `info-funnel` | `next/src/lib/templates/skills/info-funnel` | default | As above. The original credits [baoyu-skills](https://github.com/JimLiu/baoyu-skills#baoyu-infographic) as its inspiration. |
 | `article-sketchnote-editorial` | `next/src/lib/templates/skills/article-sketchnote-editorial` | default | As above. The original credits [lijigang/ljg-skills](https://github.com/lijigang/ljg-skills/tree/master/skills/ljg-card) as its inspiration. |
 
-The examples are kept as upstream wrote them. They target desktop reading or fixed-width long images, so at phone width their tables clip and the sketchnote scrolls sideways. `check_open_design_artifact` reports these as `mobile` findings when an agent remixes one, and the agent fixes them in its copy.
+The examples are kept as upstream wrote them. They target desktop reading or fixed-width long images, so at phone width their tables clip and the sketchnote scrolls sideways. `check_feima_design_artifact` reports these as `mobile` findings when an agent remixes one, and the agent fixes them in its copy.
 
 ## Design systems from awesome-ios-design-md
 
@@ -64,7 +64,7 @@ The taste checks in `collectPreflight` (`packages/core/src/poster/pageScripts.ts
 |---|---|---|
 | `slop-glow`, `card-row`, `uniform-surface` | [OpenPencil](https://github.com/ZSeven-W/openpencil) `crates/op-design-lint/src/detectors/slop.rs` (`purple-glow-gradient`, `three-card-feature-row`, `rounded-card-wall`) | Measured on computed styles and boxes in the export browser, not a design document. Warnings, never blocking, and silenced by `data-od-allow`. The indigo list is upstream Open Design's (`anti-ai-slop.md`). |
 | `type-scale`, `intent` | [ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills) (XIAS) `lint_intent.mjs`, `slop_tells.mjs`, `taste_audit.mjs` | Same: rendered DOM instead of source files, warnings only. The destructive-words list is English; other languages use `data-intent`. |
-| `state-contrast`, `focus-visible`, `tap-target`, `reflow`, `reduced-motion` | XIAS `verify_states`, `verify_target_size`, `verify_overflow`, `verify_reduced_motion` | One pass inside `check_open_design_artifact` instead of separate scripts; states forced through CDP `CSS.forcePseudoState`; reflow at 320 px (WCAG 1.4.10), not 280. |
+| `state-contrast`, `focus-visible`, `tap-target`, `reflow`, `reduced-motion` | XIAS `verify_states`, `verify_target_size`, `verify_overflow`, `verify_reduced_motion` | One pass inside `check_feima_design_artifact` instead of separate scripts; states forced through CDP `CSS.forcePseudoState`; reflow at 320 px (WCAG 1.4.10), not 280. |
 
 ## App screens, states and flows from OpenPencil, XIAS and OpenUI
 
@@ -74,7 +74,7 @@ The app-screens surface, the states checks and linked flows (openspec `add-app-s
 |---|---|---|
 | `local/craft/product-ui.md` (one work area, records with name, status, key fields and one action, the density table) | [OpenPencil](https://github.com/ZSeven-W/openpencil) web-app, form-ui and dashboard domain skills | A craft doc pasted into briefs; densities are numbers the brief sets from the user's answer. |
 | `app-*` pattern templates and `flow-*` packs | [ux-ui-agent-skills](https://github.com/plugin87/ux-ui-agent-skills) (XIAS) app templates | Plain HTML seeds with `data-od-state` frames and `data-od-goto` links, one shared shell checked identical across templates by `check-content-sync`. |
-| `state-missing`, `stress-overflow`, `stress-truncation`, `dead-control` | XIAS state and content-stress audits | Run in the rendered page inside `check_open_design_artifact`, per state frame; stress compares against the page's own baseline. |
+| `state-missing`, `stress-overflow`, `stress-truncation`, `dead-control` | XIAS state and content-stress audits | Run in the rendered page inside `check_feima_design_artifact`, per state frame; stress compares against the page's own baseline. |
 | Flow plan, shared `_shared/nav.html`, `flow-*` findings | OpenPencil's screen route inventory and shared-nav unification | Plain links and a `data-od-include` template resolved when served; the plan lives on each screen's manifest. |
 | Component vocabulary and `data-od-component` marks | [OpenUI](https://github.com/thesysdev/openui) component-constrained generation | HTML stays the output, constrained by the brief and a checkable mark instead of a DSL and renderer. |
 

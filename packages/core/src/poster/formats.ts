@@ -137,7 +137,7 @@ export function bleedBox(format: CanvasFormat, bleed = format.bleed ?? 0): { wid
 const fmt = (n: number): string => String(round2(n));
 
 /** The "Canvas" section appended to a brief when a format is given (poster-formats spec). */
-const SHARED_CANVAS_RULES = `Every \`[data-od-field="<column>"]\` element marks text (or an \`img\` \`src\` / \`a\` \`href\`) that can be filled per row from a spreadsheet at export time, so give such fields room for longer values (\`text-wrap: balance\`, no fixed one-line widths). Put any QR code in as inline SVG carrying \`data-od-qr="<the encoded text>"\` (make one with create_open_design_qr_code; never draw a fake one) or mark its slot \`data-od-qr-field="<column>"\` for a per-row code. Before exporting, run export_open_design_artifact with \`checkOnly: true\` and fix every preflight error it reports.`;
+const SHARED_CANVAS_RULES = `Every \`[data-od-field="<column>"]\` element marks text (or an \`img\` \`src\` / \`a\` \`href\`) that can be filled per row from a spreadsheet at export time, so give such fields room for longer values (\`text-wrap: balance\`, no fixed one-line widths). Put any QR code in as inline SVG carrying \`data-od-qr="<the encoded text>"\` (make one with create_feima_design_qr_code; never draw a fake one) or mark its slot \`data-od-qr-field="<column>"\` for a per-row code. Before exporting, run export_feima_design_artifact with \`checkOnly: true\` and fix every preflight error it reports.`;
 
 /** Print pieces with rounded corners (cards): the printer cuts the round, so the design keeps square corners. */
 function cornerRule(format: CanvasFormat): string {

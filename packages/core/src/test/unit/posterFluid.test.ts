@@ -173,11 +173,11 @@ describe('fluid poster export (real browser; skipped when none is installed)', f
     const root = await workspace(fixed, { format: 'ig-portrait' });
     for (const o of [{ presets: ['story'] }, { shapeSheet: true }]) {
       const r = await run(root, o);
-      assert.ok(!r.ok && r.code === 'invalid-args' && /adapt_open_design_artifact/.test(r.error), JSON.stringify(r));
+      assert.ok(!r.ok && r.code === 'invalid-args' && /adapt_feima_design_artifact/.test(r.error), JSON.stringify(r));
     }
     const r = await run(root, { preset: 'story' });
     assert.ok(r.ok && !('output' in r), JSON.stringify(r));
     const size = r.findings?.find((f) => f.check === 'card-size');
-    assert.ok(size && /fixed-size; use adapt_open_design_artifact/.test(size.message), JSON.stringify(r.findings));
+    assert.ok(size && /fixed-size; use adapt_feima_design_artifact/.test(size.message), JSON.stringify(r.findings));
   });
 });

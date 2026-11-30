@@ -29,8 +29,8 @@ Every page carries `noindex` until the site is built with `--index`.
 
 `packages/content/local/gallery-site.json` holds the site's address and a `live` switch, `false` until the site is public. While it's `false`, nothing in the kit links the gallery. With `live: true`:
 
-- `show_open_design_examples` and `show_open_design_design_systems` return `gallery.url` (the hub, filtered with `#q=` when the call had a query), and their inline views show **See them all in the gallery**.
-- `register_open_design_artifact` returns `designSystem.galleryUrl` for a bundled design system.
+- `show_feima_design_examples` and `show_feima_design_design_systems` return `gallery.url` (the hub, filtered with `#q=` when the call had a query), and their inline views show **See them all in the gallery**.
+- `register_feima_design_artifact` returns `designSystem.galleryUrl` for a bundled design system.
 - The overview skill tells the agent to link the gallery on browsing requests and to name the design system with its page when a design is ready, once each per conversation.
 - This build always builds every design system and example, whatever `--all` says, so every link has a page.
 

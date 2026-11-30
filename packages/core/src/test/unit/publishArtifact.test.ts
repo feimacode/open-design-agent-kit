@@ -44,7 +44,7 @@ describe('publishArtifact — prepare', () => {
     const result = await publishArtifact({ workspaceRoot: root, entryPath: ENTRY });
     assert.ok(result.ok, result.text);
     for (const id of PUBLISH_PROVIDERS) assert.ok(result.text.includes(`\`${id}\``), id);
-    assert.match(result.text, /call `publish_open_design_artifact` again/);
+    assert.match(result.text, /call `publish_feima_design_artifact` again/);
     assert.ok(!/npx -y/.test(result.text), 'no deploy commands before a provider is chosen');
     await fs.access(path.join(root, '.open-design/pitch/exports/site/index.html'));
   });

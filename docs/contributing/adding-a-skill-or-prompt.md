@@ -30,7 +30,7 @@ Upstream content is never edited in place. This project's own skills and prompts
    The body is the recipe the agent follows: canvas, composition rules, what to avoid, and the export call to make.
 2. Pick an `<id>` that doesn't exist upstream. The overlay step fails on a collision.
 3. Run `npm run sync-content` (or just `npm run apply-overlay --workspace=@feimacode/open-design-agent-kit-content` followed by the mirror and generator steps) and commit the regenerated files.
-4. Check it's found: `list_open_design_skills` with a query for it, or core's `ContentIndex` test.
+4. Check it's found: `list_feima_design_skills` with a query for it, or core's `ContentIndex` test.
 
 To give an **upstream** entry a curated command instead, add its id to `packages/content/local/curated.json`.
 

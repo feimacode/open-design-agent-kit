@@ -1,6 +1,6 @@
 // Where an artifact has been published: `metadata.shares` in its manifest,
 // one record per (provider, siteRef), newest last. Written only when the
-// model reports a successful deploy back through publish_open_design_artifact.
+// model reports a successful deploy back through publish_feima_design_artifact.
 // openspec: add-artifact-sharing.
 import type { JsonRecord } from '../vendored/artifactManifest';
 

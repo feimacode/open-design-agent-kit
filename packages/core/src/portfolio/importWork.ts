@@ -1,4 +1,4 @@
-// import_open_design_work (openspec add-work-library): brings a designer's own
+// import_feima_design_work (openspec add-work-library): brings a designer's own
 // work into a library project from workspace files, pasted image data, live
 // URLs (desktop and phone captures), kit designs and Figma frames. Every image
 // loses its camera and location metadata, keeps one original, and gets WebP
@@ -305,7 +305,7 @@ export async function importWork(input: ImportWorkInput): Promise<ImportWorkResu
   const result: ImportWorkResult = { ok: false, imported: [], failed: [], steps: [], notes: [] };
   const project = await readProject(input.workspaceRoot, input.outputDir, input.project);
   if (!project) {
-    result.error = `There is no project "${input.project}" in the work library. Save it first with save_open_design_project (a title, role and privacy level are enough).`;
+    result.error = `There is no project "${input.project}" in the work library. Save it first with save_feima_design_project (a title, role and privacy level are enough).`;
     return result;
   }
   result.project = project.slug;
@@ -364,7 +364,7 @@ export async function importWork(input: ImportWorkInput): Promise<ImportWorkResu
         const imageUrl = input.figmaToken ? await fetchFigmaFrameImage(input.figmaToken, ref.fileKey, ref.nodeId, input.fetchImpl) : undefined;
         if (!imageUrl) {
           result.steps.push(
-            `Figma frame ${url}: ${input.figmaToken ? "the Figma API didn't return an image for it" : 'no Figma token is set'}. If the Figma connector is connected, call its get_screenshot for this frame (fileKey ${ref.fileKey}, nodeId ${ref.nodeId}), then call import_open_design_work again with { kind: "figma", url, data: <the image as base64> }. Otherwise ask the designer to export the frame as a PNG at 2x and import the file.`,
+            `Figma frame ${url}: ${input.figmaToken ? "the Figma API didn't return an image for it" : 'no Figma token is set'}. If the Figma connector is connected, call its get_screenshot for this frame (fileKey ${ref.fileKey}, nodeId ${ref.nodeId}), then call import_feima_design_work again with { kind: "figma", url, data: <the image as base64> }. Otherwise ask the designer to export the frame as a PNG at 2x and import the file.`,
           );
           continue;
         }
@@ -426,7 +426,7 @@ export async function importWork(input: ImportWorkInput): Promise<ImportWorkResu
   await writeProject(input.workspaceRoot, input.outputDir, project);
   result.ok = result.imported.length > 0 || (result.failed.length === 0 && result.steps.length > 0);
   if (result.imported.some((i) => !i.asset.alt && i.asset.mime !== 'video/mp4')) {
-    result.notes.push('Look at each image and save a short alt text draft with save_open_design_project (assets: [{ id, alt }]); ask the designer to confirm it (confirmAlt: true).');
+    result.notes.push('Look at each image and save a short alt text draft with save_feima_design_project (assets: [{ id, alt }]); ask the designer to confirm it (confirmAlt: true).');
   }
   return result;
 }

@@ -52,18 +52,18 @@ Derive a `collectionId` from the folder name (for example `docs-adr`) and a read
 
 ## 3. On a re-run, only redo what changed
 
-If pages from an earlier run exist (look for artifacts in that collection, or call `get_open_design_artifact` on each), compare: a page whose `staleSources` lists its Markdown file is out of date and gets regenerated; a page that isn't stale is skipped; a file with no page yet gets one. Tell the user what you'll regenerate and what you'll skip.
+If pages from an earlier run exist (look for artifacts in that collection, or call `get_feima_design_artifact` on each), compare: a page whose `staleSources` lists its Markdown file is out of date and gets regenerated; a page that isn't stale is skipped; a file with no page yet gets one. Tell the user what you'll regenerate and what you'll skip.
 
 ## 4. Build each page
 
 For each file, in order:
 
-1. Call `read_open_design_source` with the file. Use only what it returns: never add facts the Markdown doesn't have.
-2. Call `prepare_open_design_brief` with the chosen skill, a brief naming the file, `collectionId`, `collectionName`, and `screenRole` set to the file's name.
+1. Call `read_feima_design_source` with the file. Use only what it returns: never add facts the Markdown doesn't have.
+2. Call `prepare_feima_design_brief` with the chosen skill, a brief naming the file, `collectionId`, `collectionName`, and `screenRole` set to the file's name.
 3. Write the page, keeping the document's own headings, structure and status (for ADRs and RFCs, its status goes in the `data-od-status` banner). Link to sibling pages in the set where the Markdown links to the sibling `.md` file.
-4. Call `register_open_design_artifact` with the same collection values and `sources: ["<the .md path>"]`, so a later run can tell when the Markdown changed.
+4. Call `register_feima_design_artifact` with the same collection values and `sources: ["<the .md path>"]`, so a later run can tell when the Markdown changed.
 
-Check the first page with `check_open_design_artifact` and fix its errors before doing the rest, so mistakes aren't copied into every page. Check the others at the end.
+Check the first page with `check_feima_design_artifact` and fix its errors before doing the rest, so mistakes aren't copied into every page. Check the others at the end.
 
 ## 5. Report
 

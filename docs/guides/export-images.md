@@ -17,7 +17,7 @@ Ask:
 
 > Export the launch card as a PNG under 5 MB.
 
-The agent calls [`export_open_design_artifact`](../reference/tools.md#export_open_design_artifact).
+The agent calls [`export_feima_design_artifact`](../reference/tools.md#export_feima_design_artifact).
 
 > **In VS Code:** reference the tool directly with `#od-export`.
 

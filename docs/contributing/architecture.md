@@ -55,7 +55,7 @@ Every shipped artifact takes `mcp-server`'s version. The Claude plugin is the ex
 | VS Code (Copilot Chat) | chat instructions and prompt files in the extension | language-model tools in the extension (no MCP) | the workspace, by the agent |
 | Claude Code, Claude Desktop Code tab | the plugin, or `init --tools claude` | the plugin's pinned server, or `init`'s `.mcp.json` | the project, by the agent |
 | Claude Desktop Chat or Cowork with a folder | the plugin (synced account-wide) | the plugin's server, or the `.mcpb` | `Open Design/` in the folder, by the agent |
-| Claude Desktop Chat without a folder | the plugin | the `.mcpb` only | `~/Documents/Open Design/<name>/`, by the server (`write_open_design_file`) |
+| Claude Desktop Chat without a folder | the plugin | the `.mcpb` only | `~/Documents/Open Design/<name>/`, by the server (`write_feima_design_file`) |
 | Codex CLI | `.agents/skills/` from `init --tools codex` | `.codex/config.toml` | the project, by the agent |
 | ChatGPT desktop (Work, Codex tabs) | the plugin zip's skills | the zip's bundled server | Documents/Open Design, or a folder the user names |
 | Cursor and other MCP agents | `npx skills add …` (optional) | `npx @feimacode/open-design-agent-kit-mcp` | the project, by the agent |
@@ -70,7 +70,7 @@ Two rules keep these consistent:
 
 | Folder | What it holds |
 |---|---|
-| `content/` | `ContentIndex` (skills, templates, design systems, examples, craft), design-system matching and descriptors (`recommend_open_design_design_systems`), the paged `list_open_design_skills` payload, gallery-site settings. |
+| `content/` | `ContentIndex` (skills, templates, design systems, examples, craft), design-system matching and descriptors (`recommend_feima_design_design_systems`), the paged `list_feima_design_skills` payload, gallery-site settings. |
 | `generation/` | Brief composition (`composeInstructions`, host overrides, brief questions and decisions), design-system tooling (tokens, previews, import from GitHub or a file, extraction from a website, the Claude Design format and its validator), explorations and style tiles, documents as sources, diagrams, Figma pull, component libraries, publish and Canva/shop hand-offs. |
 | `workspace/` | Everything kept as files in the workspace: the active design system, manifests, comments, collections, check history, critiques, and design history for variety. |
 | `export/` | Browser discovery, the check (`checkArtifact`, preflight and screenshots), image, PDF, PPTX, email, paste, standalone and site exports, animation capture with a virtual clock, 3D scene review. |
@@ -91,24 +91,24 @@ sequenceDiagram
   participant FS as Workspace files
   participant C as Critic (fresh context)
   U->>A: "Make a poster for our jazz night"
-  A->>T: list_open_design_skills / recommend_open_design_design_systems
+  A->>T: list_feima_design_skills / recommend_feima_design_design_systems
   opt request leaves real choices open
     A->>U: up to 3 questions (as a question card where the host shows MCP Apps)
   end
-  A->>T: prepare_open_design_brief(skillId, brief, decisions)
+  A->>T: prepare_feima_design_brief(skillId, brief, decisions)
   T-->>A: instructions: skill + design system + craft + recent looks to avoid + host override
   A->>FS: write Open Design/jazz-night/index.html (its own file tools)
-  A->>T: register_open_design_artifact
+  A->>T: register_feima_design_artifact
   T->>FS: manifest, history.json (look signature)
   loop up to two rounds
-    A->>T: check_open_design_artifact
+    A->>T: check_feima_design_artifact
     T-->>A: screenshots + preflight, taste and state findings
     A->>FS: fix
   end
   A->>C: screenshots, findings, brief, design system
   C-->>A: ship | polish (≤5 fixes) | rework
-  A->>T: show_open_design_artifact (inline preview) or open the browser preview
-  A->>T: export_open_design_artifact(format: pdf)
+  A->>T: show_feima_design_artifact (inline preview) or open the browser preview
+  A->>T: export_feima_design_artifact(format: pdf)
   T->>FS: jazz-night-A3.pdf beside the design
 ```
 
@@ -125,8 +125,8 @@ The quality steps, and where they live:
 | Surface | Host | How it works |
 |---|---|---|
 | Preview editor, gallery, collections | VS Code | Webviews in `packages/vscode/src/webview/`, styled after Open Design's own visual language (below). |
-| Browser preview | Claude Code, Codex, Cursor, the Code tab's Browser pane | A local server (`preview/server/previewServer.ts`) serves a shell page around the design, with live reload, click-to-comment, checks and before/after screenshots. `set_up_open_design_browser_pane` writes a `.claude/launch.json` entry on a per-project port. |
-| Inline preview (MCP App) | Claude Desktop Chat and Cowork; ChatGPT where it renders MCP Apps | One `ui://open-design/preview` resource with views: `artifact`, `exploration`, `examples`, `design-systems`, `campaign` and `ask`. A show tool returns only the view and its filters; the page fetches data through app-only tools (`get_open_design_preview_state`, `save_open_design_comment`) that hosts keep out of the model's tool list. The artifact view polls for revisions so a shown design updates in place. |
+| Browser preview | Claude Code, Codex, Cursor, the Code tab's Browser pane | A local server (`preview/server/previewServer.ts`) serves a shell page around the design, with live reload, click-to-comment, checks and before/after screenshots. `set_up_feima_design_browser_pane` writes a `.claude/launch.json` entry on a per-project port. |
+| Inline preview (MCP App) | Claude Desktop Chat and Cowork; ChatGPT where it renders MCP Apps | One `ui://open-design/preview` resource with views: `artifact`, `exploration`, `examples`, `design-systems`, `campaign` and `ask`. A show tool returns only the view and its filters; the page fetches data through app-only tools (`get_feima_design_preview_state`, `save_feima_design_comment`) that hosts keep out of the model's tool list. The artifact view polls for revisions so a shown design updates in place. |
 
 The MCP App is offered only to clients that declare MCP Apps support; others get a text fallback. `scripts/probe-mcp-apps-host/` records what a given host actually supports (subframes, fullscreen, links, `window.openai`).
 
@@ -158,7 +158,7 @@ flowchart LR
   end
 ```
 
-The gateway reuses the MCP server's tool code with `OPEN_DESIGN_PROFILE=remote` (`packages/mcp-server/src/remote.ts`). That profile hides every tool that needs the user's own disk, accounts or a browser window, refuses arguments that would make the server fetch arbitrary URLs, and enforces per-project limits. The gateway adds what a server without a user folder needs: `start_open_design_project` handles instead of MCP sessions (so a restart costs no work), signed download links, an export queue with job ids, a viewer on a separate registrable domain, and RFC 9728 sign-in metadata when sign-in is on. State is plain folders, with no database.
+The gateway reuses the MCP server's tool code with `OPEN_DESIGN_PROFILE=remote` (`packages/mcp-server/src/remote.ts`). That profile hides every tool that needs the user's own disk, accounts or a browser window, refuses arguments that would make the server fetch arbitrary URLs, and enforces per-project limits. The gateway adds what a server without a user folder needs: `start_feima_design_project` handles instead of MCP sessions (so a restart costs no work), signed download links, an export queue with job ids, a viewer on a separate registrable domain, and RFC 9728 sign-in metadata when sign-in is on. State is plain folders, with no database.
 
 ## Static builds
 
@@ -169,7 +169,7 @@ Two things are generated from the content and committed or deployed, never hand-
 
 ## Design principles
 
-- **The agent writes the design.** Tools return instructions and do bookkeeping; they never generate HTML. There's no model, API key or daemon in this project. The one exception is where the agent can't reach the files (Chat without a folder, the hosted gateway): there `write_open_design_file` writes the agent's bytes unchanged, under the design's folder only.
+- **The agent writes the design.** Tools return instructions and do bookkeeping; they never generate HTML. There's no model, API key or daemon in this project. The one exception is where the agent can't reach the files (Chat without a folder, the hosted gateway): there `write_feima_design_file` writes the agent's bytes unchanged, under the design's folder only.
 - **Everything is a file.** Artifacts, manifests, comments, critiques, history, custom design systems and exports are plain files, locally and on the gateway.
 - **Native per host.** VS Code gets language-model tools, prompt files and a walkthrough; Claude Code gets a plugin with skills and an agent; Claude Desktop gets the plugin plus an optional `.mcpb`; Codex and ChatGPT get skills plus a bundled server; everything else gets MCP.
 - **Local by default.** The hosted gateway exists for the two directory listings. Every installable surface keeps the local server.

@@ -99,7 +99,7 @@ export function composeAnonymiseSection(library: Library, projects: Project[], t
   lines.push(
     '- any school, team or colleague name in the facts: a neutral word ("a design school", "the PM")',
     '',
-    'Pictures keep their brief markup; if a picture shows a face, a logo or a name, ask the designer to add a redaction box (save_open_design_project with the asset\'s redactions) before building. The check can\'t see inside pictures.',
+    'Pictures keep their brief markup; if a picture shows a face, a logo or a name, ask the designer to add a redaction box (save_feima_design_project with the asset\'s redactions) before building. The check can\'t see inside pictures.',
     `Build it as its own collection (e.g. \`${target.slug}\`), put \`<meta name="robots" content="noindex">\` in every page, publish it unlisted, and never link it from the real portfolio.`,
   );
   return lines.join('\n');

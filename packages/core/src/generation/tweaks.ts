@@ -371,7 +371,7 @@ export async function saveTweakVariant(input: {
 }): Promise<SaveTweakVariantResult> {
   const artifact = await readArtifact({ workspaceRoot: input.workspaceRoot, entryPath: input.entryPath });
   const manifest = artifact?.manifest as Record<string, unknown> | undefined;
-  if (!manifest) return { ok: false, error: 'Register this design first (register_open_design_artifact) to save variants of it.' };
+  if (!manifest) return { ok: false, error: 'Register this design first (register_feima_design_artifact) to save variants of it.' };
   const target = variantEntryPath(input.entryPath, input.label);
   const absTarget = path.join(input.workspaceRoot, target);
   try {

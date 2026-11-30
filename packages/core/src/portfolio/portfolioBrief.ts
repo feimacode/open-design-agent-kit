@@ -68,13 +68,13 @@ export function validatePortfolioInput(v: unknown, kind: PortfolioKind): Ok<Port
   if (!v || typeof v !== 'object' || Array.isArray(v)) return { ok: false, error: 'portfolio must be an object: { projects: ["<project slug>", …], length? }.' };
   const o = v as Record<string, unknown>;
   const target = typeof o.target === 'string' && o.target.trim() ? o.target.trim() : undefined;
-  if (o.target !== undefined && !target) return { ok: false, error: 'portfolio.target is a target slug from save_open_design_portfolio_target.' };
+  if (o.target !== undefined && !target) return { ok: false, error: 'portfolio.target is a target slug from save_feima_design_portfolio_target.' };
   if (target && o.projects === undefined) {
     // The target's projects are filled in when the brief reads it.
     return { ok: true, value: { kind, projects: [], target, ...(kind === 'deck' ? { length: o.length === undefined ? DEFAULT_INTERVIEW_LENGTH : Number(o.length) } : {}) } };
   }
   if (!Array.isArray(o.projects) || o.projects.length === 0 || !o.projects.every((p) => typeof p === 'string' && p.trim())) {
-    return { ok: false, error: 'portfolio.projects must list at least one library project slug (get_open_design_library lists them), or give a target.' };
+    return { ok: false, error: 'portfolio.projects must list at least one library project slug (get_feima_design_library lists them), or give a target.' };
   }
   const projects = [...new Set((o.projects as string[]).map((p) => p.trim()))];
   const max = maxProjects(kind);
@@ -285,12 +285,12 @@ function projectSection(p: Project, pictures: PortfolioPicture[], skipped: strin
   if (pictures.length) {
     lines.push('', 'Pictures (copied next to the design; use this markup as it is, with the variants as srcset):', '');
     for (const pic of pictures) {
-      lines.push(`- \`${pic.asset}\`${pic.altConfirmed ? '' : ' — alt text is a draft: ask the designer to confirm it (save_open_design_project with confirmAlt) before publishing'}`);
+      lines.push(`- \`${pic.asset}\`${pic.altConfirmed ? '' : ' — alt text is a draft: ask the designer to confirm it (save_feima_design_project with confirmAlt) before publishing'}`);
       lines.push(`  \`${pictureMarkup(pic)}\``);
       if (pic.framedSrc) lines.push(`  In its device frame (use this in shots and covers): \`${pictureMarkup(pic, true)}\``);
     }
   } else {
-    lines.push('', `No pictures can be shown for this project yet. ${kind === 'site' ? 'Ask the designer to import some (import_open_design_work), or' : 'Ask for screenshots, or'} build its pages from the facts alone.`);
+    lines.push('', `No pictures can be shown for this project yet. ${kind === 'site' ? 'Ask the designer to import some (import_feima_design_work), or' : 'Ask for screenshots, or'} build its pages from the facts alone.`);
   }
   if (skipped.length) lines.push('', `Left out: ${skipped.join('; ')}.`);
   if (records.length) {
@@ -311,13 +311,13 @@ export async function loadPortfolioBrief(input: { workspaceRoot: string; outputD
   if (!checked.ok) return checked;
   let record = checked.value;
   const library = await readLibrary(input.workspaceRoot, input.outputDir);
-  if (!library) return { ok: false, error: 'There is no work library yet. Save the designer\'s projects with save_open_design_project (and import their work with import_open_design_work) first.' };
+  if (!library) return { ok: false, error: 'There is no work library yet. Save the designer\'s projects with save_feima_design_project (and import their work with import_feima_design_work) first.' };
   let target: Target | undefined;
   if (record.target) {
     target = await readTarget(input.workspaceRoot, input.outputDir, record.target);
-    if (!target) return { ok: false, error: `No target "${record.target}". Save it with save_open_design_portfolio_target first.` };
+    if (!target) return { ok: false, error: `No target "${record.target}". Save it with save_feima_design_portfolio_target first.` };
     if (record.projects.length === 0) {
-      if (target.projects.length === 0) return { ok: false, error: `The target "${target.name}" has no projects yet. Save its projects (in order) with save_open_design_portfolio_target.` };
+      if (target.projects.length === 0) return { ok: false, error: `The target "${target.name}" has no projects yet. Save its projects (in order) with save_feima_design_portfolio_target.` };
       const max = maxProjects(input.kind);
       record = { ...record, projects: target.projects.slice(0, max) };
     }
@@ -330,13 +330,13 @@ export async function loadPortfolioBrief(input: { workspaceRoot: string; outputD
     if (!p) return { ok: false, error: `No project "${slug}" in the work library. Projects: ${library.projects.join(', ') || '(none)'}.` };
     if (privacyRank(p.privacy) > privacyRank(ceiling)) {
       if (input.kind === 'share') {
-        return { ok: false, error: `"${p.title}" is ${p.privacy}, not public, so it can't go on Dribbble, Behance, LinkedIn or Instagram. Ask the designer whether to make it public (save_open_design_project with privacy "public"), or pick a public project.` };
+        return { ok: false, error: `"${p.title}" is ${p.privacy}, not public, so it can't go on Dribbble, Behance, LinkedIn or Instagram. Ask the designer whether to make it public (save_feima_design_project with privacy "public"), or pick a public project.` };
       }
       return {
         ok: false,
         error: target
           ? `"${p.title}" is ${p.privacy}, stricter than the target's ceiling (${ceiling}), so it can't go in this version. Drop it from the target, or raise the ceiling.`
-          : `"${p.title}" is internal, so it can't go in a portfolio. Pick another project, change its privacy with save_open_design_project, or make an internal target for it (a promotion packet, exported as a file).`,
+          : `"${p.title}" is internal, so it can't go in a portfolio. Pick another project, change its privacy with save_feima_design_project, or make an internal target for it (a promotion packet, exported as a file).`,
       };
     }
     projects.push(p);

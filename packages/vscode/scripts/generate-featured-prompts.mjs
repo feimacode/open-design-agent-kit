@@ -55,7 +55,7 @@ Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Brief: \${input:brief:${placeholder}}
 
-Call \`prepare_open_design_brief\` with skillId "${entry.publicId}" and this brief (call \`list_open_design_design_systems\` first only if the user names a brand or visual direction). Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_open_design_artifact\`.
+Call \`prepare_feima_design_brief\` with skillId "${entry.publicId}" and this brief (call \`list_feima_design_design_systems\` first only if the user names a brand or visual direction). Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_feima_design_artifact\`.
 `;
 }
 

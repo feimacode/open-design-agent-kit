@@ -314,7 +314,7 @@ export function validateRedactions(v: unknown, where: string): Ok<Redaction[] | 
   return { ok: true, value: out };
 }
 
-/** The project fields `save_open_design_project` accepts (everything but assets, which import adds). */
+/** The project fields `save_feima_design_project` accepts (everything but assets, which import adds). */
 export interface ProjectFields {
   slug?: string;
   title?: string;
@@ -422,7 +422,7 @@ export function projectGaps(project: Project): string[] {
   if (!project.decisions?.length) gaps.push('key decisions (the choice, the options rejected and why)');
   else if (!project.decisions.some((d) => d.rejected?.length)) gaps.push('the options rejected for at least one decision');
   if (!project.outcomes?.length) gaps.push('outcomes (with a source: measured, estimated or qualitative)');
-  if (!project.assets.length) gaps.push('images (import_open_design_work)');
+  if (!project.assets.length) gaps.push('images (import_feima_design_work)');
   const noAlt = project.assets.filter((a) => a.kind !== 'video' && !a.alt).length;
   if (noAlt) gaps.push(`alt text for ${noAlt} image${noAlt === 1 ? '' : 's'}`);
   const draftAlt = project.assets.filter((a) => a.alt && a.altDraft).length;
@@ -452,7 +452,7 @@ export interface AssetForOutput {
 export function assetForOutput(asset: ProjectAsset): { ok: true; value: AssetForOutput } | { ok: false; error: string } {
   const redacted = !!asset.redactions?.length;
   if (redacted && (asset.copiesStale || !asset.redactedFile)) {
-    return { ok: false, error: `${asset.id} has redaction boxes but its redacted copies weren't made (no browser). Run save_open_design_project again where a browser is available, or leave the asset out.` };
+    return { ok: false, error: `${asset.id} has redaction boxes but its redacted copies weren't made (no browser). Run save_feima_design_project again where a browser is available, or leave the asset out.` };
   }
   const variants = [...(asset.variants ?? [])].sort((a, b) => a.width - b.width);
   return { ok: true, value: { file: redacted ? asset.redactedFile! : asset.file, variants, ...(asset.framedFile ? { framedFile: asset.framedFile } : {}) } };

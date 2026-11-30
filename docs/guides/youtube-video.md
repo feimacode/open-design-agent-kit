@@ -38,7 +38,7 @@ Defaults are 1920×1080 at 30 fps. Ask for vertical (1080×1920, for Shorts or R
 
 ## How it works
 
-Upstream Open Design renders HyperFrames through its desktop daemon (`$OD_BIN media …`), which this project doesn't ship. The skill text is used unchanged, but [`prepare_open_design_brief`](../reference/tools.md#prepare_open_design_brief) appends a **Host override** section that takes precedence over it. The override:
+Upstream Open Design renders HyperFrames through its desktop daemon (`$OD_BIN media …`), which this project doesn't ship. The skill text is used unchanged, but [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief) appends a **Host override** section that takes precedence over it. The override:
 
 - replaces every daemon step with the HyperFrames CLI steps above;
 - makes the composition folder the artifact folder;

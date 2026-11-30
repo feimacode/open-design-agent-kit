@@ -1,5 +1,5 @@
 // Sound and caption checks for a film, from its source (openspec
-// add-video-sound-and-captions). check_open_design_artifact reports them
+// add-video-sound-and-captions). check_feima_design_artifact reports them
 // before export; the export repeats the ones it can only measure then
 // (audio-clipped, caption-outside-safe-area) as warnings.
 import * as path from 'node:path';

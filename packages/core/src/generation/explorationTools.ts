@@ -1,6 +1,6 @@
 // Host-agnostic implementations of the three exploration tools
-// (prepare_open_design_exploration, compare_open_design_exploration,
-// choose_open_design_direction). The MCP server and the VS Code tools only
+// (prepare_feima_design_exploration, compare_feima_design_exploration,
+// choose_feima_design_direction). The MCP server and the VS Code tools only
 // adapt arguments and wrap the returned text. See
 // openspec/changes/add-explorations/design.md.
 
@@ -64,13 +64,13 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
   const skill = await ctx.contentIndex.getSkill(input.skillId);
   if (!skill) {
     const available = (await ctx.contentIndex.listSkills()).map((s) => s.id).slice(0, 20);
-    return `Unknown skillId "${input.skillId}". Call list_open_design_skills to see available ids. A few available ids: ${available.join(', ')}`;
+    return `Unknown skillId "${input.skillId}". Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`;
   }
 
   const resolution = await resolveActiveDesignSystem(input.designSystemId, ctx.store, (id) => ctx.contentIndex.getDesignSystem(id));
   if (resolution.unknownExplicitId) {
     const available = (await ctx.contentIndex.listDesignSystems()).map((d) => d.id).slice(0, 20);
-    return `Unknown designSystemId "${resolution.unknownExplicitId}". Call list_open_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`;
+    return `Unknown designSystemId "${resolution.unknownExplicitId}". Call list_feima_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`;
   }
   const { designSystemId, designSystem } = resolution;
 
@@ -143,7 +143,7 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
     howToUse:
       `Generate ${directions.length} directions. For each one, follow sharedInstructions followed by that direction's instructions: write its file at its suggestedEntryPath, then register it with this explorationId and its directionId. ` +
       'If you can delegate to sub-agents, generate the directions in parallel and pass each one sharedInstructions plus its own instructions. ' +
-      'When all are registered, call compare_open_design_exploration (contactSheet: true), check the directions really differ, then show the user and ask which one to take forward.',
+      'When all are registered, call compare_feima_design_exploration (contactSheet: true), check the directions really differ, then show the user and ask which one to take forward.',
     sharedInstructions: tileSection ? `${sharedInstructions}\n\n${tileSection}` : sharedInstructions,
     directions: directions.map((d, i) => ({
       directionId: d.id,
@@ -358,7 +358,7 @@ export async function chooseDirection(ctx: ExplorationToolContext, input: Choose
     afterwards:
       next === 'save-design-system'
         ? 'Once it is active, later requests (including multi-screen collections) use it automatically.'
-        : 'Once registered, it can be exported, extended into a multi-screen collection, or ported into the app with port_open_design_artifact_to_app.',
+        : 'Once registered, it can be exported, extended into a multi-screen collection, or ported into the app with port_feima_design_artifact_to_app.',
     instructions,
   };
   return JSON.stringify(payload, null, 2);

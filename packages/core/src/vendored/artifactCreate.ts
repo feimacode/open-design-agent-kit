@@ -27,7 +27,7 @@ export class ArtifactEntryMissingError extends Error {
   code = 'ARTIFACT_ENTRY_MISSING' as const;
   constructor(entryPath: string) {
     super(
-      `entry file does not exist yet: ${entryPath}. Write it first with your file-editing tools, then call register_open_design_artifact.`,
+      `entry file does not exist yet: ${entryPath}. Write it first with your file-editing tools, then call register_feima_design_artifact.`,
     );
   }
 }

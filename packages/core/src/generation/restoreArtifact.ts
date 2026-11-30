@@ -1,4 +1,4 @@
-// The restore_open_design_artifact tool: writes a synced Claude artifact's
+// The restore_feima_design_artifact tool: writes a synced Claude artifact's
 // working files back into the workspace. The agent reads the artifact with
 // its own Artifact tool, which saves the page to a file, and passes that
 // file's path; this reads it, checks the sync bundle, and writes under the

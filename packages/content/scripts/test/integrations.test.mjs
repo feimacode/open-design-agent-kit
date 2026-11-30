@@ -91,7 +91,7 @@ test('a non-installable entry needs manual steps; an aggregator needs platforms'
 
 test('a skill pre-approving a registry tool is flagged; an overview without the block is flagged', () => {
   const skill = (tools) => `---\nname: x\nallowed-tools: ${tools}\n---\nBody`;
-  const ok = 'Call list_open_design_integrations when a step would hand work to another service.';
+  const ok = 'Call list_feima_design_integrations when a step would hand work to another service.';
   const problems = checkIntegrationUsage(
     shipped,
     [

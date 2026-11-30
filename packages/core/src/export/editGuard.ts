@@ -2,7 +2,7 @@
 // The edit guard (openspec add-steering-edits): after a steering edit, prove
 // that nothing outside its scope changed (markup and pixels), that the scope
 // moved in the verb's direction, and that no new finding appeared. Runs from
-// check_open_design_artifact when it gets an editId.
+// check_feima_design_artifact when it gets an editId.
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { load, type CheerioAPI } from 'cheerio';

@@ -63,4 +63,4 @@ If an active design system is present, take its accent color and display typefac
 
 ## Export
 
-The file must upload under **2 MB**. After registering, export with `export_open_design_artifact` using `width: 1280`, `height: 720`, `selector: "[data-od-card]"`, and `maxBytes: 2000000`. The tool switches to JPEG automatically if a PNG would be too large.
+The file must upload under **2 MB**. After registering, export with `export_feima_design_artifact` using `width: 1280`, `height: 720`, `selector: "[data-od-card]"`, and `maxBytes: 2000000`. The tool switches to JPEG automatically if a PNG would be too large.

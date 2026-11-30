@@ -66,7 +66,7 @@ Click it and the design opens in the Browser pane. The same works for the compar
 
 The [browser preview](../guides/browser-preview.md), with its live reload, **Comment** button and **Checks** panel, can run inside the Browser pane too. Desktop opens local servers listed in `.claude/launch.json`.
 
-The easiest way is to ask Claude to "show the live preview". It adds a `feima-design-preview` entry to `.claude/launch.json` in your project (with [`set_up_open_design_browser_pane`](../reference/tools.md#set_up_open_design_browser_pane), once per project), tells you so, and starts it in the Browser pane. The pane's address always opens the newest design you registered; reload it after Claude makes another, or pick one from the preview's list. If you set the project up with `npx @feimacode/open-design-agent-kit init --tools claude`, the entry is already there.
+The easiest way is to ask Claude to "show the live preview". It adds a `feima-design-preview` entry to `.claude/launch.json` in your project (with [`set_up_feima_design_browser_pane`](../reference/tools.md#set_up_feima_design_browser_pane), once per project), tells you so, and starts it in the Browser pane. The pane's address always opens the newest design you registered; reload it after Claude makes another, or pick one from the preview's list. If you set the project up with `npx @feimacode/open-design-agent-kit init --tools claude`, the entry is already there.
 
 Each project gets its own port between 5317 and 5416 (from the project's path), so two projects' previews can run at once, and the entry uses the `npx` beside the Node that runs Feima Design. To add it by hand, merge something like this into `configurations`:
 
@@ -102,7 +102,7 @@ Then it asks one question, "What's it for?", with a few goals to pick from (prom
 
    > Make an A3 poster for our coffee tasting night, warm and editorial.
 
-The plugin's MCP server runs on your machine, not in Claude's sandbox. It starts in your home folder, so the first thing Claude does is call `set_open_design_workspace` with the connected folder's path. You don't need to do anything for that. Designs are written in a visible `Open Design/` folder inside it, one folder per design, and Claude tells you once where that is. A folder that already holds designs under `.open-design/` (from an earlier release, or Claude Code) keeps using it.
+The plugin's MCP server runs on your machine, not in Claude's sandbox. It starts in your home folder, so the first thing Claude does is call `set_feima_design_workspace` with the connected folder's path. You don't need to do anything for that. Designs are written in a visible `Open Design/` folder inside it, one folder per design, and Claude tells you once where that is. A folder that already holds designs under `.open-design/` (from an earlier release, or Claude Code) keeps using it.
 
 With the plugin alone, the first start downloads the server package once (about 12 MB), so it needs the network that time. npm caches it afterwards. The extension needs no download.
 
@@ -112,17 +112,17 @@ After Claude registers a design, it shows it [inline in the conversation](../gui
 
 For Figma without Figma's own connector, enter a token in the [extension's settings](#install-the-desktop-extension), or save it in `~/.config/open-design/figma-token`. Plugin settings can't hold it, because Desktop won't start a plugin server that uses them. See [Figma: no access token](../troubleshooting.md#figma-no-access-token).
 
-> Chat with a folder needs a server release that includes `set_open_design_workspace`. If tools refuse with a message about the home folder and Claude has no `set_open_design_workspace` tool, the plugin still runs an older server. Update the plugin once a newer one is out.
+> Chat with a folder needs a server release that includes `set_feima_design_workspace`. If tools refuse with a message about the home folder and Claude has no `set_feima_design_workspace` tool, the plugin still runs an older server. Update the plugin once a newer one is out.
 
 ## Chat without a folder
 
 Connecting a folder is still the best setup: your designs live in your project, and Claude edits them with its own tools. Without one, it depends on what's installed.
 
-**With the desktop extension.** Ask for a design as usual. Claude opens a folder for it, `~/Documents/Open Design/<name>/` (or under your default design folder; `~/Open Design/` when there is no Documents folder), tells you the path, and saves each file through the extension's `write_open_design_file` tool, since its own file tools can't reach your disk from here. Everything else works as in a Chat with a folder: the inline preview with comments, checks and exports. Images, PDFs and slide files are saved next to the design with plain names such as `coffee-poster-A4.pdf` or `coffee-poster-instagram-portrait.png`; other exports go in its `exports/` folder. Ask again in a later chat with the same name ("continue the coffee poster") to keep working on it. A Claude artifact of the design is published from the page itself, up to 2 MiB. Designs made by an earlier release in `~/Open Design/<name>/` are reopened where they are.
+**With the desktop extension.** Ask for a design as usual. Claude opens a folder for it, `~/Documents/Open Design/<name>/` (or under your default design folder; `~/Open Design/` when there is no Documents folder), tells you the path, and saves each file through the extension's `write_feima_design_file` tool, since its own file tools can't reach your disk from here. Everything else works as in a Chat with a folder: the inline preview with comments, checks and exports. Images, PDFs and slide files are saved next to the design with plain names such as `coffee-poster-A4.pdf` or `coffee-poster-instagram-portrait.png`; other exports go in its `exports/` folder. Ask again in a later chat with the same name ("continue the coffee poster") to keep working on it. A Claude artifact of the design is published from the page itself, up to 2 MiB. Designs made by an earlier release in `~/Open Design/<name>/` are reopened where they are.
 
 **With the plugin only.** Chat ignores the plugin's server, so Claude has the skills but no Feima Design tools. It tells you what's missing (connect a folder, or install the extension) and, only if you want to go ahead, makes one self-contained page and publishes it as a Claude artifact, without design systems, checks or exports.
 
-If you already use a filesystem extension (such as Desktop's Filesystem extension), you can point it and `set_open_design_workspace` at the same folder instead; Claude then writes with that extension's tools.
+If you already use a filesystem extension (such as Desktop's Filesystem extension), you can point it and `set_feima_design_workspace` at the same folder instead; Claude then writes with that extension's tools.
 
 ## Known limits
 

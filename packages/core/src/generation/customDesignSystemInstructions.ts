@@ -78,7 +78,7 @@ export function composeTokenContractSection(): string {
 
 // Composes instructions for the MODEL to author a new DESIGN.md — this
 // tool never writes the file itself, same principle as
-// composeInstructions()/prepare_open_design_brief: the model authors
+// composeInstructions()/prepare_feima_design_brief: the model authors
 // content with its own file-editing tools. Only the `#` heading and the
 // immediately-following blockquote lines are read structurally
 // (contentIndex.ts's parseDesignSystemMarkdown) — everything else is
@@ -139,7 +139,7 @@ export function composeDesignSystemTokensInstructions(
   if (!designSystem || designSystem.source !== 'user' || !id.startsWith('user:')) {
     return {
       ok: false,
-      error: `"${id}" is not an existing custom design system. Tokens-only mode only applies to custom (user:…) design systems; bundled ones already ship a tokens.css. Call list_open_design_design_systems to see ids.`,
+      error: `"${id}" is not an existing custom design system. Tokens-only mode only applies to custom (user:…) design systems; bundled ones already ship a tokens.css. Call list_feima_design_design_systems to see ids.`,
     };
   }
   const suggestedEntryPath = path.posix.join(outputDir, 'design-systems', id.slice('user:'.length), 'tokens.css');

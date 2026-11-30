@@ -39,15 +39,15 @@ Also note whether the user says the site is theirs or the work is commissioned. 
 
 ## 2. Audit the site
 
-If `audit_open_design_site` is available, call it with `url` and `extraUrls`. Tell the user the top problems in one or two lines each; the design will fix them. If it is `blocked`, say why and stop: the same pages won't load for the content either.
+If `audit_feima_design_site` is available, call it with `url` and `extraUrls`. Tell the user the top problems in one or two lines each; the design will fix them. If it is `blocked`, say why and stop: the same pages won't load for the content either.
 
 ## 3. Take the brand and the content in one visit
 
-Call `extract_open_design_design_system` with the same `url` and `extraUrls`, and `content: true`. Add `localizeImages: true` only if the user said the site is theirs.
+Call `extract_feima_design_design_system` with the same `url` and `extraUrls`, and `content: true`. Add `localizeImages: true` only if the user said the site is theirs.
 
 - Pages `blocked` because robots.txt disallows them are left out. Say so and don't retry.
 - **Keep the brand**: write DESIGN.md and tokens.css from the draft, as the `feima-design-design-system-from-url` skill does, and save it as a custom design system.
-- **Refresh it**: keep the logo and the brand colour, and call `recommend_open_design_design_systems` for the rest.
+- **Refresh it**: keep the logo and the brand colour, and call `recommend_feima_design_design_systems` for the rest.
 
 ## 4. Plan the pages
 
@@ -55,7 +55,7 @@ Plan the home page and the inner pages as one linked flow (a `collectionId` and 
 
 ## 5. Design each page
 
-For each page, call `prepare_open_design_brief` with:
+For each page, call `prepare_feima_design_brief` with:
 
 - the `web-prototype` skill, the design system, the flow, `collectionId` and `screenRole`;
 - `redesign: { site: <the url>, owned: <true only if the user said so> }`;
@@ -65,11 +65,11 @@ Follow the brief's redesign section: bind the site's own words from `content.jso
 
 ## 6. Check and critique
 
-Call `check_open_design_artifact` on each page and fix what it reports, including `copy-edit-original-missing` and `concept-unmarked`. Then get a second opinion with `feima-design-critique`: the critic checks that the audit's problems are gone.
+Call `check_feima_design_artifact` on each page and fix what it reports, including `copy-edit-original-missing` and `concept-unmarked`. Then get a second opinion with `feima-design-critique`: the critic checks that the audit's problems are gone.
 
 ## 7. Before and after
 
-Call `compare_open_design_before_after` with the `collectionId` (or the `entryPath` for a single page). It puts each old page beside the new one, re-checks every audit problem on the new design and lists the copy edits.
+Call `compare_feima_design_before_after` with the `collectionId` (or the `entryPath` for a single page). It puts each old page beside the new one, re-checks every audit problem on the new design and lists the copy edits.
 
 - Problems marked **still open** aren't fixed: fix them and run it again, or tell the user plainly which remain.
 - Then run it once more with up to 3 `summary` lines for the client, each citing the fixed findings it rests on (`{ "text": "The booking button is readable and on the first phone screen.", "cites": ["F1", "F2"] }`). Lines that cite nothing or an open finding are left out. Don't claim anything the page doesn't show (speed, search ranking, sales).

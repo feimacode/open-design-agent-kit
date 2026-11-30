@@ -325,7 +325,7 @@ export interface ComposeFigmaReadInstructionsInput {
 
 /**
  * What the agent must do to read a Figma file, after passing its link to
- * extract_open_design_design_system: check the connector, load Figma's
+ * extract_feima_design_design_system: check the connector, load Figma's
  * guidance, find the token frames, read their variables, read the
  * design-system index, export the logos, then call back with a figma source.
  * Nothing here contacts Figma.
@@ -348,11 +348,11 @@ export function composeFigmaReadInstructions(input: ComposeFigmaReadInstructions
 
   return `# Read a Figma file's design system
 
-You passed a Figma link to \`extract_open_design_design_system\`. Feima Design doesn't contact Figma: ${sourceOfReading}, then call the tool again with the replies as a \`figma\` source.
+You passed a Figma link to \`extract_feima_design_design_system\`. Feima Design doesn't contact Figma: ${sourceOfReading}, then call the tool again with the replies as a \`figma\` source.
 
 ## Step 1 — check the Figma connector
 
-Call \`list_open_design_integrations\` with \`integration: "figma"\`, and check your own tools, including deferred ones you can search for, for \`get_metadata\`, \`get_variable_defs\` and \`search_design_system\`.
+Call \`list_feima_design_integrations\` with \`integration: "figma"\`, and check your own tools, including deferred ones you can search for, for \`get_metadata\`, \`get_variable_defs\` and \`search_design_system\`.
 
 If they aren't there, offer to connect Figma once, using the setup steps the integrations list returned, and only after the person says yes. ${fallback}
 
@@ -387,7 +387,7 @@ The type variables name font families, but Figma holds no font files: pass each 
 
 ## Step 7 — call back
 
-Call \`extract_open_design_design_system\` again with the same \`url\` and a \`figma\` source:
+Call \`extract_feima_design_design_system\` again with the same \`url\` and a \`figma\` source:
 
 \`\`\`json
 {

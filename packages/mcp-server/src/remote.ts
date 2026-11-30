@@ -21,64 +21,64 @@ export function isRemoteProfile(env: NodeJS.ProcessEnv = process.env): boolean {
 
 /** Tools a remote session offers. */
 export const REMOTE_AVAILABLE_TOOLS = new Set([
-  'list_open_design_skills',
-  'list_open_design_design_systems',
-  'recommend_open_design_design_systems',
-  'prepare_open_design_brief',
-  'create_open_design_design_system',
-  'export_open_design_design_system',
-  'extract_open_design_design_system',
-  'get_open_design_artifact',
-  'show_open_design_artifact',
-  'show_open_design_examples',
-  'show_open_design_design_systems',
-  'show_open_design_questions',
-  'get_open_design_preview_state',
-  'save_open_design_comment',
-  'list_open_design_integrations',
-  'list_open_design_print_houses',
-  'find_open_design_3d_assets',
-  'prepare_open_design_exploration',
-  'compare_open_design_exploration',
-  'choose_open_design_direction',
-  'register_open_design_artifact',
+  'list_feima_design_skills',
+  'list_feima_design_design_systems',
+  'recommend_feima_design_design_systems',
+  'prepare_feima_design_brief',
+  'create_feima_design_design_system',
+  'export_feima_design_design_system',
+  'extract_feima_design_design_system',
+  'get_feima_design_artifact',
+  'show_feima_design_artifact',
+  'show_feima_design_examples',
+  'show_feima_design_design_systems',
+  'show_feima_design_questions',
+  'get_feima_design_preview_state',
+  'save_feima_design_comment',
+  'list_feima_design_integrations',
+  'list_feima_design_print_houses',
+  'find_feima_design_3d_assets',
+  'prepare_feima_design_exploration',
+  'compare_feima_design_exploration',
+  'choose_feima_design_direction',
+  'register_feima_design_artifact',
   'set_active_design_system',
-  'remix_open_design_example',
-  'export_open_design_artifact',
-  'add_open_design_diagram_runtime',
-  'check_open_design_artifact',
-  'adapt_open_design_artifact',
-  'prepare_open_design_edit',
-  'create_open_design_qr_code',
-  'use_open_design_managed_workspace',
-  'write_open_design_file',
-  'publish_open_design_artifact',
-  'save_open_design_project',
-  'save_open_design_portfolio_target',
-  'get_open_design_library',
-  'import_open_design_work',
-  'import_open_design_comments',
+  'remix_feima_design_example',
+  'export_feima_design_artifact',
+  'add_feima_design_diagram_runtime',
+  'check_feima_design_artifact',
+  'adapt_feima_design_artifact',
+  'prepare_feima_design_edit',
+  'create_feima_design_qr_code',
+  'use_feima_design_managed_workspace',
+  'write_feima_design_file',
+  'publish_feima_design_artifact',
+  'save_feima_design_project',
+  'save_feima_design_portfolio_target',
+  'get_feima_design_library',
+  'import_feima_design_work',
+  'import_feima_design_comments',
 ]);
 
 /** Tools a remote session hides, with why. */
 export const REMOTE_HIDDEN_TOOLS: Record<string, string> = {
-  set_open_design_workspace: "a folder on the user's computer",
-  set_up_open_design_browser_pane: "Claude Desktop's Code tab on the user's computer",
-  open_open_design_preview: "a browser window on the user's computer",
-  port_open_design_artifact_to_app: "the user's code project",
-  scan_open_design_app: "the user's code project",
-  prepare_open_design_component_library: "the user's code project",
-  read_open_design_source: "documents on the user's computer",
-  start_open_design_job_run: 'scheduled jobs on the user’s computer',
-  finish_open_design_job_run: 'scheduled jobs on the user’s computer',
-  pull_open_design_figma_frame: "the user's own Figma token",
-  push_open_design_artifact_to_figma: "the user's own Figma token",
-  publish_open_design_artifact_to_canva: "the user's own Canva connector",
-  publish_open_design_artifact_to_shop: "the user's own shop connector",
-  restore_open_design_artifact: 'a Claude artifact read on the user’s side',
-  audit_open_design_site: 'rendering any website from the server',
-  compare_open_design_before_after: 'a redesign of a live website, which the hosted server doesn\'t render',
-  inspect_open_design_reference_video: "a video file on the user's computer (the hosted server takes no video uploads)",
+  set_feima_design_workspace: "a folder on the user's computer",
+  set_up_feima_design_browser_pane: "Claude Desktop's Code tab on the user's computer",
+  open_feima_design_preview: "a browser window on the user's computer",
+  port_feima_design_artifact_to_app: "the user's code project",
+  scan_feima_design_app: "the user's code project",
+  prepare_feima_design_component_library: "the user's code project",
+  read_feima_design_source: "documents on the user's computer",
+  start_feima_design_job_run: 'scheduled jobs on the user’s computer',
+  finish_feima_design_job_run: 'scheduled jobs on the user’s computer',
+  pull_feima_design_figma_frame: "the user's own Figma token",
+  push_feima_design_artifact_to_figma: "the user's own Figma token",
+  publish_feima_design_artifact_to_canva: "the user's own Canva connector",
+  publish_feima_design_artifact_to_shop: "the user's own shop connector",
+  restore_feima_design_artifact: 'a Claude artifact read on the user’s side',
+  audit_feima_design_site: 'rendering any website from the server',
+  compare_feima_design_before_after: 'a redesign of a live website, which the hosted server doesn\'t render',
+  inspect_feima_design_reference_video: "a video file on the user's computer (the hosted server takes no video uploads)",
 };
 
 /**
@@ -93,7 +93,7 @@ export function browserMeasureRefusal(url: string | undefined, scriptUrl?: strin
     scriptVersion: script.version,
     ...(scriptUrl ? { loader: browserMeasureLoader(scriptUrl) } : {}),
     script: script.source,
-    next: `extract_open_design_design_system with no url and sources: [{ kind: "measured", url: "${url || '<the page>'}", data: <the text the script returned, unchanged>, screenshot: <optional PNG base64 of the viewport at the top> }]`,
+    next: `extract_feima_design_design_system with no url and sources: [{ kind: "measured", url: "${url || '<the page>'}", data: <the text the script returned, unchanged>, screenshot: <optional PNG base64 of the viewport at the top> }]`,
   };
   return [
     'The hosted Feima Design server does not fetch websites. Measure the page in your own browser instead, with the Feima Design measurement script below. Use it only if you have a browser tool that runs JavaScript in a page (for example Claude in Chrome\'s javascript_tool):',
@@ -110,10 +110,10 @@ export function browserMeasureRefusal(url: string | undefined, scriptUrl?: strin
 
 /** Why a remote call with these arguments is refused, or undefined when it's fine. */
 export function remoteArgRefusal(tool: string, args: Record<string, unknown>, options: { measureScriptUrl?: string } = {}): string | undefined {
-  if (tool === 'create_open_design_design_system' && typeof args.sourceUrl === 'string' && args.sourceUrl.trim()) {
-    return 'The hosted Feima Design server does not fetch websites. Call create_open_design_design_system again without sourceUrl, and describe the brand in brief (colours, fonts, tone) from what the user tells you.';
+  if (tool === 'create_feima_design_design_system' && typeof args.sourceUrl === 'string' && args.sourceUrl.trim()) {
+    return 'The hosted Feima Design server does not fetch websites. Call create_feima_design_design_system again without sourceUrl, and describe the brand in brief (colours, fonts, tone) from what the user tells you.';
   }
-  if (tool === 'extract_open_design_design_system') {
+  if (tool === 'extract_feima_design_design_system') {
     const url = typeof args.url === 'string' ? args.url.trim() : '';
     // A Figma or Canva link is never opened: it returns the steps to read or export the design.
     if (url && !parseFigmaUrl(url) && !parseCanvaUrl(url)) return browserMeasureRefusal(url, options.measureScriptUrl);
@@ -132,7 +132,7 @@ export function remoteArgRefusal(tool: string, args: Record<string, unknown>, op
       return 'The hosted Feima Design server cannot store Figma logo exports: it has no copy of the user\'s files and no Figma token. List each logo as needed instead (logos: [{ role, name }], with no data or path), and ask the person to export and attach them once the design system is saved.';
     }
   }
-  if (tool === 'import_open_design_work') {
+  if (tool === 'import_feima_design_work') {
     const sources = Array.isArray(args.sources) ? (args.sources as Array<Record<string, unknown> | null>) : [];
     if (sources.some((s) => s?.kind === 'url')) {
       return 'The hosted Feima Design server does not fetch websites, so it can\'t capture a live page. Ask the person for screenshots of the page at desktop and phone sizes and import them as { kind: "data", data, name } sources.';
@@ -141,7 +141,7 @@ export function remoteArgRefusal(tool: string, args: Record<string, unknown>, op
       return 'The hosted Feima Design server does not call Figma with a token. Read the frame with the Figma connector\'s get_screenshot, then pass { kind: "figma", url, data: <the image as base64> }.';
     }
   }
-  if (tool === 'export_open_design_artifact' && args.embedAssets === true) {
+  if (tool === 'export_feima_design_artifact' && args.embedAssets === true) {
     return 'The hosted Feima Design server does not download remote assets (embedAssets). Export again without embedAssets.';
   }
   return undefined;
@@ -211,8 +211,8 @@ export async function folderUsage(dir: string): Promise<FolderUsage> {
 
 /** A refusal when the project is at its file or size limit, for tools that write. */
 export function usageRefusal(usage: FolderUsage, limits: RemoteLimits): string | undefined {
-  if (usage.files >= limits.maxFiles) return `This project has reached its limit of ${limits.maxFiles} files. Nothing was written. Start a new project with start_open_design_project.`;
-  if (usage.bytes >= limits.maxBytes) return `This project has reached its limit of ${Math.round(limits.maxBytes / 1024 / 1024)} MB. Nothing was written. Start a new project with start_open_design_project.`;
+  if (usage.files >= limits.maxFiles) return `This project has reached its limit of ${limits.maxFiles} files. Nothing was written. Start a new project with start_feima_design_project.`;
+  if (usage.bytes >= limits.maxBytes) return `This project has reached its limit of ${Math.round(limits.maxBytes / 1024 / 1024)} MB. Nothing was written. Start a new project with start_feima_design_project.`;
   return undefined;
 }
 
@@ -278,13 +278,13 @@ export interface HostedLinks {
 const HOSTED_NO_PATHS = 'Files live on the Feima Design server, not on the user\'s computer: never show the user a file or folder path. Give them links.';
 
 /**
- * Hosted results for create_open_design_design_system and
- * export_open_design_design_system (openspec keep-hosted-extraction-honest):
+ * Hosted results for create_feima_design_design_system and
+ * export_feima_design_design_system (openspec keep-hosted-extraction-honest):
  * links instead of server paths, and a `next` line saying so. Returns the
  * text unchanged for other tools or output that isn't JSON.
  */
 export async function hostedDesignSystemResult(tool: string, text: string, links: HostedLinks): Promise<string> {
-  if (tool !== 'create_open_design_design_system' && tool !== 'export_open_design_design_system') return text;
+  if (tool !== 'create_feima_design_design_system' && tool !== 'export_feima_design_design_system') return text;
   let out: Record<string, unknown>;
   try {
     out = JSON.parse(text) as Record<string, unknown>;
@@ -292,16 +292,16 @@ export async function hostedDesignSystemResult(tool: string, text: string, links
     return text;
   }
   if (!out || typeof out !== 'object' || Array.isArray(out)) return text;
-  if (tool === 'create_open_design_design_system') {
+  if (tool === 'create_feima_design_design_system') {
     if (typeof out.suggestedEntryPath !== 'string') return text;
     const review = typeof out.review === 'string' ? out.review : undefined;
     const showReview = review
-      ? ` Once both files are written, call show_open_design_artifact with entryPath "${review}" and give the user the viewer link in its reply: the site beside a sample styled by the new tokens.`
+      ? ` Once both files are written, call show_feima_design_artifact with entryPath "${review}" and give the user the viewer link in its reply: the site beside a sample styled by the new tokens.`
       : ' Once both files are written, show the user a design made with it.';
     return JSON.stringify(
       {
         ...out,
-        next: `The paths here are for write_open_design_file only. ${HOSTED_NO_PATHS}${showReview} Then offer export_open_design_design_system for a brand page link and a Claude Design download. Name the tokens left on their defaults ("Not measured") in your reply.`,
+        next: `The paths here are for write_feima_design_file only. ${HOSTED_NO_PATHS}${showReview} Then offer export_feima_design_design_system for a brand page link and a Claude Design download. Name the tokens left on their defaults ("Not measured") in your reply.`,
       },
       null,
       2,

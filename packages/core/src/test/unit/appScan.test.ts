@@ -156,7 +156,7 @@ describe('app design system', () => {
     assert.strictEqual(f.check, 'app-design-system-stale');
     assert.strictEqual(f.severity, 'info');
     assert.match(f.message, /changed: tailwind\.config\.ts; gone: components\/stat-card\.tsx/);
-    assert.match(f.message, /scan_open_design_app/);
+    assert.match(f.message, /scan_feima_design_app/);
   });
 
   it('promote imports marked components and creates only new: ones', async () => {

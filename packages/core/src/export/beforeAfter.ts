@@ -648,7 +648,7 @@ export function formatBeforeAfterResult(result: BeforeAfterResult): string {
         all.some((f) => f.status === 'open') ? 'Some findings are still open: fix them in the design and run this again, or tell the user plainly which ones remain.' : undefined,
         result.rejectedSummary.length ? 'Some summary lines were left out (see rejectedSummary): each line must cite fixed findings by id. Rewrite them and run this again.' : undefined,
         result.summary.length === 0 && all.some((f) => f.status === 'fixed') ? 'Add up to 3 summary lines, each citing the fixed findings it rests on, and run this again.' : undefined,
-        `Open ${result.page} in the preview, export it as PDF (one page per screen) or publish it with publish_open_design_artifact.${result.concept ? ' It shows the concept band: send it to the business, don\'t post it publicly.' : ''}`,
+        `Open ${result.page} in the preview, export it as PDF (one page per screen) or publish it with publish_feima_design_artifact.${result.concept ? ' It shows the concept band: send it to the business, don\'t post it publicly.' : ''}`,
       ].filter(Boolean),
     },
     null,

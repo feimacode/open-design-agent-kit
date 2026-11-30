@@ -1,4 +1,4 @@
-// The text list_open_design_integrations returns, identical on every host
+// The text list_feima_design_integrations returns, identical on every host
 // (openspec add-integration-registry, D5/D7).
 import { resolveIntegrations, SOCIAL_PLATFORMS, type IntegrationEntry, type IntegrationQuery, type IntegrationRegistry } from './registry';
 import { installableOn, integrationGroup, INTEGRATION_GROUPS } from './status';

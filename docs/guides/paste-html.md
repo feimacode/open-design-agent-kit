@@ -10,7 +10,7 @@ Editors that accept pasted HTML throw away `<style>` blocks, classes and scripts
 
 > Export the article for WeChat.
 
-The agent calls [`export_open_design_artifact`](../reference/tools.md#export_open_design_artifact) with `format: "paste"` and a `target`. The result is `exports/<name>.<target>.html`:
+The agent calls [`export_feima_design_artifact`](../reference/tools.md#export_feima_design_artifact) with `format: "paste"` and a `target`. The result is `exports/<name>.<target>.html`:
 
 | Target | Adjusted for |
 |---|---|

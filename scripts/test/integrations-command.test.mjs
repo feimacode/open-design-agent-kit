@@ -17,7 +17,7 @@ test('feima-design-integrations is generated for every host', async () => {
   ];
   for (const f of files) {
     const text = await fs.readFile(path.join(root, f), 'utf8');
-    assert.match(text, /list_open_design_integrations/, f);
+    assert.match(text, /list_feima_design_integrations/, f);
     assert.match(text, /Don't install anything from the list itself/, f);
   }
   const pkg = JSON.parse(await fs.readFile(path.join(root, 'packages/vscode/package.json'), 'utf8'));
