@@ -4,7 +4,7 @@ description: Make a design system from a website, a Figma file or a Canva design
 mode: agent
 ---
 
-Make an Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
+Make a Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
 
 Request: ${input:brief:Which website, Figma file or Canva design should the design system come from?}
 

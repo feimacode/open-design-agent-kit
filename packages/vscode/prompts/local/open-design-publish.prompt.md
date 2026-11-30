@@ -1,10 +1,10 @@
 ---
 name: "open-design-publish"
-description: Share an Feima Design artifact as a live link (a temporary no-account link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages), or as one self-contained HTML file
+description: Share a Feima Design artifact as a live link (a temporary no-account link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages), or as one self-contained HTML file
 mode: agent
 ---
 
-Share an Feima Design artifact with people who don't have this project open.
+Share a Feima Design artifact with people who don't have this project open.
 
 Request: ${input:brief:Which design should we share, and how?}
 

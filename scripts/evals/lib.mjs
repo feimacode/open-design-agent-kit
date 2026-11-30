@@ -11,7 +11,7 @@ export const EVALS_DIR = path.join(REPO_ROOT, 'evals');
 export const OUTPUT_DIR = '.open-design';
 // A design can be registered under the workspace's .open-design/ or under a visible
 // "Open Design" folder (openspec desktop-visible-design-folder), so the whole workspace is scanned.
-export const DESIGN_FOLDERS = [OUTPUT_DIR, 'Feima Design'];
+export const DESIGN_FOLDERS = [OUTPUT_DIR, 'Open Design'];
 const SKIPPED_DIRS = new Set(['node_modules', '.checks', '.git', 'exports']);
 
 /** HTML files anywhere in the workspace, workspace-relative, posix (skipping node_modules, check runs and exports). */

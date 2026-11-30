@@ -6,7 +6,7 @@ argument-hint: the website address, Figma link or Canva design link, and optiona
 
 <!-- generated:curated-entry -->
 
-Make an Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
+Make a Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
 
 Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conversation (if it isn't clear, ask the user: "Which website, Figma file or Canva design should the design system come from?")
 

@@ -1,9 +1,9 @@
 ---
 name: open-design-critique
-description: Get a second opinion on an Feima Design artifact from a design critic, judged from its latest check screenshots, the brief and the design system against a fixed rubric, with one verdict (ship, polish or rework) and at most five fixes
+description: Get a second opinion on a Feima Design artifact from a design critic, judged from its latest check screenshots, the brief and the design system against a fixed rubric, with one verdict (ship, polish or rework) and at most five fixes
 argument_hint: which design to review (e.g. "the landing page"); leave empty for the most recent one
 placeholder: Which design should get a second opinion?
-model_trigger: use before telling the user a design is done (the open-design skill's check step), and whenever the user asks for a second opinion, another opinion, a critique or a review of an Feima Design artifact, or asks "is this good?"
+model_trigger: use before telling the user a design is done (the open-design skill's check step), and whenever the user asks for a second opinion, another opinion, a critique or a review of a Feima Design artifact, or asks "is this good?"
 ---
 
 Get a design critic's second opinion on one Feima Design artifact.

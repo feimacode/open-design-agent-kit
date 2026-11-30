@@ -1,6 +1,6 @@
 ---
 name: "open-design-critique"
-description: Get a second opinion on an Feima Design artifact from a design critic, judged from its latest check screenshots, the brief and the design system against a fixed rubric, with one verdict (ship, polish or rework) and at most five fixes
+description: Get a second opinion on a Feima Design artifact from a design critic, judged from its latest check screenshots, the brief and the design system against a fixed rubric, with one verdict (ship, polish or rework) and at most five fixes
 mode: agent
 ---
 

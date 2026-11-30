@@ -275,7 +275,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'prepare_open_design_brief',
       description:
-        "Composes generation instructions for an Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath'. Does NOT write any files — after calling it, author the entry file (and any supporting files) yourself with your normal file-editing tools, then call register_open_design_artifact.",
+        "Composes generation instructions for a Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath'. Does NOT write any files — after calling it, author the entry file (and any supporting files) yourself with your normal file-editing tools, then call register_open_design_artifact.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -1803,7 +1803,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'restore_open_design_artifact',
       description:
-        "Restores an Feima Design design from a synced Claude artifact (one published with publish_open_design_artifact, provider claude-artifact and sync: true) into this workspace, so it can be edited and republished here. Use when the user gives a Claude artifact link to pick a design back up on another device or in a new session. First read the artifact with your Artifact tool, which saves the page to a file; pass that file's path (in Claude Desktop with a folder, a path in the connected folder) and the artifact link. It writes the design's files under the output directory, all or nothing, refuses paths that leave it, and doesn't overwrite local files that differ unless overwrite is true. It records the link, so the next preview publish updates the same artifact. Never makes a network request.",
+        "Restores a Feima Design design from a synced Claude artifact (one published with publish_open_design_artifact, provider claude-artifact and sync: true) into this workspace, so it can be edited and republished here. Use when the user gives a Claude artifact link to pick a design back up on another device or in a new session. First read the artifact with your Artifact tool, which saves the page to a file; pass that file's path (in Claude Desktop with a folder, a path in the connected folder) and the artifact link. It writes the design's files under the output directory, all or nothing, refuses paths that leave it, and doesn't overwrite local files that differ unless overwrite is true. It records the link, so the next preview publish updates the same artifact. Never makes a network request.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2213,7 +2213,7 @@ export function createSession(remote?: RemoteSession): Server {
 
   // The preview MCP App's page (openspec add-mcp-app-preview).
   server.setRequestHandler(ListResourcesRequestSchema, async () => ({
-    resources: [{ uri: PREVIEW_APP_URI, name: 'Feima Design preview', description: 'Shows an Feima Design artifact inline, with comments, the example, design-system and campaign pickers, and questions as tappable choices.', mimeType: MCP_APP_MIME_TYPE }],
+    resources: [{ uri: PREVIEW_APP_URI, name: 'Feima Design preview', description: 'Shows a Feima Design artifact inline, with comments, the example, design-system and campaign pickers, and questions as tappable choices.', mimeType: MCP_APP_MIME_TYPE }],
   }));
   server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
     if (request.params.uri !== PREVIEW_APP_URI) throw new Error(`Unknown resource: ${request.params.uri}`);

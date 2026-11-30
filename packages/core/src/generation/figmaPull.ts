@@ -244,7 +244,7 @@ export interface ComposePullFigmaInstructionsInput {
 }
 
 /**
- * Instructions to rebuild a Figma frame as an Feima Design artifact (openspec
+ * Instructions to rebuild a Figma frame as a Feima Design artifact (openspec
  * connect-figma). Figma's MCP server comes first when the user has it
  * connected; the token-based structural summary is extra ground truth when a
  * token is configured, and the fallback otherwise.

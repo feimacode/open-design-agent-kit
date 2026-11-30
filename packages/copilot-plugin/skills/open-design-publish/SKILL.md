@@ -1,12 +1,12 @@
 ---
 name: "open-design-publish"
-description: Share an Feima Design artifact as a live link (a temporary no-account link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages), or as one self-contained HTML file — use whenever the user wants to share, publish, deploy or host an Feima Design artifact, or get a link to send to teammates or stakeholders; also when they want a single HTML file to attach or send
+description: Share a Feima Design artifact as a live link (a temporary no-account link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages), or as one self-contained HTML file — use whenever the user wants to share, publish, deploy or host a Feima Design artifact, or get a link to send to teammates or stakeholders; also when they want a single HTML file to attach or send
 argument-hint: which design to share, and optionally where (e.g. "the pitch deck, temporary link")
 ---
 
 <!-- generated:curated-entry -->
 
-Share an Feima Design artifact with people who don't have this project open.
+Share a Feima Design artifact with people who don't have this project open.
 
 Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conversation (if it isn't clear, ask the user: "Which design should we share, and how?")
 

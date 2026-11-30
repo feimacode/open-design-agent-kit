@@ -5,7 +5,7 @@ description: Make a design system from a website, a Figma file or a Canva design
 
 <!-- generated:open-design-agent-kit -->
 
-Make an Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
+Make a Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
 
 Request: the rest of the user's message (if there is none, ask the user: "Which website, Figma file or Canva design should the design system come from?")
 

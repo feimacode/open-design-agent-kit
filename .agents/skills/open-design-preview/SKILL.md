@@ -1,11 +1,11 @@
 ---
 name: open-design-preview
-description: Open an Feima Design artifact in a live browser preview, where you can see it update as it changes, click elements to comment on them, and compare check screenshots before and after — use whenever the user asks to see, show, preview or open an Feima Design artifact, or wants to comment on one visually
+description: Open a Feima Design artifact in a live browser preview, where you can see it update as it changes, click elements to comment on them, and compare check screenshots before and after — use whenever the user asks to see, show, preview or open a Feima Design artifact, or wants to comment on one visually
 ---
 
 <!-- generated:open-design-agent-kit -->
 
-Show an Feima Design artifact in the browser preview.
+Show a Feima Design artifact in the browser preview.
 
 Request: the rest of the user's message (if there is none, ask the user: "Which design should the preview show?")
 

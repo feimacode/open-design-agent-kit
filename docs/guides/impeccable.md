@@ -7,7 +7,7 @@
 | File | Impeccable | Feima Design |
 |---|---|---|
 | `PRODUCT.md` (root, `.agents/context/` or `docs/`) | Writes it (`/impeccable init`), reads it before design work | Reads it: [`prepare_open_design_brief`](../reference/tools.md#prepare_open_design_brief) adds a short "Product context" section (about 1,500 characters at most, headings kept). Never changes it. |
-| `DESIGN.md` (same places) | Writes it (`/impeccable document`); its detector checks fonts, colours, radii and sizes against it | Reads it: with no design system active, the brief says the project has one, and the agent offers to turn it into an Feima Design design system. Writes it **only when there is none** and you agree ([`set_active_design_system`](../reference/tools.md#set_active_design_system) with `writeProjectDesignMd`). |
+| `DESIGN.md` (same places) | Writes it (`/impeccable document`); its detector checks fonts, colours, radii and sizes against it | Reads it: with no design system active, the brief says the project has one, and the agent offers to turn it into a Feima Design design system. Writes it **only when there is none** and you agree ([`set_active_design_system`](../reference/tools.md#set_active_design_system) with `writeProjectDesignMd`). |
 
 The `DESIGN.md` Feima Design writes starts with YAML front matter (`name`, `description`, `colors`, `typography`, `rounded`, `spacing`) taken from the design system's resolved tokens, followed by the design system's own text. Feima Design never edits it afterwards, so you can let Impeccable's `document` refresh it.
 

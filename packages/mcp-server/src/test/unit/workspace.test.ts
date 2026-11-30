@@ -275,7 +275,7 @@ describe('defaultWorkspaceProblem', () => {
   });
 
   it('is named in the folder guard', () => {
-    const message = workspaceGuardMessage({ root: 'C:\\Windows\\system32', source: 'cwd', toolName: 'prepare_open_design_brief', managedToolListed: true, managedRoot: 'C:\\Users\\x\\Documents\\Feima Design', defaultProblem: "the Default design folder setting, D:\\Designs, doesn't exist" });
+    const message = workspaceGuardMessage({ root: 'C:\\Windows\\system32', source: 'cwd', toolName: 'prepare_open_design_brief', managedToolListed: true, managedRoot: 'C:\\Users\\x\\Documents\\Open Design', defaultProblem: "the Default design folder setting, D:\\Designs, doesn't exist" });
     assert.match(message, /It didn't use the default folder: the Default design folder setting, D:\\Designs, doesn't exist\./);
   });
 });

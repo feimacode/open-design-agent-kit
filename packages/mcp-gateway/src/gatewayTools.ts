@@ -42,7 +42,7 @@ export function gatewayTools(deps: GatewayToolDeps): RemoteTool[] {
         name: START_PROJECT_TOOL,
         title: 'Start a design project',
         description:
-          'Starts an Feima Design project and returns its handle. Call it once at the start of a conversation, before any tool that makes, checks, shows or exports a design, and pass the handle as "project" on every later call. Browsing tools (list_open_design_skills, list_open_design_design_systems, recommend_open_design_design_systems) work without one. Signed-in users keep their projects; anonymous projects are deleted after 7 days without use, so tell the user to save what they want to keep.',
+          'Starts a Feima Design project and returns its handle. Call it once at the start of a conversation, before any tool that makes, checks, shows or exports a design, and pass the handle as "project" on every later call. Browsing tools (list_open_design_skills, list_open_design_design_systems, recommend_open_design_design_systems) work without one. Signed-in users keep their projects; anonymous projects are deleted after 7 days without use, so tell the user to save what they want to keep.',
         inputSchema: { type: 'object', properties: { title: { type: 'string', description: 'A short name for the project, e.g. "Café opening poster".' } } },
         annotations: { title: 'Start a design project', readOnlyHint: false, destructiveHint: false, openWorldHint: false },
       },
