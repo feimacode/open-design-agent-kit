@@ -110,7 +110,7 @@ describe('Claude Desktop chats over MCP', function () {
       const set = await client.callTool({ name: 'set_open_design_workspace', arguments: { path: folder } });
       assert.match(text(set), /visible folder/);
       const brief = await client.callTool({ name: 'prepare_open_design_brief', arguments: { skillId: 'od:prototype:poster-hero', brief: 'Seed swap flyer' } });
-      assert.match(text(brief), /"suggestedEntryPath": "Feima Design\/seed-swap-flyer\/seed-swap-flyer\.html"/);
+      assert.match(text(brief), /"suggestedEntryPath": "Open Design\/seed-swap-flyer\/seed-swap-flyer\.html"/);
     });
 
     it('keeps .open-design/ in a folder that already has designs there', async () => {

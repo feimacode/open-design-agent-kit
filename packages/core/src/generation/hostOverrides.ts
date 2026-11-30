@@ -1,5 +1,5 @@
 // Upstream skill text is vendored verbatim and never edited (see
-// packages/content/local/README.md), but some of it assumes Feima Design's
+// packages/content/local/README.md), but some of it assumes Open Design's
 // daemon (`$OD_BIN media …`), which this project deliberately doesn't ship.
 // Rather than patching vendored files, prepare_open_design_brief appends a
 // host-override section after the skill text: a daemon-free equivalent for
