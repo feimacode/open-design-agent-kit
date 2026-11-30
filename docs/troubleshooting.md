@@ -11,11 +11,23 @@ The agent answers with generic code instead of calling Feima Design's tools.
 - **VS Code:**
   - use Copilot Chat in **agent** mode (tools aren't available in ask mode);
   - check the tools are enabled in the chat's tool picker;
-  - to force it, run `/open-design-generate` or reference a tool, e.g. `#od-skills`.
+  - to force it, run `/feima-design-generate` or reference a tool, e.g. `#od-skills`.
 - **Claude Code / Codex:**
   - check the MCP server is connected (see [below](#the-mcp-server-doesnt-connect));
-  - check the skills are installed: the plugin, or `.claude/skills/open-design/` or `.agents/skills/open-design/`;
+  - check the skills are installed: the plugin, or `.claude/skills/feima-design/` or `.agents/skills/feima-design/`;
   - to force it, say "use Feima Design", or run a [curated command](reference/prompts-and-commands.md#curated-entries).
+
+### Switching from the open-design plugin
+
+Feima Design used to be called Open Design, and its plugin, server and skills were named `open-design`. After the rename:
+
+- **Claude Code and Claude Desktop plugin:** the old `open-design` and `open-design-hosted` entries now install a placeholder that tells you to switch. Run `/plugin uninstall open-design@open-design-agent-kit`, then `/plugin install feima-design@open-design-agent-kit` (or `feima-design-hosted@open-design-agent-kit`). Keeping both shows the skills twice.
+- **Commands:** `/open-design:open-design-poster` is now `/feima-design:feima-design-poster`; after `init`, `/open-design-poster` is now `/feima-design-poster`. In VS Code, `/open-design-*` prompts are now `/feima-design-*`.
+- **Tool permissions:** rules you saved for `mcp__open-design__…` or `mcp__plugin_open-design_open-design__…` don't match the new server name, so Claude asks again once.
+- **Projects set up with `init`:** run `init` again. It replaces the old skills and its own `open-design` entry in `.mcp.json` and `.claude/launch.json`. It never rewrites `.codex/config.toml`: replace the `[mcp_servers.open-design]` table with the snippet it prints.
+- **ChatGPT desktop plugin:** run `install chatgpt` again. It removes the old `open-design` plugin folder and marketplace entry.
+
+Your designs stay where they are: `.open-design/` in a project and the `Documents/Open Design` folder keep their names.
 
 ### The MCP server doesn't connect
 
@@ -54,7 +66,7 @@ See [Claude Desktop](getting-started/claude-desktop.md) for what works where.
 
 ### Claude Desktop: the server is not_started
 
-Desktop lists the `open-design` server as `not_started`, and Claude has Feima Design's skills but none of its tools.
+Desktop lists the `feima-design` server as `not_started`, and Claude has Feima Design's skills but none of its tools.
 
 - With reason `user_config_unsupported`, the plugin is an old version that still had a Figma token setting. Update the plugin.
 - Otherwise check that Node.js 18 or later is installed and that `npx -y @feimacode/open-design-agent-kit-mcp` starts in a terminal. The first start downloads the server, so it needs the network once.
@@ -78,7 +90,7 @@ A tool the guide mentions is missing, or Claude says a tool doesn't exist. The e
 
 ### Claude Desktop: the plugin's server failed, but the extension runs
 
-On Windows without Node.js, Desktop shows the plugin's `open-design` server as failed (`spawn node ENOENT`). With the desktop extension installed you can ignore it: the extension provides the tools and the plugin still provides the skills.
+On Windows without Node.js, Desktop shows the plugin's `feima-design` server as failed (`spawn node ENOENT`). With the desktop extension installed you can ignore it: the extension provides the tools and the plugin still provides the skills.
 
 ### Claude Desktop: the token from the extension's settings isn't used
 

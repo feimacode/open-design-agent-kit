@@ -1,6 +1,6 @@
 // Server instructions for hosts that load no plugin skills: ChatGPT and Claude
 // connector users (openspec add-mcp-gateway, "Guidance Without Skills"). A
-// condensed form of the open-design overview skill for the hosted tool set;
+// condensed form of the feima-design overview skill for the hosted tool set;
 // the full per-design instructions still come from prepare_open_design_brief.
 // Kept short because hosts truncate instructions; a unit test checks the size
 // and that every tool named here exists.

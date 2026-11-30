@@ -29,7 +29,7 @@ const LIVE_DASHBOARD_OVERRIDE = `This host has **no Open Design daemon and no li
 
 1. Get the data as a workspace file: a CSV, XLSX or JSON export the user gives, pasted data saved as a CSV, or sample data with a visible "Sample data" label. If the user names a connector you can use with your own tools (Notion, Google Drive), you may pull the data with it and save it as a CSV in the workspace first.
 2. Write the page as \`index.html\` (or a semantic name) with its data file beside it (\`<name>.data.json\`), naming the CSV as a collection (\`{ "rows": { "from": "data/tasks.csv" } }\`). Draw charts with \`data-od-chart\` and fill numbers and lists with \`data-od-bind\` and \`data-od-repeat\`, as the Charts section below says.
-3. Register it with the data file as a source. To keep it up to date, offer a recurring job with \`refresh: data\` (the \`open-design-recurring\` skill): each run swaps in the new file and keeps the design unchanged.
+3. Register it with the data file as a source. To keep it up to date, offer a recurring job with \`refresh: data\` (the \`feima-design-recurring\` skill): each run swaps in the new file and keeps the design unchanged.
 
 Everything else in the skill (layout, sections, visual guidance) still applies.`;
 

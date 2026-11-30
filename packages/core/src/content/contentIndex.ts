@@ -157,7 +157,7 @@ export interface Surface {
   description: string;
   icon?: string;
   status: 'ready' | 'planned';
-  /** A host prompt that owns this surface's flow, e.g. "open-design-poster". */
+  /** A host prompt that owns this surface's flow, e.g. "feima-design-poster". */
   prompt?: string;
   /** Catalog directory ids; each expands to every non-stub entry with that id. */
   entries: string[];

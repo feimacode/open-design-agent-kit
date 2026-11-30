@@ -40,7 +40,7 @@ From there the result is an ordinary artifact: [export it](export-images.md), [c
 
 > **In VS Code:** each exploration appears in the **Collections** view (Feima Design activity-bar icon), listing its directions, which one you chose, and any built-out version. Each direction opens in the [preview](preview-comments-edit.md), whose ◀ ▶ buttons step through the directions ("Direction 2 of 3"). **Open comparison in browser** in the same view opens the side-by-side page in your own browser; VS Code's Simple Browser blocks local files.
 
-> **In Claude Code / Codex:** `/open-design-explore` (`/open-design:open-design-explore` with the plugin) runs the flow explicitly; the `open-design` skill also picks it up from a request for options. Open the comparison page the agent names in any browser; it works straight from the file system.
+> **In Claude Code / Codex:** `/feima-design-explore` (`/feima-design:feima-design-explore` with the plugin) runs the flow explicitly; the `feima-design` skill also picks it up from a request for options. Open the comparison page the agent names in any browser; it works straight from the file system.
 
 ## What you get
 

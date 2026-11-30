@@ -1,6 +1,6 @@
 # Dashboards
 
-Ask for a dashboard in plain words ("a weekly KPI dashboard for the leadership meeting from `data/kpis.csv`") and the agent uses the `open-design-dashboard` recipe. It builds a dashboard from your data file, shaped for the person who reads it, with charts the kit draws from the data, checked, and exported as a PDF, slides, a link or an app screen.
+Ask for a dashboard in plain words ("a weekly KPI dashboard for the leadership meeting from `data/kpis.csv`") and the agent uses the `feima-design-dashboard` recipe. It builds a dashboard from your data file, shaped for the person who reads it, with charts the kit draws from the data, checked, and exported as a PDF, slides, a link or an app screen.
 
 The kit doesn't connect to live systems such as databases, Notion or analytics tools. It builds the dashboard from a file, and the same design can be [refreshed from a new file](recurring-jobs.md#refresh-a-dashboards-data) every day, week or month.
 

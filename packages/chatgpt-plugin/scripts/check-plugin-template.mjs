@@ -20,7 +20,7 @@ const read = (name) => {
 };
 
 const plugin = read('plugin.template.json');
-if (plugin.name !== 'open-design') problems.push('plugin.template.json: name must be open-design');
+if (plugin.name !== 'feima-design') problems.push('plugin.template.json: name must be feima-design');
 if (plugin.version !== '${VERSION}') problems.push('plugin.template.json: version must be the "${VERSION}" placeholder');
 for (const field of ['description', 'author', 'homepage', 'license']) if (!plugin[field]) problems.push(`plugin.template.json: missing ${field}`);
 const openai = plugin.extensions?.['com.openai'];
@@ -35,14 +35,14 @@ for (const [field, max] of [['displayName', 30], ['shortDescription', 30], ['lon
   if (typeof ui[field] !== 'string' || !ui[field] || ui[field].length > max) problems.push(`plugin.template.json: interface.${field} must be 1-${max} characters`);
 }
 for (const field of ['developerName', 'category', 'websiteURL', 'supportURL', 'privacyPolicyURL', 'termsOfServiceURL', 'logo', 'composerIcon']) if (!ui[field]) problems.push(`plugin.template.json: missing interface.${field}`);
-if (openai?.onboardingSkill !== './skills/open-design/SKILL.md') problems.push('plugin.template.json: onboardingSkill must be ./skills/open-design/SKILL.md');
-if (!existsSync(path.join(repoRoot, '.agents', 'skills', 'open-design', 'SKILL.md'))) problems.push('.agents/skills/open-design/SKILL.md is missing (run npm run sync-content)');
+if (openai?.onboardingSkill !== './skills/feima-design/SKILL.md') problems.push('plugin.template.json: onboardingSkill must be ./skills/feima-design/SKILL.md');
+if (!existsSync(path.join(repoRoot, '.agents', 'skills', 'feima-design', 'SKILL.md'))) problems.push('.agents/skills/feima-design/SKILL.md is missing (run npm run sync-content)');
 
 const mcp = read('mcp.template.json');
-const server = mcp.mcpServers?.['open-design'];
-if (!server) problems.push('mcp.template.json: no open-design server');
+const server = mcp.mcpServers?.['feima-design'];
+if (!server) problems.push('mcp.template.json: no feima-design server');
 else {
-  if (server.type !== 'stdio' || server.command !== 'node') problems.push('mcp.template.json: open-design must be a stdio server run with node');
+  if (server.type !== 'stdio' || server.command !== 'node') problems.push('mcp.template.json: feima-design must be a stdio server run with node');
   if (server.args?.[0] !== '${PLUGIN_ROOT}/server/out/index.js') problems.push('mcp.template.json: args must start the bundled server at ${PLUGIN_ROOT}/server/out/index.js');
   if (server.env?.OPEN_DESIGN_LAUNCHER !== 'chatgpt-plugin') problems.push('mcp.template.json: env.OPEN_DESIGN_LAUNCHER must be chatgpt-plugin');
 }

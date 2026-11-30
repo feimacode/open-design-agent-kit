@@ -49,9 +49,9 @@ Name the host up front to skip the question:
 
 > Give me a temporary Cloudflare link for the pricing page.
 
-> **In VS Code:** **Share** → **Get a temporary link** or **Publish to my hosting** opens Copilot Chat with the request filled in. The `/open-design-publish` prompt does the same from chat.
+> **In VS Code:** **Share** → **Get a temporary link** or **Publish to my hosting** opens Copilot Chat with the request filled in. The `/feima-design-publish` prompt does the same from chat.
 
-> **In Claude Code / Codex:** the `open-design-publish` skill walks through the whole flow.
+> **In Claude Code / Codex:** the `feima-design-publish` skill walks through the whole flow.
 
 ### What happens
 

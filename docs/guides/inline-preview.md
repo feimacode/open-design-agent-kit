@@ -12,7 +12,7 @@ In a Claude Desktop **Chat** conversation, Feima Design shows the design right i
 
 ## Show a design
 
-The `open-design` skill asks Claude to show the design once, after it first registers it. After that the shown copy follows the design: it checks for changes every few seconds and updates in place after each round, with a short "Updated to the latest version" note, so Claude doesn't show it again. It waits while you're writing a comment, checks less often after two minutes without a click, and not at all while the page is hidden. You can also ask at any time:
+The `feima-design` skill asks Claude to show the design once, after it first registers it. After that the shown copy follows the design: it checks for changes every few seconds and updates in place after each round, with a short "Updated to the latest version" note, so Claude doesn't show it again. It waits while you're writing a comment, checks less often after two minutes without a click, and not at all while the page is hidden. You can also ask at any time:
 
 > Show me the coffee poster.
 

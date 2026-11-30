@@ -1,5 +1,5 @@
 ---
-name: open-design-site-audit
+name: feima-design-site-audit
 description: Audit a live website with Feima Design's own checks — contrast, tap targets, phone layout, larger text, broken images, page weight and template looks — and get a short, plain-language report of the biggest problems with marked screenshots
 argument_hint: the website address, and optionally up to 3 more pages (e.g. "https://rosas.example, plus /menu and /contact")
 placeholder: Which website should be audited?
@@ -37,6 +37,6 @@ Tell the user the top problems in plain words, in the audit's order: the title, 
 
 Offer one next step that fits the request:
 
-- **Redesign it**: make a concept that keeps the site's real content and brand and fixes these problems. The `open-design-redesign` skill starts from this audit.
-- **Match the brand**: make a design system from the site with `open-design-design-system-from-url`.
-- **Share it**: the report is a folder (`index.html` plus images) the user can zip or publish with `open-design-publish`.
+- **Redesign it**: make a concept that keeps the site's real content and brand and fixes these problems. The `feima-design-redesign` skill starts from this audit.
+- **Match the brand**: make a design system from the site with `feima-design-design-system-from-url`.
+- **Share it**: the report is a folder (`index.html` plus images) the user can zip or publish with `feima-design-publish`.

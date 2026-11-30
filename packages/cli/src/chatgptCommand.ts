@@ -47,8 +47,8 @@ export async function runUninstallChatGpt(app: string, paths: ChatGptPaths = cha
   try {
     const result = await uninstallChatGptPlugin(paths);
     console.log(result.folder === 'removed' ? `Removed ${paths.pluginDir}` : `${paths.pluginDir} wasn't there`);
-    if (result.marketplace === 'malformed') console.log(`${paths.marketplace} isn't valid JSON, so it was left unchanged; remove the "open-design" entry yourself.`);
-    else console.log(result.marketplace === 'removed' ? `Removed the open-design entry from ${paths.marketplace}` : `No open-design entry in ${paths.marketplace}`);
+    if (result.marketplace === 'malformed') console.log(`${paths.marketplace} isn't valid JSON, so it was left unchanged; remove the "feima-design" entry yourself.`);
+    else console.log(result.marketplace === 'removed' ? `Removed the feima-design entry from ${paths.marketplace}` : `No feima-design entry in ${paths.marketplace}`);
     console.log('Restart the ChatGPT desktop app to finish. Your designs in Documents/Open Design are kept.');
     return 0;
   } catch (err) {

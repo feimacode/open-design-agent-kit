@@ -81,7 +81,7 @@ describe('mcp-server tools', () => {
     const [prompt] = await tools.listRemixablePrompts(ctx);
     assert.strictEqual(
       tools.buildRemixPromptMessage(prompt),
-      'Remix the Feima Design example "holo-hero" — call the open-design MCP server\'s remix_open_design_example tool with skillId "od:prototype:holo-hero". Build a holographic hero section.',
+      'Remix the Feima Design example "holo-hero" — call the feima-design MCP server\'s remix_open_design_example tool with skillId "od:prototype:holo-hero". Build a holographic hero section.',
     );
     // Regression guard for the live-observed bug: this phrasing must never read as an instruction to invoke Claude Code's own Skill tool.
     assert.ok(!/\bskill "/i.test(tools.buildRemixPromptMessage(prompt)), 'message must not contain the ambiguous `skill "<id>"` phrasing');
@@ -89,7 +89,7 @@ describe('mcp-server tools', () => {
 
   it('buildRemixPromptMessage omits the trailing brief when examplePrompt is absent', () => {
     const message = tools.buildRemixPromptMessage({ name: 'od-prototype-x', publicId: 'od:prototype:x', displayName: 'X' });
-    assert.strictEqual(message, 'Remix the Feima Design example "X" — call the open-design MCP server\'s remix_open_design_example tool with skillId "od:prototype:x".');
+    assert.strictEqual(message, 'Remix the Feima Design example "X" — call the feima-design MCP server\'s remix_open_design_example tool with skillId "od:prototype:x".');
   });
 
   it('listDesignSystems marks the active one', async () => {
@@ -579,10 +579,10 @@ describe('mcp-server local prompts', () => {
     await fs.mkdir(path.join(ctx.assetsRoot, 'prompts'), { recursive: true });
     await fs.writeFile(
       path.join(ctx.assetsRoot, 'prompts', 'social-post.md'),
-      ['---', 'name: open-design-social-post', 'description: Design a social post', 'placeholder: What should the post say?', '---', '', 'Brief: {{brief}}'].join('\n'),
+      ['---', 'name: feima-design-social-post', 'description: Design a social post', 'placeholder: What should the post say?', '---', '', 'Brief: {{brief}}'].join('\n'),
     );
     const [prompt] = await tools.listLocalPrompts(ctx);
-    assert.strictEqual(prompt.name, 'open-design-social-post');
+    assert.strictEqual(prompt.name, 'feima-design-social-post');
     assert.strictEqual(tools.buildLocalPromptMessage(prompt, 'X post for v2'), 'Brief: X post for v2');
     assert.strictEqual(tools.buildLocalPromptMessage(prompt, undefined), 'Brief: (none given yet — ask the user: "What should the post say?")');
   });
@@ -733,10 +733,10 @@ describe('list_open_design_integrations (shipped registry)', () => {
     assert.match(codex, /codex mcp add canva --url https:\/\/mcp\.canva\.com\/mcp/);
     const claude = await tools.listIntegrations(ctxFor('claude-code'), { integration: 'canva' });
     assert.match(claude, /claude\.ai\/customize\/connectors/);
-    const desktop = await tools.listIntegrations(ctxFor('local-agent-mode-plugin:open-design:open-design'), { integration: 'canva' });
+    const desktop = await tools.listIntegrations(ctxFor('local-agent-mode-plugin:feima-design:feima-design'), { integration: 'canva' });
     assert.match(desktop, /Install steps are for: \*\*claude-desktop\*\*/);
     assert.match(desktop, /Settings > Connectors/);
-    assert.ok(tools.isClaudeClient('local-agent-mode-plugin:open-design:open-design'));
+    assert.ok(tools.isClaudeClient('local-agent-mode-plugin:feima-design:feima-design'));
     assert.ok(!tools.isClaudeClient('codex-mcp-client'));
     // ChatGPT desktop (add-chatgpt-desktop-plugin): its clients aren't Claude, so Claude-only handoffs stay out.
     assert.ok(!tools.isClaudeClient('openai-mcp'));

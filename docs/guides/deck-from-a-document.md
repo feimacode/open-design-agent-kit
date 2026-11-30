@@ -32,9 +32,9 @@ Already have the material? Point the agent at it. A report, a spec, a spreadshee
 
 6. **Export.** As PowerPoint or PDF ([Export decks and PDFs](export-decks.md)). PowerPoint files carry the speaker notes.
 
-> **In VS Code:** `/open-design-deck-from-source` runs the flow explicitly, and `#od-read-source` looks inside a document on its own. The deck opens in the [preview](preview-comments-edit.md).
+> **In VS Code:** `/feima-design-deck-from-source` runs the flow explicitly, and `#od-read-source` looks inside a document on its own. The deck opens in the [preview](preview-comments-edit.md).
 
-> **In Claude Code / Codex:** `/open-design-deck-from-source` (`/open-design:open-design-deck-from-source` with the plugin), or just ask: the `open-design` skill picks up requests that name a document.
+> **In Claude Code / Codex:** `/feima-design-deck-from-source` (`/feima-design:feima-design-deck-from-source` with the plugin), or just ask: the `feima-design` skill picks up requests that name a document.
 
 ## From your repository
 

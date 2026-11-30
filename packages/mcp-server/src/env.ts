@@ -126,7 +126,7 @@ export function isUsersStartFolder(cwd: string, serverDir: string, home: string 
   return !within(start, server) && !within(path.resolve(server, '..', '..'), start);
 }
 
-/** $XDG_CONFIG_HOME/open-design, defaulting to ~/.config/open-design: the token file and the extension lock live here. */
+/** $XDG_CONFIG_HOME/open-design, defaulting to ~/.config/feima-design: the token file and the extension lock live here. */
 export function configDirectory(env: NodeJS.ProcessEnv = process.env): string {
   const configHome = env.XDG_CONFIG_HOME?.trim() || path.join(os.homedir(), '.config');
   return path.join(configHome, 'open-design');

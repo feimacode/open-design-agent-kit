@@ -15,7 +15,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const codexPackageRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(codexPackageRoot, '..', '..');
 const assetsRoot = path.resolve(codexPackageRoot, '..', 'content', 'assets', 'open-design');
-const overviewSkillSource = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'open-design', 'SKILL.md');
+const overviewSkillSource = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'feima-design', 'SKILL.md');
 const skillsDir = path.join(repoRoot, '.agents', 'skills');
 const GENERATED_MARKER = '<!-- generated:open-design-agent-kit -->';
 
@@ -34,12 +34,12 @@ Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Treat the rest of the user's message as the brief. If nothing more specific was given, use: "${placeholder}"
 
-Call \`prepare_open_design_brief\` (the open-design MCP server's tool) with skillId "${entry.publicId}" and this brief — call \`list_open_design_design_systems\` first if the user names a brand or visual direction, or \`recommend_open_design_design_systems\` if they name none and no design system is active. Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_open_design_artifact\`.
+Call \`prepare_open_design_brief\` (the feima-design MCP server's tool) with skillId "${entry.publicId}" and this brief — call \`list_open_design_design_systems\` first if the user names a brand or visual direction, or \`recommend_open_design_design_systems\` if they name none and no design system is active. Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_open_design_artifact\`.
 `;
 }
 
 // Hand-written, host-agnostic prompts from packages/content/local/prompts/
-// (e.g. open-design-social-post), rendered as explicit-only skills.
+// (e.g. feima-design-social-post), rendered as explicit-only skills.
 // Unlike the per-entry curated skills, these are workflows the model should
 // reach on its own for a matching request — so no explicit-only policy sidecar.
 function localPromptSkillMdContent(prompt) {
@@ -75,11 +75,11 @@ async function main() {
   const overviewSource = await fs.readFile(overviewSkillSource, 'utf8');
   const overviewParts = overviewSource.split(/^---\s*$/m);
   const expectedOverview = `---${overviewParts[1]}---\n\n${GENERATED_MARKER}\n\n${forHost(overviewParts.slice(2).join('---').trimStart(), 'codex')}`;
-  const overviewPath = path.join(skillsDir, 'open-design', 'SKILL.md');
+  const overviewPath = path.join(skillsDir, 'feima-design', 'SKILL.md');
   if (!(await pathExists(overviewPath))) {
-    problems.push('missing .agents/skills/open-design/SKILL.md');
+    problems.push('missing .agents/skills/feima-design/SKILL.md');
   } else if ((await fs.readFile(overviewPath, 'utf8')) !== expectedOverview) {
-    problems.push('.agents/skills/open-design/SKILL.md is stale relative to the Claude plugin\'s authored version');
+    problems.push('.agents/skills/feima-design/SKILL.md is stale relative to the Claude plugin\'s authored version');
   }
 
   for (const entry of entries) {
@@ -116,7 +116,7 @@ async function main() {
 
 
   const existingDirs = (await fs.readdir(skillsDir, { withFileTypes: true }))
-    .filter((e) => e.isDirectory() && e.name !== 'open-design')
+    .filter((e) => e.isDirectory() && e.name !== 'feima-design')
     .map((e) => e.name);
   for (const dirName of existingDirs) {
     if (expectedIds.has(dirName)) continue;
@@ -126,13 +126,13 @@ async function main() {
     if (content.includes(GENERATED_MARKER)) problems.push(`stale generated Codex skill directory not in the current curated set: "${dirName}"`);
   }
 
-  const referencePath = path.join(skillsDir, 'open-design', 'references', 'remixable-examples.md');
+  const referencePath = path.join(skillsDir, 'feima-design', 'references', 'remixable-examples.md');
   if (!(await pathExists(referencePath))) {
-    problems.push('missing .agents/skills/open-design/references/remixable-examples.md');
+    problems.push('missing .agents/skills/feima-design/references/remixable-examples.md');
   } else {
     const committedReference = await fs.readFile(referencePath, 'utf8');
     const expectedReference = await buildRemixableExamplesReference(assetsRoot);
-    if (committedReference !== expectedReference) problems.push('stale .agents/skills/open-design/references/remixable-examples.md');
+    if (committedReference !== expectedReference) problems.push('stale .agents/skills/feima-design/references/remixable-examples.md');
   }
 
   if (problems.length > 0) {

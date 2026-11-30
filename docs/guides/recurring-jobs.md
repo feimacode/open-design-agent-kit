@@ -7,9 +7,9 @@ Some designs need making again every week: a report deck rebuilt from this week'
 - rebuilds the design, exports what it can, republishes the **same private preview**, and records what it made and what it skipped (PNG and PDF without a browser, for example);
 - never publishes publicly and never posts to social networks, because a scheduler's prompt can't stand in for your yes.
 
-Ask for it in plain words ("make this KPI deck every Monday from `data/kpis.csv`") and the agent uses the `open-design-recurring` recipe: it agrees the job with you, writes the job file, does one supervised run, and tells you what to paste into your scheduler.
+Ask for it in plain words ("make this KPI deck every Monday from `data/kpis.csv`") and the agent uses the `feima-design-recurring` recipe: it agrees the job with you, writes the job file, does one supervised run, and tells you what to paste into your scheduler.
 
-> **In VS Code:** VS Code has no scheduler, so the job tools aren't offered there. `/open-design-recurring` can still write the job file; run it from Claude Code or Claude Desktop.
+> **In VS Code:** VS Code has no scheduler, so the job tools aren't offered there. `/feima-design-recurring` can still write the job file; run it from Claude Code or Claude Desktop.
 
 ## The job file
 
@@ -19,7 +19,7 @@ A job is `.open-design/jobs/<id>.job.md`: YAML frontmatter, then the brief. The 
 ---
 id: weekly-kpis
 title: Weekly KPI deck
-recipe: open-design-deck-from-source
+recipe: feima-design-deck-from-source
 period: week
 timezone: Europe/Berlin
 mode: update
@@ -43,7 +43,7 @@ signups, revenue and churn against last week, with one takeaway per slide.
 |---|---|---|
 | `id` | yes | Lowercase letters, digits and hyphens; the file is `<id>.job.md`. |
 | `title` | yes | Shown in run summaries. |
-| `recipe` | yes | The recipe skill each run follows, e.g. `open-design-deck-from-source`, `open-design-social-post`, `open-design-poster`, `open-design-docs`. |
+| `recipe` | yes | The recipe skill each run follows, e.g. `feima-design-deck-from-source`, `feima-design-social-post`, `feima-design-poster`, `feima-design-docs`. |
 | `period` | yes | `day`, `week` (ISO weeks) or `month`. |
 | `timezone` | yes | An IANA name such as `Europe/Berlin`. The period is worked out in this zone. |
 | `mode` | yes | `update` rewrites the same file each period; `series` keeps one per period. |
@@ -66,7 +66,7 @@ Every problem is reported by field name before anything runs.
 ---
 id: social-week
 title: LinkedIn posts for next week
-recipe: open-design-social-post
+recipe: feima-design-social-post
 period: week
 timezone: America/New_York
 mode: series
@@ -92,7 +92,7 @@ A [dashboard](dashboards.md) usually keeps its design and needs only next week's
 ---
 id: weekly-dashboard
 title: Weekly KPI dashboard
-recipe: open-design-dashboard
+recipe: feima-design-dashboard
 period: week
 timezone: Europe/Berlin
 mode: update

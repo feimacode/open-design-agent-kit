@@ -8,9 +8,9 @@ Design a poster or flyer once, check it, and export it at any size: a PDF a prin
 
 ## Start
 
-> **In VS Code:** `/open-design-poster An A3 poster for our hackathon, with a QR code to the signup page`
+> **In VS Code:** `/feima-design-poster An A3 poster for our hackathon, with a QR code to the signup page`
 
-> **In Claude Code / Codex:** just ask ("make an A2 poster for the meetup"). The `open-design-poster` skill loads by itself for poster, flyer and print requests. You can also invoke it explicitly: `/open-design:open-design-poster` (plugin) or `/open-design-poster` (`init`) in Claude Code, or the `open-design-poster` skill in Codex.
+> **In Claude Code / Codex:** just ask ("make an A2 poster for the meetup"). The `feima-design-poster` skill loads by itself for poster, flyer and print requests. You can also invoke it explicitly: `/feima-design:feima-design-poster` (plugin) or `/feima-design-poster` (`init`) in Claude Code, or the `feima-design-poster` skill in Codex.
 
 If you don't say whether it's for print or screens, the agent asks first. You don't need to know the final size yet. The agent starts from the size you name, or A3 for print and Instagram portrait for screens, and you can change it later: see [Change the shape](#change-the-shape).
 

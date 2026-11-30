@@ -1,5 +1,5 @@
 ---
-name: open-design-dashboard
+name: feima-design-dashboard
 description: Build a dashboard or KPI report from real data (a CSV, spreadsheet or JSON file), shaped for who reads it and where it goes, with charts the kit draws from the data, checked, and exported as PDF, slides, a link or an app screen
 argument_hint: what the dashboard is about and where the data is (e.g. "weekly sales KPIs from data/sales.csv for the leadership meeting")
 placeholder: What should the dashboard show, from which data, and who reads it?
@@ -58,7 +58,7 @@ Call `register_open_design_artifact` with the entry path, kind `html`, a title, 
 
 ## 5. Check, critique and fix
 
-Call `check_open_design_artifact`. Fix every error. Chart notes (`chart-series-contrast`, `chart-unlabelled`, `chart-axis-truncated`, `chart-too-many-series`, `kpi-no-period`) are the most common dashboard mistakes: fix them unless the brief asks for it on purpose. Then load the `open-design-critique` skill for a second opinion and apply its fixes. Check again after fixing.
+Call `check_open_design_artifact`. Fix every error. Chart notes (`chart-series-contrast`, `chart-unlabelled`, `chart-axis-truncated`, `chart-too-many-series`, `kpi-no-period`) are the most common dashboard mistakes: fix them unless the brief asks for it on purpose. Then load the `feima-design-critique` skill for a second opinion and apply its fixes. Check again after fixing.
 
 <!-- claude-only -->
 **Claude artifact.** If you have an Artifact tool and this design has no Claude artifact yet, offer once, as one of the next steps when it is ready, to put it on claude.ai as a private artifact the user can open from any device and share later. Only on yes: call `publish_open_design_artifact` with `provider: "claude-artifact"`, follow what it returns and give the link. After that, publish again after each round of feedback you apply, without asking; it goes to the same artifact, so just say it was updated.
@@ -67,11 +67,11 @@ Call `check_open_design_artifact`. Fix every error. Chart notes (`chart-series-c
 ## 6. Hand it over
 
 - **Send it:** `export_open_design_artifact` with `format: "pdf"`, and offer PowerPoint (`format: "pptx"`, and `editable: true` for slides people can edit; charts stay as pictures).
-- **Share a link:** load the `open-design-publish` skill.
+- **Share a link:** load the `feima-design-publish` skill.
 - **An app screen:** offer to port it to the app's code with `port_open_design_artifact_to_app`; the data file becomes the app's mocks.
 
 End with the **Files** list: the dashboard, its data file and the source data, then each export.
 
 ## 7. Offer a refresh
 
-If the numbers come back every day, week or month, offer once: "Rebuild this every week from the new file?" On yes, load the `open-design-recurring` skill and write the job with `refresh: data`, so each run swaps in the new data and keeps this design exactly as it is.
+If the numbers come back every day, week or month, offer once: "Rebuild this every week from the new file?" On yes, load the `feima-design-recurring` skill and write the job with `refresh: data`, so each run swaps in the new data and keeps this design exactly as it is.

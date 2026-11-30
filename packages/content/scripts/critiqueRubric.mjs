@@ -1,11 +1,11 @@
 // The design critic's rubric (openspec add-design-critic), kept once in the
-// open-design-critique prompt (local/prompts/critique.md) between the region
+// feima-design-critique prompt (local/prompts/critique.md) between the region
 // markers below. The Claude plugin's design-critic agent carries a copy in
 // the same region, filled by the Claude generator and checked by the skills
 // sync check, so the agent and the inline fallback judge alike.
 export const RUBRIC_START = '<!-- rubric:start -->';
 export const RUBRIC_END = '<!-- rubric:end -->';
-export const CRITIQUE_PROMPT_NAME = 'open-design-critique';
+export const CRITIQUE_PROMPT_NAME = 'feima-design-critique';
 
 /** The rubric text between the markers in `text` (trimmed); throws when the markers are missing. */
 export function extractRubric(text) {
@@ -15,7 +15,7 @@ export function extractRubric(text) {
   return text.slice(start + RUBRIC_START.length, end).trim();
 }
 
-/** The rubric from the loaded open-design-critique prompt among `prompts` (from loadLocalPrompts). */
+/** The rubric from the loaded feima-design-critique prompt among `prompts` (from loadLocalPrompts). */
 export function rubricFromPrompts(prompts) {
   const prompt = prompts.find((p) => p.name === CRITIQUE_PROMPT_NAME);
   if (!prompt) throw new Error(`no ${CRITIQUE_PROMPT_NAME} prompt to take the critic's rubric from`);

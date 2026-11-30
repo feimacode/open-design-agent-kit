@@ -39,7 +39,7 @@ async function runInit(targetPathArg: string, toolsFlag: string | undefined): Pr
     const { created } = await mergeClaudeMcpConfig(targetPath);
     const launch = await mergeClaudeLaunchConfig(targetPath);
     console.log(
-      `Claude Code: wrote ${writtenCount} skills to .claude/skills/, ${created ? 'created' : 'updated'} .mcp.json, ${launch.outcome === 'unchanged' ? 'kept' : launch.outcome} .claude/launch.json (open-design-preview, for Claude Desktop's Browser pane)`,
+      `Claude Code: wrote ${writtenCount} skills to .claude/skills/, ${created ? 'created' : 'updated'} .mcp.json, ${launch.outcome === 'unchanged' ? 'kept' : launch.outcome} .claude/launch.json (feima-design-preview, for Claude Desktop's Browser pane)`,
     );
   }
 
@@ -49,9 +49,13 @@ async function runInit(targetPathArg: string, toolsFlag: string | undefined): Pr
 
     const result = await ensureCodexMcpConfig(targetPath);
     if (result.outcome === 'created') {
-      console.log('Codex: created .codex/config.toml with the open-design MCP server registered');
+      console.log('Codex: created .codex/config.toml with the feima-design MCP server registered');
     } else if (result.outcome === 'already-registered') {
-      console.log(`Codex: ${result.configPath} already registers open-design — nothing to do`);
+      console.log(`Codex: ${result.configPath} already registers feima-design — nothing to do`);
+    } else if (result.legacy) {
+      console.log(
+        `Codex: ${result.configPath} registers the server under its old name, open-design, and was left untouched (existing TOML files are never rewritten). Replace the [mcp_servers.open-design] table with this:\n\n${codexConfigSnippet()}`,
+      );
     } else {
       console.log(
         `Codex: ${result.configPath} already exists and was left untouched (existing TOML files are never rewritten). Add this yourself:\n\n${codexConfigSnippet()}`,
@@ -84,7 +88,7 @@ program
 
 program
   .command('install <app>')
-  .description('Install Feima Design into a desktop app outside any project. Only "chatgpt" for now: unpacks the ChatGPT desktop plugin into ~/.codex/plugins/open-design and lists it in ~/.agents/plugins/marketplace.json (writes in your home folder)')
+  .description('Install Feima Design into a desktop app outside any project. Only "chatgpt" for now: unpacks the ChatGPT desktop plugin into ~/.codex/plugins/feima-design and lists it in ~/.agents/plugins/marketplace.json (writes in your home folder)')
   .option('--from <file.zip>', 'Use this plugin zip instead of downloading the release that matches this CLI')
   .action(async (app: string, options: { from?: string }) => {
     process.exitCode = await runInstallChatGpt(app, options);
@@ -92,7 +96,7 @@ program
 
 program
   .command('uninstall <app>')
-  .description('Remove what `install` added. Only "chatgpt": deletes ~/.codex/plugins/open-design and its entry in ~/.agents/plugins/marketplace.json, nothing else')
+  .description('Remove what `install` added. Only "chatgpt": deletes ~/.codex/plugins/feima-design and its entry in ~/.agents/plugins/marketplace.json, nothing else')
   .action(async (app: string) => {
     process.exitCode = await runUninstallChatGpt(app);
   });

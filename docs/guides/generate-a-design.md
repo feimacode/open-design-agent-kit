@@ -36,9 +36,9 @@ Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [
 
 To skip the choosing, run a [curated recipe](../reference/prompts-and-commands.md#curated-entries) directly (e.g. `/od-deck-guizang-ppt …`), or [remix a real example](remix-and-gallery.md).
 
-> **In VS Code:** `/open-design-generate` runs the same flow explicitly, and `/open-design-list-skills` just browses. The result opens in the [preview](preview-comments-edit.md).
+> **In VS Code:** `/feima-design-generate` runs the same flow explicitly, and `/feima-design-list-skills` just browses. The result opens in the [preview](preview-comments-edit.md).
 
-> **In Claude Code / Codex:** the `open-design` skill drives this flow from any design request, then opens the design in the [browser preview](browser-preview.md).
+> **In Claude Code / Codex:** the `feima-design` skill drives this flow from any design request, then opens the design in the [browser preview](browser-preview.md).
 
 ## A few questions first
 
@@ -62,13 +62,13 @@ To turn this off, add `"variety": false` to `.open-design/config.json`; the hist
 
 ## Second opinion
 
-The agent that built a design sees what it meant, not always what it made. So once the checks are clean, the `open-design-critique` skill has a critic look at the design fresh: the latest check screenshots and findings, your brief and your design system, and nothing of the conversation. It judges seven things (purpose and hierarchy, typography, colour and contrast, layout and rhythm, copy, states, and fit to the design system) and gives one verdict:
+The agent that built a design sees what it meant, not always what it made. So once the checks are clean, the `feima-design-critique` skill has a critic look at the design fresh: the latest check screenshots and findings, your brief and your design system, and nothing of the conversation. It judges seven things (purpose and hierarchy, typography, colour and contrast, layout and rhythm, copy, states, and fit to the design system) and gives one verdict:
 
 - **ship:** done.
 - **polish:** up to five specific fixes. The agent applies them once, checks again, and tells you it's done.
 - **rework:** the direction is wrong (wrong audience, wrong kind of design, unreadable). The agent tells you what's wrong and asks before rebuilding.
 
-Your brief wins: if you asked for a look, the critic doesn't argue with it. Ask for "another opinion" whenever you like (or run `/open-design-critique`), or say you don't want one.
+Your brief wins: if you asked for a look, the critic doesn't argue with it. Ask for "another opinion" whenever you like (or run `/feima-design-critique`), or say you don't want one.
 
 - **Claude Code with the plugin:** the critic is the plugin's read-only `design-critic` agent, so it runs in a fresh context and edits nothing.
 - **Elsewhere** (Codex, VS Code, Claude Desktop): a subagent where the host has one; otherwise the agent reviews its own screenshots against the same rubric and says it's a self-review, which is weaker.

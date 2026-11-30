@@ -29,8 +29,17 @@ async function pathExists(p: string): Promise<boolean> {
   }
 }
 
+/** The server key before the Feima Design rename; `init` replaces our own entry under it. */
+export const LEGACY_SERVER_KEY = 'open-design';
+
+/** True for an entry `init` wrote under the old key: it runs this kit's MCP package. A hand-made entry is kept. */
+function isLegacyKitEntry(entry: unknown): boolean {
+  const args = (entry as { args?: unknown } | null)?.args;
+  return Array.isArray(args) && args.some((a) => typeof a === 'string' && a.startsWith('@feimacode/open-design-agent-kit-mcp'));
+}
+
 /**
- * Merges an `open-design` entry into `<targetPath>/.mcp.json`'s `mcpServers`,
+ * Merges a `feima-design` entry into `<targetPath>/.mcp.json`'s `mcpServers`,
  * preserving every other key untouched. Creates the file fresh if absent.
  * Safe to do as a real parse-merge-write (unlike the Codex/TOML case) since
  * JSON has no comments or meaningful formatting to lose.
@@ -51,7 +60,8 @@ export async function mergeClaudeMcpConfig(targetPath: string): Promise<{ create
   }
 
   const mcpServers = (config.mcpServers as Record<string, unknown> | undefined) ?? {};
-  mcpServers['open-design'] = openDesignMcpEntry();
+  if (isLegacyKitEntry(mcpServers[LEGACY_SERVER_KEY])) delete mcpServers[LEGACY_SERVER_KEY];
+  mcpServers['feima-design'] = openDesignMcpEntry();
   config.mcpServers = mcpServers;
 
   await fs.writeFile(mcpJsonPath, JSON.stringify(config, null, 2) + '\n', 'utf8');
@@ -59,7 +69,7 @@ export async function mergeClaudeMcpConfig(targetPath: string): Promise<{ create
 }
 
 /**
- * Merges the `open-design-preview` configuration into
+ * Merges the `feima-design-preview` configuration into
  * `<targetPath>/.claude/launch.json`, pinned to this CLI's version, so Claude
  * Desktop's Code tab can open the preview in its Browser pane. The merge
  * itself lives in core, shared with the MCP server's

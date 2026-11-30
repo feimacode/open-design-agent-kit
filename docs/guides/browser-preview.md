@@ -4,11 +4,11 @@ Agents in a terminal can't show you a design, so Feima Design opens one for you:
 
 ## Open it
 
-The `open-design` skill asks the agent to open the preview once, after the first design it makes in a session. After that the same window follows along. You can also ask for it at any time:
+The `feima-design` skill asks the agent to open the preview once, after the first design it makes in a session. After that the same window follows along. You can also ask for it at any time:
 
 > Show me the landing page.
 
-Or use the prompt: `/open-design:open-design-preview` in Claude Code (`/open-design-preview` after `init`), or the `open-design-preview` skill in Codex. Without an agent, run the [CLI](../reference/cli.md#preview):
+Or use the prompt: `/feima-design:feima-design-preview` in Claude Code (`/feima-design-preview` after `init`), or the `feima-design-preview` skill in Codex. Without an agent, run the [CLI](../reference/cli.md#preview):
 
 ```bash
 npx @feimacode/open-design-agent-kit preview .open-design/landing/landing.html

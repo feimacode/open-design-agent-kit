@@ -26,11 +26,11 @@ npx @feimacode/open-design-agent-kit init [path] [--tools <list>]
 What it writes:
 
 - **Claude Code:**
-  - `.claude/skills/open-design/` (the overview skill);
-  - the workflow skills: `open-design-new`, `open-design-social-post`, `open-design-poster`, `open-design-campaign`, `open-design-docs`, `open-design-explore`, `open-design-publish`, `open-design-deck-from-source`, `open-design-integrations` and `open-design-recurring` (see [Prompts and commands](prompts-and-commands.md#claude-code));
+  - `.claude/skills/feima-design/` (the overview skill);
+  - the workflow skills: `feima-design-new`, `feima-design-social-post`, `feima-design-poster`, `feima-design-campaign`, `feima-design-docs`, `feima-design-explore`, `feima-design-publish`, `feima-design-deck-from-source`, `feima-design-integrations` and `feima-design-recurring` (see [Prompts and commands](prompts-and-commands.md#claude-code));
   - one explicit-only skill per curated entry;
-  - an `open-design` entry merged into `.mcp.json` (other servers in the file are kept);
-  - an `open-design-preview` configuration merged into `.claude/launch.json`, which runs `preview --no-open --root-latest --port <port>` so Claude Desktop's Code tab can open the preview in its Browser pane (see [Claude Desktop](../getting-started/claude-desktop.md#the-live-preview-in-the-browser-pane)). The port is the project's own, 5317–5416 from its path, and the entry runs the `npx` beside the Node that ran `init` when there is one. Other configurations are kept; a re-run updates the `open-design-preview` entry and leaves the file alone when nothing changed.
+  - a `feima-design` entry merged into `.mcp.json` (other servers in the file are kept; an `open-design` entry an older `init` wrote is replaced);
+  - a `feima-design-preview` configuration merged into `.claude/launch.json`, which runs `preview --no-open --root-latest --port <port>` so Claude Desktop's Code tab can open the preview in its Browser pane (see [Claude Desktop](../getting-started/claude-desktop.md#the-live-preview-in-the-browser-pane)). The port is the project's own, 5317–5416 from its path, and the entry runs the `npx` beside the Node that ran `init` when there is one. Other configurations are kept; a re-run updates the `feima-design-preview` entry and leaves the file alone when nothing changed.
 - **Codex:**
   - the same skills in `.agents/skills/`, with curated entries marked explicit-only by `agents/openai.yaml`;
   - `.codex/config.toml` with the MCP server, created only if that file doesn't exist. Otherwise the snippet to add is printed.
@@ -55,8 +55,8 @@ npx @feimacode/open-design-agent-kit install chatgpt [--from <file.zip>]
 Unlike `init`, this writes in your home folder, and it prints every path it touches:
 
 - downloads `open-design-chatgpt-plugin-<version>.zip` from the GitHub release with the CLI's own version and checks it against the release's `.sha256` file (skipped with `--from`);
-- replaces `~/.codex/plugins/open-design/` with the zip's contents (unpacked beside it first, so a failed unpack never leaves half a plugin);
-- adds or updates one `open-design` entry in `~/.agents/plugins/marketplace.json`, the personal marketplace the ChatGPT desktop app reads, creating the file if needed. Other plugins and fields in it are kept; a file that isn't valid JSON is left unchanged and the entry to add is printed.
+- replaces `~/.codex/plugins/feima-design/` with the zip's contents (unpacked beside it first, so a failed unpack never leaves half a plugin);
+- adds or updates one `feima-design` entry in `~/.agents/plugins/marketplace.json`, the personal marketplace the ChatGPT desktop app reads, creating the file if needed. Other plugins and fields in it are kept; a file that isn't valid JSON is left unchanged and the entry to add is printed. An `open-design` folder and entry from before the rename are removed.
 
 Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
 
@@ -66,7 +66,7 @@ Re-running the same version changes nothing. To upgrade, run `npx @feimacode/ope
 npx @feimacode/open-design-agent-kit uninstall chatgpt
 ```
 
-Removes `~/.codex/plugins/open-design/` and the `open-design` entry in `~/.agents/plugins/marketplace.json`, and nothing else. Your designs are kept.
+Removes `~/.codex/plugins/feima-design/` and the `feima-design` entry in `~/.agents/plugins/marketplace.json` (and the `open-design` folder and entry from before the rename), and nothing else. Your designs are kept.
 
 ### export
 

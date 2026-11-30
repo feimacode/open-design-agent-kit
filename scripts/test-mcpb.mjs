@@ -102,7 +102,7 @@ async function main() {
     server = startServer(path.join(unpacked, 'server', 'out', 'index.js'), { cwd: home, env });
 
     const init = await server.request('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'claude-ai', version: '0' } });
-    assert(init.result?.serverInfo?.name === 'open-design', `unexpected serverInfo: ${JSON.stringify(init)}`);
+    assert(init.result?.serverInfo?.name === 'feima-design', `unexpected serverInfo: ${JSON.stringify(init)}`);
     assert(init.result.serverInfo.version === expectedVersion, `serverInfo version is ${init.result.serverInfo.version}, not ${expectedVersion}`);
     server.notify('notifications/initialized');
 

@@ -13,7 +13,7 @@ Design the screens people use to get something done in your app: a settings page
 
    > Design the settings screen for our invoicing app.
 
-   or start from the menu: `/open-design-new` (Copilot: `/open-design-new`) → **Build an app** → **App screens**.
+   or start from the menu: `/feima-design-new` (Copilot: `/feima-design-new`) → **Build an app** → **App screens**.
 2. The agent asks what it doesn't know yet, at most three questions: what the screen is for, the **platform** (Web app, iPhone, Android, Tablet or Desktop app) and the **density** (Compact, Medium or Airy). The answers become exact numbers in the brief: compact controls are 32 to 36 px high with 13 to 14 px text, airy ones 48 px with 16 px text; iPhone is 390 px wide with 44 px tap targets, Android 412 px with 48 dp targets.
 3. The agent picks a pattern (shell, form, table, detail, settings or search), writes the screen and checks it. Data surfaces get their states as frames: `<section data-od-state="default">`, `<section data-od-state="empty" hidden>` and so on.
 4. The check renders every state on its own and puts a **states board** with all of them second among its screenshots. It reports a table or form with no empty, loading or error state (`state-missing`), a toggle or tab that does nothing when clicked (`dead-control`), and, with very long names and numbers swapped in, text that spills or is cut with no way to read it (`stress-overflow`, `stress-truncation`). See [the checks](../reference/tools.md#app-screens-flows-and-app-tokens).

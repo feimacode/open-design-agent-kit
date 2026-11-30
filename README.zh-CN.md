@@ -30,7 +30,7 @@ Feima Design 将 [Open Design](https://github.com/nexu-io/open-design) 的设计
 
 - **Codex CLI：** 在项目中运行 `npx @feimacode/open-design-agent-kit init --tools codex`。请参阅 [入门指南](docs/getting-started/codex.md)。
 
-- **Claude Code：** 运行 `/plugin marketplace add feimacode/open-design-agent-kit`，然后运行 `/plugin install open-design`。也可以在项目中运行 `npx @feimacode/open-design-agent-kit init --tools claude`。请参阅 [入门指南](docs/getting-started/claude-code.md)。
+- **Claude Code：** 运行 `/plugin marketplace add feimacode/open-design-agent-kit`，然后运行 `/plugin install feima-design`。也可以在项目中运行 `npx @feimacode/open-design-agent-kit init --tools claude`。请参阅 [入门指南](docs/getting-started/claude-code.md)。
 
 - **Claude Desktop：** 在 Customize → Plugins 中安装同一插件，然后在 Code 标签页或包含文件夹的聊天中使用它。你也可以从 [Releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) 下载桌面扩展 `open-design-<version>.mcpb`，以便在不安装 Node.js 的情况下使用相关工具。请参阅 [入门指南](docs/getting-started/claude-desktop.md)。
 

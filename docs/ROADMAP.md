@@ -260,6 +260,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### In progress
 
+- **Rename to Feima Design:** product name done ([#171]); plugin, server and skills renamed to `feima-design` with a placeholder under the old names and `init`/ChatGPT installer migration ([rename-ids-to-feima-design](../openspec/changes/rename-ids-to-feima-design/)). Left: release, ask Anthropic how the directory treats the new name, resubmit ChatGPT, drop the placeholder a release later.
 - Claude directory review of the remote-only plugin.
 - ChatGPT directory listing: walkthrough video for the reviewer.
 - Gateway operations: Cloudflare rules, nightly backups, health check alert ([deploy-hosted-gateway](../openspec/changes/deploy-hosted-gateway/)).
@@ -323,6 +324,7 @@ Work that keeps the roadmap honest but belongs to no single area:
 - **Checks that need a networked machine:** extraction benchmark, taste calibration, Canva export, Poly Haven assets for 3D.
 - **Stale counts** of design systems and examples in the package READMEs.
 
+[#171]: https://github.com/feimacode/open-design-agent-kit/pull/171
 [#7]: https://github.com/feimacode/open-design-agent-kit/pull/7
 [#19]: https://github.com/feimacode/open-design-agent-kit/pull/19
 [#20]: https://github.com/feimacode/open-design-agent-kit/pull/20

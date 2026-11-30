@@ -33,7 +33,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 利用方法：
 
 - **[VS Code 拡張機能](packages/vscode/README.md)**：GitHub Copilot Chat 向けのネイティブツールに加え、ギャラリー、コメント付きのライブ成果物プレビュー、WYSIWYG 編集と Tweaks パネル、複数画面のコレクションと探索、そして Integrations ビューを提供します。
-- **[Claude Code プラグイン](docs/getting-started/claude-code.md)**：`/plugin install open-design` で、デザインの依頼（SNS 投稿、ポスター、キャンペーン、探索、ドキュメントからのデッキを含む）で発動するスキル、厳選された 27 の `/open-design:*` コマンド、そして自動登録される MCP サーバーが手に入ります。
+- **[Claude Code プラグイン](docs/getting-started/claude-code.md)**：`/plugin install feima-design` で、デザインの依頼（SNS 投稿、ポスター、キャンペーン、探索、ドキュメントからのデッキを含む）で発動するスキル、厳選された 27 の `/feima-design:*` コマンド、そして自動登録される MCP サーバーが手に入ります。
 - **[Codex CLI](docs/getting-started/codex.md)**：Codex 独自の `.agents/skills` 形式の同じスキルと、MCP サーバー。
 - **[1 コマンドでのプロジェクトセットアップ](packages/cli/README.md)**：`npx @feimacode/open-design-agent-kit init` で、Claude Code や Codex をプロジェクトに組み込みます。
 - **[MCP サーバー](packages/mcp-server/README.md)**：Cursor やその他の MCP 対応エージェント向けの `npx @feimacode/open-design-agent-kit-mcp`。
@@ -83,7 +83,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 ## はじめに
 
 - **VS Code（GitHub Copilot Chat）：** [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit) から「Feima Design」をインストールしてください。[入門ガイド](docs/getting-started/vscode.md)を参照してください。
-- **Claude Code：** `/plugin marketplace add feimacode/open-design-agent-kit` の後、`/plugin install open-design` を実行します。または、プロジェクトで `npx @feimacode/open-design-agent-kit init --tools claude` を実行します。[入門ガイド](docs/getting-started/claude-code.md)を参照してください。
+- **Claude Code：** `/plugin marketplace add feimacode/open-design-agent-kit` の後、`/plugin install feima-design` を実行します。または、プロジェクトで `npx @feimacode/open-design-agent-kit init --tools claude` を実行します。[入門ガイド](docs/getting-started/claude-code.md)を参照してください。
 - **Claude Desktop：** **Customize → Plugins** から同じプラグインをインストールし、Code タブ、またはフォルダを指定した Chat で使用します。必要に応じてデスクトップ拡張機能（[releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) の `open-design-<version>.mcpb`）を追加すると、Node.js なしでのツール利用、Figma トークンの入力フォーム、フォルダなしでの Chat が可能になります。[入門ガイド](docs/getting-started/claude-desktop.md)を参照してください。
 - **Codex CLI：** `npx @feimacode/open-design-agent-kit init --tools codex`。[入門ガイド](docs/getting-started/codex.md)を参照してください。
 - **あらゆる MCP エージェント（Cursor など）：** `npx -y @feimacode/open-design-agent-kit-mcp` を stdio MCP サーバーとして登録します。[MCP サーバーの README](packages/mcp-server/README.md) を参照してください。

@@ -157,7 +157,7 @@ async function localPlugin(runDir) {
     if (existsSync(path.join(source, sub))) await fs.symlink(path.join(source, sub), path.join(dir, sub), 'dir');
   }
   // OPEN_DESIGN_EVALS lets the site audit load the fixture sites this runner serves on 127.0.0.1 (briefs with `site:`).
-  const mcp = { mcpServers: { 'open-design': { command: process.execPath, args: [server], env: { OPEN_DESIGN_LAUNCHER: 'claude-plugin', OPEN_DESIGN_EVALS: '1', OPEN_DESIGN_ALLOW_HOSTS: '127.0.0.1' } } } };
+  const mcp = { mcpServers: { 'feima-design': { command: process.execPath, args: [server], env: { OPEN_DESIGN_LAUNCHER: 'claude-plugin', OPEN_DESIGN_EVALS: '1', OPEN_DESIGN_ALLOW_HOSTS: '127.0.0.1' } } } };
   await fs.writeFile(path.join(dir, '.mcp.json'), JSON.stringify(mcp, null, 2) + '\n');
   return dir;
 }

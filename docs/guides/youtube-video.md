@@ -13,7 +13,7 @@ Make a video as a [HyperFrames](https://github.com/heygen-com/hyperframes) compo
 
    > A 20-second YouTube intro for our v2 launch: dark background, three feature callouts, logo at the end.
 
-   or use [`/open-design-social-post`](social-posts.md) and pick **YouTube video**.
+   or use [`/feima-design-social-post`](social-posts.md) and pick **YouTube video**.
 2. The agent uses the `od:video:hyperframes` recipe and follows the brief's host override (below):
    1. scaffolds with `npx hyperframes init <artifact-dir> --non-interactive --example blank`;
    2. edits `index.html`;

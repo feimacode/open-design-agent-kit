@@ -51,7 +51,7 @@ async function check() {
     }
   }
 
-  const server = (await readJson(mcpJsonPath)).mcpServers?.['open-design'];
+  const server = (await readJson(mcpJsonPath)).mcpServers?.['feima-design'];
   const launcher = '${CLAUDE_PLUGIN_ROOT}/scripts/open-design-mcp.mjs';
   if (server?.command !== 'node' || server?.args?.[0] !== launcher) {
     problems.push(`.mcp.json must start the server through its launcher: node ${launcher}`);

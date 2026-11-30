@@ -1,5 +1,5 @@
 ---
-name: open-design-edit
+name: feima-design-edit
 description: Steer one part of an existing design in one direction — bolder, quieter, denser, roomier, simpler, more polished, sturdier, or calmer, snappier or smoother in motion — and change nothing else, with a check that proves only that part changed and a before and after to show
 argument_hint: what to change and where (e.g. "make the pricing section bolder", "the table feels cramped")
 placeholder: Which part should change, and how?
@@ -31,7 +31,7 @@ The design is the one the user is looking at or just made; if there are several,
 
 The part is what they pointed at: a section by its heading ("the pricing section" → `{ "heading": "Pricing" }`), a region (`header`, `hero`, `main`, `footer`), or the comment they made in the preview (`{ "commentId": "c-…" }`). Use the whole page (`{ "region": "page" }`) only for `polish`, `harden` and the motion verbs (`calmer`, `snappier`, `smoother`).
 
-Ask one short question only when you can't tell the part. When the request is for a whole new look ("make the whole page bolder", "a completely different style"), don't edit: offer to explore directions with `open-design-explore`. When the change isn't a direction at all ("change the price to $19", "add a FAQ"), make it as an ordinary edit.
+Ask one short question only when you can't tell the part. When the request is for a whole new look ("make the whole page bolder", "a completely different style"), don't edit: offer to explore directions with `feima-design-explore`. When the change isn't a direction at all ("change the price to $19", "add a FAQ"), make it as an ordinary edit.
 
 When the request names two verbs ("bolder and roomier"), do them as two edits, one after the other.
 

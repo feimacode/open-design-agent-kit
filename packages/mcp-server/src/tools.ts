@@ -299,7 +299,7 @@ export async function listRemixablePrompts(ctx: ToolContext): Promise<RemixableP
  */
 export function buildRemixPromptMessage(prompt: RemixablePrompt): string {
   const brief = prompt.examplePrompt ? ` ${prompt.examplePrompt}` : '';
-  return `Remix the Feima Design example "${prompt.displayName}" — call the open-design MCP server's remix_open_design_example tool with skillId "${prompt.publicId}".${brief}`;
+  return `Remix the Feima Design example "${prompt.displayName}" — call the feima-design MCP server's remix_open_design_example tool with skillId "${prompt.publicId}".${brief}`;
 }
 
 export async function listDesignSystems(ctx: ToolContext, input: { query?: string; category?: string }): Promise<unknown> {
@@ -1572,7 +1572,7 @@ export async function pushToFigma(ctx: ToolContext, input: { entryPath: string; 
   return (await prepareFigmaPush({ ...input, workspaceRoot: ctx.workspaceRoot })).text;
 }
 
-/** Hand-written prompts (e.g. open-design-social-post) shipped under the content assets' prompts/ folder. */
+/** Hand-written prompts (e.g. feima-design-social-post) shipped under the content assets' prompts/ folder. */
 export async function listLocalPrompts(ctx: ToolContext): Promise<LocalPrompt[]> {
   return (await loadLocalPrompts(ctx.assetsRoot)).filter((p) => !p.hosts || p.hosts.includes('mcp'));
 }

@@ -8,7 +8,7 @@ Ask for it in plain words, for example:
 - "Add my checkout redesign from Figma to my portfolio: <frame link>."
 - "Capture our live app's sign-up page for the onboarding case study."
 
-The `open-design-portfolio` skill takes it from there.
+The `feima-design-portfolio` skill takes it from there.
 
 ## The work library
 

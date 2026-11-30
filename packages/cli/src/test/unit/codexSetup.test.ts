@@ -54,11 +54,22 @@ describe('ensureCodexMcpConfig', () => {
     assert.strictEqual(stillThere, original, 'an existing config.toml must never be modified');
   });
 
-  it('reports already-registered without rewriting, when open-design is already present', async () => {
+  it('flags a config that registers the server under its old name, without rewriting it', async () => {
+    const target = await fs.mkdtemp(path.join(os.tmpdir(), 'od-codex-legacy-'));
+    const original = '[mcp_servers.open-design]\ncommand = "npx"\nargs = ["-y", "@feimacode/open-design-agent-kit-mcp"]\n';
+    await fs.mkdir(path.join(target, '.codex'), { recursive: true });
+    await fs.writeFile(path.join(target, '.codex', 'config.toml'), original);
+    const result = await ensureCodexMcpConfig(target);
+    assert.strictEqual(result.outcome, 'needs-manual-edit');
+    assert.strictEqual(result.outcome === 'needs-manual-edit' && result.legacy, true);
+    assert.strictEqual(await fs.readFile(path.join(target, '.codex', 'config.toml'), 'utf8'), original);
+  });
+
+  it('reports already-registered without rewriting, when feima-design is already present', async () => {
     const target = await makeTargetPath();
     const configPath = path.join(target, '.codex', 'config.toml');
     await fs.mkdir(path.dirname(configPath), { recursive: true });
-    const original = '[mcp_servers.open-design]\ncommand = "npx"\nargs = ["-y", "@feimacode/open-design-agent-kit-mcp"]\n';
+    const original = '[mcp_servers.feima-design]\ncommand = "npx"\nargs = ["-y", "@feimacode/open-design-agent-kit-mcp"]\n';
     await fs.writeFile(configPath, original);
 
     const result = await ensureCodexMcpConfig(target);

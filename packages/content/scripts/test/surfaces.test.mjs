@@ -19,9 +19,9 @@ const real = '---\nname: x\n---\nA real workflow.';
 const stub = `---\nname: y\n---\n${STUB_MARKER} in OpenDesign.`;
 
 test('a valid catalog has no problems; planned surfaces are not checked', async () => {
-  const root = await catalog([ready('poster', ['poster-hero'], { prompt: 'open-design-poster' }), { id: '3d', label: '3D', description: 'd', status: 'planned', entries: ['nope'] }], {
+  const root = await catalog([ready('poster', ['poster-hero'], { prompt: 'feima-design-poster' }), { id: '3d', label: '3D', description: 'd', status: 'planned', entries: ['nope'] }], {
     'skills/poster-hero/SKILL.md': real,
-    'prompts/poster.md': '---\nname: open-design-poster\ndescription: d\n---\n{{brief}}',
+    'prompts/poster.md': '---\nname: feima-design-poster\ndescription: d\n---\n{{brief}}',
   });
   assert.deepEqual(await checkSurfaces(root), []);
 });

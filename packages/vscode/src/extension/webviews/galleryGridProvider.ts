@@ -81,8 +81,8 @@ export class GalleryGridProvider {
           break;
         case 'open-surface':
           // Same click-to-chat posture as examples: a prefilled, editable message; nothing runs until sent.
-          this.log.info(`GalleryGridProvider: starting /open-design-new ${message.id}`);
-          await vscode.commands.executeCommand('workbench.action.chat.open', { query: `/open-design-new ${message.id as string} `, isPartialQuery: true });
+          this.log.info(`GalleryGridProvider: starting /feima-design-new ${message.id}`);
+          await vscode.commands.executeCommand('workbench.action.chat.open', { query: `/feima-design-new ${message.id as string} `, isPartialQuery: true });
           break;
       }
     });

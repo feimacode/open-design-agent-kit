@@ -5,7 +5,7 @@
 // Two arms share the same loop, model and file tools, so the difference
 // between them is what the kit adds:
 //   kit   file tools + this checkout's MCP server (its tools, in-process over stdio)
-//         + the plugin's open-design skill as the system prompt
+//         + the plugin's feima-design skill as the system prompt
 //   bare  file tools only
 import { existsSync, promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -179,7 +179,7 @@ export function mcpToFunctions(tools) {
 
 /** The plugin's main skill without its frontmatter: what Claude Code would load for a design request. */
 export async function kitSystemPrompt(repoRoot) {
-  const file = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'open-design', 'SKILL.md');
+  const file = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'feima-design', 'SKILL.md');
   const text = await fs.readFile(file, 'utf8');
   return text.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
 }

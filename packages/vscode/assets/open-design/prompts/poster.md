@@ -1,5 +1,5 @@
 ---
-name: open-design-poster
+name: feima-design-poster
 description: Design a poster or flyer for print or screen, check it, and export print-ready PDFs or upload-ready images, including other sizes and one version per row of a spreadsheet
 argument_hint: what the poster is for, and optionally the size (e.g. "A3 poster for our hackathon, with a QR code to the signup page")
 placeholder: What is the poster for, and is it for print (which size) or screens?

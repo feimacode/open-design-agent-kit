@@ -16,7 +16,7 @@ function jobText(fields: Record<string, string>, body = 'Rebuild the weekly KPI 
 const BASE = {
   id: 'weekly-kpis',
   title: 'Weekly KPIs',
-  recipe: 'open-design-deck-from-source',
+  recipe: 'feima-design-deck-from-source',
   period: 'week',
   timezone: 'Europe/Berlin',
   mode: 'update',
