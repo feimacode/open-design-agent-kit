@@ -60,6 +60,10 @@ jobs:
         run: |
           node scripts/bump-version.mjs "${{ steps.version.outputs.version }}" --no-commit
           node scripts/pin-content-version-for-publish.mjs
+          # The stamped workspaces no longer match the lockfile: after a release,
+          # the plugin's pin (X.Y.Z) was resolved to the workspace, which is now
+          # X.Y+1.0-dev.N. Re-resolve so `npm ci` in the gateway image build works.
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
 
       - name: Build npm packages
         run: |
