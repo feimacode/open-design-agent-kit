@@ -1,5 +1,7 @@
 # The `next` channel (docs/contributing/releasing.md, "Branches and channels").
-# Every push to `dev`, after the full test suite passes:
+# Nightly (16:00 UTC, 3 AM in Sydney in summer) when `dev` has new commits since
+# the last build, or by hand (Run workflow, which always builds `dev`'s head).
+# After the full test suite passes:
 #   1. publishes content, mcp-server and cli to npm as X.Y.Z-dev.<run> under
 #      the `next` dist-tag (never `latest`, never the MCP registry);
 #   2. pushes the gateway image as :dev and :X.Y.Z-dev.<run>, which the dev
@@ -11,8 +13,10 @@
 name: Dev publish
 
 on:
-  push:
-    branches: [dev]
+  # Scheduled runs use this file from the default branch (main), so the job
+  # checks out `dev` explicitly.
+  schedule:
+    - cron: '0 16 * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,12 +28,41 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Skips a nightly run when `dev` hasn't moved since the last build, which
+  # feima-design-next records in its last commit message ("from <sha>").
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      sha: ${{ steps.check.outputs.sha }}
+    steps:
+      - name: Anything new on dev?
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          SHA=$(gh api "repos/${GITHUB_REPOSITORY}/commits/dev" --jq .sha)
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          LAST=$(gh api repos/feimacode/feima-design-next/commits/main --jq .commit.message 2>/dev/null | grep -o 'from [0-9a-f]\{7,\}' | head -1 | cut -c6- || true)
+          if [ "$EVENT" = "schedule" ] && [ -n "$LAST" ] && [ "${SHA:0:${#LAST}}" = "$LAST" ]; then
+            echo "dev is still at ${SHA::7}, already built; skipping."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "Building dev at ${SHA::7} (last build: ${LAST:-none})."
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
   publish:
+    needs: changes
+    if: needs.changes.outputs.build == 'true'
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/feimacode/open-design-gateway
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.changes.outputs.sha }}
 
       - uses: actions/setup-node@v4
         with:
@@ -114,6 +147,7 @@ jobs:
         env:
           NEXT_REPO_TOKEN: ${{ secrets.NEXT_REPO_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
+          DEV_SHA: ${{ needs.changes.outputs.sha }}
         run: |
           if [ -z "$NEXT_REPO_TOKEN" ]; then
             echo "::warning::NEXT_REPO_TOKEN is not set, so feima-design-next was not updated."
@@ -128,7 +162,7 @@ jobs:
             exit 0
           fi
           git -c user.name="feima-design-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-            commit -m "Feima Design next $VERSION (from ${GITHUB_SHA::7})"
+            commit -m "Feima Design next $VERSION (from ${DEV_SHA::7})"
           git push origin HEAD:main
 
       - name: Summary
