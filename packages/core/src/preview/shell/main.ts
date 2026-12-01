@@ -379,21 +379,27 @@ async function startPreview(entryPath: string): Promise<void> {
     await copyForAgent(instruction);
   });
 
+  // The clipboard can't be trusted to reach the agent: a browser in WSL or on a remote
+  // display may report success while the host's clipboard stays empty. So the text is
+  // always shown too, and the user can simply tell the agent they left comments.
   async function copyForAgent(instruction: string): Promise<void> {
+    let copied = false;
     try {
       await navigator.clipboard.writeText(instruction);
-      toast('Copied. Paste it into your agent.');
+      copied = true;
     } catch {
-      panel.hidden = false;
-      panel.innerHTML = `
-      <div class="od-panel-header"><span class="od-panel-header-title">Paste this into your agent</span><button id="od-copy-close" class="od-panel-close" aria-label="Close">×</button></div>
-      <div class="od-panel-body"><textarea class="od-textarea od-copy-text" readonly>${escapeHtml(instruction)}</textarea></div>`;
-      const area = panel.querySelector('textarea')!;
-      area.select();
-      document.getElementById('od-copy-close')!.addEventListener('click', () => {
-        panel.hidden = true;
-      });
+      copied = false;
     }
+    panel.hidden = false;
+    panel.innerHTML = `
+      <div class="od-panel-header"><span class="od-panel-header-title">${copied ? 'Copied. Paste this into your agent' : 'Paste this into your agent'}</span><button id="od-copy-close" class="od-panel-close" aria-label="Close">×</button></div>
+      <div class="od-panel-body"><textarea class="od-textarea od-copy-text" readonly>${escapeHtml(instruction)}</textarea>
+      <p class="od-copy-hint">Nothing pastes? Copy the text above, or just tell your agent “I left comments on ${escapeHtml(entryPath)}”.</p></div>`;
+    const area = panel.querySelector('textarea')!;
+    area.select();
+    document.getElementById('od-copy-close')!.addEventListener('click', () => {
+      panel.hidden = true;
+    });
   }
 
   // ── Checks panel ──
