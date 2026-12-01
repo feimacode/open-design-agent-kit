@@ -87,4 +87,6 @@ End with the **Files** list: the dashboard, its data file and the source data, t
 
 ## 7. Offer a refresh
 
+<!-- directory-omit -->
 If the numbers come back every day, week or month, offer once: "Rebuild this every week from the new file?" On yes, load the `feima-design-recurring` skill and write the job with `refresh: data`, so each run swaps in the new data and keeps this design exactly as it is.
+<!-- /directory-omit -->

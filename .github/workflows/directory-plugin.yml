@@ -1,7 +1,8 @@
 name: Directory plugin sync
 
-# Mirrors packages/claude-plugin (the hosted plugin listed in the Claude
-# directory) into the small public repo feimacode/feima-design-plugin.
+# Builds the Claude directory copy of packages/claude-plugin (the hosted
+# plugin) into the small public repo feimacode/feima-design-plugin, with
+# scripts/build-directory-plugin.mjs.
 # The directory reads a whole repository archive and refuses one over
 # 10,000 files and folders, which this repository passes, so the listing
 # points at that repo instead. Runs when the plugin changes on main (so the
@@ -36,9 +37,8 @@ jobs:
             exit 0
           fi
           git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" target
-          # Mirror the plugin at the repo root; keep the repo's own README and LICENSE.
-          rsync -a --delete --exclude '.git' --exclude 'README.md' --exclude 'LICENSE' \
-            packages/claude-plugin/ target/
+          # The directory copy: no directory-omit regions, no recurring skill.
+          node scripts/build-directory-plugin.mjs --out target
           [ -f target/LICENSE ] || cp LICENSE target/LICENSE
           VERSION=$(node -p "require('./packages/claude-plugin/.claude-plugin/plugin.json').version")
           cd target
