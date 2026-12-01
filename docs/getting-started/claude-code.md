@@ -36,10 +36,13 @@ The marketplace has two plugins. Install one, not both: they share the `feima-de
 | | `feima-design` (local) | `feima-design-hosted` |
 |---|---|---|
 | Needs | Node.js 18 or later | Nothing, only internet access to `open-design.feimacode.com` |
+| Tools work in | Claude Code (terminal, IDE, Desktop's Code tab) and Desktop Chat with a folder | Everywhere the plugin syncs, including Chat on claude.ai and your phone |
 | Where the tools run | On your computer | On our [hosted server](claude-and-chatgpt-web.md) |
 | Where designs go | `.open-design/` in your project | A project on the server, deleted 7 days after you last used it; no account |
 | What you get back | Files and paths | Viewer and download links (downloads last 24 hours) |
 | Missing | | Browser preview, your project's files, taking a design system from a website, Figma, Canva and shop hand-offs, porting to app code, recurring jobs ([full list](../reference/remote-server.md#what-a-project-can-do)) |
+
+Plugins sync to your whole account, but Chat (on the web, in Desktop and on your phone) [ignores a plugin's local server](https://claude.com/docs/plugins/platform-support): it loads only the skills and remote connectors. So with `feima-design`, Chat on claude.ai has the skills but no tools, and Claude says the tools aren't connected. Use `feima-design-hosted` there.
 
 Pick `feima-design` if you can run Node. Pick `feima-design-hosted` if Node isn't installed or is blocked, for example on a managed work laptop, and your designs may be stored on our server (see the [privacy policy](../legal/privacy.md#the-hosted-server)).
 

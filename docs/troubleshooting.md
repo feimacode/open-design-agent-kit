@@ -17,6 +17,14 @@ The agent answers with generic code instead of calling Feima Design's tools.
   - check the skills are installed: the plugin, or `.claude/skills/feima-design/` or `.agents/skills/feima-design/`;
   - to force it, say "use Feima Design", or run a [curated command](reference/prompts-and-commands.md#curated-entries).
 
+### Claude on the web says the tools aren't connected
+
+You installed the `feima-design` plugin, and it works in Claude Code or Desktop's Code tab, but in a Chat on claude.ai (or on your phone) Claude says the Feima Design tools aren't connected.
+
+That's how Claude handles plugins: they sync to your whole account, but Chat [ignores a plugin's local server](https://claude.com/docs/plugins/platform-support) and loads only its skills and remote connectors. The local server runs only in Claude Code and in Claude Desktop (Code tab, or a Chat with a folder).
+
+For Chat on the web, install `feima-design-hosted` instead (one, not both), or add the [hosted connector](getting-started/claude-and-chatgpt-web.md). See [Which plugin](getting-started/claude-code.md#which-plugin).
+
 ### Switching from the open-design plugin
 
 Feima Design used to be called Open Design, and its plugin, server and skills were named `open-design`. After the rename:
