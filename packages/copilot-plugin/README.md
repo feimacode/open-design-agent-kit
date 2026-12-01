@@ -29,4 +29,4 @@ Then ask for something in plain words, for example:
 
 ## How it differs from the Claude plugin
 
-The skills and agent are generated from the same source as the Claude Code plugin by `scripts/build-copilot-plugin.mjs`, with the Claude-only passages (Claude artifacts and artifact sync) left out. The manifest follows Agent Plugins v1.0.0 (`plugin.json` and `mcp.json` at the plugin root).
+The skills and agent are generated from the same source as the Claude Code plugin by `scripts/build-copilot-plugin.mjs`, with the Claude-only passages (Claude artifacts and artifact sync) left out. The layout follows Agent Plugins v1.0.0: `plugin.json` and `mcp.json` at the plugin root, skills in `skills/`, and the `design-critic` agent in `com.github.copilot/agents/`, where Copilot looks for plugin agents, with Copilot's tool names. `mcp.json` starts the pinned server with `npx` directly, so Copilot starts, sees and stops the server process itself.

@@ -18,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { copilotMcpConfig } from './build-copilot-plugin.mjs';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MCP_PACKAGE = '@feimacode/open-design-agent-kit-mcp';
@@ -92,14 +93,10 @@ export async function buildNextPlugins({ version, out, host = DEV_HOST }) {
   await writeJson(path.join(hosted, '.mcp.json'), mcp);
   await renamePlugin(path.join(hosted, '.claude-plugin', 'plugin.json'), 'feima-design-next-hosted', version);
 
-  // Copilot: its launcher pins the server in a constant.
+  // Copilot: its mcp.json runs the pinned server with npx.
   const copilot = path.join(out, 'plugins', 'copilot');
   await copyTree(path.join(repoRoot, 'packages', 'copilot-plugin'), copilot, skip);
-  const launcher = path.join(copilot, 'scripts', 'open-design-mcp.mjs');
-  const code = await fs.readFile(launcher, 'utf8');
-  const pinned = code.replace(/const MCP_VERSION = '[^']*';/, `const MCP_VERSION = '${version}';`);
-  if (pinned === code) throw new Error('packages/copilot-plugin launcher has no MCP_VERSION constant to pin');
-  await fs.writeFile(launcher, pinned, 'utf8');
+  await writeJson(path.join(copilot, 'mcp.json'), copilotMcpConfig(version));
   await renamePlugin(path.join(copilot, 'plugin.json'), 'feima-design-next', version);
 
   const owner = { name: 'feimacode' };
