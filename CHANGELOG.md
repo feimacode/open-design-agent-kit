@@ -4,6 +4,9 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Claude plugin 0.5.0** runs MCP server 0.5.0 (it ran 0.4.0), and the Copilot plugin starts server 0.5.0. The directory's copy, which uses the hosted server, moves to 0.5.0 with it.
+- The release workflow now creates the tag on the commit it built, so a release run on `dev` no longer tags `main`.
+
 ## [0.5.0] - 2026-12-01
 
 **Claude Desktop extension:** install open-design-0.5.0.mcpb from this release to update it.

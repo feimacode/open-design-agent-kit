@@ -323,6 +323,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.validate.outputs.version }}
+          # The commit this run built. Without it a new tag lands on the default
+          # branch (main), not on the dev commit being released.
+          target_commitish: ${{ github.sha }}
           name: v${{ needs.validate.outputs.version }}
           prerelease: ${{ needs.validate.outputs.is_prerelease == 'true' }}
           generate_release_notes: true

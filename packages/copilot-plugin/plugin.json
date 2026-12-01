@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "feima-design",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Make posters, social posts, slides, landing pages and prototypes in your chat, with ready-made design systems, checks and PDF, PNG or PowerPoint exports.",
   "author": {
     "name": "feimacode",
