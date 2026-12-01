@@ -43,7 +43,7 @@ Where tags can't be pushed (a cloud session, for example), delete the local tag,
 
 ## 2. Release workflow (automatic)
 
-Pushing a `vX.Y.Z` (or `-alpha.N` / `-beta.N`) tag runs [`.github/workflows/release.yml`](../../.github/workflows/release.yml):
+Pushing a `vX.Y.Z` (or `-rc.N`, `-alpha.N` / `-beta.N`) tag runs [`.github/workflows/release.yml`](../../.github/workflows/release.yml):
 
 1. Checks that the tag matches every package's version.
 2. Runs `typecheck`, `lint` (every drift check and the docs check) and `test:unit`.
