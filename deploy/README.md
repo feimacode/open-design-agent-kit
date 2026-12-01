@@ -20,11 +20,12 @@ The **Gateway image** workflow (`.github/workflows/remote-image.yml`, run by han
 
 ## Where it runs
 
-It runs on the Feima `global` VM (Azure, Singapore), deployed by the `open-design-gateway` Ansible role in `feimacode/feima-infra`, next to feima-api and feima-idp, behind Traefik:
+It runs on the Feima VM (Azure, Australia East), deployed by the `open-design-gateway` Ansible role in `feimacode/feima-infra`, behind Traefik:
 
 | Host | Serves |
 |---|---|
-| `open-design.feimacode.com` | the gateway: `/mcp`, `/healthz`, `/files/…`, `/.well-known/…` |
+| `open-design.feimacode.com` | prod: `/mcp`, `/healthz`, `/files/…`, `/.well-known/…`, on a pinned `:X.Y.Z` image deployed by hand (`deploy-open-design-gateway.yml`) |
+| `design-dev.feimacode.com` | the dev gateway for the `next` channel, on the `:dev` image that **Dev publish** pushes; a systemd timer on the VM pulls it every 10 minutes (`deploy-open-design-gateway-dev.yml`, run once) |
 | the user-content domain (a different registrable domain) | the viewer, `/v/<view id>/` |
 
 Data lives in `/opt/feima/prod/open-design/data`, mounted at `/data`. The container runs with CPU and memory limits, so exports can't starve the other services. Exports also go through a queue of two.
