@@ -7,6 +7,8 @@ name: CI
 on:
   pull_request:
     branches: [dev, main]
+    # `edited` re-runs the checks when a PR is retargeted, e.g. from main to dev.
+    types: [opened, synchronize, reopened, ready_for_review, edited]
 
 permissions:
   contents: read
