@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The `next` channel: what every push to `dev` publishes (see
+// The `next` channel: what each dev build publishes (see
 // docs/contributing/releasing.md, "Branches and channels").
 //
 //   node scripts/next-channel.mjs version <run number>
@@ -51,7 +51,7 @@ async function copyTree(from, to, skip) {
 
 const README = (version, host) => `# Feima Design next
 
-Preview builds of [Feima Design](https://github.com/feimacode/open-design-agent-kit), made from its \`dev\` branch on every change. They can break: for everyday use, install \`feima-design\` from the main repository instead.
+Preview builds of [Feima Design](https://github.com/feimacode/open-design-agent-kit), rebuilt every night from its \`dev\` branch. They can break: for everyday use, install \`feima-design\` from the main repository instead.
 
 This build: server \`${MCP_PACKAGE}@${version}\` (npm tag \`next\`), hosted server \`${host}\`. This repository is written by a workflow; changes made here are overwritten.
 
