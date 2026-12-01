@@ -5,6 +5,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 ## [Unreleased]
 
 - **Claude plugin 0.5.0** runs MCP server 0.5.0 (it ran 0.4.0), and the Copilot plugin starts server 0.5.0. The directory's copy, which uses the hosted server, moves to 0.5.0 with it.
+- **Design system from a website or Figma file:** the skill no longer mentions a local Figma access token, and on the hosted server it asks before running the measurement script on a page and runs it as given (no fallback for pages that block the loader). The directory's Claude plugin moves to 0.5.1 with this wording.
 - The release workflow now creates the tag on the commit it built, so a release run on `dev` no longer tags `main`.
 
 ## [0.5.0] - 2026-12-01
