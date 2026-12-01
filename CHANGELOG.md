@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- The browser preview's **Send to agent** now also shows the instruction it copied, with a hint to just tell the agent you left comments. Some setups (a browser running in WSL, for example) report a copy that never reaches the clipboard you paste from.
+
 ## [0.5.0-beta.1] - 2026-12-01
 
 **Claude Desktop extension:** install open-design-0.5.0-beta.1.mcpb from this release to update it.

@@ -100,6 +100,9 @@ describe('browser preview shell (real browser)', function () {
       return text.includes('get_feima_design_artifact') ? text : undefined;
     }, 'the clipboard');
     assert.match(copied, /\.open-design\/landing\/index\.html/);
+    // The text is shown as well, since a clipboard write can report success and still not reach the host.
+    const shown = await page.$eval('.od-copy-text', (el) => (el as HTMLTextAreaElement).value);
+    assert.strictEqual(shown, copied);
     await until(async () => (await readArtifactComments(root, ENTRY))[0]?.status === 'sent', 'the sent status');
   });
 
