@@ -28,11 +28,11 @@ jobs:
 
       - name: Mirror the plugin
         env:
-          TOKEN: ${{ secrets.DIRECTORY_REPO_TOKEN }}
+          TOKEN: ${{ secrets.NEXT_REPO_TOKEN }}
           REPO: feimacode/feima-design-plugin
         run: |
           if [ -z "$TOKEN" ]; then
-            echo "::warning::DIRECTORY_REPO_TOKEN is not set, so $REPO was not updated."
+            echo "::warning::NEXT_REPO_TOKEN is not set, so $REPO was not updated."
             exit 0
           fi
           git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${REPO}.git" target
