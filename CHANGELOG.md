@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Recurring-jobs skill description:** it no longer contains `<path>`. Claude Desktop warned "SKILL.md description cannot contain XML tags" and claude.ai stored it with the angle brackets removed. The Claude skills check now fails on `<` or `>` in a skill description.
 - **Claude plugin 0.5.0** runs MCP server 0.5.0 (it ran 0.4.0), and the Copilot plugin starts server 0.5.0. The directory's copy, which uses the hosted server, moves to 0.5.0 with it.
 - **Claude directory copy:** the plugin listed in the Claude directory is now built into its own repository, feimacode/feima-design-plugin, and leaves out the recurring-jobs skill and the steps that run the hosted server's measurement script in a page or download the desktop extension. The directory refused a plugin that runs code fetched at run time. It also leaves out the steps that set up other MCP servers (connectors are added from the Claude directory instead), and the plugin description now says that published sites carry a small "Made with Feima Design" badge unless you leave it out. Other installs keep them. Plugin 0.5.3.
 - **Design system from a website or Figma file:** the skill no longer mentions a local Figma access token, and on the hosted server it asks before running the measurement script on a page and runs it as given (no fallback for pages that block the loader). The directory's Claude plugin moves to 0.5.1 with this wording.
