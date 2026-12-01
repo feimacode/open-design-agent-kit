@@ -2,16 +2,44 @@
 
 One version number covers the VS Code extension, the three npm packages (`content`, `mcp-server`, `cli`), the Claude Desktop extension (`.mcpb`), the ChatGPT desktop plugin (`.zip`) and the hosted gateway image. Releasing is split into **build** (automatic, on a tag) and **publish** (manual, confirmed), so a tag push alone never reaches a registry.
 
+## Branches and channels
+
+Two branches, two channels. Work never reaches users before a release promotes it.
+
+| | `dev` (preview, `next`) | `main` (stable) |
+|---|---|---|
+| Gets changes from | Pull requests from feature, fix and `claude/*` branches, with **CI** green | `dev` at a release, or a `hotfix/*` branch |
+| npm | Every push publishes `X.Y.Z-dev.N` under `next` (**Dev publish** workflow) | A release publishes `X.Y.Z` under `latest` |
+| Gateway image | `:dev`, pulled by the dev host `design-dev.feimacode.com` on a timer | `:X.Y.Z` and `latest`, deployed to prod by hand |
+| Plugins | [feimacode/feima-design-next](https://github.com/feimacode/feima-design-next), rewritten on every push: `feima-design-next` and `feima-design-next-hosted` | This repository's marketplace, the Claude directory and awesome-copilot |
+
+- `main` stays the default branch, because Claude's and Copilot's marketplaces and the Claude directory read the default branch. Open pull requests against `dev`.
+- **CI** (`ci.yml`) runs typecheck, lint and the fast unit tests on every pull request, and its `pr-source` check fails a pull request into `main` that doesn't come from `dev` or `hotfix/*`. Make `pr-source` and `checks` required in the `main` ruleset.
+- **Dev publish** (`dev-publish.yml`) runs the full suite first. A dev build's version is the packages' version plus `-dev.<run number>`; once that version is on npm (right after a release), it moves to the next minor, so `next` always sorts above `latest`. It needs the `NPM_TOKEN` secret (already used by **Publish npm Packages**) and `NEXT_REPO_TOKEN`, a fine-grained token with contents write on `feimacode/feima-design-next` only.
+- Packages in this repository always point at prod: the hosted plugin's URL and the plugin pin never change per branch. `scripts/next-channel.mjs` writes the dev host and the dev version into the copies in feima-design-next.
+- A hotfix merged into `main` is merged back into `dev` the same day, or the next release reverts it.
+- Merge `dev` into `main` with a merge commit, never a squash, so the branches keep one history.
+
+## Releasing from dev
+
+A release is cut on `dev` and promoted:
+
+1. On a branch off `dev`: bump (below), add the `CHANGELOG.md` section, open the pull request into `dev` and merge it.
+2. Run **Release** on `dev` with the `version` input, then **Publish npm Packages** and **Publish to Marketplace** as below.
+3. Pin the plugin to the new version (step 4) in a pull request into `dev`.
+4. Open the pull request from `dev` into `main` and merge it. The marketplace, the directory and the plugin pin now match the published server.
+5. Build and deploy the gateway image (step 5).
+
 ## 1. Bump and tag
 
 ```bash
-node scripts/bump-version.mjs 0.2.0     # or 0.2.0-beta.1; --dry-run to preview
-git push origin main --follow-tags
+node scripts/bump-version.mjs 0.2.0     # or 0.2.0-rc.1; --dry-run to preview
+git push origin <branch> --follow-tags
 ```
 
 `bump-version.mjs` sets the version in `packages/vscode`, `packages/content`, `packages/mcp-server` (including its MCP registry `server.json`) and `packages/cli`, then commits and tags `v0.2.0` locally. It never pushes. Optionally add a `## [0.2.0]` section to `CHANGELOG.md`; the release notes use it when present.
 
-Where tags can't be pushed (a cloud session, for example), delete the local tag, merge the bump to `main`, and run the **Release** workflow by hand with the `version` input instead. It creates the tag and the release on `main`'s head.
+Where tags can't be pushed (a cloud session, for example), delete the local tag, merge the bump to `dev`, and run the **Release** workflow by hand on `dev` with the `version` input instead. It creates the tag and the release on that branch's head.
 
 ## 2. Release workflow (automatic)
 
@@ -62,18 +90,16 @@ The directory-listing ChatGPT zip (`build-chatgpt-plugin.ts --hosted <url>`) onl
 
 ## Test before the stable release
 
-Release a prerelease first, test it, then release the same code as the stable version. Nobody gets a prerelease unless they ask for it by version or tag:
+The `next` channel is the everyday test bed: every change on `dev` is on npm `next`, on the dev host and in feima-design-next within one workflow run. Test there, then release.
 
-1. `node scripts/bump-version.mjs 0.3.0-beta.1` and push the tag. The release workflow builds everything and creates a GitHub **pre-release**, which the docs' "latest release" links skip.
-2. Run **Publish npm Packages** with `0.3.0-beta.1`. A prerelease is published under the npm dist-tag `next`, not `latest`, so `npx @feimacode/open-design-agent-kit-mcp` and every `.mcp.json` that `init` wrote keep resolving the stable version. The MCP registry job is skipped for prereleases. Skip **Publish to Marketplace**: it only takes stable versions.
-3. Test against it:
-   - Claude Code and Codex: `npx -y @feimacode/open-design-agent-kit@next init` in a test project. `init` pins the server and the preview to its own version, so the project runs the beta's server with the beta's skills.
-   - Claude Desktop extension: install the `.mcpb` from the pre-release.
-   - ChatGPT desktop: `npx @feimacode/open-design-agent-kit@next install chatgpt`, or `install chatgpt --from` the zip from the pre-release.
-   - Plugin: on a local branch, pin the plugin to `0.3.0-beta.1` (step 4 below, without pushing), then in Claude Code add your checkout as a marketplace with `/plugin marketplace add <path to checkout>` and install Feima Design from it. The public marketplace keeps the stable pin.
-4. Fix and repeat with `-beta.2` as needed. When it passes, `node scripts/bump-version.mjs 0.3.0`, release, publish (it goes to `latest` and the MCP registry, and `next` moves to it too so it's never older than `latest`), and pin the plugin to `0.3.0`.
+A release that changes how people install or update (a new artifact format, a rename, Desktop or ChatGPT packaging) gets a release candidate first, because only a release run builds the `.mcpb`, the ChatGPT zip and the `.vsix`:
 
-npm keeps every published version, so a prerelease stays downloadable by its exact version. It's public, just never picked by default.
+1. `node scripts/bump-version.mjs 0.6.0-rc.1` on `dev`, then **Release**. It creates a GitHub **pre-release**, which the docs' "latest release" links skip. Or run **Release** with `dry_run` to build and check every artifact without releasing.
+2. Run **Publish npm Packages** with `0.6.0-rc.1` (it goes to `next`; the MCP registry job is skipped). Skip **Publish to Marketplace**: it only takes stable versions.
+3. Test the `.mcpb` from the pre-release in Claude Desktop, and `npx @feimacode/open-design-agent-kit@0.6.0-rc.1 install chatgpt` (or `--from` the zip) in ChatGPT desktop.
+4. Fix and repeat with `-rc.2` as needed, then release `0.6.0`: it goes to `latest` and the MCP registry, and `next` moves to it until the next dev build.
+
+npm keeps every published version, so a dev build or a release candidate stays downloadable by its exact version. It's public, just never picked by default.
 
 ## Checklist before tagging
 

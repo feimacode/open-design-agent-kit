@@ -1,0 +1,135 @@
+# The `next` channel (docs/contributing/releasing.md, "Branches and channels").
+# Every push to `dev`, after the full test suite passes:
+#   1. publishes content, mcp-server and cli to npm as X.Y.Z-dev.<run> under
+#      the `next` dist-tag (never `latest`, never the MCP registry);
+#   2. pushes the gateway image as :dev and :X.Y.Z-dev.<run>, which the dev
+#      host (design-dev.feimacode.com) pulls on a timer;
+#   3. rewrites feimacode/feima-design-next, the preview marketplace for
+#      Claude and Copilot, pointed at that server and the dev host.
+# Versions are stamped in this throwaway checkout only; nothing is committed
+# back to this repository.
+name: Dev publish
+
+on:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: dev-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/feimacode/open-design-gateway
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+          registry-url: 'https://registry.npmjs.org'
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests (full suite)
+        run: npm run test:unit
+
+      - name: Dev version
+        id: version
+        run: |
+          VERSION=$(node scripts/next-channel.mjs version "$GITHUB_RUN_NUMBER")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "Dev build: $VERSION"
+
+      - name: Stamp the version (this checkout only)
+        run: |
+          node scripts/bump-version.mjs "${{ steps.version.outputs.version }}" --no-commit
+          node scripts/pin-content-version-for-publish.mjs
+
+      - name: Build npm packages
+        run: |
+          npm run compile --workspace=@feimacode/open-design-agent-kit-mcp
+          npm run compile --workspace=@feimacode/open-design-agent-kit
+
+      - name: Verify npm publish end-to-end (local registry)
+        run: node scripts/test-npm-publish.mjs
+
+      - name: Pack
+        run: |
+          mkdir -p dev-release
+          npm pack --workspace=packages/content --pack-destination dev-release
+          npm pack --workspace=packages/mcp-server --pack-destination dev-release
+          npm pack --workspace=packages/cli --pack-destination dev-release
+
+      - name: Publish to npm under next
+        working-directory: dev-release
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          # content first: mcp-server and cli depend on it.
+          npm publish "feimacode-open-design-agent-kit-content-$VERSION.tgz" --tag next
+          npm publish "feimacode-open-design-agent-kit-mcp-$VERSION.tgz" --tag next
+          npm publish "feimacode-open-design-agent-kit-$VERSION.tgz" --tag next
+
+      - name: Build and smoke-test the gateway image
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          docker build -f deploy/Dockerfile -t "$IMAGE:$VERSION" .
+          docker run -d --name od -p 8080:8080 -e OPEN_DESIGN_LINK_SECRET="ci-$(openssl rand -hex 16)" "$IMAGE:$VERSION"
+          for i in $(seq 1 30); do curl -fs http://127.0.0.1:8080/healthz && break; sleep 1; done
+          deploy/smoke-test.sh http://127.0.0.1:8080
+          docker logs od || true
+
+      - name: Push the gateway image as :dev
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker tag "$IMAGE:$VERSION" "$IMAGE:dev"
+          docker push "$IMAGE:$VERSION"
+          docker push "$IMAGE:dev"
+
+      - name: Update feimacode/feima-design-next
+        env:
+          NEXT_REPO_TOKEN: ${{ secrets.NEXT_REPO_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          if [ -z "$NEXT_REPO_TOKEN" ]; then
+            echo "::warning::NEXT_REPO_TOKEN is not set, so feima-design-next was not updated."
+            exit 0
+          fi
+          git clone --depth 1 "https://x-access-token:${NEXT_REPO_TOKEN}@github.com/feimacode/feima-design-next.git" next-repo
+          node scripts/next-channel.mjs plugins --version "$VERSION" --out next-repo
+          cd next-repo
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes for feima-design-next."
+            exit 0
+          fi
+          git -c user.name="feima-design-bot" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Feima Design next $VERSION (from ${GITHUB_SHA::7})"
+          git push origin HEAD:main
+
+      - name: Summary
+        run: |
+          echo "### Feima Design next ${{ steps.version.outputs.version }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- npm: \`@feimacode/open-design-agent-kit-mcp@${{ steps.version.outputs.version }}\` (tag next)" >> "$GITHUB_STEP_SUMMARY"
+          echo "- image: \`$IMAGE:dev\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- plugins: https://github.com/feimacode/feima-design-next" >> "$GITHUB_STEP_SUMMARY"
