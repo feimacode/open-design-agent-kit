@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **GitHub Copilot plugin fixes from the awesome-copilot review.** The design critic agent now sits in `com.github.copilot/agents/`, where Copilot picks up plugin agents, with Copilot's tool names (`read`, `search`). `mcp.json` now starts the pinned server with `npx` directly instead of through a wrapper script, so Copilot manages the server process itself.
 - The browser preview's **Send to agent** now also shows the instruction it copied, with a hint to just tell the agent you left comments. Some setups (a browser running in WSL, for example) report a copy that never reaches the clipboard you paste from.
 
 ## [0.5.0-beta.1] - 2026-12-01

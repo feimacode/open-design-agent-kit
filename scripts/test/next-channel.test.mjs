@@ -37,8 +37,9 @@ test('writes both marketplaces and points the plugins at the dev server and host
     assert.equal(hosted.mcpServers['feima-design'].url, DEV_HOST);
     assert.equal((await read('plugins', 'claude-hosted', '.claude-plugin', 'plugin.json')).name, 'feima-design-next-hosted');
 
-    const launcher = await fs.readFile(path.join(out, 'plugins', 'copilot', 'scripts', 'open-design-mcp.mjs'), 'utf8');
-    assert.match(launcher, /const MCP_VERSION = '0\.5\.0-dev\.3';/);
+    const copilotMcp = await read('plugins', 'copilot', 'mcp.json');
+    assert.deepEqual(copilotMcp.mcpServers['feima-design'], { type: 'stdio', command: 'npx', args: ['-y', '@feimacode/open-design-agent-kit-mcp@0.5.0-dev.3'] });
+    await fs.access(path.join(out, 'plugins', 'copilot', 'com.github.copilot', 'agents', 'design-critic.md'));
     assert.equal((await read('plugins', 'copilot', 'plugin.json')).name, 'feima-design-next');
     assert.match(await fs.readFile(path.join(out, 'README.md'), 'utf8'), /can break/);
 
