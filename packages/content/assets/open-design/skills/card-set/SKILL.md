@@ -46,7 +46,7 @@ od:
 Ask once, in plain words:
 
 - **The card size and the printer.** Poker-size game cards are `trading-card` (2.5×3.5 in); tarot is `tarot-card`; small cards are `mini-card`. Ask which print house they use and call `list_feima_design_print_houses`: if it's listed, export with its id; if not, export at 300 dpi and tell them to check the size against the printer's upload page.
-- **Their frame and style.** A frame image, a brand document or a few cards they've made. If they give a document or site, make their style first (`read_feima_design_source`, then `extract_feima_design_design_system`).
+- **Their frame and style.** A frame image, a brand document or a few cards they've made. If they give a document or site, make their style first (`read_feima_design_source` where your tools have it, else read it yourself, then `extract_feima_design_design_system`).
 - **The card list.** A CSV or spreadsheet, one row per card: name, cost, type, rules text, art, number. Without one, offer to write `cards.csv` with them.
 - **Their art.** A folder of card art. This recipe lays out **their own frame and art; it never generates card art**, and it never uses frames, logos, mana symbols or icons from published games. Say once that they're responsible for what they print and sell.
 

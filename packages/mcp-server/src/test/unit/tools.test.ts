@@ -125,6 +125,15 @@ describe('mcp-server tools', () => {
     assert.strictEqual(await ctx.store.get(), undefined);
   });
 
+  it('prepareBrief creates the folder of suggestedEntryPath so a host file tool that never makes folders can write there', async () => {
+    const ctx = { ...(await makeContext()), outputDir: 'Open Design' };
+    const payload = JSON.parse(await tools.prepareBrief(ctx, { skillId: 'od:prototype:landing-page', brief: 'Sales dashboard slides' }));
+    assert.match(payload.suggestedEntryPath, /^Open Design\//);
+    const stat = await fs.stat(path.dirname(path.join(ctx.workspaceRoot, payload.suggestedEntryPath)));
+    assert.ok(stat.isDirectory());
+    await assert.rejects(fs.access(path.join(ctx.workspaceRoot, payload.suggestedEntryPath)), 'no file is written');
+  });
+
   it('prepareBrief reports an unknown skillId clearly', async () => {
     const ctx = await makeContext();
     const raw = await tools.prepareBrief(ctx, { skillId: 'nope', brief: 'anything' });

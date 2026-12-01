@@ -457,6 +457,9 @@ export async function prepareBrief(
     portfolio = loaded.value;
   }
   const recentDesigns = await loadRecentDesigns(ctx.workspaceRoot, { collectionId: input.collectionId, entryPath: suggestedEntryPath });
+  // Some hosts' file tools (Claude Desktop Chat's) won't create missing folders, so the
+  // design's folder (e.g. "Open Design/<name>/") exists before the agent writes into it.
+  await fs.mkdir(path.dirname(path.resolve(ctx.workspaceRoot, suggestedEntryPath)), { recursive: true }).catch(() => undefined);
   const composed = composeInstructions({
     skillName: skill.name,
     skillBody: skill.body,

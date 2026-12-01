@@ -42,7 +42,7 @@ If pages from an earlier run exist (look for artifacts in that collection, or ca
 
 For each file, in order:
 
-1. Call `read_feima_design_source` with the file. Use only what it returns: never add facts the Markdown doesn't have.
+1. Call `read_feima_design_source` with the file (if your Feima Design tools don't include it, as on the hosted server, read the file with your own tools). Use only what it returns: never add facts the Markdown doesn't have.
 2. Call `prepare_feima_design_brief` with the chosen skill, a brief naming the file, `collectionId`, `collectionName`, and `screenRole` set to the file's name.
 3. Write the page, keeping the document's own headings, structure and status (for ADRs and RFCs, its status goes in the `data-od-status` banner). Link to sibling pages in the set where the Markdown links to the sibling `.md` file.
 4. Call `register_feima_design_artifact` with the same collection values and `sources: ["<the .md path>"]`, so a later run can tell when the Markdown changed.

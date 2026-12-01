@@ -46,7 +46,7 @@ od:
 
 Ask once, in plain words, for what they already have:
 
-- **Their style.** A brand document, logo, website or a few images they like. If they give one, make it their style first: read it with `read_feima_design_source`, then `extract_feima_design_design_system` (or `create_feima_design_design_system` from what they describe), and use it for every piece. With nothing, offer two or three directions in one message and go with their pick.
+- **Their style.** A brand document, logo, website or a few images they like. If they give one, make it their style first: read it with `read_feima_design_source` (or with your own tools where that isn't available, as on the hosted server), then `extract_feima_design_design_system` (or `create_feima_design_design_system` from what they describe), and use it for every piece. With nothing, offer two or three directions in one message and go with their pick.
 - **The product list.** A CSV or spreadsheet, one row per product. Without one, offer to write `products.csv` with them from what they tell you.
 - **Their photos.** A folder of product photos. This recipe frames their real photos; **it never generates product photos**, because a buyer must see the real piece.
 - **Where they sell**: Shopify, Big Cartel, Etsy or another site. It changes nothing in the designs, but tells you which hand-off to offer at the end.

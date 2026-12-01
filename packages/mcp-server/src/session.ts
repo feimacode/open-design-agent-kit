@@ -275,7 +275,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'prepare_feima_design_brief',
       description:
-        "Composes generation instructions for a Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath'. Does NOT write any files — after calling it, author the entry file (and any supporting files) yourself with your normal file-editing tools, then call register_feima_design_artifact.",
+        "Composes generation instructions for a Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath'. Writes no files (it only creates the empty folder of suggestedEntryPath, so your file tools can write into it) — after calling it, author the entry file (and any supporting files) yourself with your normal file-editing tools, then call register_feima_design_artifact.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2044,6 +2044,27 @@ function designsFolderText(ctx: ToolContext): string {
   return path.resolve(ctx.workspaceRoot, ctx.outputDir);
 }
 
+/**
+ * Why a call can't run because it left out a required argument (or sent the
+ * wrong type for one), or undefined when every required one is there. Hosts
+ * don't always check the schema, and a handler that reads a missing string
+ * fails with an unhelpful "Cannot read properties of undefined".
+ */
+export function missingRequiredArgs(tool: { name: string; inputSchema: { properties?: Record<string, unknown>; required?: string[] } }, args: Record<string, unknown>): string | undefined {
+  const properties = tool.inputSchema.properties ?? {};
+  const problems: string[] = [];
+  for (const key of tool.inputSchema.required ?? []) {
+    if (key === 'project') continue;
+    const value = args[key];
+    const type = (properties[key] as { type?: unknown } | undefined)?.type;
+    if (value === undefined || value === null || (type === 'string' && value === '')) problems.push(`${key} is missing`);
+    else if (type === 'string' && typeof value !== 'string') problems.push(`${key} must be a string, not ${Array.isArray(value) ? 'an array' : typeof value}`);
+  }
+  if (!problems.length) return undefined;
+  const given = Object.keys(args).filter((k) => k !== 'project');
+  return `Tool "${tool.name}" needs ${(tool.inputSchema.required ?? []).filter((k) => k !== 'project').join(', ')}: ${problems.join('; ')}. ${given.length ? `This call had ${given.join(', ')}.` : 'This call had no arguments.'} Call it again with every required argument. Nothing was done.`;
+}
+
 function textResult(text: string, isError = false) {
   return { content: [{ type: 'text' as const, text }], ...(isError ? { isError: true } : {}) };
 }
@@ -2321,6 +2342,8 @@ export function createSession(remote?: RemoteSession): Server {
     }
     const args = { ...((request.params.arguments as Record<string, unknown>) ?? {}) };
     if (remote) delete args.project;
+    const missing = missingRequiredArgs(def.tool, args);
+    if (missing) return textResult(missing, true);
     const catalogOnly = typeof def.catalogOnly === 'function' ? def.catalogOnly(args) : def.catalogOnly === true;
     if (!catalogOnly && needsFolderFromAgent({ root: ctx.workspaceRoot, source, desktopExtension: folderlessAppHost })) {
       return textResult(workspaceGuardMessage({ root: ctx.workspaceRoot, source, toolName: name, managedToolListed: folderless(), managedRoot: managedRoot(), defaultProblem: remote ? undefined : defaultWorkspaceProblem() }), true);
