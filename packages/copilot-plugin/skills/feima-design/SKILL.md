@@ -131,9 +131,11 @@ For **Figma**: to turn a frame into code, call `pull_feima_design_figma_frame` w
 
 When a step would **hand work to another service** (import into Canva, read or push a Figma frame, save to Google Drive, write a Notion page, share in Slack, or post to a social network), call `list_feima_design_integrations` first with the `capability` (plus `platform` for a social post). Then:
 1. Check your own tools for one matching the returned patterns, including deferred or on-demand tools you can search for. If one is there, use it, calling its tools by their server-defined names (e.g. Canva's `import-design-from-url`).
+<!-- directory-omit -->
 2. If none is, offer to set up the first provider, once per conversation and only when the step needs it: say what it does and what sign-in it needs. Only after the user says yes, follow the returned setup steps (user-level configuration only). Never install silently, and never ask for an API key or write one into a file: the user sets it themselves.
 3. Help the user sign in and reload if needed, then confirm by listing your tools.
-4. If the user declines or setup fails, carry on with the workflow's manual path.
+<!-- /directory-omit -->
+4. If none is there and the user doesn't set one up, or setup fails, carry on with the workflow's manual path.
 
 Anything that publishes, sends or posts on the user's account still needs their go-ahead first.
 

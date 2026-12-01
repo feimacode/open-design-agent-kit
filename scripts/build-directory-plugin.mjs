@@ -20,11 +20,13 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const source = path.join(repoRoot, 'packages', 'claude-plugin');
 const KEPT = new Set(['.git', 'README.md', 'LICENSE']);
 export const OMITTED_SKILLS = ['feima-design-recurring'];
+// A region inside one line drops just that text; a region over several lines drops them.
+const OMIT_INLINE_RE = /<!-- directory-omit -->[^\n]*?<!-- \/directory-omit -->/g;
 const OMIT_RE = /\n?<!-- directory-omit -->[\s\S]*?<!-- \/directory-omit -->\n?/g;
 
 /** Markdown as the directory copy has it: omitted regions removed, blank runs collapsed. */
 export function forDirectory(text) {
-  const out = text.replace(OMIT_RE, '\n').replace(/\n{3,}/g, '\n\n');
+  const out = text.replace(OMIT_INLINE_RE, '').replace(OMIT_RE, '\n').replace(/\n{3,}/g, '\n\n');
   if (out.includes('directory-omit')) throw new Error('unbalanced directory-omit marker');
   return out;
 }
