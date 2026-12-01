@@ -1,6 +1,6 @@
 # Checks every pull request into `dev` or `main` (docs/contributing/releasing.md,
 # "Branches and channels"). The full unit suite, with its real-browser tests,
-# runs on each push to `dev` in dev-publish.yml instead, before anything is
+# runs in the nightly dev build (dev-publish.yml) instead, before anything is
 # published.
 name: CI
 

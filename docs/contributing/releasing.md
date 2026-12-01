@@ -9,13 +9,13 @@ Two branches, two channels. Work never reaches users before a release promotes i
 | | `dev` (preview, `next`) | `main` (stable) |
 |---|---|---|
 | Gets changes from | Pull requests from feature, fix and `claude/*` branches, with **CI** green | `dev` at a release, or a `hotfix/*` branch |
-| npm | Every push publishes `X.Y.Z-dev.N` under `next` (**Dev publish** workflow) | A release publishes `X.Y.Z` under `latest` |
+| npm | A nightly build publishes `X.Y.Z-dev.N` under `next` when `dev` changed, or on demand (**Dev publish** workflow) | A release publishes `X.Y.Z` under `latest` |
 | Gateway image | `:dev`, pulled by the dev host `design-dev.feimacode.com` on a timer | `:X.Y.Z` and `latest`, deployed to prod by hand |
-| Plugins | [feimacode/feima-design-next](https://github.com/feimacode/feima-design-next), rewritten on every push: `feima-design-next` and `feima-design-next-hosted` | This repository's marketplace, the Claude directory and awesome-copilot |
+| Plugins | [feimacode/feima-design-next](https://github.com/feimacode/feima-design-next), rewritten by each dev build: `feima-design-next` and `feima-design-next-hosted` | This repository's marketplace, the Claude directory and awesome-copilot |
 
 - `main` stays the default branch, because Claude's and Copilot's marketplaces and the Claude directory read the default branch. Open pull requests against `dev`.
 - **CI** (`ci.yml`) runs typecheck, lint and the fast unit tests on every pull request, and its `pr-source` check fails a pull request into `main` that doesn't come from `dev` or `hotfix/*`. Make `pr-source` and `checks` required in the `main` ruleset.
-- **Dev publish** (`dev-publish.yml`) runs the full suite first. A dev build's version is the packages' version plus `-dev.<run number>`; once that version is on npm (right after a release), it moves to the next minor, so `next` always sorts above `latest`. It needs the `NPM_TOKEN` secret (already used by **Publish npm Packages**) and `NEXT_REPO_TOKEN`, a fine-grained token with contents write on `feimacode/feima-design-next` and `feimacode/feima-design-plugin` only.
+- **Dev publish** (`dev-publish.yml`) runs every night at 16:00 UTC (3 AM in Sydney in summer), and only when `dev` has commits since the last build. To get a build now, use **Run workflow**, which always builds `dev`'s head. It runs the full suite first. A dev build's version is the packages' version plus `-dev.<run number>`; once that version is on npm (right after a release), it moves to the next minor, so `next` always sorts above `latest`. It needs the `NPM_TOKEN` secret (already used by **Publish npm Packages**) and `NEXT_REPO_TOKEN`, a fine-grained token with contents write on `feimacode/feima-design-next` and `feimacode/feima-design-plugin` only.
 - Packages in this repository always point at prod: the hosted plugin's URL and the plugin pin never change per branch. `scripts/next-channel.mjs` writes the dev host and the dev version into the copies in feima-design-next.
 - **Directory plugin sync** (`directory-plugin.yml`) mirrors `packages/claude-plugin` into the public repo [feimacode/feima-design-plugin](https://github.com/feimacode/feima-design-plugin) whenever it changes on `main`, or by hand. The Claude directory listing points at that repo because it refuses a repository archive over 10,000 files and folders, and this one is larger. It reuses `NEXT_REPO_TOKEN`, so that token must also have contents write on feimacode/feima-design-plugin.
 - A hotfix merged into `main` is merged back into `dev` the same day, or the next release reverts it.
@@ -91,7 +91,7 @@ The directory-listing ChatGPT zip (`build-chatgpt-plugin.ts --hosted <url>`) onl
 
 ## Test before the stable release
 
-The `next` channel is the everyday test bed: every change on `dev` is on npm `next`, on the dev host and in feima-design-next within one workflow run. Test there, then release.
+The `next` channel is the everyday test bed: every change on `dev` reaches npm `next`, the dev host and feima-design-next with the next nightly build, or sooner if you run **Dev publish** by hand. Test there, then release.
 
 A release that changes how people install or update (a new artifact format, a rename, Desktop or ChatGPT packaging) gets a release candidate first, because only a release run builds the `.mcpb`, the ChatGPT zip and the `.vsix`:
 
