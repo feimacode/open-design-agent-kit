@@ -28,6 +28,7 @@ To try your change in an agent, see [Architecture](docs/contributing/architectur
 
 ## Before you open a pull request
 
+- **Target `dev`.** `main` only takes releases from `dev` and `hotfix/*` branches; a pull request into `main` from anywhere else fails its checks. See [Branches and channels](docs/contributing/releasing.md#branches-and-channels).
 - **Keep it to one change.** Small pull requests get reviewed faster.
 - **Name the roadmap area for new features.** A new feature's OpenSpec `proposal.md` says which [roadmap](docs/ROADMAP.md) area it serves (`Roadmap area: Design systems`), and the pull request updates the roadmap item.
 - **Don't edit `packages/content/assets/`.** It is synced from upstream [Open Design](https://github.com/nexu-io/open-design). Our own skills, prompts and craft docs go in `packages/content/local/`; see [Adding a skill or prompt](docs/contributing/adding-a-skill-or-prompt.md) and [Content sync](docs/contributing/content-sync.md).

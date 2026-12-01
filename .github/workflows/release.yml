@@ -21,6 +21,7 @@ on:
       - 'v[0-9]+.[0-9]+.[0-9]+'
       - 'v[0-9]+.[0-9]+.[0-9]+-alpha.[0-9]+'
       - 'v[0-9]+.[0-9]+.[0-9]+-beta.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-rc.[0-9]+'
   workflow_dispatch:
     inputs:
       version:
@@ -59,13 +60,13 @@ jobs:
             VERSION="${GITHUB_REF#refs/tags/v}"
           fi
 
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)\.[0-9]+)?$ ]]; then
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
             echo "❌ Invalid version format: $VERSION"
             exit 1
           fi
 
           IS_PRERELEASE="false"
-          if [[ "$VERSION" == *"-alpha"* ]] || [[ "$VERSION" == *"-beta"* ]]; then
+          if [[ "$VERSION" == *-* ]]; then
             IS_PRERELEASE="true"
           fi
 
@@ -322,6 +323,9 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ needs.validate.outputs.version }}
+          # The commit this run built. Without it a new tag lands on the default
+          # branch (main), not on the dev commit being released.
+          target_commitish: ${{ github.sha }}
           name: v${{ needs.validate.outputs.version }}
           prerelease: ${{ needs.validate.outputs.is_prerelease == 'true' }}
           generate_release_notes: true

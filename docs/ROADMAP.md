@@ -21,7 +21,7 @@ The first four areas are the product's core. Areas 5 to 8 were added because mos
 
 **Stages.** Each area lists items in five stages:
 
-- **Shipped:** merged into `main`. Manual or live checks may still be open; those are listed under *In progress*.
+- **Shipped:** merged into `dev`, so it is in the `next` preview builds and the next release (see [Branches and channels](contributing/releasing.md#branches-and-channels)). Manual or live checks may still be open; those are listed under *In progress*.
 - **In progress:** an open pull request, a merged change with checks left, or a proposal under review.
 - **Next:** recommended or agreed as the next work in the area.
 - **Later:** wanted, not scheduled.

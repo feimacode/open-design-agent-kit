@@ -6,7 +6,11 @@
 // tag is what fires release.yml, so that stays a deliberate separate step.
 //
 // Usage:
-//   node scripts/bump-version.mjs <x.y.z|x.y.z-alpha.N|x.y.z-beta.N> [--dry-run]
+//   node scripts/bump-version.mjs <x.y.z|x.y.z-(alpha|beta|rc|dev).N> [--dry-run] [--no-commit]
+//
+// --no-commit writes the versions only (no lockfile sync, commit or tag). The
+// dev-publish workflow uses it in its throwaway checkout to stamp a
+// 0.5.0-dev.N build.
 import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -18,7 +22,7 @@ const repoRoot = path.resolve(__dirname, '..');
 // Matches the pattern release.yml/publish-npm.yml validate against — kept in
 // one place here since this is the tool responsible for producing a version
 // that will later need to satisfy both.
-export const VERSION_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)\.[0-9]+)?$/;
+export const VERSION_PATTERN = /^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc|dev)\.[0-9]+)?$/;
 
 const RELEASED_PACKAGE_DIRS = ['packages/vscode', 'packages/content', 'packages/mcp-server', 'packages/cli'];
 
@@ -84,9 +88,10 @@ async function checkChangelog(version) {
 async function main() {
   const version = process.argv[2];
   const dryRun = process.argv.includes('--dry-run');
+  const noCommit = process.argv.includes('--no-commit');
 
   if (!version || !VERSION_PATTERN.test(version)) {
-    console.error(`Usage: node scripts/bump-version.mjs <x.y.z|x.y.z-alpha.N|x.y.z-beta.N> [--dry-run]`);
+    console.error(`Usage: node scripts/bump-version.mjs <x.y.z|x.y.z-(alpha|beta|rc|dev).N> [--dry-run] [--no-commit]`);
     process.exit(1);
   }
 
@@ -107,6 +112,11 @@ async function main() {
 
   if (changedPaths.length === 0) {
     log('every package already at the target version — nothing to commit');
+    return;
+  }
+
+  if (noCommit) {
+    log(`wrote ${version} to ${changedPaths.length} file(s); --no-commit, so no lockfile sync, commit or tag`);
     return;
   }
 

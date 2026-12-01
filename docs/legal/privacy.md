@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 1 November 2026
+Last updated: 1 December 2026
 
 This policy covers Feima Design (“Feima Design”): the ChatGPT plugin, the Claude plugin and desktop extension, the VS Code extension, the npm packages and the CLI, and the hosted Feima Design server at `open-design.feimacode.com` (used by the Feima Design connector in Claude's directory and the Feima Design plugin in ChatGPT's directory), published by feimacode at [github.com/feimacode/open-design-agent-kit](https://github.com/feimacode/open-design-agent-kit).
 
@@ -30,7 +30,7 @@ Each of these services handles the data under its own policy.
 
 ## The hosted server
 
-The connector in Claude's directory and the plugin in ChatGPT's directory use our hosted server, `open-design.feimacode.com`. It runs in Singapore, on Microsoft Azure, behind Cloudflare.
+The connector in Claude's directory and the plugin in ChatGPT's directory use our hosted server, `open-design.feimacode.com`. It runs in Australia (Australia East), on Microsoft Azure, behind Cloudflare.
 
 **What it stores.** The tool requests your assistant sends it, and what they create: design files, the notes and comments saved with them, exports (PDFs, images, slides), and the read-only copies behind share links. Your conversation itself stays with your assistant's provider; the server sees only the tool requests.
 

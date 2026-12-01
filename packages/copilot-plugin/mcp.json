@@ -3,8 +3,11 @@
   "mcpServers": {
     "feima-design": {
       "type": "stdio",
-      "command": "node",
-      "args": ["${PLUGIN_ROOT}/scripts/open-design-mcp.mjs"]
+      "command": "npx",
+      "args": [
+        "-y",
+        "@feimacode/open-design-agent-kit-mcp@0.5.0"
+      ]
     }
   }
 }
