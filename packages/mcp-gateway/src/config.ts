@@ -14,6 +14,8 @@
 //   OPEN_DESIGN_EXPORT_CONCURRENCY    exports running at once (default 2)
 //   OPEN_DESIGN_EXPORT_WAIT_SECONDS   how long a call waits for an export before handing back a job id (default 20)
 //   OPEN_DESIGN_BROWSER_LIMIT         browsers running at once, across checks, comparisons and exports (default 3)
+//   OPEN_DESIGN_SESSION_IDLE_MINUTES  an MCP session unused this long is dropped; the client initializes again (default 30)
+//   OPEN_DESIGN_MAX_SESSIONS          MCP sessions held at once; a new one drops the least recently used (default 500)
 //   OPEN_DESIGN_REMOTE_*              per-project limits (packages/mcp-server/src/remote.ts)
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -34,6 +36,8 @@ export interface GatewayConfig {
   exportConcurrency: number;
   exportWaitMs: number;
   browserLimit: number;
+  sessionIdleMs: number;
+  maxSessions: number;
   limits: RemoteLimits;
 }
 
@@ -79,6 +83,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig 
     exportConcurrency: Math.floor(positive(env.OPEN_DESIGN_EXPORT_CONCURRENCY, 2)),
     exportWaitMs: positive(env.OPEN_DESIGN_EXPORT_WAIT_SECONDS, 20) * 1000,
     browserLimit: Math.floor(positive(env.OPEN_DESIGN_BROWSER_LIMIT, 3)),
+    sessionIdleMs: positive(env.OPEN_DESIGN_SESSION_IDLE_MINUTES, 30) * 60 * 1000,
+    maxSessions: Math.floor(positive(env.OPEN_DESIGN_MAX_SESSIONS, 500)),
     limits: remoteLimits(env),
   };
 }

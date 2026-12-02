@@ -13,6 +13,7 @@ import { GATEWAY_INSTRUCTIONS } from '../../guidance';
 import { alwaysAJob, ExportJobs, Slots } from '../../jobs';
 import { downloadUrl, verifyDownload } from '../../links';
 import { PROJECT_HANDLE, ProjectStore, userKey } from '../../projects';
+import { SessionTable } from '../../sessions';
 import { withReportBar } from '../../viewer';
 import { calledTools, countZombies } from '../../server';
 import { BrowserSlots } from '@feimacode/open-design-agent-kit-core';
@@ -244,5 +245,54 @@ describe('browser limits and process hygiene', () => {
     assert.strictEqual(hideServerRoot(`Wrote a/b.html (3 bytes) at ${root}/a/b.html.`, root), 'Wrote a/b.html (3 bytes) at a/b.html.');
     assert.strictEqual(hideServerRoot(`Workspace: ${root}`, `${root}/`), 'Workspace: the project folder');
     assert.strictEqual(hideServerRoot('nothing here', root), 'nothing here');
+  });
+});
+
+describe('mcp sessions', () => {
+  const fake = () => {
+    const closed: string[] = [];
+    const make = (name: string) => ({ name, close: async () => void closed.push(name) });
+    return { closed, make };
+  };
+
+  it('drops a session idle past its time, on use and on sweep', async () => {
+    let now = 0;
+    const { closed, make } = fake();
+    const table = new SessionTable<ReturnType<typeof make>>(1000, 10, () => now);
+    table.add('a', make('a'));
+    table.add('b', make('b'));
+    now = 900;
+    assert.ok(table.get('a'));
+    now = 1500;
+    assert.strictEqual(table.get('b'), undefined);
+    assert.strictEqual(await table.sweep(), 0);
+    now = 2000;
+    assert.strictEqual(await table.sweep(), 1);
+    assert.deepStrictEqual(closed.sort(), ['a', 'b']);
+    assert.strictEqual(table.size, 0);
+  });
+
+  it('closes the least recently used session when full', () => {
+    let now = 0;
+    const { closed, make } = fake();
+    const table = new SessionTable<ReturnType<typeof make>>(60_000, 2, () => now);
+    table.add('a', make('a'));
+    now = 1;
+    table.add('b', make('b'));
+    now = 2;
+    table.get('a');
+    table.add('c', make('c'));
+    assert.deepStrictEqual(closed, ['b']);
+    assert.ok(table.get('a') && table.get('c'));
+    assert.strictEqual(table.size, 2);
+  });
+
+  it('reads its limits from the environment', () => {
+    const c = loadConfig({ OPEN_DESIGN_LINK_SECRET: 'x'.repeat(16), OPEN_DESIGN_SESSION_IDLE_MINUTES: '10', OPEN_DESIGN_MAX_SESSIONS: '50' });
+    assert.strictEqual(c.sessionIdleMs, 600_000);
+    assert.strictEqual(c.maxSessions, 50);
+    const d = loadConfig({ OPEN_DESIGN_LINK_SECRET: 'x'.repeat(16) });
+    assert.strictEqual(d.sessionIdleMs, 30 * 60_000);
+    assert.strictEqual(d.maxSessions, 500);
   });
 });
