@@ -17,6 +17,10 @@ export const BROWSER_PATH_ENV = 'OPEN_DESIGN_BROWSER_PATH';
 // a sidecar). When set, discovery short-circuits: no local executable is needed
 // and openHeadlessBrowser connects instead of launching (disconnecting, not closing).
 export const BROWSER_URL_ENV = 'OPEN_DESIGN_BROWSER_URL';
+/** How many browsers this process launches at once (unset: no limit). The hosted gateway sets it. */
+export const BROWSER_LIMIT_ENV = 'OPEN_DESIGN_BROWSER_LIMIT';
+/** How long a launch waits for a free browser before giving up (default 90). */
+export const BROWSER_WAIT_ENV = 'OPEN_DESIGN_BROWSER_WAIT_SECONDS';
 
 export type BrowserDiscoveryResult =
   | { ok: true; executablePath: string; browserURL?: string }
@@ -221,21 +225,100 @@ export async function openHeadlessBrowser(options: { executablePath?: string; ex
       `No local browser executable was provided and ${BROWSER_URL_ENV} is not set. Install Chrome, set ${BROWSER_PATH_ENV}, or point ${BROWSER_URL_ENV} at a running browser.`,
     );
   }
-  const profileDir = await fs.mkdtemp(path.join(os.tmpdir(), 'od-browser-profile-'));
-  const browser = await puppeteer.launch({
-    executablePath,
-    headless: true,
-    userDataDir: profileDir,
-    // A hung page (endless script, stalled frame) fails the export in a minute instead of blocking it.
-    protocolTimeout: 60_000,
-    args: [...DEFAULT_LAUNCH_ARGS, ...(options.extraArgs ?? []), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
+  const release = await browserSlots.acquire();
+  let launched: Browser | undefined;
+  const profileDir = await fs.mkdtemp(path.join(os.tmpdir(), 'od-browser-profile-')).catch((err: unknown) => {
+    release();
+    throw err;
   });
+  try {
+    launched = await puppeteer.launch({
+      executablePath,
+      headless: true,
+      userDataDir: profileDir,
+      // A hung page (endless script, stalled frame) fails the export in a minute instead of blocking it.
+      protocolTimeout: 60_000,
+      args: [...DEFAULT_LAUNCH_ARGS, ...(options.extraArgs ?? []), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
+    });
+  } catch (err) {
+    release();
+    await fs.rm(profileDir, { recursive: true, force: true }).catch(() => undefined);
+    throw err;
+  }
+  const browser = launched;
+  let closed = false;
   return {
     browser,
     shared: false,
     close: async () => {
-      await browser.close().catch(() => undefined);
+      if (closed) return;
+      closed = true;
+      const child = browser.process();
+      await withTimeout(browser.close(), 10_000).catch(() => undefined);
+      // A browser that didn't exit cleanly would linger and hold memory: kill it.
+      if (child && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+      release();
       await fs.rm(profileDir, { recursive: true, force: true }).catch(() => undefined);
     },
   };
 }
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  return Promise.race([work, new Promise<T>((_, reject) => (timer = setTimeout(() => reject(new Error('timed out')), ms)))]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Caps how many browsers run at once (OPEN_DESIGN_BROWSER_LIMIT), so a burst of
+ * parallel checks on a small server queues instead of starting a browser each
+ * and starving them all. Read on every call, so the gateway can set it at start.
+ */
+export class BrowserSlots {
+  private running = 0;
+  private readonly waiting: Array<() => void> = [];
+
+  constructor(private readonly env: NodeJS.ProcessEnv = process.env) {}
+
+  private get limit(): number {
+    const n = Number(this.env[BROWSER_LIMIT_ENV]);
+    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : Infinity;
+  }
+
+  private get waitMs(): number {
+    const n = Number(this.env[BROWSER_WAIT_ENV]);
+    return (Number.isFinite(n) && n > 0 ? n : 90) * 1000;
+  }
+
+  get busy(): { running: number; waiting: number } {
+    return { running: this.running, waiting: this.waiting.length };
+  }
+
+  /** Waits for a free browser; the returned function frees it (calling it twice is harmless). */
+  async acquire(): Promise<() => void> {
+    if (this.running >= this.limit) {
+      await new Promise<void>((resolve, reject) => {
+        const turn = (): void => {
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(() => {
+          const i = this.waiting.indexOf(turn);
+          if (i >= 0) this.waiting.splice(i, 1);
+          reject(new Error(`The server is busy rendering other designs (${this.running} at once). Nothing was changed; try again in a minute.`));
+        }, this.waitMs);
+        this.waiting.push(turn);
+      });
+    }
+    this.running += 1;
+    let freed = false;
+    return () => {
+      if (freed) return;
+      freed = true;
+      this.running -= 1;
+      if (this.running < this.limit) this.waiting.shift()?.();
+    };
+  }
+}
+
+/** This process's browser slots (see BrowserSlots). */
+export const browserSlots = new BrowserSlots();
