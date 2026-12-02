@@ -72,7 +72,7 @@ async function main(): Promise<void> {
     if (!args.hosted) await stageBundledServer(stage, args.content!, version);
     await fs.cp(path.join(repoRoot, '.agents', 'skills'), path.join(stage, 'skills'), { recursive: true });
     await fs.mkdir(path.join(stage, 'assets'));
-    await fs.copyFile(path.join(repoRoot, 'packages', 'claude-plugin', '.claude-plugin', 'icon.png'), path.join(stage, 'assets', 'icon.png'));
+    await fs.copyFile(path.join(repoRoot, 'packages', 'claude-plugin', 'assets', 'icon.png'), path.join(stage, 'assets', 'icon.png'));
     const manifest = await fs.readFile(path.join(packageRoot, 'plugin.template.json'), 'utf8');
     const rendered = manifest.replace('"${VERSION}"', JSON.stringify(version));
     const review = args.hosted ? JSON.parse(await fs.readFile(path.join(packageRoot, 'review.json'), 'utf8')) : undefined;

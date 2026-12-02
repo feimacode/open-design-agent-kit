@@ -6,5 +6,5 @@
     "name": "feimacode"
   },
   "license": "MIT",
-  "icon": ".claude-plugin/icon.png"
+  "icon": "./assets/icon.png"
 }

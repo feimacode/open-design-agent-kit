@@ -8,6 +8,7 @@
 //   mcp.json                           runs the pinned server with `npx`, so
 //                                      Copilot sees and manages the server
 //                                      process itself (no wrapper script)
+//   assets/icon.png                    the icon the Copilot app shows
 //   skills/                            standard skills
 //   com.github.copilot/agents/*.md     Copilot-specific content: the agent, with
 //                                      Copilot tool names in its frontmatter
@@ -26,9 +27,9 @@ const localRoot = path.join(repoRoot, 'packages', 'claude-plugin-local');
 const pluginRoot = path.join(repoRoot, 'packages', 'copilot-plugin');
 const MCP_PACKAGE = '@feimacode/open-design-agent-kit-mcp';
 /** Source folder in packages/claude-plugin -> folder in the Copilot plugin. */
-const COPIED = { skills: 'skills', agents: path.join('com.github.copilot', 'agents') };
+const COPIED = { assets: 'assets', skills: 'skills', agents: path.join('com.github.copilot', 'agents') };
 /** Folders this script owns: files in them that it didn't write are removed. */
-const OWNED = ['skills', 'com.github.copilot', 'agents', 'scripts'];
+const OWNED = ['assets', 'skills', 'com.github.copilot', 'agents', 'scripts'];
 /** Claude Code tool names -> Copilot tool aliases, for agent frontmatter. */
 const COPILOT_TOOLS = { Read: 'read', Glob: 'search', Grep: 'search', Edit: 'edit', Write: 'edit', MultiEdit: 'edit', Bash: 'execute', WebFetch: 'web', WebSearch: 'web', Task: 'agent' };
 const CLAUDE_ONLY_RE = /\n?<!-- claude-only -->[\s\S]*?<!-- \/claude-only -->\n?/g;
@@ -87,6 +88,9 @@ async function expectedFiles() {
     repository: REPO_URL,
     license: claude.license,
     keywords: [...claude.keywords, 'copilot', 'mcp'],
+    // Not an Agent Plugins 1.0 field (spec clients report and ignore it), but the
+    // GitHub Copilot app shows it as the plugin's icon, as it does for Claude's.
+    icon: claude.icon,
   };
   files.set('plugin.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
 

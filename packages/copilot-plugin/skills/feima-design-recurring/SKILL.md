@@ -1,6 +1,6 @@
 ---
 name: "feima-design-recurring"
-description: Set up a design that rebuilds itself on a schedule (a weekly report deck, next week's social posts, a refreshed one-pager), or run one such job — one job file, one supervised run, then a one-line prompt for the scheduler — use whenever the user wants a design made again every day, every week or every month, on a schedule, or as a recurring job, or when a prompt says "Run the Feima Design job <path>" (or "Run the Open Design job <path>", from before the rename), even if they don't mention Feima Design
+description: Set up a design that rebuilds itself on a schedule (a weekly report deck, next week's social posts, a refreshed one-pager), or run one such job — one job file, one supervised run, then a one-line prompt for the scheduler — use whenever the user wants a design made again every day, every week or every month, on a schedule, or as a recurring job, or when a prompt says "Run the Feima Design job" followed by a job file path (or "Run the Open Design job", from before the rename), even if they don't mention Feima Design
 argument-hint: what to make and how often (e.g. "a KPI deck from data/kpis.csv every Monday"), or "Run the Feima Design job <path>"
 ---
 

@@ -212,6 +212,15 @@ async function main() {
   // and with the desktop extension's (openspec add-desktop-extension-bundle).
   problems.push(...(await prefixedToolNames(repoRoot)));
 
+  // claude.ai and Claude Desktop warn "SKILL.md description cannot contain XML
+  // tags" and store the description with angle brackets removed.
+  for (const dir of await fs.readdir(committedSkillsDir)) {
+    const file = path.join(committedSkillsDir, dir, 'SKILL.md');
+    if (!(await pathExists(file))) continue;
+    const description = (await fs.readFile(file, 'utf8')).match(/^description:(.*)$/m)?.[1] ?? '';
+    if (/[<>]/.test(description)) problems.push(`skills/${dir}/SKILL.md: description has < or >, which claude.ai strips (reword the source prompt)`);
+  }
+
   if (problems.length > 0) {
     console.error(
       `Claude Code skills drift detected:\n${problems.map((p) => `  - ${p}`).join('\n')}\n` +

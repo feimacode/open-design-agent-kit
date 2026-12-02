@@ -8,5 +8,5 @@
   "license": "MIT",
   "privacyPolicyUrl": "https://github.com/feimacode/open-design-agent-kit/blob/main/docs/legal/privacy.md",
   "keywords": ["design", "design-system", "poster", "flyer", "social-media", "slides", "pitch-deck", "landing-page", "prototype", "ui", "pdf", "print"],
-  "icon": ".claude-plugin/icon.png"
+  "icon": "./assets/icon.png"
 }
