@@ -15,6 +15,13 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 - **Hosted server: checks and comparisons work again after a while up.** The gateway image now runs under `tini`. Without an init, every closed Chromium left processes nobody reaped, until no new browser could start and checks failed with "Timed out … waiting for the WS endpoint". Chromium also stays off the small `/dev/shm`, at most three browsers run at once (`OPEN_DESIGN_BROWSER_LIMIT`; extra calls wait, then answer "busy"), a browser that won't close is killed, and `/healthz` reports browsers and unreaped processes. The smoke test now runs two real checks.
 - **Hosted exploration comparisons come back as an image.** `compare_feima_design_exploration` with `contactSheet` on the hosted server attaches the contact sheet as an image instead of naming a server path the agent can't open, and points to `show_feima_design_artifact` instead of a file. Hosted tool replies no longer show the server's project folder (`/data/anon/…`).
 
+## [0.5.1] - 2026-12-02
+
+Hosted gateway hotfix. Only the gateway image is redeployed; npm, plugins and the extension stay on 0.5.0.
+
+- **Hosted server: checks and comparisons work again after a while up.** The gateway image now runs under `tini`. Without an init, every closed Chromium left processes nobody reaped, until no new browser could start and checks failed with "Timed out … waiting for the WS endpoint". Chromium also stays off the small `/dev/shm`, at most three browsers run at once (`OPEN_DESIGN_BROWSER_LIMIT`; extra calls wait, then answer "busy"), a browser that won't close is killed, and `/healthz` reports browsers and unreaped processes. The smoke test now runs two real checks.
+- **Hosted exploration comparisons come back as an image.** `compare_feima_design_exploration` with `contactSheet` on the hosted server attaches the contact sheet as an image instead of naming a server path the agent can't open, and points to `show_feima_design_artifact` instead of a file. Hosted tool replies no longer show the server's project folder (`/data/anon/…`).
+
 ## [0.5.0] - 2026-12-01
 
 **Claude Desktop extension:** install open-design-0.5.0.mcpb from this release to update it.
