@@ -18,7 +18,7 @@ const localRoot = path.resolve(__dirname, '..');
 const sourceRoot = path.resolve(localRoot, '..', 'claude-plugin');
 
 // Owned by the copy: everything under these is replaced from packages/claude-plugin.
-const COPIED = ['.claude-plugin', 'agents', 'skills'];
+const COPIED = ['.claude-plugin', 'assets', 'agents', 'skills'];
 
 async function walk(dir, base = dir) {
   const files = [];
