@@ -187,6 +187,14 @@ Browsers this process runs at once, across checks, comparisons and exports. Furt
 
 How long a call waits for a free browser under [`OPEN_DESIGN_BROWSER_LIMIT`](#open_design_browser_limit). Default `90`.
 
+### OPEN_DESIGN_SESSION_IDLE_MINUTES
+
+Hosted gateway only. An MCP session unused this long is closed; the client gets a 404 on its next call and initializes again, and its projects are kept. Hosts rarely end their sessions themselves, and one chat can open several. Default `30`.
+
+### OPEN_DESIGN_MAX_SESSIONS
+
+Hosted gateway only. MCP sessions held at once; a new session closes the least recently used one. A session holds only objects in memory (about 45 KB each), no browsers, files or sockets. Default `500`.
+
 ### OPEN_DESIGN_REMOTE_MAX_FILES
 
 Hosted gateway. Files a project may hold before tools that write are refused. Default `500`.

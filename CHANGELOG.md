@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Hosted gateway sessions:** an MCP session unused for 30 minutes is closed (it was 2 hours, swept hourly; now swept every 5 minutes), and the gateway holds at most 500, closing the least recently used. Hosts rarely end their sessions and one chat can open several, so the `sessions` count in `/healthz` kept growing. Set with `OPEN_DESIGN_SESSION_IDLE_MINUTES` and `OPEN_DESIGN_MAX_SESSIONS`.
 - **GitHub Copilot:** the Copilot plugin's skills now say that Copilot lists the tools with the server name in front (`feima-design-list_feima_design_skills`), so the agent no longer starts with a failed "Tool does not exist" call.
 - **Plugin icon:** the Claude plugins keep their icon at `assets/icon.png` (it was in `.claude-plugin/`), as a full-bleed square because hosts round the corners themselves, and the Copilot plugin now ships it and names it in `plugin.json`. The GitHub Copilot app showed a generic plug icon for Feima Design.
 - **Recurring-jobs skill description:** it no longer contains `<path>`. Claude Desktop warned "SKILL.md description cannot contain XML tags" and claude.ai stored it with the angle brackets removed. The Claude skills check now fails on `<` or `>` in a skill description.

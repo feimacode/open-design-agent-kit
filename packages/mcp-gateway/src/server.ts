@@ -32,11 +32,13 @@ import { FAVICON_ICO, ICON_PNG_180, ICON_PNG_512, ICON_SVG } from './icons';
 import { ExportJobs } from './jobs';
 import { downloadUrl, verifyDownload } from './links';
 import { ProjectStore, type GatewayUser, type ProjectRef } from './projects';
+import { SessionTable } from './sessions';
 import { Viewer } from './viewer';
 import { canonicalToolName } from '@feimacode/open-design-agent-kit-mcp/src/session';
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
-const SESSION_IDLE_MS = 2 * 60 * 60 * 1000;
+const SESSION_SWEEP_MS = 5 * 60 * 1000;
+const STORE_SWEEP_MS = 60 * 60 * 1000;
 export const READ_ONLY_MESSAGE = 'Feima Design is in maintenance for a short while, so nothing can be made or changed right now. Browsing still works. Please try again later.';
 
 const DOWNLOAD_TYPES: Record<string, string> = {
@@ -213,7 +215,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     },
   };
 
-  const sessions = new Map<string, { transport: StreamableHTTPServerTransport; lastSeen: number }>();
+  const sessions = new SessionTable<StreamableHTTPServerTransport>(config.sessionIdleMs, config.maxSessions);
   const resource = (origin: string): string => `${origin}/mcp`;
   const metadataUrl = (origin: string): string => `${origin}/.well-known/oauth-protected-resource`;
   const publicOrigin = (req: IncomingMessage): string => {
@@ -254,8 +256,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
       const session = sessions.get(sessionId);
       // An unknown session (the gateway restarted, or it idled out): 404 tells the client to initialize again.
       if (!session) return jsonRpcError(res, 404, 'Unknown or expired session. Initialize again; projects are kept.');
-      session.lastSeen = Date.now();
-      await callers.run(context, () => session.transport.handleRequest(req, res, body));
+      await callers.run(context, () => session.handleRequest(req, res, body));
       return;
     }
     if (req.method !== 'POST' || !isInitializeRequest(body)) return jsonRpcError(res, 400, 'Start with an initialize request (no Mcp-Session-Id yet).');
@@ -264,7 +265,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => id,
       onsessioninitialized: (sid) => {
-        sessions.set(sid, { transport, lastSeen: Date.now() });
+        sessions.add(sid, transport);
       },
     });
     transport.onclose = () => {
@@ -343,19 +344,11 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     })();
   });
 
-  const sweep = async (): Promise<void> => {
-    await store.sweep();
-    const cutoff = Date.now() - SESSION_IDLE_MS;
-    for (const [id, session] of sessions) {
-      if (session.lastSeen < cutoff) {
-        await session.transport.close().catch(() => undefined);
-        sessions.delete(id);
-      }
-    }
-  };
-  const sweepTimer = setInterval(() => void sweep().catch(() => undefined), 60 * 60 * 1000);
+  const sweepTimer = setInterval(() => void store.sweep().catch(() => undefined), STORE_SWEEP_MS);
   sweepTimer.unref();
-  void sweep().catch(() => undefined);
+  void store.sweep().catch(() => undefined);
+  const sessionTimer = setInterval(() => void sessions.sweep().catch(() => undefined), SESSION_SWEEP_MS);
+  sessionTimer.unref();
 
   await new Promise<void>((resolve, reject) => {
     httpServer.once('error', reject);
@@ -371,7 +364,8 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     store,
     close: async () => {
       clearInterval(sweepTimer);
-      await Promise.all([...sessions.values()].map((s) => s.transport.close().catch(() => undefined)));
+      clearInterval(sessionTimer);
+      await sessions.closeAll();
       await new Promise<void>((resolve) => httpServer.close(() => resolve()));
     },
   };

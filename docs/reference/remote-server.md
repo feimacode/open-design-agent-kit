@@ -41,7 +41,7 @@ Projects are folders under [`OPEN_DESIGN_REMOTE_DATA_DIR`](settings-and-env.md#o
 <data>/views/<view id>/            viewer copies
 ```
 
-MCP sessions hold nothing but the client's capabilities. A gateway restart costs the client a new `initialize`, never a file. The MCP protocol revision of 2026-07-28 drops sessions entirely; the gateway moves to it once the MCP SDK supports it.
+MCP sessions hold nothing but the client's capabilities. Hosts rarely end a session, and one chat can open several, so the gateway closes a session after 30 minutes unused and keeps at most 500, dropping the least recently used ([`OPEN_DESIGN_SESSION_IDLE_MINUTES`](settings-and-env.md#open_design_session_idle_minutes), [`OPEN_DESIGN_MAX_SESSIONS`](settings-and-env.md#open_design_max_sessions)). `sessions` in `/healthz` counts the ones held now. A gateway restart costs the client a new `initialize`, never a file. The MCP protocol revision of 2026-07-28 drops sessions entirely; the gateway moves to it once the MCP SDK supports it.
 
 Anonymous projects are deleted 7 days after their last use. Signed-in projects are kept for [`OPEN_DESIGN_ACCOUNT_PROJECT_DAYS`](settings-and-env.md#open_design_account_project_days) after their last use. [`delete_feima_design_project`](tools.md#delete_feima_design_project) deletes one at once.
 
