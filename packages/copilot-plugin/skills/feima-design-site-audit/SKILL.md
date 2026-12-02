@@ -4,6 +4,8 @@ description: Audit a live website with Feima Design's own checks — contrast, t
 argument-hint: the website address, and optionally up to 3 more pages (e.g. "https://rosas.example, plus /menu and /contact")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Audit a live website with Feima Design's checks and report what a visitor runs into.

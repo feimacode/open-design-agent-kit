@@ -4,6 +4,8 @@ description: Turn a folder of Markdown documents (ADRs, RFCs, runbooks, notes) i
 argument-hint: which files, and optionally the style (e.g. "docs/adr/*.md as ADR pages")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Turn existing Markdown documents into designed HTML pages with Feima Design, one page per file.

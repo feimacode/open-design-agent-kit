@@ -4,6 +4,8 @@ description: Open a Feima Design artifact in a live browser preview, where you c
 argument-hint: which design to show (e.g. "the landing page"); leave empty for the most recent one or a list
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Show a Feima Design artifact in the browser preview.

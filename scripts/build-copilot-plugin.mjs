@@ -34,6 +34,13 @@ const OWNED = ['assets', 'skills', 'com.github.copilot', 'agents', 'scripts'];
 const COPILOT_TOOLS = { Read: 'read', Glob: 'search', Grep: 'search', Edit: 'edit', Write: 'edit', MultiEdit: 'edit', Bash: 'execute', WebFetch: 'web', WebSearch: 'web', Task: 'agent' };
 const CLAUDE_ONLY_RE = /\n?<!-- claude-only -->[\s\S]*?<!-- \/claude-only -->\n?/g;
 const REPO_URL = 'https://github.com/feimacode/open-design-agent-kit';
+/**
+ * Copilot lists an MCP server's tools with the server's name in front
+ * (feima-design-list_feima_design_skills), so a skill's bare tool names cost the
+ * agent a failed call ("Tool does not exist") before it finds the prefixed one.
+ */
+export const COPILOT_TOOL_NOTE =
+  '> **Tool names in GitHub Copilot:** Copilot lists this plugin\'s tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.';
 
 const readJson = async (file) => JSON.parse(await fs.readFile(file, 'utf8'));
 
@@ -66,7 +73,15 @@ function forCopilot(rel, content, isAgent) {
   let text = content.toString('utf8');
   if (text.includes('<!-- claude-only -->')) text = text.replace(CLAUDE_ONLY_RE, '\n').replace(/\n{3,}/g, '\n\n');
   if (isAgent) text = copilotTools(text, rel);
+  else if (/\b[a-z_]+_feima_design_[a-z_]*\b/.test(text)) text = withToolNote(text);
   return Buffer.from(text);
+}
+
+/** The tool-name note, right after the frontmatter. */
+export function withToolNote(text) {
+  const front = /^---\n[\s\S]*?\n---\n/.exec(text);
+  const at = front ? front[0].length : 0;
+  return `${text.slice(0, at)}\n${COPILOT_TOOL_NOTE}\n${text.slice(at)}`;
 }
 
 async function expectedFiles() {

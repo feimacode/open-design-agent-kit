@@ -4,6 +4,8 @@ description: Design a poster or flyer for print or screen, check it, and export 
 argument-hint: what the poster is for, and optionally the size (e.g. "A3 poster for our hackathon, with a QR code to the signup page")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Design a poster with Feima Design, check it, and export files that are ready to print or post.

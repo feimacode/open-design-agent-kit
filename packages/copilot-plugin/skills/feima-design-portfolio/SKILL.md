@@ -4,6 +4,8 @@ description: Build a designer's portfolio from their real work — a work librar
 argument-hint: what you design and the work to include (e.g. "product designer, my checkout redesign and the bank app, screenshots in ./shots")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Build the designer's work library: their projects, the facts about each and their images, entered once for every portfolio output.

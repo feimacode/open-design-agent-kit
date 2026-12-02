@@ -4,6 +4,8 @@ description: Build a dashboard or KPI report from real data (a CSV, spreadsheet 
 argument-hint: what the dashboard is about and where the data is (e.g. "weekly sales KPIs from data/sales.csv for the leadership meeting")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Build a dashboard with Feima Design: the user's data in, charts the kit draws from it, shaped for the person who reads it.

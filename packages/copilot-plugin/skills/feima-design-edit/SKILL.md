@@ -4,6 +4,8 @@ description: Steer one part of an existing design in one direction — bolder, q
 argument-hint: what to change and where (e.g. "make the pricing section bolder", "the table feels cramped")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Steer one part of a design: one verb, one part, nothing else changes.

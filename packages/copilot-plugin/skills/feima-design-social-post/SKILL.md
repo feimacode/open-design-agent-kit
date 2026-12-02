@@ -4,6 +4,8 @@ description: Design a social media post (X, Instagram, LinkedIn, Xiaohongshu, St
 argument-hint: what to post, and optionally where (e.g. "X post announcing our v2 launch")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Design a social media post with Feima Design and export files that are ready to upload.

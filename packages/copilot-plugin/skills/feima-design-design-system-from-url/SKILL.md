@@ -4,6 +4,8 @@ description: Make a design system from a website, a Figma file or a Canva design
 argument-hint: the website address, Figma link or Canva design link, and optionally light/dark/both and whether it's your brand (e.g. "https://example.com, dark, our brand")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Make a Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
