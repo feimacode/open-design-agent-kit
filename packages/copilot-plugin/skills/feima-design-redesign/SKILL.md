@@ -4,6 +4,8 @@ description: Redesign a live website — audit it, take its brand and its real w
 argument-hint: the website address, and optionally up to 3 more pages (e.g. "https://rosas.example, plus /menu and /contact")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Redesign a live website: keep its content and brand, fix what's wrong with it, and show it as a concept.

@@ -4,6 +4,8 @@ description: Start a new design by picking what to make (prototype, app screens,
 argument-hint: what to make, optionally followed by the brief (e.g. "a wireframe of onboarding for a budgeting app")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Start a new design with Feima Design.

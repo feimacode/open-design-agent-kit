@@ -4,6 +4,8 @@ description: Turn a document (a report, spec, spreadsheet, PDF, existing deck, o
 argument-hint: which document(s), and what to make (e.g. "docs/q3-report.docx as a 10-slide board update")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Build a deck (or a one-pager) from existing documents with Feima Design, storyline first, keeping every fact traceable to its source.

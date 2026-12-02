@@ -4,6 +4,8 @@ description: Show which services Feima Design can use directly (Canva, Figma, No
 argument-hint: optionally, a service to set up (e.g. "set up Notion")
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Show the user Feima Design's integrations and whether each one is connected here.

@@ -4,6 +4,8 @@ description: Get a second opinion on a Feima Design artifact from a design criti
 argument-hint: which design to review (e.g. "the landing page"); leave empty for the most recent one
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Get a design critic's second opinion on one Feima Design artifact.

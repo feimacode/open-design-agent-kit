@@ -4,6 +4,8 @@ description: Set up a design that rebuilds itself on a schedule (a weekly report
 argument-hint: what to make and how often (e.g. "a KPI deck from data/kpis.csv every Monday"), or "Run the Feima Design job <path>"
 ---
 
+> **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
+
 <!-- generated:curated-entry -->
 
 Recurring Feima Design jobs: one job file describes what to make each period, and a scheduler runs it.

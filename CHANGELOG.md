@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **GitHub Copilot:** the Copilot plugin's skills now say that Copilot lists the tools with the server name in front (`feima-design-list_feima_design_skills`), so the agent no longer starts with a failed "Tool does not exist" call.
 - **Plugin icon:** the Claude plugins keep their icon at `assets/icon.png` (it was in `.claude-plugin/`), as a full-bleed square because hosts round the corners themselves, and the Copilot plugin now ships it and names it in `plugin.json`. The GitHub Copilot app showed a generic plug icon for Feima Design.
 - **Recurring-jobs skill description:** it no longer contains `<path>`. Claude Desktop warned "SKILL.md description cannot contain XML tags" and claude.ai stored it with the angle brackets removed. The Claude skills check now fails on `<` or `>` in a skill description.
 - **Claude plugin 0.5.0** runs MCP server 0.5.0 (it ran 0.4.0), and the Copilot plugin starts server 0.5.0. The directory's copy, which uses the hosted server, moves to 0.5.0 with it.
