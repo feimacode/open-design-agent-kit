@@ -429,7 +429,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'compare_feima_design_exploration',
       description:
-        "Call after registering an exploration's directions. Refreshes and returns the path of its comparison page (compare.html: every direction side by side, opens in any browser from the file system), lists registered and missing directions, and with contactSheet: true renders a PNG of the comparison with the installed browser. If you can view images, check the contact sheet that the directions really differ before showing the user.",
+        "Call after registering an exploration's directions. Refreshes and returns the path of its comparison page (compare.html: every direction side by side, opens in any browser from the file system), lists registered and missing directions, and with contactSheet: true renders a PNG of the comparison with the installed browser (on the hosted server it comes back as an attached image instead of a path). If you can view images, check the contact sheet that the directions really differ before showing the user.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2160,6 +2160,12 @@ async function remotePublish(project: RemoteProject, args: Record<string, unknow
 }
 
 /** One MCP server: the stdio process's only one, or one per hosted session. */
+/** Turns the hosted project's absolute folder into workspace-relative paths in a result's text. */
+export function hideServerRoot(text: string, root: string): string {
+  const base = root.replace(/[\\/]+$/, '');
+  return text.split(`${base}/`).join('').split(base).join('the project folder');
+}
+
 export function createSession(remote?: RemoteSession): Server {
   const desktopExtension = !remote && isDesktopExtension();
   // Folder rules follow the Claude Desktop extension for hosted sessions and for the ChatGPT desktop plugin started outside the user's folder; the lock below stays the extension's own.
@@ -2378,6 +2384,10 @@ export function createSession(remote?: RemoteSession): Server {
         if (project && name === 'show_feima_design_artifact' && typeof args.entryPath === 'string' && !args.explorationId) {
           const link = await project.viewLink?.(args.entryPath).catch(() => undefined);
           if (link) content.push({ type: 'text', text: `Viewer link (opens in any browser, read-only, kept while the project is): ${link}` });
+        }
+        if (project) {
+          // Hosted: the agent can't open server paths and the user mustn't see them (openspec keep-hosted-extraction-honest).
+          for (const item of content) if (item.type === 'text') item.text = hideServerRoot(item.text, project.root);
         }
         const structured = project && structuredContent && typeof structuredContent === 'object' && 'view' in structuredContent ? { ...structuredContent, project: project.id } : structuredContent;
         return { content, ...(structured ? { structuredContent: structured } : {}) };
