@@ -22,7 +22,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import * as path from 'node:path';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
-import { browserMeasurePath, browserMeasureScript } from '@feimacode/open-design-agent-kit-core';
+import { BROWSER_LIMIT_ENV, browserMeasurePath, browserMeasureScript, browserSlots } from '@feimacode/open-design-agent-kit-core';
 import { createSession, type RemoteProject, type RemoteSession } from '@feimacode/open-design-agent-kit-mcp/src/session';
 import { challengeHeader, protectedResourceMetadata, TokenVerifier } from './auth';
 import type { GatewayConfig } from './config';
@@ -137,6 +137,29 @@ export function calledTools(body: unknown): string[] {
     .filter(Boolean);
 }
 
+/**
+ * Exited processes left to this process to reap (Linux only). When the gateway
+ * runs as PID 1 without an init (deploy/Dockerfile uses tini), every closed
+ * Chromium leaves some here that Node never reaps; once enough pile up, new
+ * browsers fail to start.
+ */
+export async function countZombies(procDir = '/proc', parent = process.pid): Promise<number | undefined> {
+  const entries = await fs.readdir(procDir).catch(() => undefined);
+  if (!entries) return undefined;
+  let zombies = 0;
+  await Promise.all(
+    entries
+      .filter((e) => /^\d+$/.test(e))
+      .map(async (pid) => {
+        const stat = await fs.readFile(path.join(procDir, pid, 'stat'), 'utf8').catch(() => '');
+        // "<pid> (<comm>) <state> <ppid> …": the fields after the last ")".
+        const [state, ppid] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+        if (state === 'Z' && Number(ppid) === parent) zombies += 1;
+      }),
+  );
+  return zombies;
+}
+
 export interface Gateway {
   port: number;
   close(): Promise<void>;
@@ -144,6 +167,9 @@ export interface Gateway {
 }
 
 export async function startGateway(config: GatewayConfig, serverVersion: string, verifier?: TokenVerifier): Promise<Gateway> {
+  // Every browser the tools start (checks, comparisons, exports) shares these slots, so parallel calls queue
+  // instead of starting a browser each on a small server.
+  process.env[BROWSER_LIMIT_ENV] = String(config.browserLimit);
   const store = new ProjectStore(config.dataDir, config.limits);
   await store.init();
   const jobs = new ExportJobs(config.exportConcurrency, config.exportWaitMs);
@@ -284,7 +310,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
           return send(res, 404, 'Not found');
         }
         if (url.pathname === '/healthz') {
-          return sendJson(res, 200, { ok: true, version: serverVersion, sessions: sessions.size, readOnly: config.readOnly, signIn: Boolean(auth), viewer: Boolean(viewer) });
+          return sendJson(res, 200, { ok: true, version: serverVersion, sessions: sessions.size, browsers: browserSlots.busy, zombies: await countZombies(), readOnly: config.readOnly, signIn: Boolean(auth), viewer: Boolean(viewer) });
         }
         if ((req.method === 'GET' || req.method === 'HEAD') && sendIcon(res, url)) return;
         if (url.pathname === '/' && (req.method === 'GET' || req.method === 'HEAD')) {

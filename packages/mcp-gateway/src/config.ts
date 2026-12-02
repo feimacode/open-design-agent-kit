@@ -13,6 +13,7 @@
 //   OPEN_DESIGN_TRUST_PROXY=1         take the client IP from CF-Connecting-IP / X-Forwarded-For (behind Cloudflare and Traefik only)
 //   OPEN_DESIGN_EXPORT_CONCURRENCY    exports running at once (default 2)
 //   OPEN_DESIGN_EXPORT_WAIT_SECONDS   how long a call waits for an export before handing back a job id (default 20)
+//   OPEN_DESIGN_BROWSER_LIMIT         browsers running at once, across checks, comparisons and exports (default 3)
 //   OPEN_DESIGN_REMOTE_*              per-project limits (packages/mcp-server/src/remote.ts)
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -32,6 +33,7 @@ export interface GatewayConfig {
   trustProxy: boolean;
   exportConcurrency: number;
   exportWaitMs: number;
+  browserLimit: number;
   limits: RemoteLimits;
 }
 
@@ -76,6 +78,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig 
     trustProxy: env.OPEN_DESIGN_TRUST_PROXY === '1' || env.OPEN_DESIGN_TRUST_PROXY === 'true',
     exportConcurrency: Math.floor(positive(env.OPEN_DESIGN_EXPORT_CONCURRENCY, 2)),
     exportWaitMs: positive(env.OPEN_DESIGN_EXPORT_WAIT_SECONDS, 20) * 1000,
+    browserLimit: Math.floor(positive(env.OPEN_DESIGN_BROWSER_LIMIT, 3)),
     limits: remoteLimits(env),
   };
 }

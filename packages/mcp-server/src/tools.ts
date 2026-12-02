@@ -33,6 +33,7 @@ import {
   resolveBriefSources,
   chooseDirection as chooseDirectionCore,
   compareExploration as compareExplorationCore,
+  compareExplorationWithSheet as compareExplorationWithSheetCore,
   prepareExploration as prepareExplorationCore,
   refreshExplorationCompare,
   type ChooseDirectionInput,
@@ -1594,8 +1595,11 @@ export async function prepareExploration(ctx: ToolContext, input: PrepareExplora
   return prepareExplorationCore(explorationContext(ctx, await detectExistingApp(ctx.workspaceRoot)), input);
 }
 
-export async function compareExploration(ctx: ToolContext, input: { explorationId: string; contactSheet?: boolean }): Promise<string> {
-  return compareExplorationCore(explorationContext(ctx), input);
+export async function compareExploration(ctx: ToolContext, input: { explorationId: string; contactSheet?: boolean }): Promise<string | ToolOutput> {
+  if (!ctx.hosted) return compareExplorationCore(explorationContext(ctx), input);
+  // Hosted: the contact sheet is on the server, so it comes back as an image, not a path.
+  const out = await compareExplorationWithSheetCore(explorationContext(ctx), { ...input, hosted: true });
+  return { text: out.text, images: out.sheet ? [{ data: out.sheet, mime: 'image/jpeg' }] : [] };
 }
 
 export async function chooseDirection(ctx: ToolContext, input: ChooseDirectionInput): Promise<string> {
