@@ -168,9 +168,10 @@ export async function refreshExplorationCompare(workspaceRoot: string, outputDir
   }
 }
 
-export type ContactSheetResult = { ok: true; path: string; warnings: string[] } | { ok: false; reason: string };
+export type ContactSheetResult = { ok: true; path: string; warnings: string[]; preview?: Buffer } | { ok: false; reason: string };
 
 const CONTACT_SHEET_WIDTH = 1600;
+const CONTACT_SHEET_PREVIEW_MAX_HEIGHT = 4000;
 
 /** Renders `compare.html` full-page to `<exploration>/exports/contact-sheet.png` with the installed browser. Never throws. */
 export async function renderExplorationContactSheet(options: {
@@ -178,6 +179,8 @@ export async function renderExplorationContactSheet(options: {
   outputDir: string;
   explorationId: string;
   browserPath?: string;
+  /** Also return a JPEG of the sheet, for clients that can't open the PNG's path (the hosted gateway). */
+  preview?: boolean;
 }): Promise<ContactSheetResult> {
   const paths = explorationPaths(options.outputDir, options.explorationId);
   const browser = await findBrowser({ explicitPath: options.browserPath });
@@ -197,7 +200,13 @@ export async function renderExplorationContactSheet(options: {
     const abs = path.join(options.workspaceRoot, paths.contactSheet);
     await fs.mkdir(path.dirname(abs), { recursive: true });
     await fs.writeFile(abs, buffer);
-    return { ok: true, path: paths.contactSheet, warnings };
+    // JPEG keeps the attached copy small; a very tall sheet is cut to its top.
+    let preview: Buffer | undefined;
+    if (options.preview) {
+      const height = Math.min(CONTACT_SHEET_PREVIEW_MAX_HEIGHT, await page.evaluate(() => document.documentElement.scrollHeight));
+      preview = Buffer.from(await page.screenshot({ type: 'jpeg', quality: 72, captureBeyondViewport: true, clip: { x: 0, y: 0, width: CONTACT_SHEET_WIDTH, height } }));
+    }
+    return { ok: true, path: paths.contactSheet, warnings, ...(preview ? { preview } : {}) };
   } catch (err) {
     return { ok: false, reason: `Contact sheet failed: ${err instanceof Error ? err.message : String(err)}` };
   } finally {

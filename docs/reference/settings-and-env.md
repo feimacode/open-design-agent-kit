@@ -179,6 +179,14 @@ Hosted gateway. Exports that run at once. Default `2`.
 
 Hosted gateway. How long an export call waits before it hands back a job id for [`get_feima_design_export_status`](tools.md#get_feima_design_export_status). Default `20`, well under Cloudflare's idle limit.
 
+### OPEN_DESIGN_BROWSER_LIMIT
+
+Browsers this process runs at once, across checks, comparisons and exports. Further calls wait for a free one, up to [`OPEN_DESIGN_BROWSER_WAIT_SECONDS`](#open_design_browser_wait_seconds), then get a "server busy" answer. Unset means no limit; the hosted gateway sets `3`.
+
+### OPEN_DESIGN_BROWSER_WAIT_SECONDS
+
+How long a call waits for a free browser under [`OPEN_DESIGN_BROWSER_LIMIT`](#open_design_browser_limit). Default `90`.
+
 ### OPEN_DESIGN_REMOTE_MAX_FILES
 
 Hosted gateway. Files a project may hold before tools that write are refused. Default `500`.

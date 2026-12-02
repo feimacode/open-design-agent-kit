@@ -170,50 +170,68 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
 }
 
 export async function compareExploration(ctx: ExplorationToolContext, input: { explorationId: string; contactSheet?: boolean }): Promise<string> {
-  if (!ctx.workspaceRoot) return NO_WORKSPACE;
+  return (await compareExplorationWithSheet(ctx, input)).text;
+}
+
+/**
+ * compare_feima_design_exploration with the contact sheet's bytes. `hosted`
+ * (the gateway, whose files the agent can't open): `sheet` is a JPEG of the
+ * contact sheet to attach as an image, and the result names no server paths.
+ */
+export async function compareExplorationWithSheet(
+  ctx: ExplorationToolContext,
+  input: { explorationId: string; contactSheet?: boolean; hosted?: boolean },
+): Promise<{ text: string; sheet?: Buffer }> {
+  if (!ctx.workspaceRoot) return { text: NO_WORKSPACE };
   const compare = await refreshExplorationCompare(ctx.workspaceRoot, ctx.outputDir, input.explorationId);
-  if (!compare.ok) return compare.warning;
+  if (!compare.ok) return { text: compare.warning };
 
   let contactSheetPath: string | undefined;
   let contactSheetNote: string | undefined;
+  let sheet: Buffer | undefined;
   if (input.contactSheet) {
     if (compare.registered.length === 0) {
       contactSheetNote = 'Contact sheet skipped: no direction has been registered yet.';
     } else {
-      const sheet = await renderExplorationContactSheet({
+      const rendered = await renderExplorationContactSheet({
         workspaceRoot: ctx.workspaceRoot,
         outputDir: ctx.outputDir,
         explorationId: input.explorationId,
         browserPath: ctx.browserPath,
+        preview: input.hosted,
       });
-      if (sheet.ok) {
-        contactSheetPath = sheet.path;
-        if (sheet.warnings.length > 0) contactSheetNote = sheet.warnings.join('\n');
+      if (rendered.ok) {
+        contactSheetPath = rendered.path;
+        sheet = rendered.preview;
+        if (rendered.warnings.length > 0) contactSheetNote = rendered.warnings.join('\n');
       } else {
-        contactSheetNote = sheet.reason;
+        contactSheetNote = rendered.reason;
       }
     }
   }
 
+  const looks = contactSheetPath
+    ? input.hosted
+      ? sheet
+        ? 'The attached image is the contact sheet: check that the directions are visibly different (layout and hero pattern, not just colour); regenerate any that look like another. '
+        : ''
+      : 'If you can view images, open the contact sheet and check that the directions are visibly different (layout and hero pattern, not just colour); regenerate any that look like another. '
+    : '';
+  const present = input.hosted
+    ? `Then show the directions side by side with show_feima_design_artifact (explorationId "${input.explorationId}"), and ask which direction to take forward, and whether to build it out, merge in parts of another, or save it as a design system. Don't give the user file paths: the files are on the Feima Design server.`
+    : 'Then show the user the comparison page path (it opens in any browser from the file system) and ask which direction to take forward, and whether to build it out, merge in parts of another, or save it as a design system.';
   const payload = {
     explorationId: input.explorationId,
     title: compare.plan.title,
-    comparePath: compare.comparePath,
-    compareFile: path.join(ctx.workspaceRoot, compare.comparePath),
+    ...(input.hosted ? {} : { comparePath: compare.comparePath, compareFile: path.join(ctx.workspaceRoot, compare.comparePath) }),
     registered: compare.registered,
     missing: compare.missing,
     chosen: compare.plan.chosen?.directionId,
-    contactSheetPath,
+    ...(input.hosted ? { contactSheet: sheet ? 'attached' : undefined } : { contactSheetPath }),
     contactSheetNote,
-    next:
-      compare.missing.length > 0
-        ? `Directions still missing: ${compare.missing.join(', ')}. Generate and register them before presenting.`
-        : (contactSheetPath
-            ? 'If you can view images, open the contact sheet and check that the directions are visibly different (layout and hero pattern, not just colour); regenerate any that look like another. '
-            : '') +
-          'Then show the user the comparison page path (it opens in any browser from the file system) and ask which direction to take forward, and whether to build it out, merge in parts of another, or save it as a design system.',
+    next: compare.missing.length > 0 ? `Directions still missing: ${compare.missing.join(', ')}. Generate and register them before presenting.` : looks + present,
   };
-  return JSON.stringify(payload, null, 2);
+  return { text: JSON.stringify(payload, null, 2), ...(sheet ? { sheet } : {}) };
 }
 
 export interface ChooseDirectionInput {

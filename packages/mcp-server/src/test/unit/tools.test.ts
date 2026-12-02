@@ -215,7 +215,7 @@ describe('mcp-server tools', () => {
     const compareHtml = await fs.readFile(path.join(ctx.workspaceRoot, prepared.comparePath), 'utf8');
     assert.strictEqual((compareHtml.match(/<iframe /g) ?? []).length, 2);
 
-    const compared = JSON.parse(await tools.compareExploration(ctx, { explorationId: prepared.explorationId }));
+    const compared = JSON.parse((await tools.compareExploration(ctx, { explorationId: prepared.explorationId })) as string);
     assert.deepStrictEqual(compared.missing, []);
 
     const chosen = JSON.parse(

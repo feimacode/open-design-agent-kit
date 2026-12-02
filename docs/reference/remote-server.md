@@ -21,7 +21,7 @@ Clients connect to `https://<host>/mcp`. Every setting is an environment variabl
 | Route | What it does |
 |---|---|
 | `POST /mcp` | MCP over streamable HTTP. |
-| `/healthz` | `{"ok":true,"version":…,"sessions":…,"readOnly":…,"signIn":…,"viewer":…}`. |
+| `/healthz` | `{"ok":true,"version":…,"sessions":…,"browsers":{"running":…,"waiting":…},"zombies":…,"readOnly":…,"signIn":…,"viewer":…}`. `zombies` counts exited browser processes nobody reaped: it should stay at 0 (the image runs under tini). |
 | `/files/<ref>/<path>?exp=…&sig=…` | A signed download link for an export, valid for [`OPEN_DESIGN_REMOTE_LINK_HOURS`](settings-and-env.md#open_design_remote_link_hours). The ref is not the project handle. |
 | `/.well-known/openai-apps-challenge` | OpenAI's domain verification ([`OPEN_DESIGN_OPENAI_CHALLENGE`](settings-and-env.md#open_design_openai_challenge)). |
 | `/.well-known/oauth-protected-resource` | Sign-in metadata, when [sign-in](#sign-in) is on. |

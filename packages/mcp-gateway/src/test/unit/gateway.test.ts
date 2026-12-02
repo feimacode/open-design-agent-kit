@@ -9,6 +9,7 @@ import * as path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/remote';
+import { findBrowser } from '@feimacode/open-design-agent-kit-core';
 import { TokenVerifier } from '../../auth';
 import { loadConfig } from '../../config';
 import { startGateway, type Gateway } from '../../server';
@@ -161,6 +162,40 @@ describe('hosted gateway over HTTP', function () {
       await client2.close();
     } finally {
       await second.close();
+    }
+  });
+
+  it('names no server paths, and attaches the exploration contact sheet as an image', async function () {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'coffee' } });
+      const prepared = await client.callTool({
+        name: 'prepare_feima_design_exploration',
+        arguments: { project, skillId: 'od:prototype:poster-hero', brief: 'Coffee launch poster', axis: 'custom', customDirections: [{ label: 'Kraft', brief: 'brown' }, { label: 'Bold', brief: 'red' }] },
+      });
+      const plan = JSON.parse(text(prepared)) as { explorationId: string; directions: Array<{ directionId: string; suggestedEntryPath: string }> };
+      for (const [i, d] of plan.directions.entries()) {
+        const wrote = await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: d.suggestedEntryPath, content: `<!doctype html><body style="margin:0;background:${i ? '#e84a3f' : '#c19a6b'}"><h1>${d.directionId}</h1></body>` } });
+        const registered = await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: d.suggestedEntryPath, kind: 'html', title: d.directionId, explorationId: plan.explorationId, directionId: d.directionId } });
+        for (const result of [wrote, registered]) {
+          assert.ok(!result.isError, text(result));
+          assert.doesNotMatch(text(result), new RegExp(dataDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        }
+      }
+      const plain = await client.callTool({ name: 'compare_feima_design_exploration', arguments: { project, explorationId: plan.explorationId } });
+      assert.doesNotMatch(text(plain), /compareFile|from the file system|\/anon\//);
+      assert.match(text(plain), /show_feima_design_artifact/);
+      if (!(await findBrowser()).ok) return this.skip();
+      const compared = await client.callTool({ name: 'compare_feima_design_exploration', arguments: { project, explorationId: plan.explorationId, contactSheet: true } });
+      const images = (compared.content as Array<{ type: string; mimeType?: string; data?: string }>).filter((c) => c.type === 'image');
+      assert.strictEqual(images.length, 1, text(compared));
+      assert.strictEqual(images[0].mimeType, 'image/jpeg');
+      assert.ok(Buffer.from(images[0].data!, 'base64').subarray(0, 2).equals(Buffer.from([0xff, 0xd8])));
+      assert.match(text(compared), /"contactSheet": "attached"/);
+      assert.doesNotMatch(text(compared), /contactSheetPath|\/anon\//);
+    } finally {
+      await client.close();
     }
   });
 
