@@ -41,7 +41,18 @@ export interface CanvasFormat {
   documentPdf?: boolean;
   /** The platform in share-platforms.json whose upload limits apply (openspec add-portfolio-share-and-review). */
   platform?: string;
+  /** Print only: a photo book page (openspec add-photo-book-layout). Made with render_feima_design_photo_book, not by hand. */
+  book?: BookSpec;
 }
+
+/** A photo book format's binding facts: the gutter by the fold and the default page-count rules (a printer's profile can narrow them). */
+export interface BookSpec {
+  /** Keep faces and text this far from the fold on each side, in mm. */
+  gutter: number;
+  pages: { min: number; max: number; step: number };
+}
+
+const BOOK_PAGES = { min: 20, max: 100, step: 2 };
 
 /** 3 mm is the ISO convention; US printers ask for 0.125 in. */
 const ISO_BLEED = 3;
@@ -99,6 +110,15 @@ const LIST: CanvasFormat[] = [
   { id: 'letter', label: 'US Letter (8.5×11 in)', fileLabel: 'letter', medium: 'print', width: 215.9, height: 279.4, unit: 'mm', safeInset: 5, bleed: US_BLEED, minTypePt: 9, skillHint: 'od:prototype:poster-hero' },
   { id: 'tabloid', label: 'Tabloid (11×17 in)', fileLabel: 'tabloid', medium: 'print', width: 279.4, height: 431.8, unit: 'mm', safeInset: 5, bleed: US_BLEED, minTypePt: 10, skillHint: 'od:prototype:poster-hero' },
   { id: 'poster-18x24', label: 'Poster 18×24 in', fileLabel: 'poster-18x24in', medium: 'print', width: 457.2, height: 609.6, unit: 'mm', safeInset: 10, bleed: US_BLEED, minTypePt: 14, skillHint: 'od:prototype:poster-hero' },
+  // Photo books (openspec add-photo-book-layout): one entry per page size; spreads are two of these side by side.
+  { id: 'photobook-square-20', label: 'Photo book, square 20 cm', fileLabel: 'photobook-20cm', medium: 'print', width: 200, height: 200, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 8, inDefaultSheet: false, book: { gutter: 10, pages: BOOK_PAGES } },
+  { id: 'photobook-square-30', label: 'Photo book, square 30 cm', fileLabel: 'photobook-30cm', medium: 'print', width: 300, height: 300, unit: 'mm', safeInset: 10, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, book: { gutter: 12, pages: BOOK_PAGES } },
+  { id: 'photobook-square-8in', label: 'Photo book, square 8×8 in', fileLabel: 'photobook-8in', medium: 'print', width: 203.2, height: 203.2, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 8, inDefaultSheet: false, book: { gutter: 10, pages: BOOK_PAGES } },
+  { id: 'photobook-square-8.5in', label: 'Photo book, square 8.5×8.5 in', fileLabel: 'photobook-8.5in', medium: 'print', width: 215.9, height: 215.9, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 8, inDefaultSheet: false, book: { gutter: 10, pages: BOOK_PAGES } },
+  { id: 'photobook-square-12in', label: 'Photo book, square 12×12 in', fileLabel: 'photobook-12in', medium: 'print', width: 304.8, height: 304.8, unit: 'mm', safeInset: 10, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, book: { gutter: 12, pages: BOOK_PAGES } },
+  { id: 'photobook-landscape-11x8.5', label: 'Photo book, landscape 11×8.5 in', fileLabel: 'photobook-11x8.5in', medium: 'print', width: 279.4, height: 215.9, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 8, inDefaultSheet: false, book: { gutter: 10, pages: BOOK_PAGES } },
+  { id: 'photobook-portrait-a4', label: 'Photo book, portrait A4', fileLabel: 'photobook-a4', medium: 'print', width: 210, height: 297, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 8, inDefaultSheet: false, book: { gutter: 10, pages: BOOK_PAGES } },
+  { id: 'photobook-portrait-8.5x11', label: 'Photo book, portrait 8.5×11 in', fileLabel: 'photobook-8.5x11in', medium: 'print', width: 215.9, height: 279.4, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 8, inDefaultSheet: false, book: { gutter: 10, pages: BOOK_PAGES } },
   { id: 'poster-24x36', label: 'Poster 24×36 in', fileLabel: 'poster-24x36in', medium: 'print', width: 609.6, height: 914.4, unit: 'mm', safeInset: 12, bleed: US_BLEED, minTypePt: 18, skillHint: 'od:prototype:poster-hero' },
 ];
 

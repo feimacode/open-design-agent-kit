@@ -30,6 +30,63 @@ export interface PrintHouse {
   formats: PrintHouseFormat[];
   backs: PrintHouseBacks;
   notes?: string;
+  /** Book printers (openspec add-photo-book-print): page rules, papers with their spine widths, cover wrap and colour needs. */
+  book?: BookPrintSpec;
+}
+
+export interface BookPaper {
+  id: string;
+  label: string;
+  /** Spine width: perPageMm × pages + extraMm, or the first table row whose upToPages covers the page count. */
+  spine: { perPageMm?: number; extraMm?: number; table?: Array<{ upToPages: number; mm: number }> };
+}
+
+export interface BookPrintSpec {
+  pages: { min: number; max: number; step: number };
+  papers: BookPaper[];
+  /** Spine text only on spines at least this wide, mm. */
+  spineTextMinMm: number;
+  /** Extra image around the cover's outer edges beyond the bleed (hardcover wrap), mm. */
+  coverWrapMm: number;
+  /** What colour and PDF standard the printer takes, in its own words. */
+  colour: string;
+  /** True when the printer asks for something the kit doesn't make (CMYK or PDF/X): export warns. */
+  colourWarning?: boolean;
+  /** The printer's own safety margin inside the trim, when stricter than the format's, mm. */
+  safeMm?: number;
+  /** The printer's own inside margin by the fold, when wider than the format's gutter, mm. */
+  gutterMm?: number;
+  /** Notes on spine text and wrap, in the printer's words. */
+  spineNote?: string;
+}
+
+/** A book printer's spine width for a page count, or why there is none. */
+export function spineWidthFor(spec: BookPrintSpec, paperId: string | undefined, pages: number): { ok: true; mm: number; paper: BookPaper } | { ok: false; error: string } {
+  const paper = paperId ? spec.papers.find((p) => p.id === paperId) : spec.papers[0];
+  if (!paper) return { ok: false, error: `no paper "${paperId}"; this printer's papers: ${spec.papers.map((p) => p.id).join(', ')}` };
+  if (paper.spine.table?.length) {
+    const row = [...paper.spine.table].sort((a, b) => a.upToPages - b.upToPages).find((r) => pages <= r.upToPages);
+    if (!row) return { ok: false, error: `${pages} pages is more than ${paper.label}'s spine table covers` };
+    return { ok: true, mm: row.mm, paper };
+  }
+  if (paper.spine.perPageMm !== undefined) return { ok: true, mm: Math.round((pages * paper.spine.perPageMm + (paper.spine.extraMm ?? 0)) * 100) / 100, paper };
+  return { ok: false, error: `${paper.label} has no spine rule` };
+}
+
+function bookSpecProblems(raw: unknown): string[] {
+  const b = raw as Partial<BookPrintSpec> | null;
+  if (!b || typeof b !== 'object') return ['book must be an object'];
+  const out: string[] = [];
+  const pg = b.pages;
+  if (!pg || ![pg.min, pg.max, pg.step].every((n) => Number.isInteger(n) && n > 0) || pg.min > pg.max) out.push('book.pages needs whole min, max and step');
+  if (!Array.isArray(b.papers) || b.papers.length === 0) out.push('book.papers needs at least one paper');
+  for (const p of Array.isArray(b.papers) ? b.papers : []) {
+    if (!p || typeof p.id !== 'string' || typeof p.label !== 'string') out.push('a paper needs an id and label');
+    else if (!(typeof p.spine?.perPageMm === 'number' || (Array.isArray(p.spine?.table) && p.spine.table.length))) out.push(`paper ${p.id}: spine needs perPageMm or a table`);
+  }
+  if (typeof b.spineTextMinMm !== 'number' || typeof b.coverWrapMm !== 'number') out.push('book needs spineTextMinMm and coverWrapMm (mm)');
+  if (typeof b.colour !== 'string' || !b.colour) out.push('book needs a colour note');
+  return out;
 }
 
 const TYPES = new Set<string>(['png', 'jpeg', 'pdf']);
@@ -79,9 +136,12 @@ export function parsePrintHouses(raw: unknown): { printHouses: PrintHouse[]; pro
     if (!BACKS.has(String(p.backs))) mine.push('backs must be per-card, shared or none');
     const formats = Array.isArray(p.formats) ? p.formats : [];
     if (formats.length === 0) mine.push('needs at least one format');
+    if (p.book !== undefined) mine.push(...bookSpecProblems(p.book));
     for (const f of formats) {
       const format = getFormat(f?.format);
       if (!format) mine.push(`format "${f?.format}" isn't in the format catalog`);
+      else if (p.book !== undefined && (!format.book || f.type !== 'pdf')) mine.push(`${f.format}: a book printer's formats must be photo book formats with type pdf`);
+      else if (p.book === undefined && format.book) mine.push(`${f.format}: a photo book format needs a book printer profile (with book)`);
       else if (!TYPES.has(String(f.type))) mine.push(`${f.format}: type must be png, jpeg or pdf`);
       else {
         const sizeProblem = printHouseSizeProblem(format, f);
@@ -90,7 +150,7 @@ export function parsePrintHouses(raw: unknown): { printHouses: PrintHouse[]; pro
     }
     ids.add(p.id);
     if (mine.length > 0) problems.push(...mine.map((m) => `${p.id}: ${m}`));
-    else out.push({ id: p.id, label: p.label!, url: p.url!, source: p.source!, checkedAt: p.checkedAt!, formats: formats as PrintHouseFormat[], backs: p.backs as PrintHouseBacks, ...(typeof p.notes === 'string' ? { notes: p.notes } : {}) });
+    else out.push({ id: p.id, label: p.label!, url: p.url!, source: p.source!, checkedAt: p.checkedAt!, formats: formats as PrintHouseFormat[], backs: p.backs as PrintHouseBacks, ...(typeof p.notes === 'string' ? { notes: p.notes } : {}), ...(p.book ? { book: p.book } : {}) });
   }
   return { printHouses: out, problems };
 }
@@ -126,6 +186,12 @@ export function formatPrintHouses(printHouses: PrintHouse[]): string {
   const lines = ['Print-house profiles (pass the id as printHouse to export_feima_design_artifact):'];
   for (const h of printHouses) {
     const formats = h.formats.map((f) => `${f.format} (${f.width && f.height ? `${f.width}×${f.height} px ` : ''}${f.type.toUpperCase()}${f.dpi ? `, ${f.dpi} dpi` : ''})`).join('; ');
+    if (h.book) {
+      lines.push(
+        `- ${h.id}: ${h.label}, photo books. ${formats}. Pages ${h.book.pages.min}–${h.book.pages.max} in steps of ${h.book.pages.step}. Papers: ${h.book.papers.map((p) => p.id).join(', ')}. Colour: ${h.book.colour}. From ${h.source}, checked ${h.checkedAt}.${h.notes ? ` ${h.notes}` : ''} Put its id in the album plan as printHouse.`,
+      );
+      continue;
+    }
     lines.push(`- ${h.id}: ${h.label}. ${formats}. Backs: ${BACKS_TEXT[h.backs]}. From ${h.source}, checked ${h.checkedAt}.${h.notes ? ` ${h.notes}` : ''}`);
   }
   lines.push(
