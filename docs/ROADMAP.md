@@ -122,6 +122,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Code:** promote a design to app code, a component set on MUI or shadcn ([add-component-library-port](../openspec/changes/add-component-library-port/), [#37] → [#38]), and Expo with NativeWind ([add-expo-nativewind-target](../openspec/changes/add-expo-nativewind-target/), [#93] → [#97]).
 - **Design tools:** push to and pull frames from Figma, publish to Canva, including a private upload from the server ([canva-upload-from-server](../openspec/changes/canva-upload-from-server/)).
 - **Inputs:** a deck from a document (archived change, October 2026), a design from your app ([#88]), a site's content for a redesign ([#100]), and `PRODUCT.md` / `DESIGN.md` interop with Impeccable ([add-impeccable-interop](../openspec/changes/add-impeccable-interop/), [#73] → [#74]).
+- **Claude Design canvases in:** a canvas's artboards, read by the agent's Artifact tool, imported as kit designs (holes filled, flows kept clickable, uploads saved, suggested moments, re-import by hash), so checks, moments, showcases and exports work on them ([add-claude-design-import](../openspec/changes/add-claude-design-import/)).
 
 ### In progress
 
@@ -129,11 +130,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Sound and captions in video export:** mix `<audio>` tracks and a music bed into MP4 and WebM using upstream open-design's markup, normalise loudness, burn in captions with a `.vtt` sidecar, and check that the audio is really there ([add-video-sound-and-captions](../openspec/changes/add-video-sound-and-captions/), implemented, 10 of 11 tasks, awaiting merge; vendoring upstream's audio examples is deferred).
 - Canva private upload: confirm the file appears in Canva Uploads from Desktop Chat (task 3.1 of [canva-upload-from-server](../openspec/changes/canva-upload-from-server/)).
 - Component set: end-to-end runs on a fresh MUI app and a shadcn app (tasks 4.2 and 4.3 of [add-component-library-port](../openspec/changes/add-component-library-port/)).
+- Claude Design import: the probe on a real canvas (format, uploads, Share › Export), then a live import and showcase from Claude Desktop (tasks 1.1 and 4.1 of [add-claude-design-import](../openspec/changes/add-claude-design-import/)).
 
 ### Next
 
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
-- **Claude Design canvases in:** import a canvas's artboards as kit designs (holes filled, flows kept clickable, uploads saved), so checks, moments, showcases and exports work on them ([add-claude-design-import](../openspec/changes/add-claude-design-import/), proposed; starts with a probe on a real canvas). Source: design showcase study, 2 December 2026.
 
 ### Later
 
@@ -157,6 +158,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Claude artifacts:** publish as a Claude artifact ([add-claude-artifact-provider](../openspec/changes/add-claude-artifact-provider/)), keep a private artifact as a live preview ([add-artifact-preview](../openspec/changes/add-artifact-preview/)), and sync the design's files into it so another session can carry on ([add-artifact-sync](../openspec/changes/add-artifact-sync/)). 3D pages embed their assets so they fit ([embed-3d-assets-for-artifacts](../openspec/changes/embed-3d-assets-for-artifacts/)).
 - **Share and publish:** read-only share links and publish providers (archived change, October 2026), a hosted viewer for gateway projects ([add-hosted-design-viewer](../openspec/changes/add-hosted-design-viewer/), [#81] → [#82]).
 - **Repeat work:** recurring design jobs ([add-recurring-design-jobs](../openspec/changes/add-recurring-design-jobs/)), and a history of recent designs so new ones don't repeat them ([add-variety-memory](../openspec/changes/add-variety-memory/), [#43]).
+- **Design showcase:** one live, clickable page for 1 to 6 designs with playable moments and presets for team review, demo and client pitch; a landscape PDF, clips and a cover note; the channel picked by host (hosted viewer, Claude artifact, or files first with temporary or own hosting) ([add-design-showcase](../openspec/changes/add-design-showcase/), [guide](guides/showcase-your-designs.md)).
 
 ### In progress
 
@@ -165,12 +167,12 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - 3D embedded assets: offline render, size, and an artifact publish of the courtyard example ([embed-3d-assets-for-artifacts](../openspec/changes/embed-3d-assets-for-artifacts/)).
 - Recurring jobs: runs in a Claude Code cloud scheduled task and a Desktop local task ([add-recurring-design-jobs](../openspec/changes/add-recurring-design-jobs/) 5.x).
 - **Refreshable dashboards:** a recurring job that swaps in new data and keeps the design unchanged, stops on a renamed column, and reports what changed ([add-refreshable-dashboards](../openspec/changes/add-refreshable-dashboards/), implemented, 8 of 9 tasks, awaiting merge; left: a live run in a cloud scheduled task).
+- Design showcase: evals per preset and live checks in each runtime (tasks 5.1 and 5.2 of [add-design-showcase](../openspec/changes/add-design-showcase/)).
 
 ### Next
 
 - **Review on the artifact:** pull comments people leave on a shared Claude artifact into the design's comments, and store direction picks in the artifact's database ([add-artifact-comment-review](../openspec/changes/add-artifact-comment-review/), proposed, 0 of 12 tasks).
 - **Approval pinned to a revision:** a review status that says "changed since approved" once the design moves on (team collaboration research, item 2).
-- **Design showcase:** one live, clickable page for any set of designs, with playable moments and presets for team review, demo and client pitch; a PDF and clips everywhere, and the best link each runtime has (hosted viewer, Claude artifact, or temporary or own hosting), with nothing new kept long term on our servers ([add-design-showcase](../openspec/changes/add-design-showcase/), proposed). Source: design showcase study, 2 December 2026.
 
 ### Later
 
@@ -194,6 +196,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Better first drafts:** a few quick questions before a build ([add-brief-questions](../openspec/changes/add-brief-questions/), [#43]), states and microcopy craft docs ([add-states-and-microcopy-craft](../openspec/changes/add-states-and-microcopy-craft/), [#40]), plain-language replies ([plain-language-replies](../openspec/changes/plain-language-replies/)).
 - **Steering edits:** seven verbs (bolder, quieter, denser, roomier, distill, polish, harden) on one part of a design, with a guard that proves only that part changed ([add-steering-edits](../openspec/changes/add-steering-edits/), [#128] → [#129]).
 - **Measured output:** `npm run evals` with a committed baseline ([add-output-quality-evals](../openspec/changes/add-output-quality-evals/), [#41]).
+- **Interaction moments:** the 2 or 3 things worth trying on a design, played by every check and recorded as clips with key frames ([add-interaction-moments](../openspec/changes/add-interaction-moments/), [guide](guides/interaction-moments.md)).
 
 ### In progress
 
@@ -201,11 +204,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Calibrate the site audit's taste checks on hand-made and AI-default sites ([calibrate-site-audit-taste-checks](../openspec/changes/calibrate-site-audit-taste-checks/)). Until the first calibration run, live taste findings are notes only. Needs network access.
 - Trials with real agent runs: critic on five briefs, variety over five briefs.
 - **A baseline arm in evals, without an agent CLI:** `--agent api` runs the briefs through the runner's own loop on any OpenAI-compatible endpoint set by `EVALS_BASE_URL` and `EVALS_MODEL` (ClinePass for now), with the kit and without it (`--arm both`), and reports each run as a pass or fail case; a manual Evals workflow runs it in GitHub Actions. Built; the first comparison run needs those variables and the `EVALS_API_KEY` secret (Astryx study, item 7).
+- Interaction moments: evals on app-screen and landing page briefs (task 4.3 of [add-interaction-moments](../openspec/changes/add-interaction-moments/)).
 
 ### Next
 
 - **More "AI look" rules and a check command for CI:** port about 13 rules (gradient text, nested cards, hero eyebrow chip and others) and add `check --json --github` with a failing exit code (Impeccable study, item 2).
-- **Interaction moments:** name the 2 or 3 things worth trying on a design (tap, type, open, move between screens), check they still work after every edit, and record them as short clips ([add-interaction-moments](../openspec/changes/add-interaction-moments/), proposed). Source: design showcase study, 2 December 2026.
 
 ### Later
 
@@ -227,16 +230,17 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Web agencies:** audit a live site, redesign it with its real content, and show before and after ([add-site-audit](../openspec/changes/add-site-audit/), [add-redesign-from-url](../openspec/changes/add-redesign-from-url/), [add-before-after](../openspec/changes/add-before-after/), [#98] → [#99] to [#101]).
 - **Small sellers:** shop packs and card sets from a spreadsheet, and a Shopify hand-off ([add-shop-and-card-set-recipes](../openspec/changes/add-shop-and-card-set-recipes/), [add-shop-handoff](../openspec/changes/add-shop-handoff/), [#33] → [#34]).
 - **Earlier:** campaigns, decks from documents, code diagrams, engineering documents, 3D objects and scenes (archived changes, October 2026).
+- **Redesign concepts for a pitch:** 2 or 3 concepts of one site (keep, refresh, bold) with its real content and facts, a base screen each, and checks for a bold concept that only recolours and audit errors left open; presented with the showcase's `client-pitch` preset ([add-redesign-concepts](../openspec/changes/add-redesign-concepts/)).
 
 ### In progress
 
 - Shopify: connect the connector to a development store and confirm what it can do (tasks 1.1, 1.2, 4.2 of [add-shop-handoff](../openspec/changes/add-shop-handoff/)).
 - End-to-end recipe runs for shop packs and card sets; publishing a whole flow to a real host.
 - **Dashboards and data reports:** charts drawn by the kit from a CSV, Excel or JSON file, so every number matches the data ([add-data-bound-charts](../openspec/changes/add-data-bound-charts/), implemented, 10 of 10 tasks, awaiting merge); a dashboard recipe that asks who reads it and where it goes, with chart checks ([add-dashboard-recipe](../openspec/changes/add-dashboard-recipe/), implemented, 6 of 8 tasks, awaiting merge; left: the calibration run and the with/without-kit eval run). Source: dashboard features assessment, 25 November 2026. Live, connected dashboards stay out of scope.
+- Redesign concepts: the `redesign-trattoria` eval with three concepts (task 3.3 of [add-redesign-concepts](../openspec/changes/add-redesign-concepts/)).
 
 ### Next
 
-- **Redesign concepts for a pitch:** 2 to 3 concepts from one site (keep, refresh, bold) with its real content and audit fixes ([add-redesign-concepts](../openspec/changes/add-redesign-concepts/), proposed), shown to the owner with the showcase's `client-pitch` preset ([add-design-showcase](../openspec/changes/add-design-showcase/)) (web agency research, items 1 and 2).
 
 ### Later
 

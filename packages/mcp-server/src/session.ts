@@ -128,6 +128,8 @@ const PORTFOLIO_INPUT_SCHEMA = {
   },
 };
 
+const MOMENTS_INPUT_SCHEMA = {"type": "array", "maxItems": 8, "description": "Interaction moments: the 2 or 3 things worth trying on this design (tap Book, open the menu on a phone, move to the next screen), as steps. Stored as metadata.moments; leave it out to keep the stored ones, [] clears them. check_feima_design_artifact plays each one (moment-target-missing, moment-no-effect, moment-console-error, moment-expect-failed); export_feima_design_artifact with a gif, mp4 or webm format and moments \"all\" records them as clips; the showcase page plays them.", "items": {"type": "object", "properties": {"id": {"type": "string", "description": "Lowercase id; default from the title."}, "title": {"type": "string", "description": "What the viewer tries, e.g. \"Book a table\"."}, "viewport": {"type": "string", "enum": ["desktop", "phone"], "description": "Default desktop (1440\u00d7900); phone is 390\u00d7844."}, "steps": {"type": "array", "maxItems": 12, "items": {"type": "object", "properties": {"action": {"type": "string", "enum": ["click", "hover", "type", "scroll", "wait", "resize", "navigate"]}, "target": {"type": "string", "description": "A data-od-id value, a CSS selector, or \"text=<label>\" for the control with that visible text or aria-label."}, "value": {"type": ["string", "number"], "description": "type: the text; scroll: pixels (no target); wait: ms (at most 3000); resize: \"desktop\", \"phone\" or \"<w>x<h>\"; navigate: a linked page's relative path."}}, "required": ["action"]}}, "expect": {"type": "object", "properties": {"visible": {"type": "string"}, "text": {"type": "string"}, "url": {"type": "string"}}, "description": "What must hold at the end: a target visible, text on the page, or text in the page's address."}, "fromTask": {"type": "string", "description": "A flow screen only: a task name from the flow plan; the steps are the clicks along its shortest path (give no steps)."}}, "required": ["title"]}};
+
 const CRITIQUE_INPUT_SCHEMA = {
   type: 'object',
   description:
@@ -387,7 +389,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'prepare_feima_design_exploration',
       description:
-        "Use INSTEAD of prepare_feima_design_brief when the user explicitly asks for options, directions, alternatives or several versions of a design. Assigns 2–4 deliberately different directions (visual styles when no design system is active, layout/narrative structures when one is, or labels you pass for a named axis), writes the exploration's plan, and returns sharedInstructions plus one short instructions block, entry path and directionId per direction. Directions are quick sketches; only the one the user picks is built out. Writes no design files: write each direction yourself (follow sharedInstructions + that direction's instructions), register it with explorationId and directionId, then call compare_feima_design_exploration. STYLE TILES: with skillId od:design-system:style-tile the directions are compact color + type tiles (default 4, visual axis even with an active design system; axis \"custom\" with an active system evolves it). Choosing one with next \"save-design-system\" copies the tile's tokens verbatim.",
+        "Use INSTEAD of prepare_feima_design_brief when the user explicitly asks for options, directions, alternatives or several versions of a design. Assigns 2–4 deliberately different directions (visual styles when no design system is active, layout/narrative structures when one is, labels you pass for a named axis, or for a redesign the keep/refresh/bold pitch range), writes the exploration's plan, and returns sharedInstructions plus one short instructions block, entry path and directionId per direction. Directions are quick sketches; only the one the user picks is built out. Writes no design files: write each direction yourself (follow sharedInstructions + that direction's instructions), register it with explorationId and directionId, then call compare_feima_design_exploration. STYLE TILES: with skillId od:design-system:style-tile the directions are compact color + type tiles (default 4, visual axis even with an active design system; axis \"custom\" with an active system evolves it). Choosing one with next \"save-design-system\" copies the tile's tokens verbatim.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -396,9 +398,9 @@ const TOOL_DEFS: ToolDef[] = [
           count: { type: 'integer', minimum: 2, maximum: 6, description: 'How many directions: 2–4, default 3; for the style-tile skill 2–6, default 4.' },
           axis: {
             type: 'string',
-            enum: ['visual', 'structure', 'custom'],
+            enum: ['visual', 'structure', 'custom', 'pitch'],
             description:
-              "What the directions differ in. Omit for the default: 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections.",
+              "What the directions differ in. Omit for the default: 'pitch' with redesign, else 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections. 'pitch' (keep, refresh, bold) needs redesign.",
           },
           directionIds: {
             type: 'array',
@@ -418,6 +420,16 @@ const TOOL_DEFS: ToolDef[] = [
           designSystemId: {
             type: 'string',
             description: 'Optional design system id. If omitted, the active one is used. If given, it also becomes the active one.',
+          },
+          redesign: {
+            type: 'object',
+            description:
+              "Concepts for a redesign of a live website: { site, owned }, as on prepare_feima_design_brief. Refused without the content inventory (extract_feima_design_design_system with content: true first). Every direction's instructions carry the site's own content and facts, the copy-edit rule, the audit problems to fix and, unless owned, the concept ribbon. With no directions named, the directions are the pitch range: keep (the brand as it is, restructured), refresh (logo and main colour kept) and bold (only the logo and content stay); count 2 gives keep and bold. Each concept gets the extraction's home page screenshot as its base screen, so compare_feima_design_before_after works on it, and compare_feima_design_exploration reports concepts-too-similar and concept-audit-open.",
+            properties: {
+              site: { type: 'string', description: 'The site being redesigned, as given to extraction.' },
+              owned: { type: 'boolean', description: 'True only when the user says the site is theirs or the work is commissioned: no concept ribbon.' },
+            },
+            required: ['site'],
           },
         },
         required: ['skillId', 'brief'],
@@ -527,6 +539,7 @@ const TOOL_DEFS: ToolDef[] = [
           },
           critique: CRITIQUE_INPUT_SCHEMA,
           portfolio: { ...PORTFOLIO_INPUT_SCHEMA, description: "The same portfolio object passed to prepare_feima_design_brief. Stored as the manifest's metadata.portfolio, which turns on the portfolio checks (first screen, case-study length and summary, alt text, page weight, live links, internal pictures, deck timing)." },
+          moments: MOMENTS_INPUT_SCHEMA,
         },
         required: ['entryPath', 'kind', 'title'],
       },
@@ -554,6 +567,7 @@ const TOOL_DEFS: ToolDef[] = [
           brief?: unknown;
           critique?: unknown;
           portfolio?: unknown;
+          moments?: unknown;
         },
       ),
   },
@@ -884,6 +898,50 @@ const TOOL_DEFS: ToolDef[] = [
       },
     },
     handler: (ctx, args) => tools.compareBeforeAfter(ctx, args as { entryPath?: string; collectionId?: string; summary?: unknown }),
+  },
+  {
+    tool: {
+      name: 'showcase_feima_design',
+      description:
+        "Builds one page that presents 1 to 6 designs to people who look at them: each design live in a frame with a desktop/phone switch, its interaction moments as numbered hotspots and play buttons that run the same steps the check replays, with a visible pointer. The designs are copied into showcase/<name>/designs/, so the page shows them as they were at build time and prints the build time and each design's version. Presets: team-review (default; each design's latest check and what changed since the last showcase of the same name), demo (full screen and a guided play through every moment; no check details or file names), client-pitch (the site's top audit findings and the ones each concept fixes when an audit and a before/after exist, an agency header, concept labels and one closing question; no badge unless asked). Registers the page as its own design: export it with format \"pdf\" (landscape, stills and key frames), \"email\" (a cover note as text; the kit never sends email) or \"gif\"/\"mp4\" with moments \"all\" (clips of every design); publish_feima_design_artifact picks the channel for the host. Build again after a design changes.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPaths: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'The designs to show, 1 to 6, in order. Give this, explorationId or collectionId.' },
+          explorationId: { type: 'string', description: "An exploration's directions (at most 6)." },
+          collectionId: { type: 'string', description: "A flow's or redesign's screens (at most 6; each frame can still follow links to the others)." },
+          preset: { type: 'string', enum: ['team-review', 'demo', 'client-pitch'], description: 'Who it is for. Default team-review.' },
+          title: { type: 'string', description: 'The page title, e.g. "Rosa\'s Cafe: three directions". Default: from the designs.' },
+          name: { type: 'string', description: 'Folder name under showcase/ (from the title when omitted). The same name rebuilds the same showcase and keeps its link.' },
+          notes: { type: 'object', additionalProperties: { type: 'string' }, description: 'A short note per design, keyed by entry path, shown under its title.' },
+          agency: {
+            type: 'object',
+            properties: { name: { type: 'string' }, logo: { type: 'string', description: 'Workspace path of a logo image.' }, contact: { type: 'string', description: 'e.g. an email address or phone number.' } },
+            description: 'client-pitch: the header with the sender\'s name, logo and contact.',
+          },
+          question: { type: 'string', description: 'One closing question for the viewer. client-pitch default: "Which of these should we take further?"' },
+          badge: { type: 'boolean', description: 'Show the "Made with Feima Design" badge. Default: the host setting for team-review and demo, off for client-pitch.' },
+        },
+      },
+    },
+    handler: (ctx, args) => tools.showcaseDesigns(ctx, args as Parameters<typeof tools.showcaseDesigns>[1]),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_canvas',
+      description:
+        "Imports a Claude Design canvas (a claude.ai Design artifact) as kit designs, so checks, moments, showcases and exports work on them. First read the canvas with your own Artifact tool and save its files in one workspace folder: project/canvas.json, each artboard's .dc.html it lists (and any component a <dc-import> names), and each /_blob/<id> upload as a file named by its id (read with the asset id). Only the user's own canvases (or ones they can edit) come back as files. Each artboard becomes a plain HTML design under imports/<canvas>/: {{holes}} filled from its data-props defaults and its renderVals() (not run on the hosted server), <sc-if>, <sc-for> and <dc-import> expanded, uploads saved beside it, prototype links between artboards kept as relative links, sized from canvas.json (expand \"fill\" is a fluid page). Several artboards share one collection, so the flow stays clickable. Registered with metadata.source { kind: \"claude-design\", url, board }. Importing the same canvas again updates the same designs and says which artboards changed. The reply suggests moments along the prototype links and reports import-partial (what couldn't be converted), import-upload-missing and import-format-unknown. Never changes the canvas.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          folder: { type: 'string', description: 'Workspace folder holding canvas.json (or project/canvas.json), the artboard files and the saved uploads.' },
+          url: { type: 'string', description: "The canvas's claude.ai link." },
+          name: { type: 'string', description: 'Folder name under imports/. Default: from the canvas title.' },
+        },
+        required: ['folder', 'url'],
+      },
+    },
+    handler: (ctx, args) => tools.importCanvas(ctx, args as { folder?: string; url?: string; name?: string }),
   },
   {
     tool: {
@@ -1390,6 +1448,16 @@ const TOOL_DEFS: ToolDef[] = [
             description:
               "mp4/webm/gif only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
           },
+          moment: {
+            type: 'string',
+            description:
+              "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
+          },
+          moments: {
+            type: 'string',
+            enum: ['all'],
+            description: 'mp4/webm/gif only: "all" records every moment of the design, one clip and key frame each. GIFs are kept under 8 MB unless maxBytes says otherwise.',
+          },
           transparent: {
             type: 'boolean',
             description:
@@ -1426,6 +1494,8 @@ const TOOL_DEFS: ToolDef[] = [
           audioVolume?: number;
           captions?: string;
           burnCaptions?: boolean;
+          moment?: string;
+          moments?: 'all';
           quality?: number;
           width?: number;
           height?: number;
@@ -2156,7 +2226,10 @@ async function remotePublish(project: RemoteProject, args: Record<string, unknow
   if (!entryPath) return textResult('Pass entryPath: the registered design to publish.', true);
   const link = project.viewLink ? await project.viewLink(entryPath) : undefined;
   if (!link) return textResult("This Feima Design server can't make share links. Export the design (for example format \"standalone\") and give the user the download link instead.", true);
-  return textResult(`Published a read-only copy of ${entryPath}: ${link}\nGive the user this link. It shows the design as it is now (later edits need a new publish), and it stops working when the project is deleted.`);
+  const showcase = /(^|\/)showcase\/[^/]+\/index\.html$/.test(entryPath)
+    ? '\nThis is a showcase: the link serves the page and its copied designs together, so every design is live and its moments play. For an attachment, export it with format "pdf" (and clips with format "gif", moments "all"); those come as download links that expire after 24 hours.'
+    : '';
+  return textResult(`Published a read-only copy of ${entryPath}: ${link}\nGive the user this link. It shows the design as it is now (later edits need a new publish), and it stops working when the project is deleted.${showcase}`);
 }
 
 /** One MCP server: the stdio process's only one, or one per hosted session. */

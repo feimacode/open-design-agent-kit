@@ -227,6 +227,35 @@ describe('hosted gateway over HTTP', function () {
     }
   });
 
+  it('serves a showcase and its copied designs under one viewer link', async () => {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'cafe' } });
+      for (const name of ['a', 'b']) {
+        await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: `${name}/index.html`, content: `<!doctype html><html><body><h1>Direction ${name}</h1></body></html>` } });
+        const reg = await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: `${name}/index.html`, kind: 'html', title: `Direction ${name}` } });
+        assert.ok(!reg.isError, text(reg));
+      }
+      const built = await client.callTool({ name: 'showcase_feima_design', arguments: { project, entryPaths: ['a/index.html', 'b/index.html'], name: 'two', preset: 'demo' } });
+      assert.ok(!built.isError, text(built));
+      const page = /Showcase written: (\S+index\.html)/.exec(text(built))![1];
+      const published = await client.callTool({ name: 'publish_feima_design_artifact', arguments: { project, entryPath: page } });
+      assert.ok(!published.isError, text(published));
+      assert.match(text(published), /This is a showcase/);
+      const link = /http:\/\/localhost\/v\/(odv_[0-9a-f]{32})\//.exec(text(published))!;
+      const shown = await hostRequest(`${base}/v/${link[1]}/`, 'localhost');
+      assert.match(shown.body, /data-design="1"/);
+      for (const name of ['a', 'b']) {
+        const frame = await hostRequest(`${base}/v/${link[1]}/designs/${name}/index.html`, 'localhost');
+        assert.strictEqual(frame.status, 200);
+        assert.match(frame.body, new RegExp(`Direction ${name}`));
+      }
+    } finally {
+      await client.close();
+    }
+  });
+
   it('makes viewer links on the user-content host only, with no-index headers', async () => {
     const client = await connect();
     try {

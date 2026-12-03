@@ -7,8 +7,36 @@ import { DESIGN_DIRECTIONS, findDesignDirection, renderDirectionSpec, type Desig
 import { DECK_STRUCTURES, PAGE_STRUCTURES, renderStructuralDirectionSpec, type StructuralDirection } from './structuralDirections';
 import { TILE_DEFAULT_DIRECTIONS, TILE_MAX_DIRECTIONS } from './styleTiles';
 
-export type ExplorationAxis = 'visual' | 'structure' | 'custom';
-export const EXPLORATION_AXES: readonly ExplorationAxis[] = ['visual', 'structure', 'custom'];
+export type ExplorationAxis = 'visual' | 'structure' | 'custom' | 'pitch';
+export const EXPLORATION_AXES: readonly ExplorationAxis[] = ['visual', 'structure', 'custom', 'pitch'];
+
+/**
+ * The pitch range for a redesign (openspec add-redesign-concepts): three concepts
+ * of one site that differ in how far they move from it, each with its own scope.
+ */
+export const PITCH_DIRECTIONS: ReadonlyArray<{ id: string; label: string; summary: string; scope: string }> = [
+  {
+    id: 'keep',
+    label: 'Keep the brand',
+    summary: "The site's own look, fixed and restructured",
+    scope:
+      "Keep the brand as it is: the logo, the brand colours and the fonts measured from the site (the brief's design system when one is active). Change the structure: lead with what a visitor comes for, fix every audit problem, and tidy spacing and hierarchy. The owner should recognise their site at a glance and see it working better.",
+  },
+  {
+    id: 'refresh',
+    label: 'Refresh it',
+    summary: 'Same logo and main colour, a modern type, spacing and layout',
+    scope:
+      "Keep the logo and the main brand colour. Replace the rest: a current type pairing, a new spacing scale and surface treatment, a different hero and section rhythm. Fix every audit problem. It should read as the same business, a few years on.",
+  },
+  {
+    id: 'bold',
+    label: 'Bold new direction',
+    summary: 'Only the logo and the content stay; a new look and layout',
+    scope:
+      "Only the logo and the site's own content stay. Choose a clearly different visual direction (palette, type, imagery treatment) and a different layout pattern: another hero type, another navigation, another order of sections. Fix every audit problem. Changing colours on the Keep concept's layout is not a bold concept: the comparison reports concepts-too-similar.",
+  },
+];
 
 export const MIN_DIRECTIONS = 2;
 export const MAX_DIRECTIONS = 4;
@@ -53,6 +81,8 @@ export interface ResolveExplorationInput {
   skillMode: SkillMode;
   /** Style tiles (openspec add-style-tiles): 2–6 directions, 4 by default. */
   tileMode?: boolean;
+  /** A redesign of a live site: the default axis is the pitch range (keep, refresh, bold). */
+  redesign?: boolean;
 }
 
 export type ResolveExplorationResult =
@@ -81,6 +111,10 @@ function fromStructure(d: StructuralDirection): PlannedDirection {
   return { id: d.id, label: d.label, axis: 'structure', summary: d.summary, spec: renderStructuralDirectionSpec(d) };
 }
 
+function fromPitch(d: (typeof PITCH_DIRECTIONS)[number]): PlannedDirection {
+  return { id: d.id, label: d.label, axis: 'pitch', summary: d.summary, spec: `### ${d.label}  \`(id: ${d.id})\`\n\n${d.scope}\n` };
+}
+
 function countError(n: number, max = MAX_DIRECTIONS): string | undefined {
   if (!Number.isInteger(n) || n < MIN_DIRECTIONS || n > max) {
     return `An exploration needs ${MIN_DIRECTIONS}–${max} directions (got ${n}).`;
@@ -99,7 +133,30 @@ export function resolveExplorationDirections(input: ResolveExplorationInput): Re
 
   const axis: ExplorationAxis =
     (input.axis as ExplorationAxis | undefined) ??
-    (input.customDirections?.length ? 'custom' : input.directionIds?.length || input.tileMode ? 'visual' : input.hasActiveDesignSystem ? 'structure' : 'visual');
+    (input.customDirections?.length
+      ? 'custom'
+      : input.redesign && !input.directionIds?.length
+        ? 'pitch'
+        : input.directionIds?.length || input.tileMode
+          ? 'visual'
+          : input.hasActiveDesignSystem
+            ? 'structure'
+            : 'visual');
+  if (axis === 'pitch') {
+    if (!input.redesign) return { ok: false, error: 'axis "pitch" (keep, refresh, bold) is for a redesign: pass redesign { site, owned }.' };
+    const ids = input.directionIds?.length ? input.directionIds.map((id) => id.trim().toLowerCase()) : input.count === 2 ? ['keep', 'bold'] : ['keep', 'refresh', 'bold'];
+    const valid = PITCH_DIRECTIONS.map((d) => d.id);
+    const unknown = ids.filter((id) => !valid.includes(id));
+    if (unknown.length) return { ok: false, error: `Unknown pitch direction id(s): ${unknown.join(', ')}. Valid ids: ${valid.join(', ')}.` };
+    if (new Set(ids).size !== ids.length) return { ok: false, error: 'directionIds must not repeat.' };
+    if (input.count !== undefined && (input.count < MIN_DIRECTIONS || input.count > PITCH_DIRECTIONS.length)) {
+      return { ok: false, error: `A redesign pitch has ${MIN_DIRECTIONS} or ${PITCH_DIRECTIONS.length} concepts (keep and bold, or keep, refresh and bold); got ${input.count}. For other concepts pass customDirections.` };
+    }
+    if (input.count !== undefined && input.directionIds?.length && input.count !== ids.length) return { ok: false, error: `count (${input.count}) doesn't match the ${ids.length} directionIds given.` };
+    if (ids.length < MIN_DIRECTIONS) return { ok: false, error: `An exploration needs ${MIN_DIRECTIONS}–${PITCH_DIRECTIONS.length} pitch directions (got ${ids.length}).` };
+    const order = PITCH_DIRECTIONS.filter((d) => ids.includes(d.id));
+    return { ok: true, axis, directions: order.map(fromPitch), designSystemSetAside: false };
+  }
   if (input.tileMode && axis === 'structure') {
     return { ok: false, error: 'Style tiles vary color and type, not layout: use axis "visual", or "custom" to evolve the active design system.' };
   }

@@ -26,6 +26,8 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`audit_feima_design_site`](#audit_feima_design_site) | `#od-audit-site` | yes | Check a live website for design and accessibility problems, with a plain-language report |
 | [`inspect_feima_design_reference_video`](#inspect_feima_design_reference_video) | `#od-reference-video` | yes | Measure a reference video the user attached: cuts, frames, contact sheet and sound |
 | [`compare_feima_design_before_after`](#compare_feima_design_before_after) | `#od-before-after` | yes | Put a redesign beside the site as it is, with the audit's problems re-checked |
+| [`showcase_feima_design`](#showcase_feima_design) | `#od-showcase` | yes | One live page for up to six designs, with playable moments, for a review, demo or pitch |
+| [`import_feima_design_canvas`](#import_feima_design_canvas) | — | yes | Import a Claude Design canvas's artboards as designs |
 | [`get_feima_design_library`](#get_feima_design_library) | `#od-library` | yes | Read the designer's work library: projects, privacy and what each still lacks |
 | [`save_feima_design_project`](#save_feima_design_project) | `#od-save-project` | yes | Save the designer's details, the portfolio style, project order and one project's facts |
 | [`import_feima_design_work`](#import_feima_design_work) | `#od-import-work` | yes | Bring screenshots, Figma frames, live pages and designs into a portfolio project |
@@ -391,6 +393,7 @@ Call after the entry file (and any supporting files) is written. Validates the a
 | `brief` | `{ text?, answers?, assumptions? }` | no | What was asked and assumed: the request in one line (`text`, ≤ 500 characters) and the same `answers` and `assumptions` passed to `prepare_feima_design_brief`. Stored as `metadata.brief`; a new one replaces the old, and registering without it keeps the old one. |
 | `critique` | object | no | The design critic's latest opinion from the [`feima-design-critique` skill](../guides/generate-a-design.md#second-opinion): `{ verdict, findings, checkRunId?, at? }`, with `verdict` `ship`, `polish` or `rework` and at most 5 `findings` of `{ area, where?, problem?, fix }`. Stored as [`metadata.critique`](artifact-manifest.md#metadatacritique), replacing the last one; `checkRunId` defaults to the latest saved check run and `at` to now. An unknown verdict or area, a finding without `fix`, more than 5 findings or a record over 4 KB fails the registration and leaves the manifest as it was. |
 | `portfolio` | object | no | The same `portfolio` passed to `prepare_feima_design_brief`. Stored as `metadata.portfolio`, which turns on the [portfolio checks](#check_feima_design_artifact). |
+| `moments` | `{ id?, title, viewport?, steps?, expect?, fromTask? }[]` (≤ 8) | no | The [interaction moments](../guides/interaction-moments.md): the 2 or 3 things worth trying on the design. Each is a list of at most 12 `steps` of `{ action, target?, value? }` with `action` `click`, `hover`, `type`, `scroll`, `wait` (≤ 3000 ms), `resize` (`desktop`, `phone` or `<w>x<h>`) or `navigate` (a linked page's relative path), at `viewport` `desktop` (default, 1440×900) or `phone` (390×844). A `target` is a `data-od-id`, a CSS selector or `text=<label>`. `expect` may name what must be `visible`, `text` on the page or text the `url` contains at the end. A screen of a planned flow can use `fromTask` (a flow task's name) instead of `steps`: the clicks along its shortest path. Stored as `metadata.moments`; omitted keeps the stored moments, `[]` clears them. The [check](#check_feima_design_artifact) plays every moment, and the [export](#export_feima_design_artifact) records them as clips. |
 
 **Result:** the written manifest. See [Artifact manifest](artifact-manifest.md). Registering also adds or updates the design's line in `.open-design/history.json` (see [Why designs vary](../guides/generate-a-design.md#why-designs-vary)). With `explorationId`, the result also reports the comparison page's path and which directions are still missing. If the exploration has no plan, the artifact is still registered and the result carries a warning. While the [public gallery](../../gallery/README.md#linking-it-from-the-kit) is live, a design made with a bundled design system (the one passed as `designSystemId`, or the active one) also gets `designSystem: { id, name, galleryUrl }`, the system's gallery page, which the skill names when the design is ready.
 
@@ -557,16 +560,18 @@ Use it instead of `prepare_feima_design_brief` when the user asks for options to
 | `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_feima_design_skills`. |
 | `brief` | string | yes | The request, in the user's words. |
 | `count` | integer 2–6 | no | Number of directions: 2–4, default 3; with the `style-tile` skill 2–6, default 4 (the visual library has five, so six tiles need `customDirections`). |
-| `axis` | `visual` · `structure` · `custom` | no | What the directions differ in. Default: `structure` when a design system is active, otherwise `visual`. `visual` with an active design system sets it aside for this exploration. |
+| `axis` | `visual` · `structure` · `custom` · `pitch` | no | What the directions differ in. Default: `pitch` with `redesign`, else `structure` when a design system is active, otherwise `visual`. `visual` with an active design system sets it aside for this exploration. `pitch` needs `redesign`. |
 | `directionIds` | string[] | no | Specific directions, in order, from the axis's library (see below). Sets the count. |
 | `customDirections` | `{ label, brief }[]` | no | 2–4 directions for a user-named axis. Implies `axis: "custom"`. |
 | `designSystemId` | string | no | A design system id. When omitted, the active one is used. When given, it also becomes the active one. |
+| `redesign` | `{ site, owned? }` | no | [Concepts for a redesign](../guides/redesign-a-website.md#pitch-two-or-three-concepts) of a live site, as on [`prepare_feima_design_brief`](#prepare_feima_design_brief). Refused when the site has no content inventory (run [extraction](#extract_feima_design_design_system) with `content: true` first). Every direction's instructions start with the brief's redesign section: the site's content and its facts (phones, addresses, hours, prices) to keep word for word, the copy-edit rule, the audit's problems to fix and, unless `owned`, the concept band. Each concept gets the extraction's home page screenshot as its base screen, so [`compare_feima_design_before_after`](#compare_feima_design_before_after) works on it. |
 
 Direction libraries:
 
 - **Visual** (from upstream Open Design): `modern-minimal`, `human-approachable`, `tech-utility`, `editorial-monocle`, `brutalist-experimental`. The default takes the first `count` in this order.
 - **Structure, pages:** `classic-hero-grid`, `story-led-scroll`, `product-ui-first`, `dense-utility`.
 - **Structure, decks:** `problem-solution`, `narrative-journey`, `data-led`, `demo-first`.
+- **Pitch** (with `redesign`): `keep` (the brand as it is, restructured and fixed), `refresh` (logo and main colour kept, a modern type, spacing and layout) and `bold` (only the logo and the content stay). The default is all three; `count: 2` gives `keep` and `bold`.
 
 **Result:** `{ explorationId, title, axis, designSystemId?, designSystemName?, designSystemSetAside?, comparePath, howToUse, sharedInstructions, directions: [{ directionId, label, suggestedEntryPath, suggestedKind, instructions }] }`. For each direction, follow `sharedInstructions` and then that direction's `instructions`, write the file at `suggestedEntryPath` (`<output>/<explorationId>/<directionId>.html`), and register it with `explorationId` and `directionId`. Directions are sketches: one screen, or a cover plus two slides for a deck.
 
@@ -580,6 +585,8 @@ Refreshes the exploration's comparison page and reports its state. Optionally re
 |---|---|---|---|
 | `explorationId` | string | yes | From `prepare_feima_design_exploration`. |
 | `contactSheet` | boolean | no | Also render the comparison page to `<output>/<explorationId>/exports/contact-sheet.png`. Default false. |
+
+For a redesign exploration the result also has `redesign` and `findings`: `concepts-too-similar` (warning) when the Bold concept has the Keep concept's layout, at least 90% of the same elements in the same order, so it only changed colours; `concept-audit-open` (error) for each audit error a concept's [before/after page](#compare_feima_design_before_after) still shows as open. `conceptNotes` names concepts not yet re-checked against the audit, or says the site has no audit.
 
 **Result:** `{ explorationId, title, comparePath, compareFile, registered, missing, chosen?, contactSheetPath?, contactSheetNote?, next }`. When no browser is found, `contactSheetNote` explains why and the rest of the result is unchanged.
 
@@ -745,6 +752,44 @@ When the site was [audited](#audit_feima_design_site), each problem the audit fo
 The base screen is traced to its old page through the origin recorded beside it in `.open-design/.bases/` (base screens stored before this was recorded can't be paired, and the page says so). A base screen older than 30 days gets a note.
 
 **Result:** `status` (`ok`, `no-base` with how to store one, `no-browser` or `invalid-args`), `page`, per page the findings with `status`, `before` and `after`, the copy edit count and notes, `summary`, `rejectedSummary` and `next`. The page is one self-contained HTML file, registered as its own design (`metadata.beforeAfter`), so [`export_feima_design_artifact`](#export_feima_design_artifact) makes a PDF with one page per screen and [`publish_feima_design_artifact`](#publish_feima_design_artifact) publishes it. A flow's [site export](../guides/share-and-publish.md) includes `before-after.html` and links to it from the map. A redesign with the concept band carries it on this page too.
+
+### showcase_feima_design
+
+Builds a [showcase](../guides/showcase-your-designs.md): one page that presents 1 to 6 designs to people who look at them, each live in a frame with a desktop/phone switch, and its [interaction moments](../guides/interaction-moments.md) as numbered hotspots and play buttons. **It changes nothing in the designs.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPaths` | string[] (1–6) | one of | The designs to show, in order. Seven or more are refused with a message to pick six. |
+| `explorationId` | string | one of | An [exploration](../guides/explore-directions.md)'s directions. |
+| `collectionId` | string | one of | A flow's or a redesign's screens. Each frame can still follow links to the others. |
+| `preset` | `team-review` · `demo` · `client-pitch` | no | Default `team-review`: each design's latest check (errors, warnings and the top three findings), its version and, when a showcase of the same `name` was built before, whether it is new, changed or unchanged since. `demo`: a full-screen button per design and "Play all moments"; no check details or file names. `client-pitch`: the site's top [audit](#audit_feima_design_site) findings and, under each concept, the ones its [before/after page](#compare_feima_design_before_after) shows fixed (when both exist), the `agency` header, "Concept N" labels and the closing `question`; no badge unless `badge` is true. |
+| `title` | string | no | The page title. Default: from the designs. |
+| `name` | string | no | The folder: `<outputDir>/showcase/<name>/`. Default: from the title. Building with the same name again replaces the copy and keeps a published link's address. |
+| `notes` | `{ [entryPath]: string }` | no | A short note per design, shown under its title. |
+| `agency` | `{ name?, logo?, contact? }` | no | `client-pitch`: the header. `logo` is a workspace image path, copied into `media/`. |
+| `question` | string | no | One closing question. `client-pitch` default: "Which of these should we take further?" |
+| `badge` | boolean | no | The "Made with Feima Design" badge. Default: the host's badge setting for `team-review` and `demo`, off for `client-pitch`. |
+
+The tool copies each design's folder into `showcase/<name>/designs/<slug>/` the way the [hosted viewer](../guides/share-and-publish.md) does (no `exports/`, hidden files, manifests or files over 50 MB), fills in shared fragments, and copies files a page references outside its folder into `_shared/`. Designs sharing a folder (an exploration's directions, a flow's screens) share one copy. Moment clips already recorded are copied into `media/` and linked beside each play button. The page carries `noindex`, prints its build time and each design's version (a hash of its page), and plays moments only when it is served (a preview, a hosted link or the viewer); opened as a file, the play buttons say so and link the clip.
+
+**Result:** the page path, per design its moments, change and fixed findings, the audit's top findings for `client-pitch`, and notes: designs without moments (offer to add them), a pitch with no audit (on the hosted server, where sites can't be audited, the concepts are shown without "before" findings), a folder over 100 MB. The page is registered as its own design (`metadata.showcase`, `supportingFiles` `designs` and `media`), so:
+
+- [`export_feima_design_artifact`](#export_feima_design_artifact) with `format: "pdf"` writes `exports/<name>.pdf`: A4 landscape, a cover, one section per design with desktop and phone stills and each moment's key frame and clip name, and the closing question. `format: "email"` writes `exports/<name>-cover-note.txt` (subject, two or three lines, the live link if the showcase was published or a note that the PDF is attached, and the question); the kit never sends email. `format: "gif"`/`"mp4"` with `moments: "all"` records the clips of every design.
+- [`publish_feima_design_artifact`](#publish_feima_design_artifact) picks the channel by host when no `provider` is given: on the hosted server, the viewer link (the page and its copied designs under one link); on Claude Code and Claude Desktop, a private Claude artifact with every design inlined when it fits the 16 MB limit (otherwise it refuses and offers the PDF, clips or a hosted link); elsewhere (VS Code, ChatGPT desktop), the PDF and clips first, with a temporary or own-hosted link offered. A showcase of concepts keeps the warning against posting it publicly.
+
+### import_feima_design_canvas
+
+Imports a [Claude Design canvas](../guides/showcase-your-designs.md#designs-from-claude-design) as kit designs, so checks, [moments](../guides/interaction-moments.md), showcases and exports work on them. MCP only (it needs the agent's Artifact tool to read the canvas). **It never changes the canvas.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `folder` | string | yes | The workspace folder where the agent saved the canvas: `canvas.json` (or `project/canvas.json`), each artboard's `.dc.html`, any component a `<dc-import>` names, and each `/_blob/<id>` upload as a file named by its id. |
+| `url` | string | yes | The canvas's claude.ai link, recorded as each design's source. |
+| `name` | string | no | The folder under `<outputDir>/imports/`. Default: from the canvas title. |
+
+Each artboard becomes `imports/<canvas>/<artboard>.html`: `{{holes}}` filled from its `data-props` defaults and its `renderVals()` (run without network or host access, at most 1 s; **not run on the hosted server**, where the defaults are used), `<sc-if>`, `<sc-for>` and `<dc-import>` expanded, uploads copied to `uploads/`, and prototype links between artboards rewritten to relative links (`data-od-goto`), so a flow stays clickable. A fixed artboard keeps its width from `canvas.json`; `expand: "fill"` is a fluid page. Several artboards are one collection, in the canvas's order. Each is registered with `metadata.source` `{ kind: "claude-design", url, board, hash, importedAt }`, keeping any moments added since.
+
+**Result:** per artboard its design, `new`, `changed` or `unchanged` (by a hash of its file, on a re-import) and its findings; designs whose artboard is gone (kept); suggested moments along the prototype links, ready to pass to `register_feima_design_artifact`; and findings: `import-partial` (an unknown canvas element, a component not in the folder, a hole with no value, a `renderVals()` that failed: the artboard is still imported), `import-upload-missing` (shown as a labelled placeholder; read it and import again) and `import-format-unknown` (the canvas format's release hasn't been checked with the importer).
 
 ### get_feima_design_library
 
@@ -1175,6 +1220,8 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `shell` | boolean | no | Device screens (`data-od-device` on `<body>`): PNG and JPEG exports show the screen in the kit's device frame by default; `false` exports the bare screen at the device's screen size. Not for PDF or other formats. |
 | `transparent` | boolean | no | `png` only: capture without the page background, so whatever the design doesn't paint is transparent (cut-outs such as a [3D product shot](../guides/3d-objects.md)). The page, and a 3D scene's renderer, must have a transparent background; a warning says when every pixel came out opaque. Not re-encoded to fit `maxBytes`. |
 | `campaignSheet` | boolean | no | Fluid designs only: also write `exports/campaign-sheet.png`: the design at every shape in `presets`, plus the first screen of every other piece registered in the same collection (landing page, email…), each marked when it has errors. Next to it, `exports/campaign-sheet.json` lists each tile in order (label, shape preset or member entry path, exported file, image, error findings) and `exports/campaign-sheet-tiles/` holds each tile's image. See [Run a campaign](../guides/campaigns.md). |
+| `moment` | string | no | `mp4`/`webm`/`gif` only: record one [interaction moment](../guides/interaction-moments.md) by id as a clip. |
+| `moments` | `all` | no | `mp4`/`webm`/`gif` only: record every moment as its own clip, `exports/moments/<name>-<id>.<ext>`, with a PNG key frame beside it. A moment that fails its replay is skipped and reported. Can't be combined with `moment`, `fps`, `duration`, `audio`, `captions`, sizes or `preset`. On a [showcase](#showcase_feima_design), records the moments of every design in it. |
 
 **Card backs:** a design with a `[data-od-card][data-od-side="back"]` element exports its faces as `<name>-front` and `<name>-back` (numbered when there are several fronts, and per row with `data`). A back with no bound fields is written once for the whole export, unless the printer wants one back per card. A print PDF puts the back on the page after its front, for double-sided printing.
 

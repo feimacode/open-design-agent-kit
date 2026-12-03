@@ -27,6 +27,8 @@ Task-by-task, for every host ([how the guides are laid out](guides/README.md)):
 
 - [Generate a design](guides/generate-a-design.md): skills, briefs, collections of screens
 - [Explore design directions](guides/explore-directions.md): 2–4 different sketches side by side, then build out the one you pick
+- [Show your designs](guides/showcase-your-designs.md): one page with up to six designs live, for a team review, a demo or a client pitch
+- [Interaction moments](guides/interaction-moments.md): the 2 or 3 things to try on a design, checked, recorded as clips and played in a showcase
 - [Turn a document into a deck](guides/deck-from-a-document.md): reports, spreadsheets, PDFs or repo files to slides, storyline first, numbers checked
 - [Diagrams of your code](guides/diagrams.md): architecture and dependency diagrams drawn from the repo, laid out automatically
 - [3D objects and product shots](guides/3d-objects.md): a lit three.js scene, exported as a still, a transparent cut-out or a turntable video

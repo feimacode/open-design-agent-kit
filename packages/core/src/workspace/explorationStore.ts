@@ -39,6 +39,8 @@ export interface ExplorationPlan {
   createdAt: string;
   directions: ExplorationPlanDirection[];
   chosen?: { directionId: string; next: ChooseNext; notes?: string; chosenAt: string };
+  /** A redesign exploration (openspec add-redesign-concepts): the site its concepts redesign. */
+  redesign?: { site: string; owned: boolean };
 }
 
 export interface ExplorationArtifact {

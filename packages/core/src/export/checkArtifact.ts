@@ -11,6 +11,7 @@ import type { Browser, Page } from 'puppeteer-core';
 import { readArtifact } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { openArtifactPage, type ArtifactPageSession } from './artifactPage';
+import { checkMoments } from './momentReplay';
 import { VIRTUAL_CLOCK_SCRIPT } from './motion/virtualClock';
 import { COLLECT_CAPTIONS_SCRIPT, captionSafeArea, cuesFromPage, installCaptionOverlay, type RawCaptionCue } from './motion/captions';
 import { filmSoundFindings } from './motion/filmChecks';
@@ -278,6 +279,16 @@ function brokenAssetFindings(warnings: string[]): Finding[] {
 
 export async function checkArtifact(options: CheckArtifactOptions): Promise<CheckArtifactResult> {
   const result = await runCheck(options);
+  if (result.ok && result.mode !== 'deck') {
+    // Interaction moments (openspec add-interaction-moments): each one replayed, in its own browser session.
+    try {
+      const moments = await checkMoments({ workspaceRoot: options.workspaceRoot, outputDir: options.outputDir, entryPath: options.entryPath, browserPath: options.browserPath });
+      result.findings.push(...moments.findings);
+      result.warnings.push(...moments.warnings);
+    } catch (err) {
+      result.warnings.push(`The moments weren't played: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
   if (result.ok) {
     try {
       if (options.editId) await guardEdit(options, result);

@@ -50,6 +50,10 @@ import {
   prepareEdit as prepareSteeringEdit,
   formatPrepareEditResult,
   formatBeforeAfterResult,
+  buildShowcase,
+  formatShowcaseResult,
+  importClaudeDesignCanvas,
+  formatCanvasImportResult,
   formatAuditSiteResult,
   formatExtractSiteResult,
   resolveLike,
@@ -199,6 +203,9 @@ import {
   validateMeasuredSource,
   MAX_MEASURED_SOURCES,
   type BrandKind,
+  validateMoments,
+  withMomentsMetadata,
+  momentsRegisterNote,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
@@ -534,6 +541,7 @@ export async function registerArtifact(
     brief?: unknown;
     critique?: unknown;
     portfolio?: unknown;
+    moments?: unknown;
   },
 ): Promise<string> {
   if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the work library folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
@@ -542,6 +550,8 @@ export async function registerArtifact(
   if (!flow.ok) return flow.error;
   const brief = validateRegisteredBrief(input.brief);
   if (!brief.ok) return brief.error;
+  const moments = input.moments === undefined ? undefined : validateMoments(input.moments, { tasks: flow.record?.plan.tasks });
+  if (moments && !moments.ok) return `Failed to register artifact: ${moments.error}`;
   const portfolioRecord = input.portfolio === undefined ? undefined : validatePortfolioInput(input.portfolio, portfolioKindForSkill(input.sourceSkillId ?? (input.kind === 'deck' ? 'deck' : undefined)));
   if (portfolioRecord && !portfolioRecord.ok) return `Failed to register artifact: ${portfolioRecord.error}`;
   const renderer = KIND_TO_RENDERER[input.kind];
@@ -565,9 +575,14 @@ export async function registerArtifact(
     const sourceRegistration = sourcePaths.length
       ? await prepareSourceRegistration({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, sourcePaths })
       : undefined;
-    const metadata = withPortfolioMetadata(
-      withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(ctx.workspaceRoot, input.entryPath, input.format), brief.brief), flow.record),
-      portfolioRecord?.ok ? portfolioRecord.value : undefined,
+    const previousManifest = (await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null))?.manifest;
+    const metadata = withMomentsMetadata(
+      withPortfolioMetadata(
+        withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(ctx.workspaceRoot, input.entryPath, input.format), brief.brief), flow.record),
+        portfolioRecord?.ok ? portfolioRecord.value : undefined,
+      ),
+      moments?.ok ? moments.moments : undefined,
+      previousManifest,
     );
     const manifest = await writeArtifactManifest({
       workspaceRoot: ctx.workspaceRoot,
@@ -618,7 +633,8 @@ export async function registerArtifact(
     const critiqueNote = critique?.ok ? `\n\nRecorded the critique (${critiqueSummary(critique.record)}) as metadata.critique.` : '';
 
     const flowNote = flow.note ? `\n\n${flow.note}` : '';
-    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}`;
+    const momentsNote = momentsRegisterNote(manifest);
+    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${momentsNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}`;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return `Failed to register artifact: ${message}`;
@@ -1263,6 +1279,40 @@ export async function compareBeforeAfter(ctx: ToolContext, input: { entryPath?: 
   return { text: formatBeforeAfterResult(result), images: [] };
 }
 
+/** showcase_feima_design: copies 1 to 6 designs into one page with live frames and playable moments (openspec add-design-showcase). */
+export async function showcaseDesigns(
+  ctx: ToolContext,
+  input: { entryPaths?: string[]; explorationId?: string; collectionId?: string; preset?: string; name?: string; title?: string; notes?: Record<string, string>; agency?: { name?: string; logo?: string; contact?: string }; question?: string; badge?: boolean },
+): Promise<ToolOutput> {
+  const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const notes = input.notes && typeof input.notes === 'object' && !Array.isArray(input.notes) ? Object.fromEntries(Object.entries(input.notes).filter(([, v]) => typeof v === 'string')) : undefined;
+  const result = await buildShowcase({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    entryPaths: Array.isArray(input.entryPaths) ? input.entryPaths.filter((e): e is string => typeof e === 'string') : undefined,
+    explorationId: str(input.explorationId),
+    collectionId: str(input.collectionId),
+    preset: str(input.preset),
+    name: str(input.name),
+    title: str(input.title),
+    notes,
+    agency: input.agency && typeof input.agency === 'object' ? { name: str(input.agency.name), logo: str(input.agency.logo), contact: str(input.agency.contact) } : undefined,
+    question: str(input.question),
+    badge: typeof input.badge === 'boolean' ? input.badge : undefined,
+  });
+  const hostedNote = ctx.hosted && result.ok ? '\n\nOn this server: publish_feima_design_artifact on the showcase gives a read-only viewer link with every design live; the PDF and clips come as download links.' : '';
+  return { text: `${formatShowcaseResult(result)}${hostedNote}`, images: [] };
+}
+
+/** import_feima_design_canvas: a Claude Design canvas's artboards, read by the agent's Artifact tool, as kit designs (openspec add-claude-design-import). */
+export async function importCanvas(ctx: ToolContext, input: { folder?: string; url?: string; name?: string }): Promise<string> {
+  if (typeof input.folder !== 'string' || !input.folder.trim()) return 'Pass folder: the workspace folder where you saved the canvas files (canvas.json, each artboard\'s .dc.html and the uploads).';
+  if (typeof input.url !== 'string' || !input.url.trim()) return "Pass url: the canvas's claude.ai link.";
+  // The hosted server never runs code from a canvas (node's vm is not a security boundary).
+  const result = await importClaudeDesignCanvas({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, folder: input.folder.trim(), url: input.url.trim(), name: typeof input.name === 'string' ? input.name : undefined, runLogic: !ctx.hosted });
+  return formatCanvasImportResult(result);
+}
+
 /** Hosts the eval runner serves fixture sites from; honoured only when OPEN_DESIGN_EVALS=1. */
 function evalAllowedHosts(): string[] | undefined {
   if (process.env.OPEN_DESIGN_EVALS !== '1') return undefined;
@@ -1409,6 +1459,8 @@ export async function exportArtifact(
     audioVolume?: number;
     captions?: string;
     burnCaptions?: boolean;
+    moment?: string;
+    moments?: 'all';
   },
 ): Promise<string> {
   // Browser path: OPEN_DESIGN_BROWSER_PATH is read by core's discovery itself;
@@ -1526,7 +1578,7 @@ export async function publishArtifact(
   },
 ): Promise<ToolOutput> {
   // A managed workspace's files are on this machine, out of reach of the agent's Artifact tool: hand it the page itself.
-  const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true });
+  const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true, claudeHost: isClaudeClient(ctx.clientName) });
   return { text: result.text, ...(result.page !== undefined ? { texts: [result.page] } : {}) };
 }
 

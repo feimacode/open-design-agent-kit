@@ -613,9 +613,10 @@
               "enum": [
                 "visual",
                 "structure",
-                "custom"
+                "custom",
+                "pitch"
               ],
-              "description": "What the directions differ in. Omit for the default: 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections."
+              "description": "What the directions differ in. Omit for the default: 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections. 'pitch' (keep, refresh, bold) is the default with redesign."
             },
             "directionIds": {
               "type": "array",
@@ -647,6 +648,23 @@
             "designSystemId": {
               "type": "string",
               "description": "Optional design system id. If omitted, the active one is used. If given, it also becomes the active one."
+            },
+            "redesign": {
+              "type": "object",
+              "description": "Concepts for a redesign of a live website: { site, owned }. Refused without the content inventory (#od-extract-design-system with content: true first). Every direction's instructions carry the site's own content and facts, the copy-edit rule, the audit problems to fix and, unless owned, the concept ribbon. With no directions named, the directions are keep, refresh and bold (count 2: keep and bold). Each concept gets the extraction's home page screenshot as its base screen, and the comparison reports concepts-too-similar and concept-audit-open.",
+              "properties": {
+                "site": {
+                  "type": "string",
+                  "description": "The site being redesigned, as given to extraction."
+                },
+                "owned": {
+                  "type": "boolean",
+                  "description": "True only when the user says the site is theirs or the work is commissioned: no concept ribbon."
+                }
+              },
+              "required": [
+                "site"
+              ]
             }
           },
           "required": [
@@ -1104,6 +1122,89 @@
                   "type": "string",
                   "description": "A tailored version from save_feima_design_portfolio_target: its projects and order when projects is left out, privacy ceiling, cover note and limits."
                 }
+              }
+            },
+            "moments": {
+              "type": "array",
+              "maxItems": 8,
+              "description": "Interaction moments: the 2 or 3 things worth trying on this design (tap Book, open the menu on a phone, move to the next screen), as steps. Stored as metadata.moments; leave it out to keep the stored ones, [] clears them. check_feima_design_artifact plays each one (moment-target-missing, moment-no-effect, moment-console-error, moment-expect-failed); export_feima_design_artifact with a gif, mp4 or webm format and moments \"all\" records them as clips; the showcase page plays them.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "description": "Lowercase id; default from the title."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "What the viewer tries, e.g. \"Book a table\"."
+                  },
+                  "viewport": {
+                    "type": "string",
+                    "enum": [
+                      "desktop",
+                      "phone"
+                    ],
+                    "description": "Default desktop (1440×900); phone is 390×844."
+                  },
+                  "steps": {
+                    "type": "array",
+                    "maxItems": 12,
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "action": {
+                          "type": "string",
+                          "enum": [
+                            "click",
+                            "hover",
+                            "type",
+                            "scroll",
+                            "wait",
+                            "resize",
+                            "navigate"
+                          ]
+                        },
+                        "target": {
+                          "type": "string",
+                          "description": "A data-od-id value, a CSS selector, or \"text=<label>\" for the control with that visible text or aria-label."
+                        },
+                        "value": {
+                          "type": [
+                            "string",
+                            "number"
+                          ],
+                          "description": "type: the text; scroll: pixels (no target); wait: ms (at most 3000); resize: \"desktop\", \"phone\" or \"<w>x<h>\"; navigate: a linked page's relative path."
+                        }
+                      },
+                      "required": [
+                        "action"
+                      ]
+                    }
+                  },
+                  "expect": {
+                    "type": "object",
+                    "properties": {
+                      "visible": {
+                        "type": "string"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "url": {
+                        "type": "string"
+                      }
+                    },
+                    "description": "What must hold at the end: a target visible, text on the page, or text in the page's address."
+                  },
+                  "fromTask": {
+                    "type": "string",
+                    "description": "A flow screen only: a task name from the flow plan; the steps are the clicks along its shortest path (give no steps)."
+                  }
+                },
+                "required": [
+                  "title"
+                ]
               }
             }
           },
@@ -1619,6 +1720,84 @@
                 ]
               },
               "description": "Optional: up to 3 summary lines, each citing fixed findings."
+            }
+          }
+        }
+      },
+      {
+        "name": "showcase_feima_design",
+        "displayName": "Build a Design Showcase",
+        "modelDescription": "Builds one page that presents 1 to 6 designs to people who look at them: each design live in a frame with a desktop/phone switch, its interaction moments as numbered hotspots and play buttons that run the same steps the check replays. The designs are copied into showcase/<name>/designs/, so the page shows them as they were at build time and prints the build time and each design's version. Presets: team-review (default; latest check and what changed since the last showcase of the same name), demo (full screen and guided play; no check details or file names), client-pitch (audit findings and the ones each concept fixes when an audit and before/after exist, an agency header, concept labels and one closing question; no badge unless asked). Registered as its own design: export it as \"pdf\" (landscape, stills and key frames), \"email\" (a cover note as text) or \"gif\"/\"mp4\" with moments \"all\"; #od-publish picks the channel. In VS Code the default delivery is the PDF and clips, with a temporary or own-hosted link offered.",
+        "userDescription": "Show several designs on one page, live and clickable, for a review, demo or pitch",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-showcase",
+        "icon": "$(preview)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 6,
+              "description": "The designs to show, 1 to 6, in order. Give this, explorationId or collectionId."
+            },
+            "explorationId": {
+              "type": "string",
+              "description": "An exploration's directions (at most 6)."
+            },
+            "collectionId": {
+              "type": "string",
+              "description": "A flow's or redesign's screens (at most 6; each frame can still follow links to the others)."
+            },
+            "preset": {
+              "type": "string",
+              "enum": [
+                "team-review",
+                "demo",
+                "client-pitch"
+              ],
+              "description": "Who it is for. Default team-review."
+            },
+            "title": {
+              "type": "string",
+              "description": "The page title. Default: from the designs."
+            },
+            "name": {
+              "type": "string",
+              "description": "Folder name under showcase/ (from the title when omitted). The same name rebuilds the same showcase."
+            },
+            "notes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "A short note per design, keyed by entry path."
+            },
+            "agency": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": "string",
+                  "description": "Workspace path of a logo image."
+                },
+                "contact": {
+                  "type": "string"
+                }
+              },
+              "description": "client-pitch: the header with the sender's name, logo and contact."
+            },
+            "question": {
+              "type": "string",
+              "description": "One closing question for the viewer. client-pitch default: \"Which of these should we take further?\""
+            },
+            "badge": {
+              "type": "boolean",
+              "description": "Show the \"Made with Feima Design\" badge. Default: the openDesign.share.badge setting for team-review and demo, off for client-pitch."
             }
           }
         }
@@ -2901,6 +3080,17 @@
             "transparent": {
               "type": "boolean",
               "description": "png only: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages. The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent."
+            },
+            "moment": {
+              "type": "string",
+              "description": "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why."
+            },
+            "moments": {
+              "type": "string",
+              "enum": [
+                "all"
+              ],
+              "description": "mp4/webm/gif only: \"all\" records every moment of the design, one clip and key frame each. GIFs are kept under 8 MB unless maxBytes says otherwise."
             }
           },
           "required": []
@@ -3400,6 +3590,9 @@
       },
       {
         "path": "./prompts/local/feima-design-redesign.prompt.md"
+      },
+      {
+        "path": "./prompts/local/feima-design-showcase.prompt.md"
       },
       {
         "path": "./prompts/local/feima-design-site-audit.prompt.md"
