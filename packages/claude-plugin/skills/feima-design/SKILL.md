@@ -42,6 +42,7 @@ All Feima Design content (skill/template text, design system tokens, example bri
 - a dashboard or KPI report from data: `feima-design-dashboard`
 - a deck or one-pager from a document or repository files: `feima-design-deck-from-source`
 - a poster, flyer or print piece: `feima-design-poster`; a social post or carousel: `feima-design-social-post`; one brief for many channels or sizes: `feima-design-campaign`
+- a photo album or photo book from the user's own photos: `feima-design-photo-book`
 - a designer's portfolio: `feima-design-portfolio`; a folder of Markdown docs as pages: `feima-design-docs`<!-- directory-omit -->; a design made again on a schedule: `feima-design-recurring`<!-- /directory-omit -->
 - change one part of an existing design: `feima-design-edit`; a second opinion: `feima-design-critique`; see it: `feima-design-preview`; share it: `feima-design-publish`; show several designs on one page for a review, demo or pitch: `feima-design-showcase`; what's connected: `feima-design-integrations`
 

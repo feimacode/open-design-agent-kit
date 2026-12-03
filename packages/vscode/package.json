@@ -3699,6 +3699,9 @@
         "path": "./prompts/local/feima-design-new.prompt.md"
       },
       {
+        "path": "./prompts/local/feima-design-photo-book.prompt.md"
+      },
+      {
         "path": "./prompts/local/feima-design-portfolio.prompt.md"
       },
       {
