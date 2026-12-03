@@ -26,6 +26,8 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`audit_feima_design_site`](#audit_feima_design_site) | `#od-audit-site` | yes | Check a live website for design and accessibility problems, with a plain-language report |
 | [`inspect_feima_design_reference_video`](#inspect_feima_design_reference_video) | `#od-reference-video` | yes | Measure a reference video the user attached: cuts, frames, contact sheet and sound |
 | [`compare_feima_design_before_after`](#compare_feima_design_before_after) | `#od-before-after` | yes | Put a redesign beside the site as it is, with the audit's problems re-checked |
+| [`showcase_feima_design`](#showcase_feima_design) | `#od-showcase` | yes | One live page for up to six designs, with playable moments, for a review, demo or pitch |
+| [`import_feima_design_canvas`](#import_feima_design_canvas) | — | yes | Import a Claude Design canvas's artboards as designs |
 | [`get_feima_design_library`](#get_feima_design_library) | `#od-library` | yes | Read the designer's work library: projects, privacy and what each still lacks |
 | [`save_feima_design_project`](#save_feima_design_project) | `#od-save-project` | yes | Save the designer's details, the portfolio style, project order and one project's facts |
 | [`import_feima_design_work`](#import_feima_design_work) | `#od-import-work` | yes | Bring screenshots, Figma frames, live pages and designs into a portfolio project |
@@ -774,6 +776,20 @@ The tool copies each design's folder into `showcase/<name>/designs/<slug>/` the 
 
 - [`export_feima_design_artifact`](#export_feima_design_artifact) with `format: "pdf"` writes `exports/<name>.pdf`: A4 landscape, a cover, one section per design with desktop and phone stills and each moment's key frame and clip name, and the closing question. `format: "email"` writes `exports/<name>-cover-note.txt` (subject, two or three lines, the live link if the showcase was published or a note that the PDF is attached, and the question); the kit never sends email. `format: "gif"`/`"mp4"` with `moments: "all"` records the clips of every design.
 - [`publish_feima_design_artifact`](#publish_feima_design_artifact) picks the channel by host when no `provider` is given: on the hosted server, the viewer link (the page and its copied designs under one link); on Claude Code and Claude Desktop, a private Claude artifact with every design inlined when it fits the 16 MB limit (otherwise it refuses and offers the PDF, clips or a hosted link); elsewhere (VS Code, ChatGPT desktop), the PDF and clips first, with a temporary or own-hosted link offered. A showcase of concepts keeps the warning against posting it publicly.
+
+### import_feima_design_canvas
+
+Imports a [Claude Design canvas](../guides/showcase-your-designs.md#designs-from-claude-design) as kit designs, so checks, [moments](../guides/interaction-moments.md), showcases and exports work on them. MCP only (it needs the agent's Artifact tool to read the canvas). **It never changes the canvas.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `folder` | string | yes | The workspace folder where the agent saved the canvas: `canvas.json` (or `project/canvas.json`), each artboard's `.dc.html`, any component a `<dc-import>` names, and each `/_blob/<id>` upload as a file named by its id. |
+| `url` | string | yes | The canvas's claude.ai link, recorded as each design's source. |
+| `name` | string | no | The folder under `<outputDir>/imports/`. Default: from the canvas title. |
+
+Each artboard becomes `imports/<canvas>/<artboard>.html`: `{{holes}}` filled from its `data-props` defaults and its `renderVals()` (run without network or host access, at most 1 s; **not run on the hosted server**, where the defaults are used), `<sc-if>`, `<sc-for>` and `<dc-import>` expanded, uploads copied to `uploads/`, and prototype links between artboards rewritten to relative links (`data-od-goto`), so a flow stays clickable. A fixed artboard keeps its width from `canvas.json`; `expand: "fill"` is a fluid page. Several artboards are one collection, in the canvas's order. Each is registered with `metadata.source` `{ kind: "claude-design", url, board, hash, importedAt }`, keeping any moments added since.
+
+**Result:** per artboard its design, `new`, `changed` or `unchanged` (by a hash of its file, on a re-import) and its findings; designs whose artboard is gone (kept); suggested moments along the prototype links, ready to pass to `register_feima_design_artifact`; and findings: `import-partial` (an unknown canvas element, a component not in the folder, a hole with no value, a `renderVals()` that failed: the artboard is still imported), `import-upload-missing` (shown as a labelled placeholder; read it and import again) and `import-format-unknown` (the canvas format's release hasn't been checked with the importer).
 
 ### get_feima_design_library
 

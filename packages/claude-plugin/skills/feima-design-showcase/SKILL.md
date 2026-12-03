@@ -36,6 +36,10 @@ Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conve
 - **Preset** from who looks at it: teammates → `team-review` (the default); a meeting or a recording → `demo`; a client or a prospect → `client-pitch`. Ask only if the audience isn't clear.
 - For `client-pitch`, use the sender's name, logo and contact if the user gave them (`agency`), and one closing question (`question`; the default is "Which of these should we take further?"). For a redesign pitch, the page shows the site's top audit findings and the ones each concept fixes only when `audit_feima_design_site` and `compare_feima_design_before_after` were run; if they weren't and this isn't the hosted server, offer to run them first.
 
+<!-- claude-only -->
+**A Claude Design canvas** (a claude.ai link to a Design artifact): bring its artboards in first. Read the canvas with your Artifact tool (`action: "read"`) and save into one workspace folder its `project/canvas.json`, each artboard's `.dc.html`, any component a `<dc-import>` names, and each `/_blob/<id>` upload it names (read by its asset id, saved as `<id>.<ext>`). Only the user's own canvases (or ones they can edit) come back as files; for one shared with them, say it can't be imported and stop. Then call `import_feima_design_canvas` with the folder and the link, register the moments it suggests, and use its `collectionId` (or the entry paths) below. Tell the user about any `import-partial` or `import-upload-missing` finding, and that `import-format-unknown` means to compare the designs with the canvas. Never edit the canvas's artboards; after sharing the showcase, offer to add a link card to it on the canvas through the Design type's own flow.
+<!-- /claude-only -->
+
 ## 2. Make the moments worth playing
 
 The page plays each design's interaction moments. If a design has none, add 2 or 3 before building: the main thing to try on it (open the menu, book a table, switch a tab), as `moments` on `register_feima_design_artifact`, then run `check_feima_design_artifact` and fix any moment finding. Skip this only if the user said not to.

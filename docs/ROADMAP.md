@@ -122,6 +122,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Code:** promote a design to app code, a component set on MUI or shadcn ([add-component-library-port](../openspec/changes/add-component-library-port/), [#37] → [#38]), and Expo with NativeWind ([add-expo-nativewind-target](../openspec/changes/add-expo-nativewind-target/), [#93] → [#97]).
 - **Design tools:** push to and pull frames from Figma, publish to Canva, including a private upload from the server ([canva-upload-from-server](../openspec/changes/canva-upload-from-server/)).
 - **Inputs:** a deck from a document (archived change, October 2026), a design from your app ([#88]), a site's content for a redesign ([#100]), and `PRODUCT.md` / `DESIGN.md` interop with Impeccable ([add-impeccable-interop](../openspec/changes/add-impeccable-interop/), [#73] → [#74]).
+- **Claude Design canvases in:** a canvas's artboards, read by the agent's Artifact tool, imported as kit designs (holes filled, flows kept clickable, uploads saved, suggested moments, re-import by hash), so checks, moments, showcases and exports work on them ([add-claude-design-import](../openspec/changes/add-claude-design-import/)).
 
 ### In progress
 
@@ -129,11 +130,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Sound and captions in video export:** mix `<audio>` tracks and a music bed into MP4 and WebM using upstream open-design's markup, normalise loudness, burn in captions with a `.vtt` sidecar, and check that the audio is really there ([add-video-sound-and-captions](../openspec/changes/add-video-sound-and-captions/), implemented, 10 of 11 tasks, awaiting merge; vendoring upstream's audio examples is deferred).
 - Canva private upload: confirm the file appears in Canva Uploads from Desktop Chat (task 3.1 of [canva-upload-from-server](../openspec/changes/canva-upload-from-server/)).
 - Component set: end-to-end runs on a fresh MUI app and a shadcn app (tasks 4.2 and 4.3 of [add-component-library-port](../openspec/changes/add-component-library-port/)).
+- Claude Design import: the probe on a real canvas (format, uploads, Share › Export), then a live import and showcase from Claude Desktop (tasks 1.1 and 4.1 of [add-claude-design-import](../openspec/changes/add-claude-design-import/)).
 
 ### Next
 
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
-- **Claude Design canvases in:** import a canvas's artboards as kit designs (holes filled, flows kept clickable, uploads saved), so checks, moments, showcases and exports work on them ([add-claude-design-import](../openspec/changes/add-claude-design-import/), proposed; starts with a probe on a real canvas). Source: design showcase study, 2 December 2026.
 
 ### Later
 

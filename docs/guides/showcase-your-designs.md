@@ -20,6 +20,14 @@ The designs are copied into `.open-design/showcase/<name>/`, so the page shows t
 
 Designs without moments still show live; the agent offers to add 2 or 3 so the page has something to play.
 
+## Designs from Claude Design
+
+A Claude Design canvas has its own share link and comments. To check its artboards, play their interactions, or put them in a showcase, PDF or pitch, bring them in first (Claude Code and Claude Desktop, where the agent has an Artifact tool):
+
+> Showcase my canvas https://claude.ai/artifact/… for the client.
+
+The agent reads the canvas with its Artifact tool, saves the files in your folder, and calls [`import_feima_design_canvas`](../reference/tools.md#import_feima_design_canvas). Each artboard becomes a design with its content filled in, its uploads saved and its prototype links still clickable, and the reply suggests moments along those links. Only your own canvases (or ones you can edit) can be read this way. Import again after you change the canvas: the same designs update and the reply says which artboards changed. The canvas itself is never changed; the agent can add a link card to the showcase on it through Claude Design's own flow.
+
 ## Share it
 
 Ask to share or publish it. The channel depends on where you work:

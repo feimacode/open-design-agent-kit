@@ -52,6 +52,8 @@ import {
   formatBeforeAfterResult,
   buildShowcase,
   formatShowcaseResult,
+  importClaudeDesignCanvas,
+  formatCanvasImportResult,
   formatAuditSiteResult,
   formatExtractSiteResult,
   resolveLike,
@@ -1300,6 +1302,15 @@ export async function showcaseDesigns(
   });
   const hostedNote = ctx.hosted && result.ok ? '\n\nOn this server: publish_feima_design_artifact on the showcase gives a read-only viewer link with every design live; the PDF and clips come as download links.' : '';
   return { text: `${formatShowcaseResult(result)}${hostedNote}`, images: [] };
+}
+
+/** import_feima_design_canvas: a Claude Design canvas's artboards, read by the agent's Artifact tool, as kit designs (openspec add-claude-design-import). */
+export async function importCanvas(ctx: ToolContext, input: { folder?: string; url?: string; name?: string }): Promise<string> {
+  if (typeof input.folder !== 'string' || !input.folder.trim()) return 'Pass folder: the workspace folder where you saved the canvas files (canvas.json, each artboard\'s .dc.html and the uploads).';
+  if (typeof input.url !== 'string' || !input.url.trim()) return "Pass url: the canvas's claude.ai link.";
+  // The hosted server never runs code from a canvas (node's vm is not a security boundary).
+  const result = await importClaudeDesignCanvas({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, folder: input.folder.trim(), url: input.url.trim(), name: typeof input.name === 'string' ? input.name : undefined, runLogic: !ctx.hosted });
+  return formatCanvasImportResult(result);
 }
 
 /** Hosts the eval runner serves fixture sites from; honoured only when OPEN_DESIGN_EVALS=1. */

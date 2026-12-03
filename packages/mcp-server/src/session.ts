@@ -928,6 +928,23 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'import_feima_design_canvas',
+      description:
+        "Imports a Claude Design canvas (a claude.ai Design artifact) as kit designs, so checks, moments, showcases and exports work on them. First read the canvas with your own Artifact tool and save its files in one workspace folder: project/canvas.json, each artboard's .dc.html it lists (and any component a <dc-import> names), and each /_blob/<id> upload as a file named by its id (read with the asset id). Only the user's own canvases (or ones they can edit) come back as files. Each artboard becomes a plain HTML design under imports/<canvas>/: {{holes}} filled from its data-props defaults and its renderVals() (not run on the hosted server), <sc-if>, <sc-for> and <dc-import> expanded, uploads saved beside it, prototype links between artboards kept as relative links, sized from canvas.json (expand \"fill\" is a fluid page). Several artboards share one collection, so the flow stays clickable. Registered with metadata.source { kind: \"claude-design\", url, board }. Importing the same canvas again updates the same designs and says which artboards changed. The reply suggests moments along the prototype links and reports import-partial (what couldn't be converted), import-upload-missing and import-format-unknown. Never changes the canvas.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          folder: { type: 'string', description: 'Workspace folder holding canvas.json (or project/canvas.json), the artboard files and the saved uploads.' },
+          url: { type: 'string', description: "The canvas's claude.ai link." },
+          name: { type: 'string', description: 'Folder name under imports/. Default: from the canvas title.' },
+        },
+        required: ['folder', 'url'],
+      },
+    },
+    handler: (ctx, args) => tools.importCanvas(ctx, args as { folder?: string; url?: string; name?: string }),
+  },
+  {
+    tool: {
       name: 'save_feima_design_project',
       description:
         "Saves to the designer's work library (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
