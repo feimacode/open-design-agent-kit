@@ -34,7 +34,7 @@ export interface PageRules {
 export function nearestValidPageCounts(count: number, rules: PageRules): number[] {
   const valid = (n: number) => n >= rules.min && n <= rules.max && (n - rules.min) % rules.step === 0;
   const out = new Set<number>();
-  for (let d = 0; d <= rules.max && out.size < 2; d++) {
+  for (let d = 0; d <= rules.max && out.size === 0; d++) {
     if (valid(count - d)) out.add(count - d);
     if (valid(count + d)) out.add(count + d);
   }

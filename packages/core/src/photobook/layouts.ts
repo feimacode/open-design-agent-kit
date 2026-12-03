@@ -143,7 +143,7 @@ export const LAYOUTS: readonly LayoutDef[] = [
     ],
   },
   { id: 'grid-8', label: 'Eight photos, four per page', kind: 'spread', use: 'photos', slots: [...grid('left', 2, 2, 'p', 1), ...grid('right', 2, 2, 'p', 5)] },
-  { id: 'panorama-band', label: 'A wide photo across the middle', kind: 'spread', use: 'hero', slots: [photo('photo', { x: 0, y: 0.2, w: 1, h: 0.6 }, true), text('caption', { x: OX, y: 0.84, w: 0.4, h: 0.1 }, 'caption', 140, { optional: true })] },
+  { id: 'panorama-band', label: 'A wide photo across the middle', kind: 'spread', use: 'hero', slots: [photo('photo', { x: 0, y: 0.2, w: 1, h: 0.6 }, true), text('caption', { x: OX, y: 0.83, w: 0.4, h: 0.09 }, 'caption', 140, { optional: true })] },
   { id: 'mosaic-left-grid', label: 'Four photos left, hero right', kind: 'spread', use: 'photos', slots: [...grid('left', 2, 2, 'p'), photo('hero', FULL_RIGHT, true)] },
 ];
 

@@ -161,5 +161,6 @@ export * from './preview/server/previewRevision';
 export * from './preview/server/mcpAppPickers';
 export * from './portfolio';
 export * from './photos';
+export * from './photobook';
 export * from './generation/browserMeasure';
 export * from './import/claudeDesignCanvas';

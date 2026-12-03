@@ -2,10 +2,9 @@
 // how each photo fills its slot (cover fit around a focal point), the share
 // cropped away and the resolution it prints at. Pure functions, so the
 // renderer and the checks agree without a browser.
-import type { CanvasFormat } from '../poster/formats';
+import { MM_PER_INCH, type CanvasFormat } from '../poster/formats';
 import { crossesFold, type LayoutDef, type SlotDef } from './layouts';
 
-export const MM_PER_INCH = 25.4;
 const EDGE = 1e-6;
 
 export interface Rect {
