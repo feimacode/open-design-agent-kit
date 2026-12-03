@@ -16,6 +16,7 @@ import { BeforeAfterTool } from './beforeAfterTool';
 import { ShowcaseTool } from './showcaseTool';
 import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
+import { GetPhotoSetTool, ImportPhotosTool, RenderPhotoBookTool } from './photoTools';
 import { PrepareEditTool } from './prepareEditTool';
 import { ExtractDesignSystemTool } from './extractDesignSystemTool';
 import { ExportDesignSystemTool } from './exportDesignSystemTool';
@@ -71,6 +72,9 @@ export function registerTools(
     ['save_feima_design_portfolio_target', new SaveTargetTool()],
     ['get_feima_design_library', new GetLibraryTool()],
     ['import_feima_design_work', new ImportWorkTool(context)],
+    ['import_feima_design_photos', new ImportPhotosTool()],
+    ['get_feima_design_photo_set', new GetPhotoSetTool()],
+    ['render_feima_design_photo_book', new RenderPhotoBookTool(contentIndex)],
     ['prepare_feima_design_edit', new PrepareEditTool(contentIndex)],
     ['port_feima_design_artifact_to_app', new PortToAppCodeTool(contentIndex)],
     ['prepare_feima_design_component_library', new PrepareComponentLibraryTool(contentIndex)],

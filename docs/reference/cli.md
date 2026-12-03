@@ -220,6 +220,48 @@ Output: the preview URL on **stdout**, then how it was opened on stderr. Exit co
 npx @feimacode/open-design-agent-kit preview .open-design/landing/landing.html
 ```
 
+### photos
+
+Photo sets for [photo albums](../guides/photo-albums.md). Two subcommands, `import` and `show`. Sets live in `<designs folder>/photos/<set>/`; the designs folder is `--output-dir`, else `Open Design` when the workspace has one, else `.open-design`.
+
+### import
+
+```bash
+npx @feimacode/open-design-agent-kit photos import <set> <paths...> [options]
+```
+
+Imports photos into a set, the same as [`import_feima_design_photos`](tools.md#import_feima_design_photos). Each path is a file or folder inside the workspace, or a direct `http(s)` image link.
+
+| Option | Meaning |
+|---|---|
+| `--title <text>` | The set's title. |
+| `--allow-place` | Keep GPS positions in `set.json` for grouping by place (never in any output). |
+| `--browser <path>` | Browser executable for thumbnails, upright turns and quality readings. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
+| `--output-dir <dir>` | Designs folder relative to the workspace. |
+| `--workspace <dir>` | Workspace root. Default: the current directory. |
+
+### show
+
+```bash
+npx @feimacode/open-design-agent-kit photos show [set] [options]
+```
+
+Lists the sets, or one set's photos with their numbers, dates, sizes, duplicate groups and flags. Options: `--output-dir <dir>`, `--workspace <dir>`.
+
+### photobook
+
+```bash
+npx @feimacode/open-design-agent-kit photobook <album.json> [options]
+```
+
+Lays out a photo book from an album plan and registers it, the same as [`render_feima_design_photo_book`](tools.md#render_feima_design_photo_book). Then `check` it (photo books exit `1` when a finding is an error) and `export` it with `--format pdf` (the default for a photo book: interior, and the cover when the spine is known) or `--format photo-order`.
+
+| Option | Meaning |
+|---|---|
+| `--entry <file.html>` | Where the book goes. Default: beside the plan. |
+| `--output-dir <dir>` | Designs folder relative to the workspace, where the photo sets are. |
+| `--workspace <dir>` | Workspace root. Default: the current directory. |
+
 ### render-video
 
 Renders a HyperFrames composition to MP4 by running `npx hyperframes render`. It prints the exact command before running it.

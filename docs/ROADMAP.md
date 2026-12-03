@@ -238,10 +238,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - End-to-end recipe runs for shop packs and card sets; publishing a whole flow to a real host.
 - **Dashboards and data reports:** charts drawn by the kit from a CSV, Excel or JSON file, so every number matches the data ([add-data-bound-charts](../openspec/changes/add-data-bound-charts/), implemented, 10 of 10 tasks, awaiting merge); a dashboard recipe that asks who reads it and where it goes, with chart checks ([add-dashboard-recipe](../openspec/changes/add-dashboard-recipe/), implemented, 6 of 8 tasks, awaiting merge; left: the calibration run and the with/without-kit eval run). Source: dashboard features assessment, 25 November 2026. Live, connected dashboards stay out of scope.
 - Redesign concepts: the `redesign-trattoria` eval with three concepts (task 3.3 of [add-redesign-concepts](../openspec/changes/add-redesign-concepts/)).
+- **Photo albums:** printed photo books from the person's own photos, wherever they are (a folder, Google Photos, Drive, Dropbox, OneDrive, the hosted upload page). The AI picks, orders and captions the photos from contact sheets; 25 tested layouts styled by the design system place them; checks enforce print rules; interior and cover PDFs (Lulu hardcover and paperback profiles), or the photos in order for editor-only sites ([add-photo-intake](../openspec/changes/add-photo-intake/), [add-photo-book-layout](../openspec/changes/add-photo-book-layout/), [add-photo-book-print](../openspec/changes/add-photo-book-print/), implemented, awaiting merge; left: what each host gives a tool for attached files, the eval run, a flip-through in the viewer and showcase, Blurb). Source: album design assessment, 3 December 2026.
 
 ### Next
 
-- **Photo albums:** printed photo books from the person's own photos, wherever they are (a folder, Google Photos, Drive, Dropbox, OneDrive, uploads). The AI picks, orders and captions the photos; a set of spread layouts styled by the design system places them; checks enforce print rules; interior and cover PDFs for book printers, or the photos in order for editor-only sites ([add-photo-intake](../openspec/changes/add-photo-intake/), [add-photo-book-layout](../openspec/changes/add-photo-book-layout/), [add-photo-book-print](../openspec/changes/add-photo-book-print/), proposed). Source: album design assessment, 3 December 2026.
+- Nothing queued; new items come from Later or a new study.
 
 ### Later
 

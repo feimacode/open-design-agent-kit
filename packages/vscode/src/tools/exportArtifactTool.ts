@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { exportArtifact, exportCollectionPrototype, formatCollectionPrototypeResult, formatExportResult, resolvePrintHouse, type AssetResolution, type ContentIndex, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
+import { exportArtifact, exportPhotoBook, formatExportPhotoBookResult, isPhotoBook, exportCollectionPrototype, formatCollectionPrototypeResult, formatExportResult, resolvePrintHouse, type AssetResolution, type ContentIndex, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot } from '../workspace/artifactWriter';
 
 interface ExportArtifactInput {
@@ -68,6 +68,12 @@ export class ExportArtifactTool implements vscode.LanguageModelTool<ExportArtifa
     const config = vscode.workspace.getConfiguration('openDesign');
     const browserPath = config.get<string>('export.browserPath', '') || undefined;
     const ffmpegPath = config.get<string>('export.ffmpegPath', '') || undefined;
+    if (options.input.entryPath && ((options.input.format as string | undefined) === 'photo-order' || (await isPhotoBook(getWorkspaceRoot(), options.input.entryPath)))) {
+      const format = (options.input.format as string | undefined) ?? 'pdf';
+      if (format !== 'pdf' && format !== 'photo-order') return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`A photo book exports as format "pdf" or "photo-order", not "${format}".`)]);
+      const book = await exportPhotoBook({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath: options.input.entryPath, format, cropMarks: options.input.cropMarks, browserPath, printHouse: (id) => this.contentIndex.getPrintHouse(id) });
+      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(formatExportPhotoBookResult(book))]);
+    }
     const packaging = options.input.format === 'standalone' || options.input.format === 'site';
     const { printHouse: printHouseId, ...input } = options.input;
     delete input.collectionId;

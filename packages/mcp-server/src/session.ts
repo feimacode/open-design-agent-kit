@@ -32,6 +32,7 @@ import {
   DESIGN_SURFACES,
   DESIGN_THEMES,
   FORMAT_IDS,
+  layoutCatalog,
   MCP_APP_MIME_TYPE,
   PREVIEW_APP_URI,
   previewAppToolMeta,
@@ -990,6 +991,33 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'import_feima_design_photos',
+      description:
+        "Brings photos into a numbered photo set for a photo album (photo book). The kit never reaches the user's photo accounts itself: ask the user where the photos are, then bring them with whatever you have. Sources: { kind: \"file\", path } an image in the workspace; { kind: \"folder\", path } every image in a workspace folder (not on the hosted server); { kind: \"url\", url, name? } a direct image link, such as a Google Photos picker baseUrl with =d, a Drive or Dropbox download link, or a link a photo connector returned (public addresses only; a sign-in page is refused with a message); { kind: \"data\", data, name } a photo as base64 (attached photos; at most 4 MB each and 10 per call); { kind: \"upload\" } the photos the user put in the set's upload page (on the hosted server, the reply gives that page's link when nothing is uploaded yet). JPEG, PNG, WebP and GIF; HEIC is refused (export as JPEG). Each photo keeps its capture date and camera from EXIF (place only with allowPlace), is turned upright, stored without camera or location metadata, and gets a thumbnail, a near-duplicate group, a blur score and an exposure reading; photos under 1500 px are flagged as small. Photos are numbered by capture date; importing again adds new ones after the old numbers and skips exact repeats. Returns the set summary and the first two contact sheets (24 numbered thumbnails each, a divider at each new day): choose photos from the sheets, never from full-size photos. At most 500 photos a set, 40 MB a photo.",
+      inputSchema: {"type": "object", "properties": {"set": {"type": "string", "description": "A short name for the set, e.g. \"japan-2026\". Importing again into the same name adds to it."}, "title": {"type": "string", "description": "The set's title, e.g. \"Japan, April 2026\"."}, "allowPlace": {"type": "boolean", "description": "Keep each photo's GPS position in set.json for grouping by place (never in any output). Default false: only ask for it when grouping by place helps."}, "sources": {"type": "array", "maxItems": 200, "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["file", "folder", "url", "data", "upload"]}, "path": {"type": "string", "description": "kind file or folder: workspace-relative path."}, "url": {"type": "string", "description": "kind url: a direct link to the image file."}, "data": {"type": "string", "description": "kind data: the photo as base64."}, "name": {"type": "string", "description": "The photo's file name, when the link or data has none."}}, "required": ["kind"]}}}, "required": ["set", "sources"]},
+    },
+    handler: (ctx, args) => tools.importPhotosTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'get_feima_design_photo_set',
+      description:
+        "Reads a photo set: one line per photo (number, date, orientation and size, camera, duplicate group, flags such as small, blurry, dark or blown) and contact sheets as images (the first two by default; pass sheets for others, at most 4 a call). With no set, lists the sets. Use it to plan an album: pick photos by number, one per duplicate group, and avoid flagged ones for big slots.",
+      inputSchema: {"type": "object", "properties": {"set": {"type": "string", "description": "The set's name from import_feima_design_photos."}, "sheets": {"type": "array", "items": {"type": "integer", "minimum": 1}, "maxItems": 4, "description": "Contact sheet numbers to show (1-based)."}}},
+    },
+    handler: (ctx, args) => tools.getPhotoSetTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'render_feima_design_photo_book',
+      description:
+        "Lays out a photo book from an album plan (album.json) and registers it: you choose the photos, the layouts and the words; the kit places every photo (cover fit around its focus point, into the bleed at the trim edges), keeps text inside the safe area and the fold, and builds the HTML (one page per printed page; a spread's photos continue across the fold), plus the cover (back, spine and front) when the printer's spine is known. The plan: { format, photoSet, title, designSystem?, printHouse?, paper?, spineMm?, opening: { layout, slots }, chapters: [{ title?, spreads: [{ layout, slots }] }], closing: { layout, slots }, cover?: { front: { photo, focus? }, title, subtitle?, back?: { photo?, text? }, spine? } }. A slot takes a photo number (12), { photo: 12, focus: [0.4, 0.3] } (the point to keep in view, fractions of the photo's width and height), or { text }. Pages = 2 × spreads + 2: page 1 is the opening right-hand page, the last page the closing left-hand page. Formats: " + FORMAT_IDS.filter((f) => f.startsWith('photobook-')).join(', ') + ". With a printHouse (list_feima_design_print_houses: lulu-hardcover, lulu-paperback), its page counts, safe margin and spine apply; otherwise pass spineMm from the printer for a cover. Errors name the place (\"chapter 2, spread 3, slot left\"); fix the plan and call again. Re-rendering reports which spreads changed. Then check_feima_design_artifact (resolution, fold, crop, page count, safe area, repeats, pacing, text overflow, spread screenshots) and export_feima_design_artifact with format \"pdf\" (print-ready interior and cover) or \"photo-order\" (the photos in book order, for a print service's own editor). Layouts (id [kind, use]: slots, max characters):\n" + layoutCatalog(),
+      inputSchema: {"type": "object", "properties": {"plan": {"type": "object", "description": "The album plan (see the description). Written to album.json beside the book."}, "planPath": {"type": "string", "description": "Or a workspace-relative album.json to render, e.g. after editing it."}, "entryPath": {"type": "string", "description": "Where the book goes (default <design folder>/<title>/<title>.html, or beside planPath)."}}},
+    },
+    handler: (ctx, args) => tools.renderPhotoBookTool(ctx, args),
+  },
+  {
+    tool: {
       name: 'extract_feima_design_design_system',
       description:
         "Renders a website in an installed Chrome, Edge or Chromium (consent banners and chat launchers hidden, never clicked; each page scrolled once) and measures its design system: colour roles from the elements that carry them (page background, cards, text tiers, borders, the primary button and its forced :hover/:active/:focus-visible states, status colours from alerts and invalid fields), declared CSS custom properties, the fonts it loaded, text sizes, radii, spacing, container width and motion. Writes an evidence bundle (evidence.json, screenshots, one crop per role, the logo) under <output folder>/.extract/<site>/ and returns a draft token set on the Open Design token contract, with where each value came from and which tokens nothing measured. Does NOT write DESIGN.md or tokens.css: write both from the draft, keeping measured values as measured (the feima-design-design-system-from-url skill has the steps), then save it as a custom design system. Only public http(s) pages; at most 4 pages, 20 seconds each; no logins, cookies or form submissions. A bot check, login wall or empty page comes back as blocked with its screenshot. With no browser installed, falls back to reading the page source and stylesheets and marks the result partial. Also takes sources instead of, or as well as, a url: a screenshot, pasted CSS (custom properties, Tailwind theme or design-tokens JSON), page source, a brand guide document or a PowerPoint template (.pptx, .potx). Each value then carries a confidence (measured, declared, stated, sampled); where sources disagree the more confident value wins and the other is listed under conflicts. A Figma file or frame link in url is not fetched: the tool returns the steps to read the file with the Figma connector and call back with the replies as a figma source. A Canva design link in url is not fetched either: the tool returns the steps to export the design with the Canva connector (PPTX plus up to 4 PNG pages) and call back with the export links as template and screenshot sources (fileUrl); Canva's connector can't read a Brand Kit's values.",
@@ -1273,9 +1301,9 @@ const TOOL_DEFS: ToolDef[] = [
           },
           format: {
             type: 'string',
-            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif'],
+            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order'],
             description:
-              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration.',
+              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt).',
           },
           quality: {
             type: 'integer',
@@ -2174,6 +2202,8 @@ export interface RemoteProject {
   downloadLink(rel: string): string;
   /** A read-only viewer link for a registered design, or undefined when the gateway has no viewer. */
   viewLink?(entryPath: string): Promise<string | undefined>;
+  /** A signed page where the user uploads photos into a set (openspec add-photo-intake). */
+  uploadLink?(set: string): string;
 }
 
 /** What the hosted gateway gives createSession (openspec add-mcp-gateway). */
@@ -2429,7 +2459,7 @@ export function createSession(remote?: RemoteSession): Server {
     }
     const run = async (): Promise<ToolResult> => {
       try {
-        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps() };
+        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined };
         if (project && name === 'publish_feima_design_artifact') return await remotePublish(project, args);
         const exporting = project !== undefined && name === 'export_feima_design_artifact';
         if (exporting && !(await project!.countExport())) {

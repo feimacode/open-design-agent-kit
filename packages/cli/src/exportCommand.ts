@@ -1,9 +1,10 @@
 import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { ASSET_RESOLUTIONS, ContentIndex, exportArtifact, formatExportResult, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
+import { ASSET_RESOLUTIONS, ContentIndex, exportArtifact, formatExportResult, isPhotoBook, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
 import { TROUBLESHOOTING_URL } from './docsLinks';
 import { getContentAssetsRoot } from './env';
+import { runPhotoBookExport } from './photoCommands';
 
 export interface ExportCliOptions {
   width?: string;
@@ -182,9 +183,12 @@ export async function resolveWorkspace(entryPath: string, explicit: string | und
 }
 
 export async function runExport(entryArg: string, flags: ExportCliOptions, cwd = process.cwd()): Promise<number> {
-  const options = parseExportFlags(flags);
   const { root: workspaceRoot, visible, designsDir } = await resolveWorkspace(entryArg, flags.workspace, cwd);
   const entryPath = path.relative(workspaceRoot, path.resolve(cwd, entryArg));
+  if (flags.format === 'photo-order' || (await isPhotoBook(workspaceRoot, entryPath))) {
+    return runPhotoBookExport(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, flags.format, { cropMarks: flags.cropMarks, browser: flags.browser });
+  }
+  const options = parseExportFlags(flags);
   if (options.data !== undefined) options.data = path.relative(workspaceRoot, path.resolve(cwd, options.data));
   const contentIndex = new ContentIndex(getContentAssetsRoot());
   if (flags.printHouse !== undefined) {

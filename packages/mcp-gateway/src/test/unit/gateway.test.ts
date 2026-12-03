@@ -6,6 +6,7 @@ import { promises as fs } from 'node:fs';
 import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import * as zlib from 'node:zlib';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/remote';
@@ -34,6 +35,25 @@ function hostRequest(url: string, host: string, method = 'GET'): Promise<{ statu
     req.on('error', reject);
     req.end();
   });
+}
+
+/** A small valid RGB PNG. */
+function tinyPng(w: number, h: number): Buffer {
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(zlib.crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  const rows = Buffer.concat(Array.from({ length: h }, (_, y) => Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: w * 3 }, (_, i) => (i * 40 + y * 70) % 256))])));
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 }
 
 function text(result: unknown): string {
@@ -318,6 +338,39 @@ describe('hosted gateway over HTTP', function () {
       assert.match(text(gone), /unknown or has expired/, 'a claimed handle stops working anonymously');
     } finally {
       await Promise.all([alice.close(), bob.close(), anon.close()]);
+    }
+  });
+
+  it('hands out a photo upload page that stores photos for the next import', async () => {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: { title: 'Trip album' } })).structuredContent as { project: string }).project;
+      const folder = await client.callTool({ name: 'import_feima_design_photos', arguments: { project, set: 'trip', sources: [{ kind: 'folder', path: 'Pictures' }] } });
+      assert.ok(folder.isError);
+      assert.match(text(folder), /upload page/);
+      const first = await client.callTool({ name: 'import_feima_design_photos', arguments: { project, set: 'trip', sources: [{ kind: 'upload' }] } });
+      assert.ok(!first.isError, text(first));
+      const link = /Upload page for this set[^:]*: (\S+)/.exec(text(first))?.[1];
+      assert.ok(link?.startsWith(`${base}/upload/odf_`), text(first));
+      assert.ok(!text(first).includes(project), 'the upload link names no project handle');
+      const page = await fetch(link!);
+      assert.strictEqual(page.status, 200);
+      assert.match(page.headers.get('content-security-policy') ?? '', /connect-src 'self'/);
+      assert.match(await page.text(), /Upload photos/);
+      const png = tinyPng(4, 3);
+      const u = new URL(link!);
+      const post = (name: string, body: Buffer, type = 'image/png', search = u.search) => fetch(`${u.origin}${u.pathname}/${encodeURIComponent(name)}${search}`, { method: 'POST', body: new Uint8Array(body), headers: { 'content-type': type } });
+      assert.strictEqual((await post('beach.png', png)).status, 200);
+      assert.strictEqual((await post('notes.txt', Buffer.from('hi'), 'text/plain')).status, 415);
+      assert.strictEqual((await post('beach.png', png, 'image/png', u.search.replace(/sig=[^&]+/, 'sig=AAAA'))).status, 403);
+      assert.strictEqual((await fetch(`${u.origin}${u.pathname}/..%2Fescape.png${u.search}`, { method: 'POST', body: new Uint8Array(png) })).status, 200, 'a name with folders is stored by its base name');
+      const second = await client.callTool({ name: 'import_feima_design_photos', arguments: { project, set: 'trip', sources: [{ kind: 'upload' }] } });
+      assert.ok(!second.isError, text(second));
+      assert.match(text(second), /1 photo added/);
+      assert.match(text(second), /escape\.png: the same photo came twice/);
+      assert.ok(!text(second).includes(dataDir), 'no server paths');
+    } finally {
+      await client.close();
     }
   });
 

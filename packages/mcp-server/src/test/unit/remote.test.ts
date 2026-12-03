@@ -39,6 +39,9 @@ describe('remote profile (add-remote-mcp-server)', () => {
     assert.strictEqual(remoteArgRefusal('create_feima_design_design_system', { brief: 'calm' }), undefined);
     assert.match(remoteArgRefusal('export_feima_design_artifact', { embedAssets: true }) ?? '', /embedAssets/);
     assert.strictEqual(remoteArgRefusal('export_feima_design_artifact', { format: 'pdf' }), undefined);
+    // Photo intake (openspec add-photo-intake): no user folders on the server; links, data and the upload page are fine.
+    assert.match(remoteArgRefusal('import_feima_design_photos', { set: 'trip', sources: [{ kind: 'folder', path: 'Photos' }] }) ?? '', /upload page/);
+    assert.strictEqual(remoteArgRefusal('import_feima_design_photos', { set: 'trip', sources: [{ kind: 'url', url: 'https://example.com/a.jpg' }, { kind: 'upload' }] }), undefined);
     assert.strictEqual(remoteArgRefusal('publish_feima_design_artifact', { provider: 'netlify' }), undefined);
     assert.match(remoteArgRefusal('extract_feima_design_design_system', { url: 'https://example.com' }) ?? '', /pass its HTML and stylesheets as sources/);
     assert.match(remoteArgRefusal('extract_feima_design_design_system', { compareTo: 'user:acme', sources: [] }) ?? '', /does not fetch websites/);

@@ -60,6 +60,9 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'get_feima_design_library',
   'import_feima_design_work',
   'import_feima_design_comments',
+  'import_feima_design_photos',
+  'get_feima_design_photo_set',
+  'render_feima_design_photo_book',
 ]);
 
 /** Tools a remote session hides, with why. */
@@ -141,6 +144,12 @@ export function remoteArgRefusal(tool: string, args: Record<string, unknown>, op
     }
     if (sources.some((s) => s?.kind === 'figma' && !(typeof s.data === 'string' && s.data))) {
       return 'The hosted Feima Design server does not call Figma with a token. Read the frame with the Figma connector\'s get_screenshot, then pass { kind: "figma", url, data: <the image as base64> }.';
+    }
+  }
+  if (tool === 'import_feima_design_photos') {
+    const sources = Array.isArray(args.sources) ? (args.sources as Array<Record<string, unknown> | null>) : [];
+    if (sources.some((s) => s?.kind === 'folder' || s?.kind === 'file')) {
+      return 'The hosted Feima Design server has no folder of the user\'s. Bring the photos as { kind: "url", url } direct image links (from a photo connector, the Google Photos picker, or Drive or Dropbox download links), as { kind: "data", data, name } for a few attached photos, or call again with only { kind: "upload" } to get an upload page link for the user.';
     }
   }
   if (tool === 'export_feima_design_artifact' && args.embedAssets === true) {

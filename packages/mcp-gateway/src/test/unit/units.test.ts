@@ -12,6 +12,7 @@ import { gatewayTools } from '../../gatewayTools';
 import { GATEWAY_INSTRUCTIONS } from '../../guidance';
 import { alwaysAJob, ExportJobs, Slots } from '../../jobs';
 import { downloadUrl, verifyDownload } from '../../links';
+import { safeUploadName, uploadUrl, verifyUpload } from '../../uploads';
 import { PROJECT_HANDLE, ProjectStore, userKey } from '../../projects';
 import { SessionTable } from '../../sessions';
 import { withReportBar } from '../../viewer';
@@ -32,6 +33,21 @@ describe('download links', () => {
     assert.strictEqual((verifyDownload('secret-secret-123', moved, url.searchParams, 1000) as { status: number }).status, 403);
     assert.strictEqual((verifyDownload('secret-secret-123', `/files/${REF}/../x`, url.searchParams, 1000) as { status: number }).status, 400);
     assert.strictEqual((verifyDownload('secret-secret-123', '/files/odp_handle/x.pdf', url.searchParams, 1000) as { status: number }).status, 400);
+  });
+});
+
+describe('photo upload links', () => {
+  it('signs the set, expires, and keeps names to a base name', () => {
+    const url = new URL(uploadUrl('https://gw.example', 'secret-secret-123', REF, 'japan-2026', 2000));
+    assert.deepStrictEqual(verifyUpload('secret-secret-123', url.pathname, url.searchParams, 1000), { ok: true, ref: REF, set: 'japan-2026' });
+    assert.deepStrictEqual(verifyUpload('secret-secret-123', `${url.pathname}/IMG_0001.JPG`, url.searchParams, 1000), { ok: true, ref: REF, set: 'japan-2026', name: 'IMG_0001.JPG' });
+    assert.strictEqual((verifyUpload('secret-secret-123', url.pathname, url.searchParams, 3000) as { status: number }).status, 410);
+    assert.strictEqual((verifyUpload('secret-secret-123', url.pathname.replace('japan-2026', 'other'), url.searchParams, 1000) as { status: number }).status, 403);
+    assert.strictEqual((verifyUpload('secret-secret-123', `/upload/${REF}/../x`, url.searchParams, 1000) as { status: number }).status, 400);
+    assert.strictEqual(safeUploadName('../../etc/passwd'), 'passwd');
+    assert.strictEqual(safeUploadName('.hidden.jpg'), 'hidden.jpg');
+    assert.strictEqual(safeUploadName('a.jpg.part'), undefined);
+    assert.strictEqual(safeUploadName('Café <1>.jpg'), 'Café _1_.jpg');
   });
 });
 
