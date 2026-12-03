@@ -4,6 +4,7 @@ import {
   checkArtifact,
   ContentIndex,
   formatCheckResult,
+  isPhotoBook,
   REVIEW_VIEWS,
   type CheckArtifactOptions,
   type CheckArtifactResult,
@@ -12,7 +13,8 @@ import {
 } from '@feimacode/open-design-agent-kit-core';
 import { TROUBLESHOOTING_URL } from './docsLinks';
 import { getContentAssetsRoot } from './env';
-import { ExportArgsError, resolveWorkspaceRoot } from './exportCommand';
+import { ExportArgsError, resolveWorkspace } from './exportCommand';
+import { runPhotoBookCheck } from './photoCommands';
 
 export interface CheckCliOptions {
   /** Repeatable `name:WxH`, e.g. tablet:768x1024. */
@@ -110,8 +112,9 @@ export async function runCheck(
   check: (options: CheckArtifactOptions) => Promise<CheckArtifactResult> = checkArtifact,
 ): Promise<number> {
   const { options, failOn } = parseCheckFlags(flags);
-  const workspaceRoot = await resolveWorkspaceRoot(entryArg, flags.workspace, cwd);
+  const { root: workspaceRoot, visible, designsDir } = await resolveWorkspace(entryArg, flags.workspace, cwd);
   const entryPath = path.relative(workspaceRoot, path.resolve(cwd, entryArg));
+  if (await isPhotoBook(workspaceRoot, entryPath)) return runPhotoBookCheck(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, { browser: flags.browser, json: flags.json });
   const contentIndex = new ContentIndex(getContentAssetsRoot());
 
   const result = await check({

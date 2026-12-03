@@ -12,6 +12,7 @@ import { runExport, runRenderVideo, type ExportCliOptions } from './exportComman
 import { runPreview, type PreviewCliOptions } from './previewCommand';
 import { cliHelpEpilogue } from './docsLinks';
 import { runInstallChatGpt, runUninstallChatGpt } from './chatgptCommand';
+import { runPhotoBookRender, runPhotosImport, runPhotosShow, type PhotoCliOptions } from './photoCommands';
 
 async function resolveTools(toolsFlag: string | undefined): Promise<ToolId[]> {
   if (toolsFlag !== undefined) return parseToolsArg(toolsFlag);
@@ -107,7 +108,7 @@ program
   .option('--width <px>', 'Viewport width (give with --height); default: the source skill\'s size')
   .option('--height <px>', 'Viewport height (give with --width)')
   .option('--scale <n>', 'Device scale factor, 1-3 (default 2 for deck pdf/pptx, else 1)')
-  .option('--format <png|jpeg|pdf|pptx|standalone|site|email|paste>', 'Output format (default png); pptx is for decks, pdf works for decks and pages, standalone is one self-contained .html, site is a deploy-ready folder, email is an inbox-ready HTML email, paste is HTML to paste into another editor (with --target)')
+  .option('--format <png|jpeg|pdf|pptx|standalone|site|email|paste|photo-order>', 'Output format (default png); pptx is for decks, pdf works for decks and pages, standalone is one self-contained .html, site is a deploy-ready folder, email is an inbox-ready HTML email, paste is HTML to paste into another editor (with --target). A photo book takes pdf (the default: print interior, plus the cover when the spine is known) or photo-order (its photos in book order, as a zip)')
   .option('--target <wechat|notion|newsletter|generic>', 'paste: where it will be pasted')
   .option('--base-url <https-url>', 'site, email, paste: where the files will be hosted, so image and link URLs become absolute')
   .option('--embed-assets', 'standalone: download the remote 3D assets the page declares (HDRIs, textures, models) and embed them, so it works offline and as a Claude artifact')
@@ -210,6 +211,37 @@ program
       console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
       process.exitCode = 1;
     }
+  });
+
+const photos = program.command('photos').description('Photo sets for albums: import photos and see them');
+photos
+  .command('import <set> <paths...>')
+  .description('Import photos (files, folders in the workspace, or direct image links) into a numbered photo set under <designs folder>/photos/<set>/, with capture dates, duplicate groups, quality flags and contact sheets. Camera and location data is removed from every stored copy')
+  .option('--title <text>', 'The set\'s title, e.g. "Japan, April 2026"')
+  .option('--allow-place', 'Keep GPS positions in set.json for grouping by place (never in any output)')
+  .option('--browser <path>', 'Browser executable for thumbnails, upright turns and quality readings (default: OPEN_DESIGN_BROWSER_PATH, then auto-detect)')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (set: string, paths: string[], options: PhotoCliOptions & { title?: string; allowPlace?: boolean }) => {
+    process.exitCode = await runPhotosImport(set, paths, options);
+  });
+photos
+  .command('show [set]')
+  .description('List the photo sets, or one set\'s photos with their numbers, dates, sizes, duplicate groups and flags')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (set: string | undefined, options: PhotoCliOptions) => {
+    process.exitCode = await runPhotosShow(set, options);
+  });
+
+program
+  .command('photobook <planFile>')
+  .description('Lay out a photo book from an album plan (album.json) and register it; then `check` and `export` it (pdf or photo-order)')
+  .option('--entry <file.html>', 'Where the book goes (default beside the plan)')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace, where the photo sets are (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (planFile: string, options: PhotoCliOptions & { entry?: string }) => {
+    process.exitCode = await runPhotoBookRender(planFile, options);
   });
 
 program
