@@ -496,7 +496,7 @@ export function formatImportPhotosResult(r: ImportPhotosResult): string {
     if (r.failed.length > 30) lines.push(`- … and ${r.failed.length - 30} more.`);
   }
   if (r.sheets?.length) {
-    lines.push('', `Contact sheets: ${r.sheets.length} (${r.sheets.map((s, i) => `${i + 1}: ${s.days}`).join('; ')}). The first ${Math.min(2, r.sheets.length)} are attached; get_feima_design_photo_set with sheets: [3, 4] shows others.`);
+    lines.push('', `Contact sheets: ${r.sheets.length} (${r.sheets.map((s, i) => `${i + 1}: ${s.days}`).join('; ')}). ${r.sheets.length === 1 ? 'It is attached.' : r.sheets.length === 2 ? 'Both are attached.' : `The first 2 are attached; get_feima_design_photo_set with sheets: [3${r.sheets.length > 3 ? ', 4' : ''}] shows ${r.sheets.length > 3 ? 'the next ones' : 'the last one'}.`}`);
   }
   if (r.notes.length) lines.push('', ...r.notes);
   lines.push('', 'Camera and location data was removed from every stored copy. Refer to photos by number (#12) in the album plan.');

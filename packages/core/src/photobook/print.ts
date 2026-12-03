@@ -58,6 +58,9 @@ async function loadBook(input: ExportPhotoBookInput): Promise<{ plan: AlbumPlan;
 /** Prints one HTML file to PDF at its CSS page size, with photos resampled to PRINT_DPI in their slots. */
 async function printHtml(browser: import('puppeteer-core').Browser, baseUrl: string, rel: string): Promise<Buffer> {
   const page = await browser.newPage();
+  // Bundlers that keep names wrap functions in __name(), which the page lacks.
+  await page.evaluateOnNewDocument('globalThis.__name = globalThis.__name || ((fn) => fn)');
+  await page.evaluate('globalThis.__name = globalThis.__name || ((fn) => fn)');
   try {
     const url = new URL(rel.split('/').map(encodeURIComponent).join('/'), baseUrl).toString();
     await page.goto(url, { waitUntil: 'networkidle0', timeout: 120_000 });

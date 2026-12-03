@@ -78,6 +78,9 @@ export async function writeContactSheets(browser: Browser, workspaceRoot: string
   const plans = planSheets(set);
   const out: ContactSheet[] = [];
   const page = await browser.newPage();
+  // Bundlers that keep names wrap functions in __name(), which the page lacks.
+  await page.evaluateOnNewDocument('globalThis.__name = globalThis.__name || ((fn) => fn)');
+  await page.evaluate('globalThis.__name = globalThis.__name || ((fn) => fn)');
   try {
     await page.setViewport({ width: SHEET_COLUMNS * 206 + 32, height: 800, deviceScaleFactor: 1 });
     for (const [i, photos] of plans.entries()) {

@@ -1,6 +1,16 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import {
+  importPhotos as importPhotosCore,
+  formatImportPhotosResult,
+  getPhotoSet as getPhotoSetCore,
+  renderPhotoBookArtifact,
+  formatRenderPhotoBookResult,
+  checkPhotoBook as checkPhotoBookCore,
+  formatCheckPhotoBookResult,
+  exportPhotoBook as exportPhotoBookCore,
+  formatExportPhotoBookResult,
+  isPhotoBook,
   saveProject as saveLibraryProjectCore,
   formatLibrary,
   importWork as importWorkCore,
@@ -231,6 +241,8 @@ export interface ToolContext {
   layout?: DesignLayout;
   /** The design folder use_feima_design_managed_workspace opened, which the first design there is suggested into. */
   managedDesignSlug?: string;
+  /** Hosted only: a signed page where the user uploads photos into a set (openspec add-photo-intake). */
+  uploadLink?: (set: string) => string;
 }
 
 function slugify(input: string): string {
@@ -1467,6 +1479,9 @@ export async function exportArtifact(
   // OPEN_DESIGN_SHARE_BADGE by core's badge resolution.
   if (input.collectionId) return formatCollectionPrototypeResult(await exportCollectionPrototype(ctx.workspaceRoot, ctx.outputDir, input.collectionId));
   if (!input.entryPath) return 'Pass entryPath, or collectionId to export a collection as a clickable prototype.';
+  if ((input.format as string | undefined) === 'photo-order' || (await isPhotoBook(ctx.workspaceRoot, input.entryPath))) {
+    return exportPhotoBookTool(ctx, { entryPath: input.entryPath, format: input.format as string | undefined, cropMarks: input.cropMarks });
+  }
   const { printHouse: printHouseId, ...rest } = input;
   delete rest.collectionId;
   let printHouse: PrintHouse | undefined;
@@ -1534,6 +1549,10 @@ export async function checkArtifact(
   }
   if (!input.entryPath) return { text: 'Pass entryPath, or collectionId to check every screen of a collection and the links between them.' };
   const entryPath = input.entryPath;
+  if (await isPhotoBook(ctx.workspaceRoot, entryPath)) {
+    const book = await checkPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath, printHouse: (id) => ctx.contentIndex.getPrintHouse(id), spreads: input.slides });
+    return { text: formatCheckPhotoBookResult(book, entryPath), images: book.images };
+  }
   const result = await checkArtifactCore({
     ...input,
     entryPath,
@@ -1689,4 +1708,57 @@ export async function inspectReferenceVideo(ctx: ToolContext, input: { video: st
     text: `${formatReferenceFacts(result.facts)}\nreferenceId: ${result.facts.referenceId}. Pass it to prepare_feima_design_brief and, after building, to check_feima_design_artifact. The contact sheet is attached.`,
     images: [{ data: result.contact, mime: 'image/jpeg' }],
   };
+}
+
+// ── Photo albums (openspec add-photo-intake, add-photo-book-layout, add-photo-book-print) ──
+
+/** import_feima_design_photos: photos the host brought in (files, links, uploads) into a numbered photo set with contact sheets. */
+export async function importPhotosTool(ctx: ToolContext, input: { set?: unknown; title?: unknown; allowPlace?: unknown; sources?: unknown }): Promise<ToolOutput> {
+  if (typeof input.set !== 'string' || !input.set.trim()) return { text: 'Pass set: a short name for the photo set, such as "japan-2026".' };
+  const result = await importPhotosCore({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    set: input.set,
+    title: typeof input.title === 'string' ? input.title : undefined,
+    allowPlace: input.allowPlace === true,
+    sources: Array.isArray(input.sources) ? input.sources : [],
+    hosted: ctx.hosted,
+    uploadLink: ctx.uploadLink,
+    allowHostsForTesting: evalAllowedHosts(),
+  });
+  return { text: formatImportPhotosResult(result), images: result.sheetImages ?? [] };
+}
+
+/** get_feima_design_photo_set: every photo's facts and chosen contact sheets; read-only. */
+export async function getPhotoSetTool(ctx: ToolContext, input: { set?: unknown; sheets?: unknown }): Promise<ToolOutput> {
+  const sheets = Array.isArray(input.sheets) ? input.sheets.filter((n): n is number => typeof n === 'number' && Number.isInteger(n) && n > 0) : undefined;
+  return getPhotoSetCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, set: typeof input.set === 'string' ? input.set : undefined, sheets });
+}
+
+/** render_feima_design_photo_book: lays out an album plan into a registered photo book (and its cover when the spine is known). */
+export async function renderPhotoBookTool(ctx: ToolContext, input: { plan?: unknown; planPath?: unknown; entryPath?: unknown }): Promise<string> {
+  const result = await renderPhotoBookArtifact({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    plan: input.plan,
+    planPath: typeof input.planPath === 'string' && input.planPath.trim() ? input.planPath.trim() : undefined,
+    entryPath: typeof input.entryPath === 'string' && input.entryPath.trim() ? input.entryPath.trim() : undefined,
+    designSystem: async (id) => {
+      const wanted = id ?? (await ctx.store.get());
+      if (!wanted) return undefined;
+      const detail = await ctx.contentIndex.getDesignSystem(wanted);
+      return detail ? { id: wanted, body: detail.body, tokensCss: detail.tokensCss, tokensOverrideCss: detail.tokensOverrideCss } : undefined;
+    },
+    printHouse: (id) => ctx.contentIndex.getPrintHouse(id),
+  });
+  return formatRenderPhotoBookResult(result);
+}
+
+/** A photo book's export: the print PDFs (interior and cover) or the photo-order zip. */
+export async function exportPhotoBookTool(ctx: ToolContext, input: { entryPath: string; format?: string; cropMarks?: boolean }): Promise<string> {
+  const format = input.format === 'photo-order' ? 'photo-order' : input.format === undefined || input.format === 'pdf' ? 'pdf' : undefined;
+  if (!format) return `A photo book exports as format "pdf" (print-ready interior, and the cover when the printer's spine is known) or "photo-order" (the photos in book order, for a print service's own editor). "${input.format}" isn't one of them.`;
+  if (!(await isPhotoBook(ctx.workspaceRoot, input.entryPath))) return `"${input.entryPath}" isn't a photo book: format "photo-order" is only for books made with render_feima_design_photo_book.`;
+  const result = await exportPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, format, cropMarks: input.cropMarks, printHouse: (id) => ctx.contentIndex.getPrintHouse(id) });
+  return formatExportPhotoBookResult(result);
 }

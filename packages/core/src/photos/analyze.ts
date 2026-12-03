@@ -22,6 +22,9 @@ export const THUMB_PX = 256;
 
 export async function analyzePhoto(browser: Browser, data: Buffer, mime: string, orientation: number | undefined): Promise<PhotoPixels> {
   const page = await browser.newPage();
+  // Bundlers that keep names wrap functions in __name(), which the page lacks.
+  await page.evaluateOnNewDocument('globalThis.__name = globalThis.__name || ((fn) => fn)');
+  await page.evaluate('globalThis.__name = globalThis.__name || ((fn) => fn)');
   try {
     const result = (await page.evaluate(
       async (b64: string, type: string, turn: boolean, thumbPx: number) => {

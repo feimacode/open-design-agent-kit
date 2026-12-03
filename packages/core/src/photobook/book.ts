@@ -304,6 +304,9 @@ export async function checkPhotoBook(input: CheckPhotoBookInput): Promise<CheckP
   const server = await startStaticServer(input.workspaceRoot);
   try {
     const page = await handle.browser.newPage();
+    // Bundlers that keep names wrap functions in __name(), which the page lacks.
+    await page.evaluateOnNewDocument('globalThis.__name = globalThis.__name || ((fn) => fn)');
+    await page.evaluate('globalThis.__name = globalThis.__name || ((fn) => fn)');
     const width = Math.ceil(((2 * valid.plan.format.width) / 25.4) * 96) + 80;
     await page.setViewport({ width, height: 1000, deviceScaleFactor: 1 });
     const url = new URL(input.entryPath.split('/').map(encodeURIComponent).join('/'), server.baseUrl).toString();

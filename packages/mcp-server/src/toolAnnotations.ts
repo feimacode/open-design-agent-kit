@@ -64,7 +64,10 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   save_feima_design_portfolio_target: WRITES,
   get_feima_design_library: READS,
   import_feima_design_work: WRITES_ONLINE,
+  import_feima_design_photos: WRITES_ONLINE,
   import_feima_design_comments: WRITES,
+  get_feima_design_photo_set: READS,
+  render_feima_design_photo_book: WRITES,
 
   write_feima_design_file: OVERWRITES,
 
@@ -132,6 +135,9 @@ export const TOOL_TITLES: Record<string, string> = {
   import_feima_design_comments: 'Import comments on a design',
   get_feima_design_library: 'Read the work library',
   import_feima_design_work: 'Import work into the library',
+  import_feima_design_photos: 'Import photos for an album',
+  get_feima_design_photo_set: 'Read a photo set',
+  render_feima_design_photo_book: 'Lay out a photo book',
   publish_feima_design_artifact: 'Publish a design',
   publish_feima_design_artifact_to_canva: 'Send a design to Canva',
   publish_feima_design_artifact_to_shop: 'Send designs to a shop',

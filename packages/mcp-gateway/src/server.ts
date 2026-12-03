@@ -5,6 +5,8 @@
 //   GET  /healthz                               health check
 //   GET  /, /favicon.ico, /icon.svg, /icon.png   the Feima Design icon, for connector screens and chat avatars
 //   GET  /files/<ref>/<path>?exp&sig            signed export downloads
+//   GET  /upload/<ref>/<set>?exp&sig             photo upload page (add-photo-intake)
+//   POST /upload/<ref>/<set>/<name>?exp&sig      one uploaded photo
 //   GET  /.well-known/openai-apps-challenge     OpenAI domain verification
 //   GET  /.well-known/oauth-protected-resource  sign-in metadata (when sign-in is on)
 //   GET  /v/<view id>/…                         read-only viewer, on the user-content host only
@@ -16,6 +18,7 @@
 // a file. (MCP protocol 2026-07-28 drops sessions altogether; the SDK doesn't
 // speak it yet, see openspec/changes/add-mcp-gateway/design.md.)
 import { AsyncLocalStorage } from 'node:async_hooks';
+import { storeUpload, uploadPage, uploadUrl, UPLOAD_LINK_MINUTES, verifyUpload } from './uploads';
 import { randomUUID } from 'node:crypto';
 import { createReadStream, promises as fs } from 'node:fs';
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
@@ -35,6 +38,7 @@ import { ProjectStore, type GatewayUser, type ProjectRef } from './projects';
 import { SessionTable } from './sessions';
 import { Viewer } from './viewer';
 import { canonicalToolName } from '@feimacode/open-design-agent-kit-mcp/src/session';
+import { folderUsage } from '@feimacode/open-design-agent-kit-mcp/src/remote';
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const SESSION_SWEEP_MS = 5 * 60 * 1000;
@@ -190,6 +194,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     countExport: () => store.countExport(ref),
     downloadLink: (rel) => downloadUrl(origin, config.linkSecret, ref.meta.filesRef, rel, Math.floor(Date.now() / 1000) + config.limits.linkHours * 3600),
     ...(viewer ? { viewLink: (entryPath: string) => viewer.mint(ref, entryPath) } : {}),
+    uploadLink: (set) => uploadUrl(origin, config.linkSecret, ref.meta.filesRef, set, Math.floor(Date.now() / 1000) + UPLOAD_LINK_MINUTES * 60),
   });
 
   const remote: RemoteSession = {
@@ -297,6 +302,30 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     createReadStream(file).pipe(res);
   };
 
+  const handleUpload = async (req: IncomingMessage, url: URL, res: ServerResponse): Promise<void> => {
+    const check = verifyUpload(config.linkSecret, url.pathname, url.searchParams);
+    if (!check.ok) return send(res, check.status, check.message);
+    const dir = await store.dirForFilesRef(check.ref);
+    if (!dir) return send(res, 404, 'This project is gone: projects are deleted after a while. Ask Claude for a new upload page.');
+    const pageHeaders = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer' };
+    if (req.method === 'GET' || req.method === 'HEAD') {
+      if (check.name) return send(res, 405, 'Method not allowed');
+      const query = `?exp=${encodeURIComponent(url.searchParams.get('exp') ?? '')}&sig=${encodeURIComponent(url.searchParams.get('sig') ?? '')}`;
+      return send(res, 200, uploadPage(check.set, query, Number(url.searchParams.get('exp'))), {
+        ...pageHeaders,
+        'content-type': 'text/html; charset=utf-8',
+        'content-security-policy': "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'",
+      });
+    }
+    if (req.method !== 'POST' || !check.name) return send(res, 405, 'Method not allowed');
+    const filesRoot = path.join(dir, 'files');
+    const used = await folderUsage(filesRoot);
+    if (used.files >= config.limits.maxFiles) return send(res, 409, 'This project is out of room for more files. Start a new project.', pageHeaders);
+    const stored = await storeUpload(req, filesRoot, check.set, check.name, { projectBytesLeft: Math.max(0, config.limits.maxBytes - used.bytes) });
+    if (!stored.ok) return send(res, stored.status, stored.message, pageHeaders);
+    return sendJson(res, 200, { ok: true, name: stored.name, bytes: stored.bytes }, pageHeaders);
+  };
+
   const usercontentHost = config.usercontentUrl ? new URL(config.usercontentUrl).host : undefined;
 
   const httpServer = createServer((req, res) => {
@@ -334,6 +363,10 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
         if (url.pathname.startsWith('/files/')) {
           if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');
           return await handleDownload(url, res);
+        }
+        if (url.pathname.startsWith('/upload/')) {
+          if (config.readOnly && req.method === 'POST') return send(res, 503, READ_ONLY_MESSAGE);
+          return await handleUpload(req, url, res);
         }
         if (url.pathname === '/mcp') return await handleMcp(req, res, publicOrigin(req));
         return send(res, 404, 'Not found');
