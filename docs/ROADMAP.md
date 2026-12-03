@@ -133,6 +133,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
+- **Claude Design canvases in:** import a canvas's artboards as kit designs (holes filled, flows kept clickable, uploads saved), so checks, moments, showcases and exports work on them ([add-claude-design-import](../openspec/changes/add-claude-design-import/), proposed; starts with a probe on a real canvas). Source: design showcase study, 2 December 2026.
 
 ### Later
 
@@ -169,6 +170,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 - **Review on the artifact:** pull comments people leave on a shared Claude artifact into the design's comments, and store direction picks in the artifact's database ([add-artifact-comment-review](../openspec/changes/add-artifact-comment-review/), proposed, 0 of 12 tasks).
 - **Approval pinned to a revision:** a review status that says "changed since approved" once the design moves on (team collaboration research, item 2).
+- **Design showcase:** one live, clickable page for any set of designs, with playable moments and presets for team review, demo and client pitch; a PDF and clips everywhere, and the best link each runtime has (hosted viewer, Claude artifact, or temporary or own hosting), with nothing new kept long term on our servers ([add-design-showcase](../openspec/changes/add-design-showcase/), proposed). Source: design showcase study, 2 December 2026.
 
 ### Later
 
@@ -203,6 +205,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - **More "AI look" rules and a check command for CI:** port about 13 rules (gradient text, nested cards, hero eyebrow chip and others) and add `check --json --github` with a failing exit code (Impeccable study, item 2).
+- **Interaction moments:** name the 2 or 3 things worth trying on a design (tap, type, open, move between screens), check they still work after every edit, and record them as short clips ([add-interaction-moments](../openspec/changes/add-interaction-moments/), proposed). Source: design showcase study, 2 December 2026.
 
 ### Later
 
@@ -233,7 +236,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- **Redesign concepts for a pitch:** 2 to 3 concepts from one site (keep, refresh, bold), and a client-facing comparison page with phone views and the audit fixes each concept makes (web agency research, items 1 and 2). Not yet proposed.
+- **Redesign concepts for a pitch:** 2 to 3 concepts from one site (keep, refresh, bold) with its real content and audit fixes ([add-redesign-concepts](../openspec/changes/add-redesign-concepts/), proposed), shown to the owner with the showcase's `client-pitch` preset ([add-design-showcase](../openspec/changes/add-design-showcase/)) (web agency research, items 1 and 2).
 
 ### Later
 
