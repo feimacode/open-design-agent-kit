@@ -241,6 +241,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Photo albums:** printed photo books from the person's own photos, wherever they are (a folder, Google Photos, Drive, Dropbox, OneDrive, uploads). The AI picks, orders and captions the photos; a set of spread layouts styled by the design system places them; checks enforce print rules; interior and cover PDFs for book printers, or the photos in order for editor-only sites ([add-photo-intake](../openspec/changes/add-photo-intake/), [add-photo-book-layout](../openspec/changes/add-photo-book-layout/), [add-photo-book-print](../openspec/changes/add-photo-book-print/), proposed). Source: album design assessment, 3 December 2026.
 
 ### Later
 
