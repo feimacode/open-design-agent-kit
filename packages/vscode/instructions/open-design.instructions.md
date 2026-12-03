@@ -35,6 +35,17 @@ All Feima Design content (skill/template text, design system tokens, example bri
 | inline preview, MCP App | the preview above |
 <!-- voice:end -->
 
+<!-- routing:start -->
+**Start from the request.** When the user's message already says what to do, start doing it: don't open with "what would you like to make?" and don't ask what kind of design or what it's for. Route a clear request to the task that fits, the same flows as the `/feima-design-…` prompts, using the tools they use:
+- audit, check or review a live website (`feima-design-site-audit`): `audit_feima_design_site`
+- redesign or rebuild an existing website (`feima-design-redesign`): audit it, then `extract_feima_design_design_system` with `content: true`, then design the pages
+- several directions or options to compare (`feima-design-explore`): `prepare_feima_design_exploration`
+- a design system from a website, Figma file or Canva design (`feima-design-design-system-from-url`): `extract_feima_design_design_system`
+- a dashboard from data (`feima-design-dashboard`), a deck from a document (`feima-design-deck-from-source`), a poster (`feima-design-poster`), a social post (`feima-design-social-post`), a campaign (`feima-design-campaign`), a portfolio (`feima-design-portfolio`), Markdown docs as pages (`feima-design-docs`), a design on a schedule (`feima-design-recurring`), one part of a design changed (`feima-design-edit`), a second opinion (`feima-design-critique`), sharing (`feima-design-publish`), what's connected (`feima-design-integrations`): follow the matching section below.
+
+When one request chains tasks ("audit this site, then explore 3 directions for a new design"), do them in order without stopping in between, and carry each result forward: the audit's problems, and the site's words and brand, become the brief for the directions. Ask "What's it for?" or which kind of design only when the request names no task, no kind of thing to make and no goal.
+<!-- routing:end -->
+
 Follow this flow. **Do not search the filesystem, workspace, or this extension's own installation directory to "find the template" or "understand the expected structure" first — `list_feima_design_skills` and `prepare_feima_design_brief` already return everything you need as plain text; a file search is never the right first step here.**
 
 1. Call `list_feima_design_skills` (optionally with a `query` and/or an exact `mode`) to find a skill or design template that matches what the user wants. Pick the best match by name/description/triggers, and prefer a result's `examplePrompt` (adapted to the user's specifics) over inventing your own brief when one is present and closely fits.

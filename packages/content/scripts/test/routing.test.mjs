@@ -1,0 +1,39 @@
+// The hand-authored overviews route a clear request straight to its task
+// (site audit, redesign, explore…) instead of asking "what would you like to
+// make?" first. Guard that every task prompt a host gets is routed, and that
+// the "don't ask when the request is clear" rule stays in place.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { promises as fs } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { loadLocalPrompts, promptIsForHost } from '../localPrompts.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const packages = path.resolve(here, '..', '..', '..');
+const assetsRoot = path.join(packages, 'content', 'assets', 'open-design');
+const OVERVIEWS = [
+  { host: 'claude', file: path.join(packages, 'claude-plugin', 'skills', 'feima-design', 'SKILL.md') },
+  { host: 'vscode', file: path.join(packages, 'vscode', 'instructions', 'open-design.instructions.md') },
+];
+
+function routingRegion(text) {
+  const match = text.match(/<!-- routing:start -->([\s\S]*?)<!-- routing:end -->/);
+  assert.ok(match, 'missing <!-- routing:start --> … <!-- routing:end --> region');
+  return match[1];
+}
+
+for (const { host, file } of OVERVIEWS) {
+  test(`${host} overview routes every task before the flow and asks only when unclear`, async () => {
+    const text = await fs.readFile(file, 'utf8');
+    const region = routingRegion(text);
+    assert.ok(text.indexOf('<!-- routing:end -->') < text.indexOf('1. Call `list_feima_design_skills`'), 'routing comes before the build flow');
+    const tasks = (await loadLocalPrompts(assetsRoot)).filter((p) => p.modelTrigger && promptIsForHost(p, host));
+    assert.ok(tasks.length > 10);
+    const missing = tasks.map((p) => p.name).filter((name) => !region.includes(`\`${name}\``));
+    assert.deepEqual(missing, [], 'task prompts the routing region does not name');
+    assert.match(region, /don't open with "what would you like to make\?"/);
+    assert.match(region, /in order without stopping/);
+    assert.match(region, /only when the request names no task/);
+  });
+}
