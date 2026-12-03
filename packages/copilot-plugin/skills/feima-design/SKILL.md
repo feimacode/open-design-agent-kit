@@ -45,7 +45,7 @@ All Feima Design content (skill/template text, design system tokens, example bri
 - a deck or one-pager from a document or repository files: `feima-design-deck-from-source`
 - a poster, flyer or print piece: `feima-design-poster`; a social post or carousel: `feima-design-social-post`; one brief for many channels or sizes: `feima-design-campaign`
 - a designer's portfolio: `feima-design-portfolio`; a folder of Markdown docs as pages: `feima-design-docs`<!-- directory-omit -->; a design made again on a schedule: `feima-design-recurring`<!-- /directory-omit -->
-- change one part of an existing design: `feima-design-edit`; a second opinion: `feima-design-critique`; see it: `feima-design-preview`; share it: `feima-design-publish`; what's connected: `feima-design-integrations`
+- change one part of an existing design: `feima-design-edit`; a second opinion: `feima-design-critique`; see it: `feima-design-preview`; share it: `feima-design-publish`; show several designs on one page for a review, demo or pitch: `feima-design-showcase`; what's connected: `feima-design-integrations`
 
 When one request chains tasks ("audit this site, then explore 3 directions for a new design"), do them in order without stopping in between, and carry each result forward: the audit's problems, and the site's words and brand, become the brief for the directions. For a rebuild of a site in several directions, take the content and brand as the redesign flow does, explore the directions for its home page, and build the picked one out as the redesign's pages. Only that flow's own question (keep the brand or refresh it) may be asked, and only if the request doesn't answer it; otherwise keep the default and say so.
 
