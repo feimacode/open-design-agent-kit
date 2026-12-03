@@ -22,6 +22,7 @@ import { ELEMENT_LAYOUT_VIEWPORT, isValidDimension, resolveExportSize, type Size
 import { exportInline, formatInlineExportResult, type InlineExportResult, type PasteTarget } from './inlineExport';
 import type { MotionFormat } from './motion/ffmpeg';
 import { exportMotion, formatMotionExportResult, isMotionFormat, type MotionExportResult } from './motion/motionExport';
+import { exportMomentClips } from './momentReplay';
 import { ASSET_RESOLUTIONS, type AssetResolution, type BinaryFetch } from './embedAssets';
 import { formatPackageResult, isPackageFormat, packageArtifact, type PackageExportResult, type PackageFormat } from './packageArtifact';
 import { checkDataAgainstFields, loadDataTable, rowFileSuffixes, scanBoundFields, type DataTable } from '../poster/data';
@@ -149,6 +150,10 @@ export interface ExportArtifactOptions {
   burnCaptions?: boolean;
   /** mp4/webm/gif: explicit ffmpeg (setting/flag); falls back to discovery. */
   ffmpegPath?: string;
+  /** mp4/webm/gif: record one interaction moment (its id) instead of the page's own animation (openspec add-interaction-moments). */
+  moment?: string;
+  /** mp4/webm/gif: "all" records every moment of the design, one clip each. */
+  moments?: 'all';
   /** mp4/webm/gif: progress after each captured frame. */
   onProgress?: (frame: number, total: number) => void;
   /** mp4/webm/gif: checked between frames. */
@@ -288,6 +293,13 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
   if (o.shell !== undefined && o.format !== undefined && o.format !== 'png' && o.format !== 'jpeg') return `shell applies to PNG and JPEG exports of device screens, not "${o.format}".`;
   if (isPackageFormat(o.format) && (o.selector !== undefined || o.slides !== undefined || o.maxBytes !== undefined)) {
     return `selector, slides and maxBytes apply to image, PDF and PPTX exports, not "${o.format}".`;
+  }
+  if ((o.moment !== undefined || o.moments !== undefined) && !isMotionFormat(o.format)) return 'moment and moments record interaction moments as clips: use them with the mp4, webm or gif format.';
+  if (o.moment !== undefined && o.moments !== undefined) return 'Give moment (one id) or moments: "all", not both.';
+  if (o.moments !== undefined && o.moments !== 'all') return 'moments takes "all"; to record one moment, pass its id as moment.';
+  if (isMotionFormat(o.format) && (o.moment !== undefined || o.moments !== undefined)) {
+    const other = (['fps', 'duration', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'width', 'height', 'preset', 'scale'] as const).filter((k) => o[k] !== undefined);
+    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to moment clips (they play at the moment's own viewport, in real time; maxBytes and loop still apply).`;
   }
   if (isMotionFormat(o.format)) {
     const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target', 'transparent'] as const).filter((k) => o[k] !== undefined);
@@ -477,6 +489,18 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
   if (!options.checkOnly) {
     const guard = await portfolioGuard({ workspaceRoot: options.workspaceRoot, outputDir: options.outputDir ?? '.open-design', entryPath: options.entryPath, action: 'export' });
     if (!guard.ok) return fail('privacy-ceiling', guard.text);
+  }
+  if (isMotionFormat(options.format) && (options.moment !== undefined || options.moments !== undefined)) {
+    return exportMomentClips({
+      workspaceRoot: options.workspaceRoot,
+      outputDir: options.outputDir,
+      entryPath: options.entryPath,
+      format: options.format,
+      moments: options.moment ?? 'all',
+      maxBytes: options.maxBytes,
+      browserPath: options.browserPath,
+      ffmpegPath: options.ffmpegPath,
+    });
   }
   if (isMotionFormat(options.format)) {
     return exportMotion({ ...options, format: options.format });

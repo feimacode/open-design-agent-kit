@@ -199,6 +199,9 @@ import {
   validateMeasuredSource,
   MAX_MEASURED_SOURCES,
   type BrandKind,
+  validateMoments,
+  withMomentsMetadata,
+  momentsRegisterNote,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
@@ -534,6 +537,7 @@ export async function registerArtifact(
     brief?: unknown;
     critique?: unknown;
     portfolio?: unknown;
+    moments?: unknown;
   },
 ): Promise<string> {
   if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the work library folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
@@ -542,6 +546,8 @@ export async function registerArtifact(
   if (!flow.ok) return flow.error;
   const brief = validateRegisteredBrief(input.brief);
   if (!brief.ok) return brief.error;
+  const moments = input.moments === undefined ? undefined : validateMoments(input.moments, { tasks: flow.record?.plan.tasks });
+  if (moments && !moments.ok) return `Failed to register artifact: ${moments.error}`;
   const portfolioRecord = input.portfolio === undefined ? undefined : validatePortfolioInput(input.portfolio, portfolioKindForSkill(input.sourceSkillId ?? (input.kind === 'deck' ? 'deck' : undefined)));
   if (portfolioRecord && !portfolioRecord.ok) return `Failed to register artifact: ${portfolioRecord.error}`;
   const renderer = KIND_TO_RENDERER[input.kind];
@@ -565,9 +571,14 @@ export async function registerArtifact(
     const sourceRegistration = sourcePaths.length
       ? await prepareSourceRegistration({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, sourcePaths })
       : undefined;
-    const metadata = withPortfolioMetadata(
-      withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(ctx.workspaceRoot, input.entryPath, input.format), brief.brief), flow.record),
-      portfolioRecord?.ok ? portfolioRecord.value : undefined,
+    const previousManifest = (await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null))?.manifest;
+    const metadata = withMomentsMetadata(
+      withPortfolioMetadata(
+        withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(ctx.workspaceRoot, input.entryPath, input.format), brief.brief), flow.record),
+        portfolioRecord?.ok ? portfolioRecord.value : undefined,
+      ),
+      moments?.ok ? moments.moments : undefined,
+      previousManifest,
     );
     const manifest = await writeArtifactManifest({
       workspaceRoot: ctx.workspaceRoot,
@@ -618,7 +629,8 @@ export async function registerArtifact(
     const critiqueNote = critique?.ok ? `\n\nRecorded the critique (${critiqueSummary(critique.record)}) as metadata.critique.` : '';
 
     const flowNote = flow.note ? `\n\n${flow.note}` : '';
-    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}`;
+    const momentsNote = momentsRegisterNote(manifest);
+    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${momentsNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}`;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return `Failed to register artifact: ${message}`;
@@ -1409,6 +1421,8 @@ export async function exportArtifact(
     audioVolume?: number;
     captions?: string;
     burnCaptions?: boolean;
+    moment?: string;
+    moments?: 'all';
   },
 ): Promise<string> {
   // Browser path: OPEN_DESIGN_BROWSER_PATH is read by core's discovery itself;

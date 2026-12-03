@@ -21,6 +21,10 @@ import {
   portfolioKindForSkill,
   withPortfolioMetadata,
   withCritique,
+  validateMoments,
+  withMomentsMetadata,
+  momentsRegisterNote,
+  readArtifact,
 } from '@feimacode/open-design-agent-kit-core';
 import { COMPARE_PAGE_NOTE } from './explorationTools';
 
@@ -44,6 +48,7 @@ interface RegisterArtifactInput {
   brief?: unknown;
   critique?: unknown;
   portfolio?: unknown;
+  moments?: unknown;
 }
 
 const KIND_TO_RENDERER: Record<string, string> = {
@@ -70,7 +75,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
   async invoke(
     options: vscode.LanguageModelToolInvocationOptions<RegisterArtifactInput>,
   ): Promise<vscode.LanguageModelToolResult> {
-    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio } =
+    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio, moments } =
       options.input;
 
     if (format !== undefined && !getFormat(format)) {
@@ -81,6 +86,8 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
     if (!registered.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(registered.error)]);
     const registeredBrief = validateRegisteredBrief(brief);
     if (!registeredBrief.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(registeredBrief.error)]);
+    const registeredMoments = moments === undefined ? undefined : validateMoments(moments, { tasks: registered.record?.plan.tasks });
+    if (registeredMoments && !registeredMoments.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${registeredMoments.error}`)]);
     const portfolioRecord = portfolio === undefined ? undefined : validatePortfolioInput(portfolio, portfolioKindForSkill(sourceSkillId ?? (kind === 'deck' ? 'deck' : undefined)));
     if (portfolioRecord && !portfolioRecord.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${portfolioRecord.error}`)]);
 
@@ -101,9 +108,14 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       const sourceRegistration = sources?.length
         ? await prepareSourceRegistration({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath, sourcePaths: sources })
         : undefined;
-      const metadata = withPortfolioMetadata(
-        withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record),
-        portfolioRecord?.ok ? portfolioRecord.value : undefined,
+      const previousManifest = (await readArtifact({ workspaceRoot: getWorkspaceRoot(), entryPath }).catch(() => null))?.manifest;
+      const metadata = withMomentsMetadata(
+        withPortfolioMetadata(
+          withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record),
+          portfolioRecord?.ok ? portfolioRecord.value : undefined,
+        ),
+        registeredMoments?.ok ? registeredMoments.moments : undefined,
+        previousManifest,
       );
       const manifest = await registerArtifact({
         entryPath,
@@ -165,7 +177,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
 
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          `Artifact registered at ${entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}${openNote}${flowNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}`,
+          `Artifact registered at ${entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}${openNote}${flowNote}${momentsRegisterNote(manifest)}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}`,
         ),
       ]);
     } catch (err) {

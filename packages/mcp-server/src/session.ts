@@ -128,6 +128,8 @@ const PORTFOLIO_INPUT_SCHEMA = {
   },
 };
 
+const MOMENTS_INPUT_SCHEMA = {"type": "array", "maxItems": 8, "description": "Interaction moments: the 2 or 3 things worth trying on this design (tap Book, open the menu on a phone, move to the next screen), as steps. Stored as metadata.moments; leave it out to keep the stored ones, [] clears them. check_feima_design_artifact plays each one (moment-target-missing, moment-no-effect, moment-console-error, moment-expect-failed); export_feima_design_artifact with a gif, mp4 or webm format and moments \"all\" records them as clips; the showcase page plays them.", "items": {"type": "object", "properties": {"id": {"type": "string", "description": "Lowercase id; default from the title."}, "title": {"type": "string", "description": "What the viewer tries, e.g. \"Book a table\"."}, "viewport": {"type": "string", "enum": ["desktop", "phone"], "description": "Default desktop (1440\u00d7900); phone is 390\u00d7844."}, "steps": {"type": "array", "maxItems": 12, "items": {"type": "object", "properties": {"action": {"type": "string", "enum": ["click", "hover", "type", "scroll", "wait", "resize", "navigate"]}, "target": {"type": "string", "description": "A data-od-id value, a CSS selector, or \"text=<label>\" for the control with that visible text or aria-label."}, "value": {"type": ["string", "number"], "description": "type: the text; scroll: pixels (no target); wait: ms (at most 3000); resize: \"desktop\", \"phone\" or \"<w>x<h>\"; navigate: a linked page's relative path."}}, "required": ["action"]}}, "expect": {"type": "object", "properties": {"visible": {"type": "string"}, "text": {"type": "string"}, "url": {"type": "string"}}, "description": "What must hold at the end: a target visible, text on the page, or text in the page's address."}, "fromTask": {"type": "string", "description": "A flow screen only: a task name from the flow plan; the steps are the clicks along its shortest path (give no steps)."}}, "required": ["title"]}};
+
 const CRITIQUE_INPUT_SCHEMA = {
   type: 'object',
   description:
@@ -527,6 +529,7 @@ const TOOL_DEFS: ToolDef[] = [
           },
           critique: CRITIQUE_INPUT_SCHEMA,
           portfolio: { ...PORTFOLIO_INPUT_SCHEMA, description: "The same portfolio object passed to prepare_feima_design_brief. Stored as the manifest's metadata.portfolio, which turns on the portfolio checks (first screen, case-study length and summary, alt text, page weight, live links, internal pictures, deck timing)." },
+          moments: MOMENTS_INPUT_SCHEMA,
         },
         required: ['entryPath', 'kind', 'title'],
       },
@@ -554,6 +557,7 @@ const TOOL_DEFS: ToolDef[] = [
           brief?: unknown;
           critique?: unknown;
           portfolio?: unknown;
+          moments?: unknown;
         },
       ),
   },
@@ -1390,6 +1394,16 @@ const TOOL_DEFS: ToolDef[] = [
             description:
               "mp4/webm/gif only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
           },
+          moment: {
+            type: 'string',
+            description:
+              "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
+          },
+          moments: {
+            type: 'string',
+            enum: ['all'],
+            description: 'mp4/webm/gif only: "all" records every moment of the design, one clip and key frame each. GIFs are kept under 8 MB unless maxBytes says otherwise.',
+          },
           transparent: {
             type: 'boolean',
             description:
@@ -1426,6 +1440,8 @@ const TOOL_DEFS: ToolDef[] = [
           audioVolume?: number;
           captions?: string;
           burnCaptions?: boolean;
+          moment?: string;
+          moments?: 'all';
           quality?: number;
           width?: number;
           height?: number;

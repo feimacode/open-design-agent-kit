@@ -67,7 +67,7 @@ export interface MotionExportOptions {
   isCancelled?: () => boolean;
 }
 
-export type DurationSource = 'explicit' | 'data-duration' | '3d-scene' | 'animations' | 'default';
+export type DurationSource = 'explicit' | 'data-duration' | '3d-scene' | 'animations' | 'default' | 'moment';
 
 export type MotionExportResult =
   | {
@@ -85,6 +85,8 @@ export type MotionExportResult =
       audio?: { tracks: string[]; lufs: number; peakDb?: number };
       /** The .vtt sidecar, when the film has captions. */
       captions?: { path: string; cues: number; burned: boolean };
+      /** Interaction moment clips (openspec add-interaction-moments): each recorded one, or why it wasn't. */
+      moments?: Array<{ id: string; title: string; clip?: string; keyFrame?: string; durationMs?: number; skipped?: string }>;
     }
   | { ok: false; code: 'no-audio-track' | 'audio-silent' | 'invalid-args' | 'not-found' | 'not-registered' | 'unsupported-kind' | 'no-browser' | 'no-ffmpeg' | 'ffmpeg-missing-encoder' | 'capture-failed' | 'encode-failed' | 'cancelled'; error: string };
 
@@ -126,7 +128,7 @@ export function resolveDurationMs(page: { dataDurations: number[]; finiteAnimati
   };
 }
 
-function ffmpeg(ffmpegPath: string, args: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
+export function ffmpeg(ffmpegPath: string, args: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
   return new Promise((resolve) => {
     execFile(ffmpegPath, ['-hide_banner', '-loglevel', 'error', '-y', ...args], { timeout: 10 * 60_000, maxBuffer: 16 * 1024 * 1024, windowsHide: true }, (err, _out, stderr) =>
       resolve(err ? { ok: false, error: String(stderr || err.message).trim().split('\n').slice(-6).join('\n') } : { ok: true }),
@@ -134,7 +136,7 @@ function ffmpeg(ffmpegPath: string, args: string[]): Promise<{ ok: true } | { ok
   });
 }
 
-interface EncodeInput {
+export interface EncodeInput {
   ffmpegPath: string;
   format: MotionFormat;
   webmCodec: 'libvpx-vp9' | 'libvpx';
@@ -172,7 +174,7 @@ async function size(p: string): Promise<number> {
 }
 
 /** Encodes once, then (with maxBytes) re-encodes smaller until it fits: lower bitrate for video, fewer frames then a narrower image for GIF. */
-async function encodeWithinBudget(base: EncodeInput, maxBytes: number | undefined, durationMs: number, warnings: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
+export async function encodeWithinBudget(base: EncodeInput, maxBytes: number | undefined, durationMs: number, warnings: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
   const first = await ffmpeg(base.ffmpegPath, encodeArgs(base));
   if (!first.ok) return first;
   if (maxBytes === undefined || (await size(base.out)) <= maxBytes) return first;
@@ -432,10 +434,25 @@ const SOURCE_TEXT: Record<DurationSource, string> = {
   '3d-scene': "the 3D scene's camera path (odScene.duration)",
   animations: 'the longest CSS/Web animation',
   default: 'the default',
+  moment: 'the time the moment took to play',
 };
 
 export function formatMotionExportResult(result: MotionExportResult): string {
   if (!result.ok) return `Export failed (${result.code}): ${result.error}`;
+  if (result.moments) {
+    const lines = [`Recorded ${result.files.length} moment clip(s) as ${result.motion.toUpperCase()}:`];
+    for (const m of result.moments) {
+      if (m.clip) {
+        const f = result.files.find((x) => x.path === m.clip);
+        lines.push(`- ${m.title}: ${m.clip}${f ? ` (${f.width}×${f.height}px, ${(f.bytes / 1024).toFixed(0)} KB, ${((m.durationMs ?? 0) / 1000).toFixed(1)}s)` : ''}; key frame ${m.keyFrame}`);
+      } else {
+        lines.push(`- ${m.title}: not recorded (${m.skipped}).`);
+      }
+    }
+    lines.push('The key frames are PNG stills of where each moment ends, for a PDF or an email; link the clips beside them.');
+    if (result.warnings.length > 0) lines.push('Warnings:', ...result.warnings.map((w) => `- ${w}`));
+    return lines.join('\n');
+  }
   const f = result.files[0];
   const lines = [
     `Exported ${result.motion.toUpperCase()}:`,

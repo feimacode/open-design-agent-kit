@@ -110,6 +110,8 @@ export * from './export/flowIncludes';
 export * from './export/sampleData';
 export * from './export/redesignChecks';
 export * from './export/beforeAfter';
+export * from './export/momentReplay';
+export * from './generation/moments';
 export * from './generation/steeringVerbs';
 export * from './generation/steeringEdits';
 export * from './export/editGuard';

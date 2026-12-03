@@ -41,6 +41,8 @@ interface ExportArtifactInput {
   audioVolume?: number;
   captions?: string;
   burnCaptions?: boolean;
+  moment?: string;
+  moments?: 'all';
 }
 
 export class ExportArtifactTool implements vscode.LanguageModelTool<ExportArtifactInput> {
