@@ -25,6 +25,7 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'list_feima_design_design_systems',
   'recommend_feima_design_design_systems',
   'prepare_feima_design_brief',
+  'showcase_feima_design',
   'create_feima_design_design_system',
   'export_feima_design_design_system',
   'extract_feima_design_design_system',

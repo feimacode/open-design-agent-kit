@@ -150,6 +150,27 @@ A collection screen's [flow plan](../guides/app-screens.md#linked-flows), writte
 "metadata": { "flow": { "screenId": "welcome", "plan": { "screens": [{ "id": "welcome", "title": "Welcome" }, { "id": "goals", "title": "Goals" }], "links": [{ "from": "welcome", "trigger": "Continue", "to": "goals" }] } } }
 ```
 
+### metadata.moments
+
+The design's [interaction moments](../guides/interaction-moments.md), written when the agent passes `moments` to [`register_feima_design_artifact`](tools.md#register_feima_design_artifact): at most 8 of `{ id, title, viewport, steps, expect?, fromTask? }`. Registering without `moments` keeps them; `[]` removes them. Recorded clips are listed in `metadata.momentClips` as `{ "<id>": { clip, keyFrame } }`.
+
+```json
+"metadata": { "moments": [{ "id": "book-a-table", "title": "Book a table", "viewport": "phone", "steps": [{ "action": "click", "target": "text=Book a table" }, { "action": "type", "target": "#party", "value": "4" }], "expect": { "text": "Table booked" } }] }
+```
+
+### metadata.showcase
+
+A [showcase](../guides/showcase-your-designs.md) page, written by [`showcase_feima_design`](tools.md#showcase_feima_design). Export and publish read it to make the PDF, the cover note, the clips and the inlined Claude artifact.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `preset` | `team-review` · `demo` · `client-pitch` | Who the page is for. |
+| `name`, `title` | string | The folder under `showcase/` and the page title. |
+| `builtAt` | string | When the designs were copied. |
+| `concept` | boolean | A design carries the concept band, so publishing warns against posting it publicly. |
+| `designs` | `{ entry, title, frame, revision, note?, moments }`[] | Each design's entry path, its copied page in the showcase (`designs/<slug>/…`), a hash of its page at build time, and its moments with their copied clip and key frame. |
+| `question` | string | The closing question, when one was given. |
+
 ## Exports by kind
 
 What each kind can be exported to. `html`, `md`, `jsx`, `svg` and `txt` mean the source file itself.

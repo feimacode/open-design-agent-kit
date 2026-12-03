@@ -62,3 +62,4 @@ Call `compare_feima_design_before_after` with the `collectionId` (or the `entryP
 Show the user the before/after page and list the copy edits. Offer next:
 
 - **Send it**: export the before/after page as a PDF (one page per screen) for email, or publish the redesign with `feima-design-publish`; a flow's published site links to the before/after page from its map. A page with the concept band gets a warning: send the link to the business rather than posting it publicly.
+- **Pitch it**: put the concept (or several) on one page for the owner with the `feima-design-showcase` skill, preset `client-pitch`: the audit's top problems, the ones each concept fixes, your header and one closing question.

@@ -40,6 +40,7 @@ If the request names a design, find its entry file (`get_feima_design_artifact`,
 
 - **A file to attach or send** (email, Slack, a ticket): call `export_feima_design_artifact` with `format: "standalone"`. It writes one self-contained `.html` under the artifact's `exports/` folder, with its local CSS, scripts, images and fonts inlined. Give the user the path, and mention anything it still loads from the internet (such as web fonts). Nothing goes online. Stop here.
 - **A link**: continue below.
+- **Several designs to present together** (a review, a demo, a pitch): build a showcase first with the `feima-design-showcase` skill, then publish the showcase page. Without a provider, publish picks the channel for the host.
 
 ## 3. Prepare the link
 

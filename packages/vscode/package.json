@@ -1707,6 +1707,84 @@
         }
       },
       {
+        "name": "showcase_feima_design",
+        "displayName": "Build a Design Showcase",
+        "modelDescription": "Builds one page that presents 1 to 6 designs to people who look at them: each design live in a frame with a desktop/phone switch, its interaction moments as numbered hotspots and play buttons that run the same steps the check replays. The designs are copied into showcase/<name>/designs/, so the page shows them as they were at build time and prints the build time and each design's version. Presets: team-review (default; latest check and what changed since the last showcase of the same name), demo (full screen and guided play; no check details or file names), client-pitch (audit findings and the ones each concept fixes when an audit and before/after exist, an agency header, concept labels and one closing question; no badge unless asked). Registered as its own design: export it as \"pdf\" (landscape, stills and key frames), \"email\" (a cover note as text) or \"gif\"/\"mp4\" with moments \"all\"; #od-publish picks the channel. In VS Code the default delivery is the PDF and clips, with a temporary or own-hosted link offered.",
+        "userDescription": "Show several designs on one page, live and clickable, for a review, demo or pitch",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-showcase",
+        "icon": "$(preview)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPaths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 6,
+              "description": "The designs to show, 1 to 6, in order. Give this, explorationId or collectionId."
+            },
+            "explorationId": {
+              "type": "string",
+              "description": "An exploration's directions (at most 6)."
+            },
+            "collectionId": {
+              "type": "string",
+              "description": "A flow's or redesign's screens (at most 6; each frame can still follow links to the others)."
+            },
+            "preset": {
+              "type": "string",
+              "enum": [
+                "team-review",
+                "demo",
+                "client-pitch"
+              ],
+              "description": "Who it is for. Default team-review."
+            },
+            "title": {
+              "type": "string",
+              "description": "The page title. Default: from the designs."
+            },
+            "name": {
+              "type": "string",
+              "description": "Folder name under showcase/ (from the title when omitted). The same name rebuilds the same showcase."
+            },
+            "notes": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "A short note per design, keyed by entry path."
+            },
+            "agency": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "logo": {
+                  "type": "string",
+                  "description": "Workspace path of a logo image."
+                },
+                "contact": {
+                  "type": "string"
+                }
+              },
+              "description": "client-pitch: the header with the sender's name, logo and contact."
+            },
+            "question": {
+              "type": "string",
+              "description": "One closing question for the viewer. client-pitch default: \"Which of these should we take further?\""
+            },
+            "badge": {
+              "type": "boolean",
+              "description": "Show the \"Made with Feima Design\" badge. Default: the openDesign.share.badge setting for team-review and demo, off for client-pitch."
+            }
+          }
+        }
+      },
+      {
         "name": "inspect_feima_design_reference_video",
         "displayName": "Read a Reference Video",
         "modelDescription": "Reads a reference video the user attached (a workspace file: .mp4, .mov, .m4v, .webm or .mkv, up to 200 MB and 180 seconds) with the installed ffmpeg, so a film is built from measured timing. Writes .open-design/.references/<id>/: facts.json (duration, size, fps, sound, shot cuts in seconds), up to 24 frames, contact.jpg and audio.wav when it has sound. Returns the facts, the contact sheet and a referenceId to pass to #od-prepare-brief and #od-check. Files only: for a link, ask the user to download and attach the video. Reuse its soundtrack only after the user confirms they may.",
@@ -3494,6 +3572,9 @@
       },
       {
         "path": "./prompts/local/feima-design-redesign.prompt.md"
+      },
+      {
+        "path": "./prompts/local/feima-design-showcase.prompt.md"
       },
       {
         "path": "./prompts/local/feima-design-site-audit.prompt.md"

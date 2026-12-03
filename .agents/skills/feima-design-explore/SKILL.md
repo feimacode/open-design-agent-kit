@@ -60,6 +60,8 @@ Give the user the comparison page path (it opens in any browser straight from th
 - **merge** in parts of another direction ("B, with A's hero"), or
 - **save it as a design system** for later work.
 
+If the choice isn't the user's alone (a team or a client decides), offer a showcase of the directions instead (`feima-design-showcase` with the `explorationId`): each direction live, with its moments to play.
+
 ## 5. Take the choice forward
 
 Call `choose_feima_design_direction` with the `explorationId`, the chosen `directionId`, `next` (`build-out`, `merge` with `mergeFrom`, or `save-design-system`) and the user's own adjustments as `notes`. Follow the returned `instructions` and register the result as they say.

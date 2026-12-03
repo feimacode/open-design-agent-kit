@@ -50,6 +50,8 @@ import {
   prepareEdit as prepareSteeringEdit,
   formatPrepareEditResult,
   formatBeforeAfterResult,
+  buildShowcase,
+  formatShowcaseResult,
   formatAuditSiteResult,
   formatExtractSiteResult,
   resolveLike,
@@ -1275,6 +1277,31 @@ export async function compareBeforeAfter(ctx: ToolContext, input: { entryPath?: 
   return { text: formatBeforeAfterResult(result), images: [] };
 }
 
+/** showcase_feima_design: copies 1 to 6 designs into one page with live frames and playable moments (openspec add-design-showcase). */
+export async function showcaseDesigns(
+  ctx: ToolContext,
+  input: { entryPaths?: string[]; explorationId?: string; collectionId?: string; preset?: string; name?: string; title?: string; notes?: Record<string, string>; agency?: { name?: string; logo?: string; contact?: string }; question?: string; badge?: boolean },
+): Promise<ToolOutput> {
+  const str = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const notes = input.notes && typeof input.notes === 'object' && !Array.isArray(input.notes) ? Object.fromEntries(Object.entries(input.notes).filter(([, v]) => typeof v === 'string')) : undefined;
+  const result = await buildShowcase({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    entryPaths: Array.isArray(input.entryPaths) ? input.entryPaths.filter((e): e is string => typeof e === 'string') : undefined,
+    explorationId: str(input.explorationId),
+    collectionId: str(input.collectionId),
+    preset: str(input.preset),
+    name: str(input.name),
+    title: str(input.title),
+    notes,
+    agency: input.agency && typeof input.agency === 'object' ? { name: str(input.agency.name), logo: str(input.agency.logo), contact: str(input.agency.contact) } : undefined,
+    question: str(input.question),
+    badge: typeof input.badge === 'boolean' ? input.badge : undefined,
+  });
+  const hostedNote = ctx.hosted && result.ok ? '\n\nOn this server: publish_feima_design_artifact on the showcase gives a read-only viewer link with every design live; the PDF and clips come as download links.' : '';
+  return { text: `${formatShowcaseResult(result)}${hostedNote}`, images: [] };
+}
+
 /** Hosts the eval runner serves fixture sites from; honoured only when OPEN_DESIGN_EVALS=1. */
 function evalAllowedHosts(): string[] | undefined {
   if (process.env.OPEN_DESIGN_EVALS !== '1') return undefined;
@@ -1540,7 +1567,7 @@ export async function publishArtifact(
   },
 ): Promise<ToolOutput> {
   // A managed workspace's files are on this machine, out of reach of the agent's Artifact tool: hand it the page itself.
-  const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true });
+  const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true, claudeHost: isClaudeClient(ctx.clientName) });
   return { text: result.text, ...(result.page !== undefined ? { texts: [result.page] } : {}) };
 }
 

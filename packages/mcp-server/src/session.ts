@@ -891,6 +891,33 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'showcase_feima_design',
+      description:
+        "Builds one page that presents 1 to 6 designs to people who look at them: each design live in a frame with a desktop/phone switch, its interaction moments as numbered hotspots and play buttons that run the same steps the check replays, with a visible pointer. The designs are copied into showcase/<name>/designs/, so the page shows them as they were at build time and prints the build time and each design's version. Presets: team-review (default; each design's latest check and what changed since the last showcase of the same name), demo (full screen and a guided play through every moment; no check details or file names), client-pitch (the site's top audit findings and the ones each concept fixes when an audit and a before/after exist, an agency header, concept labels and one closing question; no badge unless asked). Registers the page as its own design: export it with format \"pdf\" (landscape, stills and key frames), \"email\" (a cover note as text; the kit never sends email) or \"gif\"/\"mp4\" with moments \"all\" (clips of every design); publish_feima_design_artifact picks the channel for the host. Build again after a design changes.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPaths: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'The designs to show, 1 to 6, in order. Give this, explorationId or collectionId.' },
+          explorationId: { type: 'string', description: "An exploration's directions (at most 6)." },
+          collectionId: { type: 'string', description: "A flow's or redesign's screens (at most 6; each frame can still follow links to the others)." },
+          preset: { type: 'string', enum: ['team-review', 'demo', 'client-pitch'], description: 'Who it is for. Default team-review.' },
+          title: { type: 'string', description: 'The page title, e.g. "Rosa\'s Cafe: three directions". Default: from the designs.' },
+          name: { type: 'string', description: 'Folder name under showcase/ (from the title when omitted). The same name rebuilds the same showcase and keeps its link.' },
+          notes: { type: 'object', additionalProperties: { type: 'string' }, description: 'A short note per design, keyed by entry path, shown under its title.' },
+          agency: {
+            type: 'object',
+            properties: { name: { type: 'string' }, logo: { type: 'string', description: 'Workspace path of a logo image.' }, contact: { type: 'string', description: 'e.g. an email address or phone number.' } },
+            description: 'client-pitch: the header with the sender\'s name, logo and contact.',
+          },
+          question: { type: 'string', description: 'One closing question for the viewer. client-pitch default: "Which of these should we take further?"' },
+          badge: { type: 'boolean', description: 'Show the "Made with Feima Design" badge. Default: the host setting for team-review and demo, off for client-pitch.' },
+        },
+      },
+    },
+    handler: (ctx, args) => tools.showcaseDesigns(ctx, args as Parameters<typeof tools.showcaseDesigns>[1]),
+  },
+  {
+    tool: {
       name: 'save_feima_design_project',
       description:
         "Saves to the designer's work library (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
@@ -2172,7 +2199,10 @@ async function remotePublish(project: RemoteProject, args: Record<string, unknow
   if (!entryPath) return textResult('Pass entryPath: the registered design to publish.', true);
   const link = project.viewLink ? await project.viewLink(entryPath) : undefined;
   if (!link) return textResult("This Feima Design server can't make share links. Export the design (for example format \"standalone\") and give the user the download link instead.", true);
-  return textResult(`Published a read-only copy of ${entryPath}: ${link}\nGive the user this link. It shows the design as it is now (later edits need a new publish), and it stops working when the project is deleted.`);
+  const showcase = /(^|\/)showcase\/[^/]+\/index\.html$/.test(entryPath)
+    ? '\nThis is a showcase: the link serves the page and its copied designs together, so every design is live and its moments play. For an attachment, export it with format "pdf" (and clips with format "gif", moments "all"); those come as download links that expire after 24 hours.'
+    : '';
+  return textResult(`Published a read-only copy of ${entryPath}: ${link}\nGive the user this link. It shows the design as it is now (later edits need a new publish), and it stops working when the project is deleted.${showcase}`);
 }
 
 /** One MCP server: the stdio process's only one, or one per hosted session. */

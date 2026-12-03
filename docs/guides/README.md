@@ -15,6 +15,8 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [Redesign a website](redesign-a-website.md)
 - [Portfolios](portfolio.md)
 - [Explore design directions](explore-directions.md)
+- [Show your designs](showcase-your-designs.md)
+- [Interaction moments](interaction-moments.md)
 - [Steer one part of a design](steer-a-design.md)
 - [Turn a document into a deck](deck-from-a-document.md)
 - [Dashboards](dashboards.md)

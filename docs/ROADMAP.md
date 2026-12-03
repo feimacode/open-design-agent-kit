@@ -157,6 +157,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Claude artifacts:** publish as a Claude artifact ([add-claude-artifact-provider](../openspec/changes/add-claude-artifact-provider/)), keep a private artifact as a live preview ([add-artifact-preview](../openspec/changes/add-artifact-preview/)), and sync the design's files into it so another session can carry on ([add-artifact-sync](../openspec/changes/add-artifact-sync/)). 3D pages embed their assets so they fit ([embed-3d-assets-for-artifacts](../openspec/changes/embed-3d-assets-for-artifacts/)).
 - **Share and publish:** read-only share links and publish providers (archived change, October 2026), a hosted viewer for gateway projects ([add-hosted-design-viewer](../openspec/changes/add-hosted-design-viewer/), [#81] → [#82]).
 - **Repeat work:** recurring design jobs ([add-recurring-design-jobs](../openspec/changes/add-recurring-design-jobs/)), and a history of recent designs so new ones don't repeat them ([add-variety-memory](../openspec/changes/add-variety-memory/), [#43]).
+- **Design showcase:** one live, clickable page for 1 to 6 designs with playable moments and presets for team review, demo and client pitch; a landscape PDF, clips and a cover note; the channel picked by host (hosted viewer, Claude artifact, or files first with temporary or own hosting) ([add-design-showcase](../openspec/changes/add-design-showcase/), [guide](guides/showcase-your-designs.md)).
 
 ### In progress
 
@@ -165,12 +166,12 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - 3D embedded assets: offline render, size, and an artifact publish of the courtyard example ([embed-3d-assets-for-artifacts](../openspec/changes/embed-3d-assets-for-artifacts/)).
 - Recurring jobs: runs in a Claude Code cloud scheduled task and a Desktop local task ([add-recurring-design-jobs](../openspec/changes/add-recurring-design-jobs/) 5.x).
 - **Refreshable dashboards:** a recurring job that swaps in new data and keeps the design unchanged, stops on a renamed column, and reports what changed ([add-refreshable-dashboards](../openspec/changes/add-refreshable-dashboards/), implemented, 8 of 9 tasks, awaiting merge; left: a live run in a cloud scheduled task).
+- Design showcase: evals per preset and live checks in each runtime (tasks 5.1 and 5.2 of [add-design-showcase](../openspec/changes/add-design-showcase/)).
 
 ### Next
 
 - **Review on the artifact:** pull comments people leave on a shared Claude artifact into the design's comments, and store direction picks in the artifact's database ([add-artifact-comment-review](../openspec/changes/add-artifact-comment-review/), proposed, 0 of 12 tasks).
 - **Approval pinned to a revision:** a review status that says "changed since approved" once the design moves on (team collaboration research, item 2).
-- **Design showcase:** one live, clickable page for any set of designs, with playable moments and presets for team review, demo and client pitch; a PDF and clips everywhere, and the best link each runtime has (hosted viewer, Claude artifact, or temporary or own hosting), with nothing new kept long term on our servers ([add-design-showcase](../openspec/changes/add-design-showcase/), proposed). Source: design showcase study, 2 December 2026.
 
 ### Later
 
@@ -194,6 +195,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Better first drafts:** a few quick questions before a build ([add-brief-questions](../openspec/changes/add-brief-questions/), [#43]), states and microcopy craft docs ([add-states-and-microcopy-craft](../openspec/changes/add-states-and-microcopy-craft/), [#40]), plain-language replies ([plain-language-replies](../openspec/changes/plain-language-replies/)).
 - **Steering edits:** seven verbs (bolder, quieter, denser, roomier, distill, polish, harden) on one part of a design, with a guard that proves only that part changed ([add-steering-edits](../openspec/changes/add-steering-edits/), [#128] → [#129]).
 - **Measured output:** `npm run evals` with a committed baseline ([add-output-quality-evals](../openspec/changes/add-output-quality-evals/), [#41]).
+- **Interaction moments:** the 2 or 3 things worth trying on a design, played by every check and recorded as clips with key frames ([add-interaction-moments](../openspec/changes/add-interaction-moments/), [guide](guides/interaction-moments.md)).
 
 ### In progress
 
@@ -201,11 +203,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Calibrate the site audit's taste checks on hand-made and AI-default sites ([calibrate-site-audit-taste-checks](../openspec/changes/calibrate-site-audit-taste-checks/)). Until the first calibration run, live taste findings are notes only. Needs network access.
 - Trials with real agent runs: critic on five briefs, variety over five briefs.
 - **A baseline arm in evals, without an agent CLI:** `--agent api` runs the briefs through the runner's own loop on any OpenAI-compatible endpoint set by `EVALS_BASE_URL` and `EVALS_MODEL` (ClinePass for now), with the kit and without it (`--arm both`), and reports each run as a pass or fail case; a manual Evals workflow runs it in GitHub Actions. Built; the first comparison run needs those variables and the `EVALS_API_KEY` secret (Astryx study, item 7).
+- Interaction moments: evals on app-screen and landing page briefs (task 4.3 of [add-interaction-moments](../openspec/changes/add-interaction-moments/)).
 
 ### Next
 
 - **More "AI look" rules and a check command for CI:** port about 13 rules (gradient text, nested cards, hero eyebrow chip and others) and add `check --json --github` with a failing exit code (Impeccable study, item 2).
-- **Interaction moments:** name the 2 or 3 things worth trying on a design (tap, type, open, move between screens), check they still work after every edit, and record them as short clips ([add-interaction-moments](../openspec/changes/add-interaction-moments/), proposed). Source: design showcase study, 2 December 2026.
 
 ### Later
 

@@ -13,6 +13,7 @@ import { RemixExampleTool } from './remixExampleTool';
 import { CreateCustomDesignSystemTool } from './createCustomDesignSystemTool';
 import { AuditSiteTool } from './auditSiteTool';
 import { BeforeAfterTool } from './beforeAfterTool';
+import { ShowcaseTool } from './showcaseTool';
 import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
 import { PrepareEditTool } from './prepareEditTool';
@@ -64,6 +65,7 @@ export function registerTools(
     ['extract_feima_design_design_system', new ExtractDesignSystemTool(contentIndex, context)],
     ['audit_feima_design_site', new AuditSiteTool()],
     ['compare_feima_design_before_after', new BeforeAfterTool()],
+    ['showcase_feima_design', new ShowcaseTool()],
     ['inspect_feima_design_reference_video', new ReferenceVideoTool()],
     ['save_feima_design_project', new SaveProjectTool(contentIndex)],
     ['save_feima_design_portfolio_target', new SaveTargetTool()],

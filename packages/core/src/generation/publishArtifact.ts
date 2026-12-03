@@ -17,6 +17,7 @@ import { ARTIFACT_MAX_BYTES, artifactPreflight } from '../export/artifactPreflig
 import { declaredRemoteAssets, type BinaryFetch } from '../export/embedAssets';
 import { exportCollectionPrototype } from '../export/collectionPrototype';
 import { exportArtifact, formatExportResult, isExportOfEntry } from '../export/exportArtifact';
+import { buildInlinedShowcase, showcaseOf } from '../export/showcase';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { collectSyncBundle, encodeSyncBlock, injectSyncBlock } from '../workspace/artifactSync';
@@ -68,6 +69,11 @@ export interface PublishArtifactOptions {
    * (openspec add-folderless-chat-support).
    */
   inlinePage?: boolean;
+  /**
+   * The host has the agent's own Artifact tool (Claude Code, Claude Desktop): a showcase
+   * published with no provider goes to a Claude artifact when it fits (openspec add-design-showcase).
+   */
+  claudeHost?: boolean;
 }
 
 /** `page`: with inlinePage, the standalone page for the agent to publish, when it is small enough. */
@@ -84,7 +90,8 @@ export async function publishArtifact(options: PublishArtifactOptions): Promise<
   const result = await publishArtifactInner(options);
   if (!result.ok || options.published) return result;
   const html = await fs.readFile(path.join(options.workspaceRoot, options.entryPath), 'utf8').catch(() => '');
-  return hasConceptRibbon(html) ? { ...result, text: `${result.text}\n\n${CONCEPT_PUBLISH_WARNING}` } : result;
+  const manifest = (await readArtifact({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath }).catch(() => null))?.manifest;
+  return hasConceptRibbon(html) || showcaseOf(manifest)?.concept ? { ...result, text: `${result.text}\n\n${CONCEPT_PUBLISH_WARNING}` } : result;
 }
 
 async function publishArtifactInner(options: PublishArtifactOptions): Promise<PublishArtifactResult> {
@@ -133,6 +140,15 @@ async function publishArtifactInner(options: PublishArtifactOptions): Promise<Pu
   if (!guard.ok) return { ok: false, text: `${guard.text}\n\nNothing was published.` };
   const withGuardNotes = (r: PublishArtifactResult): PublishArtifactResult => (guard.notes.length && r.ok ? { ...r, text: `${r.text}\n\n${guard.notes.join('\n')}` } : r);
   const records = readShareRecords(manifest);
+  // A showcase: the channel follows the host (openspec add-design-showcase).
+  const showcase = showcaseOf(manifest);
+  let showcaseNote = '';
+  if (showcase && (options.provider === CLAUDE_ARTIFACT_PROVIDER || (options.provider === undefined && options.claudeHost))) {
+    return withGuardNotes(await prepareShowcaseArtifact(options, title, records, showcase, options.provider === undefined));
+  }
+  if (showcase && options.provider === undefined) {
+    showcaseNote = `Channel for a showcase on this host: the files first. Export the PDF (export_feima_design_artifact with format "pdf") and, if the designs have moments, their clips (format "gif" or "mp4", moments "all"), and give the user their paths; they work as attachments with no link. Then offer a link: the steps below host the whole showcase folder (the page and its copied designs). This host has no Artifact tool, so a temporary or own-hosted link is the only live option. Tell the user which channel you used and why.\n\n`;
+  }
   if (options.provider === CLAUDE_ARTIFACT_PROVIDER) {
     if (options.includeFiles?.length) {
       return { ok: false, text: 'includeFiles needs a hosted site: a Claude artifact is one page. Give the user the exported files\' paths instead, or pick a hosting provider.\n\nNothing was published.' };
@@ -185,7 +201,43 @@ async function publishArtifactInner(options: PublishArtifactOptions): Promise<Pu
     slug,
     today: now.toISOString().slice(0, 10),
   });
-  return withGuardNotes({ ok: true, text });
+  return withGuardNotes({ ok: true, text: `${showcaseNote}${text}` });
+}
+
+/** A showcase as a Claude artifact: the one-page variant with every design inlined, or a refusal with the alternatives when it is over the limit. */
+async function prepareShowcaseArtifact(
+  options: PublishArtifactOptions,
+  title: string | undefined,
+  records: ShareRecord[],
+  showcase: NonNullable<ReturnType<typeof showcaseOf>>,
+  byDefault: boolean,
+): Promise<PublishArtifactResult> {
+  const built = await buildInlinedShowcase({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath, showcase });
+  if (!built.ok) return { ok: false, text: `${built.error}\n\nNothing was published.` };
+  const preflight = artifactPreflight({ html: built.html, bytes: built.bytes, externalDependencies: [] });
+  if (preflight.blocking) {
+    const tooLarge = preflight.findings.find((f) => f.code === 'artifact-too-large');
+    return {
+      ok: false,
+      text: `Can't publish this showcase as a Claude artifact (artifact-too-large): ${tooLarge?.message ?? ''} A Claude artifact is one page, so every design is inlined into it.\n\nNothing was published. Offer the user instead: the PDF (export_feima_design_artifact with format "pdf"), the moment clips (format "gif" or "mp4", moments "all"), or a link that hosts the whole showcase folder: call publish_feima_design_artifact again with a temporary or own hosting provider.`,
+    };
+  }
+  const inline = options.inlinePage ? (built.bytes <= MAX_INLINE_PAGE_BYTES ? 'page' : 'too-large') : undefined;
+  const filePath = path.join(options.workspaceRoot, built.path);
+  const text = composeArtifactPublishInstructions({
+    inline,
+    entryPath: options.entryPath,
+    title,
+    filePath,
+    bytes: built.bytes,
+    badge: false,
+    records,
+    findings: preflight.findings,
+    note: `${byDefault ? 'Channel: a private Claude artifact, the default for a showcase on a host with an Artifact tool, because it fits the artifact limit and needs no hosting. ' : ''}This page is the showcase with each of its ${showcase.designs.length} designs inlined, so the designs stay live and their moments play. Tell the user which channel you used and why, and that a hosted link (another provider) keeps links between pages working.`,
+    warnings: built.warnings,
+  });
+  if (inline === 'too-large') return { ok: false, text };
+  return { ok: true, text, ...(inline === 'page' ? { page: built.html } : {}) };
 }
 
 /** claude-artifact: the standalone file, the artifact preflight, then publish-by-path instructions. */

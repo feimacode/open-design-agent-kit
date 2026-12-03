@@ -23,6 +23,7 @@ import { exportInline, formatInlineExportResult, type InlineExportResult, type P
 import type { MotionFormat } from './motion/ffmpeg';
 import { exportMotion, formatMotionExportResult, isMotionFormat, type MotionExportResult } from './motion/motionExport';
 import { exportMomentClips } from './momentReplay';
+import { exportShowcaseClips, exportShowcaseCoverNote, exportShowcasePdf, readShowcase } from './showcase';
 import { ASSET_RESOLUTIONS, type AssetResolution, type BinaryFetch } from './embedAssets';
 import { formatPackageResult, isPackageFormat, packageArtifact, type PackageExportResult, type PackageFormat } from './packageArtifact';
 import { checkDataAgainstFields, loadDataTable, rowFileSuffixes, scanBoundFields, type DataTable } from '../poster/data';
@@ -476,6 +477,30 @@ export async function loadPage(page: Page, url: string, readyTimeoutMs: number, 
   for (const f of failed) if (!/\/favicon\.ico \(/.test(f)) warnings.push(`Failed to load: ${f}`);
 }
 
+async function exportShowcase(options: ExportArtifactOptions, sc: NonNullable<Awaited<ReturnType<typeof readShowcase>>>): Promise<AnyExportResult> {
+  const entryPath = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
+  if (options.format === 'email') {
+    const note = await exportShowcaseCoverNote({ workspaceRoot: options.workspaceRoot, entryPath, manifest: sc.manifest, showcase: sc.showcase });
+    return { ok: true, inline: 'email', files: [{ path: note.path, bytes: note.bytes }], findings: [], warnings: [], browserPath: '', coverNote: note.text };
+  }
+  if (isMotionFormat(options.format)) {
+    return exportShowcaseClips({ workspaceRoot: options.workspaceRoot, outputDir: options.outputDir, entryPath, showcase: sc.showcase, format: options.format, moments: options.moment ?? 'all', maxBytes: options.maxBytes, browserPath: options.browserPath, ffmpegPath: options.ffmpegPath });
+  }
+  const pdf = await exportShowcasePdf({ workspaceRoot: options.workspaceRoot, entryPath, showcase: sc.showcase, browserPath: options.browserPath });
+  if (!pdf.ok) return fail(pdf.code, pdf.error);
+  return {
+    ok: true,
+    mode: 'page-pdf',
+    files: [{ path: pdf.path, width: 1123, height: 794, bytes: pdf.bytes, format: 'pdf' }],
+    viewport: { width: 1440, height: 900 },
+    scale: 1,
+    sizeSource: 'page-print',
+    sizeDetail: `A4 landscape, ${pdf.pages} pages: a cover, one section per design (desktop and phone stills, each moment's key frame) and the closing question when there is one`,
+    warnings: pdf.warnings,
+    browserPath: pdf.browserPath,
+  };
+}
+
 /** A capture result, or a packaging result for the `standalone`/`site` formats. */
 export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult;
 
@@ -489,6 +514,11 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
   if (!options.checkOnly) {
     const guard = await portfolioGuard({ workspaceRoot: options.workspaceRoot, outputDir: options.outputDir ?? '.open-design', entryPath: options.entryPath, action: 'export' });
     if (!guard.ok) return fail('privacy-ceiling', guard.text);
+  }
+  // A showcase exports as a landscape PDF of its designs, a cover note, or the clips of every design (openspec add-design-showcase).
+  if (!options.checkOnly && (options.format === 'pdf' || options.format === 'email' || (isMotionFormat(options.format) && (options.moment !== undefined || options.moments !== undefined)))) {
+    const showcase = await readShowcase(options.workspaceRoot, options.entryPath);
+    if (showcase) return exportShowcase(options, showcase);
   }
   if (isMotionFormat(options.format) && (options.moment !== undefined || options.moments !== undefined)) {
     return exportMomentClips({
