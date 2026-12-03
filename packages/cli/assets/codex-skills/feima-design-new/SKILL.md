@@ -33,6 +33,7 @@ Request: the rest of the user's message (if there is none, ask the user: "What d
 
 Call `list_feima_design_skills` with `surface: "list"` to get the kinds of thing Feima Design can make (`surfaces`, each with an id, label and description) and the `goals`, plain-language aims such as "Promote an event" or "Get hired", each with the surfaces it leads to.
 
+- If the request asks for a task rather than a new design from scratch (audit or redesign a live website, compare several directions, a design system from a site, a dashboard from data, a deck from a document), don't pick a surface or ask anything here: follow that task's flow (the `feima-design` overview lists them), and do chained tasks in the order asked.
 - If the request starts with or clearly names a surface (by id or label, e.g. "wireframe", "diagram", "a poster"), use that surface.
 - If it says what the design is for but names no surface ("help me get a UX job"), take the goal that fits.
 - If it is empty or too vague to tell, show the user the goals (label and description) and ask one question: "What's it for?". Stop until they answer. Show the surfaces instead only if they ask what kinds of thing you can make.

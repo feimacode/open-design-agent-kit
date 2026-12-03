@@ -9,6 +9,8 @@ export const GATEWAY_INSTRUCTIONS = `Feima Design makes posters, flyers, social 
 
 Projects: call start_feima_design_project once at the start (a short title is enough) and pass its "project" handle on every later call in this conversation. If a call says the project is unknown or expired, start a new one. Anonymous projects are deleted after 7 days without use; signed-in users keep theirs (list_feima_design_projects).
 
+Start from the request: when it already says what to do (explore 3 directions, a style from a website, a poster for an event), do it, in the order asked, without asking what to make or what it's for. Ask only when it names no task and no kind of design.
+
 Flow for a new design:
 1. list_feima_design_skills (pass surface for the kind of thing: poster, social post, slides, landing page…) to pick a starting recipe; prefer an entry's examplePrompt.
 2. If no style is active and the user named none, call recommend_feima_design_design_systems and use the first recommendation; say which style you used.
