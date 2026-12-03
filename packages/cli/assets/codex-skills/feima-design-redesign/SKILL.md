@@ -35,6 +35,8 @@ You need the address. Up to 3 more pages on the same site are optional (a menu, 
 
 Ask only this, unless the request already answers it: **keep the brand (colours, fonts, logo) or refresh it?** Default to keep.
 
+If the user wants **several concepts to pitch** ("show them a few options", "two or three concepts"), don't ask: steps 2 and 3 are the same, then go to **Concepts** below instead of steps 4 to 7.
+
 Also note whether the user says the site is theirs or the work is commissioned. Unless they do, treat it as a concept of someone else's site (`owned: false`). Don't ask; it only decides the ribbon.
 
 ## 2. Audit the site
@@ -48,6 +50,15 @@ Call `extract_feima_design_design_system` with the same `url` and `extraUrls`, a
 - Pages `blocked` because robots.txt disallows them are left out. Say so and don't retry.
 - **Keep the brand**: write DESIGN.md and tokens.css from the draft, as the `feima-design-design-system-from-url` skill does, and save it as a custom design system.
 - **Refresh it**: keep the logo and the brand colour, and call `recommend_feima_design_design_systems` for the rest.
+
+## Concepts
+
+For a pitch of 2 or 3 concepts of the home page, after the audit and the extraction:
+
+1. Call `prepare_feima_design_exploration` with the home page's `skillId`, the brief and `redesign: { site, owned }`. Leave `axis` and `directionIds` out: the concepts are Keep the brand, Refresh it and Bold new direction (`count: 2` gives Keep and Bold). Each direction's instructions already carry the site's content, facts, the problems to fix and the concept band.
+2. Build each concept from `sharedInstructions` plus its own instructions, and register it with the `explorationId` and its `directionId`. Then `check_feima_design_artifact` each one and fix the errors.
+3. Run `compare_feima_design_before_after` on each concept (each has the site's home page as its base screen), then `compare_feima_design_exploration`. Fix what it reports: rebuild a Bold concept that is `concepts-too-similar` to Keep (another hero, navigation and order of sections, not other colours), and fix each `concept-audit-open` error.
+4. Present them with the `feima-design-showcase` skill, preset `client-pitch`, with the `explorationId`, the user's name or studio as `agency` if known, and one closing question. When the owner picks one, build it out across the inner pages from step 4 on.
 
 ## 4. Plan the pages
 

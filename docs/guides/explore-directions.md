@@ -24,6 +24,8 @@ Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [
 
    If a design system is active and you explicitly ask for different visual styles, it is set aside for this exploration, and the agent tells you.
 
+   For concepts of an existing website, the directions are Keep the brand, Refresh it and Bold new direction, each with the site's own content: see [Pitch two or three concepts](redesign-a-website.md#pitch-two-or-three-concepts).
+
 3. **The agent sketches each direction** and registers it. Sketches are quick on purpose: one screen, or a cover plus two slides for a deck.
 
 4. **Compare them.** [`compare_feima_design_exploration`](../reference/tools.md#compare_feima_design_exploration) writes a comparison page and, with a browser installed, a contact-sheet image. Agents that can view images check the sheet and redo any direction that looks like another before showing you.

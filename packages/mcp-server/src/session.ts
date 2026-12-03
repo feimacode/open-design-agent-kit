@@ -389,7 +389,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'prepare_feima_design_exploration',
       description:
-        "Use INSTEAD of prepare_feima_design_brief when the user explicitly asks for options, directions, alternatives or several versions of a design. Assigns 2–4 deliberately different directions (visual styles when no design system is active, layout/narrative structures when one is, or labels you pass for a named axis), writes the exploration's plan, and returns sharedInstructions plus one short instructions block, entry path and directionId per direction. Directions are quick sketches; only the one the user picks is built out. Writes no design files: write each direction yourself (follow sharedInstructions + that direction's instructions), register it with explorationId and directionId, then call compare_feima_design_exploration. STYLE TILES: with skillId od:design-system:style-tile the directions are compact color + type tiles (default 4, visual axis even with an active design system; axis \"custom\" with an active system evolves it). Choosing one with next \"save-design-system\" copies the tile's tokens verbatim.",
+        "Use INSTEAD of prepare_feima_design_brief when the user explicitly asks for options, directions, alternatives or several versions of a design. Assigns 2–4 deliberately different directions (visual styles when no design system is active, layout/narrative structures when one is, labels you pass for a named axis, or for a redesign the keep/refresh/bold pitch range), writes the exploration's plan, and returns sharedInstructions plus one short instructions block, entry path and directionId per direction. Directions are quick sketches; only the one the user picks is built out. Writes no design files: write each direction yourself (follow sharedInstructions + that direction's instructions), register it with explorationId and directionId, then call compare_feima_design_exploration. STYLE TILES: with skillId od:design-system:style-tile the directions are compact color + type tiles (default 4, visual axis even with an active design system; axis \"custom\" with an active system evolves it). Choosing one with next \"save-design-system\" copies the tile's tokens verbatim.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -398,9 +398,9 @@ const TOOL_DEFS: ToolDef[] = [
           count: { type: 'integer', minimum: 2, maximum: 6, description: 'How many directions: 2–4, default 3; for the style-tile skill 2–6, default 4.' },
           axis: {
             type: 'string',
-            enum: ['visual', 'structure', 'custom'],
+            enum: ['visual', 'structure', 'custom', 'pitch'],
             description:
-              "What the directions differ in. Omit for the default: 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections.",
+              "What the directions differ in. Omit for the default: 'pitch' with redesign, else 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections. 'pitch' (keep, refresh, bold) needs redesign.",
           },
           directionIds: {
             type: 'array',
@@ -420,6 +420,16 @@ const TOOL_DEFS: ToolDef[] = [
           designSystemId: {
             type: 'string',
             description: 'Optional design system id. If omitted, the active one is used. If given, it also becomes the active one.',
+          },
+          redesign: {
+            type: 'object',
+            description:
+              "Concepts for a redesign of a live website: { site, owned }, as on prepare_feima_design_brief. Refused without the content inventory (extract_feima_design_design_system with content: true first). Every direction's instructions carry the site's own content and facts, the copy-edit rule, the audit problems to fix and, unless owned, the concept ribbon. With no directions named, the directions are the pitch range: keep (the brand as it is, restructured), refresh (logo and main colour kept) and bold (only the logo and content stay); count 2 gives keep and bold. Each concept gets the extraction's home page screenshot as its base screen, so compare_feima_design_before_after works on it, and compare_feima_design_exploration reports concepts-too-similar and concept-audit-open.",
+            properties: {
+              site: { type: 'string', description: 'The site being redesigned, as given to extraction.' },
+              owned: { type: 'boolean', description: 'True only when the user says the site is theirs or the work is commissioned: no concept ribbon.' },
+            },
+            required: ['site'],
           },
         },
         required: ['skillId', 'brief'],

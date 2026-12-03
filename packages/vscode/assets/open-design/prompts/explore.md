@@ -22,6 +22,7 @@ Call `list_feima_design_skills` to find the skill that fits what's being designe
 - If the user named what should vary ("three hero concepts", "different pricing layouts"), pass `axis: "custom"` and `customDirections`, one `{ label, brief }` per direction.
 - Otherwise leave `axis` out. The tool picks visual styles when no design system is active, and layout or narrative structures when one is, so the brand is kept.
 - Pass `directionIds` only when the brief's tone clearly calls for specific directions, e.g. `editorial-monocle` for a magazine or `brutalist-experimental` for an art or agency site.
+- For concepts of an existing website (a redesign pitch), use the `feima-design-redesign` skill instead: it passes `redesign`, which gives the keep, refresh and bold concepts with the site's own content.
 
 If the result says the active design system was set aside, tell the user.
 

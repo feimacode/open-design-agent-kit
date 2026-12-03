@@ -229,16 +229,17 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Web agencies:** audit a live site, redesign it with its real content, and show before and after ([add-site-audit](../openspec/changes/add-site-audit/), [add-redesign-from-url](../openspec/changes/add-redesign-from-url/), [add-before-after](../openspec/changes/add-before-after/), [#98] → [#99] to [#101]).
 - **Small sellers:** shop packs and card sets from a spreadsheet, and a Shopify hand-off ([add-shop-and-card-set-recipes](../openspec/changes/add-shop-and-card-set-recipes/), [add-shop-handoff](../openspec/changes/add-shop-handoff/), [#33] → [#34]).
 - **Earlier:** campaigns, decks from documents, code diagrams, engineering documents, 3D objects and scenes (archived changes, October 2026).
+- **Redesign concepts for a pitch:** 2 or 3 concepts of one site (keep, refresh, bold) with its real content and facts, a base screen each, and checks for a bold concept that only recolours and audit errors left open; presented with the showcase's `client-pitch` preset ([add-redesign-concepts](../openspec/changes/add-redesign-concepts/)).
 
 ### In progress
 
 - Shopify: connect the connector to a development store and confirm what it can do (tasks 1.1, 1.2, 4.2 of [add-shop-handoff](../openspec/changes/add-shop-handoff/)).
 - End-to-end recipe runs for shop packs and card sets; publishing a whole flow to a real host.
 - **Dashboards and data reports:** charts drawn by the kit from a CSV, Excel or JSON file, so every number matches the data ([add-data-bound-charts](../openspec/changes/add-data-bound-charts/), implemented, 10 of 10 tasks, awaiting merge); a dashboard recipe that asks who reads it and where it goes, with chart checks ([add-dashboard-recipe](../openspec/changes/add-dashboard-recipe/), implemented, 6 of 8 tasks, awaiting merge; left: the calibration run and the with/without-kit eval run). Source: dashboard features assessment, 25 November 2026. Live, connected dashboards stay out of scope.
+- Redesign concepts: the `redesign-trattoria` eval with three concepts (task 3.3 of [add-redesign-concepts](../openspec/changes/add-redesign-concepts/)).
 
 ### Next
 
-- **Redesign concepts for a pitch:** 2 to 3 concepts from one site (keep, refresh, bold) with its real content and audit fixes ([add-redesign-concepts](../openspec/changes/add-redesign-concepts/), proposed), shown to the owner with the showcase's `client-pitch` preset ([add-design-showcase](../openspec/changes/add-design-showcase/)) (web agency research, items 1 and 2).
 
 ### Later
 

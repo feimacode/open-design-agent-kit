@@ -558,16 +558,18 @@ Use it instead of `prepare_feima_design_brief` when the user asks for options to
 | `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_feima_design_skills`. |
 | `brief` | string | yes | The request, in the user's words. |
 | `count` | integer 2–6 | no | Number of directions: 2–4, default 3; with the `style-tile` skill 2–6, default 4 (the visual library has five, so six tiles need `customDirections`). |
-| `axis` | `visual` · `structure` · `custom` | no | What the directions differ in. Default: `structure` when a design system is active, otherwise `visual`. `visual` with an active design system sets it aside for this exploration. |
+| `axis` | `visual` · `structure` · `custom` · `pitch` | no | What the directions differ in. Default: `pitch` with `redesign`, else `structure` when a design system is active, otherwise `visual`. `visual` with an active design system sets it aside for this exploration. `pitch` needs `redesign`. |
 | `directionIds` | string[] | no | Specific directions, in order, from the axis's library (see below). Sets the count. |
 | `customDirections` | `{ label, brief }[]` | no | 2–4 directions for a user-named axis. Implies `axis: "custom"`. |
 | `designSystemId` | string | no | A design system id. When omitted, the active one is used. When given, it also becomes the active one. |
+| `redesign` | `{ site, owned? }` | no | [Concepts for a redesign](../guides/redesign-a-website.md#pitch-two-or-three-concepts) of a live site, as on [`prepare_feima_design_brief`](#prepare_feima_design_brief). Refused when the site has no content inventory (run [extraction](#extract_feima_design_design_system) with `content: true` first). Every direction's instructions start with the brief's redesign section: the site's content and its facts (phones, addresses, hours, prices) to keep word for word, the copy-edit rule, the audit's problems to fix and, unless `owned`, the concept band. Each concept gets the extraction's home page screenshot as its base screen, so [`compare_feima_design_before_after`](#compare_feima_design_before_after) works on it. |
 
 Direction libraries:
 
 - **Visual** (from upstream Open Design): `modern-minimal`, `human-approachable`, `tech-utility`, `editorial-monocle`, `brutalist-experimental`. The default takes the first `count` in this order.
 - **Structure, pages:** `classic-hero-grid`, `story-led-scroll`, `product-ui-first`, `dense-utility`.
 - **Structure, decks:** `problem-solution`, `narrative-journey`, `data-led`, `demo-first`.
+- **Pitch** (with `redesign`): `keep` (the brand as it is, restructured and fixed), `refresh` (logo and main colour kept, a modern type, spacing and layout) and `bold` (only the logo and the content stay). The default is all three; `count: 2` gives `keep` and `bold`.
 
 **Result:** `{ explorationId, title, axis, designSystemId?, designSystemName?, designSystemSetAside?, comparePath, howToUse, sharedInstructions, directions: [{ directionId, label, suggestedEntryPath, suggestedKind, instructions }] }`. For each direction, follow `sharedInstructions` and then that direction's `instructions`, write the file at `suggestedEntryPath` (`<output>/<explorationId>/<directionId>.html`), and register it with `explorationId` and `directionId`. Directions are sketches: one screen, or a cover plus two slides for a deck.
 
@@ -581,6 +583,8 @@ Refreshes the exploration's comparison page and reports its state. Optionally re
 |---|---|---|---|
 | `explorationId` | string | yes | From `prepare_feima_design_exploration`. |
 | `contactSheet` | boolean | no | Also render the comparison page to `<output>/<explorationId>/exports/contact-sheet.png`. Default false. |
+
+For a redesign exploration the result also has `redesign` and `findings`: `concepts-too-similar` (warning) when the Bold concept has the Keep concept's layout, at least 90% of the same elements in the same order, so it only changed colours; `concept-audit-open` (error) for each audit error a concept's [before/after page](#compare_feima_design_before_after) still shows as open. `conceptNotes` names concepts not yet re-checked against the audit, or says the site has no audit.
 
 **Result:** `{ explorationId, title, comparePath, compareFile, registered, missing, chosen?, contactSheetPath?, contactSheetNote?, next }`. When no browser is found, `contactSheetNote` explains why and the rest of the result is unchanged.
 

@@ -613,9 +613,10 @@
               "enum": [
                 "visual",
                 "structure",
-                "custom"
+                "custom",
+                "pitch"
               ],
-              "description": "What the directions differ in. Omit for the default: 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections."
+              "description": "What the directions differ in. Omit for the default: 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections. 'pitch' (keep, refresh, bold) is the default with redesign."
             },
             "directionIds": {
               "type": "array",
@@ -647,6 +648,23 @@
             "designSystemId": {
               "type": "string",
               "description": "Optional design system id. If omitted, the active one is used. If given, it also becomes the active one."
+            },
+            "redesign": {
+              "type": "object",
+              "description": "Concepts for a redesign of a live website: { site, owned }. Refused without the content inventory (#od-extract-design-system with content: true first). Every direction's instructions carry the site's own content and facts, the copy-edit rule, the audit problems to fix and, unless owned, the concept ribbon. With no directions named, the directions are keep, refresh and bold (count 2: keep and bold). Each concept gets the extraction's home page screenshot as its base screen, and the comparison reports concepts-too-similar and concept-audit-open.",
+              "properties": {
+                "site": {
+                  "type": "string",
+                  "description": "The site being redesigned, as given to extraction."
+                },
+                "owned": {
+                  "type": "boolean",
+                  "description": "True only when the user says the site is theirs or the work is commissioned: no concept ribbon."
+                }
+              },
+              "required": [
+                "site"
+              ]
             }
           },
           "required": [
