@@ -41,3 +41,10 @@ A plan validator names any unknown layout, missing slot, unknown photo number or
 - [Books look templated] → design system skins, varied layouts per chapter, the repeats check, and the critic's look check. Free-form AI chapter openers are a later option.
 - [Focal points without face detection] → the agent sets focal points from the contact sheet. The fold check uses the focal point and a margin. Face detection could come later as a local-only extra.
 - [Large books are slow to check] → geometric checks need no browser. Screenshots go only to the critic's sample.
+
+## Implementation notes (December 2026)
+
+- **Layouts are data in code**, not HTML files in content: `packages/core/src/photobook/layouts.ts` holds 25 layouts (4 single pages, 21 spreads) as slot boxes in fractions of the page or spread, each with a role and a character limit for text. One renderer draws them all, so placement, the fold split and the checks share the same geometry. The content guard is a unit test (every slot inside the trim, fold-crossing slots marked, text inside the safe area at every book format). Community layouts as content files can come later if wanted.
+- **Pages** are the bleed box of their page in a spread-wide canvas, so a photo that crosses the fold is one image continuing across two PDF pages. On screen, pages are shown as facing pages at trim size with the fold shaded; page 1 and the last page sit next to a blank.
+- **Steering** works on the plan: the agent edits `album.json` (swap, move, re-layout, quieter or busier chapter) and renders again; the reply lists the spreads that changed so only those are checked. `prepare_feima_design_edit` is not wired for photo books, because its snapshot and scope model is per element of an HTML design, and every edit of a book is a plan edit.
+- **Formats.** Eight: the seven proposed plus 8.5 in square, the size Lulu prints.

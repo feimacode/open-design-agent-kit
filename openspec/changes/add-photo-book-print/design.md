@@ -35,3 +35,10 @@ Numbers above are placeholders. The real values come only from the printer's pag
 
 - [Printer specs change] → source and check date per profile, named in the export result.
 - [Large interiors] → 100 pages of 300 dpi photos can reach hundreds of MB. Images are embedded at the size needed for 300 dpi in their slot, not at the original size, and the export reports the file size. Hosted exports run as jobs, as long exports do today.
+
+## Implementation notes (December 2026)
+
+- **Profiles.** `lulu-hardcover` (casewrap; spine from Lulu's page-count table, minimum 24 pages, safe margin 12.7 mm, no spine text under 13 mm) and `lulu-paperback` (spine = pages × 0.05721 mm + 1.524 mm, minimum 32 pages) from Lulu's book creation guide, checked 3 December 2026. Blurb publishes spine widths only through its interactive calculator, so there is no Blurb profile; the plan's `spineMm` takes any printer's figure.
+- **Shape.** A print house gains an optional `book` block (page range and step, papers with a spine rule or table, spine text minimum, cover wrap, colour notes, safe and gutter margins) rather than a `kind`; the content guard refuses book formats on card printers and other formats on book printers.
+- **Interior PDF.** One PDF page per printed page through `@page` sizes, photos downsampled in the page to 300 dpi at their slot size (`data-od-print-mm`), then TrimBox and BleedBox written on every page. The cover is a separate PDF (back, spine and front, plus the wrap for hardcovers).
+- **Photo order** is `<name>-photos.zip` with `NNN-<chapter>-<photo number>.<ext>` and `captions.txt`.

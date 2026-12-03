@@ -141,6 +141,7 @@ export function uploadPage(set: string, search: string, expires: number): string
   p { color: var(--muted); margin: 0 0 20px; }
   label.drop { display: block; border: 2px dashed var(--line); border-radius: 12px; padding: 40px 16px; text-align: center; cursor: pointer; }
   label.drop.over { border-color: var(--accent); }
+  label.link { color: var(--accent); text-decoration: underline; cursor: pointer; }
   input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .btn { display: inline-block; margin-top: 8px; padding: 10px 18px; border-radius: 8px; background: var(--accent); color: #fff; font-weight: 600; }
   ul { list-style: none; padding: 0; margin: 20px 0 0; }
@@ -153,17 +154,19 @@ export function uploadPage(set: string, search: string, expires: number): string
 <body>
 <main>
   <h1>Upload photos</h1>
-  <p>For the album set <strong>${escapeHtml(set)}</strong>. JPEG, PNG, WebP or GIF, up to 40 MB each (export HEIC photos as JPEG first). This page works until ${escapeHtml(until)}. When you're done, go back to the chat and say so.</p>
+  <p>For the album set <strong>${escapeHtml(set)}</strong>. JPEG, PNG, WebP or GIF, up to 40 MB each (export HEIC photos as JPEG first). This page works until <span id="until">${escapeHtml(until)}</span>. When you're done, go back to the chat and say so.</p>
   <label class="drop" id="drop">
     <input type="file" id="files" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
-    Drop photos here<br><span class="btn">Choose photos</span>
+    Drop photos or a folder here<br><span class="btn">Choose photos</span>
   </label>
+  <p style="margin-top:12px"><label class="link"><input type="file" id="folder" webkitdirectory multiple> or choose a whole folder</label></p>
   <ul id="list"></ul>
   <div id="done" aria-live="polite"></div>
 </main>
 <script>
 (function () {
   var query = ${JSON.stringify(search)};
+  try { document.getElementById('until').textContent = new Date(${expires * 1000}).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) {}
   var base = location.pathname.replace(/\\/+$/, '');
   var list = document.getElementById('list');
   var done = document.getElementById('done');
@@ -183,11 +186,23 @@ export function uploadPage(set: string, search: string, expires: number): string
     }
   }
   function report() { done.textContent = sent + ' uploaded' + (failed ? ', ' + failed + ' failed' : '') + (queue.length || running ? '…' : '. Go back to the chat and say you are done.'); }
-  function add(files) { for (var i = 0; i < files.length; i++) queue.push({ file: files[i], status: row(files[i].name) }); next(); }
+  var PHOTO = /\\.(jpe?g|png|webp|gif|heic|heif)$/i;
+  function add(files) { for (var i = 0; i < files.length; i++) if (PHOTO.test(files[i].name) || /^image\\//.test(files[i].type)) queue.push({ file: files[i], status: row(files[i].name) }); report(); next(); }
+  // A dropped folder: walk its entries (two levels down, like a folder import).
+  function walk(entry, depth) {
+    if (entry.isFile) entry.file(function (f) { add([f]); });
+    else if (entry.isDirectory && depth < 3) { var r = entry.createReader(); var read = function () { r.readEntries(function (es) { if (!es.length) return; for (var i = 0; i < es.length; i++) walk(es[i], depth + 1); read(); }); }; read(); }
+  }
   document.getElementById('files').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
+  document.getElementById('folder').addEventListener('change', function (e) { add(e.target.files); e.target.value = ''; });
   drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('over'); });
   drop.addEventListener('dragleave', function () { drop.classList.remove('over'); });
-  drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('over'); add(e.dataTransfer.files); });
+  drop.addEventListener('drop', function (e) {
+    e.preventDefault(); drop.classList.remove('over');
+    var items = e.dataTransfer.items;
+    if (items && items.length && items[0].webkitGetAsEntry) { for (var i = 0; i < items.length; i++) { var en = items[i].webkitGetAsEntry(); if (en) walk(en, 0); } }
+    else add(e.dataTransfer.files);
+  });
 })();
 </script>
 </body>

@@ -22,3 +22,12 @@
 - [Google Photos Picker only] → the user picks the photos, which suits an album. Picker links expire, so the import downloads straight away.
 - [Gateway disk and bandwidth] → per-set caps (500 photos, 40 MB each), sets deleted with the project, and the upload page on signed links only.
 - [HEIC conversion needs a decoder] → use sharp's HEIF support where it is built. If it isn't, fail with "export as JPEG" instead of shipping a heavy decoder.
+
+## Implementation notes (December 2026)
+
+- **HEIC.** sharp is not a dependency of the kit, and adding it (native builds per platform) for one input type wasn't worth it. HEIC photos are refused with a message to export them as JPEG ("Most Compatible" in Photos). Task 1.3 stays open.
+- **Orientation.** The browser decodes each photo with `createImageBitmap({ imageOrientation: 'from-image' })`; a photo the camera turned is re-encoded upright as JPEG, so every later step sees upright pixels.
+- **Duplicates and quality.** A 64-bit difference hash per photo; photos within 6 bits share a duplicate group. Sharpness is the variance of a Laplacian on a 256 px grey copy (under 40 is `blurry`); exposure flags come from the share of clipped pixels and mean brightness.
+- **Folders** are read two levels down, skipping hidden entries.
+- **Hosted links.** The gateway downloads `url` photos (public addresses only, checked again on every redirect, images only, 40 MB). This widens the earlier rule that the hosted server fetches nothing but Canva export links; it is limited to image downloads, and a sign-in page is refused.
+- **Upload page.** `GET /upload/<files ref>/<set>?exp&sig` and one `POST /upload/<files ref>/<set>/<name>` per photo, HMAC-signed like download links (a separate `upload` prefix in the signed text), 30 minutes, no project handle in the link. Files and folders can be chosen or dropped. Files wait in `.photo-uploads/<set>/` until an `upload` import takes them in.

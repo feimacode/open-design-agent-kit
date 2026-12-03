@@ -997,6 +997,67 @@ A push always adds a new frame and never changes existing layers. Without a Figm
 
 **Result:** the instructions text, after writing `exports/figma/` (`part-NN.js`, `images/`, `manifest.json`) and `<entry>.od-figma.json`. See [Figma](../guides/figma.md).
 
+## Photo albums
+
+A printed photo book from the user's own photos ([Photo albums](../guides/photo-albums.md)). The host brings the photos in, the agent plans the book, and the kit lays out, checks and exports it. Full-size photos never pass through the model: the agent chooses from contact sheets.
+
+### import_feima_design_photos
+
+Brings photos into a numbered **photo set** at `<designs folder>/photos/<set>/` (`set.json`, `originals/`, `thumbs/`, `sheets/`). The kit never signs in to a photo account: the agent asks where the photos are and brings them with what it has (its file tools, a storage connector, a photo picker, the upload page).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `set` | string | yes | A short name for the set, e.g. `japan-2026`. Importing again into the same name adds to it. |
+| `title` | string | no | The set's title, e.g. "Japan, April 2026". |
+| `allowPlace` | boolean | no | Keep each photo's GPS position in `set.json` for grouping by place. Never written into any output. Default `false`. |
+| `sources` | object[] (≤ 200) | yes | What to import, each with a `kind` and the fields below. |
+
+| `kind` | Fields | What it imports |
+|---|---|---|
+| `file` | `path` | One image in the workspace. Not on the hosted server. |
+| `folder` | `path` | Every image in a workspace folder, and in its subfolders two levels down. Not on the hosted server. |
+| `url` | `url`, `name` | A direct image link: a Google Photos picker `baseUrl` with `=d`, a Drive, Dropbox or OneDrive download link, or a link a connector returned. Public addresses only, checked again on every redirect; a link that answers 401 or 403, or with a web page, is refused as needing sign-in. The address is recorded without its query. |
+| `data` | `data`, `name` | A photo as base64, for a few attached photos: at most 4 MB each and 10 per call. |
+| `upload` | (none) | The photos the user put in the set's upload page. On the hosted server the reply includes the page's link (valid 30 minutes); locally there is no upload page. |
+
+JPEG, PNG, WebP and GIF are read; HEIC is refused with a message to export it as JPEG. At most 500 photos a set and 40 MB a photo. For each photo the kit reads the capture date, camera and orientation from EXIF before removing all camera and location metadata from the stored copy, turns it upright, and with a browser makes a thumbnail, a difference hash (photos within 6 bits share a duplicate group), a sharpness score and an exposure reading. Flags: `small` (under 1500 px on the long side), `blurry`, `dark`, `blown`. Photos are numbered by capture date; a later import numbers its new photos after the existing ones and skips exact repeats.
+
+**Result:** a summary (added, skipped, failed with reasons), the set's contact sheets (24 numbered thumbnails each, 6 across, a divider at each new day) with the first two attached as images, and the upload page link when there is one.
+
+### get_feima_design_photo_set
+
+Reads a photo set. **It writes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `set` | string | no | The set. Without it, lists the sets. |
+| `sheets` | integer[] (≤ 4) | no | Contact sheet numbers to attach as images. Default the first two. |
+
+**Result:** one line per photo (number, date, orientation and size, camera, duplicate group, flags), then the chosen contact sheets as images.
+
+### render_feima_design_photo_book
+
+Lays out a photo book from an **album plan** and registers it. The agent chooses the photos, the layouts and the words; the kit places every photo (cover fit around its focus point, into the bleed on the trim edges), keeps text inside the safe area and away from the fold, and writes the book's HTML, `album.json` beside it, and a cover sheet when the spine width is known.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `plan` | object | one of these two | The album plan, below. Saved as `album.json` beside the book. |
+| `planPath` | string | one of these two | A workspace-relative `album.json` to render, for example after editing it. |
+| `entryPath` | string | no | Where the book goes. Default `<designs folder>/<title>/<title>.html`, or beside `planPath`. |
+
+The plan: `{ format, photoSet, title, designSystem?, printHouse?, paper?, spineMm?, opening, chapters, closing, cover? }`.
+
+- `format`: a photo book format: `photobook-square-20`, `photobook-square-30`, `photobook-square-8in`, `photobook-square-8.5in`, `photobook-square-12in`, `photobook-landscape-11x8.5`, `photobook-portrait-a4`, `photobook-portrait-8.5x11`.
+- `opening` and `closing`: single pages, `{ layout, slots }`. Page 1 is a right-hand page and the last page a left-hand one.
+- `chapters`: `[{ title?, spreads: [{ layout, slots }] }]`. Pages = 2 × spreads + 2.
+- A slot takes a photo number (`12`), `{ photo: 12, focus: [x, y] }` (the point to keep in view, as fractions of the photo's width and height), or `{ text }`.
+- `cover`: `{ front: { photo, focus? }, title, subtitle?, back?: { photo?, text? }, spine? }`. Spine text is left off, with a warning, when the spine is narrower than the printer allows.
+- `printHouse` (a book printer from [`list_feima_design_print_houses`](#list_feima_design_print_houses)) brings its page counts, safe margin and spine; `paper` picks its paper. Without one, `spineMm` gives the spine width for the cover.
+
+The tool's description lists the 25 layouts (4 single-page, 21 spread) with their slots, roles and how many characters each text slot holds. Errors name the place, like "chapter 2, spread 3, slot left: there is no photo #61 in the set".
+
+**Result:** the page count, which spreads changed since the last render, the cover sheet, and the plan's warnings. Then [check](#check_feima_design_artifact) the book (findings `resolution`, `fold`, `crop`, `pages`, `safe-area`, `type-size`, `repeat-photo`, `repeat-twin`, `repeat-layout`, `pacing`, `weak-hero`, `text-overflow`, `broken-image`, `cover-spine`, and up to 6 spread screenshots; `slides` picks spreads) and [export](#export_feima_design_artifact) it as `pdf` or `photo-order`.
+
 ## Export
 
 ### check_feima_design_artifact
@@ -1184,7 +1245,7 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 |---|---|---|---|
 | `entryPath` | string | one of these two | The registered artifact's entry file. |
 | `collectionId` | string | one of these two | Export a whole collection as one [clickable prototype](../guides/app-screens.md#share-a-clickable-prototype): `<collection>/exports/<collectionId>-prototype.html`, one self-contained file (assets inlined, shared navigation included) in which links switch screens, with a corner menu to jump to any screen. Other arguments are ignored. |
-| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` | no | Default `png`. `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. |
+| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` · `photo-order` | no | Default `png` (`pdf` for a photo book). `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. A [photo book](#render_feima_design_photo_book) takes `pdf` (`<name>-interior.pdf`, one PDF page per printed page with trim and bleed boxes, photos at 300 dpi, and `<name>-cover.pdf` when the spine is known; it stops on page-count, resolution and safe-area errors, and uses the book's own printer) or `photo-order` (`<name>-photos.zip`: its photos renamed in book order, with `captions.txt`, for sites that only take photos through their own editor). |
 | `quality` | integer 1–100 | no | JPEG quality. Default 90. |
 | `width`, `height` | integer 16–8192 | no | CSS pixels, given together. They override the skill's size for images, the measured slide size for decks, or the page size for page PDFs. |
 | `scale` | number 1–3 | no | Device scale factor. Default 2 for deck `pptx`/`pdf`, 1 otherwise. |
@@ -1427,7 +1488,7 @@ Every result says the license (CC0: no attribution needed, free for any use) and
 
 ### list_feima_design_print_houses
 
-Lists the card and sticker printers whose upload sizes the kit knows, from the content's `print-houses.json`. Each profile has the formats it takes with the exact pixel size, file type and dpi, how it wants card backs (`per-card`, `shared` or `none`), and the printer's own page the sizes came from, with the date they were checked. **It takes no arguments and writes nothing.** Pass a profile's id as `printHouse` to [`export_feima_design_artifact`](#export_feima_design_artifact). When the user's printer isn't listed, the agent exports at 300 dpi and asks them to check the size against the printer's upload page.
+Lists the card, sticker and photo book printers whose upload sizes the kit knows, from the content's `print-houses.json`. Each profile has the formats it takes with the exact pixel size, file type and dpi, how it wants card backs (`per-card`, `shared` or `none`), and the printer's own page the sizes came from, with the date they were checked. **It takes no arguments and writes nothing.** Pass a card printer's id as `printHouse` to [`export_feima_design_artifact`](#export_feima_design_artifact), and a book printer's (`lulu-hardcover`, `lulu-paperback`: page counts, papers, spine width, safe margin) in a [photo book's plan](#render_feima_design_photo_book). When the user's printer isn't listed, the agent exports at 300 dpi and asks them to check the size against the printer's upload page.
 
 **Result (text):** one line per profile, then that advice.
 
