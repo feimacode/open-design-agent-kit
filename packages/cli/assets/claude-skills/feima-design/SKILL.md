@@ -33,6 +33,23 @@ All Feima Design content (skill/template text, design system tokens, example bri
 | inline preview, MCP App | the preview above |
 <!-- voice:end -->
 
+<!-- routing:start -->
+**Start from the request.** Read what the user asked before anything else. When it already says what to do, start doing it: don't open with "what would you like to make?", don't ask what kind of design or what it's for, and don't offer a menu. Invoking this skill by name with a request is the request, not a cue to ask. Route a clear request straight to the task that fits, loading its skill where your host lists it (otherwise follow the same steps yourself with the tools below):
+- audit, check or review a live website: `feima-design-site-audit`
+- redesign, rebuild, refresh or modernize an existing website: `feima-design-redesign`
+- several directions, options, versions or alternatives to compare: `feima-design-explore`
+- a design system, brand kit or tokens from a website, Figma file or Canva design: `feima-design-design-system-from-url`
+- a dashboard or KPI report from data: `feima-design-dashboard`
+- a deck or one-pager from a document or repository files: `feima-design-deck-from-source`
+- a poster, flyer or print piece: `feima-design-poster`; a social post or carousel: `feima-design-social-post`; one brief for many channels or sizes: `feima-design-campaign`
+- a designer's portfolio: `feima-design-portfolio`; a folder of Markdown docs as pages: `feima-design-docs`<!-- directory-omit -->; a design made again on a schedule: `feima-design-recurring`<!-- /directory-omit -->
+- change one part of an existing design: `feima-design-edit`; a second opinion: `feima-design-critique`; see it: `feima-design-preview`; share it: `feima-design-publish`; what's connected: `feima-design-integrations`
+
+When one request chains tasks ("audit this site, then explore 3 directions for a new design"), do them in order without stopping in between, and carry each result forward: the audit's problems, and the site's words and brand, become the brief for the directions. For a rebuild of a site in several directions, take the content and brand as the redesign flow does, explore the directions for its home page, and build the picked one out as the redesign's pages. Only that flow's own question (keep the brand or refresh it) may be asked, and only if the request doesn't answer it; otherwise keep the default and say so.
+
+Ask "What's it for?" or which kind of design only when the request names no task, no kind of thing to make and no goal, or is empty.
+<!-- routing:end -->
+
 Follow this flow:
 
 <!-- directory-omit -->
@@ -47,7 +64,7 @@ Follow this flow:
      >
      > What's the design for?
 
-     Don't name file types, packages, commands or tools in it. Offer the goals from step 1 below as examples of what they can say ("promote an event", "show an idea", "get hired"). Only if they want to go ahead without either, make one self-contained HTML page and publish it with your own Artifact tool, and say it can't use saved styles, checks or saving as PDF and images.
+     If the request already says what to make or do, replace the last line with one naming that task ("Once it's connected, I'll audit the site and sketch 3 directions.") instead of asking. Don't name file types, packages, commands or tools in it. Offer the goals from step 1 below as examples of what they can say ("promote an event", "show an idea", "get hired"). Only if they want to go ahead without either, make one self-contained HTML page and publish it with your own Artifact tool, and say it can't use saved styles, checks or saving as PDF and images.
 
    Run the command yourself if you have shell access; otherwise tell the user the exact command to run and wait for their confirmation before continuing. Skip this step entirely once the tools are available.
 
