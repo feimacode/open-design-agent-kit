@@ -6,7 +6,7 @@ import { PDFDocument } from 'pdf-lib';
 import JSZip from 'jszip';
 import { findBrowser, openHeadlessBrowser } from '../../export/browserDiscovery';
 import { importPhotos } from '../../photos/importPhotos';
-import { newPhotoSet, writePhotoSet, type PhotoRecord, type PhotoSet } from '../../photos/photoSet';
+import { newPhotoSet, type PhotoRecord, type PhotoSet } from '../../photos/photoSet';
 import { FORMAT_IDS, getFormat } from '../../poster/formats';
 import { loadPrintHouses, parsePrintHouses, spineWidthFor } from '../../poster/printHouses';
 import { checkPhotoBook, renderPhotoBookArtifact, sampleRows } from '../../photobook/book';
