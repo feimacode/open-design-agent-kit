@@ -75,7 +75,7 @@ export function validatePortfolioInput(v: unknown, kind: PortfolioKind): Ok<Port
     return { ok: true, value: { kind, projects: [], target, ...(kind === 'deck' ? { length: o.length === undefined ? DEFAULT_INTERVIEW_LENGTH : Number(o.length) } : {}) } };
   }
   if (!Array.isArray(o.projects) || o.projects.length === 0 || !o.projects.every((p) => typeof p === 'string' && p.trim())) {
-    return { ok: false, error: 'portfolio.projects must list at least one library project slug (get_feima_design_library lists them), or give a target.' };
+    return { ok: false, error: 'portfolio.projects must list at least one library project slug (get_feima_design_portfolio lists them), or give a target.' };
   }
   const projects = [...new Set((o.projects as string[]).map((p) => p.trim()))];
   const max = maxProjects(kind);

@@ -37,7 +37,7 @@ Feedback from strangers, without telling them who you are or where you work, and
 
 ## 1. The review version
 
-1. **Read the library** (`get_feima_design_library`) and pick the projects with the designer (usually the ones the portfolio leads with).
+1. **Read the library** (`get_feima_design_portfolio`) and pick the projects with the designer (usually the ones the portfolio leads with).
 2. **Save a review target** with `save_feima_design_portfolio_target`: `kind: "review"`, the community's posting rules pasted as `notes`, the projects, and `review: { community, questions, notWanted }`. At most three questions: if the designer gives more, ask which three to keep (the tool refuses four). Ask for a sector word per employer or client ("Grocery company, 2025") and save them as `review.labels`.
 3. **Build it** as a portfolio site (the `portfolio-site` structure) with `portfolio: { target: "<slug>" }` on every page. The brief's "Anonymise this version" part lists each name, email, profile link, employer, client and live link to replace and the neutral label for each. Its own collection, `noindex` in every page.
 4. **Pictures:** the check can't see inside images. Look at each one with the designer; a face, a logo, a name or an internal URL in a screenshot gets a redaction box (`save_feima_design_project`, the asset's `redactions`) before building.

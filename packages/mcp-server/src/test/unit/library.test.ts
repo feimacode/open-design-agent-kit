@@ -9,6 +9,7 @@ import * as path from 'node:path';
 import { ContentIndex, findWorkspaceLibrary, listLibraries } from '@feimacode/open-design-agent-kit-core';
 import * as library from '../../library';
 import * as tools from '../../tools';
+import { canonicalToolName } from '../../session';
 import type { ToolContext } from '../../tools';
 import { createFileActiveDesignSystemStore } from '../../store';
 
@@ -130,5 +131,13 @@ describe('mcp-server libraries', function () {
     await fs.writeFile(path.join(ctx.workspaceRoot, '.open-design/sources/x/x.html'), 'x');
     const reply = await tools.registerArtifact(ctx, { entryPath: '.open-design/sources/x/x.html', kind: 'html', title: 'x' });
     assert.match(reply, /Failed to register artifact: .*sources\//);
+  });
+});
+
+describe('mcp-server tool names', () => {
+  it('maps the portfolio tool and pre-rename names to their current names', () => {
+    assert.strictEqual(canonicalToolName('get_feima_design_library'), 'get_feima_design_portfolio');
+    assert.strictEqual(canonicalToolName('get_open_design_library'), 'get_feima_design_portfolio');
+    assert.strictEqual(canonicalToolName('list_feima_design_libraries'), 'list_feima_design_libraries');
   });
 });

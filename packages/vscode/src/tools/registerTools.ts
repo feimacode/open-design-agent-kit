@@ -72,7 +72,7 @@ export function registerTools(
     ['inspect_feima_design_reference_video', new ReferenceVideoTool()],
     ['save_feima_design_project', new SaveProjectTool(contentIndex)],
     ['save_feima_design_portfolio_target', new SaveTargetTool()],
-    ['get_feima_design_library', new GetLibraryTool()],
+    ['get_feima_design_portfolio', new GetLibraryTool()],
     ['import_feima_design_work', new ImportWorkTool(context)],
     ['import_feima_design_photos', new ImportPhotosTool()],
     ['get_feima_design_photo_set', new GetPhotoSetTool()],

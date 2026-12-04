@@ -2190,12 +2190,12 @@
         }
       },
       {
-        "name": "get_feima_design_library",
-        "displayName": "Read Work Library",
-        "modelDescription": "Reads the designer's portfolio: the owner, the portfolio style, and each project in order with its privacy level, asset count and what it still lacks for a case study. With project, returns that project's facts and assets in full (ids, sizes, privacy, alt text and whether it is a draft, redaction boxes). Read it before any portfolio work, and use only facts it holds.",
+        "name": "get_feima_design_portfolio",
+        "displayName": "Read Portfolio",
+        "modelDescription": "Reads the designer's portfolio: the owner, the portfolio style, and each project in order with its privacy level, asset count and what it still lacks for a case study. With project, returns that project's facts and assets in full (ids, sizes, privacy, alt text and whether it is a draft, redaction boxes). Read it before any portfolio work, and use only facts it holds. This is the portfolio only; to set up, list or search design libraries use set_up_feima_design_library, list_feima_design_libraries and find_feima_design_designs.",
         "userDescription": "Show the designer's portfolio: projects, privacy and what each still lacks",
         "canBeReferencedInPrompt": true,
-        "toolReferenceName": "od-library",
+        "toolReferenceName": "od-portfolio",
         "icon": "$(library)",
         "inputSchema": {
           "type": "object",

@@ -22,7 +22,7 @@ portfolio/
     assets/                    your images: originals, WebP widths, redacted copies
 ```
 
-Only the portfolio tools write there: [`save_feima_design_project`](../reference/tools.md#save_feima_design_project) saves facts and asset edits, [`import_feima_design_work`](../reference/tools.md#import_feima_design_work) brings images in, and [`get_feima_design_library`](../reference/tools.md#get_feima_design_library) reads it all back. It is plain JSON and image files, so you can back it up or keep it in git.
+Only the portfolio tools write there: [`save_feima_design_project`](../reference/tools.md#save_feima_design_project) saves facts and asset edits, [`import_feima_design_work`](../reference/tools.md#import_feima_design_work) brings images in, and [`get_feima_design_portfolio`](../reference/tools.md#get_feima_design_portfolio) reads it all back. It is plain JSON and image files, so you can back it up or keep it in git.
 
 A project records its title, your role and its privacy level, and can record the company or client, team, dates, platforms, problem, constraints, key decisions (the choice, the options you rejected, why, and the trade-off), outcomes, links and tags.
 
