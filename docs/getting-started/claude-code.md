@@ -74,6 +74,10 @@ When a design is ready, Claude ends with a **Files** list: the design's HTML fil
 
 The server writes to the project Claude Code was started in. To point it somewhere else, set [`OPEN_DESIGN_WORKSPACE_ROOT`](../reference/settings-and-env.md#open_design_workspace_root).
 
+## Claude Code on the web
+
+In Claude Code on the web the session runs in a cloud sandbox that is deleted afterwards. Designs go in the repository's `.open-design/` and reach you through the session's branch and pull request, so Claude reminds you when a design isn't pushed yet. Ask to "keep my designs in GitHub" to make that folder a [library](../guides/libraries.md#keep-a-library-in-github) that follows your git.
+
 ## Pick a design system
 
 Designs follow the workspace's **active design system**. Set it once:

@@ -3,8 +3,8 @@ name: portfolio-pdf
 zh_name: "作品集 PDF"
 en_name: "Portfolio PDF"
 emoji: "📄"
-description: "A designer's portfolio as a PDF or an image set for one situation: a job application, a client, a school (titled pieces within its limits) or a promotion packet with a criteria map, from their work library and a saved target."
-en_description: "A designer's portfolio as a PDF or an image set for one situation: a job application, a client, a school (titled pieces within its limits) or a promotion packet with a criteria map, from their work library and a saved target."
+description: "A designer's portfolio as a PDF or an image set for one situation: a job application, a client, a school (titled pieces within its limits) or a promotion packet with a criteria map, from their portfolio and a saved target."
+en_description: "A designer's portfolio as a PDF or an image set for one situation: a job application, a client, a school (titled pieces within its limits) or a promotion packet with a criteria map, from their portfolio and a saved target."
 category: slides
 scenario: personal
 tags: ["portfolio pdf", "pdf portfolio", "school portfolio", "slideroom", "promotion packet", "promo packet", "作品集PDF"]
@@ -28,7 +28,7 @@ od:
     entry: index.html
   design_system:
     requires: true
-  example_prompt: "A 10 MB PDF of my portfolio for the Acme senior product designer job, from my work library, with a short cover note."
+  example_prompt: "A 10 MB PDF of my portfolio for the Acme senior product designer job, from my portfolio, with a short cover note."
 ---
 
 <!-- Kit skill (openspec add-tailored-portfolios). -->

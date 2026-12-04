@@ -105,12 +105,24 @@ function str(value: unknown): string | undefined {
   return typeof value === 'string' && value ? value : undefined;
 }
 
-function productOf(manifest: JsonRecord): { product?: string; group?: string } {
+/** "bloom-app" → "Bloom app": a folder slug read back as a name. */
+function unslug(slug: string): string {
+  const words = slug.replace(/[-_]+/g, ' ').trim();
+  return words ? words[0].toUpperCase() + words.slice(1) : slug;
+}
+
+/**
+ * The design's product and group: from its manifest, else from the default
+ * placement `<product>/<group>/<design>/<entry>` (openspec add-artifact-library).
+ */
+function productOf(manifest: JsonRecord, entryRel: string): { product?: string; group?: string } {
   const metadata = (manifest.metadata ?? {}) as JsonRecord;
   const product = metadata.product as JsonRecord | string | undefined;
   const productName = typeof product === 'string' ? product : str(product?.name) ?? str(product?.id);
   const library = (metadata.library ?? {}) as JsonRecord;
-  return { product: productName ?? str(library.product), group: str(library.group) ?? str(manifest.collectionName) };
+  const segments = entryRel.split('/');
+  const placed = segments.length === 4 ? { product: unslug(segments[0]), group: unslug(segments[1]) } : {};
+  return { product: productName ?? str(library.product) ?? placed.product, group: str(library.group) ?? str(manifest.collectionName) ?? placed.group };
 }
 
 async function latestCheck(libraryRoot: string, entryRel: string): Promise<Pick<IndexRecord, 'checkStatus' | 'checkErrors'>> {
@@ -153,7 +165,7 @@ async function designRecords(library: FoundLibrary, manifests: Found[]): Promise
       path: entryRel,
       updatedAt: str(manifest.updatedAt),
       designKind: str(manifest.kind),
-      ...productOf(manifest),
+      ...productOf(manifest, entryRel),
       collectionId: str(manifest.collectionId),
       explorationId: str(manifest.explorationId),
       designSystemId: str(manifest.designSystemId),

@@ -2,6 +2,7 @@
 // add-work-library): the only way the library's facts change, so every
 // project is checked against the schema, the asset-not-looser privacy rule and
 // the outcome-source rule before it is written.
+import { describeDesignLinks, resolveDesignLinks } from './libraryLinks';
 import { readAllTargets } from './targets';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -95,6 +96,12 @@ export async function saveProject(input: SaveProjectInput): Promise<SaveProjectR
         return fail(`"${slug}" is a new project, so it needs a title, the designer's role and a privacy level (public, unlisted or internal). Ask the designer which level fits: internal for work under NDA or only for a promotion packet.`);
       }
       isNew = true;
+    }
+    // Linked designs must be in this library (openspec portfolio-in-library); stored by id when they have one.
+    if (f.designs !== undefined) {
+      const links = await resolveDesignLinks({ workspaceRoot: input.workspaceRoot, outputDir: input.outputDir, designs: f.designs });
+      if (!links.ok) return fail(links.error);
+      f.designs = [...new Set(links.links.map((l) => l.ref))];
     }
     project = existing ?? { slug, title: f.title!, role: f.role!, privacy: f.privacy!, assets: [] };
     for (const [key, value] of Object.entries(f)) {
@@ -222,7 +229,7 @@ export async function summarizeLibrary(workspaceRoot: string, outputDir: string)
 export async function formatLibrary(workspaceRoot: string, outputDir: string, slug?: string): Promise<string> {
   if (slug) {
     const p = await readProject(workspaceRoot, outputDir, slug);
-    if (!p) return `There is no project "${slug}" in the work library.`;
+    if (!p) return `There is no project "${slug}" in the portfolio.`;
     const dir = libraryPaths(outputDir).projectDir(p.slug);
     const lines = [`# ${p.title} (${p.slug})`, `Role: ${p.role}. Privacy: ${p.privacy}. Folder: ${dir}/`];
     if (p.company || p.client) lines.push(`For: ${[p.company, p.client].filter(Boolean).join(' / ')}`);
@@ -234,7 +241,7 @@ export async function formatLibrary(workspaceRoot: string, outputDir: string, sl
     for (const o of p.outcomes ?? []) lines.push(`Outcome (${o.source}): ${outcomeLine(o)}`);
     for (const l of p.links ?? []) lines.push(`Link (${l.kind}): ${l.url}`);
     if (p.tags?.length) lines.push(`Tags: ${p.tags.join(', ')}`);
-    if (p.designs?.length) lines.push(`Kit designs: ${p.designs.join(', ')}`);
+    lines.push(...(await describeDesignLinks(workspaceRoot, outputDir, p)));
     lines.push('', 'Assets:');
     for (const a of p.assets) {
       const level = assetPrivacy(p, a);
@@ -247,10 +254,10 @@ export async function formatLibrary(workspaceRoot: string, outputDir: string, sl
   }
   const s = await summarizeLibrary(workspaceRoot, outputDir);
   if (!s.exists) {
-    return `The work library is empty. Start it with save_feima_design_project: the designer's name and role (owner), then one project at a time (title, role, privacy), then import_feima_design_work for its images. It lives in ${libraryPaths(outputDir).dir}/.`;
+    return `The portfolio is empty. Start it with save_feima_design_project: the designer's name and role (owner), then one project at a time (title, role, privacy), then import_feima_design_work for its images. It lives in ${libraryPaths(outputDir).dir}/.`;
   }
   const o = s.library.owner;
-  const lines = [`Work library (${libraryPaths(outputDir).dir}/): ${[o.name, o.role, o.location].filter(Boolean).join(', ') || 'no owner details yet'}.`];
+  const lines = [`Portfolio (${libraryPaths(outputDir).dir}/): ${[o.name, o.role, o.location].filter(Boolean).join(', ') || 'no owner details yet'}.`];
   lines.push(s.library.style ? `Style: ${s.library.style}.` : 'Style: none set (offer to build one from the designer\'s own site, Figma or Canva files, or screenshots).');
   lines.push('', 'Projects, in order:');
   for (const p of s.projects) lines.push(`- ${p.slug}: ${p.title}. ${p.role}. ${p.privacy}, ${p.assets} asset${p.assets === 1 ? '' : 's'}.${p.gaps.length ? ` Missing: ${p.gaps.join('; ')}.` : ' Complete.'}`);

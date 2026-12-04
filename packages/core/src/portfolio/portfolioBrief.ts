@@ -3,6 +3,7 @@
 // may use, and the process story taken only from the kit's own records. The
 // pictures an output may show are copied next to the design (media/<project>/),
 // so the site bundle can carry them; internal ones never are.
+import { designLinkEntryPaths } from './libraryLinks';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { readArtifact } from '../vendored/artifactCreate';
@@ -136,7 +137,7 @@ export interface ProcessRecord {
  */
 export async function processRecords(workspaceRoot: string, outputDir: string, designs: string[] | undefined): Promise<ProcessRecord[]> {
   const out: ProcessRecord[] = [];
-  for (const entryPath of designs ?? []) {
+  for (const entryPath of await designLinkEntryPaths(workspaceRoot, outputDir, designs)) {
     const artifact = await readArtifact({ workspaceRoot, entryPath }).catch(() => undefined);
     const manifest = artifact?.manifest ?? null;
     if (!manifest) continue;
@@ -311,7 +312,7 @@ export async function loadPortfolioBrief(input: { workspaceRoot: string; outputD
   if (!checked.ok) return checked;
   let record = checked.value;
   const library = await readLibrary(input.workspaceRoot, input.outputDir);
-  if (!library) return { ok: false, error: 'There is no work library yet. Save the designer\'s projects with save_feima_design_project (and import their work with import_feima_design_work) first.' };
+  if (!library) return { ok: false, error: 'There is no portfolio yet. Save the designer\'s projects with save_feima_design_project (and import their work with import_feima_design_work) first.' };
   let target: Target | undefined;
   if (record.target) {
     target = await readTarget(input.workspaceRoot, input.outputDir, record.target);
@@ -327,7 +328,7 @@ export async function loadPortfolioBrief(input: { workspaceRoot: string; outputD
   const projects: Project[] = [];
   for (const slug of record.projects) {
     const p = await readProject(input.workspaceRoot, input.outputDir, slug);
-    if (!p) return { ok: false, error: `No project "${slug}" in the work library. Projects: ${library.projects.join(', ') || '(none)'}.` };
+    if (!p) return { ok: false, error: `No project "${slug}" in the portfolio. Projects: ${library.projects.join(', ') || '(none)'}.` };
     if (privacyRank(p.privacy) > privacyRank(ceiling)) {
       if (input.kind === 'share') {
         return { ok: false, error: `"${p.title}" is ${p.privacy}, not public, so it can't go on Dribbble, Behance, LinkedIn or Instagram. Ask the designer whether to make it public (save_feima_design_project with privacy "public"), or pick a public project.` };
@@ -383,7 +384,7 @@ export async function loadPortfolioBrief(input: { workspaceRoot: string; outputD
   const section = [
     '## Portfolio content',
     '',
-    'Everything about the designer and their work comes from their work library, below. Use only these facts: no invented numbers, clients, team sizes, dates or quotes. When something the outline asks for is missing, ask, or leave that part out. Show only the pictures listed here, with their markup (the `data-od-asset` attribute lets the check find internal or unconfirmed pictures).',
+    'Everything about the designer and their work comes from their portfolio, below. Use only these facts: no invented numbers, clients, team sizes, dates or quotes. When something the outline asks for is missing, ask, or leave that part out. Show only the pictures listed here, with their markup (the `data-od-asset` attribute lets the check find internal or unconfirmed pictures).',
     '',
     '### The designer',
     '',

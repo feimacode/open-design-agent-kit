@@ -5,13 +5,17 @@
 // open comments; search and kind filters above eight designs; a useful empty
 // state; and a plain message when the preview has stopped.
 import type { IndexEntry, IndexGroup } from '../server/designIndex';
+import type { LibraryHeader, LibraryListItem, RecentItem } from '../server/libraryViews';
 import { icon, type IconName } from '../dom/icons';
 import { escapeHtml } from '../overlays';
 import { checkStatus, deviceLabel, filterGroups, groupEyebrow, kindCounts, kindLabel, relativeTime, SEARCH_THRESHOLD } from './format';
 
 export interface IndexPageOptions {
   root: HTMLElement;
-  fetchIndex(): Promise<{ groups: IndexGroup[] }>;
+  fetchIndex(): Promise<{ groups: IndexGroup[]; library?: LibraryHeader | null }>;
+  /** Other libraries and Recent (openspec add-library-preview-views); left out by older servers. */
+  fetchLibraries?(): Promise<{ libraries: LibraryListItem[] }>;
+  fetchRecent?(): Promise<{ recent: RecentItem[] }>;
   copy(text: string): Promise<boolean>;
   toast(text: string): void;
   /** Shown above the list, e.g. why a design couldn't be opened. */
@@ -33,8 +37,79 @@ function thumb(entry: IndexEntry): string {
   return `<div class="od-card-thumb od-card-thumb-empty">${icon(name, 28)}</div>`;
 }
 
+/** The last two parts of a path or a label ("app/.open-design" from "/home/me/app/.open-design"). */
+function shortPlace(place: string): string {
+  const parts = place.split(/[\\/]/).filter(Boolean);
+  return parts.length > 2 ? parts.slice(-2).join('/') : place;
+}
+
+function libraryHeaderHtml(library: LibraryHeader | null | undefined): string {
+  if (library === undefined) return '';
+  if (library === null) {
+    return `<div class="od-library-head" role="note"><span><strong>Not in a library</strong> · these designs aren’t kept with their versions or found from your other folders.</span><button type="button" class="od-btn" data-setup-library>${icon('send')}<span>Set up a library</span></button></div>`;
+  }
+  const storage = library.storage === 'github' ? `GitHub ${escapeHtml(library.repo ?? '')}${library.branch ? ` · ${escapeHtml(library.branch)}` : ''}${library.gitMode === 'follow' ? ' · follows your git' : ''}` : 'Folder';
+  const sync = library.sync;
+  const chips = sync
+    ? [
+        sync.ahead ? `<span class="od-tag" title="Commits not pushed yet">${sync.ahead} not pushed</span>` : '',
+        sync.behind ? `<span class="od-tag" title="Changes on GitHub not here yet">${sync.behind} to pull</span>` : '',
+        ...sync.conflictBranches.map((b) => `<span class="od-tag od-tone-bad" title="Kept apart instead of overwriting; ask your agent which to keep">${escapeHtml(b)}</span>`),
+      ].join('')
+    : '';
+  return `<div class="od-library-head"><span class="od-eyebrow">Library</span><strong>${escapeHtml(library.name)}</strong><span>${storage}</span>${chips}</div>`;
+}
+
+function sideLists(libraries: LibraryListItem[], recent: RecentItem[]): string {
+  const others = libraries.filter((l) => !l.current);
+  const recentHtml = recent.length
+    ? `<h2 class="od-subhead">Recent</h2><ul class="od-side-list">${recent
+        .map((r) =>
+          r.entryPath
+            ? `<li><a href="${entryHref(r.entryPath)}">${escapeHtml(r.title)}</a><span class="od-side-note">${escapeHtml(r.libraryName)}${r.updatedAt ? ` · ${escapeHtml(relativeTime(Date.parse(r.updatedAt)))}` : ''}</span></li>`
+            : `<li><span>${escapeHtml(r.title)}</span><span class="od-side-note" title="${escapeHtml(r.location)}">${escapeHtml(r.libraryName)} · open it from that folder, or ask your agent</span></li>`,
+        )
+        .join('')}</ul>`
+    : '';
+  const othersHtml = others.length
+    ? `<h2 class="od-subhead">Your other libraries</h2><ul class="od-side-list">${others
+        .map(
+          (l) =>
+            `<li><span>${escapeHtml(l.name)}${l.isDefault ? ' · default' : ''}</span><span class="od-side-note" title="${escapeHtml(l.path)}">${l.found ? `${l.designs !== undefined ? `${l.designs} design${l.designs === 1 ? '' : 's'} · ` : ''}${escapeHtml(shortPlace(l.path))}` : 'Folder not found'}</span></li>`,
+        )
+        .join('')}</ul>`
+    : '';
+  return recentHtml + othersHtml;
+}
+
+/** A library's own product and group, then the usual groups inside. */
+function renderLibraryGroups(groups: IndexGroup[], platforms: Map<string, string>): string {
+  const productOf = (g: IndexGroup): string => g.entries.find((e) => e.libraryProduct)?.libraryProduct ?? '';
+  if (!groups.some((g) => productOf(g))) return renderGroups(groups, platforms);
+  const products = new Map<string, IndexGroup[]>();
+  for (const g of groups) (products.get(productOf(g)) ?? products.set(productOf(g), []).get(productOf(g))!).push(g);
+  return [...products]
+    .map(([product, list]) => {
+      if (!product) return `<h2 class="od-subhead">Other designs</h2>${renderGroups(list, platforms)}`;
+      const byGroup = new Map<string, IndexGroup[]>();
+      for (const g of list) {
+        const key = g.entries.find((e) => e.libraryGroup)?.libraryGroup ?? '';
+        (byGroup.get(key) ?? byGroup.set(key, []).get(key)!).push(g);
+      }
+      return `<h2 class="od-subhead od-product-head">${escapeHtml(product)}</h2>${[...byGroup]
+        .map(([group, inner]) => `${group ? `<div class="od-eyebrow">${escapeHtml(group)}</div>` : ''}${renderGroups(inner, platforms)}`)
+        .join('')}`;
+    })
+    .join('');
+}
+
 function card(entry: IndexEntry, position?: number): string {
   const status = checkStatus(entry.check);
+  const tagList = [
+    entry.origin ? `<span class="od-tag" title="Copied from ${escapeHtml(entry.origin)}">from ${escapeHtml(shortPlace(entry.origin))}</span>` : '',
+    (entry.versionCount ?? 0) > 1 ? `<span class="od-tag" title="Saved versions">${entry.versionCount} versions</span>` : '',
+  ].filter(Boolean);
+  const tags = tagList.length ? `<span class="od-card-tags">${tagList.join('')}</span>` : '';
   const meta = [deviceLabel(entry.device) ?? kindLabel(entry.kind), relativeTime(entry.editedAt)].join(' · ');
   return `<li class="od-card" title="${escapeHtml(entry.entryPath)}">
     ${thumb(entry)}
@@ -44,8 +119,10 @@ function card(entry: IndexEntry, position?: number): string {
       <span class="od-card-status">
         <span class="od-status od-tone-${status.tone}">${escapeHtml(status.text)}</span>
         ${entry.openComments ? `<span class="od-chip-count" title="Open comments">${icon('comment', 12)}${entry.openComments}</span>` : ''}
+
         <button type="button" class="od-icon-btn od-card-copy" data-copy-path="${escapeHtml(entry.entryPath)}" title="Copy path" aria-label="Copy the path of ${escapeHtml(entry.displayTitle)}">${icon('copy', 14)}</button>
       </span>
+      ${tags}
     </div>
   </li>`;
 }
@@ -117,15 +194,26 @@ export async function renderIndexPage(options: IndexPageOptions): Promise<void> 
   const main = document.getElementById('od-index-main')!;
   const noteEl = document.getElementById('od-index-note')!;
   let groups: IndexGroup[];
+  let library: LibraryHeader | null | undefined;
   try {
-    groups = (await options.fetchIndex()).groups;
+    ({ groups, library } = await options.fetchIndex());
   } catch {
     noteEl.textContent = 'The preview has stopped, so the list can’t be loaded. Ask your agent to open the preview again.';
     noteEl.classList.add('od-index-stopped');
     return;
   }
   const total = groups.reduce((n, g) => n + g.entries.length, 0);
+  main.querySelector('.od-index-intro')!.insertAdjacentHTML('beforeend', libraryHeaderHtml(library));
+  main.querySelector<HTMLButtonElement>('[data-setup-library]')?.addEventListener('click', async () =>
+    options.toast((await options.copy('Set up a library here')) ? 'Copied “Set up a library here”. Paste it into your agent.' : 'Ask your agent: “Set up a library here”.'),
+  );
+  const side = document.createElement('div');
+  side.className = 'od-library-side';
+  void Promise.all([options.fetchLibraries?.().catch(() => undefined), options.fetchRecent?.().catch(() => undefined)]).then(([libs, recent]) => {
+    side.innerHTML = sideLists(libs?.libraries ?? [], recent?.recent ?? []);
+  });
   if (total === 0) {
+    main.appendChild(side);
     noteEl.textContent = 'Designs your agent makes and registers appear here, grouped by flow and exploration, newest first.';
     main.insertAdjacentHTML(
       'beforeend',
@@ -157,10 +245,11 @@ export async function renderIndexPage(options: IndexPageOptions): Promise<void> 
     );
   }
   main.appendChild(list);
+  main.appendChild(side);
 
   const draw = (): void => {
     const shown = filterGroups(groups, query, kind);
-    list.innerHTML = shown.length ? renderGroups(shown, platforms) : '<p class="od-index-none">No designs match.</p>';
+    list.innerHTML = shown.length ? renderLibraryGroups(shown, platforms) : '<p class="od-index-none">No designs match.</p>';
     list.querySelectorAll<HTMLButtonElement>('[data-platform]').forEach((b) =>
       b.addEventListener('click', () => {
         platforms.set(b.dataset.group!, b.dataset.platform!);

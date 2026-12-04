@@ -49,6 +49,7 @@ import { getManagedRoot, openManagedWorkspace } from './managedWorkspace';
 import { createFileActiveDesignSystemStore } from './store';
 import { TOOL_ANNOTATIONS, TOOL_TITLES } from './toolAnnotations';
 import * as tools from './tools';
+import * as libraryTools from './library';
 import type { ToolContext } from './tools';
 import {
   hasNoFolderOfItsOwn,
@@ -121,7 +122,7 @@ const FLOW_INPUT_SCHEMA = {
 const PORTFOLIO_INPUT_SCHEMA = {
   type: 'object',
   description:
-    'For a portfolio site or interview deck built from the work library (the portfolio-site and portfolio-interview-deck skills): which library projects to show and, for a deck, the talk\'s length. The brief adds each project\'s facts, the pictures it may show (copied next to the design as media/<project>/ with srcset markup; internal ones never), drafted alt text to confirm, and the process records that exist. The library\'s style is used when no designSystemId is given. Pass the same object to register_feima_design_artifact so the portfolio checks run.',
+    'For a portfolio site or interview deck built from the portfolio (the portfolio-site and portfolio-interview-deck skills): which library projects to show and, for a deck, the talk\'s length. The brief adds each project\'s facts, the pictures it may show (copied next to the design as media/<project>/ with srcset markup; internal ones never), drafted alt text to confirm, and the process records that exist. The library\'s style is used when no designSystemId is given. Pass the same object to register_feima_design_artifact so the portfolio checks run.',
   properties: {
     projects: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 6, description: 'Library project slugs, in the order to show them: up to 6 for a site, 1 or 2 for an interview deck.' },
     length: { type: 'number', enum: [30, 45, 60], description: 'Interview decks only: the talk in minutes (default 45).' },
@@ -283,6 +284,8 @@ const TOOL_DEFS: ToolDef[] = [
         type: 'object',
         properties: {
           skillId: { type: 'string', description: "A skill id from list_feima_design_skills, in its full 'od:<mode>:<name>' form." },
+          product: { type: 'string', description: "Optional: the product or brand this design is for (e.g. \"Bloom app\"). In a library the design goes under <product>/<group>/<design>/; pass the same name as product { id, name } to register_feima_design_artifact." },
+          group: { type: 'string', description: 'Optional, with product: a group inside the product, such as a flow or campaign (e.g. "onboarding").' },
           designSystemId: {
             type: 'string',
             description:
@@ -383,6 +386,8 @@ const TOOL_DEFS: ToolDef[] = [
           redesign?: unknown;
           portfolio?: unknown;
           referenceId?: string;
+          product?: string;
+          group?: string;
         },
       ),
   },
@@ -978,8 +983,8 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'save_feima_design_project',
       description:
-        "Saves to the designer's work library (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
-      inputSchema: {"type": "object", "properties": {"owner": {"type": "object", "description": "The designer: { name, role, location, bio, email, links: [{ label, url }] }. Only what they gave you.", "properties": {"name": {"type": "string"}, "role": {"type": "string"}, "location": {"type": "string"}, "bio": {"type": "string"}, "email": {"type": "string"}, "links": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "url": {"type": "string"}}, "required": ["label", "url"]}}}}, "style": {"type": "string", "description": "A design system id from list_feima_design_design_systems to use as the portfolio's look, or \"\" to clear it."}, "order": {"type": "array", "items": {"type": "string"}, "description": "Project slugs in the order the designer wants them shown."}, "project": {"type": "object", "description": "One project's facts. slug picks an existing project; a new one is named from its title. Fields: title, role, privacy, company, client, team, dates { start, end } (YYYY, YYYY-MM or YYYY-MM-DD; end may be \"now\"), platforms, problem, constraints, decisions [{ choice, rejected, why, tradeOff }], outcomes [{ text, value, source }], links [{ kind: live | prototype | write-up | other, url, label }], tags, designs (entry paths of kit designs made for it).", "properties": {"slug": {"type": "string"}, "title": {"type": "string"}, "role": {"type": "string"}, "privacy": {"type": "string", "enum": ["public", "unlisted", "internal"]}, "company": {"type": "string"}, "client": {"type": "string"}, "team": {"type": "array", "items": {"type": "string"}}, "dates": {"type": "object", "properties": {"start": {"type": "string"}, "end": {"type": "string"}}}, "platforms": {"type": "array", "items": {"type": "string"}}, "problem": {"type": "string"}, "constraints": {"type": "array", "items": {"type": "string"}}, "decisions": {"type": "array", "items": {"type": "object", "properties": {"choice": {"type": "string"}, "rejected": {"type": "array", "items": {"type": "string"}}, "why": {"type": "string"}, "tradeOff": {"type": "string"}}, "required": ["choice"]}}, "outcomes": {"type": "array", "items": {"type": "object", "properties": {"text": {"type": "string"}, "value": {"type": "string"}, "source": {"type": "string", "enum": ["measured", "estimated", "qualitative"]}}, "required": ["text", "source"]}}, "links": {"type": "array", "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["live", "prototype", "write-up", "other"]}, "url": {"type": "string"}, "label": {"type": "string"}}, "required": ["url"]}}, "tags": {"type": "array", "items": {"type": "string"}}, "designs": {"type": "array", "items": {"type": "string"}}}}, "assets": {"type": "array", "description": "Edits to the project's imported assets (pass project: { slug } with them): { id, alt, confirmAlt, caption, privacy (or null for the project's), redactions [{ x, y, width, height }] from 0 to 1 ([] clears), device, assetKind, remove }. Alt text you write stays a draft until the designer confirms it (confirmAlt: true).", "items": {"type": "object", "properties": {"id": {"type": "string"}, "alt": {"type": "string"}, "confirmAlt": {"type": "boolean"}, "caption": {"type": "string"}, "privacy": {"type": ["string", "null"], "enum": ["public", "unlisted", "internal", null]}, "redactions": {"type": "array", "items": {"type": "object", "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "width": {"type": "number"}, "height": {"type": "number"}, "note": {"type": "string"}}, "required": ["x", "y", "width", "height"]}}, "device": {"type": ["string", "null"], "enum": ["iphone", "android", "ipad", "browser", "macbook", null]}, "assetKind": {"type": "string", "enum": ["screen", "photo", "video", "design", "other"]}, "remove": {"type": "boolean"}}, "required": ["id"]}}}},
+        "Saves to the designer's portfolio (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
+      inputSchema: {"type": "object", "properties": {"owner": {"type": "object", "description": "The designer: { name, role, location, bio, email, links: [{ label, url }] }. Only what they gave you.", "properties": {"name": {"type": "string"}, "role": {"type": "string"}, "location": {"type": "string"}, "bio": {"type": "string"}, "email": {"type": "string"}, "links": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "url": {"type": "string"}}, "required": ["label", "url"]}}}}, "style": {"type": "string", "description": "A design system id from list_feima_design_design_systems to use as the portfolio's look, or \"\" to clear it."}, "order": {"type": "array", "items": {"type": "string"}, "description": "Project slugs in the order the designer wants them shown."}, "project": {"type": "object", "description": "One project's facts. slug picks an existing project; a new one is named from its title. Fields: title, role, privacy, company, client, team, dates { start, end } (YYYY, YYYY-MM or YYYY-MM-DD; end may be \"now\"), platforms, problem, constraints, decisions [{ choice, rejected, why, tradeOff }], outcomes [{ text, value, source }], links [{ kind: live | prototype | write-up | other, url, label }], tags, designs (ids or entry paths of designs in this library made for it; a design from another library is copied in first with add_to_feima_design_library).", "properties": {"slug": {"type": "string"}, "title": {"type": "string"}, "role": {"type": "string"}, "privacy": {"type": "string", "enum": ["public", "unlisted", "internal"]}, "company": {"type": "string"}, "client": {"type": "string"}, "team": {"type": "array", "items": {"type": "string"}}, "dates": {"type": "object", "properties": {"start": {"type": "string"}, "end": {"type": "string"}}}, "platforms": {"type": "array", "items": {"type": "string"}}, "problem": {"type": "string"}, "constraints": {"type": "array", "items": {"type": "string"}}, "decisions": {"type": "array", "items": {"type": "object", "properties": {"choice": {"type": "string"}, "rejected": {"type": "array", "items": {"type": "string"}}, "why": {"type": "string"}, "tradeOff": {"type": "string"}}, "required": ["choice"]}}, "outcomes": {"type": "array", "items": {"type": "object", "properties": {"text": {"type": "string"}, "value": {"type": "string"}, "source": {"type": "string", "enum": ["measured", "estimated", "qualitative"]}}, "required": ["text", "source"]}}, "links": {"type": "array", "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["live", "prototype", "write-up", "other"]}, "url": {"type": "string"}, "label": {"type": "string"}}, "required": ["url"]}}, "tags": {"type": "array", "items": {"type": "string"}}, "designs": {"type": "array", "items": {"type": "string"}}}}, "assets": {"type": "array", "description": "Edits to the project's imported assets (pass project: { slug } with them): { id, alt, confirmAlt, caption, privacy (or null for the project's), redactions [{ x, y, width, height }] from 0 to 1 ([] clears), device, assetKind, remove }. Alt text you write stays a draft until the designer confirms it (confirmAlt: true).", "items": {"type": "object", "properties": {"id": {"type": "string"}, "alt": {"type": "string"}, "confirmAlt": {"type": "boolean"}, "caption": {"type": "string"}, "privacy": {"type": ["string", "null"], "enum": ["public", "unlisted", "internal", null]}, "redactions": {"type": "array", "items": {"type": "object", "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "width": {"type": "number"}, "height": {"type": "number"}, "note": {"type": "string"}}, "required": ["x", "y", "width", "height"]}}, "device": {"type": ["string", "null"], "enum": ["iphone", "android", "ipad", "browser", "macbook", null]}, "assetKind": {"type": "string", "enum": ["screen", "photo", "video", "design", "other"]}, "remove": {"type": "boolean"}}, "required": ["id"]}}}},
     },
     handler: (ctx, args) => tools.saveLibraryProject(ctx, args),
   },
@@ -987,16 +992,117 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'get_feima_design_library',
       description:
-        "Reads the designer's work library: the owner, the portfolio style, and each project in order with its privacy level, asset count and what it still lacks for a case study. With project, returns that project's facts and assets in full (ids, sizes, privacy, alt text and whether it is a draft, redaction boxes). Read it before any portfolio work, and use only facts it holds.",
-      inputSchema: {"type": "object", "properties": {"project": {"type": "string", "description": "A project slug, for its full facts and assets."}}},
+        "Reads the designer's portfolio: the owner, the portfolio style, and each project in order with its privacy level, asset count and what it still lacks for a case study. With project, returns that project's facts and assets in full (ids, sizes, privacy, alt text and whether it is a draft, redaction boxes). Read it before any portfolio work, and use only facts it holds.",
+      inputSchema: {"type": "object", "properties": {"project": {"type": "string", "description": "A project slug, for its full facts, assets and linked designs."}}},
     },
     handler: (ctx, args) => tools.getLibrary(ctx, args as { project?: string }),
+  },
+  // Libraries (openspec add-artifact-library, add-library-versions, add-library-lifecycle, add-github-library).
+  {
+    tool: {
+      name: 'list_feima_design_libraries',
+      description:
+        "Lists the person's design libraries (a library is a designs folder the kit keeps an index and versions for): each one's name, where it is, whether it is the default or the one new designs are always added to, whether its folder is still there, and for a GitHub library its storage and anything unpushed or in conflict. Also says which library this workspace is in. With orphans: true it also lists designs in no library from the folders the kit has used and the usual design folders, grouped by folder, newest first (for \"gather my designs\" or \"where are my designs\").",
+      inputSchema: { type: 'object', properties: { orphans: { type: 'boolean', description: 'Also list designs that are in no library.' } } },
+    },
+    handler: (ctx, args) => libraryTools.listLibrariesTool(ctx, args as { orphans?: boolean }),
+  },
+  {
+    tool: {
+      name: 'find_feima_design_designs',
+      description:
+        "Finds designs by words in their title, product or group, by kind or by time, in this workspace's library first and then in the person's other libraries. Each result names its library; one from another library comes with the workspace to open (set_feima_design_workspace) before working on it. Use it for \"find my coffee poster\" or \"the Bloom onboarding screens from last week\".",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Words to look for, e.g. "coffee poster".' },
+          product: { type: 'string' },
+          kind: { type: 'string', description: 'A design kind (html, deck…) or a record kind (design-system, portfolio-project, photo-set, source).' },
+          since: { type: 'string', description: 'ISO date: only designs changed since then.' },
+          limit: { type: 'number', description: 'Default 20.' },
+        },
+      },
+    },
+    handler: (ctx, args) => libraryTools.findDesignsTool(ctx, args as { query?: string; product?: string; kind?: string; since?: string; limit?: number }),
+  },
+  {
+    tool: {
+      name: 'set_up_feima_design_library',
+      description:
+        "Sets up a design library, only when the person asks for one or says yes to the closing offer; never before the first design. kind \"folder\" (default): makes or uses a folder, writes the library marker and adds it to the person's list (no path: this workspace's designs folder, in place, nothing moves). kind \"github\": keeps a library in a GitHub repository the person owns, using git and their own sign-in on this computer (mode connect clones an existing repo, create makes a private one with gh, convert pushes the current library to a repo); the kit then updates it on open, commits each version and pushes at the end of a task, and never force-pushes. gitMode \"follow\" is for designs inside an app's own repository: the kit only commits design files on the current branch and never pulls or pushes. remove takes a library off the list without touching its folder.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['folder', 'github'] },
+          path: { type: 'string', description: 'folder: where the library goes (absolute, ~/…, or workspace-relative). github: where the local copy lives.' },
+          name: { type: 'string', description: 'Its name, e.g. "Client work". Default: the folder name.' },
+          makeDefault: { type: 'boolean', description: 'Make it the default library.' },
+          repo: { type: 'string', description: 'github: owner/name.' },
+          mode: { type: 'string', enum: ['connect', 'create', 'convert'], description: 'github: connect (clone, default), create (new private repo) or convert (push the current library).' },
+          branch: { type: 'string' },
+          gitMode: { type: 'string', enum: ['managed', 'follow'], description: 'github: managed (a repo just for designs, default) or follow (an app repo).' },
+          remove: { type: 'string', description: 'A library name or id to take off the list.' },
+        },
+      },
+    },
+    handler: (ctx, args) => libraryTools.setUpLibraryTool(ctx, args as Parameters<typeof libraryTools.setUpLibraryTool>[1]),
+  },
+  {
+    tool: {
+      name: 'add_to_feima_design_library',
+      description:
+        "Answers the closing library offer, or the person's ask to put designs in a library. action \"copy\" (default): copies the design(s) at entryPath/entryPaths into a library (library: name or id; default the default library) with comments, supporting files, sources, assets it refers to and a custom design system, rewriting paths and recording where it came from; the original stays. A design already in that library becomes a new version of it. action \"link\": makes this workspace's designs folder a library in place (right for a code repo; nothing moves). action \"gather\": copies every design that is in no library (list_feima_design_libraries with orphans shows them) into the library; duplicates are skipped and nothing is kept in sync. action \"always\": from now on copy new designs into that library and only mention it. action \"not-now\": no library offer in this folder for 30 days.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['copy', 'link', 'gather', 'always', 'not-now'] },
+          entryPath: { type: 'string' },
+          entryPaths: { type: 'array', items: { type: 'string' } },
+          library: { type: 'string', description: 'The target library by name or id.' },
+          product: { type: 'string', description: 'copy: the product folder to put it under.' },
+          group: { type: 'string', description: 'copy: a group folder inside the product.' },
+          name: { type: 'string', description: 'link: the library name.' },
+        },
+      },
+    },
+    handler: (ctx, args) => libraryTools.addToLibraryTool(ctx, args as Parameters<typeof libraryTools.addToLibraryTool>[1]),
+  },
+  {
+    tool: {
+      name: 'get_feima_design_history',
+      description:
+        "Lists a design's saved versions, newest first: when, which step saved it (register, check, export, restore, import), its note, where it was made (host, repository and branch, session link), the files added, changed or removed, and the check result. Versions are kept for designs in a library. Use it for \"what changed\", \"go back to yesterday's version\" or \"the one I sent the client\".",
+      inputSchema: { type: 'object', properties: { entryPath: { type: 'string' }, limit: { type: 'number', description: 'Default 20.' } }, required: ['entryPath'] },
+    },
+    handler: (ctx, args) => libraryTools.historyTool(ctx, args as { entryPath: string; limit?: number }),
+  },
+  {
+    tool: {
+      name: 'restore_feima_design_version',
+      description:
+        "Brings back an earlier version of a design (version: its number or id from get_feima_design_history) and saves that as a new version, so the restore can itself be undone; comments added since are kept. With nameOnly: true and a note it names the version instead (named versions are always kept), e.g. \"sent to client\". Ask the person before restoring over unsaved work.",
+      inputSchema: {
+        type: 'object',
+        properties: { entryPath: { type: 'string' }, version: { type: 'string' }, note: { type: 'string' }, nameOnly: { type: 'boolean' } },
+        required: ['entryPath', 'version'],
+      },
+    },
+    handler: (ctx, args) => libraryTools.restoreVersionTool(ctx, args as { entryPath: string; version: string; note?: string; nameOnly?: boolean }),
+  },
+  {
+    tool: {
+      name: 'sync_feima_design_library',
+      description:
+        "For a library kept in GitHub by the kit: updates it from GitHub and pushes this computer's saved versions. Call it at the end of a task in such a library. It never force-pushes: if another computer changed the same design, this computer's version goes to a conflict branch and the reply says which; ask the person which to keep. A library inside an app's repository follows the person's own git and is never synced.",
+      inputSchema: { type: 'object', properties: { library: { type: 'string', description: 'Library name or id; default the one this workspace is in.' }, confirmPublic: { type: 'boolean', description: 'Push to a public repository even though the portfolio has unlisted pictures, after the person said yes.' } } },
+    },
+    handler: (ctx, args) => libraryTools.syncLibraryTool(ctx, args as { library?: string; confirmPublic?: boolean }),
   },
   {
     tool: {
       name: 'import_feima_design_work',
       description:
-        "Brings the designer's own work into a work library project (save the project first). Sources: { kind: \"file\", path } an image (PNG, JPEG, WebP, GIF) or MP4 in the workspace; { kind: \"data\", data, name } an image as base64 (for files the person attached); { kind: \"url\", url } a live page captured at desktop (1440 wide) and phone (390 wide), first screen or fullPage; { kind: \"design\", entryPath } a kit design captured the same way; { kind: \"figma\", url } a Figma frame as a picture, through the Figma token, or with data from the Figma connector's get_screenshot (the reply says how). Each source may carry alt (your draft, which stays a draft until the designer confirms it), caption, assetKind, device and privacy. Every image loses its camera and location metadata, keeps one original and gets WebP copies 800, 1400 and 2800 px wide (needs a browser). Images under 1600 px wide are flagged. Returns a small copy of each image so you can draft its alt text. At most 20 sources, 25 MB per image, 100 MB per video.",
+        "Brings the designer's own work into a portfolio project (save the project first). Sources: { kind: \"file\", path } an image (PNG, JPEG, WebP, GIF) or MP4 in the workspace; { kind: \"data\", data, name } an image as base64 (for files the person attached); { kind: \"url\", url } a live page captured at desktop (1440 wide) and phone (390 wide), first screen or fullPage; { kind: \"design\", entryPath } a kit design captured the same way; { kind: \"figma\", url } a Figma frame as a picture, through the Figma token, or with data from the Figma connector's get_screenshot (the reply says how). Each source may carry alt (your draft, which stays a draft until the designer confirms it), caption, assetKind, device and privacy. Every image loses its camera and location metadata, keeps one original and gets WebP copies 800, 1400 and 2800 px wide (needs a browser). Images under 1600 px wide are flagged. Returns a small copy of each image so you can draft its alt text. At most 20 sources, 25 MB per image, 100 MB per video.",
       inputSchema: {"type": "object", "properties": {"project": {"type": "string", "description": "The project slug from save_feima_design_project."}, "sources": {"type": "array", "maxItems": 20, "description": "What to import.", "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["file", "data", "url", "design", "figma"]}, "path": {"type": "string", "description": "kind file: workspace-relative path."}, "data": {"type": "string", "description": "kind data or figma: the image as base64."}, "name": {"type": "string", "description": "A short name for the asset id, e.g. \"checkout-before\"."}, "url": {"type": "string", "description": "kind url: the live page; kind figma: the frame link with node-id."}, "entryPath": {"type": "string", "description": "kind design: the design's entry file."}, "fullPage": {"type": "boolean", "description": "kind url or design: capture the whole page, not only the first screen."}, "alt": {"type": "string", "description": "Your draft alt text."}, "caption": {"type": "string"}, "assetKind": {"type": "string", "enum": ["screen", "photo", "video", "design", "other"]}, "device": {"type": "string", "enum": ["iphone", "android", "ipad", "browser", "macbook"], "description": "The device a screen is for, so share images can frame it."}, "privacy": {"type": "string", "enum": ["public", "unlisted", "internal"], "description": "Stricter than the project's, if this one image is more private."}}, "required": ["kind"]}}}, "required": ["project", "sources"]},
     },
     handler: (ctx, args) => tools.importLibraryWork(ctx, args as { project: string; sources: unknown[] }),
@@ -2465,7 +2571,7 @@ export function createSession(remote?: RemoteSession): Server {
           );
         }
         return textResult(
-          `This design's folder is ${opened.designFolder} (${state}). Tell the user this path once, in one sentence, so they can open it. Save every file of this design with ${WRITE_FILE_TOOL} under ${opened.slug}/ (for example ${opened.slug}/${opened.slug}.html; workspace paths are relative to ${opened.root}, where every design gets its own folder), then register, check, show and export it as usual. Show it with show_feima_design_artifact. Saved PDFs and images land beside the design, named like ${opened.slug}-A4.pdf.`,
+          `This design's folder is ${opened.designFolder} (${state}). Tell the user once, in one sentence, where their designs are kept: "Your designs are kept in your library ${libraryTools.MY_DESIGNS} at ${opened.root}." (no question, nothing to set up). Save every file of this design with ${WRITE_FILE_TOOL} under ${opened.slug}/ (for example ${opened.slug}/${opened.slug}.html; workspace paths are relative to ${opened.root}, where every design gets its own folder), then register, check, show and export it as usual. Show it with show_feima_design_artifact. Saved PDFs and images land beside the design, named like ${opened.slug}-A4.pdf.`,
         );
       } catch (err) {
         return textResult(`Tool "${MANAGED_WORKSPACE_TOOL}" failed: ${err instanceof Error ? err.message : String(err)}`, true);

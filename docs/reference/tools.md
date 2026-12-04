@@ -29,7 +29,7 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`showcase_feima_design`](#showcase_feima_design) | `#od-showcase` | yes | One live page for up to six designs, with playable moments, for a review, demo or pitch |
 | [`import_feima_design_canvas`](#import_feima_design_canvas) | — | yes | Import a Claude Design canvas's artboards as designs |
 | [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact) | `#od-import-claude` | yes | Import a Claude artifact, a Claude Design export ZIP or an HTML file from Claude as one design |
-| [`get_feima_design_library`](#get_feima_design_library) | `#od-library` | yes | Read the designer's work library: projects, privacy and what each still lacks |
+| [`get_feima_design_library`](#get_feima_design_library) | `#od-library` | yes | Read the designer's portfolio: projects, privacy and what each still lacks |
 | [`save_feima_design_project`](#save_feima_design_project) | `#od-save-project` | yes | Save the designer's details, the portfolio style, project order and one project's facts |
 | [`import_feima_design_work`](#import_feima_design_work) | `#od-import-work` | yes | Bring screenshots, Figma frames, live pages and designs into a portfolio project |
 | [`save_feima_design_portfolio_target`](#save_feima_design_portfolio_target) | `#od-portfolio-target` | yes | Save a portfolio version for one job, client, school, promotion or community review |
@@ -293,6 +293,8 @@ Composes the instructions for a new design. It combines the skill's workflow, th
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_feima_design_skills`. |
+| `product` | string | no | The product or brand the design is for. In a library the suggested path is `<product>/<group>/<design>/`; pass the same name as `product` to `register_feima_design_artifact`. The reply's `library` names the library status, and `libraryRoute` says when the product is in another library. |
+| `group` | string | no | With `product`: a group inside it, such as a flow or campaign. |
 | `brief` | string | yes | The request, in the user's words. |
 | `designSystemId` | string | no | A design system id. When omitted, the active one is used. When given, it also becomes the active one. |
 | `collectionId` | string | no | Set for one screen of a multi-screen [collection](../guides/generate-a-design.md#collections): a slug reused on every screen. |
@@ -300,7 +302,7 @@ Composes the instructions for a new design. It combines the skill's workflow, th
 | `screenRole` | string | no | This screen's role, e.g. `splash`, `checkout`. Required with `collectionId`. |
 | `screenTotal` | number | no | Planned number of screens, for "screen N of M" framing. |
 | `flow` | `{ screens, links?, nav? }` | no | A [flow plan](../guides/app-screens.md#linked-flows) for the collection: `screens` (≤ 20) of `{ id, title, role?, end? }`, `links` (≤ 80) of `{ from, trigger, to }` and an optional shared `nav` (≤ 7) of `{ label, to }`. Needs `collectionId`; `screenRole` names this screen's id. The instructions list every screen, this screen's links as `<a href="<id>.html" data-od-goto="<id>">` and the shared-navigation include. Left out, the most recently registered plan of the collection is used. `kind: "site"` makes the collection a website: it needs a screen with id `index`, the home page, which the [site export](#publish_feima_design_artifact) publishes as `index.html` with no flow map (the map stays in the preview). |
-| `portfolio` | `{ projects, length? }` | no | For a [portfolio site or interview deck](../guides/portfolio.md#a-portfolio-site) from the work library: library project slugs (up to 6 for a site, 1 or 2 for the `portfolio-interview-deck` skill) and, for a deck, the talk's `length` (30, 45 or 60 minutes; default 45). Adds a **Portfolio content** section with the designer and each project's facts (outcomes shown as written, with "about" or without a number), what's missing, the pictures it may show (copied next to the design as `media/<project>/`, with `srcset` markup and `data-od-asset`; internal pictures and videos are left out), drafted alt text to confirm, and the process records the kit has for the project's designs (explorations, comparisons, checked edits, resolved comments, before/after pages), or a note to leave the "How I worked" block out. With no `designSystemId`, the library's style is used. An internal project or an unknown slug is an error. `target` names a [tailored version](#save_feima_design_portfolio_target): its projects and order are used when `projects` is left out, nothing stricter than its ceiling is listed, and the section adds its cover note, notes, PDF page size and limit, and its kind's part (a client's "For you" section, a school's titled pieces, a promotion's criteria map with every criterion kept). Pass the same object when registering. |
+| `portfolio` | `{ projects, length? }` | no | For a [portfolio site or interview deck](../guides/portfolio.md#a-portfolio-site) from the portfolio: library project slugs (up to 6 for a site, 1 or 2 for the `portfolio-interview-deck` skill) and, for a deck, the talk's `length` (30, 45 or 60 minutes; default 45). Adds a **Portfolio content** section with the designer and each project's facts (outcomes shown as written, with "about" or without a number), what's missing, the pictures it may show (copied next to the design as `media/<project>/`, with `srcset` markup and `data-od-asset`; internal pictures and videos are left out), drafted alt text to confirm, and the process records the kit has for the project's designs (explorations, comparisons, checked edits, resolved comments, before/after pages), or a note to leave the "How I worked" block out. With no `designSystemId`, the library's style is used. An internal project or an unknown slug is an error. `target` names a [tailored version](#save_feima_design_portfolio_target): its projects and order are used when `projects` is left out, nothing stricter than its ceiling is listed, and the section adds its cover note, notes, PDF page size and limit, and its kind's part (a client's "For you" section, a school's titled pieces, a promotion's criteria map with every criterion kept). Pass the same object when registering. |
 | `redesign` | `{ site, owned? }` | no | For a [redesign of a live website](../guides/redesign-a-website.md). Reads the `content.json` that [`extract_feima_design_design_system`](#extract_feima_design_design_system) wrote with `content: true` (an error says to call it first) and, if the site was [audited](#audit_feima_design_site), its top 5 problems. Adds a **Redesign** section: put `data-od-redesign="<site>"` on `<body>`, bind the site's words from the inventory with `data-od-bind`, restructure rather than copy the layout, mark rewritten text with `data-od-copy-edit` and its original in `data-od-original`, fix each audit problem, and, unless `owned` is `true`, show the concept ribbon (`<aside data-od-concept>`). |
 | `baseScreen` | string | no | For a [redesign](../guides/design-from-your-app.md#redesign-a-screen-you-have): a workspace image (PNG, JPEG, WebP) of the screen as it is, or its URL (captured in a browser). Copied or captured to `.open-design/.bases/` (never published); the instructions treat it as the screen to change, and the check shows it beside the new design. |
 | `sources` | string[] (1–10) | no | Workspace paths of documents to [build from](../guides/deck-from-a-document.md). Each is extracted with [`read_feima_design_source`](#read_feima_design_source), and the instructions add the material, an outline-first workflow (write `outline.md`, get approval, then build) and accuracy rules. |
@@ -817,7 +819,7 @@ The design is registered as kind `html` with `metadata.source` `{ kind: "claude-
 
 ### get_feima_design_library
 
-Reads the [work library](../guides/portfolio.md#the-work-library): the owner, the portfolio style and every project in order with its privacy level, number of assets and what it still lacks for a case study. **It changes nothing.**
+Reads the [portfolio](../guides/portfolio.md#the-portfolio): the owner, the portfolio style and every project in order with its privacy level, number of assets and what it still lacks for a case study. **It changes nothing.**
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -825,7 +827,7 @@ Reads the [work library](../guides/portfolio.md#the-work-library): the owner, th
 
 ### save_feima_design_project
 
-Saves to the work library in `<designs folder>/portfolio/`. It is the only way the library's facts change; [`write_feima_design_file`](#write_feima_design_file) refuses that folder, and no design can be registered inside it. Fields you pass replace the stored ones; fields you leave out stay. The reply lists what the project still lacks, for the agent to ask the designer about.
+Saves to the portfolio in `<designs folder>/portfolio/`. It is the only way the library's facts change; [`write_feima_design_file`](#write_feima_design_file) refuses that folder, and no design can be registered inside it. Fields you pass replace the stored ones; fields you leave out stay. The reply lists what the project still lacks, for the agent to ask the designer about.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -1020,6 +1022,89 @@ A push always adds a new frame and never changes existing layers. Without a Figm
 | `refresh` | boolean | no | Capture again even when a capture newer than the file exists. |
 
 **Result:** the instructions text, after writing `exports/figma/` (`part-NN.js`, `images/`, `manifest.json`) and `<entry>.od-figma.json`. See [Figma](../guides/figma.md).
+
+## Libraries
+
+A library is a designs folder with a `feima-library.json` marker: `.open-design/`, `Open Design/` or `~/Documents/Open Design` become libraries where they are, and nothing moves. A library keeps an index (`.feima/index.json`) and every design's versions (`.feima/versions/`). See the [Libraries guide](../guides/libraries.md). The kit never asks about libraries before the first design; [`register_feima_design_artifact`](#register_feima_design_artifact) may end with one library offer, and [`prepare_feima_design_brief`](#prepare_feima_design_brief) and [`get_feima_design_artifact`](#get_feima_design_artifact) return `library: { status: "linked" | "available" | "none", library?, candidates?, route? }`.
+
+### list_feima_design_libraries
+
+Lists the person's libraries from the per-user list (`~/.config/open-design/libraries.json`): name, path, default, the "always add here" library, whether the folder is still there, and for a GitHub library its storage, unpushed commits and conflict branches. Says which library this workspace is in. **It changes nothing** (it records that the import offer was made when `orphans` is set).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `orphans` | boolean | no | Also list designs in no library, from the folders the kit has used and the usual design folders, grouped by folder, newest first. |
+
+### find_feima_design_designs
+
+Searches the current library's index first, then the other listed libraries, by words in the title, product, group or path, by kind and by time. Each result names its library; one from another library comes with the workspace to open. **It changes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `query` | string | no | Words to look for. |
+| `product` | string | no | Only designs for this product. |
+| `kind` | string | no | A design kind (`html`, `deck`…) or a record kind (`design-system`, `portfolio-project`, `photo-set`, `source`). |
+| `since` | string | no | ISO date: only designs changed since then. |
+| `limit` | number | no | Default 20. |
+
+### set_up_feima_design_library
+
+Sets up a library when the person asks or accepts the closing offer. `kind: "folder"` writes the marker in a folder (by default this workspace's designs folder, in place) and adds it to the per-user list. `kind: "github"` keeps the library in a GitHub repository with the host's git and sign-in: `mode` `connect` clones, `create` makes a private repository with `gh`, `convert` pushes the current library. `gitMode` `managed` (default) fast-forwards on open, commits each version and pushes at the end of a task; `follow` is for an app's own repository: it commits only design files on the current branch, never on the default branch, and never pulls or pushes. Without git, `github` is unavailable and the reply says why. Hidden on the hosted server, where each project is its own library.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `kind` | string | no | `folder` (default) or `github`. |
+| `path` | string | no | folder: where the library goes. github: where the local copy lives. |
+| `name` | string | no | The library's name. |
+| `makeDefault` | boolean | no | Make it the default library. |
+| `repo` | string | no | github: `owner/name`. |
+| `mode` | string | no | github: `connect` (default), `create` or `convert`. |
+| `branch` | string | no | github: the branch, default the repository's current one. |
+| `gitMode` | string | no | github: `managed` (default) or `follow`. |
+| `remove` | string | no | A library name or id to take off the list; its folder is not touched. |
+
+### add_to_feima_design_library
+
+Answers the closing offer or the person's ask. `action`: `copy` (default) copies designs into a library with comments, supporting files, sources, assets they refer to and a custom design system, rewrites paths, records `metadata.origin` and saves a first version with step `import`; the original stays, and a design already in the library becomes a new version of it, while a different design with the same name gets a suffix. `link` makes this workspace's designs folder a library in place. `gather` copies every design in no library into the library; identical copies are skipped and nothing is kept in sync. `always` stores the library as `autoLink`, so later designs are copied in and only mentioned. `not-now` stops offers in this folder for 30 days, or until the person mentions another device, app, earlier version or teammate. Hidden on the hosted server.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `action` | string | no | `copy`, `link`, `gather`, `always` or `not-now`. |
+| `entryPath` | string | no | copy: the design to copy. |
+| `entryPaths` | string[] | no | copy: several designs. |
+| `library` | string | no | The target library by name or id; default the default library. |
+| `product` | string | no | copy: the product folder to put it under. |
+| `group` | string | no | copy: a group folder inside the product. |
+| `name` | string | no | link: the library's name. |
+
+### get_feima_design_history
+
+Lists a design's versions newest first, each with its time, step (`register`, `check`, `export`, `publish`, `restore`, `import`), note, where it was made (host, folder, repository and branch, session link), the files added, changed or removed, its check result and later steps that changed nothing. **It changes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design. |
+| `limit` | number | no | Default 20. |
+
+### restore_feima_design_version
+
+Writes a version back as the current design and saves that as a new version with step `restore`, so a restore can be undone; the comments file is never rolled back. In a GitHub library a version whose files aren't on this computer is read from its commit. With `nameOnly` and `note` it names the version instead; named versions survive pruning (the first, every named one and the latest 50 are kept, `keepVersions` in settings).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design. |
+| `version` | string | yes | The version's number or id from `get_feima_design_history`. |
+| `note` | string | no | A note for the new version, or the name with `nameOnly`. |
+| `nameOnly` | boolean | no | Name the version instead of restoring it. |
+
+### sync_feima_design_library
+
+For a `managed` GitHub library: fast-forwards from GitHub and pushes this computer's commits. It never force-pushes: when another computer changed different designs it rebases; when it changed the same design, this computer's version goes to `conflict/<design>-<host>-<time>` and the branch keeps GitHub's. Before a push to a public repository it warns when the portfolio has unlisted pictures (internal ones are kept out of git). A `follow` library is never synced. Hidden on the hosted server.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `library` | string | no | Library name or id; default the one this workspace is in. |
+| `confirmPublic` | boolean | no | Push to a public repository despite unlisted pictures, after the person agreed. |
 
 ## Photo albums
 

@@ -42,7 +42,7 @@ function jpegWithExif(): Buffer {
   return Buffer.concat([Buffer.from([0xff, 0xd8]), app1, sof, sos]);
 }
 
-describe('work library', () => {
+describe('portfolio', () => {
   let root: string;
   const out = '.open-design';
   const noBrowser = process.env.OPEN_DESIGN_BROWSER_PATH;

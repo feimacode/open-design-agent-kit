@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import {
+  defaultPlacement,
   importPhotos as importPhotosCore,
   formatImportPhotosResult,
   getPhotoSet as getPhotoSetCore,
@@ -225,6 +226,7 @@ import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCor
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
+import { afterRegister, afterStep, designIdFor, libraryRegisterRefusal, routeInstruction, statusForReply } from './library';
 
 export interface ToolContext {
   contentIndex: ContentIndex;
@@ -390,6 +392,8 @@ export async function prepareBrief(
     redesign?: unknown;
     portfolio?: unknown;
     referenceId?: string;
+    product?: string;
+    group?: string;
   },
 ): Promise<string> {
   const decisions = validateBriefDecisions(input.answers, input.assumptions);
@@ -447,11 +451,15 @@ export async function prepareBrief(
       role: input.screenRole,
       siblingScreens: siblings.map((s) => ({ role: s.screenRole ?? '?', title: s.title })),
     };
+  } else if (input.product?.trim() && !ctx.managedDesignSlug) {
+    // Default placement in a library (openspec add-artifact-library): <product>/<group>/<design>/.
+    const slug = slugify(input.brief.trim() || skill.name);
+    suggestedEntryPath = path.posix.join(defaultPlacement({ designsDir: ctx.outputDir, design: slug, product: input.product.trim(), group: input.group?.trim() || undefined }), `${slug}.html`);
   } else {
     suggestedEntryPath = await suggestEntryPath(ctx, input.brief, skill.name);
   }
 
-  if (isInsideLibrary(ctx.outputDir, suggestedEntryPath)) return `${suggestedEntryPath} would be inside the work library folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Use another collectionId, such as "portfolio-site".`;
+  if (isInsideLibrary(ctx.outputDir, suggestedEntryPath)) return `${suggestedEntryPath} would be inside the portfolio folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Use another collectionId, such as "portfolio-site".`;
   const sources = await resolveBriefSources({
     workspaceRoot: ctx.workspaceRoot,
     outputDir: ctx.outputDir,
@@ -481,6 +489,8 @@ export async function prepareBrief(
     portfolio = loaded.value;
   }
   const recentDesigns = await loadRecentDesigns(ctx.workspaceRoot, { collectionId: input.collectionId, entryPath: suggestedEntryPath });
+  // Library status (openspec add-library-lifecycle): never a question before the first design.
+  const library = await statusForReply(ctx, input.brief);
   // Some hosts' file tools (Claude Desktop Chat's) won't create missing folders, so the
   // design's folder (e.g. "Open Design/<name>/") exists before the agent writes into it.
   await fs.mkdir(path.dirname(path.resolve(ctx.workspaceRoot, suggestedEntryPath)), { recursive: true }).catch(() => undefined);
@@ -531,6 +541,9 @@ export async function prepareBrief(
     baseScreenPath: baseScreen?.path,
     portfolio: portfolio ? { ...portfolio.record, pictures: portfolio.pictures.length, notes: portfolio.notes.length ? portfolio.notes : undefined } : undefined,
     redesign: redesign ? { contentPath: redesign.contentPath, auditPath: redesign.auditPath, findings: redesign.findings.map((f) => f.id), concept: !redesign.owned } : undefined,
+    product: input.product?.trim() ? { id: slugify(input.product), name: input.product.trim(), group: input.group?.trim() || undefined } : undefined,
+    library,
+    libraryRoute: routeInstruction(library, ctx.workspaceRoot),
   };
   return JSON.stringify(payload, null, 2);
 }
@@ -561,7 +574,9 @@ export async function registerArtifact(
     product?: unknown;
   },
 ): Promise<string> {
-  if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the work library folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
+  if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the portfolio folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
+  const libraryRefusal = await libraryRegisterRefusal(ctx, input.entryPath);
+  if (libraryRefusal) return libraryRefusal;
   if (input.format !== undefined && !getFormat(input.format)) return unknownFormatError(input.format);
   const flow = registeredFlow(input.flow, input.collectionId, input.screenRole);
   if (!flow.ok) return flow.error;
@@ -611,6 +626,9 @@ export async function registerArtifact(
       workspaceRoot: ctx.workspaceRoot,
       entryPath: input.entryPath,
       artifactManifest: {
+        // A stable id (openspec add-artifact-library), written once and kept through later registers.
+        id: designIdFor(previousManifest),
+        createdAt: typeof previousManifest?.createdAt === 'string' ? previousManifest.createdAt : undefined,
         kind: input.kind,
         renderer,
         exports: exportsList,
@@ -657,7 +675,9 @@ export async function registerArtifact(
 
     const flowNote = flow.note ? `\n\n${flow.note}` : '';
     const momentsNote = momentsRegisterNote(manifest);
-    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${momentsNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}`;
+    const briefText = brief.brief && typeof brief.brief === 'object' ? JSON.stringify(brief.brief) : undefined;
+    const libraryNote = await afterRegister(ctx, { entryPath: input.entryPath, designId: String(manifest.id), title: input.title, text: briefText });
+    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${momentsNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}${libraryNote}`;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return `Failed to register artifact: ${message}`;
@@ -710,6 +730,7 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
     commentScreenshotsAttached: crops.length > 0 ? crops.map((c) => c.commentId) : undefined,
     staleSources: recorded.length > 0 ? await findStaleSources(ctx.workspaceRoot, ctx.outputDir, recorded) : undefined,
     previewUrl: latestShareFor(readShareRecords(result.manifest), CLAUDE_ARTIFACT_PROVIDER)?.url,
+    library: await statusForReply(ctx),
   };
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
@@ -1526,7 +1547,8 @@ export async function exportArtifact(
     layout: ctx.layout,
     lookupAspectHint: async (id) => (await ctx.contentIndex.getSkill(id))?.aspectHint,
   });
-  return formatExportResult(result);
+  const versionNote = result.ok && !input.checkOnly ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: input.format ?? 'png' }) : '';
+  return formatExportResult(result) + versionNote;
 }
 
 /** A tool result with images: the text always carries the complete result, so clients that ignore images lose nothing. */
@@ -1589,7 +1611,10 @@ export async function checkArtifact(
     lookupAspectHint,
     portfolioLinks: !ctx.hosted,
   });
-  return { text: formatCheckResult(result), images: result.ok ? result.images : [] };
+  const versionNote = result.ok
+    ? await afterStep(ctx, { entryPath, step: 'check', check: { errors: result.findings.filter((f) => f.severity === 'error').length, warnings: result.findings.filter((f) => f.severity === 'warning').length } })
+    : '';
+  return { text: formatCheckResult(result) + versionNote, images: result.ok ? result.images : [] };
 }
 
 /** prepare_feima_design_edit: a steering edit's instructions and snapshot, or an undo (openspec add-steering-edits). */
@@ -1626,7 +1651,8 @@ export async function publishArtifact(
 ): Promise<ToolOutput> {
   // A managed workspace's files are on this machine, out of reach of the agent's Artifact tool: hand it the page itself.
   const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true, claudeHost: isClaudeClient(ctx.clientName) });
-  return { text: result.text, ...(result.page !== undefined ? { texts: [result.page] } : {}) };
+  const versionNote = input.published ? await afterStep(ctx, { entryPath: input.entryPath, step: 'publish', detail: input.published.url }) : '';
+  return { text: result.text + versionNote, ...(result.page !== undefined ? { texts: [result.page] } : {}) };
 }
 
 /** restore_feima_design_artifact: writes a synced artifact's working files back (openspec add-artifact-sync). */

@@ -57,6 +57,13 @@ async function design(workspaceRoot: string, entryPath: string, options: { title
     entryPath,
     artifactManifest: { id, kind: 'html', renderer: 'html', exports: ['html'], title: options.title ?? 'Design', supportingFiles: options.supportingFiles, metadata: options.product ? { product: { id: options.product.toLowerCase(), name: options.product } } : undefined },
   });
+  if (options.id === false) {
+    // A manifest from before ids existed.
+    const sidecar = `${abs}.artifact.json`;
+    const manifest = JSON.parse(await fs.readFile(sidecar, 'utf8'));
+    delete manifest.id;
+    await fs.writeFile(sidecar, JSON.stringify(manifest, null, 2));
+  }
   return id;
 }
 
@@ -169,6 +176,19 @@ describe('library: settings layers and the per-user store', () => {
     const listed = await listLibraries(config);
     assert.strictEqual(listed.length, 1);
     assert.strictEqual(listed[0].found, false);
+  });
+});
+
+describe('library: manifest ids', () => {
+  it('writes an id on the first manifest and keeps it and createdAt when any tool rewrites it', async () => {
+    const ws = await tmp('lib-manifest-id-');
+    await fs.mkdir(path.join(ws, 'd'), { recursive: true });
+    await fs.writeFile(path.join(ws, 'd/d.html'), 'x');
+    const first = await writeArtifactManifest({ workspaceRoot: ws, entryPath: 'd/d.html', artifactManifest: { kind: 'html', renderer: 'html', exports: ['html'], title: 'D' } });
+    assert.ok(isUlid(first.id));
+    const second = await writeArtifactManifest({ workspaceRoot: ws, entryPath: 'd/d.html', artifactManifest: { kind: 'html', renderer: 'html', exports: ['html'], title: 'D again' } });
+    assert.strictEqual(second.id, first.id);
+    assert.strictEqual(second.createdAt, first.createdAt);
   });
 });
 

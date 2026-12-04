@@ -3,8 +3,8 @@ name: portfolio-interview-deck
 zh_name: "作品集面试演示"
 en_name: "Portfolio Interview Deck"
 emoji: "🎤"
-description: "The deck a designer presents in a portfolio interview: one or two projects from their work library, timed for a 30, 45 or 60 minute slot, with presenter notes, minute budgets and backup slides for the questions that come."
-en_description: "The deck a designer presents in a portfolio interview: one or two projects from their work library, timed for a 30, 45 or 60 minute slot, with presenter notes, minute budgets and backup slides for the questions that come."
+description: "The deck a designer presents in a portfolio interview: one or two projects from their portfolio, timed for a 30, 45 or 60 minute slot, with presenter notes, minute budgets and backup slides for the questions that come."
+en_description: "The deck a designer presents in a portfolio interview: one or two projects from their portfolio, timed for a 30, 45 or 60 minute slot, with presenter notes, minute budgets and backup slides for the questions that come."
 category: slides
 scenario: personal
 tags: ["portfolio presentation", "portfolio review", "design interview", "case study presentation", "panel interview", "作品集面试"]
@@ -28,13 +28,13 @@ od:
   design_system:
     requires: true
   speaker_notes: true
-  example_prompt: "My 45-minute portfolio presentation for a senior product designer panel, on the checkout redesign and the bank onboarding from my work library."
+  example_prompt: "My 45-minute portfolio presentation for a senior product designer panel, on the checkout redesign and the bank onboarding from my portfolio."
 ---
 
 <!-- Kit skill (openspec add-portfolio-site-and-deck). -->
 # Portfolio Interview Deck
 
-The deck a designer presents to a hiring panel, built from their work library. It tells one or two projects well inside the slot, leaves time for questions, and holds backup slides for the questions that usually come.
+The deck a designer presents to a hiring panel, built from their portfolio. It tells one or two projects well inside the slot, leaves time for questions, and holds backup slides for the questions that usually come.
 
 ## Before the first slide
 

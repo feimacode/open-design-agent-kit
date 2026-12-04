@@ -305,7 +305,7 @@ export async function importWork(input: ImportWorkInput): Promise<ImportWorkResu
   const result: ImportWorkResult = { ok: false, imported: [], failed: [], steps: [], notes: [] };
   const project = await readProject(input.workspaceRoot, input.outputDir, input.project);
   if (!project) {
-    result.error = `There is no project "${input.project}" in the work library. Save it first with save_feima_design_project (a title, role and privacy level are enough).`;
+    result.error = `There is no project "${input.project}" in the portfolio. Save it first with save_feima_design_project (a title, role and privacy level are enough).`;
     return result;
   }
   result.project = project.slug;

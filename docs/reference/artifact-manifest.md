@@ -36,6 +36,7 @@ Sidecars are named after the entry file (`<entry>.artifact.json`, and so on), so
 | Field | Type | Meaning |
 |---|---|---|
 | `version` | number | Manifest format version (`1`). |
+| `id` | string | The design's stable id (a ULID), written on first register and kept on every later write, so renaming or moving the folder keeps it the same design in a [library](../guides/libraries.md). |
 | `kind` | string | `html`, `deck`, `react-component`, `markdown-document`, `svg`, `diagram`, `code-snippet`, `mini-app` or `design-system`. |
 | `title` | string | Human-readable title. |
 | `entry` | string | Workspace-relative entry path. |
@@ -49,7 +50,7 @@ Sidecars are named after the entry file (`<entry>.artifact.json`, and so on), so
 | `collectionId`, `collectionName`, `screenRole`, `screenIndex` | string / number | Collection membership. See [Collections](../guides/generate-a-design.md#collections). |
 | `sources` | `{ path, sha256 }[]` | The documents the design was [built from](../guides/deck-from-a-document.md), with their hashes at registration, so [`get_feima_design_artifact`](tools.md#get_feima_design_artifact) can report sources that changed since. At most 10. |
 | `explorationId`, `directionId` | string | Exploration membership: a sketch carries both; a built-out or merged version carries only `explorationId`. See [Explore design directions](../guides/explore-directions.md). |
-| `metadata` | object | Free-form, at most 16 KB. Uses so far: `metadata.exports`, `metadata.format`, `metadata.fluid`, `metadata.shares`, `metadata.sync`, `metadata.componentLibrary`, `metadata.critique`, `metadata.flow` and `metadata.product` (below), `metadata.remixedFrom` (the example a remix came from) and `metadata.description` (used for link previews when present). |
+| `metadata` | object | Free-form, at most 16 KB. Uses so far: `metadata.exports`, `metadata.format`, `metadata.fluid`, `metadata.shares`, `metadata.sync`, `metadata.componentLibrary`, `metadata.critique`, `metadata.flow` and `metadata.product` (below), `metadata.origin` (where a design [copied into a library](../guides/libraries.md#bring-older-designs-in) came from: `path`, `label`, `repo`, `commit`, `copiedAt`), `metadata.library` (`product` and `group` when it was placed under them), `metadata.remixedFrom` (the example a remix came from) and `metadata.description` (used for link previews when present). |
 
 ### metadata.exports
 

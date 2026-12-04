@@ -2,14 +2,14 @@
 
 ### Requirement: Library Marker
 
-A library SHALL be a designs folder that holds `feima-library.json` with an id, a name, a layout (`hidden` or `visible`), a backend and a format version. The kit SHALL find a workspace's library by walking up from the workspace and from its designs folder to the first marker. A library SHALL NOT contain another library. The first register in a designs folder with no marker SHALL write one, using the layout the folder already has.
+A library SHALL be a designs folder that holds `feima-library.json` with an id, a name, a layout (`hidden` or `visible`), a backend and a format version. The kit SHALL find a workspace's library by walking up from the workspace and from its designs folder to the first marker. A library SHALL NOT contain another library. A designs folder SHALL become a library, keeping the layout it already has, when the person sets one up or links it, or answers yes to the closing offer (add-library-lifecycle); the managed folder (`~/Documents/Open Design`) and a hosted project are libraries from their first design. Registering in any other folder with no marker SHALL NOT write one.
 
 #### Scenario: Existing designs folder becomes a library
-- **WHEN** a design is registered in a repo whose `.open-design/` has designs and no marker
+- **WHEN** the person asks to set up a library in a repo whose `.open-design/` has designs and no marker
 - **THEN** `.open-design/feima-library.json` is written with layout `hidden`, and no file moves
 
 #### Scenario: Desktop folder
-- **WHEN** a design is registered in Desktop Chat with a connected folder that uses `Open Design/`
+- **WHEN** the person says yes to the library offer in Desktop Chat with a connected folder that uses `Open Design/`
 - **THEN** the marker is written in `Open Design/` with layout `visible`, and the person's other files are untouched
 
 #### Scenario: Nested library refused
@@ -78,7 +78,7 @@ Registering a design SHALL report a finding with a suggested fix when a file it 
 
 ### Requirement: Default Layout For New Designs
 
-New designs SHALL be placed at `<product>/<group>/<design>/` when a product is known and at `unsorted/<design>/` otherwise, unless the agent names another path. The kit SHALL read designs in any structure.
+New designs SHALL be placed at `<product>/<group>/<design>/` when a product is known and at `<design>/` otherwise, unless the agent names another path. The kit SHALL read designs in any structure.
 
 #### Scenario: Design with a product
 - **WHEN** a design for product `bloom-app` in group `onboarding` is created without a path

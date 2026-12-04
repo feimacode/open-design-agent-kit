@@ -227,6 +227,10 @@ Hosted gateway. Days a signed-in user's project is kept after its last request. 
 
 Hosted gateway. Hours a download link stays valid. Default `24`.
 
+## Library settings
+
+Libraries read `designSystemId`, `keepVersions` (versions kept besides the first and named ones, default `50`) and `commitDesigns` (GitHub follow mode; `false` stops commits) from three layers, each overriding the one before: `~/.config/open-design/settings.json` (you), `settings` in the library's `feima-library.json`, and `.open-design/config.json` at the workspace root (the folder). The per-user list of libraries is `~/.config/open-design/libraries.json`. See [Libraries](../guides/libraries.md#settings).
+
 ## Contributor-only variables
 
 Read by the content sync script (`packages/content/scripts/sync-open-design-content.mjs`), not by any shipped package. See [Content sync](../contributing/content-sync.md).

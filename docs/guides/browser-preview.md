@@ -32,6 +32,10 @@ To always use your default browser, set [`OPEN_DESIGN_PREVIEW_BROWSER`](../refer
 
 Each card's copy button copies the design's path, to paste into your agent. Above eight designs, a search box (press `/`) and filters by kind appear.
 
+When the folder is a [library](libraries.md), the list starts with its name and where it is kept (a folder, or a GitHub repository with how many commits aren't pushed yet and any `conflict/…` branch), and designs placed under a product are grouped by product, then group. A card says where a copied design came from (**from old-repo/.open-design**) and how many versions it has. A folder that isn't a library says **Not in a library**, and **Set up a library** copies that request for your agent. Below the designs, **Recent** lists the newest designs across your libraries (a design from another library names it and opens from its own folder), and **Your other libraries** lists the rest.
+
+**History**, in a design's toolbar when it has more than one version, lists its versions newest first: what made each one (saved, checked, exported, restored), how many files changed, the check result and where it was made. **Compare** shows that version beside the design as it is now; **Restore** copies the request for your agent, because the preview never writes versions. To show an earlier version, the preview copies its files into `.feima/cache/preview/` in the library, which stays out of git.
+
 ## Moving around
 
 The toolbar names the group and the screen you're on. For a flow or an exploration, **‹ 2 of 9 ›** moves to the previous or next screen (`[` and `]`); click the number for the list of screens.

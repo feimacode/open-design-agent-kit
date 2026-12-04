@@ -157,7 +157,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
     }
 
     if (isInsideLibrary(getOutputDirectory(), suggestedEntryPath)) {
-      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`${suggestedEntryPath} would be inside the work library folder, which only the portfolio tools write. Use another collectionId, such as "portfolio-site".`)]);
+      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`${suggestedEntryPath} would be inside the portfolio folder, which only the portfolio tools write. Use another collectionId, such as "portfolio-site".`)]);
     }
     const sources = await resolveBriefSources({
       workspaceRoot: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,

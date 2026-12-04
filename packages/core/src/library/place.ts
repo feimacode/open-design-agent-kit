@@ -25,7 +25,6 @@ export function detectHost(clientName: string | undefined, env: NodeJS.ProcessEn
   if (env.CLAUDE_CODE_REMOTE === 'true') return 'claude-code-cloud';
   if (env.CODEX_SANDBOX || env.CODEX_CLOUD) return 'codex-cloud';
   if (env.GITHUB_ACTIONS === 'true') return 'github-actions';
-  if (env.OPEN_DESIGN_HOSTED === '1' || env.FEIMA_DESIGN_HOSTED === '1') return 'hosted-gateway';
   const name = (clientName ?? '').toLowerCase();
   if (name.includes('claude-code')) return 'claude-code';
   if (name.includes('claude')) return 'claude-desktop';
@@ -39,7 +38,7 @@ export function detectHost(clientName: string | undefined, env: NodeJS.ProcessEn
 export function sessionLink(env: NodeJS.ProcessEnv = process.env): string | undefined {
   const remote = env.CLAUDE_CODE_REMOTE_SESSION_ID?.trim();
   if (remote) return `https://claude.ai/code/${remote.replace(/^cse_/, 'session_')}`;
-  return env.OPEN_DESIGN_SESSION_URL?.trim() || undefined;
+  return undefined;
 }
 
 /** A remote URL without credentials, shortened to owner/name for GitHub. */
