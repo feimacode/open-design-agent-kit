@@ -249,7 +249,9 @@ export async function pushManagedLibrary(library: FoundLibrary, host = 'local'):
   const theirFolders = designFoldersOf(theirs.map(strip));
   const overlap = [...designFoldersOf(ours.map(strip))].filter((d) => theirFolders.has(d));
   if (!overlap.length) {
-    const rebase = await runGit(library.root, ['rebase', `origin/${branch}`]);
+    // A rebase rewrites commits, so it needs a committer identity like a commit does.
+    const identity = (await hasIdentity(library.root)) ? [] : ['-c', 'user.name=Feima Design', '-c', 'user.email=design@feimacode.com'];
+    const rebase = await runGit(library.root, [...identity, 'rebase', `origin/${branch}`]);
     if (rebase.ok) {
       const again = await runGit(library.root, ['push', 'origin', `HEAD:${branch}`], 300000);
       if (again.ok) return { pushed: true, rebased: true };
