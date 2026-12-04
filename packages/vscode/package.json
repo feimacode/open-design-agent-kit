@@ -1820,6 +1820,48 @@
         }
       },
       {
+        "name": "import_feima_design_claude_artifact",
+        "displayName": "Import from Claude",
+        "modelDescription": "Imports a page made in Claude as one design, so check, preview, edits and exports work on it, and records where it came from (metadata.source). kind \"export-zip\": the HTML ZIP from Claude Design's Export menu, saved in the workspace; unpacked safely (no paths leaving the folder, no symlinks, at most 100 MB and 2,000 files), the standalone page becomes the design and the print version is kept beside it. kind \"html\": an HTML page or a React .jsx/.tsx component the user saved from a Claude chat (pass url when they have the claude.ai link). HTML is kept as it is, with inline data: images moved into assets/; a React component is wrapped in a runnable page (pinned React 18 and common libraries from jsDelivr, Babel standalone, the Tailwind CDN), and imports the kit can't map (shadcn's @/components/ui/*) come back as import-partial findings to replace with plain markup. flatten renders once and saves the page without scripts. Importing the same file again updates the same design and says whether it changed. Afterwards, check it and offer to take a design system from it.",
+        "userDescription": "Bring a Claude Design export ZIP or a page from Claude into Feima Design",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-import-claude",
+        "icon": "$(cloud-download)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "export-zip",
+                "html"
+              ],
+              "description": "export-zip: a Claude Design export ZIP. html: an HTML page or React component saved from Claude."
+            },
+            "path": {
+              "type": "string",
+              "description": "Workspace-relative path of the ZIP or the saved file."
+            },
+            "url": {
+              "type": "string",
+              "description": "Optional: the artifact's claude.ai link, recorded only."
+            },
+            "name": {
+              "type": "string",
+              "description": "Folder name under imports/. Default: from the page title or file name."
+            },
+            "flatten": {
+              "type": "boolean",
+              "description": "Render once and save without scripts (for print, email, offline). Default false."
+            }
+          },
+          "required": [
+            "kind",
+            "path"
+          ]
+        }
+      },
+      {
         "name": "inspect_feima_design_reference_video",
         "displayName": "Read a Reference Video",
         "modelDescription": "Reads a reference video the user attached (a workspace file: .mp4, .mov, .m4v, .webm or .mkv, up to 200 MB and 180 seconds) with the installed ffmpeg, so a film is built from measured timing. Writes .open-design/.references/<id>/: facts.json (duration, size, fps, sound, shot cuts in seconds), up to 24 frames, contact.jpg and audio.wav when it has sound. Returns the facts, the contact sheet and a referenceId to pass to #od-prepare-brief and #od-check. Files only: for a link, ask the user to download and attach the video. Reuse its soundtrack only after the user confirms they may.",

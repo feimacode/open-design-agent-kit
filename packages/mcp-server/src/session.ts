@@ -957,6 +957,25 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'import_feima_design_claude_artifact',
+      description:
+        "Imports a page made in Claude as one kit design, so check, preview, steering edits and exports work on it, and records where it came from (metadata.source: kind, url, import time, SHA-256). Three kinds: \"artifact\" is a Claude artifact (a page or a React component from a claude.ai chat) that you read with your own Artifact tool and saved in the workspace, with its claude.ai link as url; only the user's own artifacts (or ones they can edit) come back as files. \"export-zip\" is the HTML ZIP from Claude Design's Export menu, saved or attached in the workspace: it works in any host, so someone who started in Claude can carry on here. \"html\" is an HTML file the user says came from Claude, with no link. The design goes under imports/<name>/. HTML is kept as it is: inline data: images and fonts become files in assets/, the title and lang stay, and the reply reports outside hosts and Claude-only calls (window.claude.complete, window.fs.readFile, window.storage). A React .jsx/.tsx component is wrapped in a runnable page (pinned React 18, lucide-react, recharts, lodash, d3, three, mathjs, papaparse and chart.js builds from jsDelivr through an import map, Babel standalone, the Tailwind CDN), registered as an ordinary html design with the original file kept beside it; an import the kit can't map (shadcn's @/components/ui/*, the artifact's own files) renders as a plain stand-in and comes back as an import-partial finding saying what to replace. The ZIP is unpacked safely (no paths leaving the folder, no symlinks, at most 100 MB and 2,000 files): the standalone page becomes the design and the print version is kept beside it. flatten renders the page once and saves it without scripts (for print, email and offline use; interactivity is gone). Importing the same link, or the same ZIP, again updates the same design and says whether it changed; comments and checks are kept. The kit never fetches the claude.ai link. Not for Claude Design canvases (import_feima_design_canvas) or artifacts the kit published itself.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['artifact', 'export-zip', 'html'], description: 'artifact: a claude.ai artifact you saved (pass url). export-zip: a Claude Design export ZIP. html: an HTML file from Claude with no link.' },
+          path: { type: 'string', description: 'Workspace path of the saved artifact file (.html, .jsx or .tsx), the ZIP or the HTML file.' },
+          url: { type: 'string', description: "The artifact's claude.ai link. Required for kind artifact; the kit only records it." },
+          name: { type: 'string', description: 'Folder name under imports/. Default: from the page title, the component name, the link or the file name.' },
+          flatten: { type: 'boolean', description: 'Render once and save without scripts. For posters, one-pagers and anything printed or emailed; buttons and animation stop working. Default false.' },
+        },
+        required: ['kind', 'path'],
+      },
+    },
+    handler: (ctx, args) => tools.importClaudeArtifactTool(ctx, args as { kind?: string; path?: string; url?: string; name?: string; flatten?: boolean }),
+  },
+  {
+    tool: {
       name: 'save_feima_design_project',
       description:
         "Saves to the designer's work library (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
@@ -2117,7 +2136,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'write_feima_design_file',
       description:
-        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 as base64 with encoding \"base64\"; at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
+        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 .zip as base64 with encoding \"base64\" (a .zip is a Claude Design export for import_feima_design_claude_artifact); at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
       inputSchema: {
         type: 'object',
         properties: {

@@ -879,4 +879,15 @@ describe('own brand design systems (connect-brand-design-systems)', () => {
     await fs.access(path.join(ctx.workspaceRoot, `${out.brandPage}.artifact.json`));
     await assert.rejects(tools.exportDesignSystem(ctx, { designSystemId: 'user:nope' }), /No design system/);
   });
+  it('import_feima_design_claude_artifact imports an HTML file from Claude and suggests a design system', async () => {
+    const ctx = await makeContext();
+    assert.match(await tools.importClaudeArtifactTool(ctx, { path: 'a.html' }), /Pass kind/);
+    await fs.mkdir(path.join(ctx.workspaceRoot, 'saved'), { recursive: true });
+    await fs.writeFile(path.join(ctx.workspaceRoot, 'saved', 'menu.html'), '<!doctype html><html lang="en"><head><title>Rosa menu</title></head><body><h1>Menu</h1></body></html>');
+    const text = await tools.importClaudeArtifactTool(ctx, { kind: 'html', path: 'saved/menu.html' });
+    assert.match(text, /Imported the Claude artifact "Rosa menu" as a design: \.open-design\/imports\/rosa-menu\/rosa-menu\.html \(new/);
+    assert.match(text, /extract_feima_design_design_system with sources \[\{ kind: "html"/);
+    await fs.access(path.join(ctx.workspaceRoot, '.open-design/imports/rosa-menu/rosa-menu.html.artifact.json'));
+    assert.match(await tools.importClaudeArtifactTool(ctx, { kind: 'artifact', path: 'saved/menu.html' }), /Not imported: Pass url/);
+  });
 });

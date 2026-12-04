@@ -28,6 +28,7 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`compare_feima_design_before_after`](#compare_feima_design_before_after) | `#od-before-after` | yes | Put a redesign beside the site as it is, with the audit's problems re-checked |
 | [`showcase_feima_design`](#showcase_feima_design) | `#od-showcase` | yes | One live page for up to six designs, with playable moments, for a review, demo or pitch |
 | [`import_feima_design_canvas`](#import_feima_design_canvas) | — | yes | Import a Claude Design canvas's artboards as designs |
+| [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact) | `#od-import-claude` | yes | Import a Claude artifact, a Claude Design export ZIP or an HTML file from Claude as one design |
 | [`get_feima_design_library`](#get_feima_design_library) | `#od-library` | yes | Read the designer's work library: projects, privacy and what each still lacks |
 | [`save_feima_design_project`](#save_feima_design_project) | `#od-save-project` | yes | Save the designer's details, the portfolio style, project order and one project's facts |
 | [`import_feima_design_work`](#import_feima_design_work) | `#od-import-work` | yes | Bring screenshots, Figma frames, live pages and designs into a portfolio project |
@@ -90,7 +91,7 @@ It makes the managed folder, `~/Documents/Open Design/`, the workspace for the r
 
 MCP only, and only in a folder opened with `use_feima_design_managed_workspace`. Everywhere else Claude writes design files with its own tools and this tool refuses. It is the one exception to "the agent writes the files": Claude still writes every byte, and the server only saves them where it can't. The file is written exactly as sent; the result gives its path, size and SHA-256.
 
-Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2` as base64; at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
+Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2 .zip` as base64 (a `.zip` is a Claude Design export for [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact)); at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
 
 | Argument | Required | Description |
 |---|---|---|
@@ -791,6 +792,28 @@ Imports a [Claude Design canvas](../guides/showcase-your-designs.md#designs-from
 Each artboard becomes `imports/<canvas>/<artboard>.html`: `{{holes}}` filled from its `data-props` defaults and its `renderVals()` (run without network or host access, at most 1 s; **not run on the hosted server**, where the defaults are used), `<sc-if>`, `<sc-for>` and `<dc-import>` expanded, uploads copied to `uploads/`, and prototype links between artboards rewritten to relative links (`data-od-goto`), so a flow stays clickable. A fixed artboard keeps its width from `canvas.json`; `expand: "fill"` is a fluid page. Several artboards are one collection, in the canvas's order. Each is registered with `metadata.source` `{ kind: "claude-design", url, board, hash, importedAt }`, keeping any moments added since.
 
 **Result:** per artboard its design, `new`, `changed` or `unchanged` (by a hash of its file, on a re-import) and its findings; designs whose artboard is gone (kept); suggested moments along the prototype links, ready to pass to `register_feima_design_artifact`; and findings: `import-partial` (an unknown canvas element, a component not in the folder, a hole with no value, a `renderVals()` that failed: the artboard is still imported), `import-upload-missing` (shown as a labelled placeholder; read it and import again) and `import-format-unknown` (the canvas format's release hasn't been checked with the importer).
+
+### import_feima_design_claude_artifact
+
+Imports a page made in Claude as one design, so check, preview, [steering edits](../guides/steer-a-design.md) and exports work on it, and records where it came from. See [Pages from Claude](../guides/showcase-your-designs.md#pages-from-claude). **It never fetches or changes anything on claude.ai.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `kind` | string | yes | `artifact`: a Claude artifact (a page or a React component) the agent read with its Artifact tool and saved in the workspace (MCP only). `export-zip`: the HTML ZIP from Claude Design's Export menu, in any host. `html`: an HTML file (or React component) from Claude with no link. VS Code offers `export-zip` and `html`. |
+| `path` | string | yes | Workspace path of the saved file (`.html`, `.jsx`, `.tsx`) or the ZIP. On the hosted server, write it first with [`write_feima_design_file`](#write_feima_design_file) (a ZIP as base64, at most 5 MiB). |
+| `url` | string | for `artifact` | The artifact's `https://claude.ai/...` link, recorded only. |
+| `name` | string | no | The folder under `<outputDir>/imports/`. Default: from the page title, the component's name, the link or the file name. |
+| `flatten` | boolean | no | Render the page once in the kit's browser and save it without scripts (no `<script>`, no inline handlers). For print, email and offline use; buttons and animation stop working. Default `false`. |
+
+What it does with each input:
+
+- **HTML** is kept as it is: inline `data:` images and fonts move into `assets/` files (one file per distinct image), the `<title>` and `lang` stay, and a charset and viewport are added when missing.
+- **A React component** (`.jsx`, `.tsx`, or a file that exports a default component) is wrapped in a runnable page: an import map to pinned jsDelivr builds (React and ReactDOM 18.3.1, `lucide-react` 0.383.0, `recharts` 2.12.7, `lodash` 4.17.21, `d3` 7.9.0, `three` 0.128.0, `mathjs` 12.4.2, `papaparse` 5.4.1, `chart.js` 4.4.1), Babel standalone 7.26.4 compiling the component in the page, and the Tailwind CDN 3.4.1 for its class names. The original file is kept beside it. Rendering needs network access, like three.js designs; `flatten` gives a page that doesn't. An import the kit doesn't map (shadcn's `@/components/ui/*`, `@/lib/utils`, the artifact's own files, other libraries) renders as a plain stand-in marked `data-od-missing`, so the page still shows, and is named in an `import-partial` finding.
+- **An export ZIP** is unpacked into the import folder: entries whose path would leave it and symbolic links are skipped and reported, at most 100 MB and 2,000 files, only page, style, script, image, font and media files are kept, and a single top folder is dropped. The standalone page (`index.html` when present, otherwise the largest top-level page, reported) becomes the design; a page with "print" in its name is kept beside it as the print version.
+
+The design is registered as kind `html` with `metadata.source` `{ kind: "claude-artifact" | "claude-design-export", url?, importedAt, sha256, file, react?, flattened?, printPage? }`. Importing the same link again, or a file with the same content, updates the same design (comments and checks kept) and reports `unchanged` or `changed`; a ZIP or file without a link is also matched by its folder name.
+
+**Result:** the design's entry path, `new`, `changed` or `unchanged`, the original component or print page when there is one, and findings: `import-partial` (an unmapped import, or a Claude-only call: `window.claude.complete`, `window.fs.readFile`, `window.storage`), `import-remote` (files the page loads from other sites), `import-blocked-host` (hosts Claude's artifact viewer blocks, so the page may have looked different there), `import-unsafe-path` (skipped ZIP entries), `import-format-unknown` (the export's page names weren't recognised) and `import-flattened`. With no design system active, the reply suggests taking one from the imported page with [`extract_feima_design_design_system`](#extract_feima_design_design_system) (`sources: [{ kind: "html", path }]`).
 
 ### get_feima_design_library
 

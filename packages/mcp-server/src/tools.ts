@@ -63,6 +63,8 @@ import {
   buildShowcase,
   formatShowcaseResult,
   importClaudeDesignCanvas,
+  importClaudeArtifact,
+  formatClaudeArtifactImportResult,
   formatCanvasImportResult,
   formatAuditSiteResult,
   formatExtractSiteResult,
@@ -1332,6 +1334,23 @@ export async function importCanvas(ctx: ToolContext, input: { folder?: string; u
   // The hosted server never runs code from a canvas (node's vm is not a security boundary).
   const result = await importClaudeDesignCanvas({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, folder: input.folder.trim(), url: input.url.trim(), name: typeof input.name === 'string' ? input.name : undefined, runLogic: !ctx.hosted });
   return formatCanvasImportResult(result);
+}
+
+/** import_feima_design_claude_artifact: a Claude artifact, a Claude Design export ZIP or an HTML file from Claude, as one kit design (openspec add-claude-artifact-import). */
+export async function importClaudeArtifactTool(ctx: ToolContext, input: { kind?: string; path?: string; url?: string; name?: string; flatten?: boolean }): Promise<string> {
+  if (input.kind !== 'artifact' && input.kind !== 'export-zip' && input.kind !== 'html') return 'Pass kind: "artifact" (a claude.ai artifact you read with your Artifact tool and saved, with its url), "export-zip" (a Claude Design export ZIP in the workspace) or "html" (an HTML file from Claude with no link).';
+  if (typeof input.path !== 'string' || !input.path.trim()) return 'Pass path: the workspace path of the saved artifact file, the ZIP or the HTML file.';
+  const result = await importClaudeArtifact({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    kind: input.kind,
+    path: input.path.trim(),
+    url: typeof input.url === 'string' ? input.url : undefined,
+    name: typeof input.name === 'string' ? input.name : undefined,
+    flatten: input.flatten === true,
+  });
+  const active = await ctx.store.get().catch(() => undefined);
+  return formatClaudeArtifactImportResult(result, { activeDesignSystem: Boolean(active) });
 }
 
 /** Hosts the eval runner serves fixture sites from; honoured only when OPEN_DESIGN_EVALS=1. */

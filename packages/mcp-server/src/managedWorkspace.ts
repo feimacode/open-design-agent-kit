@@ -110,8 +110,8 @@ function defaultLegacyRoots(managedRoot: string): string[] {
   return path.resolve(legacy) === path.resolve(managedRoot) ? [] : [legacy];
 }
 
-export const TEXT_EXTENSIONS = ['.html', '.htm', '.css', '.js', '.mjs', '.json', '.svg', '.md', '.txt', '.csv'];
-export const BINARY_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.woff', '.woff2'];
+export const TEXT_EXTENSIONS = ['.html', '.htm', '.css', '.js', '.mjs', '.jsx', '.tsx', '.json', '.svg', '.md', '.txt', '.csv'];
+export const BINARY_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.woff', '.woff2', '.zip'];
 export const MAX_WRITE_BYTES = 5 * 1024 * 1024;
 
 export interface WriteManagedFileInput {

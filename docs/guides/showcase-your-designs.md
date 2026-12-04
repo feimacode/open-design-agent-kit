@@ -28,6 +28,23 @@ A Claude Design canvas has its own share link and comments. To check its artboar
 
 The agent reads the canvas with its Artifact tool, saves the files in your folder, and calls [`import_feima_design_canvas`](../reference/tools.md#import_feima_design_canvas). Each artboard becomes a design with its content filled in, its uploads saved and its prototype links still clickable, and the reply suggests moments along those links. Only your own canvases (or ones you can edit) can be read this way. Import again after you change the canvas: the same designs update and the reply says which artboards changed. The canvas itself is never changed; the agent can add a link card to the showcase on it through Claude Design's own flow.
 
+## Pages from Claude
+
+A page you made in a Claude chat (a landing page, a dashboard, a React prototype) or exported from Claude Design can become a design here, so you can check it, resize it, restyle it with your design system, or export it:
+
+> Check this artifact on a phone: https://claude.ai/artifact/…
+>
+> Here's my Claude Design export (attached). Make a print PDF of it.
+
+In Claude Code and Claude Desktop the agent reads the artifact with its Artifact tool and saves it in your folder. In any other host (ChatGPT, Copilot, Codex, VS Code), use Claude Design's **Export → HTML** ZIP: attach it or put it in your folder. The agent then calls [`import_feima_design_claude_artifact`](../reference/tools.md#import_feima_design_claude_artifact) and goes on with what you asked.
+
+- An HTML page stays as it is; images embedded in it become files.
+- A React component is wrapped so it runs as a page (React, Babel and Tailwind load from CDNs when it renders). shadcn/ui components aren't on a CDN: they show as plain boxes and the agent replaces them with plain elements in your design system's style.
+- Ask for a "flat" version for print or email: the page is rendered once and saved without scripts.
+- Features that only work inside Claude (asking Claude for text, files uploaded to the chat, artifact storage) are named in the reply.
+
+Each design remembers where it came from. Import the same link or ZIP again after changing it in Claude: the same design updates and keeps its comments. Only your own artifacts (or ones you can edit) can be read this way. When no design system is active, the agent offers to take one from the imported page, so your next designs match it.
+
 ## Share it
 
 Ask to share or publish it. The channel depends on where you work:

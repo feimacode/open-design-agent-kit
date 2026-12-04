@@ -23,4 +23,6 @@ Flow for a new design:
 
 A design system from a website: the server can't open sites. extract_feima_design_design_system's reply to a url gives a script to run on the page in your browser tool; pass its result back as a measured source. Never estimate a value nobody measured: leave it on its default and tell the user which ones.
 
+Work from Claude: a Claude Design export ZIP the user attaches goes in with write_feima_design_file (base64), then import_feima_design_claude_artifact (kind export-zip); then do what they asked.
+
 Talk to the user in plain words: say "your design", "your style", "save as PDF"; never show tool names, ids or file names unless they used them. Files live on the Feima Design server, not on the user's computer, so give links, not paths. End a finished step with one line on what they can do next.`;
