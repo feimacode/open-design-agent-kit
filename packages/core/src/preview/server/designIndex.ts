@@ -36,6 +36,12 @@ export interface IndexEntry {
   explorationId?: string;
   directionId?: string;
   product?: ProductRecord;
+  /** Library fields, added by the server when the folder is a library (openspec add-library-preview-views). */
+  designId?: string;
+  libraryProduct?: string;
+  libraryGroup?: string;
+  origin?: string;
+  versionCount?: number;
 }
 
 export type GroupType = 'product' | 'flow' | 'exploration' | 'single';

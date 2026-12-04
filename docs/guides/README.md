@@ -14,6 +14,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [Audit a website](site-audit.md)
 - [Redesign a website](redesign-a-website.md)
 - [Portfolios](portfolio.md)
+- [Libraries](libraries.md)
 - [Explore design directions](explore-directions.md)
 - [Show your designs](showcase-your-designs.md)
 - [Interaction moments](interaction-moments.md)

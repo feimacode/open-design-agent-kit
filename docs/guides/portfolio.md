@@ -1,6 +1,6 @@
 # Portfolios
 
-Designers don't keep one portfolio. They keep one body of work and cut it again for each situation: a job application, the portfolio interview, a post asking peers for a review, a client pitch, a marketplace profile, a school application or a promotion packet. Feima Design keeps that body of work in a **work library**, so the facts (role, team, dates, decisions, results) and the images are entered once and every portfolio output reads them.
+Designers don't keep one portfolio. They keep one body of work and cut it again for each situation: a job application, the portfolio interview, a post asking peers for a review, a client pitch, a marketplace profile, a school application or a promotion packet. Feima Design keeps that body of work in a **portfolio**, so the facts (role, team, dates, decisions, results) and the images are entered once and every portfolio output reads them.
 
 Ask for it in plain words, for example:
 
@@ -10,9 +10,9 @@ Ask for it in plain words, for example:
 
 The `feima-design-portfolio` skill takes it from there.
 
-## The work library
+## The portfolio
 
-The library lives in `portfolio/` in your designs folder (`.open-design/portfolio/`, or `Open Design/portfolio/` in Claude Desktop):
+Your portfolio lives in `portfolio/` in your designs folder (`.open-design/portfolio/`, or `Open Design/portfolio/` in Claude Desktop). When that folder is a [library](libraries.md), the portfolio belongs to it: a library has at most one portfolio, its projects are listed in the library's index, and a project can link the library's designs by id (a design from another library is copied in first):
 
 ```
 portfolio/

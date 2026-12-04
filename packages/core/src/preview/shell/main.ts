@@ -102,7 +102,7 @@ async function copyText(text: string): Promise<boolean> {
 
 // ── No entry: the index ───────────────────────────────────────────────────
 function showIndex(note?: string): Promise<void> {
-  return renderIndexPage({ root, note, fetchIndex: () => api('api/artifacts'), copy: copyText, toast });
+  return renderIndexPage({ root, note, fetchIndex: () => api('api/artifacts'), fetchLibraries: () => api('api/libraries'), fetchRecent: () => api('api/recent'), copy: copyText, toast });
 }
 
 // ── Stage sizes (openspec improve-preview-stage) ──────────────────────────
@@ -137,7 +137,7 @@ const SHORTCUTS: Array<[string, string]> = [
 
 // ── The preview ───────────────────────────────────────────────────────────
 async function startPreview(entryPath: string): Promise<void> {
-  let state: { title: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport };
+  let state: { title: string; designId?: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport };
   let view: GroupView | undefined;
   try {
     [state, view] = await Promise.all([
@@ -208,6 +208,7 @@ async function startPreview(entryPath: string): Promise<void> {
       <button data-mode="comment" class="od-seg-btn" role="radio" aria-checked="false" tabindex="-1" title="Comment on elements (C)">${icon('comment')}<span class="od-label">Comment</span><span id="od-comment-count" class="od-count" hidden></span></button>
     </div>
     <button type="button" id="od-comments-toggle" class="od-btn" aria-pressed="false" title="All open comments" hidden>${icon('comment')}<span class="od-label">Comments</span></button>
+    <button type="button" id="od-history-toggle" class="od-btn" title="Earlier versions of this design" aria-pressed="false" hidden>${icon('layers')}<span class="od-label">History</span></button>
     <button id="od-checks-toggle" class="od-btn" title="Check results and screenshots, before and after" aria-pressed="false">${icon('check')}<span class="od-label" id="od-checks-label">Checks</span><span id="od-checks-dot" class="od-dot" hidden></span></button>
     <button id="od-send-comments" class="od-btn od-btn-primary" title="Copy an instruction for your agent to apply the open comments" hidden>${icon('send')}<span class="od-label">Send to agent</span><span id="od-send-count" class="od-count"></span></button>`
     }
@@ -229,6 +230,7 @@ async function startPreview(entryPath: string): Promise<void> {
   <div id="od-panel" class="od-panel" hidden></div>
   <div id="od-checks" class="od-panel od-checks" role="dialog" aria-label="Checks" hidden></div>
   <div id="od-comments" class="od-panel od-comments" role="dialog" aria-label="Comments" hidden></div>
+  <div id="od-history" class="od-panel od-history" role="dialog" aria-label="History" hidden></div>
   <div id="od-screens" class="od-popover od-screens" hidden></div>
   <div id="od-shortcuts" class="od-panel od-shortcuts" role="dialog" aria-label="Keyboard shortcuts" hidden></div>
   </div>
@@ -906,6 +908,102 @@ async function startPreview(entryPath: string): Promise<void> {
   }
   checksToggle.addEventListener('click', () => toggleChecks());
 
+  // ── History (openspec add-library-preview-views): read-only; restoring goes through the agent ──
+  const historyPanel = document.getElementById('od-history');
+  const historyToggle = document.getElementById('od-history-toggle') as HTMLButtonElement | null;
+  type HistoryVersion = {
+    id: string;
+    number: number;
+    createdAt: string;
+    step: string;
+    note?: string;
+    place?: { host?: string; folder?: string; repo?: string; branch?: string };
+    check?: { errors: number; warnings: number };
+    changes: { added: string[]; changed: string[]; removed: string[] };
+  };
+  let versions: HistoryVersion[] = [];
+  let comparing: string | undefined;
+  const STEP_WORDS: Record<string, string> = { register: 'Saved', check: 'Checked', export: 'Exported', restore: 'Restored', import: 'Brought in', publish: 'Published' };
+  const versionLine = (v: HistoryVersion): string => {
+    const files = v.changes.added.length + v.changes.changed.length + v.changes.removed.length;
+    const check = v.check ? (v.check.errors ? `${v.check.errors} error${v.check.errors === 1 ? '' : 's'}` : v.check.warnings ? `${v.check.warnings} warning${v.check.warnings === 1 ? '' : 's'}` : 'check passed') : '';
+    const where = [v.place?.host, v.place?.repo ? `${v.place.repo}${v.place.branch ? `@${v.place.branch}` : ''}` : v.place?.folder].filter(Boolean).join(' · ');
+    return [`${STEP_WORDS[v.step] ?? v.step} ${relativeTime(Date.parse(v.createdAt))}`, files ? `${files} file${files === 1 ? '' : 's'} changed` : '', check, where].filter(Boolean).join(' · ');
+  };
+  function renderHistory(): void {
+    if (!historyPanel) return;
+    historyPanel.innerHTML = `<div class="od-panel-header"><span class="od-panel-header-title">History</span><button class="od-panel-close" data-close aria-label="Close">×</button></div>
+      <div class="od-panel-body"><ol class="od-history-list">${versions
+        .map(
+          (v, i) => `<li class="od-history-item${comparing === v.id ? ' active' : ''}">
+            <div class="od-history-head"><strong>Version ${v.number}</strong>${v.note ? ` <span class="od-history-note">${escapeHtml(v.note)}</span>` : ''}${i === 0 ? ' <span class="od-status od-tone-neutral">Current</span>' : ''}</div>
+            <div class="od-history-meta">${escapeHtml(versionLine(v))}</div>
+            ${i === 0 ? '' : `<div class="od-history-actions"><button type="button" class="od-btn" data-compare="${escapeHtml(v.id)}">${icon('layers')}<span>Compare</span></button><button type="button" class="od-btn" data-restore="${v.number}">${icon('refresh')}<span>Restore</span></button></div>`}
+          </li>`,
+        )
+        .join('')}</ol><p class="od-copy-hint">Restoring saves a new version, so it can be undone. Your agent does it.</p></div>`;
+    historyPanel.querySelector('[data-close]')!.addEventListener('click', () => toggleHistory(false));
+    historyPanel.querySelectorAll<HTMLButtonElement>('[data-compare]').forEach((b) => b.addEventListener('click', () => void compareVersion(b.dataset.compare!)));
+    historyPanel.querySelectorAll<HTMLButtonElement>('[data-restore]').forEach((b) =>
+      b.addEventListener('click', () => void copyForAgent(`Restore version ${b.dataset.restore} of the Feima Design artifact "${entryPath}" with restore_feima_design_version.`)),
+    );
+  }
+  async function compareVersion(versionId: string): Promise<void> {
+    const v = versions.find((x) => x.id === versionId);
+    if (!v || !state.designId) return;
+    let designUrl: string;
+    try {
+      ({ designUrl } = await api<{ designUrl: string }>(`api/version-preview?design=${encodeURIComponent(state.designId)}&version=${encodeURIComponent(versionId)}`));
+    } catch (err) {
+      toast(err instanceof Error ? err.message : String(err));
+      return;
+    }
+    comparing = versionId;
+    renderHistory();
+    stage.querySelector('.od-compare')?.remove();
+    stage.insertAdjacentHTML(
+      'beforeend',
+      `<div class="od-compare" role="region" aria-label="Compare versions">
+        <figure><figcaption>Version ${v.number}${v.note ? ` · ${escapeHtml(v.note)}` : ''}</figcaption><iframe title="Version ${v.number}" src="${escapeHtml(designUrl)}"></iframe></figure>
+        <figure><figcaption>Now</figcaption><iframe title="Current design" src="${escapeHtml(state.designUrl)}"></iframe></figure>
+        <button type="button" class="od-btn od-compare-close">${icon('chevronLeft')}<span>Back to the design</span></button>
+      </div>`,
+    );
+    stage.querySelector('.od-compare-close')!.addEventListener('click', closeCompare);
+  }
+  function closeCompare(): void {
+    comparing = undefined;
+    stage.querySelector('.od-compare')?.remove();
+    if (historyPanel && !historyPanel.hidden) renderHistory();
+  }
+  function toggleHistory(open = !!historyPanel?.hidden): void {
+    if (!historyPanel || !historyToggle) return;
+    historyToggle.classList.toggle('active', open);
+    historyToggle.setAttribute('aria-pressed', String(open));
+    if (!open) {
+      closeCompare();
+      return closePanelEl(historyPanel);
+    }
+    panel.hidden = true;
+    if (!checksPanel.hidden) toggleChecks(false);
+    if (!commentsPanel.hidden) toggleComments(false);
+    renderHistory();
+    openPanel(historyPanel, historyToggle);
+    historyPanel.querySelector<HTMLElement>('[data-close]')?.focus();
+  }
+  async function loadHistory(): Promise<void> {
+    if (!historyToggle || !state.designId) return;
+    try {
+      versions = (await api<{ versions: HistoryVersion[] }>(`api/artifacts/${encodeURIComponent(state.designId)}/history`)).versions;
+    } catch {
+      versions = [];
+    }
+    historyToggle.hidden = versions.length < 2;
+    if (historyPanel && !historyPanel.hidden) renderHistory();
+  }
+  historyToggle?.addEventListener('click', () => toggleHistory());
+  void loadHistory();
+
   // ── Keyboard ──
   document.addEventListener('keydown', (event) => {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
@@ -913,6 +1011,7 @@ async function startPreview(entryPath: string): Promise<void> {
       // The newest open panel closes first; then the selection; then Comment mode.
       const top = [...openers.keys()].reverse().find((el) => !el.hidden);
       if (top === checksPanel) toggleChecks(false);
+      else if (top === historyPanel) toggleHistory(false);
       else if (top === commentsPanel) toggleComments(false);
       else if (top === screensPopover) toggleScreens(false);
       else if (top === shortcutsPanel) toggleShortcuts(false);
@@ -961,7 +1060,10 @@ async function startPreview(entryPath: string): Promise<void> {
     loadDesign(true);
   });
   // Re-registering rewrites the manifest, which may carry a new critique.
-  events.addEventListener('manifest-updated', () => void loadRuns());
+  events.addEventListener('manifest-updated', () => {
+    void loadRuns();
+    void loadHistory();
+  });
   events.addEventListener('comments-updated', (e) => {
     const data = JSON.parse((e as MessageEvent).data) as { comments?: ArtifactComment[] };
     comments.setComments(data.comments ?? []);

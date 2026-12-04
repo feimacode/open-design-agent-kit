@@ -246,7 +246,7 @@ export async function saveTarget(input: SaveTargetInput): Promise<{ ok: boolean;
   if (!v || typeof v !== 'object' || Array.isArray(v)) return { ok: false, text: 'target must be an object: { name, kind, notes?, projects?, ceiling?, outputs?, coverNote?, limits?, criteria?, client?, review? }.' };
   const o = v as Record<string, unknown>;
   const library = await readLibrary(input.workspaceRoot, input.outputDir);
-  if (!library) return { ok: false, text: 'There is no work library yet. Save the designer\'s projects with save_feima_design_project first.' };
+  if (!library) return { ok: false, text: 'There is no portfolio yet. Save the designer\'s projects with save_feima_design_project first.' };
   const slugIn = str(o.slug);
   const existing = slugIn ? await readTarget(input.workspaceRoot, input.outputDir, slugIn) : undefined;
   if (slugIn && !existing && !str(o.name)) return { ok: false, text: `No target "${slugIn}". Give a name and a kind to start one.` };

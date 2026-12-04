@@ -3,8 +3,8 @@ name: portfolio-share-pack
 zh_name: "作品分享包"
 en_name: "Portfolio Share Pack"
 emoji: "📣"
-description: "Everything to post one project from a designer's work library: a cover, three to five Dribbble shots, Behance modules, a LinkedIn document post, an Instagram carousel and a marketplace cover, at each platform's size and limit, with the post text drafted from the project's facts."
-en_description: "Everything to post one project from a designer's work library: a cover, three to five Dribbble shots, Behance modules, a LinkedIn document post, an Instagram carousel and a marketplace cover, at each platform's size and limit, with the post text drafted from the project's facts."
+description: "Everything to post one project from a designer's portfolio: a cover, three to five Dribbble shots, Behance modules, a LinkedIn document post, an Instagram carousel and a marketplace cover, at each platform's size and limit, with the post text drafted from the project's facts."
+en_description: "Everything to post one project from a designer's portfolio: a cover, three to five Dribbble shots, Behance modules, a LinkedIn document post, an Instagram carousel and a marketplace cover, at each platform's size and limit, with the post text drafted from the project's facts."
 category: social
 scenario: personal
 tags: ["dribbble shot", "behance project", "linkedin document post", "linkedin carousel", "share my work", "upwork portfolio", "作品分享"]
@@ -27,13 +27,13 @@ od:
     entry: index.html
   design_system:
     requires: true
-  example_prompt: "Make a share pack of the checkout redesign from my work library: Dribbble shots, a Behance cover, a LinkedIn document post and the post text."
+  example_prompt: "Make a share pack of the checkout redesign from my portfolio: Dribbble shots, a Behance cover, a LinkedIn document post and the post text."
 ---
 
 <!-- Kit skill (openspec add-portfolio-share-and-review). -->
 # Portfolio Share Pack
 
-One project, ready to post: each piece at its platform's exact size and upload limit, made from the work library, with the post text written from the project's facts.
+One project, ready to post: each piece at its platform's exact size and upload limit, made from the portfolio, with the post text written from the project's facts.
 
 ## Before the first piece
 

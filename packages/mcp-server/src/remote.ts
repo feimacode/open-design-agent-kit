@@ -59,6 +59,10 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'save_feima_design_project',
   'save_feima_design_portfolio_target',
   'get_feima_design_library',
+  'list_feima_design_libraries',
+  'find_feima_design_designs',
+  'get_feima_design_history',
+  'restore_feima_design_version',
   'import_feima_design_work',
   'import_feima_design_comments',
   'import_feima_design_photos',
@@ -84,6 +88,9 @@ export const REMOTE_HIDDEN_TOOLS: Record<string, string> = {
   restore_feima_design_artifact: 'a Claude artifact read on the user’s side',
   audit_feima_design_site: 'rendering any website from the server',
   compare_feima_design_before_after: 'a redesign of a live website, which the hosted server doesn\'t render',
+  set_up_feima_design_library: "libraries on the user's computer (each hosted project is its own library)",
+  add_to_feima_design_library: "libraries on the user's computer (each hosted project is its own library)",
+  sync_feima_design_library: "git and the user's GitHub sign-in on their computer",
   inspect_feima_design_reference_video: "a video file on the user's computer (the hosted server takes no video uploads)",
 };
 

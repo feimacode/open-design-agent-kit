@@ -16,7 +16,7 @@ This change is the foundation the other library changes build on: add-library-ve
 - **A per-user store,** like `~/.claude/projects`: `~/.config/open-design/libraries.json` lists the person's libraries with one default, plus the folders where the kit has written designs (`seen.json`) and a cached index per library. Nothing is crawled.
 - **A derived index,** `.feima/index.json`, rebuilt from manifests (designs) and records (design systems, sources, photo sets, portfolio projects): id, kind, title, product, group, entry, updated time, check status. It is safe to delete. It is not called `library.json`, because the portfolio already uses that name.
 - **Register-time rules,** each with a finding and a suggested fix: everything a design uses must be inside its library (relative paths), names must work on Windows, S3 and GitHub (no case-only clashes or reserved characters), and nothing may be registered inside a reserved folder (`.feima/`, `design-systems/`, `sources/`, `photos/`, `portfolio/`).
-- **Default layout for new designs:** `<product>/<group>/<design>/` when a product is known, `unsorted/<design>/` otherwise. This is only a default; the kit reads any structure.
+- **Default layout for new designs:** `<product>/<group>/<design>/` when a product is known, `<design>/` otherwise, as today. This is only a default; the kit reads any structure.
 - **Tools:** `list_feima_design_libraries` (the per-user list, which library this workspace is in, and the default) and `find_feima_design_designs` (search the index of one library or all listed ones by title, product, kind or time).
 
 Not in this change: versions (add-library-versions), setup and import flows (add-library-lifecycle), preview views (add-library-preview-views), portfolio records (portfolio-in-library), git (add-github-library). The hosted gateway keeps its 7-day projects; they are not libraries.
@@ -36,4 +36,4 @@ None in the main specs: the layout and workspace behaviour live in unarchived ch
 - `packages/vscode`: reads the marker; `openDesign.outputDirectory` stays as the default designs folder for new libraries.
 - `packages/cli`: `preview`, `export` and `init` find the library by marker.
 - Docs: a new "Libraries" guide, artifact manifest reference (`id`), settings reference (layers), tools reference.
-- Migration: none needed. The first register in an unmarked designs folder writes the marker with the layout it already has.
+- Migration: none needed. A designs folder becomes a library in place, with the layout it already has, when the person sets one up or accepts the closing offer; the managed folder is one from the start.

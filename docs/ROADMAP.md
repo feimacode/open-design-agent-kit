@@ -94,11 +94,14 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Tailored versions and privacy ceilings** ([#137]): targets for a job, client, school or promotion, a PDF recipe with size limits, and export and publish that refuse work stricter than the version allows.
 - **Share packs and review rounds** ([#138]): Dribbble, Behance, LinkedIn document and marketplace formats with platform limits from their help pages, device frames on imported screens, an anonymised unlisted version for community critiques, and pasted feedback recorded as comments (`import_feima_design_comments`).
 
+### In progress
+
+- **Portfolio in the library:** the portfolio becomes part of a library, projects link the library's designs by id and appear in its index, "work library" becomes "portfolio", and private assets stay out of git ([portfolio-in-library](../openspec/changes/portfolio-in-library/), implemented, 9 of 9 tasks, awaiting merge).
+
 ### Next
 
 - Re-check the limits marked unverified in `share-platforms.json` (LinkedIn document size and pages, Contra cover) before each release.
 - Redeploy the hosted gateway so it offers the portfolio tools.
-- **Portfolio in the library:** the portfolio becomes part of a library, projects link the library's designs by id and appear in its index, "work library" becomes "portfolio", and private assets stay out of git ([portfolio-in-library](../openspec/changes/portfolio-in-library/), proposed, 0 of 9 tasks).
 
 ### Later
 
@@ -170,17 +173,17 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Recurring jobs: runs in a Claude Code cloud scheduled task and a Desktop local task ([add-recurring-design-jobs](../openspec/changes/add-recurring-design-jobs/) 5.x).
 - **Refreshable dashboards:** a recurring job that swaps in new data and keeps the design unchanged, stops on a renamed column, and reports what changed ([add-refreshable-dashboards](../openspec/changes/add-refreshable-dashboards/), implemented, 8 of 9 tasks, awaiting merge; left: a live run in a cloud scheduled task).
 - Design showcase: evals per preset and live checks in each runtime (tasks 5.1 and 5.2 of [add-design-showcase](../openspec/changes/add-design-showcase/)).
+- **Libraries:** a designs folder with a marker becomes a library, so `.open-design/`, `Open Design/` and `~/Documents/Open Design` all work in place, with stable design ids, a derived index, settings layers and a per-user list ([add-artifact-library](../openspec/changes/add-artifact-library/), implemented, 11 of 14 tasks, awaiting merge).
+- **Versions:** every register, check and export saves a version when something changed, with where it was made, history and restore ([add-library-versions](../openspec/changes/add-library-versions/), implemented, 9 of 9 tasks, awaiting merge).
+- **When people meet a library:** no question before the first design, one closing offer, "My designs" for Desktop's managed folder, product routing, and a one-time import of older designs ([add-library-lifecycle](../openspec/changes/add-library-lifecycle/), implemented, 12 of 14 tasks, awaiting merge).
+- **Libraries in the preview:** library grouping, other libraries and Recent, and a History tab, on top of the preview navigation work ([add-library-preview-views](../openspec/changes/add-library-preview-views/), implemented, 9 of 9 tasks, awaiting merge).
+- **GitHub as the source of truth:** a user-level library the kit keeps in sync, and a workspace library that follows the person's own git, with conflicts on branches and never a force push ([add-github-library](../openspec/changes/add-github-library/), implemented, 10 of 12 tasks, awaiting merge).
 
 ### Next
 
 - **Review on the artifact:** pull comments people leave on a shared Claude artifact into the design's comments, and store direction picks in the artifact's database ([add-artifact-comment-review](../openspec/changes/add-artifact-comment-review/), proposed, 0 of 12 tasks).
 - **A preview that finds and moves like a design tool:** the index grouped by product, flow and exploration, newest first, without file paths; a screen switcher, a flow overview and a Web / App toggle; clearer auto-update, comment and Checks status ([improve-preview-navigation](../openspec/changes/improve-preview-navigation/), proposed, 0 of 21 tasks).
 - **Preview stage:** fit-to-window device frames, thumbnails on the index and a size switcher for responsive pages ([improve-preview-stage](../openspec/changes/improve-preview-stage/), proposed, 0 of 12 tasks).
-- **Libraries:** a designs folder with a marker becomes a library, so `.open-design/`, `Open Design/` and `~/Documents/Open Design` all work in place, with stable design ids, a derived index, settings layers and a per-user list ([add-artifact-library](../openspec/changes/add-artifact-library/), proposed, 0 of 14 tasks).
-- **Versions:** every register, check and export saves a version when something changed, with where it was made, history and restore ([add-library-versions](../openspec/changes/add-library-versions/), proposed, 0 of 9 tasks).
-- **When people meet a library:** no question before the first design, one closing offer, "My designs" for Desktop's managed folder, product routing, and a one-time import of older designs ([add-library-lifecycle](../openspec/changes/add-library-lifecycle/), proposed, 0 of 14 tasks).
-- **Libraries in the preview:** library grouping, other libraries and Recent, and a History tab, on top of the preview navigation work ([add-library-preview-views](../openspec/changes/add-library-preview-views/), proposed, 0 of 9 tasks).
-- **GitHub as the source of truth:** a user-level library the kit keeps in sync, and a workspace library that follows the person's own git, with conflicts on branches and never a force push ([add-github-library](../openspec/changes/add-github-library/), proposed, 0 of 12 tasks).
 - **Approval pinned to a revision:** a review status that says "changed since approved" once the design moves on (team collaboration research, item 2).
 
 ### Later

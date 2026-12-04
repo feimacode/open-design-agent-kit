@@ -32,6 +32,7 @@ import { captureRerenderedCrop, captureWindowCrop, type Box } from './captureCro
 import type { PreviewWindow } from './openPreviewWindow';
 import { buildDesignIndex, buildGroupView } from './designIndex';
 import { renderShellPage } from './shellPage';
+import { defaultConfigDir, entryLibraryFields, historyFor, libraryHeader, libraryOf, listLibrariesForPreview, materializeVersion, recentDesigns } from './libraryViews';
 
 const MAX_COMMENTS_BODY = 256 * 1024;
 const MAX_SMALL_BODY = 64 * 1024;
@@ -61,6 +62,8 @@ export interface PreviewServerOptions {
    */
   rootLatest?: boolean;
   log?: (message: string) => void;
+  /** The per-user Feima Design config folder (the library list). Default $XDG_CONFIG_HOME/open-design. */
+  configDir?: string;
 }
 
 export interface PreviewServer {
@@ -174,6 +177,7 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
   const workspaceRoot = path.resolve(options.workspaceRoot);
   const outputDir = options.outputDir ?? '.open-design';
   const log = options.log ?? (() => undefined);
+  const configDir = options.configDir ?? defaultConfigDir();
   const shellToken = token();
   const designToken = token();
   let window: PreviewWindow | undefined;
@@ -334,8 +338,37 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
     }
     if (method === 'GET' && route === '/api/artifacts') {
       const groups = await buildDesignIndex(workspaceRoot, outputDir);
+      const library = await libraryOf(workspaceRoot, outputDir);
+      const fields = await entryLibraryFields(library, workspaceRoot, groups.flatMap((g) => g.entries.map((e) => e.entryPath)), configDir);
+      for (const g of groups) for (const e of g.entries) Object.assign(e, fields.get(e.entryPath));
       // `artifacts`: the flat list older shells read.
-      sendJson(res, 200, { groups, artifacts: groups.flatMap((g) => g.entries.map((e) => ({ entryPath: e.entryPath, title: e.title, kind: e.kind }))) });
+      sendJson(res, 200, {
+        groups,
+        library: await libraryHeader(library),
+        artifacts: groups.flatMap((g) => g.entries.map((e) => ({ entryPath: e.entryPath, title: e.title, kind: e.kind, ...fields.get(e.entryPath), library: library?.marker.name ?? null }))),
+      });
+      return;
+    }
+    if (method === 'GET' && route === '/api/libraries') {
+      sendJson(res, 200, { libraries: await listLibrariesForPreview(configDir, await libraryOf(workspaceRoot, outputDir)) });
+      return;
+    }
+    if (method === 'GET' && route === '/api/recent') {
+      sendJson(res, 200, { recent: await recentDesigns(configDir, workspaceRoot, await libraryOf(workspaceRoot, outputDir)) });
+      return;
+    }
+    const historyMatch = /^\/api\/artifacts\/([^/]+)\/history$/.exec(route);
+    if (method === 'GET' && historyMatch) {
+      const view = await historyFor(await libraryOf(workspaceRoot, outputDir), decodeURIComponent(historyMatch[1]));
+      if (!view) throw new HttpError(404, 'No saved versions for that design here.');
+      sendJson(res, 200, view);
+      return;
+    }
+    if (method === 'GET' && route === '/api/version-preview') {
+      const library = await libraryOf(workspaceRoot, outputDir);
+      const entry = library ? await materializeVersion(library, workspaceRoot, url.searchParams.get('design') ?? '', url.searchParams.get('version') ?? '') : undefined;
+      if (!entry) throw new HttpError(404, 'That version can’t be shown on this computer.');
+      sendJson(res, 200, { designUrl: urlForPath(design.baseUrl, entry) });
       return;
     }
     if (method === 'GET' && route === '/api/group') {
@@ -345,10 +378,11 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
     }
     if (method === 'GET' && route === '/api/state') {
       const entryPath = await resolveEntry(entryParam);
-      const manifest = JSON.parse(await fs.readFile(path.join(workspaceRoot, `${entryPath}.artifact.json`), 'utf8').catch(() => '{}')) as { title?: unknown };
+      const manifest = JSON.parse(await fs.readFile(path.join(workspaceRoot, `${entryPath}.artifact.json`), 'utf8').catch(() => '{}')) as { title?: unknown; id?: unknown };
       sendJson(res, 200, {
         entryPath,
         title: typeof manifest.title === 'string' ? manifest.title : entryPath,
+        designId: typeof manifest.id === 'string' ? manifest.id : undefined,
         designUrl: urlForPath(design.baseUrl, entryPath),
         designBase: design.baseUrl,
         comments: await readArtifactComments(workspaceRoot, entryPath),

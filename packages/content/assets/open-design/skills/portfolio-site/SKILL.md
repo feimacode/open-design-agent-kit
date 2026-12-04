@@ -3,8 +3,8 @@ name: portfolio-site
 zh_name: "作品集网站"
 en_name: "Portfolio Site"
 emoji: "🗂️"
-description: "A designer's portfolio website from their work library: a home page that passes a hiring manager's first look on a phone, one case study per project built around decisions and outcomes, and an about page, published as one site."
-en_description: "A designer's portfolio website from their work library: a home page that passes a hiring manager's first look on a phone, one case study per project built around decisions and outcomes, and an about page, published as one site."
+description: "A designer's portfolio website from their portfolio: a home page that passes a hiring manager's first look on a phone, one case study per project built around decisions and outcomes, and an about page, published as one site."
+en_description: "A designer's portfolio website from their portfolio: a home page that passes a hiring manager's first look on a phone, one case study per project built around decisions and outcomes, and an about page, published as one site."
 category: web
 scenario: personal
 tags: ["portfolio", "case study", "design portfolio", "ux portfolio", "product designer", "job application", "作品集", "案例"]
@@ -31,13 +31,13 @@ od:
     entry: index.html
   design_system:
     requires: true
-  example_prompt: "My product design portfolio from my work library: the checkout redesign, the bank onboarding and the design system, for senior product designer roles."
+  example_prompt: "My product design portfolio from my portfolio: the checkout redesign, the bank onboarding and the design system, for senior product designer roles."
 ---
 
 <!-- Kit skill (openspec add-portfolio-site-and-deck). -->
 # Portfolio Site
 
-A website for one designer, built from their work library (`get_feima_design_library`): a home page, one case study per chosen project and an about/contact page, linked as one collection and published as one site with home as its `index.html`.
+A website for one designer, built from their portfolio (`get_feima_design_library`): a home page, one case study per chosen project and an about/contact page, linked as one collection and published as one site with home as its `index.html`.
 
 ## Before the first page
 

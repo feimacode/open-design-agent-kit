@@ -166,3 +166,4 @@ export * from './photobook';
 export * from './generation/browserMeasure';
 export * from './import/claudeDesignCanvas';
 export * from './import/claudeArtifact';
+export * from './library/index';
