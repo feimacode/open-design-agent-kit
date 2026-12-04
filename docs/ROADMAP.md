@@ -134,6 +134,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Claude artifact import:** bring Claude chat artifacts (HTML and React) and Claude Design export ZIPs in as kit designs, with their origin recorded; the ZIP route works in every host, so work started in Claude can carry on in ChatGPT or Copilot ([add-claude-artifact-import](../openspec/changes/add-claude-artifact-import/), proposed).
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
