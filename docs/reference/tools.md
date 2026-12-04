@@ -1025,7 +1025,7 @@ A push always adds a new frame and never changes existing layers. Without a Figm
 
 ## Libraries
 
-A library is a designs folder with a `feima-library.json` marker: `.open-design/`, `Open Design/` or `~/Documents/Open Design` become libraries where they are, and nothing moves. A library keeps an index (`.feima/index.json`) and every design's versions (`.feima/versions/`). See the [Libraries guide](../guides/libraries.md). The kit never asks about libraries before the first design; [`register_feima_design_artifact`](#register_feima_design_artifact) may end with one library offer, and [`prepare_feima_design_brief`](#prepare_feima_design_brief) and [`get_feima_design_artifact`](#get_feima_design_artifact) return `library: { status: "linked" | "available" | "none", library?, candidates?, route? }`.
+A library is a designs folder with a `feima-library.json` marker: `.open-design/`, `Open Design/` or `~/Documents/Open Design` become libraries where they are, and nothing moves. A library keeps an index (`.feima/index.json`) and every design's versions (`.feima/versions/`). See the [Libraries guide](../guides/libraries.md) and the [library format](library-format.md). The kit never asks about libraries before the first design; [`register_feima_design_artifact`](#register_feima_design_artifact) may end with one library offer, and [`prepare_feima_design_brief`](#prepare_feima_design_brief) and [`get_feima_design_artifact`](#get_feima_design_artifact) return `library: { status: "linked" | "available" | "none", library?, candidates?, route? }`.
 
 ### list_feima_design_libraries
 
