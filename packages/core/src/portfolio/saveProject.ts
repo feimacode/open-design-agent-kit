@@ -1,4 +1,4 @@
-// save_feima_design_project and get_feima_design_library (openspec
+// save_feima_design_project and get_feima_design_portfolio (openspec
 // add-work-library): the only way the library's facts change, so every
 // project is checked against the schema, the asset-not-looser privacy rule and
 // the outcome-source rule before it is written.

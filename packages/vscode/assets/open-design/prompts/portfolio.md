@@ -14,7 +14,7 @@ Request: {{brief}}
 
 ## 1. Read the library first
 
-Call `get_feima_design_library`. If it is empty, start it; if it has projects, work on what the request names and keep everything else as it is.
+Call `get_feima_design_portfolio`. If it is empty, start it; if it has projects, work on what the request names and keep everything else as it is.
 
 ## 2. The designer and their projects
 

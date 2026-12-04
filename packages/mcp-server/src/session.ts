@@ -990,9 +990,9 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
-      name: 'get_feima_design_library',
+      name: 'get_feima_design_portfolio',
       description:
-        "Reads the designer's portfolio: the owner, the portfolio style, and each project in order with its privacy level, asset count and what it still lacks for a case study. With project, returns that project's facts and assets in full (ids, sizes, privacy, alt text and whether it is a draft, redaction boxes). Read it before any portfolio work, and use only facts it holds.",
+        "Reads the designer's portfolio: the owner, the portfolio style, and each project in order with its privacy level, asset count and what it still lacks for a case study. With project, returns that project's facts and assets in full (ids, sizes, privacy, alt text and whether it is a draft, redaction boxes). Read it before any portfolio work, and use only facts it holds. This is the portfolio only; to set up, list or search design libraries use set_up_feima_design_library, list_feima_design_libraries and find_feima_design_designs.",
       inputSchema: {"type": "object", "properties": {"project": {"type": "string", "description": "A project slug, for its full facts, assets and linked designs."}}},
     },
     handler: (ctx, args) => tools.getLibrary(ctx, args as { project?: string }),
@@ -1029,7 +1029,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'set_up_feima_design_library',
       description:
-        "Sets up a design library, only when the person asks for one or says yes to the closing offer; never before the first design. kind \"folder\" (default): makes or uses a folder, writes the library marker and adds it to the person's list (no path: this workspace's designs folder, in place, nothing moves). kind \"github\": keeps a library in a GitHub repository the person owns, using git and their own sign-in on this computer (mode connect clones an existing repo, create makes a private one with gh, convert pushes the current library to a repo); the kit then updates it on open, commits each version and pushes at the end of a task, and never force-pushes. gitMode \"follow\" is for designs inside an app's own repository: the kit only commits design files on the current branch and never pulls or pushes. remove takes a library off the list without touching its folder.",
+        "Sets up a design library: use it when the person asks to create, make or set up a design library for a folder, or to track or keep their designs here (\"create a design lib for this folder and track all the designs\"), or says yes to the closing offer; never before the first design, and never build an HTML catalog page instead. kind \"folder\" (default): makes or uses a folder, writes the library marker and adds it to the person's list (no path: this workspace's designs folder, in place, nothing moves; every registered design already there gets an id and its first version, and the index is built). kind \"github\": keeps a library in a GitHub repository the person owns, using git and their own sign-in on this computer (mode connect clones an existing repo, create makes a private one with gh, convert pushes the current library to a repo); the kit then updates it on open, commits each version and pushes at the end of a task, and never force-pushes. gitMode \"follow\" is for designs inside an app's own repository: the kit only commits design files on the current branch and never pulls or pushes. remove takes a library off the list without touching its folder.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2310,8 +2310,15 @@ function textResult(text: string, isError = false) {
  * names still work when called, but aren't listed, so skills from an older
  * plugin (the Claude directory's copy updates on its own schedule) keep working.
  */
+/** Tools renamed after release, so skills and chats from before still work. */
+const RENAMED_TOOLS: Record<string, string> = {
+  // The portfolio reader was called "library" before libraries (openspec portfolio-in-library).
+  get_feima_design_library: 'get_feima_design_portfolio',
+};
+
 export function canonicalToolName(name: string): string {
-  return name.replace(/_open_design(?=_|$)/, '_feima_design');
+  const feima = name.replace(/_open_design(?=_|$)/, '_feima_design');
+  return RENAMED_TOOLS[feima] ?? feima;
 }
 
 export interface RemoteTool {

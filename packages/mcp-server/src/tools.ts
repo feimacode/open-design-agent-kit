@@ -1287,7 +1287,7 @@ export async function saveLibraryProject(ctx: ToolContext, input: Record<string,
   return (await saveLibraryProjectCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, owner: input.owner, style: typeof input.style === 'string' ? input.style : undefined, order: input.order, project: input.project, assets: input.assets })).text;
 }
 
-/** get_feima_design_library: the library summary, or one project in full. */
+/** get_feima_design_portfolio: the library summary, or one project in full. */
 export async function getLibrary(ctx: ToolContext, input: { project?: string }): Promise<string> {
   return formatLibrary(ctx.workspaceRoot, ctx.outputDir, typeof input.project === 'string' && input.project.trim() ? input.project.trim() : undefined);
 }

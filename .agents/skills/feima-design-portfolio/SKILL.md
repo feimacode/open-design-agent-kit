@@ -33,7 +33,7 @@ Request: the rest of the user's message (if there is none, ask the user: "What d
 
 ## 1. Read the library first
 
-Call `get_feima_design_library`. If it is empty, start it; if it has projects, work on what the request names and keep everything else as it is.
+Call `get_feima_design_portfolio`. If it is empty, start it; if it has projects, work on what the request names and keep everything else as it is.
 
 ## 2. The designer and their projects
 

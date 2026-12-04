@@ -58,7 +58,7 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'publish_feima_design_artifact',
   'save_feima_design_project',
   'save_feima_design_portfolio_target',
-  'get_feima_design_library',
+  'get_feima_design_portfolio',
   'list_feima_design_libraries',
   'find_feima_design_designs',
   'get_feima_design_history',

@@ -2,7 +2,7 @@
 
 - [x] 1.1 `designs` on projects; same-library check; `save_feima_design_project` accepts it
 - [x] 1.2 `portfolio-project` records in `.feima/index.json`
-- [x] 1.3 `get_feima_design_library` returns linked designs with their latest version and status
+- [x] 1.3 `get_feima_design_portfolio` returns linked designs with their latest version and status
 - [x] 1.4 Portfolio site and deck may use a linked design's latest export as an image
 
 ## 2. Privacy with git

@@ -37,11 +37,11 @@ od:
 <!-- Kit skill (openspec add-portfolio-site-and-deck). -->
 # Portfolio Site
 
-A website for one designer, built from their portfolio (`get_feima_design_library`): a home page, one case study per chosen project and an about/contact page, linked as one collection and published as one site with home as its `index.html`.
+A website for one designer, built from their portfolio (`get_feima_design_portfolio`): a home page, one case study per chosen project and an about/contact page, linked as one collection and published as one site with home as its `index.html`.
 
 ## Before the first page
 
-1. **Read the library.** Call `get_feima_design_library`. If there is none, or the projects lack facts, use the feima-design-portfolio skill first: save the projects, import the work, confirm alt text. Never write a case study from facts the library doesn't hold.
+1. **Read the library.** Call `get_feima_design_portfolio`. If there is none, or the projects lack facts, use the feima-design-portfolio skill first: save the projects, import the work, confirm alt text. Never write a case study from facts the library doesn't hold.
 2. **Ask once, at most three questions, together**, unless the conversation already answers them: the discipline (product, UX, visual, brand, motion…), who it's for (hiring managers for a role, clients, a school), and which projects to show (three to five; suggest the library's first ones). Accept "you pick".
 3. **Style.** The library's style (its design system) is used unless the designer names another. If there is no style and the designer has a site, a Figma file, a Canva design or screenshots of their own work, offer to extract their own design system from it (`extract_feima_design_design_system`) before building, so the portfolio looks like them and not like a template.
 4. **Plan the site.** One `collectionId` (e.g. `portfolio-site`; not `portfolio`, which is the library's own folder) and a `flow` with `kind: "site"`:

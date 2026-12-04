@@ -29,7 +29,7 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`showcase_feima_design`](#showcase_feima_design) | `#od-showcase` | yes | One live page for up to six designs, with playable moments, for a review, demo or pitch |
 | [`import_feima_design_canvas`](#import_feima_design_canvas) | — | yes | Import a Claude Design canvas's artboards as designs |
 | [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact) | `#od-import-claude` | yes | Import a Claude artifact, a Claude Design export ZIP or an HTML file from Claude as one design |
-| [`get_feima_design_library`](#get_feima_design_library) | `#od-library` | yes | Read the designer's portfolio: projects, privacy and what each still lacks |
+| [`get_feima_design_portfolio`](#get_feima_design_portfolio) | `#od-library` | yes | Read the designer's portfolio: projects, privacy and what each still lacks |
 | [`save_feima_design_project`](#save_feima_design_project) | `#od-save-project` | yes | Save the designer's details, the portfolio style, project order and one project's facts |
 | [`import_feima_design_work`](#import_feima_design_work) | `#od-import-work` | yes | Bring screenshots, Figma frames, live pages and designs into a portfolio project |
 | [`save_feima_design_portfolio_target`](#save_feima_design_portfolio_target) | `#od-portfolio-target` | yes | Save a portfolio version for one job, client, school, promotion or community review |
@@ -817,7 +817,7 @@ The design is registered as kind `html` with `metadata.source` `{ kind: "claude-
 
 **Result:** the design's entry path, `new`, `changed` or `unchanged`, the original component or print page when there is one, and findings: `import-partial` (an unmapped import, or a Claude-only call: `window.claude.complete`, `window.fs.readFile`, `window.storage`), `import-remote` (files the page loads from other sites), `import-blocked-host` (hosts Claude's artifact viewer blocks, so the page may have looked different there), `import-unsafe-path` (skipped ZIP entries), `import-format-unknown` (the export's page names weren't recognised) and `import-flattened`. With no design system active, the reply suggests taking one from the imported page with [`extract_feima_design_design_system`](#extract_feima_design_design_system) (`sources: [{ kind: "html", path }]`).
 
-### get_feima_design_library
+### get_feima_design_portfolio
 
 Reads the [portfolio](../guides/portfolio.md#the-portfolio): the owner, the portfolio style and every project in order with its privacy level, number of assets and what it still lacks for a case study. **It changes nothing.**
 

@@ -37,7 +37,7 @@ One project, ready to post: each piece at its platform's exact size and upload l
 
 ## Before the first piece
 
-1. **Read the library** (`get_feima_design_library` with the project). A share pack uses **public** work only. If the project or a picture is unlisted or internal, say so and ask whether to change its level (`save_feima_design_project`); never post around it.
+1. **Read the library** (`get_feima_design_portfolio` with the project). A share pack uses **public** work only. If the project or a picture is unlisted or internal, say so and ask whether to change its level (`save_feima_design_project`); never post around it.
 2. **Ask once:** which platforms (default Dribbble, LinkedIn and Instagram; Behance, Upwork, Contra or Fiverr if they use them) and the one thing the project should be remembered for.
 3. **Brief each piece** with `prepare_feima_design_brief`, `portfolio: { projects: ["<slug>"] }` and the piece's `format`. The brief lists the facts, the pictures with their markup and, for screens with a device, the same picture **in its device frame** (`data-od-framed`): use the framed one in shots and covers. Register every piece with the same `portfolio` and one shared `collectionId` (e.g. `<slug>-share`), so they export together.
 
