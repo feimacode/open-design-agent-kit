@@ -98,6 +98,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 - Re-check the limits marked unverified in `share-platforms.json` (LinkedIn document size and pages, Contra cover) before each release.
 - Redeploy the hosted gateway so it offers the portfolio tools.
+- **Portfolio in the library:** the portfolio becomes part of a library, projects link the library's designs by id and appear in its index, "work library" becomes "portfolio", and private assets stay out of git ([portfolio-in-library](../openspec/changes/portfolio-in-library/), proposed, 0 of 9 tasks).
 
 ### Later
 
@@ -175,6 +176,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Review on the artifact:** pull comments people leave on a shared Claude artifact into the design's comments, and store direction picks in the artifact's database ([add-artifact-comment-review](../openspec/changes/add-artifact-comment-review/), proposed, 0 of 12 tasks).
 - **A preview that finds and moves like a design tool:** the index grouped by product, flow and exploration, newest first, without file paths; a screen switcher, a flow overview and a Web / App toggle; clearer auto-update, comment and Checks status ([improve-preview-navigation](../openspec/changes/improve-preview-navigation/), proposed, 0 of 21 tasks).
 - **Preview stage:** fit-to-window device frames, thumbnails on the index and a size switcher for responsive pages ([improve-preview-stage](../openspec/changes/improve-preview-stage/), proposed, 0 of 12 tasks).
+- **Libraries:** a designs folder with a marker becomes a library, so `.open-design/`, `Open Design/` and `~/Documents/Open Design` all work in place, with stable design ids, a derived index, settings layers and a per-user list ([add-artifact-library](../openspec/changes/add-artifact-library/), proposed, 0 of 14 tasks).
+- **Versions:** every register, check and export saves a version when something changed, with where it was made, history and restore ([add-library-versions](../openspec/changes/add-library-versions/), proposed, 0 of 9 tasks).
+- **When people meet a library:** no question before the first design, one closing offer, "My designs" for Desktop's managed folder, product routing, and a one-time import of older designs ([add-library-lifecycle](../openspec/changes/add-library-lifecycle/), proposed, 0 of 14 tasks).
+- **Libraries in the preview:** library grouping, other libraries and Recent, and a History tab, on top of the preview navigation work ([add-library-preview-views](../openspec/changes/add-library-preview-views/), proposed, 0 of 9 tasks).
+- **GitHub as the source of truth:** a user-level library the kit keeps in sync, and a workspace library that follows the person's own git, with conflicts on branches and never a force push ([add-github-library](../openspec/changes/add-github-library/), proposed, 0 of 12 tasks).
 - **Approval pinned to a revision:** a review status that says "changed since approved" once the design moves on (team collaboration research, item 2).
 
 ### Later
@@ -188,6 +194,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 - **Artifact pages calling the local server** (`host:Open_Design`) to replace the local preview server. The probe failed on 29 October 2026 because Claude Desktop doesn't route host calls yet. Reopen after a Desktop update passes the probe.
 - **A native preview pane via a Claude Code mod.** It can't show an iframe or image on Desktop, so at most an index panel.
+- **Feima cloud library and team libraries.** Delayed on 4 December 2026: they need more service work than we can take on now. A self-supplied S3 bucket is a stretch goal after the GitHub library.
 
 ## 5. Design quality and steering
 
