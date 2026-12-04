@@ -400,3 +400,40 @@ describe('library: lifecycle', () => {
     assert.strictEqual(again.copied.length, 0);
   });
 });
+
+describe('library: moving a whole library', () => {
+  it('writes the default .gitignore when a library is made', async () => {
+    const root = await tmp('lib-ignore-');
+    const { library } = await ensureLibrary({ root: path.join(root, '.open-design'), name: 'App designs', layout: 'hidden' });
+    const ignore = await fs.readFile(path.join(library.root, '.gitignore'), 'utf8');
+    for (const line of ['.feima/index.json', '.feima/cache/', '.feima/versions/objects/', '.checks/', 'exports/']) assert.ok(ignore.includes(line), line);
+  });
+
+  it('keeps ids, versions and its place on the list when the folder moves', async () => {
+    const configDir = await tmp('lib-move-cfg-');
+    const repo = await tmp('lib-move-repo-');
+    const { library } = await ensureLibrary({ root: path.join(repo, '.open-design'), name: 'Bloom', layout: 'hidden' });
+    await rememberLibrary(configDir, library, { workspaceRoot: repo });
+    const entry = '.open-design/bloom-app/onboarding/welcome/welcome.html';
+    const id = (await design(repo, entry, { title: 'Welcome' }))!;
+    await saveVersion({ library, designId: id, entryAbs: path.join(repo, entry), step: 'register' });
+
+    // The whole designs folder becomes a library of its own somewhere else.
+    const dest = path.join(await tmp('lib-move-dest-'), 'Bloom designs');
+    await fs.rename(library.root, dest);
+    const status = await libraryStatus({ workspaceRoot: dest, designsDir: dest, configDir });
+    assert.strictEqual(status.status, 'linked');
+    const listed = await listLibraries(configDir);
+    assert.strictEqual(listed.length, 1, 'still one library, found by id');
+    assert.strictEqual(listed[0].path, dest);
+    assert.strictEqual(listed[0].found, true);
+
+    const moved = (await findWorkspaceLibrary(dest, dest))!;
+    const index = await loadLibraryIndex(moved, { configDir });
+    const record = index.records.find((r) => r.kind === 'design')!;
+    assert.strictEqual(record.id, id);
+    assert.strictEqual(record.path, 'bloom-app/onboarding/welcome/welcome.html');
+    assert.strictEqual(record.product, 'Bloom app');
+    assert.strictEqual((await designHistory(dest, id)).length, 1);
+  });
+});

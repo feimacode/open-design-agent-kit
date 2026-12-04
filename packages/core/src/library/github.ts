@@ -41,17 +41,8 @@ export async function ghAvailable(): Promise<boolean> {
 
 export const GIT_REQUIRED = "Git isn't installed on this computer, so a GitHub library isn't available here. Install git (https://git-scm.com), then ask again; your designs stay in a folder library meanwhile.";
 
-/** What a GitHub library keeps out of git: the derived index, caches, check screenshots, exports and the version store's file copies (git already holds them). */
-export const LIBRARY_GITIGNORE = ['# Feima Design library: derived or large files stay out of git', '.feima/index.json', '.feima/cache/', '.feima/versions/objects/', '.checks/', 'exports/', '**/exports/', ''].join('\n');
-
-export async function writeLibraryGitignore(libraryRoot: string, extra: string[] = []): Promise<void> {
-  const file = path.join(libraryRoot, '.gitignore');
-  const current = await fs.readFile(file, 'utf8').catch(() => '');
-  const lines = new Set(current.split('\n').map((l) => l.trim()));
-  const wanted = [...LIBRARY_GITIGNORE.split('\n'), ...extra].filter((l) => l && !lines.has(l));
-  if (!wanted.length) return;
-  await fs.writeFile(file, (current && !current.endsWith('\n') ? current + '\n' : current) + wanted.join('\n') + '\n', 'utf8');
-}
+import { writeLibraryGitignore } from './gitignore';
+export { LIBRARY_GITIGNORE, writeLibraryGitignore } from './gitignore';
 
 export async function repoTop(dir: string): Promise<string | undefined> {
   const r = await runGit(dir, ['rev-parse', '--show-toplevel']);

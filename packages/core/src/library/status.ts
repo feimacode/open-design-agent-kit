@@ -93,7 +93,8 @@ export async function libraryStatus(input: { workspaceRoot: string; designsDir?:
   }
   if (linked) {
     const listed = libraries.find((l) => l.id === linked.marker.id);
-    if (!listed) await rememberLibrary(input.configDir, linked, { workspaceRoot: input.workspaceRoot }).catch(() => undefined);
+    // Not listed yet, or listed at another path because the folder was moved or cloned elsewhere: the id follows it.
+    if (!listed || path.resolve(listed.path) !== path.resolve(linked.root)) await rememberLibrary(input.configDir, linked, { workspaceRoot: input.workspaceRoot }).catch(() => undefined);
     const backend = linked.marker.backend;
     return {
       status: 'linked',

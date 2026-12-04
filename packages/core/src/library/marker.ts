@@ -5,6 +5,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { exists, isWithin, readJson, writeJson } from './fsUtil';
+import { writeLibraryGitignore } from './gitignore';
 import { newUlid } from './ulid';
 
 export const LIBRARY_MARKER = 'feima-library.json';
@@ -196,6 +197,8 @@ export async function ensureLibrary(input: CreateLibraryInput): Promise<{ librar
     createdAt: new Date().toISOString(),
   };
   await writeMarker(root, marker);
+  // Derived and large files stay out of git from the start, wherever the library ends up.
+  await writeLibraryGitignore(root).catch(() => undefined);
   return { library: { root, marker }, created: true };
 }
 
