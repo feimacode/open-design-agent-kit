@@ -55,6 +55,8 @@ The agent plans the flow once before the first screen: the screens, the links be
 
 Five flow packs come ready: **sign-in**, **onboarding**, **paywall**, **settings** and **AI chat**, each with its screens, links and the states each screen needs.
 
+**Web and app.** Ask for both ("the same three screens on the web and in our iPhone app") and the agent makes one flow per platform, registers both with the same [product](../reference/artifact-manifest.md#metadataproduct) and gives matching screens the same screen id. The [browser preview](browser-preview.md#web-and-app) shows them as one product with a **Web / App** switch.
+
 ## The main task
 
 App screens are for getting something done, so the agent asks what that is ("change plan to Team") when your request doesn't say. For a flow, the task goes in the plan with the screen it starts on, the screen that shows it is done and, optionally, the most steps it should take:

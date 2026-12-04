@@ -22,13 +22,51 @@ The preview opens like this:
 
 To always use your default browser, set [`OPEN_DESIGN_PREVIEW_BROWSER`](../reference/settings-and-env.md#open_design_preview_browser) to `default`. To stop the agent from opening it, set [`OPEN_DESIGN_PREVIEW`](../reference/settings-and-env.md#open_design_preview) to `off`; set it to `auto` to have it open as soon as the first design is registered.
 
-The **Live** dot in the toolbar shows the preview is connected. The **‹** button lists every design in the workspace.
+## Your designs
+
+**All designs** in the toolbar opens the list of every design in the workspace, newest first, as cards with the latest check screenshot, whether its checks passed and how many comments are open. Designs that belong together are grouped:
+
+- **Flows** (the screens of an [app flow](app-screens.md#linked-flows) or a collection), numbered in order, with an **Overview** button.
+- **Products**: the web and app flows of the same product, with a **Web / App** switch (see [Web and app](#web-and-app)).
+- **Explorations**: the comparison and its directions, with a **Compare** button.
+
+Each card's copy button copies the design's path, to paste into your agent. Above eight designs, a search box (press `/`) and filters by kind appear.
+
+## Moving around
+
+The toolbar names the group and the screen you're on. For a flow or an exploration, **‹ 2 of 9 ›** moves to the previous or next screen (`[` and `]`); click the number for the list of screens.
+
+**Overview** (`O`) shows every screen of a flow at once, live and scaled down, in one row per tab of the shared navigation, with arrows for the links between screens and each screen's check status and open comments. Click a screen to open it; **Screen** or `O` goes back.
+
+The status next to the stage says **Auto-updates** while the preview follows the agent's changes, and when the design last changed. **Not updating** means the preview lost its connection: click **Reload**, or ask your agent to open the preview again.
+
+### Web and app
+
+When you ask for the same product on the web and as an app, the agent registers both flows with one [product](../reference/artifact-manifest.md#metadataproduct). The preview then groups them, and **Web / App** opens the same screen on the other platform (by its flow screen id). When that screen has no counterpart yet, the other platform's first screen opens with a note saying so.
+
+## Fitting the screen
+
+Phone, tablet and desktop app screens are drawn in their [device frame](app-screens.md#device-frames), scaled to fit the window (**Fit**, the default) so the whole frame shows on a laptop. Pick **50%**, **75%** or **100%** to change it; the choice is remembered. The device's name shows next to it, and a tablet can be rotated.
+
+Pages without a device fill the window. To see one at another width, pick **Desktop 1440**, **Tablet 768** (with rotate) or **Phone 390**. Comments, pins and screenshots work at every size and zoom.
+
+## Keyboard
+
+| Key | Does |
+|---|---|
+| `V` / `C` | View / Comment |
+| `[` / `]` | Previous / next screen |
+| `O` | Overview and back |
+| `Esc` | Close the open panel, then leave Comment |
+| `?` | The list of shortcuts |
 
 ## Comments
 
 1. Click **Comment** in the toolbar.
 2. Hover to highlight an element, click it, type what should change, and click **Add** (or press Ctrl/⌘-Enter). A pin marks the element.
 3. When you're done, click **Send to agent**. It copies a short instruction to your clipboard; paste it into your agent's chat.
+
+The first time you comment, a short note says what happens to comments. The number on **Comment** counts the open ones, and **Comments** lists them: **Show** scrolls to the element and flashes its pin, **Resolve** closes one yourself, and a comment made with a [steering verb](steer-a-design.md) can be sent on its own.
 
 The agent reads your comments with [`get_feima_design_artifact`](../reference/tools.md#get_feima_design_artifact), changes only those elements, and marks the comments resolved, so their pins disappear from the preview. Click a pin to see its comment, resolve it yourself, or delete it.
 
@@ -42,7 +80,7 @@ Comments are saved next to the artifact in `<entry>.comments.json`, the same fil
 
 ## Checks
 
-The agent checks its work with [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact), which renders the design and returns screenshots to the agent. Terminal agents don't show you those images, so every run is also saved, and the preview's **Checks** button shows them: the latest run next to the one before it, image by image, with each run's findings. A dot on the button means a new run arrived. The runs are kept under `.open-design/.checks/`, the last 5 per design. When the design has had a [second opinion](generate-a-design.md#second-opinion), the panel starts with it: "Second look", the verdict and each suggested fix.
+The agent checks its work with [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact), which renders the design and returns screenshots to the agent. Terminal agents don't show you those images, so every run is also saved, and the preview's **Checks** button shows them. The button itself says whether the latest run passed (**Checks passed**, or **Checks · 2 errors**), and a dot on it means a new run arrived. The panel starts with the counts, then the findings with errors first and a **Copy fix request** button that copies an instruction for your agent, then the screenshots: the selected run next to the one before it, image by image. The runs are kept under `.open-design/.checks/`, the last 5 per design. When the design has had a [second opinion](generate-a-design.md#second-opinion), the panel starts with it: "Second look", the verdict and each suggested fix.
 
 App screens with [state frames](app-screens.md) get a states bar above the design: one button per state, and **All states** side by side. Links between the screens of a [flow](app-screens.md#linked-flows) open the next screen, and the shared navigation (`_shared/nav.html`) is filled in.
 

@@ -23,6 +23,8 @@ import {
   withCritique,
   validateMoments,
   withMomentsMetadata,
+  withProductMetadata,
+  validateProductInput,
   momentsRegisterNote,
   readArtifact,
 } from '@feimacode/open-design-agent-kit-core';
@@ -49,6 +51,7 @@ interface RegisterArtifactInput {
   critique?: unknown;
   portfolio?: unknown;
   moments?: unknown;
+  product?: unknown;
 }
 
 const KIND_TO_RENDERER: Record<string, string> = {
@@ -75,7 +78,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
   async invoke(
     options: vscode.LanguageModelToolInvocationOptions<RegisterArtifactInput>,
   ): Promise<vscode.LanguageModelToolResult> {
-    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio, moments } =
+    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio, moments, product } =
       options.input;
 
     if (format !== undefined && !getFormat(format)) {
@@ -90,6 +93,8 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
     if (registeredMoments && !registeredMoments.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${registeredMoments.error}`)]);
     const portfolioRecord = portfolio === undefined ? undefined : validatePortfolioInput(portfolio, portfolioKindForSkill(sourceSkillId ?? (kind === 'deck' ? 'deck' : undefined)));
     if (portfolioRecord && !portfolioRecord.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${portfolioRecord.error}`)]);
+    const productRecord = product === undefined ? undefined : validateProductInput(product);
+    if (productRecord && !productRecord.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${productRecord.error}`)]);
 
     const renderer = KIND_TO_RENDERER[kind];
     const exportsList = exportsForKind(kind);
@@ -109,13 +114,17 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
         ? await prepareSourceRegistration({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath, sourcePaths: sources })
         : undefined;
       const previousManifest = (await readArtifact({ workspaceRoot: getWorkspaceRoot(), entryPath }).catch(() => null))?.manifest;
-      const metadata = withMomentsMetadata(
-        withPortfolioMetadata(
-          withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record),
-          portfolioRecord?.ok ? portfolioRecord.value : undefined,
+      const metadata = withProductMetadata(
+        withMomentsMetadata(
+          withPortfolioMetadata(
+            withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record),
+            portfolioRecord?.ok ? portfolioRecord.value : undefined,
+          ),
+          registeredMoments?.ok ? registeredMoments.moments : undefined,
+          previousManifest,
         ),
-        registeredMoments?.ok ? registeredMoments.moments : undefined,
-        previousManifest,
+        productRecord?.ok ? productRecord.value : undefined,
+        previousManifest?.metadata,
       );
       const manifest = await registerArtifact({
         entryPath,

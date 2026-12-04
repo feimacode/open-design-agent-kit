@@ -541,6 +541,16 @@ const TOOL_DEFS: ToolDef[] = [
           critique: CRITIQUE_INPUT_SCHEMA,
           portfolio: { ...PORTFOLIO_INPUT_SCHEMA, description: "The same portfolio object passed to prepare_feima_design_brief. Stored as the manifest's metadata.portfolio, which turns on the portfolio checks (first screen, case-study length and summary, alt text, page weight, live links, internal pictures, deck timing)." },
           moments: MOMENTS_INPUT_SCHEMA,
+          product: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: '1 to 64 letters, digits, - or _; the same on both platforms.' },
+              name: { type: 'string', description: "The product's name, shown in the preview." },
+            },
+            required: ['id'],
+            description:
+              'One product across platforms: the same id and name on the web and the app flows of one product (for example when the user asks for a website and an app), so the preview groups them and its Web / App toggle opens the matching screen (same flow screen id). Stored as metadata.product; leave it out to keep the stored one.',
+          },
         },
         required: ['entryPath', 'kind', 'title'],
       },
@@ -569,6 +579,7 @@ const TOOL_DEFS: ToolDef[] = [
           critique?: unknown;
           portfolio?: unknown;
           moments?: unknown;
+          product?: unknown;
         },
       ),
   },

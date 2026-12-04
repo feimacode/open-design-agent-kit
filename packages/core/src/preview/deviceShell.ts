@@ -190,3 +190,54 @@ export function mountDeviceShell(doc: Document, iframe: HTMLIFrameElement, spec:
   iframe.style.height = `${s.h}px`;
   stage.classList.add('od-device-stage');
 }
+
+/** The device shell (or sized frame) around `iframe`, if it has one. */
+function frameWrapper(iframe: HTMLIFrameElement): HTMLElement | null {
+  const parent = iframe.parentElement;
+  return parent && (parent.classList.contains('od-device') || parent.classList.contains('od-sized')) ? parent : null;
+}
+
+/**
+ * The scale that fits the frame around `iframe` in its stage, at most 1
+ * (openspec improve-preview-stage); 1 when there is no frame. `reserve` is
+ * the stage space kept free below the frame (a status bar).
+ */
+export function fitScale(iframe: HTMLIFrameElement, reserve = 0): number {
+  const shell = frameWrapper(iframe);
+  const stage = shell?.parentElement;
+  if (!shell || !stage) return 1;
+  const pad = 48;
+  const w = shell.offsetWidth;
+  const h = shell.offsetHeight;
+  if (!w || !h) return 1;
+  return Math.max(0.1, Math.min(1, (stage.clientWidth - pad) / w, (stage.clientHeight - pad - reserve) / h));
+}
+
+/**
+ * Scales the frame around `iframe` with a CSS transform, collapsing the space
+ * the transform leaves so the stage scrolls only when the scaled frame is
+ * larger. The iframe keeps its size; hostRectOf accounts for the scale.
+ */
+export function scaleDeviceShell(iframe: HTMLIFrameElement, scale: number): void {
+  const shell = frameWrapper(iframe);
+  if (!shell) return;
+  if (scale >= 0.999) {
+    shell.style.removeProperty('transform');
+    shell.style.removeProperty('transform-origin');
+    shell.style.removeProperty('margin');
+    return;
+  }
+  const w = shell.offsetWidth;
+  const h = shell.offsetHeight;
+  shell.style.transformOrigin = 'top center';
+  shell.style.transform = `scale(${scale})`;
+  shell.style.margin = `0 ${(-w * (1 - scale)) / 2}px ${-h * (1 - scale)}px`;
+}
+
+/** Scales the frame around `iframe` to fit its stage (never above 100%); the inline previews call it on ready and resize. */
+export function fitDeviceShell(iframe: HTMLIFrameElement): number {
+  scaleDeviceShell(iframe, 1);
+  const scale = fitScale(iframe);
+  scaleDeviceShell(iframe, scale);
+  return scale;
+}

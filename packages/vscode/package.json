@@ -1206,6 +1206,23 @@
                   "title"
                 ]
               }
+            },
+            "product": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "1 to 64 letters, digits, - or _; the same on both platforms."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The product's name, shown in the preview."
+                }
+              },
+              "required": [
+                "id"
+              ],
+              "description": "One product across platforms: the same id and name on the web and the app flows of one product (for example when the user asks for a website and an app), so the preview groups them and its Web / App toggle opens the matching screen (same flow screen id). Stored as metadata.product; leave it out to keep the stored one."
             }
           },
           "required": [

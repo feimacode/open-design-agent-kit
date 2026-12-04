@@ -1,9 +1,12 @@
 /// <reference lib="dom" />
-// The browser preview shell (openspec add-browser-preview): View and Comment
-// modes over the served design, live reload, Send to agent and the Checks
-// panel. Talks to the design through the preview bridge (postMessage, as the
-// VS Code preview does) and to the preview server over fetch and an
-// EventSource. Bundled by the MCP server and the CLI as shell.js.
+// The browser preview shell (openspec add-browser-preview,
+// improve-preview-navigation, improve-preview-stage): the grouped index, and
+// for one design a viewer with a screen switcher, the flow overview, the Web /
+// App toggle, View and Comment modes, the comments list, live reload, Send to
+// agent, the Checks panel, and a stage that fits device frames to the window.
+// Talks to the design through the preview bridge (postMessage, as the VS Code
+// preview does) and to the preview server over fetch and an EventSource.
+// Bundled by the MCP server and the CLI as shell.js.
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import type { CheckRun } from '../../export/checkHistory';
 import { critiqueSummary, type CritiqueRecord } from '../../workspace/critiqueTypes';
@@ -11,8 +14,12 @@ import { createCommentController } from '../commentController';
 import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
-import { mountDeviceShell } from '../deviceShell';
+import { DEVICE_CONTENT_SIZES, fitScale, mountDeviceShell, scaleDeviceShell, type DeviceSpec } from '../deviceShell';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
+import type { GroupView } from '../server/designIndex';
+import { checksButtonLabel, deviceLabel, isTypingTarget, relativeTime } from './format';
+import { entryHref, renderIndexPage } from './indexPage';
+import { renderOverview } from './overview';
 
 type Mode = 'view' | 'comment';
 type CropSupport = 'window' | 'rerender' | 'none';
@@ -39,6 +46,24 @@ async function api<T>(route: string, init?: { method?: string; body?: unknown })
   return data;
 }
 
+// Per-profile settings; storage can be blocked, so every access is guarded.
+const store = {
+  get(key: string): string | null {
+    try {
+      return localStorage.getItem(key);
+    } catch {
+      return null;
+    }
+  },
+  set(key: string, value: string): void {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      /* not remembered */
+    }
+  },
+};
+
 const toastEl = document.createElement('div');
 toastEl.className = 'od-toast';
 toastEl.hidden = true;
@@ -54,72 +79,284 @@ function toast(text: string): void {
   }, 4000);
 }
 
-// ── No entry: the artifact picker ─────────────────────────────────────────
-async function renderPicker(note?: string): Promise<void> {
-  root.innerHTML = `<div class="od-picker"><div class="od-picker-inner">
-    <h1>Feima Design preview</h1>
-    <p>${note ? escapeHtml(note) : 'Pick a design to preview and comment on.'}</p>
-    <ul class="od-picker-list" id="od-picker-list"><li><p>Loading…</p></li></ul>
-  </div></div>`;
-  const list = document.getElementById('od-picker-list')!;
+// Changes a screen reader should hear without moving focus.
+const announcer = document.createElement('div');
+announcer.className = 'od-sr-only';
+announcer.setAttribute('aria-live', 'polite');
+document.body.appendChild(announcer);
+function announce(text: string): void {
+  announcer.textContent = '';
+  requestAnimationFrame(() => {
+    announcer.textContent = text;
+  });
+}
+
+async function copyText(text: string): Promise<boolean> {
   try {
-    const { artifacts } = await api<{ artifacts: { entryPath: string; title: string; kind?: string }[] }>('api/artifacts');
-    list.innerHTML = artifacts.length
-      ? artifacts.map((a) => `<li><a href="?entry=${encodeURIComponent(a.entryPath)}">${escapeHtml(a.title)}<small>${escapeHtml(a.entryPath)}</small></a></li>`).join('')
-      : '<li><p>No designs are registered in this workspace yet. Ask your agent to make one.</p></li>';
-  } catch (err) {
-    list.innerHTML = `<li><p>${escapeHtml(err instanceof Error ? err.message : String(err))}</p></li>`;
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false;
   }
 }
 
+// ── No entry: the index ───────────────────────────────────────────────────
+function showIndex(note?: string): Promise<void> {
+  return renderIndexPage({ root, note, fetchIndex: () => api('api/artifacts'), copy: copyText, toast });
+}
+
+// ── Stage sizes (openspec improve-preview-stage) ──────────────────────────
+type Zoom = 'fit' | '50' | '75' | '100';
+const ZOOMS: Array<{ value: Zoom; label: string }> = [
+  { value: 'fit', label: 'Fit' },
+  { value: '50', label: '50%' },
+  { value: '75', label: '75%' },
+  { value: '100', label: '100%' },
+];
+type Size = 'full' | 'desktop' | 'tablet' | 'phone';
+const SIZES: Array<{ value: Size; label: string }> = [
+  { value: 'full', label: 'Full width' },
+  { value: 'desktop', label: 'Desktop 1440' },
+  { value: 'tablet', label: 'Tablet 768' },
+  { value: 'phone', label: 'Phone 390' },
+];
+function sizeBox(size: Size, landscape: boolean): { width: number; height: number } | undefined {
+  if (size === 'desktop') return { width: 1440, height: 900 };
+  if (size === 'phone') return DEVICE_CONTENT_SIZES.iphone;
+  if (size === 'tablet') return DEVICE_CONTENT_SIZES[landscape ? 'tablet-landscape' : 'tablet-portrait'];
+  return undefined;
+}
+const SHORTCUTS: Array<[string, string]> = [
+  ['V', 'View'],
+  ['C', 'Comment'],
+  ['[  ]', 'Previous and next screen'],
+  ['O', 'Overview and back'],
+  ['Esc', 'Close a panel'],
+  ['?', 'These shortcuts'],
+];
+
 // ── The preview ───────────────────────────────────────────────────────────
 async function startPreview(entryPath: string): Promise<void> {
-  let state: { title: string; designUrl: string; comments: ArtifactComment[]; cropSupport: CropSupport };
+  let state: { title: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport };
+  let view: GroupView | undefined;
   try {
-    state = await api(`api/state?entry=${encodeURIComponent(entryPath)}`);
+    [state, view] = await Promise.all([
+      api<typeof state>(`api/state?entry=${encodeURIComponent(entryPath)}`),
+      api<{ view?: GroupView }>(`api/group?entry=${encodeURIComponent(entryPath)}`)
+        .then((r) => r.view)
+        .catch(() => undefined),
+    ]);
   } catch (err) {
-    await renderPicker(err instanceof Error ? err.message : String(err));
+    await showIndex(err instanceof Error ? err.message : String(err));
     return;
   }
-  document.title = `${state.title} · Feima Design`;
+  const params = new URLSearchParams(location.search);
+  const overviewMode = params.get('view') === 'overview' && !!view?.overview;
   const query = `entry=${encodeURIComponent(entryPath)}`;
+  const members = view?.members ?? [];
+  const current = members[view?.index ?? -1];
+  const grouped = !!view && view.group.type !== 'single';
+  const screenName = current?.displayTitle ?? state.title;
+  document.title = `${grouped ? `${view!.group.name} · ` : ''}${screenName} · Feima Design`;
+
+  const platformToggle = view?.counterpart
+    ? `<div class="od-segmented od-platforms" role="group" aria-label="Platform">${(['web', 'app'] as const)
+        .map((p) => {
+          const active = p === current?.platform;
+          return `<button type="button" class="od-seg-btn${active ? ' active' : ''}" aria-pressed="${active}" data-platform="${p}" title="${p === 'web' ? 'Web' : 'App'} version">${icon(p === 'web' ? 'monitor' : 'phone')}<span class="od-label">${p === 'web' ? 'Web' : 'App'}</span></button>`;
+        })
+        .join('')}</div>`
+    : '';
+  const switcher =
+    members.length > 1
+      ? `<div class="od-switcher" role="group" aria-label="Screens">
+        <button type="button" class="od-icon-btn" id="od-prev" title="Previous screen ([)" aria-label="Previous screen"${view!.index <= 0 ? ' disabled' : ''}>${icon('chevronLeft')}</button>
+        <button type="button" class="od-btn od-switcher-pos" id="od-screens-toggle" aria-haspopup="true" aria-expanded="false" title="All screens in this ${view!.group.type === 'exploration' ? 'exploration' : 'flow'}">${view!.index + 1} of ${members.length}${icon('chevronDown', 12)}</button>
+        <button type="button" class="od-icon-btn" id="od-next" title="Next screen (])" aria-label="Next screen"${view!.index >= members.length - 1 ? ' disabled' : ''}>${icon('chevronRight')}</button>
+      </div>`
+      : '';
+  const layoutToggle = view?.overview
+    ? `<div class="od-segmented" role="group" aria-label="Layout">
+        <button type="button" class="od-seg-btn${overviewMode ? '' : ' active'}" aria-pressed="${!overviewMode}" data-layout="screen" title="One screen (O)">${icon('eye')}<span class="od-label">Screen</span></button>
+        <button type="button" class="od-seg-btn${overviewMode ? ' active' : ''}" aria-pressed="${overviewMode}" data-layout="overview" title="Every screen and how they link (O)">${icon('grid')}<span class="od-label">Overview</span></button>
+      </div>`
+    : '';
+  const titleHtml = `<h1 class="od-title">${grouped ? `<span class="od-title-group">${escapeHtml(view!.group.name)}</span><span class="od-title-sep" aria-hidden="true">/</span>` : ''}<span class="od-title-screen">${escapeHtml(overviewMode ? 'Overview' : screenName)}</span></h1>`;
 
   root.innerHTML = `
-  <div class="od-shell" style="display:flex;flex-direction:column;height:100%">
+  <div class="od-shell">
   <div class="od-toolbar" role="toolbar" aria-label="Preview">
-    <div class="od-segmented" role="radiogroup" aria-label="Mode">
-      <button data-mode="view" class="od-seg-btn active" role="radio" aria-checked="true" title="View">${icon('eye')}<span class="od-label">View</span></button>
-      <button data-mode="comment" class="od-seg-btn" role="radio" aria-checked="false" tabindex="-1" title="Comment on elements">${icon('comment')}<span class="od-label">Comment</span></button>
-    </div>
-    <a class="od-icon-btn" href="./" title="All designs" aria-label="All designs">${icon('chevronLeft')}</a>
-    <span class="od-title">${escapeHtml(state.title)}</span>
-    <span class="od-path">${escapeHtml(entryPath)}</span>
+    <a class="od-btn od-back" href="./" title="All designs">${icon('chevronLeft')}<span class="od-label">All designs</span></a>
+    ${titleHtml}
+    ${platformToggle}
+    ${overviewMode ? '' : switcher}
+    ${layoutToggle}
     <span class="od-toolbar-spacer"></span>
-    <span id="od-live" class="od-live off" title="Reloads when the design changes"><span>Live</span></span>
-    <button id="od-checks-toggle" class="od-btn" title="Check screenshots: before and after" aria-pressed="false">${icon('check')}<span class="od-label">Checks</span><span id="od-checks-dot" class="od-dot" hidden></span></button>
-    <button id="od-send-comments" class="od-btn od-btn-primary" title="Copy an instruction for your agent to apply the open comments" hidden>${icon('send')}<span class="od-label">Send to agent</span><span id="od-send-count" class="od-count"></span></button>
+    <span id="od-live" class="od-live off" title="The preview reloads when your agent changes the design"><span id="od-live-text">Connecting…</span></span>
+    <button type="button" id="od-live-reload" class="od-btn" hidden>${icon('refresh')}<span class="od-label">Reload</span></button>
+    ${
+      overviewMode
+        ? ''
+        : `<div class="od-stage-controls">
+      <span id="od-device-name" class="od-device-name" hidden></span>
+      <select id="od-size" class="od-select" aria-label="Page width" title="Page width" hidden>${SIZES.map((s) => `<option value="${s.value}">${s.label}</option>`).join('')}</select>
+      <button type="button" id="od-rotate" class="od-icon-btn" title="Rotate" aria-label="Rotate" hidden>${icon('rotate')}</button>
+      <select id="od-zoom" class="od-select" aria-label="Zoom" title="Zoom" hidden>${ZOOMS.map((z) => `<option value="${z.value}">${z.label}</option>`).join('')}</select>
+    </div>
+    <div class="od-segmented" role="radiogroup" aria-label="Mode">
+      <button data-mode="view" class="od-seg-btn active" role="radio" aria-checked="true" title="View (V)">${icon('eye')}<span class="od-label">View</span></button>
+      <button data-mode="comment" class="od-seg-btn" role="radio" aria-checked="false" tabindex="-1" title="Comment on elements (C)">${icon('comment')}<span class="od-label">Comment</span><span id="od-comment-count" class="od-count" hidden></span></button>
+    </div>
+    <button type="button" id="od-comments-toggle" class="od-btn" aria-pressed="false" title="All open comments" hidden>${icon('comment')}<span class="od-label">Comments</span></button>
+    <button id="od-checks-toggle" class="od-btn" title="Check results and screenshots, before and after" aria-pressed="false">${icon('check')}<span class="od-label" id="od-checks-label">Checks</span><span id="od-checks-dot" class="od-dot" hidden></span></button>
+    <button id="od-send-comments" class="od-btn od-btn-primary" title="Copy an instruction for your agent to apply the open comments" hidden>${icon('send')}<span class="od-label">Send to agent</span><span id="od-send-count" class="od-count"></span></button>`
+    }
+    <button type="button" id="od-help" class="od-icon-btn" title="Keyboard shortcuts (?)" aria-label="Keyboard shortcuts">?</button>
   </div>
-  <div class="od-stage">
-    <div id="od-errors" class="od-errors" role="status" hidden>
+  <div class="od-body">
+  <div class="od-stage${overviewMode ? ' od-stage-overview' : ''}" id="od-stage">
+    ${
+      overviewMode
+        ? ''
+        : `<div id="od-errors" class="od-errors" role="status" hidden>
       <div class="od-errors-text"><strong>This design has errors</strong><span id="od-errors-list"></span></div>
       <button id="od-errors-close" class="od-panel-close" aria-label="Dismiss">×</button>
     </div>
-    <iframe id="od-preview" class="od-preview" title="Design"></iframe>
-    <div id="od-pins" class="od-pins"></div>
+    <iframe id="od-preview" class="od-preview" title="Design: ${escapeHtml(screenName)}"></iframe>
+    <div id="od-pins" class="od-pins"></div>`
+    }
   </div>
   <div id="od-panel" class="od-panel" hidden></div>
-  <div id="od-checks" class="od-panel od-checks" hidden></div>
+  <div id="od-checks" class="od-panel od-checks" role="dialog" aria-label="Checks" hidden></div>
+  <div id="od-comments" class="od-panel od-comments" role="dialog" aria-label="Comments" hidden></div>
+  <div id="od-screens" class="od-popover od-screens" hidden></div>
+  <div id="od-shortcuts" class="od-panel od-shortcuts" role="dialog" aria-label="Keyboard shortcuts" hidden></div>
+  </div>
   </div>`;
+
+  const stage = document.getElementById('od-stage')!;
+  const panel = document.getElementById('od-panel')!;
+  const checksPanel = document.getElementById('od-checks')!;
+  const commentsPanel = document.getElementById('od-comments')!;
+  const screensPopover = document.getElementById('od-screens')!;
+  const shortcutsPanel = document.getElementById('od-shortcuts')!;
+  const live = document.getElementById('od-live')!;
+  const liveText = document.getElementById('od-live-text')!;
+  const liveReload = document.getElementById('od-live-reload') as HTMLButtonElement;
+
+  // ── Navigation shared by both layouts ──
+  const go = (target: string, extra = ''): void => {
+    location.href = entryHref(target, extra);
+  };
+  const toggleLayout = (): void => {
+    if (!view?.overview) return;
+    go(entryPath, overviewMode ? '' : '&view=overview');
+  };
+  document.querySelectorAll<HTMLButtonElement>('[data-layout]').forEach((b) =>
+    b.addEventListener('click', () => {
+      if ((b.dataset.layout === 'overview') !== overviewMode) toggleLayout();
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-platform]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const c = view?.counterpart;
+      if (!c || b.dataset.platform !== c.platform) return;
+      go(c.entryPath, `${overviewMode ? '&view=overview' : ''}${c.matched ? '' : '&nomatch=1'}`);
+    }),
+  );
+  if (params.get('nomatch') && current) {
+    toast(`This screen has no ${current.platform === 'app' ? 'App' : 'Web'} version yet, so the first ${current.platform === 'app' ? 'App' : 'Web'} screen is open.`);
+  }
+
+  // Panels close with Escape, newest first, and focus goes back to what opened them.
+  const openers = new Map<HTMLElement, HTMLElement | null>();
+  const openPanel = (el: HTMLElement, opener: Element | null): void => {
+    el.hidden = false;
+    openers.set(el, opener instanceof HTMLElement ? opener : null);
+  };
+  const closePanelEl = (el: HTMLElement): void => {
+    el.hidden = true;
+    const opener = openers.get(el);
+    openers.delete(el);
+    if (opener && document.body.contains(opener)) opener.focus();
+  };
+
+  const helpBtn = document.getElementById('od-help') as HTMLButtonElement;
+  const toggleShortcuts = (open = shortcutsPanel.hidden): void => {
+    if (!open) return closePanelEl(shortcutsPanel);
+    shortcutsPanel.innerHTML = `<div class="od-panel-header"><span class="od-panel-header-title">Keyboard shortcuts</span><button class="od-panel-close" data-close aria-label="Close">×</button></div>
+      <div class="od-panel-body"><dl class="od-keys">${SHORTCUTS.map(([k, what]) => `<dt>${k
+        .split(/\s+/)
+        .map((x) => `<kbd>${escapeHtml(x)}</kbd>`)
+        .join(' ')}</dt><dd>${escapeHtml(what)}</dd>`).join('')}</dl></div>`;
+    shortcutsPanel.querySelector('[data-close]')!.addEventListener('click', () => toggleShortcuts(false));
+    openPanel(shortcutsPanel, helpBtn);
+    shortcutsPanel.querySelector<HTMLElement>('[data-close]')!.focus();
+  };
+  helpBtn.addEventListener('click', () => toggleShortcuts());
+
+  // ── Overview layout ──
+  if (overviewMode) {
+    const redraw = renderOverview(stage, view!, {
+      designBase: state.designBase ?? '',
+      current: entryPath,
+      href: (p) => entryHref(p),
+    });
+    window.addEventListener('resize', () => requestAnimationFrame(redraw));
+    stage.addEventListener('load', () => requestAnimationFrame(redraw), true);
+    live.hidden = true;
+    document.addEventListener('keydown', (event) => {
+      if (event.metaKey || event.ctrlKey || event.altKey || isTypingTarget(document.activeElement)) return;
+      if (event.key === 'Escape' && !shortcutsPanel.hidden) toggleShortcuts(false);
+      else if (event.key === 'o' || event.key === 'O') toggleLayout();
+      else if (event.key === '?') toggleShortcuts();
+    });
+    return;
+  }
 
   const iframe = document.getElementById('od-preview') as HTMLIFrameElement;
   const pinsLayer = document.getElementById('od-pins')!;
-  const panel = document.getElementById('od-panel')!;
-  const checksPanel = document.getElementById('od-checks')!;
   const checksToggle = document.getElementById('od-checks-toggle') as HTMLButtonElement;
+  const checksLabel = document.getElementById('od-checks-label')!;
   const checksDot = document.getElementById('od-checks-dot')!;
   const sendBtn = document.getElementById('od-send-comments') as HTMLButtonElement;
   const sendCount = document.getElementById('od-send-count')!;
-  const live = document.getElementById('od-live')!;
+  const commentCount = document.getElementById('od-comment-count')!;
+  const commentsToggle = document.getElementById('od-comments-toggle') as HTMLButtonElement;
+  const sizeSelect = document.getElementById('od-size') as HTMLSelectElement;
+  const zoomSelect = document.getElementById('od-zoom') as HTMLSelectElement;
+  const rotateBtn = document.getElementById('od-rotate') as HTMLButtonElement;
+  const deviceName = document.getElementById('od-device-name')!;
+
+  // ── Screen switcher ──
+  const screensToggle = document.getElementById('od-screens-toggle') as HTMLButtonElement | null;
+  const step = (delta: number): void => {
+    if (!view) return;
+    const target = members[view.index + delta];
+    if (target) go(target.entryPath);
+  };
+  document.getElementById('od-prev')?.addEventListener('click', () => step(-1));
+  document.getElementById('od-next')?.addEventListener('click', () => step(1));
+  const toggleScreens = (open = screensPopover.hidden): void => {
+    if (!screensToggle) return;
+    screensToggle.setAttribute('aria-expanded', String(open));
+    if (!open) return closePanelEl(screensPopover);
+    screensPopover.innerHTML = `<ol class="od-screens-list">${members
+      .map(
+        (m, i) =>
+          `<li><a href="${entryHref(m.entryPath)}"${i === view!.index ? ' aria-current="page"' : ''}><span class="od-card-pos">${i + 1}</span><span>${escapeHtml(m.displayTitle)}</span>${m.openComments ? `<span class="od-chip-count">${icon('comment', 12)}${m.openComments}</span>` : ''}</a></li>`,
+      )
+      .join('')}</ol>`;
+    const box = screensToggle.getBoundingClientRect();
+    screensPopover.style.left = `${Math.max(8, Math.min(box.left, window.innerWidth - 300))}px`;
+    screensPopover.style.top = `${box.bottom + 6}px`;
+    openPanel(screensPopover, screensToggle);
+    (screensPopover.querySelector<HTMLElement>('[aria-current]') ?? screensPopover.querySelector<HTMLElement>('a'))?.focus();
+  };
+  screensToggle?.addEventListener('click', () => toggleScreens());
+  document.addEventListener('click', (event) => {
+    if (!screensPopover.hidden && !screensPopover.contains(event.target as Node) && event.target !== screensToggle && !screensToggle?.contains(event.target as Node)) toggleScreens(false);
+  });
 
   let mode: Mode = 'view';
   let hoverRect: BridgeRect | null = null;
@@ -133,6 +370,8 @@ async function startPreview(entryPath: string): Promise<void> {
   // The page's scroll position, restored after a live reload.
   let pageScroll = { x: 0, y: 0 };
   let restoreScroll: { x: number; y: number } | undefined;
+  // A pin to flash once its rect arrives (after Show in the comments list).
+  let flashId: string | undefined;
 
   const toBridge = (message: Untagged<ToBridge>): void => {
     iframe.contentWindow?.postMessage({ od: BRIDGE_TAG, ...message }, config.designOrigin);
@@ -146,11 +385,18 @@ async function startPreview(entryPath: string): Promise<void> {
     renderOverlays();
   };
 
+  const unresolved = (): ArtifactComment[] => comments.all().filter((c) => c.status === 'open' || c.status === 'sent');
   const updateSend = (): void => {
     const open = comments.open().length;
     sendBtn.hidden = mode !== 'comment' && open === 0;
     sendBtn.disabled = open === 0;
     sendCount.textContent = open ? String(open) : '';
+    const n = unresolved().length;
+    commentCount.hidden = n === 0;
+    commentCount.textContent = n ? String(n) : '';
+    commentCount.setAttribute('aria-label', `${n} open comment${n === 1 ? '' : 's'}`);
+    commentsToggle.hidden = n === 0;
+    if (!commentsPanel.hidden) renderCommentsList();
   };
 
   const comments = createCommentController({
@@ -167,7 +413,10 @@ async function startPreview(entryPath: string): Promise<void> {
       toBridge({ type: 'set-comments', comments: comments.forBridge() });
       renderOverlays();
     },
-    onAdded: (comment, target) => void captureCrop(comment, target),
+    onAdded: (comment, target) => {
+      announce('Comment saved.');
+      void captureCrop(comment, target);
+    },
     // A verb button copies the steering-edit request for the agent (openspec add-steering-edits).
     sendVerb: (comment) => {
       comments.patch(comment.id, { status: 'sent' });
@@ -184,7 +433,10 @@ async function startPreview(entryPath: string): Promise<void> {
       selectionGuides(iframe, rect).forEach((line) => pinsLayer.appendChild(line));
       pinsLayer.appendChild(highlightBox(rect, 'od-select-box'));
     }
-    comments.pins(pinRects).forEach((pin) => pinsLayer.appendChild(pin));
+    comments.pins(pinRects).forEach((pin) => {
+      if (flashId && pin.dataset.commentId === flashId) pin.classList.add('od-pin-flash');
+      pinsLayer.appendChild(pin);
+    });
   }
 
   const nextFrame = (): Promise<void> => new Promise((r) => requestAnimationFrame(() => r()));
@@ -195,7 +447,8 @@ async function startPreview(entryPath: string): Promise<void> {
     renderOverlays();
     await nextFrame();
     await nextFrame();
-    const stage = iframe.getBoundingClientRect();
+    // Both rects are as drawn, so a scaled device frame crops what the user sees.
+    const stageRect = iframe.getBoundingClientRect();
     const element = hostRectOf(iframe, target.rect);
     try {
       const result = await api<{ comment?: ArtifactComment; reason?: string }>(`api/crop?${query}`, {
@@ -203,7 +456,7 @@ async function startPreview(entryPath: string): Promise<void> {
         body: {
           commentId: comment.id,
           element: { x: element.left, y: element.top, width: element.width, height: element.height },
-          stage: { x: stage.left, y: stage.top, width: stage.width, height: stage.height },
+          stage: { x: stageRect.left, y: stageRect.top, width: stageRect.width, height: stageRect.height },
           docRect: { x: target.docRect.left, y: target.docRect.top, width: target.docRect.width, height: target.docRect.height },
           viewport: target.viewport,
         },
@@ -231,12 +484,25 @@ async function startPreview(entryPath: string): Promise<void> {
     });
   }
 
+  // The first time someone comments, say what happens to comments.
+  function firstTimeHint(): void {
+    if (store.get('od-comment-hint')) return;
+    store.set('od-comment-hint', '1');
+    const hint = document.createElement('div');
+    hint.className = 'od-hint';
+    hint.setAttribute('role', 'note');
+    hint.innerHTML = `<p><strong>Click any part of the design to comment on it.</strong> Comments stay with this design. When you're ready, press Send to agent and paste the request into your chat.</p><button type="button" class="od-btn">Got it</button>`;
+    hint.querySelector('button')!.addEventListener('click', () => hint.remove());
+    stage.appendChild(hint);
+  }
+
   const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.od-seg-btn[data-mode]'));
   function setMode(next: Mode): void {
     if (next !== 'view' && iframeLoaded && !bridgeReady) {
       showBridgeUnavailable();
       return;
     }
+    const changed = next !== mode;
     mode = next;
     modeButtons.forEach((btn) => {
       const active = btn.dataset.mode === next;
@@ -253,20 +519,85 @@ async function startPreview(entryPath: string): Promise<void> {
     toBridge({ type: 'set-mode', mode: next });
     toBridge({ type: 'set-comments', comments: comments.forBridge() });
     renderOverlays();
+    if (changed) announce(next === 'comment' ? 'Comment mode. Click part of the design to comment.' : 'View mode.');
+    if (next === 'comment') firstTimeHint();
+    else stage.querySelector('.od-hint')?.remove();
   }
   modeButtons.forEach((btn, i) => {
     btn.addEventListener('click', () => setMode(btn.dataset.mode as Mode));
     btn.addEventListener('keydown', (event) => {
-      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-      if (!step) return;
+      const delta = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      if (!delta) return;
       event.preventDefault();
-      const nextBtn = modeButtons[(i + step + modeButtons.length) % modeButtons.length];
+      const nextBtn = modeButtons[(i + delta + modeButtons.length) % modeButtons.length];
       setMode(nextBtn.dataset.mode as Mode);
       nextBtn.focus();
     });
   });
 
-  // Errors the page reports (core's PREVIEW_ERROR_REPORTER).
+  // ── Comments list ──
+  function renderCommentsList(): void {
+    const list = unresolved();
+    commentsPanel.innerHTML = `<div class="od-panel-header"><span class="od-panel-header-title">${list.length} open comment${list.length === 1 ? '' : 's'}</span><button class="od-panel-close" data-close aria-label="Close">×</button></div>
+      <div class="od-panel-body">${
+        list.length
+          ? `<ol class="od-comment-list">${list
+              .map(
+                (c, i) => `<li data-comment="${escapeHtml(c.id)}"><span class="od-pin-mini">${i + 1}</span><div class="od-comment-item">
+                <p class="od-comment-note">${escapeHtml(c.note)}</p>
+                ${c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
+                <p class="od-comment-meta">${c.status === 'sent' ? 'Sent to agent' : 'Not sent yet'}${c.source === 'claude-artifact' || c.source === 'community' ? ` · from ${escapeHtml(c.author ?? 'a reviewer')}` : ''}</p>
+                <div class="od-comment-actions">
+                  <button type="button" class="od-btn" data-show>${icon('eye', 12)}<span>Show</span></button>
+                  ${c.verb ? `<button type="button" class="od-btn" data-steer>${icon('send', 12)}<span>Send ${escapeHtml(c.verb)}</span></button>` : ''}
+                  <button type="button" class="od-btn" data-resolve>${icon('check', 12)}<span>Resolve</span></button>
+                </div></div></li>`,
+              )
+              .join('')}</ol>`
+          : '<p class="od-check-empty">No open comments.</p>'
+      }</div>`;
+    commentsPanel.querySelector('[data-close]')!.addEventListener('click', () => toggleComments(false));
+    commentsPanel.querySelectorAll<HTMLLIElement>('li[data-comment]').forEach((li) => {
+      const comment = list.find((c) => c.id === li.dataset.comment)!;
+      li.querySelector('[data-show]')!.addEventListener('click', () => jumpTo(comment));
+      li.querySelector('[data-steer]')?.addEventListener('click', () => {
+        comments.patch(comment.id, { status: 'sent' });
+        void copyForAgent(steerCommentMessage(entryPath, comment));
+      });
+      li.querySelector('[data-resolve]')!.addEventListener('click', () => {
+        comments.patch(comment.id, { status: 'resolved' });
+        announce('Comment resolved.');
+      });
+    });
+  }
+  function toggleComments(open = commentsPanel.hidden): void {
+    commentsToggle.classList.toggle('active', open);
+    commentsToggle.setAttribute('aria-pressed', String(open));
+    if (!open) return closePanelEl(commentsPanel);
+    if (!checksPanel.hidden) toggleChecks(false);
+    renderCommentsList();
+    openPanel(commentsPanel, document.activeElement);
+    commentsPanel.querySelector<HTMLElement>('[data-show], [data-close]')?.focus();
+  }
+  commentsToggle.addEventListener('click', () => toggleComments());
+  commentCount.addEventListener('click', (event) => {
+    // The count on the Comment toggle opens the list once Comment is on.
+    if (mode !== 'comment') return;
+    event.stopPropagation();
+    toggleComments(true);
+  });
+  function jumpTo(comment: ArtifactComment): void {
+    if (mode !== 'comment') setMode('comment');
+    if (comment.rect) toBridge({ type: 'scroll-to', x: 0, y: Math.max(0, comment.rect.y - 120) });
+    flashId = comment.id;
+    renderOverlays();
+    window.setTimeout(() => {
+      flashId = undefined;
+      renderOverlays();
+    }, 1600);
+  }
+
+  // ── Errors the page reports (core's PREVIEW_ERROR_REPORTER) ──
   const errorsBanner = document.getElementById('od-errors')!;
   const errorsList = document.getElementById('od-errors-list')!;
   let previewErrors: string[] = [];
@@ -281,6 +612,88 @@ async function startPreview(entryPath: string): Promise<void> {
   document.getElementById('od-errors-close')!.addEventListener('click', () => {
     errorsBanner.hidden = true;
   });
+
+  // ── Stage: device frames fit the window; pages without a device get a width ──
+  let device: DeviceSpec | undefined;
+  let deviceTitle = '';
+  let zoom: Zoom = (ZOOMS.find((z) => z.value === store.get('od-zoom'))?.value ?? 'fit') as Zoom;
+  let size: Size = (SIZES.find((s) => s.value === store.get('od-size'))?.value ?? 'full') as Size;
+  let landscape = store.get('od-landscape') === '1';
+  zoomSelect.value = zoom;
+  sizeSelect.value = size;
+
+  const sizedWrapper = (): HTMLElement | null => (iframe.parentElement?.classList.contains('od-sized') ? iframe.parentElement : null);
+  function unwrapSized(): void {
+    const wrap = sizedWrapper();
+    if (!wrap) return;
+    wrap.parentElement!.insertBefore(iframe, wrap);
+    wrap.remove();
+    stage.classList.remove('od-device-stage');
+    iframe.style.removeProperty('width');
+    iframe.style.removeProperty('height');
+  }
+  function applyFrame(): void {
+    if (device) {
+      unwrapSized();
+      // A tablet can be turned; the page reflows to the other width.
+      const spec = device.device === 'tablet' ? { ...device, orientation: landscape ? ('landscape' as const) : ('portrait' as const) } : device;
+      mountDeviceShell(document, iframe, spec, deviceTitle);
+    } else {
+      mountDeviceShell(document, iframe, undefined);
+      const box = sizeBox(size, landscape);
+      if (!box) unwrapSized();
+      else {
+        let wrap = sizedWrapper();
+        if (!wrap) {
+          wrap = document.createElement('div');
+          wrap.className = 'od-sized';
+          iframe.parentElement!.insertBefore(wrap, iframe);
+          wrap.appendChild(iframe);
+        }
+        iframe.style.width = `${box.width}px`;
+        iframe.style.height = `${box.height}px`;
+        stage.classList.add('od-device-stage');
+      }
+    }
+    const framed = !!device || size !== 'full';
+    deviceName.hidden = !device;
+    deviceName.textContent = device ? (deviceLabel(device.device) ?? '') : '';
+    sizeSelect.hidden = !!device;
+    rotateBtn.hidden = device ? device.device !== 'tablet' : size !== 'tablet';
+    zoomSelect.hidden = !framed;
+    applyZoom();
+  }
+  function applyZoom(): void {
+    // Reset first, so the fit is measured at full size.
+    scaleDeviceShell(iframe, 1);
+    const scale = zoom === 'fit' ? fitScale(iframe) : Number(zoom) / 100;
+    scaleDeviceShell(iframe, scale);
+    const fitOption = zoomSelect.querySelector<HTMLOptionElement>('option[value="fit"]');
+    if (fitOption) fitOption.textContent = zoom === 'fit' && scale < 0.999 ? `Fit (${Math.round(scale * 100)}%)` : 'Fit';
+    renderOverlays();
+  }
+  zoomSelect.addEventListener('change', () => {
+    zoom = zoomSelect.value as Zoom;
+    store.set('od-zoom', zoom);
+    applyZoom();
+  });
+  sizeSelect.addEventListener('change', () => {
+    size = sizeSelect.value as Size;
+    store.set('od-size', size);
+    applyFrame();
+  });
+  rotateBtn.addEventListener('click', () => {
+    landscape = !landscape;
+    store.set('od-landscape', landscape ? '1' : '0');
+    applyFrame();
+  });
+  let resizeFrame = 0;
+  window.addEventListener('resize', () => {
+    cancelAnimationFrame(resizeFrame);
+    resizeFrame = requestAnimationFrame(() => (zoom === 'fit' ? applyZoom() : renderOverlays()));
+  });
+  stage.addEventListener('scroll', renderOverlays, { passive: true });
+  applyFrame();
 
   // Messages from the page are untrusted: only this iframe's window, from the design origin.
   window.addEventListener('message', (event) => {
@@ -299,7 +712,9 @@ async function startPreview(entryPath: string): Promise<void> {
       case 'ready':
         bridgeReady = true;
         // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
-        mountDeviceShell(document, iframe, message.device, message.title);
+        device = message.device;
+        deviceTitle = message.title;
+        applyFrame();
         toBridge({ type: 'set-mode', mode });
         toBridge({ type: 'set-comments', comments: comments.forBridge() });
         if (restoreScroll) {
@@ -309,6 +724,7 @@ async function startPreview(entryPath: string): Promise<void> {
         break;
       case 'select':
         if (mode === 'view') break;
+        stage.querySelector('.od-hint')?.remove();
         selection = message.element;
         selectionRect = message.element.rect;
         hoverRect = null;
@@ -368,7 +784,6 @@ async function startPreview(entryPath: string): Promise<void> {
     toBridge({ type: 'hello' });
     renderOverlays();
   });
-  window.addEventListener('resize', renderOverlays);
 
   // ── Send to agent ──
   sendBtn.addEventListener('click', async () => {
@@ -383,29 +798,28 @@ async function startPreview(entryPath: string): Promise<void> {
   // display may report success while the host's clipboard stays empty. So the text is
   // always shown too, and the user can simply tell the agent they left comments.
   async function copyForAgent(instruction: string): Promise<void> {
-    let copied = false;
-    try {
-      await navigator.clipboard.writeText(instruction);
-      copied = true;
-    } catch {
-      copied = false;
-    }
-    panel.hidden = false;
+    const copied = await copyText(instruction);
+    const opener = document.activeElement;
     panel.innerHTML = `
       <div class="od-panel-header"><span class="od-panel-header-title">${copied ? 'Copied. Paste this into your agent' : 'Paste this into your agent'}</span><button id="od-copy-close" class="od-panel-close" aria-label="Close">×</button></div>
-      <div class="od-panel-body"><textarea class="od-textarea od-copy-text" readonly>${escapeHtml(instruction)}</textarea>
+      <div class="od-panel-body"><textarea class="od-textarea od-copy-text" readonly aria-label="Request for your agent">${escapeHtml(instruction)}</textarea>
       <p class="od-copy-hint">Nothing pastes? Copy the text above, or just tell your agent “I left comments on ${escapeHtml(entryPath)}”.</p></div>`;
+    openPanel(panel, opener);
+    announce(copied ? 'Copied. Paste it into your agent.' : 'Copy the request shown and paste it into your agent.');
     const area = panel.querySelector('textarea')!;
     area.select();
-    document.getElementById('od-copy-close')!.addEventListener('click', () => {
-      panel.hidden = true;
-    });
+    document.getElementById('od-copy-close')!.addEventListener('click', () => closePanelEl(panel));
   }
 
   // ── Checks panel ──
   let runs: CheckRun[] = [];
   let critique: CritiqueRecord | undefined;
   let selectedRun: string | undefined;
+  function updateChecksButton(): void {
+    const label = checksButtonLabel(runs[0]);
+    checksLabel.textContent = label.text;
+    checksToggle.dataset.tone = label.tone;
+  }
   async function loadRuns(): Promise<void> {
     try {
       ({ runs, critique } = await api<{ runs: CheckRun[]; critique?: CritiqueRecord }>(`api/checks?${query}`));
@@ -413,35 +827,25 @@ async function startPreview(entryPath: string): Promise<void> {
       runs = [];
       critique = undefined;
     }
+    updateChecksButton();
     if (!checksPanel.hidden) renderChecks();
   }
   const imageUrl = (run: CheckRun, file: string): string => `api/check-image?${query}&run=${encodeURIComponent(run.id)}&file=${encodeURIComponent(file)}`;
-  const runLabel = (run: CheckRun): string => `${new Date(run.createdAt).toLocaleString()} · ${run.errors} error${run.errors === 1 ? '' : 's'}, ${run.warnings} warning${run.warnings === 1 ? '' : 's'}`;
+  const plural = (n: number, word: string): string => `${n} ${word}${n === 1 ? '' : 's'}`;
+  const runLabel = (run: CheckRun): string => `${new Date(run.createdAt).toLocaleString()} · ${plural(run.errors, 'error')}, ${plural(run.warnings, 'warning')}`;
+  const severityRank = (s: string): number => (s === 'error' ? 0 : s === 'warning' ? 1 : 2);
+  const fixRequest = (run: CheckRun): string => {
+    const items = [...run.findings].sort((a, b) => severityRank(a.severity) - severityRank(b.severity)).filter((f) => f.severity !== 'info');
+    return `Fix the check findings on the Feima Design artifact "${entryPath}":\n${items.map((f) => `- ${f.severity} [${f.check}] ${f.message}`).join('\n')}\nThen run check_feima_design_artifact again and re-register it.`;
+  };
   function renderChecks(): void {
-    const current = runs.find((r) => r.id === selectedRun) ?? runs[0];
+    const latest = runs[0];
+    const current = runs.find((r) => r.id === selectedRun) ?? latest;
     const previous = current ? runs[runs.indexOf(current) + 1] : undefined;
-    const body = !current
-      ? '<p class="od-check-empty">No checks yet. Your agent runs one after making or changing a design.</p>'
-      : `<div class="od-check-runs">${runs
-          .map((r) => `<button class="od-btn od-check-run${r === current ? ' active' : ''}" data-run="${escapeHtml(r.id)}">${escapeHtml(new Date(r.createdAt).toLocaleTimeString())}</button>`)
-          .join('')}</div>
-        <p class="od-check-summary">After: ${escapeHtml(runLabel(current))}${previous ? `<br>Before: ${escapeHtml(runLabel(previous))}` : '<br>No earlier check to compare with.'}</p>
-        ${current.images
-          .map((img) => {
-            const before = previous?.images.find((p) => p.label === img.label);
-            return `<div class="od-check-label">${escapeHtml(img.label)}</div><div class="od-check-pair">
-              <figure>${before ? `<img src="${imageUrl(previous!, before.file)}" alt="Before: ${escapeHtml(img.label)}" loading="lazy">` : '<div class="od-check-empty">No earlier image</div>'}<figcaption>Before</figcaption></figure>
-              <figure><img src="${imageUrl(current, img.file)}" alt="After: ${escapeHtml(img.label)}" loading="lazy"><figcaption>After</figcaption></figure></div>`;
-          })
-          .join('')}
-        ${
-          current.findings.length
-            ? `<div class="od-panel-section-title">Findings</div><ul class="od-shape-findings">${current.findings
-                .map((f) => `<li class="od-shape-finding od-sev-${escapeHtml(f.severity)}"><b>${escapeHtml(f.severity)}</b> [${escapeHtml(f.check)}] ${escapeHtml(f.message)}</li>`)
-                .join('')}</ul>`
-            : ''
-        }`;
-    // The design critic's last opinion (openspec add-design-critic), shown whichever run is selected.
+    // 1. Counts and the critic's verdict.
+    const verdict = latest
+      ? `<div class="od-check-verdict od-tone-${latest.errors ? 'bad' : 'good'}"><strong>${latest.errors ? plural(latest.errors, 'error') : 'No errors'}</strong><span>${plural(latest.warnings, 'warning')} · checked ${escapeHtml(relativeTime(Date.parse(latest.createdAt)))}</span></div>`
+      : '';
     const critiqueHtml = critique
       ? `<div class="od-panel-section-title">${escapeHtml(critiqueSummary(critique))}</div>${
           critique.findings.length
@@ -451,34 +855,111 @@ async function startPreview(entryPath: string): Promise<void> {
             : ''
         }`
       : '';
+    // 2. Findings, errors first, and 3. a request to fix them.
+    const findings = current?.findings.length
+      ? `<div class="od-panel-section-title">Findings</div><ul class="od-shape-findings">${[...current.findings]
+          .sort((a, b) => severityRank(a.severity) - severityRank(b.severity))
+          .map((f) => `<li class="od-shape-finding od-sev-${escapeHtml(f.severity)}"><b>${escapeHtml(f.severity)}</b> [${escapeHtml(f.check)}] ${escapeHtml(f.message)}</li>`)
+          .join('')}</ul>${current.findings.some((f) => f.severity !== 'info') ? `<button type="button" class="od-btn" id="od-fix-request">${icon('copy')}<span>Copy fix request</span></button>` : ''}`
+      : '';
+    // 4. Which run, then before and after.
+    const body = !current
+      ? '<p class="od-check-empty">No checks yet. Your agent runs one after making or changing a design.</p>'
+      : `${findings}<div class="od-panel-section-title">Screenshots</div><div class="od-check-runs" role="group" aria-label="Check runs">${runs
+          .map(
+            (r, i) =>
+              `<button class="od-btn od-check-run${r === current ? ' active' : ''}" aria-pressed="${r === current}" data-run="${escapeHtml(r.id)}">${i === 0 ? 'Latest · ' : ''}${escapeHtml(new Date(r.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }))} · ${plural(r.errors, 'error')}</button>`,
+          )
+          .join('')}</div>
+        <p class="od-check-summary">After: ${escapeHtml(runLabel(current))}${previous ? `<br>Before: ${escapeHtml(runLabel(previous))}` : '<br>No earlier check to compare with.'}</p>
+        ${current.images
+          .map((img) => {
+            const before = previous?.images.find((p) => p.label === img.label);
+            return `<div class="od-check-label">${escapeHtml(img.label)}</div><div class="od-check-pair">
+              <figure>${before ? `<img src="${imageUrl(previous!, before.file)}" alt="Before: ${escapeHtml(img.label)}" loading="lazy">` : '<div class="od-check-empty">No earlier image</div>'}<figcaption>Before</figcaption></figure>
+              <figure><img src="${imageUrl(current, img.file)}" alt="After: ${escapeHtml(img.label)}" loading="lazy"><figcaption>After</figcaption></figure></div>`;
+          })
+          .join('')}`;
     checksPanel.innerHTML = `
       <div class="od-panel-header"><span class="od-panel-header-title">Checks</span><button id="od-checks-close" class="od-panel-close" aria-label="Close">×</button></div>
-      <div class="od-panel-body">${critiqueHtml}${body}</div>`;
+      <div class="od-panel-body">${verdict}${critiqueHtml}${body}</div>`;
     document.getElementById('od-checks-close')!.addEventListener('click', () => toggleChecks(false));
+    document.getElementById('od-fix-request')?.addEventListener('click', () => void copyForAgent(fixRequest(current!)));
     checksPanel.querySelectorAll<HTMLButtonElement>('[data-run]').forEach((b) =>
       b.addEventListener('click', () => {
         selectedRun = b.dataset.run;
         renderChecks();
+        checksPanel.querySelector<HTMLElement>(`[data-run="${CSS.escape(b.dataset.run!)}"]`)?.focus();
       }),
     );
   }
   function toggleChecks(open = checksPanel.hidden): void {
-    checksPanel.hidden = !open;
     checksToggle.classList.toggle('active', open);
     checksToggle.setAttribute('aria-pressed', String(open));
-    if (open) {
-      checksDot.hidden = true;
-      panel.hidden = true;
-      renderChecks();
-    }
+    if (!open) return closePanelEl(checksPanel);
+    checksDot.hidden = true;
+    panel.hidden = true;
+    if (!commentsPanel.hidden) toggleComments(false);
+    renderChecks();
+    openPanel(checksPanel, checksToggle);
+    document.getElementById('od-checks-close')?.focus();
   }
   checksToggle.addEventListener('click', () => toggleChecks());
 
+  // ── Keyboard ──
+  document.addEventListener('keydown', (event) => {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.key === 'Escape') {
+      // The newest open panel closes first; then the selection; then Comment mode.
+      const top = [...openers.keys()].reverse().find((el) => !el.hidden);
+      if (top === checksPanel) toggleChecks(false);
+      else if (top === commentsPanel) toggleComments(false);
+      else if (top === screensPopover) toggleScreens(false);
+      else if (top === shortcutsPanel) toggleShortcuts(false);
+      else if (top) closePanelEl(top);
+      else if (!panel.hidden) closePanel();
+      else if (mode === 'comment') setMode('view');
+      else return;
+      event.preventDefault();
+      return;
+    }
+    if (isTypingTarget(document.activeElement)) return;
+    const key = event.key;
+    if (key === 'v' || key === 'V') setMode('view');
+    else if (key === 'c' || key === 'C') setMode('comment');
+    else if (key === '[') step(-1);
+    else if (key === ']') step(1);
+    else if (key === 'o' || key === 'O') toggleLayout();
+    else if (key === '?') toggleShortcuts();
+    else return;
+    event.preventDefault();
+  });
+
   // ── Live updates ──
+  let changedAt: number | undefined;
+  const renderLive = (): void => {
+    if (live.classList.contains('off')) return;
+    liveText.textContent = changedAt ? `Auto-updates · changed ${relativeTime(changedAt)}` : 'Auto-updates';
+  };
+  window.setInterval(renderLive, 30000);
   const events = new EventSource(`events?${query}`);
-  events.addEventListener('open', () => live.classList.remove('off'));
-  events.addEventListener('error', () => live.classList.add('off'));
-  events.addEventListener('source-updated', () => loadDesign(true));
+  events.addEventListener('open', () => {
+    live.classList.remove('off');
+    liveReload.hidden = true;
+    renderLive();
+  });
+  events.addEventListener('error', () => {
+    live.classList.add('off');
+    liveText.textContent = 'Not updating';
+    liveReload.hidden = false;
+  });
+  liveReload.addEventListener('click', () => location.reload());
+  events.addEventListener('source-updated', () => {
+    changedAt = Date.now();
+    renderLive();
+    announce('The design changed and has been reloaded.');
+    loadDesign(true);
+  });
   // Re-registering rewrites the manifest, which may carry a new critique.
   events.addEventListener('manifest-updated', () => void loadRuns());
   events.addEventListener('comments-updated', (e) => {
@@ -489,13 +970,15 @@ async function startPreview(entryPath: string): Promise<void> {
     const data = JSON.parse((e as MessageEvent).data) as { runId?: string };
     selectedRun = data.runId;
     if (checksPanel.hidden) checksDot.hidden = false;
+    announce('A new check finished.');
     void loadRuns();
   });
 
   comments.setComments(state.comments);
+  updateSend();
   loadDesign(false);
   void loadRuns();
 }
 
 if (config.entryPath) void startPreview(config.entryPath);
-else void renderPicker();
+else void showIndex();

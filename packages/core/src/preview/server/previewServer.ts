@@ -30,6 +30,7 @@ import {
 } from '../../workspace/artifactComments';
 import { captureRerenderedCrop, captureWindowCrop, type Box } from './captureCrop';
 import type { PreviewWindow } from './openPreviewWindow';
+import { buildDesignIndex, buildGroupView } from './designIndex';
 import { renderShellPage } from './shellPage';
 
 const MAX_COMMENTS_BODY = 256 * 1024;
@@ -332,12 +333,14 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
       return;
     }
     if (method === 'GET' && route === '/api/artifacts') {
-      const found = await scanArtifactManifests(workspaceRoot, outputDir);
-      const list = found
-        .filter((a) => ENTRY_EXT.test(a.entryPath))
-        .map((a) => ({ entryPath: a.entryPath, title: typeof a.manifest.title === 'string' ? a.manifest.title : a.entryPath, kind: typeof a.manifest.kind === 'string' ? a.manifest.kind : undefined }))
-        .sort((a, b) => a.entryPath.localeCompare(b.entryPath));
-      sendJson(res, 200, { artifacts: list });
+      const groups = await buildDesignIndex(workspaceRoot, outputDir);
+      // `artifacts`: the flat list older shells read.
+      sendJson(res, 200, { groups, artifacts: groups.flatMap((g) => g.entries.map((e) => ({ entryPath: e.entryPath, title: e.title, kind: e.kind }))) });
+      return;
+    }
+    if (method === 'GET' && route === '/api/group') {
+      const entryPath = await resolveEntry(entryParam);
+      sendJson(res, 200, { view: (await buildGroupView(workspaceRoot, outputDir, entryPath)) ?? null });
       return;
     }
     if (method === 'GET' && route === '/api/state') {
@@ -347,6 +350,7 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
         entryPath,
         title: typeof manifest.title === 'string' ? manifest.title : entryPath,
         designUrl: urlForPath(design.baseUrl, entryPath),
+        designBase: design.baseUrl,
         comments: await readArtifactComments(workspaceRoot, entryPath),
         cropSupport: await cropSupport(),
       });
