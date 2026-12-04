@@ -95,7 +95,9 @@ export const PREVIEW_CHROME_CSS = `
     border: 3px solid #fff; border-radius: 50% 50% 50% 10px;
     background: var(--od-pin); box-shadow: 0 10px 22px rgba(33, 24, 18, .22);
     cursor: pointer; transition: background 100ms, transform 100ms;
+    display: flex; align-items: center; justify-content: center; color: #fff; font: 700 14px/1 var(--od-font);
   }
+  .od-pin.od-pin-flash { outline: 3px solid var(--od-blue); outline-offset: 2px; }
   .od-pin:hover { background: var(--od-pin-hover); transform: translateY(-1px); }
   .od-pin.lost { background: var(--od-text-faint); }
   .od-pin.sent { opacity: .65; }

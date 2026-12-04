@@ -49,7 +49,7 @@ Sidecars are named after the entry file (`<entry>.artifact.json`, and so on), so
 | `collectionId`, `collectionName`, `screenRole`, `screenIndex` | string / number | Collection membership. See [Collections](../guides/generate-a-design.md#collections). |
 | `sources` | `{ path, sha256 }[]` | The documents the design was [built from](../guides/deck-from-a-document.md), with their hashes at registration, so [`get_feima_design_artifact`](tools.md#get_feima_design_artifact) can report sources that changed since. At most 10. |
 | `explorationId`, `directionId` | string | Exploration membership: a sketch carries both; a built-out or merged version carries only `explorationId`. See [Explore design directions](../guides/explore-directions.md). |
-| `metadata` | object | Free-form, at most 16 KB. Uses so far: `metadata.exports`, `metadata.format`, `metadata.fluid`, `metadata.shares`, `metadata.sync`, `metadata.componentLibrary`, `metadata.critique` and `metadata.flow` (below), `metadata.remixedFrom` (the example a remix came from) and `metadata.description` (used for link previews when present). |
+| `metadata` | object | Free-form, at most 16 KB. Uses so far: `metadata.exports`, `metadata.format`, `metadata.fluid`, `metadata.shares`, `metadata.sync`, `metadata.componentLibrary`, `metadata.critique`, `metadata.flow` and `metadata.product` (below), `metadata.remixedFrom` (the example a remix came from) and `metadata.description` (used for link previews when present). |
 
 ### metadata.exports
 
@@ -148,6 +148,14 @@ A collection screen's [flow plan](../guides/app-screens.md#linked-flows), writte
 
 ```json
 "metadata": { "flow": { "screenId": "welcome", "plan": { "screens": [{ "id": "welcome", "title": "Welcome" }, { "id": "goals", "title": "Goals" }], "links": [{ "from": "welcome", "trigger": "Continue", "to": "goals" }] } } }
+```
+
+### metadata.product
+
+The product a design belongs to, written when the agent passes `product` to [`register_feima_design_artifact`](tools.md#register_feima_design_artifact): `{ id, name }`. The web and app flows of the same product share it, and their matching screens share a [flow](#metadataflow) `screenId`, so the [browser preview](../guides/browser-preview.md#web-and-app) shows them as one product and switches between them. A screen counts as **App** when its page declares an iPhone, Android or tablet device (`data-od-device`), and as **Web** otherwise. Registering without `product` keeps it.
+
+```json
+"metadata": { "product": { "id": "habit", "name": "Habit" } }
 ```
 
 ### metadata.moments

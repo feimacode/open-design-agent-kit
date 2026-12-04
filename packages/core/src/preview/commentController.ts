@@ -176,13 +176,18 @@ export function createCommentController(options: CommentControllerOptions): Comm
     forBridge: () => comments.map((c) => ({ id: c.id, elementId: c.elementId, selector: c.selector, status: c.status, text: c.text, htmlHint: c.htmlHint })),
     pins(pinRects) {
       const out: HTMLElement[] = [];
+      let n = 0;
       for (const comment of comments) {
         if (comment.status === 'resolved') continue;
+        n++;
         const anchor = pinRects.find((p) => p.commentId === comment.id)?.rect;
         const host = anchor ? hostRectOf(iframe, anchor) : null;
         const pin = document.createElement('div');
         pin.className = `od-pin ${host ? 'anchored' : 'lost'}${comment.status === 'sent' ? ' sent' : ''}`;
         pin.title = comment.note;
+        pin.dataset.commentId = comment.id;
+        // The same number as the shell's comment list.
+        pin.textContent = String(n);
         pin.style.left = host ? `${host.left + host.width / 2}px` : '8px';
         pin.style.top = host ? `${host.top}px` : '8px';
         if (options.pinDetails) {

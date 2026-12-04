@@ -17,7 +17,7 @@ import { createCommentController } from '../commentController';
 import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
-import { mountDeviceShell } from '../deviceShell';
+import { fitDeviceShell, mountDeviceShell } from '../deviceShell';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
 import {
   applyCommentsMessage,
@@ -342,6 +342,8 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         bridgeReady = true;
         // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
         mountDeviceShell(document, iframe, message.device, message.title);
+        // A phone or tablet frame fits the inline view and fullscreen (openspec improve-preview-stage).
+        fitDeviceShell(iframe);
         toBridge({ type: 'set-mode', mode });
         toBridge({ type: 'set-comments', comments: comments.forBridge() });
         break;
@@ -372,7 +374,10 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     toBridge({ type: 'hello' });
     renderOverlays();
   });
-  window.addEventListener('resize', renderOverlays);
+  window.addEventListener('resize', () => {
+    fitDeviceShell(iframe);
+    renderOverlays();
+  });
   iframe.srcdoc = state.html!;
 }
 

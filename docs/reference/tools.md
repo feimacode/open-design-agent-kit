@@ -385,6 +385,7 @@ Call after the entry file (and any supporting files) is written. Validates the a
 | `screenIndex` | number | no | 0-based position in the collection. |
 | `screenRole` | string | no | Same as passed to `prepare_feima_design_brief`. |
 | `flow` | object | no | The same flow plan passed to `prepare_feima_design_brief`. Stored as [`metadata.flow`](artifact-manifest.md#metadataflow) with this screen's id (`screenRole`); a screen that isn't in the plan is added to it, with a note. Needs `collectionId` and `screenRole`. |
+| `product` | `{ id, name? }` | no | The product this design belongs to, when the same product is designed for the web and as an app. `id` is 1 to 64 letters, digits, `-` and `_`; `name` (≤ 120 characters) defaults to the id. Stored as [`metadata.product`](artifact-manifest.md#metadataproduct); omitted keeps the stored product. The [browser preview](../guides/browser-preview.md#web-and-app) groups both platforms' flows under one name and switches between screens with the same flow screen id. |
 | `explorationId` | string | no | The [exploration](#exploring-directions) this artifact belongs to. Registering refreshes its comparison page. |
 | `directionId` | string | no | The direction this sketch is. Leave it out for a built-out or merged version registered against the exploration. |
 | `sources` | string[] | no | The same source paths passed to `prepare_feima_design_brief`. Each source's hash is recorded in the manifest. |

@@ -270,12 +270,25 @@ function install(): void {
   else announce();
 }
 
+const SCROLLBAR_STYLE_ID = 'od-device-scrollbar';
+
+/** A device screen scrolls without a scrollbar, as on the device (openspec improve-preview-stage); preview-only, so never saved. */
+function hideDeviceScrollbar(): void {
+  if (document.getElementById(SCROLLBAR_STYLE_ID) || !document.head) return;
+  const style = document.createElement('style');
+  style.id = SCROLLBAR_STYLE_ID;
+  style.setAttribute(PREVIEW_ONLY_ATTR, '');
+  style.textContent = 'html, body { scrollbar-width: none !important; } html::-webkit-scrollbar, body::-webkit-scrollbar { display: none !important; }';
+  document.head.appendChild(style);
+}
+
 /** The device the page declares (openspec add-platform-shells), with its background so the shell's bars match. */
 function pageDevice(): DeviceSpec | undefined {
   const body = document.body;
   if (!body) return undefined;
   const spec = deviceFromAttributes((name) => body.getAttribute(name));
   if (!spec) return undefined;
+  hideDeviceScrollbar();
   const clear = (c: string) => !c || c === 'transparent' || /^rgba\(0, 0, 0, 0\)$/.test(c);
   const bodyBg = getComputedStyle(body).backgroundColor;
   const htmlBg = getComputedStyle(document.documentElement).backgroundColor;

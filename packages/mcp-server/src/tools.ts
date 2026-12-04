@@ -215,6 +215,8 @@ import {
   type BrandKind,
   validateMoments,
   withMomentsMetadata,
+  withProductMetadata,
+  validateProductInput,
   momentsRegisterNote,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
@@ -554,6 +556,7 @@ export async function registerArtifact(
     critique?: unknown;
     portfolio?: unknown;
     moments?: unknown;
+    product?: unknown;
   },
 ): Promise<string> {
   if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the work library folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
@@ -566,6 +569,8 @@ export async function registerArtifact(
   if (moments && !moments.ok) return `Failed to register artifact: ${moments.error}`;
   const portfolioRecord = input.portfolio === undefined ? undefined : validatePortfolioInput(input.portfolio, portfolioKindForSkill(input.sourceSkillId ?? (input.kind === 'deck' ? 'deck' : undefined)));
   if (portfolioRecord && !portfolioRecord.ok) return `Failed to register artifact: ${portfolioRecord.error}`;
+  const productRecord = input.product === undefined ? undefined : validateProductInput(input.product);
+  if (productRecord && !productRecord.ok) return `Failed to register artifact: ${productRecord.error}`;
   const renderer = KIND_TO_RENDERER[input.kind];
   const exportsList = exportsForKind(input.kind);
   if (!renderer || !exportsList) {
@@ -588,13 +593,17 @@ export async function registerArtifact(
       ? await prepareSourceRegistration({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, sourcePaths })
       : undefined;
     const previousManifest = (await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null))?.manifest;
-    const metadata = withMomentsMetadata(
-      withPortfolioMetadata(
-        withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(ctx.workspaceRoot, input.entryPath, input.format), brief.brief), flow.record),
-        portfolioRecord?.ok ? portfolioRecord.value : undefined,
+    const metadata = withProductMetadata(
+      withMomentsMetadata(
+        withPortfolioMetadata(
+          withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(ctx.workspaceRoot, input.entryPath, input.format), brief.brief), flow.record),
+          portfolioRecord?.ok ? portfolioRecord.value : undefined,
+        ),
+        moments?.ok ? moments.moments : undefined,
+        previousManifest,
       ),
-      moments?.ok ? moments.moments : undefined,
-      previousManifest,
+      productRecord?.ok ? productRecord.value : undefined,
+      previousManifest?.metadata,
     );
     const manifest = await writeArtifactManifest({
       workspaceRoot: ctx.workspaceRoot,
