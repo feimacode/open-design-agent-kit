@@ -172,6 +172,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - **Review on the artifact:** pull comments people leave on a shared Claude artifact into the design's comments, and store direction picks in the artifact's database ([add-artifact-comment-review](../openspec/changes/add-artifact-comment-review/), proposed, 0 of 12 tasks).
+- **A preview that finds and moves like a design tool:** the index grouped by product, flow and exploration, newest first, without file paths; a screen switcher, a flow overview and a Web / App toggle; clearer auto-update, comment and Checks status ([improve-preview-navigation](../openspec/changes/improve-preview-navigation/), proposed, 0 of 21 tasks).
+- **Preview stage:** fit-to-window device frames, thumbnails on the index and a size switcher for responsive pages ([improve-preview-stage](../openspec/changes/improve-preview-stage/), proposed, 0 of 12 tasks).
 - **Approval pinned to a revision:** a review status that says "changed since approved" once the design moves on (team collaboration research, item 2).
 
 ### Later
