@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<title>Bergkaffee launch</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600&display=swap">
+<style>
+  body { font-family: Fraunces, serif; margin: 0; background: #f6efe6; }
+  .hero { background: url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==) center/cover; padding: 80px 24px; }
+</style>
+</head>
+<body>
+<section class="hero">
+  <h1>Bergkaffee</h1>
+  <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==" alt="dot">
+  <img src="https://images.example.com/beans.jpg" alt="Beans">
+</section>
+<button id="ask">Ask for a tasting note</button>
+<script>
+  document.getElementById('ask').onclick = async () => {
+    const note = await window.claude.complete('A tasting note for a dark roast');
+    document.body.append(note);
+  };
+</script>
+</body>
+</html>

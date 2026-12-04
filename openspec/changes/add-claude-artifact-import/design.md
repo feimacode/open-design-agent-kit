@@ -48,3 +48,14 @@ The ZIP comes from outside the kit, so it is unpacked with the same rules as oth
 
 - Does Claude Design's ZIP name its files predictably (`index.html`, `print.html`)? Task 1.1 decides how the standalone page is found; until then the largest top-level HTML file is used and the choice is reported.
 - Should importing an artifact also offer to publish the kit's version back as a new private artifact? Left to the existing artifact offer (offer-artifact-and-link-files) for now.
+
+## Implementation Notes
+
+- **One copy of React.** jsDelivr's `+esm` builds rewrite a library's `react` import to `/npm/react@<resolved>/+esm`. The wrapper pins React 18.3.1 (the last 18.x) and libraries whose React range stops at ^18, so those imports resolve to the very URL `react` maps to and the page holds one React. Unverified until a live render (task 5.1): the container has no route to jsDelivr.
+- **Mapped libraries.** Beside the five named above, `mathjs`, `papaparse` and `chart.js` are mapped (no React dependency). `three` is 0.128.0, the r128 Claude's React runtime ships, so artifacts written for it keep working. Subpaths map to the package's `+esm` subpath (`lodash/debounce`); three's addons map to `examples/jsm`.
+- **Unmapped imports are stubbed, not left unresolved.** An unresolved specifier stops the whole module graph, so each one maps to a small module that exports the imported names: capitalised names render their children in a `<div data-od-missing>`, lower-case ones (`cn`) join class names. The page renders and the `import-partial` finding still names each module.
+- **The component is compiled in the page** from a JSON copy embedded in the wrapper (Babel's automatic JSX runtime, the TypeScript preset for `.tsx`), loaded as a blob module so the import map applies. The wrapper marks `data-od-react-ready` or `data-od-react-error` on the root element; flatten waits for it.
+- **ZIP layout is kept.** The export's files stay where the ZIP puts them (its own relative links keep working), rather than moving into `assets/`; inline `data:` files in the standalone page still go to `assets/`. JSZip strips `../` from names on load, so the importer judges each entry by its original name.
+- **Re-import without a link** also matches an earlier import with the same folder name and source kind, so a re-exported ZIP (new hash) updates its design instead of making a second one.
+- **Hosted:** files arrive through `write_feima_design_file`, which now takes `.jsx`, `.tsx` and (base64) `.zip`, at most 5 MiB. ChatGPT attachments reaching the server directly (file parameters) are not wired up yet.
+

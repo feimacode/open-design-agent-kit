@@ -130,11 +130,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Sound and captions in video export:** mix `<audio>` tracks and a music bed into MP4 and WebM using upstream open-design's markup, normalise loudness, burn in captions with a `.vtt` sidecar, and check that the audio is really there ([add-video-sound-and-captions](../openspec/changes/add-video-sound-and-captions/), implemented, 10 of 11 tasks, awaiting merge; vendoring upstream's audio examples is deferred).
 - Canva private upload: confirm the file appears in Canva Uploads from Desktop Chat (task 3.1 of [canva-upload-from-server](../openspec/changes/canva-upload-from-server/)).
 - Component set: end-to-end runs on a fresh MUI app and a shadcn app (tasks 4.2 and 4.3 of [add-component-library-port](../openspec/changes/add-component-library-port/)).
+- **Claude artifact import:** Claude chat artifacts (HTML and React) and Claude Design export ZIPs become kit designs with their origin recorded, through `import_feima_design_claude_artifact`; the ZIP route works in every host ([add-claude-artifact-import](../openspec/changes/add-claude-artifact-import/), [guide](guides/showcase-your-designs.md#pages-from-claude)). Built against hand-written fixtures; left: the probes on a real export ZIP and two real artifacts (tasks 1.1, 1.2), live runs in Claude Code and ChatGPT (5.1, 5.2), and the hosted egress check for unpkg and the Tailwind CDN (3.2).
 - Claude Design import: the probe on a real canvas (format, uploads, Share › Export), then a live import and showcase from Claude Desktop (tasks 1.1 and 4.1 of [add-claude-design-import](../openspec/changes/add-claude-design-import/)).
 
 ### Next
 
-- **Claude artifact import:** bring Claude chat artifacts (HTML and React) and Claude Design export ZIPs in as kit designs, with their origin recorded; the ZIP route works in every host, so work started in Claude can carry on in ChatGPT or Copilot ([add-claude-artifact-import](../openspec/changes/add-claude-artifact-import/), proposed).
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
