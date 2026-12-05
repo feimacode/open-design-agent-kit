@@ -35,6 +35,8 @@ All Feima Design content (skill/template text, design system tokens, example bri
 | library, marker, orphan | your library ("where your designs are kept"), designs in no library |
 <!-- voice:end -->
 
+**When the Feima Design tools are missing.** If no `feima_design` tool is available in this session, say so in one sentence ("The Feima Design tools aren't connected here, so I can't set up a library or check designs.") and say how to connect them for this app. Never imitate a tool by writing its files by hand, such as a library marker, a library.json, a DESIGN.md or tokens.css the user didn't ask for.
+
 <!-- routing:start -->
 **Start from the request.** Read what the user asked before anything else. When it already says what to do, start doing it: don't open with "what would you like to make?", don't ask what kind of design or what it's for, and don't offer a menu. Invoking this skill by name with a request is the request, not a cue to ask. Route a clear request straight to the task that fits, loading its skill where your host lists it (otherwise follow the same steps yourself with the tools below):
 - audit, check or review a live website: `feima-design-site-audit`
