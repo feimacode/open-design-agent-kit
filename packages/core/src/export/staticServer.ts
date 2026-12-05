@@ -1,10 +1,16 @@
-// A throwaway, loopback-only static file server rooted at the workspace,
-// used to load an artifact for export. Serving over http://127.0.0.1 rather
-// than file:// makes ES modules and fetch() of sibling files work, lets
-// sandboxed browsers (e.g. snap Chromium) reach files under hidden
-// directories, and keeps relative references outside the artifact's own
-// folder (`../shared.css`) resolving. GET/HEAD only, paths confined to the
-// root, closed right after capture.
+// A throwaway static file server rooted at the workspace, used to load an
+// artifact for export. Serving over http rather than file:// makes ES modules
+// and fetch() of sibling files work, lets sandboxed browsers (e.g. snap
+// Chromium) reach files under hidden directories, and keeps relative
+// references outside the artifact's own folder (`../shared.css`) resolving.
+// GET/HEAD only, paths confined to the root, closed right after capture.
+//
+// Host selection is the caller's decision and nothing here reads the
+// environment: the default is loopback-only (127.0.0.1). A caller whose pages
+// are loaded by a *remote* browser passes `bindHost`/`publicHost`/`pathToken`
+// explicitly — see remoteServing.ts. Keeping that opt-in at the call site is
+// what keeps the long-lived preview server loopback-only when
+// OPEN_DESIGN_BROWSER_URL is set.
 import { promises as fs } from 'node:fs';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -37,6 +43,11 @@ const CONTENT_TYPES: Record<string, string> = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
+function hostForUrl(host: string): string {
+  // IPv6 literals need brackets in a URL authority.
+  return host.includes(':') && !host.startsWith('[') ? `[${host}]` : host;
+}
+
 export interface StaticServer {
   /** Base URL with a trailing slash, e.g. http://127.0.0.1:43123/ (plus the path token, when there is one) */
   baseUrl: string;
@@ -56,11 +67,17 @@ export interface StaticServerOptions {
    * process that finds the port still can't read the workspace.
    */
   pathToken?: string;
+  /** Address to bind. Defaults to 127.0.0.1; a remote-browser caller opts in explicitly. */
+  bindHost?: string;
+  /** Host used in baseUrl. Defaults to 127.0.0.1; a remote-browser caller opts in explicitly. */
+  publicHost?: string;
 }
 
 export async function startStaticServer(root: string, options: StaticServerOptions = {}): Promise<StaticServer> {
   const absRoot = path.resolve(root);
   const absEntry = options.entryPath ? path.resolve(absRoot, options.entryPath) : undefined;
+  const bindHost = options.bindHost ?? '127.0.0.1';
+  const publicHost = options.publicHost ?? '127.0.0.1';
   const server = http.createServer(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405).end();
@@ -107,11 +124,11 @@ export async function startStaticServer(root: string, options: StaticServerOptio
 
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', () => resolve());
+    server.listen(0, bindHost, () => resolve());
   });
   const { port } = server.address() as AddressInfo;
   return {
-    baseUrl: `http://127.0.0.1:${port}/${options.pathToken ? `${options.pathToken}/` : ''}`,
+    baseUrl: `http://${hostForUrl(publicHost)}:${port}/${options.pathToken ? `${options.pathToken}/` : ''}`,
     close: () =>
       new Promise<void>((resolve) => {
         server.closeAllConnections?.();
