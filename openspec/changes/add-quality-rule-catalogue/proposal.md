@@ -10,7 +10,7 @@ The CLI already has `check --json` and `--fail-on`, but CI systems show findings
 
 ## What Changes
 
-- **A rule catalogue.** `packages/content/local/quality-rules.json` lists every quality rule once: `id` (the check code, or a `critic:` or `guide:` id for rules nothing measures), `title`, `principle` (one sentence), `source` (for example "WCAG 2.2 SC 1.4.3", "Laws of UX: Von Restorff", "Kit taste rule"), `craft` (craft doc id and heading), `critic` (rubric area, when the critic judges it), `enforcement` (`check`, `critic` or `guidance`), default `severity`, and `fix` (the standard fix sentence). Kit-only rules and upstream craft rules both get an entry; upstream files stay unedited.
+- **A rule catalogue.** `packages/core/src/content/qualityRules.ts` lists every quality rule once: `id` (the check code, or a `critic:` or `guide:` id for rules nothing measures), `title`, `principle` (one sentence), `source` (for example "WCAG 2.2 SC 1.4.3", "Laws of UX: Von Restorff", "Kit taste rule"), `craft` (craft doc id and heading), `critic` (rubric area, when the critic judges it), `enforcement` (`check`, `critic` or `guidance`), default `severity`, and `fix` (the standard fix sentence). Kit-only rules and upstream craft rules both get an entry; upstream files stay unedited.
 - **Every finding knows its rule.** Check results carry `rule: { title, source, enforcement }` from the catalogue next to each finding's `check` code, and the formatted output prints the source in brackets: `contrast [WCAG 1.4.3]`. The critic's findings may name a rule id in a new optional `rule` field.
 - **A drift test.** A unit test fails when any code that the page scripts, screen checks, site audit or structural checks can emit has no catalogue entry, or when an entry names a craft doc or heading that doesn't exist.
 - **Briefs say what is checked.** Where a brief includes a craft doc, each catalogue rule for that doc with `enforcement: check` adds one line: "Checked after the build as `code`." This generalises the existing note for the anti-slop doc.
@@ -27,7 +27,7 @@ None. The CLI's existing flags keep their behaviour.
 
 ## Impact
 
-- New `packages/content/local/quality-rules.json` and its loader in `ContentIndex`; a script `scripts/generate-quality-rules-doc.mjs` and the generated `docs/reference/quality-rules.md`.
+- New `packages/core/src/content/qualityRules.ts` ; a script `scripts/generate-quality-rules.ts` and the generated `docs/reference/quality-rules.md`.
 - `Finding` gains optional `rule` in results (not in page scripts); formatting in `checkArtifact.ts`; `packages/cli/src/checkCommand.ts` gains `--format text|json|github`.
 - `composeInstructions.ts` brief lines; critic agent output schema gets an optional `rule`.
 - Unit tests: drift test, brief line, GitHub format.

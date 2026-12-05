@@ -15,6 +15,7 @@ import { parseDesignMd, type ParsedDesignMd, type ParsedFont } from '../vendored
 import { escapeHtml, renderKitHtml } from '../vendored/designSystemKit';
 import { CHART_SEQUENTIAL_NAMES, CHART_SERIES_NAMES } from './chartVocabulary';
 import { resolveTokenValue, type ResolvedDesignSystemTokens } from './designSystemTokens';
+import { literalColour, ON_PAIRS, TEXT_COLOURS } from './colourPairs';
 
 export interface DesignSystemVisualizeInput {
   name: string;
@@ -225,6 +226,29 @@ function chartModule(input: DesignSystemVisualizeInput): string {
   );
 }
 
+/** Readable colour pairs in both schemes (openspec add-readable-colour-pairs), with "adjusted for contrast" marks. */
+function pairsModule(input: DesignSystemVisualizeInput): string {
+  const r = input.resolved;
+  if (!r.otherScheme) return '';
+  const scheme = (label: string, tokens: ReadonlyMap<string, string>, adjusted: readonly string[], derived: boolean) => {
+    const v = (n: string) => literalColour(tokens, n) ?? '';
+    const bg = v('--bg');
+    const chips = ON_PAIRS.filter(([on, fill]) => v(on) && v(fill))
+      .map(([on, fill]) => `<figure class="swatch"><div class="chip pair" style="background: ${attr(v(fill))}; color: ${attr(v(on))}">Aa ${escapeHtml(fill.slice(2))}</div><figcaption><strong>${escapeHtml(on)}</strong><span>${escapeHtml(v(on))}${adjusted.includes(on) ? ' · adjusted for contrast' : ''}</span></figcaption></figure>`)
+      .join('');
+    const texts = TEXT_COLOURS.filter(([t]) => v(t))
+      .map(([t]) => `<figure class="swatch"><div class="chip pair" style="background: ${attr(bg)}; color: ${attr(v(t))}">Aa text</div><figcaption><strong>${escapeHtml(t)}</strong><span>${escapeHtml(v(t))}${adjusted.includes(t) ? ' · adjusted for contrast' : ''}</span></figcaption></figure>`)
+      .join('');
+    return `<p class="sub-label">${escapeHtml(label)}${derived ? ' (derived by the kit)' : ''}</p><div class="swatch-grid">${chips}${texts}</div>`;
+  };
+  const other = r.otherScheme;
+  return moduleSection(
+    'Colour pairs',
+    scheme(r.scheme === 'dark' ? 'Dark (this system)' : 'Light (this system)', r.tokens, r.adjusted ?? [], false) +
+      scheme(other.mode === 'dark' ? 'Dark' : 'Light', other.tokens, [], other.derived),
+  );
+}
+
 function truncate(text: string, max: number): string {
   const t = text.trim();
   return t.length > max ? `${t.slice(0, max - 1).trimEnd()}…` : t;
@@ -237,6 +261,7 @@ export function renderDesignSystemVisualize(input: DesignSystemVisualizeInput): 
     typographyModule(input, parsed),
     paletteModule(input, parsed),
     chartModule(input),
+    pairsModule(input),
     voiceModule(parsed),
     imageryLayoutModule(input, parsed),
     kitModule(input),
@@ -274,6 +299,7 @@ export function renderDesignSystemVisualize(input: DesignSystemVisualizeInput): 
   .swatch { margin: 0; background: #fff; border: 1px solid #e2e2e2; border-radius: 12px; overflow: hidden; }
   .chip { height: 64px; border-bottom: 1px solid #eee; }
   .swatch figcaption { padding: 8px 10px; display: grid; gap: 2px; }
+  .chip.pair { display: flex; align-items: center; justify-content: center; font: 600 15px/1 system-ui, sans-serif; }
   .swatch figcaption span { font-size: 12px; color: #777; }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
   .pill { border: 1px solid #d6d6d6; border-radius: 999px; padding: 2px 10px; background: #fff; }

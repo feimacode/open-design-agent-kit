@@ -31,3 +31,14 @@ Mirroring lightness in OKLCH gives a usable dark theme for most systems, not a d
 - **Brand drift.** An adjusted `--accent-text` can look darker than the brand's own link colour. The `adjusted` list and the preview make this visible; a system can declare its own.
 - **Overlapping derivation with chart colours.** Both use the same helpers in `colorMix.ts`; chart colours derive after pairs so they see the final values.
 - **Existing designs.** A design already built with a failing `--accent-on` gets the new value the next time its tokens are written. The CHANGELOG says so.
+
+## Implementation notes
+
+- **Both directions.** 59 of the 198 bundled systems are dark-first, so the resolver derives the *other* scheme: dark for a light system, light for a dark one. `resolveDesignSystemTokens()` returns `scheme`, `otherScheme { mode, tokens, derived }`, `derivedPairs` and `adjusted`. Light blocks (`prefers-color-scheme: light`, `[data-theme="light"]`, `.light`) are read like dark ones.
+- **Backgrounds clamp.** Mirroring a mid-tone background gives another mid-tone, so derived backgrounds are held to OKLCH lightness 0.17–0.24 (dark) or 0.95–0.985 (light).
+- **Opposite grounds.** Where `--bg` and `--surface` are on opposite sides (a black hero over white panels), no useful colour reads on both, so `-text` colours are held to `--bg`.
+- **Mid-tone fills.** When neither white nor near-black reaches 4.5:1 on a fill, pure black or white is used.
+- **Schema fallbacks.** A pair that came from the schema's fallback (`--accent-on: #ffffff`) is replaced without a `-declared` copy; only the system's own names count as adjusted.
+- **Brief.** The kit's brief does not carry token CSS, so the pairs and the optional other-scheme block go in a new Colour pairs section.
+- **Exports.** Claude Design builds and `export_feima_design_design_system` get the derived and adjusted pairs as one more `:root` block in tokens.css; the derived other scheme is not exported, only a system's own.
+- **Measured (5 December 2026):** 62 systems had `--accent-on` replaced; 1 has its own dark block; every pair in both schemes of all 198 reaches 4.5:1 (unit test).

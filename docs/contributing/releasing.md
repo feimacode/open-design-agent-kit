@@ -12,6 +12,7 @@ Two branches, two channels. Work never reaches users before a release promotes i
 | npm | A nightly build publishes `X.Y.Z-dev.N` under `next` when `dev` changed, or on demand (**Dev publish** workflow) | A release publishes `X.Y.Z` under `latest` |
 | Gateway image | `:dev`, pulled by the dev host `design-dev.feimacode.com` on a timer | `:X.Y.Z` and `latest`, deployed to prod by hand |
 | Plugins | [feimacode/feima-design-next](https://github.com/feimacode/feima-design-next), rewritten by each dev build: `feima-design-next` and `feima-design-next-hosted` | This repository's marketplace, the Claude directory and awesome-copilot |
+| App bundles (`.mcpb`, ChatGPT zip, `.vsix`) | The rolling [`dev-build`](https://github.com/feimacode/open-design-agent-kit/releases/tag/dev-build) pre-release, replaced by each dev build | A GitHub Release `vX.Y.Z` per release |
 
 - `main` stays the default branch, because Claude's and Copilot's marketplaces and the Claude directory read the default branch. Open pull requests against `dev`.
 - **CI** (`ci.yml`) runs typecheck, lint and the fast unit tests on every pull request, and its `pr-source` check fails a pull request into `main` that doesn't come from `dev` or `hotfix/*`. Make `pr-source` and `checks` required in the `main` ruleset.
@@ -50,10 +51,11 @@ Pushing a `vX.Y.Z` (or `-rc.N`, `-alpha.N` / `-beta.N`) tag runs [`.github/workf
 2. Runs `typecheck`, `lint` (every drift check and the docs check) and `test:unit`.
 3. Pins the npm packages' dependency on `content` to this version (in the CI checkout only).
 4. Builds the packages and runs `scripts/test-npm-publish.mjs`: a real publish to a throwaway local registry, then `npx` resolution, an MCP handshake and `init`.
-5. Packs the npm tarballs and the `.vsix` (with `--no-dependencies`; esbuild already bundles everything).
+5. Packs the npm tarballs. Steps 6 to 8 run `scripts/build-app-bundles.sh`, which **Dev publish** shares.
 6. Builds the Claude Desktop extension `open-design-X.Y.Z.mcpb` (`packages/desktop-extension`): the server with its MCP SDK inlined, plus the content from this run's own tarball, validated and packed with the pinned `@anthropic-ai/mcpb` devDependency. `scripts/test-mcpb.mjs` then checks its manifest and size (40 MB at most), unzips it outside the checkout and completes an MCP handshake with plain Node.
 7. Builds the ChatGPT desktop plugin `open-design-chatgpt-plugin-X.Y.Z.zip` (`packages/chatgpt-plugin`) from the same server and content plus the Codex skills, and `scripts/test-chatgpt-plugin.mjs` unzips it, checks `plugin.json` and the skills and completes an MCP handshake. `install chatgpt` downloads it from the release by version.
-8. Generates SHA-256 checksums and creates a GitHub Release with all artifacts attached. The `.mcpb` and the ChatGPT zip need no publish step: attaching them is the distribution.
+8. Packages the `.vsix` (with `--no-dependencies`; esbuild already bundles everything) and checks its structure.
+9. Generates SHA-256 checksums and creates a GitHub Release with all artifacts attached. The `.mcpb` and the ChatGPT zip need no publish step: attaching them is the distribution.
 
 The extension doesn't update itself, so when a release changes the server, start its `CHANGELOG.md` section with:
 
@@ -91,9 +93,26 @@ The directory-listing ChatGPT zip (`build-chatgpt-plugin.ts --hosted <url>`) onl
 
 ## Test before the stable release
 
-The `next` channel is the everyday test bed: every change on `dev` reaches npm `next`, the dev host and feima-design-next with the next nightly build, or sooner if you run **Dev publish** by hand. Test there, then release.
+The `next` channel is the everyday test bed: every change on `dev` reaches npm `next`, the dev host, feima-design-next and the `dev-build` pre-release with the next nightly build, or sooner if you run **Dev publish** by hand. Test there, then release.
 
-A release that changes how people install or update (a new artifact format, a rename, Desktop or ChatGPT packaging) gets a release candidate first, because only a release run builds the `.mcpb`, the ChatGPT zip and the `.vsix`:
+### Dev builds on GitHub
+
+Each dev build replaces the assets of one GitHub pre-release, tag [`dev-build`](https://github.com/feimacode/open-design-agent-kit/releases/tag/dev-build), and moves the tag to the commit it built. Its notes name the version, the commit, a compare link to the previous dev build and the install lines. Only the newest dev build is there; npm keeps every dev version.
+
+- Assets: `open-design-dev.mcpb`, `open-design-chatgpt-plugin-dev.zip` and `open-design-agent-kit-dev.vsix`, each with a `.sha256`. The names never change, so a link to one always gets the newest build.
+- It's never marked latest, and editing it sends no notifications, so this repository's "latest release" and watchers only see real releases. `dev-build` isn't a `v*` tag, so the release-tags ruleset doesn't cover it and the workflow can move it.
+- `install chatgpt` in a dev CLI (`X.Y.Z-dev.N`) downloads the ChatGPT zip from `dev-build`, which can be newer than that CLI.
+
+Testers:
+
+- ChatGPT or Codex desktop: `npx @feimacode/open-design-agent-kit@next install chatgpt`, or download the zip and add `--from <file.zip>`.
+- Claude Desktop: download `open-design-dev.mcpb` and open it.
+- VS Code: download `open-design-agent-kit-dev.vsix`, then **Install from VSIX**.
+- Claude Code, claude.ai and Copilot CLI: the feima-design-next marketplace.
+
+### Release candidates
+
+A release that changes how people install or update (a new artifact format, a rename, Desktop or ChatGPT packaging) can still get a release candidate first, to check the exact files that ship under a release version:
 
 1. `node scripts/bump-version.mjs 0.6.0-rc.1` on `dev`, then **Release**. It creates a GitHub **pre-release**, which the docs' "latest release" links skip. Or run **Release** with `dry_run` to build and check every artifact without releasing.
 2. Run **Publish npm Packages** with `0.6.0-rc.1` (it goes to `next`; the MCP registry job is skipped). Skip **Publish to Marketplace**: it only takes stable versions.

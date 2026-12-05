@@ -1,0 +1,85 @@
+{
+  "about": "Known-good pages for the quality rules (openspec add-quality-scorecard): the kit's own examples under packages/content/local/examples (MIT, this repository). A page may have a taste or rhythm warning only when it is listed in `allowed` with the reason.",
+  "pages": [
+    {
+      "example": "adr",
+      "allowed": {}
+    },
+    {
+      "example": "article-sketchnote-editorial",
+      "allowed": {}
+    },
+    {
+      "example": "changelog-page",
+      "allowed": {}
+    },
+    {
+      "example": "competitive-teardown",
+      "allowed": {}
+    },
+    {
+      "example": "competitive-teardown-analyst-dossier",
+      "allowed": {}
+    },
+    {
+      "example": "competitive-teardown-radar-map",
+      "allowed": {}
+    },
+    {
+      "example": "competitive-teardown-war-room-grid",
+      "allowed": {}
+    },
+    {
+      "example": "diagram",
+      "allowed": {}
+    },
+    {
+      "example": "email-campaign",
+      "allowed": {}
+    },
+    {
+      "example": "exec-briefing-memo",
+      "allowed": {}
+    },
+    {
+      "example": "exec-briefing-memo-board-memo",
+      "allowed": {}
+    },
+    {
+      "example": "exec-briefing-memo-board-paper",
+      "allowed": {}
+    },
+    {
+      "example": "exec-briefing-memo-decision-command",
+      "allowed": {}
+    },
+    {
+      "example": "experiment-readout-growth-console",
+      "allowed": {}
+    },
+    {
+      "example": "experiment-readout-lab-notebook",
+      "allowed": {}
+    },
+    {
+      "example": "info-funnel",
+      "allowed": {}
+    },
+    {
+      "example": "postmortem",
+      "allowed": {}
+    },
+    {
+      "example": "pr-explainer",
+      "allowed": {}
+    },
+    {
+      "example": "rfc",
+      "allowed": {}
+    },
+    {
+      "example": "style-tile",
+      "allowed": {}
+    }
+  ]
+}

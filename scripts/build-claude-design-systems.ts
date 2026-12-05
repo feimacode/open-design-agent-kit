@@ -16,6 +16,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { ContentIndex } from '../packages/core/src/content/contentIndex';
 import { toClaudeDesignSystem } from '../packages/core/src/generation/claudeDesignSystem';
+import { tokensCssWithPairs } from '../packages/core/src/generation/designSystemTokens';
 import { validateClaudeDesignSystem } from '../packages/core/src/generation/claudeDesignSystemFormat';
 
 const REPO = 'feimacode/open-design-agent-kit';
@@ -52,7 +53,7 @@ async function buildAll(): Promise<{ built: Built[]; catalogue: string }> {
       name: ds.name,
       id: ds.id,
       designMd: ds.body,
-      tokensCss,
+      tokensCss: tokensCssWithPairs({ designMd: ds.body, tokensCss }),
       by: 'Feima Design',
       now: manifest.syncedAt,
       via: `Feima Design · ${ds.id}@${manifest.sourceRef}`,

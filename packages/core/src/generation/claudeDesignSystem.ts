@@ -200,6 +200,14 @@ const TEXT_GROUNDS: Record<string, string> = {
   'fg-2': 'Secondary text on `bg` and `surface`.',
   muted: 'Subtext and captions on `bg` and `surface`.',
   'accent-on': 'Text and icons on `accent` fills.',
+  'success-on': 'Text and icons on `success` fills (at least 4.5:1).',
+  'warn-on': 'Text and icons on `warn` fills (at least 4.5:1).',
+  'danger-on': 'Text and icons on `danger` fills (at least 4.5:1).',
+  'accent-text': 'Links and accent-coloured text on `bg` and `surface` (at least 4.5:1).',
+  'success-text': 'Success text on `bg` and `surface` (at least 4.5:1).',
+  'warn-text': 'Warning text on `bg` and `surface` (at least 4.5:1).',
+  'danger-text': 'Error text on `bg` and `surface` (at least 4.5:1).',
+  'accent-on-declared': 'The system\'s own `accent-on`, kept for reference: it fails 4.5:1 on `accent`, so use `accent-on`.',
 };
 
 export function toClaudeDesignSystem(input: ToClaudeDesignSystemInput): ClaudeDesignSystemFiles {

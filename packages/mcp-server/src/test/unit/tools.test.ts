@@ -717,7 +717,7 @@ describe('check_feima_design_artifact (real browser; skipped when none is instal
     await fs.writeFile(path.join(ctx.workspaceRoot, entryPath), '<!doctype html><body style="margin:0"><h1>Hi</h1><table style="width:900px"><tr><td>x</td></tr></table></body>');
     await tools.registerArtifact(ctx, { entryPath, kind: 'html', title: 'Landing' });
     const out = await tools.checkArtifact(ctx, { entryPath });
-    assert.match(out.text, /ERROR \[horizontal-scroll\] mobile:/);
+    assert.match(out.text, /ERROR \[horizontal-scroll\] \[craft\] mobile:/);
     const content = tools.toCallToolContent(out);
     assert.strictEqual(content[0].type, 'text');
     assert.deepStrictEqual(content.slice(1).map((c) => (c.type === 'image' ? c.mimeType : c.type)), ['image/jpeg', 'image/jpeg']);

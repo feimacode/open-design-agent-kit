@@ -58,7 +58,7 @@ Unlike `init`, this writes in your home folder, and it prints every path it touc
 - replaces `~/.codex/plugins/feima-design/` with the zip's contents (unpacked beside it first, so a failed unpack never leaves half a plugin);
 - adds or updates one `feima-design` entry in `~/.agents/plugins/marketplace.json`, the personal marketplace the ChatGPT desktop app reads, creating the file if needed. Other plugins and fields in it are kept; a file that isn't valid JSON is left unchanged and the entry to add is printed. An `open-design` folder and entry from before the rename are removed.
 
-Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
+A dev build of the CLI (`@next`) installs the newest dev build from the `dev-build` pre-release instead. Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
 
 ### uninstall
 
@@ -115,6 +115,7 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 | `--embed-assets` | `standalone` only: download the remote 3D assets the page declares (HDRIs, textures, models) and embed them, so the file works offline and as a Claude artifact. Above 16 MB the export fails. |
 | `--max-resolution <1k\|2k\|4k>` | With `--embed-assets`: the highest Poly Haven texture and HDRI resolution to fetch. Default `1k`. |
 | `--badge`, `--no-badge` | `standalone`/`site` only: add or leave out the "Made with Feima Design" footer badge. Default: on for `site`, off for `standalone`, unless [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) says otherwise. |
+| `--format <text\|json\|github>` | `text` (default); `json`, the same as `--json`; or `github`: one [workflow annotation](https://docs.github.com/actions/reference/workflow-commands-for-github-actions#setting-an-error-message) per finding (`::error`, `::warning` or `::notice`), titled with the check code and its [quality rule](quality-rules.md), then a one-line count. |
 | `--browser <path>` | Browser executable. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
 | `--workspace <dir>` | Workspace root. Default: the nearest folder above the entry file that contains `.open-design/`, else the current directory. |
 
@@ -177,8 +178,26 @@ Output: the findings on **stdout**, then each written screenshot's absolute path
 # Fail a CI job when a page scrolls sideways on phones or has clipped text
 npx @feimacode/open-design-agent-kit check .open-design/landing/landing.html --fail-on error
 
+# In a GitHub Actions job: findings appear as annotations on the pull request
+npx @feimacode/open-design-agent-kit check designs/landing/landing.html --format github --fail-on error
+
 # Save what the agent sees
 npx @feimacode/open-design-agent-kit check .open-design/pitch/pitch.html --screenshots ./check-shots
+```
+
+A workflow that checks a design on every pull request (Chrome is already on GitHub's Ubuntu runners):
+
+```yaml
+name: Design check
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npx @feimacode/open-design-agent-kit check designs/landing/landing.html --format github --fail-on error
 ```
 
 ### reference

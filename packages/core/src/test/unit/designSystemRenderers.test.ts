@@ -112,7 +112,8 @@ describe('renderDesignSystemPreviewTab', () => {
   it('feeds the showcase concrete resolved tokens (override applied, var() resolved) instead of DESIGN.md guesses', () => {
     const html = renderDesignSystemPreviewTab(detail, 'showcase');
     assert.match(html, /--accent: #9333ea;/);
-    assert.match(html, /--accent-fg: #111111;/);
+    // #111111 is below 4.5:1 on the override accent, so the readable pair replaces it (openspec add-readable-colour-pairs).
+    assert.match(html, /--accent-fg: #ececec;/);
     assert.match(html, /--fg: #222222;/);
     assert.match(html, /--bg: #fafafa;/);
   });

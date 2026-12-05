@@ -716,7 +716,7 @@ Audits a live website with the kit's own checks and writes a short report for a 
 | `url` | string | yes | The page to audit, usually the home page. `http` or `https` only. |
 | `extraUrls` | string[] | no | Up to 3 more pages on the same site. |
 
-What it checks: text contrast, overflowing and covered text, and the default-template looks (`slop-glow`, `card-row`, `uniform-surface`, `intent`) at both sizes; on the phone, sideways scrolling (`horizontal-scroll`), tap targets, a first screen with nothing to tap (`screen-economy`), layout with the reader's text at 20 px (`large-text-overflow`), images without `alt` (`missing-alt`), a missing viewport tag (`missing-viewport`), files that fail to load from the site (`broken-asset`) and the phone load's size and request count (`page-weight`, over 2 MB or 80 requests); then sideways scrolling at 320 px (`reflow`). Checks that need Feima Design markup (states, flows, sample data, tokens, type scale) don't run. Common cookie banners are hidden before measuring, and the result says so.
+What it checks: text contrast, overflowing and covered text, and the default-template looks (`slop-glow`, `card-row`, `uniform-surface`, `intent`) at both sizes; on the phone, sideways scrolling (`horizontal-scroll`), tap targets, a first screen with nothing to tap (`screen-economy`), layout with the reader's text at 20 px (`large-text-overflow`), images without `alt` (`missing-alt`), a missing viewport tag (`missing-viewport`), files that fail to load from the site (`broken-asset`) and the phone load's size and request count (`page-weight`, over 2 MB or 80 requests); then sideways scrolling at 320 px (`reflow`); and at desktop width the same structural pass as the design check: axe-core's WCAG A and AA rules (`a11y-<rule>`, each reported in plain words such as "Hard to use with a screen reader or keyboard"), zoom turned off (`zoom-disabled`), text that breaks under WCAG text spacing (`text-spacing`) and faint field outlines (`non-text-contrast`). Checks that need Feima Design markup (states, flows, sample data, tokens, type scale) don't run. Common cookie banners are hidden before measuring, and the result says so.
 
 **Result:** `status` (`ok`, `partial` when some pages were blocked, or `blocked`), `report` (the `index.html` path), `top` (at most 5 finding groups, ranked by what they cost a visitor, each with a title, where, cost, fix, a developer detail and a crop with the element marked in red; the first crop is attached as an image), `otherGroups`, `pageWeight`, `blocked` and `screenshots`. `audit.json` beside the report keeps every finding. The report lists what was checked and what wasn't measured (SEO, real-user speed, conversion, pages behind a login) and gives no score.
 
@@ -1233,7 +1233,34 @@ Besides the [preflight checks](../guides/posters.md#preflight-checks), the check
 | `type-scale` | Pages that declare `--text-*` or `--font-display`/`--font-body`: an `h1`/`h2` whose size is more than 1 px from every `--text-*` step (the finding names the nearest), or whose font is neither display nor body |
 | `intent` | A button or button-like link whose text says it destroys something (delete, remove, discard, erase, revoke, reset, cancel subscription, close account) or that has `data-intent="destructive"`, coloured neither red nor with `--danger`; or a primary action (`type="submit"` or `data-intent="primary"`) styled exactly like a button next to it |
 
+| `gradient-text` | A heading painted with `background-clip: text` and a gradient |
+| `nested-cards` | Pages: a card-like box (border or shadow, radius ≥ 4 px, a fill) inside a wider one. Not in diagrams |
+| `icon-tile-stack` | Pages: three or more icons in tinted rounded tiles (28–88 px) directly above a heading, in one section |
+| `hero-eyebrow-chip` | Pages: a pill (≤ 40 px tall, ≤ 48 characters, fully rounded, filled or bordered) directly above the first-screen `h1` |
+| `kicker-above-heading` | Pages: a small (≤ 16 px) upper-case, letter-spaced (≥ 0.05em) line directly above a heading, three or more times |
+| `gray-on-color` | Pages: neutral grey text (saturation < 0.08) on a saturated background (≥ 0.4) |
+| `hard-offset-shadow` | Pages: three or more elements with a zero-blur offset shadow |
+| `italic-serif-display` | Pages: the first-screen `h1` in an italic serif |
+| `overused-font` | Pages: the body or hero font is Inter, Roboto, Arial, Open Sans, Helvetica or the system stack, unless a font token (`--font-body`, `--font-display` or the page's own `--font…`) names it |
+| `cream-palette` | Pages: a warm cream page background (OKLCH lightness ≥ 0.93, chroma 0.008–0.05, hue 60–100°), unless a background token (`--bg`, `--surface`, `--paper`…) sets it |
+| `em-dash-overuse` | English pages (or no `lang`): more than one em dash per 100 words of body copy, at least 3, in 150 words or more |
+| `marketing-buzzword` | English pages: two or more stock phrases in headings, buttons and short links ("seamless", "unlock", "supercharge", "revolutionize", "next-level", "empower"…) |
+| `monotonous-spacing` | Pages: five or more full-width sections with the same top and bottom padding |
+
 For a deliberate exception (a brand that really is purple, three equal pricing tiers), put `data-od-allow` on the element or an ancestor, listing the codes: `<html data-od-allow="slop-glow">`. The agent doesn't add it just to pass. The destructive words are English; on other pages use `data-intent`.
+
+The thirteen tells from `gradient-text` to `monotonous-spacing` come from the [Impeccable](https://github.com/pbakaus/impeccable) study (rules re-written for the kit's page checks, not copied) and are reported once per page.
+
+**Rhythm** (pages; warnings, once per page). The measurable craft rules, with thresholds wider than the craft docs so a finding is a clear miss:
+
+| Check | Finds |
+|---|---|
+| `line-length` | At desktop width (≥ 1000 px): paragraphs, list items and quotes of 120+ characters averaging more than 90 characters per line over at least two lines. One finding with the count |
+| `leading` | Body text (≤ 22 px, 60+ characters, two lines or more) with a line height below 1.3 or above 1.9, or a heading over 32 px above 1.4. At most 3 |
+| `spacing-scale` | When the page declares two or more `--space-*` tokens: padding, gaps and block margins (≥ 4 px) more than 2 px from every step. One finding naming the three commonest off-scale values and their nearest steps |
+| `accent-count` | More than three separate elements filled or outlined with `--accent` within one screen-high band |
+
+On live sites ([`audit_feima_design_site`](#audit_feima_design_site)) the rhythm checks and the thirteen tells are notes until a taste calibration includes them.
 
 **Accessibility in states** (pages only; decks, posters and cards skip them; `states: false` turns them off):
 
@@ -1245,6 +1272,18 @@ For a deliberate exception (a brand that really is purple, three equal pricing t
 | `reflow` | An error: at 320 px wide (WCAG 1.4.10), the page scrolls sideways or clips text. Not repeated when the phone viewport already scrolls sideways |
 | `reduced-motion` | When the page animates: with `prefers-reduced-motion: reduce`, a transition longer than 200 ms still running. Canvases (three.js) are exempt |
 | `motion-no-reduced-path` | An error: with `prefers-reduced-motion: reduce`, an animation longer than 200 ms (an entrance or a loop) still running, or an element with `will-change: transform` or an inline transform still moving (a script loop such as GSAP) |
+
+**Structure and accessibility** (pages, mini-apps and emails; posters, cards, slides and diagrams skip them). At the first viewport, before the state checks, the check injects [axe-core](https://github.com/dequelabs/axe-core) and runs its WCAG 2.0, 2.1 and 2.2 A and AA rules, plus three best-practice rules on headings and landmarks. Each failing rule is one finding, coded `a11y-<axe rule id>` and naming the success criterion and up to three elements; serious and critical rules are errors, the rest (and the best-practice ones) warnings. Emails run only the rules that apply to mail (language and data tables). axe's colour-contrast, target-size and meta-viewport rules are left to the kit's own `contrast`, `tap-target` and `zoom-disabled`, and its image-alt rule reports as `missing-alt`. If axe can't run, the check says so in `warnings` and carries on. Every finding carries its [quality rule](quality-rules.md) as `rule` (title, source, enforcement).
+
+| Check | Finds |
+|---|---|
+| `a11y-<rule>` | An axe-core rule failing, for example `a11y-html-has-lang`, `a11y-label` (a form field with no label), `a11y-button-name`, `a11y-link-name`, `a11y-heading-order` (a warning), `a11y-landmark-one-main` (a warning) |
+| `missing-alt` | An image with no `alt` attribute (decorative images use `alt=""`) |
+| `zoom-disabled` | An error: a viewport meta tag with `user-scalable=no` or `maximum-scale` below 2 |
+| `text-spacing` | An error: with WCAG 1.4.12 text spacing applied (line height 1.5, letter spacing 0.12em, word spacing 0.16em, paragraph spacing 2em), text that newly overflows its box or overlaps another element. At most 5 |
+| `non-text-contrast` | A warning: a form field whose border or ring is below 3:1 against the page and whose fill doesn't reach 3:1 either, or a focus outline below 3:1 against what is behind it (WCAG 1.4.11) |
+
+Suppress one with `data-od-allow` as for taste checks, e.g. `data-od-allow="a11y-heading-order"`; `zoom-disabled` and `text-spacing` read it from `<html>`.
 
 **Motion** (pages, mini-apps and films whose source has transitions, animations or script motion; warnings). The check plays the design on the virtual clock: 3 seconds of load, then four scroll steps. It lists what moves from `document.getAnimations()` and every element's computed transitions (what hover and focus will run), plus inline style changes made by scripts, which it reports as inferred. Films (a video recipe or a `data-duration` storyboard) get only `motion-crowded` and `motion-off-vocabulary`. `motion: false` skips this pass.
 

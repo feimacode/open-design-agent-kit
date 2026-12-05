@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { chatGptPaths, downloadPluginZip, installChatGptPlugin, malformedMarketplaceHelp, pluginZipUrl, uninstallChatGptPlugin, type ChatGptPaths } from './chatgptSetup';
+import { chatGptPaths, downloadPluginZip, installChatGptPlugin, isDevBuild, malformedMarketplaceHelp, pluginZipUrl, uninstallChatGptPlugin, type ChatGptPaths } from './chatgptSetup';
 import { cliVersion } from './packageVersion';
 
 function unknownApp(app: string): number {
@@ -17,6 +17,7 @@ export async function runInstallChatGpt(app: string, options: { from?: string },
       console.log(`Using ${path.resolve(options.from)}`);
     } else {
       console.log(`Downloading ${pluginZipUrl(cliVersion())}`);
+      if (isDevBuild(cliVersion())) console.log('This is a dev build: it installs the newest dev build, which can be newer than this CLI.');
       zip = await downloadPluginZip(cliVersion());
     }
     const result = await installChatGptPlugin(zip, paths, { nodePath: process.execPath });

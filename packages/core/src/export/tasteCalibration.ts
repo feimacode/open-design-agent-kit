@@ -10,7 +10,13 @@
 import calibrationFile from './taste-calibration.json';
 
 /** The taste rules the site audit runs. */
-export const TASTE_RULES = ['slop-glow', 'card-row', 'uniform-surface', 'intent'] as const;
+export const TASTE_RULES = [
+  'slop-glow', 'card-row', 'uniform-surface', 'intent',
+  // openspec add-rhythm-and-slop-checks: rhythm checks and more tells, notes on live sites until calibrated.
+  'line-length', 'leading', 'spacing-scale', 'accent-count',
+  'gradient-text', 'nested-cards', 'icon-tile-stack', 'hero-eyebrow-chip', 'kicker-above-heading', 'gray-on-color', 'hard-offset-shadow',
+  'italic-serif-display', 'overused-font', 'cream-palette', 'em-dash-overuse', 'marketing-buzzword', 'monotonous-spacing',
+] as const;
 /** The rules that are tells of a stock template; two different ones on a page make a template look. */
 export const TEMPLATE_TELLS: ReadonlySet<string> = new Set(['slop-glow', 'card-row', 'uniform-surface']);
 /** The synthetic check for two or more tells on one page. */
@@ -50,6 +56,23 @@ const SEEN: Record<string, string> = {
   'card-row': 'a row of identical cards',
   'uniform-surface': 'every card the same',
   intent: 'actions that don’t look like what they do',
+  'line-length': 'long lines of text',
+  leading: 'tight or loose line spacing',
+  'spacing-scale': 'spacing off its own scale',
+  'accent-count': 'many things in the accent colour',
+  'gradient-text': 'gradient headings',
+  'nested-cards': 'cards inside cards',
+  'icon-tile-stack': 'icons in coloured tiles',
+  'hero-eyebrow-chip': 'a pill label above the main heading',
+  'kicker-above-heading': 'small capitals above headings',
+  'gray-on-color': 'grey text on colour',
+  'hard-offset-shadow': 'hard offset shadows',
+  'italic-serif-display': 'an italic serif main heading',
+  'overused-font': 'a default font',
+  'cream-palette': 'a cream background',
+  'em-dash-overuse': 'many em dashes',
+  'marketing-buzzword': 'stock marketing words',
+  'monotonous-spacing': 'every section spaced the same',
 };
 
 interface TasteInput {
