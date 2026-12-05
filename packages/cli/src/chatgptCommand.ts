@@ -19,7 +19,8 @@ export async function runInstallChatGpt(app: string, options: { from?: string },
       console.log(`Downloading ${pluginZipUrl(cliVersion())}`);
       zip = await downloadPluginZip(cliVersion());
     }
-    const result = await installChatGptPlugin(zip, paths);
+    const result = await installChatGptPlugin(zip, paths, { nodePath: process.execPath });
+    console.log(`The plugin starts its server with ${process.execPath}`);
     const what =
       result.outcome === 'unchanged'
         ? `Feima Design ${result.version} was already installed; nothing changed in`
@@ -33,7 +34,7 @@ export async function runInstallChatGpt(app: string, options: { from?: string },
       console.log(`${result.marketplace === 'unchanged' ? 'Kept' : result.marketplace === 'created' ? 'Created' : 'Updated'} ${paths.marketplace}`);
     }
     console.log(
-      '\nNext: quit and reopen the ChatGPT desktop app, open Plugins, and turn on Feima Design under Personal. Then, in Work or Codex, ask for a design ("make a poster for our Saturday jazz night"). Designs are saved in Documents/Open Design. Node.js 18 or later must be installed.',
+      '\nNext: quit and reopen the ChatGPT desktop app, open Plugins, and turn on Feima Design under Personal. Then, in Work or Codex, ask for a design ("make a poster for our Saturday jazz night"). Designs are saved in Documents/Open Design. If you later move or remove this Node.js, run this command again.',
     );
     return 0;
   } catch (err) {

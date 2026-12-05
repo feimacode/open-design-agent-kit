@@ -40,6 +40,20 @@ describe('install chatgpt (add-chatgpt-desktop-plugin)', () => {
     assert.strictEqual(await fs.readFile(path.join(paths.pluginDir, 'skills', 'feima-design', 'SKILL.md'), 'utf8'), '# v0.4.0');
   });
 
+  it('pins the server to the Node that ran the install, so ChatGPT needs no node on its PATH', async () => {
+    const paths = chatGptPaths(await tempHome());
+    const mcp = JSON.stringify({ mcpServers: { 'feima-design': { type: 'stdio', command: 'node', args: ['${PLUGIN_ROOT}/server/out/index.js'] } } });
+    const nodePath = 'C:\\Program Files\\nodejs\\node.exe';
+    await installChatGptPlugin(pluginZip('0.4.0', { 'mcp.json': mcp }), paths, { nodePath });
+    const written = JSON.parse(await fs.readFile(path.join(paths.pluginDir, 'mcp.json'), 'utf8'));
+    assert.strictEqual(written.mcpServers['feima-design'].command, nodePath);
+    assert.deepStrictEqual(written.mcpServers['feima-design'].args, ['${PLUGIN_ROOT}/server/out/index.js']);
+    assert.strictEqual((await installChatGptPlugin(pluginZip('0.4.0', { 'mcp.json': mcp }), paths, { nodePath })).outcome, 'unchanged');
+    // No nodePath: the zip's mcp.json is kept as shipped.
+    await installChatGptPlugin(pluginZip('0.4.1', { 'mcp.json': mcp }), paths);
+    assert.strictEqual(JSON.parse(await fs.readFile(path.join(paths.pluginDir, 'mcp.json'), 'utf8')).mcpServers['feima-design'].command, 'node');
+  });
+
   it('keeps other plugins and fields, and re-running the same version changes nothing', async () => {
     const paths = chatGptPaths(await tempHome());
     await fs.mkdir(path.dirname(paths.marketplace), { recursive: true });
