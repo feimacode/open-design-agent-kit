@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { MAX_FALSE_ALARM, calibrate, firedOn, resultMarkdown } from '../../evals/taste-calibration/rates.mjs';
+import { MAX_FALSE_ALARM, TASTE_RULES, calibrate, firedOn, resultMarkdown } from '../../evals/taste-calibration/rates.mjs';
 
 test('template-look needs two different template tells; intent is not a tell', () => {
   assert.deepEqual(firedOn(['slop-glow', 'slop-glow', 'contrast']), ['slop-glow']);
@@ -39,6 +39,6 @@ test('the site lists are well formed and the checked-in calibration has every ru
   }
   assert.equal(new Set(hand.sites.map((s) => s.site)).size, hand.sites.length);
   const cal = JSON.parse(readFileSync(new URL('../../packages/core/src/export/taste-calibration.json', import.meta.url), 'utf8'));
-  assert.deepEqual(Object.keys(cal.rules).sort(), ['card-row', 'intent', 'slop-glow', 'template-look', 'uniform-surface']);
+  assert.deepEqual(Object.keys(cal.rules).sort(), [...TASTE_RULES, 'template-look'].sort());
   assert.equal(cal.maxFalseAlarm, MAX_FALSE_ALARM);
 });

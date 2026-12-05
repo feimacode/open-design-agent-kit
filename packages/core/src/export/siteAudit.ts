@@ -29,7 +29,8 @@ import {
   type PageSignals,
 } from './livePage';
 import { collectHorizontalScroll, collectTapTargets } from '../poster/pageScripts';
-import { runPreflight, type Finding } from '../poster/preflight';
+import { collectInputBoundaries, collectZoomDisabled, structuralFindings, TEXT_SPACING_CSS } from './structuralChecks';
+import { MORE_TELLS, RHYTHM_CHECKS, runPreflight, withRule, type Finding } from '../poster/preflight';
 import { LARGE_TEXT_ROOT_PX, SCREEN_ECONOMY_SCRIPT } from './screenChecks';
 import { TASTE_CALIBRATION, applyTasteCalibration, calibrationLine } from './tasteCalibration';
 
@@ -48,6 +49,8 @@ const MAX_SHOT_HEIGHT = 8000;
 
 /** Preflight checks that read only the DOM and computed styles. type-scale and emoji need the kit's tokens or rules, so they stay off. */
 export const LIVE_PREFLIGHT_CHECKS: ReadonlySet<string> = new Set(['contrast', 'overflow', 'overlap', 'slop-glow', 'card-row', 'uniform-surface', 'intent']);
+/** Rhythm checks and the newer tells, measured once per page at desktop width; notes until calibrated (openspec add-rhythm-and-slop-checks). */
+export const LIVE_PAGE_CHECKS: ReadonlySet<string> = new Set([...RHYTHM_CHECKS, ...MORE_TELLS]);
 
 /** Every check the audit can report, for the report's "what was checked" list. */
 export const AUDIT_CHECKS: ReadonlyArray<{ check: string; label: string }> = [
@@ -58,6 +61,10 @@ export const AUDIT_CHECKS: ReadonlyArray<{ check: string; label: string }> = [
   { check: 'contrast', label: 'Text contrast (WCAG AA)' },
   { check: 'tap-target', label: 'Tap targets big enough for a finger' },
   { check: 'large-text-overflow', label: 'Layout holds with larger text' },
+  { check: 'a11y', label: 'Built for screen readers and keyboards: page language, title, headings, landmarks, form labels, button and link names, ARIA (axe-core, WCAG 2.2 A and AA)' },
+  { check: 'zoom-disabled', label: 'Zooming allowed on phones' },
+  { check: 'text-spacing', label: 'Layout holds with wider text spacing (WCAG 1.4.12)' },
+  { check: 'non-text-contrast', label: 'Form fields and focus outlines visible (WCAG 1.4.11)' },
   { check: 'overflow', label: 'Text that runs out of its box' },
   { check: 'overlap', label: 'Text covered by other elements' },
   { check: 'broken-asset', label: 'Images, styles and scripts that fail to load' },
@@ -68,6 +75,11 @@ export const AUDIT_CHECKS: ReadonlyArray<{ check: string; label: string }> = [
   { check: 'uniform-surface', label: 'Every card the same' },
   { check: 'intent', label: 'Destructive and primary actions look like what they do' },
   { check: 'template-look', label: 'Template look: two or more of the three above on one page' },
+  { check: 'line-length', label: 'Lines of text short enough to read' },
+  { check: 'leading', label: 'Comfortable line spacing' },
+  { check: 'spacing-scale', label: 'Spacing on the site\'s own scale (when it declares one)' },
+  { check: 'accent-count', label: 'The accent colour used sparingly' },
+  { check: 'gradient-text', label: 'More template tells: gradient headings, cards in cards, icon tiles, eyebrow chips, kickers, grey on colour, hard shadows, italic serif heroes, default fonts, cream backgrounds, em dashes, buzzwords, even spacing (notes until calibrated)' },
 ];
 
 /** What the audit never measures; printed in every report. */
@@ -142,6 +154,24 @@ const COPY: Record<string, CheckCopy> = {
     fix: 'Let boxes grow with their text: no fixed heights on text, no fixed widths on labels.',
     weight: 4,
   },
+  'zoom-disabled': {
+    title: 'Visitors can’t zoom in on phones',
+    cost: 'The page stops pinch-to-zoom, so anyone who needs bigger text can’t read it (WCAG 1.4.4).',
+    fix: 'Remove user-scalable=no and maximum-scale from the viewport tag.',
+    weight: 6,
+  },
+  'text-spacing': {
+    title: 'Text breaks out of its box with wider spacing',
+    cost: 'Readers with dyslexia or low vision often widen line and letter spacing; fixed-height boxes then cut text off (WCAG 1.4.12).',
+    fix: 'Let boxes grow with their text: min-height instead of height.',
+    weight: 3,
+  },
+  'non-text-contrast': {
+    title: 'Form fields and focus outlines that are hard to see',
+    cost: 'Faint field borders and focus rings make forms hard to find and keyboard focus easy to lose (WCAG 1.4.11).',
+    fix: 'Give field borders and focus rings at least 3:1 contrast against the background.',
+    weight: 3,
+  },
   'missing-alt': {
     title: 'Images without a description',
     cost: 'Screen readers skip or read out file names, and search engines can’t tell what the images show.',
@@ -184,6 +214,23 @@ const COPY: Record<string, CheckCopy> = {
     fix: 'Give the most important block a different weight from the rest.',
     weight: 1,
   },
+  'line-length': { title: 'Lines of text too long to read easily', cost: 'Very long lines make readers lose their place when they jump back to the next line.', fix: 'Keep paragraphs to about 45–75 characters a line, for example with a narrower column.', weight: 1 },
+  leading: { title: 'Lines of text too tight or too loose', cost: 'Cramped or drifting lines are tiring to read.', fix: 'Set body text at a line height of about 1.4–1.7 and large headings near 1.1.', weight: 1 },
+  'spacing-scale': { title: 'Spacing doesn’t follow the site’s own scale', cost: 'Odd one-off gaps make the page feel slightly off, even when nobody can say why.', fix: 'Use the site’s spacing steps for padding and gaps.', weight: 1 },
+  'accent-count': { title: 'Too many things in the accent colour', cost: 'When everything is highlighted, nothing is, and the main action gets lost.', fix: 'Keep the accent for the one or two things visitors should do next.', weight: 1 },
+  'gradient-text': { title: 'Headings in gradient text', cost: 'A common template flourish that also makes headings harder to read.', fix: 'Use a solid colour.', weight: 1 },
+  'nested-cards': { title: 'Boxes inside boxes', cost: 'Cards inside cards add borders and shadows without adding meaning.', fix: 'Drop the inner box and separate with space.', weight: 1 },
+  'icon-tile-stack': { title: 'Icons in coloured tiles over every heading', cost: 'A stock feature-grid look that says little about the business.', fix: 'Show a real example, photo or number instead.', weight: 1 },
+  'hero-eyebrow-chip': { title: 'A pill label above the main heading', cost: 'The “New” chip of countless templates.', fix: 'Cut it or fold it into the heading.', weight: 1 },
+  'kicker-above-heading': { title: 'Small capitals above every heading', cost: 'A template habit that makes every section look the same.', fix: 'Keep it for one section at most.', weight: 1 },
+  'gray-on-color': { title: 'Grey text on coloured backgrounds', cost: 'Grey on colour looks washed out and is often hard to read.', fix: 'Use white, near-black or a shade of the background colour.', weight: 1 },
+  'hard-offset-shadow': { title: 'Hard, unblurred shadows everywhere', cost: 'A stock template style when used on every element.', fix: 'Keep it for one signature element.', weight: 1 },
+  'italic-serif-display': { title: 'An italic serif main heading', cost: 'A look many AI-made pages share.', fix: 'Use the brand’s heading font upright.', weight: 1 },
+  'overused-font': { title: 'A default font', cost: 'Inter, Roboto or Arial make the site look like many others.', fix: 'Choose a typeface that suits the brand.', weight: 1 },
+  'cream-palette': { title: 'The stock cream background', cost: 'A warm off-white many AI-made pages share.', fix: 'Choose a background for this brand.', weight: 1 },
+  'em-dash-overuse': { title: 'Many em dashes in the copy', cost: 'Heavy em-dash use reads as machine-written.', fix: 'Use full stops and commas for most of them.', weight: 1 },
+  'marketing-buzzword': { title: 'Stock marketing words', cost: 'Words like “seamless” and “unlock” say nothing specific.', fix: 'Say what the business actually does.', weight: 1 },
+  'monotonous-spacing': { title: 'Every section spaced the same', cost: 'Equal padding everywhere makes the page read as one long, even beat.', fix: 'Give key sections more room and related ones less.', weight: 1 },
   // Only with two or more different tells on one page (openspec calibrate-site-audit-taste-checks).
   'template-look': {
     title: 'Looks like a stock template',
@@ -214,6 +261,8 @@ export interface AuditFinding {
   aboveFold: boolean;
   /** Document coordinates of the element in its viewport's screenshot. */
   rect?: AuditRect;
+  /** The quality rule it enforces (openspec add-quality-rule-catalogue). */
+  rule?: { title: string; source: string; enforcement: string };
 }
 
 export interface AuditGroup {
@@ -455,6 +504,59 @@ export function cropMarked(png: Buffer, rect: AuditRect, scale = 1, pad = 24, ma
 }
 
 /** Groups findings by check, page and region, and ranks the groups by what they cost a visitor. */
+/** Plain titles for the structural (axe-core) rules people hit most; the rest share one. */
+const A11Y_TITLES: Readonly<Record<string, string>> = {
+  'a11y-html-has-lang': 'The page doesn’t say what language it’s in',
+  'a11y-document-title': 'The page has no title',
+  'a11y-label': 'Form fields without labels',
+  'a11y-button-name': 'Buttons a screen reader can’t name',
+  'a11y-link-name': 'Links a screen reader can’t name',
+  'a11y-heading-order': 'Headings that skip levels',
+  'a11y-page-has-heading-one': 'No main heading',
+  'a11y-landmark-one-main': 'No main content area marked',
+};
+
+function copyFor(check: string): CheckCopy {
+  const own = COPY[check];
+  if (own) return own;
+  if (check.startsWith('a11y-')) {
+    return {
+      title: A11Y_TITLES[check] ?? 'Hard to use with a screen reader or keyboard',
+      cost: 'People who use screen readers or keyboards can’t find or use this part of the page, and it fails WCAG.',
+      fix: 'Fix the markup named in the detail (labels, names, headings, language); the detail names the WCAG rule.',
+      weight: 5,
+    };
+  }
+  return { title: check, cost: '', fix: '', weight: 1 };
+}
+
+/** How the page is built, on the desktop load: axe-core, zoom, field outlines and WCAG 1.4.12 text spacing. */
+export async function structuralPasses(page: Page, desktop: Finding[]): Promise<{ findings: Finding[]; note?: string }> {
+  const findings: Finding[] = [];
+  let note: string | undefined;
+  try {
+    // The audit reads alt text itself (missing-alt, on the phone load).
+    findings.push(...(await structuralFindings(page, 'page', ['image-alt'])));
+  } catch (err) {
+    note = `the screen reader and keyboard checks didn't run (${err instanceof Error ? err.message.split('\n')[0] : String(err)})`;
+  }
+  findings.push(...((await page.evaluate(collectZoomDisabled)) as Finding[]));
+  findings.push(...((await page.evaluate(collectInputBoundaries)) as Finding[]));
+  const key = (f: Finding) => f.selector ?? f.message;
+  const isLayout = (f: Finding) => (f.check === 'overflow' || f.check === 'overlap') && !/ (extends outside|runs past the edge of) the card/.test(f.message);
+  const before = new Set(desktop.filter(isLayout).map(key));
+  const style = await page.addStyleTag({ content: TEXT_SPACING_CSS });
+  try {
+    await settle(page);
+    const wider = (await runPreflight(page, { cardSelector: CARD_SELECTOR })).filter((f) => isLayout(f) && !before.has(key(f)));
+    findings.push(...wider.slice(0, 5).map((f) => ({ ...f, check: 'text-spacing', severity: 'error' as const, message: `With wider text spacing (WCAG 1.4.12): ${f.message}` })));
+  } finally {
+    await style.evaluate((el) => (el as unknown as { remove(): void }).remove());
+    await settle(page);
+  }
+  return { findings, note };
+}
+
 export function groupFindings(findings: AuditFinding[]): AuditGroup[] {
   const groups = new Map<string, AuditFinding[]>();
   for (const f of findings) {
@@ -466,7 +568,7 @@ export function groupFindings(findings: AuditFinding[]): AuditGroup[] {
   const ranked: AuditGroup[] = [];
   for (const list of groups.values()) {
     const first = list.find((f) => f.rect) ?? list[0];
-    const copy = COPY[first.check] ?? { title: first.check, cost: '', fix: '', weight: 1 };
+    const copy = copyFor(first.check);
     const severity = list.some((f) => f.severity === 'error') ? 'error' : list.some((f) => f.severity === 'warning') ? 'warning' : 'info';
     const aboveFold = list.some((f) => f.aboveFold);
     const phoneOnly = list.every((f) => f.viewport !== 'desktop');
@@ -504,7 +606,8 @@ export const MISSING_VIEWPORT_MESSAGE = 'The page has no <meta name="viewport" c
 
 /** The desktop pass on a loaded page: the preflight checks that need no kit markup. */
 export async function desktopPasses(page: Page): Promise<Finding[]> {
-  return liveOnly(await runPreflight(page, { cardSelector: CARD_SELECTOR }));
+  const all = await runPreflight(page, { cardSelector: CARD_SELECTOR });
+  return [...liveOnly(all), ...all.filter((f) => LIVE_PAGE_CHECKS.has(f.check))];
 }
 
 /**
@@ -588,7 +691,7 @@ export async function auditSite(input: AuditSiteInput): Promise<AuditSiteResult>
         const located = (await page.evaluate(locateDescribed, raw.map((f) => f.selector ?? ''))) as ReturnType<typeof locateDescribed>;
         raw.forEach((f, k) => {
           const loc = located[k] ?? { region: 'page', aboveFold: false };
-          findings.push({ check: f.check, severity: f.severity, message: f.message, selector: f.selector, page: pageUrl, viewport, region: f.selector ? loc.region : 'page', aboveFold: loc.aboveFold, rect: loc.rect });
+          findings.push({ check: f.check, severity: f.severity, message: f.message, selector: f.selector, page: pageUrl, viewport, region: f.selector ? loc.region : 'page', aboveFold: loc.aboveFold, rect: loc.rect, ...(withRule(f).rule ? { rule: withRule(f).rule } : {}) });
         });
       };
 
@@ -616,7 +719,11 @@ export async function auditSite(input: AuditSiteInput): Promise<AuditSiteResult>
       const desktopFull = `${prefix}desktop-full.png`;
       await fullShot(page, path.join(auditDir, desktopFull));
       shots.set(`${pageUrl}|desktop`, desktopFull);
-      await add(await desktopPasses(page), 'desktop');
+      const desktop = await desktopPasses(page);
+      await add(desktop, 'desktop');
+      const structural = await structuralPasses(page, desktop);
+      if (structural.note) notes.push(`${pageUrl}: ${structural.note}.`);
+      await add(structural.findings, 'desktop');
 
       // Phone: a fresh load, measured for weight.
       // Not isMobile: mobile emulation zooms out to fit overflowing content, which hides sideways scroll. The viewport meta is checked from the DOM.

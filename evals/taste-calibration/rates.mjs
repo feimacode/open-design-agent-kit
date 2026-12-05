@@ -1,7 +1,11 @@
 // Pure scoring for the taste calibration (openspec calibrate-site-audit-taste-checks):
 // per-rule false-alarm rate on hand-made sites and hit rate on AI-default pages.
 
-export const TASTE_RULES = ['slop-glow', 'card-row', 'uniform-surface', 'intent'];
+export const TASTE_RULES = [
+  'slop-glow', 'card-row', 'uniform-surface', 'intent',
+  // add-rhythm-and-slop-checks: kept in step with packages/core/src/export/tasteCalibration.ts
+  'line-length', 'leading', 'spacing-scale', 'accent-count', 'gradient-text', 'nested-cards', 'icon-tile-stack', 'hero-eyebrow-chip', 'kicker-above-heading', 'gray-on-color', 'hard-offset-shadow', 'italic-serif-display', 'overused-font', 'cream-palette', 'em-dash-overuse', 'marketing-buzzword', 'monotonous-spacing',
+];
 export const TEMPLATE_TELLS = ['slop-glow', 'card-row', 'uniform-surface'];
 export const MAX_FALSE_ALARM = 0.05;
 

@@ -23,6 +23,22 @@ describe('design critique record', () => {
     });
   });
 
+  it('keeps a known heuristic on a finding, normalized, and drops an unknown one', () => {
+    const result = validateCritique(
+      { verdict: 'polish', findings: [{ area: 'task', fix: 'Add a back link', heuristic: 'User Control and Freedom' }, { area: 'fit', fix: 'Use the brand font', heuristic: 'vibes' }, { area: 'purpose-hierarchy', fix: 'One filled button', heuristic: 'Hick’s law' }] },
+      { now: AT },
+    );
+    assert.ok(result.ok);
+    assert.deepStrictEqual(result.record.findings.map((f) => f.heuristic), ['user control and freedom', undefined, "hick's law"]);
+    assert.ok(!('heuristic' in result.record.findings[1]));
+  });
+
+  it('keeps a rule id the quality catalogue knows and drops others', () => {
+    const result = validateCritique({ verdict: 'polish', findings: [{ area: 'colour-contrast', fix: 'Darken the text', rule: 'contrast' }, { area: 'copy', fix: 'Say what it does', rule: 'made-up' }] }, { now: AT });
+    assert.ok(result.ok);
+    assert.deepStrictEqual(result.record.findings.map((f) => f.rule), ['contrast', undefined]);
+  });
+
   it('rejects unknown verdicts and areas, missing fixes and more than five findings', () => {
     const finding = { area: 'typography', fix: 'Use the display size' };
     const cases: Array<[unknown, RegExp]> = [

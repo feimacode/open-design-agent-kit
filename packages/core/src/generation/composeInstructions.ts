@@ -1,5 +1,6 @@
 // New, minimal instruction composer for this project — NOT a port of
 // open-design's composeSystemPrompt(). See ../vendored/SOURCE.md for why.
+import { checkedRulesForCraft } from '../content/qualityRules';
 import type { CraftSection, SkillMode } from '../content/contentIndex';
 import type { PlannedDirection } from './explorationPlan';
 import { composeCanvasSection, composeFluidCanvasSection, type CanvasFormat } from '../poster/formats';
@@ -212,18 +213,25 @@ export function checkedInThisKitNote(craftIds: readonly string[]): string | unde
   const lines: string[] = [];
   if (craftIds.includes('anti-ai-slop')) {
     lines.push(
-      '- **anti-ai-slop.** The daemon `lint-artifact` linter that section mentions does not run in this kit; nothing blocks on these rules. `check_feima_design_artifact` reports, as warnings: default Tailwind indigo as the accent and purple-blue "trust" gradients or glows (`slop-glow`), emoji in text (`emoji`), h1/h2 off the `--text-*` scale or not in `--font-display`/`--font-body` (`type-scale`), a row of three or four identical icon-heading-text cards (`card-row`), every card with one radius and one shadow (`uniform-surface`), and destructive buttons (delete, remove, discard, erase, revoke, reset, cancel subscription, close account, or `data-intent="destructive"`) not coloured as danger, or a primary action styled like the secondary ones (`intent`). The other rules (left-border cards, invented metrics, filler copy, the section sequence) are not checked: follow them yourself. Fix taste warnings unless the brief or design system asks for that look; `data-od-allow="<code> …"` on an element marks a deliberate exception, never a way to pass.',
+      '- **anti-ai-slop.** The daemon `lint-artifact` linter that section mentions does not run in this kit; nothing blocks on these rules. `check_feima_design_artifact` reports, as warnings: default Tailwind indigo as the accent and purple-blue "trust" gradients or glows (`slop-glow`), emoji in text (`emoji`), h1/h2 off the `--text-*` scale or not in `--font-display`/`--font-body` (`type-scale`), a row of three or four identical icon-heading-text cards (`card-row`), every card with one radius and one shadow (`uniform-surface`), and destructive buttons (delete, remove, discard, erase, revoke, reset, cancel subscription, close account, or `data-intent="destructive"`) not coloured as danger, or a primary action styled like the secondary ones (`intent`); and, once per page, gradient headings (`gradient-text`), cards in cards (`nested-cards`), icons in tinted tiles over headings (`icon-tile-stack`), a pill above the hero heading (`hero-eyebrow-chip`), kickers above three or more headings (`kicker-above-heading`), grey text on colour (`gray-on-color`), hard offset shadows (`hard-offset-shadow`), an italic serif hero (`italic-serif-display`), Inter, Roboto, Arial or the system stack not set by a font token (`overused-font`), a cream background not set by a token (`cream-palette`), more than one em dash per 100 words (`em-dash-overuse`), stock words such as seamless or unlock (`marketing-buzzword`) and five sections with one padding (`monotonous-spacing`). The other rules (left-border cards, invented metrics, filler copy, the section sequence) are not checked: follow them yourself. Fix taste warnings unless the brief or design system asks for that look; `data-od-allow="<code> …"` on an element marks a deliberate exception, never a way to pass.',
     );
   }
   if (craftIds.includes('accessibility-baseline')) {
     lines.push(
-      '- **accessibility-baseline.** On pages, `check_feima_design_artifact` also forces hover and keyboard focus on up to 60 interactive elements (`state-contrast` for text below 4.5:1 in those states, `focus-visible` as an error when focus shows no visible change), measures tap targets on the phone viewport (`tap-target`, WCAG 2.2 target size: under 24×24 px with no room around them), renders at 320 px wide (`reflow`, an error when the page scrolls sideways or clips text) and with reduced motion (`reduced-motion`, animations still running). Default-state `contrast` is checked too. Screen-reader naming, ARIA and keyboard traps are not checked.',
+      '- **accessibility-baseline.** On pages, `check_feima_design_artifact` also forces hover and keyboard focus on up to 60 interactive elements (`state-contrast` for text below 4.5:1 in those states, `focus-visible` as an error when focus shows no visible change), measures tap targets on the phone viewport (`tap-target`, WCAG 2.2 target size: under 24×24 px with no room around them), renders at 320 px wide (`reflow`, an error when the page scrolls sideways or clips text) and with reduced motion (`reduced-motion`, animations still running). Default-state `contrast` is checked too. How the page is built is checked with axe-core (WCAG 2.2 A and AA): page language and title, heading order, a `<main>` landmark, form labels, names for buttons and links, ARIA (`a11y-<rule>`, errors for serious problems), and images without alt text (`missing-alt`). Also `zoom-disabled` (a viewport tag that blocks zoom), `text-spacing` (text that clips with WCAG 1.4.12 spacing; don\'t fix heights on text boxes) and `non-text-contrast` (field borders and focus rings below 3:1). Keyboard order and traps are not checked: follow the rules yourself.',
     );
   }
   if (craftIds.includes('product-ui') || craftIds.includes('state-coverage')) {
     lines.push(
       '- **product-ui and state-coverage.** On app screens, `check_feima_design_artifact` renders each `data-od-state` frame on its own (findings name the state), reports a table, list, fetched panel or form designed only populated (`state-missing`), a toggle, tab or sort control that changes nothing when clicked (`dead-control`), and, with long names and large numbers swapped in, text pushed out of its box (`stress-overflow`) or cut with no way to read it (`stress-truncation`). `data-od-stress="off"` on an element skips it in the stress pass. On a collection, it also reports links to missing screens (`flow-broken-link`), screens with no way forward (`flow-dead-end`, unless `data-od-end`), planned links not built (`flow-unfilled`), a navigation that differs from the shared one (`flow-nav-drift`) and screens nothing links to (`flow-unlinked`).',
     );
+  }
+  // Every other craft doc with checked rules in the catalogue (openspec add-quality-rule-catalogue): one line naming the codes.
+  const handWritten = new Set(['anti-ai-slop', 'accessibility-baseline', 'product-ui', 'state-coverage']);
+  for (const id of craftIds) {
+    if (handWritten.has(id)) continue;
+    const rules = checkedRulesForCraft(id);
+    if (rules.length > 0) lines.push(`- **${id}.** Checked after the build: ${rules.map((r) => `${r.title.toLowerCase()} (\`${r.id}\`)`).join(', ')}.`);
   }
   return lines.length > 0 ? `### Checked in this kit\n\n${lines.join('\n')}` : undefined;
 }

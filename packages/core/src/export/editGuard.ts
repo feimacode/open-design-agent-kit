@@ -524,6 +524,16 @@ export interface EffectEvidence {
   findingsAfter: number;
   signalsBefore: number;
   signalsAfter: number;
+  /** Rhythm findings by code (spacing-scale, leading, accent-count) before and after (openspec add-rhythm-and-slop-checks). */
+  rhythmBefore?: Record<string, number>;
+  rhythmAfter?: Record<string, number>;
+}
+
+/** The rhythm findings a steering verb reads, counted by code. */
+export function rhythmCounts(findings: ReadonlyArray<{ check: string }>): Record<string, number> {
+  const counts: Record<string, number> = { 'spacing-scale': 0, leading: 0, 'accent-count': 0 };
+  for (const f of findings) if (f.check in counts) counts[f.check]++;
+  return counts;
 }
 
 /** Which signals moved in the verb's direction; empty means no measurable effect. */
@@ -532,6 +542,11 @@ export function verbEffect(verb: SteeringVerb, e: EffectEvidence): string[] {
   const moved: string[] = [];
   const add = (cond: boolean, what: string): void => {
     if (cond) moved.push(what);
+  };
+  const fewer = (code: string, what: string): void => {
+    const before = e.rhythmBefore?.[code] ?? 0;
+    const after = e.rhythmAfter?.[code] ?? 0;
+    add(!!e.rhythmBefore && !!e.rhythmAfter && after < before, `${what} ${before}→${after}`);
   };
   switch (verb) {
     case 'bolder':
@@ -544,6 +559,7 @@ export function verbEffect(verb: SteeringVerb, e: EffectEvidence): string[] {
       add(down(b.maxFont, a.maxFont), `largest text ${Math.round(b.maxFont)}→${Math.round(a.maxFont)} px`);
       add(a.decorative < b.decorative, `decorative elements ${b.decorative}→${a.decorative}`);
       add(a.accentArea < b.accentArea - 0.01, 'less of it in the brand colour');
+      fewer('accent-count', 'screens crowded with the accent');
       break;
     case 'denser':
       add(down(b.spacing, a.spacing), `mean spacing ${b.spacing.toFixed(1)}→${a.spacing.toFixed(1)} px`);
@@ -562,6 +578,8 @@ export function verbEffect(verb: SteeringVerb, e: EffectEvidence): string[] {
       add(a.distinctFonts < b.distinctFonts, `text sizes ${b.distinctFonts}→${a.distinctFonts}`);
       add(a.distinctRadii < b.distinctRadii, `corner radii ${b.distinctRadii}→${a.distinctRadii}`);
       add(e.signalsAfter > e.signalsBefore, 'states added (hover, focus, pressed)');
+      fewer('spacing-scale', 'off-scale spacing findings');
+      fewer('leading', 'line-height findings');
       break;
     case 'calmer': {
       const bm = b.motion;

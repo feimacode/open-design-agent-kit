@@ -52,16 +52,16 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 <!-- rubric:start -->
 **Rubric.** Judge the screenshots first and the entry file only to confirm copy and states. Every finding names one of these areas:
 
-| `area` | Looks for |
-|---|---|
-| `purpose-hierarchy` | Can you tell in five seconds what this is and what to do? One clear first read. |
-| `typography` | The display scale actually used, comfortable line length, not too many sizes or weights. |
-| `colour-contrast` | The accent used for meaning, not decoration; contrast findings from the check. |
-| `layout-rhythm` | Spacing on the design system's steps, alignment, crowded or dead areas. |
-| `copy` | Filler, invented numbers, vague buttons ("Submit", "Learn more"). |
-| `states` | Empty, loading and error states present where the design shows data. When a screenshot is labelled `states: …` (the states board), judge every frame on it: each says why it is in that state and offers a next action, and none is a blank panel or a near-copy of the default. |
-| `task` | When `critiqueInput.tasks` lists tasks: each can be finished on these screens (see the walkthrough below). |
-| `fit` | Matches the design system's `DESIGN.md` and the brief, not a generic look. |
+| `area` | Looks for | Heuristics to look for |
+|---|---|---|
+| `purpose-hierarchy` | Can you tell in five seconds what this is and what to do? One clear first read. | Aesthetic and minimalist design (nothing competes with the point); Hick's law (how many choices compete for the first action); Von Restorff (one element stands out, and it's the right one); recognition rather than recall (visible labels, not icon-only navigation) |
+| `typography` | The display scale actually used, comfortable line length, not too many sizes or weights. | |
+| `colour-contrast` | The accent used for meaning, not decoration; contrast findings from the check. | |
+| `layout-rhythm` | Spacing on the design system's steps, alignment, crowded or dead areas. | Proximity and common region (labels sit with their fields; groups look like groups) |
+| `copy` | Filler, invented numbers, vague buttons ("Submit", "Learn more"). | Match between the system and the real world (the reader's words, not internal terms) |
+| `states` | Empty, loading and error states present where the design shows data. When a screenshot is labelled `states: …` (the states board), judge every frame on it: each says why it is in that state and offers a next action, and none is a blank panel or a near-copy of the default. | Visibility of system status (current page, selection, progress); help users recognise and recover from errors (what went wrong and what to do next) |
+| `task` | When `critiqueInput.tasks` lists tasks: each can be finished on these screens (see the walkthrough below). | User control and freedom (a way back or cancel on every step); error prevention (confirmation or undo for destructive actions); Fitts's law (the main action big enough and within thumb reach on a phone) |
+| `fit` | Matches the design system's `DESIGN.md` and the brief, not a generic look. | Consistency and standards (one style per kind of action; platform conventions on app screens) |
 
 **Walk each task.** For every task in `critiqueInput.tasks`, go through its `path` screen by screen on the screenshots (for a single screen, find the action that completes it). On each screen ask: is the control for the next step (its `triggers` label) visible on the first screen, is it the most prominent action there rather than a secondary link under a bigger button, does its label say where it leads, and is there a way back? Report what fails under `task`, naming the task and the screen in `where`. A task marked `unreachable`, or one you can't walk on the screenshots, makes the verdict at least `polish`.
 
@@ -78,12 +78,12 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 - `polish`: one round of the listed fixes makes it right.
 - `rework`: the direction is wrong (wrong audience, wrong kind of design, unreadable), and fixes won't save it.
 
-**Findings:** at most five, most important first, each with `area`, `where` (the section, element, slide or viewport), `problem` (what is wrong, in one sentence) and `fix` (the change to make, specific enough to do without asking). Fewer is better than padding: a `ship` verdict usually has none.
+**Findings:** at most five, most important first, each with `area`, `where` (the section, element, slide or viewport), `problem` (what is wrong, in one sentence) and `fix` (the change to make, specific enough to do without asking). Fewer is better than padding: a `ship` verdict usually has none. When a finding breaks one of the heuristics in the table, add `heuristic` with its name as written there (for example `"user control and freedom"`); leave it out otherwise. When it is about a check finding, add `rule` with that finding's check code (for example `"contrast"`).
 
 **Output:** only this JSON, nothing before or after it:
 
 ```json
-{ "verdict": "polish", "findings": [{ "area": "copy", "where": "hero button", "problem": "\"Learn more\" doesn't say what happens.", "fix": "Say \"Start your free trial\"." }] }
+{ "verdict": "polish", "findings": [{ "area": "copy", "where": "hero button", "problem": "\"Learn more\" doesn't say what happens.", "fix": "Say \"Start your free trial\"." }, { "area": "task", "where": "checkout, confirm screen", "problem": "No way back to change the order.", "fix": "Add a \"Back to cart\" link beside the Pay button.", "heuristic": "user control and freedom" }] }
 ```
 <!-- rubric:end -->
 
@@ -101,6 +101,6 @@ Pass the critique as `critique` (`verdict` and `findings`, as returned) on your 
 
 ## 6. Tell the user
 
-Keep it short and in everyday words: "I had a second look: …", then the top one or two things you improved (or, for `rework`, what's wrong), and nothing about rubric areas, verdict codes, file paths or tools. In Claude Desktop Chat and Cowork, say at most two findings and nothing more technical than that. Elsewhere, list every finding only if the user asks.
+Keep it short and in everyday words: "I had a second look: …", then the top one or two things you improved (or, for `rework`, what's wrong), and nothing about rubric areas, heuristic names, verdict codes, file paths or tools. In Claude Desktop Chat and Cowork, say at most two findings and nothing more technical than that. Elsewhere, list every finding only if the user asks.
 
 If the user says they don't want a second look on their designs, respect it for the rest of the conversation and skip this skill in the check step.

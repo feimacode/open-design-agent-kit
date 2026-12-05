@@ -116,6 +116,42 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
   const DANGER_MIN_SATURATION = 0.35;
   const DANGER_TOKENS = ['--danger', '--color-danger', '--destructive', '--error'];
   const DESTRUCTIVE_WORDS = /\b(delete|remove|discard|erase|revoke|reset)\b|\bcancel (my |your )?subscription\b|\bclose (my |your )?account\b/i;
+  // Rhythm and more taste tells (openspec add-rhythm-and-slop-checks). Thresholds sit wider than the craft rules, so a finding is a clear miss.
+  const LINE_LENGTH_MAX = 90;
+  const LINE_LENGTH_MIN_CHARS = 120;
+  const LINE_LENGTH_MIN_VIEWPORT = 1000;
+  const LEADING_BODY_MIN = 1.3;
+  const LEADING_BODY_MAX = 1.9;
+  const LEADING_BODY_MAX_PX = 22;
+  const LEADING_MIN_CHARS = 60;
+  const LEADING_HEADING_MIN_PX = 32;
+  const LEADING_HEADING_MAX = 1.4;
+  const LEADING_MAX_FINDINGS = 3;
+  const SPACING_TOLERANCE_PX = 2;
+  const SPACING_MIN_PX = 4;
+  const ACCENT_MAX = 3;
+  const ICON_TILE_MIN_PX = 28;
+  const ICON_TILE_MAX_PX = 88;
+  const ICON_TILE_MIN_COUNT = 3;
+  const CHIP_MAX_HEIGHT_PX = 40;
+  const CHIP_MAX_CHARS = 48;
+  const KICKER_MAX_CHARS = 40;
+  const KICKER_MAX_PX = 16;
+  const KICKER_MIN_TRACKING_EM = 0.05;
+  const KICKER_MIN_COUNT = 3;
+  const HARD_SHADOW_MIN = 3;
+  const MONOTONOUS_MIN_SECTIONS = 5;
+  const GRAY_MAX_SATURATION = 0.08;
+  const COLOR_MIN_SATURATION = 0.4;
+  const CREAM_MIN_L = 0.93;
+  const CREAM_MIN_C = 0.008;
+  const CREAM_MAX_C = 0.05;
+  const CREAM_HUE_MIN = 60;
+  const CREAM_HUE_MAX = 100;
+  const EM_DASH_MIN_WORDS = 150;
+  const SERIF_NAMES = /serif|georgia|times|garamond|playfair|fraunces|cormorant|baskerville|lora|merriweather|didot|bodoni|caslon|newsreader|instrument serif/i;
+  const OVERUSED_FONTS = ['inter', 'roboto', 'arial', 'open sans', 'system-ui', '-apple-system', 'blinkmacsystemfont', 'segoe ui', 'helvetica neue', 'helvetica'];
+  const BUZZWORDS = ['seamless', 'unlock', 'supercharge', 'revolutioniz', 'revolutionis', 'effortless', 'game-chang', 'next-level', 'next level', 'cutting-edge', 'elevate your', 'empower', 'unleash', 'world-class', 'best-in-class', 'leverage', 'synergy', 'streamline', 'all-in-one', 'harness the power', 'fast-paced', 'reimagine', 'transform your'];
   const pageMode = cardEls.length === 0;
 
   const allowed = (el: any, code: string): boolean => {
@@ -615,6 +651,303 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
             }
           }
         }
+
+        // ---- Rhythm and more taste tells (openspec add-rhythm-and-slop-checks): warnings, page-only ----
+        const vw = window.innerWidth;
+        const vh = window.innerHeight || 1;
+        const docTop = (b: any): number => b.r.top + (window.scrollY || 0);
+        const lineHeightPx = (cs: any): number => (cs.lineHeight === 'normal' ? 1.2 * parseFloat(cs.fontSize) : parseFloat(cs.lineHeight)) || 0;
+        const firstFamily = (v: string): string => String(v || '').split(',')[0].replace(/["']/g, '').trim().toLowerCase();
+        const tokenFamily = (name: string): string => {
+          if (!tokenValue(name)) return '';
+          probe.style.fontFamily = '';
+          probe.style.fontFamily = 'var(' + name + ')';
+          return firstFamily(getComputedStyle(probe).fontFamily);
+        };
+        const headingTags = /^h[1-6]$/;
+        const textOf = (el: any): string => String(el.innerText || '').replace(/\s+/g, ' ').trim();
+        const once = (check: string, items: any[], message: (n: number, first: string) => string): void => {
+          const kept = items.filter((b: any) => !allowed(b.el, check));
+          if (kept.length === 0) return;
+          const first = describe(kept[0].el);
+          add({ check, severity: 'warning', message: message(kept.length, first), selector: first });
+        };
+
+        // line-length: running text averaging more than LINE_LENGTH_MAX characters per line, at desktop width.
+        if (vw >= LINE_LENGTH_MIN_VIEWPORT) {
+          const long = boxes.filter((b: any) => {
+            if (!/^(p|li|dd|blockquote)$/.test(b.tag)) return false;
+            const text = textOf(b.el);
+            const lh = lineHeightPx(b.cs);
+            if (text.length < LINE_LENGTH_MIN_CHARS || lh <= 0) return false;
+            const lines = Math.round(b.r.height / lh);
+            return lines >= 2 && text.length / lines > LINE_LENGTH_MAX;
+          });
+          once('line-length', long, (n, first) => n + ' paragraph' + (n === 1 ? '' : 's') + ' run' + (n === 1 ? 's' : '') + ' more than ' + LINE_LENGTH_MAX + ' characters per line (first: ' + first + '). Long lines are hard to follow back to the next line: keep body text to about 45–75 characters with max-width: 65ch or a narrower column.');
+        }
+
+        // leading: body text set too tight or too loose, and large headings set loose.
+        let leadingCount = 0;
+        for (const b of boxes) {
+          if (leadingCount >= LEADING_MAX_FINDINGS) break;
+          const size = parseFloat(b.cs.fontSize) || 0;
+          const lh = lineHeightPx(b.cs);
+          if (size <= 0 || lh <= 0 || !ownText(b.el) || allowed(b.el, 'leading')) continue;
+          const ratio = lh / size;
+          const body = /^(p|li|dd|blockquote)$/.test(b.tag) && size <= LEADING_BODY_MAX_PX && textOf(b.el).length >= LEADING_MIN_CHARS && b.r.height >= 1.5 * lh;
+          const bigHeading = headingTags.test(b.tag) && size > LEADING_HEADING_MIN_PX && b.r.height >= 1.5 * lh;
+          let why = '';
+          if (body && ratio < LEADING_BODY_MIN) why = 'body text with a line height of ' + Math.round(ratio * 100) / 100 + ', too tight to read (use 1.4–1.7)';
+          else if (body && ratio > LEADING_BODY_MAX) why = 'body text with a line height of ' + Math.round(ratio * 100) / 100 + ', so loose the lines drift apart (use 1.4–1.7)';
+          else if (bigHeading && ratio > LEADING_HEADING_MAX) why = 'a ' + Math.round(size) + 'px heading with a line height of ' + Math.round(ratio * 100) / 100 + ' (large headings read best at 1.0–1.25)';
+          if (!why) continue;
+          leadingCount++;
+          add({ check: 'leading', severity: 'warning', message: describe(b.el) + ' is ' + why + '.', selector: describe(b.el) });
+        }
+
+        // spacing-scale: padding and gaps off the page's --space-* steps.
+        const spaceSteps = declaredTokens()
+          .filter((n: string) => n.indexOf('--space-') === 0)
+          .map((n: string) => {
+            probe.style.paddingTop = '';
+            probe.style.paddingTop = 'var(' + n + ')';
+            return { name: n, px: parseFloat(getComputedStyle(probe).paddingTop) || 0 };
+          })
+          .filter((t: any) => t.px > 0);
+        if (spaceSteps.length >= 2 && !allowed(document.documentElement, 'spacing-scale')) {
+          const off = new Map<number, number>();
+          const consider = (v: string): void => {
+            const px = parseFloat(v);
+            if (!(px >= SPACING_MIN_PX)) return;
+            if (spaceSteps.some((t: any) => Math.abs(t.px - px) <= SPACING_TOLERANCE_PX)) return;
+            const key = Math.round(px);
+            off.set(key, (off.get(key) || 0) + 1);
+          };
+          for (const b of boxes) {
+            if (b.tag === 'html' || b.tag === 'body' || /^(input|select|textarea|option|svg|img|video|canvas|iframe)$/.test(b.tag) || allowed(b.el, 'spacing-scale')) continue;
+            consider(b.cs.paddingTop);
+            consider(b.cs.paddingRight);
+            consider(b.cs.paddingBottom);
+            consider(b.cs.paddingLeft);
+            if (/flex|grid/.test(b.cs.display)) {
+              if (b.cs.rowGap !== 'normal') consider(b.cs.rowGap);
+              if (b.cs.columnGap !== 'normal') consider(b.cs.columnGap);
+            }
+            if (!/^(p|h[1-6]|ul|ol|li|dl|dd|blockquote|figure|hr|pre)$/.test(b.tag)) {
+              consider(b.cs.marginTop);
+              consider(b.cs.marginBottom);
+            }
+          }
+          if (off.size > 0) {
+            const top = Array.from(off.entries()).sort((x: any, y: any) => y[1] - x[1] || x[0] - y[0]).slice(0, 3);
+            const list = top.map((e: any) => {
+              const nearest = spaceSteps.slice().sort((x: any, y: any) => Math.abs(x.px - e[0]) - Math.abs(y.px - e[0]))[0];
+              return e[0] + 'px (' + e[1] + '×, nearest ' + nearest.name + ' = ' + Math.round(nearest.px * 10) / 10 + 'px)';
+            });
+            add({ check: 'spacing-scale', severity: 'warning', message: 'Spacing off the design system\'s --space-* scale: ' + list.join(', ') + '. Use var(--space-*) for padding, gaps and margins so the rhythm stays even.', selector: '--space-*' });
+          }
+        }
+
+        // accent-count: more than ACCENT_MAX separate elements filled or outlined with --accent in one screen-high band.
+        const accentFill = tokenColor('--accent');
+        if (accentFill && accentFill.a > 0.5) {
+          const accented = boxes.filter((b: any) => {
+            if (b.tag === 'html' || b.tag === 'body' || b.r.width < 8 || b.r.height < 8) return false;
+            const bg = parseColor(b.cs.backgroundColor);
+            const border = parseFloat(b.cs.borderTopWidth) > 0 && b.cs.borderTopStyle !== 'none' ? parseColor(b.cs.borderTopColor) : null;
+            return (bg && bg.a > 0.9 && sameColor(bg, accentFill)) || (border && border.a > 0.9 && sameColor(border, accentFill));
+          });
+          const outer = accented.filter((b: any) => !accented.some((o: any) => o !== b && o.el.contains(b.el)));
+          const bands = new Map<number, any[]>();
+          for (const b of outer) {
+            const band = Math.floor(docTop(b) / vh);
+            bands.set(band, (bands.get(band) || []).concat([b]));
+          }
+          let reported = false;
+          bands.forEach((list: any[], band: number) => {
+            const kept = list.filter((b: any) => !allowed(b.el, 'accent-count'));
+            if (reported || kept.length <= ACCENT_MAX) return;
+            reported = true;
+            add({ check: 'accent-count', severity: 'warning', message: kept.length + ' elements are filled or outlined with --accent within one screen (screen ' + (band + 1) + ', first: ' + describe(kept[0].el) + '). The accent marks the one thing to do next; keep it to about three per screen and make the rest neutral.', selector: describe(kept[0].el) });
+          });
+        }
+
+        // gradient-text: heading text painted with a gradient.
+        once('gradient-text', boxes.filter((b: any) => (headingTags.test(b.tag) || b.el.getAttribute('role') === 'heading') && /text/.test(String(b.cs.backgroundClip || '') + ' ' + String(b.cs.webkitBackgroundClip || '')) && String(b.cs.backgroundImage || '').indexOf('gradient(') >= 0), (n, first) => first + (n > 1 ? ' and ' + (n - 1) + ' more heading(s) are' : ' is') + ' painted with gradient text, a stock "AI" flourish that also hurts contrast. Use a solid colour from the design system.');
+
+        // nested-cards: a card-like box inside another.
+        const cardLike = (b: any): boolean => {
+          if (/^(html|body|button|a|input|select|textarea|label|img|svg|video|canvas|iframe)$/.test(b.tag) || b.r.width < 100 || b.r.height < 60) return false;
+          const edged = (parseFloat(b.cs.borderTopWidth) > 0 && b.cs.borderTopStyle !== 'none') || (b.cs.boxShadow && b.cs.boxShadow !== 'none');
+          const bg = parseColor(b.cs.backgroundColor);
+          return !!edged && parseFloat(b.cs.borderTopLeftRadius) >= UNIFORM_SURFACE_MIN_RADIUS_PX && !!bg && bg.a > 0.05;
+        };
+        const cards = boxes.filter(cardLike);
+        if (!document.querySelector('[data-od-diagram]')) once('nested-cards', cards.filter((b: any) => cards.some((o: any) => o !== b && o.el.contains(b.el) && o.r.width > b.r.width + 16)), (n, first) => n + ' card' + (n === 1 ? ' sits' : 's sit') + ' inside another card (first: ' + first + '). Boxes in boxes add noise: drop the inner border and shadow and separate with space or a divider.');
+
+        // icon-tile-stack: an icon in a tinted rounded tile above a heading, three or more times in a section.
+        const tiles = boxes.filter((b: any) => {
+          if (b.r.width < ICON_TILE_MIN_PX || b.r.width > ICON_TILE_MAX_PX || Math.abs(b.r.width - b.r.height) > 4 || parseFloat(b.cs.borderTopLeftRadius) < 6) return false;
+          const bg = parseColor(b.cs.backgroundColor);
+          if (!bg || bg.a < 0.05) return false;
+          const t = textOf(b.el);
+          if (!(b.el.querySelector('svg,img') || (t.length > 0 && t.length <= 4 && emoji.test(t)))) return false;
+          let next = b.el.nextElementSibling;
+          if (!next && b.el.parentElement) next = b.el.parentElement.nextElementSibling;
+          return !!next && (headingTags.test(String(next.tagName).toLowerCase()) || !!(next.querySelector && next.firstElementChild && headingTags.test(String(next.firstElementChild.tagName).toLowerCase())));
+        });
+        const bySection = new Map<any, any[]>();
+        for (const t of tiles) {
+          const s = t.el.closest('section,main,article') || document.body;
+          bySection.set(s, (bySection.get(s) || []).concat([t]));
+        }
+        let tileReported = false;
+        bySection.forEach((list: any[]) => {
+          const kept = list.filter((b: any) => !allowed(b.el, 'icon-tile-stack'));
+          if (tileReported || kept.length < ICON_TILE_MIN_COUNT) return;
+          tileReported = true;
+          add({ check: 'icon-tile-stack', severity: 'warning', message: kept.length + ' icons sit in tinted rounded tiles above their headings in one section (first: ' + describe(kept[0].el) + '), a stock feature-grid pattern. Drop the tiles, or show one real example instead of icons.', selector: describe(kept[0].el) });
+        });
+
+        // The first-screen heading, for hero-eyebrow-chip, italic-serif-display and overused-font.
+        const hero = boxes.find((b: any) => b.tag === 'h1' && b.r.top < vh && textOf(b.el));
+        if (hero) {
+          // hero-eyebrow-chip: a pill label directly above the hero heading.
+          let above = hero.el.previousElementSibling;
+          if (!above && hero.el.parentElement) above = hero.el.parentElement.previousElementSibling;
+          if (above && !allowed(above, 'hero-eyebrow-chip')) {
+            const r = above.getBoundingClientRect();
+            const cs = getComputedStyle(above);
+            const bg = parseColor(cs.backgroundColor);
+            const edged = (bg && bg.a > 0.05) || (parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none');
+            const text = textOf(above);
+            if (edged && r.height > 0 && r.height <= CHIP_MAX_HEIGHT_PX && parseFloat(cs.borderTopLeftRadius) >= r.height / 2 - 1 && text.length > 0 && text.length <= CHIP_MAX_CHARS) {
+              add({ check: 'hero-eyebrow-chip', severity: 'warning', message: describe(above) + ' is a pill label above the hero heading, the "New ✨" chip on every template. Cut it, or say it in the heading or the line under it.', selector: describe(above) });
+            }
+          }
+          // italic-serif-display: the hero heading in an italic serif.
+          const fam = String(hero.cs.fontFamily || '');
+          if (hero.cs.fontStyle === 'italic' && SERIF_NAMES.test(fam) && !/sans/i.test(firstFamily(fam)) && !allowed(hero.el, 'italic-serif-display')) {
+            add({ check: 'italic-serif-display', severity: 'warning', message: describe(hero.el) + ' is set in an italic serif, the editorial look many AI pages reach for. Use the design system\'s display font upright unless the brand asks for it.', selector: describe(hero.el) });
+          }
+        }
+
+        // overused-font: the body or hero font is a default face, unless a token chose it (the design system's, or the page's own --font token).
+        const allTokens = declaredTokens();
+        // Read the raw value, so a token that isn't a font (a size, a weight) can't fall back to the inherited face.
+        const familyOfToken = (n: string): string => {
+          const raw = tokenValue(n);
+          if (/var\(/.test(raw)) return window.CSS && window.CSS.supports('font-family', raw) ? tokenFamily(n) : '';
+          return /^[\d.]/.test(raw) ? '' : firstFamily(raw);
+        };
+        const chosen = allTokens.filter((n: string) => /font|family|face|sans|serif/i.test(n)).map(familyOfToken).filter(Boolean);
+        const fontSources = [{ el: document.body, family: firstFamily(getComputedStyle(document.body).fontFamily), where: 'Body text' }].concat(hero ? [{ el: hero.el, family: firstFamily(hero.cs.fontFamily), where: 'The hero heading' }] : []);
+        for (const s of fontSources) {
+          if (OVERUSED_FONTS.indexOf(s.family) < 0 || chosen.indexOf(s.family) >= 0 || allowed(s.el, 'overused-font')) continue;
+          add({ check: 'overused-font', severity: 'warning', message: s.where + ' is set in ' + s.family + ', the default face of countless AI pages. Use the design system\'s fonts (--font-body, --font-display), or pick a face for this brand and declare it as a token.', selector: s.where === 'Body text' ? 'body' : describe(s.el) });
+          break;
+        }
+
+        // cream-palette: an off-white, warm cream page background, unless the design system chose it.
+        const pageBg = [document.body, document.documentElement].map((el: any) => parseColor(getComputedStyle(el).backgroundColor)).find((c: any) => c && c.a > 0.9);
+        if (pageBg && !allowed(document.documentElement, 'cream-palette')) {
+          const lin = (v: number): number => {
+            const s = v / 255;
+            return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+          };
+          const R = lin(pageBg.r);
+          const G = lin(pageBg.g);
+          const B = lin(pageBg.b);
+          const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+          const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+          const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+          const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+          const a = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+          const bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+          const C = Math.sqrt(a * a + bb * bb);
+          let H = (Math.atan2(bb, a) * 180) / Math.PI;
+          if (H < 0) H += 360;
+          const fromTokens = allTokens.filter((n: string) => /bg|background|surface|paper|canvas|base|page/i.test(n) && window.CSS && window.CSS.supports('color', tokenValue(n))).some((n: string) => sameColor(tokenColor(n), pageBg));
+          if (L >= CREAM_MIN_L && C >= CREAM_MIN_C && C <= CREAM_MAX_C && H >= CREAM_HUE_MIN && H <= CREAM_HUE_MAX && !fromTokens) {
+            add({ check: 'cream-palette', severity: 'warning', message: 'The page background is ' + hex(pageBg) + ', the warm cream of many AI "editorial" pages. Use the design system\'s --bg, or a background chosen for this brand.', selector: 'body' });
+          }
+        }
+
+        // gray-on-color: grey text on a saturated background.
+        const effectiveBg = (el: any): any => {
+          for (let a = el; a; a = a.parentElement) {
+            const c = parseColor(getComputedStyle(a).backgroundColor);
+            if (c && c.a > 0.5) return c;
+          }
+          return null;
+        };
+        once('gray-on-color', boxes.filter((b: any) => {
+          if (!ownText(b.el)) return false;
+          const fg = parseColor(b.cs.color);
+          const bg = effectiveBg(b.el);
+          if (!fg || !bg) return false;
+          const f = hsl(fg);
+          const g = hsl(bg);
+          return f.s < GRAY_MAX_SATURATION && f.l > 0.3 && f.l < 0.8 && g.s >= COLOR_MIN_SATURATION && g.l > 0.2 && g.l < 0.8;
+        }), (n, first) => first + (n > 1 ? ' and ' + (n - 1) + ' more' : '') + ': grey text on a coloured background looks washed out. Use a tint or shade of the background colour, or white or near-black text.');
+
+        // hard-offset-shadow: zero-blur shadows with an offset (the "neo-brutalist" template).
+        const hardShadow = (v: string): boolean =>
+          String(v || '').split(/,(?![^(]*\))/).some((part: string) => {
+            const nums = (part.replace(/(?:rgba?|oklch|oklab|lab|lch|hwb|color)\([^()]*\)/gi, '').match(/-?[\d.]+px/g) || []).map(parseFloat);
+            return part.indexOf('inset') < 0 && nums.length >= 3 && (nums[0] !== 0 || nums[1] !== 0) && nums[2] === 0;
+          });
+        const hard = boxes.filter((b: any) => b.cs.boxShadow && b.cs.boxShadow !== 'none' && hardShadow(b.cs.boxShadow) && !allowed(b.el, 'hard-offset-shadow'));
+        if (hard.length >= HARD_SHADOW_MIN) {
+          add({ check: 'hard-offset-shadow', severity: 'warning', message: hard.length + ' elements have a hard offset shadow with no blur (first: ' + describe(hard[0].el) + '), the stock "neo-brutalist" template. Use the design system\'s elevation, or keep it to one signature element.', selector: describe(hard[0].el) });
+        }
+
+        // kicker-above-heading: a small upper-case, letter-spaced line above a heading, in three or more sections.
+        const kickers = boxes.filter((b: any) => {
+          if (!headingTags.test(b.tag)) return false;
+          const prev = b.el.previousElementSibling;
+          if (!prev || !textOf(prev) || textOf(prev).length > KICKER_MAX_CHARS) return false;
+          const cs = getComputedStyle(prev);
+          const size = parseFloat(cs.fontSize) || 0;
+          const upper = cs.textTransform === 'uppercase' || (/[A-Z]/.test(textOf(prev)) && textOf(prev) === textOf(prev).toUpperCase());
+          return upper && (parseFloat(cs.letterSpacing) || 0) >= KICKER_MIN_TRACKING_EM * size && size <= KICKER_MAX_PX && size < 0.75 * (parseFloat(b.cs.fontSize) || 0);
+        });
+        const kickerKept = kickers.filter((b: any) => !allowed(b.el, 'kicker-above-heading'));
+        if (kickerKept.length >= KICKER_MIN_COUNT) {
+          add({ check: 'kicker-above-heading', severity: 'warning', message: kickerKept.length + ' headings have a small upper-case, letter-spaced label above them (first: ' + describe(kickerKept[0].el.previousElementSibling) + '). Once can set a tone; on every section it is a template habit. Let the headings speak for themselves.', selector: describe(kickerKept[0].el) });
+        }
+
+        // monotonous-spacing: five or more sections with the same vertical padding.
+        const sections = boxes.filter((b: any) => (b.tag === 'section' || (b.el.parentElement && /^(main|body)$/i.test(b.el.parentElement.tagName) && !/^(header|footer|nav|script)$/.test(b.tag))) && b.r.width >= 0.8 * vw && b.r.height >= 120);
+        const paddings = new Map<string, any[]>();
+        for (const b of sections) {
+          if (!(parseFloat(b.cs.paddingTop) > 0) || allowed(b.el, 'monotonous-spacing')) continue;
+          const key = b.cs.paddingTop + '/' + b.cs.paddingBottom;
+          paddings.set(key, (paddings.get(key) || []).concat([b]));
+        }
+        let monotonous: any = null;
+        paddings.forEach((list: any[], key: string) => {
+          if (list.length >= MONOTONOUS_MIN_SECTIONS && (!monotonous || list.length > monotonous.list.length)) monotonous = { key, list };
+        });
+        if (monotonous) {
+          add({ check: 'monotonous-spacing', severity: 'warning', message: monotonous.list.length + ' sections all have ' + monotonous.key.replace('/', ' top and ') + ' bottom padding, so the page reads as one even beat. Vary it: more room before a key section, less between related ones.', selector: describe(monotonous.list[0].el).split(' "')[0] });
+        }
+
+        // English-only copy tells.
+        const lang = String(document.documentElement.getAttribute('lang') || '').toLowerCase();
+        if (lang === '' || lang.indexOf('en') === 0) {
+          const copy = boxes.filter((b: any) => /^(p|li|dd|blockquote)$/.test(b.tag)).map((b: any) => textOf(b.el)).join(' ');
+          const words = copy.split(/\s+/).filter(Boolean).length;
+          const dashes = (copy.match(/—/g) || []).length;
+          if (words >= EM_DASH_MIN_WORDS && dashes >= 3 && dashes > words / 100 && !allowed(document.documentElement, 'em-dash-overuse')) {
+            add({ check: 'em-dash-overuse', severity: 'warning', message: 'The body copy has ' + dashes + ' em dashes in ' + words + ' words (more than one per 100), a tell of machine-written copy. Use full stops, commas or colons for most of them.', selector: 'body' });
+          }
+          const short = boxes.filter((b: any) => headingTags.test(b.tag) || b.tag === 'button' || (b.tag === 'a' && textOf(b.el).length <= 40)).map((b: any) => textOf(b.el).toLowerCase()).join(' | ');
+          const found = BUZZWORDS.filter((w: string) => short.indexOf(w) >= 0);
+          if (found.length >= 2 && !allowed(document.documentElement, 'marketing-buzzword')) {
+            add({ check: 'marketing-buzzword', severity: 'warning', message: 'Headings and buttons use stock marketing words: ' + found.map((w: string) => '"' + w + '"').join(', ') + '. Say what the product does, in the reader\'s words.', selector: 'body' });
+          }
+        }
       }
     } finally {
       probe.remove();
@@ -1036,6 +1369,36 @@ export function compareStateStyles(state: string, baseline: StateLook[] | null):
     const name = describe(el);
     if (state === 'focus-visible' && base && look === base.look && !outlined(cs) && !outlined(before) && !outlined(after)) {
       findings.push({ check: 'focus-visible', severity: 'error', message: name + ' shows no change when focused from the keyboard (no outline, ring, border or background change), so keyboard users lose their place. Keep the browser\'s outline or style :focus-visible with --focus-ring.', selector: name });
+    }
+    // non-text-contrast (WCAG 1.4.11): a focus outline must stand out 3:1 against what is around the element. The browser's own ring (outline-style: auto) is two-tone and always visible.
+    if (state === 'focus-visible' && base && look !== base.look && outlined(cs) && cs.outlineStyle !== 'auto') {
+      const ring = parseColor(cs.outlineColor);
+      let around: any = null;
+      for (let a = el.parentElement; a; a = a.parentElement) {
+        const acs = getComputedStyle(a);
+        if (acs.backgroundImage && acs.backgroundImage !== 'none') break;
+        const c = parseColor(acs.backgroundColor);
+        if (c && c.a >= 0.99) {
+          around = c;
+          break;
+        }
+        if (c && c.a > 0.01) break;
+        if (!a.parentElement) around = { r: 255, g: 255, b: 255, a: 1 };
+      }
+      let allowedRing = false;
+      for (let a = el; a && a.getAttribute; a = a.parentElement) {
+        const v = a.getAttribute('data-od-allow');
+        if (v && String(v).split(/\s+/).indexOf('non-text-contrast') >= 0) allowedRing = true;
+      }
+      if (ring && around && ring.a > 0.1 && !allowedRing) {
+        const mixed = { r: ring.r * ring.a + around.r * (1 - ring.a), g: ring.g * ring.a + around.g * (1 - ring.a), b: ring.b * ring.a + around.b * (1 - ring.a) };
+        const lr = luminance(mixed);
+        const la = luminance(around);
+        const ringRatio = (Math.max(lr, la) + 0.05) / (Math.min(lr, la) + 0.05);
+        if (ringRatio < 3) {
+          findings.push({ check: 'non-text-contrast', severity: 'warning', message: name + '\'s focus outline is only ' + Math.floor(ringRatio * 100) / 100 + ':1 against the background, so keyboard users can lose it (WCAG 1.4.11 needs 3:1). Use a darker or thicker ring, e.g. var(--focus-ring).', selector: name });
+        }
+      }
     }
     const now: StateLook = { look, color: String(cs.color), ratio: null };
     looks.push(now);

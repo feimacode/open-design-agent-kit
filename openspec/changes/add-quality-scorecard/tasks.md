@@ -1,14 +1,14 @@
 ## 1. Rule corpora
 
-- [ ] 1.1 `evals/rules/good/`: about 20 known-good pages with `expected.json`; sources and licences recorded
-- [ ] 1.2 `evals/rules/bad/<code>.html` for every checked rule
-- [ ] 1.3 Unit test over both corpora
+- [x] 1.1 `evals/rules/good/`: about 20 known-good pages with `expected.json`; sources and licences recorded
+- [x] 1.2 `evals/rules/bad/<code>.html` for every checked rule
+- [x] 1.3 Unit test over both corpora
 
 ## 2. Comparison and judge
 
-- [ ] 2.1 Per-rule table in RESULTS.md for two-arm runs
-- [ ] 2.2 `--judge`: blind pairwise preference with random order, win, tie and loss counts
-- [ ] 2.3 `npm run evals:scorecard` writes `evals/SCORECARD.md`
+- [x] 2.1 Per-rule table in RESULTS.md for two-arm runs
+- [x] 2.2 `--judge`: blind pairwise preference with random order, win, tie and loss counts
+- [x] 2.3 `npm run evals:scorecard` writes `evals/SCORECARD.md`
 
 ## 3. First results
 
@@ -17,4 +17,4 @@
 
 ## 4. Docs
 
-- [ ] 4.1 `evals/README.md`, design quality guide, CHANGELOG; roadmap
+- [x] 4.1 `evals/README.md`, design quality guide, CHANGELOG; roadmap

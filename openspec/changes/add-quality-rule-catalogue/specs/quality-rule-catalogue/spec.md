@@ -2,7 +2,7 @@
 
 ### Requirement: Quality Rule Catalogue
 
-The kit SHALL ship `packages/content/local/quality-rules.json`, listing each quality rule once with `id`, `title`, `principle`, `source`, `enforcement` (`check`, `critic` or `guidance`), default `severity` and `fix`, and, where they apply, `craft` (a craft doc id and heading) and `critic` (a rubric area).
+The kit SHALL ship `packages/core/src/content/qualityRules.ts`, listing each quality rule once with `id`, `title`, `principle`, `source`, `enforcement` (`check`, `critic` or `guidance`), default `severity` and `fix`, and, where they apply, `craft` (a craft doc id and heading) and `critic` (a rubric area).
 
 #### Scenario: Contrast rule
 - **WHEN** a contributor looks up `contrast` in the catalogue

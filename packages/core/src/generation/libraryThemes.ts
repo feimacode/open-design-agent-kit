@@ -372,7 +372,7 @@ const NATIVEWIND_COLOR_KEYS: ReadonlyArray<[string, string]> = [
   ['ring', '--ring'],
 ];
 
-function nativewindTheme(tokens: Tokens, dark?: Tokens): LibraryTheme {
+function nativewindTheme(tokens: Tokens, dark?: Tokens, otherDerived = false): LibraryTheme {
   const base = shadcnTheme(tokens);
   const used = new Set<string>(tokens.keys());
   for (const u of base.unmapped) used.delete(u.token);
@@ -381,7 +381,7 @@ function nativewindTheme(tokens: Tokens, dark?: Tokens): LibraryTheme {
   delete hsl['--radius'];
   const darkHsl = dark && hasThemeTokens(dark) ? Object.fromEntries(Object.entries(shadcnTheme(dark).cssVarsHsl!).filter(([k]) => k !== '--radius')) : undefined;
   const otherMode = base.mode === 'light' ? 'dark' : 'light';
-  const other = { mode: otherMode as 'light' | 'dark', cssVarsHsl: darkHsl ?? deriveOtherScheme(hsl), derived: !darkHsl };
+  const other = { mode: otherMode as 'light' | 'dark', cssVarsHsl: darkHsl ?? deriveOtherScheme(hsl), derived: otherDerived || !darkHsl };
   const colors = NATIVEWIND_COLOR_KEYS.filter(([, v]) => hsl[v] !== undefined).map(([k, v]) => `        '${k}': 'hsl(var(${v}))',`);
   const fonts: string[] = [];
   for (const [key, token] of [['sans', '--font-body'], ['display', '--font-display'], ['mono', '--font-mono']] as const) {
@@ -408,7 +408,7 @@ function nativewindTheme(tokens: Tokens, dark?: Tokens): LibraryTheme {
   const darkVars = base.mode === 'dark' ? hsl : other.cssVarsHsl;
   const code = [
     '/* global.css: generated from the Feima Design design system tokens (NativeWind reads these variables).',
-    other.derived ? `   The ${otherMode} scheme is DERIVED by the kit (neutrals mirrored); replace it with designed values when you have them. */` : '   Both schemes come from the design system. */',
+    other.derived ? `   The ${otherMode} scheme is DERIVED by the kit (neutrals mirrored, colours kept readable); replace it with designed values when you have them. */` : '   Both schemes come from the design system. */',
     '@tailwind base;',
     '@tailwind components;',
     '@tailwind utilities;',
@@ -428,9 +428,13 @@ function nativewindTheme(tokens: Tokens, dark?: Tokens): LibraryTheme {
   return { library: 'nativewind', mode: base.mode, cssVars: base.cssVars, cssVarsHsl: base.cssVarsHsl, otherScheme: other, tailwindExtend, code, unmapped: collectUnmapped(tokens, used, 'nativewind') };
 }
 
-/** The library theme for a resolved token set (`--name → value`, as `resolveDesignSystemTokens` returns). `dark` is the design system's dark tokens, when it has them (NativeWind only). */
-export function buildLibraryTheme(tokens: Tokens, library: ComponentLibrary, dark?: Tokens): LibraryTheme {
-  if (library === 'nativewind') return nativewindTheme(tokens, dark);
+/**
+ * The library theme for a resolved token set (`--name → value`, as `resolveDesignSystemTokens` returns).
+ * `other` is the other scheme's full token set (NativeWind only): the resolver's `otherScheme.tokens`, with
+ * `otherDerived` true when the kit derived it, or a tokens.css dark block from `darkTokensOf`.
+ */
+export function buildLibraryTheme(tokens: Tokens, library: ComponentLibrary, other?: Tokens, otherDerived = false): LibraryTheme {
+  if (library === 'nativewind') return nativewindTheme(tokens, other, otherDerived);
   return library === 'mui' ? muiTheme(tokens) : shadcnTheme(tokens);
 }
 

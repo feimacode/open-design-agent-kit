@@ -20,7 +20,7 @@ A page with twelve unlabeled inputs gets one `a11y-label` finding listing the fi
 
 ### No double reporting
 
-`color-contrast` and `target-size` stay off because the kit measures contrast in hover and focus states and against painted backgrounds, which axe does not. `image-alt` stays off because `missing-alt` exists and is already wired into exports and portfolio checks. A test asserts that the set of enabled axe rules and the kit's own codes never cover the same WCAG criterion twice, except where listed.
+`color-contrast` and `target-size` stay off because the kit measures contrast in hover and focus states and against painted backgrounds, which axe does not. `image-alt` stays on in the check but reports as `missing-alt`, the code exports, portfolio checks and the site audit already use; the design check had no `missing-alt` of its own. The site audit, which has one, turns `image-alt` off. `meta-viewport` is off because the kit's `zoom-disabled` covers it with a stricter threshold. A test asserts that the set of enabled axe rules and the kit's own codes never cover the same WCAG criterion twice, except where listed.
 
 ### Injected with `page.evaluate`
 
@@ -35,3 +35,9 @@ Rather than a new layout engine, the 1.4.12 check injects the four overrides as 
 - **Cost.** axe-core takes 100 to 400 ms on a typical page. Running it once per page, not per viewport, keeps the check within its current time budget.
 - **Noise on templates.** Upstream design templates may have structural problems of their own. The first run over all bundled examples lists them; real problems get fixed in the local overlay, not suppressed.
 - **Image kinds.** Skipping axe on posters means a poster's HTML may be inaccessible. That is acceptable because posters are delivered as images or PDFs, and their alt text belongs to where they are posted.
+
+## Implementation notes
+
+- **Best-practice rules.** `heading-order`, `page-has-heading-one` and `landmark-one-main` are not WCAG-tagged in axe, but the proposal's heading and landmark goals need them. They are enabled explicitly and capped at warning.
+- **Where it runs.** Every check except diagrams and fixed-format kinds (posters, cards, slides, which return before the page pass) runs the structural pass at the first viewport, before the state checks. Emails (`data-od-email`) run only `html-has-lang`, `html-lang-valid` and the data-table rules.
+- **Failure.** If axe can't be injected or throws, the check adds a line to `warnings` and carries on; the site audit adds a note.

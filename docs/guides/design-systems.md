@@ -381,9 +381,17 @@ Briefs for animated recipes (films, frames, motion prototypes) get a **Motion** 
 
 ### Chart colours
 
-Every design system also resolves to chart colours derived from its own: `--chart-1` to `--chart-6` for series (starting from `--accent`), `--chart-seq-1` to `--chart-seq-5` for a light-to-dark ramp, `--chart-pos` and `--chart-neg` for up and down, and `--chart-grid` and `--chart-axis`. Series, up and down colours are at least 3:1 against `--bg`, and neighbouring series are far enough apart to tell apart. A system with a black or grey accent gets series that start from a blue. Any of these you declare in `tokens.css` keeps your value. The values are for light backgrounds for now.
+Every design system also resolves to chart colours derived from its own: `--chart-1` to `--chart-6` for series (starting from `--accent`), `--chart-seq-1` to `--chart-seq-5` for a light-to-dark ramp, `--chart-pos` and `--chart-neg` for up and down, and `--chart-grid` and `--chart-axis`. Series, up and down colours are at least 3:1 against `--bg`, and neighbouring series are far enough apart to tell apart. A system with a black or grey accent gets series that start from a blue. Any of these you declare in `tokens.css` keeps your value. The other colour scheme gets its own chart values, readable on its background.
 
 Briefs for dashboards and data reports list them, [kit charts](data-and-charts.md#charts) draw with them, the design system's visualize page shows them, and the Claude Design export lists them in its README.
+
+### Readable colour pairs and dark mode
+
+Every design system resolves to colour pairs that read at least 4.5:1: `--accent-on`, `--success-on`, `--warn-on` and `--danger-on` for text on each fill, and `--accent-text`, `--success-text`, `--warn-text` and `--danger-text` for those colours as text on `--bg` and `--surface` (on `--bg` only when the two are on opposite sides, such as a black hero over white panels). A pair the system declares keeps its value when it passes. One that fails is replaced by the nearest colour that passes, the same hue at another lightness, or white or near-black, and the original stays as `<name>-declared`; on 5 December 2026 that was `--accent-on` in 62 of the 198 bundled systems. `tokens.css` itself is never changed.
+
+Each system also has the other scheme: dark for a light system, light for one of the 59 dark-first ones. A system's own block (`@media (prefers-color-scheme: dark)`, `[data-theme="dark"]`, `[data-mode="dark"]` or `.dark`, and the same for light) wins; otherwise the kit derives one: neutrals mirrored in OKLCH lightness, accent and status colours moved to 3:1 on the new background, pairs and chart colours derived again. It is a starting point, not a designed theme, and briefs say so.
+
+The brief's **Colour pairs** section lists the pairs, and adds the other scheme as a block to paste only when the brief asks for dark mode, a light mode or a theme switch, or a light system's DESIGN.md describes a dark mode. The visualize page shows both schemes with "adjusted for contrast" marks, the Claude Design builds and `export_feima_design_design_system` carry the pairs, and NativeWind themes use the same other scheme.
 
 ## Troubleshooting
 

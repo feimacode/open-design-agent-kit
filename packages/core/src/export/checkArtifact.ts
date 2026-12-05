@@ -34,9 +34,10 @@ import { ELEMENT_LAYOUT_VIEWPORT, isValidDimension, resolveExportSize } from './
 import { getFormat, isFluidHtml } from '../poster/formats';
 import { platformLimitFindings } from '../poster/sharePlatforms';
 import { applyShape, collectHorizontalScroll, collectRunningMotion, collectStateTargets, collectTapTargets, compareStateStyles, fitBoundText, type ShapeCss, type StateLook } from '../poster/pageScripts';
-import { formatPreflight, runPreflight, type Finding } from '../poster/preflight';
+import { formatPreflight, oncePerPage, runPreflight, withRule, type Finding } from '../poster/preflight';
 import { renderShapeSheetHtml, type ShapeThumbnail } from '../poster/shapeSheet';
 import { isAppScreen, runScreenChecks } from './screenChecks';
+import { collectInputBoundaries, collectZoomDisabled, structuralFindings, TEXT_SPACING_CSS } from './structuralChecks';
 import { deviceViewports, drawsOwnFrame, parseDevice } from '../preview/deviceShell';
 import { hasDataBinds, resolveSampleData, sampleDataFindings, thinStaticTables } from './sampleData';
 import { chartFindings } from './chartChecks';
@@ -62,6 +63,7 @@ import {
   hardeningSignals,
   leakCrop,
   newFindings,
+  rhythmCounts,
   verbEffect,
   writeWorkspaceFile,
   type Capture,
@@ -192,7 +194,7 @@ const REDUCED_MOTION_WAIT_MS = 500;
 const REDUCED_MOTION_MIN_MS = 200;
 /** State-check findings are grouped per code, listing this many selectors. */
 const GROUP_SELECTORS = 5;
-const STATE_CODES = new Set(['state-contrast', 'focus-visible', 'tap-target', 'reflow', 'reduced-motion']);
+const STATE_CODES = new Set(['state-contrast', 'focus-visible', 'tap-target', 'reflow', 'reduced-motion', 'non-text-contrast']);
 
 function fail(code: ExportErrorCode, error: string): CheckArtifactResult {
   return { ok: false, code, error };
@@ -468,7 +470,7 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       viewports: mode === 'page' ? viewports : undefined,
       ok: true,
       mode,
-      findings: [...tileFindings, ...deviceFindings, ...dataFindings, ...webgl, ...sceneSpecFindings(artifact.entryContent, sourceSkillId), ...out.findings, ...motion.findings, ...brokenAssetFindings(warnings), ...staleFindings],
+      findings: [...tileFindings, ...deviceFindings, ...dataFindings, ...webgl, ...sceneSpecFindings(artifact.entryContent, sourceSkillId), ...oncePerPage(out.findings), ...motion.findings, ...brokenAssetFindings(warnings), ...staleFindings].map(withRule),
       images,
       omitted: [...out.omitted, ...dropped],
       slideCount: mode === 'deck' ? slideCount : undefined,
@@ -522,6 +524,13 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
         if (boardSlot > 0) result.images.splice(Math.min(1, result.images.length), 0, await toCheckImage(instance, label, await composeReviewSheet(instance, screen.shots)));
         else result.omitted.push(label);
       }
+    }
+    if (!isDiagram) {
+      // How the page is built (openspec add-structural-accessibility-checks): axe-core, zoom, text spacing, field outlines.
+      await page.setViewport({ width: viewports[0].width, height: viewports[0].height, deviceScaleFactor: 1 });
+      await page.evaluate('window.scrollTo(0, 0)');
+      await settle(page);
+      result.findings.push(...(await structuralPass(page, viewports[0], result.findings, /\bdata-od-email\b/.test(artifact.entryContent), warnings)));
     }
     if (probe && reviewable) {
       await page.setViewport({ width: viewports[0].width, height: viewports[0].height, deviceScaleFactor: 1 });
@@ -726,6 +735,8 @@ async function guardEdit(options: CheckArtifactOptions, result: Extract<CheckArt
         findingsAfter: afterCounted,
         signalsBefore: hardeningSignals(saved.before),
         signalsAfter: hardeningSignals(afterHtml),
+        rhythmBefore: rhythmCounts(beforeFindings),
+        rhythmAfter: rhythmCounts(result.findings),
       });
       if (moved.length === 0) {
         findings.push({
@@ -1050,6 +1061,50 @@ async function statesPass(page: Page, viewport: CheckViewport, shoot: (label: st
     await page.evaluate('window.scrollTo(0, 0)');
   }
   return findings;
+}
+
+/**
+ * Structural accessibility (openspec add-structural-accessibility-checks), at the first viewport: axe-core
+ * (email: the mail-client rules only), then zoom-disabled, field outlines below 3:1, and WCAG 1.4.12 text
+ * spacing (the overrides applied, overflow and overlap measured again, only new findings kept).
+ */
+export async function structuralPass(page: Page, viewport: CheckViewport, earlier: Finding[], email: boolean, warnings: string[]): Promise<Finding[]> {
+  const findings: Finding[] = [];
+  try {
+    findings.push(...(await structuralFindings(page, email ? 'email' : 'page')));
+  } catch (err) {
+    warnings.push(`The structural accessibility checks (axe-core) didn't run: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (email) return findings.map((f) => ({ ...f, viewport: viewport.name }));
+  findings.push(...((await page.evaluate(collectZoomDisabled)) as Finding[]));
+  findings.push(...((await page.evaluate(collectInputBoundaries)) as Finding[]));
+  findings.push(...(await textSpacingPass(page, viewport, earlier)));
+  return findings.map((f) => ({ ...f, viewport: f.viewport ?? viewport.name }));
+}
+
+/** WCAG 1.4.12: with the text-spacing overrides on, clipping or overlap that wasn't there before is an error. */
+async function textSpacingPass(page: Page, viewport: CheckViewport, earlier: Finding[]): Promise<Finding[]> {
+  const layout = (f: Finding): boolean => (f.check === 'overflow' || f.check === 'overlap') && !/ (extends outside|runs past the edge of) the card/.test(f.message);
+  const before = new Set(earlier.filter((f) => layout(f) && (f.viewport === undefined || f.viewport.split(', ').includes(viewport.name))).map((f) => f.selector ?? f.message));
+  const style = await page.addStyleTag({ content: TEXT_SPACING_CSS });
+  try {
+    await settle(page);
+    const allowed = (await page.evaluate(`(() => { const v = document.documentElement.getAttribute('data-od-allow'); return !!v && v.split(/\\s+/).indexOf('text-spacing') >= 0; })()`)) as boolean;
+    if (allowed) return [];
+    const after = (await runPreflight(page, { cardSelector: CARD_SELECTOR, viewport: viewport.name })).filter(layout);
+    const seen = new Set<string>();
+    const out: Finding[] = [];
+    for (const f of after) {
+      const key = f.selector ?? f.message;
+      if (before.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      out.push({ ...f, check: 'text-spacing', severity: 'error', message: `With wider text spacing (WCAG 1.4.12: line height 1.5, letter spacing 0.12em, word spacing 0.16em, paragraph spacing 2em, as readers with dyslexia or low vision set it), ${f.message} Let the box grow with its text (no fixed height, min-height instead).` });
+    }
+    return out.slice(0, GROUP_SELECTORS);
+  } finally {
+    await style.evaluate((el) => (el as unknown as { remove(): void }).remove());
+    await settle(page, 50);
+  }
 }
 
 /** Reflow (WCAG 1.4.10): one render at 320 CSS px; sideways scroll or clipped text there is an error. Skips what the phone viewport already reported. */
