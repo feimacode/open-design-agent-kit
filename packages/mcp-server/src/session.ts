@@ -785,7 +785,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'set_active_design_system',
       description:
-        'Sets (or clears, if designSystemId is omitted/empty) the active Feima Design design system, persisted for this workspace. Used automatically by prepare_feima_design_brief whenever called without an explicit designSystemId.',
+        'Sets (or clears, if designSystemId is omitted/empty) the active Feima Design design system, persisted for this workspace. Used automatically by prepare_feima_design_brief whenever called without an explicit designSystemId. Not for setting up a design library (where designs and their versions are kept): that is set_up_feima_design_library.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -807,7 +807,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'create_feima_design_design_system',
       description:
-        'Composes instructions for authoring a brand-new, custom design system as a DESIGN.md file plus a sibling tokens.css following the Open Design token contract. Writes no DESIGN.md or tokens.css; with kind it writes the system\'s brand.json (own brand or reference, descriptor, and from evidenceDir the source URLs and the site screenshot as reference.png), which the recommender, the check and the critic read. If sourceUrl is given, performs a best-effort extraction of candidate colors/fonts from that page. After writing the files, call set_active_design_system with the returned id. To write ONLY a tokens.css for an existing custom design system (id starting with user:), pass existingDesignSystemId instead of name/brief.',
+        'Composes instructions for authoring a brand-new, custom design system (colours, type and tokens; not a design library, which set_up_feima_design_library makes) as a DESIGN.md file plus a sibling tokens.css following the Open Design token contract. Writes no DESIGN.md or tokens.css; with kind it writes the system\'s brand.json (own brand or reference, descriptor, and from evidenceDir the source URLs and the site screenshot as reference.png), which the recommender, the check and the critic read. If sourceUrl is given, performs a best-effort extraction of candidate colors/fonts from that page. After writing the files, call set_active_design_system with the returned id. To write ONLY a tokens.css for an existing custom design system (id starting with user:), pass existingDesignSystemId instead of name/brief.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -1038,7 +1038,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'set_up_feima_design_library',
       description:
-        "Sets up a design library: use it when the person asks to create, make or set up a design library for a folder, or to track or keep their designs here (\"create a design lib for this folder and track all the designs\"), or says yes to the closing offer; never before the first design, and never build an HTML catalog page instead. kind \"folder\" (default): makes or uses a folder, writes the library marker and adds it to the person's list (no path: this workspace's designs folder, in place, nothing moves; every registered design already there gets an id and its first version, and the index is built). kind \"github\": keeps a library in a GitHub repository the person owns, using git and their own sign-in on this computer (mode connect clones an existing repo, create makes a private one with gh, convert pushes the current library to a repo); the kit then updates it on open, commits each version and pushes at the end of a task, and never force-pushes. gitMode \"follow\" is for designs inside an app's own repository: the kit only commits design files on the current branch and never pulls or pushes. remove takes a library off the list without touching its folder.",
+        "Sets up a design library, the folder where designs are kept with their versions (not a design system: it writes no DESIGN.md or tokens). Use it when the person asks to create, make, init or set up a design library (\"design lib\") for a folder or workspace, or to track or keep their designs here (\"create a design lib for this folder and track all the designs\"), or says yes to the closing offer; never before the first design, and never build an HTML catalog page instead. kind \"folder\" (default): makes or uses a folder, writes the library marker and adds it to the person's list (no path: this workspace's designs folder, in place, nothing moves; every registered design already there gets an id and its first version, and the index is built). kind \"github\": keeps a library in a GitHub repository the person owns, using git and their own sign-in on this computer (mode connect clones an existing repo, create makes a private one with gh, convert pushes the current library to a repo); the kit then updates it on open, commits each version and pushes at the end of a task, and never force-pushes. gitMode \"follow\" is for designs inside an app's own repository: the kit only commits design files on the current branch and never pulls or pushes. remove takes a library off the list without touching its folder.",
       inputSchema: {
         type: 'object',
         properties: {

@@ -5,7 +5,7 @@ description: Guidance for using the Feima Design tools to generate design artifa
 
 Feima Design is a bundled catalog of design skills and design templates (reusable task recipes and rendering styles — both usable interchangeably as a `skillId`) plus design systems (brand-inspired visual token sets) that help you produce a polished design artifact — an HTML page, a slide deck, a dashboard, a component — for the user, generated directly into their open workspace.
 
-Every skill/template id is namespaced as `od:<mode>:<name>` (e.g. `od:deck:guizang-ppt`), where `mode` is one of: `prototype`, `deck`, `design-system`, `image`, `video`, `template`, `utility`, `audio`. Always pass the full namespaced id as `skillId`. Note: mode `design-system` means "a skill that helps author a design-system deliverable" — it has nothing to do with `designSystemId`, which selects from the separate library of ~200 prebuilt brand design systems (see step 2).
+Every skill/template id is namespaced as `od:<mode>:<name>` (e.g. `od:deck:guizang-ppt`), where `mode` is one of: `prototype`, `deck`, `design-system`, `image`, `video`, `template`, `utility`, `audio`. Always pass the full namespaced id as `skillId`. Note: mode `design-system` means "a skill that helps author a design-system deliverable" — it has nothing to do with `designSystemId`, which selects from the separate catalog of ~200 prebuilt brand design systems (see step 2).
 
 Reach for these tools whenever the user asks you to design, build, mock up, or generate something visual: a landing page, a pitch deck, a dashboard, a prototype, a marketing page, or similar. You do not need the user to say "Feima Design" explicitly.
 
