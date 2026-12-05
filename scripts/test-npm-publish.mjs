@@ -228,7 +228,7 @@ async function testMcpServerResolution(scratchDir) {
   // Waits for a response with this exact id to actually show up in
   // `results`, instead of the fixed-delay sleeps this replaced — those
   // guessed a delay long enough for the server to respond (1500ms for
-  // tools/call), but `list_open_design_skills` parses ~1,100+ vendored
+  // tools/call), but `list_feima_design_skills` parses ~1,100+ vendored
   // files with gray-matter on its first call, and how long that legitimately
   // takes varies with machine/CI load. A short, fixed sleep is a race: it
   // passed most of the time locally, but failed outright roughly 1 run in 5
@@ -254,16 +254,16 @@ async function testMcpServerResolution(scratchDir) {
     send({ jsonrpc: '2.0', id: 2, method: 'tools/list' });
     const list = await waitForResponse(2);
 
-    send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'list_open_design_skills', arguments: { query: 'landing' } } });
+    send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'list_feima_design_skills', arguments: { query: 'landing' } } });
     const call = await waitForResponse(3);
 
-    assert(init?.result?.serverInfo?.name === 'open-design', 'initialize did not return the expected serverInfo');
+    assert(init?.result?.serverInfo?.name === 'feima-design', 'initialize did not return the expected serverInfo');
     // Expected names come from the server's own TOOL_DEFS source (session.ts), so adding a
     // tool needs no change here; a published bundle missing one still fails.
     const source = await fs.readFile(path.join(repoRoot, 'packages', 'mcp-server', 'src', 'session.ts'), 'utf8');
     // The managed-workspace tools are listed only in a chat with no folder (home
     // folder, no roots); this test starts the server in a scratch project folder.
-    const folderlessOnly = ['use_open_design_managed_workspace', 'write_open_design_file'];
+    const folderlessOnly = ['use_feima_design_managed_workspace', 'write_feima_design_file'];
     // Each TOOL_DEFS entry starts with `{` (maybe a comment) then `tool: {`. Entries marked appOnly or
     // appsHostOnly are listed only to hosts that render MCP Apps, which this client doesn't.
     const defs = source.split(/\n {2}\{\n(?: {4}\/\/.*\n)* {4}tool: \{\n/).slice(1);
@@ -280,12 +280,12 @@ async function testMcpServerResolution(scratchDir) {
     );
     const callText = call?.result?.content?.[0]?.text;
     const parsedCall = callText ? JSON.parse(callText) : undefined;
-    assert(Array.isArray(parsedCall) && parsedCall.length > 0, 'list_open_design_skills returned no entries');
+    assert(Array.isArray(parsedCall) && parsedCall.length > 0, 'list_feima_design_skills returned no entries');
     // The browser preview's bundled shell and bridge ship in the package (openspec add-browser-preview).
-    send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'open_open_design_preview', arguments: { open: false } } });
+    send({ jsonrpc: '2.0', id: 4, method: 'tools/call', params: { name: 'open_feima_design_preview', arguments: { open: false } } });
     const preview = await waitForResponse(4);
     const previewUrl = /http:\/\/127\.0\.0\.1:\S+/.exec(preview?.result?.content?.[0]?.text ?? '')?.[0];
-    assert(previewUrl, `open_open_design_preview returned no URL: ${JSON.stringify(preview)}`);
+    assert(previewUrl, `open_feima_design_preview returned no URL: ${JSON.stringify(preview)}`);
     const shellPage = await fetch(previewUrl);
     const shellJs = await fetch(new URL('shell.js', previewUrl));
     assert(shellPage.status === 200 && shellJs.status === 200 && (await shellJs.text()).length > 1000, 'the browser preview shell is missing from the published package');
@@ -318,8 +318,8 @@ async function testCliInit(scratchDir) {
     );
   }
   assert(
-    JSON.parse(await fs.readFile(path.join(scratchDir, '.mcp.json'), 'utf8')).mcpServers['open-design'],
-    '.mcp.json missing the open-design entry',
+    JSON.parse(await fs.readFile(path.join(scratchDir, '.mcp.json'), 'utf8')).mcpServers['feima-design'],
+    '.mcp.json missing the feima-design entry',
   );
   await fs.access(path.join(scratchDir, '.codex', 'config.toml'));
   log('cli init OK (bundled skills for both hosts, .mcp.json and .codex/config.toml written)');

@@ -129,7 +129,7 @@ export function filesFor(type: PolyHavenType, tree: FileTree, resolution: PolyHa
   return { files, includes };
 }
 
-/** find_open_design_3d_assets: searches Poly Haven and returns CDN file URLs; never throws. */
+/** find_feima_design_3d_assets: searches Poly Haven and returns CDN file URLs; never throws. */
 export async function find3dAssets(input: Find3dAssetsInput, fetchImpl: FetchLike = globalThis.fetch as unknown as FetchLike): Promise<Find3dAssetsResult> {
   const type = input.type;
   if (!(type in TYPE_PARAM)) return { ok: false, error: `type must be hdri, texture or model (got "${String(type)}").` };

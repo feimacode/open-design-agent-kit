@@ -27,9 +27,9 @@ Also in the catalog, ported from [html-anything](https://github.com/nexu-io/html
 
 > Turn docs/adr/*.md into ADR pages.
 
-> **In VS Code:** `/open-design-docs docs/adr/*.md`
+> **In VS Code:** `/feima-design-docs docs/adr/*.md`
 
-> **In Claude Code / Codex:** just ask; the `open-design-docs` skill handles it (`/open-design:open-design-docs` with the plugin).
+> **In Claude Code / Codex:** just ask; the `feima-design-docs` skill handles it (`/feima-design:feima-design-docs` with the plugin).
 
 1. The agent lists the files and asks first if there are more than 20.
 2. It picks one template for the whole set: ADR pages for decisions, RFC pages for proposals, and so on, or the style you name.

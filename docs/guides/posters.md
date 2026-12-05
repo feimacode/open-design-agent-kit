@@ -8,9 +8,9 @@ Design a poster or flyer once, check it, and export it at any size: a PDF a prin
 
 ## Start
 
-> **In VS Code:** `/open-design-poster An A3 poster for our hackathon, with a QR code to the signup page`
+> **In VS Code:** `/feima-design-poster An A3 poster for our hackathon, with a QR code to the signup page`
 
-> **In Claude Code / Codex:** just ask ("make an A2 poster for the meetup"). The `open-design-poster` skill loads by itself for poster, flyer and print requests. You can also invoke it explicitly: `/open-design:open-design-poster` (plugin) or `/open-design-poster` (`init`) in Claude Code, or the `open-design-poster` skill in Codex.
+> **In Claude Code / Codex:** just ask ("make an A2 poster for the meetup"). The `feima-design-poster` skill loads by itself for poster, flyer and print requests. You can also invoke it explicitly: `/feima-design:feima-design-poster` (plugin) or `/feima-design-poster` (`init`) in Claude Code, or the `feima-design-poster` skill in Codex.
 
 If you don't say whether it's for print or screens, the agent asks first. You don't need to know the final size yet. The agent starts from the size you name, or A3 for print and Instagram portrait for screens, and you can change it later: see [Change the shape](#change-the-shape).
 
@@ -23,21 +23,29 @@ If you don't say whether it's for print or screens, the agent asks first. You do
 | Wall poster | `a2`, `a1`, `poster-18x24`, `poster-24x36` | 420×594 mm, 594×841 mm, 18×24 in, 24×36 in |
 | Conference or research poster | `a0` | 841×1189 mm |
 | Instagram, Stories, X, square | `ig-portrait`, `story`, `x-image`, `ig-square` | 1080×1350, 1080×1920, 1600×900, 1080×1080 px |
+| Podcast show cover | `podcast-cover` | 3000×3000 px |
 | Pinterest Pin | `pinterest-pin` | 1000×1500 px (2:3), up to 20 MB |
+| Facebook Event Cover | `facebook-event-cover` | 1920×1005 px |
 | YouTube thumbnail, Xiaohongshu card | `yt-thumbnail`, `xhs-card` | 1280×720, 1080×1440 px |
+| WeChat article cover | `wechat-cover` | 900×383 px (2.35:1) |
 | Insert, care card, postcard, invitation | `a5`, `a6`, `a7`, `postcard-4x6` | 148×210, 105×148, 74×105 mm, 4×6 in |
 | Business card, jewelry display card, swing tag | `business-card`, `business-card-us` | 85×55 mm, 3.5×2 in |
 | Game cards (corners cut round) | `trading-card`, `tarot-card`, `mini-card` | 2.5×3.5, 2.75×4.75, 1.75×2.5 in |
 | Shop product image and banners | `shop-product`, `shop-banner`, `shop-collection` | 2048×2048, 1920×800, 1920×600 px |
+| Digital ebook cover (Kindle) | `ebook-cover` | 1600×2560 px |
+
+**Note:** For Kindle ebook covers, export using `format: "jpeg"`. Amazon KDP accepts JPEG or TIFF formats for ebook covers and does not accept PNG covers.
+
+For podcast covers, use PNG or JPEG in RGB with no transparency. Apple Podcasts prefers 3000×3000 px show art ([Apple's artwork requirements](https://podcasters.apple.com/support/5514-show-cover-template)); Spotify's show-art guidance uses the same 1:1 shape and 1400–3000 px range.
 
 Every id, with its safe area, bleed and minimum type size, is in [Canvas formats](../reference/tools.md#canvas-formats). Pinterest recommends a 2:3 image at 1000×1500 px; the desktop upload limit is 20 MB ([official Pinterest specs](https://help.pinterest.com/en/business/article/pinterest-product-specs)).
 
 ## How it works
 
-1. **Generate.** The agent passes a default shape as `format`, with `fluid: true`, to [`prepare_open_design_brief`](../reference/tools.md#prepare_open_design_brief). Its instructions get a **Canvas** section: one `[data-od-card data-od-fluid]` element whose size is two CSS variables, everything inside sized relative to the poster, and layout rules for wide and tall shapes. The poster [reflows to any shape](#change-the-shape).
-2. **QR code.** If the poster needs one, [`create_open_design_qr_code`](../reference/tools.md#create_open_design_qr_code) generates a real one, offline, into the artifact's `assets/` folder.
+1. **Generate.** The agent passes a default shape as `format`, with `fluid: true`, to [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief). Its instructions get a **Canvas** section: one `[data-od-card data-od-fluid]` element whose size is two CSS variables, everything inside sized relative to the poster, and layout rules for wide and tall shapes. The poster [reflows to any shape](#change-the-shape).
+2. **QR code.** If the poster needs one, [`create_feima_design_qr_code`](../reference/tools.md#create_feima_design_qr_code) generates a real one, offline, into the artifact's `assets/` folder.
 3. **Register** with the same `format`. It's recorded in the manifest as the default shape, [`metadata.format`](../reference/artifact-manifest.md#metadataformat).
-4. **Check.** [`check_open_design_artifact`](../reference/tools.md#check_open_design_artifact) runs the [preflight checks](#preflight-checks) without writing anything and shows the agent the poster as an image; the agent fixes every error. (`export_open_design_artifact` with `checkOnly: true` does the same check for spreadsheet rows and shape sheets.)
+4. **Check.** [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact) runs the [preflight checks](#preflight-checks) without writing anything and shows the agent the poster as an image; the agent fixes every error. (`export_feima_design_artifact` with `checkOnly: true` does the same check for spreadsheet rows and shape sheets.)
 5. **Export** with `preset` set to the size you want, or `presets` for several.
 
 ## Print-ready PDFs
@@ -67,7 +75,7 @@ For a printer the kit knows, pass its id as `printHouse` instead, and each face 
 |---|---|---|---|
 | [Board Games Maker](https://www.boardgamesmaker.com/) | `boardgamesmaker` | `trading-card` as 822×1122 px PNG, 300 dpi | One per card |
 
-[`list_open_design_print_houses`](../reference/tools.md#list_open_design_print_houses) lists them with the page each size came from. Sizes change, so compare with the printer's upload page before you order. For a printer that isn't listed, the 300 dpi images are the safe start; check their size.
+[`list_feima_design_print_houses`](../reference/tools.md#list_feima_design_print_houses) lists them with the page each size came from. Sizes change, so compare with the printer's upload page before you order. For a printer that isn't listed, the 300 dpi images are the safe start; check their size.
 
 **Backs.** Put the back in the same file as a second card, `<div data-od-card data-od-side="back">`. The faces come out as `cards-goblin-front.png`, `cards-goblin-back.png` and so on. A back that's the same on every card is written once, unless the printer wants one back per card. A print PDF puts each back on the page after its front, for double-sided printing.
 
@@ -100,7 +108,7 @@ Posters from this workflow are **fluid**: one file that reflows to every shape i
 - **Pick it at export.** `preset: "poster-24x36"` exports that size; `presets: ["a3", "ig-portrait", "story"]` exports several at once (up to 15), named `hack-night-a3.pdf`, `hack-night-ig-portrait.png` and so on. Print shapes come out as PDFs and screen shapes as PNGs. Each shape is checked at its own size. A custom size works too: `width` and `height` in pixels.
 - **See every shape at once.** `shapeSheet: true` makes `exports/hack-night-shapes.png`: the poster at every size (or only the `presets` you list), with a red dot on any size that has preflight errors. Add `checkOnly: true` to write nothing else.
 - **Look at it, not just the dots.** Preflight catches text that's cut off, overlapping or too small, but it can't judge composition. A shape can pass every check and still look wrong, for example a headline crammed into a corner with empty space below. The shape sheet is where you see that.
-- **Fix a shape that looks wrong.** Ask the agent. [`adapt_open_design_artifact`](../reference/tools.md#adapt_open_design_artifact) gives it instructions to **tune** that shape inside the same file, through the layout rule for wide or tall shapes, then re-check the others. No new files are made.
+- **Fix a shape that looks wrong.** Ask the agent. [`adapt_feima_design_artifact`](../reference/tools.md#adapt_feima_design_artifact) gives it instructions to **tune** that shape inside the same file, through the layout rule for wide or tall shapes, then re-check the others. No new files are made.
 - **Change the default.** The size used when none is given is [`metadata.format`](../reference/artifact-manifest.md#metadataformat). An export with no `preset` uses it, as a print PDF for a print size (add `format: "png"` for an image), and checks run at it. It survives the agent re-registering the poster after an edit.
 
 > **In VS Code:** the preview of a fluid poster has a **Shape** dropdown that shows it at any size (nothing is saved), **Check** to run preflight at that size, and **Use as default** to make it the default. The poster is shown as a page on a gray canvas. **Zoom** is **Fit** (the whole page, scaled to the panel) or a fixed 25–100%, where 100% is the poster's size in CSS pixels. Sizes with the same proportions, like A4 to A0, look the same at Fit; what differs is the printed size, so use **Check** to see whether type and photos still hold up. A fixed-size design shows "Fixed size" in its place.
@@ -111,7 +119,7 @@ Posters from this workflow are **fluid**: one file that reflows to every shape i
 
 Designs from the social-post recipes, remixed examples and anything without `data-od-fluid` have one fixed size. Exporting one at a different `preset` still runs, but preflight reports a `card-size` (or `bleed-size`) error saying the design is fixed-size. `presets` and `shapeSheet` are refused.
 
-For these designs, [`adapt_open_design_artifact`](../reference/tools.md#adapt_open_design_artifact) **re-composes** the design for each new size: the same message and design system, laid out again rather than shrunk, written next to the original (`launch-story.html`). The original and its versions form one [collection](generate-a-design.md#collections).
+For these designs, [`adapt_feima_design_artifact`](../reference/tools.md#adapt_feima_design_artifact) **re-composes** the design for each new size: the same message and design system, laid out again rather than shrunk, written next to the original (`launch-story.html`). The original and its versions form one [collection](generate-a-design.md#collections).
 
 ## One per row from a spreadsheet
 

@@ -59,7 +59,7 @@ od:
 - 图表可以用 CSS/SVG/Chart.js; 如果用 Chart.js, canvas 外层必须固定高度。
 - 不要把结果包装得过度确定; 小样本或缺少显著性时必须明确 caveat。
 
-【可选风格模板 — remixable examples (start from one with remix_open_design_example)】
+【可选风格模板 — remixable examples (start from one with remix_feima_design_example)】
 根据实验语境选择一种, 不要三种混用:
 - `remixable example od:prototype:experiment-readout-product-readout`: 默认风格。浅色产品实验复盘, 适合 PM / growth / leadership readout。
 - `remixable example od:prototype:experiment-readout-lab-notebook`: 研究实验室 notebook, 适合 early-stage experiment、定性 + 定量混合、需要保留 caveat 的探索实验。

@@ -134,11 +134,12 @@ export interface WrittenFile {
 function serverOwned(relativeToOutput: string): string | undefined {
   const segments = relativeToOutput.split('/');
   const base = segments[segments.length - 1];
-  if (base.endsWith('.artifact.json')) return 'it is an artifact manifest; register_open_design_artifact writes it';
+  if (base.endsWith('.artifact.json')) return 'it is an artifact manifest; register_feima_design_artifact writes it';
   if (base.endsWith('.comments.json')) return 'it holds the user\'s comments; the preview writes it';
-  if (base === 'config.json') return 'it is Open Design\'s settings file; set_active_design_system writes it';
-  if (segments.includes('exports')) return 'it is in an exports/ folder; export_open_design_artifact writes those';
-  if (segments.includes('.checks')) return 'it is a check screenshot; check_open_design_artifact writes those';
+  if (base === 'config.json') return 'it is Feima Design\'s settings file; set_active_design_system writes it';
+  if (segments.includes('exports')) return 'it is in an exports/ folder; export_feima_design_artifact writes those';
+  if (segments.includes('.checks')) return 'it is a check screenshot; check_feima_design_artifact writes those';
+  if (segments[0] === 'portfolio') return 'it is in the work library; save_feima_design_project, save_feima_design_portfolio_target and import_feima_design_work write it';
   return undefined;
 }
 
@@ -165,7 +166,7 @@ function isInside(child: string, parent: string): boolean {
 }
 
 /**
- * write_open_design_file: checks the path, type and size, then writes the
+ * write_feima_design_file: checks the path, type and size, then writes the
  * content exactly as given. Throws a message the agent can act on, having
  * written nothing.
  */

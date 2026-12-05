@@ -157,11 +157,49 @@ Typography uses the **system-ui** stack across the entire product so text render
 - Use green for constructive repository actions, blue for links and focus, and red/purple/gray only for issue, PR, and workflow states.
 - Prefer quiet chrome, explicit borders, and compact spacing over decorative shadows or large marketing-style cards.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `80ms` |
+| `--motion-base` | `200ms` |
+| `--ease-standard` | `ease-out` |
+| `--motion-instant` | `40ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#0969da` |
+| `--chart-2` | `#c03a00` |
+| `--chart-3` | `#9a3fb5` |
+| `--chart-4` | `#7d7200` |
+| `--chart-5` | `#008b95` |
+| `--chart-6` | `#c02865` |
+| `--chart-seq-1` | `#d1e2fb` |
+| `--chart-seq-2` | `#a4c5f4` |
+| `--chart-seq-3` | `#77a7ed` |
+| `--chart-seq-4` | `#4989e4` |
+| `--chart-seq-5` | `#0969da` |
+| `--chart-pos` | `#1a7f37` |
+| `--chart-neg` | `#cf222e` |
+| `--chart-grid` | `#d8dee4` |
+| `--chart-axis` | `#656d76` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

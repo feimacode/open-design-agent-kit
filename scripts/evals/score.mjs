@@ -1,5 +1,5 @@
 #!/usr/bin/env -S npx tsx
-// Scores Open Design eval runs (openspec add-output-quality-evals). Every
+// Scores Feima Design eval runs (openspec add-output-quality-evals). Every
 // number comes from the kit's own tools: the CLI `check` command (findings by
 // code), the artifact manifests (critique, brief assumptions), the agent's
 // transcript (questions, assumptions, tool calls) and a look signature per
@@ -17,8 +17,9 @@ import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanArtifactManifests } from '../../packages/core/src/workspace/collectionScan';
 import { findBrowser } from '../../packages/core/src/export/browserDiscovery';
+import { writeArtifactManifest } from '../../packages/core/src/vendored/artifactCreate';
 import { renderShapeSheetHtml } from '../../packages/core/src/poster/shapeSheet';
-import { countAssumptionLines, DESIGN_FOLDERS, EVALS_DIR, htmlFiles, loadBriefs, lookSignature, REPO_ROOT, scoreTable, signatureKey, summary, total } from './lib.mjs';
+import { armComparison, countAssumptionLines, DESIGN_FOLDERS, EVALS_DIR, htmlFiles, loadBriefs, lookSignature, REPO_ROOT, scoreTable, signatureKey, summary, total } from './lib.mjs';
 
 export * from './lib.mjs';
 const TSX = path.join(REPO_ROOT, 'node_modules', '.bin', 'tsx');
@@ -55,6 +56,21 @@ function countCodes(findings, severity) {
   return counts;
 }
 
+/** A design's steering edits and their guard results (openspec add-steering-edits), oldest first. */
+export function steeringEdits(manifest) {
+  const log = Array.isArray(manifest?.metadata?.edits) ? manifest.metadata.edits : [];
+  if (log.length === 0) return undefined;
+  return log.map((e) => ({
+    verb: e.verb,
+    scope: e.scope,
+    status: e.status,
+    checked: e.status === 'checked' && Boolean(e.result),
+    outOfScope: e.result?.outOfScope ?? 0,
+    regressions: e.result?.regressions ?? 0,
+    noEffect: Boolean(e.result?.noEffect),
+  }));
+}
+
 /**
  * Scores every registered design in one workspace. `run` carries what only an
  * agent run knows (transcript, rounds, wall time); without it those columns are n/a.
@@ -62,7 +78,15 @@ function countCodes(findings, severity) {
 export async function scoreWorkspace({ workspaceRoot, shotsDir, brief, run, env }) {
   const registered = await registeredDesigns(workspaceRoot);
   // A redesign's before/after page is evidence about the designs, not a design (openspec add-before-after).
-  const manifests = registered.filter((m) => !m.manifest.metadata?.beforeAfter);
+  let manifests = registered.filter((m) => !m.manifest.metadata?.beforeAfter);
+  // The "without the kit" arm registers nothing: every HTML page it wrote is a design.
+  // The check needs a manifest, so each page gets a minimal one (kind and title only) before it is checked.
+  if (run?.arm === 'bare' && manifests.length === 0) {
+    for (const entryPath of await htmlFiles(workspaceRoot)) {
+      const manifest = await writeArtifactManifest({ workspaceRoot, entryPath, artifactManifest: { kind: 'html', renderer: 'html', exports: ['html'], title: path.basename(entryPath) } });
+      manifests.push({ entryPath, manifest });
+    }
+  }
   const beforeAfter = registered
     .filter((m) => m.manifest.metadata?.beforeAfter)
     .map(({ entryPath, manifest }) => ({ entryPath, fixed: manifest.metadata.beforeAfter.fixed?.length ?? 0, open: manifest.metadata.beforeAfter.open?.length ?? 0, summary: manifest.metadata.beforeAfter.summary ?? 0 }));
@@ -86,11 +110,13 @@ export async function scoreWorkspace({ workspaceRoot, shotsDir, brief, run, env 
       critic: critique && typeof critique.verdict === 'string' ? { verdict: critique.verdict, findings: Array.isArray(critique.findings) ? critique.findings.length : 0 } : undefined,
       assumptions: assumptions ?? (transcript ? countAssumptionLines(transcript.texts) : undefined),
       signature: await lookSignature(workspaceRoot, entryPath),
+      edits: steeringEdits(manifest),
       screenshot: checked.ok ? checked.images?.[0]?.file : undefined,
     });
   }
   return {
     brief: brief?.id,
+    ...(run?.arm ? { arm: run.arm } : {}),
     unregistered: designs.length === 0 ? (await htmlFiles(workspaceRoot)).filter((f) => !entries.has(f)) : [],
     repeat: run?.repeat,
     workspace: workspaceRoot,
@@ -101,6 +127,7 @@ export async function scoreWorkspace({ workspaceRoot, shotsDir, brief, run, env 
     toolCalls: transcript?.toolUses.length,
     wallSeconds: run?.wallSeconds,
     costUsd: run?.costUsd,
+    ...(run?.tokens ? { tokens: run.tokens } : {}),
     agentError: run?.error,
   };
 }
@@ -165,7 +192,7 @@ export async function writeContactSheet(scores, outFile, browserPath) {
   try {
     const page = await browser.newPage();
     await page.setViewport({ width: 2448, height: 800 });
-    await page.setContent(renderShapeSheetHtml(thumbs, undefined, 'Open Design evals — every design'), { waitUntil: 'load' });
+    await page.setContent(renderShapeSheetHtml(thumbs, undefined, 'Feima Design evals — every design'), { waitUntil: 'load' });
     png = Buffer.from(await page.screenshot({ type: 'png', fullPage: true }));
   } finally {
     await browser.close();
@@ -219,6 +246,7 @@ export async function appendResults({ scores, briefs, mode, model, label, contac
     '',
     summary(scores),
     '',
+    ...(armComparison(scores, briefsById) ? [armComparison(scores, briefsById), ''] : []),
     scoreTable(scores, briefsById),
     '',
   ];

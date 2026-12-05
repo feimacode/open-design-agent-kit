@@ -6,7 +6,7 @@
 // and motion. Writes an evidence bundle (evidence.json, screenshots, role
 // crops, marks) under <outputDir>/.extract/<slug>/ and returns a draft token
 // set from evidenceToTokens.ts. Never writes DESIGN.md or tokens.css: the
-// model does, from the draft, in the open-design-design-system-from-url skill.
+// model does, from the draft, in the feima-design-design-system-from-url skill.
 //
 // Polite by construction: http(s) only, no private or loopback hosts (also
 // enforced on every subresource the page requests), at most 4 pages at 20 s
@@ -95,6 +95,26 @@ export interface BlockedPage {
 export type ExtractSiteResult =
   | { status: 'invalid-args'; error: string }
   | {
+      status: 'needs-figma-read';
+      /** The Figma file the link names. */
+      fileKey: string;
+      nodeId?: string;
+      link: string;
+      /** What to read with the Figma connector, and how to call back. */
+      instructions: string;
+      notes: string[];
+    }
+  | {
+      status: 'needs-canva-export';
+      /** The Canva link as given. */
+      link: string;
+      /** The design id when the link names one (`D…`). */
+      designId?: string;
+      /** What to export with the Canva connector, and how to call back (openspec add-design-system-from-canva). */
+      instructions: string;
+      notes: string[];
+    }
+  | {
       status: 'ok' | 'partial' | 'blocked';
       slug: string;
       /** Workspace-relative evidence bundle folder. */
@@ -126,6 +146,16 @@ export type ExtractSiteResult =
       notes: string[];
     };
 
+/** The tool layer's answer for a Figma link, before the agent reads the file. */
+export type FigmaReadResult = Extract<ExtractSiteResult, { status: 'needs-figma-read' }>;
+/** The tool layer's answer for a Canva link, before the agent exports the design. */
+export type CanvaExportResult = Extract<ExtractSiteResult, { status: 'needs-canva-export' }>;
+/** What measuring a site returns: `extractSite` never asks for a Figma read or a Canva export. */
+export type MeasuredSiteResult = Exclude<ExtractSiteResult, FigmaReadResult | CanvaExportResult>;
+/** A result that is steps for the agent rather than a draft. */
+export const isInstructionResult = (result: ExtractSiteResult): result is FigmaReadResult | CanvaExportResult =>
+  result.status === 'needs-figma-read' || result.status === 'needs-canva-export';
+
 export interface CapturedBrandKit {
   /** Paths relative to the evidence bundle. */
   marks: BrandMark[];
@@ -141,7 +171,7 @@ export interface CapturedBrandKit {
 // ── In-page measurement ─────────────────────────────────────────────────
 // Serialized into the page by page.evaluate(), so it must be self-contained.
 
-interface MeasuredPage extends Omit<PageEvidence, 'url' | 'dark' | 'hiddenOverlays'> {
+export interface MeasuredPage extends Omit<PageEvidence, 'url' | 'dark' | 'hiddenOverlays'> {
   title: string;
   bodyTextLength: number;
   elementCount: number;
@@ -161,7 +191,7 @@ interface MeasuredPage extends Omit<PageEvidence, 'url' | 'dark' | 'hiddenOverla
   radiusRects?: Record<string, { x: number; y: number; width: number; height: number }>;
 }
 
-function measurePageInBrowser(): MeasuredPage {
+export function measurePageInBrowser(): MeasuredPage {
   const MARK = 'data-od-extract';
   const doc = document;
   const win = window;
@@ -918,7 +948,7 @@ async function cropRoles(page: Page, rects: MeasuredPage['rects'], dir: string, 
 const darkSignature = (roles: Partial<Record<ColorRole, RoleSample>>): string => `${roles.bg?.value}|${roles.fg?.value}`;
 
 /** Renders the pages and measures them. Never throws for a site problem; reports it. */
-export async function extractSite(input: ExtractSiteInput): Promise<ExtractSiteResult> {
+export async function extractSite(input: ExtractSiteInput): Promise<MeasuredSiteResult> {
   const valid = await validateLiveUrls(input.url, input.extraUrls ?? [], input.resolveHost, input.allowHostsForTesting);
   if (!valid.ok) return { status: 'invalid-args', error: valid.error };
   const [main] = valid.urls;
@@ -931,8 +961,8 @@ export async function extractSite(input: ExtractSiteInput): Promise<ExtractSiteR
   const rel = (file: string): string => path.posix.join(bundleRel, file);
   const notes: string[] = [];
 
-  const browserPath = input.executablePath ?? (await findBrowser({ explicitPath: input.browserPath }).then((r) => (r.ok ? r.executablePath : undefined)));
-  if (!browserPath) {
+  const found = await findBrowser({ explicitPath: input.browserPath });
+  if (!found.ok && !input.executablePath) {
     // No browser: the page source and its stylesheets, read as html and css sources (roles from names only).
     const fetched = await (input.fetchSiteTexts ?? fetchSiteTexts)(main.toString());
     const candidates = fetched.base ? synthesizeBrandEvidence(fetched.base, fetched.html, fetched.stylesheets.map((s) => s.text), fetched.warnings) : { fetchedUrl: main.toString(), colors: [], fonts: [], warnings: fetched.warnings };
@@ -948,6 +978,9 @@ export async function extractSite(input: ExtractSiteInput): Promise<ExtractSiteR
     const merged = await extractFromSources({ workspaceRoot: input.workspaceRoot, outputDir: input.outputDir, sources: textSources, urlResult: partial });
     return { ...merged, status: 'partial' };
   }
+
+  // In CDP mode found.executablePath is empty on purpose; the browser is reached via OPEN_DESIGN_BROWSER_URL.
+  const browserPath = input.executablePath ?? (found.ok ? found.executablePath : '');
 
   let live: LiveBrowser | undefined;
   const screenshots: string[] = [];
@@ -973,7 +1006,7 @@ export async function extractSite(input: ExtractSiteInput): Promise<ExtractSiteR
   let motion: MotionObservation | undefined;
   let reducedRecorder: string | undefined;
   try {
-    live = await launchLiveBrowser(browserPath, input.allowHostsForTesting ?? [], 'od-extract-profile-');
+    live = await launchLiveBrowser(browserPath, input.allowHostsForTesting ?? []);
     const { page, images } = live;
 
     for (let i = 0; i < urls.length; i++) {
@@ -1272,7 +1305,7 @@ export async function extractSite(input: ExtractSiteInput): Promise<ExtractSiteR
     slug,
     bundleDir: bundleRel,
     draft,
-    draftCss: draft ? draftTokensCss(draft, `Draft measured from ${main.toString()} by extract_open_design_design_system`) : undefined,
+    draftCss: draft ? draftTokensCss(draft, `Draft measured from ${main.toString()} by extract_feima_design_design_system`) : undefined,
     screenshots,
     blocked,
     marks,
@@ -1410,9 +1443,19 @@ function accentChoice(src: DraftTokens['sources'][string] | undefined): string |
 /** The tool's text: what was measured, from where, and what to do next. */
 export function formatExtractSiteResult(result: ExtractSiteResult): string {
   if (result.status === 'invalid-args') return JSON.stringify({ status: 'invalid-args', error: result.error }, null, 2);
+  if (result.status === 'needs-canva-export') {
+    return JSON.stringify({ status: result.status, link: result.link, designId: result.designId, instructions: result.instructions, notes: result.notes }, null, 2);
+  }
+  if (result.status === 'needs-figma-read') {
+    return JSON.stringify(
+      { status: result.status, fileKey: result.fileKey, nodeId: result.nodeId, link: result.link, instructions: result.instructions, notes: result.notes },
+      null,
+      2,
+    );
+  }
   const next =
     result.status === 'ok'
-      ? 'Write DESIGN.md and tokens.css together from this draft, keeping every measured value as measured (the open-design-design-system-from-url skill has the steps). Unmeasured tokens are left to the contract fallbacks: omit them, don\'t invent them. Look at the screenshots before writing the prose.'
+      ? 'Write DESIGN.md and tokens.css together from this draft, keeping every measured value as measured (the feima-design-design-system-from-url skill has the steps). Unmeasured tokens are left to the contract fallbacks: omit them, don\'t invent them. Look at the screenshots before writing the prose.'
       : result.status === 'partial'
         ? 'Only fetch-based candidates are available. Use them as hints, ask the person to confirm the brand colour and font, or ask for a screenshot.'
         : 'Nothing could be measured. Show the person the screenshot and ask for the site\'s CSS, a screenshot of the page they mean, or another public page. Don\'t retry with other settings.';
@@ -1436,7 +1479,7 @@ export function formatExtractSiteResult(result: ExtractSiteResult): string {
       nearest: result.nearest,
       distinctive: result.distinctive,
       notes: result.notes,
-      next: result.content ? `${next} The site's content is in ${result.content}: for a redesign, pass redesign: { site } to prepare_open_design_brief, which binds it into the design.` : next,
+      next: result.content ? `${next} The site's content is in ${result.content}: for a redesign, pass redesign: { site } to prepare_feima_design_brief, which binds it into the design.` : next,
     },
     null,
     2,

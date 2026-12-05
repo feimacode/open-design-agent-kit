@@ -157,7 +157,7 @@ export async function writeShopHandoff(input: ShopHandoffInput): Promise<ShopHan
     if (!result.ok) return { ok: false, text: `Couldn't export ${entryPath}: ${result.error}` };
     if (!('files' in result) || 'output' in result || 'inline' in result || 'motion' in result) return { ok: false, text: `${entryPath} didn't export as images; use a design made for the shop (shop-product, shop-banner).` };
     const errors = (result.findings ?? []).filter((f) => f.severity === 'error');
-    if (errors.length > 0) warnings.push(`${entryPath}: ${errors.length} preflight error(s); run export_open_design_artifact with checkOnly to see them.`);
+    if (errors.length > 0) warnings.push(`${entryPath}: ${errors.length} preflight error(s); run export_feima_design_artifact with checkOnly to see them.`);
     // Files come out row by row, the same number for every row.
     const per = result.files.length / table.rows.length;
     if (!Number.isInteger(per) || per < 1) return { ok: false, text: `${entryPath} gave ${result.files.length} file(s) for ${table.rows.length} products; it needs [data-od-field] fields so it exports once per product.` };
@@ -215,15 +215,15 @@ export interface ComposeShopHandoffInstructionsInput {
 export function composeShopHandoffInstructions(input: ComposeShopHandoffInstructionsInput): string {
   const { entryPaths, shop, data } = input;
   const designs = entryPaths.map((e) => `\`${e}\``).join(', ');
-  const again = `\`publish_open_design_artifact_to_shop\` again with the same \`entryPaths\`${data ? `, \`data: "${data}"\`` : ' and `data` (the product list)'}, \`shop: "${shop}"\` and \`folder: true\``;
+  const again = `\`publish_feima_design_artifact_to_shop\` again with the same \`entryPaths\`${data ? `, \`data: "${data}"\`` : ' and `data` (the product list)'}, \`shop: "${shop}"\` and \`folder: true\``;
   if (shop !== 'shopify') {
     return `# Put these designs in ${SHOP_LABEL[shop]}\n\nCall ${again}. It exports ${designs} once per product and writes a folder ready to upload, with ${SHOP_LABEL[shop]}'s steps for the user.`;
   }
   return [
     `# Put these designs in Shopify`,
     `You are putting ${designs} into the user's Shopify store, product by product${data ? `, from \`${data}\`` : ''}. Follow the steps in order, and stop where a step says to wait for the user.`,
-    `## Step 1. Is Shopify connected?\n\nCall \`list_open_design_integrations\` with \`integration: "shopify"\`. Check your own tools, including deferred ones you can search for, for Shopify's connector: tools that read, update or create products.\n\n- **Connected:** go to step 2.\n- **Not connected:** offer to set it up once, with the steps that tool returned, and wait for their yes. If they decline, or it isn't available, call ${again} and pass on the steps it returns. Stop here.`,
-    `## Step 2. Export the images\n\nExport each design with \`export_open_design_artifact\`${data ? `, \`data: "${data}"\`` : ' and the product list as `data`'}, and \`nameField\` set to the title column, so there is one image per product.`,
+    `## Step 1. Is Shopify connected?\n\nCall \`list_feima_design_integrations\` with \`integration: "shopify"\`. Check your own tools, including deferred ones you can search for, for Shopify's connector: tools that read, update or create products.\n\n- **Connected:** go to step 2.\n- **Not connected:** offer to set it up once, with the steps that tool returned, and wait for their yes. If they decline, or it isn't available, call ${again} and pass on the steps it returns. Stop here.`,
+    `## Step 2. Export the images\n\nExport each design with \`export_feima_design_artifact\`${data ? `, \`data: "${data}"\`` : ' and the product list as `data`'}, and \`nameField\` set to the title column, so there is one image per product.`,
     `## Step 3. Match products, and show the matches first\n\nRead the store's products with the connector. Match each row of the list by its \`handle\` column if it has one, else by title. Show the user the matches in one short list (row, store product, what will change) **before writing anything**.\n\n- Two store products match one row: ask which one, and write nothing for that row until they answer.\n- No match: the product is new, and will be created **as a draft**.`,
     `## Step 4. Change the store carefully\n\n- Make the **first three** updates one at a time, telling the user after each and waiting for their go-ahead. Do the rest only after they say to continue.\n- Update the description and images. **Leave price, stock and visibility as they are** unless the user asks; when the list's price differs from the store's, say so and leave it.\n- Create new products only as **drafts**.\n- Attach images only if one of the connector's tools can do that. If none can, call ${again} for images named by product, and tell the user to drag them into each product's **Media**.\n- Never use a cost, margin, supplier, stock or internal-note column for anything.`,
     `## Step 5. Report\n\nWhen done, list what changed, product by product, and what still needs the user (images to drag in, drafts to check and publish, prices that differ).`,
@@ -241,7 +241,7 @@ export interface PublishToShopInput {
   exportOptions?: ShopHandoffInput['exportOptions'];
 }
 
-/** publish_open_design_artifact_to_shop, for every host: the connected route for Shopify, else the hand-off folder. */
+/** publish_feima_design_artifact_to_shop, for every host: the connected route for Shopify, else the hand-off folder. */
 export async function publishToShop(input: PublishToShopInput): Promise<string> {
   if (!Array.isArray(input.entryPaths) || input.entryPaths.length === 0) return 'entryPaths needs at least one design, such as the product image.';
   if (!(SHOPS as readonly string[]).includes(input.shop)) return `shop must be one of ${SHOPS.join(', ')}.`;

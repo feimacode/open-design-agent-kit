@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "open-design": {
+    "feima-design": {
       "type": "http",
       "url": "https://open-design.feimacode.com/mcp"
     }

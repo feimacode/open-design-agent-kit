@@ -25,7 +25,7 @@ async function workspace(): Promise<string> {
       '---',
       'id: weekly-kpis',
       'title: Weekly KPIs',
-      'recipe: open-design-deck-from-source',
+      'recipe: feima-design-deck-from-source',
       'period: week',
       'timezone: Europe/Berlin',
       'mode: update',
@@ -44,7 +44,7 @@ async function workspace(): Promise<string> {
       '---',
       'id: social-week',
       'title: Social week',
-      'recipe: open-design-social-post',
+      'recipe: feima-design-social-post',
       'period: week',
       'timezone: Europe/Berlin',
       'mode: series',
@@ -105,41 +105,41 @@ describe('recurring job tools over MCP', function () {
   it('lists both job tools', async () => {
     const { tools } = await client.listTools();
     const names = tools.map((t) => t.name);
-    assert.ok(names.includes('start_open_design_job_run'));
-    assert.ok(names.includes('finish_open_design_job_run'));
+    assert.ok(names.includes('start_feima_design_job_run'));
+    assert.ok(names.includes('finish_feima_design_job_run'));
   });
 
   it('runs the first time, then skips, rebuilds on a source change, and rebuilds with runNow', async () => {
     const week = periodKey('week', 'Europe/Berlin');
-    const first = text(await client.callTool({ name: 'start_open_design_job_run', arguments: { jobPath: DECK_JOB } }));
+    const first = text(await client.callTool({ name: 'start_feima_design_job_run', arguments: { jobPath: DECK_JOB } }));
     assert.match(first, new RegExp(`for ${week} started`));
     assert.match(first, /"browser": false/);
-    assert.doesNotMatch(first, /check_open_design_artifact/);
+    assert.doesNotMatch(first, /check_feima_design_artifact/);
     assert.match(first, /format "standalone"/);
     assert.doesNotMatch(first, /format "pdf"/);
     const runId = runIdOf(first);
 
     await writeEntry(root, DECK_TARGET, 'Signups 4,210');
     const finished = text(
-      await client.callTool({ name: 'finish_open_design_job_run', arguments: { jobPath: DECK_JOB, runId, status: 'completed', outputs: { written: [DECK_TARGET] } } }),
+      await client.callTool({ name: 'finish_feima_design_job_run', arguments: { jobPath: DECK_JOB, runId, status: 'completed', outputs: { written: [DECK_TARGET] } } }),
     );
     assert.match(finished, /recorded as completed/);
     assert.match(finished, /pdf \(no browser in this run\)/);
     assert.match(finished, /"skipped": "?no-browser|"reason": "no-browser"/);
 
-    const skipped = text(await client.callTool({ name: 'start_open_design_job_run', arguments: { jobPath: DECK_JOB } }));
+    const skipped = text(await client.callTool({ name: 'start_feima_design_job_run', arguments: { jobPath: DECK_JOB } }));
     assert.match(skipped, /^skip: /);
     assert.match(skipped, new RegExp(runId));
 
     await fs.writeFile(path.join(root, 'data/kpis.csv'), 'metric,value\nsignups,4388\n');
-    const changed = text(await client.callTool({ name: 'start_open_design_job_run', arguments: { jobPath: DECK_JOB } }));
+    const changed = text(await client.callTool({ name: 'start_feima_design_job_run', arguments: { jobPath: DECK_JOB } }));
     assert.match(changed, /"changedSources": \[\s*"data\/kpis.csv"\s*\]/);
     const changedRun = runIdOf(changed);
     await writeEntry(root, DECK_TARGET, 'Signups 4,388');
-    await client.callTool({ name: 'finish_open_design_job_run', arguments: { jobPath: DECK_JOB, runId: changedRun, status: 'completed', outputs: { written: [DECK_TARGET] } } });
-    assert.match(text(await client.callTool({ name: 'start_open_design_job_run', arguments: { jobPath: DECK_JOB } })), /^skip: /);
+    await client.callTool({ name: 'finish_feima_design_job_run', arguments: { jobPath: DECK_JOB, runId: changedRun, status: 'completed', outputs: { written: [DECK_TARGET] } } });
+    assert.match(text(await client.callTool({ name: 'start_feima_design_job_run', arguments: { jobPath: DECK_JOB } })), /^skip: /);
 
-    const forced = text(await client.callTool({ name: 'start_open_design_job_run', arguments: { jobPath: DECK_JOB, runNow: true } }));
+    const forced = text(await client.callTool({ name: 'start_feima_design_job_run', arguments: { jobPath: DECK_JOB, runNow: true } }));
     assert.match(forced, /"forced": true/);
 
     const log = JSON.parse(await fs.readFile(path.join(root, '.open-design/jobs/weekly-kpis.runs.json'), 'utf8'));
@@ -151,26 +151,26 @@ describe('recurring job tools over MCP', function () {
 
   it('resolves series targets to this period', async () => {
     const week = periodKey('week', 'Europe/Berlin');
-    const started = text(await client.callTool({ name: 'start_open_design_job_run', arguments: { jobPath: SOCIAL_JOB } }));
+    const started = text(await client.callTool({ name: 'start_feima_design_job_run', arguments: { jobPath: SOCIAL_JOB } }));
     const entry = `.open-design/social-week/${week}/posts.html`;
     assert.match(started, new RegExp(`"entryPath": "${entry}"`));
     await writeEntry(root, entry, 'Shipped: recurring jobs');
     const finished = text(
-      await client.callTool({ name: 'finish_open_design_job_run', arguments: { jobPath: SOCIAL_JOB, runId: runIdOf(started), status: 'completed', outputs: { written: [entry] } } }),
+      await client.callTool({ name: 'finish_feima_design_job_run', arguments: { jobPath: SOCIAL_JOB, runId: runIdOf(started), status: 'completed', outputs: { written: [entry] } } }),
     );
     assert.match(finished, /recorded as completed/);
   });
 
   it('refuses an unknown run id and writes nothing', async () => {
     const before = await fs.readFile(path.join(root, '.open-design/jobs/social-week.runs.json'), 'utf8');
-    const result = await client.callTool({ name: 'finish_open_design_job_run', arguments: { jobPath: SOCIAL_JOB, runId: 'not-a-run', status: 'completed' } });
+    const result = await client.callTool({ name: 'finish_feima_design_job_run', arguments: { jobPath: SOCIAL_JOB, runId: 'not-a-run', status: 'completed' } });
     assert.match(text(result), /No run not-a-run was started/);
     assert.strictEqual(await fs.readFile(path.join(root, '.open-design/jobs/social-week.runs.json'), 'utf8'), before);
   });
 
   it('refuses an invalid job by field', async () => {
     await fs.writeFile(path.join(root, '.open-design/jobs/bad.job.md'), '---\nid: bad\ntitle: Bad\nrecipe: x\nperiod: week\nmode: series\ntarget: a.html\noutputs: []\ndeliver: [netlify]\n---\n\nBrief.\n');
-    const out = text(await client.callTool({ name: 'start_open_design_job_run', arguments: { jobPath: '.open-design/jobs/bad.job.md' } }));
+    const out = text(await client.callTool({ name: 'start_feima_design_job_run', arguments: { jobPath: '.open-design/jobs/bad.job.md' } }));
     assert.match(out, /- timezone: /);
     assert.match(out, /- target: /);
     assert.match(out, /- deliver: /);

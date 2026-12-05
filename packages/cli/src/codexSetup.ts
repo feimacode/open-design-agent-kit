@@ -20,7 +20,7 @@ async function pathExists(p: string): Promise<boolean> {
 
 /** The MCP server registration, pinned to this CLI's version (see packageVersion.ts). */
 export function codexConfigSnippet(version?: string): string {
-  return `[mcp_servers.open-design]
+  return `[mcp_servers.feima-design]
 command = "npx"
 args = ["-y", "${pinned('@feimacode/open-design-agent-kit-mcp', version)}"]
 `;
@@ -29,15 +29,15 @@ args = ["-y", "${pinned('@feimacode/open-design-agent-kit-mcp', version)}"]
 export type CodexConfigOutcome =
   | { outcome: 'created' }
   | { outcome: 'already-registered'; configPath: string }
-  | { outcome: 'needs-manual-edit'; configPath: string };
+  | { outcome: 'needs-manual-edit'; configPath: string; legacy?: boolean };
 
 /**
- * Writes `<targetPath>/.codex/config.toml` with the open-design MCP server
+ * Writes `<targetPath>/.codex/config.toml` with the feima-design MCP server
  * registration ONLY when that file doesn't already exist. When it does,
  * this NEVER parses-and-rewrites it — every JS TOML library re-serializes
  * from a plain data structure on write, with no guarantee of preserving the
  * user's original comments/formatting, and this file may be hand-curated.
- * It's parsed read-only, purely to report whether open-design is already
+ * It's parsed read-only, purely to report whether feima-design is already
  * registered there or still needs to be added by hand.
  */
 export async function ensureCodexMcpConfig(targetPath: string): Promise<CodexConfigOutcome> {
@@ -52,8 +52,11 @@ export async function ensureCodexMcpConfig(targetPath: string): Promise<CodexCon
   const raw = await fs.readFile(configPath, 'utf8');
   try {
     const parsed = parse(raw) as { mcp_servers?: Record<string, unknown> };
-    if (parsed.mcp_servers && Object.prototype.hasOwnProperty.call(parsed.mcp_servers, 'open-design')) {
+    if (parsed.mcp_servers && Object.prototype.hasOwnProperty.call(parsed.mcp_servers, 'feima-design')) {
       return { outcome: 'already-registered', configPath };
+    }
+    if (parsed.mcp_servers && Object.prototype.hasOwnProperty.call(parsed.mcp_servers, 'open-design')) {
+      return { outcome: 'needs-manual-edit', configPath, legacy: true };
     }
   } catch {
     // Malformed existing TOML: still never rewritten — fall through to

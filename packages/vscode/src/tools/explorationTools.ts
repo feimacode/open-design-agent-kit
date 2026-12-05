@@ -38,13 +38,13 @@ function text(value: string): vscode.LanguageModelToolResult {
 // comparison page is for an external browser. The model would otherwise try
 // Simple Browser on a file:// URL, which VS Code blocks.
 const COMPARE_PAGE_NOTE =
-  '\n\nIn VS Code, each registered direction opens in the Open Design Artifact Preview, with previous/next buttons to step through the directions. The exploration is also listed in the Open Design Collections view, whose “Open comparison in browser” entry opens the side-by-side comparison page in the user’s own browser: point them there. Do not open it yourself in Simple Browser or via a file:// URL; VS Code blocks that.';
+  '\n\nIn VS Code, each registered direction opens in the Feima Design Artifact Preview, with previous/next buttons to step through the directions. The exploration is also listed in the Feima Design Collections view, whose “Open comparison in browser” entry opens the side-by-side comparison page in the user’s own browser: point them there. Do not open it yourself in Simple Browser or via a file:// URL; VS Code blocks that.';
 
 export class PrepareExplorationTool implements vscode.LanguageModelTool<PrepareExplorationInput> {
   constructor(private readonly contentIndex: ContentIndex) {}
 
   async prepareInvocation(): Promise<vscode.PreparedToolInvocation> {
-    return { invocationMessage: 'Planning Open Design directions to explore' };
+    return { invocationMessage: 'Planning Feima Design directions to explore' };
   }
 
   async invoke(options: vscode.LanguageModelToolInvocationOptions<PrepareExplorationInput>): Promise<vscode.LanguageModelToolResult> {

@@ -15,7 +15,7 @@ function nonce(): string {
 
 /**
  * Editor-area WebviewPanel showing a searchable card grid of remixable
- * Open Design examples — modeled on feima-copilot-ai-flow's gallery
+ * Feima Design examples — modeled on feima-copilot-ai-flow's gallery
  * (webview-src/gallery/): a search bar + filter chips above a CSS-grid of
  * cards, as a singleton panel that reveals itself if already open. Built in
  * plain DOM/TS rather than React to stay consistent with this extension's
@@ -41,7 +41,7 @@ export class GalleryGridProvider {
       return;
     }
 
-    const panel = vscode.window.createWebviewPanel('openDesign.galleryGrid', 'Open Design Gallery', vscode.ViewColumn.One, {
+    const panel = vscode.window.createWebviewPanel('openDesign.galleryGrid', 'Feima Design Gallery', vscode.ViewColumn.One, {
       enableScripts: true,
       retainContextWhenHidden: true,
       localResourceRoots: [context.extensionUri],
@@ -81,8 +81,8 @@ export class GalleryGridProvider {
           break;
         case 'open-surface':
           // Same click-to-chat posture as examples: a prefilled, editable message; nothing runs until sent.
-          this.log.info(`GalleryGridProvider: starting /open-design-new ${message.id}`);
-          await vscode.commands.executeCommand('workbench.action.chat.open', { query: `/open-design-new ${message.id as string} `, isPartialQuery: true });
+          this.log.info(`GalleryGridProvider: starting /feima-design-new ${message.id}`);
+          await vscode.commands.executeCommand('workbench.action.chat.open', { query: `/feima-design-new ${message.id as string} `, isPartialQuery: true });
           break;
       }
     });

@@ -1,14 +1,19 @@
 # Claude and ChatGPT on the web
 
-Open Design also runs as a hosted connector, so you can use it in Claude and ChatGPT without installing anything: on the web, in the desktop apps' ordinary chats, and on your phone. It's the same tools, run on our server at `https://open-design.feimacode.com/mcp` instead of your computer. This is the version listed in Claude's connector directory and ChatGPT's plugin directory.
+Feima Design also runs as a hosted connector, so you can use it in Claude and ChatGPT without installing anything: on the web, in the desktop apps' ordinary chats, and on your phone. It's the same tools, run on our server at `https://open-design.feimacode.com/mcp` instead of your computer. This is the version listed in Claude's connector directory and ChatGPT's plugin directory.
 
 If you can install something, the local versions do more: they save designs in a folder you can see, work with your project's files and your own accounts (Figma, Canva, your shop), and keep everything on your computer. See [Claude Desktop](claude-desktop.md), [Claude Code](claude-code.md) or [ChatGPT desktop](chatgpt-desktop.md).
 
 ## Add it
 
-**Claude:** find **Open Design** in the connector directory once it's listed. Until then, add it as a custom connector: in **Settings → Connectors**, choose **Add custom connector** and give the URL above. No sign-in is needed. Custom connectors depend on your plan.
+On claude.ai, the local **Feima Design** plugin isn't enough: Chat [ignores a plugin's local server](https://claude.com/docs/plugins/platform-support), so you'd get the skills without the tools. Use **Feima Design Hosted** or the connector below.
 
-**ChatGPT:** find **Open Design** in the plugin directory once it's listed. Until then, turn on developer mode (**Settings → Apps → Advanced**) and add an app with the URL above, with no authentication.
+
+**Claude, with the skills:** install the **Feima Design Hosted** plugin: in **Customize → Plugins**, choose **Add marketplace**, enter `feimacode/open-design-agent-kit` and install **Feima Design Hosted** (in Claude Code, `/plugin install feima-design-hosted`). It connects to this server and adds the skills, so results match the local plugin more closely. Needs no Node.js, so it suits work computers where Node is blocked.
+
+**Claude:** find **Feima Design** in the connector directory once it's listed. Until then, add it as a custom connector: in **Settings → Connectors**, choose **Add custom connector** and give the URL above. No sign-in is needed. Custom connectors depend on your plan.
+
+**ChatGPT:** find **Feima Design** in the plugin directory once it's listed. Until then, turn on developer mode (**Settings → Apps → Advanced**) and add an app with the URL above, with no authentication.
 
 ## Your first design
 

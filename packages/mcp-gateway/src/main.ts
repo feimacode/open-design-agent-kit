@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// The hosted Open Design gateway (openspec add-mcp-gateway). Settings: config.ts.
+// The hosted Feima Design gateway (openspec add-mcp-gateway). Settings: config.ts.
 import { loadConfig } from './config';
 import { startGateway } from './server';
 

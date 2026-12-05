@@ -550,8 +550,10 @@ export async function reflowPass(page: Page): Promise<Finding[]> {
 export async function auditSite(input: AuditSiteInput): Promise<AuditSiteResult> {
   const valid = await validateLiveUrls(input.url, input.extraUrls ?? [], input.resolveHost, input.allowHostsForTesting);
   if (!valid.ok) return { status: 'invalid-args', error: valid.error };
-  const browserPath = input.executablePath ?? (await findBrowser({ explicitPath: input.browserPath }).then((r) => (r.ok ? r.executablePath : undefined)));
-  if (!browserPath) return { status: 'no-browser', error: 'No Chrome, Edge or Chromium browser was found, so the site can’t be audited. Install one or set OPEN_DESIGN_BROWSER_PATH.' };
+  const found = await findBrowser({ explicitPath: input.browserPath });
+  if (!found.ok) return { status: 'no-browser', error: found.message };
+  // In CDP mode executablePath is empty on purpose; the browser is reached via OPEN_DESIGN_BROWSER_URL.
+  const browserPath = input.executablePath ?? found.executablePath;
 
   const [main] = valid.urls;
   const slug = liveSlug(main);
@@ -574,7 +576,7 @@ export async function auditSite(input: AuditSiteInput): Promise<AuditSiteResult>
   let live: LiveBrowser | undefined;
 
   try {
-    live = await launchLiveBrowser(browserPath, input.allowHostsForTesting ?? [], 'od-audit-profile-');
+    live = await launchLiveBrowser(browserPath, input.allowHostsForTesting ?? []);
     const { page } = live;
     const { tally } = await watchNetwork(page, main.hostname);
 
@@ -804,7 +806,7 @@ export function formatAuditSiteResult(result: AuditSiteResult): string {
   const next =
     result.status === 'blocked'
       ? 'Nothing could be audited. Show the person the screenshot and why, and ask for another public page. Don’t retry with other settings.'
-      : 'Tell the person the top findings in plain words (title, where, what it costs), and point them to the report. Quote only what the audit found; don’t add scores, speed or SEO claims. To redesign the site, the open-design-redesign skill starts from this audit.';
+      : 'Tell the person the top findings in plain words (title, where, what it costs), and point them to the report. Quote only what the audit found; don’t add scores, speed or SEO claims. To redesign the site, the feima-design-redesign skill starts from this audit.';
   return JSON.stringify(
     {
       status: result.status,

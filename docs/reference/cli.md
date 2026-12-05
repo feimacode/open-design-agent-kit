@@ -12,7 +12,7 @@ Requires Node.js 18 or later. `npx @feimacode/open-design-agent-kit --help` list
 
 ### init
 
-Writes Open Design's skills into a project in each agent's native format, and registers the MCP server.
+Writes Feima Design's skills into a project in each agent's native format, and registers the MCP server.
 
 ```bash
 npx @feimacode/open-design-agent-kit init [path] [--tools <list>]
@@ -26,11 +26,11 @@ npx @feimacode/open-design-agent-kit init [path] [--tools <list>]
 What it writes:
 
 - **Claude Code:**
-  - `.claude/skills/open-design/` (the overview skill);
-  - the workflow skills: `open-design-new`, `open-design-social-post`, `open-design-poster`, `open-design-campaign`, `open-design-docs`, `open-design-explore`, `open-design-publish`, `open-design-deck-from-source`, `open-design-integrations` and `open-design-recurring` (see [Prompts and commands](prompts-and-commands.md#claude-code));
+  - `.claude/skills/feima-design/` (the overview skill);
+  - the workflow skills: `feima-design-new`, `feima-design-social-post`, `feima-design-poster`, `feima-design-campaign`, `feima-design-docs`, `feima-design-explore`, `feima-design-publish`, `feima-design-deck-from-source`, `feima-design-integrations` and `feima-design-recurring` (see [Prompts and commands](prompts-and-commands.md#claude-code));
   - one explicit-only skill per curated entry;
-  - an `open-design` entry merged into `.mcp.json` (other servers in the file are kept);
-  - an `open-design-preview` configuration merged into `.claude/launch.json`, which runs `preview --no-open --root-latest --port <port>` so Claude Desktop's Code tab can open the preview in its Browser pane (see [Claude Desktop](../getting-started/claude-desktop.md#the-live-preview-in-the-browser-pane)). The port is the project's own, 5317–5416 from its path, and the entry runs the `npx` beside the Node that ran `init` when there is one. Other configurations are kept; a re-run updates the `open-design-preview` entry and leaves the file alone when nothing changed.
+  - a `feima-design` entry merged into `.mcp.json` (other servers in the file are kept; an `open-design` entry an older `init` wrote is replaced);
+  - a `feima-design-preview` configuration merged into `.claude/launch.json`, which runs `preview --no-open --root-latest --port <port>` so Claude Desktop's Code tab can open the preview in its Browser pane (see [Claude Desktop](../getting-started/claude-desktop.md#the-live-preview-in-the-browser-pane)). The port is the project's own, 5317–5416 from its path, and the entry runs the `npx` beside the Node that ran `init` when there is one. Other configurations are kept; a re-run updates the `feima-design-preview` entry and leaves the file alone when nothing changed.
 - **Codex:**
   - the same skills in `.agents/skills/`, with curated entries marked explicit-only by `agents/openai.yaml`;
   - `.codex/config.toml` with the MCP server, created only if that file doesn't exist. Otherwise the snippet to add is printed.
@@ -41,7 +41,7 @@ Safe to re-run: generated skills are refreshed, stale generated ones are removed
 
 ### install
 
-Installs Open Design into a desktop app, outside any project. The only app so far is `chatgpt`: the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md).
+Installs Feima Design into a desktop app, outside any project. The only app so far is `chatgpt`: the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md).
 
 ```bash
 npx @feimacode/open-design-agent-kit install chatgpt [--from <file.zip>]
@@ -55,8 +55,8 @@ npx @feimacode/open-design-agent-kit install chatgpt [--from <file.zip>]
 Unlike `init`, this writes in your home folder, and it prints every path it touches:
 
 - downloads `open-design-chatgpt-plugin-<version>.zip` from the GitHub release with the CLI's own version and checks it against the release's `.sha256` file (skipped with `--from`);
-- replaces `~/.codex/plugins/open-design/` with the zip's contents (unpacked beside it first, so a failed unpack never leaves half a plugin);
-- adds or updates one `open-design` entry in `~/.agents/plugins/marketplace.json`, the personal marketplace the ChatGPT desktop app reads, creating the file if needed. Other plugins and fields in it are kept; a file that isn't valid JSON is left unchanged and the entry to add is printed.
+- replaces `~/.codex/plugins/feima-design/` with the zip's contents (unpacked beside it first, so a failed unpack never leaves half a plugin);
+- adds or updates one `feima-design` entry in `~/.agents/plugins/marketplace.json`, the personal marketplace the ChatGPT desktop app reads, creating the file if needed. Other plugins and fields in it are kept; a file that isn't valid JSON is left unchanged and the entry to add is printed. An `open-design` folder and entry from before the rename are removed.
 
 Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
 
@@ -66,11 +66,11 @@ Re-running the same version changes nothing. To upgrade, run `npx @feimacode/ope
 npx @feimacode/open-design-agent-kit uninstall chatgpt
 ```
 
-Removes `~/.codex/plugins/open-design/` and the `open-design` entry in `~/.agents/plugins/marketplace.json`, and nothing else. Your designs are kept.
+Removes `~/.codex/plugins/feima-design/` and the `feima-design` entry in `~/.agents/plugins/marketplace.json` (and the `open-design` folder and entry from before the rename), and nothing else. Your designs are kept.
 
 ### export
 
-Exports a registered artifact under its `exports/` folder: images (PNG/JPEG), a deck as PowerPoint or PDF, or a page as PDF, using an installed Chrome, Edge or Chromium (nothing is downloaded). It can also package the artifact as one self-contained HTML file or a deploy-ready site folder, which needs no browser. It calls the same code as the [`export_open_design_artifact`](tools.md#export_open_design_artifact) tool.
+Exports a registered artifact under its `exports/` folder: images (PNG/JPEG), a deck as PowerPoint or PDF, or a page as PDF, using an installed Chrome, Edge or Chromium (nothing is downloaded). It can also package the artifact as one self-contained HTML file or a deploy-ready site folder, which needs no browser. It calls the same code as the [`export_feima_design_artifact`](tools.md#export_feima_design_artifact) tool.
 
 ```bash
 npx @feimacode/open-design-agent-kit export <entryPath> [options]
@@ -103,6 +103,10 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 | `--duration <seconds>` | `mp4`/`webm`/`gif`: length, 0.5–60. Default: from the page. |
 | `--loop`, `--no-loop` | `gif`: loop forever (the default) or play once. |
 | `--transparent` | `png`: capture without the page background, for cut-outs such as a [3D product shot](../guides/3d-objects.md). |
+| `--audio <file>` | `mp4`/`webm`: a sound file laid under the whole film, trimmed to it with a short fade out. Use a file you may use; nothing is downloaded. `<audio>` tracks in the page are mixed too. See [Sound](../guides/export-animations.md#sound). |
+| `--audio-volume <0-1>` | Volume of `--audio`. Default 1. |
+| `--captions <file>` | `mp4`/`webm`/`gif`: an SRT or WebVTT file, drawn into the frames inside the safe area and written as `exports/<name>.vtt`. See [Captions](../guides/export-animations.md#captions). |
+| `--no-burn-captions` | Write only the `.vtt` file, without drawing captions into the frames. |
 | `--ffmpeg <path>` | ffmpeg executable. Default: [`OPEN_DESIGN_FFMPEG_PATH`](settings-and-env.md#open_design_ffmpeg_path), then auto-detect. |
 | `--campaign-sheet` | Fluid designs: also write `campaign-sheet.png`, every shape plus the other pieces in the master's collection. See [Run a campaign](../guides/campaigns.md). |
 | `--shape-sheet` | Fluid designs: also write `<name>-shapes.png`, the design at every shape (all formats unless `--presets`). |
@@ -110,7 +114,7 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 | `--base-url <https-url>` | `site`, `email` and `paste`: where the files will be hosted, so image and link URLs become absolute. |
 | `--embed-assets` | `standalone` only: download the remote 3D assets the page declares (HDRIs, textures, models) and embed them, so the file works offline and as a Claude artifact. Above 16 MB the export fails. |
 | `--max-resolution <1k\|2k\|4k>` | With `--embed-assets`: the highest Poly Haven texture and HDRI resolution to fetch. Default `1k`. |
-| `--badge`, `--no-badge` | `standalone`/`site` only: add or leave out the "Made with Open Design" footer badge. Default: on for `site`, off for `standalone`, unless [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) says otherwise. |
+| `--badge`, `--no-badge` | `standalone`/`site` only: add or leave out the "Made with Feima Design" footer badge. Default: on for `site`, off for `standalone`, unless [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) says otherwise. |
 | `--browser <path>` | Browser executable. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
 | `--workspace <dir>` | Workspace root. Default: the nearest folder above the entry file that contains `.open-design/`, else the current directory. |
 
@@ -145,7 +149,7 @@ See [Export images](../guides/export-images.md), [Export decks and PDFs](../guid
 
 ### check
 
-Renders a registered artifact with an installed Chrome, Edge or Chromium and prints its [preflight](../guides/posters.md#preflight-checks) findings: a page at desktop and mobile widths, a card design at its format size, a deck slide by slide. It saves the run's findings under `.open-design/.checks/` (see [Saved check runs](tools.md#saved-check-runs)) and writes screenshots only when you ask for them. It calls the same code as the [`check_open_design_artifact`](tools.md#check_open_design_artifact) tool.
+Renders a registered artifact with an installed Chrome, Edge or Chromium and prints its [preflight](../guides/posters.md#preflight-checks) findings: a page at desktop and mobile widths, a card design at its format size, a deck slide by slide. It saves the run's findings under `.open-design/.checks/` (see [Saved check runs](tools.md#saved-check-runs)) and writes screenshots only when you ask for them. It calls the same code as the [`check_feima_design_artifact`](tools.md#check_feima_design_artifact) tool.
 
 ```bash
 npx @feimacode/open-design-agent-kit check <entryPath> [options]
@@ -156,10 +160,12 @@ npx @feimacode/open-design-agent-kit check <entryPath> [options]
 | `--viewport <name:WxH>` | Pages: a viewport to check instead of desktop `1440x900` and mobile `390x844`, e.g. `tablet:768x1024`. Repeat for several (at most 4). |
 | `--slides <list>` | Decks only: 1-based slide numbers, e.g. `1,3`. |
 | `--screenshots <dir>` | Write the screenshots as JPEG files named after their labels (`desktop.jpg`, `mobile.jpg`, `slides-1-12.jpg`) to this folder. Without it, no screenshots are rendered. |
+| `--filmstrip` | Animations: one image of up to 12 frames at the beats (`data-duration` frames, or where animations start and end). Write it with `--screenshots`. |
+| `--reference <id>` | Animations: pair the design with a reference video measured by [`reference`](#reference) and report `reference-timing-drift`. Write the pairs with `--screenshots`. |
 | `--at <seconds>` | Animations: also capture these moments, comma-separated (e.g. `0,1.5,3`). Write them with `--screenshots`. |
 | `--max-images <n>` | With `--screenshots`: how many, 0–6. Default 3. |
-| `--views <list\|none>` | 3D scenes exposing their `odScene` handles: the review views on the sheet, comma-separated from `overview,closeup,low,wireframe` (default all), or `none`. The sheet is written as `3d-views-<views>.jpg`. See [the check tool](tools.md#check_open_design_artifact). |
-| `--no-states` | Pages: skip the hover and focus, tap-target, 320 px reflow and reduced-motion checks, for a faster run. See [the check tool](tools.md#check_open_design_artifact). |
+| `--views <list\|none>` | 3D scenes exposing their `odScene` handles: the review views on the sheet, comma-separated from `overview,closeup,low,wireframe` (default all), or `none`. The sheet is written as `3d-views-<views>.jpg`. See [the check tool](tools.md#check_feima_design_artifact). |
+| `--no-states` | Pages: skip the hover and focus, tap-target, 320 px reflow and reduced-motion checks, for a faster run. See [the check tool](tools.md#check_feima_design_artifact). |
 | `--fail-on <error\|warning>` | Exit `1` when a finding at or above this severity exists, to gate CI. |
 | `--json` | Print the result as one JSON object instead of text: `findings`, `mode`, `savedRun`, `warnings`, and `images` as label, size and written file. On failure, `{ "ok": false, "code", "error" }` on stdout. Used by the [evals](../../evals/README.md) scorer. |
 | `--browser <path>` | Browser executable. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
@@ -175,9 +181,25 @@ npx @feimacode/open-design-agent-kit check .open-design/landing/landing.html --f
 npx @feimacode/open-design-agent-kit check .open-design/pitch/pitch.html --screenshots ./check-shots
 ```
 
+### reference
+
+Measures a reference video file with the installed ffmpeg, for [building a film from a reference](../guides/export-animations.md#start-from-a-reference-video): duration, size, fps, sound and shot cuts, with frames, a contact sheet and the soundtrack under `.open-design/.references/<id>/`. Files only: a video-site link is refused, not downloaded.
+
+```bash
+npx @feimacode/open-design-agent-kit reference <video> [options]
+```
+
+| Option | Meaning |
+|---|---|
+| `--ffmpeg <path>` | ffmpeg executable. Default: `OPEN_DESIGN_FFMPEG_PATH`, then auto-detect. |
+| `--json` | Print `facts.json` instead of text. |
+| `--workspace <dir>` | Workspace root. Default: the nearest folder above the video that contains `.open-design/`, else the current directory. |
+
+Prints the facts and the `referenceId` to pass to `check --reference`. Exit code `1` when the video can't be read (with the reason).
+
 ### preview
 
-Shows a registered artifact in the [browser preview](../guides/browser-preview.md), the same one the [`open_open_design_preview`](tools.md#open_open_design_preview) tool opens: a live page that reloads when the design changes, where you can click elements to comment and compare check screenshots. It runs in the foreground until you press Ctrl-C. Without an entry path it shows the list of the workspace's designs.
+Shows a registered artifact in the [browser preview](../guides/browser-preview.md), the same one the [`open_feima_design_preview`](tools.md#open_feima_design_preview) tool opens: a live page that reloads when the design changes, where you can click elements to comment and compare check screenshots. It runs in the foreground until you press Ctrl-C. Without an entry path it shows the list of the workspace's designs.
 
 ```bash
 npx @feimacode/open-design-agent-kit preview [entryPath] [options]

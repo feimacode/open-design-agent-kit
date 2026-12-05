@@ -1,6 +1,6 @@
 // Deck capture: decides deck-vs-page, prepares the deck, and captures one image
 // per slide through the in-page scripts in ./pageScripts (ported from upstream
-// Open Design's desktop deck capture — see that file's header). Capture is kept
+// Feima Design's desktop deck capture — see that file's header). Capture is kept
 // separate from assembly (./assemble) so a future editable-PPTX pass can reuse
 // everything up to pinDeckStage and swap only the per-slide loop.
 import type { Page } from 'puppeteer-core';

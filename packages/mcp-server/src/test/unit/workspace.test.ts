@@ -71,24 +71,24 @@ describe('home-folder guard', () => {
     assert.strictEqual(needsFolderFromAgent({ root: home, source: 'override', desktopExtension: false, home }), false);
   });
 
-  it('names the default folder and set_open_design_workspace when the root came from the default', () => {
-    const text = workspaceGuardMessage({ root: '/Users/a/Designs', source: 'default', toolName: 'prepare_open_design_brief', managedToolListed: false, managedRoot: '/Users/a/Designs' });
+  it('names the default folder and set_feima_design_workspace when the root came from the default', () => {
+    const text = workspaceGuardMessage({ root: '/Users/a/Designs', source: 'default', toolName: 'prepare_feima_design_brief', managedToolListed: false, managedRoot: '/Users/a/Designs' });
     assert.match(text, /\/Users\/a\/Designs/);
-    assert.match(text, /set_open_design_workspace/);
-    assert.match(text, /call prepare_open_design_brief again/);
-    assert.doesNotMatch(text, /use_open_design_managed_workspace/);
+    assert.match(text, /set_feima_design_workspace/);
+    assert.match(text, /call prepare_feima_design_brief again/);
+    assert.doesNotMatch(text, /use_feima_design_managed_workspace/);
   });
 
-  it('names use_open_design_managed_workspace when the chat may have no folder', () => {
-    const text = workspaceGuardMessage({ root: os.homedir(), source: 'cwd', toolName: 'prepare_open_design_brief', managedToolListed: true, managedRoot: '/home/me/Open Design' });
-    assert.match(text, /set_open_design_workspace/);
-    assert.match(text, /use_open_design_managed_workspace/);
-    assert.match(text, /write_open_design_file/);
+  it('names use_feima_design_managed_workspace when the chat may have no folder', () => {
+    const text = workspaceGuardMessage({ root: os.homedir(), source: 'cwd', toolName: 'prepare_feima_design_brief', managedToolListed: true, managedRoot: '/home/me/Feima Design' });
+    assert.match(text, /set_feima_design_workspace/);
+    assert.match(text, /use_feima_design_managed_workspace/);
+    assert.match(text, /write_feima_design_file/);
   });
 
   it('starts with a sentence the agent can relay to the user as is', () => {
     for (const source of ['default', 'cwd'] as const) {
-      const text = workspaceGuardMessage({ root: os.homedir(), source, toolName: 'prepare_open_design_brief', managedToolListed: false, managedRoot: '/home/me/Open Design' });
+      const text = workspaceGuardMessage({ root: os.homedir(), source, toolName: 'prepare_feima_design_brief', managedToolListed: false, managedRoot: '/home/me/Feima Design' });
       assert.ok(text.startsWith('I need a folder to save your designs in. '), text);
     }
   });
@@ -245,11 +245,11 @@ describe('writeManagedFile', () => {
   it('refuses files other tools own', async () => {
     const workspaceRoot = await ws();
     const cases: Array<[string, RegExp]> = [
-      ['.open-design/p/p.html.artifact.json', /register_open_design_artifact/],
+      ['.open-design/p/p.html.artifact.json', /register_feima_design_artifact/],
       ['.open-design/p/p.html.comments.json', /comments/],
       ['.open-design/config.json', /set_active_design_system/],
-      ['.open-design/p/exports/p.png', /export_open_design_artifact/],
-      ['.open-design/.checks/run/a.png', /check_open_design_artifact/],
+      ['.open-design/p/exports/p.png', /export_feima_design_artifact/],
+      ['.open-design/.checks/run/a.png', /check_feima_design_artifact/],
     ];
     for (const [p, message] of cases) await assert.rejects(writeManagedFile({ workspaceRoot, outputDir, path: p, content: 'eA==', encoding: 'base64' }), message, p);
   });
@@ -275,7 +275,7 @@ describe('defaultWorkspaceProblem', () => {
   });
 
   it('is named in the folder guard', () => {
-    const message = workspaceGuardMessage({ root: 'C:\\Windows\\system32', source: 'cwd', toolName: 'prepare_open_design_brief', managedToolListed: true, managedRoot: 'C:\\Users\\x\\Documents\\Open Design', defaultProblem: "the Default design folder setting, D:\\Designs, doesn't exist" });
+    const message = workspaceGuardMessage({ root: 'C:\\Windows\\system32', source: 'cwd', toolName: 'prepare_feima_design_brief', managedToolListed: true, managedRoot: 'C:\\Users\\x\\Documents\\Open Design', defaultProblem: "the Default design folder setting, D:\\Designs, doesn't exist" });
     assert.match(message, /It didn't use the default folder: the Default design folder setting, D:\\Designs, doesn't exist\./);
   });
 });

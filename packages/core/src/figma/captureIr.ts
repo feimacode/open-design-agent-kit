@@ -199,7 +199,7 @@ export function captureFigmaIr(iframeDoc: CaptureDocument, sourceMeta: FigmaCapt
   // — e.g. "logo.png" or "./assets/x.png" — is what the extension host needs
   // to resolve relative to the entry file's own directory, the same
   // "sibling file, relative to the entry file's directory" convention
-  // register_open_design_artifact's supportingFiles already uses.
+  // register_feima_design_artifact's supportingFiles already uses.
   function resolveImageRef(raw: string): { url?: string; dataUri?: string } {
     if (isDataUri(raw)) return { dataUri: raw };
     return { url: raw };

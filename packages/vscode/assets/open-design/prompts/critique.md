@@ -1,12 +1,12 @@
 ---
-name: open-design-critique
-description: Get a second opinion on an Open Design artifact from a design critic, judged from its latest check screenshots, the brief and the design system against a fixed rubric, with one verdict (ship, polish or rework) and at most five fixes
+name: feima-design-critique
+description: Get a second opinion on a Feima Design artifact from a design critic, judged from its latest check screenshots, the brief and the design system against a fixed rubric, with one verdict (ship, polish or rework) and at most five fixes
 argument_hint: which design to review (e.g. "the landing page"); leave empty for the most recent one
 placeholder: Which design should get a second opinion?
-model_trigger: use before telling the user a design is done (the open-design skill's check step), and whenever the user asks for a second opinion, another opinion, a critique or a review of an Open Design artifact, or asks "is this good?"
+model_trigger: use before telling the user a design is done (the feima-design skill's check step), and whenever the user asks for a second opinion, another opinion, a critique or a review of a Feima Design artifact, or asks "is this good?"
 ---
 
-Get a design critic's second opinion on one Open Design artifact.
+Get a design critic's second opinion on one Feima Design artifact.
 
 Request: {{brief}}
 
@@ -14,19 +14,19 @@ Request: {{brief}}
 
 ## 1. Find the artifact
 
-Use the artifact the request names; if it names none, use the one you made or changed most recently in this conversation. Registered artifacts are the files under the Open Design output folder (default `.open-design/`) that have a `.artifact.json` file next to them. If it isn't registered yet, register it first with `register_open_design_artifact`.
+Use the artifact the request names; if it names none, use the one you made or changed most recently in this conversation. Registered artifacts are the files under the Feima Design output folder (default `.open-design/`) that have a `.artifact.json` file next to them. If it isn't registered yet, register it first with `register_feima_design_artifact`.
 
 ## 2. Gather what the critic sees
 
-Call `get_open_design_artifact` with its `entryPath` and `critique: true`. The result's `critiqueInput` holds the recorded brief (or, when there is none, the title and skill id), the design system's `DESIGN.md`, the latest saved check run's findings (including any taste and state findings) and its screenshot paths, and the last critique. The run's screenshots are attached.
+Call `get_feima_design_artifact` with its `entryPath` and `critique: true`. The result's `critiqueInput` holds the recorded brief (or, when there is none, the title and skill id), the design system's `DESIGN.md`, the latest saved check run's findings (including any taste and state findings) and its screenshot paths, and the last critique. The run's screenshots are attached.
 
-If it says there is no saved check run, call `check_open_design_artifact` for the artifact first, fix any **error** it reports, then ask for the critique input again.
+If it says there is no saved check run, call `check_feima_design_artifact` for the artifact first, fix any **error** it reports, then ask for the critique input again.
 
 ## 3. Get the critique
 
 The critic judges only what is in `critiqueInput` and the screenshots, never what the builder meant. Pick the first of these your host has:
 
-- **The `design-critic` agent** (Claude Code with the Open Design plugin; it may be listed as `open-design:design-critic`). Start it with the entry path, the `critiqueInput` JSON exactly as returned, and the screenshot and entry file paths written as full paths your own file tools can read. Add nothing about what you intended or what the user said beyond the recorded brief. It reads, it never edits.
+- **The `design-critic` agent** (Claude Code with the Feima Design plugin; it may be listed as `feima-design:design-critic`). Start it with the entry path, the `critiqueInput` JSON exactly as returned, and the screenshot and entry file paths written as full paths your own file tools can read. Add nothing about what you intended or what the user said beyond the recorded brief. It reads, it never edits.
 - **A general subagent tool** (the Agent tool in Claude Code, `runSubagent` in VS Code). Give it the same material plus the rubric and output format below, and tell it not to edit any file.
 - **Neither: run it yourself, inline.** Judge the attached screenshots against the rubric as if you had never seen the design before: look for what is on the screen, not for what you meant to put there. In your reply, call it a self-review ("I looked it over again myself"), since it is weaker than a fresh critic.
 
@@ -45,6 +45,8 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 | `fit` | Matches the design system's `DESIGN.md` and the brief, not a generic look. |
 
 **Walk each task.** For every task in `critiqueInput.tasks`, go through its `path` screen by screen on the screenshots (for a single screen, find the action that completes it). On each screen ask: is the control for the next step (its `triggers` label) visible on the first screen, is it the most prominent action there rather than a secondary link under a bigger button, does its label say where it leads, and is there a way back? Report what fails under `task`, naming the task and the screen in `where`. A task marked `unreachable`, or one you can't walk on the screenshots, makes the verdict at least `polish`.
+
+**Respect steering edits.** When `critiqueInput.edits` lists recent steering edits ("bolder on the pricing section"), the user asked for those directions: don't propose a fix that reverses one (making that section quieter again). Judge whether each edit worked and fits the rest of the page.
 
 **Check a redesign's fixes.** When `critiqueInput.auditFixes` lists problems found on the old site, look for each one in the screenshots of the new design (a booking button below the fold on the phone, text too faint to read, tap targets too small). Report any that is still there under `task`, with its id and title in `where`. One still there makes the verdict at least `polish`.
 
@@ -69,14 +71,14 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 ## 4. Act on the verdict
 
 - **`ship`:** the design is done. Record the critique (step 5) and tell the user.
-- **`polish`:** apply every finding once with your own file-editing tools, register the artifact again (with the critique, step 5), run `check_open_design_artifact`, and fix any new **error**. Then report it done: don't ask for a second critique unless the user wants one.
+- **`polish`:** apply every finding once with your own file-editing tools, register the artifact again (with the critique, step 5), run `check_feima_design_artifact`, and fix any new **error**. Then report it done: don't ask for a second critique unless the user wants one.
 - **`rework`:** don't rebuild yet. Record the critique, tell the user in a sentence or two what is wrong and what you would change, and ask whether to rebuild that way. Rebuilding is their call.
 
 When the user asked for this opinion themselves, show them the verdict and findings and ask which to apply, instead of applying them straight away.
 
 ## 5. Record it
 
-Pass the critique as `critique` (`verdict` and `findings`, as returned) on your next `register_open_design_artifact` call for the artifact, with the same other arguments as its last registration (kind, title, skill id, design system, format, supporting files). Only the latest critique is kept; it shows in the browser preview's Checks panel as "Second look". `checkRunId` and `at` are filled in for you. If registration rejects it as over 4 KB, shorten the findings and register again.
+Pass the critique as `critique` (`verdict` and `findings`, as returned) on your next `register_feima_design_artifact` call for the artifact, with the same other arguments as its last registration (kind, title, skill id, design system, format, supporting files). Only the latest critique is kept; it shows in the browser preview's Checks panel as "Second look". `checkRunId` and `at` are filled in for you. If registration rejects it as over 4 KB, shorten the findings and register again.
 
 ## 6. Tell the user
 

@@ -425,7 +425,7 @@ export function withDiagramRuntime(html: string): { html: string; action: 'inser
 
 export type AddDiagramRuntimeResult = { ok: true; entryPath: string; action: 'inserted' | 'updated' | 'unchanged'; version: number } | { ok: false; error: string };
 
-/** add_open_design_diagram_runtime: writes the runtime into the entry file (registered or not). */
+/** add_feima_design_diagram_runtime: writes the runtime into the entry file (registered or not). */
 export async function addDiagramRuntime(input: { workspaceRoot: string; entryPath: string }): Promise<AddDiagramRuntimeResult> {
   const entry = input.entryPath.replace(/\\/g, '/');
   if (!/\.html?$/i.test(entry)) return { ok: false, error: `${input.entryPath} isn't an HTML file; diagrams are HTML artifacts.` };
@@ -453,6 +453,6 @@ export function formatAddDiagramRuntimeResult(result: AddDiagramRuntimeResult): 
     '- Flow: <div data-od-diagram data-direction="right|down">. Nodes: any element with data-od-node="id" data-rank="1.." (step along the flow) data-lane="1.." (position across it), optional data-group="gid" and data-od-source="path/to/file". Links: <i data-od-link data-from="a" data-to="b" data-label="optional" data-style="dashed?" hidden></i>. Groups: <i data-od-group="gid" data-label="Backend" hidden></i>.',
     '- Sequence: <div data-od-diagram="sequence">. Participants: elements with data-od-participant="id", in order. Messages, in order: <i data-od-message data-from="a" data-to="b" data-label="GET /x" data-kind="return?" hidden></i>.',
     '- Style with CSS custom properties on the container (they default to the design-system tokens): --od-edge-color, --od-edge-width, --od-edge-label-bg, --od-edge-label-color, --od-group-border, --od-group-bg, --od-group-pad, --od-rank-gap, --od-lane-gap, --od-message-gap, --od-participant-gap. Style nodes and participants with your own CSS.',
-    '- Keep connected nodes in neighbouring lanes and ranks; links jumping several ranks route through the gap next to the source lane. window.odDiagram.errors lists problems; check_open_design_artifact reports them.',
+    '- Keep connected nodes in neighbouring lanes and ranks; links jumping several ranks route through the gap next to the source lane. window.odDiagram.errors lists problems; check_feima_design_artifact reports them.',
   ].join('\n');
 }

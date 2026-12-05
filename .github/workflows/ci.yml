@@ -1,0 +1,70 @@
+# Checks every pull request into `dev` or `main` (docs/contributing/releasing.md,
+# "Branches and channels"). The full unit suite, with its real-browser tests,
+# runs in the nightly dev build (dev-publish.yml) instead, before anything is
+# published.
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, main]
+    # `edited` re-runs the checks when a PR is retargeted, e.g. from main to dev.
+    types: [opened, synchronize, reopened, ready_for_review, edited]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  # Make this check required on `main`: only `dev` (a release) or a
+  # `hotfix/*` branch may merge there. Everything else goes to `dev`.
+  pr-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pull requests into main come from dev or hotfix/*
+        env:
+          BASE: ${{ github.base_ref }}
+          HEAD: ${{ github.head_ref }}
+          SAME_REPO: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
+        run: |
+          if [ "$BASE" != "main" ]; then
+            echo "✅ Base is $BASE; no source rule."
+            exit 0
+          fi
+          if [ "$SAME_REPO" = "true" ] && { [ "$HEAD" = "dev" ] || [[ "$HEAD" == hotfix/* ]]; }; then
+            echo "✅ $HEAD may merge into main."
+            exit 0
+          fi
+          echo "❌ Pull requests into main must come from dev (a release) or a hotfix/* branch. Retarget this one to dev."
+          exit 1
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Fast unit tests
+        # Everything but packages/core and packages/vscode, whose suites take
+        # about 12 minutes and drive a real browser; dev-publish.yml runs them.
+        run: |
+          npm run test:unit --workspace=packages/content
+          npm run test:unit --workspace=packages/mcp-server
+          npm run test:unit --workspace=packages/mcp-gateway
+          npm run test:unit --workspace=packages/cli
+          node --test scripts/test/*.test.mjs

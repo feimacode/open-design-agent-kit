@@ -10,7 +10,7 @@ interface PortToAppCodeInput {
 }
 
 // Composes instructions only — never writes code itself. Same principle as
-// prepare_open_design_brief/create_open_design_design_system: the model
+// prepare_feima_design_brief/create_feima_design_design_system: the model
 // authors the actual (in this case, real app) code with its own
 // file-editing tools.
 export class PortToAppCodeTool implements vscode.LanguageModelTool<PortToAppCodeInput> {

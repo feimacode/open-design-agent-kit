@@ -261,11 +261,49 @@ What makes Sentry distinctive is its embrace of the "dark IDE" aesthetic without
 5. Frosted glass for overlaid panels, solid purple for primary surfaces
 6. Rubik handles 90% of typography — Dammit Sans is hero-only
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `150ms` |
+| `--motion-base` | `200ms` |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#6a5fc1` |
+| `--chart-2` | `#a05f00` |
+| `--chart-3` | `#a94683` |
+| `--chart-4` | `#458219` |
+| `--chart-5` | `#007fb0` |
+| `--chart-6` | `#b64737` |
+| `--chart-seq-1` | `#2d234d` |
+| `--chart-seq-2` | `#3b3168` |
+| `--chart-seq-3` | `#4a4085` |
+| `--chart-seq-4` | `#5a4fa2` |
+| `--chart-seq-5` | `#6a5fc1` |
+| `--chart-pos` | `#16a34a` |
+| `--chart-neg` | `#dc2626` |
+| `--chart-grid` | `#362d59` |
+| `--chart-axis` | `#9d96b3` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

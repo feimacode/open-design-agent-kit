@@ -26,7 +26,7 @@ export class PullFigmaFrameTool implements vscode.LanguageModelTool<PullFigmaFra
       designSystemId: options.input.designSystemId,
       token: await getFigmaToken(this.context),
       outputDir: getOutputDirectory(),
-      tokenSetupHint: 'run the "Open Design: Set Figma Access Token" command and paste a personal access token from Figma → Settings → Personal access tokens',
+      tokenSetupHint: 'run the "Feima Design: Set Figma Access Token" command and paste a personal access token from Figma → Settings → Personal access tokens',
     });
     return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(text)]);
   }

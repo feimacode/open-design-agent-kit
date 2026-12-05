@@ -10,7 +10,7 @@ import { encodeArgs, resolveDurationMs, type MotionExportResult } from '../../ex
 import { VIRTUAL_CLOCK_SCRIPT } from '../../export/motion/virtualClock';
 import { writeArtifactManifest } from '../../vendored/artifactCreate';
 
-const FULL = { encoders: ' V....D libx264              libx264 H.264\n V....D libvpx               libvpx VP8\n V....D libvpx-vp9           libvpx VP9\n V....D gif                  GIF (Graphics Interchange Format)\n', filters: ' ... palettegen  V->V  Find the optimal palette.\n ... paletteuse  VV->V Use a palette.\n' };
+const FULL = { encoders: ' V....D libx264              libx264 H.264\n V....D libvpx               libvpx VP8\n V....D libvpx-vp9           libvpx VP9\n V....D gif                  GIF (Graphics Interchange Format)\n A....D aac                  AAC (Advanced Audio Coding)\n A....D libopus              libopus Opus\n A....D libvorbis            libvorbis Vorbis\n', filters: ' ... palettegen  V->V  Find the optimal palette.\n ... paletteuse  VV->V Use a palette.\n' };
 const VP8_ONLY = { encoders: ' V....D libvpx               libvpx VP8 (codec vp8)\n', filters: '' };
 
 describe('motion export: pure parts', () => {
@@ -44,8 +44,8 @@ describe('motion export: pure parts', () => {
   });
 
   it('reads encoder capabilities from ffmpeg -encoders and -filters', () => {
-    assert.deepStrictEqual(parseCapabilities(FULL), { h264: true, vp9: true, vp8: true, gif: true });
-    assert.deepStrictEqual(parseCapabilities(VP8_ONLY), { h264: false, vp9: false, vp8: true, gif: false });
+    assert.deepStrictEqual(parseCapabilities(FULL), { h264: true, vp9: true, vp8: true, gif: true, aac: true, opus: true, vorbis: true });
+    assert.deepStrictEqual(parseCapabilities(VP8_ONLY), { h264: false, vp9: false, vp8: true, gif: false, aac: false, opus: false, vorbis: false });
   });
 
   const fakeFs = (files: Record<string, typeof FULL>) => ({
@@ -167,7 +167,7 @@ describe('motion export (real browser and ffmpeg; skipped when either is missing
     assert.ok(r.warnings.some((w) => /re-encoded|still over/.test(w)), JSON.stringify(r.warnings));
   });
 
-  it('captures the artifact at given times on the virtual clock in check_open_design_artifact', async () => {
+  it('captures the artifact at given times on the virtual clock in check_feima_design_artifact', async () => {
     const { checkArtifact } = await import('../../export/checkArtifact');
     const root = await workspace(anim);
     const r = await checkArtifact({ workspaceRoot: root, entryPath: ENTRY, browserPath, settleMs: 0, at: [1.5, 0], maxImages: 3, viewports: [{ name: 'desktop', width: 320, height: 180 }] });

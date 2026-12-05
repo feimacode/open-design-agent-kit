@@ -9,3 +9,5 @@ Pick the host you use. Each page gets you from install to your first design, the
 - [Claude and ChatGPT on the web](claude-and-chatgpt-web.md): the hosted connector, nothing to install
 - [Codex CLI](codex.md)
 - [Command line and scripts](cli.md)
+
+**Preview builds.** To try changes before they are released, install from [feimacode/feima-design-next](https://github.com/feimacode/feima-design-next) instead: it is rebuilt every night from the `dev` branch, with the server on npm `next` and a hosted server at `https://design-dev.feimacode.com/mcp`. Preview builds can break, and their hosted designs can be lost. Install one Feima Design plugin at a time.

@@ -113,7 +113,7 @@ export function registerDesignSystemsTreeView(context: vscode.ExtensionContext, 
       if (!id) {
         const items = buildDesignSystemPickItems(await contentIndex.listDesignSystems(), getActiveDesignSystemId());
         const picked = await vscode.window.showQuickPick(items, {
-          title: 'Open Design: Preview Design System',
+          title: 'Feima Design: Preview Design System',
           placeHolder: 'Search by name, category, or summary… (previewing does not change the active design system)',
           matchOnDescription: true,
           matchOnDetail: true,

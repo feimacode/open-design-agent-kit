@@ -2,7 +2,7 @@
 
 In Claude Code, Codex, Cursor and other MCP hosts, see [Browser preview and comments](browser-preview.md) instead.
 
-VS Code opens every generated or remixed HTML artifact in the **Open Design Artifact Preview**, a live view with three modes and a Tweaks panel. Open any HTML file this way with right-click → **Open Artifact Preview**, or **Open Design: Open Artifact Preview**.
+VS Code opens every generated or remixed HTML artifact in the **Feima Design Artifact Preview**, a live view with three modes and a Tweaks panel. Open any HTML file this way with right-click → **Open Artifact Preview**, or **Feima Design: Open Artifact Preview**.
 
 ## View
 
@@ -12,7 +12,7 @@ The rendered page, updating as the file changes.
 
 Hover to highlight an element, then click it to pin a note. To have the agent act on your notes, select them and click **Send** in the toolbar (its badge shows how many open notes will go). Copilot Chat opens with a prefilled, unsent message describing each note and the element it's on, and the agent edits the file with its normal tools.
 
-Comments are saved next to the artifact as `<entry>.comments.json`, a plain file you can commit. The agent also sees unresolved comments through [`get_open_design_artifact`](../reference/tools.md#get_open_design_artifact) (`openComments`), and is told to address them before saying it's done.
+Comments are saved next to the artifact as `<entry>.comments.json`, a plain file you can commit. The agent also sees unresolved comments through [`get_feima_design_artifact`](../reference/tools.md#get_feima_design_artifact) (`openComments`), and is told to address them before saying it's done.
 
 ## Edit
 

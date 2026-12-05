@@ -42,7 +42,7 @@ async function pathExists(p) {
 // example is typically the rendered counterpart of a same-named
 // skill/template). An example colliding with one of these gets its public
 // id's `:example` suffix here too, so what this file prints always matches
-// what list_open_design_skills/remix_open_design_example would actually
+// what list_feima_design_skills/remix_feima_design_example would actually
 // accept.
 async function collectDirNames(assetsRoot, subdir) {
   const dir = path.join(assetsRoot, subdir);
@@ -93,9 +93,9 @@ export async function buildRemixableExamplesReference(assetsRoot) {
   }
 
   const lines = [
-    '# Remixable Open Design examples',
+    '# Remixable Feima Design examples',
     '',
-    `${examples.length} vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via \`remix_open_design_example\` with the \`id\` shown below as \`skillId\`, instead of generating from scratch with \`prepare_open_design_brief\`.`,
+    `${examples.length} vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via \`remix_feima_design_example\` with the \`id\` shown below as \`skillId\`, instead of generating from scratch with \`prepare_feima_design_brief\`.`,
     '',
   ];
 

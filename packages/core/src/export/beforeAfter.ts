@@ -394,8 +394,10 @@ export async function compareBeforeAfter(input: BeforeAfterInput): Promise<Befor
     };
   }
 
-  const browserPath = input.executablePath ?? (await findBrowser({ explicitPath: input.browserPath }).then((r) => (r.ok ? r.executablePath : undefined)));
-  if (!browserPath) return { status: 'no-browser', error: 'No Chrome, Edge or Chromium browser was found, so the design can’t be captured. Install one or set OPEN_DESIGN_BROWSER_PATH.' };
+  const found = await findBrowser({ explicitPath: input.browserPath });
+  if (!found.ok) return { status: 'no-browser', error: found.message };
+  // In CDP mode executablePath is empty on purpose; openArtifactPage connects via OPEN_DESIGN_BROWSER_URL.
+  const browserPath = input.executablePath ?? found.executablePath;
 
   const pages: BeforeAfterPage[] = [];
   const images: Array<{ before: string; beforePhone?: string; after: string; afterPhone: string; beforeFull?: string; beforePhoneFull?: string; afterFull: string; afterPhoneFull: string; afterAt: string }> = [];
@@ -609,7 +611,7 @@ ${band}
 <p class="lead">${input.pages.length} page${input.pages.length === 1 ? '' : 's'} compared${all.length ? `; ${fixed} of ${all.length} problems the audit found are fixed on the new design` : ''}. Drag across a screenshot to compare.</p>
 ${summary}
 ${sections}
-<p class="fine">Made ${when(input.generatedAt)} with Open Design. Problems come from an automated audit of contrast, layout, tap targets and phone use; it doesn't measure search ranking, real-visitor speed or sales.</p>
+<p class="fine">Made ${when(input.generatedAt)} with Feima Design. Problems come from an automated audit of contrast, layout, tap targets and phone use; it doesn't measure search ranking, real-visitor speed or sales.</p>
 </main>
 <script>
 document.querySelectorAll('.cmp').forEach(function (fig) {
@@ -646,7 +648,7 @@ export function formatBeforeAfterResult(result: BeforeAfterResult): string {
         all.some((f) => f.status === 'open') ? 'Some findings are still open: fix them in the design and run this again, or tell the user plainly which ones remain.' : undefined,
         result.rejectedSummary.length ? 'Some summary lines were left out (see rejectedSummary): each line must cite fixed findings by id. Rewrite them and run this again.' : undefined,
         result.summary.length === 0 && all.some((f) => f.status === 'fixed') ? 'Add up to 3 summary lines, each citing the fixed findings it rests on, and run this again.' : undefined,
-        `Open ${result.page} in the preview, export it as PDF (one page per screen) or publish it with publish_open_design_artifact.${result.concept ? ' It shows the concept band: send it to the business, don\'t post it publicly.' : ''}`,
+        `Open ${result.page} in the preview, export it as PDF (one page per screen) or publish it with publish_feima_design_artifact.${result.concept ? ' It shows the concept band: send it to the business, don\'t post it publicly.' : ''}`,
       ].filter(Boolean),
     },
     null,

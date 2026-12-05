@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.feimacode/open-design",
-  "title": "Open Design",
+  "title": "Feima Design",
   "description": "Make posters, social posts, slides and landing pages with 198 design systems, checks and exports.",
   "websiteUrl": "https://github.com/feimacode/open-design-agent-kit#readme",
   "repository": {
@@ -9,13 +9,13 @@
     "source": "github",
     "subfolder": "packages/mcp-server"
   },
-  "version": "0.4.0-beta.3",
+  "version": "0.5.1",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "@feimacode/open-design-agent-kit-mcp",
-      "version": "0.4.0-beta.3",
+      "version": "0.5.1",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

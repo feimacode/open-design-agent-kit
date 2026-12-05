@@ -361,8 +361,46 @@ Typography is Uber Move (Uber's brand typeface), rendered here with an Inter fal
 
 Adapted from [awesome-ios-design-md](https://github.com/Meliwat/awesome-ios-design-md/tree/main/design-md/food/uber-eats), Copyright (c) 2026 Muhammed Eliwat, MIT License.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#00a74f` |
+| `--chart-2` | `#ad74f0` |
+| `--chart-3` | `#009cc4` |
+| `--chart-4` | `#f36191` |
+| `--chart-5` | `#b78900` |
+| `--chart-6` | `#4593f1` |
+| `--chart-seq-1` | `#d7eedb` |
+| `--chart-seq-2` | `#afddb8` |
+| `--chart-seq-3` | `#86cb95` |
+| `--chart-seq-4` | `#57b973` |
+| `--chart-seq-5` | `#00a74f` |
+| `--chart-pos` | `#00a739` |
+| `--chart-neg` | `#e11900` |
+| `--chart-grid` | `#f3f3f3` |
+| `--chart-axis` | `#6b6b6b` |
+
 ## Not synced from Open Design
 
 - Written as literal colours computed from color-mix(): --surface-warm, --fg-2, --meta, --border-soft, --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

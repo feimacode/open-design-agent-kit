@@ -2,7 +2,7 @@
 // `ui://open-design/preview` page, the state its app-only tool returns (the
 // design as a standalone page with the preview bridge injected, comments,
 // check screenshots), comment writes from the page, and the text every host
-// gets from show_open_design_artifact.
+// gets from show_feima_design_artifact.
 import type { JsonRecord } from '../../vendored/artifactManifest';
 import * as path from 'node:path';
 import { readArtifact } from '../../vendored/artifactCreate';
@@ -34,7 +34,7 @@ import { OD_TOKENS_CSS } from '../theme';
 /** Formats the page offers as export buttons, in this order, when the kind supports them. */
 const EXPORT_BUTTONS = ['png', 'pdf', 'standalone', 'pptx'];
 
-/** The MCP App page: Open Design's tokens, the preview chrome shared with VS Code and the browser preview, and the app script, all inline. */
+/** The MCP App page: Feima Design's tokens, the preview chrome shared with VS Code and the browser preview, and the app script, all inline. */
 export function renderPreviewAppPage(appJs: string): string {
   return `<!doctype html>
 <html lang="en">
@@ -42,7 +42,7 @@ export function renderPreviewAppPage(appJs: string): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Open Design preview</title>
+<title>Feima Design preview</title>
 <style>
 ${OD_TOKENS_CSS}
 ${PREVIEW_CHROME_CSS}
@@ -114,7 +114,7 @@ export type ArtifactPreviewResult =
   | { ok: true; state: PreviewAppArtifactState; externalDependencies: string[] }
   | { ok: false; code: 'not-found' | 'not-registered'; message: string };
 
-/** get_open_design_preview_state for an artifact. `bridgeJs` is the built preview bridge (loadPreviewAssets). */
+/** get_feima_design_preview_state for an artifact. `bridgeJs` is the built preview bridge (loadPreviewAssets). */
 export async function buildArtifactPreviewState(input: { workspaceRoot: string; outputDir: string; entryPath: string; bridgeJs: string }): Promise<ArtifactPreviewResult> {
   const unregistered = await checkRegistered(input.workspaceRoot, input.entryPath);
   if (!unregistered.ok) return unregistered;
@@ -145,17 +145,17 @@ async function checkRegistered(
   entryPath: string,
 ): Promise<{ ok: true; manifest: JsonRecord; entryContent: string } | { ok: false; code: 'not-found' | 'not-registered'; message: string }> {
   const artifact = await readArtifact({ workspaceRoot, entryPath });
-  if (!artifact) return { ok: false, code: 'not-found', message: `No artifact found at ${entryPath}. Write it and call register_open_design_artifact first.` };
-  if (!artifact.manifest) return { ok: false, code: 'not-registered', message: `${entryPath} isn't registered yet. Call register_open_design_artifact first.` };
+  if (!artifact) return { ok: false, code: 'not-found', message: `No artifact found at ${entryPath}. Write it and call register_feima_design_artifact first.` };
+  if (!artifact.manifest) return { ok: false, code: 'not-registered', message: `${entryPath} isn't registered yet. Call register_feima_design_artifact first.` };
   return { ok: true, manifest: artifact.manifest, entryContent: artifact.entryContent };
 }
 
 export type ExplorationPreviewResult = { ok: true; state: PreviewAppExplorationState; externalDependencies: string[] } | { ok: false; message: string };
 
-/** get_open_design_preview_state for an exploration: each direction as a view-only page, or its check screenshot when it can't be shown inline. */
+/** get_feima_design_preview_state for an exploration: each direction as a view-only page, or its check screenshot when it can't be shown inline. */
 export async function buildExplorationPreviewState(input: { workspaceRoot: string; outputDir: string; explorationId: string }): Promise<ExplorationPreviewResult> {
   const plan = await readExplorationPlan(input.workspaceRoot, input.outputDir, input.explorationId);
-  if (!plan) return { ok: false, message: `No exploration "${input.explorationId}" found. prepare_open_design_exploration starts one.` };
+  if (!plan) return { ok: false, message: `No exploration "${input.explorationId}" found. prepare_feima_design_exploration starts one.` };
   const byDirection = directionArtifactMap(await findExplorationArtifacts(input.workspaceRoot, input.outputDir, input.explorationId, plan));
   const external = new Set<string>();
   const directions = await Promise.all(
@@ -205,9 +205,9 @@ export async function buildArtifactAskImage(input: { workspaceRoot: string; outp
 
 export type ShowResult = { ok: true; target: ShowTarget; text: string } | { ok: false; text: string };
 
-/** show_open_design_artifact's target and the text every host gets (title, path, open comments; the browser-preview hint when the host can't render the app). */
+/** show_feima_design_artifact's target and the text every host gets (title, path, open comments; the browser-preview hint when the host can't render the app). */
 export async function prepareShow(input: { workspaceRoot: string; outputDir: string; entryPath?: string; explorationId?: string; campaign?: boolean; hostRendersApp: boolean }): Promise<ShowResult> {
-  const hint = input.hostRendersApp ? '' : '\n\nThis host doesn\'t show MCP Apps inline. Call open_open_design_preview to show it in a live browser preview instead.';
+  const hint = input.hostRendersApp ? '' : '\n\nThis host doesn\'t show MCP Apps inline. Call open_feima_design_preview to show it in a live browser preview instead.';
   if (input.explorationId) {
     const plan = await readExplorationPlan(input.workspaceRoot, input.outputDir, input.explorationId);
     if (!plan) return { ok: false, text: `No exploration "${input.explorationId}" found.` };
@@ -215,8 +215,8 @@ export async function prepareShow(input: { workspaceRoot: string; outputDir: str
     if (input.hostRendersApp) {
       lines.push(
         isStyleTileSkill(plan.skillId)
-          ? 'The user can pick a tile with "Take this one" (confirm the next step with them before calling choose_open_design_direction) or "Use as design system", which asks for choose_open_design_direction with next: "save-design-system" directly.'
-          : 'The user can pick a direction with "Take this one"; confirm the next step with them before calling choose_open_design_direction.',
+          ? 'The user can pick a tile with "Take this one" (confirm the next step with them before calling choose_feima_design_direction) or "Use as design system", which asks for choose_feima_design_direction with next: "save-design-system" directly.'
+          : 'The user can pick a direction with "Take this one"; confirm the next step with them before calling choose_feima_design_direction.',
       );
     }
     return { ok: true, target: { view: 'exploration', explorationId: plan.explorationId, title: plan.title }, text: lines.join('\n') + hint };
@@ -271,7 +271,7 @@ export function parseCommentFromApp(value: unknown): ArtifactComment | string {
   return out;
 }
 
-/** save_open_design_comment: creates or edits one comment (merged by id, as the browser preview does), or deletes one. Returns the sidecar's comments. */
+/** save_feima_design_comment: creates or edits one comment (merged by id, as the browser preview does), or deletes one. Returns the sidecar's comments. */
 export async function saveCommentFromApp(input: { workspaceRoot: string; entryPath: string; comment?: unknown; deleteId?: string }): Promise<{ ok: true; comments: ArtifactComment[] } | { ok: false; message: string }> {
   const registered = await checkRegistered(input.workspaceRoot, input.entryPath);
   if (!registered.ok) return { ok: false, message: registered.message };

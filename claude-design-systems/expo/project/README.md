@@ -280,11 +280,49 @@ What makes Expo distinctive is its pill-shaped geometry. Buttons, tabs, video co
 6. For shadows, specify "whisper shadow" or "standard elevation" from the elevation table
 7. Keep the interface monochrome — let product content be the color
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `140ms` |
+| `--motion-base` | `220ms` |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
+| `--motion-instant` | `70ms` |
+| `--motion-slow` | `440ms` |
+| `--motion-scene` | `880ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `70ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#000020` |
+| `--chart-2` | `#7b461f` |
+| `--chart-3` | `#6e4371` |
+| `--chart-4` | `#555a15` |
+| `--chart-5` | `#00636c` |
+| `--chart-6` | `#7f3e4b` |
+| `--chart-seq-1` | `#c0c5cf` |
+| `--chart-seq-2` | `#848ea1` |
+| `--chart-seq-3` | `#4d5a74` |
+| `--chart-seq-4` | `#1b2a49` |
+| `--chart-seq-5` | `#000020` |
+| `--chart-pos` | `#00a36c` |
+| `--chart-neg` | `#e5484d` |
+| `--chart-grid` | `#edf0f5` |
+| `--chart-axis` | `#6b7280` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

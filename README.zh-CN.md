@@ -1,10 +1,10 @@
-# Open Design Agent Kit
+# Feima Design
 
 [English](README.md) | 简体中文 | [日本語](README.ja.md)
 
 **将专业级设计能力直接集成到你日常使用的编程助手中。**
 
-Open Design Agent Kit 将 [Open Design](https://github.com/nexu-io/open-design) 的设计技能、品牌设计系统和可复用示例集成到 **GitHub Copilot Chat、Claude Code、Codex、Cursor** 以及其他支持 MCP 的 AI 编程助手中。只需在当前打开的聊天窗口中描述需求，即可创建演示文稿、落地页、数据仪表板或移动端原型。AI 助手会使用自身的模型和文件工具，借助精心整理的设计资源生成更具专业感的成果。
+Feima Design 将 [Open Design](https://github.com/nexu-io/open-design) 的设计技能、品牌设计系统和可复用示例集成到 **GitHub Copilot Chat、Claude Code、Codex、Cursor** 以及其他支持 MCP 的 AI 编程助手中。只需在当前打开的聊天窗口中描述需求，即可创建演示文稿、落地页、数据仪表板或移动端原型。AI 助手会使用自身的模型和文件工具，借助精心整理的设计资源生成更具专业感的成果。
 
 **无需桌面应用、后台守护进程、额外账户、API 密钥或模型设置。** 安装后，只需提出需求，生成的文件就会出现在你的项目中。
 
@@ -24,13 +24,13 @@ Open Design Agent Kit 将 [Open Design](https://github.com/nexu-io/open-design) 
 
 ## 快速开始
 
-- **VS Code（GitHub Copilot Chat）：** 从 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit) 安装 Open Design Agent Kit。请参阅 [入门指南](docs/getting-started/vscode.md)。
+- **VS Code（GitHub Copilot Chat）：** 从 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit) 安装 Feima Design。请参阅 [入门指南](docs/getting-started/vscode.md)。
 
 - **Cursor 及其他支持 MCP 的助手：** 将 `npx -y @feimacode/open-design-agent-kit-mcp` 注册为使用标准输入输出通信的 MCP 服务器。请参阅 [MCP 服务器说明](packages/mcp-server/README.md)。
 
 - **Codex CLI：** 在项目中运行 `npx @feimacode/open-design-agent-kit init --tools codex`。请参阅 [入门指南](docs/getting-started/codex.md)。
 
-- **Claude Code：** 运行 `/plugin marketplace add feimacode/open-design-agent-kit`，然后运行 `/plugin install open-design`。也可以在项目中运行 `npx @feimacode/open-design-agent-kit init --tools claude`。请参阅 [入门指南](docs/getting-started/claude-code.md)。
+- **Claude Code：** 运行 `/plugin marketplace add feimacode/open-design-agent-kit`，然后运行 `/plugin install feima-design`。也可以在项目中运行 `npx @feimacode/open-design-agent-kit init --tools claude`。请参阅 [入门指南](docs/getting-started/claude-code.md)。
 
 - **Claude Desktop：** 在 Customize → Plugins 中安装同一插件，然后在 Code 标签页或包含文件夹的聊天中使用它。你也可以从 [Releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) 下载桌面扩展 `open-design-<version>.mcpb`，以便在不安装 Node.js 的情况下使用相关工具。请参阅 [入门指南](docs/getting-started/claude-desktop.md)。
 

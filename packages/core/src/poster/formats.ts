@@ -37,6 +37,10 @@ export interface CanvasFormat {
   scale?: number;
   /** False keeps it out of a shape sheet that names no presets (tiny ad sizes would fail on any poster). Default true. */
   inDefaultSheet?: boolean;
+  /** Screen only: a PDF export is one page per card (LinkedIn document posts), and PDF is its default format. */
+  documentPdf?: boolean;
+  /** The platform in share-platforms.json whose upload limits apply (openspec add-portfolio-share-and-review). */
+  platform?: string;
 }
 
 /** 3 mm is the ISO convention; US printers ask for 0.125 in. */
@@ -46,6 +50,7 @@ const US_BLEED = 3.175;
 const LIST: CanvasFormat[] = [
   { id: 'x-image', label: 'X single image', fileLabel: 'x-post', medium: 'screen', width: 1600, height: 900, unit: 'px', safeInset: 48, maxBytes: 5_000_000, skillHint: 'od:prototype:card-twitter' },
   { id: 'ig-square', label: 'Square carousel (Instagram / LinkedIn)', fileLabel: 'instagram-square', medium: 'screen', width: 1080, height: 1080, unit: 'px', safeInset: 48, maxBytes: 8_000_000, multiCard: true, skillHint: 'od:prototype:social-carousel' },
+  { id: 'podcast-cover', label: 'Podcast cover (Apple Podcasts)', fileLabel: 'podcast-cover', medium: 'screen', width: 3000, height: 3000, unit: 'px', safeInset: 48, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'ig-portrait', label: 'Instagram portrait', fileLabel: 'instagram-portrait', medium: 'screen', width: 1080, height: 1350, unit: 'px', safeInset: 48, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'pinterest-pin', label: 'Pinterest Pin', fileLabel: 'pinterest-pin', medium: 'screen', width: 1000, height: 1500, unit: 'px', safeInset: 48, maxBytes: 20_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'story', label: 'Story / Reels / TikTok cover', fileLabel: 'story', medium: 'screen', width: 1080, height: 1920, unit: 'px', safeInset: 48, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero' },
@@ -53,17 +58,27 @@ const LIST: CanvasFormat[] = [
   { id: 'yt-thumbnail', label: 'YouTube thumbnail', fileLabel: 'youtube-thumbnail', medium: 'screen', width: 1280, height: 720, unit: 'px', safeInset: 48, maxBytes: 2_000_000, skillHint: 'od:prototype:social-youtube-thumbnail' },
   { id: 'linkedin-image', label: 'LinkedIn image', fileLabel: 'linkedin', medium: 'screen', width: 1200, height: 627, unit: 'px', safeInset: 48, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'og-image', label: 'Link preview (Open Graph)', fileLabel: 'link-preview', medium: 'screen', width: 1200, height: 630, unit: 'px', safeInset: 60, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero' },
+  // A small uniform inset keeps the short canvas checkable; paste-html.md documents WeChat's centered square crop separately.
+  { id: 'wechat-cover', label: 'WeChat article cover', fileLabel: 'wechat-cover', medium: 'screen', width: 900, height: 383, unit: 'px', safeInset: 24, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'x-header', label: 'X header', fileLabel: 'x-header', medium: 'screen', width: 1500, height: 500, unit: 'px', safeInset: 60, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'linkedin-banner', label: 'LinkedIn banner', fileLabel: 'linkedin-banner', medium: 'screen', width: 1584, height: 396, unit: 'px', safeInset: 60, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  { id: 'facebook-event-cover', label: 'Facebook Event Cover', fileLabel: 'facebook-event-cover', medium: 'screen', width: 1920, height: 1005, unit: 'px', safeInset: 80, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'email-header', label: 'Email header', fileLabel: 'email-header', medium: 'screen', width: 600, height: 200, unit: 'px', safeInset: 24, maxBytes: 1_000_000, scale: 2, skillHint: 'od:prototype:email-campaign', inDefaultSheet: false },
   { id: 'banner-mrec', label: 'Display ad 300×250 (medium rectangle)', fileLabel: 'ad-300x250', medium: 'screen', width: 300, height: 250, unit: 'px', safeInset: 12, maxBytes: 150_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'banner-leaderboard', label: 'Display ad 728×90 (leaderboard)', fileLabel: 'ad-728x90', medium: 'screen', width: 728, height: 90, unit: 'px', safeInset: 8, maxBytes: 150_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'banner-skyscraper', label: 'Display ad 160×600 (wide skyscraper)', fileLabel: 'ad-160x600', medium: 'screen', width: 160, height: 600, unit: 'px', safeInset: 10, maxBytes: 150_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'banner-mobile', label: 'Display ad 320×50 (mobile banner)', fileLabel: 'ad-320x50', medium: 'screen', width: 320, height: 50, unit: 'px', safeInset: 4, maxBytes: 150_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  // Portfolio sharing (openspec add-portfolio-share-and-review): sizes and limits from share-platforms.json, with sources and dates.
+  { id: 'dribbble-shot', label: 'Dribbble shot', fileLabel: 'dribbble-shot', medium: 'screen', width: 1600, height: 1200, unit: 'px', safeInset: 80, maxBytes: 10_000_000, platform: 'dribbble', skillHint: 'od:prototype:portfolio-share-pack', inDefaultSheet: false },
+  { id: 'behance-module', label: 'Behance project module', fileLabel: 'behance-module', medium: 'screen', width: 1400, height: 1050, unit: 'px', safeInset: 70, maxBytes: 10_000_000, multiCard: true, platform: 'behance', skillHint: 'od:prototype:portfolio-share-pack', inDefaultSheet: false },
+  { id: 'behance-cover', label: 'Behance project cover', fileLabel: 'behance-cover', medium: 'screen', width: 808, height: 632, unit: 'px', safeInset: 40, scale: 2, platform: 'behance-cover', skillHint: 'od:prototype:portfolio-share-pack', inDefaultSheet: false },
+  { id: 'linkedin-document', label: 'LinkedIn document post (PDF)', fileLabel: 'linkedin-document', medium: 'screen', width: 1080, height: 1350, unit: 'px', safeInset: 64, maxBytes: 100_000_000, multiCard: true, documentPdf: true, platform: 'linkedin-document', skillHint: 'od:prototype:portfolio-share-pack', inDefaultSheet: false },
+  { id: 'marketplace-cover', label: 'Marketplace cover (Upwork, Contra, Fiverr)', fileLabel: 'marketplace-cover', medium: 'screen', width: 1000, height: 750, unit: 'px', safeInset: 60, scale: 2, platform: 'upwork', skillHint: 'od:prototype:portfolio-share-pack', inDefaultSheet: false },
   // Shop images: one generic set that fits Shopify, Big Cartel and Etsy (square product images of at least 2000 px are accepted by all three).
   { id: 'shop-product', label: 'Shop product image (square)', fileLabel: 'product', medium: 'screen', width: 2048, height: 2048, unit: 'px', safeInset: 96, maxBytes: 20_000_000, skillHint: 'od:prototype:shop-pack', inDefaultSheet: false },
   { id: 'shop-banner', label: 'Shop banner (wide)', fileLabel: 'shop-banner', medium: 'screen', width: 1920, height: 800, unit: 'px', safeInset: 120, maxBytes: 20_000_000, skillHint: 'od:prototype:shop-pack', inDefaultSheet: false },
   { id: 'shop-collection', label: 'Collection banner', fileLabel: 'collection-banner', medium: 'screen', width: 1920, height: 600, unit: 'px', safeInset: 120, maxBytes: 20_000_000, skillHint: 'od:prototype:shop-pack', inDefaultSheet: false },
+  { id: 'ebook-cover', label: 'Ebook cover (Kindle)', fileLabel: 'ebook-cover', medium: 'screen', width: 1600, height: 2560, unit: 'px', safeInset: 80, maxBytes: 50_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'a4', label: 'A4 (210×297 mm)', fileLabel: 'A4', medium: 'print', width: 210, height: 297, unit: 'mm', safeInset: 5, bleed: ISO_BLEED, minTypePt: 9, skillHint: 'od:prototype:poster-hero' },
   { id: 'a3', label: 'A3 (297×420 mm)', fileLabel: 'A3', medium: 'print', width: 297, height: 420, unit: 'mm', safeInset: 5, bleed: ISO_BLEED, minTypePt: 10, skillHint: 'od:prototype:poster-hero' },
   { id: 'a2', label: 'A2 (420×594 mm)', fileLabel: 'A2', medium: 'print', width: 420, height: 594, unit: 'mm', safeInset: 10, bleed: ISO_BLEED, minTypePt: 14, skillHint: 'od:prototype:poster-hero' },
@@ -122,7 +137,7 @@ export function bleedBox(format: CanvasFormat, bleed = format.bleed ?? 0): { wid
 const fmt = (n: number): string => String(round2(n));
 
 /** The "Canvas" section appended to a brief when a format is given (poster-formats spec). */
-const SHARED_CANVAS_RULES = `Every \`[data-od-field="<column>"]\` element marks text (or an \`img\` \`src\` / \`a\` \`href\`) that can be filled per row from a spreadsheet at export time, so give such fields room for longer values (\`text-wrap: balance\`, no fixed one-line widths). Put any QR code in as inline SVG carrying \`data-od-qr="<the encoded text>"\` (make one with create_open_design_qr_code; never draw a fake one) or mark its slot \`data-od-qr-field="<column>"\` for a per-row code. Before exporting, run export_open_design_artifact with \`checkOnly: true\` and fix every preflight error it reports.`;
+const SHARED_CANVAS_RULES = `Every \`[data-od-field="<column>"]\` element marks text (or an \`img\` \`src\` / \`a\` \`href\`) that can be filled per row from a spreadsheet at export time, so give such fields room for longer values (\`text-wrap: balance\`, no fixed one-line widths). Put any QR code in as inline SVG carrying \`data-od-qr="<the encoded text>"\` (make one with create_feima_design_qr_code; never draw a fake one) or mark its slot \`data-od-qr-field="<column>"\` for a per-row code. Before exporting, run export_feima_design_artifact with \`checkOnly: true\` and fix every preflight error it reports.`;
 
 /** Print pieces with rounded corners (cards): the printer cuts the round, so the design keeps square corners. */
 function cornerRule(format: CanvasFormat): string {

@@ -7,9 +7,9 @@ Some designs need making again every week: a report deck rebuilt from this week'
 - rebuilds the design, exports what it can, republishes the **same private preview**, and records what it made and what it skipped (PNG and PDF without a browser, for example);
 - never publishes publicly and never posts to social networks, because a scheduler's prompt can't stand in for your yes.
 
-Ask for it in plain words ("make this KPI deck every Monday from `data/kpis.csv`") and the agent uses the `open-design-recurring` recipe: it agrees the job with you, writes the job file, does one supervised run, and tells you what to paste into your scheduler.
+Ask for it in plain words ("make this KPI deck every Monday from `data/kpis.csv`") and the agent uses the `feima-design-recurring` recipe: it agrees the job with you, writes the job file, does one supervised run, and tells you what to paste into your scheduler.
 
-> **In VS Code:** VS Code has no scheduler, so the job tools aren't offered there. `/open-design-recurring` can still write the job file; run it from Claude Code or Claude Desktop.
+> **In VS Code:** VS Code has no scheduler, so the job tools aren't offered there. `/feima-design-recurring` can still write the job file; run it from Claude Code or Claude Desktop.
 
 ## The job file
 
@@ -19,7 +19,7 @@ A job is `.open-design/jobs/<id>.job.md`: YAML frontmatter, then the brief. The 
 ---
 id: weekly-kpis
 title: Weekly KPI deck
-recipe: open-design-deck-from-source
+recipe: feima-design-deck-from-source
 period: week
 timezone: Europe/Berlin
 mode: update
@@ -43,7 +43,7 @@ signups, revenue and churn against last week, with one takeaway per slide.
 |---|---|---|
 | `id` | yes | Lowercase letters, digits and hyphens; the file is `<id>.job.md`. |
 | `title` | yes | Shown in run summaries. |
-| `recipe` | yes | The recipe skill each run follows, e.g. `open-design-deck-from-source`, `open-design-social-post`, `open-design-poster`, `open-design-docs`. |
+| `recipe` | yes | The recipe skill each run follows, e.g. `feima-design-deck-from-source`, `feima-design-social-post`, `feima-design-poster`, `feima-design-docs`. |
 | `period` | yes | `day`, `week` (ISO weeks) or `month`. |
 | `timezone` | yes | An IANA name such as `Europe/Berlin`. The period is worked out in this zone. |
 | `mode` | yes | `update` rewrites the same file each period; `series` keeps one per period. |
@@ -53,6 +53,7 @@ signups, revenue and churn against last week, with one takeaway per slide.
 | `sources` | no | Workspace paths, or `{ connector, snapshot }`: what to pull through a connector and the workspace file the data is saved to. A pull that fails ends the run `failed` before any design work. |
 | `deliver` | no | `preview` (the default: the private Claude artifact), `commit`, `pr`, or `{ connector: "<what to do>" }`. Public publish providers and social posting are refused. |
 | `checks` | no | `best-effort` (default) or `required`: a run with no browser then ends `needs-review` and holds back the PR and connector deliveries. |
+| `refresh` | no | `design` (default): each run may rebuild the design. `data`: each run only swaps in the new data and keeps the design exactly as it is (see [Refresh a dashboard's data](#refresh-a-dashboards-data)). |
 | `rebuildOnSourceChange` | no | Default `true`: a source that changed since this period's completed run starts a new run. |
 | `preview.url` | no | The private artifact every run republishes. The supervised first run records it. |
 | `cloud.stateBranch` | no | Where cloud runs keep their state. Default `claude/open-design-job-<id>`. |
@@ -65,7 +66,7 @@ Every problem is reported by field name before anything runs.
 ---
 id: social-week
 title: LinkedIn posts for next week
-recipe: open-design-social-post
+recipe: feima-design-social-post
 period: week
 timezone: America/New_York
 mode: series
@@ -83,13 +84,42 @@ in the brand's voice. Square cards, one headline and one line of body each.
 
 Nothing gets posted to LinkedIn: the run ends with the files and a private preview for a person to post.
 
+## Refresh a dashboard's data
+
+A [dashboard](dashboards.md) usually keeps its design and needs only next week's numbers. Give its job `refresh: data`:
+
+```markdown
+---
+id: weekly-dashboard
+title: Weekly KPI dashboard
+recipe: feima-design-dashboard
+period: week
+timezone: Europe/Berlin
+mode: update
+refresh: data
+target: .open-design/kpi-dashboard/kpi-dashboard.html
+outputs: [pdf]
+sources: [data/kpis.csv]
+---
+
+The leadership dashboard: revenue, new customers and churn for the latest week
+against the week before.
+```
+
+Each run then:
+
+- sets `asOf` in the dashboard's data file to the end of the week (or the newest date in the data, when later), so the "as of" line is right;
+- checks that the new data still has every collection and column the page binds and charts. A renamed or missing column, or an empty list, stops the run before anything changes and records it `needs-review` with `data-shape-changed`, so a person fixes the data or updates the design;
+- updates only the data files (replace `data/kpis.csv`, or the connector snapshot), never the page. Finish compares the page and its shared fragments with how they were at the start and reports `refresh-edited-page` if anything changed;
+- checks, exports and republishes as usual, and the summary lists each KPI with its change from the last completed run.
+
 ## What a run does
 
 The scheduler's prompt is one line:
 
-> Run the Open Design job `.open-design/jobs/weekly-kpis.job.md`
+> Run the Feima Design job `.open-design/jobs/weekly-kpis.job.md`
 
-The agent calls [`start_open_design_job_run`](../reference/tools.md#start_open_design_job_run), which returns `skip` (and the run ends there) or a run id with the steps to follow: pull connector data into its snapshots, follow the recipe without asking questions, check the design when a browser is available, export, and republish the preview. [`finish_open_design_job_run`](../reference/tools.md#finish_open_design_job_run) then checks the result without a browser (missing files, empty `data-od-field` elements, leftover `{{`, `TODO` or Lorem ipsum, numbers found in no source, and the artifact size limits), records the run in `.open-design/jobs/<id>.runs.json` (newest first, the last 52 runs), and returns a one-paragraph summary.
+The agent calls [`start_feima_design_job_run`](../reference/tools.md#start_feima_design_job_run), which returns `skip` (and the run ends there) or a run id with the steps to follow: pull connector data into its snapshots, follow the recipe without asking questions, check the design when a browser is available, export, and republish the preview. [`finish_feima_design_job_run`](../reference/tools.md#finish_feima_design_job_run) then checks the result without a browser (missing files, empty `data-od-field` elements, leftover `{{`, `TODO` or Lorem ipsum, numbers found in no source, and the artifact size limits), records the run in `.open-design/jobs/<id>.runs.json` (newest first, the last 52 runs), and returns a one-paragraph summary.
 
 A run is recorded `completed` only when those checks find no errors; otherwise it's `needs-review`, and the PR and connector deliveries wait for a person.
 
@@ -97,7 +127,7 @@ A run is recorded `completed` only when those checks find no errors; otherwise i
 
 [Cloud scheduled tasks](https://code.claude.com/docs/en/routines) (claude.ai/code/routines, or `/schedule` in Claude Code) run in Anthropic's cloud from a fresh clone of your repository, whether or not your computer is on. They're the most reliable choice.
 
-1. In the repository, run `npx @feimacode/open-design-agent-kit init --tool claude` and commit `.mcp.json` and `.claude/skills/`. A cloud run gets the Open Design tools only through these files. See [the CLI reference](../reference/cli.md#init).
+1. In the repository, run `npx @feimacode/open-design-agent-kit init --tool claude` and commit `.mcp.json` and `.claude/skills/`. A cloud run gets the Feima Design tools only through these files. See [the CLI reference](../reference/cli.md#init).
 2. Commit the job file, after its supervised first run, so `preview.url` is in it.
 3. Create the scheduled task with the one-line prompt above. Schedule it a few minutes past the hour and mid-period (Tuesday morning rather than Monday 00:00), since cloud runs can start late. Runs are at most hourly.
 
@@ -113,7 +143,7 @@ The exporter looks in `~/.cache/puppeteer` by itself. This hasn't been verified 
 
 ## Claude Desktop local scheduled tasks
 
-[Local scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks) (Code tab, **Routines**, **New**, **Local**) run on your computer, with your local files, the Open Design plugin and your installed Chrome, so captures work out of the box.
+[Local scheduled tasks](https://code.claude.com/docs/en/desktop-scheduled-tasks) (Code tab, **Routines**, **New**, **Local**) run on your computer, with your local files, the Feima Design plugin and your installed Chrome, so captures work out of the box.
 
 - They run only while the app is open and the computer is awake. A missed run gets one catch-up run; if that period is already done, the job skips it.
 - After creating the task, click **Run now** once and approve each tool it asks for, choosing to always allow. Later runs then aren't stopped by a permission prompt.
@@ -124,12 +154,12 @@ The exporter looks in `~/.cache/puppeteer` by itself. This hasn't been verified 
 [`/loop`](https://code.claude.com/docs/en/scheduled-tasks) repeats a prompt inside an open Claude Code session, as often as every minute. It's for trying a job out: it runs only while the session is open, has the session's browser (if any), and its recurring tasks expire after 7 days.
 
 ```text
-/loop 1h Run the Open Design job .open-design/jobs/weekly-kpis.job.md
+/loop 1h Run the Feima Design job .open-design/jobs/weekly-kpis.job.md
 ```
 
 ## Cowork scheduled tasks
 
-Not supported yet. [Cowork scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) run in the cloud, where local MCP servers such as the Open Design plugin's aren't available, so the job tools are missing. Use a Claude Code cloud task or a Claude Desktop local task instead.
+Not supported yet. [Cowork scheduled tasks](https://support.claude.com/en/articles/13854387-schedule-recurring-tasks-in-claude-cowork) run in the cloud, where local MCP servers such as the Feima Design plugin's aren't available, so the job tools are missing. Use a Claude Code cloud task or a Claude Desktop local task instead.
 
 ## GitHub Actions
 
@@ -152,4 +182,6 @@ jobs:
 
 ## Related
 
-[Tools: start_open_design_job_run](../reference/tools.md#start_open_design_job_run) · [Turn a document into a deck](deck-from-a-document.md) · [Social media posts](social-posts.md) · [Share and publish](share-and-publish.md)
+- [Dashboards](dashboards.md)
+
+[Tools: start_feima_design_job_run](../reference/tools.md#start_feima_design_job_run) · [Turn a document into a deck](deck-from-a-document.md) · [Social media posts](social-posts.md) · [Share and publish](share-and-publish.md)

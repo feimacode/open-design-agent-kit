@@ -4,7 +4,7 @@ Not sure what it should look like yet? Ask for **directions**. The agent sketche
 
 ## Before you start
 
-Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [Claude Code](../getting-started/claude-code.md) or [Codex](../getting-started/codex.md). A Chrome, Edge or Chromium install is needed only for the contact-sheet image.
+Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [Claude Code](../getting-started/claude-code.md) or [Codex](../getting-started/codex.md). A Chrome, Edge or Chromium install is needed only for the contact-sheet image.
 
 ## Steps
 
@@ -14,7 +14,7 @@ Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [C
 
    Say how many (2–4; the default is 3) or what should vary ("three different hero concepts"). An ordinary request ("design a landing page") still produces one design: exploring costs several generations, so the agent only does it when you ask for options.
 
-2. **The tool picks the directions.** [`prepare_open_design_exploration`](../reference/tools.md#prepare_open_design_exploration) assigns them before anything is generated, so they really differ instead of drifting towards one look:
+2. **The tool picks the directions.** [`prepare_feima_design_exploration`](../reference/tools.md#prepare_feima_design_exploration) assigns them before anything is generated, so they really differ instead of drifting towards one look:
 
    | Situation | What varies |
    |---|---|
@@ -26,7 +26,7 @@ Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [C
 
 3. **The agent sketches each direction** and registers it. Sketches are quick on purpose: one screen, or a cover plus two slides for a deck.
 
-4. **Compare them.** [`compare_open_design_exploration`](../reference/tools.md#compare_open_design_exploration) writes a comparison page and, with a browser installed, a contact-sheet image. Agents that can view images check the sheet and redo any direction that looks like another before showing you.
+4. **Compare them.** [`compare_feima_design_exploration`](../reference/tools.md#compare_feima_design_exploration) writes a comparison page and, with a browser installed, a contact-sheet image. Agents that can view images check the sheet and redo any direction that looks like another before showing you.
 
 5. **Pick one**, and say what to do with it:
 
@@ -34,13 +34,13 @@ Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [C
    - **Merge:** "B, but with A's hero." The same, borrowing named parts from other directions.
    - **Save it as a design system:** "Keep B's look for everything." Later designs, including [collections](generate-a-design.md#collections), follow it.
 
-   [`choose_open_design_direction`](../reference/tools.md#choose_open_design_direction) records the choice (the comparison page marks it) and hands the agent the instructions.
+   [`choose_feima_design_direction`](../reference/tools.md#choose_feima_design_direction) records the choice (the comparison page marks it) and hands the agent the instructions.
 
 From there the result is an ordinary artifact: [export it](export-images.md), [comment on it](preview-comments-edit.md), or [promote it to app code](promote-to-app-code.md).
 
-> **In VS Code:** each exploration appears in the **Collections** view (Open Design activity-bar icon), listing its directions, which one you chose, and any built-out version. Each direction opens in the [preview](preview-comments-edit.md), whose ◀ ▶ buttons step through the directions ("Direction 2 of 3"). **Open comparison in browser** in the same view opens the side-by-side page in your own browser; VS Code's Simple Browser blocks local files.
+> **In VS Code:** each exploration appears in the **Collections** view (Feima Design activity-bar icon), listing its directions, which one you chose, and any built-out version. Each direction opens in the [preview](preview-comments-edit.md), whose ◀ ▶ buttons step through the directions ("Direction 2 of 3"). **Open comparison in browser** in the same view opens the side-by-side page in your own browser; VS Code's Simple Browser blocks local files.
 
-> **In Claude Code / Codex:** `/open-design-explore` (`/open-design:open-design-explore` with the plugin) runs the flow explicitly; the `open-design` skill also picks it up from a request for options. Open the comparison page the agent names in any browser; it works straight from the file system.
+> **In Claude Code / Codex:** `/feima-design-explore` (`/feima-design:feima-design-explore` with the plugin) runs the flow explicitly; the `feima-design` skill also picks it up from a request for options. Open the comparison page the agent names in any browser; it works straight from the file system.
 
 ## What you get
 
@@ -59,6 +59,6 @@ The comparison page and the plan are generated files, not artifacts: they don't 
 
 ## Troubleshooting
 
-- **No contact sheet:** no browser was found. The comparison page still works; see [troubleshooting](../troubleshooting.md) to point Open Design at a browser.
+- **No contact sheet:** no browser was found. The comparison page still works; see [troubleshooting](../troubleshooting.md) to point Feima Design at a browser.
 - **A card says "Not generated yet":** that direction wasn't written and registered. Ask the agent to finish it.
 - **Previews are blank in the comparison page:** some locked-down browsers block local pages inside frames. Use each card's "Open full size" link, or the contact sheet.

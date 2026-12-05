@@ -1,4 +1,4 @@
-// One set of Open Design tools when both the Claude plugin and the Claude
+// One set of Feima Design tools when both the Claude plugin and the Claude
 // Desktop extension are installed (openspec add-desktop-extension-bundle).
 // The extension's server holds a lock file while it runs; a server started by
 // the plugin's launcher for a client other than Claude Code lists no tools
@@ -80,7 +80,7 @@ export function shouldDeferToExtension(input: { pluginLaunched: boolean; clientN
 }
 
 export const DEFERRED_TO_EXTENSION_MESSAGE =
-  'The Open Design desktop extension is running and provides these tools in this chat. Use its Open Design tools (same names, without this plugin server\'s prefix) instead.';
+  'The Feima Design desktop extension is running and provides these tools in this chat. Use its Feima Design tools (same names, without this plugin server\'s prefix) instead.';
 
 /**
  * Calls onChange(live) whenever the lock's liveness changes. Watches the lock's

@@ -363,10 +363,48 @@ When refining existing screens generated with this design system:
 7. **Audit shadow weight.** Shadow opacity should land on 0.06 / 0.08 / 0.16 / 0.8 — nothing in between. If you see 0.1, 0.2, 0.3, 0.5 drop shadows, correct to the nearest declared tier.
 8. **Audit whitespace.** If two modules feel "competitive" (fighting for attention), add 48–96px of vertical breathing room. PlayStation's gallery-pace rhythm is non-negotiable.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `180ms` |
+| `--motion-base` | `200ms` |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
+| `--motion-instant` | `90ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#0070cc` |
+| `--chart-2` | `#ba4400` |
+| `--chart-3` | `#904cb3` |
+| `--chart-4` | `#847100` |
+| `--chart-5` | `#008b89` |
+| `--chart-6` | `#b63b70` |
+| `--chart-seq-1` | `#00040f` |
+| `--chart-seq-2` | `#001a37` |
+| `--chart-seq-3` | `#003565` |
+| `--chart-seq-4` | `#005197` |
+| `--chart-seq-5` | `#0070cc` |
+| `--chart-pos` | `#16a34a` |
+| `--chart-neg` | `#c81b3a` |
+| `--chart-grid` | `#f3f3f3` |
+| `--chart-axis` | `#cccccc` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

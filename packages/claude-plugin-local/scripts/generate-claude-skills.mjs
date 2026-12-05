@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates one explicit-only Claude Code skill per curated Open Design
+// Generates one explicit-only Claude Code skill per curated Feima Design
 // entry (see packages/content/scripts/curatedEntries.mjs for the shared
 // detection logic shared with packages/vscode's chatPromptFiles generator).
 // `disable-model-invocation: true` gives each one exactly the old
@@ -26,7 +26,7 @@ const GENERATED_MARKER = '<!-- generated:curated-entry -->';
 // The hand-authored overviews whose voice region this script fills (openspec plain-language-replies).
 // The hand-authored critic agent whose rubric region this script fills (openspec add-design-critic).
 const CRITIC_AGENT = path.join(pluginRoot, 'agents', 'design-critic.md');
-const VOICE_OVERVIEWS = [path.join(skillsDir, 'open-design', 'SKILL.md'), path.resolve(pluginRoot, '..', 'vscode', 'instructions', 'open-design.instructions.md')];
+const VOICE_OVERVIEWS = [path.join(skillsDir, 'feima-design', 'SKILL.md'), path.resolve(pluginRoot, '..', 'vscode', 'instructions', 'open-design.instructions.md')];
 
 // A skill's folder must be named like its `name` (the Agent Skills spec); the
 // Claude plugin directory's scan can't list a skill whose two differ.
@@ -46,23 +46,23 @@ function skillMdContent(entry) {
   const invocationName = skillDirName(entry);
   return `---
 name: "${invocationName}"
-description: ${entry.displayName} (Open Design) — use only when the user explicitly runs this skill
+description: ${entry.displayName} (Feima Design) — use only when the user explicitly runs this skill
 disable-model-invocation: true
 argument-hint: a brief describing what to build (optional — defaults to a starting example)
 ---
 
 ${GENERATED_MARKER}
 
-Use the Open Design skill \`${entry.publicId}\` (${entry.displayName}).
+Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Brief: "$ARGUMENTS", or if empty: "${placeholder}"
 
-Call \`prepare_open_design_brief\` (the open-design MCP server's tool) with skillId "${entry.publicId}" and this brief — call \`list_open_design_design_systems\` first if the user names a brand or visual direction, or \`recommend_open_design_design_systems\` if they name none and no design system is active. Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_open_design_artifact\`.
+Call \`prepare_feima_design_brief\` (the feima-design MCP server's tool) with skillId "${entry.publicId}" and this brief — call \`list_feima_design_design_systems\` first if the user names a brand or visual direction, or \`recommend_feima_design_design_systems\` if they name none and no design system is active. Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_feima_design_artifact\`.
 `;
 }
 
 // Hand-written, host-agnostic prompts from packages/content/local/prompts/
-// (e.g. open-design-social-post), rendered as explicit-only skills.
+// (e.g. feima-design-social-post), rendered as explicit-only skills.
 // Unlike the per-entry curated skills, these are workflows the model should
 // reach on its own for a matching request — so no disable-model-invocation.
 function localPromptSkillMdContent(prompt) {
@@ -100,7 +100,7 @@ async function main() {
   await fs.mkdir(skillsDir, { recursive: true });
   const existing = await fs.readdir(skillsDir, { withFileTypes: true });
   for (const entry of existing) {
-    if (!entry.isDirectory() || entry.name === 'open-design') continue;
+    if (!entry.isDirectory() || entry.name === 'feima-design') continue;
     const dir = path.join(skillsDir, entry.name);
     if (await isGeneratedSkillDir(dir)) await fs.rm(dir, { recursive: true, force: true });
   }
@@ -118,7 +118,7 @@ async function main() {
     await fs.writeFile(path.join(dir, 'SKILL.md'), localPromptSkillMdContent(prompt));
   }
 
-  const referencesDir = path.join(skillsDir, 'open-design', 'references');
+  const referencesDir = path.join(skillsDir, 'feima-design', 'references');
   await fs.mkdir(referencesDir, { recursive: true });
   await fs.writeFile(path.join(referencesDir, 'remixable-examples.md'), await buildRemixableExamplesReference(assetsRoot));
 
@@ -127,7 +127,7 @@ async function main() {
   const voice = await loadVoice(assetsRoot);
   for (const file of VOICE_OVERVIEWS) await fs.writeFile(file, fillVoiceRegion(await fs.readFile(file, 'utf8'), voice));
 
-  console.log(`Generated ${entries.length} curated and ${localPrompts.length} local-prompt Open Design skills under ${path.relative(pluginRoot, skillsDir)}/.`);
+  console.log(`Generated ${entries.length} curated and ${localPrompts.length} local-prompt Feima Design skills under ${path.relative(pluginRoot, skillsDir)}/.`);
 }
 
 main().catch((err) => {

@@ -1,4 +1,4 @@
-// The publish_open_design_artifact tool, shared by the VS Code and MCP
+// The publish_feima_design_artifact tool, shared by the VS Code and MCP
 // hosts. Two modes:
 //  - prepare (no `published`): builds the `site` bundle, then composes the
 //    staged publish instructions for the chosen (or to-be-chosen) provider;
@@ -9,6 +9,7 @@
 //    deploy and stores it in the manifest's `metadata.shares`.
 // Never runs a provider command, never makes a network request.
 // openspec: add-artifact-sharing.
+import { portfolioGuard } from '../portfolio/privacy';
 import { hasConceptRibbon } from '../export/redesignChecks';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -103,7 +104,7 @@ async function publishArtifactInner(options: PublishArtifactOptions): Promise<Pu
   }
   if (!artifact) return { ok: false, text: `No artifact entry file found at ${options.entryPath}.` };
   if (!artifact.manifest) {
-    return { ok: false, text: `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_open_design_artifact first.` };
+    return { ok: false, text: `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.` };
   }
   const manifest = artifact.manifest;
   const title = typeof manifest.title === 'string' ? manifest.title : undefined;
@@ -127,12 +128,16 @@ async function publishArtifactInner(options: PublishArtifactOptions): Promise<Pu
     return { ok: true, text: lines.join('\n') };
   }
 
+  // Portfolio versions: refuse anything stricter than the version's ceiling, and internal versions entirely (openspec add-tailored-portfolios).
+  const guard = await portfolioGuard({ workspaceRoot: options.workspaceRoot, outputDir: options.outputDir ?? '.open-design', entryPath: options.entryPath, action: 'publish', provider: options.provider });
+  if (!guard.ok) return { ok: false, text: `${guard.text}\n\nNothing was published.` };
+  const withGuardNotes = (r: PublishArtifactResult): PublishArtifactResult => (guard.notes.length && r.ok ? { ...r, text: `${r.text}\n\n${guard.notes.join('\n')}` } : r);
   const records = readShareRecords(manifest);
   if (options.provider === CLAUDE_ARTIFACT_PROVIDER) {
     if (options.includeFiles?.length) {
       return { ok: false, text: 'includeFiles needs a hosted site: a Claude artifact is one page. Give the user the exported files\' paths instead, or pick a hosting provider.\n\nNothing was published.' };
     }
-    return prepareArtifact(options, manifest, title, records, declaredRemoteAssets(artifact.entryContent).length > 0);
+    return withGuardNotes(await prepareArtifact(options, manifest, title, records, declaredRemoteAssets(artifact.entryContent).length > 0));
   }
 
   const included = await resolveIncludedFiles(options.workspaceRoot, options.entryPath, options.includeFiles ?? []);
@@ -180,7 +185,7 @@ async function publishArtifactInner(options: PublishArtifactOptions): Promise<Pu
     slug,
     today: now.toISOString().slice(0, 10),
   });
-  return { ok: true, text };
+  return withGuardNotes({ ok: true, text });
 }
 
 /** claude-artifact: the standalone file, the artifact preflight, then publish-by-path instructions. */
@@ -339,7 +344,7 @@ async function resolveIncludedFiles(
       if (!stat.isFile()) throw new Error('not a file');
       bytes = stat.size;
     } catch {
-      return { ok: false, error: `includeFiles: ${raw} doesn't exist. Export it first with export_open_design_artifact.` };
+      return { ok: false, error: `includeFiles: ${raw} doesn't exist. Export it first with export_feima_design_artifact.` };
     }
     files.push({ sourcePath: rel, bundlePath: `files/${name}`, bytes });
   }

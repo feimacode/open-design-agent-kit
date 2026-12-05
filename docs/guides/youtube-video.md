@@ -13,7 +13,7 @@ Make a video as a [HyperFrames](https://github.com/heygen-com/hyperframes) compo
 
    > A 20-second YouTube intro for our v2 launch: dark background, three feature callouts, logo at the end.
 
-   or use [`/open-design-social-post`](social-posts.md) and pick **YouTube video**.
+   or use [`/feima-design-social-post`](social-posts.md) and pick **YouTube video**.
 2. The agent uses the `od:video:hyperframes` recipe and follows the brief's host override (below):
    1. scaffolds with `npx hyperframes init <artifact-dir> --non-interactive --example blank`;
    2. edits `index.html`;
@@ -38,7 +38,7 @@ Defaults are 1920×1080 at 30 fps. Ask for vertical (1080×1920, for Shorts or R
 
 ## How it works
 
-Upstream Open Design renders HyperFrames through its desktop daemon (`$OD_BIN media …`), which this project doesn't ship. The skill text is used unchanged, but [`prepare_open_design_brief`](../reference/tools.md#prepare_open_design_brief) appends a **Host override** section that takes precedence over it. The override:
+Upstream Open Design renders HyperFrames through its desktop daemon (`$OD_BIN media …`), which this project doesn't ship. The skill text is used unchanged, but [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief) appends a **Host override** section that takes precedence over it. The override:
 
 - replaces every daemon step with the HyperFrames CLI steps above;
 - makes the composition folder the artifact folder;

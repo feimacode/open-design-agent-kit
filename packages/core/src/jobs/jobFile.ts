@@ -1,6 +1,6 @@
 // Recurring design jobs (openspec add-recurring-design-jobs): the job file,
 // `.open-design/jobs/<id>.job.md`, is YAML frontmatter followed by the brief.
-// The scheduler only holds "Run the Open Design job <path>"; everything a run
+// The scheduler only holds "Run the Feima Design job <path>"; everything a run
 // needs lives here, versioned with the work (design D1).
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -13,6 +13,8 @@ export const PERIOD_PLACEHOLDER = '{period}';
 export type JobPeriod = 'day' | 'week' | 'month';
 export type JobMode = 'update' | 'series';
 export type JobChecks = 'required' | 'best-effort';
+/** `data`: swap in new data and keep the design unchanged (openspec add-refreshable-dashboards); `design`: follow the recipe again. */
+export type JobRefresh = 'data' | 'design';
 
 /** A workspace file, or data a connector pulls into `snapshot` before the design work. */
 export type JobSource = { path: string } | { connector: string; snapshot: string };
@@ -33,6 +35,7 @@ export interface JobDefinition {
   sources: JobSource[];
   deliver: JobDelivery[];
   checks: JobChecks;
+  refresh: JobRefresh;
   rebuildOnSourceChange: boolean;
   previewUrl?: string;
   stateBranch: string;
@@ -47,7 +50,7 @@ export interface JobFieldError {
 
 export type ParseJobResult = { ok: true; job: JobDefinition } | { ok: false; errors: JobFieldError[] };
 
-/** Every format export_open_design_artifact takes, plus `html` (the entry itself). */
+/** Every format export_feima_design_artifact takes, plus `html` (the entry itself). */
 export const JOB_OUTPUT_FORMATS = ['html', 'standalone', 'site', 'email', 'paste', 'png', 'jpeg', 'pdf', 'pptx', 'mp4', 'webm', 'gif'] as const;
 /** Formats that need a browser: without one they're recorded as skipped. */
 export const CAPTURE_OUTPUT_FORMATS: ReadonlySet<string> = new Set(['png', 'jpeg', 'pdf', 'pptx', 'mp4', 'webm', 'gif']);
@@ -65,6 +68,7 @@ const KNOWN_FIELDS = new Set([
   'sources',
   'deliver',
   'checks',
+  'refresh',
   'rebuildOnSourceChange',
   'preview',
   'cloud',
@@ -255,6 +259,9 @@ export function validateJob(data: Record<string, unknown>, body: string, jobPath
   let checks: JobChecks = 'best-effort';
   if (data.checks !== undefined) checks = oneOf('checks', ['required', 'best-effort'] as const) ?? 'best-effort';
 
+  let refresh: JobRefresh = 'design';
+  if (data.refresh !== undefined) refresh = oneOf('refresh', ['data', 'design'] as const) ?? 'design';
+
   let rebuildOnSourceChange = true;
   if (data.rebuildOnSourceChange !== undefined) {
     if (typeof data.rebuildOnSourceChange !== 'boolean') errors.push({ field: 'rebuildOnSourceChange', message: 'rebuildOnSourceChange must be true or false.' });
@@ -303,6 +310,7 @@ export function validateJob(data: Record<string, unknown>, body: string, jobPath
       sources,
       deliver,
       checks,
+      refresh,
       rebuildOnSourceChange,
       previewUrl,
       stateBranch,

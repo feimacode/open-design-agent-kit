@@ -73,7 +73,7 @@ describe('preview MCP App', () => {
     });
 
     it('adds the status lines ChatGPT shows while a render tool runs (chatgpt-mcp-apps-compat)', () => {
-      const meta = previewAppToolMeta(RENDER_TOOL_STATUS.show_open_design_artifact);
+      const meta = previewAppToolMeta(RENDER_TOOL_STATUS.show_feima_design_artifact);
       assert.strictEqual(meta['openai/toolInvocation/invoking'], 'Opening the preview…');
       assert.strictEqual(meta['openai/toolInvocation/invoked'], 'Preview ready');
       assert.deepStrictEqual(meta.ui, { resourceUri: PREVIEW_APP_URI });
@@ -82,14 +82,14 @@ describe('preview MCP App', () => {
 
     it('writes chat messages that name the entry, the comment ids and the tools to call', () => {
       const apply = applyCommentsMessage(ENTRY, [comment()]);
-      assert.match(apply, /comment on the Open Design artifact "\.open-design\/poster\/index\.html"/);
+      assert.match(apply, /comment on the Feima Design artifact "\.open-design\/poster\/index\.html"/);
       assert.match(apply, /- c-1: too dark/);
       assert.match(apply, /resolvedCommentIds/);
-      assert.match(apply, /updates by itself, so don't call show_open_design_artifact again/);
-      assert.match(exportRequestMessage(ENTRY, 'png'), /export_open_design_artifact with format "png"/);
+      assert.match(apply, /updates by itself, so don't call show_feima_design_artifact again/);
+      assert.match(exportRequestMessage(ENTRY, 'png'), /export_feima_design_artifact with format "png"/);
       const pick = pickDirectionMessage('pricing', { id: 'b', label: 'Bold' });
       assert.match(pick, /"Bold" \(b\)/);
-      assert.match(pick, /Ask me .* then call choose_open_design_direction/);
+      assert.match(pick, /Ask me .* then call choose_feima_design_direction/);
     });
   });
 
@@ -108,7 +108,7 @@ describe('preview MCP App', () => {
     });
   });
 
-  describe('show_open_design_artifact', () => {
+  describe('show_feima_design_artifact', () => {
     it('returns the title, path and open comments, with the browser hint for hosts without MCP Apps', async () => {
       const root = await workspace();
       await writeArtifactComments(root, ENTRY, [comment(), comment({ id: 'c-2', status: 'resolved', note: 'done' })]);
@@ -117,9 +117,9 @@ describe('preview MCP App', () => {
       assert.deepStrictEqual(shown.ok && shown.target, { view: 'artifact', entryPath: ENTRY, title: 'Coffee poster' });
       assert.match(shown.text, /Showing "Coffee poster" \(\.open-design\/poster\/index\.html\)/);
       assert.match(shown.text, /Open comments \(1\):\n- c-1 \[open\] on "Coffee": too dark/);
-      assert.match(shown.text, /open_open_design_preview/);
+      assert.match(shown.text, /open_feima_design_preview/);
       const inline = await prepareShow({ workspaceRoot: root, outputDir: OUT, entryPath: ENTRY, hostRendersApp: true });
-      assert.ok(!inline.text.includes('open_open_design_preview'));
+      assert.ok(!inline.text.includes('open_feima_design_preview'));
     });
 
     it('returns a not-registered result for an entry without a manifest', async () => {
@@ -132,7 +132,7 @@ describe('preview MCP App', () => {
     });
   });
 
-  describe('get_open_design_preview_state', () => {
+  describe('get_feima_design_preview_state', () => {
     it('inlines local files, injects the bridge, and reports remote dependencies', async () => {
       const root = await workspace();
       await writeArtifactComments(root, ENTRY, [comment()]);
@@ -189,7 +189,7 @@ describe('preview MCP App', () => {
     });
   });
 
-  describe('save_open_design_comment', () => {
+  describe('save_feima_design_comment', () => {
     it('creates, edits by id and deletes one comment, keeping fields it did not send', async () => {
       const root = await workspace();
       await saveCommentFromApp({ workspaceRoot: root, entryPath: ENTRY, comment: comment({ host: 'mcp-app' }) });

@@ -21,8 +21,8 @@ node scripts/probe-mcp-apps-host/build.mjs --install
 ```
 
 1. Quit and reopen ChatGPT.
-2. **Plugins → Personal**: turn on **Open Design probe**.
-3. In a new **Work** thread (then once more in the **Codex** tab), ask: "run the Open Design probe".
+2. **Plugins → Personal**: turn on **Feima Design probe**.
+3. In a new **Work** thread (then once more in the **Codex** tab), ask: "run the Feima Design probe".
 4. Wait until the view says **Done** (or until nothing has changed for a minute: no view at all is also a result).
 5. Send `~/.codex/plugins/od-mcp-apps-probe/probe-log.jsonl`.
 

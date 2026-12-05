@@ -6,7 +6,7 @@ Ask your agent:
 
 > Redesign https://rosas-trattoria.example so I can pitch it to the owner. Keep their real menu, hours and address.
 
-The agent uses the `open-design-redesign` skill. In VS Code it's the `/open-design-redesign` prompt, or the **Redesign a website** card in the picker.
+The agent uses the `feima-design-redesign` skill. In VS Code it's the `/feima-design-redesign` prompt, or the **Redesign a website** card in the picker.
 
 ## What happens
 
@@ -45,7 +45,7 @@ Tell the agent "it's my site" or "they've hired me" and it removes the ribbon an
 
 ## Show the owner before and after
 
-In the meeting, don't make the owner compare from memory. The agent calls `compare_open_design_before_after` and writes `before-after.html` beside the pages:
+In the meeting, don't make the owner compare from memory. The agent calls `compare_feima_design_before_after` and writes `before-after.html` beside the pages:
 
 - each page's old and new versions at desktop and phone sizes, with a slider to drag across and a side-by-side view;
 - every problem the audit found on that page, run again on the new design with the same check at the same size. It says **Fixed** only when the check passes there ("Book a table" 1.43:1 → 6.84:1), and **Still open** otherwise. Nothing is hidden;

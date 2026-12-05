@@ -57,6 +57,12 @@ export interface TweakDeclaration {
   options?: string[];
 }
 
+/** `--motion-speed` multiplies durations, `--motion-bounce` sets overshoot (openspec add-motion-vocabulary). */
+const MOTION_DIAL_RANGES: ReadonlyArray<[string, Pick<TweakKnob, 'min' | 'max' | 'step' | 'label' | 'description'>]> = [
+  ['--motion-speed', { min: 0.5, max: 2, step: 0.05, label: 'Motion speed', description: 'Multiplies the durations written as calc(… * var(--motion-speed)): above 1 is slower and calmer, below 1 is snappier.' }],
+  ['--motion-bounce', { min: 0, max: 1, step: 0.05, label: 'Motion bounce', description: 'Overshoot of arrivals and springs written with var(--motion-bounce).' }],
+];
+
 export const TWEAKS_BLOCK_TYPE = 'application/od-tweaks+json';
 /** Fewer primary knobs than this shows the "ask the agent to tokenize it" empty state. */
 export const FEW_VARIABLES_THRESHOLD = 3;
@@ -273,6 +279,13 @@ export function discoverTweaks(html: string): TweakDiscovery {
     const { resolved } = resolveVar(d.var, values);
     knobs.push(make(d.var, 'declared', inferTweakType(d.var, resolved) ?? 'text', 'Design'));
   }
+  // The motion dials (openspec add-motion-vocabulary): fixed ranges, in their own group.
+  for (const [name, range] of MOTION_DIAL_RANGES) {
+    if (!values.has(name) || knobs.some((k) => k.name === name)) continue;
+    const knob = make(name, declared.has(name) ? 'declared' : 'inferred', 'number', 'Motion');
+    if (!declared.get(name)?.min) Object.assign(knob, range);
+    knobs.push(knob);
+  }
   // Everything else whose type we can tell.
   for (const name of values.keys()) {
     if (knobs.some((k) => k.name === name)) continue;
@@ -318,7 +331,7 @@ export function rewriteRootValues(source: string, values: Record<string, string>
 /** A chat request asking the agent to carry tweaked values through a design (design: "Send to chat"). */
 export function formatTweaksForChat(entryPath: string, values: Record<string, string>): string {
   const lines = Object.entries(values).map(([name, value]) => `- \`${name}\`: \`${value}\``);
-  return `In the Open Design artifact at "${entryPath}", I tried these values in the preview's Tweaks panel:\n\n${lines.join('\n')}\n\nApply them, and carry the change through anywhere the design hard-codes the old values instead of using these variables.`;
+  return `In the Feima Design artifact at "${entryPath}", I tried these values in the preview's Tweaks panel:\n\n${lines.join('\n')}\n\nApply them, and carry the change through anywhere the design hard-codes the old values instead of using these variables.`;
 }
 
 /** A sibling path for a variant: `dir/name.html` + "Warm sand" → `dir/name-warm-sand.html`. */
@@ -358,7 +371,7 @@ export async function saveTweakVariant(input: {
 }): Promise<SaveTweakVariantResult> {
   const artifact = await readArtifact({ workspaceRoot: input.workspaceRoot, entryPath: input.entryPath });
   const manifest = artifact?.manifest as Record<string, unknown> | undefined;
-  if (!manifest) return { ok: false, error: 'Register this design first (register_open_design_artifact) to save variants of it.' };
+  if (!manifest) return { ok: false, error: 'Register this design first (register_feima_design_artifact) to save variants of it.' };
   const target = variantEntryPath(input.entryPath, input.label);
   const absTarget = path.join(input.workspaceRoot, target);
   try {

@@ -16,7 +16,7 @@ Already have the material? Point the agent at it. A report, a spec, a spreadshee
 
    > Turn metrics/q3.xlsx into a one-page summary for the leadership team.
 
-2. **The agent reads the source.** [`prepare_open_design_brief`](../reference/tools.md#prepare_open_design_brief) with `sources` runs [`read_open_design_source`](../reference/tools.md#read_open_design_source) on each document. That turns it into Markdown with an outline, so the agent reads only the sections it needs, even from a long report. Images embedded in the document (logos, screenshots, photos) are extracted too, and reused rather than redrawn.
+2. **The agent reads the source.** [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief) with `sources` runs [`read_feima_design_source`](../reference/tools.md#read_feima_design_source) on each document. That turns it into Markdown with an outline, so the agent reads only the sections it needs, even from a long report. Images embedded in the document (logos, screenshots, photos) are extracted too, and reused rather than redrawn.
 
 3. **You approve the storyline.** Before building, the agent writes `outline.md` next to the deck and stops. Each slide gets:
    - a **takeaway headline**: a sentence saying what the slide proves, not a topic label;
@@ -28,13 +28,13 @@ Already have the material? Point the agent at it. A report, a spec, a spreadshee
 
 4. **The agent builds the deck** from the approved outline, using numbers, names and quotes exactly as written in the source. When a figure the story needs isn't in the source, you get a visible placeholder (`[figure — not in source]`), never an invented one. Detail cut from a slide goes into its **speaker notes**, ending with a `Source:` line.
 
-5. **Numbers are checked.** [`register_open_design_artifact`](../reference/tools.md#register_open_design_artifact) with the same `sources` lists every number on the slides that it can't find in any source. The agent checks each one, then fixes it, or explains in the notes how a derived figure (say, a percentage it calculated) was worked out.
+5. **Numbers are checked.** [`register_feima_design_artifact`](../reference/tools.md#register_feima_design_artifact) with the same `sources` lists every number on the slides that it can't find in any source. The agent checks each one, then fixes it, or explains in the notes how a derived figure (say, a percentage it calculated) was worked out.
 
 6. **Export.** As PowerPoint or PDF ([Export decks and PDFs](export-decks.md)). PowerPoint files carry the speaker notes.
 
-> **In VS Code:** `/open-design-deck-from-source` runs the flow explicitly, and `#od-read-source` looks inside a document on its own. The deck opens in the [preview](preview-comments-edit.md).
+> **In VS Code:** `/feima-design-deck-from-source` runs the flow explicitly, and `#od-read-source` looks inside a document on its own. The deck opens in the [preview](preview-comments-edit.md).
 
-> **In Claude Code / Codex:** `/open-design-deck-from-source` (`/open-design:open-design-deck-from-source` with the plugin), or just ask: the `open-design` skill picks up requests that name a document.
+> **In Claude Code / Codex:** `/feima-design-deck-from-source` (`/feima-design:feima-design-deck-from-source` with the plugin), or just ask: the `feima-design` skill picks up requests that name a document.
 
 ## From your repository
 
@@ -53,7 +53,7 @@ Up to 10 files per design. For a folder, the agent picks the relevant files.
 
 ## Keeping it current
 
-Each deck's manifest records which sources it was built from, with their content hashes. When a source changes later, [`get_open_design_artifact`](../reference/tools.md#get_open_design_artifact) reports it in `staleSources`, so asking "is this deck still up to date?" gets a real answer. Rebuilding from the changed source is still a manual request ("update the deck from the new report").
+Each deck's manifest records which sources it was built from, with their content hashes. When a source changes later, [`get_feima_design_artifact`](../reference/tools.md#get_feima_design_artifact) reports it in `staleSources`, so asking "is this deck still up to date?" gets a real answer. Rebuilding from the changed source is still a manual request ("update the deck from the new report").
 
 ## What you get
 

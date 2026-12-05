@@ -74,17 +74,17 @@ describe('preview MCP App over MCP', function () {
 
       const { tools } = await client.listTools();
       const byName = new Map(tools.map((t) => [t.name, t]));
-      assert.deepStrictEqual((byName.get('show_open_design_artifact')?._meta as { ui?: unknown })?.ui, { resourceUri: PREVIEW_APP_URI });
-      for (const name of ['save_open_design_comment', 'get_open_design_preview_state']) {
+      assert.deepStrictEqual((byName.get('show_feima_design_artifact')?._meta as { ui?: unknown })?.ui, { resourceUri: PREVIEW_APP_URI });
+      for (const name of ['save_feima_design_comment', 'get_feima_design_preview_state']) {
         assert.deepStrictEqual((byName.get(name)?._meta as { ui?: { visibility?: string[] } })?.ui?.visibility, ['app'], name);
       }
     });
 
     it('returns the show target as structured content and text without the browser hint', async () => {
-      const result = await client.callTool({ name: 'show_open_design_artifact', arguments: { entryPath: ENTRY } });
+      const result = await client.callTool({ name: 'show_feima_design_artifact', arguments: { entryPath: ENTRY } });
       assert.deepStrictEqual(result.structuredContent, { view: 'artifact', entryPath: ENTRY, title: 'Coffee poster' });
       assert.match(text(result), /Showing "Coffee poster"/);
-      assert.ok(!text(result).includes('open_open_design_preview'));
+      assert.ok(!text(result).includes('open_feima_design_preview'));
     });
   });
 
@@ -97,13 +97,13 @@ describe('preview MCP App over MCP', function () {
 
     it('hides the app-only tools and gets the text result with the browser hint', async () => {
       const names = (await client.listTools()).tools.map((t) => t.name);
-      assert.ok(names.includes('show_open_design_artifact'));
-      assert.ok(!names.includes('save_open_design_comment'));
-      assert.ok(!names.includes('get_open_design_preview_state'));
-      const result = await client.callTool({ name: 'show_open_design_artifact', arguments: { entryPath: ENTRY } });
+      assert.ok(names.includes('show_feima_design_artifact'));
+      assert.ok(!names.includes('save_feima_design_comment'));
+      assert.ok(!names.includes('get_feima_design_preview_state'));
+      const result = await client.callTool({ name: 'show_feima_design_artifact', arguments: { entryPath: ENTRY } });
       assert.ok(!result.isError);
       assert.match(text(result), /No open comments/);
-      assert.match(text(result), /open_open_design_preview/);
+      assert.match(text(result), /open_feima_design_preview/);
     });
   });
 
@@ -163,7 +163,7 @@ describe('preview MCP App over MCP', function () {
 
       const resource = (await client.readResource({ uri: PREVIEW_APP_URI })).contents[0] as { text: string };
       const input = { entryPath: ENTRY };
-      const result = await client.callTool({ name: 'show_open_design_artifact', arguments: input });
+      const result = await client.callTool({ name: 'show_feima_design_artifact', arguments: input });
       await page.evaluate((html, i, r) => (window as unknown as { startHost(...a: unknown[]): Promise<void> }).startHost(html, i, r), resource.text, input, result as unknown as Record<string, unknown>);
     });
 
@@ -208,7 +208,7 @@ describe('preview MCP App over MCP', function () {
       assert.strictEqual(saved[0].note, 'too dark');
       assert.strictEqual(saved[0].selector.includes('headline'), true);
       assert.strictEqual(saved[0].host, 'mcp-app');
-      const listed = text(await client.callTool({ name: 'get_open_design_artifact', arguments: { entryPath: ENTRY } }));
+      const listed = text(await client.callTool({ name: 'get_feima_design_artifact', arguments: { entryPath: ENTRY } }));
       assert.match(listed, /"note": "too dark"/);
 
       await app.click('#od-apply');
@@ -224,7 +224,7 @@ describe('preview MCP App over MCP', function () {
       const before = messages.length;
       await appFrame().click('[data-export="png"]');
       for (let i = 0; i < 50 && messages.length === before; i++) await new Promise((r) => setTimeout(r, 100));
-      assert.match(messages[before], /export_open_design_artifact with format "png"/);
+      assert.match(messages[before], /export_feima_design_artifact with format "png"/);
     });
   });
 });

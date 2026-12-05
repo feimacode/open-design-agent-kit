@@ -346,8 +346,46 @@ Typography is the system font (San Francisco) at comfortable reading sizes, mapp
 
 Adapted from [awesome-ios-design-md](https://github.com/Meliwat/awesome-ios-design-md/tree/main/design-md/social/bluesky), Copyright (c) 2026 Muhammed Eliwat, MIT License.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#1185fe` |
+| `--chart-2` | `#e35200` |
+| `--chart-3` | `#b459d8` |
+| `--chart-4` | `#9b8b00` |
+| `--chart-5` | `#00a3a8` |
+| `--chart-6` | `#e14382` |
+| `--chart-seq-1` | `#d5e8ff` |
+| `--chart-seq-2` | `#abd1ff` |
+| `--chart-seq-3` | `#80b9ff` |
+| `--chart-seq-4` | `#53a0ff` |
+| `--chart-seq-5` | `#1185fe` |
+| `--chart-pos` | `#00a46d` |
+| `--chart-neg` | `#ec4899` |
+| `--chart-grid` | `#f0f3f8` |
+| `--chart-axis` | `#697787` |
+
 ## Not synced from Open Design
 
 - Written as literal colours computed from color-mix(): --surface-warm, --fg-2, --meta, --border-soft, --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

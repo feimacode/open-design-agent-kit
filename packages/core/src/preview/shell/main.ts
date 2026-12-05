@@ -8,6 +8,7 @@ import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import type { CheckRun } from '../../export/checkHistory';
 import { critiqueSummary, type CritiqueRecord } from '../../workspace/critiqueTypes';
 import { createCommentController } from '../commentController';
+import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { mountDeviceShell } from '../deviceShell';
@@ -56,7 +57,7 @@ function toast(text: string): void {
 // ── No entry: the artifact picker ─────────────────────────────────────────
 async function renderPicker(note?: string): Promise<void> {
   root.innerHTML = `<div class="od-picker"><div class="od-picker-inner">
-    <h1>Open Design preview</h1>
+    <h1>Feima Design preview</h1>
     <p>${note ? escapeHtml(note) : 'Pick a design to preview and comment on.'}</p>
     <ul class="od-picker-list" id="od-picker-list"><li><p>Loading…</p></li></ul>
   </div></div>`;
@@ -80,7 +81,7 @@ async function startPreview(entryPath: string): Promise<void> {
     await renderPicker(err instanceof Error ? err.message : String(err));
     return;
   }
-  document.title = `${state.title} · Open Design`;
+  document.title = `${state.title} · Feima Design`;
   const query = `entry=${encodeURIComponent(entryPath)}`;
 
   root.innerHTML = `
@@ -167,6 +168,11 @@ async function startPreview(entryPath: string): Promise<void> {
       renderOverlays();
     },
     onAdded: (comment, target) => void captureCrop(comment, target),
+    // A verb button copies the steering-edit request for the agent (openspec add-steering-edits).
+    sendVerb: (comment) => {
+      comments.patch(comment.id, { status: 'sent' });
+      void copyForAgent(steerCommentMessage(entryPath, comment));
+    },
   });
 
   function renderOverlays(): void {
@@ -368,23 +374,33 @@ async function startPreview(entryPath: string): Promise<void> {
   sendBtn.addEventListener('click', async () => {
     const open = comments.open();
     if (open.length === 0) return;
-    const instruction = `Apply my ${open.length === 1 ? 'comment' : `${open.length} comments`} on the Open Design artifact "${entryPath}": call get_open_design_artifact for it, address each open comment, then pass their ids as resolvedCommentIds when you re-register it.`;
+    const instruction = `Apply my ${open.length === 1 ? 'comment' : `${open.length} comments`} on the Feima Design artifact "${entryPath}": call get_feima_design_artifact for it, address each open comment, then pass their ids as resolvedCommentIds when you re-register it.`;
     comments.markOpenSent();
+    await copyForAgent(instruction);
+  });
+
+  // The clipboard can't be trusted to reach the agent: a browser in WSL or on a remote
+  // display may report success while the host's clipboard stays empty. So the text is
+  // always shown too, and the user can simply tell the agent they left comments.
+  async function copyForAgent(instruction: string): Promise<void> {
+    let copied = false;
     try {
       await navigator.clipboard.writeText(instruction);
-      toast('Copied. Paste it into your agent.');
+      copied = true;
     } catch {
-      panel.hidden = false;
-      panel.innerHTML = `
-      <div class="od-panel-header"><span class="od-panel-header-title">Paste this into your agent</span><button id="od-copy-close" class="od-panel-close" aria-label="Close">×</button></div>
-      <div class="od-panel-body"><textarea class="od-textarea od-copy-text" readonly>${escapeHtml(instruction)}</textarea></div>`;
-      const area = panel.querySelector('textarea')!;
-      area.select();
-      document.getElementById('od-copy-close')!.addEventListener('click', () => {
-        panel.hidden = true;
-      });
+      copied = false;
     }
-  });
+    panel.hidden = false;
+    panel.innerHTML = `
+      <div class="od-panel-header"><span class="od-panel-header-title">${copied ? 'Copied. Paste this into your agent' : 'Paste this into your agent'}</span><button id="od-copy-close" class="od-panel-close" aria-label="Close">×</button></div>
+      <div class="od-panel-body"><textarea class="od-textarea od-copy-text" readonly>${escapeHtml(instruction)}</textarea>
+      <p class="od-copy-hint">Nothing pastes? Copy the text above, or just tell your agent “I left comments on ${escapeHtml(entryPath)}”.</p></div>`;
+    const area = panel.querySelector('textarea')!;
+    area.select();
+    document.getElementById('od-copy-close')!.addEventListener('click', () => {
+      panel.hidden = true;
+    });
+  }
 
   // ── Checks panel ──
   let runs: CheckRun[] = [];

@@ -49,4 +49,5 @@ export const SHELL_CSS = `
   .od-check-summary { font-size: 12px; font-weight: 500; color: var(--od-text-muted); margin: 0; }
   .od-comment-crop { max-width: 100%; border: 1px solid var(--od-border-soft); border-radius: var(--od-radius-sm); margin-top: 8px; }
   .od-copy-text { width: 100%; min-height: 84px; }
+  .od-copy-hint { margin: 8px 0 0; font-size: 12px; color: var(--od-text-muted); }
 `;

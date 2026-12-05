@@ -109,7 +109,7 @@ describe('preview MCP App ask view', () => {
   it('feedback chips name the artifact and the next step', () => {
     assert.match(feedbackChipMessage('a.html', 'good'), /"a\.html" looks good/);
     assert.match(feedbackChipMessage('a.html', 'change'), /Ask me what to change/);
-    assert.match(feedbackChipMessage('a.html', 'another'), /show_open_design_questions/);
+    assert.match(feedbackChipMessage('a.html', 'another'), /show_feima_design_questions/);
   });
 
   it('an artifact picture is its latest check screenshot, else its page; a check run has no page fallback', async () => {

@@ -132,10 +132,10 @@ export class Viewer {
 
 /** A small fixed bar with a "report this page" link (openspec add-hosted-design-viewer, task 1.5). */
 export function withReportBar(html: string, email: string, viewId: string): string {
-  const subject = encodeURIComponent(`Report Open Design page ${viewId}`);
+  const subject = encodeURIComponent(`Report Feima Design page ${viewId}`);
   const bar =
     `<div data-od-report style="position:fixed;right:8px;bottom:8px;z-index:2147483647;font:12px system-ui,sans-serif;background:rgba(0,0,0,.6);color:#fff;padding:4px 8px;border-radius:6px">` +
-    `Made with Open Design · <a href="mailto:${email}?subject=${subject}" style="color:#fff">Report this page</a></div>`;
+    `Made with Feima Design · <a href="mailto:${email}?subject=${subject}" style="color:#fff">Report this page</a></div>`;
   return /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, `${bar}</body>`) : html + bar;
 }
 
@@ -145,6 +145,6 @@ function expired(res: ServerResponse, status: number): void {
     '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Design not available</title>' +
       '<body style="font:16px system-ui;margin:4rem auto;max-width:32rem;padding:0 1rem">' +
       '<h1 style="font-size:1.4rem">This design isn\'t available</h1>' +
-      '<p>The link is wrong, or the design has expired. Shared Open Design links stop working when their project is deleted.</p></body>',
+      '<p>The link is wrong, or the design has expired. Shared Feima Design links stop working when their project is deleted.</p></body>',
   );
 }

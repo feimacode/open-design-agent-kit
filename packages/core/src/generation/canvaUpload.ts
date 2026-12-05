@@ -12,7 +12,7 @@ export interface CanvaUploadOptions {
   workspaceRoot: string;
   /** The artifact's entry file, workspace-relative; the file must be in its exports/ folder. */
   entryPath: string;
-  /** The exported file, workspace-relative, as export_open_design_artifact returned it. */
+  /** The exported file, workspace-relative, as export_feima_design_artifact returned it. */
   filePath: string;
   /** The single-use upload URL from Canva's create-upload-url. */
   uploadUrl: string;
@@ -48,13 +48,13 @@ export async function uploadToCanva(options: CanvaUploadOptions): Promise<CanvaU
   const exportsDir = path.posix.join(path.posix.dirname(options.entryPath.replace(/\\/g, '/')), 'exports');
   const rel = path.posix.normalize(options.filePath.replace(/\\/g, '/'));
   if (!isExportOfEntry(options.entryPath, rel)) {
-    return { ok: false, text: `filePath ${options.filePath} is not in this artifact's exports folder (${exportsDir}/). Export the file first with export_open_design_artifact, then pass the path it returned. Nothing was uploaded.` };
+    return { ok: false, text: `filePath ${options.filePath} is not in this artifact's exports folder (${exportsDir}/). Export the file first with export_feima_design_artifact, then pass the path it returned. Nothing was uploaded.` };
   }
   let bytes: Buffer;
   try {
     bytes = await fs.readFile(path.join(options.workspaceRoot, rel));
   } catch {
-    return { ok: false, text: `${rel} doesn't exist. Export it first with export_open_design_artifact. Nothing was uploaded.` };
+    return { ok: false, text: `${rel} doesn't exist. Export it first with export_feima_design_artifact. Nothing was uploaded.` };
   }
 
   const doFetch = options.fetchImpl ?? fetch;

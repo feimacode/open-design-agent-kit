@@ -285,11 +285,49 @@ When refining existing screens generated with this design system:
 4. Describe the desired "feel" alongside specific measurements — "gallery-like silence between sections" communicates the whitespace philosophy better than "margin-bottom: 100vh"
 5. Always verify that photography is doing the emotional heavy-lifting — if the UI itself feels "designed," it's too much
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `250ms` |
+| `--motion-base` | `330ms` |
+| `--ease-standard` | `cubic-bezier(0.5, 0, 0, 0.75)` |
+| `--motion-instant` | `130ms` |
+| `--motion-slow` | `660ms` |
+| `--motion-scene` | `1320ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `100ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#3e6ae1` |
+| `--chart-2` | `#c24a00` |
+| `--chart-3` | `#a942af` |
+| `--chart-4` | `#737e00` |
+| `--chart-5` | `#008fa9` |
+| `--chart-6` | `#c9325a` |
+| `--chart-seq-1` | `#d6e2fc` |
+| `--chart-seq-2` | `#aec5f7` |
+| `--chart-seq-3` | `#87a8f1` |
+| `--chart-seq-4` | `#628aea` |
+| `--chart-seq-5` | `#3e6ae1` |
+| `--chart-pos` | `#16a34a` |
+| `--chart-neg` | `#dc2626` |
+| `--chart-grid` | `#eeeeee` |
+| `--chart-axis` | `#5c5e62` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active, --focus-ring. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

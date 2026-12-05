@@ -59,7 +59,7 @@ od:
 - 使用强层级: 大号结论、紧凑证据卡、对比表、状态 pill。
 - 不要做成长文章; 不要做成 deck; 不要写空泛商业黑话。
 
-【可选风格模板 — remixable examples (start from one with remix_open_design_example)】
+【可选风格模板 — remixable examples (start from one with remix_feima_design_example)】
 根据决策场景选择一种, 不要三种混用:
 - `remixable example od:prototype:exec-briefing-memo-board-memo`: 默认风格。浅色高管 memo, 适合 CEO/CFO/CRO、运营、产品决策。
 - `remixable example od:prototype:exec-briefing-memo-decision-command`: 深色 command center, 适合紧急决策、风险处置、incident、go/no-go、launch gate。

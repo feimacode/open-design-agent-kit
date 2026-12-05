@@ -47,9 +47,9 @@ jobs:
         run: |
           VERSION="${{ github.event.inputs.version }}"
           # npm (unlike the VS Code Marketplace) natively supports
-          # prerelease versions, so -alpha.N/-beta.N are allowed here,
+          # prerelease versions, so -alpha.N/-beta.N/-rc.N are allowed here,
           # matching release.yml's own tag pattern.
-          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta)\.[0-9]+)?$ ]]; then
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-(alpha|beta|rc)\.[0-9]+)?$ ]]; then
             echo "❌ Invalid version format: $VERSION"
             exit 1
           fi

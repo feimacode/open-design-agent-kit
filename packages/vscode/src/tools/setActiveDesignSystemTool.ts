@@ -20,20 +20,20 @@ export class SetActiveDesignSystemTool implements vscode.LanguageModelTool<SetAc
     );
 
     if (result.outcome === 'cleared') {
-      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart('Cleared the active Open Design design system.')]);
+      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart('Cleared the active Feima Design design system.')]);
     }
 
     if (result.outcome === 'unknown') {
       const available = (await this.contentIndex.listDesignSystems()).map((d) => d.id).slice(0, 20);
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          `Unknown designSystemId "${result.unknownId}". Call list_open_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`,
+          `Unknown designSystemId "${result.unknownId}". Call list_feima_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`,
         ),
       ]);
     }
 
     return new vscode.LanguageModelToolResult([
-      new vscode.LanguageModelTextPart(`Active Open Design design system set to "${designSystemId}" (${result.designSystem.name}).`),
+      new vscode.LanguageModelTextPart(`Active Feima Design design system set to "${designSystemId}" (${result.designSystem.name}).`),
     ]);
   }
 }

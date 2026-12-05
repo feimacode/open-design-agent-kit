@@ -2,19 +2,19 @@
   "name": "open-design-agent-kit",
   "version": "0.1.0",
   "private": true,
-  "description": "Open Design, ported for AI coding agents — a VS Code extension today, with shared logic (packages/core) already separated out for a future npm package usable from Claude Code, Codex, and other agent hosts.",
+  "description": "Feima Design, ported for AI coding agents — a VS Code extension today, with shared logic (packages/core) already separated out for a future npm package usable from Claude Code, Codex, and other agent hosts.",
   "license": "MIT",
   "workspaces": [
     "packages/*"
   ],
   "scripts": {
-    "sync-content": "npm run sync-content --workspace=packages/vscode && npm run generate-skills --workspace=@feimacode/open-design-agent-kit-claude-plugin && npm run generate-skills --workspace=@feimacode/open-design-agent-kit-codex && npm run copy-skill-content --workspace=@feimacode/open-design-agent-kit && tsx scripts/build-claude-design-systems.ts",
+    "sync-content": "npm run sync-content --workspace=packages/vscode && npm run generate-skills --workspace=@feimacode/open-design-agent-kit-claude-plugin && npm run generate-skills --workspace=@feimacode/open-design-agent-kit-codex && npm run copy-skill-content --workspace=@feimacode/open-design-agent-kit && tsx scripts/build-claude-design-systems.ts && node scripts/build-copilot-plugin.mjs",
     "compile": "npm run compile --workspace=packages/vscode",
     "watch": "npm run watch --workspace=packages/vscode",
     "package": "npm run package --workspace=packages/vscode",
     "vscode:prepublish": "npm run vscode:prepublish --workspace=packages/vscode",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "npm run lint --workspaces --if-present && node scripts/check-docs.mjs && tsx scripts/build-claude-design-systems.ts --check",
+    "lint": "npm run lint --workspaces --if-present && node scripts/build-copilot-plugin.mjs --check && node scripts/check-docs.mjs && tsx scripts/build-claude-design-systems.ts --check",
     "test:unit": "npm run test:unit --workspaces --if-present && node --test scripts/test/*.test.mjs",
     "evals": "tsx scripts/evals/run.mjs",
     "bench:evidence": "tsx evals/extraction/evidence.ts",

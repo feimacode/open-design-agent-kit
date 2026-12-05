@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 // The preview MCP App page (openspec add-mcp-app-preview, add-mcp-app-pickers):
 // shown inline in hosts that render MCP Apps (Claude Desktop Chat) for
-// show_open_design_artifact, the picker tools and show_open_design_questions
+// show_feima_design_artifact, the picker tools and show_feima_design_questions
 // (add-mcp-app-ask-view). The structured result's `view` picks the renderer:
 // an artifact, an exploration, the example gallery, the design-system tiles,
 // a campaign sheet or questions. Every pick is a chat message naming the tool
@@ -14,6 +14,7 @@
 import { localLinkTarget } from '../localLink';
 import { App } from '@modelcontextprotocol/ext-apps';
 import { createCommentController } from '../commentController';
+import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { mountDeviceShell } from '../deviceShell';
@@ -51,7 +52,7 @@ type Mode = 'view' | 'comment';
 const EXPORT_LABELS: Record<string, string> = { png: 'PNG', pdf: 'PDF', standalone: 'HTML file', pptx: 'PowerPoint' };
 
 const root = document.getElementById('root')!;
-const app = new App({ name: 'Open Design preview', version: '1.0.0' });
+const app = new App({ name: 'Feima Design preview', version: '1.0.0' });
 const transport = createMcpAppTransport(app);
 
 const toastEl = document.createElement('div');
@@ -193,7 +194,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         : `<div class="od-fallback"><p>${escapeHtml(state.fallback ?? '')}</p>${
             state.checkImages.length
               ? state.checkImages.map((img) => `<figure><img src="${img.src}" alt="${escapeHtml(img.label)}"><figcaption>${escapeHtml(img.label)}</figcaption></figure>`).join('')
-              : '<p>No check screenshot yet. Ask Claude to run check_open_design_artifact.</p>'
+              : '<p>No check screenshot yet. Ask Claude to run check_feima_design_artifact.</p>'
           }</div>`
     }
     <div id="od-pins" class="od-pins"></div>
@@ -225,6 +226,12 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     pinDetails: true,
     persist: (changed, deletedIds) => {
       transport.persist(entryPath, changed, deletedIds).catch((err) => toast(`Couldn't save the comment: ${errorText(err)}`));
+    },
+    // A verb button asks Claude for a steering edit on that part right away (openspec add-steering-edits).
+    sendVerb: (comment) => {
+      void send(steerCommentMessage(entryPath, comment), 'Sent to Claude.').then((sent) => {
+        if (sent) comments.patch(comment.id, { status: 'sent' });
+      });
     },
     closePanel: () => closePanel(),
     onListChanged: () => {
@@ -356,7 +363,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         // A link to another screen of a flow (openspec add-linked-flows) opens it here; Back returns.
         const next = localLinkTarget(entryPath, String(message.href ?? ''));
         if (next) navigate({ view: 'artifact', entryPath: next, title: next });
-        else toast('Links to other files open in the browser preview (open_open_design_preview).');
+        else toast('Links to other files open in the browser preview (open_feima_design_preview).');
         break;
       }
     }

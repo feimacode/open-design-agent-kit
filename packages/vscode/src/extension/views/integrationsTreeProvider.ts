@@ -153,7 +153,7 @@ export class IntegrationSetupPanel {
           const snippet = vscodeMcpSnippet(entry);
           if (snippet) {
             await vscode.env.clipboard.writeText(snippet);
-            vscode.window.showInformationMessage(`Open Design: ${entry.displayName} configuration copied. Paste it into your user mcp.json (merge into "servers").`);
+            vscode.window.showInformationMessage(`Feima Design: ${entry.displayName} configuration copied. Paste it into your user mcp.json (merge into "servers").`);
           }
           break;
         }
@@ -165,7 +165,7 @@ export class IntegrationSetupPanel {
           break;
         case 'useInChat':
           await vscode.commands.executeCommand('workbench.action.chat.open', {
-            query: `Use my ${entry.displayName} integration with Open Design: call list_open_design_integrations with integration "${entry.id}" for what it can do here, then help me with `,
+            query: `Use my ${entry.displayName} integration with Feima Design: call list_feima_design_integrations with integration "${entry.id}" for what it can do here, then help me with `,
             isPartialQuery: true,
           });
           break;
@@ -186,7 +186,7 @@ export class IntegrationSetupPanel {
     const sections: string[] = [];
 
     if (status === 'connected') {
-      sections.push(`<section><h2>Ready to use</h2><p>${esc(entry.displayName)}'s tools are available to Copilot. Open Design workflows use it automatically when a step needs it. VS Code starts the server on demand.</p><button data-msg="useInChat">Use in chat</button></section>`);
+      sections.push(`<section><h2>Ready to use</h2><p>${esc(entry.displayName)}'s tools are available to Copilot. Feima Design workflows use it automatically when a step needs it. VS Code starts the server on demand.</p><button data-msg="useInChat">Use in chat</button></section>`);
     } else if (status === 'installed') {
       sections.push(`<section><h2>Installed, not connected</h2><p>It's in your MCP configuration, but its tools aren't available yet. Usually it needs to be started or signed in to: open VS Code's MCP servers view, then start it and complete ${esc(entry.vendor)}'s sign-in.</p><button data-msg="showServers">Show MCP servers</button></section>`);
     }

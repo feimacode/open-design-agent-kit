@@ -17,6 +17,9 @@ import {
   withBriefMetadata,
   registeredFlow,
   withFlowMetadata,
+  validatePortfolioInput,
+  portfolioKindForSkill,
+  withPortfolioMetadata,
   withCritique,
 } from '@feimacode/open-design-agent-kit-core';
 import { COMPARE_PAGE_NOTE } from './explorationTools';
@@ -40,6 +43,7 @@ interface RegisterArtifactInput {
   resolvedCommentIds?: string[];
   brief?: unknown;
   critique?: unknown;
+  portfolio?: unknown;
 }
 
 const KIND_TO_RENDERER: Record<string, string> = {
@@ -59,14 +63,14 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
     options: vscode.LanguageModelToolInvocationPrepareOptions<RegisterArtifactInput>,
   ): Promise<vscode.PreparedToolInvocation> {
     return {
-      invocationMessage: `Registering Open Design artifact at ${options.input.entryPath}`,
+      invocationMessage: `Registering Feima Design artifact at ${options.input.entryPath}`,
     };
   }
 
   async invoke(
     options: vscode.LanguageModelToolInvocationOptions<RegisterArtifactInput>,
   ): Promise<vscode.LanguageModelToolResult> {
-    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique } =
+    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio } =
       options.input;
 
     if (format !== undefined && !getFormat(format)) {
@@ -77,6 +81,8 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
     if (!registered.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(registered.error)]);
     const registeredBrief = validateRegisteredBrief(brief);
     if (!registeredBrief.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(registeredBrief.error)]);
+    const portfolioRecord = portfolio === undefined ? undefined : validatePortfolioInput(portfolio, portfolioKindForSkill(sourceSkillId ?? (kind === 'deck' ? 'deck' : undefined)));
+    if (portfolioRecord && !portfolioRecord.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${portfolioRecord.error}`)]);
 
     const renderer = KIND_TO_RENDERER[kind];
     const exportsList = exportsForKind(kind);
@@ -95,7 +101,10 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       const sourceRegistration = sources?.length
         ? await prepareSourceRegistration({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath, sourcePaths: sources })
         : undefined;
-      const metadata = withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record);
+      const metadata = withPortfolioMetadata(
+        withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record),
+        portfolioRecord?.ok ? portfolioRecord.value : undefined,
+      );
       const manifest = await registerArtifact({
         entryPath,
         artifactManifest: {
@@ -134,7 +143,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       // Stating the preview already opened, right at this response, heads
       // that off at the one moment it would otherwise be decided.
       const openNote = isHtml
-        ? '\n\nIts preview has already been opened automatically in the Open Design Artifact Preview editor. Do not also open the file yourself (e.g. in Simple Browser or any other browser view, or via a file:// URL) — that is not how previews are shown in this extension and will be blocked.'
+        ? '\n\nIts preview has already been opened automatically in the Feima Design Artifact Preview editor. Do not also open the file yourself (e.g. in Simple Browser or any other browser view, or via a file:// URL) — that is not how previews are shown in this extension and will be blocked.'
         : '';
 
       let commentsNote = '';
@@ -150,7 +159,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       if (explorationId) {
         const compare = await refreshExplorationCompare(getWorkspaceRoot(), getOutputDirectory(), explorationId);
         explorationNote = compare.ok
-          ? `\n\nExploration comparison page updated: ${compare.comparePath} (${compare.registered.length} of ${compare.plan.directions.length} directions registered${compare.missing.length > 0 ? `; still missing: ${compare.missing.join(', ')}` : '; all registered, so call compare_open_design_exploration next'}).${COMPARE_PAGE_NOTE}`
+          ? `\n\nExploration comparison page updated: ${compare.comparePath} (${compare.registered.length} of ${compare.plan.directions.length} directions registered${compare.missing.length > 0 ? `; still missing: ${compare.missing.join(', ')}` : '; all registered, so call compare_feima_design_exploration next'}).${COMPARE_PAGE_NOTE}`
           : `\n\nWarning: ${compare.warning}`;
       }
 

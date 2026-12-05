@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+// Builds packages/copilot-plugin, the Feima Design plugin for GitHub Copilot
+// (Copilot CLI and the Copilot app), listed in the awesome-copilot
+// marketplace. It is the same plugin as packages/claude-plugin-local, in the
+// Agent Plugins v1.0.0 layout Copilot expects, with the Claude-only passages
+// (`<!-- claude-only -->` blocks: Claude artifacts and sync) left out:
+//   plugin.json                        the manifest
+//   mcp.json                           runs the pinned server with `npx`, so
+//                                      Copilot sees and manages the server
+//                                      process itself (no wrapper script)
+//   skills/                            standard skills
+//   com.github.copilot/agents/*.md     Copilot-specific content: the agent, with
+//                                      Copilot tool names in its frontmatter
+//
+// Owned by this script: everything but README.md.
+//
+//   node scripts/build-copilot-plugin.mjs           write them
+//   node scripts/build-copilot-plugin.mjs --check   fail if they are stale
+import { promises as fs } from 'node:fs';
+import * as path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const sourceRoot = path.join(repoRoot, 'packages', 'claude-plugin');
+const localRoot = path.join(repoRoot, 'packages', 'claude-plugin-local');
+const pluginRoot = path.join(repoRoot, 'packages', 'copilot-plugin');
+const MCP_PACKAGE = '@feimacode/open-design-agent-kit-mcp';
+/** Source folder in packages/claude-plugin -> folder in the Copilot plugin. */
+const COPIED = { skills: 'skills', agents: path.join('com.github.copilot', 'agents') };
+/** Folders this script owns: files in them that it didn't write are removed. */
+const OWNED = ['skills', 'com.github.copilot', 'agents', 'scripts'];
+/** Claude Code tool names -> Copilot tool aliases, for agent frontmatter. */
+const COPILOT_TOOLS = { Read: 'read', Glob: 'search', Grep: 'search', Edit: 'edit', Write: 'edit', MultiEdit: 'edit', Bash: 'execute', WebFetch: 'web', WebSearch: 'web', Task: 'agent' };
+const CLAUDE_ONLY_RE = /\n?<!-- claude-only -->[\s\S]*?<!-- \/claude-only -->\n?/g;
+const REPO_URL = 'https://github.com/feimacode/open-design-agent-kit';
+
+const readJson = async (file) => JSON.parse(await fs.readFile(file, 'utf8'));
+
+async function walk(dir, base = dir) {
+  const files = [];
+  for (const entry of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...(await walk(full, base)));
+    else files.push(path.relative(base, full));
+  }
+  return files;
+}
+
+/** An agent's `tools: Read, Glob, Grep` line in Copilot's form: `tools: ['read', 'search']`. */
+function copilotTools(text, file) {
+  return text.replace(/^(---\n[\s\S]*?^)tools: (.+)$/m, (_, head, list) => {
+    const tools = [];
+    for (const name of list.split(',').map((t) => t.trim()).filter(Boolean)) {
+      const alias = COPILOT_TOOLS[name];
+      if (!alias) throw new Error(`${file}: no Copilot tool alias for "${name}"; add it to COPILOT_TOOLS`);
+      if (!tools.includes(alias)) tools.push(alias);
+    }
+    return `${head}tools: [${tools.map((t) => `'${t}'`).join(', ')}]`;
+  });
+}
+
+/** A copied file as Copilot sees it: Claude-only blocks dropped from Markdown, Copilot tool names in agents. */
+function forCopilot(rel, content, isAgent) {
+  if (!rel.endsWith('.md')) return content;
+  let text = content.toString('utf8');
+  if (text.includes('<!-- claude-only -->')) text = text.replace(CLAUDE_ONLY_RE, '\n').replace(/\n{3,}/g, '\n\n');
+  if (isAgent) text = copilotTools(text, rel);
+  return Buffer.from(text);
+}
+
+async function expectedFiles() {
+  const files = new Map();
+  for (const [from, to] of Object.entries(COPIED)) {
+    for (const rel of await walk(path.join(sourceRoot, from))) {
+      files.set(path.join(to, rel), forCopilot(rel, await fs.readFile(path.join(sourceRoot, from, rel)), from === 'agents'));
+    }
+  }
+
+  const claude = await readJson(path.join(sourceRoot, '.claude-plugin', 'plugin.json'));
+  const manifest = {
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+    name: claude.name,
+    version: claude.version,
+    description: claude.description,
+    author: { name: claude.author.name, url: 'https://github.com/feimacode' },
+    homepage: `${REPO_URL}/tree/main/packages/copilot-plugin`,
+    repository: REPO_URL,
+    license: claude.license,
+    keywords: [...claude.keywords, 'copilot', 'mcp'],
+  };
+  files.set('plugin.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
+
+  const pin = (await readJson(path.join(localRoot, 'package.json'))).dependencies[MCP_PACKAGE];
+  files.set('mcp.json', Buffer.from(`${JSON.stringify(copilotMcpConfig(pin), null, 2)}\n`));
+  return files;
+}
+
+/** The plugin's mcp.json: Copilot starts the pinned server with npx and manages that process. */
+export function copilotMcpConfig(version) {
+  return {
+    $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+    mcpServers: {
+      'feima-design': { type: 'stdio', command: 'npx', args: ['-y', `${MCP_PACKAGE}@${version}`] },
+    },
+  };
+}
+
+async function main() {
+  const check = process.argv.includes('--check');
+  const expected = await expectedFiles();
+  const problems = [];
+
+  for (const [rel, content] of expected) {
+    const actual = await fs.readFile(path.join(pluginRoot, rel)).catch(() => null);
+    if (actual && actual.equals(content)) continue;
+    if (check) problems.push(`${actual ? 'stale' : 'missing'} ${rel}`);
+    else {
+      await fs.mkdir(path.dirname(path.join(pluginRoot, rel)), { recursive: true });
+      await fs.writeFile(path.join(pluginRoot, rel), content);
+    }
+  }
+  for (const item of OWNED) {
+    for (const rel of (await walk(path.join(pluginRoot, item))).map((r) => path.join(item, r))) {
+      if (expected.has(rel)) continue;
+      if (check) problems.push(`unexpected ${rel}`);
+      else await fs.rm(path.join(pluginRoot, rel));
+    }
+  }
+  if (!check) {
+    for (const item of OWNED) await removeEmptyDirs(path.join(pluginRoot, item));
+  }
+
+  if (problems.length) {
+    console.error(`packages/copilot-plugin is out of date (run node scripts/build-copilot-plugin.mjs):\n  ${problems.join('\n  ')}`);
+    process.exit(1);
+  }
+  console.log(`${check ? '✓ packages/copilot-plugin is up to date' : 'Built packages/copilot-plugin'} (${expected.size} files).`);
+}
+
+async function removeEmptyDirs(dir) {
+  const entries = await fs.readdir(dir, { withFileTypes: true }).catch(() => null);
+  if (!entries) return;
+  for (const entry of entries) if (entry.isDirectory()) await removeEmptyDirs(path.join(dir, entry.name));
+  if ((await fs.readdir(dir)).length === 0) await fs.rmdir(dir);
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main().catch((err) => {
+  console.error(err instanceof Error ? err.message : err);
+  process.exit(1);
+});

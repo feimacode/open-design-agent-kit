@@ -502,8 +502,46 @@ Typography is 100% SF Pro — Apple's native font — at the full spectrum of si
 
 Adapted from [awesome-ios-design-md](https://github.com/Meliwat/awesome-ios-design-md/tree/main/design-md/music/apple-music), Copyright (c) 2026 Muhammed Eliwat, MIT License.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#fa2d48` |
+| `--chart-2` | `#00a976` |
+| `--chart-3` | `#c77800` |
+| `--chart-4` | `#009bed` |
+| `--chart-5` | `#c059d3` |
+| `--chart-6` | `#6d9f00` |
+| `--chart-seq-1` | `#ffdcda` |
+| `--chart-seq-2` | `#ffb7b5` |
+| `--chart-seq-3` | `#ff9191` |
+| `--chart-seq-4` | `#ff676d` |
+| `--chart-seq-5` | `#fa2d48` |
+| `--chart-pos` | `#00a739` |
+| `--chart-neg` | `#ff3b30` |
+| `--chart-grid` | `#e2e2e3` |
+| `--chart-axis` | `#727276` |
+
 ## Not synced from Open Design
 
 - Written as literal colours computed from color-mix(): --surface-warm, --fg-2, --meta, --border-soft, --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

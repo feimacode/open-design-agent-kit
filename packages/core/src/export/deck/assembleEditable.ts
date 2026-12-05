@@ -146,7 +146,7 @@ export async function assembleEditablePptx(slides: EditableSlide[], opts: Editab
     pptx.defineLayout({ name: 'OD_DECK', width: EDITABLE_SLIDE_WIDTH_IN, height: Number((EDITABLE_SLIDE_WIDTH_IN / aspect).toFixed(3)) });
     pptx.layout = 'OD_DECK';
   }
-  pptx.author = 'Open Design';
+  pptx.author = 'Feima Design';
   if (opts.title) pptx.title = opts.title;
   pptx.subject = 'Editable PPTX';
   for (const s of slides) writeEditableSlide(pptx, s, opts.stage);

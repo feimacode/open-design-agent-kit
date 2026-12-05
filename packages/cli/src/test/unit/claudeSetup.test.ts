@@ -11,8 +11,8 @@ const GENERATED_MARKER = '<!-- generated:open-design-agent-kit -->';
 
 async function makeAssetRoot(): Promise<string> {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-cli-claude-assets-'));
-  await fs.mkdir(path.join(root, 'open-design'), { recursive: true });
-  await fs.writeFile(path.join(root, 'open-design', 'SKILL.md'), `---\nname: open-design\n---\n\n${GENERATED_MARKER}\n\nOverview.\n`);
+  await fs.mkdir(path.join(root, 'feima-design'), { recursive: true });
+  await fs.writeFile(path.join(root, 'feima-design', 'SKILL.md'), `---\nname: feima-design\n---\n\n${GENERATED_MARKER}\n\nOverview.\n`);
   await fs.mkdir(path.join(root, 'guizang-ppt'), { recursive: true });
   await fs.writeFile(path.join(root, 'guizang-ppt', 'SKILL.md'), `---\nname: guizang-ppt\n---\n\n${GENERATED_MARKER}\n\nCurated.\n`);
   return root;
@@ -27,8 +27,17 @@ describe('writeClaudeSkills', () => {
     const target = await makeTargetPath();
     const { writtenCount } = await writeClaudeSkills(target, await makeAssetRoot());
     assert.strictEqual(writtenCount, 2);
-    const overview = await fs.readFile(path.join(target, '.claude', 'skills', 'open-design', 'SKILL.md'), 'utf8');
+    const overview = await fs.readFile(path.join(target, '.claude', 'skills', 'feima-design', 'SKILL.md'), 'utf8');
     assert.match(overview, /Overview\./);
+  });
+
+  it('removes the open-design skills an init from before the rename wrote', async () => {
+    const target = await makeTargetPath();
+    const legacy = path.join(target, '.claude', 'skills', 'open-design-poster');
+    await fs.mkdir(legacy, { recursive: true });
+    await fs.writeFile(path.join(legacy, 'SKILL.md'), `---\nname: open-design-poster\n---\n\n${GENERATED_MARKER}\n`);
+    await writeClaudeSkills(target, await makeAssetRoot());
+    assert.strictEqual(await fs.access(legacy).then(() => true, () => false), false);
   });
 
   it('removes a stale generated skill directory not present in the current asset root', async () => {
@@ -66,7 +75,7 @@ describe('mergeClaudeMcpConfig', () => {
     const { created } = await mergeClaudeMcpConfig(target);
     assert.strictEqual(created, true);
     const config = JSON.parse(await fs.readFile(path.join(target, '.mcp.json'), 'utf8'));
-    assert.deepStrictEqual(config.mcpServers['open-design'], { command: 'npx', args: ['-y', `@feimacode/open-design-agent-kit-mcp@${cliVersion()}`] });
+    assert.deepStrictEqual(config.mcpServers['feima-design'], { command: 'npx', args: ['-y', `@feimacode/open-design-agent-kit-mcp@${cliVersion()}`] });
   });
 
   it('preserves other existing MCP servers when merging', async () => {
@@ -80,7 +89,21 @@ describe('mergeClaudeMcpConfig', () => {
     assert.strictEqual(created, false);
     const config = JSON.parse(await fs.readFile(path.join(target, '.mcp.json'), 'utf8'));
     assert.deepStrictEqual(config.mcpServers['some-other-server'], { command: 'foo' });
-    assert.ok(config.mcpServers['open-design']);
+    assert.ok(config.mcpServers['feima-design']);
+  });
+
+  it('replaces the open-design entry an older init wrote, but keeps a hand-made one', async () => {
+    const ours = await makeTargetPath();
+    await fs.writeFile(path.join(ours, '.mcp.json'), JSON.stringify({ mcpServers: { 'open-design': { command: 'npx', args: ['-y', '@feimacode/open-design-agent-kit-mcp@0.4.0'] } } }));
+    await mergeClaudeMcpConfig(ours);
+    const migrated = JSON.parse(await fs.readFile(path.join(ours, '.mcp.json'), 'utf8'));
+    assert.deepStrictEqual(Object.keys(migrated.mcpServers), ['feima-design']);
+
+    const theirs = await makeTargetPath();
+    await fs.writeFile(path.join(theirs, '.mcp.json'), JSON.stringify({ mcpServers: { 'open-design': { command: 'node', args: ['/my/fork/server.js'] } } }));
+    await mergeClaudeMcpConfig(theirs);
+    const kept = JSON.parse(await fs.readFile(path.join(theirs, '.mcp.json'), 'utf8'));
+    assert.deepStrictEqual(Object.keys(kept.mcpServers).sort(), ['feima-design', 'open-design']);
   });
 
   it('throws MalformedMcpJsonError on invalid existing JSON, without overwriting it', async () => {
@@ -106,7 +129,7 @@ describe('mergeClaudeLaunchConfig', () => {
   const launchJson = (target: string) => path.join(target, '.claude', 'launch.json');
   const entryFor = (target: string) => openDesignLaunchEntry({ workspaceRoot: target, version: cliVersion() });
 
-  it('creates .claude/launch.json with only the open-design-preview configuration', async () => {
+  it('creates .claude/launch.json with only the feima-design-preview configuration', async () => {
     const target = await makeTargetPath();
     const { outcome } = await mergeClaudeLaunchConfig(target);
     assert.strictEqual(outcome, 'created');
@@ -128,11 +151,22 @@ describe('mergeClaudeLaunchConfig', () => {
     assert.deepStrictEqual(config.configurations, [web, entryFor(target)]);
   });
 
+  it('replaces the open-design-preview configuration from before the rename in place', async () => {
+    const target = await makeTargetPath();
+    await fs.mkdir(path.join(target, '.claude'), { recursive: true });
+    const web = { name: 'web', runtimeExecutable: 'npm', port: 3000 };
+    const legacy = { name: 'open-design-preview', runtimeExecutable: 'npx', runtimeArgs: ['old'], port: 1234 };
+    await fs.writeFile(launchJson(target), JSON.stringify({ version: '0.0.1', configurations: [legacy, web] }));
+    await mergeClaudeLaunchConfig(target);
+    const config = JSON.parse(await fs.readFile(launchJson(target), 'utf8'));
+    assert.deepStrictEqual(config.configurations, [entryFor(target), web]);
+  });
+
   it('updates its own configuration in place', async () => {
     const target = await makeTargetPath();
     await fs.mkdir(path.join(target, '.claude'), { recursive: true });
     const web = { name: 'web', runtimeExecutable: 'npm', port: 3000 };
-    const stale = { name: 'open-design-preview', runtimeExecutable: 'npx', runtimeArgs: ['old'], port: 1234 };
+    const stale = { name: 'feima-design-preview', runtimeExecutable: 'npx', runtimeArgs: ['old'], port: 1234 };
     await fs.writeFile(launchJson(target), JSON.stringify({ version: '0.0.1', configurations: [stale, web] }));
 
     await mergeClaudeLaunchConfig(target);

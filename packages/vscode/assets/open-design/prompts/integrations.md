@@ -1,12 +1,12 @@
 ---
-name: open-design-integrations
-description: Show which services Open Design can use directly (Canva, Figma, Notion, Google Drive, Slack, social posting), whether each is connected, and how to set one up
+name: feima-design-integrations
+description: Show which services Feima Design can use directly (Canva, Figma, Notion, Google Drive, Slack, social posting), whether each is connected, and how to set one up
 argument_hint: optionally, a service to set up (e.g. "set up Notion")
 placeholder: Anything you'd like to connect? (or leave empty to just see the list)
-model_trigger: use whenever the user asks which integrations, connectors or services Open Design can use, what's connected, or how to connect Canva, Figma, Notion, Google Drive, Slack or a social posting service
+model_trigger: use whenever the user asks which integrations, connectors or services Feima Design can use, what's connected, or how to connect Canva, Figma, Notion, Google Drive, Slack or a social posting service
 ---
 
-Show the user Open Design's integrations and whether each one is connected here.
+Show the user Feima Design's integrations and whether each one is connected here.
 
 Request: {{brief}}
 
@@ -14,7 +14,7 @@ Request: {{brief}}
 
 ## 1. Get the list
 
-Call `list_open_design_integrations` with no arguments. It returns every integration grouped by purpose, each with what it does, the tool names that show it's connected on this agent, whether it can be set up here, and how to manage without it.
+Call `list_feima_design_integrations` with no arguments. It returns every integration grouped by purpose, each with what it does, the tool names that show it's connected on this agent, whether it can be set up here, and how to manage without it.
 
 ## 2. Work out each status
 
@@ -29,7 +29,7 @@ If you can't run those commands, use only 🟢 and ⚪, and say that an integrat
 
 Show one short table per group (Design, Docs & storage, Team, Social posting), in the order the list gives:
 
-| | Integration | What it does in Open Design | Next step |
+| | Integration | What it does in Feima Design | Next step |
 |---|---|---|---|
 
 - The first column is the dot only.
@@ -39,4 +39,4 @@ End with a one-line legend (🟢 connected · 🟡 installed, not connected · �
 
 ## 4. Setting one up (only when asked)
 
-Don't install anything from the list itself. If the request above, or the user's answer, names an integration to set up: call `list_open_design_integrations` with that `integration`, and follow its setup steps and rules. That means asking for and getting the user's yes before installing anything, and never asking for or writing an API key.
+Don't install anything from the list itself. If the request above, or the user's answer, names an integration to set up: call `list_feima_design_integrations` with that `integration`, and follow its setup steps and rules. That means asking for and getting the user's yes before installing anything, and never asking for or writing an API key.

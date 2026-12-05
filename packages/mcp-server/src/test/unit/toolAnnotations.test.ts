@@ -46,11 +46,11 @@ describe('tool annotations', function () {
       for (const t of tools) assert.strictEqual(typeof t.annotations?.destructiveHint, 'boolean', `${t.name} has destructiveHint`);
       for (const t of tools) assert.ok(t.title, `${t.name} has a title`);
       const byName = new Map(tools.map((t) => [t.name, t.annotations]));
-      assert.strictEqual(byName.get('list_open_design_skills')?.readOnlyHint, true);
-      assert.strictEqual(byName.get('get_open_design_preview_state')?.readOnlyHint, true);
-      assert.strictEqual(byName.get('check_open_design_artifact')?.readOnlyHint, false);
-      assert.strictEqual(byName.get('publish_open_design_artifact')?.readOnlyHint, false);
-      assert.strictEqual(byName.get('publish_open_design_artifact')?.openWorldHint, true);
+      assert.strictEqual(byName.get('list_feima_design_skills')?.readOnlyHint, true);
+      assert.strictEqual(byName.get('get_feima_design_preview_state')?.readOnlyHint, true);
+      assert.strictEqual(byName.get('check_feima_design_artifact')?.readOnlyHint, false);
+      assert.strictEqual(byName.get('publish_feima_design_artifact')?.readOnlyHint, false);
+      assert.strictEqual(byName.get('publish_feima_design_artifact')?.openWorldHint, true);
     } finally {
       await client.close();
     }

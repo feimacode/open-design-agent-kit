@@ -73,4 +73,4 @@ An entry gets a one-step command when upstream frontmatter has `featured`, `reco
 | `packages/cli/scripts/check-cli-assets-sync.mjs` | The CLI's copied skills are stale. |
 | `scripts/check-docs.mjs` | A tool, setting, env var, command or CLI flag is undocumented, or a docs link is broken. |
 
-Every failure message names the command that fixes it, usually `npm run sync-content`. Don't hand-edit generated output: `prompts/featured/`, `prompts/local/`, `packages/claude-plugin/skills/` (except `skills/open-design/`) and `.agents/skills/`.
+Every failure message names the command that fixes it, usually `npm run sync-content`. Don't hand-edit generated output: `prompts/featured/`, `prompts/local/`, `packages/claude-plugin/skills/` (except `skills/feima-design/`) and `.agents/skills/`.

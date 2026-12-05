@@ -1,5 +1,5 @@
 // A cheap, deterministic signal — not a framework classifier — used only to
-// decide whether prepare_open_design_brief's composed instructions should
+// decide whether prepare_feima_design_brief's composed instructions should
 // nudge the model to check a real existing app's conventions before
 // generating. It never changes where/how an artifact gets written; the
 // model does all the actual judgment about which conventions matter.

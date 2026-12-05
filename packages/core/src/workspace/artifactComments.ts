@@ -152,7 +152,7 @@ export const MAX_COMMENT_CROPS_RETURNED = 4;
 /**
  * The comments an agent should address (status open or sent), each with its
  * crop path made workspace-relative, plus up to `maxCrops` crops as PNGs,
- * newest comment first. What get_open_design_artifact returns.
+ * newest comment first. What get_feima_design_artifact returns.
  */
 export async function readUnaddressedComments(
   workspaceRoot: string,

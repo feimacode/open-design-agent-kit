@@ -422,7 +422,7 @@ const LABEL_ROLES: Array<[RegExp, string]> = [
 ];
 
 /**
- * A brand guide's text (from read_open_design_source): colour codes with the
+ * A brand guide's text (from read_feima_design_source): colour codes with the
  * label near them, and font names. Primary, Background and Text labels map to
  * roles; Secondary and the rest are candidates.
  */

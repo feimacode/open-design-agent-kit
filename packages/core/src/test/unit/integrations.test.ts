@@ -156,7 +156,7 @@ describe('integration registry', () => {
     assert.strictEqual(agentFromClientName('some-other-client'), 'generic');
     // Claude Desktop Chat with a folder, captured 2026-10-23 from the od-cowork-probe plugin.
     assert.strictEqual(agentFromClientName('local-agent-mode-plugin:od-cowork-probe:od-probe'), 'claude-desktop');
-    assert.strictEqual(agentFromClientName('local-agent-mode-plugin:open-design:open-design'), 'claude-desktop');
+    assert.strictEqual(agentFromClientName('local-agent-mode-plugin:feima-design:feima-design'), 'claude-desktop');
     assert.strictEqual(agentFromClientName('claude-ai'), 'claude-desktop');
     assert.strictEqual(agentFromClientName('Claude Desktop'), 'claude-desktop');
     assert.strictEqual(agentFromClientName('Claude Code'), 'claude-code');
@@ -172,7 +172,7 @@ describe('integration registry', () => {
 
   it('names each provider\'s manual path in lookups (Notion: the paste export)', () => {
     const text = formatIntegrations(registry, { capability: 'docs.write' }, 'vscode');
-    assert.match(text, /Manual path \(if it isn't set up\): Call export_open_design_artifact with format "paste" and target "notion"/);
+    assert.match(text, /Manual path \(if it isn't set up\): Call export_feima_design_artifact with format "paste" and target "notion"/);
   });
 });
 

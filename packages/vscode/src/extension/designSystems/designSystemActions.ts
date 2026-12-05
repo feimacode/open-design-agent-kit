@@ -7,19 +7,19 @@ import { getOutputDirectory } from '../../workspace/artifactWriter';
 /** Opens Copilot Chat with an unsent, editable message naming the design system. */
 export async function openChatWithDesignSystem(id: string, name: string): Promise<void> {
   await vscode.commands.executeCommand('workbench.action.chat.open', {
-    query: `Using the Open Design design system "${id}" (${name}) — `,
+    query: `Using the Feima Design design system "${id}" (${name}) — `,
     isPartialQuery: true,
   });
 }
 
 /**
  * Opens Copilot Chat with an unsent request for the model to author a custom
- * design system's tokens.css via create_open_design_design_system's
+ * design system's tokens.css via create_feima_design_design_system's
  * tokens-only mode. Writes nothing itself.
  */
 export async function openGenerateTokensChat(id: string, name: string): Promise<void> {
   await vscode.commands.executeCommand('workbench.action.chat.open', {
-    query: `Write the tokens.css for my custom Open Design design system "${name}": use #od-create-design-system with existingDesignSystemId "${id}", then write the file it describes.`,
+    query: `Write the tokens.css for my custom Feima Design design system "${name}": use #od-create-design-system with existingDesignSystemId "${id}", then write the file it describes.`,
     isPartialQuery: true,
   });
 }

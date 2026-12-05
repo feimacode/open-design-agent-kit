@@ -11,7 +11,7 @@ export function getCodexSkillsAssetRoot(): string {
 }
 
 /**
- * Absolute path to the vendored Open Design catalog (skill aspect hints for
+ * Absolute path to the vendored Feima Design catalog (skill aspect hints for
  * `export`) — `@feimacode/open-design-agent-kit-content`'s bundled
  * `assets/open-design`, resolved via normal Node module resolution, same as
  * the MCP server's getAssetsRoot().

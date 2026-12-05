@@ -432,8 +432,46 @@ Bumble added dark mode in 2021. The yellow stays yellow — but everything else 
 
 Adapted from [awesome-ios-design-md](https://github.com/Meliwat/awesome-ios-design-md/tree/main/design-md/dating/bumble), Copyright (c) 2026 Muhammed Eliwat, MIT License.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#bd8600` |
+| `--chart-2` | `#009ed6` |
+| `--chart-3` | `#36a649` |
+| `--chart-4` | `#a380dd` |
+| `--chart-5` | `#e36f66` |
+| `--chart-6` | `#00a39e` |
+| `--chart-seq-1` | `#f2e7d5` |
+| `--chart-seq-2` | `#e5cfaa` |
+| `--chart-seq-3` | `#d8b77f` |
+| `--chart-seq-4` | `#cb9e51` |
+| `--chart-seq-5` | `#bd8600` |
+| `--chart-pos` | `#00a86b` |
+| `--chart-neg` | `#d72638` |
+| `--chart-grid` | `#f2f2f2` |
+| `--chart-axis` | `#5a5a5a` |
+
 ## Not synced from Open Design
 
 - Written as literal colours computed from color-mix(): --surface-warm, --fg-2, --meta, --border-soft, --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

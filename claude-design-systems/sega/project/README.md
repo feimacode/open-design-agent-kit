@@ -47,8 +47,46 @@ soft ones.
   cabinet" rather than generic flat design.
 - Keep corners sharp to modest — this is not a rounded-pill system.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#ffda14` |
+| `--chart-2` | `#39bfff` |
+| `--chart-3` | `#21d885` |
+| `--chart-4` | `#d595ff` |
+| `--chart-5` | `#ff875f` |
+| `--chart-6` | `#00d7e7` |
+| `--chart-seq-1` | `#5760e8` |
+| `--chart-seq-2` | `#7a88ce` |
+| `--chart-seq-3` | `#a3a7ae` |
+| `--chart-seq-4` | `#d0c281` |
+| `--chart-seq-5` | `#ffda14` |
+| `--chart-pos` | `#3ebd62` |
+| `--chart-neg` | `#ff796c` |
+| `--chart-grid` | `#dcd6ff` |
+| `--chart-axis` | `#c1cbdb` |
+
 ## Not synced from Open Design
 
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

@@ -1,4 +1,4 @@
-# Hosted Open Design gateway
+# Hosted Feima Design gateway
 
 The container behind the Claude connector directory listing and the ChatGPT plugin directory listing (openspec `add-mcp-gateway`, `deploy-hosted-gateway`). Every other install keeps the local stdio server. The full reference is [docs/reference/remote-server.md](../docs/reference/remote-server.md).
 
@@ -14,20 +14,21 @@ docker run -p 8080:8080 \
 deploy/smoke-test.sh http://127.0.0.1:8080
 ```
 
-The image has Node 22, the gateway bundled with the kit's tools and content (`deploy/stage-server.ts`), and Debian's Chromium behind a `--no-sandbox` wrapper. It runs as an unprivileged user.
+The image has Node 22, the gateway bundled with the kit's tools and content (`deploy/stage-server.ts`), and Debian's Chromium behind a `--no-sandbox` wrapper. It runs as an unprivileged user, under `tini` as PID 1. Keep that init: every check and export starts a Chromium, and without an init the processes it leaves behind are never reaped, until no new browser can start (checks then fail with "Timed out … waiting for the WS endpoint"). The smoke test runs two checks and fails if any are left.
 
 The **Gateway image** workflow (`.github/workflows/remote-image.yml`, run by hand) builds and smoke-tests the image. With `push` ticked, it pushes `ghcr.io/feimacode/open-design-gateway:<version>`, plus `latest` for a stable version. Run it after each release that should reach the hosted gateway.
 
 ## Where it runs
 
-It runs on the Feima `global` VM (Azure, Singapore), deployed by the `open-design-gateway` Ansible role in `feimacode/feima-infra`, next to feima-api and feima-idp, behind Traefik:
+It runs on the Feima VM (Azure, Australia East), deployed by the `open-design-gateway` Ansible role in `feimacode/feima-infra`, behind Traefik:
 
 | Host | Serves |
 |---|---|
-| `open-design.feimacode.com` | the gateway: `/mcp`, `/healthz`, `/files/…`, `/.well-known/…` |
+| `open-design.feimacode.com` | prod: `/mcp`, `/healthz`, `/files/…`, `/.well-known/…`, on a pinned `:X.Y.Z` image deployed by hand (`deploy-open-design-gateway.yml`) |
+| `design-dev.feimacode.com` | the dev gateway for the `next` channel, on the `:dev` image that **Dev publish** pushes; a systemd timer on the VM pulls it every 10 minutes (`deploy-open-design-gateway-dev.yml`, run once) |
 | the user-content domain (a different registrable domain) | the viewer, `/v/<view id>/` |
 
-Data lives in `/opt/feima/prod/open-design/data`, mounted at `/data`. The container runs with CPU and memory limits, so exports can't starve the other services. Exports also go through a queue of two.
+Data lives in `/opt/feima/prod/open-design/data`, mounted at `/data`. The container runs with CPU and memory limits, so exports can't starve the other services. Exports also go through a queue of two, and at most three browsers run at once across checks, comparisons and exports ([`OPEN_DESIGN_BROWSER_LIMIT`](../docs/reference/settings-and-env.md#open_design_browser_limit)).
 
 ### Settings in production
 
@@ -72,5 +73,5 @@ Viewer copies are left out because they can be made again. Test a restore once b
   1. Stop the container.
   2. Copy the day back with the same rclone container (`sync od-backup:open-design-gateway/<day> /data`, data mounted read-write; the steps are at the top of `backup.sh`), then `chown -R 10001` the data folder.
   3. Start the container and run `deploy/smoke-test.sh`.
-- **Health.** `GET /healthz` is watched from outside (Cloudflare health check or UptimeRobot). It reports the version, open sessions, and whether sign-in, the viewer and read-only mode are on.
+- **Health.** `GET /healthz` is watched from outside (Cloudflare health check or UptimeRobot). It reports the version, open sessions, browsers running and waiting, unreaped processes (`zombies`, should be 0), and whether sign-in, the viewer and read-only mode are on.
 - **Logs.** The gateway logs to stderr: start-up and errors, never design content.

@@ -1,4 +1,4 @@
-// The browser preview's HTML page: Open Design's tokens and the preview
+// The browser preview's HTML page: Feima Design's tokens and the preview
 // chrome shared with VS Code, the shell's own layout, and shell.js.
 import { PREVIEW_CHROME_CSS } from '../chromeCss';
 import { SHELL_CSS } from '../shell/shellCss';
@@ -17,7 +17,7 @@ export function renderShellPage(config: { entryPath?: string; designOrigin: stri
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<title>Open Design preview</title>
+<title>Feima Design preview</title>
 <style>
 ${OD_TOKENS_CSS}
 ${PREVIEW_CHROME_CSS}

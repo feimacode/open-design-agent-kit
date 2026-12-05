@@ -1,10 +1,10 @@
 # Generate a design
 
-Ask for a design in plain words; your agent picks a recipe from Open Design's catalog, writes the files and registers them as an **artifact**.
+Ask for a design in plain words; your agent picks a recipe from Feima Design's catalog, writes the files and registers them as an **artifact**.
 
 ## Before you start
 
-Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [Claude Code](../getting-started/claude-code.md) or [Codex](../getting-started/codex.md).
+Feima Design is set up for your host: [VS Code](../getting-started/vscode.md), [Claude Code](../getting-started/claude-code.md) or [Codex](../getting-started/codex.md).
 
 ## Steps
 
@@ -12,7 +12,7 @@ Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [C
 
    > A pricing page for a developer tool, three tiers, dark, Linear-like.
 
-2. **The agent picks a recipe.** It calls [`list_open_design_skills`](../reference/tools.md#list_open_design_skills) and chooses from the catalog:
+2. **The agent picks a recipe.** It calls [`list_feima_design_skills`](../reference/tools.md#list_feima_design_skills) and chooses from the catalog:
    - about 160 **skills** (task recipes such as `guizang-ppt` or `data-report`);
    - about 115 **design templates** (rendering styles);
    - 167 **examples** (real rendered artifacts).
@@ -20,7 +20,7 @@ Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [C
    Ids look like `od:<mode>:<name>`; the mode is `prototype`, `deck`, `design-system`, `image`, `video`, `template`, `utility` or `audio`.
 
 3. **The agent asks what's missing, if anything.** See [A few questions first](#a-few-questions-first).
-4. **The agent gets instructions.** [`prepare_open_design_brief`](../reference/tools.md#prepare_open_design_brief) combines:
+4. **The agent gets instructions.** [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief) combines:
    - the recipe's workflow;
    - your [active design system](design-systems.md), if any;
    - the craft rules the recipe asks for (for example typography, color, accessibility, or avoiding a generic "AI" look). Prototypes, landing pages, dashboards and mobile apps also get the state and words rules: every list and form shows its loading, empty and error states, buttons say what they do ("Save changes", not "Submit"), errors say how to fix them, and a busy button keeps its focus and label;
@@ -30,15 +30,15 @@ Open Design is set up for your host: [VS Code](../getting-started/vscode.md), [C
    It writes nothing.
 
 5. **The agent writes the files** with its own file tools, under `.open-design/<name>/`.
-6. **The agent registers the artifact** with [`register_open_design_artifact`](../reference/tools.md#register_open_design_artifact), which writes the `<entry>.artifact.json` manifest.
-7. **The agent looks at it.** [`check_open_design_artifact`](../reference/tools.md#check_open_design_artifact) renders the design (desktop and mobile for a page, slide by slide for a deck) and hands the agent screenshots plus the [preflight](posters.md#preflight-checks) findings. It fixes errors such as clipped text, a page that scrolls sideways on phones or at 320 px, or links that show nothing when focused from the keyboard, and anything that looks off, for up to two rounds, then tells you about anything left. The check also points at common "default AI" looks (a purple-blue hero glow, three identical feature cards, headings off the design system's type scale); the agent fixes those unless your brief asks for that look. See [Taste and accessibility checks](../reference/tools.md#taste-and-accessibility-checks). It needs an installed Chrome, Edge or Chromium; without one the agent skips this step and says so.
+6. **The agent registers the artifact** with [`register_feima_design_artifact`](../reference/tools.md#register_feima_design_artifact), which writes the `<entry>.artifact.json` manifest.
+7. **The agent looks at it.** [`check_feima_design_artifact`](../reference/tools.md#check_feima_design_artifact) renders the design (desktop and mobile for a page, slide by slide for a deck) and hands the agent screenshots plus the [preflight](posters.md#preflight-checks) findings. It fixes errors such as clipped text, a page that scrolls sideways on phones or at 320 px, or links that show nothing when focused from the keyboard, and anything that looks off, for up to two rounds, then tells you about anything left. The check also points at common "default AI" looks (a purple-blue hero glow, three identical feature cards, headings off the design system's type scale); the agent fixes those unless your brief asks for that look. See [Taste and accessibility checks](../reference/tools.md#taste-and-accessibility-checks). It needs an installed Chrome, Edge or Chromium; without one the agent skips this step and says so.
 8. **A second look.** Before calling it done, the agent gets a [second opinion](#second-opinion) from a design critic and, if it suggests fixes, applies them once.
 
 To skip the choosing, run a [curated recipe](../reference/prompts-and-commands.md#curated-entries) directly (e.g. `/od-deck-guizang-ppt …`), or [remix a real example](remix-and-gallery.md).
 
-> **In VS Code:** `/open-design-generate` runs the same flow explicitly, and `/open-design-list-skills` just browses. The result opens in the [preview](preview-comments-edit.md).
+> **In VS Code:** `/feima-design-generate` runs the same flow explicitly, and `/feima-design-list-skills` just browses. The result opens in the [preview](preview-comments-edit.md).
 
-> **In Claude Code / Codex:** the `open-design` skill drives this flow from any design request, then opens the design in the [browser preview](browser-preview.md).
+> **In Claude Code / Codex:** the `feima-design` skill drives this flow from any design request, then opens the design in the [browser preview](browser-preview.md).
 
 ## A few questions first
 
@@ -54,7 +54,7 @@ Whatever the agent decides without asking (a dark theme, one sign-up button) it 
 
 ## Why designs vary
 
-Ask for five designs in a week and, left alone, they come out alike. Each time a design is registered, Open Design writes a line to `.open-design/history.json`: its title, recipe, design system, collection, date and a small **look signature** read from the HTML (accent colour, display and body fonts, light or dark, and the hero layout: centred, split, full-bleed image or none). It keeps the latest 50 and stores no HTML and no brief text.
+Ask for five designs in a week and, left alone, they come out alike. Each time a design is registered, Feima Design writes a line to `.open-design/history.json`: its title, recipe, design system, collection, date and a small **look signature** read from the HTML (accent colour, display and body fonts, light or dark, and the hero layout: centred, split, full-bleed image or none). It keeps the latest 50 and stores no HTML and no brief text.
 
 The next brief lists up to five recent designs and asks for one that is recognisably different in at least two of theme, hero layout, display font and accent, unless you asked for the same look or the design system decides it (its tokens always win). Screens of the same [collection](#collections) are listed as ones to keep consistent with instead, and exploration sketches are left out.
 
@@ -62,13 +62,13 @@ To turn this off, add `"variety": false` to `.open-design/config.json`; the hist
 
 ## Second opinion
 
-The agent that built a design sees what it meant, not always what it made. So once the checks are clean, the `open-design-critique` skill has a critic look at the design fresh: the latest check screenshots and findings, your brief and your design system, and nothing of the conversation. It judges seven things (purpose and hierarchy, typography, colour and contrast, layout and rhythm, copy, states, and fit to the design system) and gives one verdict:
+The agent that built a design sees what it meant, not always what it made. So once the checks are clean, the `feima-design-critique` skill has a critic look at the design fresh: the latest check screenshots and findings, your brief and your design system, and nothing of the conversation. It judges seven things (purpose and hierarchy, typography, colour and contrast, layout and rhythm, copy, states, and fit to the design system) and gives one verdict:
 
 - **ship:** done.
 - **polish:** up to five specific fixes. The agent applies them once, checks again, and tells you it's done.
 - **rework:** the direction is wrong (wrong audience, wrong kind of design, unreadable). The agent tells you what's wrong and asks before rebuilding.
 
-Your brief wins: if you asked for a look, the critic doesn't argue with it. Ask for "another opinion" whenever you like (or run `/open-design-critique`), or say you don't want one.
+Your brief wins: if you asked for a look, the critic doesn't argue with it. Ask for "another opinion" whenever you like (or run `/feima-design-critique`), or say you don't want one.
 
 - **Claude Code with the plugin:** the critic is the plugin's read-only `design-critic` agent, so it runs in a fresh context and edits nothing.
 - **Elsewhere** (Codex, VS Code, Claude Desktop): a subagent where the host has one; otherwise the agent reviews its own screenshots against the same rubric and says it's a self-review, which is weaker.
@@ -90,7 +90,7 @@ The agent generates each screen as its own artifact with a shared `collectionId`
 
 For screens that link to each other, the agent plans the flow first (screens, links and a shared navigation) and the screens link with real links, so you can click through them, check the whole flow at once and export it as one clickable prototype. See [App screens and flows](app-screens.md#linked-flows).
 
-> **In VS Code:** the **Collections** view (Open Design activity-bar icon) lists each collection's screens and its flow map, and the preview gets previous and next buttons.
+> **In VS Code:** the **Collections** view (Feima Design activity-bar icon) lists each collection's screens and its flow map, and the preview gets previous and next buttons.
 
 ## What you get
 
@@ -103,7 +103,7 @@ Plain files: diff, review and commit them. See [Artifact manifest](../reference/
 
 ## Troubleshooting
 
-- [The agent doesn't use Open Design](../troubleshooting.md#the-agent-doesnt-use-open-design)
+- [The agent doesn't use Feima Design](../troubleshooting.md#the-agent-doesnt-use-feima-design)
 - [Unknown skillId](../troubleshooting.md#unknown-skillid)
 
 ## Related

@@ -359,10 +359,48 @@ When generating Slack-styled designs, follow this approach:
 **Anti-patterns to avoid:**
 > No dark content area. No speech bubbles. No pure black text. No scattered multi-color accents. No ALL CAPS channel names. No font below 12px. No large button radius.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `150ms` |
+| `--motion-base` | `200ms` |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#4a154b` |
+| `--chart-2` | `#525c00` |
+| `--chart-3` | `#873933` |
+| `--chart-4` | `#006854` |
+| `--chart-5` | `#3a5191` |
+| `--chart-6` | `#794900` |
+| `--chart-seq-1` | `#d9cdd9` |
+| `--chart-seq-2` | `#b59cb4` |
+| `--chart-seq-3` | `#906e90` |
+| `--chart-seq-4` | `#6d426d` |
+| `--chart-seq-5` | `#4a154b` |
+| `--chart-pos` | `#16a971` |
+| `--chart-neg` | `#e01e5a` |
+| `--chart-grid` | `#f1f1f1` |
+| `--chart-axis` | `#616061` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

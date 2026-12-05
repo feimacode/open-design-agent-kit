@@ -46,7 +46,7 @@ export function registerBrowseDesignSystemsCommand(context: vscode.ExtensionCont
       { id: IMPORT_SENTINEL, label: '$(cloud-download) Import a design system…', description: 'From a file, pasted content, or a GitHub repository' },
     ];
     if (designSystems.length === 0) {
-      const picked = await vscode.window.showQuickPick(items, { title: 'Open Design: Browse Design Systems', placeHolder: 'No design systems yet' });
+      const picked = await vscode.window.showQuickPick(items, { title: 'Feima Design: Browse Design Systems', placeHolder: 'No design systems yet' });
       if (picked?.id === IMPORT_SENTINEL) await vscode.commands.executeCommand('openDesign.importDesignSystem');
       return;
     }
@@ -57,7 +57,7 @@ export function registerBrowseDesignSystemsCommand(context: vscode.ExtensionCont
     items.push(...buildDesignSystemPickItems(designSystems, activeId));
 
     const picked = await vscode.window.showQuickPick(items, {
-      title: 'Open Design: Browse Design Systems',
+      title: 'Feima Design: Browse Design Systems',
       placeHolder: 'Search by name, category, or summary… (selecting one sets it as active)',
       matchOnDescription: true,
       matchOnDetail: true,
@@ -75,7 +75,7 @@ export function registerBrowseDesignSystemsCommand(context: vscode.ExtensionCont
     if (picked.id === null) {
       await setActiveDesignSystemId(undefined);
       log.info('browseDesignSystems: cleared active design system');
-      vscode.window.showInformationMessage('Open Design: cleared the active design system.');
+      vscode.window.showInformationMessage('Feima Design: cleared the active design system.');
       return;
     }
 

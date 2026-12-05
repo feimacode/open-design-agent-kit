@@ -107,11 +107,49 @@ Breakpoints: 425px, 576px, 768px, 896px, 1024px, 1200px, 1280px, 1366px, 1700px,
 ### Example Component Prompts
 - "Create hero: white background. Roobert PRO Medium 56px, line-height 1.15, letter-spacing -1.68px. Blue CTA (#5b76fe). Outlined secondary (1px solid #c7cad5, 8px radius)."
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `150ms` |
+| `--motion-base` | `230ms` |
+| `--ease-standard` | `cubic-bezier(0.22, 1, 0.36, 1)` |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `460ms` |
+| `--motion-scene` | `920ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `70ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#b08300` |
+| `--chart-2` | `#0095d0` |
+| `--chart-3` | `#00a14c` |
+| `--chart-4` | `#a476d6` |
+| `--chart-5` | `#dc6a55` |
+| `--chart-6` | `#009da1` |
+| `--chart-seq-1` | `#efdfa2` |
+| `--chart-seq-2` | `#dfc882` |
+| `--chart-seq-3` | `#d0b162` |
+| `--chart-seq-4` | `#c09a3e` |
+| `--chart-seq-5` | `#b08300` |
+| `--chart-pos` | `#1a7f37` |
+| `--chart-neg` | `#d92d20` |
+| `--chart-grid` | `#eeeaff` |
+| `--chart-axis` | `#605a8a` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

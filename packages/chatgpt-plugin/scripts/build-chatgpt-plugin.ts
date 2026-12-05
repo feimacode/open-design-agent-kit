@@ -45,12 +45,12 @@ export function parseArgs(argv: string[]): { content?: string; out?: string; hos
 
 /** mcp.json for the directory-listing variant: the hosted gateway over streamable HTTP. */
 export function hostedMcpJson(url: string): string {
-  return `${JSON.stringify({ $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json', mcpServers: { 'open-design': { type: 'streamable-http', url } } }, null, 2)}\n`;
+  return `${JSON.stringify({ $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json', mcpServers: { 'feima-design': { type: 'streamable-http', url } } }, null, 2)}\n`;
 }
 
 /** The hosted variant's long description: no local install, no Documents folder, no Node.js. */
 export const HOSTED_LONG_DESCRIPTION =
-  'Open Design gives ChatGPT design recipes, 198 design systems and remixable examples. Ask for a poster, a pitch deck, a landing page or an Instagram carousel: it\'s built as a real page in one consistent style, checked in a browser, and exported to PNG, PDF or PowerPoint with a download link. Nothing to install and no account needed; projects are kept for 7 days.';
+  'Feima Design gives ChatGPT design recipes, 198 design systems and remixable examples. Ask for a poster, a pitch deck, a landing page or an Instagram carousel: it\'s built as a real page in one consistent style, checked in a browser, and exported to PNG, PDF or PowerPoint with a download link. Nothing to install and no account needed; projects are kept for 7 days.';
 
 /** plugin.json for the directory-listing variant: the hosted description plus review.json (test cases, release notes). */
 export function hostedManifest(rendered: string, review: { review: unknown; publication: unknown }, demoUrl?: string): string {

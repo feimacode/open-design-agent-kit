@@ -1,4 +1,4 @@
-// prepare_open_design_component_library (openspec add-component-library-port):
+// prepare_feima_design_component_library (openspec add-component-library-port):
 // turns one or more reviewed artifacts into staged instructions for a
 // reusable component set on a named library (MUI themed to Material 3, or
 // shadcn/ui) in the workspace's own React app. Like the port tool it writes
@@ -19,7 +19,7 @@ import { resolveDesignSystemDetailTokens } from './designSystemPreview';
 import { buildLibraryTheme, COMPONENT_LIBRARIES, darkTokensOf, hasThemeTokens, type ComponentLibrary, type LibraryTheme } from './libraryThemes';
 import { extractRootTokens } from './styleTiles';
 
-export const COMPONENT_LIBRARY_TOOL_NAME = 'prepare_open_design_component_library';
+export const COMPONENT_LIBRARY_TOOL_NAME = 'prepare_feima_design_component_library';
 
 const MAX_ENTRIES = 10;
 const MAX_CANDIDATES = 40;
@@ -362,7 +362,7 @@ export function composeComponentLibraryInstructions(input: ComposeComponentLibra
 
   parts.push(
     `# Build a ${LIBRARY_LABEL[library]} component set from ${artifacts.length === 1 ? 'this design' : `these ${artifacts.length} designs`}\n\n` +
-      `You are turning reviewed Open Design artifacts into a reusable component set in this workspace's ${native ? 'Expo / React Native' : 'React'} app${app.appDir ? ` (\`${app.appDir}\`)` : ''}. ` +
+      `You are turning reviewed Feima Design artifacts into a reusable component set in this workspace's ${native ? 'Expo / React Native' : 'React'} app${app.appDir ? ` (\`${app.appDir}\`)` : ''}. ` +
       `Work through the stages in order. Stage 1 ends with a question to the user; do not write any app code before they agree. ` +
       `This tool wrote nothing; you write every file with your own tools.`,
   );
@@ -462,7 +462,7 @@ export function composeComponentLibraryInstructions(input: ComposeComponentLibra
   } else {
     parts.push(
       `\n\n## Stage 2 — the theme\n\nThere is no theme source: the design has no design system and its \`:root\` doesn't use the token names (\`--bg\`, \`--fg\`, \`--accent\`, …). ` +
-        `Tell the user, and either have them pick a design system (\`set_active_design_system\`, then register the design again with its \`designSystemId\`) or extract one from the design's site with \`extract_open_design_design_system\`, then call \`${COMPONENT_LIBRARY_TOOL_NAME}\` again.`,
+        `Tell the user, and either have them pick a design system (\`set_active_design_system\`, then register the design again with its \`designSystemId\`) or extract one from the design's site with \`extract_feima_design_design_system\`, then call \`${COMPONENT_LIBRARY_TOOL_NAME}\` again.`,
     );
   }
 
@@ -554,7 +554,7 @@ async function loadSources(options: PrepareComponentLibraryOptions): Promise<{ a
       return { ok: false, code: 'invalid-args', text: err instanceof Error ? err.message : String(err) };
     }
     if (!read || !read.manifest) {
-      return { ok: false, code: 'not-registered', text: `${entryPath} is not a registered artifact. Register it with register_open_design_artifact first.` };
+      return { ok: false, code: 'not-registered', text: `${entryPath} is not a registered artifact. Register it with register_feima_design_artifact first.` };
     }
     const title = typeof read.manifest.title === 'string' ? read.manifest.title : path.posix.basename(entryPath, path.posix.extname(entryPath));
     artifacts.push({ entryPath, title, html: read.entryContent, manifest: read.manifest });
@@ -645,7 +645,7 @@ export async function prepareComponentLibrary(options: PrepareComponentLibraryOp
       return {
         ok: false,
         code: 'unsupported-framework',
-        text: `Component sets are built for React apps, and ${app.appDir ? `\`${app.appDir}\`` : 'this app'} doesn't depend on react${choice.found.length ? ` (found ${choice.found.join(', ')})` : ''}. Other frameworks are a later change; port_open_design_artifact_to_app can still port a page into this app.`,
+        text: `Component sets are built for React apps, and ${app.appDir ? `\`${app.appDir}\`` : 'this app'} doesn't depend on react${choice.found.length ? ` (found ${choice.found.join(', ')})` : ''}. Other frameworks are a later change; port_feima_design_artifact_to_app can still port a page into this app.`,
       };
     }
     return {

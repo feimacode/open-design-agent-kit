@@ -1,0 +1,10 @@
+{
+  "name": "open-design",
+  "description": "This plugin is now Feima Design. Uninstall it and install feima-design (or feima-design-hosted) from the same marketplace.",
+  "version": "0.4.1",
+  "author": {
+    "name": "feimacode"
+  },
+  "license": "MIT",
+  "icon": ".claude-plugin/icon.png"
+}

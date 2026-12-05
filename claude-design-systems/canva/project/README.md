@@ -160,11 +160,49 @@ The shape system is ultra-soft: 12px on most cards, 16–20px on larger panels, 
 - Keep category colors in tags, templates, and supporting metadata; do not let them compete with the main gradient action.
 - Preserve the friendly editor/product tone: dense tool UI is fine, but it should stay approachable and visually generous.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `180ms` |
+| `--motion-base` | `280ms` |
+| `--ease-standard` | `cubic-bezier(0.4, 0, 0.2, 1)` |
+| `--motion-instant` | `90ms` |
+| `--motion-slow` | `560ms` |
+| `--motion-scene` | `1120ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `80ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#7d2ae8` |
+| `--chart-2` | `#9c5900` |
+| `--chart-3` | `#ba1a6e` |
+| `--chart-4` | `#008500` |
+| `--chart-5` | `#0073cb` |
+| `--chart-6` | `#c12700` |
+| `--chart-seq-1` | `#e2d9ff` |
+| `--chart-seq-2` | `#c6b4fc` |
+| `--chart-seq-3` | `#ab8df7` |
+| `--chart-seq-4` | `#9362f0` |
+| `--chart-seq-5` | `#7d2ae8` |
+| `--chart-pos` | `#00a582` |
+| `--chart-neg` | `#ff5757` |
+| `--chart-grid` | `#e1e3e6` |
+| `--chart-axis` | `#5f6368` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

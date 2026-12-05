@@ -41,7 +41,7 @@ root.innerHTML = `
       <button id="od-shape-result" class="od-btn od-shape-result" hidden></button>
       <button id="od-shape-default" class="od-btn" title="Make this the shape exports use when none is given" hidden><span class="od-label">Use as default</span></button>
     </div>
-    <span id="od-shape-fixed" class="od-pager-title" title="This design has a fixed size. Ask the agent to adapt it (adapt_open_design_artifact) for other shapes." hidden>Fixed size</span>
+    <span id="od-shape-fixed" class="od-pager-title" title="This design has a fixed size. Ask the agent to adapt it (adapt_feima_design_artifact) for other shapes." hidden>Fixed size</span>
     <button id="od-tweaks-toggle" class="od-btn" title="Tweaks: adjust this design's colors, type and spacing variables" aria-pressed="false">${icon('sliders')}<span class="od-label">Tweaks</span></button>
     <span class="od-toolbar-spacer"></span>
     <button id="od-send-comments" class="od-btn od-btn-primary" title="Send open comments to chat" hidden>${icon('send')}<span class="od-label">Send</span><span id="od-send-count" class="od-count"></span></button>
@@ -110,6 +110,11 @@ const comments = createCommentController({
     updateSendComments();
     sendCommentsToBridge();
     renderOverlays();
+  },
+  // A verb button opens chat with a steering edit for that part (openspec add-steering-edits).
+  sendVerb: (comment: ArtifactComment) => {
+    vscode.postMessage({ type: 'send-comments-to-chat', comments: [comment] });
+    comments.patch(comment.id, { status: 'sent' });
   },
 });
 // Hover/selection state, ported (simplified) from open-design's own

@@ -256,7 +256,7 @@ function muiTheme(tokens: Tokens): LibraryTheme {
   const code = [
     "import { createTheme } from '@mui/material/styles';",
     '',
-    '// Generated from the Open Design design system tokens. Material 3 roles:',
+    '// Generated from the Feima Design design system tokens. Material 3 roles:',
     '// primary = --accent, on-primary = --accent-on, surface = --bg, surface-container = --surface,',
     '// on-surface = --fg, on-surface-variant = --fg-2, outline = --border, error = --danger.',
     `export const theme = createTheme(${JSON.stringify(theme, null, 2)});`,
@@ -313,7 +313,7 @@ function shadcnTheme(tokens: Tokens): LibraryTheme {
   }
   const block = (vars: Record<string, string>) => Object.entries(vars).map(([k, v]) => `  ${k}: ${v};`).join('\n');
   const code = [
-    '/* Generated from the Open Design design system tokens. Paste into the app\'s global stylesheet,',
+    '/* Generated from the Feima Design design system tokens. Paste into the app\'s global stylesheet,',
     '   replacing the :root block shadcn init wrote. Use the HSL block instead if the app\'s',
     '   tailwind config reads colours as hsl(var(--x)). */',
     ':root {',
@@ -407,7 +407,7 @@ function nativewindTheme(tokens: Tokens, dark?: Tokens): LibraryTheme {
   const lightVars = base.mode === 'light' ? hsl : other.cssVarsHsl;
   const darkVars = base.mode === 'dark' ? hsl : other.cssVarsHsl;
   const code = [
-    '/* global.css: generated from the Open Design design system tokens (NativeWind reads these variables).',
+    '/* global.css: generated from the Feima Design design system tokens (NativeWind reads these variables).',
     other.derived ? `   The ${otherMode} scheme is DERIVED by the kit (neutrals mirrored); replace it with designed values when you have them. */` : '   Both schemes come from the design system. */',
     '@tailwind base;',
     '@tailwind components;',

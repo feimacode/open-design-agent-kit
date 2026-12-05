@@ -8,6 +8,7 @@
 
 ## Checklist
 
+- [ ] Targets `dev` (only releases and `hotfix/*` branches go to `main`)
 - [ ] Docs updated for any new or changed tool, setting, command or CLI option
 - [ ] CHANGELOG.md has a line for anything a user would notice
 - [ ] No edits under `packages/content/assets/` (synced from upstream)

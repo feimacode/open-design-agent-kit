@@ -10,10 +10,21 @@
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import type { Browser, Page } from 'puppeteer-core';
 
 export const BROWSER_PATH_ENV = 'OPEN_DESIGN_BROWSER_PATH';
+// Remote browser over Chrome DevTools Protocol (e.g. http://browser:9222 served by
+// a sidecar). When set, discovery short-circuits: no local executable is needed
+// and openHeadlessBrowser connects instead of launching (disconnecting, not closing).
+export const BROWSER_URL_ENV = 'OPEN_DESIGN_BROWSER_URL';
+/** How many browsers this process launches at once (unset: no limit). The hosted gateway sets it. */
+export const BROWSER_LIMIT_ENV = 'OPEN_DESIGN_BROWSER_LIMIT';
+/** How long a launch waits for a free browser before giving up (default 90). */
+export const BROWSER_WAIT_ENV = 'OPEN_DESIGN_BROWSER_WAIT_SECONDS';
 
-export type BrowserDiscoveryResult = { ok: true; executablePath: string } | { ok: false; searched: string[]; message: string };
+export type BrowserDiscoveryResult =
+  | { ok: true; executablePath: string; browserURL?: string }
+  | { ok: false; searched: string[]; message: string };
 
 export interface BrowserDiscoveryOptions {
   /** Explicit path (e.g. a VS Code setting or a CLI flag); takes precedence over everything. */
@@ -129,6 +140,11 @@ export async function findBrowser(options: BrowserDiscoveryOptions = {}): Promis
   const listDir = options.listDir ?? defaultListDir;
 
   const explicit = options.explicitPath?.trim() || env[BROWSER_PATH_ENV]?.trim();
+  // A remote browser wins over any local install: it is the deliberate choice
+  // for browserless environments (containers, CI), and auto-detect must not
+  // shadow it with a stray system install.
+  const browserURL = env[BROWSER_URL_ENV]?.trim();
+  if (browserURL) return { ok: true, executablePath: '', browserURL };
   if (explicit) {
     if (await isExecutable(explicit)) return { ok: true, executablePath: explicit };
     return {
@@ -152,7 +168,157 @@ export async function findBrowser(options: BrowserDiscoveryOptions = {}): Promis
     searched: candidates,
     message:
       `No Chrome, Edge, or Chromium browser was found for image export. Install Google Chrome, set ${BROWSER_PATH_ENV} to an existing Chromium-family executable, ` +
+      `or point ${BROWSER_URL_ENV} at a running browser's DevTools HTTP endpoint (e.g. http://browser:9222), ` +
       `or (headless/CI machines) run \`npx @puppeteer/browsers install chrome-headless-shell@stable --path ~/.cache/puppeteer\` once. Searched:\n` +
       candidates.map((c) => `  - ${c}`).join('\n'),
   };
 }
+
+export interface HeadlessBrowser {
+  browser: Browser;
+  /** True for a shared remote browser: close() detaches instead of closing it. */
+  shared: boolean;
+  close(): Promise<void>;
+}
+
+const DEFAULT_LAUNCH_ARGS = ['--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-color-profile=srgb'];
+
+/**
+ * Opens a headless browser for export/check flows. When OPEN_DESIGN_BROWSER_URL
+ * is set (a remote browser's DevTools HTTP endpoint, e.g. http://browser:9222),
+ * connects to it instead of launching; close() then only detaches, never
+ * closing the shared browser. Otherwise launches options.executablePath.
+ * extraArgs only apply to local launches: a shared remote browser already runs
+ * with its own flags (enable software WebGL there for 3D artifacts).
+ * As root the sandbox cannot apply, so --no-sandbox is added to local launches
+ * (same rule as generation/baseScreen.ts); without it every launch just crashes.
+ */
+export async function openHeadlessBrowser(options: { executablePath?: string; extraArgs?: string[] } = {}): Promise<HeadlessBrowser> {
+  const { default: puppeteer } = await import('puppeteer-core');
+  const browserURL = process.env[BROWSER_URL_ENV]?.trim();
+  if (browserURL) {
+    if (!/^https?:\/\//.test(browserURL)) {
+      throw new Error(`${BROWSER_URL_ENV} must be the browser's DevTools HTTP endpoint (e.g. http://browser:9222), got ${JSON.stringify(browserURL)}.`);
+    }
+    const browser = await puppeteer.connect({ browserURL, protocolTimeout: 60_000 });
+    // Track every page opened through this handle so close() leaves no tabs
+    // behind on the shared browser, no matter which caller opened them.
+    const pages = new Set<Page>();
+    const rawNewPage = browser.newPage.bind(browser);
+    browser.newPage = (async (...args: Parameters<typeof rawNewPage>) => {
+      const page = await rawNewPage(...args);
+      pages.add(page);
+      return page;
+    }) as typeof browser.newPage;
+    return {
+      browser,
+      shared: true,
+      close: async () => {
+        for (const page of [...pages]) await page.close().catch(() => undefined);
+        await browser.disconnect().catch(() => undefined);
+      },
+    };
+  }
+  const executablePath = options.executablePath?.trim();
+  if (!executablePath) {
+    throw new Error(
+      `No local browser executable was provided and ${BROWSER_URL_ENV} is not set. Install Chrome, set ${BROWSER_PATH_ENV}, or point ${BROWSER_URL_ENV} at a running browser.`,
+    );
+  }
+  const release = await browserSlots.acquire();
+  let launched: Browser | undefined;
+  const profileDir = await fs.mkdtemp(path.join(os.tmpdir(), 'od-browser-profile-')).catch((err: unknown) => {
+    release();
+    throw err;
+  });
+  try {
+    launched = await puppeteer.launch({
+      executablePath,
+      headless: true,
+      userDataDir: profileDir,
+      // A hung page (endless script, stalled frame) fails the export in a minute instead of blocking it.
+      protocolTimeout: 60_000,
+      args: [...DEFAULT_LAUNCH_ARGS, ...(options.extraArgs ?? []), ...(process.getuid?.() === 0 ? ['--no-sandbox'] : [])],
+    });
+  } catch (err) {
+    release();
+    await fs.rm(profileDir, { recursive: true, force: true }).catch(() => undefined);
+    throw err;
+  }
+  const browser = launched;
+  let closed = false;
+  return {
+    browser,
+    shared: false,
+    close: async () => {
+      if (closed) return;
+      closed = true;
+      const child = browser.process();
+      await withTimeout(browser.close(), 10_000).catch(() => undefined);
+      // A browser that didn't exit cleanly would linger and hold memory: kill it.
+      if (child && child.exitCode === null && child.signalCode === null) child.kill('SIGKILL');
+      release();
+      await fs.rm(profileDir, { recursive: true, force: true }).catch(() => undefined);
+    },
+  };
+}
+
+function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: NodeJS.Timeout | undefined;
+  return Promise.race([work, new Promise<T>((_, reject) => (timer = setTimeout(() => reject(new Error('timed out')), ms)))]).finally(() => clearTimeout(timer));
+}
+
+/**
+ * Caps how many browsers run at once (OPEN_DESIGN_BROWSER_LIMIT), so a burst of
+ * parallel checks on a small server queues instead of starting a browser each
+ * and starving them all. Read on every call, so the gateway can set it at start.
+ */
+export class BrowserSlots {
+  private running = 0;
+  private readonly waiting: Array<() => void> = [];
+
+  constructor(private readonly env: NodeJS.ProcessEnv = process.env) {}
+
+  private get limit(): number {
+    const n = Number(this.env[BROWSER_LIMIT_ENV]);
+    return Number.isFinite(n) && n >= 1 ? Math.floor(n) : Infinity;
+  }
+
+  private get waitMs(): number {
+    const n = Number(this.env[BROWSER_WAIT_ENV]);
+    return (Number.isFinite(n) && n > 0 ? n : 90) * 1000;
+  }
+
+  get busy(): { running: number; waiting: number } {
+    return { running: this.running, waiting: this.waiting.length };
+  }
+
+  /** Waits for a free browser; the returned function frees it (calling it twice is harmless). */
+  async acquire(): Promise<() => void> {
+    if (this.running >= this.limit) {
+      await new Promise<void>((resolve, reject) => {
+        const turn = (): void => {
+          clearTimeout(timer);
+          resolve();
+        };
+        const timer = setTimeout(() => {
+          const i = this.waiting.indexOf(turn);
+          if (i >= 0) this.waiting.splice(i, 1);
+          reject(new Error(`The server is busy rendering other designs (${this.running} at once). Nothing was changed; try again in a minute.`));
+        }, this.waitMs);
+        this.waiting.push(turn);
+      });
+    }
+    this.running += 1;
+    let freed = false;
+    return () => {
+      if (freed) return;
+      freed = true;
+      this.running -= 1;
+      if (this.running < this.limit) this.waiting.shift()?.();
+    };
+  }
+}
+
+/** This process's browser slots (see BrowserSlots). */
+export const browserSlots = new BrowserSlots();

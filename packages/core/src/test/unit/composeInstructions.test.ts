@@ -12,7 +12,7 @@ describe('composeInstructions', () => {
     assert.match(text, /Landing Page/);
     assert.match(text, /coffee subscription/);
     assert.match(text, /\.open-design\/coffee-subscription\/coffee-subscription\.html/);
-    assert.match(text, /register_open_design_artifact/);
+    assert.match(text, /register_feima_design_artifact/);
   });
 
   it('includes the design system body only when provided', () => {

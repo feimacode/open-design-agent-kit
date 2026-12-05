@@ -67,11 +67,49 @@ Lively, colorful design with bold playful typography, warm accents, and dynamic 
 - Do not add decorative effects that reduce readability or accessibility.
 - Do not mix unrelated visual metaphors in the same interface.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `150ms` |
+| `--motion-base` | `240ms` |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `480ms` |
+| `--motion-scene` | `960ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `70ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#f15e00` |
+| `--chart-2` | `#009ca0` |
+| `--chart-3` | `#a09000` |
+| `--chart-4` | `#2591f1` |
+| `--chart-5` | `#e354ae` |
+| `--chart-6` | `#00a63b` |
+| `--chart-seq-1` | `#ffdbb4` |
+| `--chart-seq-2` | `#ffbe91` |
+| `--chart-seq-3` | `#fda06d` |
+| `--chart-seq-4` | `#f88145` |
+| `--chart-seq-5` | `#f15e00` |
+| `--chart-pos` | `#2e9d57` |
+| `--chart-neg` | `#e5484d` |
+| `--chart-grid` | `#f5eccd` |
+| `--chart-axis` | `#73698b` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

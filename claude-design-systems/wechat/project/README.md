@@ -298,11 +298,49 @@ Chat message entry: fade-in + slight slide up, 200ms.
 }
 ```
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `100ms` |
+| `--motion-base` | `200ms` |
+| `--ease-standard` | `cubic-bezier(0.25, 0.1, 0.25, 1)` |
+| `--motion-instant` | `50ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#009a3b` |
+| `--chart-2` | `#a46dea` |
+| `--chart-3` | `#0090b6` |
+| `--chart-4` | `#e55188` |
+| `--chart-5` | `#ad7b00` |
+| `--chart-6` | `#2a88e3` |
+| `--chart-seq-1` | `#c8ddca` |
+| `--chart-seq-2` | `#a2cda7` |
+| `--chart-seq-3` | `#7bbc84` |
+| `--chart-seq-4` | `#50ab61` |
+| `--chart-seq-5` | `#009a3b` |
+| `--chart-pos` | `#009a3b` |
+| `--chart-neg` | `#f34a4b` |
+| `--chart-grid` | `#e0e0e0` |
+| `--chart-axis` | `#6b6b6b` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --focus-ring. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

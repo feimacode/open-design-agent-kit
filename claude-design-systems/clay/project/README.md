@@ -303,11 +303,49 @@ What makes Clay truly distinctive is its hover micro-animations: buttons on hove
 6. Generous radius: 24px cards, 40px sections — nothing looks sharp or corporate
 7. Three weights: 600 (headings), 500 (UI), 400 (body) — strict roles
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `150ms` |
+| `--motion-base` | `240ms` |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `480ms` |
+| `--motion-scene` | `960ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `70ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#b46a46` |
+| `--chart-2` | `#009395` |
+| `--chart-3` | `#89832d` |
+| `--chart-4` | `#5382bf` |
+| `--chart-5` | `#ad648d` |
+| `--chart-6` | `#4a925e` |
+| `--chart-seq-1` | `#ebd3c5` |
+| `--chart-seq-2` | `#deb8a5` |
+| `--chart-seq-3` | `#d19e85` |
+| `--chart-seq-4` | `#c38466` |
+| `--chart-seq-5` | `#b46a46` |
+| `--chart-pos` | `#4d8f5a` |
+| `--chart-neg` | `#b84c4c` |
+| `--chart-grid` | `#eaded4` |
+| `--chart-axis` | `#78695f` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

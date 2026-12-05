@@ -1,5 +1,5 @@
 // What a shared page gets on top of the artifact: the optional "Made with
-// Open Design" footer badge and link-preview (Open Graph / Twitter) tags.
+// Feima Design" footer badge and link-preview (Open Graph / Twitter) tags.
 // Both are applied to export output only, never to the artifact's own files.
 // openspec: add-artifact-sharing (artifact-publishing).
 import { findRealClosingTag, parseHtmlTags } from './htmlReferences';
@@ -40,7 +40,7 @@ export const BADGE_HTML =
   '<aside data-od-badge style="all:initial;position:fixed;right:12px;bottom:12px;z-index:2147483647;display:flex;align-items:center;gap:6px;' +
   'padding:6px 8px 6px 12px;border-radius:999px;background:rgba(17,17,17,.82);color:#fff;' +
   'font:500 12px/1.2 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25)">' +
-  `<a href="${BADGE_PROJECT_URL}" target="_blank" rel="noopener" style="${LINK_STYLE}">Made with Open Design</a>` +
+  `<a href="${BADGE_PROJECT_URL}" target="_blank" rel="noopener" style="${LINK_STYLE}">Made with Feima Design</a>` +
   '<span aria-hidden="true">·</span>' +
   `<a href="${BADGE_REMIX_URL}" target="_blank" rel="noopener" style="${LINK_STYLE}">Remix this</a>` +
   '<button type="button" aria-label="Hide this badge" onclick="this.parentNode.remove()" ' +
@@ -75,7 +75,7 @@ export function injectLinkPreviewTags(html: string, input: LinkPreviewInput): st
     if (key === 'description') pageDescription = tag.attrs.get('content');
   }
   const title = input.title?.trim();
-  const description = (pageDescription ?? input.description)?.trim() || (title ? `${title} — made with Open Design` : undefined);
+  const description = (pageDescription ?? input.description)?.trim() || (title ? `${title} — made with Feima Design` : undefined);
   const imageUrl = input.hasImage && input.baseUrl ? new URL('og.png', input.baseUrl.endsWith('/') ? input.baseUrl : `${input.baseUrl}/`).toString() : undefined;
 
   const tags: string[] = [];

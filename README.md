@@ -1,18 +1,18 @@
-# Open Design Agent Kit
+# Feima Design
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
 
 **Pro-grade design, built right into the coding agent you already use.**
 
-Open Design Agent Kit brings [Open Design](https://github.com/nexu-io/open-design)'s design skills, brand design systems, and remixable examples into **GitHub Copilot Chat, Claude Code, Codex, Cursor**, and any other MCP-capable agent. Ask for a pitch deck, landing page, dashboard, or mobile prototype in the chat you already have open. Your agent's own model builds it with its own file tools, guided by a library that keeps the result from looking AI-generated.
+Feima Design brings [Open Design](https://github.com/nexu-io/open-design)'s design skills, brand design systems, and remixable examples into **GitHub Copilot Chat, Claude Code, Codex, Cursor**, and any other MCP-capable agent. Ask for a pitch deck, landing page, dashboard, or mobile prototype in the chat you already have open. Your agent's own model builds it with its own file tools, guided by a library that keeps the result from looking AI-generated.
 
 **No desktop app. No daemon. No extra account, API key, or model settings.** Install it, ask, and the files show up in your repo.
 
 ## Why built-in beats another app
 
-Open Design itself is a full local-first desktop app with its own daemon, project database, and model setup. It's excellent, but it's one more thing to install, keep running, configure, and switch into. Most of what makes it valuable day to day isn't the app. It's the **content**: 181 skills, 114 design templates, 198 brand design systems, 193 remixable example artifacts, and 13 craft docs (typography, color, accessibility, anti-"AI slop"). Agent Kit takes that content and the generation workflow around it and builds them directly into your agent:
+Open Design itself is a full local-first desktop app with its own daemon, project database, and model setup. It's excellent, but it's one more thing to install, keep running, configure, and switch into. Most of what makes it valuable day to day isn't the app. It's the **content**: 181 skills, 114 design templates, 198 brand design systems, 193 remixable example artifacts, and 13 craft docs (typography, color, accessibility, anti-"AI slop"). Feima Design takes that content and the generation workflow around it and builds them directly into your agent:
 
-| | Open Design desktop app | Open Design Agent Kit |
+| | Open Design desktop app | Feima Design |
 |---|---|---|
 | **Install** | Desktop app plus a background daemon | One VS Code extension, Claude Code plugin, or `npx` command |
 | **Where you work** | A separate app window | The agent chat you already have open |
@@ -34,7 +34,7 @@ Open Design itself is a full local-first desktop app with its own daemon, projec
 Ways in:
 
 - **[VS Code extension](packages/vscode/README.md)**: native tools for GitHub Copilot Chat, plus a gallery, a live artifact preview with comments, WYSIWYG editing and a Tweaks panel, multi-screen collections and explorations, and an Integrations view.
-- **[Claude Code plugin](docs/getting-started/claude-code.md)**: `/plugin install open-design` gives you skills that trigger on design requests (including social posts, posters, campaigns, explorations and decks from documents), 27 curated `/open-design:*` commands, and the MCP server, registered automatically.
+- **[Claude Code plugin](docs/getting-started/claude-code.md)**: `/plugin install feima-design` gives you skills that trigger on design requests (including social posts, posters, campaigns, explorations and decks from documents), 27 curated `/feima-design:*` commands, and the MCP server, registered automatically.
 - **[Claude Desktop](docs/getting-started/claude-desktop.md)**: the same plugin in the Code tab, Chat and Cowork, with designs shown inline in the conversation. An optional desktop extension (`.mcpb`) needs no Node.js and works in a Chat with no folder.
 - **[ChatGPT desktop](docs/getting-started/chatgpt-desktop.md)**: a desktop plugin for the Work and Codex tabs, installed with one `npx` command.
 - **[Claude and ChatGPT on the web](docs/getting-started/claude-and-chatgpt-web.md)**: a hosted connector, nothing to install, for when you can't run anything locally.
@@ -82,14 +82,15 @@ Six of the ~280 vendored skills and templates, rendered exactly as-is — no ret
 </tr>
 </table>
 
-Every one of these started from `remix_open_design_example` (copy a real example, then modify it) or `prepare_open_design_brief` (compose instructions and generate from scratch) — the same two tools regardless of which surface below you use.
+Every one of these started from `remix_feima_design_example` (copy a real example, then modify it) or `prepare_feima_design_brief` (compose instructions and generate from scratch) — the same two tools regardless of which surface below you use.
 
 ## Get started
 
-- **VS Code (GitHub Copilot Chat):** install "Open Design Agent Kit" from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit). See the [getting-started guide](docs/getting-started/vscode.md).
-- **Claude Code:** `/plugin marketplace add feimacode/open-design-agent-kit`, then `/plugin install open-design`. Or run `npx @feimacode/open-design-agent-kit init --tools claude` in your project. See the [getting-started guide](docs/getting-started/claude-code.md).
-- **Claude Desktop:** install the same plugin from **Customize → Plugins**, then use it in the Code tab or in a Chat with a folder. Optionally add the desktop extension (`open-design-<version>.mcpb` from the [releases](https://github.com/feimacode/open-design-agent-kit/releases/latest)) for the tools without Node.js, a Figma token form, and Chat without a folder. See the [getting-started guide](docs/getting-started/claude-desktop.md).
-- **ChatGPT desktop (macOS, Windows):** `npx @feimacode/open-design-agent-kit install chatgpt`, restart ChatGPT, and turn on Open Design under **Plugins → Personal**. Works in the Work and Codex tabs; needs Node.js. See the [getting-started guide](docs/getting-started/chatgpt-desktop.md).
+- **VS Code (GitHub Copilot Chat):** install "Feima Design" from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit). See the [getting-started guide](docs/getting-started/vscode.md).
+- **GitHub Copilot CLI and the Copilot app:** `copilot plugin install feima-design@awesome-copilot` (needs Node.js). See the [plugin README](packages/copilot-plugin/README.md).
+- **Claude Code:** `/plugin marketplace add feimacode/open-design-agent-kit`, then `/plugin install feima-design`. No Node.js, or Node blocked at work? Install `feima-design-hosted` instead: the same skills, with the tools on our [hosted server](docs/getting-started/claude-and-chatgpt-web.md) (designs live there and you get links, not files). Or run `npx @feimacode/open-design-agent-kit init --tools claude` in your project. See the [getting-started guide](docs/getting-started/claude-code.md).
+- **Claude Desktop:** install the same plugin (**Feima Design**, or **Feima Design Hosted** without Node.js) from **Customize → Plugins**, then use it in the Code tab or in a Chat with a folder. Optionally add the desktop extension (`open-design-<version>.mcpb` from the [releases](https://github.com/feimacode/open-design-agent-kit/releases/latest)) for the tools without Node.js, a Figma token form, and Chat without a folder. See the [getting-started guide](docs/getting-started/claude-desktop.md).
+- **ChatGPT desktop (macOS, Windows):** `npx @feimacode/open-design-agent-kit install chatgpt`, restart ChatGPT, and turn on Feima Design under **Plugins → Personal**. Works in the Work and Codex tabs; needs Node.js. See the [getting-started guide](docs/getting-started/chatgpt-desktop.md).
 - **Claude or ChatGPT on the web, or your phone:** add the hosted connector `https://open-design.feimacode.com/mcp`. See the [getting-started guide](docs/getting-started/claude-and-chatgpt-web.md).
 - **Codex CLI:** `npx @feimacode/open-design-agent-kit init --tools codex`. See the [getting-started guide](docs/getting-started/codex.md).
 - **Any MCP agent (Cursor and others):** register `npx -y @feimacode/open-design-agent-kit-mcp` as a stdio MCP server. See the [MCP server README](packages/mcp-server/README.md).
@@ -98,7 +99,7 @@ Every one of these started from `remix_open_design_example` (copy a real example
 
 ## Works with the tools you already use
 
-When your agent is connected to one of these services' official MCP servers, Open Design's workflows use it directly instead of handing you a file to upload: importing into Canva, pushing designs into Figma, saving to Drive, posting through a scheduler. Nothing is installed without your yes. See [Connect other services](docs/guides/integrations.md).
+When your agent is connected to one of these services' official MCP servers, Feima Design's workflows use it directly instead of handing you a file to upload: importing into Canva, pushing designs into Figma, saving to Drive, posting through a scheduler. Nothing is installed without your yes. See [Connect other services](docs/guides/integrations.md).
 
 <!-- integrations:start -->
 | Integration | What your agent can do with it |
@@ -120,11 +121,11 @@ Everything lives in [`docs/`](docs/README.md):
 
 - **Getting started:** [VS Code](docs/getting-started/vscode.md), [Claude Code](docs/getting-started/claude-code.md), [Claude Desktop](docs/getting-started/claude-desktop.md), [ChatGPT desktop](docs/getting-started/chatgpt-desktop.md), [Claude and ChatGPT on the web](docs/getting-started/claude-and-chatgpt-web.md), [Codex](docs/getting-started/codex.md), [command line](docs/getting-started/cli.md).
 - **Guides:**
-  - [generate a design](docs/guides/generate-a-design.md), [explore design directions](docs/guides/explore-directions.md), [turn a document into a deck](docs/guides/deck-from-a-document.md), [diagrams of your code](docs/guides/diagrams.md), [3D objects](docs/guides/3d-objects.md), [3D scenes](docs/guides/3d-scenes.md), [engineering documents](docs/guides/engineering-docs.md);
-  - [design systems](docs/guides/design-systems.md), [remix and the gallery](docs/guides/remix-and-gallery.md), [community designs](docs/guides/community-designs.md);
+  - [generate a design](docs/guides/generate-a-design.md), [app screens and flows](docs/guides/app-screens.md), [explore design directions](docs/guides/explore-directions.md), [audit a website](docs/guides/site-audit.md), [redesign a website](docs/guides/redesign-a-website.md), [steer one part of a design](docs/guides/steer-a-design.md), [prompts to try](docs/guides/prompts-to-try.md), [turn a document into a deck](docs/guides/deck-from-a-document.md), [diagrams of your code](docs/guides/diagrams.md), [3D objects](docs/guides/3d-objects.md), [3D scenes](docs/guides/3d-scenes.md), [engineering documents](docs/guides/engineering-docs.md);
+  - [design systems](docs/guides/design-systems.md), [design from your app](docs/guides/design-from-your-app.md), [remix and the gallery](docs/guides/remix-and-gallery.md), [community designs](docs/guides/community-designs.md);
   - [preview, comment and edit](docs/guides/preview-comments-edit.md) (VS Code), [browser preview](docs/guides/browser-preview.md), [inline preview in Claude Desktop](docs/guides/inline-preview.md), [Figma](docs/guides/figma.md), [promote to app code](docs/guides/promote-to-app-code.md), [build a component set](docs/guides/component-library.md), [work with Impeccable](docs/guides/impeccable.md), [connect other services](docs/guides/integrations.md);
   - [social media posts](docs/guides/social-posts.md), [HTML email](docs/guides/html-email.md), [paste into WeChat, Notion and newsletters](docs/guides/paste-html.md), [posters and print](docs/guides/posters.md), [sell what you make](docs/guides/sell-what-you-make.md), [run a campaign](docs/guides/campaigns.md), [YouTube videos](docs/guides/youtube-video.md);
-  - [export images](docs/guides/export-images.md), [export decks and PDFs](docs/guides/export-decks.md), [export animations](docs/guides/export-animations.md), [share and publish](docs/guides/share-and-publish.md), [recurring design jobs](docs/guides/recurring-jobs.md).
+  - [export images](docs/guides/export-images.md), [export decks and PDFs](docs/guides/export-decks.md), [export animations](docs/guides/export-animations.md), [share and publish](docs/guides/share-and-publish.md), [portfolios](docs/guides/portfolio.md), [recurring design jobs](docs/guides/recurring-jobs.md).
 - **Reference:** [tools](docs/reference/tools.md), [prompts and commands](docs/reference/prompts-and-commands.md), [CLI](docs/reference/cli.md), [settings and environment variables](docs/reference/settings-and-env.md), [artifact manifest](docs/reference/artifact-manifest.md), [hosted server](docs/reference/remote-server.md).
 - **Help:** [troubleshooting](docs/troubleshooting.md), [privacy policy](docs/legal/privacy.md), [terms](docs/legal/terms.md).
 - **Automation:** [social media pipeline](docs/automation/social-pipeline.md).
@@ -135,6 +136,7 @@ Everything lives in [`docs/`](docs/README.md):
 - **Gallery:** browse every bundled example and design system in the [online gallery](https://feimacode.github.io/open-design-agent-kit/), with prompts to remix one or add a design system to Claude Design. Remixable designs from the community live in [awesome-open-design](https://github.com/feimacode/awesome-open-design). Made something good? Add it there.
 - **Questions and show-and-tell:** [GitHub Discussions](https://github.com/feimacode/open-design-agent-kit/discussions).
 - **Bugs and requests:** [open an issue](https://github.com/feimacode/open-design-agent-kit/issues/new/choose).
+- **Roadmap:** what's shipped, in progress and next, grouped by northstar area, in [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Contributing:** start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [`good first issue`](https://github.com/feimacode/open-design-agent-kit/labels/good%20first%20issue) label.
 
 ## Provenance

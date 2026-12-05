@@ -7,6 +7,7 @@ import { getClaudeSkillsAssetRoot, getCodexSkillsAssetRoot } from './env';
 import { mergeClaudeLaunchConfig, mergeClaudeMcpConfig, writeClaudeSkills } from './claudeSetup';
 import { codexConfigSnippet, ensureCodexMcpConfig, writeCodexSkills } from './codexSetup';
 import { runCheck, type CheckCliOptions } from './checkCommand';
+import { runReference, type ReferenceCliOptions } from './referenceCommand';
 import { runExport, runRenderVideo, type ExportCliOptions } from './exportCommand';
 import { runPreview, type PreviewCliOptions } from './previewCommand';
 import { cliHelpEpilogue } from './docsLinks';
@@ -38,7 +39,7 @@ async function runInit(targetPathArg: string, toolsFlag: string | undefined): Pr
     const { created } = await mergeClaudeMcpConfig(targetPath);
     const launch = await mergeClaudeLaunchConfig(targetPath);
     console.log(
-      `Claude Code: wrote ${writtenCount} skills to .claude/skills/, ${created ? 'created' : 'updated'} .mcp.json, ${launch.outcome === 'unchanged' ? 'kept' : launch.outcome} .claude/launch.json (open-design-preview, for Claude Desktop's Browser pane)`,
+      `Claude Code: wrote ${writtenCount} skills to .claude/skills/, ${created ? 'created' : 'updated'} .mcp.json, ${launch.outcome === 'unchanged' ? 'kept' : launch.outcome} .claude/launch.json (feima-design-preview, for Claude Desktop's Browser pane)`,
     );
   }
 
@@ -48,9 +49,13 @@ async function runInit(targetPathArg: string, toolsFlag: string | undefined): Pr
 
     const result = await ensureCodexMcpConfig(targetPath);
     if (result.outcome === 'created') {
-      console.log('Codex: created .codex/config.toml with the open-design MCP server registered');
+      console.log('Codex: created .codex/config.toml with the feima-design MCP server registered');
     } else if (result.outcome === 'already-registered') {
-      console.log(`Codex: ${result.configPath} already registers open-design — nothing to do`);
+      console.log(`Codex: ${result.configPath} already registers feima-design — nothing to do`);
+    } else if (result.legacy) {
+      console.log(
+        `Codex: ${result.configPath} registers the server under its old name, open-design, and was left untouched (existing TOML files are never rewritten). Replace the [mcp_servers.open-design] table with this:\n\n${codexConfigSnippet()}`,
+      );
     } else {
       console.log(
         `Codex: ${result.configPath} already exists and was left untouched (existing TOML files are never rewritten). Add this yourself:\n\n${codexConfigSnippet()}`,
@@ -64,12 +69,12 @@ async function runInit(targetPathArg: string, toolsFlag: string | undefined): Pr
 const program = new Command();
 program
   .name('open-design-agent-kit')
-  .description("Set up Open Design's Claude Code and/or Codex integration in your project, and export or render Open Design artifacts")
+  .description("Set up Feima Design's Claude Code and/or Codex integration in your project, and export or render Feima Design artifacts")
   .addHelpText('after', cliHelpEpilogue());
 
 program
   .command('init [path]')
-  .description('Write Open Design skill files and MCP registration into the given project (default: current directory)')
+  .description('Write Feima Design skill files and MCP registration into the given project (default: current directory)')
   .option('--tools <list>', `Comma-separated tool ids (${ALL_TOOL_IDS.join(', ')}) or "all"; omit to be prompted interactively`)
   .action(async (targetPath: string = '.', options: { tools?: string }) => {
     try {
@@ -83,7 +88,7 @@ program
 
 program
   .command('install <app>')
-  .description('Install Open Design into a desktop app outside any project. Only "chatgpt" for now: unpacks the ChatGPT desktop plugin into ~/.codex/plugins/open-design and lists it in ~/.agents/plugins/marketplace.json (writes in your home folder)')
+  .description('Install Feima Design into a desktop app outside any project. Only "chatgpt" for now: unpacks the ChatGPT desktop plugin into ~/.codex/plugins/feima-design and lists it in ~/.agents/plugins/marketplace.json (writes in your home folder)')
   .option('--from <file.zip>', 'Use this plugin zip instead of downloading the release that matches this CLI')
   .action(async (app: string, options: { from?: string }) => {
     process.exitCode = await runInstallChatGpt(app, options);
@@ -91,14 +96,14 @@ program
 
 program
   .command('uninstall <app>')
-  .description('Remove what `install` added. Only "chatgpt": deletes ~/.codex/plugins/open-design and its entry in ~/.agents/plugins/marketplace.json, nothing else')
+  .description('Remove what `install` added. Only "chatgpt": deletes ~/.codex/plugins/feima-design and its entry in ~/.agents/plugins/marketplace.json, nothing else')
   .action(async (app: string) => {
     process.exitCode = await runUninstallChatGpt(app);
   });
 
 program
   .command('export <entryPath>')
-  .description('Export a registered Open Design artifact to PNG/JPEG image(s), a deck to PPTX/PDF, a page to PDF (these need an installed Chrome, Edge, or Chromium), or package it as a self-contained HTML file or a deploy-ready site folder (no browser needed), under its exports/ folder')
+  .description('Export a registered Feima Design artifact to PNG/JPEG image(s), a deck to PPTX/PDF, a page to PDF (these need an installed Chrome, Edge, or Chromium), or package it as a self-contained HTML file or a deploy-ready site folder (no browser needed), under its exports/ folder')
   .option('--width <px>', 'Viewport width (give with --height); default: the source skill\'s size')
   .option('--height <px>', 'Viewport height (give with --width)')
   .option('--scale <n>', 'Device scale factor, 1-3 (default 2 for deck pdf/pptx, else 1)')
@@ -127,12 +132,16 @@ program
   .option('--duration <seconds>', 'mp4/webm/gif: length, 0.5-60 (default: from the page)')
   .option('--loop', 'gif: loop forever (the default)')
   .option('--no-loop', 'gif: play once')
+  .option('--audio <file>', 'mp4/webm: an audio file laid under the whole film (a file you may use; never downloaded)')
+  .option('--audio-volume <0-1>', 'mp4/webm: volume of --audio (default 1)')
+  .option('--captions <file>', 'mp4/webm/gif: SRT or WebVTT captions, drawn in and written as a .vtt sidecar')
+  .option('--no-burn-captions', 'mp4/webm/gif: write only the .vtt sidecar')
   .option('--ffmpeg <path>', 'ffmpeg executable (default: OPEN_DESIGN_FFMPEG_PATH, then auto-detect)')
   .option('--transparent', 'png: capture without the page background (cut-outs, e.g. a 3D product shot)')
   .option('--campaign-sheet', 'Fluid designs: also write campaign-sheet.png, every shape plus the other pieces in the collection')
   .option('--shape-sheet', 'Fluid designs: also write <name>-shapes.png showing the design at every shape (all formats unless --presets)')
   .option('--split', 'PDF data exports: one PDF per row instead of one multi-page PDF')
-  .option('--badge', 'standalone/site: add the "Made with Open Design" footer badge (default: on for site, off for standalone)')
+  .option('--badge', 'standalone/site: add the "Made with Feima Design" footer badge (default: on for site, off for standalone)')
   .option('--no-badge', 'standalone/site: leave the footer badge out')
   .option('--browser <path>', 'Browser executable (default: OPEN_DESIGN_BROWSER_PATH, then auto-detect)')
   .option('--workspace <dir>', 'Workspace root (default: nearest ancestor containing .open-design/)')
@@ -146,12 +155,29 @@ program
   });
 
 program
+  .command('reference <video>')
+  .description('Measure a reference video file (.mp4, .mov, .m4v, .webm, .mkv; up to 200 MB and 180 s) with the installed ffmpeg: duration, size, fps, sound and shot cuts, with frames, a contact sheet and the soundtrack under .open-design/.references/<id>/. Files only; links are not downloaded')
+  .option('--ffmpeg <path>', 'ffmpeg executable (default: OPEN_DESIGN_FFMPEG_PATH, then auto-detect)')
+  .option('--json', 'Print facts.json instead of text')
+  .option('--workspace <dir>', 'Workspace root (default: nearest ancestor containing .open-design/)')
+  .action(async (video: string, options: ReferenceCliOptions) => {
+    try {
+      process.exitCode = await runReference(video, options);
+    } catch (err) {
+      console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+      process.exitCode = 1;
+    }
+  });
+
+program
   .command('check <entryPath>')
-  .description('Render a registered Open Design artifact (needs an installed Chrome, Edge, or Chromium) and print its preflight findings: pages at desktop and mobile widths, card designs at their format size, decks slide by slide. Saves the run under .open-design/.checks/ (for the preview\'s Checks panel); writes screenshots elsewhere only with --screenshots')
+  .description('Render a registered Feima Design artifact (needs an installed Chrome, Edge, or Chromium) and print its preflight findings: pages at desktop and mobile widths, card designs at their format size, decks slide by slide. Saves the run under .open-design/.checks/ (for the preview\'s Checks panel); writes screenshots elsewhere only with --screenshots')
   .option('--viewport <name:WxH>', 'Pages: a viewport to check instead of desktop 1440x900 and mobile 390x844; repeat for several', (value: string, previous: string[] = []) => [...previous, value])
   .option('--slides <list>', 'Decks: comma-separated 1-based slide numbers to check, e.g. 1,3')
   .option('--max-images <n>', 'Screenshots to write with --screenshots, 0-6 (default 3)')
   .option('--at <seconds>', 'Animations: also capture these moments, comma-separated, e.g. 0,1.5,3 (needs --screenshots to see them)')
+  .option('--reference <id>', 'Animations: pair the design with a reference video measured by `reference` and report timing drift (needs --screenshots to see the pairs)')
+  .option('--filmstrip', 'Animations: one image of up to 12 key frames at the beats (needs --screenshots to see it)')
   .option('--views <list|none>', '3D scenes exposing odScene handles: review views on the sheet, comma-separated from overview,closeup,low,wireframe (default all), or none')
   .option('--no-states', 'Pages: skip the hover and focus, tap-target, 320 px reflow and reduced-motion checks (a faster check)')
   .option('--screenshots <dir>', 'Write the screenshots (JPEG) to this directory')
@@ -170,7 +196,7 @@ program
 
 program
   .command('preview [entryPath]')
-  .description('Show a registered Open Design artifact in a live browser preview (reloads on change; click to comment), or the list of designs without an entry. Runs until Ctrl-C')
+  .description('Show a registered Feima Design artifact in a live browser preview (reloads on change; click to comment), or the list of designs without an entry. Runs until Ctrl-C')
   .option('--no-open', 'Print the URL without opening a browser')
   .option('--port <n>', 'Port for the preview (default: a free one)')
   .option('--browser <path>', 'Browser executable (default: OPEN_DESIGN_BROWSER_PATH, then auto-detect)')

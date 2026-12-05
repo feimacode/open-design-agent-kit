@@ -17,7 +17,7 @@ interface CreateCustomDesignSystemInput {
 }
 
 // Composes instructions only — never writes DESIGN.md or tokens.css itself,
-// same principle as prepare_open_design_brief. If sourceUrl is given, does a
+// same principle as prepare_feima_design_brief. If sourceUrl is given, does a
 // lightweight, no-daemon color/font/favicon extraction (brandExtraction.ts)
 // and hands the result to the model as evidence to incorporate, not as
 // something it already wrote. With existingDesignSystemId, composes

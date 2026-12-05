@@ -50,8 +50,46 @@ constraint made into the whole visual language, never a full palette.
   needs to feel "lifted" — shadows read as digital-native, offset lines read
   as print-native.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#f0248f` |
+| `--chart-2` | `#009b20` |
+| `--chart-3` | `#e05e00` |
+| `--chart-4` | `#0095b2` |
+| `--chart-5` | `#9868f3` |
+| `--chart-6` | `#a08400` |
+| `--chart-seq-1` | `#f8cdd0` |
+| `--chart-seq-2` | `#faabc0` |
+| `--chart-seq-3` | `#f987af` |
+| `--chart-seq-4` | `#f65f9f` |
+| `--chart-seq-5` | `#f0248f` |
+| `--chart-pos` | `#029d44` |
+| `--chart-neg` | `#c0392b` |
+| `--chart-grid` | `#d8dced` |
+| `--chart-axis` | `#5b5f86` |
+
 ## Not synced from Open Design
 
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

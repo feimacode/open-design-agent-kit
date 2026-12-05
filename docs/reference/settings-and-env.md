@@ -4,7 +4,7 @@ Nothing needs configuring for a first run. These change the defaults.
 
 ## VS Code settings
 
-Set them in VS Code's Settings (search "Open Design") or in `settings.json`.
+Set them in VS Code's Settings (search "Feima Design") or in `settings.json`.
 
 ### openDesign.outputDirectory
 
@@ -12,19 +12,19 @@ Default: `.open-design`. The workspace-relative folder new artifacts are suggest
 
 ### openDesign.activeDesignSystemId
 
-Default: empty (none). The workspace's active design system, applied by `prepare_open_design_brief` whenever no `designSystemId` is given. Usually set for you by **Open Design: Browse Design Systems**, the status bar item, [`set_active_design_system`](tools.md#set_active_design_system), or by generating with an explicit design system. See [Design systems](../guides/design-systems.md).
+Default: empty (none). The workspace's active design system, applied by `prepare_feima_design_brief` whenever no `designSystemId` is given. Usually set for you by **Feima Design: Browse Design Systems**, the status bar item, [`set_active_design_system`](tools.md#set_active_design_system), or by generating with an explicit design system. See [Design systems](../guides/design-systems.md).
 
 ### openDesign.communityContentEnabled
 
-Default: `true`. Show community-contributed designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) next to the built-in gallery. This content isn't reviewed by the extension's authors. It's fetched once on first activation, then again whenever you run **Open Design: Sync Community Designs**. See [Community designs](../guides/community-designs.md).
+Default: `true`. Show community-contributed designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) next to the built-in gallery. This content isn't reviewed by the extension's authors. It's fetched once on first activation, then again whenever you run **Feima Design: Sync Community Designs**. See [Community designs](../guides/community-designs.md).
 
 ### openDesign.communityContentRef
 
-Default: `v0.1.0`. The awesome-open-design tag to fetch. Change it, then run **Open Design: Sync Community Designs**.
+Default: `v0.1.0`. The awesome-open-design tag to fetch. Change it, then run **Feima Design: Sync Community Designs**.
 
 ### openDesign.export.browserPath
 
-Default: empty (auto-detect). The Chrome, Edge or Chromium executable used by [`export_open_design_artifact`](tools.md#export_open_design_artifact). It takes precedence over [`OPEN_DESIGN_BROWSER_PATH`](#open_design_browser_path).
+Default: empty (auto-detect). The Chrome, Edge or Chromium executable used by [`export_feima_design_artifact`](tools.md#export_feima_design_artifact). It takes precedence over [`OPEN_DESIGN_BROWSER_PATH`](#open_design_browser_path).
 
 ### openDesign.export.ffmpegPath
 
@@ -36,7 +36,7 @@ Default: `false`. Experimental. In the preview's View mode, load the design from
 
 ### openDesign.share.badge
 
-Default: `true`. Adds a small, closeable "Made with Open Design · Remix this" badge to pages you publish ([`publish_open_design_artifact`](tools.md#publish_open_design_artifact), export format `site`). It loads nothing from the internet and doesn't track viewers. Turn it off to never add it; one publish can still leave it out with `badge: false`. Standalone HTML files never get it unless asked. See [the badge](../guides/share-and-publish.md#the-made-with-open-design-badge).
+Default: `true`. Adds a small, closeable "Made with Feima Design · Remix this" badge to pages you publish ([`publish_feima_design_artifact`](tools.md#publish_feima_design_artifact), export format `site`). It loads nothing from the internet and doesn't track viewers. Turn it off to never add it; one publish can still leave it out with `badge: false`. Standalone HTML files never get it unless asked. See [the badge](../guides/share-and-publish.md#the-made-with-feima-design-badge).
 
 ## Environment variables
 
@@ -45,7 +45,7 @@ For the MCP server and the CLI, set these in the environment of the process that
 ```json
 {
   "mcpServers": {
-    "open-design": {
+    "feima-design": {
       "command": "npx",
       "args": ["-y", "@feimacode/open-design-agent-kit-mcp"],
       "env": { "OPEN_DESIGN_FIGMA_TOKEN": "figd_…" }
@@ -56,15 +56,15 @@ For the MCP server and the CLI, set these in the environment of the process that
 
 ### OPEN_DESIGN_WORKSPACE_ROOT
 
-MCP server. Default: the first workspace folder the client reports through MCP roots (VS Code does), otherwise the server process's working directory, which Claude Code and Codex set to your project. Setting it overrides both. The agent can still pick a folder for one session with [`set_open_design_workspace`](tools.md#set_open_design_workspace), which Claude Desktop needs because it starts the server in your home folder. It's the workspace artifacts are written to, and where `.open-design/config.json` (the active design system) is kept.
+MCP server. Default: the first workspace folder the client reports through MCP roots (VS Code does), otherwise the server process's working directory, which Claude Code and Codex set to your project. Setting it overrides both. The agent can still pick a folder for one session with [`set_feima_design_workspace`](tools.md#set_feima_design_workspace), which Claude Desktop needs because it starts the server in your home folder. It's the workspace artifacts are written to, and where `.open-design/config.json` (the active design system) is kept.
 
 ### OPEN_DESIGN_DEFAULT_WORKSPACE
 
-MCP server. A folder to use when nothing else names one: below a folder the agent sets, `OPEN_DESIGN_WORKSPACE_ROOT` and MCP roots, and in place of the working directory. It must exist. Unlike `OPEN_DESIGN_WORKSPACE_ROOT`, it doesn't switch off the home-folder check: tools wait until the agent calls [`set_open_design_workspace`](tools.md#set_open_design_workspace), so a chat with a different connected folder never writes into it by accident. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Default design folder** setting, and chats with no folder keep their designs under it (see [`OPEN_DESIGN_MANAGED_ROOT`](#open_design_managed_root)). A value that isn't an absolute path to an existing folder is ignored; the server says why in its startup line on stderr (in Claude Desktop, `mcp-server-Open Design.log`) and in the tools' folder message.
+MCP server. A folder to use when nothing else names one: below a folder the agent sets, `OPEN_DESIGN_WORKSPACE_ROOT` and MCP roots, and in place of the working directory. It must exist. Unlike `OPEN_DESIGN_WORKSPACE_ROOT`, it doesn't switch off the home-folder check: tools wait until the agent calls [`set_feima_design_workspace`](tools.md#set_feima_design_workspace), so a chat with a different connected folder never writes into it by accident. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Default design folder** setting, and chats with no folder keep their designs under it (see [`OPEN_DESIGN_MANAGED_ROOT`](#open_design_managed_root)). A value that isn't an absolute path to an existing folder is ignored; the server says why in its startup line on stderr (in Claude Desktop, `mcp-server-Feima Design.log`) and in the tools' folder message.
 
 ### OPEN_DESIGN_MANAGED_ROOT
 
-MCP server. Where [`use_open_design_managed_workspace`](tools.md#use_open_design_managed_workspace) keeps designs for chats with no folder: this folder is the workspace and each design gets a subfolder in it. Default: `OPEN_DESIGN_DEFAULT_WORKSPACE` when set, else `~/Documents/Open Design`, or `~/Open Design` when there is no Documents folder. Per-design folders an earlier release made under `~/Open Design` are still reopened by name.
+MCP server. Where [`use_feima_design_managed_workspace`](tools.md#use_feima_design_managed_workspace) keeps designs for chats with no folder: this folder is the workspace and each design gets a subfolder in it. Default: `OPEN_DESIGN_DEFAULT_WORKSPACE` when set, else `~/Documents/Open Design`, or `~/Open Design` when there is no Documents folder. Per-design folders an earlier release made under `~/Open Design` are still reopened by name.
 
 ### OPEN_DESIGN_OUTPUT_DIR
 
@@ -74,7 +74,7 @@ In Claude Desktop, when this is unset, designs go in a visible folder instead: `
 
 ### OPEN_DESIGN_FIGMA_TOKEN
 
-MCP server. A Figma personal access token (Figma → Settings → Personal access tokens), needed by [`pull_open_design_figma_frame`](tools.md#pull_open_design_figma_frame) when Figma isn't connected. When it's unset, the server reads the token from the file `~/.config/open-design/figma-token` (under `$XDG_CONFIG_HOME` when that's set), so a token saved there works in the Claude Code plugin and Claude Desktop without editing any config. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Figma access token** setting; an empty setting falls back to the file. In VS Code, use **Open Design: Set Figma Access Token** instead; it stores the token encrypted.
+MCP server. A Figma personal access token (Figma → Settings → Personal access tokens), needed by [`pull_feima_design_figma_frame`](tools.md#pull_feima_design_figma_frame) when Figma isn't connected. When it's unset, the server reads the token from the file `~/.config/open-design/figma-token` (under `$XDG_CONFIG_HOME` when that's set), so a token saved there works in the Claude Code plugin and Claude Desktop without editing any config. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Figma access token** setting; an empty setting falls back to the file. In VS Code, use **Feima Design: Set Figma Access Token** instead; it stores the token encrypted.
 
 ### OPEN_DESIGN_SHARE_BADGE
 
@@ -95,9 +95,13 @@ All hosts. The Chrome, Edge or Chromium executable used for export. When unset, 
 
 Nothing is ever downloaded. See [Troubleshooting](../troubleshooting.md#no-chrome-edge-or-chromium-browser-was-found). The [browser preview](../guides/browser-preview.md) uses the same browser for its window and comment screenshots.
 
+### OPEN_DESIGN_BROWSER_URL
+
+All hosts. A running browser's DevTools HTTP endpoint (e.g. `http://browser:9222`) to connect to over Chrome DevTools Protocol instead of launching a local browser. When set, it wins over [`OPEN_DESIGN_BROWSER_PATH`](#open_design_browser_path) and auto-detect, and no local executable is needed at all — the intended setup for containers and CI, where the browser runs as a sidecar. The shared browser is never closed, only disconnected from; launch-only options (such as software-WebGL flags for 3D artifacts) don't apply, so enable those on the browser itself.
+
 ### OPEN_DESIGN_EVALS
 
-Eval runner only. Set to `1` by `npm run evals` for the server it starts, so `audit_open_design_site` can load the fixture sites the runner serves on `127.0.0.1` (see `OPEN_DESIGN_ALLOW_HOSTS`). Never set it for real use.
+Eval runner only. Set to `1` by `npm run evals` for the server it starts, so `audit_feima_design_site` can load the fixture sites the runner serves on `127.0.0.1` (see `OPEN_DESIGN_ALLOW_HOSTS`). Never set it for real use.
 
 ### OPEN_DESIGN_ALLOW_HOSTS
 
@@ -109,13 +113,13 @@ MCP server. Set to `claude-desktop-extension` by the desktop extension's manifes
 
 ### OPEN_DESIGN_LAUNCHER
 
-MCP server. Set to `claude-plugin` by the Claude plugin's launcher. While a desktop extension holds its lock, a server started this way lists no tools to clients other than Claude Code, so Claude Desktop shows one set of Open Design tools. Set to `chatgpt-plugin` by the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md)'s `mcp.json`: the server then follows the folder rules of a chat with no folder. You don't set it yourself.
+MCP server. Set to `claude-plugin` by the Claude plugin's launcher. While a desktop extension holds its lock, a server started this way lists no tools to clients other than Claude Code, so Claude Desktop shows one set of Feima Design tools. Set to `chatgpt-plugin` by the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md)'s `mcp.json`: the server then follows the folder rules of a chat with no folder. You don't set it yourself.
 
 ### OPEN_DESIGN_PREVIEW
 
 MCP server. When the [browser preview](../guides/browser-preview.md) opens:
 
-- `manual` (default): when the agent calls [`open_open_design_preview`](tools.md#open_open_design_preview), which the `open-design` skill asks it to do once after the first design in a session.
+- `manual` (default): when the agent calls [`open_feima_design_preview`](tools.md#open_feima_design_preview), which the `feima-design` skill asks it to do once after the first design in a session.
 - `auto`: also by itself the first time an artifact is registered in a session.
 - `off`: never; the tool says the preview is off.
 
@@ -173,7 +177,15 @@ Hosted gateway. Exports that run at once. Default `2`.
 
 ### OPEN_DESIGN_EXPORT_WAIT_SECONDS
 
-Hosted gateway. How long an export call waits before it hands back a job id for [`get_open_design_export_status`](tools.md#get_open_design_export_status). Default `20`, well under Cloudflare's idle limit.
+Hosted gateway. How long an export call waits before it hands back a job id for [`get_feima_design_export_status`](tools.md#get_feima_design_export_status). Default `20`, well under Cloudflare's idle limit.
+
+### OPEN_DESIGN_BROWSER_LIMIT
+
+Browsers this process runs at once, across checks, comparisons and exports. Further calls wait for a free one, up to [`OPEN_DESIGN_BROWSER_WAIT_SECONDS`](#open_design_browser_wait_seconds), then get a "server busy" answer. Unset means no limit; the hosted gateway sets `3`.
+
+### OPEN_DESIGN_BROWSER_WAIT_SECONDS
+
+How long a call waits for a free browser under [`OPEN_DESIGN_BROWSER_LIMIT`](#open_design_browser_limit). Default `90`.
 
 ### OPEN_DESIGN_REMOTE_MAX_FILES
 

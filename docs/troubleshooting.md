@@ -4,18 +4,39 @@ One section per symptom, phrased the way you'll see it. Error messages from the 
 
 ## Setup and generation
 
-### The agent doesn't use Open Design
+### The agent doesn't use Feima Design
 
-The agent answers with generic code instead of calling Open Design's tools.
+The agent answers with generic code instead of calling Feima Design's tools.
 
 - **VS Code:**
   - use Copilot Chat in **agent** mode (tools aren't available in ask mode);
   - check the tools are enabled in the chat's tool picker;
-  - to force it, run `/open-design-generate` or reference a tool, e.g. `#od-skills`.
+  - to force it, run `/feima-design-generate` or reference a tool, e.g. `#od-skills`.
 - **Claude Code / Codex:**
   - check the MCP server is connected (see [below](#the-mcp-server-doesnt-connect));
-  - check the skills are installed: the plugin, or `.claude/skills/open-design/` or `.agents/skills/open-design/`;
-  - to force it, say "use Open Design", or run a [curated command](reference/prompts-and-commands.md#curated-entries).
+  - check the skills are installed: the plugin, or `.claude/skills/feima-design/` or `.agents/skills/feima-design/`;
+  - to force it, say "use Feima Design", or run a [curated command](reference/prompts-and-commands.md#curated-entries).
+
+### Claude on the web says the tools aren't connected
+
+You installed the `feima-design` plugin, and it works in Claude Code or Desktop's Code tab, but in a Chat on claude.ai (or on your phone) Claude says the Feima Design tools aren't connected.
+
+That's how Claude handles plugins: they sync to your whole account, but Chat [ignores a plugin's local server](https://claude.com/docs/plugins/platform-support) and loads only its skills and remote connectors. The local server runs only in Claude Code and in Claude Desktop (Code tab, or a Chat with a folder).
+
+For Chat on the web, install `feima-design-hosted` instead (one, not both), or add the [hosted connector](getting-started/claude-and-chatgpt-web.md). See [Which plugin](getting-started/claude-code.md#which-plugin).
+
+### Switching from the open-design plugin
+
+Feima Design used to be called Open Design, and its plugin, server and skills were named `open-design`. After the rename:
+
+- **Claude Code and Claude Desktop plugin:** the old `open-design` and `open-design-hosted` entries now install a placeholder that tells you to switch. Run `/plugin uninstall open-design@open-design-agent-kit`, then `/plugin install feima-design@open-design-agent-kit` (or `feima-design-hosted@open-design-agent-kit`). Keeping both shows the skills twice.
+- **Commands:** `/open-design:open-design-poster` is now `/feima-design:feima-design-poster`; after `init`, `/open-design-poster` is now `/feima-design-poster`. In VS Code, `/open-design-*` prompts are now `/feima-design-*`.
+- **Tool names:** every tool is now `*_feima_design_*` (`prepare_open_design_brief` is now `prepare_feima_design_brief`). The old names still work for one release, so a prompt or script that names one keeps running; update it before the next release.
+- **Tool permissions:** rules you saved for `mcp__open-design__…` or `mcp__plugin_open-design_open-design__…` don't match the new names, so Claude asks again once.
+- **Projects set up with `init`:** run `init` again. It replaces the old skills and its own `open-design` entry in `.mcp.json` and `.claude/launch.json`. It never rewrites `.codex/config.toml`: replace the `[mcp_servers.open-design]` table with the snippet it prints.
+- **ChatGPT desktop plugin:** run `install chatgpt` again. It removes the old `open-design` plugin folder and marketplace entry.
+
+Your designs stay where they are: `.open-design/` in a project and the `Documents/Open Design` folder keep their names.
 
 ### The MCP server doesn't connect
 
@@ -23,9 +44,18 @@ The agent answers with generic code instead of calling Open Design's tools.
 - **Claude Code:** `claude mcp list`. **Codex:** `codex mcp list`.
 - Behind a proxy or offline, the first `npx` download fails. Install once with network access, or install the package globally and point the MCP config at it.
 
+### I don't see the inline preview
+
+Inline galleries and previews need a running Feima Design server and a host that renders MCP Apps.
+
+- Use [Claude on the web with the hosted connector](getting-started/claude-and-chatgpt-web.md), or [Claude Desktop Chat](getting-started/claude-desktop.md). With the local plugin, connect a folder; Chat without a folder needs the desktop extension or the hosted connector.
+- In the Code tab, Claude Code, Codex or a `remote-devices` bridge, expect text instead. Ask the agent for the [browser preview](guides/browser-preview.md) locally, or a viewer link with the hosted connector.
+
+See [Inline preview](guides/inline-preview.md) for the full host table.
+
 ### Unknown skillId
 
-The tool returns `Unknown skillId "…"` with a few valid ids. Skill ids are full `od:<mode>:<name>` strings from [`list_open_design_skills`](reference/tools.md#list_open_design_skills). Bare names such as `guizang-ppt` also work when unambiguous. An example that shares a name with a skill has a `:example` suffix, e.g. `od:deck:deck-guizang-editorial:example`.
+The tool returns `Unknown skillId "…"` with a few valid ids. Skill ids are full `od:<mode>:<name>` strings from [`list_feima_design_skills`](reference/tools.md#list_feima_design_skills). Bare names such as `guizang-ppt` also work when unambiguous. An example that shares a name with a skill has a `:example` suffix, e.g. `od:deck:deck-guizang-editorial:example`.
 
 ### Figma: no access token
 
@@ -33,8 +63,8 @@ A token is only needed when Figma isn't connected to your agent. The easiest fix
 
 To use a token instead:
 
-- **VS Code:** run **Open Design: Set Figma Access Token**.
-- **Claude Desktop extension:** enter it under **Settings → Extensions → Open Design → Figma access token**.
+- **VS Code:** run **Feima Design: Set Figma Access Token**.
+- **Claude Desktop extension:** enter it under **Settings → Extensions → Feima Design → Figma access token**.
 - **MCP:** save it in `~/.config/open-design/figma-token`, or set [`OPEN_DESIGN_FIGMA_TOKEN`](reference/settings-and-env.md#open_design_figma_token) in the server's `env` and restart the agent.
 
 Also use a frame link from **Copy link to selection** (it contains `node-id`), not a file link.
@@ -45,39 +75,39 @@ See [Claude Desktop](getting-started/claude-desktop.md) for what works where.
 
 ### Claude Desktop: the server is not_started
 
-Desktop lists the `open-design` server as `not_started`, and Claude has Open Design's skills but none of its tools.
+Desktop lists the `feima-design` server as `not_started`, and Claude has Feima Design's skills but none of its tools.
 
 - With reason `user_config_unsupported`, the plugin is an old version that still had a Figma token setting. Update the plugin.
 - Otherwise check that Node.js 18 or later is installed and that `npx -y @feimacode/open-design-agent-kit-mcp` starts in a terminal. The first start downloads the server, so it needs the network once.
 
 ### Claude Desktop: designs go to the home folder
 
-A tool refuses with "Open Design would be working straight in the user's home folder", or designs appear under `~/.open-design/`. In a Chat, the server starts in your home folder until Claude calls `set_open_design_workspace` with the folder you connected.
+A tool refuses with "Feima Design would be working straight in the user's home folder", or designs appear under `~/.open-design/`. In a Chat, the server starts in your home folder until Claude calls `set_feima_design_workspace` with the folder you connected.
 
 - Connect a folder to the Chat if there isn't one.
-- Ask Claude to "set the Open Design workspace to the connected folder", then repeat the request.
-- If Claude has no `set_open_design_workspace` tool, the plugin runs a server release from before it was added. Update the plugin once a newer one is out.
-- With the desktop extension and a default design folder, the message names that folder instead: Claude passes it when the chat has no folder, or calls `use_open_design_managed_workspace`.
+- Ask Claude to "set the Feima Design workspace to the connected folder", then repeat the request.
+- If Claude has no `set_feima_design_workspace` tool, the plugin runs a server release from before it was added. Update the plugin once a newer one is out.
+- With the desktop extension and a default design folder, the message names that folder instead: Claude passes it when the chat has no folder, or calls `use_feima_design_managed_workspace`.
 
-### Claude Desktop: every Open Design tool appears twice
+### Claude Desktop: every Feima Design tool appears twice
 
 Claude lists the tools twice (once with a `plugin_open-design` prefix), or two servers seem to track different folders. That happens when both the plugin and the [desktop extension](getting-started/claude-desktop.md#plugin-and-extension-together) run and the plugin's server is from a release before the two learned to share. Update the plugin once a newer one is out. Until then, turn off the extension in **Settings → Extensions**, or keep it and start a new chat after Desktop has started (the extension starts with the app, so the plugin's server sees it).
 
 ### Claude Desktop: the extension is out of date
 
-A tool the guide mentions is missing, or Claude says a tool doesn't exist. The extension doesn't update itself: download the newest `open-design-<version>.mcpb` from the [releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) and install it again. Ask Claude which version the Open Design server reports to check which one runs.
+A tool the guide mentions is missing, or Claude says a tool doesn't exist. The extension doesn't update itself: download the newest `open-design-<version>.mcpb` from the [releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) and install it again. Ask Claude which version the Feima Design server reports to check which one runs.
 
 ### Claude Desktop: the plugin's server failed, but the extension runs
 
-On Windows without Node.js, Desktop shows the plugin's `open-design` server as failed (`spawn node ENOENT`). With the desktop extension installed you can ignore it: the extension provides the tools and the plugin still provides the skills.
+On Windows without Node.js, Desktop shows the plugin's `feima-design` server as failed (`spawn node ENOENT`). With the desktop extension installed you can ignore it: the extension provides the tools and the plugin still provides the skills.
 
 ### Claude Desktop: the token from the extension's settings isn't used
 
-`pull_open_design_figma_frame` says no token is configured although you entered one. Open **Settings → Extensions → Open Design**, check the field, save, and start a new chat (Desktop restarts the extension with the new value). If the plugin's server answers instead (Code tab), it reads `~/.config/open-design/figma-token`, not the extension's settings.
+`pull_feima_design_figma_frame` says no token is configured although you entered one. Open **Settings → Extensions → Feima Design**, check the field, save, and start a new chat (Desktop restarts the extension with the new value). If the plugin's server answers instead (Code tab), it reads `~/.config/open-design/figma-token`, not the extension's settings.
 
 ### Claude Desktop: can't find designs from a chat with no folder
 
-They're in `~/Open Design/<name>/.open-design/`, or under the extension's **Default design folder** when you set one. Claude gives the folder's path when it opens it; ask it again ("where did you save the coffee poster?"). Files Claude made in its own sandbox before calling `use_open_design_managed_workspace` aren't on your disk: ask it to save them with `write_open_design_file`.
+They're in `~/Open Design/<name>/.open-design/`, or under the extension's **Default design folder** when you set one. Claude gives the folder's path when it opens it; ask it again ("where did you save the coffee poster?"). Files Claude made in its own sandbox before calling `use_feima_design_managed_workspace` aren't on your disk: ask it to save them with `write_feima_design_file`.
 
 ### Claude Desktop: Node not found on macOS
 
@@ -91,6 +121,7 @@ The server fails with "could not start the MCP server with npx … Node.js 18 or
 
 - Install Google Chrome, Microsoft Edge or Chromium.
 - Point to an existing one with [`openDesign.export.browserPath`](reference/settings-and-env.md#opendesignexportbrowserpath) (VS Code), [`OPEN_DESIGN_BROWSER_PATH`](reference/settings-and-env.md#open_design_browser_path) (any host), or `--browser` (CLI).
+- Point at a shared browser instead with [`OPEN_DESIGN_BROWSER_URL`](reference/settings-and-env.md#open_design_browser_url) (e.g. `http://browser:9222`); nothing local is needed then.
 - On a headless server or in CI, install a headless shell once:
 
   ```bash
@@ -101,7 +132,7 @@ The error lists every location that was searched. Snap-packaged Chromium (Ubuntu
 
 ### Export failed (not-registered)
 
-The file exists but has no `<entry>.artifact.json` manifest. Ask the agent to register it ([`register_open_design_artifact`](reference/tools.md#register_open_design_artifact)), or remix or generate through Open Design so registration happens automatically.
+The file exists but has no `<entry>.artifact.json` manifest. Ask the agent to register it ([`register_feima_design_artifact`](reference/tools.md#register_feima_design_artifact)), or remix or generate through Feima Design so registration happens automatically.
 
 ### Emoji show as empty boxes
 

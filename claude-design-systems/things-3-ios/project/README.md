@@ -347,8 +347,46 @@ Things ships a true dark mode for users who prefer it; the primary identity is t
 
 Adapted from [awesome-ios-design-md](https://github.com/Meliwat/awesome-ios-design-md/tree/main/design-md/productivity/things-3), Copyright (c) 2026 Muhammed Eliwat, MIT License.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#4991f8` |
+| `--chart-2` | `#e97125` |
+| `--chart-3` | `#c372db` |
+| `--chart-4` | `#9e9800` |
+| `--chart-5` | `#00a3aa` |
+| `--chart-6` | `#ea648e` |
+| `--chart-seq-1` | `#dbeaff` |
+| `--chart-seq-2` | `#b7d4ff` |
+| `--chart-seq-3` | `#93bffe` |
+| `--chart-seq-4` | `#6fa8fb` |
+| `--chart-seq-5` | `#4991f8` |
+| `--chart-pos` | `#00a739` |
+| `--chart-neg` | `#ff3b30` |
+| `--chart-grid` | `#f5f5f5` |
+| `--chart-axis` | `#727276` |
+
 ## Not synced from Open Design
 
 - Written as literal colours computed from color-mix(): --surface-warm, --fg-2, --meta, --border-soft, --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

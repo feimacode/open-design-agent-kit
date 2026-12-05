@@ -12,6 +12,10 @@ import { readArtifact } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { openArtifactPage, type ArtifactPageSession } from './artifactPage';
 import { VIRTUAL_CLOCK_SCRIPT } from './motion/virtualClock';
+import { COLLECT_CAPTIONS_SCRIPT, captionSafeArea, cuesFromPage, installCaptionOverlay, type RawCaptionCue } from './motion/captions';
+import { filmSoundFindings } from './motion/filmChecks';
+import { filmstripBeats, hasMotionSource, isFilm, motionFindings, playMotionInventory, type MotionInventory } from './motionAudit';
+import { readReferenceFacts, referenceBeats, timingDrift, type ReferenceFacts } from '../media/referenceVideo';
 import { extractRootTokens, isStyleTileSkill, missingTileTokens } from '../generation/styleTiles';
 import { findBrowser } from './browserDiscovery';
 import { formatSavedCheckRun, saveCheckRun, type SavedCheckRun } from './checkHistory';
@@ -27,17 +31,41 @@ import { usesWebgl, webglFindings } from './webgl';
 import { captureReviewViews, composeReviewSheet, formatSceneEvidence, measureHero, probeScene, REVIEW_VIEWS, reviewUnavailableNote, sceneSpecFindings, type ReviewView, type SceneEvidence } from './sceneReview';
 import { ELEMENT_LAYOUT_VIEWPORT, isValidDimension, resolveExportSize } from './exportSize';
 import { getFormat, isFluidHtml } from '../poster/formats';
+import { platformLimitFindings } from '../poster/sharePlatforms';
 import { applyShape, collectHorizontalScroll, collectRunningMotion, collectStateTargets, collectTapTargets, compareStateStyles, fitBoundText, type ShapeCss, type StateLook } from '../poster/pageScripts';
 import { formatPreflight, runPreflight, type Finding } from '../poster/preflight';
 import { renderShapeSheetHtml, type ShapeThumbnail } from '../poster/shapeSheet';
 import { isAppScreen, runScreenChecks } from './screenChecks';
 import { deviceViewports, drawsOwnFrame, parseDevice } from '../preview/deviceShell';
 import { hasDataBinds, resolveSampleData, sampleDataFindings, thinStaticTables } from './sampleData';
+import { chartFindings } from './chartChecks';
+import { skillCharts } from '../generation/chartVocabulary';
 import { findBaseScreen } from '../generation/baseScreen';
 import { redesignFindings } from './redesignChecks';
+import { portfolioRecordOf } from '../portfolio/portfolioBrief';
+import { collectFirstScreen, deckTimingFindings, targetFindings, firstScreenFinding, liveLinkFindings, liveLinksOf, portfolioPageFindings } from '../portfolio/portfolioChecks';
+import { readLibrary, readProject, type Project } from '../portfolio/library';
 import { applyBrandChecks, loadOwnBrandContext } from './brandChecks';
 import { BRAND_REVIEW_ATTR, brandReviewFindings } from './brandReview';
 import { appDesignSystemStaleness, parseAppComponentsFile, tokenFindings } from '../generation/appDesignSystem';
+import { BEFORE_DATA_FILE, editLogOf, hashHtml, readEditRecord, screenDataFile, updateEditLog, type EditGuardResult } from '../generation/steeringEdits';
+import { writeArtifactManifest } from '../vendored/artifactCreate';
+import {
+  captureForGuard,
+  compareMotionOutsideScope,
+  comparePixelsOutsideScope,
+  compareMarkupOutsideScope,
+  composeEditSheet,
+  countedFindings,
+  GUARD_VIEWPORTS,
+  hardeningSignals,
+  leakCrop,
+  newFindings,
+  verbEffect,
+  writeWorkspaceFile,
+  type Capture,
+  type GuardViewportName,
+} from './editGuard';
 
 export interface CheckViewport {
   name: string;
@@ -76,10 +104,16 @@ export interface CheckArtifactOptions {
   readyTimeoutMs?: number;
   /** Extra settle time after load for entrance animations, ms. Default 500. */
   settleMs?: number;
-  /** The workspace's Open Design output directory, for resolving recorded sources. Default ".open-design". */
+  /** The workspace's Feima Design output directory, for resolving recorded sources. Default ".open-design". */
   outputDir?: string;
   /** Up to 6 times in seconds: also capture the artifact at those moments on a virtual clock (animations). */
   at?: number[];
+  /** Animated designs: one image of up to 12 key frames at the beats (data-duration frames, or animation starts and ends), labelled with times (openspec add-motion-checks-and-steering). */
+  filmstrip?: boolean;
+  /** false skips playing the design for the motion checks (default: on when the source has motion). */
+  motion?: boolean;
+  /** A reference video inspected with inspect_feima_design_reference_video: pairs the design with it at each cut and reports reference-timing-drift (openspec add-reference-video-replication). */
+  referenceId?: string;
   /** 3D pages exposing odScene handles: the review views on the sheet (default all four), or false for none. */
   views?: ReviewView[] | false;
   /** Save the run's images and findings under <outputDir>/.checks/ for the user (default true; openspec add-browser-preview). */
@@ -88,6 +122,10 @@ export interface CheckArtifactOptions {
   states?: boolean;
   /** App screens: also fill a copy with long and extreme content (stress-overflow, stress-truncation). Default true (openspec add-states-board). */
   stress?: boolean;
+  /** A steering edit to prove: compare with its snapshot outside the scope, its effect and new findings (openspec add-steering-edits). */
+  editId?: string;
+  /** Portfolio designs: fetch live product links to see they resolve (default true; the hosted server turns it off). */
+  portfolioLinks?: boolean;
 }
 
 export interface CheckImage {
@@ -121,6 +159,8 @@ export type CheckArtifactResult =
       browserPath: string;
       /** Where the run's images and findings were saved, and the run before it. */
       savedRun?: SavedCheckRun;
+      /** A steering edit's outcome, with editId (openspec add-steering-edits). */
+      editSummary?: string;
     }
   | { ok: false; code: ExportErrorCode; error: string };
 
@@ -162,6 +202,7 @@ function validateOptions(o: CheckArtifactOptions): string | undefined {
     return `maxImages must be an integer between 0 and ${MAX_IMAGES_CAP}.`;
   }
   if (o.states !== undefined && typeof o.states !== 'boolean') return 'states must be true or false.';
+  if (o.filmstrip !== undefined && typeof o.filmstrip !== 'boolean') return 'filmstrip must be true or false.';
   if (o.slides !== undefined && (!Array.isArray(o.slides) || o.slides.length === 0 || !o.slides.every((n) => Number.isInteger(n) && n >= 1))) {
     return 'slides must be a non-empty list of 1-based slide numbers.';
   }
@@ -237,6 +278,14 @@ function brokenAssetFindings(warnings: string[]): Finding[] {
 
 export async function checkArtifact(options: CheckArtifactOptions): Promise<CheckArtifactResult> {
   const result = await runCheck(options);
+  if (result.ok) {
+    try {
+      if (options.editId) await guardEdit(options, result);
+      else await noteUncheckedEdit(options, result);
+    } catch (err) {
+      result.warnings.push(`The edit check didn't run: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
   if (!result.ok || options.saveRun === false) return result;
   try {
     const entryPath = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
@@ -259,7 +308,7 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
   }
   if (!artifact) return fail('not-found', `No artifact entry file found at ${options.entryPath}.`);
   if (!artifact.manifest) {
-    return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_open_design_artifact first.`);
+    return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.`);
   }
   const manifest = artifact.manifest;
   const renderer = typeof manifest.renderer === 'string' ? manifest.renderer : 'html';
@@ -293,13 +342,35 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
   // Sample data (openspec add-sample-data): binds that miss, thin lists, fewer items than the brief promised.
   const appForData = isAppScreen(sourceSkillId, artifact.entryContent);
   const dataFindings: Finding[] = [];
+  let filledHtml = artifact.entryContent;
   if (hasDataBinds(artifact.entryContent)) {
     const absRoot = path.resolve(options.workspaceRoot);
     const applied = await resolveSampleData(artifact.entryContent, path.resolve(absRoot, options.entryPath), absRoot);
     dataFindings.push(...sampleDataFindings(applied, promisedTexts(manifest)));
+    filledHtml = applied.html;
   }
+  // Chart checks (openspec add-dashboard-recipe), on pages with kit charts or made by a chart skill.
+  const chartSkill = sourceSkillId ? skillCharts({ id: sourceSkillId.replace(/^od:[a-z-]+:/, '') }) : false;
+  if (chartSkill || /\bdata-od-chart\s*=/i.test(artifact.entryContent)) dataFindings.push(...chartFindings(filledHtml));
   if (appForData && !isDiagram) dataFindings.push(...thinStaticTables(artifact.entryContent));
   dataFindings.push(...redesignFindings(artifact.entryContent));
+  // The portfolio group, only on designs registered with portfolio inputs (openspec add-portfolio-site-and-deck).
+  const portfolio = portfolioRecordOf(manifest.metadata);
+  const outputDirForChecks = options.outputDir ?? '.open-design';
+  if (portfolio) {
+    dataFindings.push(...(await portfolioPageFindings({ workspaceRoot: options.workspaceRoot, outputDir: outputDirForChecks, entryPath: options.entryPath, html: artifact.entryContent, record: portfolio })));
+    if (portfolio.kind === 'deck') dataFindings.push(...deckTimingFindings(artifact.entryContent, portfolio.length));
+    dataFindings.push(...(await targetFindings({ workspaceRoot: options.workspaceRoot, outputDir: outputDirForChecks, html: artifact.entryContent, record: portfolio })));
+    if (options.portfolioLinks !== false) {
+      const projects = (await Promise.all(portfolio.projects.map((slug) => readProject(options.workspaceRoot, outputDirForChecks, slug).catch(() => undefined)))).filter((p): p is Project => !!p);
+      const links = liveLinksOf(artifact.entryContent, projects);
+      if (links.length > 0) dataFindings.push(...(await liveLinkFindings(links)));
+    }
+  }
+  // Exports of a share format against their platforms' limits (openspec add-portfolio-share-and-review).
+  dataFindings.push(...(await recordedExportLimitFindings(options.workspaceRoot, manifest.metadata)));
+  const portfolioHome =
+    portfolio?.kind === 'site' && (manifest.screenRole === 'index' || path.posix.basename(options.entryPath) === 'index.html' || /\bdata-od-home\b/.test(artifact.entryContent));
   const recorded = recordedSources(manifest);
   const stale = recorded.length > 0 ? await findStaleSources(options.workspaceRoot, options.outputDir ?? '.open-design', recorded) : [];
   // Style tiles must declare the design-token contract, so a chosen tile saves as a design system with no loss.
@@ -333,8 +404,25 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
   const relEntry = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath));
   let session: ArtifactPageSession | undefined;
   let timed: CheckImage[] = [];
+  let motion: { findings: Finding[]; filmstrip?: CheckImage; reference?: CheckImage } = { findings: [] };
   try {
     if (options.at && maxImages > 0) timed = await captureAtTimes(options, browser.executablePath, viewports[0], warnings);
+    // Motion checks and the filmstrip (openspec add-motion-checks-and-steering): pages, films and mini-apps, not decks.
+    const playable = kind !== 'deck' && renderer !== 'deck-html' && !isDiagram;
+    let reference: ReferenceFacts | undefined;
+    if (options.referenceId) {
+      reference = await readReferenceFacts(options.workspaceRoot, options.outputDir ?? '.open-design', options.referenceId);
+      if (!reference) return fail('invalid-args', `No reference video "${options.referenceId}". Inspect the video with inspect_feima_design_reference_video and pass the referenceId it returns.`);
+    }
+    if (playable && (options.filmstrip || reference || (options.motion !== false && hasMotionSource(artifact.entryContent)))) {
+      try {
+        motion = await motionPass(options, browser.executablePath, viewports[0], artifact.entryContent, sourceSkillId, maxImages > 0 && options.filmstrip === true, reference, maxImages > 0);
+      } catch (err) {
+        warnings.push(`The motion checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      if (motion.filmstrip) timed = [motion.filmstrip, ...timed];
+      if (motion.reference) timed = [motion.reference, ...timed];
+    }
     session = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry, executablePath: browser.executablePath });
     const { browser: instance, page } = session;
     await page.setViewport({ width: viewports[0].width, height: viewports[0].height, deviceScaleFactor: 1 });
@@ -369,14 +457,14 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       viewports: mode === 'page' ? viewports : undefined,
       ok: true,
       mode,
-      findings: [...tileFindings, ...deviceFindings, ...dataFindings, ...webgl, ...sceneSpecFindings(artifact.entryContent, sourceSkillId), ...out.findings, ...brokenAssetFindings(warnings), ...staleFindings],
+      findings: [...tileFindings, ...deviceFindings, ...dataFindings, ...webgl, ...sceneSpecFindings(artifact.entryContent, sourceSkillId), ...out.findings, ...motion.findings, ...brokenAssetFindings(warnings), ...staleFindings],
       images,
       omitted: [...out.omitted, ...dropped],
       slideCount: mode === 'deck' ? slideCount : undefined,
       slidesChecked: out.slidesChecked,
       scene3d: out.scene3d,
       warnings,
-      browserPath: browser.executablePath,
+      browserPath: browser.browserURL ?? browser.executablePath,
       };
     };
 
@@ -442,6 +530,8 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
     } else if (probe) {
       result.scene3d = { views: [], note: reviewUnavailableNote(probe), tier: probe.tier };
     }
+    // A film's sound and captions (openspec add-video-sound-and-captions).
+    result.findings.push(...(await filmSoundFindings(options.workspaceRoot, options.entryPath, artifact.entryContent)));
     // Designs on a design system saved from an app: token findings (openspec add-design-from-app).
     result.findings.push(...(await appTokenFindings(options.workspaceRoot, options.outputDir ?? '.open-design', manifest, artifact.entryContent)));
     // A redesign's base screen, beside the new design, second (openspec add-design-from-app).
@@ -461,6 +551,18 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       await page.setViewport({ width: 1200, height: 900, deviceScaleFactor: 1 });
       result.findings.push(...((await page.evaluate(collectEmailFindings, { maxWidth: EMAIL_MAX_WIDTH, hasBaseUrl: false, checkOnly: true })) as Finding[]));
     }
+    if (portfolioHome) {
+      // A portfolio's home page: name, role, contact and the first project on the first screen, on a phone and a desktop.
+      const owner = (await readLibrary(options.workspaceRoot, outputDirForChecks).catch(() => undefined))?.owner;
+      for (const vp of [{ name: 'phone', width: 390, height: 844 }, { name: 'desktop', width: 1440, height: 900 }]) {
+        await page.setViewport({ width: vp.width, height: vp.height, deviceScaleFactor: 1 });
+        await page.evaluate('window.scrollTo(0, 0)');
+        await settle(page);
+        const missing = (await page.evaluate(collectFirstScreen, { name: owner?.name, role: owner?.role })) as string[];
+        const finding = firstScreenFinding(vp, missing);
+        if (finding) result.findings.push(finding);
+      }
+    }
     if (artifact.entryContent.includes(BRAND_REVIEW_ATTR)) {
       // A design system review: the sample against the site's measurements (openspec connect-brand-design-systems).
       await page.setViewport({ width: viewports[0].width, height: viewports[0].height, deviceScaleFactor: 1 });
@@ -468,10 +570,185 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
     }
     return done('page', await branded('page', result));
   } catch (err) {
-    return fail('capture-failed', `Check failed using ${browser.executablePath}: ${err instanceof Error ? err.message : String(err)}`);
+    return fail('capture-failed', `Check failed using ${browser.browserURL ?? browser.executablePath}: ${err instanceof Error ? err.message : String(err)}`);
   } finally {
     await session?.close();
   }
+}
+
+function relEntryOf(options: CheckArtifactOptions): string {
+  return path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
+}
+
+/** A prepared steering edit that nobody checked yet gets a one-line note, so the guard isn't skipped silently. */
+async function noteUncheckedEdit(options: CheckArtifactOptions, result: Extract<CheckArtifactResult, { ok: true }>): Promise<void> {
+  const artifact = await readArtifact({ workspaceRoot: options.workspaceRoot, entryPath: relEntryOf(options) });
+  const pending = editLogOf(artifact?.manifest ?? null).filter((e) => e.status === 'prepared').at(-1);
+  if (!pending) return;
+  result.findings.push({
+    check: 'edit-unchecked',
+    severity: 'info',
+    message: `The ${pending.verb} edit on ${pending.scope} (${pending.id}) hasn't been checked. Run the check again with editId "${pending.id}" to prove it changed only that part.`,
+  });
+}
+
+type GuardCaptures = Map<GuardViewportName, Capture>;
+
+/**
+ * The edit guard (openspec add-steering-edits): the design against its
+ * snapshot. Markup and pixels outside the scope, the verb's effect inside it,
+ * and findings the snapshot didn't have. The snapshot is checked from a
+ * temporary copy beside the entry, so its relative assets resolve.
+ */
+async function guardEdit(options: CheckArtifactOptions, result: Extract<CheckArtifactResult, { ok: true }>): Promise<void> {
+  const outputDir = options.outputDir ?? '.open-design';
+  const entryPath = relEntryOf(options);
+  const editId = options.editId!.trim();
+  const saved = await readEditRecord(options.workspaceRoot, outputDir, entryPath, editId);
+  if (!saved) {
+    result.findings.push({ check: 'edit-unknown', severity: 'error', message: `No steering edit "${editId}" for ${entryPath}. Use the editId prepare_feima_design_edit returned for this design.` });
+    return;
+  }
+  const { record } = saved;
+  const artifact = await readArtifact({ workspaceRoot: options.workspaceRoot, entryPath });
+  if (!artifact?.manifest) return;
+  const afterHtml = artifact.entryContent;
+  const scopeId = record.scope.page ? undefined : record.scope.id;
+  const findings: Finding[] = [];
+
+  const markup = compareMarkupOutsideScope(saved.before, afterHtml, scopeId);
+  for (const change of markup.changes) findings.push({ check: 'edit-out-of-scope', severity: 'error', message: change });
+
+  const browser = await findBrowser({ explicitPath: options.browserPath });
+  if (!browser.ok) {
+    result.warnings.push(`The edit was compared in the markup only: ${browser.message}`);
+    result.findings.push(...findings);
+    return;
+  }
+  const tempRel = path.posix.join(path.posix.dirname(entryPath), `.od-edit-before-${editId}.html`);
+  const absTemp = path.join(options.workspaceRoot, tempRel);
+  const tempData = absTemp.replace(/\.html$/, '.data.json');
+  const ready = options.readyTimeoutMs ?? 15000;
+  const loader = async (page: Page, url: string): Promise<void> => loadPage(page, url, ready, 300, []);
+  let before: GuardCaptures | string | undefined;
+  let after: GuardCaptures | string | undefined;
+  let beforeFindings: Finding[] = [];
+  let sheet: Buffer | undefined;
+  let sheetImage: CheckImage | undefined;
+  try {
+    await fs.writeFile(absTemp, saved.before);
+    // The snapshot binds to the same sample data the screen had: the copy taken at prepare time, else today's file.
+    const beforeData = path.join(options.workspaceRoot, saved.dir, BEFORE_DATA_FILE);
+    const screenData = screenDataFile(options.workspaceRoot, entryPath);
+    await fs.copyFile(beforeData, tempData).catch(() => fs.copyFile(screenData, tempData).catch(() => undefined));
+    await writeArtifactManifest({ workspaceRoot: options.workspaceRoot, entryPath: tempRel, artifactManifest: artifact.manifest });
+    // The snapshot's own findings, checked once per edit.
+    const cache = path.join(options.workspaceRoot, saved.dir, 'before-findings.json');
+    try {
+      beforeFindings = JSON.parse(await fs.readFile(cache, 'utf8')) as Finding[];
+    } catch {
+      const snapshotCheck = await runCheck({ ...options, entryPath: tempRel, maxImages: 0, saveRun: false, editId: undefined, at: undefined });
+      beforeFindings = snapshotCheck.ok ? snapshotCheck.findings : [];
+      await fs.writeFile(cache, JSON.stringify(beforeFindings));
+    }
+    for (const [rel, assign] of [
+      [tempRel, (c: GuardCaptures | string) => (before = c)],
+      [entryPath, (c: GuardCaptures | string) => (after = c)],
+    ] as const) {
+      const session = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry: rel, executablePath: browser.executablePath });
+      try {
+        assign(await captureForGuard(session.page, session.url, scopeId, loader));
+        if (rel === entryPath && before && typeof before !== 'string' && after && typeof after !== 'string') {
+          sheet = await composeEditSheet(session.browser, composeReviewSheet, before, after);
+          if ((options.maxImages ?? DEFAULT_MAX_IMAGES) > 0) sheetImage = await toCheckImage(session.browser, `edit ${record.verb}: ${record.scope.label}, before and after`, sheet);
+        }
+      } finally {
+        await session.close();
+      }
+    }
+  } finally {
+    await fs.rm(absTemp, { force: true });
+    await fs.rm(`${absTemp}.artifact.json`, { force: true });
+    await fs.rm(tempData, { force: true });
+  }
+
+  if (typeof after === 'string') findings.push({ check: 'edit-out-of-scope', severity: 'error', message: after });
+  else if (before && typeof before !== 'string' && after && scopeId && !markup.scopeMissing) {
+    for (const v of GUARD_VIEWPORTS) {
+      const b = before.get(v.name);
+      const a = after.get(v.name);
+      if (!b || !a) continue;
+      // Shown on one side only: the rows don't line up, so a pixel diff would blame the whole page.
+      if ((b.scope.height > 0) !== (a.scope.height > 0)) {
+        result.warnings.push(`At ${v.name} width the edited part is ${a.scope.height > 0 ? 'hidden before the edit and shown after it' : 'shown before the edit and hidden after it'}, so the rest of the page wasn't compared pixel by pixel there.`);
+        continue;
+      }
+      for (const leak of comparePixelsOutsideScope(b, a)) {
+        const crop = `${saved.dir}/leak-${v.name}-${leak.where}.png`;
+        await writeWorkspaceFile(options.workspaceRoot, crop, leakCrop(a.png, leak));
+        findings.push({
+          check: 'edit-out-of-scope',
+          severity: 'error',
+          viewport: v.name,
+          message: `${leak.where === 'above' ? 'Above' : 'Below'} the edited part, the page looks different at ${v.name} width (${leak.pixels} pixels changed, around y=${leak.box.y}, outlined in ${crop}). Something outside the edit moved or restyled; scope the change to [data-od-id="${scopeId}"].`,
+        });
+      }
+    }
+  }
+
+  // Motion outside the scope: a shared transition or animation rule that now moves other parts differently.
+  if (before && typeof before !== 'string' && after && typeof after !== 'string' && scopeId) {
+    for (const change of compareMotionOutsideScope(before.get('desktop')?.outsideMotion, after.get('desktop')?.outsideMotion)) findings.push({ check: 'edit-out-of-scope', severity: 'error', message: change });
+  }
+  // The verb's direction, measured at desktop width.
+  const afterCounted = countedFindings(result.findings);
+  const beforeCounted = countedFindings(beforeFindings);
+  let moved: string[] = [];
+  if (before && typeof before !== 'string' && after && typeof after !== 'string') {
+    const b = before.get('desktop');
+    const a = after.get('desktop');
+    if (b && a) {
+      moved = verbEffect(record.verb, {
+        before: b.measurements,
+        after: a.measurements,
+        findingsBefore: beforeCounted,
+        findingsAfter: afterCounted,
+        signalsBefore: hardeningSignals(saved.before),
+        signalsAfter: hardeningSignals(afterHtml),
+      });
+      if (moved.length === 0) {
+        findings.push({
+          check: 'edit-no-effect',
+          severity: 'warning',
+          message: `Nothing measurable moved in the "${record.verb}" direction inside ${record.scope.label}. Look at the before and after image; if it really looks the same, go one step further.`,
+        });
+      }
+    }
+  }
+  for (const f of newFindings(beforeFindings, result.findings)) {
+    findings.push({ ...f, check: 'edit-regression', severity: 'error', message: `New since the edit (${f.check}): ${f.message}` });
+  }
+
+  let image: string | undefined;
+  if (sheet) {
+    image = `${saved.dir}/compare.png`;
+    await writeWorkspaceFile(options.workspaceRoot, image, sheet);
+    if (sheetImage) {
+      // Before and after first: it's what the user asked about.
+      result.images.unshift(sheetImage);
+      while (result.images.length > (options.maxImages ?? DEFAULT_MAX_IMAGES)) result.omitted.push(result.images.pop()!.label);
+    }
+  }
+  result.findings.push(...findings);
+  const outOfScope = findings.filter((f) => f.check === 'edit-out-of-scope').length;
+  const regressions = findings.filter((f) => f.check === 'edit-regression').length;
+  const guard: EditGuardResult = { checkedAt: new Date().toISOString(), outOfScope, noEffect: findings.some((f) => f.check === 'edit-no-effect'), regressions, hash: hashHtml(afterHtml), ...(image ? { image } : {}) };
+  result.editSummary = (
+    outOfScope + regressions === 0
+      ? `Edit ${editId} (${record.verb} on ${record.scope.label}): only that part changed${moved.length ? `; ${moved.join(', ')}` : ''}.${image ? ` Before and after: ${image}.` : ''}`
+      : `Edit ${editId} (${record.verb} on ${record.scope.label}): ${outOfScope} change(s) outside it, ${regressions} new finding(s); fix them and check again with the same editId.${image ? ` Before and after: ${image}.` : ''}`
+  );
+  await updateEditLog(options.workspaceRoot, outputDir, entryPath, editId, { status: 'checked', result: guard });
 }
 
 /** token-undefined, token-hardcoded and app-design-system-stale for a design on a user design system saved from an app. */
@@ -483,6 +760,113 @@ async function appTokenFindings(workspaceRoot: string, outputDir: string, manife
   if (!file) return [];
   const tokensCss = await fs.readFile(path.join(dir, 'tokens.css'), 'utf8').catch(() => '');
   return [...tokenFindings(html, file.tokens, tokensCss), ...(await appDesignSystemStaleness(workspaceRoot, id, file))];
+}
+
+/**
+ * Plays the design on the virtual clock for the motion findings, then (with `filmstrip`) captures the beats in a
+ * second pass and puts them on one labelled sheet.
+ */
+async function motionPass(
+  options: CheckArtifactOptions,
+  executablePath: string,
+  viewport: CheckViewport,
+  html: string,
+  sourceSkillId: string | undefined,
+  filmstrip: boolean,
+  reference?: ReferenceFacts,
+  referenceImage = false,
+): Promise<{ findings: Finding[]; filmstrip?: CheckImage; reference?: CheckImage }> {
+  const relEntry = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath));
+  const film = isFilm(html, sourceSkillId);
+  let inventory: MotionInventory;
+  let frames: number[];
+  const session = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry, executablePath });
+  try {
+    const { page } = session;
+    await page.evaluateOnNewDocument(VIRTUAL_CLOCK_SCRIPT);
+    await page.setViewport({ width: viewport.width, height: viewport.height, deviceScaleFactor: 1 });
+    await loadPage(page, session.url, options.readyTimeoutMs ?? 15000, 0, [], { still: false });
+    await page.evaluate('window.__odClock.advanceTo(0)');
+    frames = (await page.evaluate(`Array.prototype.map.call(document.querySelectorAll('[data-duration]:not(audio):not(video):not([data-od-caption])'), (el) => Number(el.getAttribute('data-duration')) || 0)`)) as number[];
+    inventory = await playMotionInventory(page, viewport.height);
+  } finally {
+    await session.close();
+  }
+  const findings = options.motion === false || (options.referenceId && !hasMotionSource(html)) ? [] : motionFindings(inventory, { film });
+  let referenceSheet: Array<{ label: string; png: Buffer }> | undefined;
+  if (reference) {
+    // The design's beats: its data-duration frames, else where its animations start.
+    const starts: number[] = [];
+    if (frames.some((d) => d > 0)) {
+      let t = 0;
+      for (const d of frames.filter((x) => x > 0)) {
+        starts.push(Math.round(t) / 1000);
+        t += d;
+      }
+    } else for (const a of inventory.animations.filter((x) => !x.infinite)) starts.push(Math.round(a.startMs / 10) / 100);
+    const designBeats = [...new Set(starts)].sort((a, b) => a - b);
+    for (const d of timingDrift(designBeats, referenceBeats(reference))) {
+      findings.push({ check: 'reference-timing-drift', severity: 'warning', message: `Beat ${d.beat} starts at ${d.at.toFixed(2)}s; the nearest reference cut is at ${d.nearest.toFixed(2)}s (${d.diff > 0 ? '+' : ''}${d.diff.toFixed(2)}s). Build beat timing from the reference's measured cuts.` });
+    }
+    if (designBeats.length === 0) findings.push({ check: 'reference-timing-drift', severity: 'info', message: 'The design has no data-duration frames or timed animations, so its beats could not be compared with the reference cuts.' });
+    if (referenceImage) {
+      // One pair per shot: the reference's frame early in the shot beside the design at the same moment (6 pairs at most).
+      const shotStarts = referenceBeats(reference);
+      const picks = shotStarts
+        .map((start) => reference.frames.find((f) => f.at >= start - 0.01))
+        .filter((f): f is ReferenceFacts['frames'][number] => f !== undefined)
+        .filter((f, i, all) => all.findIndex((x) => x.path === f.path) === i)
+        .slice(0, 6);
+      const shots = await captureMoments(options, executablePath, viewport, picks.map((p) => p.at));
+      referenceSheet = [];
+      for (const [i, p] of picks.entries()) {
+        const ref = await fs.readFile(path.join(options.workspaceRoot, p.path)).catch(() => undefined);
+        if (!ref || !shots[i]) continue;
+        referenceSheet.push({ label: `reference t=${p.at}s`, png: ref }, { label: `design t=${p.at}s`, png: shots[i].png });
+      }
+    }
+  }
+  if (!filmstrip && !referenceSheet?.length) return { findings };
+  const shots = filmstrip ? await captureMoments(options, executablePath, viewport, filmstripBeats({ frameDurationsMs: frames, animations: inventory.animations })) : [];
+  const strip = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry, executablePath });
+  try {
+    const out: { findings: Finding[]; filmstrip?: CheckImage; reference?: CheckImage } = { findings };
+    if (filmstrip) out.filmstrip = await toCheckImage(strip.browser, `filmstrip: ${shots.map((s) => s.label.slice(2)).join(', ')}`, await composeReviewSheet(strip.browser, shots));
+    if (referenceSheet?.length) out.reference = await toCheckImage(strip.browser, `reference ${reference!.referenceId} vs design, at each shot`, await composeReviewSheet(strip.browser, referenceSheet));
+    return out;
+  } finally {
+    await strip.close();
+  }
+}
+
+/** Raw captures of the first viewport (or the card) at each time on the virtual clock, with page captions drawn. */
+async function captureMoments(options: CheckArtifactOptions, executablePath: string, viewport: CheckViewport, times: number[]): Promise<Array<{ label: string; png: Buffer }>> {
+  const relEntry = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath));
+  const session = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry, executablePath });
+  try {
+    const { page } = session;
+    await page.evaluateOnNewDocument(VIRTUAL_CLOCK_SCRIPT);
+    await page.setViewport({ width: viewport.width, height: viewport.height, deviceScaleFactor: 1 });
+    await loadPage(page, session.url, options.readyTimeoutMs ?? 15000, options.settleMs ?? 300, [], { still: false });
+    const card = await page.$(CARD_SELECTOR);
+    const box = card ? await card.boundingBox() : null;
+    const clip = box && box.width >= 1 && box.height >= 1 ? { x: box.x, y: box.y, width: box.width, height: box.height } : undefined;
+    const cues = cuesFromPage((await page.evaluate(COLLECT_CAPTIONS_SCRIPT)) as RawCaptionCue[]);
+    if (cues.length > 0) {
+      const region = clip ?? { x: 0, y: 0, width: viewport.width, height: viewport.height };
+      await page.evaluate(installCaptionOverlay, { cues, clip: region, safe: captionSafeArea(region.width, region.height), hideSource: true });
+    }
+    const out: Array<{ label: string; png: Buffer }> = [];
+    for (const t of [...times].sort((a, b) => a - b)) {
+      await page.evaluate(`window.__odClock.advanceTo(${t * 1000})`);
+      if (cues.length > 0) await page.evaluate(`window.__odCaptions.show(${t * 1000})`);
+      await page.evaluate('window.__odClock.painted()');
+      out.push({ label: `t=${t}s`, png: Buffer.from(await page.screenshot({ type: 'png', ...(clip ? { clip } : {}) })) });
+    }
+    return out;
+  } finally {
+    await session.close();
+  }
 }
 
 /** Captures the first viewport (or the card) at each time in `at` on the virtual clock, labelled t=<seconds>s. */
@@ -498,9 +882,16 @@ async function captureAtTimes(options: CheckArtifactOptions, executablePath: str
     const card = await page.$(CARD_SELECTOR);
     const box = card ? await card.boundingBox() : null;
     const clip = box && box.width >= 1 && box.height >= 1 ? { x: box.x, y: box.y, width: box.width, height: box.height } : undefined;
+    // Caption cues in the page are drawn as the export draws them, so the timed images show them.
+    const cues = cuesFromPage((await page.evaluate(COLLECT_CAPTIONS_SCRIPT)) as RawCaptionCue[]);
+    if (cues.length > 0) {
+      const region = clip ?? { x: 0, y: 0, width: viewport.width, height: viewport.height };
+      await page.evaluate(installCaptionOverlay, { cues, clip: region, safe: captionSafeArea(region.width, region.height), hideSource: true });
+    }
     const images: CheckImage[] = [];
     for (const t of [...options.at!].sort((a, b) => a - b)) {
       await page.evaluate(`window.__odClock.advanceTo(${t * 1000})`);
+      if (cues.length > 0) await page.evaluate(`window.__odCaptions.show(${t * 1000})`);
       await page.evaluate('window.__odClock.painted()');
       const png = Buffer.from(await page.screenshot({ type: 'png', ...(clip ? { clip } : {}) }));
       images.push(await toCheckImage(browser, `t=${t}s`, png));
@@ -682,7 +1073,11 @@ async function reducedMotionPass(browser: Browser, page: Page, viewport: CheckVi
     await reduced.setViewport({ width: viewport.width, height: viewport.height, deviceScaleFactor: 1 });
     await reduced.goto(states.url, { waitUntil: 'load', timeout: states.readyTimeoutMs }).catch(() => undefined);
     await new Promise((r) => setTimeout(r, REDUCED_MOTION_WAIT_MS));
-    return ((await reduced.evaluate(collectRunningMotion, REDUCED_MOTION_MIN_MS)) as Finding[]).map((f) => ({ ...f, viewport: viewport.name }));
+    // Entrance and looping motion (animations, script loops) still running is an error, motion-no-reduced-path
+    // (openspec add-motion-checks-and-steering); a transition still running stays a reduced-motion warning.
+    return ((await reduced.evaluate(collectRunningMotion, REDUCED_MOTION_MIN_MS)) as Finding[]).map((f) =>
+      / keeps its transition of /.test(f.message) ? { ...f, viewport: viewport.name } : { ...f, check: 'motion-no-reduced-path', severity: 'error' as const, viewport: viewport.name },
+    );
   } finally {
     await reduced.close();
   }
@@ -835,6 +1230,7 @@ export function formatCheckResult(result: CheckArtifactResult): string {
         ? 'the design at its card size'
         : `the page at ${(result.viewports ?? []).map((v) => `${v.name} ${v.width}×${v.height}`).join(' and ')}`;
   const lines = [`Checked ${what}.${result.savedRun ? '' : ' No files were written.'}`];
+  if (result.editSummary) lines.push(result.editSummary);
   lines.push(...formatPreflight(result.findings, 're-check'));
   if (result.images.length > 0) {
     lines.push(`Screenshots (${result.images.length}, attached in this order): ${result.images.map((i) => `${i.label} ${i.width}×${i.height}`).join('; ')}.`);
@@ -859,6 +1255,23 @@ function promisedTexts(manifest: JsonRecord): string[] {
   if (Array.isArray(plan?.screens)) {
     const screen = (plan.screens as JsonRecord[]).find((x) => x && x.id === flow?.screenId);
     if (typeof screen?.role === 'string') out.push(screen.role);
+  }
+  return out;
+}
+
+/** The design's recorded exports, when its format is a share format, checked against the platform limits. */
+async function recordedExportLimitFindings(workspaceRoot: string, metadata: unknown): Promise<Finding[]> {
+  const m = metadata && typeof metadata === 'object' ? (metadata as Record<string, unknown>) : undefined;
+  const format = typeof m?.format === 'string' ? getFormat(m.format) : undefined;
+  if (!format?.platform || !Array.isArray(m?.exports)) return [];
+  const out: Finding[] = [];
+  for (const r of m.exports as Array<Record<string, unknown>>) {
+    if (typeof r?.path !== 'string') continue;
+    const stat = await fs.stat(path.join(workspaceRoot, r.path)).catch(() => undefined);
+    if (!stat?.isFile()) continue;
+    const ext = path.extname(r.path).slice(1).toLowerCase();
+    const kind = ext === 'pdf' ? 'document' : ext === 'mp4' || ext === 'webm' || ext === 'mov' ? 'video' : 'image';
+    out.push(...platformLimitFindings(format.id, { path: r.path, kind, bytes: stat.size, width: typeof r.width === 'number' ? r.width : undefined }));
   }
   return out;
 }

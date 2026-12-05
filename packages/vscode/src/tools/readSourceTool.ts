@@ -6,7 +6,7 @@ interface ReadSourceInput {
   path: string;
 }
 
-// Thin adapter over core's read_open_design_source (openspec add-deck-from-source).
+// Thin adapter over core's read_feima_design_source (openspec add-deck-from-source).
 export class ReadSourceTool implements vscode.LanguageModelTool<ReadSourceInput> {
   async prepareInvocation(options: vscode.LanguageModelToolInvocationPrepareOptions<ReadSourceInput>): Promise<vscode.PreparedToolInvocation> {
     return { invocationMessage: `Reading ${options.input.path} as source material` };

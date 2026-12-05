@@ -20,7 +20,7 @@ const assetsRoot = path.join(repoRoot, 'assets', 'open-design');
 const featuredPromptsDir = path.join(repoRoot, 'prompts', 'featured');
 const GENERATED_PREFIX = './prompts/featured/';
 // Hand-written, host-agnostic prompts from packages/content/local/prompts/
-// (e.g. open-design-social-post), rendered as VS Code prompt files.
+// (e.g. feima-design-social-post), rendered as VS Code prompt files.
 const localPromptsDir = path.join(repoRoot, 'prompts', 'local');
 const LOCAL_PREFIX = './prompts/local/';
 
@@ -47,15 +47,15 @@ function promptFileContent(entry) {
   const invocationName = entry.publicId.replace(/:/g, '-');
   return `---
 name: "${invocationName}"
-description: ${entry.displayName} (Open Design)
+description: ${entry.displayName} (Feima Design)
 mode: agent
 ---
 
-Use the Open Design skill \`${entry.publicId}\` (${entry.displayName}).
+Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Brief: \${input:brief:${placeholder}}
 
-Call \`prepare_open_design_brief\` with skillId "${entry.publicId}" and this brief (call \`list_open_design_design_systems\` first only if the user names a brand or visual direction). Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_open_design_artifact\`.
+Call \`prepare_feima_design_brief\` with skillId "${entry.publicId}" and this brief (call \`list_feima_design_design_systems\` first only if the user names a brand or visual direction). Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_feima_design_artifact\`.
 `;
 }
 

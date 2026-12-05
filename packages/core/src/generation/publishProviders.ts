@@ -149,7 +149,7 @@ export const PUBLISH_RECIPES: Readonly<Record<HostingProvider, ProviderRecipe>> 
       const sub = folder ?? ctx.slug;
       return [
         `Publish into the subfolder \`${sub}/\` of the repository \`${repo}\`, one folder per shared design:`,
-        `1. \`gh repo view ${repo}\`. If it doesn't exist, create it: \`gh repo create od-shares --public --description "Designs shared from Open Design"\` (GitHub Pages on a free plan needs a public repository).`,
+        `1. \`gh repo view ${repo}\`. If it doesn't exist, create it: \`gh repo create od-shares --public --description "Designs shared from Feima Design"\` (GitHub Pages on a free plan needs a public repository).`,
         `2. Clone it into a new temporary directory **outside this workspace**: \`gh repo clone ${repo} <tmp>\`.`,
         `3. Replace \`<tmp>/${sub}/\` with the contents of ${shellQuote(ctx.bundleDir)}, and make sure \`<tmp>/.nojekyll\` exists (so folders starting with "_" or "." are served).`,
         `4. Commit ("Publish ${sub}") and push to the default branch.`,

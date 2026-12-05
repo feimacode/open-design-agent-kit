@@ -242,11 +242,49 @@ The system uses no drop shadows and no layered chrome. Depth comes entirely from
 - The configurator surface (vehicle build pages with color / wheel / interior pickers) was not in the analyzed URL set; its swatch grid, comparison panels, and price-summary card are not documented here.
 - The cookie consent overlay obscured part of the homepage hero in the captured screenshot; secondary hero treatments (different car models cycling through the hero band) may carry variations not captured.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `130ms` |
+| `--motion-base` | `220ms` |
+| `--ease-standard` | `cubic-bezier(0.16, 1, 0.3, 1)` |
+| `--motion-instant` | `70ms` |
+| `--motion-slow` | `440ms` |
+| `--motion-scene` | `880ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `70ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#0066b1` |
+| `--chart-2` | `#a44017` |
+| `--chart-3` | `#7d48a0` |
+| `--chart-4` | `#786300` |
+| `--chart-5` | `#007b76` |
+| `--chart-6` | `#9f3a68` |
+| `--chart-seq-1` | `#cadbed` |
+| `--chart-seq-2` | `#9ebedf` |
+| `--chart-seq-3` | `#73a1d0` |
+| `--chart-seq-4` | `#4583c1` |
+| `--chart-seq-5` | `#0066b1` |
+| `--chart-pos` | `#16a34a` |
+| `--chart-neg` | `#e4002b` |
+| `--chart-grid` | `#edf1f6` |
+| `--chart-axis` | `#5e6e85` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

@@ -1,12 +1,12 @@
 ---
-name: open-design-explore
+name: feima-design-explore
 description: Explore 2–4 deliberately different design directions for one brief, compare them side by side, then build out the one you pick
 argument_hint: what to design, and optionally how many directions or what should vary (e.g. "pricing page, 3 directions")
 placeholder: What should we explore directions for?
-model_trigger: use whenever the user explicitly asks for several options, directions, alternatives or versions of a design to compare ("show me three directions for…", "a few different takes on…"), even if they don't mention Open Design; not for a single, ordinary design request
+model_trigger: use whenever the user explicitly asks for several options, directions, alternatives or versions of a design to compare ("show me three directions for…", "a few different takes on…"), even if they don't mention Feima Design; not for a single, ordinary design request
 ---
 
-Explore several deliberately different design directions with Open Design, compare them side by side, and take the chosen one forward.
+Explore several deliberately different design directions with Feima Design, compare them side by side, and take the chosen one forward.
 
 Brief: {{brief}}
 
@@ -16,7 +16,7 @@ Brief: {{brief}}
 
 If the brief is empty, ask the user what to design before doing anything else.
 
-Call `list_open_design_skills` to find the skill that fits what's being designed (a landing page, a deck, a dashboard…). Then call `prepare_open_design_exploration` with that `skillId` and the brief:
+Call `list_feima_design_skills` to find the skill that fits what's being designed (a landing page, a deck, a dashboard…). Then call `prepare_feima_design_exploration` with that `skillId` and the brief:
 
 - `count`: the number of directions the user asked for (2–4). Default 3.
 - If the user named what should vary ("three hero concepts", "different pricing layouts"), pass `axis: "custom"` and `customDirections`, one `{ label, brief }` per direction.
@@ -27,13 +27,13 @@ If the result says the active design system was set aside, tell the user.
 
 ## 2. Generate each direction
 
-For each direction in the result, follow `sharedInstructions` followed by that direction's own `instructions`. Write its file at exactly its `suggestedEntryPath`, then call `register_open_design_artifact` with the `explorationId`, the direction's `directionId`, kind, title and `sourceSkillId`.
+For each direction in the result, follow `sharedInstructions` followed by that direction's own `instructions`. Write its file at exactly its `suggestedEntryPath`, then call `register_feima_design_artifact` with the `explorationId`, the direction's `directionId`, kind, title and `sourceSkillId`.
 
 These are **sketches**: one screen, or a cover plus two slides for a deck. Divergence matters more than polish. If you can delegate to sub-agents, generate the directions in parallel and give each one `sharedInstructions` plus its own `instructions`.
 
 ## 3. Compare
 
-Call `compare_open_design_exploration` with `contactSheet: true`. If you can view images, open the contact sheet and check that the directions look clearly different (layout and hero pattern, not just colour). Regenerate any direction that resembles another, then compare again.
+Call `compare_feima_design_exploration` with `contactSheet: true`. If you can view images, open the contact sheet and check that the directions look clearly different (layout and hero pattern, not just colour). Regenerate any direction that resembles another, then compare again.
 
 ## 4. Present
 
@@ -44,13 +44,13 @@ Give the user the comparison page path (it opens in any browser straight from th
 - **save it as a design system** for later work.
 
 <!-- claude-only -->
-**In Claude Desktop Chat**, call `show_open_design_artifact` with the `explorationId` to show the directions side by side, and where `show_open_design_questions` is in your tool list, ask the choice through it instead of a chat message: a `direction` question with one option per direction (`imageRef: "artifact:<its entryPath>"`), a `next` question (Build it out, Merge in parts of another, Save as a design system) and a short `text` question for anything to change or take from another direction. Read the `<!-- od-answers {...} -->` line of the reply (`you-pick` means choose for them), then go on to step 5. If the user types their answer or taps "Take this one" instead, use that.
+**In Claude Desktop Chat**, call `show_feima_design_artifact` with the `explorationId` to show the directions side by side, and where `show_feima_design_questions` is in your tool list, ask the choice through it instead of a chat message: a `direction` question with one option per direction (`imageRef: "artifact:<its entryPath>"`), a `next` question (Build it out, Merge in parts of another, Save as a design system) and a short `text` question for anything to change or take from another direction. Read the `<!-- od-answers {...} -->` line of the reply (`you-pick` means choose for them), then go on to step 5. If the user types their answer or taps "Take this one" instead, use that.
 <!-- /claude-only -->
 
 ## 5. Take the choice forward
 
-Call `choose_open_design_direction` with the `explorationId`, the chosen `directionId`, `next` (`build-out`, `merge` with `mergeFrom`, or `save-design-system`) and the user's own adjustments as `notes`. Follow the returned `instructions` and register the result as they say.
+Call `choose_feima_design_direction` with the `explorationId`, the chosen `directionId`, `next` (`build-out`, `merge` with `mergeFrom`, or `save-design-system`) and the user's own adjustments as `notes`. Follow the returned `instructions` and register the result as they say.
 
 <!-- claude-only -->
-**Artifact preview.** If you have an Artifact tool, publish the result as its private artifact preview (the built-out design, not the sketches) once it's registered: call `publish_open_design_artifact` with `provider: "claude-artifact"` and follow what it returns. Publish again after each round of feedback you apply; it goes to the same artifact. Give the link once, then just say the preview was updated.
+**Claude artifact.** If you have an Artifact tool and this design has no Claude artifact yet, offer once, as one of the next steps when the built-out design (not the sketches) is ready, to put it on claude.ai as a private artifact the user can open from any device and share later. Only on yes: call `publish_feima_design_artifact` with `provider: "claude-artifact"`, follow what it returns and give the link. After that, publish again after each round of feedback you apply, without asking; it goes to the same artifact, so just say it was updated.
 <!-- /claude-only -->

@@ -17,7 +17,7 @@ function resolveSkillId(arg: unknown): string | undefined {
  * — nothing is generated or written until the user actually sends it. This
  * is the VS Code chat equivalent: a prefilled, still-editable message via
  * `workbench.action.chat.open`, naming the skillId so the model can call
- * remix_open_design_example/prepare_open_design_brief directly rather than
+ * remix_feima_design_example/prepare_feima_design_brief directly rather than
  * having to search for it. Writes nothing itself, same non-destructive
  * "just browsing" guarantee as the read-only preview panel.
  */
@@ -29,7 +29,7 @@ export async function chatWithExample(contentIndex: ContentIndex, skillId: strin
   }
 
   const brief = skill.examplePrompt ? ` ${skill.examplePrompt}` : '';
-  const query = `Use the Open Design skill "${skillId}" (${skill.name}).${brief}`;
+  const query = `Use the Feima Design skill "${skillId}" (${skill.name}).${brief}`;
 
   log.info(`chatWithExample: prefilling chat for ${skillId}`);
   await vscode.commands.executeCommand('workbench.action.chat.open', { query, isPartialQuery: true });

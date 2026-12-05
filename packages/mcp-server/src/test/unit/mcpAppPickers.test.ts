@@ -107,7 +107,7 @@ describe('preview MCP App pickers over MCP', function () {
       const { resources } = await client.listResources();
       assert.deepStrictEqual(resources.filter((r) => r.uri.startsWith('ui://')).map((r) => r.uri), [PREVIEW_APP_URI]);
       const byName = new Map((await client.listTools()).tools.map((t) => [t.name, t]));
-      for (const name of ['show_open_design_examples', 'show_open_design_design_systems']) {
+      for (const name of ['show_feima_design_examples', 'show_feima_design_design_systems']) {
         const ui = (byName.get(name)?._meta as { ui?: { resourceUri?: string; visibility?: string[] } })?.ui;
         assert.strictEqual(ui?.resourceUri, PREVIEW_APP_URI, name);
         assert.strictEqual(ui?.visibility, undefined, `${name} is model-visible`);
@@ -115,10 +115,10 @@ describe('preview MCP App pickers over MCP', function () {
     });
 
     it('returns only the view, filters and title; the page reads the pages through the app-only tool', async () => {
-      const shown = await client.callTool({ name: 'show_open_design_examples', arguments: { surface: 'slides' } });
+      const shown = await client.callTool({ name: 'show_feima_design_examples', arguments: { surface: 'slides' } });
       assert.deepStrictEqual(shown.structuredContent, { view: 'examples', title: 'Examples: slides', surface: 'slides' });
 
-      const page = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { view: 'examples' } })).structuredContent as {
+      const page = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'examples' } })).structuredContent as {
         examples: Array<{ id: string; mode: string }>;
         total: number;
         nextCursor?: string;
@@ -126,45 +126,45 @@ describe('preview MCP App pickers over MCP', function () {
       assert.ok(page.examples.length > 0 && page.examples.length <= 24);
       if (page.total > 24) {
         assert.strictEqual(page.nextCursor, '24');
-        const next = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { view: 'examples', cursor: page.nextCursor } })).structuredContent as { examples: Array<{ id: string }> };
+        const next = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'examples', cursor: page.nextCursor } })).structuredContent as { examples: Array<{ id: string }> };
         assert.notStrictEqual(next.examples[0].id, page.examples[0].id);
       }
-      const preview = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { exampleId: page.examples[0].id } })).structuredContent as { html?: string; fallback?: string };
+      const preview = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { exampleId: page.examples[0].id } })).structuredContent as { html?: string; fallback?: string };
       assert.ok(preview.html || preview.fallback);
 
-      const slides = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { view: 'examples', surface: 'slides' } })).structuredContent as { examples: unknown[] };
+      const slides = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'examples', surface: 'slides' } })).structuredContent as { examples: unknown[] };
       assert.ok(slides.examples.length > 0, 'the slides surface has remixable examples');
     });
 
     it('shows a shortlist of design systems in order, and their Visualize page', async () => {
-      const all = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { view: 'design-systems' } })).structuredContent as { systems: Array<{ id: string; swatches: string[] }> };
+      const all = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'design-systems' } })).structuredContent as { systems: Array<{ id: string; swatches: string[] }> };
       const ids = all.systems.slice(0, 3).map((s) => s.id).reverse();
-      const shown = await client.callTool({ name: 'show_open_design_design_systems', arguments: { ids } });
+      const shown = await client.callTool({ name: 'show_feima_design_design_systems', arguments: { ids } });
       assert.deepStrictEqual(shown.structuredContent, { view: 'design-systems', title: 'Shortlisted design systems', ids });
-      const state = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { view: 'design-systems', ids } })).structuredContent as { systems: Array<{ id: string; swatches: string[] }> };
+      const state = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'design-systems', ids } })).structuredContent as { systems: Array<{ id: string; swatches: string[] }> };
       assert.deepStrictEqual(state.systems.map((s) => s.id), ids);
       assert.ok(state.systems.every((s) => s.swatches.length > 0));
-      const detail = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { designSystemId: ids[0] } })).structuredContent as { html: string };
+      const detail = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { designSystemId: ids[0] } })).structuredContent as { html: string };
       assert.match(detail.html, /<html/i);
       assert.doesNotMatch(detail.html, /<script/i);
     });
 
     it('shows a campaign sheet from its sidecar, in text too', async () => {
-      const shown = await client.callTool({ name: 'show_open_design_artifact', arguments: { entryPath: MASTER, campaign: true } });
+      const shown = await client.callTool({ name: 'show_feima_design_artifact', arguments: { entryPath: MASTER, campaign: true } });
       assert.deepStrictEqual(shown.structuredContent, { view: 'campaign', entryPath: MASTER, title: 'Launch' });
       assert.match(text(shown), /Mobile banner \(shape banner-mobile\): overflow/);
-      const state = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { view: 'campaign', entryPath: MASTER } })).structuredContent as {
+      const state = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'campaign', entryPath: MASTER } })).structuredContent as {
         tiles: Array<{ label: string; image?: string; errors: unknown[] }>;
       };
       assert.deepStrictEqual(state.tiles.map((t) => t.label), ['Instagram post', 'Mobile banner', 'Landing page']);
       assert.ok(state.tiles.every((t) => t.image?.startsWith('data:image/png;base64,')));
-      const none = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { view: 'campaign', entryPath: LANDING } })).structuredContent as { tiles: unknown[]; message: string };
+      const none = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'campaign', entryPath: LANDING } })).structuredContent as { tiles: unknown[]; message: string };
       assert.strictEqual(none.tiles.length, 0);
       assert.match(none.message, /campaignSheet: true/);
     });
   });
 
-  describe('show_open_design_questions in a host with MCP Apps', () => {
+  describe('show_feima_design_questions in a host with MCP Apps', () => {
     let client: Client;
     before(async () => {
       client = await connect(root, true);
@@ -172,9 +172,9 @@ describe('preview MCP App pickers over MCP', function () {
     after(() => client?.close());
 
     it('is model-visible against the preview resource and returns the checked questions as the ask target', async () => {
-      const tool = (await client.listTools()).tools.find((t) => t.name === 'show_open_design_questions');
+      const tool = (await client.listTools()).tools.find((t) => t.name === 'show_feima_design_questions');
       assert.strictEqual((tool?._meta as { ui?: { resourceUri?: string } })?.ui?.resourceUri, PREVIEW_APP_URI);
-      const shown = await client.callTool({ name: 'show_open_design_questions', arguments: { questions: QUESTIONS } });
+      const shown = await client.callTool({ name: 'show_feima_design_questions', arguments: { questions: QUESTIONS } });
       const target = shown.structuredContent as { view: string; title: string; questions: Array<{ kind: string }> };
       assert.strictEqual(target.view, 'ask');
       assert.strictEqual(target.title, 'A few quick questions');
@@ -183,16 +183,16 @@ describe('preview MCP App pickers over MCP', function () {
     });
 
     it('refuses a raw image URL, naming the allowed references', async () => {
-      const refused = await client.callTool({ name: 'show_open_design_questions', arguments: { questions: [{ id: 'look', text: 'Which?', options: [{ id: 'a', label: 'A', imageRef: 'https://example.com/a.png' }] }] } });
+      const refused = await client.callTool({ name: 'show_feima_design_questions', arguments: { questions: [{ id: 'look', text: 'Which?', options: [{ id: 'a', label: 'A', imageRef: 'https://example.com/a.png' }] }] } });
       assert.strictEqual(refused.isError, true);
       assert.match(text(refused), /designSystem:<id>/);
     });
 
     it('serves an option picture by imageRef through the app-only tool', async () => {
-      const all = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { view: 'design-systems' } })).structuredContent as { systems: Array<{ id: string }> };
-      const picture = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { imageRef: `designSystem:${all.systems[0].id}` } })).structuredContent as { swatches?: string[] };
+      const all = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'design-systems' } })).structuredContent as { systems: Array<{ id: string }> };
+      const picture = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { imageRef: `designSystem:${all.systems[0].id}` } })).structuredContent as { swatches?: string[] };
       assert.ok(picture.swatches && picture.swatches.length > 0);
-      const shot = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { imageRef: `artifact:${LANDING}` } })).structuredContent as { html?: string };
+      const shot = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { imageRef: `artifact:${LANDING}` } })).structuredContent as { html?: string };
       assert.match(shot.html ?? '', /Landing/);
     });
   });
@@ -204,27 +204,27 @@ describe('preview MCP App pickers over MCP', function () {
     });
     after(() => client?.close());
 
-    it('lists neither picker tool but keeps show_open_design_artifact', async () => {
+    it('lists neither picker tool but keeps show_feima_design_artifact', async () => {
       const names = (await client.listTools()).tools.map((t) => t.name);
-      assert.ok(names.includes('show_open_design_artifact'));
-      assert.ok(!names.includes('show_open_design_examples'));
-      assert.ok(!names.includes('show_open_design_design_systems'));
-      assert.ok(!names.includes('show_open_design_questions'));
+      assert.ok(names.includes('show_feima_design_artifact'));
+      assert.ok(!names.includes('show_feima_design_examples'));
+      assert.ok(!names.includes('show_feima_design_design_systems'));
+      assert.ok(!names.includes('show_feima_design_questions'));
     });
 
     it('answers a questions call anyway with one numbered message to ask', async () => {
-      const asked = await client.callTool({ name: 'show_open_design_questions', arguments: { questions: QUESTIONS } });
+      const asked = await client.callTool({ name: 'show_feima_design_questions', arguments: { questions: QUESTIONS } });
       assert.strictEqual(asked.structuredContent, undefined);
       assert.match(text(asked), /Ask the user these in one message:\n1\. Where will it be used\?: Printed \/ On screen \/ You pick\n2\. Which moods\? \(pick any\)/);
     });
 
     it('answers a picker call anyway with a short text list naming the list tool', async () => {
-      const examples = await client.callTool({ name: 'show_open_design_examples', arguments: { mode: 'deck' } });
+      const examples = await client.callTool({ name: 'show_feima_design_examples', arguments: { mode: 'deck' } });
       assert.strictEqual(examples.structuredContent, undefined);
-      assert.match(text(examples), /list_open_design_skills/);
+      assert.match(text(examples), /list_feima_design_skills/);
       assert.match(text(examples), /- od:deck:/);
-      const systems = await client.callTool({ name: 'show_open_design_design_systems', arguments: {} });
-      assert.match(text(systems), /list_open_design_design_systems/);
+      const systems = await client.callTool({ name: 'show_feima_design_design_systems', arguments: {} });
+      assert.match(text(systems), /list_feima_design_design_systems/);
     });
   });
 
@@ -316,14 +316,14 @@ describe('preview MCP App pickers over MCP', function () {
     }
 
     it('gallery: lazy previews, a mode chip, and "Remix this" posts the skill id without copying files', async () => {
-      await show('show_open_design_examples', {}, '[data-remix]');
+      await show('show_feima_design_examples', {}, '[data-remix]');
       const app = appFrame();
       await until(async () => !!(await app.$('.od-card-frame iframe, .od-card-frame .od-message:not(:empty)')), 'a card preview');
       await until(async () => (await app.$$('.od-card-frame iframe')).length > 0, 'a loaded preview frame');
       const id = await app.$eval('[data-remix]', (el) => (el as HTMLElement).dataset.remix!);
       const filesBefore = await fs.readdir(path.join(root, '.open-design'));
       const message = await clickAndWaitForMessage('[data-remix]');
-      assert.ok(message.includes(`"${id}"`) && message.includes('remix_open_design_example'), message);
+      assert.ok(message.includes(`"${id}"`) && message.includes('remix_feima_design_example'), message);
       assert.deepStrictEqual(await fs.readdir(path.join(root, '.open-design')), filesBefore, 'the page copied nothing');
 
       const chip = await app.$$eval('[data-mode-filter]', (els) => (els as HTMLElement[]).map((e) => e.dataset.modeFilter!).find((m) => m));
@@ -336,15 +336,15 @@ describe('preview MCP App pickers over MCP', function () {
     });
 
     it('gallery link: absent while the gallery is not live, opens through the host when it is, hidden without link support', async () => {
-      await show('show_open_design_examples', {}, '[data-remix]');
+      await show('show_feima_design_examples', {}, '[data-remix]');
       assert.strictEqual(await appFrame().$('#od-gallery'), null);
       fakeGalleryUrl = 'https://gallery.example/kit/examples/';
       try {
-        await show('show_open_design_examples', {}, '#od-gallery');
+        await show('show_feima_design_examples', {}, '#od-gallery');
         await appFrame().click('#od-gallery');
         await until(() => openedLinks.includes(fakeGalleryUrl!), 'the host to open the gallery link');
-        await show('show_open_design_design_systems', {}, '#od-gallery');
-        await show('show_open_design_design_systems', {}, '[data-ds]', { noLinks: true });
+        await show('show_feima_design_design_systems', {}, '#od-gallery');
+        await show('show_feima_design_design_systems', {}, '[data-ds]', { noLinks: true });
         assert.strictEqual(await appFrame().$('#od-gallery'), null);
       } finally {
         fakeGalleryUrl = undefined;
@@ -352,7 +352,7 @@ describe('preview MCP App pickers over MCP', function () {
     });
 
     it('design systems: opening a tile shows its Visualize page; "Use this design system" names the id', async () => {
-      await show('show_open_design_design_systems', {}, '[data-ds]');
+      await show('show_feima_design_design_systems', {}, '[data-ds]');
       const app = appFrame();
       const id = await app.$eval('.od-ds-tile:not(.active)', (el) => (el as HTMLElement).dataset.ds!);
       await app.click(`[data-ds="${id}"]`);
@@ -363,14 +363,14 @@ describe('preview MCP App pickers over MCP', function () {
     });
 
     it('style tiles: "Use as design system" asks for next: "save-design-system"', async () => {
-      await show('show_open_design_artifact', { explorationId: 'tiles-1' }, '[data-save-tile]');
+      await show('show_feima_design_artifact', { explorationId: 'tiles-1' }, '[data-save-tile]');
       const message = await clickAndWaitForMessage('[data-save-tile="b"]');
       assert.match(message, /"Cool" \(b\)/);
       assert.match(message, /next: "save-design-system"/);
     });
 
     it('questions: taps become one answers message, and nothing else is called', async () => {
-      await show('show_open_design_questions', { questions: QUESTIONS }, '#od-ask-send');
+      await show('show_feima_design_questions', { questions: QUESTIONS }, '#od-ask-send');
       const app = appFrame();
       calledTools.length = 0;
       assert.strictEqual(await app.$eval('#od-ask-send', (el) => (el as HTMLButtonElement).disabled), true, 'Send waits for an answer');
@@ -386,7 +386,7 @@ describe('preview MCP App pickers over MCP', function () {
     });
 
     it('artifact: follows an edit in place, without a new tool result, and holds it while commenting', async () => {
-      await show('show_open_design_artifact', { entryPath: LANDING }, '#od-preview');
+      await show('show_feima_design_artifact', { entryPath: LANDING }, '#od-preview');
       const app = appFrame();
       const toastText = () => app.$eval('.od-toast', (el) => ((el as HTMLElement).hidden ? '' : el.textContent ?? '')).catch(() => '');
       const file = path.join(root, LANDING);
@@ -402,7 +402,7 @@ describe('preview MCP App pickers over MCP', function () {
     });
 
     it('revisionOnly: changes after an edit and a saved comment, and refuses a path outside the workspace', async () => {
-      const rev = async () => ((await client.callTool({ name: 'get_open_design_preview_state', arguments: { entryPath: MASTER, revisionOnly: true } })) as CallToolResult).structuredContent?.revision as string;
+      const rev = async () => ((await client.callTool({ name: 'get_feima_design_preview_state', arguments: { entryPath: MASTER, revisionOnly: true } })) as CallToolResult).structuredContent?.revision as string;
       const first = await rev();
       assert.match(first, /^[0-9a-f]{16}$/);
       assert.strictEqual(await rev(), first);
@@ -411,22 +411,22 @@ describe('preview MCP App pickers over MCP', function () {
       assert.notStrictEqual(second, first);
       const now = new Date().toISOString();
       const comment = { id: 'rev-1', selector: 'h1', note: 'Bigger', status: 'open', createdAt: now, updatedAt: now };
-      await client.callTool({ name: 'save_open_design_comment', arguments: { entryPath: MASTER, comment } });
+      await client.callTool({ name: 'save_feima_design_comment', arguments: { entryPath: MASTER, comment } });
       const third = await rev();
       assert.notStrictEqual(third, second);
-      await client.callTool({ name: 'save_open_design_comment', arguments: { entryPath: MASTER, deleteId: 'rev-1' } });
-      const outside = (await client.callTool({ name: 'get_open_design_preview_state', arguments: { entryPath: '../x.html', revisionOnly: true } })) as CallToolResult;
+      await client.callTool({ name: 'save_feima_design_comment', arguments: { entryPath: MASTER, deleteId: 'rev-1' } });
+      const outside = (await client.callTool({ name: 'get_feima_design_preview_state', arguments: { entryPath: '../x.html', revisionOnly: true } })) as CallToolResult;
       assert.ok(outside.isError);
     });
 
     it('artifact: feedback chips post a quick reply', async () => {
-      await show('show_open_design_artifact', { entryPath: LANDING }, '[data-feedback]');
+      await show('show_feima_design_artifact', { entryPath: LANDING }, '[data-feedback]');
       const message = await clickAndWaitForMessage('[data-feedback="change"]');
-      assert.match(message, /change something in the Open Design artifact "\.open-design\/launch-landing\/index\.html"/);
+      assert.match(message, /change something in the Feima Design artifact "\.open-design\/launch-landing\/index\.html"/);
     });
 
     it('campaign: error dot and "Fix this piece", and a page-type tile opens the artifact view', async () => {
-      await show('show_open_design_artifact', { entryPath: MASTER, campaign: true }, '[data-fix]');
+      await show('show_feima_design_artifact', { entryPath: MASTER, campaign: true }, '[data-fix]');
       const app = appFrame();
       assert.strictEqual(await app.$$eval('.od-dot.bad', (els) => els.length), 1);
       assert.match(await app.$eval('.od-campaign-tile.bad', (el) => el.textContent ?? ''), /overflow/);

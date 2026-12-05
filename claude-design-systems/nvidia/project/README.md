@@ -292,10 +292,48 @@ What distinguishes NVIDIA's design from other dark-background tech sites is the 
 7. Line-height 1.25 for headings, 1.50-1.67 for body text -- maintain this contrast for visual hierarchy
 8. Navigation uses uppercase 14px bold -- this hardware-label typography is part of the brand voice
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `150ms` |
+| `--motion-base` | `200ms` |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#76b900` |
+| `--chart-2` | `#908eff` |
+| `--chart-3` | `#00c6bf` |
+| `--chart-4` | `#ef69c6` |
+| `--chart-5` | `#ec8700` |
+| `--chart-6` | `#00b0ff` |
+| `--chart-seq-1` | `#050d00` |
+| `--chart-seq-2` | `#1c3100` |
+| `--chart-seq-3` | `#385b00` |
+| `--chart-seq-4` | `#568900` |
+| `--chart-seq-5` | `#76b900` |
+| `--chart-pos` | `#3f8500` |
+| `--chart-neg` | `#e52020` |
+| `--chart-grid` | `#2a2a2a` |
+| `--chart-axis` | `#757575` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

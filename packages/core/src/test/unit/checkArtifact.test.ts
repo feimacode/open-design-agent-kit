@@ -123,7 +123,7 @@ describe('visual check (real browser; skipped when none is installed)', function
   it('does not flag a scrolling code block inside a rounded overflow: hidden box, a © sign, or contrast just under 4.5 as 4.5', async () => {
     const code = '<div class="code-box" style="overflow:hidden;border-radius:8px;width:300px"><pre style="overflow-x:auto;margin:0"><span>// project root — commit it so your team gets the same server config</span></pre></div>';
     // #777 on white is 4.48:1.
-    const root = await workspace(page(`${code}<p>© 2026 Open Design contributors</p><p>Party 🎉</p><span style="color:#777">2 viewports</span>`));
+    const root = await workspace(page(`${code}<p>© 2026 Feima Design contributors</p><p>Party 🎉</p><span style="color:#777">2 viewports</span>`));
     const result = ok(await check(root, { maxImages: 0 }));
     assert.deepStrictEqual(result.findings.filter((f) => f.check === 'overflow'), []);
     const emoji = result.findings.filter((f) => f.check === 'emoji');
@@ -246,7 +246,7 @@ describe('state accessibility checks (real browser; skipped when none is install
   });
   const findings = async (html: string, extra: Partial<Parameters<typeof checkArtifact>[0]> = {}, manifest: Record<string, unknown> = {}) =>
     ok(await checkArtifact({ workspaceRoot: await workspace(html, manifest), entryPath: ENTRY, browserPath, settleMs: 0, maxImages: 0, ...extra })).findings;
-  const STATE = ['state-contrast', 'focus-visible', 'tap-target', 'reflow', 'reduced-motion'];
+  const STATE = ['state-contrast', 'focus-visible', 'tap-target', 'reflow', 'reduced-motion', 'motion-no-reduced-path'];
   const stateCodes = (list: Awaited<ReturnType<typeof findings>>) => list.filter((f) => STATE.includes(f.check) && f.severity !== 'info');
 
   it('reports a hover colour that drops below 4.5:1, naming the button and the state', async () => {
@@ -292,11 +292,12 @@ describe('state accessibility checks (real browser; skipped when none is install
   it('reports an endless marquee that ignores reduced motion, and not one that honours it', async () => {
     const marquee = '<div class="m">Now booking</div>';
     const css = '@keyframes slide{from{transform:translateX(0)}to{transform:translateX(-100px)}} .m{animation:slide 4s linear infinite}';
-    const hits = (await findings(page(marquee, css))).filter((f) => f.check === 'reduced-motion');
+    const hits = (await findings(page(marquee, css))).filter((f) => f.check === 'motion-no-reduced-path');
     assert.strictEqual(hits.length, 1);
+    assert.strictEqual(hits[0].severity, 'error');
     assert.match(hits[0].message, /div\.m "Now booking" keeps its animation "slide" \(looping\)/);
     const honoured = await findings(page(marquee, `${css} @media (prefers-reduced-motion: reduce){.m{animation:none}}`));
-    assert.deepStrictEqual(honoured.filter((f) => f.check === 'reduced-motion'), []);
+    assert.deepStrictEqual(honoured.filter((f) => f.check === 'motion-no-reduced-path' || f.check === 'reduced-motion'), []);
   });
 
   it('runs none of the state checks with states: false, or on a fixed-format poster', async () => {

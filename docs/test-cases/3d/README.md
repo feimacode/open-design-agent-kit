@@ -44,7 +44,7 @@ The check returns all four as one review sheet when the scene exposes `odScene.s
 
 | Measure | How |
 |---|---|
-| Check | `check_open_design_artifact` findings: count the errors and warnings, and list the `webgl` ones |
+| Check | `check_feima_design_artifact` findings: count the errors and warnings, and list the `webgl` ones |
 | Exports | Each export the case lists succeeds (yes/no). A transparent still has transparent pixels; a turntable loops without a jump |
 | Flaws | At least three concrete visual flaws from the four shots (boxy shapes, floating parts, clipped shadows, flat materials, wrong proportions) |
 | Quality, 1–10 | One score each for **form** (silhouette and proportion), **materials**, **light**, **framing**, and **fidelity** to the brief or reference |

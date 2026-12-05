@@ -9,6 +9,7 @@ import * as path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/remote';
+import { findBrowser } from '@feimacode/open-design-agent-kit-core';
 import { TokenVerifier } from '../../auth';
 import { loadConfig } from '../../config';
 import { startGateway, type Gateway } from '../../server';
@@ -91,19 +92,35 @@ describe('hosted gateway over HTTP', function () {
     assert.strictEqual((await fetch(`${base}/mcp`)).status, 405);
   });
 
+  it('serves the Feima Design icon and names it in serverInfo', async () => {
+    for (const [p, type] of [['/favicon.ico', 'image/x-icon'], ['/icon.svg', 'image/svg+xml'], ['/icon.png', 'image/png'], ['/apple-touch-icon.png', 'image/png']]) {
+      const r = await fetch(`${base}${p}`);
+      assert.strictEqual(r.status, 200, p);
+      assert.strictEqual(r.headers.get('content-type'), type, p);
+      assert.ok((await r.arrayBuffer()).byteLength > 100, p);
+    }
+    const home = await (await fetch(`${base}/`)).text();
+    assert.match(home, /<link rel="icon" href="\/favicon.ico"/);
+    const client = await connect();
+    const info = client.getServerVersion();
+    assert.strictEqual(info?.title, 'Feima Design');
+    assert.deepStrictEqual(info?.icons?.map((i) => i.src), [`${base}/icon.svg`, `${base}/icon.png`]);
+    await client.close();
+  });
+
   it('lists titled tools with a project argument and hides local-only ones', async () => {
     const client = await connect();
     try {
       const { tools } = await client.listTools();
       const names = tools.map((t) => t.name);
-      assert.strictEqual(names[0], 'start_open_design_project');
+      assert.strictEqual(names[0], 'start_feima_design_project');
       for (const hidden of Object.keys(REMOTE_HIDDEN_TOOLS)) assert.ok(!names.includes(hidden), `${hidden} is hidden`);
       for (const t of tools) assert.ok(t.title, `${t.name} has a title`);
-      const write = tools.find((t) => t.name === 'write_open_design_file')!;
+      const write = tools.find((t) => t.name === 'write_feima_design_file')!;
       assert.ok((write.inputSchema.required ?? []).includes('project'));
-      const listSkills = tools.find((t) => t.name === 'list_open_design_skills')!;
+      const listSkills = tools.find((t) => t.name === 'list_feima_design_skills')!;
       assert.ok(!('project' in (listSkills.inputSchema.properties ?? {})));
-      assert.match(client.getInstructions() ?? '', /start_open_design_project/);
+      assert.match(client.getInstructions() ?? '', /start_feima_design_project/);
     } finally {
       await client.close();
     }
@@ -113,24 +130,24 @@ describe('hosted gateway over HTTP', function () {
     const client = await connect();
     let handleA: string;
     try {
-      handleA = ((await client.callTool({ name: 'start_open_design_project', arguments: { title: 'Café poster' } })).structuredContent as { project: string }).project;
-      const handleB = ((await client.callTool({ name: 'start_open_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      handleA = ((await client.callTool({ name: 'start_feima_design_project', arguments: { title: 'Café poster' } })).structuredContent as { project: string }).project;
+      const handleB = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
       for (const project of [handleA, handleB]) {
-        const opened = await client.callTool({ name: 'use_open_design_managed_workspace', arguments: { project, name: 'cafe poster' } });
+        const opened = await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'cafe poster' } });
         assert.ok(!opened.isError, text(opened));
       }
-      const wrote = await client.callTool({ name: 'write_open_design_file', arguments: { project: handleA, path: 'cafe-poster/cafe-poster.html', content: '<!doctype html><body><p>A</p></body>' } });
+      const wrote = await client.callTool({ name: 'write_feima_design_file', arguments: { project: handleA, path: 'cafe-poster/cafe-poster.html', content: '<!doctype html><body><p>A</p></body>' } });
       assert.ok(!wrote.isError, text(wrote));
       const a = path.join(dataDir, 'anon', handleA, 'files', 'cafe-poster', 'cafe-poster.html');
       assert.strictEqual(await fs.readFile(a, 'utf8'), '<!doctype html><body><p>A</p></body>');
       await assert.rejects(fs.access(path.join(dataDir, 'anon', handleB, 'files', 'cafe-poster', 'cafe-poster.html')));
-      const missing = await client.callTool({ name: 'write_open_design_file', arguments: { path: 'x/x.html', content: 'x' } });
+      const missing = await client.callTool({ name: 'write_feima_design_file', arguments: { path: 'x/x.html', content: 'x' } });
       assert.strictEqual(missing.isError, true);
-      assert.match(text(missing), /start_open_design_project/);
-      const unknown = await client.callTool({ name: 'get_open_design_artifact', arguments: { project: `odp_${'0'.repeat(32)}`, entryPath: 'x.html' } });
+      assert.match(text(missing), /start_feima_design_project/);
+      const unknown = await client.callTool({ name: 'get_feima_design_artifact', arguments: { project: `odp_${'0'.repeat(32)}`, entryPath: 'x.html' } });
       assert.strictEqual(unknown.isError, true);
       assert.match(text(unknown), /unknown or has expired/);
-      const browse = await client.callTool({ name: 'list_open_design_design_systems', arguments: { query: 'kami' } });
+      const browse = await client.callTool({ name: 'list_feima_design_design_systems', arguments: { query: 'kami' } });
       assert.ok(!browse.isError, text(browse));
     } finally {
       await client.close();
@@ -140,7 +157,7 @@ describe('hosted gateway over HTTP', function () {
     try {
       const client2 = new Client({ name: 'claude-ai', version: '1.0.0' });
       await client2.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${second.port}/mcp`)));
-      const wrote = await client2.callTool({ name: 'write_open_design_file', arguments: { project: handleA, path: 'cafe-poster/notes.txt', content: 'again' } });
+      const wrote = await client2.callTool({ name: 'write_feima_design_file', arguments: { project: handleA, path: 'cafe-poster/notes.txt', content: 'again' } });
       assert.ok(!wrote.isError, text(wrote));
       await client2.close();
     } finally {
@@ -148,16 +165,60 @@ describe('hosted gateway over HTTP', function () {
     }
   });
 
+  it('names no server paths, and attaches the exploration contact sheet as an image', async function () {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'coffee' } });
+      const prepared = await client.callTool({
+        name: 'prepare_feima_design_exploration',
+        arguments: { project, skillId: 'od:prototype:poster-hero', brief: 'Coffee launch poster', axis: 'custom', customDirections: [{ label: 'Kraft', brief: 'brown' }, { label: 'Bold', brief: 'red' }] },
+      });
+      const plan = JSON.parse(text(prepared)) as { explorationId: string; directions: Array<{ directionId: string; suggestedEntryPath: string }> };
+      for (const [i, d] of plan.directions.entries()) {
+        const wrote = await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: d.suggestedEntryPath, content: `<!doctype html><body style="margin:0;background:${i ? '#e84a3f' : '#c19a6b'}"><h1>${d.directionId}</h1></body>` } });
+        const registered = await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: d.suggestedEntryPath, kind: 'html', title: d.directionId, explorationId: plan.explorationId, directionId: d.directionId } });
+        for (const result of [wrote, registered]) {
+          assert.ok(!result.isError, text(result));
+          assert.doesNotMatch(text(result), new RegExp(dataDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+        }
+      }
+      const plain = await client.callTool({ name: 'compare_feima_design_exploration', arguments: { project, explorationId: plan.explorationId } });
+      assert.doesNotMatch(text(plain), /compareFile|from the file system|\/anon\//);
+      assert.match(text(plain), /show_feima_design_artifact/);
+      if (!(await findBrowser()).ok) return this.skip();
+      const compared = await client.callTool({ name: 'compare_feima_design_exploration', arguments: { project, explorationId: plan.explorationId, contactSheet: true } });
+      const images = (compared.content as Array<{ type: string; mimeType?: string; data?: string }>).filter((c) => c.type === 'image');
+      assert.strictEqual(images.length, 1, text(compared));
+      assert.strictEqual(images[0].mimeType, 'image/jpeg');
+      assert.ok(Buffer.from(images[0].data!, 'base64').subarray(0, 2).equals(Buffer.from([0xff, 0xd8])));
+      assert.match(text(compared), /"contactSheet": "attached"/);
+      assert.doesNotMatch(text(compared), /contactSheetPath|\/anon\//);
+    } finally {
+      await client.close();
+    }
+  });
+
   it('drafts a design system from sources only, and refuses a url', async () => {
     const client = await connect();
     try {
-      const project = ((await client.callTool({ name: 'start_open_design_project', arguments: {} })).structuredContent as { project: string }).project;
-      const refused = await client.callTool({ name: 'extract_open_design_design_system', arguments: { project, url: 'https://example.com' } });
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      const refused = await client.callTool({ name: 'extract_feima_design_design_system', arguments: { project, url: 'https://example.com' } });
       assert.strictEqual(refused.isError, true);
       assert.match(text(refused), /as sources/);
+      // The refusal hands out the measurement script, served by the gateway itself (add-browser-measured-source).
+      const block = JSON.parse(/^browserMeasure: (.+)$/m.exec(text(refused))![1]) as { loader: string; script: string };
+      const scriptUrl = /fetch\("([^"]+)"\)/.exec(block.loader)![1];
+      assert.ok(scriptUrl.startsWith(`${base}/measure/`), scriptUrl);
+      const served = await fetch(scriptUrl);
+      assert.strictEqual(served.status, 200);
+      assert.strictEqual(served.headers.get('access-control-allow-origin'), '*');
+      assert.match(served.headers.get('cache-control') ?? '', /immutable/);
+      assert.strictEqual(await served.text(), block.script);
+      assert.strictEqual((await fetch(`${base}/measure/${'0'.repeat(64)}.js`)).status, 404);
       const css = ':root { --color-primary: #e4002b; --color-background: #ffffff; --color-text: #1a1a1a; --font-heading: "Montserrat", sans-serif; }';
       const html = '<!doctype html><html><head><style>body { font-family: "Open Sans", sans-serif; }</style></head><body></body></html>';
-      const drafted = await client.callTool({ name: 'extract_open_design_design_system', arguments: { project, sources: [{ kind: 'css', text: css }, { kind: 'html', text: html }] } });
+      const drafted = await client.callTool({ name: 'extract_feima_design_design_system', arguments: { project, sources: [{ kind: 'css', text: css }, { kind: 'html', text: html }] } });
       assert.ok(!drafted.isError, text(drafted));
       assert.match(text(drafted), /#e4002b/);
       assert.match(text(drafted), /declared/);
@@ -169,12 +230,12 @@ describe('hosted gateway over HTTP', function () {
   it('makes viewer links on the user-content host only, with no-index headers', async () => {
     const client = await connect();
     try {
-      const project = ((await client.callTool({ name: 'start_open_design_project', arguments: {} })).structuredContent as { project: string }).project;
-      await client.callTool({ name: 'use_open_design_managed_workspace', arguments: { project, name: 'flyer' } });
-      await client.callTool({ name: 'write_open_design_file', arguments: { project, path: 'flyer/flyer.html', content: '<!doctype html><html><body><h1>Flyer</h1></body></html>' } });
-      const reg = await client.callTool({ name: 'register_open_design_artifact', arguments: { project, entryPath: 'flyer/flyer.html', kind: 'html', title: 'Flyer' } });
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'flyer' } });
+      await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: 'flyer/flyer.html', content: '<!doctype html><html><body><h1>Flyer</h1></body></html>' } });
+      const reg = await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: 'flyer/flyer.html', kind: 'html', title: 'Flyer' } });
       assert.ok(!reg.isError, text(reg));
-      const published = await client.callTool({ name: 'publish_open_design_artifact', arguments: { project, entryPath: 'flyer/flyer.html', provider: 'netlify' } });
+      const published = await client.callTool({ name: 'publish_feima_design_artifact', arguments: { project, entryPath: 'flyer/flyer.html', provider: 'netlify' } });
       assert.ok(!published.isError, text(published));
       const link = /http:\/\/localhost\/v\/(odv_[0-9a-f]{32})\//.exec(text(published));
       assert.ok(link, text(published));
@@ -188,7 +249,7 @@ describe('hosted gateway over HTTP', function () {
       assert.strictEqual(onGatewayHost.status, 404, 'the viewer never runs on the gateway host');
       const mcpOnViewerHost = await hostRequest(`${base}/mcp`, 'localhost', 'POST');
       assert.strictEqual(mcpOnViewerHost.status, 404);
-      await client.callTool({ name: 'delete_open_design_project', arguments: { project } });
+      await client.callTool({ name: 'delete_feima_design_project', arguments: { project } });
       const gone = await hostRequest(`${base}/v/${link[1]}/`, 'localhost');
       assert.strictEqual(gone.status, 404);
       assert.match(gone.body, /isn't available/);
@@ -201,7 +262,7 @@ describe('hosted gateway over HTTP', function () {
     const res = await fetch(`${base}/mcp`, {
       method: 'POST',
       headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_open_design_projects', arguments: {} } }),
+      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_feima_design_projects', arguments: {} } }),
     });
     assert.strictEqual(res.status, 401);
     assert.match(res.headers.get('www-authenticate') ?? '', /resource_metadata=".*\/\.well-known\/oauth-protected-resource"/);
@@ -214,17 +275,17 @@ describe('hosted gateway over HTTP', function () {
     const bob = await connect({ authorization: `Bearer ${token({ sub: 'bob', aud: `${base}/mcp` })}` });
     const anon = await connect();
     try {
-      const anonProject = ((await anon.callTool({ name: 'start_open_design_project', arguments: { title: 'Draft' } })).structuredContent as { project: string }).project;
-      const mine = ((await alice.callTool({ name: 'start_open_design_project', arguments: { title: 'Menu' } })).structuredContent as { project: string; signedIn: boolean });
+      const anonProject = ((await anon.callTool({ name: 'start_feima_design_project', arguments: { title: 'Draft' } })).structuredContent as { project: string }).project;
+      const mine = ((await alice.callTool({ name: 'start_feima_design_project', arguments: { title: 'Menu' } })).structuredContent as { project: string; signedIn: boolean });
       assert.strictEqual(mine.signedIn, true);
-      const claimed = await alice.callTool({ name: 'claim_open_design_project', arguments: { project: anonProject } });
+      const claimed = await alice.callTool({ name: 'claim_feima_design_project', arguments: { project: anonProject } });
       assert.ok(!claimed.isError, text(claimed));
-      const listed = await alice.callTool({ name: 'list_open_design_projects', arguments: {} });
+      const listed = await alice.callTool({ name: 'list_feima_design_projects', arguments: {} });
       assert.match(text(listed), /Menu/);
       assert.match(text(listed), /Draft/);
-      const stolen = await bob.callTool({ name: 'get_open_design_artifact', arguments: { project: mine.project, entryPath: 'x.html' } });
+      const stolen = await bob.callTool({ name: 'get_feima_design_artifact', arguments: { project: mine.project, entryPath: 'x.html' } });
       assert.match(text(stolen), /unknown or has expired/);
-      const gone = await anon.callTool({ name: 'get_open_design_artifact', arguments: { project: anonProject, entryPath: 'x.html' } });
+      const gone = await anon.callTool({ name: 'get_feima_design_artifact', arguments: { project: anonProject, entryPath: 'x.html' } });
       assert.match(text(gone), /unknown or has expired/, 'a claimed handle stops working anonymously');
     } finally {
       await Promise.all([alice.close(), bob.close(), anon.close()]);
@@ -245,10 +306,10 @@ describe('read-only gateway', function () {
     const client = new Client({ name: 'chatgpt', version: '1.0.0' });
     try {
       await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${gw.port}/mcp`)));
-      const started = await client.callTool({ name: 'start_open_design_project', arguments: {} });
+      const started = await client.callTool({ name: 'start_feima_design_project', arguments: {} });
       assert.strictEqual(started.isError, true);
       assert.match(text(started), /maintenance/);
-      const browse = await client.callTool({ name: 'list_open_design_skills', arguments: { query: 'poster' } });
+      const browse = await client.callTool({ name: 'list_feima_design_skills', arguments: { query: 'poster' } });
       assert.ok(!browse.isError);
       assert.deepStrictEqual(await fs.readdir(path.join(dataDir, 'anon')), []);
     } finally {

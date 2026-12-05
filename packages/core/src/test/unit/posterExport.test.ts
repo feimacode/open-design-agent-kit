@@ -175,6 +175,14 @@ describe('poster export (real browser; skipped when none is installed)', functio
     assert.deepStrictEqual(result.findings, []);
   });
 
+  it('does not flag a centered element on a WeChat cover', async () => {
+    const root = await workspace(`<!doctype html><body style="margin:0"><div data-od-card style="width:900px;height:383px;background:#182036;color:#fff;position:relative;font-family:sans-serif">
+      <h1 style="position:absolute;left:330px;top:150px;width:240px;text-align:center;margin:0;font-size:42px;line-height:1.2">Centered title</h1></div></body>`);
+    const result = await exportArtifact({ workspaceRoot: root, entryPath: ENTRY, browserPath, settleMs: 0, preset: 'wechat-cover', checkOnly: true });
+    assert.ok(result.ok && !('output' in result), JSON.stringify(result));
+    assert.ok(!(result.findings ?? []).some((f) => f.check === 'safe-area' && /Centered title/.test(f.message)), JSON.stringify(result.findings));
+  });
+
   describe('bulk export from data', () => {
     const card = `<!doctype html><body style="margin:0"><div data-od-card style="width:600px;height:400px;background:#fff;position:relative;font-family:sans-serif">
       <h1 data-od-field="name" style="position:absolute;left:60px;top:60px;margin:0;width:300px;height:60px;overflow:hidden;white-space:nowrap;font-size:40px">Name</h1>

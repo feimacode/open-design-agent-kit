@@ -51,7 +51,7 @@ The agent uses only your frame and art, never frames, logos or icons from publis
 
 ## Put your designs in your shop
 
-When the images are done, the agent offers to put them in your shop with [`publish_open_design_artifact_to_shop`](../reference/tools.md#publish_open_design_artifact_to_shop). It never changes your shop without asking.
+When the images are done, the agent offers to put them in your shop with [`publish_feima_design_artifact_to_shop`](../reference/tools.md#publish_feima_design_artifact_to_shop). It never changes your shop without asking.
 
 - **Shopify, with its connector.** If you've connected Shopify in Claude (**Settings > Connectors**), the agent matches your list to your store's products and shows you the matches before changing anything. It updates the first three products one at a time, waiting for your go-ahead each time, creates new products only as drafts, and leaves prices, stock and visibility as they are unless you ask. At the end it lists what changed. Whether the connector can attach images hasn't been checked yet; if it can't, the agent gives you the images to drag in.
 - **Every shop, by hand.** Otherwise the agent writes a folder next to your designs, `for-shopify/` (or `for-bigcartel/`, `for-etsy/`), with each product's images named after it, `copy.md` with each product's title, price and description, and for Shopify a `products.csv` to import. The agent gives you your shop's own steps: for Shopify, **Products > Import** with the CSV (products arrive unpublished), then drag each product's images into **Media**.

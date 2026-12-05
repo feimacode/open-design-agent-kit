@@ -6,7 +6,7 @@ A recipe for producing X images and YouTube videos with scripts: an agent create
 
 ```
 brief ──► agent (Claude Code / Codex / Copilot)           ──► .open-design/<post>/<post>.html  (+ .artifact.json)
-             uses /open-design-social-post or asks plainly
+             uses /feima-design-social-post or asks plainly
                                                                │
           scripts / CI                                         ▼
              open-design-agent-kit export … --max-bytes …  ──► .open-design/<post>/exports/<post>.png

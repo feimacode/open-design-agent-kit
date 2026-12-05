@@ -28,7 +28,7 @@ function sourceBlock(record: SourceRecord): string {
     for (const s of record.sections.slice(0, MAX_OUTLINE_LINES)) {
       lines.push(`${'  '.repeat(Math.max(1, s.level))}- L${s.startLine}–${s.endLine} · ${s.heading} (${s.chars} chars)`);
     }
-    if (record.sections.length > MAX_OUTLINE_LINES) lines.push(`  - … ${record.sections.length - MAX_OUTLINE_LINES} more sections; read_open_design_source lists them all`);
+    if (record.sections.length > MAX_OUTLINE_LINES) lines.push(`  - … ${record.sections.length - MAX_OUTLINE_LINES} more sections; read_feima_design_source lists them all`);
   }
   if (record.assets.length > 0) {
     lines.push(`- Images from the document: ${record.assets.slice(0, MAX_ASSETS).map((a) => `\`${a}\``).join(', ')}${record.assets.length > MAX_ASSETS ? ` (+${record.assets.length - MAX_ASSETS} more)` : ''}`);
@@ -85,6 +85,6 @@ export function composeSourceWorkflowSection(ctx: SourceContext): string {
     '- Use numbers, names, dates and quotes **exactly as they appear in the sources**. Don\'t round, convert or combine them unless the outline says so, and then say how in the notes.',
     '- **Never invent a statistic.** If a point needs a figure the sources don\'t have, use a visible labelled placeholder such as `[figure — not in source]` and tell the user.',
     notesRule,
-    `- After writing, call register_open_design_artifact with \`sources: [${sourcePaths}]\`. Its result lists numbers on the page that it couldn't find in the sources: check each one, then fix it, or justify a derived figure in the notes.`,
+    `- After writing, call register_feima_design_artifact with \`sources: [${sourcePaths}]\`. Its result lists numbers on the page that it couldn't find in the sources: check each one, then fix it, or justify a derived figure in the notes.`,
   ].join('\n');
 }

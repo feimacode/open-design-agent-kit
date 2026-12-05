@@ -9,7 +9,7 @@ interface ExportDesignSystemInput {
   by?: string;
 }
 
-// export_open_design_design_system (openspec connect-brand-design-systems):
+// export_feima_design_design_system (openspec connect-brand-design-systems):
 // Claude Design's project/ files, an own brand's assets and a registered brand.html.
 export class ExportDesignSystemTool implements vscode.LanguageModelTool<ExportDesignSystemInput> {
   constructor(private readonly contentIndex: ContentIndex) {}
@@ -21,9 +21,9 @@ export class ExportDesignSystemTool implements vscode.LanguageModelTool<ExportDe
   async invoke(options: vscode.LanguageModelToolInvocationOptions<ExportDesignSystemInput>): Promise<vscode.LanguageModelToolResult> {
     const text = (value: string) => new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(value)]);
     const resolution = await resolveActiveDesignSystem(options.input.designSystemId?.trim() || undefined, vscodeActiveDesignSystemStore, (id) => this.contentIndex.getDesignSystem(id));
-    if (resolution.unknownExplicitId) return text(`No design system "${resolution.unknownExplicitId}". list_open_design_design_systems lists them.`);
+    if (resolution.unknownExplicitId) return text(`No design system "${resolution.unknownExplicitId}". list_feima_design_design_systems lists them.`);
     const { designSystemId: id, designSystem: detail } = resolution;
-    if (!id || !detail) return text('"designSystemId" is required (no design system is active). list_open_design_design_systems lists them.');
+    if (!id || !detail) return text('"designSystemId" is required (no design system is active). list_feima_design_design_systems lists them.');
     try {
       const workspaceRoot = getWorkspaceRoot();
       const result = await exportDesignSystemForClaude({ workspaceRoot, outputDir: getOutputDirectory(), detail, by: options.input.by });

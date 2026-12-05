@@ -19,10 +19,16 @@ import {
   suggestCollectionScreenEntryPath,
   validateBriefDecisions,
   loadRecentDesigns,
+  loadPortfolioBrief,
+  portfolioKindForSkill,
+  readLibrary,
+  isInsideLibrary,
+  type PortfolioBrief,
 } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot, slugify, suggestEntryPath } from '../workspace/artifactWriter';
 import { vscodeActiveDesignSystemStore } from '../workspace/activeDesignSystem';
 import { detectExistingApp } from '@feimacode/open-design-agent-kit-core';
+import { motionSectionForBrief, chartSectionForBrief, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 
 interface PrepareBriefInput {
   skillId: string;
@@ -40,6 +46,8 @@ interface PrepareBriefInput {
   answers?: Record<string, string>;
   assumptions?: string[];
   redesign?: unknown;
+  portfolio?: unknown;
+  referenceId?: string;
 }
 
 export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefInput> {
@@ -48,7 +56,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
   async invoke(
     options: vscode.LanguageModelToolInvocationOptions<PrepareBriefInput>,
   ): Promise<vscode.LanguageModelToolResult> {
-    const { skillId, designSystemId: explicitDesignSystemId, brief, collectionId, collectionName, screenRole, screenTotal, flow, baseScreen: baseScreenInput, sources: sourcePaths, format, fluid, answers, assumptions, redesign: redesignInput } = options.input;
+    const { skillId, designSystemId: explicitDesignSystemId, brief, collectionId, collectionName, screenRole, screenTotal, flow, baseScreen: baseScreenInput, sources: sourcePaths, format, fluid, answers, assumptions, redesign: redesignInput, portfolio: portfolioInput, referenceId } = options.input;
 
     const decisions = validateBriefDecisions(answers, assumptions);
     if (!decisions.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(decisions.error)]);
@@ -62,7 +70,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       const available = (await this.contentIndex.listSkills()).map((s) => s.id).slice(0, 20);
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          `Unknown skillId "${skillId}". Call list_open_design_skills to see available ids. A few available ids: ${available.join(', ')}`,
+          `Unknown skillId "${skillId}". Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`,
         ),
       ]);
     }
@@ -73,8 +81,13 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
     // omitted, fall back to whatever is currently active. A stale/invalid
     // active setting (e.g. hand-edited to a typo) is treated as "none" —
     // silently, so it doesn't block every future generation until fixed.
+    // A portfolio uses the library's own style unless the call names another (openspec add-portfolio-site-and-deck).
+    const libraryStyle =
+      portfolioInput !== undefined && !explicitDesignSystemId && vscode.workspace.workspaceFolders?.[0]
+        ? (await readLibrary(getWorkspaceRoot(), getOutputDirectory()).catch(() => undefined))?.style
+        : undefined;
     const resolution = await resolveActiveDesignSystem(
-      explicitDesignSystemId,
+      explicitDesignSystemId ?? libraryStyle,
       vscodeActiveDesignSystemStore,
       (id) => this.contentIndex.getDesignSystem(id),
     );
@@ -82,7 +95,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       const available = (await this.contentIndex.listDesignSystems()).map((d) => d.id).slice(0, 20);
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          `Unknown designSystemId "${resolution.unknownExplicitId}". Call list_open_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`,
+          `Unknown designSystemId "${resolution.unknownExplicitId}". Call list_feima_design_design_systems to see available ids. A few available ids: ${available.join(', ')}`,
         ),
       ]);
     }
@@ -91,6 +104,15 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
 
     const allCraftSections = await this.contentIndex.craftSections();
     const craftSections = resolveCraftSections(allCraftSections, craftRequirementsFor(skill, designSystem));
+    // A reference video (openspec add-reference-video-replication): its facts and the replication rules.
+    let referenceSection: string | undefined;
+    if (referenceId) {
+      const facts = await readReferenceFacts(getWorkspaceRoot(), getOutputDirectory(), referenceId);
+      if (!facts) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`No reference video "${referenceId}". Run #od-reference-video on the video file first and pass the referenceId it returns.`)]);
+      const doc = allCraftSections.find((c) => c.id === 'reference-video');
+      if (doc && !craftSections.some((c) => c.id === doc.id)) craftSections.push(doc);
+      referenceSection = referenceBriefSection(facts, designSystem?.name);
+    }
     // Deliberately reads workspaceFolders directly rather than
     // getWorkspaceRoot() (which throws with no folder open) — this tool has
     // never required an open workspace to compose instructions, and
@@ -134,6 +156,9 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       suggestedEntryPath = suggestEntryPath(brief, skill.name);
     }
 
+    if (isInsideLibrary(getOutputDirectory(), suggestedEntryPath)) {
+      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`${suggestedEntryPath} would be inside the work library folder, which only the portfolio tools write. Use another collectionId, such as "portfolio-site".`)]);
+    }
     const sources = await resolveBriefSources({
       workspaceRoot: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
       outputDir: getOutputDirectory(),
@@ -159,8 +184,15 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       if (!loaded.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(loaded.error)]);
       redesign = loaded.context;
     }
+    let portfolio: PortfolioBrief | undefined;
+    if (portfolioInput !== undefined) {
+      if (!vscode.workspace.workspaceFolders?.[0]) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart('portfolio needs an open workspace folder.')]);
+      const loaded = await loadPortfolioBrief({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath: suggestedEntryPath, portfolio: portfolioInput, kind: portfolioKindForSkill(skill.id) });
+      if (!loaded.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(loaded.error)]);
+      portfolio = loaded.value;
+    }
     const recentDesigns = await loadRecentDesigns(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath, { collectionId, entryPath: suggestedEntryPath });
-    const instructions = composeInstructions({
+    const composed = composeInstructions({
       skillName: skill.name,
       skillBody: skill.body,
       designSystemTitle: designSystem?.name,
@@ -180,7 +212,11 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       fluid: canvas.fluid,
       decisions: decisions.decisions,
       recentDesigns,
+      motionSection: [motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
     });
+    const instructions = portfolio
+      ? `${composed}\n\n${portfolio.section}\n\nWhen you register, pass \`portfolio\` (${JSON.stringify(portfolio.record)}) so the portfolio checks run.`
+      : composed;
 
     const payload = {
       instructions,
@@ -192,13 +228,14 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       designSystemName: designSystem?.name,
       designSystemHint: designSystem
         ? undefined
-        : "No design system was used. If the user wants a look but hasn't named one, call recommend_open_design_design_systems with what you know about the design, then prepare the brief again with the chosen designSystemId.",
+        : "No design system was used. If the user wants a look but hasn't named one, call recommend_feima_design_design_systems with what you know about the design, then prepare the brief again with the chosen designSystemId.",
       brandHint: ownBrandHint(await this.contentIndex.ownBrandDesignSystems(), designSystem),
       outlinePath: sources.context?.outlinePath,
       sources: sources.context?.sources.map((s) => ({ path: s.path, markdownPath: s.markdownPath, kind: s.kind })),
       flowScreenId: flowContext?.screenId,
       flowNote,
       baseScreenPath: baseScreen?.path,
+      portfolio: portfolio ? { ...portfolio.record, pictures: portfolio.pictures.length, notes: portfolio.notes.length ? portfolio.notes : undefined } : undefined,
       redesign: redesign ? { contentPath: redesign.contentPath, auditPath: redesign.auditPath, findings: redesign.findings.map((f) => f.id), concept: !redesign.owned } : undefined,
     };
 

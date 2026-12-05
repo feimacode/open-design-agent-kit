@@ -46,7 +46,7 @@ od:
 
 Ask once, in plain words, for what they already have:
 
-- **Their style.** A brand document, logo, website or a few images they like. If they give one, make it their style first: read it with `read_open_design_source`, then `extract_open_design_design_system` (or `create_open_design_design_system` from what they describe), and use it for every piece. With nothing, offer two or three directions in one message and go with their pick.
+- **Their style.** A brand document, logo, website or a few images they like. If they give one, make it their style first: read it with `read_feima_design_source`, then `extract_feima_design_design_system` (or `create_feima_design_design_system` from what they describe), and use it for every piece. With nothing, offer two or three directions in one message and go with their pick.
 - **The product list.** A CSV or spreadsheet, one row per product. Without one, offer to write `products.csv` with them from what they tell you.
 - **Their photos.** A folder of product photos. This recipe frames their real photos; **it never generates product photos**, because a buyer must see the real piece.
 - **Where they sell**: Shopify, Big Cartel, Etsy or another site. It changes nothing in the designs, but tells you which hand-off to offer at the end.
@@ -71,7 +71,7 @@ Make the pieces they want, each as its own artifact in one collection, all in th
 | Care or thank-you card for the parcel | `a6`, `business-card` or `postcard-4x6` (print) | optional: product name, care text |
 | Launch post | `ig-portrait` or `ig-square` | yes, for new products |
 
-Pass the format to `prepare_open_design_brief` and to `register_open_design_artifact`.
+Pass the format to `prepare_feima_design_brief` and to `register_feima_design_artifact`.
 
 **Product image craft.** The photo is the hero: crop it to cover (`object-fit: cover`) over a calm background from their style, with even padding and at most a short label. Every product image uses the same crop, background and label position, so the grid looks like one shop. Keep text inside the safe area: shop themes crop squares differently on phones. Tell them once that consistent photos (same light, same background) matter more than the design.
 
@@ -80,10 +80,10 @@ Pass the format to `prepare_open_design_brief` and to `register_open_design_arti
 ## 4. Check and export
 
 - Mark each field with `data-od-field="<column>"` (text, an image's `src`, a link's `href`).
-- Check with `export_open_design_artifact` and `checkOnly: true`, `data` set to the list and `nameField` to the title column. Every product is checked, and problems are named by product (a long title that runs out of its box, a photo that didn't load). Fix them and re-check.
+- Check with `export_feima_design_artifact` and `checkOnly: true`, `data` set to the list and `nameField` to the title column. Every product is checked, and problems are named by product (a long title that runs out of its box, a photo that didn't load). Fix them and re-check.
 - Export each piece with the same `data` and `nameField`: 30 products give 30 product images named after each product. The print card exports as one multi-page PDF, or images at 300 dpi.
-- Show them a few results (`check_open_design_artifact`) before calling it done.
+- Show them a few results (`check_feima_design_artifact`) before calling it done.
 
 ## 5. Into the shop
 
-Offer the shop hand-off once: `publish_open_design_artifact_to_shop` prepares a folder with images named by product, the copy, and (for Shopify) a product CSV for their admin. Nothing is uploaded without their yes.
+Offer the shop hand-off once: `publish_feima_design_artifact_to_shop` prepares a folder with images named by product, the copy, and (for Shopify) a product CSV for their admin. Nothing is uploaded without their yes.

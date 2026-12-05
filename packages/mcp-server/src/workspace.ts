@@ -1,6 +1,6 @@
 // Which folder the server works in, and when tools must wait for the agent to
-// name one. Precedence: a folder the agent set (set_open_design_workspace or
-// use_open_design_managed_workspace), OPEN_DESIGN_WORKSPACE_ROOT, the
+// name one. Precedence: a folder the agent set (set_feima_design_workspace or
+// use_feima_design_managed_workspace), OPEN_DESIGN_WORKSPACE_ROOT, the
 // client's MCP roots, OPEN_DESIGN_DEFAULT_WORKSPACE, the working directory.
 // main() in index.ts holds the state; the rules live here so they can be tested.
 import * as os from 'node:os';
@@ -8,9 +8,9 @@ import { isHomeFolder } from './env';
 
 export type WorkspaceSource = 'agent' | 'managed' | 'override' | 'roots' | 'default' | 'cwd';
 
-export const SET_WORKSPACE_TOOL = 'set_open_design_workspace';
-export const MANAGED_WORKSPACE_TOOL = 'use_open_design_managed_workspace';
-export const WRITE_FILE_TOOL = 'write_open_design_file';
+export const SET_WORKSPACE_TOOL = 'set_feima_design_workspace';
+export const MANAGED_WORKSPACE_TOOL = 'use_feima_design_managed_workspace';
+export const WRITE_FILE_TOOL = 'write_feima_design_file';
 
 /** The root before the client reports its roots: OPEN_DESIGN_WORKSPACE_ROOT, then the default folder, then the cwd. */
 export function initialWorkspace(input: { override?: string; defaultWorkspace?: string; cwd: string }): { root: string; source: WorkspaceSource } {
@@ -53,9 +53,9 @@ export function workspaceGuardMessage(input: { root: string; source: WorkspaceSo
     ? ` If the chat has no folder, call ${MANAGED_WORKSPACE_TOOL} with a short name for the design instead: it opens a folder for it under ${input.managedRoot} and you save files there with ${WRITE_FILE_TOOL}.`
     : '';
   if (input.source === 'default') {
-    return `${GUARD_USER_SENTENCE} (For you: Open Design doesn't know which folder this chat uses yet.) ${connected} If no folder is connected, pass the default design folder, ${input.root}, to ${SET_WORKSPACE_TOOL} when you can write files there with your own tools.${managed}`;
+    return `${GUARD_USER_SENTENCE} (For you: Feima Design doesn't know which folder this chat uses yet.) ${connected} If no folder is connected, pass the default design folder, ${input.root}, to ${SET_WORKSPACE_TOOL} when you can write files there with your own tools.${managed}`;
   }
   const where = isHomeFolder(input.root) ? `straight in the user's home folder (${input.root})` : `in ${input.root}, the folder this host started it in`;
   const unusedDefault = input.defaultProblem ? ` It didn't use the default folder: ${input.defaultProblem}.` : '';
-  return `${GUARD_USER_SENTENCE} (For you: Open Design would be working ${where}, which usually means this host didn't say which folder to use.${unusedDefault}) ${connected} If the user really wants that folder, pass its path.${managed}`;
+  return `${GUARD_USER_SENTENCE} (For you: Feima Design would be working ${where}, which usually means this host didn't say which folder to use.${unusedDefault}) ${connected} If the user really wants that folder, pass its path.${managed}`;
 }

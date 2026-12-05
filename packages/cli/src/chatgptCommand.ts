@@ -22,10 +22,10 @@ export async function runInstallChatGpt(app: string, options: { from?: string },
     const result = await installChatGptPlugin(zip, paths);
     const what =
       result.outcome === 'unchanged'
-        ? `Open Design ${result.version} was already installed; nothing changed in`
+        ? `Feima Design ${result.version} was already installed; nothing changed in`
         : result.outcome === 'upgraded'
-          ? `Upgraded Open Design ${result.previousVersion} to ${result.version} in`
-          : `Installed Open Design ${result.version} in`;
+          ? `Upgraded Feima Design ${result.previousVersion} to ${result.version} in`
+          : `Installed Feima Design ${result.version} in`;
     console.log(`${what} ${paths.pluginDir}`);
     if (result.marketplace === 'malformed') {
       console.log(malformedMarketplaceHelp(paths));
@@ -33,7 +33,7 @@ export async function runInstallChatGpt(app: string, options: { from?: string },
       console.log(`${result.marketplace === 'unchanged' ? 'Kept' : result.marketplace === 'created' ? 'Created' : 'Updated'} ${paths.marketplace}`);
     }
     console.log(
-      '\nNext: quit and reopen the ChatGPT desktop app, open Plugins, and turn on Open Design under Personal. Then, in Work or Codex, ask for a design ("make a poster for our Saturday jazz night"). Designs are saved in Documents/Open Design. Node.js 18 or later must be installed.',
+      '\nNext: quit and reopen the ChatGPT desktop app, open Plugins, and turn on Feima Design under Personal. Then, in Work or Codex, ask for a design ("make a poster for our Saturday jazz night"). Designs are saved in Documents/Open Design. Node.js 18 or later must be installed.',
     );
     return 0;
   } catch (err) {
@@ -47,8 +47,8 @@ export async function runUninstallChatGpt(app: string, paths: ChatGptPaths = cha
   try {
     const result = await uninstallChatGptPlugin(paths);
     console.log(result.folder === 'removed' ? `Removed ${paths.pluginDir}` : `${paths.pluginDir} wasn't there`);
-    if (result.marketplace === 'malformed') console.log(`${paths.marketplace} isn't valid JSON, so it was left unchanged; remove the "open-design" entry yourself.`);
-    else console.log(result.marketplace === 'removed' ? `Removed the open-design entry from ${paths.marketplace}` : `No open-design entry in ${paths.marketplace}`);
+    if (result.marketplace === 'malformed') console.log(`${paths.marketplace} isn't valid JSON, so it was left unchanged; remove the "feima-design" entry yourself.`);
+    else console.log(result.marketplace === 'removed' ? `Removed the feima-design entry from ${paths.marketplace}` : `No feima-design entry in ${paths.marketplace}`);
     console.log('Restart the ChatGPT desktop app to finish. Your designs in Documents/Open Design are kept.');
     return 0;
   } catch (err) {

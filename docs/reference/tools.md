@@ -1,61 +1,68 @@
 # Tools
 
-Every tool the agent can call. In VS Code these are language-model tools (reference one in chat with `#<ref>`, e.g. `#od-export`). Over MCP (Claude Code, Codex, Cursor and others) they're MCP tools on the `open-design` server with the same names and the same arguments.
+Every tool the agent can call. In VS Code these are language-model tools (reference one in chat with `#<ref>`, e.g. `#od-export`). Over MCP (Claude Code, Codex, Cursor and others) they're MCP tools on the `feima-design` server with the same names and the same arguments.
 
 Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, `destructiveHint` and `openWorldHint` annotations, so hosts can tell reads from writes and local from online):
 
-- **Tools never write your design.** The generation tools return *instructions*; the agent writes the HTML with its own file-editing tools and then calls [`register_open_design_artifact`](#register_open_design_artifact). The only files these tools write themselves are manifests, copied examples ([`remix_open_design_example`](#remix_open_design_example)) and export outputs ([`export_open_design_artifact`](#export_open_design_artifact), [`publish_open_design_artifact`](#publish_open_design_artifact)). No tool deploys anything or talks to a hosting service.
-- **Paths are workspace-relative**, e.g. `.open-design/coffee-landing/coffee-landing.html`. The workspace is the open VS Code folder, or for MCP the server's working directory (see [`OPEN_DESIGN_WORKSPACE_ROOT`](settings-and-env.md#open_design_workspace_root)) unless the agent sets it with [`set_open_design_workspace`](#set_open_design_workspace).
+- **Tools never write your design.** The generation tools return *instructions*; the agent writes the HTML with its own file-editing tools and then calls [`register_feima_design_artifact`](#register_feima_design_artifact). The only files these tools write themselves are manifests, copied examples ([`remix_feima_design_example`](#remix_feima_design_example)) and export outputs ([`export_feima_design_artifact`](#export_feima_design_artifact), [`publish_feima_design_artifact`](#publish_feima_design_artifact)). No tool deploys anything or talks to a hosting service.
+- **Paths are workspace-relative**, e.g. `.open-design/coffee-landing/coffee-landing.html`. The workspace is the open VS Code folder, or for MCP the server's working directory (see [`OPEN_DESIGN_WORKSPACE_ROOT`](settings-and-env.md#open_design_workspace_root)) unless the agent sets it with [`set_feima_design_workspace`](#set_feima_design_workspace).
 
 | Tool | VS Code ref | MCP | What it does |
 |---|---|---|---|
-| [`list_open_design_skills`](#list_open_design_skills) | `#od-skills` | yes | Browse skills, templates and remixable examples |
-| [`list_open_design_design_systems`](#list_open_design_design_systems) | `#od-design-systems` | yes | Browse brand design systems |
-| [`recommend_open_design_design_systems`](#recommend_open_design_design_systems) | `#od-recommend-design-system` | yes | Recommend design systems for what you're making |
-| [`read_open_design_source`](#read_open_design_source) | `#od-read-source` | yes | Turn a document into Markdown source material |
-| [`prepare_open_design_brief`](#prepare_open_design_brief) | `#od-prepare-brief` | yes | Compose instructions for a new design |
-| [`prepare_open_design_exploration`](#prepare_open_design_exploration) | `#od-explore` | yes | Plan 2–4 different directions to compare |
-| [`compare_open_design_exploration`](#compare_open_design_exploration) | `#od-compare-exploration` | yes | Comparison page and contact sheet for an exploration |
-| [`choose_open_design_direction`](#choose_open_design_direction) | `#od-choose-direction` | yes | Take a chosen direction forward |
-| [`register_open_design_artifact`](#register_open_design_artifact) | `#od-register-artifact` | yes | Record a written design as an artifact |
-| [`get_open_design_artifact`](#get_open_design_artifact) | `#od-artifact` | yes | Read an artifact back, with open comments |
+| [`list_feima_design_skills`](#list_feima_design_skills) | `#od-skills` | yes | Browse skills, templates and remixable examples |
+| [`list_feima_design_design_systems`](#list_feima_design_design_systems) | `#od-design-systems` | yes | Browse brand design systems |
+| [`recommend_feima_design_design_systems`](#recommend_feima_design_design_systems) | `#od-recommend-design-system` | yes | Recommend design systems for what you're making |
+| [`read_feima_design_source`](#read_feima_design_source) | `#od-read-source` | yes | Turn a document into Markdown source material |
+| [`prepare_feima_design_brief`](#prepare_feima_design_brief) | `#od-prepare-brief` | yes | Compose instructions for a new design |
+| [`prepare_feima_design_exploration`](#prepare_feima_design_exploration) | `#od-explore` | yes | Plan 2–4 different directions to compare |
+| [`compare_feima_design_exploration`](#compare_feima_design_exploration) | `#od-compare-exploration` | yes | Comparison page and contact sheet for an exploration |
+| [`choose_feima_design_direction`](#choose_feima_design_direction) | `#od-choose-direction` | yes | Take a chosen direction forward |
+| [`register_feima_design_artifact`](#register_feima_design_artifact) | `#od-register-artifact` | yes | Record a written design as an artifact |
+| [`get_feima_design_artifact`](#get_feima_design_artifact) | `#od-artifact` | yes | Read an artifact back, with open comments |
 | [`set_active_design_system`](#set_active_design_system) | `#od-set-design-system` | yes | Set or clear the workspace's design system |
-| [`remix_open_design_example`](#remix_open_design_example) | `#od-remix-example` | yes | Copy an example in as a starting point |
-| [`create_open_design_design_system`](#create_open_design_design_system) | `#od-create-design-system` | yes | Instructions for a custom design system |
-| [`extract_open_design_design_system`](#extract_open_design_design_system) | `#od-extract-design-system` | yes | Measure a website's colours, fonts and spacing as a draft design system |
-| [`audit_open_design_site`](#audit_open_design_site) | `#od-audit-site` | yes | Check a live website for design and accessibility problems, with a plain-language report |
-| [`compare_open_design_before_after`](#compare_open_design_before_after) | `#od-before-after` | yes | Put a redesign beside the site as it is, with the audit's problems re-checked |
-| [`port_open_design_artifact_to_app`](#port_open_design_artifact_to_app) | `#od-port-to-app` | yes | Instructions to turn a prototype into app code |
-| [`share_open_design_artifact_to_community`](#share_open_design_artifact_to_community) | `#od-share-to-community` | **no** (VS Code only) | Instructions to contribute a design to the community catalog |
-| [`publish_open_design_artifact_to_canva`](#publish_open_design_artifact_to_canva) | `#od-publish-to-canva` | yes | Get a design into Canva: through your Canva connector when it's connected, otherwise a file to import |
-| [`publish_open_design_artifact_to_shop`](#publish_open_design_artifact_to_shop) | `#od-shop` | yes | Put product images and copy in Shopify, Big Cartel or Etsy: through Shopify's connector, or a folder ready to upload |
-| [`pull_open_design_figma_frame`](#pull_open_design_figma_frame) | `#od-pull-figma-frame` | yes | Instructions to rebuild a Figma frame as code (through your Figma connection, or a token) |
-| [`push_open_design_artifact_to_figma`](#push_open_design_artifact_to_figma) | `#od-push-to-figma` | yes | Push a design into Figma as editable layers through your Figma connection |
-| [`check_open_design_artifact`](#check_open_design_artifact) | `#od-check` | yes | Render a design and see it: screenshots plus preflight findings, at desktop and mobile, per card or per slide |
-| [`export_open_design_artifact`](#export_open_design_artifact) | `#od-export` | yes | Export to PNG, JPEG, PDF, PowerPoint, MP4, WebM, GIF, standalone HTML, a site folder, email HTML or paste-ready HTML; check a design; one file per data row |
-| [`add_open_design_diagram_runtime`](#add_open_design_diagram_runtime) | `#od-diagram-runtime` | yes | Add or update the layout runtime in a diagram |
-| [`adapt_open_design_artifact`](#adapt_open_design_artifact) | `#od-adapt` | yes | Instructions to re-compose a design for other sizes |
-| [`create_open_design_qr_code`](#create_open_design_qr_code) | `#od-qr-code` | yes | Make a real QR code for a design |
-| [`list_open_design_print_houses`](#list_open_design_print_houses) | `#od-print-houses` | yes | The card and sticker printers whose upload sizes the kit knows |
-| [`publish_open_design_artifact`](#publish_open_design_artifact) | `#od-publish` | yes | Package for hosting and get instructions to publish a link |
-| [`restore_open_design_artifact`](#restore_open_design_artifact) | none | yes (MCP only) | Pick a design back up from a synced Claude artifact |
-| [`find_open_design_3d_assets`](#find_open_design_3d_assets) | `#od-3d-assets` | yes | Find free CC0 HDRIs, textures and models on Poly Haven for a 3D design |
-| [`list_open_design_integrations`](#list_open_design_integrations) | `#od-integrations` | yes | Find trusted integrations (Canva, Figma, Notion, Drive, Slack, social posting) and setup steps for this agent |
-| [`start_open_design_job_run`](#start_open_design_job_run) | none | yes (MCP only) | Start one run of a [recurring job](../guides/recurring-jobs.md): skip or the steps to follow |
-| [`finish_open_design_job_run`](#finish_open_design_job_run) | none | yes (MCP only) | Check a job run without a browser, record it and get its summary |
-| [`set_open_design_workspace`](#set_open_design_workspace) | none | yes (MCP only) | Tell the server which folder to work in, for hosts that start it elsewhere (Claude Desktop) |
-| [`use_open_design_managed_workspace`](#use_open_design_managed_workspace) | none | yes (MCP only, chats with no folder) | Open a folder the server keeps for a design, in a Claude Desktop chat with no folder |
-| [`write_open_design_file`](#write_open_design_file) | none | yes (MCP only, chats with no folder) | Save a design file Claude wrote into that folder |
-| [`set_up_open_design_browser_pane`](#set_up_open_design_browser_pane) | none | yes (MCP only) | Set up the live preview for Claude Desktop's Code tab Browser pane, in `.claude/launch.json` |
-| [`start_open_design_project`](#start_open_design_project) | none | hosted gateway only | Start a project and get the handle every later call passes |
-| [`get_open_design_export_status`](#get_open_design_export_status) | none | hosted gateway only | The state and download links of a long export |
-| [`list_open_design_projects`](#list_open_design_projects) | none | hosted gateway only, signed in | The signed-in user's projects |
-| [`claim_open_design_project`](#claim_open_design_project) | none | hosted gateway only, signed in | Keep an anonymous project in the user's library |
-| [`delete_open_design_project`](#delete_open_design_project) | none | hosted gateway only | Delete a project and its share links |
+| [`remix_feima_design_example`](#remix_feima_design_example) | `#od-remix-example` | yes | Copy an example in as a starting point |
+| [`create_feima_design_design_system`](#create_feima_design_design_system) | `#od-create-design-system` | yes | Instructions for a custom design system |
+| [`extract_feima_design_design_system`](#extract_feima_design_design_system) | `#od-extract-design-system` | yes | Measure a website's colours, fonts and spacing as a draft design system, or map a Figma file or Canva export the agent read |
+| [`audit_feima_design_site`](#audit_feima_design_site) | `#od-audit-site` | yes | Check a live website for design and accessibility problems, with a plain-language report |
+| [`inspect_feima_design_reference_video`](#inspect_feima_design_reference_video) | `#od-reference-video` | yes | Measure a reference video the user attached: cuts, frames, contact sheet and sound |
+| [`compare_feima_design_before_after`](#compare_feima_design_before_after) | `#od-before-after` | yes | Put a redesign beside the site as it is, with the audit's problems re-checked |
+| [`get_feima_design_library`](#get_feima_design_library) | `#od-library` | yes | Read the designer's work library: projects, privacy and what each still lacks |
+| [`save_feima_design_project`](#save_feima_design_project) | `#od-save-project` | yes | Save the designer's details, the portfolio style, project order and one project's facts |
+| [`import_feima_design_work`](#import_feima_design_work) | `#od-import-work` | yes | Bring screenshots, Figma frames, live pages and designs into a portfolio project |
+| [`save_feima_design_portfolio_target`](#save_feima_design_portfolio_target) | `#od-portfolio-target` | yes | Save a portfolio version for one job, client, school, promotion or community review |
+| [`import_feima_design_comments`](#import_feima_design_comments) | none | yes (MCP only) | Record pasted community feedback or Claude artifact threads as open comments on a design |
+| [`port_feima_design_artifact_to_app`](#port_feima_design_artifact_to_app) | `#od-port-to-app` | yes | Instructions to turn a prototype into app code |
+| [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community) | `#od-share-to-community` | **no** (VS Code only) | Instructions to contribute a design to the community catalog |
+| [`publish_feima_design_artifact_to_canva`](#publish_feima_design_artifact_to_canva) | `#od-publish-to-canva` | yes | Get a design into Canva: through your Canva connector when it's connected, otherwise a file to import |
+| [`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop) | `#od-shop` | yes | Put product images and copy in Shopify, Big Cartel or Etsy: through Shopify's connector, or a folder ready to upload |
+| [`pull_feima_design_figma_frame`](#pull_feima_design_figma_frame) | `#od-pull-figma-frame` | yes | Instructions to rebuild a Figma frame as code (through your Figma connection, or a token) |
+| [`push_feima_design_artifact_to_figma`](#push_feima_design_artifact_to_figma) | `#od-push-to-figma` | yes | Push a design into Figma as editable layers through your Figma connection |
+| [`check_feima_design_artifact`](#check_feima_design_artifact) | `#od-check` | yes | Render a design and see it: screenshots plus preflight findings, at desktop and mobile, per card or per slide |
+| [`export_feima_design_artifact`](#export_feima_design_artifact) | `#od-export` | yes | Export to PNG, JPEG, PDF, PowerPoint, MP4, WebM, GIF, standalone HTML, a site folder, email HTML or paste-ready HTML; check a design; one file per data row |
+| [`add_feima_design_diagram_runtime`](#add_feima_design_diagram_runtime) | `#od-diagram-runtime` | yes | Add or update the layout runtime in a diagram |
+| [`adapt_feima_design_artifact`](#adapt_feima_design_artifact) | `#od-adapt` | yes | Instructions to re-compose a design for other sizes |
+| [`prepare_feima_design_edit`](#prepare_feima_design_edit) | `#od-edit` | yes | Steer one part of a design (bolder, quieter, denser…) and change nothing else, or undo it |
+| [`create_feima_design_qr_code`](#create_feima_design_qr_code) | `#od-qr-code` | yes | Make a real QR code for a design |
+| [`list_feima_design_print_houses`](#list_feima_design_print_houses) | `#od-print-houses` | yes | The card and sticker printers whose upload sizes the kit knows |
+| [`publish_feima_design_artifact`](#publish_feima_design_artifact) | `#od-publish` | yes | Package for hosting and get instructions to publish a link |
+| [`restore_feima_design_artifact`](#restore_feima_design_artifact) | none | yes (MCP only) | Pick a design back up from a synced Claude artifact |
+| [`find_feima_design_3d_assets`](#find_feima_design_3d_assets) | `#od-3d-assets` | yes | Find free CC0 HDRIs, textures and models on Poly Haven for a 3D design |
+| [`list_feima_design_integrations`](#list_feima_design_integrations) | `#od-integrations` | yes | Find trusted integrations (Canva, Figma, Notion, Drive, Slack, social posting) and setup steps for this agent |
+| [`start_feima_design_job_run`](#start_feima_design_job_run) | none | yes (MCP only) | Start one run of a [recurring job](../guides/recurring-jobs.md): skip or the steps to follow |
+| [`finish_feima_design_job_run`](#finish_feima_design_job_run) | none | yes (MCP only) | Check a job run without a browser, record it and get its summary |
+| [`set_feima_design_workspace`](#set_feima_design_workspace) | none | yes (MCP only) | Tell the server which folder to work in, for hosts that start it elsewhere (Claude Desktop) |
+| [`use_feima_design_managed_workspace`](#use_feima_design_managed_workspace) | none | yes (MCP only, chats with no folder) | Open a folder the server keeps for a design, in a Claude Desktop chat with no folder |
+| [`write_feima_design_file`](#write_feima_design_file) | none | yes (MCP only, chats with no folder) | Save a design file Claude wrote into that folder |
+| [`set_up_feima_design_browser_pane`](#set_up_feima_design_browser_pane) | none | yes (MCP only) | Set up the live preview for Claude Desktop's Code tab Browser pane, in `.claude/launch.json` |
+| [`start_feima_design_project`](#start_feima_design_project) | none | hosted gateway only | Start a project and get the handle every later call passes |
+| [`get_feima_design_export_status`](#get_feima_design_export_status) | none | hosted gateway only | The state and download links of a long export |
+| [`list_feima_design_projects`](#list_feima_design_projects) | none | hosted gateway only, signed in | The signed-in user's projects |
+| [`claim_feima_design_project`](#claim_feima_design_project) | none | hosted gateway only, signed in | Keep an anonymous project in the user's library |
+| [`delete_feima_design_project`](#delete_feima_design_project) | none | hosted gateway only | Delete a project and its share links |
 
 ## Workspace
 
-### set_open_design_workspace
+### set_feima_design_workspace
 
 MCP only. Sets the folder the server works in for the rest of the session: where designs, manifests and `.open-design/config.json` go, and what every workspace-relative path is relative to. It wins over MCP roots and the working directory.
 
@@ -67,7 +74,7 @@ Claude Code, Codex and VS Code start the server in your project, so they never n
 
 It also wins over [`OPEN_DESIGN_DEFAULT_WORKSPACE`](settings-and-env.md#open_design_default_workspace), the desktop extension's default design folder. Until Claude calls it (or the next tool), tools refuse with a message saying which folder to pass, so nothing lands in your home folder or in the default folder by mistake.
 
-### use_open_design_managed_workspace
+### use_feima_design_managed_workspace
 
 MCP only, and listed only when the server has no folder of its own: it runs in your home folder (or as the [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension)), with no `OPEN_DESIGN_WORKSPACE_ROOT` and no MCP roots. That's a Claude Desktop chat with no connected folder, where Claude's own file tools (if it has any) write into a cloud sandbox the server can't see.
 
@@ -77,9 +84,9 @@ It makes the managed folder, `~/Documents/Open Design/`, the workspace for the r
 |---|---|---|
 | `name` | yes | A short name for the design, e.g. "Coffee poster". The folder is named after it (`coffee-poster`). |
 
-### write_open_design_file
+### write_feima_design_file
 
-MCP only, and only in a folder opened with `use_open_design_managed_workspace`. Everywhere else Claude writes design files with its own tools and this tool refuses. It is the one exception to "the agent writes the files": Claude still writes every byte, and the server only saves them where it can't. The file is written exactly as sent; the result gives its path, size and SHA-256.
+MCP only, and only in a folder opened with `use_feima_design_managed_workspace`. Everywhere else Claude writes design files with its own tools and this tool refuses. It is the one exception to "the agent writes the files": Claude still writes every byte, and the server only saves them where it can't. The file is written exactly as sent; the result gives its path, size and SHA-256.
 
 Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2` as base64; at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
 
@@ -89,13 +96,13 @@ Limits: the path must be under the designs folder (the managed folder itself, or
 | `content` | yes | The whole file: text, or base64 for images and fonts. |
 | `encoding` | no | `"base64"` for images and fonts. |
 
-In a managed folder, [`publish_open_design_artifact`](#publish_open_design_artifact) with `provider: "claude-artifact"` hands Claude the page itself (up to 2 MiB) instead of a path its Artifact tool can't read.
+In a managed folder, [`publish_feima_design_artifact`](#publish_feima_design_artifact) with `provider: "claude-artifact"` hands Claude the page itself (up to 2 MiB) instead of a path its Artifact tool can't read.
 
 ## Hosted projects
 
-These tools exist only on the [hosted gateway](remote-server.md), where there is no folder on your computer. Every gateway tool that reads or writes a design also takes a `project` argument: the handle from `start_open_design_project`. Browsing tools (`list_open_design_skills`, `list_open_design_design_systems`, `recommend_open_design_design_systems` and the like) work without one.
+These tools exist only on the [hosted gateway](remote-server.md), where there is no folder on your computer. Every gateway tool that reads or writes a design also takes a `project` argument: the handle from `start_feima_design_project`. Browsing tools (`list_feima_design_skills`, `list_feima_design_design_systems`, `recommend_feima_design_design_systems` and the like) work without one.
 
-### start_open_design_project
+### start_feima_design_project
 
 Starts a project and returns its handle (`odp_` and 32 hex characters) in the text and as `structuredContent.project`. The agent calls it once per conversation and passes the handle on every later call. Without sign-in, a project is kept for 7 days after its last use ([`OPEN_DESIGN_REMOTE_SESSION_DAYS`](settings-and-env.md#open_design_remote_session_days)), and one network may start 20 an hour ([`OPEN_DESIGN_REMOTE_PROJECTS_PER_HOUR`](settings-and-env.md#open_design_remote_projects_per_hour)). Signed in, it goes in the user's library.
 
@@ -103,7 +110,7 @@ Starts a project and returns its handle (`odp_` and 32 hex characters) in the te
 |---|---|---|
 | `title` | no | A short name, e.g. "Café opening poster". |
 
-### get_open_design_export_status
+### get_feima_design_export_status
 
 An export that doesn't finish within [`OPEN_DESIGN_EXPORT_WAIT_SECONDS`](settings-and-env.md#open_design_export_wait_seconds) (and every PowerPoint, video, GIF, data or multi-preset export) returns a job id instead of links. This tool returns the job's state, and the export's result with its download links once it's done.
 
@@ -112,11 +119,11 @@ An export that doesn't finish within [`OPEN_DESIGN_EXPORT_WAIT_SECONDS`](setting
 | `project` | yes | The project handle. |
 | `jobId` | yes | The job id (`odj_…`) from the export. |
 
-### list_open_design_projects
+### list_feima_design_projects
 
 Listed only when [sign-in](remote-server.md#sign-in) is on. Lists the signed-in user's projects, newest first, with their handles. Without a token the gateway answers HTTP 401 so the host asks the user to sign in.
 
-### claim_open_design_project
+### claim_feima_design_project
 
 Listed only when sign-in is on. Moves an anonymous project into the signed-in user's library. The handle stays the same, but it then works only for that user.
 
@@ -124,7 +131,7 @@ Listed only when sign-in is on. Moves an anonymous project into the signed-in us
 |---|---|---|
 | `project` | yes | The anonymous project's handle. |
 
-### delete_open_design_project
+### delete_feima_design_project
 
 Deletes a project with its designs, exports, download links and viewer links. Destructive.
 
@@ -134,7 +141,7 @@ Deletes a project with its designs, exports, download links and viewer links. De
 
 ## Catalog
 
-### list_open_design_skills
+### list_feima_design_skills
 
 Lists the skill catalog: skills (task recipes), design templates (rendering styles) and remixable examples (real rendered artifacts). All are usable as a `skillId`.
 
@@ -158,7 +165,7 @@ With more than 40 matches (the whole catalog is about 500 entries), the result i
 
 **Goals.** `surface: "list"` also returns `goals: [{ id, label, description, surfaces }]`: what the user wants to get done, in their words ("Promote an event", "Get hired", "Show an idea"), each leading to a few surfaces. Claude leads a first design with these instead of the surface list, takes the goal that fits the request or asks "What's it for?", then calls again with `goal` and offers the `default` surface first. Goals live in `surfaces.json` beside the surfaces, and the content build fails when one names a surface that is missing or not ready.
 
-This tool, `list_open_design_design_systems` and the two pickers read only the bundled catalog, so in Claude Desktop they work before Claude has named a folder.
+This tool, `list_feima_design_design_systems` and the two pickers read only the bundled catalog, so in Claude Desktop they work before Claude has named a folder.
 
 #### Surfaces
 
@@ -209,7 +216,7 @@ An unknown id returns `{ error }`, listing the valid ones.
 
 Mode `design-system` means "a skill that helps author a design-system deliverable". It's unrelated to `designSystemId`.
 
-### list_open_design_design_systems
+### list_feima_design_design_systems
 
 Lists the brand design systems (198 bundled, 30 of them iOS app systems in the `Mobile Apps` category, plus any custom ones in the workspace).
 
@@ -220,9 +227,9 @@ Lists the brand design systems (198 bundled, 30 of them iOS app systems in the `
 
 **Result:** a list of `{ id, name, summary, category, source, active }`. `source` is `built-in` or `user` (custom systems, with ids starting `user:`), and `active` marks the workspace's active design system.
 
-### recommend_open_design_design_systems
+### recommend_feima_design_design_systems
 
-Recommends 3 to 5 design systems for a design, from a short profile the agent fills in from the conversation. The ranking is a plain function of the profile and the catalog, so every host gives the same answer. It never changes the active design system: the agent passes the chosen id to [`prepare_open_design_brief`](#prepare_open_design_brief). See [Not sure which one?](../guides/design-systems.md#not-sure-which-one).
+Recommends 3 to 5 design systems for a design, from a short profile the agent fills in from the conversation. The ranking is a plain function of the profile and the catalog, so every host gives the same answer. It never changes the active design system: the agent passes the chosen id to [`prepare_feima_design_brief`](#prepare_feima_design_brief). See [Not sure which one?](../guides/design-systems.md#not-sure-which-one).
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -243,7 +250,7 @@ Recommends 3 to 5 design systems for a design, from a short profile the agent fi
 - `questions`: only when the profile has fewer than two fields and confidence is low. Up to three multiple-choice questions (what it's for, how it should feel, light or dark) plus an optional free-text one (a product it should feel like). The agent asks them once and accepts "you pick". With an empty profile the list starts with `default`.
 - `ignored`: values outside the lists above, which were skipped.
 
-### scan_open_design_app
+### scan_feima_design_app
 
 Reads the app in the workspace and reports what a design for it should reuse. **It never changes a file**, never reads `.env*` files, and stops after 2,000 files or 1 MB of reads. Not offered by the hosted server. See [Design from your app](../guides/design-from-your-app.md).
 
@@ -256,7 +263,7 @@ Reads the app in the workspace and reports what a design for it should reuse. **
 
 ## Generating
 
-### read_open_design_source
+### read_feima_design_source
 
 Turns a workspace document into source material for a design: Markdown under `<output>/sources/<slug>/source.md`, its embedded images under `assets/`, and a `source.json` record. Returns the **outline**, not the text: the agent then reads `source.md` by line range. Re-reading an unchanged file reuses the extraction (matched by SHA-256). See [Turn a document into a deck](../guides/deck-from-a-document.md).
 
@@ -276,29 +283,31 @@ Turns a workspace document into source material for a design: Markdown under `<o
 
 **Errors:** a path outside the workspace (symlinks included) or inside `<output>/sources/`, a missing file, an unsupported or legacy format (`.doc`, `.ppt`, `.xls`: save as the newer format), more than 50 MB, or XML with entity declarations.
 
-### prepare_open_design_brief
+### prepare_feima_design_brief
 
-Composes the instructions for a new design. It combines the skill's workflow, the design system's tokens, the craft rules the skill asks for and the user's brief, plus any [host override](../guides/youtube-video.md#how-it-works) for skills that assume Open Design's desktop daemon. **It writes nothing.**
+Composes the instructions for a new design. It combines the skill's workflow, the design system's tokens, the craft rules the skill asks for and the user's brief, plus any [host override](../guides/youtube-video.md#how-it-works) for skills that assume Feima Design's desktop daemon. **It writes nothing.**
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_open_design_skills`. |
+| `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_feima_design_skills`. |
 | `brief` | string | yes | The request, in the user's words. |
 | `designSystemId` | string | no | A design system id. When omitted, the active one is used. When given, it also becomes the active one. |
 | `collectionId` | string | no | Set for one screen of a multi-screen [collection](../guides/generate-a-design.md#collections): a slug reused on every screen. |
 | `collectionName` | string | no | Display name of the collection. Required with `collectionId`. |
 | `screenRole` | string | no | This screen's role, e.g. `splash`, `checkout`. Required with `collectionId`. |
 | `screenTotal` | number | no | Planned number of screens, for "screen N of M" framing. |
-| `flow` | `{ screens, links?, nav? }` | no | A [flow plan](../guides/app-screens.md#linked-flows) for the collection: `screens` (≤ 20) of `{ id, title, role?, end? }`, `links` (≤ 80) of `{ from, trigger, to }` and an optional shared `nav` (≤ 7) of `{ label, to }`. Needs `collectionId`; `screenRole` names this screen's id. The instructions list every screen, this screen's links as `<a href="<id>.html" data-od-goto="<id>">` and the shared-navigation include. Left out, the most recently registered plan of the collection is used. |
-| `redesign` | `{ site, owned? }` | no | For a [redesign of a live website](../guides/redesign-a-website.md). Reads the `content.json` that [`extract_open_design_design_system`](#extract_open_design_design_system) wrote with `content: true` (an error says to call it first) and, if the site was [audited](#audit_open_design_site), its top 5 problems. Adds a **Redesign** section: put `data-od-redesign="<site>"` on `<body>`, bind the site's words from the inventory with `data-od-bind`, restructure rather than copy the layout, mark rewritten text with `data-od-copy-edit` and its original in `data-od-original`, fix each audit problem, and, unless `owned` is `true`, show the concept ribbon (`<aside data-od-concept>`). |
+| `flow` | `{ screens, links?, nav? }` | no | A [flow plan](../guides/app-screens.md#linked-flows) for the collection: `screens` (≤ 20) of `{ id, title, role?, end? }`, `links` (≤ 80) of `{ from, trigger, to }` and an optional shared `nav` (≤ 7) of `{ label, to }`. Needs `collectionId`; `screenRole` names this screen's id. The instructions list every screen, this screen's links as `<a href="<id>.html" data-od-goto="<id>">` and the shared-navigation include. Left out, the most recently registered plan of the collection is used. `kind: "site"` makes the collection a website: it needs a screen with id `index`, the home page, which the [site export](#publish_feima_design_artifact) publishes as `index.html` with no flow map (the map stays in the preview). |
+| `portfolio` | `{ projects, length? }` | no | For a [portfolio site or interview deck](../guides/portfolio.md#a-portfolio-site) from the work library: library project slugs (up to 6 for a site, 1 or 2 for the `portfolio-interview-deck` skill) and, for a deck, the talk's `length` (30, 45 or 60 minutes; default 45). Adds a **Portfolio content** section with the designer and each project's facts (outcomes shown as written, with "about" or without a number), what's missing, the pictures it may show (copied next to the design as `media/<project>/`, with `srcset` markup and `data-od-asset`; internal pictures and videos are left out), drafted alt text to confirm, and the process records the kit has for the project's designs (explorations, comparisons, checked edits, resolved comments, before/after pages), or a note to leave the "How I worked" block out. With no `designSystemId`, the library's style is used. An internal project or an unknown slug is an error. `target` names a [tailored version](#save_feima_design_portfolio_target): its projects and order are used when `projects` is left out, nothing stricter than its ceiling is listed, and the section adds its cover note, notes, PDF page size and limit, and its kind's part (a client's "For you" section, a school's titled pieces, a promotion's criteria map with every criterion kept). Pass the same object when registering. |
+| `redesign` | `{ site, owned? }` | no | For a [redesign of a live website](../guides/redesign-a-website.md). Reads the `content.json` that [`extract_feima_design_design_system`](#extract_feima_design_design_system) wrote with `content: true` (an error says to call it first) and, if the site was [audited](#audit_feima_design_site), its top 5 problems. Adds a **Redesign** section: put `data-od-redesign="<site>"` on `<body>`, bind the site's words from the inventory with `data-od-bind`, restructure rather than copy the layout, mark rewritten text with `data-od-copy-edit` and its original in `data-od-original`, fix each audit problem, and, unless `owned` is `true`, show the concept ribbon (`<aside data-od-concept>`). |
 | `baseScreen` | string | no | For a [redesign](../guides/design-from-your-app.md#redesign-a-screen-you-have): a workspace image (PNG, JPEG, WebP) of the screen as it is, or its URL (captured in a browser). Copied or captured to `.open-design/.bases/` (never published); the instructions treat it as the screen to change, and the check shows it beside the new design. |
-| `sources` | string[] (1–10) | no | Workspace paths of documents to [build from](../guides/deck-from-a-document.md). Each is extracted with [`read_open_design_source`](#read_open_design_source), and the instructions add the material, an outline-first workflow (write `outline.md`, get approval, then build) and accuracy rules. |
+| `sources` | string[] (1–10) | no | Workspace paths of documents to [build from](../guides/deck-from-a-document.md). Each is extracted with [`read_feima_design_source`](#read_feima_design_source), and the instructions add the material, an outline-first workflow (write `outline.md`, get approval, then build) and accuracy rules. |
 | `format` | [format id](#canvas-formats) | no | A canvas format. The instructions gain a **Canvas** section with the exact size, units, safe area and, for print, the bleed and minimum type size, which takes precedence over any size the skill names. See [Posters and print](../guides/posters.md). |
 | `fluid` | boolean | no | Build a **fluid** design that [reflows to any shape](../guides/posters.md#change-the-shape): the format becomes the default shape, and the Canvas section teaches container-unit sizing with wide and tall layout rules. Default: `true` for print formats, `false` for screen formats. `fluid: true` without `format` uses A3. |
 | `answers` | object | no | The user's answers to the surface's [questions](../guides/generate-a-design.md#a-few-questions-first) (and the design-system recommender's), by question id, e.g. `{ "where": "Printed" }`. |
-| `assumptions` | string[] (≤ 6, ≤ 160 characters each) | no | What the agent decided without asking, e.g. `["dark theme"]`. Answers and assumptions together are at most 2 KB. Both go into a **Build to these decisions** section, and the Output section asks the agent to pass them to `register_open_design_artifact` as `brief`. |
+| `assumptions` | string[] (≤ 6, ≤ 160 characters each) | no | What the agent decided without asking, e.g. `["dark theme"]`. Answers and assumptions together are at most 2 KB. Both go into a **Build to these decisions** section, and the Output section asks the agent to pass them to `register_feima_design_artifact` as `brief`. |
+| `referenceId` | string | no | A reference video measured by [`inspect_feima_design_reference_video`](#inspect_feima_design_reference_video). Adds a **Reference video** section with its duration, size, sound and measured cuts, and the [rules for building from a reference](../guides/export-animations.md#start-from-a-reference-video): measure the timeline, never estimate it; for "like this, for my brand" the active design system's colours, type and motion replace the reference's, and its logos, people, footage and words aren't reused. An unknown id is an error. |
 
-**Result:** `{ instructions, suggestedEntryPath, suggestedKind, format?, fluid?, designSystemId?, designSystemName?, designSystemHint?, outlinePath?, sources?, flowScreenId?, flowNote?, baseScreenPath?, redesign? }`. `redesign` is `{ contentPath, auditPath?, findings, concept }` (the audit finding ids and whether the ribbon is asked for). `flowNote` says when this screen wasn't in the plan and was added to it. When the design system was [saved from an app](../guides/design-from-your-app.md), the instructions also list up to 60 of its components (most imported first, with their variants) and ask for each part to be marked `data-od-component="<Name>"`, or `new:<Name>` when nothing fits. `outlinePath` and `sources` (`[{ path, markdownPath, kind }]`) are present when `sources` was given. `designSystemHint` is present when no design system was used, and points at [`recommend_open_design_design_systems`](#recommend_open_design_design_systems).
+**Result:** `{ instructions, suggestedEntryPath, suggestedKind, format?, fluid?, designSystemId?, designSystemName?, designSystemHint?, outlinePath?, sources?, flowScreenId?, flowNote?, baseScreenPath?, portfolio?, redesign? }`. `portfolio` is the record to register (`{ kind, projects, length? }`) with the number of pictures copied and notes on drafted alt text. `redesign` is `{ contentPath, auditPath?, findings, concept }` (the audit finding ids and whether the ribbon is asked for). `flowNote` says when this screen wasn't in the plan and was added to it. When the design system was [saved from an app](../guides/design-from-your-app.md), the instructions also list up to 60 of its components (most imported first, with their variants) and ask for each part to be marked `data-od-component="<Name>"`, or `new:<Name>` when nothing fits. `outlinePath` and `sources` (`[{ path, markdownPath, kind }]`) are present when `sources` was given. `designSystemHint` is present when no design system was used, and points at [`recommend_feima_design_design_systems`](#recommend_feima_design_design_systems).
 
 When `.open-design/history.json` lists earlier designs, the instructions also get a **Recent designs** section: up to five recent unrelated designs (theme, hero layout, display font, accent), with the rule to look recognisably different in at least two of those unless the user asked for the same look or the design system fixes it. For a [collection](../guides/generate-a-design.md#collections) screen, its earlier screens are listed under **Keep consistent with** instead. Exploration sketches are left out. `"variety": false` in `.open-design/config.json` turns the section off. See [Why designs vary](../guides/generate-a-design.md#why-designs-vary).
 
@@ -310,6 +319,7 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 |---|---|---|---|---|---|---|
 | `x-image` | screen | 1600×900 px | 48 px | | | 5 MB |
 | `ig-square` | screen | 1080×1080 px per card | 48 px | | | 8 MB |
+| `podcast-cover` | screen | 3000×3000 px | 48 px | | | |
 | `ig-portrait` | screen | 1080×1350 px | 48 px | | | 8 MB |
 | `pinterest-pin` | screen | 1000×1500 px (2:3) | 48 px | | | 20 MB |
 | `story` | screen | 1080×1920 px | 48 px | | | 8 MB |
@@ -317,8 +327,10 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `yt-thumbnail` | screen | 1280×720 px | 48 px | | | 2 MB |
 | `linkedin-image` | screen | 1200×627 px | 48 px | | | 5 MB |
 | `og-image` | screen | 1200×630 px | 60 px | | | 5 MB |
+| `wechat-cover` | screen | 900×383 px (2.35:1) | 24 px | | | |
 | `x-header` | screen | 1500×500 px | 60 px | | | 5 MB |
 | `linkedin-banner` | screen | 1584×396 px | 60 px | | | 8 MB |
+| `facebook-event-cover` | screen | 1920×1005 px | 80 px | | | 8 MB |
 | `email-header` | screen | 600×200 px, captured at 2× | 24 px | | | 1 MB |
 | `banner-mrec` | screen | 300×250 px | 12 px | | | 150 KB |
 | `banner-leaderboard` | screen | 728×90 px | 8 px | | | 150 KB |
@@ -327,6 +339,12 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `shop-product` | screen | 2048×2048 px | 96 px | | | 20 MB |
 | `shop-banner` | screen | 1920×800 px | 120 px | | | 20 MB |
 | `shop-collection` | screen | 1920×600 px | 120 px | | | 20 MB |
+| `ebook-cover` | screen | 1600×2560 px | 80 px | | | 50 MB |
+| `dribbble-shot` | screen | 1600×1200 px (4:3) | 80 px | | | 10 MB (video 20 MB) |
+| `behance-module` | screen | 1400×1050 px per card | 70 px | | | 10 MB (50 MB refused) |
+| `behance-cover` | screen | 808×632 px, captured at 2× | 40 px | | | |
+| `linkedin-document` | screen | 1080×1350 px per card, one PDF | 64 px | | | 100 MB (unverified) |
+| `marketplace-cover` | screen | 1000×750 px (4:3), captured at 2× | 60 px | | | |
 | `a4` | print | 210×297 mm | 5 mm | 3 mm | 9 pt | |
 | `a3` | print | 297×420 mm | 5 mm | 3 mm | 10 pt | |
 | `a2` | print | 420×594 mm | 10 mm | 3 mm | 14 pt | |
@@ -348,9 +366,9 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 
 Headers, banners, the email header, the display ads, shop images, business cards and game cards are left out of a shape sheet that names no `presets`, since they need a design's own banner layout. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
 
-### register_open_design_artifact
+### register_feima_design_artifact
 
-Call after the entry file (and any supporting files) is written. Validates the artifact and writes its manifest sidecar `<entry>.artifact.json`. In VS Code it also opens the [preview](../guides/preview-comments-edit.md). Through the MCP server, the result points the agent at [`open_open_design_preview`](#open_open_design_preview), or opens the browser preview itself when [`OPEN_DESIGN_PREVIEW`](settings-and-env.md#open_design_preview) is `auto`. For Claude clients (Claude Code, Claude Desktop) on a design with no Claude artifact yet, it also suggests the private artifact preview ([`publish_open_design_artifact`](#publish_open_design_artifact) with `provider: "claude-artifact"`).
+Call after the entry file (and any supporting files) is written. Validates the artifact and writes its manifest sidecar `<entry>.artifact.json`. In VS Code it also opens the [preview](../guides/preview-comments-edit.md). Through the MCP server, the result points the agent at [`open_feima_design_preview`](#open_feima_design_preview), or opens the browser preview itself when [`OPEN_DESIGN_PREVIEW`](settings-and-env.md#open_design_preview) is `auto`. For Claude clients (Claude Code, Claude Desktop) on a design with no Claude artifact yet, it also tells the agent to offer the user a private artifact preview once the design is ready ([`publish_feima_design_artifact`](#publish_feima_design_artifact) with `provider: "claude-artifact"`), and to publish it only on a yes.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -360,24 +378,25 @@ Call after the entry file (and any supporting files) is written. Validates the a
 | `supportingFiles` | string[] | no | Sibling files the entry depends on, relative to the entry's folder. |
 | `sourceSkillId` | string | no | The skill used. Export uses it for sizing (the skill's aspect hint) and deck detection. |
 | `designSystemId` | string | no | The design system used. |
-| `collectionId` | string | no | Same as passed to `prepare_open_design_brief`. |
-| `collectionName` | string | no | Same as passed to `prepare_open_design_brief`. |
+| `collectionId` | string | no | Same as passed to `prepare_feima_design_brief`. |
+| `collectionName` | string | no | Same as passed to `prepare_feima_design_brief`. |
 | `screenIndex` | number | no | 0-based position in the collection. |
-| `screenRole` | string | no | Same as passed to `prepare_open_design_brief`. |
-| `flow` | object | no | The same flow plan passed to `prepare_open_design_brief`. Stored as [`metadata.flow`](artifact-manifest.md#metadataflow) with this screen's id (`screenRole`); a screen that isn't in the plan is added to it, with a note. Needs `collectionId` and `screenRole`. |
+| `screenRole` | string | no | Same as passed to `prepare_feima_design_brief`. |
+| `flow` | object | no | The same flow plan passed to `prepare_feima_design_brief`. Stored as [`metadata.flow`](artifact-manifest.md#metadataflow) with this screen's id (`screenRole`); a screen that isn't in the plan is added to it, with a note. Needs `collectionId` and `screenRole`. |
 | `explorationId` | string | no | The [exploration](#exploring-directions) this artifact belongs to. Registering refreshes its comparison page. |
 | `directionId` | string | no | The direction this sketch is. Leave it out for a built-out or merged version registered against the exploration. |
-| `sources` | string[] | no | The same source paths passed to `prepare_open_design_brief`. Each source's hash is recorded in the manifest. |
-| `format` | [format id](#canvas-formats) | no | The canvas format passed to `prepare_open_design_brief`. Recorded as [`metadata.format`](artifact-manifest.md#metadataformat), so export, preflight and adaptation use it. Registering again keeps the manifest's earlier metadata (this format, export and share records); a new `format` replaces the old one. |
+| `sources` | string[] | no | The same source paths passed to `prepare_feima_design_brief`. Each source's hash is recorded in the manifest. |
+| `format` | [format id](#canvas-formats) | no | The canvas format passed to `prepare_feima_design_brief`. Recorded as [`metadata.format`](artifact-manifest.md#metadataformat), so export, preflight and adaptation use it. Registering again keeps the manifest's earlier metadata (this format, export and share records); a new `format` replaces the old one. |
 | `resolvedCommentIds` | string[] | no | Ids of the user's [comments](../guides/browser-preview.md#comments) (from `openComments`) that this edit addressed. They're marked resolved and their pins leave the preview; unknown ids are reported. |
-| `brief` | `{ text?, answers?, assumptions? }` | no | What was asked and assumed: the request in one line (`text`, ≤ 500 characters) and the same `answers` and `assumptions` passed to `prepare_open_design_brief`. Stored as `metadata.brief`; a new one replaces the old, and registering without it keeps the old one. |
-| `critique` | object | no | The design critic's latest opinion from the [`open-design-critique` skill](../guides/generate-a-design.md#second-opinion): `{ verdict, findings, checkRunId?, at? }`, with `verdict` `ship`, `polish` or `rework` and at most 5 `findings` of `{ area, where?, problem?, fix }`. Stored as [`metadata.critique`](artifact-manifest.md#metadatacritique), replacing the last one; `checkRunId` defaults to the latest saved check run and `at` to now. An unknown verdict or area, a finding without `fix`, more than 5 findings or a record over 4 KB fails the registration and leaves the manifest as it was. |
+| `brief` | `{ text?, answers?, assumptions? }` | no | What was asked and assumed: the request in one line (`text`, ≤ 500 characters) and the same `answers` and `assumptions` passed to `prepare_feima_design_brief`. Stored as `metadata.brief`; a new one replaces the old, and registering without it keeps the old one. |
+| `critique` | object | no | The design critic's latest opinion from the [`feima-design-critique` skill](../guides/generate-a-design.md#second-opinion): `{ verdict, findings, checkRunId?, at? }`, with `verdict` `ship`, `polish` or `rework` and at most 5 `findings` of `{ area, where?, problem?, fix }`. Stored as [`metadata.critique`](artifact-manifest.md#metadatacritique), replacing the last one; `checkRunId` defaults to the latest saved check run and `at` to now. An unknown verdict or area, a finding without `fix`, more than 5 findings or a record over 4 KB fails the registration and leaves the manifest as it was. |
+| `portfolio` | object | no | The same `portfolio` passed to `prepare_feima_design_brief`. Stored as `metadata.portfolio`, which turns on the [portfolio checks](#check_feima_design_artifact). |
 
 **Result:** the written manifest. See [Artifact manifest](artifact-manifest.md). Registering also adds or updates the design's line in `.open-design/history.json` (see [Why designs vary](../guides/generate-a-design.md#why-designs-vary)). With `explorationId`, the result also reports the comparison page's path and which directions are still missing. If the exploration has no plan, the artifact is still registered and the result carries a warning. While the [public gallery](../../gallery/README.md#linking-it-from-the-kit) is live, a design made with a bundled design system (the one passed as `designSystemId`, or the active one) also gets `designSystem: { id, name, galleryUrl }`, the system's gallery page, which the skill names when the design is ready.
 
-With `sources`, the result also runs a **number check** on HTML entries: it lists numbers in the page's visible text (speaker notes included) that appear in none of the sources, each with surrounding text, up to 50. Integers 0–12 and years 1900–2100 are ignored, and grouping doesn't matter (`1,200` matches `1200`). It's a prompt to verify, never an error. A source that can't be read is reported and left out.
+With `sources`, the result also runs a **number check** on HTML entries: it lists numbers in the page's visible text (speaker notes included) that appear in none of the sources, each with surrounding text, up to 50. Integers 0–12 and years 1900–2100 are ignored, and grouping doesn't matter (`1,200` matches `1200`). It's a prompt to verify, never an error. A source that can't be read is reported and left out. For an HTML entry with a [data file](../guides/data-and-charts.md#your-data-file), the data file and every file a collection reads `from` are added to the sources, and numbers the kit fills in from `data-od-bind` and `data-od-chart` are skipped, since they come from the data.
 
-### get_open_design_artifact
+### get_feima_design_artifact
 
 Reads an artifact back.
 
@@ -386,11 +405,11 @@ Reads an artifact back.
 | `entryPath` | string | yes | Workspace-relative path to the entry file. |
 | `critique` | boolean | no | Return the critique input instead (below). Default `false`. |
 
-**Result:** `{ manifest, supportingFiles, entryContent, openComments, commentScreenshotsAttached?, staleSources?, previewUrl? }`. `openComments` holds the user's comments from the VS Code preview or the [browser preview](../guides/browser-preview.md) that haven't been resolved (status `open`, or `sent` once handed to the agent). Each names its element (`selector`, `text`, `htmlHint`, `rect` and `viewport`) and has the user's `note`; a comment made in the browser preview also has `screenshot`, the workspace-relative path of a crop of the element. Up to 4 crops are attached to the result as images, newest first, and `commentScreenshotsAttached` lists whose. The agent should address the comments, then pass their ids as `resolvedCommentIds` to `register_open_design_artifact`. See [Preview, comment and edit](../guides/preview-comments-edit.md). `staleSources` is present when the manifest records sources: each `{ path, reason }` where the source has `changed` since registration or is `missing`. `previewUrl` is the design's Claude artifact link (the newest `claude-artifact` record in [`metadata.shares`](artifact-manifest.md#metadatashares)), when it has one.
+**Result:** `{ manifest, supportingFiles, entryContent, openComments, commentScreenshotsAttached?, staleSources?, previewUrl? }`. `openComments` holds the user's comments from the VS Code preview or the [browser preview](../guides/browser-preview.md) that haven't been resolved (status `open`, or `sent` once handed to the agent). Each names its element (`selector`, `text`, `htmlHint`, `rect` and `viewport`) and has the user's `note`; a comment made in the browser preview also has `screenshot`, the workspace-relative path of a crop of the element. Up to 4 crops are attached to the result as images, newest first, and `commentScreenshotsAttached` lists whose. The agent should address the comments, then pass their ids as `resolvedCommentIds` to `register_feima_design_artifact`. See [Preview, comment and edit](../guides/preview-comments-edit.md). `staleSources` is present when the manifest records sources: each `{ path, reason }` where the source has `changed` since registration or is `missing`. `previewUrl` is the design's Claude artifact link (the newest `claude-artifact` record in [`metadata.shares`](artifact-manifest.md#metadatashares)), when it has one.
 
-With `critique: true`, the result is what the [design critic](../guides/generate-a-design.md#second-opinion) judges: `{ critiqueInput: { entryPath, kind, title, brief?, sourceSkillId, format?, designSystem?, checkRun?, lastCritique? } }`. `brief` is the manifest's `metadata.brief` when it records one; `designSystem` is `{ id, name, designMd }` for the manifest's `designSystemId`; `checkRun` is the latest [saved check run](../guides/browser-preview.md#checks) (`id`, `dir`, `createdAt`, `errors`, `warnings`, `findings`, and `images` as `{ label, path }`), and its screenshots are attached as images in that order; `lastCritique` is the current [`metadata.critique`](artifact-manifest.md#metadatacritique). With no saved run, the result asks the agent to run `check_open_design_artifact` first.
+With `critique: true`, the result is what the [design critic](../guides/generate-a-design.md#second-opinion) judges: `{ critiqueInput: { entryPath, kind, title, brief?, sourceSkillId, format?, designSystem?, checkRun?, lastCritique? } }`. `brief` is the manifest's `metadata.brief` when it records one; `designSystem` is `{ id, name, designMd }` for the manifest's `designSystemId`; `checkRun` is the latest [saved check run](../guides/browser-preview.md#checks) (`id`, `dir`, `createdAt`, `errors`, `warnings`, `findings`, and `images` as `{ label, path }`), and its screenshots are attached as images in that order; `lastCritique` is the current [`metadata.critique`](artifact-manifest.md#metadatacritique). With no saved run, the result asks the agent to run `check_feima_design_artifact` first.
 
-### open_open_design_preview
+### open_feima_design_preview
 
 MCP hosts only (Claude Code, Codex, Cursor and others). Shows a registered artifact in the [browser preview](../guides/browser-preview.md): a live page that reloads when the design changes, with a Comment mode and a Checks panel. It opens an app window of the installed Chrome, Edge or Chromium; without one, the default browser; when nothing can be opened (a remote session), it returns the URL. The preview lasts as long as the MCP server; later calls switch the same window to another artifact.
 
@@ -401,15 +420,15 @@ MCP hosts only (Claude Code, Codex, Cursor and others). Shows a registered artif
 
 **Result:** the preview URL and how it was opened (browser window, default browser, or not opened and why). With [`OPEN_DESIGN_PREVIEW`](settings-and-env.md#open_design_preview) set to `off`, it starts nothing and says so.
 
-### set_up_open_design_browser_pane
+### set_up_feima_design_browser_pane
 
-MCP only, for Claude Desktop's Code tab. Adds an `open-design-preview` entry to the workspace's `.claude/launch.json`, so the Browser pane can start the live preview and show it beside the chat. The entry runs this server's own kit version with `preview --no-open --root-latest --port <port>`: the port is fixed per project (5317–5416, from the workspace's path), and `--root-latest` makes the pane's address open the newest registered design. It uses the `npx` beside the Node that runs the server when there is one. Other entries in the file are kept; an existing `open-design-preview` entry is updated to this version, so rename it to keep a custom one. A file that isn't valid JSON is left alone, and the result says so.
+MCP only, for Claude Desktop's Code tab. Adds a `feima-design-preview` entry to the workspace's `.claude/launch.json`, so the Browser pane can start the live preview and show it beside the chat. The entry runs this server's own kit version with `preview --no-open --root-latest --port <port>`: the port is fixed per project (5317–5416, from the workspace's path), and `--root-latest` makes the pane's address open the newest registered design. It uses the `npx` beside the Node that runs the server when there is one. Other entries in the file are kept; an existing `feima-design-preview` entry is updated to this version, so rename it to keep a custom one. A file that isn't valid JSON is left alone, and the result says so.
 
-No arguments. **Result:** whether the file was created, updated or already up to date, and the port. The skill then asks the host's preview tool to start `open-design-preview`, and falls back to [`open_open_design_preview`](#open_open_design_preview) when there is no Browser pane.
+No arguments. **Result:** whether the file was created, updated or already up to date, and the port. The skill then asks the host's preview tool to start `feima-design-preview`, and falls back to [`open_feima_design_preview`](#open_feima_design_preview) when there is no Browser pane.
 
-### show_open_design_artifact
+### show_feima_design_artifact
 
-MCP hosts only. Shows a registered artifact, an exploration's directions side by side, or a fluid master's campaign sheet, [inline in the conversation](../guides/inline-preview.md) in hosts that render MCP Apps (Claude Desktop Chat). There the user can comment on elements and click **Ask Claude to apply**, which posts a message naming the entry and the comment ids; the export buttons post a request for `export_open_design_artifact`, since the host doesn't allow downloads. For an exploration, **Take this one** posts the user's pick, and the agent confirms the next step before calling `choose_open_design_direction`; a [style-tile](../guides/explore-directions.md) exploration also offers **Use as design system**, which asks for `next: "save-design-system"` directly. With `campaign: true` the page shows each tile of the master's last campaign sheet with its errors: a page-type piece opens in the artifact view, and **Fix this piece** posts the tile and its errors.
+MCP hosts only. Shows a registered artifact, an exploration's directions side by side, or a fluid master's campaign sheet, [inline in the conversation](../guides/inline-preview.md) in hosts that render MCP Apps (Claude Desktop Chat). There the user can comment on elements and click **Ask Claude to apply**, which posts a message naming the entry and the comment ids; the export buttons post a request for `export_feima_design_artifact`, since the host doesn't allow downloads. For an exploration, **Take this one** posts the user's pick, and the agent confirms the next step before calling `choose_feima_design_direction`; a [style-tile](../guides/explore-directions.md) exploration also offers **Use as design system**, which asks for `next: "save-design-system"` directly. With `campaign: true` the page shows each tile of the master's last campaign sheet with its errors: a page-type piece opens in the artifact view, and **Fix this piece** posts the tile and its errors.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -417,23 +436,23 @@ MCP hosts only. Shows a registered artifact, an exploration's directions side by
 | `explorationId` | string | no | An [exploration](#exploring-directions) to show instead: its directions side by side. |
 | `campaign` | boolean | no | With a fluid master's `entryPath`: show its last campaign sheet (from `exports/campaign-sheet.json`) instead of the design. Without a sidecar the page shows `campaign-sheet.png`, or asks for an export with `campaignSheet: true`. |
 
-**Result:** text for every host: the title, entry path and open comments (with `campaign`, each tile and its errors). The shown page follows the design: it checks for changes every few seconds (less often when idle, not while hidden) and re-renders after a new round, unless the user is writing a comment. So the skills show a design once; after that, in a host with MCP Apps, [`register_open_design_artifact`](#register_open_design_artifact) says whether the design is already shown inline or should be shown now. A host without MCP Apps (the Claude Code terminal, Codex) gets only this text, plus a hint to use [`open_open_design_preview`](#open_open_design_preview). An unregistered entry returns a not-registered result. The tool declares the `ui://open-design/preview` resource as its UI and returns the target as structured content for it.
+**Result:** text for every host: the title, entry path and open comments (with `campaign`, each tile and its errors). The shown page follows the design: it checks for changes every few seconds (less often when idle, not while hidden) and re-renders after a new round, unless the user is writing a comment. So the skills show a design once; after that, in a host with MCP Apps, [`register_feima_design_artifact`](#register_feima_design_artifact) says whether the design is already shown inline or should be shown now. A host without MCP Apps (the Claude Code terminal, Codex) gets only this text, plus a hint to use [`open_feima_design_preview`](#open_feima_design_preview). An unregistered entry returns a not-registered result. The tool declares the `ui://open-design/preview` resource as its UI and returns the target as structured content for it.
 
-### show_open_design_examples
+### show_feima_design_examples
 
-MCP hosts that render MCP Apps only: the server lists it to no other host, where [`list_open_design_skills`](#list_open_design_skills) with `remixableOnly: true` does the same job. Shows the remixable examples [inline](../guides/inline-preview.md#pick-an-example) as a gallery: 24 cards a page, each with a live, view-only preview loaded when it scrolls into sight, and mode chips to filter. **Remix this** posts a message naming the example's skill id; the agent then calls [`remix_open_design_example`](#remix_open_design_example) (asking what to make first if the user hasn't said). The page copies no files itself.
+MCP hosts that render MCP Apps only: the server lists it to no other host, where [`list_feima_design_skills`](#list_feima_design_skills) with `remixableOnly: true` does the same job. Shows the remixable examples [inline](../guides/inline-preview.md#pick-an-example) as a gallery: 24 cards a page, each with a live, view-only preview loaded when it scrolls into sight, and mode chips to filter. **Remix this** posts a message naming the example's skill id; the agent then calls [`remix_feima_design_example`](#remix_feima_design_example) (asking what to make first if the user hasn't said). The page copies no files itself.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `query` | string | no | Free-text filter on name, description and triggers. |
-| `mode` | string | no | Exact mode, as `list_open_design_skills` takes. |
+| `mode` | string | no | Exact mode, as `list_feima_design_skills` takes. |
 | `surface` | string | no | A surface id (`slides`, `poster`, …): only that surface's examples. |
 
-**Result:** structured content with only the view, the filters and a title; the page reads the examples through `get_open_design_preview_state`. Called anyway by a host without MCP Apps, it returns a short text list of matching ids and names `list_open_design_skills`. While the [public gallery](../../gallery/README.md#linking-it-from-the-kit) is live, the result also has `gallery: { url }`, the gallery's examples hub (filtered with `#q=` when the call had a `query`), and the view shows **See them all in the gallery** where the host opens links.
+**Result:** structured content with only the view, the filters and a title; the page reads the examples through `get_feima_design_preview_state`. Called anyway by a host without MCP Apps, it returns a short text list of matching ids and names `list_feima_design_skills`. While the [public gallery](../../gallery/README.md#linking-it-from-the-kit) is live, the result also has `gallery: { url }`, the gallery's examples hub (filtered with `#q=` when the call had a `query`), and the view shows **See them all in the gallery** where the host opens links.
 
-### show_open_design_design_systems
+### show_feima_design_design_systems
 
-MCP hosts that render MCP Apps only, like `show_open_design_examples`; elsewhere use [`list_open_design_design_systems`](#list_open_design_design_systems). Shows design systems [inline](../guides/inline-preview.md#pick-a-design-system) as tiles: name, category, the active mark, five palette swatches and the display and body fonts, from each system's `tokens.css` (or its DESIGN.md colors without one). Opening a tile shows its Visualize page, the same script-free page VS Code shows; **Use this design system** posts a message naming the id, and the agent calls [`set_active_design_system`](#set_active_design_system).
+MCP hosts that render MCP Apps only, like `show_feima_design_examples`; elsewhere use [`list_feima_design_design_systems`](#list_feima_design_design_systems). Shows design systems [inline](../guides/inline-preview.md#pick-a-design-system) as tiles: name, category, the active mark, five palette swatches and the display and body fonts, from each system's `tokens.css` (or its DESIGN.md colors without one). Opening a tile shows its Visualize page, the same script-free page VS Code shows; **Use this design system** posts a message naming the id, and the agent calls [`set_active_design_system`](#set_active_design_system).
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -441,11 +460,11 @@ MCP hosts that render MCP Apps only, like `show_open_design_examples`; elsewhere
 | `category` | string | no | Exact category. |
 | `ids` | string[] | no | A shortlist, shown in this order; `query` and `category` are ignored. |
 
-**Result:** as for `show_open_design_examples`: only the view, filters and a title (plus `gallery` while the gallery is live, pointing at its design-systems hub), or a short text list for a host without MCP Apps.
+**Result:** as for `show_feima_design_examples`: only the view, filters and a title (plus `gallery` while the gallery is live, pointing at its design-systems hub), or a short text list for a host without MCP Apps.
 
-### show_open_design_questions
+### show_feima_design_questions
 
-MCP hosts that render MCP Apps only, like `show_open_design_examples`. Asks the user up to four short questions [inline](../guides/inline-preview.md#answer-questions-with-taps) as tappable choices, instead of a list in chat: the surface and design-system questions before a build, which direction after an exploration, "fix these?" after a review. Each choice question also gets a **You pick** chip. **Send** posts one chat message: a readable line of `id = label` pairs, and a machine line the skills tell the agent to read.
+MCP hosts that render MCP Apps only, like `show_feima_design_examples`. Asks the user up to four short questions [inline](../guides/inline-preview.md#answer-questions-with-taps) as tappable choices, instead of a list in chat: the surface and design-system questions before a build, which direction after an exploration, "fix these?" after a review. Each choice question also gets a **You pick** chip. **Send** posts one chat message: a readable line of `id = label` pairs, and a machine line the skills tell the agent to read.
 
 ```text
 Answers: where = Printed; mood = Dark, Bold
@@ -459,11 +478,11 @@ Values are option ids (an array for `multi`), the typed text for `text`, or `you
 | `questions` | object[] | yes | 1–4 questions, each `{ id, text, kind?, options?, default? }`. `kind` is `single` (the default), `multi` or `text`. `single` and `multi` take 1–8 `options` of `{ id, label, imageRef? }`, labels of at most 120 characters; a `text` question takes none. `default` preselects an option id (an array for `multi`) or prefills the text. Ids are 1–40 letters, digits, `-` or `_`; `you-pick` is reserved. |
 | `title` | string | no | A short heading; default "A few quick questions". |
 
-The whole schema must be under 2 KB as JSON. An option's `imageRef` names a picture the server already makes, loaded by the page through `get_open_design_preview_state`: `designSystem:<id>` (its palette), `example:<skillId>` (its preview), `artifact:<entryPath>` (its latest check screenshot, else the page) or `checkRun:<entryPath>` (that entry's latest check screenshot; `checkRun:<entryPath>#<runId>` for one run). URLs and HTML are refused, with a message listing these forms.
+The whole schema must be under 2 KB as JSON. An option's `imageRef` names a picture the server already makes, loaded by the page through `get_feima_design_preview_state`: `designSystem:<id>` (its palette), `example:<skillId>` (its preview), `artifact:<entryPath>` (its latest check screenshot, else the page) or `checkRun:<entryPath>` (that entry's latest check screenshot; `checkRun:<entryPath>#<runId>` for one run). URLs and HTML are refused, with a message listing these forms.
 
 **Result:** in a host with MCP Apps, a short text telling the agent how to read the answer, and the checked questions as structured content for the page. Called anyway by a host without MCP Apps, it returns "Ask the user these in one message:" and the questions as a numbered list with their options.
 
-### get_open_design_preview_state
+### get_feima_design_preview_state
 
 Called only by the inline preview page, never by the model: hosts that render MCP Apps keep it out of the model's tool list, and the server lists it only to those hosts. For an artifact it returns the design as one self-contained page (local fonts and images inlined, the preview bridge injected), its comments, its latest check screenshots and the export formats offered. Over 5 MiB, or for a kind that isn't HTML, the page shows the latest check screenshot instead. For the pickers it returns one page of examples, the design-system tiles, a campaign sheet's tiles, one example's or design system's preview, or one question option's picture, so none of it passes through the model's context.
 
@@ -480,12 +499,12 @@ Called only by the inline preview page, never by the model: hosts that render MC
 | `cursor` | string | no | The next page of examples, as the previous page returned it. |
 | `exampleId` | string | no | One example's view-only preview (text instead over 5 MiB). |
 | `designSystemId` | string | no | One design system's Visualize page. |
-| `imageRef` | string | no | One [`show_open_design_questions`](#show_open_design_questions) option's picture: swatches, a screenshot (at most 1 MiB) or a view-only page. |
+| `imageRef` | string | no | One [`show_feima_design_questions`](#show_feima_design_questions) option's picture: swatches, a screenshot (at most 1 MiB) or a view-only page. |
 | `revisionOnly` | boolean | no | With `entryPath` or `explorationId`: return only `{ revision }`, a short hash of the files the view shows (entry, manifest, comments, checks, files beside it). The page polls it to follow edits. |
 
-### save_open_design_comment
+### save_feima_design_comment
 
-Called only by the inline preview page, like `get_open_design_preview_state`. It creates or edits one comment in `<entry>.comments.json`, merged by id the same way as the [browser preview](../guides/browser-preview.md#comments), or deletes one. `get_open_design_artifact` lists the result in `openComments`.
+Called only by the inline preview page, like `get_feima_design_preview_state`. It creates or edits one comment in `<entry>.comments.json`, merged by id the same way as the [browser preview](../guides/browser-preview.md#comments), or deletes one. `get_feima_design_artifact` lists the result in `openComments`.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -493,7 +512,7 @@ Called only by the inline preview page, like `get_open_design_preview_state`. It
 | `comment` | object | no | The whole comment record to create or edit. |
 | `deleteId` | string | no | The id of a comment to delete. |
 
-### remix_open_design_example
+### remix_feima_design_example
 
 Copies a real example into the workspace (with its assets), registers it, and returns instructions to **modify** it rather than start over. In VS Code the preview opens.
 
@@ -503,7 +522,7 @@ Copies a real example into the workspace (with its assets), registers it, and re
 
 **Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks.
 
-### add_open_design_diagram_runtime
+### add_feima_design_diagram_runtime
 
 Inserts the diagram layout runtime into a diagram's HTML entry file, or updates it in place: one `<script data-od-runtime="diagram">` block before `</body>`. Everything else in the file is left unchanged, and running it again on a current file changes nothing. It works before or after registration. See [Diagrams of your code](../guides/diagrams.md).
 
@@ -529,13 +548,13 @@ Inserts the diagram layout runtime into a diagram's HTML entry file, or updates 
 
 An exploration generates 2–4 deliberately different sketches for one brief, puts them side by side, and builds out the one the user picks. See [Explore design directions](../guides/explore-directions.md).
 
-### prepare_open_design_exploration
+### prepare_feima_design_exploration
 
-Use it instead of `prepare_open_design_brief` when the user asks for options to compare. It assigns the directions itself, so they don't converge, writes the plan (`<output>/<explorationId>/exploration.json`) and an initial comparison page, and returns the instructions. **It writes no design files.**
+Use it instead of `prepare_feima_design_brief` when the user asks for options to compare. It assigns the directions itself, so they don't converge, writes the plan (`<output>/<explorationId>/exploration.json`) and an initial comparison page, and returns the instructions. **It writes no design files.**
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_open_design_skills`. |
+| `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_feima_design_skills`. |
 | `brief` | string | yes | The request, in the user's words. |
 | `count` | integer 2–6 | no | Number of directions: 2–4, default 3; with the `style-tile` skill 2–6, default 4 (the visual library has five, so six tiles need `customDirections`). |
 | `axis` | `visual` · `structure` · `custom` | no | What the directions differ in. Default: `structure` when a design system is active, otherwise `visual`. `visual` with an active design system sets it aside for this exploration. |
@@ -553,18 +572,18 @@ Direction libraries:
 
 **Errors:** unknown `skillId`, `designSystemId` or direction id, `count` outside 2–4, repeated ids or labels, `axis: "custom"` without `customDirections`, and no open workspace.
 
-### compare_open_design_exploration
+### compare_feima_design_exploration
 
 Refreshes the exploration's comparison page and reports its state. Optionally renders a contact sheet with an [installed browser](../troubleshooting.md).
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `explorationId` | string | yes | From `prepare_open_design_exploration`. |
+| `explorationId` | string | yes | From `prepare_feima_design_exploration`. |
 | `contactSheet` | boolean | no | Also render the comparison page to `<output>/<explorationId>/exports/contact-sheet.png`. Default false. |
 
 **Result:** `{ explorationId, title, comparePath, compareFile, registered, missing, chosen?, contactSheetPath?, contactSheetNote?, next }`. When no browser is found, `contactSheetNote` explains why and the rest of the result is unchanged.
 
-### choose_open_design_direction
+### choose_feima_design_direction
 
 Records the user's choice (marked on the comparison page) and returns instructions for the next step. **It writes no design files.**
 
@@ -584,7 +603,7 @@ Records the user's choice (marked on the comparison page) and returns instructio
 
 ### set_active_design_system
 
-Sets or clears the workspace's active design system, which `prepare_open_design_brief` applies whenever `designSystemId` is omitted.
+Sets or clears the workspace's active design system, which `prepare_feima_design_brief` applies whenever `designSystemId` is omitted.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -593,7 +612,7 @@ Sets or clears the workspace's active design system, which `prepare_open_design_
 
 The active system is stored in the [`openDesign.activeDesignSystemId`](settings-and-env.md#opendesignactivedesignsystemid) setting (VS Code) or `.open-design/config.json` (MCP).
 
-### create_open_design_design_system
+### create_feima_design_design_system
 
 Composes instructions for writing a custom design system: a `DESIGN.md` plus a sibling `tokens.css` following the Open Design token contract. **It writes neither file.** With `kind`, it writes the system's `brand.json`.
 
@@ -601,16 +620,16 @@ Composes instructions for writing a custom design system: a `DESIGN.md` plus a s
 |---|---|---|---|
 | `name` | string | yes, unless `existingDesignSystemId` is given | Name, e.g. `Acme Corp`. |
 | `brief` | string | yes, unless `existingDesignSystemId` is given | The brand in the user's words: colors, tone, industry. |
-| `sourceUrl` | string | no | A website to take a rough starting palette, fonts and favicon from, by reading its source (best effort). To match a site, use [`extract_open_design_design_system`](#extract_open_design_design_system) first. |
+| `sourceUrl` | string | no | A website to take a rough starting palette, fonts and favicon from, by reading its source (best effort). To match a site, use [`extract_feima_design_design_system`](#extract_feima_design_design_system) first. |
 | `existingDesignSystemId` | string | no | An existing custom design system (`user:<slug>`). Returns instructions to write **only** its `tokens.css`, from its current `DESIGN.md`; the other arguments are ignored. Built-in ids are rejected. |
 | `kind` | `own` \| `reference` | no | `own` for the user's own brand: `DESIGN.md` is headed `# <Name> Design System`, the recommender lists it first, and the check and the critic hold designs to it. `reference` for a look taken from someone else's site: `# Design System Inspired by <Name>`. Writes `brand.json`. |
 | `descriptor` | object | no | With `kind`: `{ moods, industries, surfaces }`, what the recommender matches on, as for bundled systems. |
-| `evidenceDir` | string | no | With `kind`: the `bundleDir` [`extract_open_design_design_system`](#extract_open_design_design_system) returned. Records the source URLs in `brand.json`, keeps the site's desktop screenshot as `reference.png`, and writes a registered `review.html` that puts the screenshot beside a sample styled only by `tokens.css`. Checking it reports `brand-fidelity` where the sample differs from the site. With component specs, the review also rebuilds each captured button, badge, input, card and nav from the nearest tokens (colour by ΔE, radius, padding, text size and `--elev-*` to the nearest step; weight, tracking and border width, which have no token, neutral and listed); checking diffs each button and badge with the site's crop and, under 90% of pixels, reports `brand-fidelity` naming the token family that costs the most (found by restoring one family at a time) with both values, and `info` notes for properties no token covers. With an extraction's brand kit, `brand.json` also gets the marks (copied into `assets/` for an own brand only), fonts, component specs, voice and imagery; see [brand.json](brand-json.md). |
+| `evidenceDir` | string | no | With `kind`: the `bundleDir` [`extract_feima_design_design_system`](#extract_feima_design_design_system) returned. Records the source URLs in `brand.json`, keeps the site's desktop screenshot as `reference.png`, and writes a registered `review.html` that puts the screenshot beside a sample styled only by `tokens.css`. Checking it reports `brand-fidelity` where the sample differs from the site, and `brand-unmeasured` (info) for each token the extraction didn't measure that `tokens.css` sets to a literal value (`var()`, `color-mix()`, `calc()` and stated values don't count). With component specs, the review also rebuilds each captured button, badge, input, card and nav from the nearest tokens (colour by ΔE, radius, padding, text size and `--elev-*` to the nearest step; weight, tracking and border width, which have no token, neutral and listed); checking diffs each button and badge with the site's crop and, under 90% of pixels, reports `brand-fidelity` naming the token family that costs the most (found by restoring one family at a time) with both values, and `info` notes for properties no token covers. With an extraction's brand kit, `brand.json` also gets the marks (copied into `assets/` for an own brand only), fonts, component specs, voice and imagery; see [brand.json](brand-json.md). |
 | `fontLicence` | `confirmed` | no | With `kind: own` and `evidenceDir`: the user says they hold the licence for the brand's self-hosted fonts. Only then are the font files the site loaded copied into `assets/fonts/`. Ignored for a reference. |
 
-**Result:** `{ instructions, suggestedEntryPath, id }`, plus `brand` (the `brand.json` path) with `kind` and `review` with `evidenceDir`. The files go to `<outputDirectory>/design-systems/<slug>/DESIGN.md` and `…/tokens.css`, and the id is `user:<slug>`. After writing them, call `set_active_design_system` with that id. In tokens-only mode, `suggestedEntryPath` is the `tokens.css` path. See [Design systems](../guides/design-systems.md).
+**Result:** `{ instructions, suggestedEntryPath, id }`, plus `brand` (the `brand.json` path) with `kind` and `review` with `evidenceDir`. The instructions say never to estimate a value nobody measured, and to end DESIGN.md's Layout & Spacing section with a "Not measured:" line naming each token left to its default; with `evidenceDir` they list the draft's unmeasured tokens and their defaults. On the [hosted server](remote-server.md) the result adds `next`: the paths are for `write_feima_design_file` only, and the user gets the review's viewer link from `show_feima_design_artifact`. The files go to `<outputDirectory>/design-systems/<slug>/DESIGN.md` and `…/tokens.css`, and the id is `user:<slug>`. After writing them, call `set_active_design_system` with that id. In tokens-only mode, `suggestedEntryPath` is the `tokens.css` path. See [Design systems](../guides/design-systems.md).
 
-### export_open_design_design_system
+### export_feima_design_design_system
 
 Writes a design system in Claude Design's Design System format into `<outputDirectory>/claude-design/<id>/`: `project/design-system.json`, `project/tokens.json` and `project/README.md`, checked against that format. For the user's own brand (`brand.json` `kind: own`) it also copies the logo, icons and font files from the system's `assets/` folder to `project/assets/` and adds a fonts section to the README; a reference or bundled system gets no marks. It also writes `brand.html` (the showcase, the marks, the voice and `DESIGN.md`'s do and don't) and registers it. Needs no checkout of the kit, and is offered on the hosted server too.
 
@@ -619,43 +638,65 @@ Writes a design system in Claude Design's Design System format into `<outputDire
 | `designSystemId` | string | no | The system to export, e.g. `user:acme`. Default: the active one. |
 | `by` | string | no | Who the export is recorded for in Claude's `lastChange`. |
 
-**Result:** `{ dir, files, brandPage, notes, warnings, next }`. In Claude, publish the `project/` files with the Artifact tool to make a Design System artifact. See [Design systems](../guides/design-systems.md#use-one-in-claude-design).
+**Result:** `{ dir, files, brandPage, notes, warnings, next }`. In Claude, publish the `project/` files with the Artifact tool to make a Design System artifact. On the [hosted server](remote-server.md) it is `{ brandPageLink, claudeDesignDownload, notes, warnings, next }` instead: a viewer link to `brand.html` and a download link to a zip of `project/`, with no server paths. See [Design systems](../guides/design-systems.md#use-one-in-claude-design).
 
-### extract_open_design_design_system
+### extract_feima_design_design_system
 
-Renders a website in an installed Chrome, Edge or Chromium and measures its design system, or drafts one from other `sources` (a screenshot, CSS, page source, a brand guide or a PowerPoint template). **It writes no `DESIGN.md` or `tokens.css`**, only an evidence bundle at `<outputDirectory>/.extract/<site>/` (`.extract/sources-<name>/` with sources only).
+Renders a website in an installed Chrome, Edge or Chromium and measures its design system, or drafts one from other `sources` (a screenshot, CSS, page source, a brand guide or a PowerPoint template). A Figma file or frame link is different: the server never contacts Figma, so the call returns `needs-figma-read` and the steps for the agent to read the file, and a later `figma` source maps that reply into the same draft. A Canva design link works the same way: the call returns `needs-canva-export`, the agent exports the design with the Canva connector, and the export links come back as `template` and `screenshot` sources. **It writes no `DESIGN.md` or `tokens.css`**, only an evidence bundle at `<outputDirectory>/.extract/<site>/` (`.extract/sources-<name>/` with sources only).
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `url` | string | yes, unless `compareTo` or `sources` is given | The page to measure, usually the home page. `http` or `https` only. |
+| `url` | string | yes, unless `compareTo` or `sources` is given | The page to measure, usually the home page, or a Figma file or frame link (`figma.com/design/…`, `figma.com/file/…`), or a Canva design link (`canva.com/design/…`, `canva.com/d/…`, `canva.link/…`). `http` or `https` only. |
 | `extraUrls` | string[] | no | Up to 3 more pages on the same site. Each is measured fully. Each colour token takes the value most pages use (colours within ΔE 3 count as one; a tie goes to the earlier page), with its `coverage` (pages of pages) and `scope` (`site-wide` at 80% or more, `section` at 40% or more, otherwise `page-local`) in `draft.sources`; other values are listed in `draft.conflicts` with their coverage. |
 | `theme` | `light` \| `dark` \| `both` | no | Default `light`. `dark` and `both` measure a dark theme only when the site has one (under `prefers-color-scheme: dark`, or a `data-theme`/`.dark` toggle on the root element). |
 | `content` | boolean | no | For a [redesign](../guides/redesign-a-website.md): in the same visit, also copy each page's content verbatim into `content.json` (title, headings with levels, body copy, calls to action with targets, navigation, phone numbers, emails, addresses, opening hours, prices and images with alt text, each with the selector it came from). Pages the site's `robots.txt` disallows are skipped and reported as `blocked`. |
 | `localizeImages` | boolean | no | With `content`: copy the images the pages loaded into the bundle's `images/` folder and note each copy as `local` in `content.json`. Only when the user says the site is theirs; otherwise images stay as the site's URLs. |
 | `discover` | boolean | no | Default `true` when `extraUrls` is not given (and `false` with `compareTo`): also measure up to 3 same-site pages linked from the home page's header and footer navigation, pricing first, then product or features, about, and docs or blog; never sign-in, sign-up, legal or careers pages, or pages `robots.txt` disallows. The pages added come back as `discovered`. `false` measures only `url`. |
 | `compareTo` | string | no | To refresh a saved design system (`user:<slug>`): measure the site again, from the URLs its `brand.json` recorded when `url` is left out, and return `refresh`: the tokens added, changed (`from`, `to`) or no longer measured, fonts, component specs and marks added or removed. **The design system is not changed**; apply the changes the user confirms. |
-| `sources` | object[] | no | Up to 6 other sources, with or without `url`, each `{ kind, path \| text \| data, name? }`. `kind`: `screenshot` (PNG, `path` or base64 `data`, at most 4 MB), `css` (a stylesheet, a Tailwind theme or W3C design-tokens JSON, `path` or `text`, at most 2 MB), `html` (page source), `brandGuide` (a PDF, DOCX, PPTX or Markdown guide, `path`) or `template` (a PowerPoint `.pptx` or `.potx`, `path` or base64 `data`, at most 20 MB). `path` is workspace-relative. See [sources](#sources) below. |
+| `sources` | object[] | no | Up to 6 other sources, with or without `url`, each `{ kind, path \| text \| data \| fileUrl, name? }`. `fileUrl` is for a `template` or `screenshot` exported from Canva: the `export-design` download link, fetched only from Canva's export host (`export-download.canva.com`, https, no credentials, at most 20 MB, 30 s); add `canva: { design, pages? }` to record the design. `kind`: `screenshot` (PNG, `path` or base64 `data`, at most 4 MB), `css` (a stylesheet, a Tailwind theme or W3C design-tokens JSON, `path` or `text`, at most 2 MB), `html` (page source), `brandGuide` (a PDF, DOCX, PPTX or Markdown guide, `path`), `template` (a PowerPoint `.pptx` or `.potx`, `path` or base64 `data`, at most 20 MB) `figma` (a file the agent read, see [Figma sources](#figma-sources)) or `measured` (a page measured in the agent's own browser, see [Measured sources](#measured-sources)). `path` is workspace-relative. See [sources](#sources) below. |
 
 Before measuring, it hides (never clicks) consent banners, cookie walls and chat launchers, then scrolls the page once so lazy-loaded and scroll-reveal sections count. What it measures: the page background, card surface, body text and two secondary text tiers (`--fg-2`, `--meta`), muted text, borders and row separators (`--border-soft`), the accent (filled controls grouped by colour and ranked on their best control's size and fold, how many controls and links use the colour, how colourful it is, a declared `--brand`, `--primary` or `--accent` with that value, and the inline logo's colour; a gradient button's first colour stop, with the full gradient in a note), its text colour, its `:hover`, `:active` and `:focus-visible` states (forced in the browser; the focus ring becomes `--focus-ring`), and success, warning and error colours from alerts, badges and invalid fields; `:root` and theme-scoped custom properties, matched by value to the drafted tokens (`draft.sources[token].declared`) and used by name for unmeasured status and focus roles; the fonts the page loaded; text sizes, line heights and tracking; radii (buttons → `--radius-sm`, cards → `--radius-md`, large featured blocks → `--radius-lg`), spacing, the container width, and the container gutter and section padding at both widths; card shadows (a 1 px ring becomes `--elev-ring`); and motion as it runs: on the first page, the animations the browser reports during load, a real pointer hover and keyboard focus on the main button and first card, and the scroll pass, with a reload under `prefers-reduced-motion` when something moved. `--motion-fast` comes from hover and focus, `--motion-base` from other movement and `--ease-standard` from the most common easing (`draft.sources[token].basis` is `observed`); declared transition durations and easing are used only when nothing moved (`basis: "declared"`). Each page is shot at 1440×900 and 390×844, plus a full-page shot up to 6,000 px tall.
 
 Colours are read in whatever syntax the site writes them: hex, `rgb()`, `hsl()`, `hwb()`, `lab()`, `lch()`, `oklab()`, `oklch()`, `color(srgb | display-p3 | rec2020 | xyz …)` and `color-mix()` (the browser returns most of these as written, so Tailwind v4 and shadcn/ui sites draft every role). A colour wider than sRGB is drafted as its sRGB clip, with the site's own value in `draft.sources[token].original` and as a `draftCss` comment. A colour the browser can't convert is named in `notes`, and the role it painted is left unmeasured.
 
-**Result:** `status` (`ok`, `partial` or `blocked`), the bundle path, screenshots (the desktop one is attached as an image), `content` (the `content.json` path, with `content`), `draft.tokens` (contract names only, plus `draft.dark` when the site has a dark theme), `draft.sources` (the element and crop each value came from), `draft.unmeasured` (left to the contract's fallbacks), `draft.conflicts` (values other pages, or their dark themes, gave for a drafted token), `draft.consistency` (with more than one page: the share of measured colours, radii, fonts and spacing that fall on drafted tokens, and `outliers` only one page uses, with their page and crop), `discovered` (pages added from the navigation), `nearest` (the three bundled design systems closest in style, each with `distance`, the number of features `compared` and the axes where it `differs`; left out with a note when fewer than 8 features were measured), `distinctive` (the draft's three most unusual features, in plain words), `draft.sources['--accent'].candidates` (up to four colours that competed for the accent, best first: `hex`, `score`, OKLCH `chroma`, `controls` and `links` using it, a `declared` brand property, `logo`, and a `crop`) and `choiceConfidence` (0–1, from the gap between the top two; below 0.5 the skill asks the user to pick), `accentChoice` (that choice in one line), `draftCss` (with the site's own property name as a comment beside a matched value), `notes` (hidden overlays, gradients, an input radius that differs from the button's, fonts that may be licensed), `marks` (the logo and favicon), and `brandKit`: marks with roles and variants (`logo`, `logo-dark` from the dark theme, `logo-on-dark`, `icon`, `touch-icon`, `manifest-icon`, `social` from `og:image`) and `themeColor`; each font family's source (`google` with a stylesheet URL, `adobe`, `self-hosted` with a free near-match, `system`); component specs for buttons, the input, card, nav and badge, with crops; voice samples (at most 1,500 characters a page) with heading case, sentence length, person, exclamations and emoji counted; imagery (hero kind, image radius and ratios, icon set with style and stroke); and `motion` (hover, focus, entrance, load, library and reduced motion; see [brand.json](brand-json.md)). Image marks come from what the page loaded, or one fetch on the same site. With no browser it reads the page source and stylesheets instead (as `html` and `css` [sources](#sources)) and returns `partial`. A bot check, a login redirect or an empty page is `blocked`, with its screenshot.
+**Result:** `status` (`ok`, `partial`, `blocked`, or `needs-figma-read` for a Figma link, whose `instructions` say how the agent should read the file, or `needs-canva-export` for a Canva link, whose `instructions` say what to export), the bundle path, screenshots (the desktop one is attached as an image), `content` (the `content.json` path, with `content`), `draft.tokens` (contract names only, plus `draft.dark` when the site has a dark theme), `draft.sources` (the element and crop each value came from), `draft.unmeasured` (left to the contract's fallbacks), `draft.conflicts` (values other pages, or their dark themes, gave for a drafted token), `draft.consistency` (with more than one page: the share of measured colours, radii, fonts and spacing that fall on drafted tokens, and `outliers` only one page uses, with their page and crop), `discovered` (pages added from the navigation), `nearest` (the three bundled design systems closest in style, each with `distance`, the number of features `compared` and the axes where it `differs`; left out with a note when fewer than 8 features were measured), `distinctive` (the draft's three most unusual features, in plain words), `draft.sources['--accent'].candidates` (up to four colours that competed for the accent, best first: `hex`, `score`, OKLCH `chroma`, `controls` and `links` using it, a `declared` brand property, `logo`, and a `crop`) and `choiceConfidence` (0–1, from the gap between the top two; below 0.5 the skill asks the user to pick), `accentChoice` (that choice in one line), `draftCss` (with the site's own property name as a comment beside a matched value), `notes` (hidden overlays, gradients, an input radius that differs from the button's, fonts that may be licensed), `marks` (the logo and favicon), and `brandKit`: marks with roles and variants (`logo`, `logo-dark` from the dark theme, `logo-on-dark`, `icon`, `touch-icon`, `manifest-icon`, `social` from `og:image`) and `themeColor`; each font family's source (`google` with a stylesheet URL, `adobe`, `self-hosted` with a free near-match, `system`); component specs for buttons, the input, card, nav and badge, with crops; voice samples (at most 1,500 characters a page) with heading case, sentence length, person, exclamations and emoji counted; imagery (hero kind, image radius and ratios, icon set with style and stroke); and `motion` (hover, focus, entrance, load, library and reduced motion; see [brand.json](brand-json.md)). Image marks come from what the page loaded, or one fetch on the same site. With no browser it reads the page source and stylesheets instead (as `html` and `css` [sources](#sources)) and returns `partial`. A bot check, a login redirect or an empty page is `blocked`, with its screenshot.
 
-Limits: public addresses only (private, loopback and link-local hosts are refused, for the page and everything it loads); at most 4 pages, 20 seconds each; no cookies, logins or form submissions. See [Design systems](../guides/design-systems.md#take-one-from-a-website).
+Limits: public addresses only (private, loopback and link-local hosts are refused, for the page and everything it loads); at most 4 pages, 20 seconds each; no cookies, logins or form submissions. A Figma or Canva link is never fetched, even on the hosted server: only the agent's connector reads it. The one download the hosted server makes is a Canva export link given as `fileUrl`. See [Design systems](../guides/design-systems.md#take-one-from-a-website) and [Take one from Figma](../guides/design-systems.md#take-one-from-figma).
 
 #### sources
 
 Each source is read into the same draft. Roles come only from what the source names, never from guessing:
 
 - **CSS, Tailwind, tokens JSON, page source**: custom properties whose names state a role (`--color-primary`, `--background`, `--font-heading`), the `body`, `h1`, `a` and primary button rules, `<style>` blocks, inline styles, Google Fonts links and `theme-color`. Other colours are `sourceCandidates`. Page source lists the stylesheets it links but doesn't fetch them.
-- **Brand guide**: colour codes with the label beside them (Primary, Background and Text map to roles; Secondary and others are candidates), RGB, CMYK (converted, with a `note`), Pantone (noted, not converted) and the typefaces it names, read as with `read_open_design_source`.
+- **Brand guide**: colour codes with the label beside them (Primary, Background and Text map to roles; Secondary and others are candidates), RGB, CMYK (converted, with a `note`), Pantone (noted, not converted) and the typefaces it names, read as with `read_feima_design_source`.
 - **PowerPoint template**: the theme's colour scheme (light 1 → `--bg`, dark 1 → `--fg`, light 2 → `--surface`, dark 2 → `--fg-2`, accent 1 → `--accent`; a master's own background overrides `--bg`), heading and body fonts, the master's title and body sizes on the type scale (body as 16 px), the slide size, the images on the master as `marks`, and accents 1–6 as `chartPalette`. Other masters that differ are `conflicts`. A template still on the stock Office theme drafts nothing; a legacy `.ppt` is refused.
 - **Screenshot**: colours clustered in CIELAB, skipping photo-like regions: the edge-dominant colour is `--bg`, a flat block close to it `--surface`, the highest-contrast neutral `--fg`, and the most saturated colour covering at least 0.5% `--accent`, each with a crop. Fonts can't be read from pixels.
+- **Figma**: a file the agent read through Figma's connector, passed back as a `figma` source. See [Figma sources](#figma-sources).
 
-`draft.sources[token]` then carries `confidence`: `measured` (a rendered page), `declared` (CSS, tokens, a template), `stated` (a brand guide) or `sampled` (a screenshot), and `source` (which one). Where sources disagree, the most trusted value is drafted and the others are listed in `draft.conflicts` with their `confidence`. The result adds `sourceCandidates` (unassigned colours, with the source and label) and `chartPalette`. With no browser installed, the page and its stylesheets are fetched and read as `html` and `css` sources, so the result is `partial` with roles from CSS names. On the [hosted server](remote-server.md), only `sources` work.
+`draft.sources[token]` then carries `confidence`: `measured` (a rendered page), `declared` (CSS, tokens, a template, a Figma file), `stated` (a brand guide) or `sampled` (a screenshot), and `source` (which one). Where sources disagree, the most trusted value is drafted and the others are listed in `draft.conflicts` with their `confidence`. The result adds `sourceCandidates` (unassigned colours, with the source and label) and `chartPalette`. With no browser installed, the page and its stylesheets are fetched and read as `html` and `css` sources, so the result is `partial` with roles from CSS names. On the [hosted server](remote-server.md), only `sources` work, plus a Figma link, which the agent reads.
 
-### audit_open_design_site
+#### Measured sources
+
+The hosted server opens no websites, so it refuses `url` with the Feima Design measurement script instead (`browserMeasure` in the reply: `scriptVersion`, a `loader` that fetches the script from the server, the `script` itself, under 60 KB, and the call to make). An agent with a browser tool that runs JavaScript in a page (Claude in Chrome's `javascript_tool`) opens the page at desktop width and runs it. It hides consent banners, scrolls the page once in about 2 seconds, runs the same page functions as a local extraction (roles, text, radii, spacing, the brand kit, the navigation, what animates during the scroll) and resolves to a JSON text, at most 120 KB. The agent passes it back as `{ kind: "measured", url, data, screenshot? }`, with no top-level `url`: up to 4 pages of one site, each its own source. `screenshot` is an optional base64 PNG of the viewport at the top of the page; crops, the review's picture and the component crops are cut from it.
+
+The draft goes through the same path as a local extraction, so accent candidates, coverage across pages, component specs, motion and `nearest` come back. Values are `measured`, except `--accent-hover`, `--accent-active` and `--focus-ring`: a page script can't force `:hover` or `:focus-visible`, so these come from the matching rules in the site's same-origin stylesheets and are `declared`. A `scriptVersion` the server doesn't serve is refused, and nothing is drafted. A local server accepts measured sources too, for a site its own browser can't reach.
+
+#### Figma sources
+
+Called with a Figma file or frame link in `url`, the tool contacts nothing: it returns `status: "needs-figma-read"` and `instructions` telling the agent to check its Figma connector, find the token, logo and primary-button frames, read their variables and the design-system index, export the logos and name the fonts. The agent then calls again with a `figma` source, whose object is:
+
+| Field | Meaning |
+|---|---|
+| `file` | The file link or its key. Its name and key go into `brand.json`'s `sources.figma`. |
+| `frames[]` | Per frame read: `nodeId`, `name`, `link`, and `variables` — Figma's flat, resolved name→value map from `get_variable_defs`. Aliases arrive resolved. |
+| `designSystem[]` | From `search_design_system`: each variable's `name`, `collection`, `scopes` and `description`, and each collection's `modes`. Scopes decide roles names leave open. |
+| `logos[]` | Up to 8, each `{ role, name, data \| path }` with `role` one of `logo`, `logo-dark`, `logo-on-dark`, `icon`, `touch-icon`, `manifest-icon`, `social`; 1 MB each. A role with only a `name` is listed as needed. |
+| `fonts[]` | Each `{ family, weights?, source? }`. Figma holds no font files, so families are listed. |
+| `styles` | `true` reads the file's published fill and text styles instead, with a local access token (`/v1/files/:key/styles`); the hosted server refuses it. |
+
+Roles come from variable names and scopes (`color/bg/default` → `--bg`, a `STROKE_COLOR` scope → `--border`); the accent is a variable named for it, or else the primary button's fill. Numbers map to the type scale, spacing and radius. One mode per collection is read and the rest are named in `notes`, as are collections not read. Saving records `source: "figma"` with the file, frames and date. Logo files are copied into the design system's `assets/` for the user's own brand; on the hosted server the agent lists them, so the server stores none.
+
+### audit_feima_design_site
 
 Audits a live website with the kit's own checks and writes a short report for a business owner. Renders each page at desktop (1440×900) and phone (390×844) sizes. **It changes nothing on the site** and writes only `<outputDirectory>/.audits/<site>/`.
 
@@ -664,16 +705,30 @@ Audits a live website with the kit's own checks and writes a short report for a 
 | `url` | string | yes | The page to audit, usually the home page. `http` or `https` only. |
 | `extraUrls` | string[] | no | Up to 3 more pages on the same site. |
 
-What it checks: text contrast, overflowing and covered text, and the default-template looks (`slop-glow`, `card-row`, `uniform-surface`, `intent`) at both sizes; on the phone, sideways scrolling (`horizontal-scroll`), tap targets, a first screen with nothing to tap (`screen-economy`), layout with the reader's text at 20 px (`large-text-overflow`), images without `alt` (`missing-alt`), a missing viewport tag (`missing-viewport`), files that fail to load from the site (`broken-asset`) and the phone load's size and request count (`page-weight`, over 2 MB or 80 requests); then sideways scrolling at 320 px (`reflow`). Checks that need Open Design markup (states, flows, sample data, tokens, type scale) don't run. Common cookie banners are hidden before measuring, and the result says so.
+What it checks: text contrast, overflowing and covered text, and the default-template looks (`slop-glow`, `card-row`, `uniform-surface`, `intent`) at both sizes; on the phone, sideways scrolling (`horizontal-scroll`), tap targets, a first screen with nothing to tap (`screen-economy`), layout with the reader's text at 20 px (`large-text-overflow`), images without `alt` (`missing-alt`), a missing viewport tag (`missing-viewport`), files that fail to load from the site (`broken-asset`) and the phone load's size and request count (`page-weight`, over 2 MB or 80 requests); then sideways scrolling at 320 px (`reflow`). Checks that need Feima Design markup (states, flows, sample data, tokens, type scale) don't run. Common cookie banners are hidden before measuring, and the result says so.
 
 **Result:** `status` (`ok`, `partial` when some pages were blocked, or `blocked`), `report` (the `index.html` path), `top` (at most 5 finding groups, ranked by what they cost a visitor, each with a title, where, cost, fix, a developer detail and a crop with the element marked in red; the first crop is attached as an image), `otherGroups`, `pageWeight`, `blocked` and `screenshots`. `audit.json` beside the report keeps every finding. The report lists what was checked and what wasn't measured (SEO, real-user speed, conversion, pages behind a login) and gives no score.
 
-Limits: the same as `extract_open_design_design_system`. Hidden on the hosted server. See [Audit a website](../guides/site-audit.md).
+Limits: the same as `extract_feima_design_design_system`. Hidden on the hosted server. See [Audit a website](../guides/site-audit.md).
 
 ## Beyond the prototype
 
 
-### compare_open_design_before_after
+### inspect_feima_design_reference_video
+
+Measures a reference video the user attached, so a film can be built from [measured timing instead of guesses](../guides/export-animations.md#start-from-a-reference-video). Uses the installed ffmpeg. Hidden on the hosted server.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `video` | string | yes | Workspace path of the video: `.mp4`, `.mov`, `.m4v`, `.webm` or `.mkv`, up to 200 MB and 180 seconds. |
+
+It writes `.open-design/.references/<referenceId>/`: `facts.json` (duration, size, fps, whether there is sound, and the shot cuts in seconds from ffmpeg's scene detection), `frames/` (up to 24 frames at least 0.4 s apart: one early in each shot, then an even grid), `contact.jpg`, and `audio.wav` when the video has sound.
+
+**Files only.** A YouTube, Vimeo, TikTok or other video-site link is refused with `link` and nothing is written: ask the user to download the video and attach the file. The soundtrack is someone else's work; the rules say to use it only when the user confirms they own it or may use it.
+
+**Result:** the facts as text, the `referenceId`, and the contact sheet as an image. Errors: `link`, `invalid-args`, `not-found`, `unsupported` (another extension), `too-large`, `too-long`, `not-video`, `no-ffmpeg` or `probe-failed`. Pass `referenceId` to [`prepare_feima_design_brief`](#prepare_feima_design_brief) and [`check_feima_design_artifact`](#check_feima_design_artifact).
+
+### compare_feima_design_before_after
 
 Writes a before/after page for a [redesign](../guides/redesign-a-website.md#show-the-owner-before-and-after) with a base screen. **It changes nothing in the design.** Hidden on the hosted server. Hidden on the hosted server.
 
@@ -685,13 +740,94 @@ Writes a before/after page for a [redesign](../guides/redesign-a-website.md#show
 
 For each page with a base screen it shows the old page and a fresh capture of the design at desktop (1440×900) and phone (390×844) sizes, with a drag slider, a side-by-side view, both full pages and both capture times. The phone "before" is the audit's phone screenshot (or the extraction's) when there is one.
 
-When the site was [audited](#audit_open_design_site), each problem the audit found on that page is run again on the design with the same check at the same size: **fixed** only when it passes, otherwise **still open**. Contrast shows the old and new ratio of the same text when it is still on the page (`"Book a table" 1.43:1 → 6.84:1`). Page weight is **not re-checked**, since the design isn't served the way the site is. When the site wasn't audited, the page wasn't part of the audit or the audit found nothing there, the page says which, and lists the checks that find nothing on the new design. Every `data-od-copy-edit` element is listed with its original.
+When the site was [audited](#audit_feima_design_site), each problem the audit found on that page is run again on the design with the same check at the same size: **fixed** only when it passes, otherwise **still open**. Contrast shows the old and new ratio of the same text when it is still on the page (`"Book a table" 1.43:1 → 6.84:1`). Page weight is **not re-checked**, since the design isn't served the way the site is. When the site wasn't audited, the page wasn't part of the audit or the audit found nothing there, the page says which, and lists the checks that find nothing on the new design. Every `data-od-copy-edit` element is listed with its original.
 
 The base screen is traced to its old page through the origin recorded beside it in `.open-design/.bases/` (base screens stored before this was recorded can't be paired, and the page says so). A base screen older than 30 days gets a note.
 
-**Result:** `status` (`ok`, `no-base` with how to store one, `no-browser` or `invalid-args`), `page`, per page the findings with `status`, `before` and `after`, the copy edit count and notes, `summary`, `rejectedSummary` and `next`. The page is one self-contained HTML file, registered as its own design (`metadata.beforeAfter`), so [`export_open_design_artifact`](#export_open_design_artifact) makes a PDF with one page per screen and [`publish_open_design_artifact`](#publish_open_design_artifact) publishes it. A flow's [site export](../guides/share-and-publish.md) includes `before-after.html` and links to it from the map. A redesign with the concept band carries it on this page too.
+**Result:** `status` (`ok`, `no-base` with how to store one, `no-browser` or `invalid-args`), `page`, per page the findings with `status`, `before` and `after`, the copy edit count and notes, `summary`, `rejectedSummary` and `next`. The page is one self-contained HTML file, registered as its own design (`metadata.beforeAfter`), so [`export_feima_design_artifact`](#export_feima_design_artifact) makes a PDF with one page per screen and [`publish_feima_design_artifact`](#publish_feima_design_artifact) publishes it. A flow's [site export](../guides/share-and-publish.md) includes `before-after.html` and links to it from the map. A redesign with the concept band carries it on this page too.
 
-### port_open_design_artifact_to_app
+### get_feima_design_library
+
+Reads the [work library](../guides/portfolio.md#the-work-library): the owner, the portfolio style and every project in order with its privacy level, number of assets and what it still lacks for a case study. **It changes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `project` | string | no | A project slug: returns that project's facts and every asset (id, file, size, privacy, alt text and whether it is still a draft, redaction boxes). |
+
+### save_feima_design_project
+
+Saves to the work library in `<designs folder>/portfolio/`. It is the only way the library's facts change; [`write_feima_design_file`](#write_feima_design_file) refuses that folder, and no design can be registered inside it. Fields you pass replace the stored ones; fields you leave out stay. The reply lists what the project still lacks, for the agent to ask the designer about.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `owner` | object | no | The designer: `name`, `role`, `location`, `bio`, `email`, `links` (`[{ label, url }]`). |
+| `style` | string | no | A design system id to use as the portfolio's look, or `""` to clear it. Refused when no such design system exists. |
+| `order` | string[] | no | Project slugs in the order the designer wants them. Projects left out keep their place after these. |
+| `project` | object | no | One project. `slug` picks an existing one; a new one is named from its `title` and needs `title`, `role` and `privacy` (`public`, `unlisted` or `internal`). Other fields: `company`, `client`, `team`, `dates` (`{ start, end }`, YYYY, YYYY-MM or YYYY-MM-DD, `end` may be `now`), `platforms`, `problem`, `constraints`, `decisions` (`[{ choice, rejected, why, tradeOff }]`), `outcomes` (`[{ text, value, source }]`), `links` (`[{ kind, url, label }]`, kind `live`, `prototype`, `write-up` or `other`), `tags`, `designs` (entry paths of kit designs made for it). |
+| `assets` | object[] | no | Edits to the project's imported assets (with `project: { slug }`): `{ id, alt, confirmAlt, caption, privacy, redactions, device, assetKind, remove }`. |
+
+Rules it enforces:
+
+- **Every outcome has a source.** `measured` (shown as written), `estimated` (shown with "about") or `qualitative` (no number allowed). An outcome without one is refused, so the agent asks instead of guessing.
+- **An asset can't be looser than its project.** `privacy: null` gives an asset back the project's level. Making a project stricter drops its assets' looser levels.
+- **Alt text is a draft until confirmed.** Alt text the agent writes is stored with `altDraft: true`; `confirmAlt: true` (with or without new `alt`) records the designer's confirmation.
+- **Redaction boxes** (`[{ x, y, width, height, note }]`, from 0 to 1 in the image's own coordinates; `[]` clears) are baked into a redacted PNG and every WebP width in a browser, so no output can show what a box covers. Without a browser the asset is marked and no output will use it until its copies are made. GIFs and videos can't be redacted.
+
+### import_feima_design_work
+
+Brings the designer's own work into a library project. Save the project first. Every image loses its camera, location and editing metadata (JPEG EXIF, XMP and IPTC, PNG text and time chunks, WebP EXIF and XMP), keeps one original, and gets WebP copies 800, 1400 and 2800 px wide (no wider than the original) when a browser is available. GIFs are kept as they are so their animation survives. Videos keep their own metadata, and the reply says so.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `project` | string | yes | The project slug. |
+| `sources` | object[] (≤ 20) | yes | What to import, each with a `kind` and the fields below. |
+
+Each source also takes `name` (for the asset id), `alt` (the agent's draft), `caption`, `assetKind` (`screen`, `photo`, `video`, `design`, `other`), `device` (`iphone`, `android`, `ipad`, `browser`, `macbook`) and `privacy` (stricter than the project's).
+
+| `kind` | Fields | What it imports |
+|---|---|---|
+| `file` | `path` | A PNG, JPEG, WebP, GIF or MP4 in the workspace (25 MB per image, 100 MB per video). |
+| `data` | `data`, `name` | An image as base64, for files the person attached in a chat. |
+| `url` | `url`, `fullPage` | A live page captured at desktop (1440 wide, 2x) and phone (390 wide, 3x), first screen unless `fullPage`. Public addresses only. Hidden on the hosted server. |
+| `design` | `entryPath`, `fullPage` | A kit design captured the same way; its entry path is added to the project's `designs`. |
+| `figma` | `url`, `data` | A Figma frame (a link with `node-id`) as a picture: downloaded with the Figma token when one is set, or pass the Figma connector's `get_screenshot` image as `data`. Without either, the reply gives those steps. |
+
+Images under 1600 px wide are flagged (Dribbble's minimum). The reply includes a small copy of each image so the agent can draft alt text, then save it with `save_feima_design_project`.
+
+### save_feima_design_portfolio_target
+
+Saves a [tailored version](../guides/portfolio.md#tailored-versions) of the portfolio, a **target**, as `portfolio/targets/<slug>.json` in the designs folder: one job, client, school or promotion. Targets only pick, order, limit and restrict; the site, PDF, deck and image set are the same recipes, built with `portfolio: { target }` in [`prepare_feima_design_brief`](#prepare_feima_design_brief).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `target` | object | yes | `slug` picks an existing target; a new one needs `name` and `kind` (`job`, `client`, `school`, `promotion`, `general`, `review`). `notes` (the pasted ad, brief, school rules or criteria, up to 20,000 characters), `projects` (library slugs in order), `ceiling` (`public`, `unlisted`, `internal`; default `public`, promotion `internal`), `outputs` (`site`, `pdf`, `deck`, `images`), `coverNote`, `limits` `{ pdfMB, imageMB, pieces, pdfPageSize: a4 · letter · 16:9 }` (defaults: job, client and general PDF 10 MB; school image 5 MB and PDF 10 MB; promotion none; `null` clears one), `criteria` (promotion: a list, or lines; taken from `notes` when left out) and `client` `{ site, concept, beforeAfter }` (entry paths of the redesign concept and before/after page for a "For you" section) and `review` `{ community, questions (at most 3), notWanted, labels }` (a [review round](../guides/portfolio.md#a-community-review-round): where it is posted, what the designer wants answered and doesn't, and a neutral label per project slug such as "Grocery company, 2025"; default ceiling `unlisted`, output `site`). Fields you pass replace the stored ones. |
+
+**Result:** text: the saved target with its limits; the projects in order, each one stricter than the ceiling marked; a **suggested order** of the library's projects from the notes, with the words and two-word phrases each matched (phrases count double; library order breaks ties), to show the designer, not to apply silently; the projects the ceiling leaves out; for a promotion, each criterion with the projects that show it, or "no evidence yet"; and what the ceiling allows (internal: files only; unlisted: a Claude artifact, or a host where the designer adds a password).
+
+**Errors:** no library, a new target without `name` or `kind`, an unknown project slug, more than 12 projects, a limit out of range, `client` on a non-client target or naming a missing file, an `internal` target with a `site` output, `review` on a non-review target, and more than three review questions (the message lists them, so the agent asks which three to keep).
+
+**Review versions.** A `review` target's brief adds an **Anonymise this version** part (each name, email, profile link, employer, client and live link from the library, with its neutral label: the designer's from `review.labels`, else "Company A, 2025") and a **review-post.md** part (context, the questions, the feedback not wanted, the link). The check reports `review-anonymity` errors for any of those left in the page's text, alt text, file names, `<title>`, meta and Open Graph tags or link targets, and publish refuses the version until they are gone. Faces and logos inside pictures aren't detected: redaction boxes are the fix.
+
+**Privacy ceiling.** A design built for a target records it in `metadata.portfolio.target`. [Export](#export_feima_design_artifact) (every file format) and [publish](#publish_feima_design_artifact) (every provider) read the library ids on the design, and on every page of its collection (`data-od-project`, `data-od-case-study`, `data-od-asset`), and refuse an output holding a project or picture stricter than the ceiling, naming each one and its page (`privacy-ceiling`). An internal target is never published. A portfolio design with no target uses the ceiling `unlisted`, so internal work never leaves. A copied picture without its id isn't seen, so the check reports `portfolio-untagged-image` for it.
+
+**PDF size.** A deck exported as PDF with `maxBytes` is first assembled at full quality; if it is over, its slides are saved as JPEG at qualities 90 down to 40 until it fits, keeping every page. If it is still over at 40, nothing is written and the export fails (`over-budget`) naming the three heaviest slides. Slides with `data-od-piece` exported as images are named from the piece's title.
+
+### import_feima_design_comments
+
+Records comments from outside the kit as open comments in a design's comment file (`<entry>.comments.json`), so [`get_feima_design_artifact`](#get_feima_design_artifact) lists them in `openComments` and `resolvedCommentIds` on registration resolves them like any other. Nothing is fetched: the agent passes what the designer pasted or what it read.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design; for community feedback on a site, its home page. |
+| `source` | `"community"` \| `"claude-artifact"` | yes | `community`: feedback pasted from a portfolio review (Reddit, a Discord, Dribbble). `claude-artifact`: threads on the design's Claude artifact. |
+| `artifactUrl` | string | for `claude-artifact` | The artifact the threads are on; stored as each comment's `threadUrl`. |
+| `comments` | object[] (≤ 100) | yes | `{ text, externalId?, author?, page?, anchor? { selector, text, odId }, createdAt?, threadUrl? }`. `externalId` is required for artifact threads; community points get one from their page and text. `page` (community) is the entry path of the page the point is about, in the design's collection. |
+
+**Result:** text: per page, the comments added (open) and those already imported (their status kept); the points whose `page` isn't in the collection, attached to the home page (the collection's `index` screen); and, for community feedback, the follow-up step (a before/after page and a "what changed" post).
+
+**Errors:** an unknown `source`, no artifact at `entryPath`, `claude-artifact` without `artifactUrl` or an `externalId`, an empty point, a point over 4,000 characters, and more than 100 comments.
+
+### port_feima_design_artifact_to_app
 
 Composes instructions to rebuild a finished artifact as real, idiomatic code in the workspace's own app. **It writes nothing.**
 
@@ -703,7 +839,7 @@ Composes instructions to rebuild a finished artifact as real, idiomatic code in 
 
 **Result:** `{ instructions, suggestedTargetComponentPath }`. Routing and navigation wiring are left to you. See [Promote to app code](../guides/promote-to-app-code.md).
 
-### prepare_open_design_component_library
+### prepare_feima_design_component_library
 
 Composes staged instructions to turn one or more reviewed artifacts into a reusable component set in the workspace's React app, on **Material UI themed to Material 3** (`mui`) or **shadcn/ui** (`shadcn`), or in an Expo / React Native app as **React Native components styled with NativeWind** (`nativewind`). **It writes no app code.** The only file it changes is the artifacts' manifests, on the `record` call. See [Build a component set](../guides/component-library.md).
 
@@ -733,7 +869,7 @@ When an artifact already records a set for the same library, the instructions sw
 { "entryPaths": [".open-design/pricing/pricing.html"], "library": "mui" }
 ```
 
-### share_open_design_artifact_to_community
+### share_feima_design_artifact_to_community
 
 VS Code only. Composes instructions to package a finished artifact as a new entry in the community catalog and open a pull request under your own GitHub identity. **It writes nothing and runs nothing itself.** The instructions require the agent to check with you before anything public happens.
 
@@ -743,26 +879,28 @@ VS Code only. Composes instructions to package a finished artifact as a new entr
 
 **Result:** the instructions text.
 
-### publish_open_design_artifact_to_canva
+### publish_feima_design_artifact_to_canva
 
-Composes instructions to get a finished artifact into Canva. **It writes nothing, and talks to Canva only to send a private upload you chose.** The agent exports the artifact (`pdf`, or an editable `pptx` for a registered deck, falling back to the picture `pptx` if that fails), then checks whether your Canva MCP server is connected ([`list_open_design_integrations`](#list_open_design_integrations)):
+Composes instructions to get a finished artifact into Canva. **It writes nothing, and talks to Canva only to send a private upload you chose.** The agent exports the artifact (`pdf`, or an editable `pptx` for a registered deck, falling back to the picture `pptx` if that fails), then checks whether your Canva MCP server is connected ([`list_feima_design_integrations`](#list_feima_design_integrations)):
 
 - **Canva connected:** it explains two routes, recommends the first and waits for your choice.
-  - **Editable design.** The export is hosted briefly on a public link through [`publish_open_design_artifact`](#publish_open_design_artifact) with `includeFiles`, after that tool's own confirmation (`cloudflare-temporary` or your own host, never `netlify-temporary`, whose links are password-protected). Canva's `import-design-from-url` then converts it into a design, and the agent checks it with `read-design` and gives you the edit link. It publishes a Brand Template with `publish-brand-template` only if you say yes.
-  - **Private upload.** The file goes straight into your Canva **Uploads**, and you open it there to edit. Nothing goes public. The agent gets a single-use URL from Canva's `create-upload-url` and calls this tool again with `filePath` and `uploadUrl`. The Open Design server then sends the file from the machine it's on, so the agent doesn't need a terminal (Claude Desktop Chat may not have one ready). The server only uploads a file from the artifact's `exports/` folder, and only to an https `canva.com` URL.
+  - **Editable design.** The export is hosted briefly on a public link through [`publish_feima_design_artifact`](#publish_feima_design_artifact) with `includeFiles`, after that tool's own confirmation (`cloudflare-temporary` or your own host, never `netlify-temporary`, whose links are password-protected). Canva's `import-design-from-url` then converts it into a design, and the agent checks it with `read-design` and gives you the edit link. It publishes a Brand Template with `publish-brand-template` only if you say yes.
+  - **Private upload.** The file goes straight into your Canva **Uploads**, and you open it there to edit. Nothing goes public. The agent gets a single-use URL from Canva's `create-upload-url` and calls this tool again with `filePath` and `uploadUrl`. The Feima Design server then sends the file from the machine it's on, so the agent doesn't need a terminal (Claude Desktop Chat may not have one ready). The server only uploads a file from the artifact's `exports/` folder, and only to an https `canva.com` URL.
 - **Canva not connected:** the agent offers to connect it once. If you decline, it hands you the file with Canva's own **Import a file** steps.
+
+The share formats (`dribbble-shot`, `behance-module`, `behance-cover`, `linkedin-document`, `marketplace-cover`) take their sizes and limits from `packages/core/src/poster/share-platforms.json`, where each platform's rule records the help page it came from and the date it was checked. Export uses the limit as the byte budget (a Dribbble MP4's is 20 MB) and reports any file still over it as `platform-limit`: an error over a confirmed limit, a warning over one marked unverified or over a size the platform only recommends. `check_feima_design_artifact` reports the same for a share design's recorded exports. A `linkedin-document` exports as **one PDF**, a page per card at the card's size. `marketplace-cover` is 4:3 for Upwork and Contra; Fiverr crops it to 1280×769, so keep text in the middle band.
 
 The import passes a Canva design type when one fits the artifact: a deck becomes `presentation`, an `ig-square`/`ig-portrait` card `instagram_post`, `story` `your_story`, `x-image` `twitter_post`, `yt-thumbnail` `youtube_thumbnail`, `a4` `a4`, `letter` `us_letter`, and larger print sizes `poster`. Public Creator templates on Canva's marketplace stay a manual step in Canva.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `entryPath` | string | yes | The artifact to get into Canva. |
-| `filePath` | string | no | The exported file for a private upload, as [`export_open_design_artifact`](#export_open_design_artifact) returned it. Give it with `uploadUrl`. |
+| `filePath` | string | no | The exported file for a private upload, as [`export_feima_design_artifact`](#export_feima_design_artifact) returned it. Give it with `uploadUrl`. |
 | `uploadUrl` | string | no | The single-use URL from Canva's `create-upload-url`. With `filePath`, the tool uploads the file and returns its `fileId` instead of instructions. |
 
 **Result:** the instructions text, or with `filePath` and `uploadUrl`, the upload's outcome.
 
-### publish_open_design_artifact_to_shop
+### publish_feima_design_artifact_to_shop
 
 Gets finished shop designs into the user's online shop, product by product, from the same product list they were exported with. **It never contacts the shop.** See [Put your designs in your shop](../guides/sell-what-you-make.md#put-your-designs-in-your-shop).
 
@@ -774,18 +912,18 @@ Gets finished shop designs into the user's online shop, product by product, from
 | `nameField` | string | no | The column with each product's title. Default: a `title`, `name` or `product` column. |
 | `folder` | boolean | no | Shopify only: write the hand-off folder now instead of the connector instructions. Other shops always get the folder. |
 
-- **Shopify, without `folder`:** instructions only. The agent checks for Shopify's connector ([`list_open_design_integrations`](#list_open_design_integrations)). When it's connected, the agent shows the product matches before writing anything, makes the first three updates one at a time with the user's go-ahead, creates new products only as drafts, leaves price, stock and visibility alone unless asked, attaches images only if a connector tool can, and reports what changed per product. Its tool names aren't verified yet, so the agent finds them by description.
+- **Shopify, without `folder`:** instructions only. The agent checks for Shopify's connector ([`list_feima_design_integrations`](#list_feima_design_integrations)). When it's connected, the agent shows the product matches before writing anything, makes the first three updates one at a time with the user's go-ahead, creates new products only as drafts, leaves price, stock and visibility alone unless asked, attaches images only if a connector tool can, and reports what changed per product. Its tool names aren't verified yet, so the agent finds them by description.
 - **The hand-off folder** (`folder: true`, and always for other shops): each design is exported once per product and gathered into `<design folder>/for-<shop>/` with images named `<product>-<n>.png`, `copy.md` (each product's title, price and description), and for Shopify a `products.csv` in Shopify's import format: products unpublished, image links empty. The result lists the files, the columns used and left out, and the shop's own upload steps.
 
 Columns for cost, margin, supplier, stock, SKU or notes are never used, whatever the arguments say.
 
 **Result (text):** the instructions, or the written files and the upload steps.
 
-### pull_open_design_figma_frame
+### pull_feima_design_figma_frame
 
-Composes instructions to rebuild a Figma frame as code with 1:1 fidelity. **It writes nothing and never needs a token when Figma is connected.** The agent checks for your Figma MCP server ([`list_open_design_integrations`](#list_open_design_integrations)). When it's connected, the agent loads Figma's design-to-code guidance, then uses Figma's `get_design_context` (reference code, a screenshot and asset links), `get_variable_defs` and `get_screenshot`, and translates the result into a registered artifact.
+Composes instructions to rebuild a Figma frame as code with 1:1 fidelity. **It writes nothing and never needs a token when Figma is connected.** The agent checks for your Figma MCP server ([`list_feima_design_integrations`](#list_feima_design_integrations)). When it's connected, the agent loads Figma's design-to-code guidance, then uses Figma's `get_design_context` (reference code, a screenshot and asset links), `get_variable_defs` and `get_screenshot`, and translates the result into a registered artifact.
 
-A Figma token is optional: the "Open Design: Set Figma Access Token" command in VS Code, or [`OPEN_DESIGN_FIGMA_TOKEN`](settings-and-env.md#open_design_figma_token) for MCP. With one, the tool also fetches the frame's structure and a rendered image through Figma's REST API and includes them as ground truth. It's the fallback when Figma isn't connected. With neither, the agent offers to connect Figma or explains the token.
+A Figma token is optional: the "Feima Design: Set Figma Access Token" command in VS Code, or [`OPEN_DESIGN_FIGMA_TOKEN`](settings-and-env.md#open_design_figma_token) for MCP. With one, the tool also fetches the frame's structure and a rendered image through Figma's REST API and includes them as ground truth. It's the fallback when Figma isn't connected. With neither, the agent offers to connect Figma or explains the token.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -794,7 +932,7 @@ A Figma token is optional: the "Open Design: Set Figma Access Token" command in 
 
 **Result:** `{ instructions, suggestedEntryPath }`, or a request for a frame link when the link has no `node-id`. See [Figma](../guides/figma.md).
 
-### push_open_design_artifact_to_figma
+### push_feima_design_artifact_to_figma
 
 Pushes a finished artifact into Figma as editable layers through your Figma MCP server. **It never contacts Figma itself.** It renders the artifact in a headless browser and captures its layers, or reuses a capture newer than the file. Then it writes ready-to-run code parts (at most 30,000 characters each) and the artifact's images under `exports/figma/`, and returns instructions:
 
@@ -816,7 +954,7 @@ A push always adds a new frame and never changes existing layers. Without a Figm
 
 ## Export
 
-### check_open_design_artifact
+### check_feima_design_artifact
 
 Renders a registered artifact in a headless browser (an installed Chrome, Edge or Chromium, never downloaded) and returns what it looks like: **screenshots attached as images** plus [preflight](../guides/posters.md#preflight-checks) findings. It doesn't change the artifact or its manifest; it saves each run's screenshots and findings under `.open-design/.checks/` (see [Saved check runs](#saved-check-runs)). The agent calls it after creating or substantially editing a design, before saying it's done: it fixes every error, looks at the screenshots for what checks can't measure (balance, hierarchy, crowded or empty areas), and re-checks, for at most two rounds.
 
@@ -835,14 +973,28 @@ What it renders depends on the artifact:
 | `slides` | integer[] | no | Decks only: 1-based slide numbers to check. Default: every slide; the contact sheet shows the first 12 of them. |
 | `maxImages` | integer 0–6 | no | How many screenshots to attach. Default 3. `0` returns findings only. |
 | `at` | number[] (up to 6) | no | Animations: also capture the artifact at these times in seconds, on a virtual clock, labelled `t=<seconds>s`. They come first and share `maxImages`. |
+| `filmstrip` | boolean | no | Animated designs: one image of up to 12 frames, each labelled with its time, at the beats: the starts of the `data-duration` frames, or where the animations start and end. It comes first and counts as one image within `maxImages`; it is saved with the run, so the critic sees it. |
+| `motion` | boolean | no | `false` skips the motion pass (the motion findings above). Default: on when the source has transitions, animations or script motion. |
+| `referenceId` | string | no | Animated designs: a reference video measured by [`inspect_feima_design_reference_video`](#inspect_feima_design_reference_video). The check captures the design at the start of each reference shot and attaches one image pairing each reference frame (left) with the design at the same time (right), first; and reports `reference-timing-drift` (warning) for each beat of the design (a `data-duration` frame, else where an animation starts) more than 0.25 s from the nearest reference cut. An unknown id gives `invalid-args`. |
 | `views` | (`overview` · `closeup` · `low` · `wireframe`)[] or `false` | no | 3D scenes that expose their handles (below): which review views go on the review sheet. Default all four; `false` for no sheet. |
 | `states` | boolean | no | Pages: run the [state accessibility checks](#taste-and-accessibility-checks) (hover and focus, tap targets, 320 px reflow, reduced motion). Default `true`; `false` for a faster check. |
+| `editId` | string | no | After a [steering edit](#prepare_feima_design_edit): also compare the design with the snapshot taken before it (below). |
 
 Screenshots are JPEG, at most 1568 px on the long edge. A page's first screen at each viewport comes first; further screens down a tall page fill the remaining images, and the result lists what was left out.
 
 **Result:** text with the findings (errors first), the attached screenshots' labels and sizes, what wasn't attached, and any warnings; then the screenshots. In VS Code they're image parts of the tool result; over MCP they're `image` content items after the text. A client that ignores images still gets every finding in the text.
 
 When the artifact was registered with `sources` and any of them changed since, the findings include `stale-sources` (info).
+
+**With `editId`**, the check also proves the steering edit, against the snapshot `prepare_feima_design_edit` took (checked once, from a temporary copy beside the design):
+
+| Finding | Severity | When |
+|---|---|---|
+| `edit-out-of-scope` | error | Something outside the edited part changed: in the markup (the part replaced by a placeholder in both versions; a CSS rule may change only when every selector it has matches inside the part, by its `data-od-id` or a class used only there), or on screen at desktop 1440 and phone 390 px (the part masked; what comes after it compared after shifting by its change in height, with the changed area outlined in a crop under `.open-design/.edits/`). |
+| `edit-no-effect` | warning | None of the verb's measured signals moved inside the part (for example `bolder`: the largest text size or weight, or the brand-colour area; `denser`: mean spacing, or height with every item kept). |
+| `edit-regression` | error | A finding the snapshot didn't have, matched by check, viewport and element. |
+
+The edited part before and after, at desktop and phone width, is attached first and written as `compare.png` beside the snapshot; a line at the top of the result says what moved. Without `editId`, a design with a prepared edit nobody checked gets `edit-unchecked` (info), naming the edit.
 
 #### Taste and accessibility checks
 
@@ -868,7 +1020,39 @@ For a deliberate exception (a brand that really is purple, three equal pricing t
 | `focus-visible` | An error: an element that shows no visible change when focused (no outline, and no change of shadow, border, background, text decoration or `::before`/`::after`). The browser's own outline counts, so only pages that remove it without a replacement fail |
 | `tap-target` | On the phone viewport: an interactive element smaller than 24×24 px whose 24 px circle touches another target (WCAG 2.2 target size, with its spacing exception). An error below 16 px. Links inside running text and labelled checkboxes are exempt |
 | `reflow` | An error: at 320 px wide (WCAG 1.4.10), the page scrolls sideways or clips text. Not repeated when the phone viewport already scrolls sideways |
-| `reduced-motion` | When the page animates: with `prefers-reduced-motion: reduce`, an animation or transition longer than 200 ms still running, or an element with `will-change: transform` or an inline transform still moving. Canvases (three.js) are exempt |
+| `reduced-motion` | When the page animates: with `prefers-reduced-motion: reduce`, a transition longer than 200 ms still running. Canvases (three.js) are exempt |
+| `motion-no-reduced-path` | An error: with `prefers-reduced-motion: reduce`, an animation longer than 200 ms (an entrance or a loop) still running, or an element with `will-change: transform` or an inline transform still moving (a script loop such as GSAP) |
+
+**Motion** (pages, mini-apps and films whose source has transitions, animations or script motion; warnings). The check plays the design on the virtual clock: 3 seconds of load, then four scroll steps. It lists what moves from `document.getAnimations()` and every element's computed transitions (what hover and focus will run), plus inline style changes made by scripts, which it reports as inferred. Films (a video recipe or a `data-duration` storyboard) get only `motion-crowded` and `motion-off-vocabulary`. `motion: false` skips this pass.
+
+| Check | Finds |
+|---|---|
+| `motion-slow-ui` | A transition over 500 ms: UI feedback that slow feels sluggish |
+| `motion-linear-ui` | Linear easing on a UI transition, except on spinners, progress bars, marquees and tickers |
+| `motion-layout-property` | A transition or animation of `width`, `height`, `top`, `left`, margins, padding or other layout properties instead of `transform` and `opacity` |
+| `motion-crowded` | More than 6 elements starting to move within 100 ms (outside a stagger) |
+| `motion-off-vocabulary` | When the page declares motion tokens on `:root`: a duration more than 10% away from every [motion vocabulary](../guides/design-systems.md#motion-vocabulary) value, or an easing that isn't one of its `--ease-*` curves |
+
+**Portfolio** (only designs registered with [`portfolio`](#register_feima_design_artifact); all warnings except `portfolio-internal`):
+
+| Check | What it reports |
+|---|---|
+| `portfolio-first-screen` | The home page (screen `index`) at phone 390×844 and desktop 1440×900: the designer's name, role, a contact link (`mailto:`, `data-od-contact`, LinkedIn or a contact page) or the top of the first `data-od-project-card` isn't on the first screen |
+| `portfolio-summary` | A case study (`data-od-case-study="<slug>"` on `<body>`) without a `data-od-summary` block, or whose summary lacks the project's role or an outcome |
+| `portfolio-case-study-length` | A case study's body, outside navigation, footer and the summary, under 500 or over 1,800 words |
+| `portfolio-alt-missing`, `portfolio-alt-draft` | A picture without alt text, or whose library alt text the designer hasn't confirmed |
+| `portfolio-page-weight` | The page and the files it loads over 3 MB |
+| `portfolio-link-broken` | A live product link (`data-od-live`, or a library `live` link) that answers 400 or more or doesn't answer within 5 s; local server only, at most 12 links |
+| `portfolio-internal` | An error: an internal project, or an internal picture (by `data-od-asset` or its copied file name) |
+| `deck-timing` | Interview decks: the `data-od-minutes` of the slides that aren't `data-od-backup` add up to more than 10% away from the talk's length ("runs 13 minutes over") |
+| `deck-minutes-missing`, `deck-notes-missing`, `deck-backup-missing` | Interview decks: a slide without a minute budget or presenter notes (`aside.notes`), or no backup slides |
+| `portfolio-untagged-image` | A picture with no `data-od-asset` (and not `alt=""` or `data-od-decorative`), which the privacy ceiling can't see |
+| `portfolio-ceiling` | An error, for designs made for a target: a project or picture stricter than the target's ceiling |
+| `portfolio-noindex` | An unlisted target's site page without `<meta name="robots" content="noindex">` |
+| `review-anonymity` | An error, for a review version: a name, email, profile link, employer, client or live link from the library still in the page (text, alt text, file names, title, meta and Open Graph tags, link targets) |
+| `platform-limit` | A share design's export over its platform's upload limit (an error when the limit is confirmed, a warning when it is unverified or only recommended) |
+| `portfolio-piece-count`, `portfolio-piece-title` | School targets: a number of `data-od-piece` slides other than the school's, or a piece without a title |
+| `portfolio-criteria` | Promotion targets: a criterion missing from the criteria map (`data-od-criterion`) |
 
 Hover and focus are forced through the Chrome DevTools Protocol, so effects run by scripts (`mouseenter`) aren't seen. Several elements failing the same check are reported as one finding listing five of them and the count. These checks add no screenshots unless they find an error; then a crop of the first element with no focus indicator (`focus: …`) and the 320 px render (`reflow 320px`) come after each viewport's first screen, within `maxImages`. They add about half a second to a typical page check.
 
@@ -884,6 +1068,9 @@ Pages made from an [app-screens](../guides/app-screens.md) entry (or with `data-
 | `stress-truncation` | In the same pass: text cut with an ellipsis and no `title` or other way to read it in full |
 | `large-text-overflow` | With the root text size at 20 px (a larger system text setting): text pushed out of its box or overlapping. Only problems the page didn't already have are reported |
 | `sample-data-missing` | A `data-od-bind` or `data-od-repeat` path the data file doesn't have, or binds with no data file (an error) |
+| `chart-data-missing` | An error: a [kit chart](../guides/data-and-charts.md#charts) (`data-od-chart`) whose collection or column isn't in the data |
+| `chart-empty` | An error: a kit chart whose collection has no rows or no numbers |
+| `chart-unsupported` | An error: a `data-od-chart` type the kit doesn't draw |
 | `sample-data-thin` | A repeated table or list with fewer than 12 records or no value of 30+ characters, or a hand-written app table with fewer than 6 rows |
 | `items-promised` | The brief or the screen's flow plan names a count ("6 products") and the matching list renders fewer |
 | `screen-economy` | The first screen of an app screen has no visible button, link or field, or one image, video, canvas or empty box covers more than half of it. `data-od-screen="splash"` on `<body>` exempts a splash screen |
@@ -894,6 +1081,8 @@ Pages made from an [app-screens](../guides/app-screens.md) entry (or with `data-
 A screen with `data-od-device` (see [Device frames](../guides/app-screens.md#device-frames)) is checked at its device's screen size instead of the usual viewports: `iphone` 390 × 763, `android` 412 × 867, `tablet` 1024 × 724 and 768 × 980, `desktop-app` 1280 × 800. An app screen without a device is also checked at `tablet-1024` and `tablet-768`, whose screenshots are attached only when they have findings.
 
 `data-od-stress="off"` on an element leaves it out of the stress pass.
+
+On a dashboard, data report or finance report, or any page with a kit chart, the check adds notes for the common chart mistakes (see [Data and charts](../guides/data-and-charts.md#what-the-check-reports)): `chart-series-contrast`, `chart-unlabelled`, `chart-axis-truncated`, `chart-too-many-series` and `kpi-no-period`.
 
 With `collectionId`, the check also reads the links between screens:
 
@@ -916,7 +1105,7 @@ On a design system [saved from an app](../guides/design-from-your-app.md), two m
 | `token-hardcoded` | A raw colour equal to one of the app's tokens (warning), or a length equal to its radius or spacing token (info), naming the token and the file and line it comes from |
 | `app-design-system-stale` | Info: a file the app design system's tokens or components were read from changed or went away after it was saved; names the files and suggests a re-scan |
 
-When the brief had a [`baseScreen`](#prepare_open_design_brief), a **base vs new** sheet (the base on the left, the new design at the first viewport on the right) is attached second.
+When the brief had a [`baseScreen`](#prepare_feima_design_brief), a **base vs new** sheet (the base on the left, the new design at the first viewport on the right) is attached second.
 
 #### Saved check runs
 
@@ -932,9 +1121,9 @@ When the scene also exposes `window.odScene.scene`, `camera` and `renderer` (the
 
 A three.js page without the handles gets a note saying how to enable the views.
 
-**Errors**, each prefixed `Check failed (<code>)`: `invalid-args`, `not-found`, `not-registered`, `unsupported-kind`, `no-browser` and `capture-failed`, with the same meanings as [export's](#export_open_design_artifact). On `no-browser`, the agent skips checking and tells you once.
+**Errors**, each prefixed `Check failed (<code>)`: `invalid-args`, `not-found`, `not-registered`, `unsupported-kind`, `no-browser` and `capture-failed`, with the same meanings as [export's](#export_feima_design_artifact). On `no-browser`, the agent skips checking and tells you once.
 
-For checks of spreadsheet rows (`data`) or of every shape of a fluid poster (`shapeSheet`), use `export_open_design_artifact` with `checkOnly: true`.
+For checks of spreadsheet rows (`data`) or of every shape of a fluid poster (`shapeSheet`), use `export_feima_design_artifact` with `checkOnly: true`.
 
 **Example (MCP arguments):**
 
@@ -942,7 +1131,7 @@ For checks of spreadsheet rows (`data`) or of every shape of a fluid poster (`sh
 { "entryPath": ".open-design/coffee-landing/coffee-landing.html", "viewports": [{ "name": "tablet", "width": 768, "height": 1024 }] }
 ```
 
-### export_open_design_artifact
+### export_feima_design_artifact
 
 Renders a registered artifact in a headless browser (an installed Chrome, Edge or Chromium, never downloaded) and writes the result under the artifact's own `exports/` folder. The packaging formats `standalone` and `site` need no browser. The artifact's source files are never modified.
 
@@ -959,7 +1148,7 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `deck` | boolean | no | Force deck (`true`) or page (`false`) handling. Detected automatically when omitted. |
 | `slides` | integer[] | no | Decks only: 1-based slide numbers, e.g. `[1, 3]`. With `png`/`jpeg` you get one image per slide; with `pdf`/`pptx`, only those slides in that order. |
 | `editable` | boolean | no | Decks with `format: "pptx"` only: write `exports/<name>-editable.pptx` with text boxes, shapes and pictures you can edit, over a background picture for what PowerPoint can't draw. The result lists what stayed a picture on each slide and the fonts used. See [Editable PowerPoint](../guides/export-decks.md#editable-powerpoint). |
-| `badge` | boolean | no | `standalone`/`site` only: add the closeable "Made with Open Design" footer badge. Default: on for `site`, off for `standalone`. See [the badge](../guides/share-and-publish.md#the-made-with-open-design-badge). |
+| `badge` | boolean | no | `standalone`/`site` only: add the closeable "Made with Feima Design" footer badge. Default: on for `site`, off for `standalone`. See [the badge](../guides/share-and-publish.md#the-made-with-feima-design-badge). |
 | `baseUrl` | string | no | `site`: the https address the bundle will be served from, so the preview image (`og:image`) gets a full URL. `email` and `paste`: where the artifact's files are hosted; relative image and link URLs are rewritten against it. |
 | `embedAssets` | boolean | no | `standalone` only: download the remote assets the page declares (a [3D scene](../guides/3d-scenes.md)'s scene spec `assets`, or a [3D object](../guides/3d-objects.md)'s `application/od-assets+json` block: HDRIs, textures, glTF models with their files) and embed them in the page, so it works offline and as a [Claude artifact](../guides/share-and-publish.md#a-claude-artifact). The result lists each embedded asset and the page's size; it warns from 12 MB and fails above 16 MB (`too-large`), naming the largest assets. An asset that can't be downloaded is reported and left as its URL. The source file doesn't change. |
 | `maxResolution` | `1k` · `2k` · `4k` | no | With `embedAssets`: the highest Poly Haven resolution fetched for textures and HDRIs. Default `1k`; 2k and 4k rarely fit in 16 MB. Models keep the resolution the page uses. |
@@ -968,7 +1157,7 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `bleed` | number 0–20 | no | Print PDFs only: bleed in mm on every side. Default: the format's. |
 | `cropMarks` | boolean | no | Print PDFs only: add crop marks at the trim corners, in a 10 mm slug around the page. |
 | `dpi` | integer 150–600 | no | PNG or JPEG of a print format only: the resolution. Default 300. The image is the bleed box at this dpi (a `trading-card` is 825×1125 px), and the dpi is written into the file. Not with `scale`. Over 8192 px a side is refused, naming the largest dpi that fits. |
-| `printHouse` | string | no | A [print-house profile](#list_open_design_print_houses) id, such as `boardgamesmaker`. Each card face is written at that printer's exact upload size and file type, removing only bleed, and the result names the page the size came from. Fails if the design's format isn't one the printer takes. Not with `dpi`, `scale`, `width`/`height`, `presets` or `selector`. See [Send cards to a print house](../guides/posters.md#send-cards-to-a-print-house). |
+| `printHouse` | string | no | A [print-house profile](#list_feima_design_print_houses) id, such as `boardgamesmaker`. Each card face is written at that printer's exact upload size and file type, removing only bleed, and the result names the page the size came from. Fails if the design's format isn't one the printer takes. Not with `dpi`, `scale`, `width`/`height`, `presets` or `selector`. See [Send cards to a print house](../guides/posters.md#send-cards-to-a-print-house). |
 | `checkOnly` | boolean | no | Load the page and run [preflight](../guides/posters.md#preflight-checks) only. No files are written and the manifest isn't changed. |
 | `data` | string | no | A workspace-relative CSV, XLSX or JSON-array file for [one output per row](../guides/posters.md#one-per-row-from-a-spreadsheet). At most 200 rows. Every `data-od-field` and `data-od-qr-field` in the page must have a column. Not for decks. |
 | `sheet` | string | no | With an XLSX `data` file: the sheet to read. Default: the first. |
@@ -979,6 +1168,10 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `fps` | integer 1–60 | no | `mp4`/`webm`/`gif` only: frames per second. Default 30 (15 for GIF). See [Export animations](../guides/export-animations.md). |
 | `duration` | number 0.5–60 | no | `mp4`/`webm`/`gif` only: length in seconds. Default: the sum of the frames' `data-duration`, else the longest CSS or Web animation, else 6. |
 | `loop` | boolean | no | `gif` only: loop forever. Default true. |
+| `audio` | string | no | `mp4`/`webm` only: a workspace sound file laid under the whole film, trimmed to it with a 0.5 s fade out. `<audio>` tracks in the page (`data-start`, `data-duration`, `data-volume`, `data-fade-in`, `data-fade-out`) are mixed too; the mix is normalised to about −14 LUFS. Supplied files only. See [Sound](../guides/export-animations.md#sound). |
+| `audioVolume` | number 0–1 | no | Volume of `audio`. Default 1. |
+| `captions` | string | no | `mp4`/`webm`/`gif` only: a workspace SRT or WebVTT file. Captions are drawn into the frames inside the safe area and `exports/<name>.vtt` is written. Page cues marked `data-od-caption` are used too. See [Captions](../guides/export-animations.md#captions). |
+| `burnCaptions` | boolean | no | `false` writes only the `.vtt` sidecar. Default true. |
 | `shell` | boolean | no | Device screens (`data-od-device` on `<body>`): PNG and JPEG exports show the screen in the kit's device frame by default; `false` exports the bare screen at the device's screen size. Not for PDF or other formats. |
 | `transparent` | boolean | no | `png` only: capture without the page background, so whatever the design doesn't paint is transparent (cut-outs such as a [3D product shot](../guides/3d-objects.md)). The page, and a 3D scene's renderer, must have a transparent background; a warning says when every pixel came out opaque. Not re-encoded to fit `maxBytes`. |
 | `campaignSheet` | boolean | no | Fluid designs only: also write `exports/campaign-sheet.png`: the design at every shape in `presets`, plus the first screen of every other piece registered in the same collection (landing page, email…), each marked when it has errors. Next to it, `exports/campaign-sheet.json` lists each tile in order (label, shape preset or member entry path, exported file, image, error findings) and `exports/campaign-sheet-tiles/` holds each tile's image. See [Run a campaign](../guides/campaigns.md). |
@@ -1015,7 +1208,7 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 { "entryPath": ".open-design/hack-night/hack-night.html", "preset": "a3", "cropMarks": true }
 ```
 
-### adapt_open_design_artifact
+### adapt_feima_design_artifact
 
 Instructions to re-compose a finished design for other canvas formats: the same message, copy hierarchy and design system, laid out again for each size instead of scaled. **It writes no design file.** If the master isn't in a [collection](../guides/generate-a-design.md#collections), it is added to a new one (`<name>-formats`, role `master`); that manifest change is the only write.
 
@@ -1031,7 +1224,25 @@ For a **fluid** master (`data-od-fluid`), which already reflows to every shape, 
 
 **Errors:** a missing or unregistered master, a renderer other than HTML, and unknown, repeated or too many formats.
 
-### create_open_design_qr_code
+### prepare_feima_design_edit
+
+A **steering edit**: one verb on one part of a registered HTML design, and nothing else changes. It returns instructions for the agent and an `editId`; [`check_feima_design_artifact`](#check_feima_design_artifact) with that `editId` proves the edit. See [Steer one part of a design](../guides/steer-a-design.md).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The registered design. |
+| `verb` | `bolder` · `quieter` · `denser` · `roomier` · `distill` · `polish` · `harden` · `calmer` · `snappier` · `smoother` | yes, unless `undo` | The direction. Each verb's meaning is in the [steering verbs craft doc](../../packages/content/local/craft/steering-verbs.md). |
+| `scope` | object or string | yes, unless `undo` | Exactly one of `heading` (the section whose heading has that text), `region` (`header`, `hero`, `main`, `footer`, or `page` for `polish`, `harden`, `calmer`, `snappier` and `smoother` only), `selector` (matching one element), `id` (a `data-od-id`) or `commentId` (a preview comment's element). A string is read as a region name or a heading. |
+| `notes` | string | no | The user's own words, passed into the instructions. |
+| `undo` | string | no | An `editId` to undo: restores the design to the snapshot taken before that edit. Edits made after it must be undone first. |
+
+What it writes: a `data-od-id` on the part when it has none (only that attribute, so the check can find the part after the edit), the snapshot and `edit.json` under `.open-design/.edits/<design>/<editId>/`, and the edit in the manifest's `metadata.edits` (the last 20; older snapshots are removed). It never writes the edit itself.
+
+**Result:** `{ editId, verb, scope, snapshot }`, then the instructions: what the verb means (change, keep, avoid), the part's current HTML, the design's `:root` tokens, the scope rules (change only that part; keep its `data-od-id` and the copy; put CSS in rules that match only inside it, such as `[data-od-id="edit-pricing"] h2`), and the steps (edit, check with the `editId`, show the before and after, offer undo).
+
+**Errors:** an unregistered or non-HTML design, an unknown verb, a scope that matches nothing or several parts (with candidates listed), a part of the shared navigation (`data-od-include`), a page-wide `bolder`, `quieter`, `denser`, `roomier` or `distill`, and an undo blocked by a later edit.
+
+### create_feima_design_qr_code
 
 Generates a QR code offline as SVG, writes it to `<artifact-dir>/assets/<name>.svg`, lists it in the manifest's `supportingFiles`, and returns inline markup to paste into the design. The markup carries `data-od-qr="<text>"`, so [preflight](../guides/posters.md#preflight-checks) decodes the rendered code and checks it. A QR code is generated data, not design, which is why this tool writes a file.
 
@@ -1047,7 +1258,7 @@ Generates a QR code offline as SVG, writes it to `<artifact-dir>/assets/<name>.s
 
 ## Sharing
 
-### publish_open_design_artifact
+### publish_feima_design_artifact
 
 Packages a registered artifact into a deploy-ready folder (`exports/site/`) and composes step-by-step instructions to publish it as a link, with the host's own CLI and the user's own login, or as a temporary no-account link. **It deploys nothing and handles no tokens.** The instructions stop for the user's explicit yes before any deploy command. A second mode records the link afterwards. See [Share and publish](../guides/share-and-publish.md).
 
@@ -1058,8 +1269,8 @@ With `provider: "claude-artifact"`, it writes the `standalone` file (`exports/<n
 | `entryPath` | string | yes | The registered artifact's entry file. |
 | `provider` | `netlify-temporary` · `cloudflare-temporary` · `netlify` · `vercel` · `cloudflare-pages` · `github-pages` · `claude-artifact` | no | Where to publish. Omitted: the instructions list the choices for the user to pick. |
 | `includeFiles` | string[] | no | Up to 10 files from this artifact's own `exports/` folder (e.g. an exported PDF) to host alongside the page, at `files/<name>` in the bundle and publicly downloadable at `<site URL>/files/<name>`. They're listed among the files going out at the confirmation stage. A path outside the artifact's `exports/`, a missing file or a duplicate name is an error, and nothing is built. The Canva flow uses this to give Canva a URL to import. |
-| `badge` | boolean | no | Add the closeable "Made with Open Design" footer badge. Default `true`, unless [`openDesign.share.badge`](settings-and-env.md#opendesignsharebadge) is off or [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) is `0`. |
-| `sync` | boolean | no | `claude-artifact` only (any other provider is an `invalid-args` error): carry the design's working files in the page, so [`restore_open_design_artifact`](#restore_open_design_artifact) can pick it up elsewhere. Stored as [`metadata.sync`](artifact-manifest.md#metadatasync); omitted, the stored setting is used, and `false` turns it off. See [Continue on another device](../guides/share-and-publish.md#continue-on-another-device). MCP only. |
+| `badge` | boolean | no | Add the closeable "Made with Feima Design" footer badge. Default `true`, unless [`openDesign.share.badge`](settings-and-env.md#opendesignsharebadge) is off or [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) is `0`. |
+| `sync` | boolean | no | `claude-artifact` only (any other provider is an `invalid-args` error): carry the design's working files in the page, so [`restore_feima_design_artifact`](#restore_feima_design_artifact) can pick it up elsewhere. Stored as [`metadata.sync`](artifact-manifest.md#metadatasync); omitted, the stored setting is used, and `false` turns it off. See [Continue on another device](../guides/share-and-publish.md#continue-on-another-device). MCP only. |
 | `published` | object | no | Record mode, after a successful deploy or publish: `{ provider, url, claimUrl?, expiresAt?, siteRef? }`. `url` and `claimUrl` must be `https:`; for `claude-artifact`, `url` is the `https://claude.ai/…` link and is also used as `siteRef`. Nothing is rebuilt. |
 
 **Result (text):**
@@ -1074,7 +1285,7 @@ With sync on, the page to publish is `exports/<name>.sync.html`: the standalone 
 { "entryPath": ".open-design/launch/launch.html", "provider": "netlify-temporary" }
 ```
 
-### restore_open_design_artifact
+### restore_feima_design_artifact
 
 Writes a synced Claude artifact's working files back into the workspace, so the design can be edited and republished here: on another device, in a new Claude Code cloud session, or after editing it in a chat without the kit. The agent first reads the artifact with its own Artifact tool, which saves the page to a file, and passes that file's path. **It makes no network request.** MCP only.
 
@@ -1103,7 +1314,7 @@ What it checks, all before writing anything:
 
 MCP only: VS Code has no scheduler. See [Recurring design jobs](../guides/recurring-jobs.md) for the job file and the per-surface setup.
 
-### start_open_design_job_run
+### start_feima_design_job_run
 
 Starts one run of the job at `jobPath`. It validates the job file, listing every problem by field; works out the period key in the job's `timezone` (`2026-10-21` for `day`, the ISO week `2026-W43` for `week`, `2026-10` for `month`); and reads the run log `.open-design/jobs/<id>.runs.json`. When this period already has a `completed` run, it returns `skip` with a reason, unless `runNow` is set or (with `rebuildOnSourceChange`, the default) a workspace source's hash changed since that run. Connector snapshots aren't compared, since they're only refreshed during a run.
 
@@ -1111,9 +1322,9 @@ Otherwise it records a `started` run and returns:
 
 - the `runId` and period key;
 - the target: its entry path (`{period}` replaced in `series` mode), whether it exists, its `staleSources` and the preview link;
-- the capabilities: `browser` (a browser found the way [export](#export_open_design_artifact) finds one) and `cloud` (`CLAUDE_CODE_REMOTE` is `true`);
+- the capabilities: `browser` (a browser found the way [export](#export_feima_design_artifact) finds one) and `cloud` (`CLAUDE_CODE_REMOTE` is `true`);
 - the outputs to make and the captures skipped for lack of a browser;
-- the brief and the ordered steps. Without a browser, the steps leave out [`check_open_design_artifact`](#check_open_design_artifact) and the captures. With a recorded `preview.url`, they republish that artifact through [`publish_open_design_artifact`](#publish_open_design_artifact) with `provider: "claude-artifact"`.
+- the brief and the ordered steps. Without a browser, the steps leave out [`check_feima_design_artifact`](#check_feima_design_artifact) and the captures. With a recorded `preview.url`, they republish that artifact through [`publish_feima_design_artifact`](#publish_feima_design_artifact) with `provider: "claude-artifact"`.
 
 In a cloud session that isn't on the job's state branch, it returns steps to check that branch out (or create it) and to call the tool again, and records nothing.
 
@@ -1122,16 +1333,18 @@ In a cloud session that isn't on the job's state branch, it returns steps to che
 | `jobPath` | string | yes | The job file, e.g. `.open-design/jobs/weekly-kpis.job.md`. |
 | `runNow` | boolean | no | Rebuild even though this period already has a completed run. Not for scheduled prompts. |
 
+For a job with `refresh: data` whose target exists, start first sets the data file's `asOf` to the end of the period (or the newest date in the data, when that is later), then checks that the data still has every collection and column the page binds and charts. When it doesn't, the steps say to stop and finish the run `needs-review` with the `data-shape-changed` finding; otherwise they say to update the data files only and leave the page alone. Start also records a hash of the entry and its `_shared/*.html` fragments.
+
 **Errors:** an invalid job file, by field: a missing `timezone`, a `series` `target` without `{period}`, a connector source without `snapshot`, or a `deliver` entry that names a public provider or social posting.
 
-### finish_open_design_job_run
+### finish_feima_design_job_run
 
-Finishes a started run. It checks the target without a browser: missing local files the entry or its CSS references, empty `data-od-field` elements, leftover `{{`, `TODO` or Lorem ipsum, numbers on the page found in no recorded source, and (for a `preview` delivery) the standalone file against the artifact viewer's limits. Then it settles the status: `completed` only when no check reports an error, and `needs-review` when the job has `checks: required` and the run had no browser. Capture formats the job asks for are recorded as `skipped: no-browser` when the run had none. It writes the run record (status, period, source hashes, outputs, findings, times) and returns a one-paragraph summary plus the remaining steps: push the state branch in the cloud, and the commit, PR and connector deliveries only for a `completed` run.
+Finishes a started run. It checks the target without a browser: missing local files the entry or its CSS references, empty `data-od-field` elements, leftover `{{`, `TODO` or Lorem ipsum, numbers on the page found in no recorded source, and (for a `preview` delivery) the standalone file against the artifact viewer's limits. Then it settles the status: `completed` only when no check reports an error, and `needs-review` when the job has `checks: required` and the run had no browser. Capture formats the job asks for are recorded as `skipped: no-browser` when the run had none. For a `refresh: data` job it also reports `refresh-edited-page` (an error) when the entry or a shared fragment changed since start, checks the data shape again, and records the values of the page's `kpi` charts; the summary then lists each KPI with its change from the last completed run ("Revenue $93,900.00, up 1.6% from the last run"). It writes the run record (status, period, source hashes, outputs, findings, times) and returns a one-paragraph summary plus the remaining steps: push the state branch in the cloud, and the commit, PR and connector deliveries only for a `completed` run.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `jobPath` | string | yes | The same job path. |
-| `runId` | string | yes | The id `start_open_design_job_run` returned. |
+| `runId` | string | yes | The id `start_feima_design_job_run` returned. |
 | `status` | `completed` · `needs-review` · `failed` | yes | How the run went. |
 | `outputs` | object | no | `{ written?: string[], notMade?: [{ output, reason }] }`: the workspace paths written, and outputs not made with why (`no-browser`, `no-artifact-tool`, …). |
 | `notes` | string | no | A sentence or two for the record and summary. |
@@ -1140,7 +1353,7 @@ Finishes a started run. It checks the target without a browser: missing local fi
 
 ## Assets
 
-### find_open_design_3d_assets
+### find_feima_design_3d_assets
 
 Searches [Poly Haven](https://polyhaven.com) for free CC0 3D assets and returns the direct file URLs a three.js page needs. **It writes nothing.** The [3D scene](../guides/3d-scenes.md) and [3D object](../guides/3d-objects.md) recipes use it for real sky light, PBR surfaces and models that shapes alone can't make convincingly.
 
@@ -1165,15 +1378,15 @@ Every result says the license (CC0: no attribution needed, free for any use) and
 { "query": "lantern", "type": "model", "limit": 3 }
 ```
 
-### list_open_design_print_houses
+### list_feima_design_print_houses
 
-Lists the card and sticker printers whose upload sizes the kit knows, from the content's `print-houses.json`. Each profile has the formats it takes with the exact pixel size, file type and dpi, how it wants card backs (`per-card`, `shared` or `none`), and the printer's own page the sizes came from, with the date they were checked. **It takes no arguments and writes nothing.** Pass a profile's id as `printHouse` to [`export_open_design_artifact`](#export_open_design_artifact). When the user's printer isn't listed, the agent exports at 300 dpi and asks them to check the size against the printer's upload page.
+Lists the card and sticker printers whose upload sizes the kit knows, from the content's `print-houses.json`. Each profile has the formats it takes with the exact pixel size, file type and dpi, how it wants card backs (`per-card`, `shared` or `none`), and the printer's own page the sizes came from, with the date they were checked. **It takes no arguments and writes nothing.** Pass a profile's id as `printHouse` to [`export_feima_design_artifact`](#export_feima_design_artifact). When the user's printer isn't listed, the agent exports at 300 dpi and asks them to check the size against the printer's upload page.
 
 **Result (text):** one line per profile, then that advice.
 
 ## Integrations
 
-### list_open_design_integrations
+### list_feima_design_integrations
 
 Looks up the trusted third-party MCP servers a workflow step can use instead of a manual handoff: Canva, Figma, Notion, Google Drive, Slack, the posting services Buffer and Metricool, and X's official server. **It installs nothing, contacts no service and writes no files.** The agent calls it when a step would hand work to another service, checks its own tools against the returned patterns, uses an installed integration, and otherwise offers setup once and waits for the user's yes. See [Connect other services](../guides/integrations.md).
 

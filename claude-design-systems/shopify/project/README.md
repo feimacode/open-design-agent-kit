@@ -349,11 +349,49 @@ When refining existing screens generated with this design system:
 7. Shadows are multi-layered — a single `box-shadow` value won't capture the Shopify card feel
 8. `ss03` OpenType feature must be active on all text for typographic consistency
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-fast` | `150ms` |
+| `--motion-base` | `200ms` |
+| `--ease-standard` | `ease` |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#36f4a4` |
+| `--chart-2` | `#da92ff` |
+| `--chart-3` | `#00d0ff` |
+| `--chart-4` | `#ff7e9e` |
+| `--chart-5` | `#d5b700` |
+| `--chart-6` | `#7bb2ff` |
+| `--chart-seq-1` | `#01140a` |
+| `--chart-seq-2` | `#08442b` |
+| `--chart-seq-3` | `#167a50` |
+| `--chart-seq-4` | `#25b579` |
+| `--chart-seq-5` | `#36f4a4` |
+| `--chart-pos` | `#36f4a4` |
+| `--chart-neg` | `#dc2626` |
+| `--chart-grid` | `#3f3f46` |
+| `--chart-axis` | `#a1a1aa` |
+
 ## Not synced from Open Design
 
-- --motion-fast skipped: Claude design systems have no motion family.
-- --motion-base skipped: Claude design systems have no motion family.
-- --ease-standard skipped: Claude design systems have no motion family.
 - Written as literal colours computed from color-mix(): --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

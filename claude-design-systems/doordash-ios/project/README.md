@@ -401,8 +401,46 @@ Typography is TT Norms Pro (DoorDash's proprietary face, very close to a tighten
 
 Adapted from [awesome-ios-design-md](https://github.com/Meliwat/awesome-ios-design-md/tree/main/design-md/food/doordash), Copyright (c) 2026 Muhammed Eliwat, MIT License.
 
+## Motion
+
+Durations and easings for this system. Use these for every transition, animation delay and easing; don't invent others.
+
+| Token | Value |
+| --- | --- |
+| `--motion-instant` | `80ms` |
+| `--motion-slow` | `400ms` |
+| `--motion-scene` | `800ms` |
+| `--ease-enter` | `cubic-bezier(0.34, 1.12, 0.64, 1)` |
+| `--ease-exit` | `cubic-bezier(0.7, 0, 0.84, 0)` |
+| `--ease-spring` | a `linear()` spring |
+| `--motion-stagger` | `60ms` |
+| `--motion-distance` | `16px` |
+
+## Charts
+
+Chart colours derived from this system's accent, background and status colours. Use the series colours in order, the up and down colours for change only, and never show meaning by colour alone.
+
+| Token | Value |
+| --- | --- |
+| `--chart-1` | `#eb1700` |
+| `--chart-2` | `#00a284` |
+| `--chart-3` | `#ac7400` |
+| `--chart-4` | `#0087e8` |
+| `--chart-5` | `#bd46b6` |
+| `--chart-6` | `#409700` |
+| `--chart-seq-1` | `#ffd9d2` |
+| `--chart-seq-2` | `#ffb3a5` |
+| `--chart-seq-3` | `#fd8b79` |
+| `--chart-seq-4` | `#f65e4a` |
+| `--chart-seq-5` | `#eb1700` |
+| `--chart-pos` | `#00a739` |
+| `--chart-neg` | `#d1350f` |
+| `--chart-grid` | `#f2f2f2` |
+| `--chart-axis` | `#757575` |
+
 ## Not synced from Open Design
 
 - Written as literal colours computed from color-mix(): --surface-warm, --fg-2, --meta, --border-soft, --accent-hover, --accent-active. They won't follow later edits to the colours they mix.
+- Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
 - No components or assets: Open Design design systems carry tokens and guidance only.

@@ -3,10 +3,12 @@
 //
 //   POST /mcp                                   MCP over streamable HTTP
 //   GET  /healthz                               health check
+//   GET  /, /favicon.ico, /icon.svg, /icon.png   the Feima Design icon, for connector screens and chat avatars
 //   GET  /files/<ref>/<path>?exp&sig            signed export downloads
 //   GET  /.well-known/openai-apps-challenge     OpenAI domain verification
 //   GET  /.well-known/oauth-protected-resource  sign-in metadata (when sign-in is on)
 //   GET  /v/<view id>/…                         read-only viewer, on the user-content host only
+//   GET  /measure/<sha256>.js                   the browser measurement script (add-browser-measured-source)
 //
 // MCP sessions hold only the client's capabilities (so MCP Apps views work);
 // every durable thing lives in a project folder named by the handle the agent
@@ -20,19 +22,22 @@ import { createServer, type IncomingMessage, type ServerResponse } from 'node:ht
 import * as path from 'node:path';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
+import { BROWSER_LIMIT_ENV, browserMeasurePath, browserMeasureScript, browserSlots } from '@feimacode/open-design-agent-kit-core';
 import { createSession, type RemoteProject, type RemoteSession } from '@feimacode/open-design-agent-kit-mcp/src/session';
 import { challengeHeader, protectedResourceMetadata, TokenVerifier } from './auth';
 import type { GatewayConfig } from './config';
 import { ACCOUNT_TOOLS, gatewayTools, UNKNOWN_PROJECT, type CallContext } from './gatewayTools';
 import { GATEWAY_INSTRUCTIONS } from './guidance';
+import { FAVICON_ICO, ICON_PNG_180, ICON_PNG_512, ICON_SVG } from './icons';
 import { ExportJobs } from './jobs';
 import { downloadUrl, verifyDownload } from './links';
 import { ProjectStore, type GatewayUser, type ProjectRef } from './projects';
 import { Viewer } from './viewer';
+import { canonicalToolName } from '@feimacode/open-design-agent-kit-mcp/src/session';
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
 const SESSION_IDLE_MS = 2 * 60 * 60 * 1000;
-export const READ_ONLY_MESSAGE = 'Open Design is in maintenance for a short while, so nothing can be made or changed right now. Browsing still works. Please try again later.';
+export const READ_ONLY_MESSAGE = 'Feima Design is in maintenance for a short while, so nothing can be made or changed right now. Browsing still works. Please try again later.';
 
 const DOWNLOAD_TYPES: Record<string, string> = {
   '.png': 'image/png',
@@ -53,6 +58,42 @@ const DOWNLOAD_TYPES: Record<string, string> = {
 function send(res: ServerResponse, status: number, body: string, headers: Record<string, string> = {}): void {
   res.writeHead(status, { 'content-type': 'text/plain; charset=utf-8', ...headers });
   res.end(body);
+}
+
+const ICON_CACHE = 'public, max-age=86400';
+
+/** Hosts show this for the connector: Claude and ChatGPT read MCP serverInfo icons, and fall back to the host's favicon. */
+export function gatewayServerInfo(origin: string): NonNullable<RemoteSession['serverInfo']> {
+  return {
+    title: 'Feima Design',
+    websiteUrl: 'https://github.com/feimacode/open-design-agent-kit',
+    icons: [
+      { src: `${origin}/icon.svg`, mimeType: 'image/svg+xml', sizes: ['any'] },
+      { src: `${origin}/icon.png`, mimeType: 'image/png', sizes: ['512x512'] },
+    ],
+  };
+}
+
+/** A minimal home page, so favicon lookups that read the page's <link rel="icon"> find ours, not the parent domain's. */
+const HOME_PAGE = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Feima Design</title>
+<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>body{font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:15vh auto;padding:0 16px;background:#fff;color:#202020}img{width:64px;height:64px}a{color:inherit}@media (prefers-color-scheme:dark){body{background:#151515;color:#eee}}</style></head>
+<body><img src="/icon.svg" alt=""><h1>Feima Design</h1><p>This is the Feima Design MCP server. Add <code>/mcp</code> on this address as a connector in Claude or ChatGPT.</p><p><a href="https://github.com/feimacode/open-design-agent-kit">About Feima Design</a></p></body></html>`;
+
+function sendIcon(res: ServerResponse, url: URL): boolean {
+  const icons: Record<string, [string, string | Buffer]> = {
+    '/favicon.ico': ['image/x-icon', FAVICON_ICO],
+    '/icon.svg': ['image/svg+xml', ICON_SVG],
+    '/favicon.svg': ['image/svg+xml', ICON_SVG],
+    '/icon.png': ['image/png', ICON_PNG_512],
+    '/apple-touch-icon.png': ['image/png', ICON_PNG_180],
+    '/apple-touch-icon-precomposed.png': ['image/png', ICON_PNG_180],
+  };
+  const icon = icons[url.pathname];
+  if (!icon) return false;
+  res.writeHead(200, { 'content-type': icon[0], 'cache-control': ICON_CACHE, 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' });
+  res.end(icon[1]);
+  return true;
 }
 
 function sendJson(res: ServerResponse, status: number, value: unknown, headers: Record<string, string> = {}): void {
@@ -92,8 +133,31 @@ export function calledTools(body: unknown): string[] {
   const messages = Array.isArray(body) ? body : [body];
   return messages
     .filter((m): m is { method: string; params?: { name?: unknown } } => typeof m === 'object' && m !== null && (m as { method?: unknown }).method === 'tools/call')
-    .map((m) => (typeof m.params?.name === 'string' ? m.params.name : ''))
+    .map((m) => (typeof m.params?.name === 'string' ? canonicalToolName(m.params.name) : ''))
     .filter(Boolean);
+}
+
+/**
+ * Exited processes left to this process to reap (Linux only). When the gateway
+ * runs as PID 1 without an init (deploy/Dockerfile uses tini), every closed
+ * Chromium leaves some here that Node never reaps; once enough pile up, new
+ * browsers fail to start.
+ */
+export async function countZombies(procDir = '/proc', parent = process.pid): Promise<number | undefined> {
+  const entries = await fs.readdir(procDir).catch(() => undefined);
+  if (!entries) return undefined;
+  let zombies = 0;
+  await Promise.all(
+    entries
+      .filter((e) => /^\d+$/.test(e))
+      .map(async (pid) => {
+        const stat = await fs.readFile(path.join(procDir, pid, 'stat'), 'utf8').catch(() => '');
+        // "<pid> (<comm>) <state> <ppid> …": the fields after the last ")".
+        const [state, ppid] = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
+        if (state === 'Z' && Number(ppid) === parent) zombies += 1;
+      }),
+  );
+  return zombies;
 }
 
 export interface Gateway {
@@ -103,6 +167,9 @@ export interface Gateway {
 }
 
 export async function startGateway(config: GatewayConfig, serverVersion: string, verifier?: TokenVerifier): Promise<Gateway> {
+  // Every browser the tools start (checks, comparisons, exports) shares these slots, so parallel calls queue
+  // instead of starting a browser each on a small server.
+  process.env[BROWSER_LIMIT_ENV] = String(config.browserLimit);
   const store = new ProjectStore(config.dataDir, config.limits);
   await store.init();
   const jobs = new ExportJobs(config.exportConcurrency, config.exportWaitMs);
@@ -127,11 +194,12 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     limits: config.limits,
     instructions: GATEWAY_INSTRUCTIONS,
     extraTools,
+    measureScriptUrl: () => `${caller().origin.replace(/\/+$/, '')}${browserMeasurePath(browserMeasureScript().hash)}`,
     ...(config.readOnly ? { readOnlyMessage: READ_ONLY_MESSAGE } : {}),
     openProject: async (handle) => {
       const { user, origin } = caller();
       if (handle === undefined || handle === '') {
-        return { ok: false, message: 'This tool needs a project. Call start_open_design_project first, then pass its handle as "project". Nothing was changed.' };
+        return { ok: false, message: 'This tool needs a project. Call start_feima_design_project first, then pass its handle as "project". Nothing was changed.' };
       }
       const ref = await store.find(handle, user);
       if (!ref) return { ok: false, message: UNKNOWN_PROJECT };
@@ -177,7 +245,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
         return jsonRpcError(res, 400, err instanceof Error ? err.message : 'Bad request body');
       }
       if (auth && !user && calledTools(body).some((name) => ACCOUNT_TOOLS.has(name))) {
-        return jsonRpcError(res, 401, 'Sign in to use your Open Design library.', { 'www-authenticate': challengeHeader(metadataUrl(origin)) });
+        return jsonRpcError(res, 401, 'Sign in to use your Feima Design library.', { 'www-authenticate': challengeHeader(metadataUrl(origin)) });
       }
     }
     const context = { user, ip: clientIp(req, config.trustProxy), origin };
@@ -192,7 +260,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     }
     if (req.method !== 'POST' || !isInitializeRequest(body)) return jsonRpcError(res, 400, 'Start with an initialize request (no Mcp-Session-Id yet).');
     const id = randomUUID();
-    const server = createSession(remote);
+    const server = createSession({ ...remote, serverInfo: gatewayServerInfo(origin) });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => id,
       onsessioninitialized: (sid) => {
@@ -242,7 +310,11 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
           return send(res, 404, 'Not found');
         }
         if (url.pathname === '/healthz') {
-          return sendJson(res, 200, { ok: true, version: serverVersion, sessions: sessions.size, readOnly: config.readOnly, signIn: Boolean(auth), viewer: Boolean(viewer) });
+          return sendJson(res, 200, { ok: true, version: serverVersion, sessions: sessions.size, browsers: browserSlots.busy, zombies: await countZombies(), readOnly: config.readOnly, signIn: Boolean(auth), viewer: Boolean(viewer) });
+        }
+        if ((req.method === 'GET' || req.method === 'HEAD') && sendIcon(res, url)) return;
+        if (url.pathname === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
+          return send(res, 200, HOME_PAGE, { 'content-type': 'text/html; charset=utf-8', 'cache-control': ICON_CACHE });
         }
         if (url.pathname === '/.well-known/openai-apps-challenge') {
           if (!config.openaiChallenge) return send(res, 404, 'Not found');
@@ -251,6 +323,12 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
         if (url.pathname === '/.well-known/oauth-protected-resource' || url.pathname === '/.well-known/oauth-protected-resource/mcp') {
           if (!auth || !config.authIssuer) return send(res, 404, 'Not found');
           return sendJson(res, 200, protectedResourceMetadata(resource(publicOrigin(req)), config.authIssuer), { 'cache-control': 'public, max-age=3600', 'access-control-allow-origin': '*' });
+        }
+        if (url.pathname.startsWith('/measure/') && (req.method === 'GET' || req.method === 'HEAD')) {
+          // Content-addressed, so cached for good; any page may fetch it (the agent runs it in the user's browser).
+          const script = browserMeasureScript();
+          if (url.pathname !== browserMeasurePath(script.hash)) return send(res, 404, 'Not found: this script version is gone. Call extract_feima_design_design_system again for the current one.', { 'access-control-allow-origin': '*' });
+          return send(res, 200, script.source, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable', 'access-control-allow-origin': '*', 'x-content-type-options': 'nosniff' });
         }
         if (url.pathname.startsWith('/files/')) {
           if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'Method not allowed');

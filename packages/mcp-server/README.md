@@ -38,7 +38,7 @@ Four of the ~280 vendored skills and templates, rendered exactly as-is:
 </tr>
 </table>
 
-Each one started from `remix_open_design_example` (copy a real example, then modify it) or `prepare_open_design_brief` (compose instructions and generate from scratch) — call `list_open_design_skills` to browse the other ~276.
+Each one started from `remix_feima_design_example` (copy a real example, then modify it) or `prepare_feima_design_brief` (compose instructions and generate from scratch) — call `list_feima_design_skills` to browse the other ~276.
 
 ## Quick start
 
@@ -51,10 +51,10 @@ That's a plain stdio MCP server. Register it with your agent:
 **Claude Code**
 
 ```bash
-claude mcp add open-design -- npx -y @feimacode/open-design-agent-kit-mcp
+claude mcp add feima-design -- npx -y @feimacode/open-design-agent-kit-mcp
 ```
 
-Or install the [Claude Code plugin](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/claude-code.md) instead: it registers this server automatically and adds the Open Design skills on top.
+Or install the [Claude Code plugin](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/claude-code.md) instead: it registers this server automatically and adds the Feima Design skills on top.
 
 **Other MCP clients**
 
@@ -63,13 +63,13 @@ The server is listed in the [MCP registry](https://registry.modelcontextprotocol
 **Codex CLI**
 
 ```bash
-codex mcp add open-design -- npx -y @feimacode/open-design-agent-kit-mcp
+codex mcp add feima-design -- npx -y @feimacode/open-design-agent-kit-mcp
 ```
 
 or by hand in `~/.codex/config.toml`:
 
 ```toml
-[mcp_servers.open-design]
+[mcp_servers.feima-design]
 command = "npx"
 args = ["-y", "@feimacode/open-design-agent-kit-mcp"]
 ```
@@ -81,7 +81,7 @@ Or run `npx @feimacode/open-design-agent-kit init --tools codex` to add the matc
 ```json
 {
   "mcpServers": {
-    "open-design": {
+    "feima-design": {
       "command": "npx",
       "args": ["-y", "@feimacode/open-design-agent-kit-mcp"]
     }
@@ -93,16 +93,16 @@ Or run `npx @feimacode/open-design-agent-kit init --tools codex` to add the matc
 
 24 tools, the same as the VS Code extension's (minus community sharing):
 
-- **Catalog:** `list_open_design_skills`, `list_open_design_design_systems`, `recommend_open_design_design_systems`
-- **Generating:** `read_open_design_source` (DOCX, PPTX, XLSX, PDF and more to Markdown), `prepare_open_design_brief`, `register_open_design_artifact`, `get_open_design_artifact`, `remix_open_design_example`, `add_open_design_diagram_runtime`
-- **Exploring directions:** `prepare_open_design_exploration`, `compare_open_design_exploration`, `choose_open_design_direction`
-- **Design systems:** `set_active_design_system`, `create_open_design_design_system`
-- **Beyond the prototype:** `port_open_design_artifact_to_app`, `prepare_open_design_component_library`, `pull_open_design_figma_frame`, `push_open_design_artifact_to_figma`, `publish_open_design_artifact_to_canva`, `publish_open_design_artifact_to_shop`
-- **Check and export:** `check_open_design_artifact` (screenshots plus preflight findings), `export_open_design_artifact` (PNG/JPEG, PDF, PowerPoint, MP4/WebM/GIF, standalone HTML, a site folder, email HTML, paste-ready HTML, one file per spreadsheet row), `adapt_open_design_artifact`, `create_open_design_qr_code`, `list_open_design_print_houses`. Rendering needs an installed Chrome, Edge or Chromium; animation export also needs FFmpeg.
-- **Sharing:** `publish_open_design_artifact` (a temporary link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages)
-- **Integrations:** `list_open_design_integrations` (Canva, Figma, Notion, Google Drive, Slack and posting services your agent can connect to)
+- **Catalog:** `list_feima_design_skills`, `list_feima_design_design_systems`, `recommend_feima_design_design_systems`
+- **Generating:** `read_feima_design_source` (DOCX, PPTX, XLSX, PDF and more to Markdown), `prepare_feima_design_brief`, `register_feima_design_artifact`, `get_feima_design_artifact`, `remix_feima_design_example`, `add_feima_design_diagram_runtime`
+- **Exploring directions:** `prepare_feima_design_exploration`, `compare_feima_design_exploration`, `choose_feima_design_direction`
+- **Design systems:** `set_active_design_system`, `create_feima_design_design_system`
+- **Beyond the prototype:** `port_feima_design_artifact_to_app`, `prepare_feima_design_component_library`, `pull_feima_design_figma_frame`, `push_feima_design_artifact_to_figma`, `publish_feima_design_artifact_to_canva`, `publish_feima_design_artifact_to_shop`
+- **Check and export:** `check_feima_design_artifact` (screenshots plus preflight findings), `export_feima_design_artifact` (PNG/JPEG, PDF, PowerPoint, MP4/WebM/GIF, standalone HTML, a site folder, email HTML, paste-ready HTML, one file per spreadsheet row), `adapt_feima_design_artifact`, `create_feima_design_qr_code`, `list_feima_design_print_houses`. Rendering needs an installed Chrome, Edge or Chromium; animation export also needs FFmpeg.
+- **Sharing:** `publish_feima_design_artifact` (a temporary link, or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages)
+- **Integrations:** `list_feima_design_integrations` (Canva, Figma, Notion, Google Drive, Slack and posting services your agent can connect to)
 
-MCP prompts: the workflows `open-design-new`, `open-design-social-post`, `open-design-poster`, `open-design-campaign`, `open-design-docs`, `open-design-explore`, `open-design-publish`, `open-design-deck-from-source`, `open-design-integrations` and `open-design-recurring`, plus one `od-<mode>-<id>` prompt per remixable example.
+MCP prompts: the workflows `feima-design-new`, `feima-design-social-post`, `feima-design-poster`, `feima-design-campaign`, `feima-design-docs`, `feima-design-explore`, `feima-design-publish`, `feima-design-deck-from-source`, `feima-design-integrations`, `feima-design-dashboard` and `feima-design-recurring`, plus one `od-<mode>-<id>` prompt per remixable example.
 
 Arguments, results and errors: [tools reference](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/tools.md). Prompts: [prompts and commands](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/prompts-and-commands.md#claude-code).
 

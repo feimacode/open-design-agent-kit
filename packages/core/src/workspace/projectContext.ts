@@ -174,7 +174,7 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
 export function projectDesignMd(ds: ProjectDesignSystemSource): string {
   const body = ds.body.trimStart();
   if (body.startsWith('---\n') || body.startsWith('---\r\n')) return `${body.trimEnd()}\n`;
-  return `${designMdFrontMatter(ds)}\n\n<!-- Written by Open Design from the "${ds.name.replace(/-->/g, '')}" design system. Open Design never changes this file again; edit it freely. -->\n\n${body.trimEnd()}\n`;
+  return `${designMdFrontMatter(ds)}\n\n<!-- Written by Feima Design from the "${ds.name.replace(/-->/g, '')}" design system. Feima Design never changes this file again; edit it freely. -->\n\n${body.trimEnd()}\n`;
 }
 
 export type WriteProjectDesignMdOutcome = { outcome: 'written'; path: string } | { outcome: 'kept-existing'; path: string };

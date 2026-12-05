@@ -29,7 +29,7 @@ This is the same shape as the built-in examples. Once synced, community entries 
    - The new copy replaces the old one only once it's fully unpacked, so an interrupted download never leaves a half-written catalog.
 3. **Merging:** community entries are read fresh on every catalog query (no reload needed) and added with `source: "community"`. A community design usually keeps its plain id, e.g. `od:prototype:now-page`. If it has the same name as a built-in entry, the built-in one keeps the plain id and the community one gets a `:community` suffix (`od:<mode>:<name>:community`), so a community design can never replace a built-in one.
 
-To pick up newer designs, change `openDesign.communityContentRef` to a newer tag (see the repository's [tags](https://github.com/feimacode/awesome-open-design/tags)), then run **Open Design: Sync Community Designs**. The same command retries after a failed first run (offline, rate-limited, bad tag).
+To pick up newer designs, change `openDesign.communityContentRef` to a newer tag (see the repository's [tags](https://github.com/feimacode/awesome-open-design/tags)), then run **Feima Design: Sync Community Designs**. The same command retries after a failed first run (offline, rate-limited, bad tag).
 
 To turn the feature off, set [`openDesign.communityContentEnabled`](../reference/settings-and-env.md#opendesigncommunitycontentenabled) to `false`, or choose **Disable** in the first-run notification. Choosing **Disable** turns it off in your user settings, for every workspace.
 
@@ -37,15 +37,15 @@ To turn the feature off, set [`openDesign.communityContentEnabled`](../reference
 
 They appear everywhere built-in examples do, clearly labelled:
 
-- **Gallery grid** (**Open Design: Open Gallery Grid**): a **Community** badge on the card. Thumbnails of community designs render in a stricter sandbox, without `allow-same-origin`, so their scripts can't reach the gallery page.
+- **Gallery grid** (**Feima Design: Open Gallery Grid**): a **Community** badge on the card. Thumbnails of community designs render in a stricter sandbox, without `allow-same-origin`, so their scripts can't reach the gallery page.
 - **Gallery view** (activity bar): shown as `<mode> · community`.
-- **Chat:** [`list_open_design_skills`](../reference/tools.md#list_open_design_skills) returns them with `source: "community"`, and `source: "community"` lists only them. The agent is told to mention it when a result is community-sourced and that matters.
+- **Chat:** [`list_feima_design_skills`](../reference/tools.md#list_feima_design_skills) returns them with `source: "community"`, and `source: "community"` lists only them. The agent is told to mention it when a result is community-sourced and that matters.
 
 Remixing works as for any example:
 
 > Start from the community "now page" design and make it mine.
 
-[`remix_open_design_example`](../reference/tools.md#remix_open_design_example) copies `example.html` (and an `assets/` folder, if the entry has one) into `.open-design/<name>/`. From then on it's **your file**. Look it over before you ship it, especially any `<script>`, since it came from a third party.
+[`remix_feima_design_example`](../reference/tools.md#remix_feima_design_example) copies `example.html` (and an `assets/` folder, if the entry has one) into `.open-design/<name>/`. From then on it's **your file**. Look it over before you ship it, especially any `<script>`, since it came from a third party.
 
 ## Contributing a design
 
@@ -53,7 +53,7 @@ When you've built something worth sharing:
 
 > Share this design to the community.
 
-or reference the tool: `#od-share-to-community`. [`share_open_design_artifact_to_community`](../reference/tools.md#share_open_design_artifact_to_community) returns instructions, and the agent then:
+or reference the tool: `#od-share-to-community`. [`share_feima_design_artifact_to_community`](../reference/tools.md#share_feima_design_artifact_to_community) returns instructions, and the agent then:
 
 1. **Derives the metadata from your artifact:** a kebab-case slug, a title, a description, and an `example_prompt` based on the brief that actually produced it. It only asks you about things it can't tell.
 2. **Writes a local scaffold** at `.open-design/community-share/<slug>/`: `SKILL.md`, `example.html` (your artifact, verbatim) and `open-design.json`. Nothing is published yet.
@@ -99,9 +99,9 @@ Merged designs reach users when the maintainers tag a new release and users move
 ## Troubleshooting
 
 - **"Community content sync failed … (HTTP 404)":** the tag in `openDesign.communityContentRef` doesn't exist. Check the repository's tags.
-- **No community designs after install:** the first-run sync may have failed (offline, or GitHub rate limits). Run **Open Design: Sync Community Designs**; failures are also logged in the **Open Design Tools** output channel.
+- **No community designs after install:** the first-run sync may have failed (offline, or GitHub rate limits). Run **Feima Design: Sync Community Designs**; failures are also logged in the **Feima Design Tools** output channel.
 - **Sharing stops at "not logged in":** run `gh auth login`, then ask the agent to continue.
 
 ## Related
 
-[Remix and the gallery](remix-and-gallery.md) · [Settings](../reference/settings-and-env.md#vs-code-settings) · [Tools](../reference/tools.md#share_open_design_artifact_to_community)
+[Remix and the gallery](remix-and-gallery.md) · [Settings](../reference/settings-and-env.md#vs-code-settings) · [Tools](../reference/tools.md#share_feima_design_artifact_to_community)

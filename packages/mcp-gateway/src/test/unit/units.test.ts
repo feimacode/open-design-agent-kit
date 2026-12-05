@@ -14,7 +14,9 @@ import { alwaysAJob, ExportJobs, Slots } from '../../jobs';
 import { downloadUrl, verifyDownload } from '../../links';
 import { PROJECT_HANDLE, ProjectStore, userKey } from '../../projects';
 import { withReportBar } from '../../viewer';
-import { calledTools } from '../../server';
+import { calledTools, countZombies } from '../../server';
+import { BrowserSlots } from '@feimacode/open-design-agent-kit-core';
+import { hideServerRoot } from '@feimacode/open-design-agent-kit-mcp/src/session';
 
 const REF = 'odf_0123456789abcdef0123456789abcdef';
 
@@ -177,8 +179,70 @@ describe('viewer and requests', () => {
   });
 
   it('finds the tools a JSON-RPC body calls', () => {
-    assert.deepStrictEqual(calledTools({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_open_design_projects' } }), ['list_open_design_projects']);
+    assert.deepStrictEqual(calledTools({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_feima_design_projects' } }), ['list_feima_design_projects']);
     assert.deepStrictEqual(calledTools([{ method: 'tools/list' }, { method: 'tools/call', params: { name: 'a_b' } }]), ['a_b']);
     assert.deepStrictEqual(calledTools(undefined), []);
+  });
+});
+
+describe('browser limits and process hygiene', () => {
+  it('queues browsers beyond the limit and lets the next one start when one closes', async () => {
+    const slots = new BrowserSlots({ OPEN_DESIGN_BROWSER_LIMIT: '2' });
+    const a = await slots.acquire();
+    const b = await slots.acquire();
+    let started = false;
+    const c = slots.acquire().then((free) => {
+      started = true;
+      return free;
+    });
+    await new Promise((r) => setTimeout(r, 20));
+    assert.strictEqual(started, false);
+    assert.deepStrictEqual(slots.busy, { running: 2, waiting: 1 });
+    a();
+    a(); // freeing twice frees once
+    const freeC = await c;
+    assert.deepStrictEqual(slots.busy, { running: 2, waiting: 0 });
+    b();
+    freeC();
+    assert.deepStrictEqual(slots.busy, { running: 0, waiting: 0 });
+  });
+
+  it('answers "busy" instead of waiting forever', async () => {
+    const slots = new BrowserSlots({ OPEN_DESIGN_BROWSER_LIMIT: '1', OPEN_DESIGN_BROWSER_WAIT_SECONDS: '0.05' });
+    const held = await slots.acquire();
+    await assert.rejects(slots.acquire(), /busy/);
+    assert.deepStrictEqual(slots.busy, { running: 1, waiting: 0 });
+    held();
+  });
+
+  it('has no limit when none is set', async () => {
+    const slots = new BrowserSlots({});
+    const frees = await Promise.all([1, 2, 3, 4, 5].map(() => slots.acquire()));
+    assert.strictEqual(slots.busy.running, 5);
+    frees.forEach((f) => f());
+  });
+
+  it('counts only zombies left to this process', async () => {
+    const proc = await fs.mkdtemp(path.join(os.tmpdir(), 'od-proc-'));
+    const stat = async (pid: number, line: string) => {
+      await fs.mkdir(path.join(proc, String(pid)));
+      await fs.writeFile(path.join(proc, String(pid), 'stat'), line);
+    };
+    await stat(1, '1 (node) S 0 1 1');
+    await stat(40, '40 (chrome) Z 1 40 40');
+    await stat(41, '41 (chrome_crashpad) Z 1 41 41');
+    await stat(42, '42 (a (weird) name) Z 1 42 42');
+    await stat(50, '50 (chrome) Z 7 50 50');
+    await stat(51, '51 (chrome) S 1 51 51');
+    await fs.mkdir(path.join(proc, 'self'));
+    assert.strictEqual(await countZombies(proc, 1), 3);
+    assert.strictEqual(await countZombies(path.join(proc, 'missing'), 1), undefined);
+  });
+
+  it('turns the project folder into relative paths in tool replies', () => {
+    const root = '/data/anon/odp_1/files';
+    assert.strictEqual(hideServerRoot(`Wrote a/b.html (3 bytes) at ${root}/a/b.html.`, root), 'Wrote a/b.html (3 bytes) at a/b.html.');
+    assert.strictEqual(hideServerRoot(`Workspace: ${root}`, `${root}/`), 'Workspace: the project folder');
+    assert.strictEqual(hideServerRoot('nothing here', root), 'nothing here');
   });
 });

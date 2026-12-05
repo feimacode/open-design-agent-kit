@@ -24,7 +24,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const codexPackageRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(codexPackageRoot, '..', '..');
 const assetsRoot = path.resolve(codexPackageRoot, '..', 'content', 'assets', 'open-design');
-const overviewSkillSource = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'open-design', 'SKILL.md');
+const overviewSkillSource = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'feima-design', 'SKILL.md');
 const skillsDir = path.join(repoRoot, '.agents', 'skills');
 const GENERATED_MARKER = '<!-- generated:open-design-agent-kit -->';
 
@@ -34,21 +34,21 @@ function curatedSkillMdContent(entry) {
     : `What do you want to build with ${entry.displayName}?`;
   return `---
 name: ${entry.id}
-description: ${entry.displayName} (Open Design) — use only when explicitly invoked, not for general design requests
+description: ${entry.displayName} (Feima Design) — use only when explicitly invoked, not for general design requests
 ---
 
 ${GENERATED_MARKER}
 
-Use the Open Design skill \`${entry.publicId}\` (${entry.displayName}).
+Use the Feima Design skill \`${entry.publicId}\` (${entry.displayName}).
 
 Treat the rest of the user's message as the brief. If nothing more specific was given, use: "${placeholder}"
 
-Call \`prepare_open_design_brief\` (the open-design MCP server's tool) with skillId "${entry.publicId}" and this brief — call \`list_open_design_design_systems\` first if the user names a brand or visual direction, or \`recommend_open_design_design_systems\` if they name none and no design system is active. Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_open_design_artifact\`.
+Call \`prepare_feima_design_brief\` (the feima-design MCP server's tool) with skillId "${entry.publicId}" and this brief — call \`list_feima_design_design_systems\` first if the user names a brand or visual direction, or \`recommend_feima_design_design_systems\` if they name none and no design system is active. Author the files yourself with your own file-editing tools per the returned instructions, then call \`register_feima_design_artifact\`.
 `;
 }
 
 // Hand-written, host-agnostic prompts from packages/content/local/prompts/
-// (e.g. open-design-social-post), rendered as explicit-only skills.
+// (e.g. feima-design-social-post), rendered as explicit-only skills.
 // Unlike the per-entry curated skills, these are workflows the model should
 // reach on its own for a matching request — so no explicit-only policy sidecar.
 function localPromptSkillMdContent(prompt) {
@@ -97,7 +97,7 @@ async function main() {
 
   // Overview skill: a marked copy of the hand-authored Claude Code version,
   // not independently generated content — one authored source, mirrored.
-  const overviewDir = path.join(skillsDir, 'open-design');
+  const overviewDir = path.join(skillsDir, 'feima-design');
   await fs.mkdir(overviewDir, { recursive: true });
   const overviewSource = await fs.readFile(overviewSkillSource, 'utf8');
   const overviewParts = overviewSource.split(/^---\s*$/m);

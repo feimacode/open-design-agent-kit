@@ -2,7 +2,7 @@ import * as assert from 'node:assert';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { composePublishCanvaTemplateInstructions, ContentIndex, findBrowser, formatIntegrations, saveCheckRun, writeArtifactComments, writeArtifactManifest, writeCommentCrop } from '@feimacode/open-design-agent-kit-core';
+import { browserMeasureScript, composePublishCanvaTemplateInstructions, ContentIndex, findBrowser, formatIntegrations, saveCheckRun, writeArtifactComments, writeArtifactManifest, writeCommentCrop } from '@feimacode/open-design-agent-kit-core';
 import * as tools from '../../tools';
 import type { ToolContext } from '../../tools';
 import { createFileActiveDesignSystemStore } from '../../store';
@@ -81,7 +81,7 @@ describe('mcp-server tools', () => {
     const [prompt] = await tools.listRemixablePrompts(ctx);
     assert.strictEqual(
       tools.buildRemixPromptMessage(prompt),
-      'Remix the Open Design example "holo-hero" — call the open-design MCP server\'s remix_open_design_example tool with skillId "od:prototype:holo-hero". Build a holographic hero section.',
+      'Remix the Feima Design example "holo-hero" — call the feima-design MCP server\'s remix_feima_design_example tool with skillId "od:prototype:holo-hero". Build a holographic hero section.',
     );
     // Regression guard for the live-observed bug: this phrasing must never read as an instruction to invoke Claude Code's own Skill tool.
     assert.ok(!/\bskill "/i.test(tools.buildRemixPromptMessage(prompt)), 'message must not contain the ambiguous `skill "<id>"` phrasing');
@@ -89,7 +89,7 @@ describe('mcp-server tools', () => {
 
   it('buildRemixPromptMessage omits the trailing brief when examplePrompt is absent', () => {
     const message = tools.buildRemixPromptMessage({ name: 'od-prototype-x', publicId: 'od:prototype:x', displayName: 'X' });
-    assert.strictEqual(message, 'Remix the Open Design example "X" — call the open-design MCP server\'s remix_open_design_example tool with skillId "od:prototype:x".');
+    assert.strictEqual(message, 'Remix the Feima Design example "X" — call the feima-design MCP server\'s remix_feima_design_example tool with skillId "od:prototype:x".');
   });
 
   it('listDesignSystems marks the active one', async () => {
@@ -112,7 +112,7 @@ describe('mcp-server tools', () => {
   it('prepareBrief hints at the recommend tool only when no design system was used', async () => {
     const ctx = await makeContext();
     const without = JSON.parse(await tools.prepareBrief(ctx, { skillId: 'od:prototype:landing-page', brief: 'A page' }));
-    assert.match(without.designSystemHint, /recommend_open_design_design_systems/);
+    assert.match(without.designSystemHint, /recommend_feima_design_design_systems/);
     const withOne = JSON.parse(await tools.prepareBrief(ctx, { skillId: 'od:prototype:landing-page', designSystemId: 'acme', brief: 'A page' }));
     assert.strictEqual(withOne.designSystemHint, undefined);
   });
@@ -186,7 +186,7 @@ describe('mcp-server tools', () => {
 
     const raw = await tools.registerArtifact(ctx, { entryPath: '.open-design/x/x.html', kind: 'html', title: 'X' });
     assert.match(raw, /Artifact registered/);
-    assert.match(raw, /open_open_design_preview/);
+    assert.match(raw, /open_feima_design_preview/);
     assert.doesNotMatch(raw, /no live preview editor/);
 
     const manifestRaw = await fs.readFile(`${entryAbs}.artifact.json`, 'utf8');
@@ -215,7 +215,7 @@ describe('mcp-server tools', () => {
     const compareHtml = await fs.readFile(path.join(ctx.workspaceRoot, prepared.comparePath), 'utf8');
     assert.strictEqual((compareHtml.match(/<iframe /g) ?? []).length, 2);
 
-    const compared = JSON.parse(await tools.compareExploration(ctx, { explorationId: prepared.explorationId }));
+    const compared = JSON.parse((await tools.compareExploration(ctx, { explorationId: prepared.explorationId })) as string);
     assert.deepStrictEqual(compared.missing, []);
 
     const chosen = JSON.parse(
@@ -340,7 +340,7 @@ describe('mcp-server tools', () => {
     await fs.mkdir(path.join(ctx.workspaceRoot, '.open-design/n'), { recursive: true });
     await fs.writeFile(path.join(ctx.workspaceRoot, entry), '<h1>N</h1>');
     await tools.registerArtifact(ctx, { entryPath: entry, kind: 'html', title: 'N' });
-    assert.match((await tools.getArtifact(ctx, { entryPath: entry, critique: true })).text, /call check_open_design_artifact first/);
+    assert.match((await tools.getArtifact(ctx, { entryPath: entry, critique: true })).text, /call check_feima_design_artifact first/);
   });
 
   it('openPreview refuses unregistered entries and honours OPEN_DESIGN_PREVIEW=off', async () => {
@@ -427,6 +427,83 @@ describe('mcp-server tools', () => {
     assert.match(suggestedEntryPath, /figma\/frame-1-2\.html$/);
   });
 
+  it('extractDesignSystemFromSite returns Figma read steps for a Figma link, starting with a Figma session', async () => {
+    const ctx = await makeContext();
+    const out = await tools.extractDesignSystemFromSite(ctx, { url: 'https://www.figma.com/design/AbC123/Brand' });
+    const result = JSON.parse(out.text);
+    assert.strictEqual(result.status, 'needs-figma-read');
+    assert.match(result.instructions, /`create_session`[\s\S]*`fileKey: "AbC123"`/);
+    assert.match(result.notes.join(' '), /No Figma access token/);
+    const hosted = JSON.parse((await tools.extractDesignSystemFromSite({ ...ctx, hosted: true }, { url: 'https://www.figma.com/design/AbC123/Brand' })).text);
+    assert.deepStrictEqual(hosted.notes, []);
+  });
+
+  it('extractDesignSystemFromSite drafts from other sources given with a Figma link instead of asking for the read again', async () => {
+    const ctx = await makeContext();
+    const out = await tools.extractDesignSystemFromSite(ctx, {
+      url: 'https://www.figma.com/design/AbC123/Brand',
+      sources: [{ kind: 'css', text: ':root { --color-background: #ffffff; --color-primary: #5b3df5; }' }],
+    });
+    const result = JSON.parse(out.text);
+    assert.notStrictEqual(result.status, 'needs-figma-read');
+    assert.ok(result.draft, 'expected a draft from the css source');
+  });
+
+  it('extractDesignSystemFromSite drafts from a page measured in the agent\'s browser, and refuses a stale script (add-browser-measured-source)', async () => {
+    const ctx = await makeContext();
+    const data = {
+      scriptVersion: browserMeasureScript().version,
+      url: 'https://example.com/',
+      viewport: { width: 1280, height: 800, dpr: 1 },
+      page: {
+        roles: { bg: { value: 'rgb(255, 255, 255)', selector: 'body', count: 1 }, fg: { value: 'rgb(17, 17, 17)', selector: 'p', count: 9 }, accent: { value: 'rgb(99, 91, 255)', selector: 'a.btn', count: 3 } },
+        textRoles: [{ role: 'body', selector: 'p', fontFamily: 'Inter, sans-serif', fontSize: 16, lineHeight: 24, fontWeight: 400 }],
+        fonts: [],
+        customProperties: { root: { '--brand': '#635bff' }, themes: {} },
+        radii: [{ px: 8, count: 4, kind: 'button' }],
+        spacing: [{ px: 16, count: 6 }],
+        transitions: { durations: [], easings: [] },
+        rects: {},
+      },
+      declared: { hover: 'rgb(80, 70, 230)', unreadable: 0 },
+    };
+    const result = JSON.parse((await tools.extractDesignSystemFromSite({ ...ctx, hosted: true }, { sources: [{ kind: 'measured', url: 'https://example.com/', data: JSON.stringify(data) }] })).text);
+    assert.strictEqual(result.status, 'ok');
+    assert.strictEqual(result.draft.tokens['--accent'], '#635bff');
+    assert.strictEqual(result.draft.tokens['--accent-hover'], '#5046e6');
+    assert.strictEqual(result.draft.sources['--accent-hover'].confidence, 'declared');
+    assert.match(result.notes.join(' '), /in the user's browser/);
+    await assert.rejects(
+      tools.extractDesignSystemFromSite(ctx, { sources: [{ kind: 'measured', url: 'https://example.com/', data: JSON.stringify({ ...data, scriptVersion: '0-000000000000' }) }] }),
+      /this server reads .*Nothing was drafted/,
+    );
+    await assert.rejects(tools.extractDesignSystemFromSite(ctx, { url: 'https://example.com/', sources: [{ kind: 'measured', url: 'https://example.com/', data: JSON.stringify(data) }] }), /leave out url/);
+  });
+
+  it('extractDesignSystemFromSite returns Canva export steps for a Canva link, and refuses an export link from another host', async () => {
+    const ctx = await makeContext();
+    const link = 'https://www.canva.com/design/DAHXIhXhUfw/AbCd/edit';
+    const result = JSON.parse((await tools.extractDesignSystemFromSite(ctx, { url: link })).text);
+    assert.strictEqual(result.status, 'needs-canva-export');
+    assert.strictEqual(result.designId, 'DAHXIhXhUfw');
+    assert.match(result.instructions, /`export-design`[\s\S]*"fileUrl"/);
+    await assert.rejects(
+      tools.extractDesignSystemFromSite(ctx, { url: link, sources: [{ kind: 'template', fileUrl: 'https://example.com/x.pptx' }] }),
+      /example\.com is not one, and nothing was fetched/,
+    );
+  });
+
+  it('extractDesignSystemFromSite drafts from sources given with a Canva link instead of asking for the export again', async () => {
+    const ctx = await makeContext();
+    const out = await tools.extractDesignSystemFromSite(ctx, {
+      url: 'https://www.canva.com/design/DAHXIhXhUfw/AbCd/edit',
+      sources: [{ kind: 'css', text: ':root { --color-background: #ffffff; --color-primary: #5b3df5; }' }],
+    });
+    const result = JSON.parse(out.text);
+    assert.notStrictEqual(result.status, 'needs-canva-export');
+    assert.ok(result.draft);
+  });
+
   it('pullFigmaFrame reports clearly for a non-Figma URL', async () => {
     const ctx = { ...(await makeContext()), figmaToken: 'fake-token' };
     const raw = await tools.pullFigmaFrame(ctx, { figmaUrl: 'https://example.com/nope' });
@@ -502,10 +579,10 @@ describe('mcp-server local prompts', () => {
     await fs.mkdir(path.join(ctx.assetsRoot, 'prompts'), { recursive: true });
     await fs.writeFile(
       path.join(ctx.assetsRoot, 'prompts', 'social-post.md'),
-      ['---', 'name: open-design-social-post', 'description: Design a social post', 'placeholder: What should the post say?', '---', '', 'Brief: {{brief}}'].join('\n'),
+      ['---', 'name: feima-design-social-post', 'description: Design a social post', 'placeholder: What should the post say?', '---', '', 'Brief: {{brief}}'].join('\n'),
     );
     const [prompt] = await tools.listLocalPrompts(ctx);
-    assert.strictEqual(prompt.name, 'open-design-social-post');
+    assert.strictEqual(prompt.name, 'feima-design-social-post');
     assert.strictEqual(tools.buildLocalPromptMessage(prompt, 'X post for v2'), 'Brief: X post for v2');
     assert.strictEqual(tools.buildLocalPromptMessage(prompt, undefined), 'Brief: (none given yet — ask the user: "What should the post say?")');
   });
@@ -618,7 +695,7 @@ describe('mcp-server image content', () => {
   });
 });
 
-describe('check_open_design_artifact (real browser; skipped when none is installed)', function () {
+describe('check_feima_design_artifact (real browser; skipped when none is installed)', function () {
   this.timeout(120000);
   before(async function () {
     if (!(await findBrowser()).ok) this.skip();
@@ -639,7 +716,7 @@ describe('check_open_design_artifact (real browser; skipped when none is install
   });
 });
 
-describe('list_open_design_integrations (shipped registry)', () => {
+describe('list_feima_design_integrations (shipped registry)', () => {
   const assetsRoot = path.resolve(__dirname, '..', '..', '..', '..', 'content', 'assets', 'open-design');
   const ctxFor = (clientName?: string): ToolContext => ({
     contentIndex: new ContentIndex(assetsRoot),
@@ -656,10 +733,10 @@ describe('list_open_design_integrations (shipped registry)', () => {
     assert.match(codex, /codex mcp add canva --url https:\/\/mcp\.canva\.com\/mcp/);
     const claude = await tools.listIntegrations(ctxFor('claude-code'), { integration: 'canva' });
     assert.match(claude, /claude\.ai\/customize\/connectors/);
-    const desktop = await tools.listIntegrations(ctxFor('local-agent-mode-plugin:open-design:open-design'), { integration: 'canva' });
+    const desktop = await tools.listIntegrations(ctxFor('local-agent-mode-plugin:feima-design:feima-design'), { integration: 'canva' });
     assert.match(desktop, /Install steps are for: \*\*claude-desktop\*\*/);
     assert.match(desktop, /Settings > Connectors/);
-    assert.ok(tools.isClaudeClient('local-agent-mode-plugin:open-design:open-design'));
+    assert.ok(tools.isClaudeClient('local-agent-mode-plugin:feima-design:feima-design'));
     assert.ok(!tools.isClaudeClient('codex-mcp-client'));
     // ChatGPT desktop (add-chatgpt-desktop-plugin): its clients aren't Claude, so Claude-only handoffs stay out.
     assert.ok(!tools.isClaudeClient('openai-mcp'));
@@ -678,7 +755,7 @@ describe('list_open_design_integrations (shipped registry)', () => {
   });
 });
 
-describe('publish_open_design_artifact_to_canva', () => {
+describe('publish_feima_design_artifact_to_canva', () => {
   it('composes the connector-aware Canva flow from the artifact, like the VS Code tool', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-canva-'));
     const entryPath = '.open-design/poster/poster.html';
@@ -692,7 +769,7 @@ describe('publish_open_design_artifact_to_canva', () => {
     const ctx = { workspaceRoot: root, outputDir: '.open-design' } as ToolContext;
     const text = await tools.publishToCanva(ctx, { entryPath });
     assert.match(text, /intended_design_type: "poster"/);
-    assert.match(text, /list_open_design_integrations/);
+    assert.match(text, /list_feima_design_integrations/);
     assert.strictEqual(
       text,
       composePublishCanvaTemplateInstructions({ artifactEntryPath: entryPath, artifactContent: '<!doctype html><h1>Poster</h1>', manifestTitle: 'Poster', manifestKind: 'html', manifestFormat: 'a3' }),
@@ -708,7 +785,7 @@ describe('publish_open_design_artifact_to_canva', () => {
   });
 });
 
-describe('push_open_design_artifact_to_figma', () => {
+describe('push_feima_design_artifact_to_figma', () => {
   it('reuses a fresh capture, writes the parts and returns the push instructions', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-figma-'));
     const entryPath = '.open-design/card/card.html';
@@ -726,7 +803,7 @@ describe('push_open_design_artifact_to_figma', () => {
   });
 });
 
-describe('prepare_open_design_component_library', () => {
+describe('prepare_feima_design_component_library', () => {
   async function withDesign(pkg: unknown): Promise<ToolContext> {
     const ctx = await makeContext();
     await fs.writeFile(path.join(ctx.workspaceRoot, 'package.json'), JSON.stringify(pkg));

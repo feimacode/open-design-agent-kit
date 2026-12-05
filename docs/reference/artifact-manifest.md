@@ -1,6 +1,6 @@
 # Artifact manifest
 
-An **artifact** is a design written into your workspace: an entry file (usually HTML), any supporting files beside it, and a small JSON **manifest** that marks it as an Open Design artifact. Everything is a plain file you can diff, review and commit. There's no database.
+An **artifact** is a design written into your workspace: an entry file (usually HTML), any supporting files beside it, and a small JSON **manifest** that marks it as a Feima Design artifact. Everything is a plain file you can diff, review and commit. There's no database.
 
 ## Files on disk
 
@@ -8,19 +8,19 @@ An **artifact** is a design written into your workspace: an entry file (usually 
 .open-design/                               ← openDesign.outputDirectory / OPEN_DESIGN_OUTPUT_DIR
 ├── config.json                             ← active design system (MCP hosts only)
 ├── design-systems/<slug>/DESIGN.md         ← custom design systems (ids "user:<slug>")
-├── sources/<slug>/                         ← read_open_design_source: source.md, source.json, assets/
+├── sources/<slug>/                         ← read_feima_design_source: source.md, source.json, assets/
 └── pitch/
     ├── pitch.html                          ← entry file, written by the agent
-    ├── pitch.html.artifact.json            ← manifest, written by register_open_design_artifact
+    ├── pitch.html.artifact.json            ← manifest, written by register_feima_design_artifact
     ├── pitch.html.comments.json            ← preview comments (VS Code)
     ├── pitch.html.od-figma.json            ← Figma layer capture (VS Code "Push to Figma")
     ├── assets/…                            ← supporting files
-    └── exports/                            ← export_open_design_artifact output
+    └── exports/                            ← export_feima_design_artifact output
         ├── pitch.pptx
         ├── pitch.pdf
         ├── pitch-01.png …
         ├── pitch.html                      ← format "standalone": one self-contained file
-        └── site/                           ← format "site" / publish_open_design_artifact: deploy-ready folder
+        └── site/                           ← format "site" / publish_feima_design_artifact: deploy-ready folder
             ├── index.html
             └── …
 ```
@@ -31,7 +31,7 @@ Sidecars are named after the entry file (`<entry>.artifact.json`, and so on), so
 
 ## Manifest fields
 
-`<entry>.artifact.json` is written by [`register_open_design_artifact`](tools.md#register_open_design_artifact) and [`remix_open_design_example`](tools.md#remix_open_design_example), and updated by [`export_open_design_artifact`](tools.md#export_open_design_artifact) and [`publish_open_design_artifact`](tools.md#publish_open_design_artifact).
+`<entry>.artifact.json` is written by [`register_feima_design_artifact`](tools.md#register_feima_design_artifact) and [`remix_feima_design_example`](tools.md#remix_feima_design_example), and updated by [`export_feima_design_artifact`](tools.md#export_feima_design_artifact) and [`publish_feima_design_artifact`](tools.md#publish_feima_design_artifact).
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -47,7 +47,7 @@ Sidecars are named after the entry file (`<entry>.artifact.json`, and so on), so
 | `sourceSkillId` | string | The skill used, e.g. `od:prototype:card-twitter`. Export uses it for sizing and deck detection. |
 | `designSystemId` | string | The design system used. |
 | `collectionId`, `collectionName`, `screenRole`, `screenIndex` | string / number | Collection membership. See [Collections](../guides/generate-a-design.md#collections). |
-| `sources` | `{ path, sha256 }[]` | The documents the design was [built from](../guides/deck-from-a-document.md), with their hashes at registration, so [`get_open_design_artifact`](tools.md#get_open_design_artifact) can report sources that changed since. At most 10. |
+| `sources` | `{ path, sha256 }[]` | The documents the design was [built from](../guides/deck-from-a-document.md), with their hashes at registration, so [`get_feima_design_artifact`](tools.md#get_feima_design_artifact) can report sources that changed since. At most 10. |
 | `explorationId`, `directionId` | string | Exploration membership: a sketch carries both; a built-out or merged version carries only `explorationId`. See [Explore design directions](../guides/explore-directions.md). |
 | `metadata` | object | Free-form, at most 16 KB. Uses so far: `metadata.exports`, `metadata.format`, `metadata.fluid`, `metadata.shares`, `metadata.sync`, `metadata.componentLibrary`, `metadata.critique` and `metadata.flow` (below), `metadata.remixedFrom` (the example a remix came from) and `metadata.description` (used for link previews when present). |
 
@@ -69,7 +69,7 @@ For a print PDF the record is the same, with `width` and `height` in CSS pixels 
 
 ### metadata.format
 
-The [canvas format](tools.md#canvas-formats) the design was made for, e.g. `"a3"` or `"story"`, set when it was registered with `format`. For a fluid design it's the **default shape**, which can be changed (for example with the VS Code preview's **Use as default**) without editing the HTML. Export uses it when no `preset` is given, preflight uses its safe area, bleed and type size, and [`adapt_open_design_artifact`](tools.md#adapt_open_design_artifact) uses it to tell print from screen.
+The [canvas format](tools.md#canvas-formats) the design was made for, e.g. `"a3"` or `"story"`, set when it was registered with `format`. For a fluid design it's the **default shape**, which can be changed (for example with the VS Code preview's **Use as default**) without editing the HTML. Export uses it when no `preset` is given, preflight uses its safe area, bleed and type size, and [`adapt_feima_design_artifact`](tools.md#adapt_feima_design_artifact) uses it to tell print from screen.
 
 ```json
 "metadata": { "format": "a3", "fluid": true }
@@ -79,7 +79,7 @@ The [canvas format](tools.md#canvas-formats) the design was made for, e.g. `"a3"
 
 ### metadata.shares
 
-Where the artifact has been published, recorded by [`publish_open_design_artifact`](tools.md#publish_open_design_artifact) after a successful deploy. There's one entry per provider and site: publishing to the same site again replaces its entry, and only the newest 20 are kept.
+Where the artifact has been published, recorded by [`publish_feima_design_artifact`](tools.md#publish_feima_design_artifact) after a successful deploy. There's one entry per provider and site: publishing to the same site again replaces its entry, and only the newest 20 are kept.
 
 ```json
 "metadata": {
@@ -100,7 +100,7 @@ Where the artifact has been published, recorded by [`publish_open_design_artifac
 
 ### metadata.sync
 
-`true` when the design's [Claude artifact](../guides/share-and-publish.md#continue-on-another-device) carries its working files. Set by [`publish_open_design_artifact`](tools.md#publish_open_design_artifact) with `sync`, and used by later `claude-artifact` publishes that don't pass it. `false` turns it off: the next version carries no files, while earlier versions keep theirs. [`restore_open_design_artifact`](tools.md#restore_open_design_artifact) restores the manifest with it.
+`true` when the design's [Claude artifact](../guides/share-and-publish.md#continue-on-another-device) carries its working files. Set by [`publish_feima_design_artifact`](tools.md#publish_feima_design_artifact) with `sync`, and used by later `claude-artifact` publishes that don't pass it. `false` turns it off: the next version carries no files, while earlier versions keep theirs. [`restore_feima_design_artifact`](tools.md#restore_feima_design_artifact) restores the manifest with it.
 
 ```json
 "metadata": { "sync": true }
@@ -110,7 +110,7 @@ Expired temporary entries are kept, but they're no longer offered as links.
 
 ### metadata.componentLibrary
 
-The component set built from this design with [`prepare_open_design_component_library`](tools.md#prepare_open_design_component_library), written by its `record` call. A later call reads it to update the same set.
+The component set built from this design with [`prepare_feima_design_component_library`](tools.md#prepare_feima_design_component_library), written by its `record` call. A later call reads it to update the same set.
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -122,7 +122,7 @@ The component set built from this design with [`prepare_open_design_component_li
 
 ### metadata.critique
 
-The design critic's latest opinion on the design (a [second opinion](../guides/generate-a-design.md#second-opinion)), written when the agent passes `critique` to [`register_open_design_artifact`](tools.md#register_open_design_artifact). Only the latest is kept, at most 4 KB. The browser preview's [Checks panel](../guides/browser-preview.md#checks) shows it as "Second look".
+The design critic's latest opinion on the design (a [second opinion](../guides/generate-a-design.md#second-opinion)), written when the agent passes `critique` to [`register_feima_design_artifact`](tools.md#register_feima_design_artifact). Only the latest is kept, at most 4 KB. The browser preview's [Checks panel](../guides/browser-preview.md#checks) shows it as "Second look".
 
 | Field | Type | Meaning |
 |---|---|---|
@@ -137,7 +137,7 @@ The design critic's latest opinion on the design (a [second opinion](../guides/g
 
 ### metadata.flow
 
-A collection screen's [flow plan](../guides/app-screens.md#linked-flows), written when the agent passes `flow` to [`register_open_design_artifact`](tools.md#register_open_design_artifact). Every screen keeps the plan it was built to; the most recently registered one is the collection's plan.
+A collection screen's [flow plan](../guides/app-screens.md#linked-flows), written when the agent passes `flow` to [`register_feima_design_artifact`](tools.md#register_feima_design_artifact). Every screen keeps the plan it was built to; the most recently registered one is the collection's plan.
 
 | Field | Type | Meaning |
 |---|---|---|

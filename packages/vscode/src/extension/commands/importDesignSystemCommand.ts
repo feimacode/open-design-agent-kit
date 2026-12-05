@@ -16,7 +16,7 @@ interface SourcePickItem extends vscode.QuickPickItem {
 // Deterministic import — no model/chat involved, unlike every other
 // content-producing command in this extension. Meant for "our org already
 // has a real design system, import it exactly" rather than "invent one
-// from a brief" (create_open_design_design_system, the prior round).
+// from a brief" (create_feima_design_design_system, the prior round).
 // First multi-step QuickInput wizard in this extension (confirmed via
 // research — everything else is a single showQuickPick).
 export function registerImportDesignSystemCommand(context: vscode.ExtensionContext, log: ILogService): void {

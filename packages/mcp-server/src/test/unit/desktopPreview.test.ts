@@ -28,33 +28,33 @@ describe('Desktop previews', () => {
   it('register in an MCP Apps host asks for the inline view once, then says the copy updates by itself', async () => {
     const ctx = await makeContext(true);
     const first = await register(ctx);
-    assert.match(first, /Call show_open_design_artifact with this entryPath/);
-    assert.doesNotMatch(first, /open_open_design_preview/);
+    assert.match(first, /Call show_feima_design_artifact with this entryPath/);
+    assert.doesNotMatch(first, /open_feima_design_preview/);
     await tools.showArtifact(ctx, { entryPath: ENTRY });
     const second = await register(ctx);
     assert.match(second, /updates by itself; don't show it again/);
-    assert.doesNotMatch(second, /open_open_design_preview/);
+    assert.doesNotMatch(second, /open_feima_design_preview/);
   });
 
   it('register elsewhere still suggests the browser preview', async () => {
-    assert.match(await register(await makeContext(false)), /open_open_design_preview/);
+    assert.match(await register(await makeContext(false)), /open_feima_design_preview/);
   });
 
-  it('set_up_open_design_browser_pane writes the launch entry once, keeping other configurations', async () => {
+  it('set_up_feima_design_browser_pane writes the launch entry once, keeping other configurations', async () => {
     const ctx = await makeContext(false);
     await fs.mkdir(path.join(ctx.workspaceRoot, '.claude'), { recursive: true });
     const web = { name: 'web', runtimeExecutable: 'npm', runtimeArgs: ['run', 'dev'], port: 3000 };
     await fs.writeFile(path.join(ctx.workspaceRoot, '.claude', 'launch.json'), JSON.stringify({ version: '0.0.1', configurations: [web] }));
     const first = await tools.setUpBrowserPane(ctx, '9.9.9');
-    assert.match(first, /Updated .*launch\.json with the open-design-preview configuration/);
+    assert.match(first, /Updated .*launch\.json with the feima-design-preview configuration/);
     assert.match(first, /Tell the user once/);
     const config = JSON.parse(await fs.readFile(path.join(ctx.workspaceRoot, '.claude', 'launch.json'), 'utf8'));
     assert.deepStrictEqual(config.configurations[0], web);
-    assert.strictEqual(config.configurations[1].name, 'open-design-preview');
+    assert.strictEqual(config.configurations[1].name, 'feima-design-preview');
     assert.strictEqual(config.configurations[1].port, launchPortFor(ctx.workspaceRoot));
     assert.ok(config.configurations[1].runtimeArgs.includes('@feimacode/open-design-agent-kit@9.9.9'));
     const again = await tools.setUpBrowserPane(ctx, '9.9.9');
-    assert.match(again, /already has the open-design-preview configuration/);
+    assert.match(again, /already has the feima-design-preview configuration/);
     assert.doesNotMatch(again, /Tell the user once/);
   });
 

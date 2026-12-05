@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MAX_BYTES = 40 * 1024 * 1024;
-const REQUIRED_TOOLS = ['list_open_design_skills', 'prepare_open_design_brief', 'register_open_design_artifact', 'use_open_design_managed_workspace', 'write_open_design_file'];
+const REQUIRED_TOOLS = ['list_feima_design_skills', 'prepare_feima_design_brief', 'register_feima_design_artifact', 'use_feima_design_managed_workspace', 'write_feima_design_file'];
 
 const log = (msg) => console.log(`[test-chatgpt-plugin] ${msg}`);
 function assert(condition, message) {
@@ -86,7 +86,7 @@ async function main() {
     const pluginRoot = path.join(scratch, 'plugin');
     execFileSync('unzip', ['-q', file, '-d', pluginRoot], { stdio: 'inherit' });
     const manifest = JSON.parse(await fs.readFile(path.join(pluginRoot, 'plugin.json'), 'utf8'));
-    assert(manifest.name === 'open-design', `plugin.json name is ${manifest.name}`);
+    assert(manifest.name === 'feima-design', `plugin.json name is ${manifest.name}`);
     assert(manifest.version === expectedVersion, `plugin.json version is ${manifest.version}, not ${expectedVersion}`);
     const onboarding = manifest.extensions?.['com.openai']?.onboardingSkill;
     assert(onboarding && (await fs.stat(path.join(pluginRoot, onboarding)).catch(() => null)), `onboardingSkill ${onboarding} is missing`);
@@ -105,8 +105,8 @@ async function main() {
     log(`skills/ matches .agents/skills/ (${ours.length} files)`);
 
     const mcp = JSON.parse(await fs.readFile(path.join(pluginRoot, 'mcp.json'), 'utf8'));
-    const entry = mcp.mcpServers?.['open-design'];
-    assert(entry?.type === 'stdio' && entry.command === 'node', 'mcp.json open-design is not a node stdio server');
+    const entry = mcp.mcpServers?.['feima-design'];
+    assert(entry?.type === 'stdio' && entry.command === 'node', 'mcp.json feima-design is not a node stdio server');
     const args = entry.args.map((a) => a.replaceAll('${PLUGIN_ROOT}', pluginRoot));
 
     const home = path.join(scratch, 'home');
@@ -122,7 +122,7 @@ async function main() {
     server = startServer(process.execPath, args, { cwd: pluginRoot, env });
 
     const init = await server.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'chatgpt-desktop-smoke-test', version: '0' } });
-    assert(init.result?.serverInfo?.name === 'open-design', `unexpected serverInfo: ${JSON.stringify(init)}`);
+    assert(init.result?.serverInfo?.name === 'feima-design', `unexpected serverInfo: ${JSON.stringify(init)}`);
     assert(init.result.serverInfo.version === expectedVersion, `serverInfo version is ${init.result.serverInfo.version}`);
     server.notify('notifications/initialized');
 
@@ -132,8 +132,8 @@ async function main() {
     assert(missing.length === 0, `tools/list is missing ${missing.join(', ')}`);
     log(`tools/list OK (${names.length} tools, managed-folder tools offered)`);
 
-    const skills = await server.request('tools/call', { name: 'list_open_design_skills', arguments: { query: 'poster' } });
-    assert(!skills.result?.isError && /poster/i.test(JSON.stringify(skills.result)), 'list_open_design_skills found no poster entries from the bundled content');
+    const skills = await server.request('tools/call', { name: 'list_feima_design_skills', arguments: { query: 'poster' } });
+    assert(!skills.result?.isError && /poster/i.test(JSON.stringify(skills.result)), 'list_feima_design_skills found no poster entries from the bundled content');
     log('bundled content resolves');
     log('PASS');
   } finally {

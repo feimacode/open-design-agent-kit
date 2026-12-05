@@ -129,7 +129,7 @@ describe('prepareComponentLibrary', () => {
     const bare = await prepareComponentLibrary({ workspaceRoot: root, outputDir: '.open-design', entryPaths: ['q.html'], getDesignSystem });
     assert.ok(bare.ok);
     assert.match(bare.text, /There is no theme source/);
-    assert.match(bare.text, /extract_open_design_design_system/);
+    assert.match(bare.text, /extract_feima_design_design_system/);
   });
 
   it('covers every screen of a collection', async () => {
