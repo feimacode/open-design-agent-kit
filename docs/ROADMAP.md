@@ -61,6 +61,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### In progress
 
+- **Readable colour pairs and dark mode, as one token-contract change.** Store each accent and status colour with a partner that is guaranteed readable on it, and give each role a light and a dark value. Today white text on the accent fails 4.5:1 in 62 of 198 systems, `--warn` as text fails in 136, and only 1 system has a dark variant. Derive at resolve time or through the overlay, since the token schema is vendored. Source: Astryx study, 9 November 2026 (items 1 and 2). Proposed in [add-readable-colour-pairs](../openspec/changes/add-readable-colour-pairs/) (design quality survey, 5 December 2026).
 - Measured source: probe Claude in Chrome's `javascript_tool` on two strict-CSP sites and pick the default route, loader or inline script (task 3.2 of [add-browser-measured-source](../openspec/changes/archive/2026-12-05-add-browser-measured-source/)). Then redeploy the hosted gateway.
 - Canva: live check with a real design in Claude and through the hosted gateway (task 3.3 of [add-design-system-from-canva](../openspec/changes/archive/2026-12-05-add-design-system-from-canva/)). Needs a machine that can reach Canva's export host.
 - Extraction benchmark: the first baseline, and before/after numbers for accent candidates and coverage voting ([add-extraction-benchmark](../openspec/changes/archive/2026-12-05-add-extraction-benchmark/)). Needs a machine with open network access.
@@ -70,7 +71,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- **Readable colour pairs and dark mode, as one token-contract change.** Store each accent and status colour with a partner that is guaranteed readable on it, and give each role a light and a dark value. Today white text on the accent fails 4.5:1 in 62 of 198 systems, `--warn` as text fails in 136, and only 1 system has a dark variant. Derive at resolve time or through the overlay, since the token schema is vendored. Source: Astryx study, 9 November 2026 (items 1 and 2). Not yet proposed.
+- Implement readable colour pairs and dark mode (In progress above), then the dark chart colours that wait on it.
 
 ### Later
 
@@ -217,6 +218,13 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### In progress
 
+- **Design quality proposals** from the design quality survey of 5 December 2026, which mapped the published principles (WCAG 2.2, Nielsen's heuristics, Laws of UX, agent rule sets) against the kit; see the [design quality guide](guides/design-quality.md):
+  - Structural accessibility with axe-core (page language, headings, landmarks, labels, names), plus zoom, text spacing and non-text contrast checks, in the check and the site audit ([add-structural-accessibility-checks](../openspec/changes/add-structural-accessibility-checks/)). Recommended first.
+  - One catalogue of quality rules tying each check code to its principle, source, craft doc and critic area, with `check --format github` for CI ([add-quality-rule-catalogue](../openspec/changes/add-quality-rule-catalogue/)).
+  - Rhythm checks (line length, leading, spacing off the scale, accent count) and 13 more "AI look" tells ([add-rhythm-and-slop-checks](../openspec/changes/add-rhythm-and-slop-checks/)).
+  - Known-good and known-bad rule pages, per-rule kit-versus-bare rates, a blind preference judge and a scorecard ([add-quality-scorecard](../openspec/changes/add-quality-scorecard/)).
+  - Nielsen's heuristics and the Laws of UX named in the critic's rubric ([name-heuristics-in-critic](../openspec/changes/name-heuristics-in-critic/)).
+  - Readable colour pairs and dark mode are under Design systems.
 - Calibrate the site audit's taste checks on hand-made and AI-default sites ([calibrate-site-audit-taste-checks](../openspec/changes/calibrate-site-audit-taste-checks/)). Until the first calibration run, live taste findings are notes only. Needs network access.
 - Trials with real agent runs: critic on five briefs, variety over five briefs.
 - **A baseline arm in evals, without an agent CLI:** `--agent api` runs the briefs through the runner's own loop on any OpenAI-compatible endpoint set by `EVALS_BASE_URL` and `EVALS_MODEL` (ClinePass for now), with the kit and without it (`--arm both`), and reports each run as a pass or fail case; a manual Evals workflow runs it in GitHub Actions ([#152], [#154]). Built; the first comparison run needs those variables and the `EVALS_API_KEY` secret (Astryx study, item 7).
@@ -224,7 +232,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- **More "AI look" rules and a check command for CI:** port about 13 rules (gradient text, nested cards, hero eyebrow chip and others) and add `check --json --github` with a failing exit code (Impeccable study, item 2).
+- Implement the design quality proposals above, structural accessibility first.
 
 ### Later
 
