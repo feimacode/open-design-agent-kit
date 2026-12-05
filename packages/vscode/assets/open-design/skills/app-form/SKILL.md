@@ -32,7 +32,7 @@ od:
     entry: index.html
   design_system:
     requires: true
-  example_prompt: "The "New invoice" form for a small-business invoicing app: customer, line items, due date and notes, with field errors and a saving state."
+  example_prompt: 'The "New invoice" form for a small-business invoicing app: customer, line items, due date and notes, with field errors and a saving state.'
 ---
 
 <!-- Kit skill (openspec add-app-screens). -->
