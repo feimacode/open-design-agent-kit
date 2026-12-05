@@ -72,3 +72,11 @@
   --container-gutter-tablet: 16px;
   --container-gutter-phone: 16px;
 }
+
+/* The dark scheme as DESIGN.md §2 states it (openspec add-stated-dark-values). Roles not listed
+ * are derived by the kit, and every text pair is kept readable. */
+[data-theme="dark"] {
+  --bg: #191919; /* «Background» under "Dark Mode Surfaces" */
+  --surface: #262626; /* «Surface 1» under "Dark Mode Surfaces" */
+  --border: #3A3A3A; /* «Divider Dark» under "Dark Mode Surfaces" */
+}

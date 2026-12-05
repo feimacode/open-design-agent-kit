@@ -10,6 +10,7 @@
 // carries an OVERLAY_MARKER file, so a standalone re-run can tell "our
 // previous copy" (safe to replace/remove) apart from "an upstream entry
 // that now has the same id" (a collision).
+import { schemePartProblems, splitOverride } from './designSystemSchemes.mjs';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -149,7 +150,8 @@ export async function findRedundantOverrides(targetRoot, localRoot = LOCAL_ROOT)
     // Skip new-package entries (no TOKENS_OVERRIDE_FILE to speak of) — this
     // check only applies to the override shape.
     if (!(await pathExists(path.join(localRoot, 'design-systems', id, TOKENS_OVERRIDE_FILE)))) continue;
-    const override = parseCssCustomProperties(await fs.readFile(path.join(localRoot, 'design-systems', id, TOKENS_OVERRIDE_FILE), 'utf8'));
+    // The `:root` part only: a scheme block's values are another scheme's (openspec add-stated-dark-values).
+    const override = parseCssCustomProperties(splitOverride(await fs.readFile(path.join(localRoot, 'design-systems', id, TOKENS_OVERRIDE_FILE), 'utf8')).root ?? '');
     const upstreamPath = path.join(targetRoot, 'design-systems', id, 'tokens.css');
     const upstream = (await pathExists(upstreamPath)) ? parseCssCustomProperties(await fs.readFile(upstreamPath, 'utf8')) : new Map();
     for (const [name, value] of override) {
@@ -229,6 +231,7 @@ export async function applyLocalOverlay(targetRoot, localRoot = LOCAL_ROOT) {
           designSystemProblems.push(`${id} (${err.message.replace(`${id}: `, '')})`);
         }
       }
+      if (upstreamExists && names.has(TOKENS_OVERRIDE_FILE)) designSystemProblems.push(...schemePartProblems(id, await fs.readFile(path.join(localRoot, 'design-systems', id, TOKENS_OVERRIDE_FILE), 'utf8')));
       overrideIds.push(id);
     } else if (NEW_DESIGN_SYSTEM_FILES.every((name) => names.has(name)) && names.size === NEW_DESIGN_SYSTEM_FILES.length) {
       const dst = path.join(targetRoot, 'design-systems', id);

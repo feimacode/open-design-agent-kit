@@ -1285,6 +1285,16 @@ On live sites ([`audit_feima_design_site`](#audit_feima_design_site)) the rhythm
 
 Suppress one with `data-od-allow` as for taste checks, e.g. `data-od-allow="a11y-heading-order"`; `zoom-disabled` and `text-spacing` read it from `<html>`.
 
+**The other colour scheme** (pages and mini-apps; diagrams skip it). When a page declares a second scheme (a `prefers-color-scheme` media rule, or a `dark`/`light` selector such as `[data-theme="dark"]`, `.dark` or `[data-mode]` that sets colours or custom properties), the check switches to the scheme it didn't render first, at desktop and the narrowest phone width, and runs `contrast`, `state-contrast` and `non-text-contrast` there again. Those findings start with "In dark mode:" (or "In light mode:") and carry `scheme`. A desktop screenshot of that scheme is added to the run for the critic. Dark-first pages are checked in light. If the page looks the same after the switch, nothing more is reported; if the switch fails, the check says so in `warnings`. The site audit does the same at desktop and saves `desktop-dark.png` (or `desktop-light.png`).
+
+| Check | Finds |
+|---|---|
+| `dark-hardcoded-surface` | A warning, in dark only: an opaque light background (luminance above 0.6) covering at least 10% of the viewport that didn't follow the switch |
+| `dark-invisible-asset` | A warning, in dark only: a logo or icon (an image or inline SVG of at least 16 px) below 1.5:1 against what it sits on, such as a black logo on the dark page |
+| `dark-mode-missing` | Info: the brief asks for dark mode, light mode or a theme switch, and the page declares no second scheme |
+
+Charts get `chart-series-contrast` per scheme too: a series colour below 3:1 on the dark background is reported as info, "In dark mode: …".
+
 **Motion** (pages, mini-apps and films whose source has transitions, animations or script motion; warnings). The check plays the design on the virtual clock: 3 seconds of load, then four scroll steps. It lists what moves from `document.getAnimations()` and every element's computed transitions (what hover and focus will run), plus inline style changes made by scripts, which it reports as inferred. Films (a video recipe or a `data-duration` storyboard) get only `motion-crowded` and `motion-off-vocabulary`. `motion: false` skips this pass.
 
 | Check | Finds |

@@ -1,0 +1,9 @@
+:root {}
+
+/* scheme: generated from local/design-system-schemes.json by draft-design-system-schemes.mjs; do not edit. */
+[data-theme="dark"] {
+  --bg: #0D1117; /* DESIGN.md «Dark Canvas» under "Dark Theme" */
+  --surface: #161B22; /* DESIGN.md «Dark Surface» under "Dark Theme" */
+  --fg: #E6EDF3; /* DESIGN.md «Dark Fg» under "Dark Theme" */
+  --border: #30363D; /* DESIGN.md «Dark Border» under "Dark Theme" */
+}

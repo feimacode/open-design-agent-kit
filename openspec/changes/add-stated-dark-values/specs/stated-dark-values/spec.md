@@ -14,7 +14,7 @@ The iOS design-system scaffold SHALL keep both values of each light/dark pair it
 
 ### Requirement: Scheme Decisions For Upstream Systems
 
-`design-system-sources.json` SHALL accept an optional `scheme` entry per upstream system, with a mode (`dark` or `light`), a map from contract colour role to value, the `DESIGN.md` line each value came from, and a review date. For each entry with a review date, `audit-design-systems` SHALL generate one matching scheme block after the `:root` block in that system's `tokens.override.css`. Vendored files SHALL NOT change.
+`local/design-system-schemes.json` SHALL accept an optional `scheme` entry per upstream system, with a mode (`dark` or `light`), a map from contract colour role to value, the `DESIGN.md` line each value came from, and a review date. For each entry with a review date, `draft-design-system-schemes.mjs --write` SHALL generate one matching scheme block after the `:root` block in that system's `tokens.override.css`. Vendored files SHALL NOT change.
 
 #### Scenario: GitHub dark
 - **WHEN** github has a reviewed `scheme` entry with mode `dark` and `--bg: #0d1117`

@@ -58,6 +58,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Motion vocabulary.** A fuller set of durations, easings, stagger and travel derived from the three core motion tokens, with speed and bounce dials, filled from measured site motion and stated in the brief, plus a film craft doc ([add-motion-vocabulary](../openspec/changes/archive/2026-12-05-add-motion-vocabulary/), [#150] → [#151]).
 - **Chart colours.** Six series colours, a sequential ramp, up and down, grid and axis derived from each system's own colours, each readable on its background; light values only so far ([add-chart-tokens](../openspec/changes/add-chart-tokens/), [#165] → [#166]).
 - **Readable colour pairs and the other scheme.** `-on` and `-text` pairs at 4.5:1 for every system (a failing `--accent-on` replaced in 62), a dark or light scheme from the system's own block or derived, with chart colours for both; in the brief only when asked ([add-readable-colour-pairs](../openspec/changes/add-readable-colour-pairs/)).
+- **Stated dark and light values.** The other scheme a `DESIGN.md` states, transcribed with its source lines: 24 kit iOS systems at their generator, GitHub, IBM and Xiaohongshu through reviewed overlay entries; partial blocks completed at readable ratios; a light theme for dark-first Claude Design builds ([add-stated-dark-values](../openspec/changes/add-stated-dark-values/)). Left: offer the three upstream blocks upstream (task 4.2).
 - **Earlier foundations.** Active design system per workspace, custom and imported systems, mobile systems, and a preview page (archived changes from September and October 2026).
 
 ### In progress
@@ -70,7 +71,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- **Dark mode follow-through** (dark-mode gap check, 5 December 2026: 1 of 198 systems declares a second scheme, while 52 `DESIGN.md` files state one): stated dark or light values for the 28 kit-authored iOS systems at their generator and for 24 upstream systems through reviewed overlay decisions ([add-stated-dark-values](../openspec/changes/add-stated-dark-values/)), and a dark pass in the check and site audit ([add-dark-mode-check](../openspec/changes/add-dark-mode-check/)). Both build on readable colour pairs (shipped above).
+- Offer the three transcribed upstream scheme blocks (GitHub, IBM, Xiaohongshu) upstream as one pull request (task 4.2 of [add-stated-dark-values](../openspec/changes/add-stated-dark-values/)).
 
 ### Later
 
@@ -215,6 +216,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Clear requests start the work:** a request that names a task goes straight to it, without opening questions ([#194]).
 - **Interaction moments:** the 2 or 3 things worth trying on a design, played by every check and recorded as clips with key frames ([add-interaction-moments](../openspec/changes/archive/2026-12-05-add-interaction-moments/), [#193] → [#195], [guide](guides/interaction-moments.md)).
 - **Structure, rules and heuristics:** axe-core's WCAG 2.2 A and AA rules plus zoom, text-spacing and non-text-contrast checks in the check and the site audit ([add-structural-accessibility-checks](../openspec/changes/add-structural-accessibility-checks/)); one catalogue of quality rules, named on every finding, with `check --format github` for CI ([add-quality-rule-catalogue](../openspec/changes/add-quality-rule-catalogue/)); heuristics named in the critic's rubric ([name-heuristics-in-critic](../openspec/changes/name-heuristics-in-critic/)). Rhythm checks and 13 more template tells, notes on live sites until calibrated ([add-rhythm-and-slop-checks](../openspec/changes/add-rhythm-and-slop-checks/)). Rule corpora, per-rule comparison, a blind judge and a scorecard; first results wait on a model endpoint ([add-quality-scorecard](../openspec/changes/add-quality-scorecard/)).
+- **Dark mode in the check:** pages that declare a second scheme are checked in it too (contrast, states, field outlines), plus light panels that don't switch and logos that vanish, with a dark screenshot for the critic; the site audit and charts too ([add-dark-mode-check](../openspec/changes/add-dark-mode-check/)).
 
 ### In progress
 
@@ -227,7 +229,6 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - Implement the remaining design quality proposals above.
-- A dark pass in the check and the site audit for designs that ship a dark scheme ([add-dark-mode-check](../openspec/changes/add-dark-mode-check/)); listed with the dark mode follow-through under Design systems.
 
 ### Later
 

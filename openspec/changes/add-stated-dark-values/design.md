@@ -39,3 +39,10 @@ The helper proposes entries with `status: "draft"` and their source lines. Only 
 - **Prose ambiguity.** Some `DESIGN.md` files mention a dark section that is a dark band on a light page, not a dark mode. The helper only drafts from headings or phrases that name a mode ("Dark Mode", "dark theme", "in dark") and needs 3 or more role values. Review catches the rest.
 - **Stated values can fail contrast.** They still go through the readable-pair guarantees. Adjustments show in the preview's adjusted list, as for `:root` values.
 - **Count may shift.** The 52 is a script count. The helper's report gives the real list, and systems it finds with fewer than 3 values stay derived.
+
+## As built (6 December 2026)
+
+- **Scheme entries live in `local/design-system-schemes.json`**, not in `design-system-sources.json`. That file is the colour and type decision ledger the consistency audit rewrites; keeping schemes apart means neither writer has to round-trip the other's fields. `draft-design-system-schemes.mjs --write` turns reviewed entries into the scheme part of `tokens.override.css`, and the consistency audit now rewrites only the `:root` part and keeps the scheme part. A scheme-only override keeps an empty `:root {}` so the token parser never falls back to reading every block.
+- **Real counts.** The 52 was a loose script count. Requiring a background in the right mode plus at least two more roles gives 24 of the 28 iOS systems (booking, feeld, netflix, oura, spotify and twitch state no other scheme) and 3 upstream systems (github, ibm, xiaohongshu). The other 21 upstream files name dark values for single components, or describe their primary scheme only; they stay derived.
+- **Accents are only taken when they read as accents**: saturation above 0.25 and at least 3:1 on the stated background. Otherwise the derived accent stays.
+- **Claude Design builds** carry a stated light scheme on a dark-first system as a second theme (`dark`, then `light`).

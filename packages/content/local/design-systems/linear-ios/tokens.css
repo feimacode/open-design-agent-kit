@@ -72,3 +72,11 @@
   --container-gutter-tablet: 16px;
   --container-gutter-phone: 16px;
 }
+
+/* The light scheme as DESIGN.md §2 states it (openspec add-stated-dark-values). Roles not listed
+ * are derived by the kit, and every text pair is kept readable. */
+[data-theme="light"] {
+  --bg: #FFFFFF; /* «Light Canvas» under "Light Mode (Limited Use)" */
+  --surface: #F4F5F8; /* «Light Surface» under "Light Mode (Limited Use)" */
+  --fg: #08090A; /* «Light Text» under "Light Mode (Limited Use)" */
+}

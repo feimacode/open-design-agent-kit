@@ -23,7 +23,7 @@ import { TOKEN_SCHEMA } from '../vendored/designTokenSchema';
 import { renderDesignSystemShowcase } from '../vendored/designSystemShowcase';
 import { deriveMotionVocabulary } from './motionVocabulary';
 import { deriveChartVocabulary } from './chartVocabulary';
-import { deriveColourPairs, deriveOtherSchemeTokens, schemeOf, type ColourScheme } from './colourPairs';
+import { completeOtherSchemeTokens, deriveColourPairs, deriveOtherSchemeTokens, schemeOf, type ColourScheme } from './colourPairs';
 
 export interface ResolveDesignSystemTokensInput {
   designMd: string;
@@ -217,10 +217,8 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
   const own = ownCss ? parseSchemeTokens(ownCss, otherMode) : new Map<string, string>();
   let otherTokens: Map<string, string>;
   if (own.size > 0) {
-    otherTokens = new Map(tokens);
-    for (const name of [...pairs.derived, ...pairs.adjusted]) otherTokens.delete(name);
-    for (const [name, value] of own) otherTokens.set(name, value);
-    for (const [name, value] of deriveColourPairs(otherTokens, new Set(own.keys())).values) otherTokens.set(name, value);
+    // A block that states only some roles is completed by derivation (openspec add-stated-dark-values).
+    otherTokens = completeOtherSchemeTokens(tokens, otherMode, own);
   } else {
     otherTokens = deriveOtherSchemeTokens(tokens, otherMode);
   }

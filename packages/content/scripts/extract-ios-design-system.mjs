@@ -11,6 +11,10 @@
 //   node scripts/extract-ios-design-system.mjs <app>... [--source <dir>] [--force]
 //   node scripts/extract-ios-design-system.mjs --list-candidates [--source <dir>]
 //   node scripts/extract-ios-design-system.mjs --report [--source <dir>]
+//   node scripts/extract-ios-design-system.mjs --schemes [--write]
+//     the other colour scheme each ported -ios system's own DESIGN.md states
+//     (openspec add-stated-dark-values); --write puts it in that system's
+//     tokens.css as a [data-theme="dark"|"light"] block, replacing an earlier one.
 //
 // --source is a local awesome-ios-design-md checkout (defaults to
 // $IOS_DESIGN_MD_SRC). Without either, files are fetched from GitHub on
@@ -19,7 +23,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { classifyIosCandidates, extractIosDesignSystemScaffold, extractIosTokens, summarizeExtractions, SOURCE_REPO_URL } from './iosExtraction.mjs';
+import { classifyIosCandidates, extractIosDesignSystemScaffold, extractIosTokens, extractOtherScheme, otherSchemeBlock, summarizeExtractions, SOURCE_REPO_URL } from './iosExtraction.mjs';
 import { OVERLAY_MARKER } from './apply-local-overlay.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -100,13 +104,15 @@ async function getLocalDesignSystemIds() {
 }
 
 function parseArgs(argv) {
-  const args = { source: process.env.IOS_DESIGN_MD_SRC, force: false, listCandidates: false, report: false, apps: [] };
+  const args = { source: process.env.IOS_DESIGN_MD_SRC, force: false, listCandidates: false, report: false, schemes: false, write: false, apps: [] };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--source') args.source = argv[++i];
     else if (arg === '--force') args.force = true;
     else if (arg === '--list-candidates') args.listCandidates = true;
     else if (arg === '--report') args.report = true;
+    else if (arg === '--schemes') args.schemes = true;
+    else if (arg === '--write') args.write = true;
     else if (!arg.startsWith('--')) args.apps.push(arg);
   }
   return args;
@@ -134,6 +140,34 @@ async function runReport(args) {
   console.log(`\nfont ${pct(s.font)}   type table ${pct(s.typeTable)}   body size ${pct(s.bodySize)}   radii ${pct(s.radii)}`);
   console.log(`fg/bg contrast ≥ 4.5: ${pct(s.fgContrastOk)}`);
   console.log(`clean (all six roles, readable, font found, §9 doesn't contradict accent/bg/fg): ${pct(s.clean)}`);
+}
+
+/** A generated scheme block in a tokens.css (otherSchemeBlock's output). */
+const SCHEME_BLOCK_RE = /\n*\/\* The (?:dark|light) scheme as DESIGN\.md §2 states it[\s\S]*?\n\}\n?/;
+
+/** Every ported -ios system: its stated other scheme, written into its tokens.css with --write. */
+async function runSchemes(args) {
+  let found = 0;
+  for (const id of [...(await getLocalDesignSystemIds())].sort()) {
+    if (!id.endsWith('-ios')) continue;
+    const dir = path.join(localDesignSystemsRoot, id);
+    if (!(await pathExists(path.join(dir, 'manifest.json')))) continue;
+    const scheme = extractOtherScheme(await fs.readFile(path.join(dir, 'DESIGN.md'), 'utf8'));
+    const tokensPath = path.join(dir, 'tokens.css');
+    const css = await fs.readFile(tokensPath, 'utf8');
+    if (!scheme) {
+      console.log(`${id}: no stated other scheme (derived)`);
+      continue;
+    }
+    found++;
+    console.log(`${id}: ${scheme.mode} ${Object.entries(scheme.values).map(([k, v]) => `${k} ${v}`).join(', ')}`);
+    if (args.write) {
+      const block = otherSchemeBlock(scheme);
+      const next = SCHEME_BLOCK_RE.test(css) ? css.replace(SCHEME_BLOCK_RE, `\n\n${block}`) : `${css.replace(/\s*$/, '')}\n\n${block}`;
+      if (next !== css) await fs.writeFile(tokensPath, next);
+    }
+  }
+  console.log(`\n${found} systems state their other scheme${args.write ? ' (written)' : ''}.`);
 }
 
 async function runExtract(args) {
@@ -183,6 +217,7 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   if (args.listCandidates) await runListCandidates(args);
   else if (args.report) await runReport(args);
+  else if (args.schemes) await runSchemes(args);
   else await runExtract(args);
 }
 

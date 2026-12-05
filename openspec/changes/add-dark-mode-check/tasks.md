@@ -14,4 +14,4 @@
 
 ## 3. Docs
 
-- [ ] 3.1 Checks reference, design quality guide, CHANGELOG, roadmap
+- [x] 3.1 Checks reference, design quality guide, CHANGELOG, roadmap
