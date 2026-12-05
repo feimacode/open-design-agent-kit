@@ -45,7 +45,7 @@ function ok(result: CheckArtifactResult): Ok {
   return result as Ok;
 }
 
-const page = (body: string, style = '') => `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>
+const page = (body: string, style = '') => `<!doctype html><html lang="en"><head><title>Check</title><meta name="viewport" content="width=device-width"><style>
   body{margin:0;font:18px/1.5 sans-serif;color:#111;background:#fff}
   main{padding:24px}
   ${style}

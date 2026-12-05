@@ -41,15 +41,17 @@ What it measures, by group:
 
 | Group | Examples of what it finds |
 |---|---|
-| Accessibility | Text below 4.5:1 (also on hover and focus), elements that show no change when focused, tap targets too small to hit, a page that scrolls sideways at 320 px, a layout that breaks with larger text, images without `alt`, animation that ignores "reduce motion" |
+| Accessibility | Text below 4.5:1 (also on hover and focus), elements that show no change when focused, tap targets too small to hit, a page that scrolls sideways at 320 px, a layout that breaks with larger text or with WCAG text spacing, zoom turned off, field outlines and focus rings below 3:1, images without `alt`, animation that ignores "reduce motion" |
+| Structure | [axe-core](https://github.com/dequelabs/axe-core)'s WCAG 2.2 A and AA rules: page language and title, form labels, names for buttons and links, ARIA, tables; plus heading order and a main landmark as warnings |
 | Layout | Clipped or overflowing text, text covered by other elements, sideways scrolling on a phone, content outside print safe areas |
 | Type and tokens | Text too small for its size of design, headings off the design system's type scale, colours and sizes hard-coded instead of taken from tokens, fonts and colours off the brand |
-| The "AI" look | A purple-blue hero glow, rows of identical icon cards, every card the same, a destructive button that doesn't look destructive, and two or more of these together on one page |
+| The "AI" look | A purple-blue hero glow, rows of identical icon cards, every card the same, a destructive button that doesn't look destructive, and two or more of these together on one page; gradient headings, cards in cards, icon tiles, eyebrow chips, kickers on every heading, grey on colour, hard offset shadows, an italic serif hero, a default font or cream background no token chose, em-dash-heavy copy, stock buzzwords and sections all spaced the same |
+| Rhythm | Lines over about 90 characters, line height too tight or loose, spacing off the design system's `--space-*` scale, and more than three accent-coloured elements in one screen |
 | Motion | UI transitions that are slow or linear, animating layout properties, too many things moving at once, values off the design system's motion scale |
 | States and flows | Missing loading, empty and error states; dead controls; screens a flow can't reach; long or overflowing data in tables and cards |
 | Kind-specific | Print bleed and image resolution, email layout and unsupported CSS, deck notes and timing, chart data, page weight |
 
-The full list, with thresholds, is in [Taste and accessibility checks](../reference/tools.md#taste-and-accessibility-checks).
+The full list, with thresholds, is in [Taste and accessibility checks](../reference/tools.md#taste-and-accessibility-checks). Every finding names its rule: the [quality rules](../reference/quality-rules.md) page lists each one once, with what it asks, where it comes from (a WCAG success criterion, a usability heuristic, a print practice or the kit's own taste rules) and whether a check, the critic or only the craft rules enforce it. In CI, `check --format github` turns findings into pull-request annotations; see the [CLI](../reference/cli.md#check).
 
 Two rules keep the check honest:
 
@@ -62,7 +64,7 @@ You see the screenshots before and after each fix round in the preview's Checks 
 
 Once the checks are clean, a design critic looks at the latest screenshots, the findings, your brief and the design system, and nothing of the conversation. It judges what code can't measure, against a fixed rubric of eight areas: purpose and hierarchy (can you tell in five seconds what this is and what to do?), typography, colour and contrast, layout and rhythm, copy, states, task (can each task be finished on these screens?) and fit with the brand and brief.
 
-It gives one verdict, **ship**, **polish** or **rework**, and at most five fixes. On polish the agent applies them once and checks again; on rework it tells you what is wrong and asks before rebuilding. Where the host supports plugin agents (Claude Code), the critic runs as a separate read-only agent; elsewhere it runs as a self-review, and the agent says so. See [Second opinion](generate-a-design.md#second-opinion).
+Each area lists the heuristics to look for (Nielsen's ten, Fitts, Hick, proximity, Von Restorff), and a finding can name the one it breaks, so a fix says why as well as what. You see plain words; the heuristic name is for the record. It gives one verdict, **ship**, **polish** or **rework**, and at most five fixes. On polish the agent applies them once and checks again; on rework it tells you what is wrong and asks before rebuilding. Where the host supports plugin agents (Claude Code), the critic runs as a separate read-only agent; elsewhere it runs as a self-review, and the agent says so. See [Second opinion](generate-a-design.md#second-opinion).
 
 ## After the build
 
@@ -85,14 +87,8 @@ Some principles are written in the craft rules but not measured, and some aren't
 
 | Gap | Today | Proposal |
 |---|---|---|
-| Page language, heading order, landmarks, form labels, names for icon buttons | Craft rules only | [add-structural-accessibility-checks](../../openspec/changes/add-structural-accessibility-checks/) (axe-core in the check and the site audit) |
-| Zoom disabled, text spacing (WCAG 1.4.12), input borders and focus rings below 3:1 | Not covered | Same proposal |
 | Colour pairs that are readable by construction, and dark mode | Contrast failures are caught after the build | [add-readable-colour-pairs](../../openspec/changes/add-readable-colour-pairs/) |
-| Line length, line height, spacing off the scale, too many accent colours | Craft rules and the critic | [add-rhythm-and-slop-checks](../../openspec/changes/add-rhythm-and-slop-checks/) |
-| More "AI look" tells (gradient text, nested cards, eyebrow chips and ten others) | Craft rules only | Same proposal |
-| Which principle each finding enforces | Check codes only | [add-quality-rule-catalogue](../../openspec/changes/add-quality-rule-catalogue/), with GitHub annotations for CI |
 | Evidence the rules help and don't misfire | Built, not run | [add-quality-scorecard](../../openspec/changes/add-quality-scorecard/) |
-| Usability heuristics named in the critic's review | Implicit in the rubric | [name-heuristics-in-critic](../../openspec/changes/name-heuristics-in-critic/) |
 
 Some things no check can judge: whether the design suits its audience, whether the copy is true, and whether keyboard order makes sense. The critic and you are the judges there.
 

@@ -215,15 +215,12 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Motion checks and steering:** motion findings in the check (slow or linear UI transitions, layout-property animation, crowding, off-vocabulary values, no reduced-motion path), a filmstrip at beat boundaries, and `calmer`, `snappier` and `smoother` verbs ([add-motion-checks-and-steering](../openspec/changes/archive/2026-12-05-add-motion-checks-and-steering/), [#150] → [#151]).
 - **Clear requests start the work:** a request that names a task goes straight to it, without opening questions ([#194]).
 - **Interaction moments:** the 2 or 3 things worth trying on a design, played by every check and recorded as clips with key frames ([add-interaction-moments](../openspec/changes/archive/2026-12-05-add-interaction-moments/), [#193] → [#195], [guide](guides/interaction-moments.md)).
+- **Structure, rules and heuristics:** axe-core's WCAG 2.2 A and AA rules plus zoom, text-spacing and non-text-contrast checks in the check and the site audit ([add-structural-accessibility-checks](../openspec/changes/add-structural-accessibility-checks/)); one catalogue of quality rules, named on every finding, with `check --format github` for CI ([add-quality-rule-catalogue](../openspec/changes/add-quality-rule-catalogue/)); heuristics named in the critic's rubric ([name-heuristics-in-critic](../openspec/changes/name-heuristics-in-critic/)). Rhythm checks and 13 more template tells, notes on live sites until calibrated ([add-rhythm-and-slop-checks](../openspec/changes/add-rhythm-and-slop-checks/)).
 
 ### In progress
 
 - **Design quality proposals** from the design quality survey of 5 December 2026, which mapped the published principles (WCAG 2.2, Nielsen's heuristics, Laws of UX, agent rule sets) against the kit; see the [design quality guide](guides/design-quality.md):
-  - Structural accessibility with axe-core (page language, headings, landmarks, labels, names), plus zoom, text spacing and non-text contrast checks, in the check and the site audit ([add-structural-accessibility-checks](../openspec/changes/add-structural-accessibility-checks/)). Recommended first.
-  - One catalogue of quality rules tying each check code to its principle, source, craft doc and critic area, with `check --format github` for CI ([add-quality-rule-catalogue](../openspec/changes/add-quality-rule-catalogue/)).
-  - Rhythm checks (line length, leading, spacing off the scale, accent count) and 13 more "AI look" tells ([add-rhythm-and-slop-checks](../openspec/changes/add-rhythm-and-slop-checks/)).
   - Known-good and known-bad rule pages, per-rule kit-versus-bare rates, a blind preference judge and a scorecard ([add-quality-scorecard](../openspec/changes/add-quality-scorecard/)).
-  - Nielsen's heuristics and the Laws of UX named in the critic's rubric ([name-heuristics-in-critic](../openspec/changes/name-heuristics-in-critic/)).
   - Readable colour pairs and dark mode are under Design systems.
 - Calibrate the site audit's taste checks on hand-made and AI-default sites ([calibrate-site-audit-taste-checks](../openspec/changes/calibrate-site-audit-taste-checks/)). Until the first calibration run, live taste findings are notes only. Needs network access.
 - Trials with real agent runs: critic on five briefs, variety over five briefs.
@@ -232,7 +229,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- Implement the design quality proposals above, structural accessibility first.
+- Implement the remaining design quality proposals above.
 
 ### Later
 

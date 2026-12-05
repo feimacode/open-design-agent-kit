@@ -5,7 +5,7 @@ import * as path from 'node:path';
 import { PNG } from 'pngjs';
 import { checkArtifact } from '../../export/checkArtifact';
 import { findBrowser } from '../../export/browserDiscovery';
-import { compareMarkupOutsideScope, comparePixelsOutsideScope, newFindings, verbEffect, type Capture, type ScopeMeasurements } from '../../export/editGuard';
+import { compareMarkupOutsideScope, comparePixelsOutsideScope, newFindings, rhythmCounts, verbEffect, type Capture, type ScopeMeasurements } from '../../export/editGuard';
 import { editLogOf, prepareEdit, resolveEditScope, stampScope, verbDefinition } from '../../generation/steeringEdits';
 import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { readArtifact, writeArtifactManifest } from '../../vendored/artifactCreate';
@@ -206,6 +206,9 @@ describe('edit guard: comparisons', () => {
     assert.strictEqual(verbEffect('denser', evidence({ height: 200, visible: 8 })).length, 0);
     assert.strictEqual(verbEffect('distill', evidence({ visible: 7, words: 30 })).length, 2);
     assert.strictEqual(verbEffect('polish', { ...evidence({}), signalsAfter: 3 }).length, 1);
+    assert.deepStrictEqual(verbEffect('polish', { ...evidence({}), rhythmBefore: { 'spacing-scale': 2, leading: 0 }, rhythmAfter: { 'spacing-scale': 0, leading: 0 } }), ['off-scale spacing findings 2→0']);
+    assert.deepStrictEqual(verbEffect('quieter', { ...evidence({}), rhythmBefore: { 'accent-count': 1 }, rhythmAfter: { 'accent-count': 0 } }), ['screens crowded with the accent 1→0']);
+    assert.deepStrictEqual(rhythmCounts([{ check: 'leading' }, { check: 'leading' }, { check: 'contrast' }]), { 'spacing-scale': 0, leading: 2, 'accent-count': 0 });
     const added = newFindings(
       [{ check: 'tap-target', severity: 'warning', message: 'a.x is 20×20', selector: 'a.x', viewport: 'mobile' }],
       [
