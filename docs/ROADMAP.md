@@ -72,6 +72,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - Implement readable colour pairs and dark mode (In progress above), then the dark chart colours that wait on it.
+- **Dark mode follow-through** (dark-mode gap check, 5 December 2026: 1 of 198 systems declares a second scheme, while 52 `DESIGN.md` files state one): stated dark or light values for the 28 kit-authored iOS systems at their generator and for 24 upstream systems through reviewed overlay decisions ([add-stated-dark-values](../openspec/changes/add-stated-dark-values/)), and a dark pass in the check and site audit ([add-dark-mode-check](../openspec/changes/add-dark-mode-check/)). Both build on readable colour pairs.
 
 ### Later
 
@@ -224,7 +225,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
   - Rhythm checks (line length, leading, spacing off the scale, accent count) and 13 more "AI look" tells ([add-rhythm-and-slop-checks](../openspec/changes/add-rhythm-and-slop-checks/)).
   - Known-good and known-bad rule pages, per-rule kit-versus-bare rates, a blind preference judge and a scorecard ([add-quality-scorecard](../openspec/changes/add-quality-scorecard/)).
   - Nielsen's heuristics and the Laws of UX named in the critic's rubric ([name-heuristics-in-critic](../openspec/changes/name-heuristics-in-critic/)).
-  - Readable colour pairs and dark mode are under Design systems.
+  - Readable colour pairs and dark mode are under Design systems, and so is the dark pass in the check ([add-dark-mode-check](../openspec/changes/add-dark-mode-check/)).
 - Calibrate the site audit's taste checks on hand-made and AI-default sites ([calibrate-site-audit-taste-checks](../openspec/changes/calibrate-site-audit-taste-checks/)). Until the first calibration run, live taste findings are notes only. Needs network access.
 - Trials with real agent runs: critic on five briefs, variety over five briefs.
 - **A baseline arm in evals, without an agent CLI:** `--agent api` runs the briefs through the runner's own loop on any OpenAI-compatible endpoint set by `EVALS_BASE_URL` and `EVALS_MODEL` (ClinePass for now), with the kit and without it (`--arm both`), and reports each run as a pass or fail case; a manual Evals workflow runs it in GitHub Actions ([#152], [#154]). Built; the first comparison run needs those variables and the `EVALS_API_KEY` secret (Astryx study, item 7).
