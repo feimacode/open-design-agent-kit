@@ -1035,6 +1035,14 @@ Lists the person's libraries from the per-user list (`~/.config/open-design/libr
 |---|---|---|---|
 | `orphans` | boolean | no | Also list designs in no library, from the folders the kit has used and the usual design folders, grouped by folder, newest first. |
 
+### review_feima_design_workspace
+
+Reviews every design in this workspace at once, whether or not it is a library. It counts them, groups them by product or kind, and says which have check errors or warnings, which were never checked and which have open comments, most in need of attention first. It reads the manifests, the saved check runs and the comments only. Nothing is rendered or written, so it answers in seconds even for dozens of designs. The reply's `next` tells the agent to give an overview first and offer the preview's list or checks for the ones that need it. **It changes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `limit` | number | no | Designs listed in full (default 60). The summary always counts all of them. |
+
 ### find_feima_design_designs
 
 Searches the current library's index first, then the other listed libraries, by words in the title, product, group or path, by kind and by time. Each result names its library; one from another library comes with the workspace to open. **It changes nothing.**

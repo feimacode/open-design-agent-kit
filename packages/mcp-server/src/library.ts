@@ -44,6 +44,8 @@ import {
   pruneVersions,
   pushManagedLibrary,
   readDesignVersions,
+  readDesignRecords,
+  readArtifactComments,
   readLibrariesFile,
   readSeenFile,
   readSettingsLayers,
@@ -588,3 +590,49 @@ export async function syncLibraryTool(ctx: ToolContext, input: { library?: strin
   return [opened.note ?? (opened.updated ? 'Updated from GitHub.' : 'Already up to date with GitHub.'), pushed.note ?? (pushed.pushed ? 'Pushed to GitHub.' : ''), status?.conflictBranches.length ? `Conflict branches waiting for a choice: ${status.conflictBranches.join(', ')}.` : ''].filter(Boolean).join(' ');
 }
 
+
+/**
+ * A review of every design in this workspace, library or not, read from the
+ * manifests, saved check runs and comments: nothing is rendered or written,
+ * so it answers in seconds however many designs there are.
+ */
+export async function reviewWorkspaceTool(ctx: ToolContext, input: { limit?: number }): Promise<string> {
+  const designsDir = path.resolve(ctx.workspaceRoot, ctx.outputDir);
+  const library = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
+  const root = library?.root ?? designsDir;
+  const records = library ? (await loadLibraryIndex(library, { configDir: libraryConfigDir(ctx) }).catch(() => undefined))?.records ?? (await readDesignRecords(root)) : await readDesignRecords(root);
+  const designs = records.filter((r) => r.kind === 'design');
+  if (!designs.length) return `No registered designs in ${path.relative(ctx.workspaceRoot, root) || '.'}.`;
+  type Row = { title: string; entryPath: string; kind?: string; product?: string; group?: string; updatedAt?: string; check: string; checkErrors?: number; openComments?: number };
+  const rows: Row[] = [];
+  for (const r of designs) {
+    const entryPath = path.relative(ctx.workspaceRoot, path.join(root, r.path)).split(path.sep).join('/');
+    const comments = await readArtifactComments(ctx.workspaceRoot, entryPath).catch(() => []);
+    const open = comments.filter((c) => c.status === 'open' || c.status === 'sent').length;
+    rows.push({ title: r.title, entryPath, kind: r.designKind, product: r.product, group: r.group, updatedAt: r.updatedAt, check: r.checkStatus ?? 'never checked', checkErrors: r.checkErrors, openComments: open || undefined });
+  }
+  const count = (f: (x: Row) => boolean): number => rows.filter(f).length;
+  const groups = new Map<string, number>();
+  for (const r of rows) groups.set(r.product ?? r.kind ?? 'other', (groups.get(r.product ?? r.kind ?? 'other') ?? 0) + 1);
+  const summary = {
+    library: library ? library.marker.name : null,
+    designs: rows.length,
+    byProductOrKind: Object.fromEntries([...groups].sort((a, b) => b[1] - a[1])),
+    checkErrors: count((r) => r.check === 'errors'),
+    checkWarnings: count((r) => r.check === 'warnings'),
+    checkPassed: count((r) => r.check === 'passed'),
+    neverChecked: count((r) => r.check === 'never checked'),
+    withOpenComments: count((r) => !!r.openComments),
+  };
+  const limit = Math.max(1, Math.min(input.limit ?? 60, 200));
+  // Most in need of attention first: errors, open comments, never checked, then the rest.
+  const rank = (r: Row): number => (r.check === 'errors' ? 0 : r.openComments ? 1 : r.check === 'never checked' ? 2 : r.check === 'warnings' ? 3 : 4);
+  rows.sort((a, b) => rank(a) - rank(b) || (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+  const next = [
+    'Reply with a short overview from this summary first (how many designs, grouped, which need attention), in plain words; do not render, check or open every design.',
+    'Then offer at most two next steps: show them all in the preview (the Code tab: set_up_feima_design_browser_pane, start feima-design-preview, then "All designs" in the pane; elsewhere open_feima_design_preview with no entryPath), or check the ones that need it, a few at a time, starting with those listed first.',
+    library ? '' : 'This folder is not a library: after the overview, the closing step may offer one in a sentence ("Want me to keep these in a library, with their versions?"); set_up_feima_design_library does it in place.',
+    'Never write your own .claude/launch.json entry, start a static server or build an HTML catalog page for this.',
+  ].filter(Boolean);
+  return JSON.stringify({ summary, designs: rows.slice(0, limit), more: rows.length > limit ? rows.length - limit : undefined, next }, null, 2);
+}

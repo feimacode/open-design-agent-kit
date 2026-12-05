@@ -141,3 +141,33 @@ describe('mcp-server tool names', () => {
     assert.strictEqual(canonicalToolName('list_feima_design_libraries'), 'list_feima_design_libraries');
   });
 });
+
+describe('mcp-server workspace review', function () {
+  this.timeout(20000);
+  beforeEach(async () => {
+    process.env.XDG_CONFIG_HOME = await tmp('review-config-');
+  });
+
+  it('summarises every design here without rendering or writing anything', async () => {
+    const ctx = await makeContext();
+    await writeAndRegister(ctx, 'poster');
+    await writeAndRegister(ctx, 'flyer');
+    const before = (await fs.readdir(path.join(ctx.workspaceRoot, '.open-design'))).sort();
+    const reply = JSON.parse(await library.reviewWorkspaceTool(ctx, {}));
+    assert.strictEqual(reply.summary.designs, 2);
+    assert.strictEqual(reply.summary.library, null);
+    assert.strictEqual(reply.summary.neverChecked, 2);
+    assert.deepStrictEqual(reply.designs.map((d: { title: string }) => d.title).sort(), ['flyer', 'poster']);
+    assert.ok(reply.next.some((n: string) => /not a library/.test(n)));
+    assert.deepStrictEqual((await fs.readdir(path.join(ctx.workspaceRoot, '.open-design'))).sort(), before, 'a plain folder gets no marker or index');
+  });
+
+  it('names the library when the folder is one', async () => {
+    const ctx = await makeContext();
+    await writeAndRegister(ctx, 'poster');
+    await library.addToLibraryTool(ctx, { action: 'link', name: 'App designs' });
+    const reply = JSON.parse(await library.reviewWorkspaceTool(ctx, {}));
+    assert.strictEqual(reply.summary.library, 'App designs');
+    assert.strictEqual(reply.summary.designs, 1);
+  });
+});

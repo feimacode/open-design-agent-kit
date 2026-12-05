@@ -98,6 +98,7 @@ Bloom designs/                          the library (the designs folder)
 | "Set up a library here" | This folder's designs folder becomes a library in place. No file moves. |
 | "Add this to my library" | The design is copied into your default library with its comments, assets, sources and custom design system. The original stays. |
 | "Gather my designs" / "Where are my designs?" | The agent lists designs that aren't in any library, by folder, newest first, and offers once to bring them in. |
+| "Review all the designs in this workspace" | A summary in seconds from saved checks and comments: how many designs, which have errors, which were never checked, which have open comments. Then the agent offers the preview's list, or checks for the ones that need it. This works in any folder, library or not. |
 | "Find my coffee poster" | The agent searches this library first, then your others, and says which library each design is in. |
 | "Another screen for the Bloom app" | If Bloom app is in one of your libraries, the agent works there and says so in one sentence at the start. |
 | "What changed?" / "Go back to yesterday's version" | History and restore. See [Versions](#versions). |
