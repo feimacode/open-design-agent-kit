@@ -2,13 +2,15 @@
 
 ## Purpose
 Let the agent see what it built: render a registered artifact in the export browser and return size-capped screenshots plus preflight findings, for pages across viewports (with a horizontal-scroll check), card designs at their format size, and decks slide by slide, plus a review sheet and 3D evidence for three.js scenes that expose their handles, delivered natively as images on every host, from the CLI, and as a check-before-done step in the agent instructions.
+
 ## Requirements
+
 ### Requirement: Visual Check Tool
-The system SHALL provide a `check_open_design_artifact` tool, taking `entryPath` (required) and optional `viewports`, `slides`, `maxImages` and `views`, that loads a registered HTML-based artifact (`html`, `deck-html`, `mini-app`, `svg`) in the export browser and returns screenshots as image content together with preflight findings. It SHALL NOT write files under the artifact directory or change the artifact manifest. It SHALL wait for render readiness the same way export does.
+The system SHALL provide a `check_open_design_artifact` tool, taking `entryPath` (required) and optional `viewports`, `slides`, `maxImages` and `views`, that loads a registered HTML-based artifact (`html`, `deck-html`, `mini-app`, `svg`) in the export browser and returns screenshots as image content together with preflight findings. It SHALL NOT write files under the artifact directory or change the artifact manifest; it SHALL write only its saved run under `<outputDir>/.checks/` (see check-history). It SHALL wait for render readiness the same way export does.
 
 #### Scenario: Check after generating a landing page
 - **WHEN** the agent calls `check_open_design_artifact` on a registered landing page
-- **THEN** the result SHALL contain the formatted findings as text and at least one screenshot as image content, and no file SHALL be created or modified
+- **THEN** the result SHALL contain the formatted findings as text and at least one screenshot as image content, and no file under the artifact's folder SHALL be created or modified
 
 #### Scenario: Unsupported renderer
 - **WHEN** the artifact's renderer is `markdown` or `react-component`
@@ -63,14 +65,14 @@ Each returned image SHALL have a long edge of at most 1568 px and SHALL be JPEG 
 - **THEN** no image content SHALL be returned and the findings SHALL be complete
 
 ### Requirement: Images Delivered Natively per Host
-The VS Code tool SHALL return the findings text as a `LanguageModelTextPart` followed by one `LanguageModelDataPart.image` per screenshot. The MCP server SHALL return a `text` content item followed by one `image` content item (base64 data with its MIME type) per screenshot. The text part SHALL always contain the complete findings, so a client that ignores images still gets the full check.
+The VS Code tool SHALL return the findings text as a `LanguageModelTextPart` followed by one `LanguageModelDataPart.image` per screenshot. The MCP server SHALL return a `text` content item followed by one `image` content item (base64 data with its MIME type) per screenshot. The text part SHALL always contain the complete findings and the saved image paths, so a client that ignores or doesn't display images still gets the full check and the user can open the images.
 
 #### Scenario: MCP client
 - **WHEN** an MCP client calls `check_open_design_artifact`
 - **THEN** the response content SHALL start with a `text` item and contain one `image` item per screenshot, with `mimeType: "image/jpeg"`
 
 #### Scenario: Other MCP tools unchanged
-- **WHEN** any other tool is called on the MCP server
+- **WHEN** any MCP tool other than `check_open_design_artifact` and `get_open_design_artifact` is called
 - **THEN** its response SHALL be the same single `text` content item as before
 
 ### Requirement: CLI Check Command
@@ -89,7 +91,7 @@ The `open-design-agent-kit` CLI SHALL provide `check <entryPath>`, accepting `--
 - **THEN** a review sheet showing the overview and low views SHALL be written to `shots`
 
 ### Requirement: Check-Before-Done Guidance
-The instructions shipped to every host (VS Code chat instructions, the Claude Code and Codex `open-design` skills) SHALL tell the agent to call `check_open_design_artifact` after creating or substantially editing an artifact and before reporting it as done; to fix every `error`; to review the images for composition problems the checks can't measure; to stop after at most two fix rounds and tell the user about any remaining findings, except that for a 3D design with a review sheet the agent SHALL run the critique the check result asks for, for up to three critique rounds; and, when the result is `no-browser`, to skip the check and tell the user once that visual checking needs Chrome, Edge or Chromium.
+The instructions shipped to every host (VS Code chat instructions, the Claude Code and Codex `open-design` skills) SHALL tell the agent to call `check_open_design_artifact` after creating or substantially editing an artifact and before reporting it as done; to fix every `error`; to review the images for composition problems the checks can't measure; to stop after at most two fix rounds and tell the user about any remaining findings, except that for a 3D design with a review sheet the agent SHALL run the critique the check result asks for, for up to three critique rounds; and, when the result is `no-browser`, to skip the check and tell the user once that visual checking needs Chrome, Edge or Chromium. The Claude Code and Codex skills SHALL also tell the agent that the user sees the before and after screenshots in the preview's Checks panel, or at the saved paths the result lists.
 
 #### Scenario: Instruction sources stay in sync
 - **WHEN** the instruction files are generated or checked for drift
@@ -185,3 +187,98 @@ It SHALL add one evidence line per viewport stating:
 - **WHEN** a page exposes scene handles but no `focus` or `subject`
 - **THEN** the measurement SHALL use the non-stage meshes, and the evidence line SHALL suggest setting `odScene.focus`
 
+### Requirement: Device and Tablet Viewports
+
+A page that declares a device SHALL be checked at that device's size only (a tablet in both orientations). An app screen with no device SHALL also be checked at 1024 and 768 px wide; captures at those widths SHALL be attached only when they have findings, within the image budget.
+
+#### Scenario: Tablet in both orientations
+- **WHEN** a screen declares `data-od-device="tablet"`
+- **THEN** the check renders it at 1024 by 768 and 768 by 1024, and not at 1440 or 390
+
+#### Scenario: Web app at tablet width
+- **WHEN** an app screen with no device overflows at 768 px
+- **THEN** the check reports the overflow with the 768 px viewport named and attaches that capture
+
+### Requirement: Large-Text Pass
+
+App screens SHALL be rendered once more at the first viewport with a 20 px root font size, and text that escapes its box or overlaps another element SHALL be reported as `large-text-overflow`.
+
+#### Scenario: Label that fits only at 16 px
+- **WHEN** a button label fits at the default size and overflows at 20 px
+- **THEN** the check reports `large-text-overflow` on that button
+
+### Requirement: Colour Checks Read Every Colour Format
+
+The check's colour rules, including `contrast`, SHALL read colours in every format Chrome reports from `getComputedStyle`. The contrast walk SHALL count an element whose background it can't read as skipped, and SHALL NOT measure that element's text against an ancestor's or the page's background.
+
+#### Scenario: White on an oklch button
+- **WHEN** a button has `background: oklch(0.546 0.245 262.881)` and `color: #fff`
+- **THEN** no `contrast` finding is raised for it
+
+#### Scenario: Low contrast in oklch
+- **WHEN** text is `oklch(0.8 0 0)` on `oklch(1 0 0)`
+- **THEN** a `contrast` finding is raised with the measured ratio
+
+#### Scenario: Colour-mix hover token
+- **WHEN** a design's `--accent-hover` is `color-mix(in oklab, var(--accent) 85%, black)`
+- **THEN** checks measure the hovered button with that colour
+
+### Requirement: Edit Guard
+
+`check_open_design_artifact` SHALL accept an optional `editId`. With it, the check SHALL compare the design with that edit's snapshot and report:
+- `edit-out-of-scope` (error) for any difference outside the scope, found either in the markup (with the scope replaced by a placeholder in both versions, and style rules allowed to change only where all their selectors match inside the scope) or on screen at desktop and phone widths (with the scope's box masked, and content below the scope compared after shifting it by the scope's change in height);
+- `edit-no-effect` (warning) when none of the verb's measured signals moved in its expected direction inside the scope;
+- `edit-regression` (error) for each warning or error finding that the snapshot didn't have, matched by check, viewport, state frame and element; the snapshot is checked once per edit, from a temporary copy beside the design so its relative files resolve.
+
+It SHALL also write an image of the scope before and after, side by side at desktop and phone widths, under the edit's folder, return it with the check images, and record the result in the edit log. Without `editId`, a design with a prepared but unchecked edit SHALL get a one-line note naming that edit.
+
+#### Scenario: Shared style leaks out
+- **WHEN** a `bolder` edit on the hero changes the shared `h2` rule, and the pricing heading below grows
+- **THEN** the check SHALL report `edit-out-of-scope` naming the pricing heading, with a marked crop
+
+#### Scenario: Taller scope moves the rest
+- **WHEN** a `roomier` edit makes the features section 120 px taller and changes nothing else
+- **THEN** the check SHALL report no `edit-out-of-scope` finding for the sections below it
+
+#### Scenario: Edit did nothing measurable
+- **WHEN** a `denser` edit leaves every gap and padding in the scope unchanged
+- **THEN** the check SHALL report `edit-no-effect`
+
+#### Scenario: Denser breaks tap targets
+- **WHEN** a `denser` edit shrinks the table's row buttons below 24 px
+- **THEN** the check SHALL report `edit-regression` for the tap-target finding the snapshot didn't have
+
+#### Scenario: Guard not asked for
+- **WHEN** an edit was prepared and the check runs without `editId`
+- **THEN** the result SHALL note that the edit wasn't checked and name its `editId`
+
+### Requirement: Motion Findings
+
+For pages and mini-apps, `check_open_design_artifact` SHALL play the design on the virtual clock through a load window, hover and focus on up to 10 interactive elements, and scroll steps, and SHALL inventory the animations that run (from `document.getAnimations()`, plus sampled computed styles for script-driven motion, marked as inferred). It SHALL report `motion-slow-ui` for UI transitions over 500 ms, `motion-linear-ui` for linear easing on UI transitions other than spinners, progress indicators and marquees, `motion-layout-property` for animating layout properties instead of `transform` or `opacity`, `motion-crowded` when more than 6 elements start moving within 100 ms outside a stagger, and `motion-off-vocabulary` for durations or easings more than 10% away from the design system's motion vocabulary, all as warnings. Entrance or looping motion still running with reduced motion on SHALL be the error `motion-no-reduced-path`. Films SHALL get only `motion-crowded`, `motion-off-vocabulary` and `motion-no-reduced-path`.
+
+#### Scenario: Slow linear hover
+- **WHEN** a button's hover transition is `background 800ms linear`
+- **THEN** the check SHALL report `motion-slow-ui` and `motion-linear-ui` naming the button
+
+#### Scenario: Film arrival
+- **WHEN** a `video-hyperframes` film moves its title in over 1200 ms
+- **THEN** the check SHALL NOT report `motion-slow-ui`
+
+#### Scenario: GSAP entrance ignores reduced motion
+- **WHEN** a page's sections slide in with GSAP and still slide with reduced motion emulated
+- **THEN** the check SHALL report `motion-no-reduced-path` as an error
+
+### Requirement: Filmstrip
+
+`check_open_design_artifact` SHALL accept `filmstrip: true` for animated designs and return one image of up to 12 frames, each labelled with its time, taken at beat boundaries: the starts of `data-duration` frames, or the start and end times of the animations found. The filmstrip SHALL count as one image within `maxImages`, and SHALL be included in the critic's input.
+
+#### Scenario: Storyboard film
+- **WHEN** a film with eight `data-duration` frames is checked with `filmstrip: true`
+- **THEN** one image SHALL be returned showing each frame's start, labelled with its time
+
+### Requirement: Spread Screenshots for the Critic
+For a photo book, the check SHALL capture spreads (two facing pages with the fold marked), not single pages, and SHALL pass at most 6 spreads chosen across the book to the design critic.
+
+#### Scenario: 40-spread book
+- **WHEN** a 40-spread photo book is checked with critique
+- **THEN** at most 6 spread screenshots SHALL go to the critic, including the cover side, a chapter opener and the last spread
