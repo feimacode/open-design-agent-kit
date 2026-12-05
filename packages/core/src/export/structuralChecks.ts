@@ -42,7 +42,7 @@ export const TEXT_SPACING_CSS =
 
 /** axe-core's own source, for injection; required lazily so loading the kit doesn't parse it. Bundles inline it. */
 function axeSource(): string {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  // eslint-disable-next-line @typescript-eslint/no-var-requires
   return (require('axe-core') as { source: string }).source;
 }
 

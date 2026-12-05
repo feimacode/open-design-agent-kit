@@ -57,21 +57,19 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Claude Design.** Every bundled system ships a ready Claude Design build, checked in lint ([add-claude-design-system-builds](../openspec/changes/archive/2026-12-05-add-claude-design-system-builds/), [#23] → [#24]). `export_feima_design_design_system` exports custom systems ([#102]).
 - **Motion vocabulary.** A fuller set of durations, easings, stagger and travel derived from the three core motion tokens, with speed and bounce dials, filled from measured site motion and stated in the brief, plus a film craft doc ([add-motion-vocabulary](../openspec/changes/archive/2026-12-05-add-motion-vocabulary/), [#150] → [#151]).
 - **Chart colours.** Six series colours, a sequential ramp, up and down, grid and axis derived from each system's own colours, each readable on its background; light values only so far ([add-chart-tokens](../openspec/changes/add-chart-tokens/), [#165] → [#166]).
+- **Readable colour pairs and the other scheme.** `-on` and `-text` pairs at 4.5:1 for every system (a failing `--accent-on` replaced in 62), a dark or light scheme from the system's own block or derived, with chart colours for both; in the brief only when asked ([add-readable-colour-pairs](../openspec/changes/add-readable-colour-pairs/)).
 - **Earlier foundations.** Active design system per workspace, custom and imported systems, mobile systems, and a preview page (archived changes from September and October 2026).
 
 ### In progress
 
-- **Readable colour pairs and dark mode, as one token-contract change.** Store each accent and status colour with a partner that is guaranteed readable on it, and give each role a light and a dark value. Today white text on the accent fails 4.5:1 in 62 of 198 systems, `--warn` as text fails in 136, and only 1 system has a dark variant. Derive at resolve time or through the overlay, since the token schema is vendored. Source: Astryx study, 9 November 2026 (items 1 and 2). Proposed in [add-readable-colour-pairs](../openspec/changes/add-readable-colour-pairs/) (design quality survey, 5 December 2026).
 - Measured source: probe Claude in Chrome's `javascript_tool` on two strict-CSP sites and pick the default route, loader or inline script (task 3.2 of [add-browser-measured-source](../openspec/changes/archive/2026-12-05-add-browser-measured-source/)). Then redeploy the hosted gateway.
 - Canva: live check with a real design in Claude and through the hosted gateway (task 3.3 of [add-design-system-from-canva](../openspec/changes/archive/2026-12-05-add-design-system-from-canva/)). Needs a machine that can reach Canva's export host.
 - Extraction benchmark: the first baseline, and before/after numbers for accent candidates and coverage voting ([add-extraction-benchmark](../openspec/changes/archive/2026-12-05-add-extraction-benchmark/)). Needs a machine with open network access.
 - Claude Design: import one system through "Add design system → GitHub repo" (task 4.2 of [add-claude-design-system-builds](../openspec/changes/archive/2026-12-05-add-claude-design-system-builds/)).
-- Chart colours: dark values, which wait for readable colour pairs (task 1.2 of [add-chart-tokens](../openspec/changes/add-chart-tokens/), kept open).
 - Upstream reports: the source-conflict audit table and the summaries that say "dark" over light tokens ([reconcile-design-system-sources](../openspec/changes/archive/2026-12-05-reconcile-design-system-sources/) 5.2, [add-design-system-matching](../openspec/changes/archive/2026-12-05-add-design-system-matching/) 1.4).
 
 ### Next
 
-- Implement readable colour pairs and dark mode (In progress above), then the dark chart colours that wait on it.
 
 ### Later
 
@@ -215,13 +213,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Motion checks and steering:** motion findings in the check (slow or linear UI transitions, layout-property animation, crowding, off-vocabulary values, no reduced-motion path), a filmstrip at beat boundaries, and `calmer`, `snappier` and `smoother` verbs ([add-motion-checks-and-steering](../openspec/changes/archive/2026-12-05-add-motion-checks-and-steering/), [#150] → [#151]).
 - **Clear requests start the work:** a request that names a task goes straight to it, without opening questions ([#194]).
 - **Interaction moments:** the 2 or 3 things worth trying on a design, played by every check and recorded as clips with key frames ([add-interaction-moments](../openspec/changes/archive/2026-12-05-add-interaction-moments/), [#193] → [#195], [guide](guides/interaction-moments.md)).
-- **Structure, rules and heuristics:** axe-core's WCAG 2.2 A and AA rules plus zoom, text-spacing and non-text-contrast checks in the check and the site audit ([add-structural-accessibility-checks](../openspec/changes/add-structural-accessibility-checks/)); one catalogue of quality rules, named on every finding, with `check --format github` for CI ([add-quality-rule-catalogue](../openspec/changes/add-quality-rule-catalogue/)); heuristics named in the critic's rubric ([name-heuristics-in-critic](../openspec/changes/name-heuristics-in-critic/)). Rhythm checks and 13 more template tells, notes on live sites until calibrated ([add-rhythm-and-slop-checks](../openspec/changes/add-rhythm-and-slop-checks/)).
+- **Structure, rules and heuristics:** axe-core's WCAG 2.2 A and AA rules plus zoom, text-spacing and non-text-contrast checks in the check and the site audit ([add-structural-accessibility-checks](../openspec/changes/add-structural-accessibility-checks/)); one catalogue of quality rules, named on every finding, with `check --format github` for CI ([add-quality-rule-catalogue](../openspec/changes/add-quality-rule-catalogue/)); heuristics named in the critic's rubric ([name-heuristics-in-critic](../openspec/changes/name-heuristics-in-critic/)). Rhythm checks and 13 more template tells, notes on live sites until calibrated ([add-rhythm-and-slop-checks](../openspec/changes/add-rhythm-and-slop-checks/)). Rule corpora, per-rule comparison, a blind judge and a scorecard; first results wait on a model endpoint ([add-quality-scorecard](../openspec/changes/add-quality-scorecard/)).
 
 ### In progress
 
 - **Design quality proposals** from the design quality survey of 5 December 2026, which mapped the published principles (WCAG 2.2, Nielsen's heuristics, Laws of UX, agent rule sets) against the kit; see the [design quality guide](guides/design-quality.md):
-  - Known-good and known-bad rule pages, per-rule kit-versus-bare rates, a blind preference judge and a scorecard ([add-quality-scorecard](../openspec/changes/add-quality-scorecard/)).
-  - Readable colour pairs and dark mode are under Design systems.
 - Calibrate the site audit's taste checks on hand-made and AI-default sites ([calibrate-site-audit-taste-checks](../openspec/changes/calibrate-site-audit-taste-checks/)). Until the first calibration run, live taste findings are notes only. Needs network access.
 - Trials with real agent runs: critic on five briefs, variety over five briefs.
 - **A baseline arm in evals, without an agent CLI:** `--agent api` runs the briefs through the runner's own loop on any OpenAI-compatible endpoint set by `EVALS_BASE_URL` and `EVALS_MODEL` (ClinePass for now), with the kit and without it (`--arm both`), and reports each run as a pass or fail case; a manual Evals workflow runs it in GitHub Actions ([#152], [#154]). Built; the first comparison run needs those variables and the `EVALS_API_KEY` secret (Astryx study, item 7).

@@ -12,12 +12,18 @@
 //   4. the token contract's A2 fallbacks
 //   5. the token contract's B-slot aliases (`var(--sibling)`)
 //   6. the derived motion vocabulary (motionVocabulary.ts), for names still unset
-//   7. the derived chart colours (chartVocabulary.ts), for names still unset
+//   7. readable colour pairs (colourPairs.ts): -on and -text colours derived
+//      where unset, replaced where a declared one fails 4.5:1
+//   8. the derived chart colours (chartVocabulary.ts), for names still unset
+//
+// The other colour scheme (dark for a light system, light for a dark one) is
+// the system's own block when it has one, else derived (colourPairs.ts).
 
 import { TOKEN_SCHEMA } from '../vendored/designTokenSchema';
 import { renderDesignSystemShowcase } from '../vendored/designSystemShowcase';
 import { deriveMotionVocabulary } from './motionVocabulary';
 import { deriveChartVocabulary } from './chartVocabulary';
+import { deriveColourPairs, deriveOtherSchemeTokens, schemeOf, type ColourScheme } from './colourPairs';
 
 export interface ResolveDesignSystemTokensInput {
   designMd: string;
@@ -40,6 +46,14 @@ export interface ResolvedDesignSystemTokens {
   derivedMotion: string[];
   /** Chart colour names derived from the system's colours (openspec add-chart-tokens). */
   derivedChart: string[];
+  /** Readable pair names derived because the system has none (openspec add-readable-colour-pairs). */
+  derivedPairs: string[];
+  /** Declared colours replaced because they failed 4.5:1; the original is kept as `<name>-declared`. */
+  adjusted: string[];
+  /** The system's own scheme, from its background's lightness. */
+  scheme: ColourScheme;
+  /** The other scheme: the full token map with that scheme's colours, pairs and chart colours. `derived` is false when the system declares it. */
+  otherScheme: { mode: ColourScheme; tokens: Map<string, string>; derived: boolean };
 }
 
 const TOKEN_NAME = /^--[a-zA-Z0-9_-]+$/;
@@ -54,6 +68,28 @@ const TOKEN_NAME = /^--[a-zA-Z0-9_-]+$/;
 export function isSafeCssValue(value: string): boolean {
   if (value.length === 0 || value.length > 500 || /url\(|@import|expression\(/i.test(value)) return false;
   return !/[<>{};"\\]|\/\*|\*\//.test(value.replace(/"[^"<>{};\\]*"/g, ''));
+}
+
+/**
+ * The declarations of a tokens.css's `scheme` blocks: `@media (prefers-color-scheme: <scheme>)`,
+ * `[data-theme="<scheme>"]`, `[data-mode="<scheme>"]`, `[data-color-scheme="<scheme>"]` and
+ * `.<scheme>`, later declarations winning. Empty when it has none.
+ */
+export function parseSchemeTokens(css: string, scheme: ColourScheme): Map<string, string> {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const bodies: string[] = [];
+  const media = new RegExp(`@media[^{]*prefers-color-scheme\\s*:\\s*${scheme}[^{]*\\{\\s*[^{}]*\\{([^{}]*)\\}`, 'gi');
+  for (const m of text.matchAll(media)) bodies.push(m[1]);
+  const block = new RegExp(`(?:^|\\})\\s*([^{}@]*(?:\\.${scheme}\\b|data-(?:mode|theme|color-scheme)\\s*=\\s*["']?${scheme}\\b)[^{}]*)\\{([^{}]*)\\}`, 'gi');
+  for (const m of text.matchAll(block)) bodies.push(m[2]);
+  const out = new Map<string, string>();
+  for (const body of bodies) {
+    for (const d of body.matchAll(/(--[a-zA-Z0-9_-]+)\s*:\s*([^;{}]+);?/g)) {
+      const value = d[2].trim().replace(/\s+/g, ' ');
+      if (TOKEN_NAME.test(d[1]) && isSafeCssValue(value)) out.set(d[1], value);
+    }
+  }
+  return out;
 }
 
 /**
@@ -162,17 +198,43 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
     derivedMotion.push(name);
   }
 
-  // 7. chart colours, last, so they derive from the final accent, background and status colours.
+  // 7. readable colour pairs, from the final fills and backgrounds; only the system's own names count as declared.
+  const declared = new Set<string>([...(input.tokensCss ? parseTokensCss(input.tokensCss).keys() : []), ...(input.overrideCss ? parseTokensCss(input.overrideCss).keys() : []), ...fromDesignMd]);
+  const pairs = deriveColourPairs(tokens, declared);
+  for (const [name, value] of pairs.values) tokens.set(name, value);
+
+  // 8. chart colours, last, so they derive from the final accent, background and status colours.
   const derivedChart: string[] = [];
   for (const [name, value] of deriveChartVocabulary(tokens)) {
     tokens.set(name, value);
     derivedChart.push(name);
   }
 
+  // The other scheme: the system's own block when it has one, else derived.
+  const scheme = schemeOf(tokens);
+  const otherMode: ColourScheme = scheme === 'light' ? 'dark' : 'light';
+  const ownCss = [input.tokensCss, input.overrideCss].filter(Boolean).join('\n');
+  const own = ownCss ? parseSchemeTokens(ownCss, otherMode) : new Map<string, string>();
+  let otherTokens: Map<string, string>;
+  if (own.size > 0) {
+    otherTokens = new Map(tokens);
+    for (const name of [...pairs.derived, ...pairs.adjusted]) otherTokens.delete(name);
+    for (const [name, value] of own) otherTokens.set(name, value);
+    for (const [name, value] of deriveColourPairs(otherTokens, new Set(own.keys())).values) otherTokens.set(name, value);
+  } else {
+    otherTokens = deriveOtherSchemeTokens(tokens, otherMode);
+  }
+  for (const name of derivedChart) if (!own.has(name)) otherTokens.delete(name);
+  for (const [name, value] of deriveChartVocabulary(otherTokens)) otherTokens.set(name, value);
+
   return {
     tokens,
     derivedMotion,
     derivedChart,
+    derivedPairs: pairs.derived,
+    adjusted: pairs.adjusted,
+    scheme,
+    otherScheme: { mode: otherMode, tokens: otherTokens, derived: own.size === 0 },
     approximated: input.tokensCss === undefined,
     fromDesignMd,
     fromDefaults,
@@ -193,4 +255,19 @@ export function resolveTokenValue(tokens: Map<string, string>, name: string, dep
     if (ref === name) return fallback?.trim() ?? whole;
     return resolveTokenValue(tokens, ref, depth + 1) ?? fallback?.trim() ?? whole;
   });
+}
+
+/**
+ * A system's tokens.css with its readable colour pairs appended as one more
+ * `:root` block (openspec add-readable-colour-pairs), for exports that carry
+ * tokens.css as written (Claude Design). Unchanged when nothing was derived.
+ */
+export function tokensCssWithPairs(input: { designMd: string; tokensCss?: string }): string | undefined {
+  if (input.tokensCss === undefined) return undefined;
+  const r = resolveDesignSystemTokens({ designMd: input.designMd, tokensCss: input.tokensCss });
+  const names = [...r.derivedPairs, ...r.adjusted, ...r.adjusted.map((n) => `${n}-declared`)];
+  if (names.length === 0) return input.tokensCss;
+  const lines = names.filter((n) => r.tokens.has(n)).map((n) => `  ${n}: ${r.tokens.get(n)};`);
+  const adjusted = r.adjusted.length ? ` ${r.adjusted.join(', ')} adjusted for contrast; the declared value is kept as <name>-declared.` : '';
+  return `${input.tokensCss.trimEnd()}\n\n/* Readable colour pairs (each at least 4.5:1), added by Feima Design.${adjusted} */\n:root {\n${lines.join('\n')}\n}\n`;
 }

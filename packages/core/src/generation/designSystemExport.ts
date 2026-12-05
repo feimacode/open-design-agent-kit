@@ -13,6 +13,7 @@ import type { BrandRecord } from './brandKit';
 import { toClaudeDesignSystem } from './claudeDesignSystem';
 import { validateClaudeDesignSystem } from './claudeDesignSystemFormat';
 import { renderDesignSystemPreviewTab } from './designSystemPreview';
+import { tokensCssWithPairs } from './designSystemTokens';
 
 export const DESIGN_SYSTEM_EXPORT_DIR = 'claude-design';
 export const BRAND_PAGE_FILE = 'brand.html';
@@ -129,7 +130,7 @@ export async function exportDesignSystemForClaude(input: { workspaceRoot: string
   const name = exportName(detail);
   const slug = detail.id.replace(/^user:/, '').replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
   const tokensCss = detail.tokensCss === undefined ? undefined : detail.tokensOverrideCss ? `${detail.tokensCss}\n${detail.tokensOverrideCss}` : detail.tokensCss;
-  const converted = toClaudeDesignSystem({ name, id: detail.id, designMd: detail.body, tokensCss, by: input.by });
+  const converted = toClaudeDesignSystem({ name, id: detail.id, designMd: detail.body, tokensCss: tokensCssWithPairs({ designMd: detail.body, tokensCss }), by: input.by });
   const notes = [...converted.notes];
   const files = { ...converted.files };
   const note = fontsNote(detail.brand);

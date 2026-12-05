@@ -78,8 +78,11 @@ The same checks run on live websites through [`audit_feima_design_site`](../refe
 
 - **Evals.** `npm run evals` runs fixed briefs through an agent and scores every design with the check and the critic. A "without the kit" arm runs the same briefs with no kit, to measure what the kit adds. See [evals/README.md](../../evals/README.md).
 - **Taste calibration.** `npm run calibrate:taste` measures how often each taste rule fires on hand-made and on AI-default sites. See [evals/taste-calibration](../../evals/taste-calibration/README.md).
+- **Rule corpora.** A known-bad page for every taste and rhythm rule, and 20 of the kit's own examples as known-good pages, run in the unit tests: each bad page trips its rule and no other, each good page stays clean. See [evals/rules](../../evals/rules/README.md).
+- **Per rule and blind preference.** A two-arm run adds a table of how often each check fired with and without the kit, and `--judge` has a model pick the better design of each pair without knowing which arm made it.
+- **Scorecard.** `npm run evals:scorecard` gathers the latest calibration, per-rule table, preference counts and critic verdicts into [evals/SCORECARD.md](../../evals/SCORECARD.md).
 
-The first two-arm comparison and the first calibration haven't run yet. Until they do, the kit's rules are backed by the standards they come from, not yet by its own measurements.
+The first two-arm comparison, judged run and calibration haven't run yet (they need a model endpoint and network access). Until they do, the scorecard says so, and the kit's rules are backed by the standards they come from and the rule corpora, not yet by its own measurements.
 
 ## Not checked yet
 
@@ -87,8 +90,7 @@ Some principles are written in the craft rules but not measured, and some aren't
 
 | Gap | Today | Proposal |
 |---|---|---|
-| Colour pairs that are readable by construction, and dark mode | Contrast failures are caught after the build | [add-readable-colour-pairs](../../openspec/changes/add-readable-colour-pairs/) |
-| Evidence the rules help and don't misfire | Built, not run | [add-quality-scorecard](../../openspec/changes/add-quality-scorecard/) |
+| Measured evidence that the rules help | Built, not run: the scorecard is empty until the first calibration and two-arm run | [add-quality-scorecard](../../openspec/changes/add-quality-scorecard/), tasks 3.1 and 3.2 |
 
 Some things no check can judge: whether the design suits its audience, whether the copy is true, and whether keyboard order makes sense. The critic and you are the judges there.
 
