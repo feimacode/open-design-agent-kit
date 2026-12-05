@@ -2,11 +2,13 @@
 
 ## Purpose
 Keep the project's help complete and findable: a plain-Markdown `docs/` tree organized by audience (getting started, task guides, reference, troubleshooting, automation, contributing), READMEs that link into it instead of duplicating it, a lint-time check that fails when code gains undocumented tools, settings, variables, commands or flags or when links break, and entry points to the docs from inside every host.
+
 ## Requirements
+
 ### Requirement: Structured Documentation Tree
 The repository SHALL contain a `docs/` tree of plain Markdown, English only, readable on GitHub without a build step, organized as:
 - `docs/README.md` (index by audience);
-- `getting-started/` (`vscode`, `claude-code`, `codex`, `cli`);
+- `getting-started/` (`vscode`, `claude-code`, `claude-desktop`, `codex`, `cli`);
 - `guides/` (`generate-a-design`, `design-systems`, `remix-and-gallery`, `social-posts`, `youtube-video`, `export-images`, `export-decks`, `preview-comments-edit`, `figma`, `promote-to-app-code`);
 - `reference/` (`tools`, `prompts-and-commands`, `cli`, `settings-and-env`, `artifact-manifest`);
 - `troubleshooting.md`;
@@ -22,6 +24,10 @@ Every page SHALL start with a single `#` title and be linked from `docs/README.m
 #### Scenario: Old Codex link keeps working
 - **WHEN** someone follows an existing link to `docs/codex.md`
 - **THEN** the page SHALL point them to `docs/getting-started/codex.md`
+
+#### Scenario: Claude Desktop page
+- **WHEN** the docs tree is checked
+- **THEN** `docs/getting-started/claude-desktop.md` SHALL exist and be linked from `docs/README.md`
 
 ### Requirement: Host-Neutral Task Guides
 Each guide SHALL describe one task once, with per-host differences given as labelled callouts ("In VS Code", "In Claude Code / Codex", "From the CLI") rather than separate per-host pages. Each guide SHALL state its prerequisites, the steps, and the files it produces with their paths, and SHALL link to the relevant troubleshooting entries and reference entries.
@@ -80,4 +86,3 @@ Each host SHALL lead users to the docs from where they already are:
 #### Scenario: CLI help
 - **WHEN** a user runs `npx @feimacode/open-design-agent-kit --help`
 - **THEN** the output SHALL end with the URL of `docs/reference/cli.md`
-

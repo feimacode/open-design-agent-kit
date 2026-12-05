@@ -2,7 +2,9 @@
 
 ## Purpose
 Check every page export in the browser that renders it: overflow, safe area, card and bleed size, type size, contrast, emoji, image resolution, overlapping text, QR codes and broken assets. Findings come back as structured data the agent can fix from, and never block the export.
+
 ## Requirements
+
 ### Requirement: Automatic Preflight on Page Exports
 Every page-mode export (images and page PDFs, not decks or packaging formats) SHALL run preflight checks in the export browser after the page is ready and before capture. It SHALL return findings as structured data `{ check, severity, message, selector?, card?, row? }` with severity `error`, `warning` or `info`. Findings SHALL NOT block the export. The formatted result SHALL list errors first.
 
@@ -50,3 +52,13 @@ Preflight SHALL include at least these checks:
 - **WHEN** the agent calls export with `checkOnly: true`
 - **THEN** no file under `exports/` SHALL be created or modified and the findings SHALL be returned
 
+### Requirement: Corner Clearance Check
+When the export's format has a corner radius, preflight SHALL report a `corner-clearance` warning for each text element whose box comes closer than the safe inset to the rounded trim edge at a corner (the quarter circle of the format's corner radius). The warning SHALL name the element and the corner. Other formats SHALL get no such finding.
+
+#### Scenario: Cost printed in the corner
+- **WHEN** a trading card has its cost text 1 mm from the top-left trim corner
+- **THEN** preflight SHALL report a `corner-clearance` warning naming that element and the top-left corner
+
+#### Scenario: Text well inside
+- **WHEN** every text element on a trading card sits at least 6 mm from the trim
+- **THEN** preflight SHALL report no `corner-clearance` finding

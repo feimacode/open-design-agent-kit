@@ -16,7 +16,7 @@
 // every durable thing lives in a project folder named by the handle the agent
 // passes on each call. A lost session costs the client a new initialize, never
 // a file. (MCP protocol 2026-07-28 drops sessions altogether; the SDK doesn't
-// speak it yet, see openspec/changes/add-mcp-gateway/design.md.)
+// speak it yet, see openspec/changes/archive/2026-12-05-add-mcp-gateway/design.md.)
 import { AsyncLocalStorage } from 'node:async_hooks';
 import { storeUpload, uploadPage, uploadUrl, UPLOAD_LINK_MINUTES, verifyUpload } from './uploads';
 import { randomUUID } from 'node:crypto';
