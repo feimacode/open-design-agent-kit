@@ -69,6 +69,16 @@ describe('toClaudeDesignSystem', () => {
     assert.ok(!JSON.stringify(tokens).includes('var('), 'no var() anywhere');
   });
 
+  it('exports a dark-first system\'s stated light scheme as a second theme, dark first (add-stated-dark-values)', () => {
+    const css = ':root { --bg: #000000; --surface: #1c1c1e; --fg: #ffffff; --accent: #00d64f; }\n[data-theme="light"] { --bg: #ffffff; --fg: #000000; }\n';
+    const out = toClaudeDesignSystem({ name: 'Night', id: 'night', designMd: DESIGN_MD, tokensCss: css, now: '2026-01-01T00:00:00Z' });
+    const tokens = JSON.parse(out.files['project/tokens.json']) as ClaudeTokensJson;
+    assert.deepStrictEqual(tokens.color?.themes?.map((t) => t.id), ['dark', 'light']);
+    const bg = tokens.color?.tokens?.find((t) => t.name === 'bg');
+    assert.deepStrictEqual(bg?.value, { dark: '#000000', light: '#ffffff' });
+    assert.strictEqual(tokens.color?.tokens?.find((t) => t.name === 'accent')?.value, '#00d64f');
+  });
+
   it('resolves non-colour references to literals and moves type metrics alongside the scale', () => {
     const shadow = (tokens.shadow as { tokens: Array<{ name: string; value: unknown }> }).tokens;
     assert.strictEqual(shadow.find((t) => t.name === 'elev-ring')?.value, '0 0 0 1px #e8e6dc');

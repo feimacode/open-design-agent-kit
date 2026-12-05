@@ -10,6 +10,7 @@
 //   ... --json                                                  print the audit as JSON
 //
 // After --write, run `npm run apply-overlay` to copy the overlays into assets/.
+import { joinOverride, splitOverride } from './designSystemSchemes.mjs';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -94,7 +95,7 @@ export async function checkConsistency(assetsRoot = ASSETS_ROOT, localRoot = LOC
     seen.add(row.id);
     const decision = sources[row.id];
     if (row.raw.status === 'consistent') {
-      if (decision || row.overrideCss || row.sectionsMd) removable.push(`${row.id} (DESIGN.md and tokens.css agree upstream now)`);
+      if (decision || splitOverride(row.overrideCss).root || row.sectionsMd) removable.push(`${row.id} (DESIGN.md and tokens.css agree upstream now)`);
       continue;
     }
     if (!decision) {
@@ -106,7 +107,8 @@ export async function checkConsistency(assetsRoot = ASSETS_ROOT, localRoot = LOC
     }
     const expected = generateOverlays({ designMd: row.designMd, tokensCss: row.tokensCss, decision });
     const stale = [];
-    if ((expected.override ?? null) !== (row.overrideCss ?? null)) stale.push(TOKENS_OVERRIDE_FILE);
+    // The scheme part (openspec add-stated-dark-values) is checked by designSystemSchemes.mjs.
+    if ((expected.override ?? null) !== (splitOverride(row.overrideCss).root ?? null)) stale.push(TOKENS_OVERRIDE_FILE);
     if ((expected.sections ?? null) !== (row.sectionsMd ?? null)) stale.push(DESIGN_SECTIONS_FILE);
     if (stale.length > 0) failures.push(`${row.id}: ${stale.join(' and ')} differ from what the decision generates. Run \`${AUDIT_COMMAND} -- --write\` and \`npm run apply-overlay\`.`);
     else if (row.applied.error) failures.push(`${row.id}: ${row.applied.error}`);
@@ -135,7 +137,10 @@ async function writeOverlays(rows, sources, localRoot) {
     const decision = sources[row.id];
     const dir = path.join(localRoot, 'design-systems', row.id);
     const expected = decision && row.raw.status !== 'consistent' ? generateOverlays({ designMd: row.designMd, tokensCss: row.tokensCss, decision }) : {};
-    for (const [file, content] of [[TOKENS_OVERRIDE_FILE, expected.override], [DESIGN_SECTIONS_FILE, expected.sections]]) {
+    const currentOverride = await readOptional(path.join(dir, TOKENS_OVERRIDE_FILE));
+    // Keep the scheme part designSystemSchemes.mjs owns (openspec add-stated-dark-values).
+    const override = joinOverride(expected.override, splitOverride(currentOverride).scheme);
+    for (const [file, content] of [[TOKENS_OVERRIDE_FILE, override], [DESIGN_SECTIONS_FILE, expected.sections]]) {
       const target = path.join(dir, file);
       const current = await readOptional(target);
       if (content === undefined) {

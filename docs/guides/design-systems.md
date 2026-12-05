@@ -383,6 +383,8 @@ Briefs for animated recipes (films, frames, motion prototypes) get a **Motion** 
 
 Every design system also resolves to chart colours derived from its own: `--chart-1` to `--chart-6` for series (starting from `--accent`), `--chart-seq-1` to `--chart-seq-5` for a light-to-dark ramp, `--chart-pos` and `--chart-neg` for up and down, and `--chart-grid` and `--chart-axis`. Series, up and down colours are at least 3:1 against `--bg`, and neighbouring series are far enough apart to tell apart. A system with a black or grey accent gets series that start from a blue. Any of these you declare in `tokens.css` keeps your value. The other colour scheme gets its own chart values, readable on its background.
 
+Where a system's `DESIGN.md` states its other scheme (dark values for a light app, or light values for a dark one), `tokens.css` or the overlay carries them as a `[data-theme="dark"]` (or `"light"`) block, each value with the `DESIGN.md` line it came from. That covers 24 of the kit's iOS app systems and GitHub, IBM and Xiaohongshu. Roles the block doesn't state are filled in from the stated background, at the same readable ratios. Every other system gets a derived scheme. The Claude Design builds carry the stated scheme as a second theme.
+
 Briefs for dashboards and data reports list them, [kit charts](data-and-charts.md#charts) draw with them, the design system's visualize page shows them, and the Claude Design export lists them in its README.
 
 ### Readable colour pairs and dark mode

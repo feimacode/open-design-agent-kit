@@ -2,7 +2,7 @@ import * as assert from 'node:assert';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { contrastRatio } from '../../generation/colorMix';
-import { deriveColourPairs, deriveOtherSchemeTokens, literalColour, ON_PAIRS, readableAgainst, schemeOf, TEXT_COLOURS, textGrounds, toLch } from '../../generation/colourPairs';
+import { completeOtherSchemeTokens, deriveColourPairs, deriveOtherSchemeTokens, literalColour, ON_PAIRS, readableAgainst, schemeOf, TEXT_COLOURS, textGrounds, toLch } from '../../generation/colourPairs';
 import { parseSchemeTokens, resolveDesignSystemTokens } from '../../generation/designSystemTokens';
 
 const DESIGN_SYSTEMS_DIR = path.resolve(__dirname, '../../../../content/assets/open-design/design-systems');
@@ -51,6 +51,43 @@ describe('readable colour pairs', () => {
     assert.strictEqual(r.otherScheme.mode, 'light');
     assert.ok(r.otherScheme.derived);
     assert.strictEqual(schemeOf(r.otherScheme.tokens), 'light');
+  });
+
+  it('completes a block that states only some roles (openspec add-stated-dark-values)', () => {
+    const base = new Map([['--bg', '#ffffff'], ['--surface', '#f4f4f5'], ['--fg', '#111111'], ['--muted', '#52525b'], ['--border', '#d4d4d8'], ['--accent', '#1d4ed8']]);
+    const out = completeOtherSchemeTokens(base, 'dark', new Map([['--bg', '#0d1117'], ['--fg', '#e6edf3']]));
+    assert.strictEqual(out.get('--bg'), '#0d1117');
+    assert.strictEqual(out.get('--fg'), '#e6edf3');
+    // Roles it leaves out are derived for dark, not the light values.
+    assert.strictEqual(schemeOf(new Map([['--bg', literalColour(out, '--surface')!]])), 'dark', `surface ${out.get('--surface')}`);
+    assert.ok((contrastRatio(literalColour(out, '--muted')!, '#0d1117') ?? 0) >= 4.5, `muted ${out.get('--muted')}`);
+    assert.ok((contrastRatio(literalColour(out, '--accent')!, '#0d1117') ?? 0) >= 3, `accent ${out.get('--accent')}`);
+    const r = resolveDesignSystemTokens({ designMd: '# X', tokensCss: ':root{--bg:#ffffff;--surface:#f4f4f5;--fg:#111111;--accent:#1d4ed8} [data-theme="dark"]{--bg:#0d1117;--fg:#e6edf3}' });
+    assert.strictEqual(r.otherScheme.derived, false);
+    assert.strictEqual(r.otherScheme.tokens.get('--bg'), '#0d1117');
+    assert.notStrictEqual(r.otherScheme.tokens.get('--surface'), '#f4f4f5');
+  });
+
+  it('resolves the stated values of every bundled system that states its other scheme', () => {
+    const ids = readdirSync(DESIGN_SYSTEMS_DIR).filter((id) => existsSync(path.join(DESIGN_SYSTEMS_DIR, id, 'DESIGN.md')));
+    let stated = 0;
+    const wrong: string[] = [];
+    for (const id of ids) {
+      const read = (f: string) => (existsSync(path.join(DESIGN_SYSTEMS_DIR, id, f)) ? readFileSync(path.join(DESIGN_SYSTEMS_DIR, id, f), 'utf8') : undefined);
+      const css = [read('tokens.css'), read('tokens.override.css')].filter(Boolean).join('\n');
+      const r = resolveDesignSystemTokens({ designMd: read('DESIGN.md') ?? '', tokensCss: read('tokens.css'), overrideCss: read('tokens.override.css') });
+      const block = parseSchemeTokens(css, r.otherScheme.mode);
+      if (block.size === 0) continue;
+      stated++;
+      if (r.otherScheme.derived) wrong.push(`${id}: derived despite a block`);
+      for (const name of ['--bg', '--surface', '--fg', '--border']) {
+        const want = block.get(name);
+        if (want && r.otherScheme.tokens.get(name) !== want) wrong.push(`${id}: ${name} ${r.otherScheme.tokens.get(name)} not ${want}`);
+      }
+    }
+    assert.deepStrictEqual(wrong, []);
+    // 5 December 2026: cloudflare-kumo, 24 kit-authored iOS systems and 3 upstream systems through the overlay.
+    assert.ok(stated >= 28, `stated ${stated}`);
   });
 
   it('gives every bundled system readable pairs in both schemes', () => {

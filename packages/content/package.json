@@ -28,6 +28,7 @@
     "audit-design-systems": "node ./scripts/audit-design-system-consistency.mjs",
     "extract-typeui": "node ./scripts/extract-typeui-design-system.mjs",
     "extract-ios": "node ./scripts/extract-ios-design-system.mjs",
+    "draft-design-system-schemes": "node ./scripts/draft-design-system-schemes.mjs",
     "test:unit": "node --test scripts/test/*.test.mjs"
   },
   "dependencies": {

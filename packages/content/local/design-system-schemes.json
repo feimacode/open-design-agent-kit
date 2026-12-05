@@ -1,0 +1,56 @@
+{
+  "github": {
+    "mode": "dark",
+    "values": {
+      "--bg": "#0D1117",
+      "--surface": "#161B22",
+      "--fg": "#E6EDF3",
+      "--border": "#30363D"
+    },
+    "sources": {
+      "--bg": "DESIGN.md \u00abDark Canvas\u00bb under \"Dark Theme\"",
+      "--surface": "DESIGN.md \u00abDark Surface\u00bb under \"Dark Theme\"",
+      "--fg": "DESIGN.md \u00abDark Fg\u00bb under \"Dark Theme\"",
+      "--border": "DESIGN.md \u00abDark Border\u00bb under \"Dark Theme\""
+    },
+    "reviewed": "2026-12-06"
+  },
+  "ibm": {
+    "mode": "dark",
+    "values": {
+      "--bg": "#161616",
+      "--surface": "#262626",
+      "--fg": "#F4F4F4",
+      "--muted": "#C6C6C6",
+      "--border": "#393939",
+      "--accent": "#78A9FF"
+    },
+    "sources": {
+      "--bg": "DESIGN.md \u00abBackground\u00bb under \"Dark Theme (Gray 100 Theme)\"",
+      "--fg": "DESIGN.md \u00abText Primary\u00bb under \"Dark Theme (Gray 100 Theme)\"",
+      "--muted": "DESIGN.md \u00abText Secondary\u00bb under \"Dark Theme (Gray 100 Theme)\"",
+      "--border": "DESIGN.md \u00abBorder Subtle\u00bb under \"Dark Theme (Gray 100 Theme)\"",
+      "--accent": "DESIGN.md \u00abInteractive\u00bb under \"Dark Theme (Gray 100 Theme)\"",
+      "--surface": "DESIGN.md \u00abLayer 01\u00bb under \"Dark Theme (Gray 100 Theme)\""
+    },
+    "reviewed": "2026-12-06"
+  },
+  "xiaohongshu": {
+    "mode": "dark",
+    "values": {
+      "--bg": "#0E0E11",
+      "--surface": "#19191E",
+      "--fg": "#D8D8D9",
+      "--muted": "#959596",
+      "--accent": "#FF2E4D"
+    },
+    "sources": {
+      "--bg": "DESIGN.md \u00abCanvas\u00bb under \"Dark Mode\"",
+      "--surface": "DESIGN.md \u00abSurface\u00bb under \"Dark Mode\"",
+      "--accent": "DESIGN.md \u00abBrand Primary\u00bb under \"Dark Mode\"",
+      "--fg": "DESIGN.md \u00abTitle\u00bb rgba(255,255,255,0.84) under \"Dark Mode\", flattened on --bg",
+      "--muted": "DESIGN.md \u00abParagraph\u00bb rgba(255,255,255,0.56) under \"Dark Mode\", flattened on --bg"
+    },
+    "reviewed": "2026-12-06"
+  }
+}

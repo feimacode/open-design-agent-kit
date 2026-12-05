@@ -4,7 +4,7 @@
 
 Every design-quality rule Feima Design follows, once: what it asks, where it comes from, and who enforces it. **Checked** rules are measured by `check_feima_design_artifact` (and many by `audit_feima_design_site`); the id is the finding's check code. **Critic** rules are judged by the design critic. **Guidance only** rules are in the craft docs the agent reads before building, and nothing measures them yet. See [How Feima Design keeps designs good](../guides/design-quality.md).
 
-70 rules: 62 checked, 6 judged by the critic, 2 guidance only.
+73 rules: 65 checked, 6 judged by the critic, 2 guidance only.
 
 ## Accessibility
 
@@ -31,6 +31,9 @@ Every design-quality rule Feima Design follows, once: what it asks, where it com
 | Rule | Asks | Source | Enforced | Craft doc |
 |---|---|---|---|---|
 | `accent-count` Accent discipline | The accent marks the one or two things that matter on a screen, not decoration; more than three accented elements in one screen is a clear miss. | Kit craft rule | Checked (warning) | color: Accent discipline |
+| `dark-hardcoded-surface` Surfaces follow the scheme | In dark mode, large panels turn dark with the page instead of keeping a hard-coded light background. | Kit craft rule | Checked (warning) | color: Dark themes |
+| `dark-invisible-asset` Logos and icons visible in dark mode | Images and icons stay visible against the dark background (the check reports under 1.5:1). | Kit craft rule (WCAG 2.2 SC 1.4.11 in spirit) | Checked (warning) | color: Dark themes |
+| `dark-mode-missing` Dark mode when asked | A design whose brief asks for dark mode or a theme switch declares a dark scheme. | Kit craft rule | Checked (info) | color: Dark themes |
 
 ## Typography and layout
 

@@ -1,0 +1,11 @@
+:root {}
+
+/* scheme: generated from local/design-system-schemes.json by draft-design-system-schemes.mjs; do not edit. */
+[data-theme="dark"] {
+  --bg: #161616; /* DESIGN.md «Background» under "Dark Theme (Gray 100 Theme)" */
+  --surface: #262626; /* DESIGN.md «Layer 01» under "Dark Theme (Gray 100 Theme)" */
+  --fg: #F4F4F4; /* DESIGN.md «Text Primary» under "Dark Theme (Gray 100 Theme)" */
+  --muted: #C6C6C6; /* DESIGN.md «Text Secondary» under "Dark Theme (Gray 100 Theme)" */
+  --border: #393939; /* DESIGN.md «Border Subtle» under "Dark Theme (Gray 100 Theme)" */
+  --accent: #78A9FF; /* DESIGN.md «Interactive» under "Dark Theme (Gray 100 Theme)" */
+}

@@ -41,6 +41,8 @@ import { collectInputBoundaries, collectZoomDisabled, structuralFindings, TEXT_S
 import { deviceViewports, drawsOwnFrame, parseDevice } from '../preview/deviceShell';
 import { hasDataBinds, resolveSampleData, sampleDataFindings, thinStaticTables } from './sampleData';
 import { chartFindings } from './chartChecks';
+import { darkModeMissing, otherSchemePass } from './schemeChecks';
+import { wantsOtherScheme } from '../generation/motionBrief';
 import { skillCharts } from '../generation/chartVocabulary';
 import { findBaseScreen } from '../generation/baseScreen';
 import { redesignFindings } from './redesignChecks';
@@ -531,6 +533,29 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       await page.evaluate('window.scrollTo(0, 0)');
       await settle(page);
       result.findings.push(...(await structuralPass(page, viewports[0], result.findings, /\bdata-od-email\b/.test(artifact.entryContent), warnings)));
+    }
+    if (!isDiagram) {
+      // The other colour scheme (openspec add-dark-mode-check): only when the page declares one.
+      const desktop = viewports.find((v) => v.width > PHONE_MAX_WIDTH) ?? viewports[0];
+      const phone = viewports.filter((v) => v.width <= PHONE_MAX_WIDTH).sort((a, b) => a.width - b.width)[0];
+      try {
+        const pass = await otherSchemePass(page, phone && phone !== desktop ? [desktop, phone] : [desktop], {
+          cardSelector: CARD_SELECTOR,
+          screenshot: maxImages > 0,
+          extra: stateChecks
+            ? async (p, v) => (v === desktop ? (await statesPass(p, desktop, async () => undefined, warnings)).filter((f) => f.check === 'state-contrast' || f.check === 'non-text-contrast') : [])
+            : undefined,
+        });
+        result.findings.push(...mergeAcrossViewports(pass.findings));
+        const missing = darkModeMissing(briefTextOf(manifest), pass, (b) => wantsOtherScheme(b, undefined, 'dark'));
+        if (missing) result.findings.push(missing);
+        if (pass.shot && pass.checked) {
+          result.images.splice(Math.min(1, result.images.length), 0, await toCheckImage(instance, `${desktop.name} (${pass.checked})`, pass.shot));
+          while (result.images.length > maxImages) result.omitted.push(result.images.pop()!.label);
+        }
+      } catch (err) {
+        warnings.push(`The other colour scheme's checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
     if (probe && reviewable) {
       await page.setViewport({ width: viewports[0].width, height: viewports[0].height, deviceScaleFactor: 1 });
@@ -1311,6 +1336,13 @@ export function formatCheckResult(result: CheckArtifactResult): string {
 }
 
 /** What the brief and the screen's flow plan say, for counts it promised ("6 products"). */
+/** `metadata.brief.text`, when the manifest records the brief. */
+function briefTextOf(manifest: JsonRecord): string | undefined {
+  const meta = manifest.metadata && typeof manifest.metadata === 'object' ? (manifest.metadata as JsonRecord) : {};
+  const brief = meta.brief && typeof meta.brief === 'object' ? (meta.brief as JsonRecord) : undefined;
+  return typeof brief?.text === 'string' ? brief.text : undefined;
+}
+
 function promisedTexts(manifest: JsonRecord): string[] {
   const meta = manifest.metadata && typeof manifest.metadata === 'object' ? (manifest.metadata as JsonRecord) : {};
   const out: string[] = [];
