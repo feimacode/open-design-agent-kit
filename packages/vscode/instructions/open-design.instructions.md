@@ -5,7 +5,7 @@ description: Guidance for using the Feima Design tools to generate design artifa
 
 Feima Design is a bundled catalog of design skills and design templates (reusable task recipes and rendering styles — both usable interchangeably as a `skillId`) plus design systems (brand-inspired visual token sets) that help you produce a polished design artifact — an HTML page, a slide deck, a dashboard, a component — for the user, generated directly into their open workspace.
 
-Every skill/template id is namespaced as `od:<mode>:<name>` (e.g. `od:deck:guizang-ppt`), where `mode` is one of: `prototype`, `deck`, `design-system`, `image`, `video`, `template`, `utility`, `audio`. Always pass the full namespaced id as `skillId`. Note: mode `design-system` means "a skill that helps author a design-system deliverable" — it has nothing to do with `designSystemId`, which selects from the separate library of ~200 prebuilt brand design systems (see step 2).
+Every skill/template id is namespaced as `od:<mode>:<name>` (e.g. `od:deck:guizang-ppt`), where `mode` is one of: `prototype`, `deck`, `design-system`, `image`, `video`, `template`, `utility`, `audio`. Always pass the full namespaced id as `skillId`. Note: mode `design-system` means "a skill that helps author a design-system deliverable" — it has nothing to do with `designSystemId`, which selects from the separate catalog of ~200 prebuilt brand design systems (see step 2).
 
 Reach for these tools whenever the user asks you to design, build, mock up, or generate something visual: a landing page, a pitch deck, a dashboard, a prototype, a marketing page, or similar. You do not need the user to say "Feima Design" explicitly.
 
@@ -36,6 +36,8 @@ All Feima Design content (skill/template text, design system tokens, example bri
 | inline preview, MCP App | the preview above |
 | library, marker, orphan | your library ("where your designs are kept"), designs in no library |
 <!-- voice:end -->
+
+**When the Feima Design tools are missing.** If no `feima_design` tool is available in this session, say so in one sentence ("The Feima Design tools aren't connected here, so I can't set up a library or check designs.") and say how to connect them for this app. Never imitate a tool by writing its files by hand, such as a library marker, a library.json, a DESIGN.md or tokens.css the user didn't ask for.
 
 <!-- routing:start -->
 **Start from the request.** When the user's message already says what to do, start doing it: don't open with "what would you like to make?" and don't ask what kind of design or what it's for. Route a clear request to the task that fits, the same flows as the `/feima-design-…` prompts, using the tools they use:

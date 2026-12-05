@@ -5,7 +5,7 @@ Feima Design runs in the ChatGPT desktop app (macOS and Windows) as a **desktop 
 ## What you need
 
 - The ChatGPT desktop app. Plugins and the Work tab depend on your plan; Plus and Pro have them.
-- [Node.js](https://nodejs.org/) 18 or later. The plugin's server runs with `node`; nothing is downloaded when it starts.
+- [Node.js](https://nodejs.org/) 18 or later. The install points the plugin's server at the Node that ran it, so ChatGPT doesn't need `node` on its own path (on Windows it only has its bundled runtime). Nothing is downloaded when the server starts.
 
 ## Install
 
@@ -38,5 +38,5 @@ Designs are saved in **Documents/Open Design** (or **Feima Design** in your home
 
 - **In-chat previews.** Whether ChatGPT shows Feima Design's inline preview, pickers and question cards for a desktop plugin is still being checked. Until then, the agent describes the design and gives you its file path; open it in a browser, or ask for a PNG or PDF export.
 - **Claude-only features** (Claude Design systems, Claude artifacts) aren't offered in ChatGPT.
-- **Feima Design's tools don't appear** after turning the plugin on: ChatGPT most likely couldn't start `node`. Install Node.js 18 or later, then restart ChatGPT.
+- **Feima Design's tools don't appear** after turning the plugin on: ChatGPT most likely couldn't start the server. Run the install again from a terminal where `node --version` shows 18 or later (also after you move, upgrade or remove that Node), then restart ChatGPT. Install it with `install chatgpt`, not by uploading the zip to your account: an uploaded plugin brings the skills but not the server.
 - **ChatGPT on the web** uses the hosted connector instead. See [Claude and ChatGPT on the web](claude-and-chatgpt-web.md).

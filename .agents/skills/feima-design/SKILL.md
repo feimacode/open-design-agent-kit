@@ -1,13 +1,13 @@
 ---
 name: feima-design
-description: Make designs in the chat (posters and flyers, social posts and carousels, slide decks, landing pages, prototypes, dashboards, components) using Feima Design's bundled design skills and ready-made design systems, then check them and export PDF, PNG or PowerPoint. Use whenever the user asks to design, build, mock up, or generate something visual — a poster, flyer, Instagram post, pitch deck, landing page, dashboard, prototype, or marketing page — even if they don't say "Feima Design" explicitly.
+description: Make designs in the chat (posters and flyers, social posts and carousels, slide decks, landing pages, prototypes, dashboards, components) using Feima Design's bundled design skills and ready-made design systems, then check them and export PDF, PNG or PowerPoint. Use whenever the user asks to design, build, mock up, or generate something visual — a poster, flyer, Instagram post, pitch deck, landing page, dashboard, prototype, or marketing page — even if they don't say "Feima Design" explicitly. Also use when the user asks to set up, create or init a design library (design lib) for a folder, track or find their designs, or see or restore an earlier version: that is a library of designs and their versions, not a design system.
 ---
 
 <!-- generated:open-design-agent-kit -->
 
 Feima Design is a bundled catalog of design skills and design templates (reusable task recipes and rendering styles — both usable interchangeably as a `skillId`) plus design systems (brand-inspired visual token sets), exposed through the `feima-design` MCP server's tools.
 
-Every skill/template id is namespaced as `od:<mode>:<name>` (e.g. `od:deck:guizang-ppt`), where `mode` is one of: `prototype`, `deck`, `design-system`, `image`, `video`, `template`, `utility`, `audio`. Always pass the full namespaced id as `skillId`. Note: mode `design-system` means "a skill that helps author a design-system deliverable" — it has nothing to do with `designSystemId`, which selects from the separate library of ~150 prebuilt brand design systems (see step 2).
+Every skill/template id is namespaced as `od:<mode>:<name>` (e.g. `od:deck:guizang-ppt`), where `mode` is one of: `prototype`, `deck`, `design-system`, `image`, `video`, `template`, `utility`, `audio`. Always pass the full namespaced id as `skillId`. Note: mode `design-system` means "a skill that helps author a design-system deliverable" — it has nothing to do with `designSystemId`, which selects from the separate catalog of ~150 prebuilt brand design systems (see step 2).
 
 A small, curated subset of skills/templates also has its own explicit `/feima-design:<id>` skill — if the user's request closely matches one of those, prefer invoking it directly; it pins the exact skillId and often a ready-made example brief, removing any guesswork. Otherwise, follow the flow below yourself.
 
@@ -36,6 +36,8 @@ All Feima Design content (skill/template text, design system tokens, example bri
 | inline preview, MCP App | the preview above |
 | library, marker, orphan | your library ("where your designs are kept"), designs in no library |
 <!-- voice:end -->
+
+**When the Feima Design tools are missing.** If no `feima_design` tool is available in this session, say so in one sentence ("The Feima Design tools aren't connected here, so I can't set up a library or check designs.") and say how to connect them for this app. Never imitate a tool by writing its files by hand, such as a library marker, a library.json, a DESIGN.md or tokens.css the user didn't ask for.
 
 <!-- routing:start -->
 **Start from the request.** Read what the user asked before anything else. When it already says what to do, start doing it: don't open with "what would you like to make?", don't ask what kind of design or what it's for, and don't offer a menu. Invoking this skill by name with a request is the request, not a cue to ask. Route a clear request straight to the task that fits, loading its skill where your host lists it (otherwise follow the same steps yourself with the tools below):

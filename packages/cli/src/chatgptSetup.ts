@@ -157,7 +157,29 @@ export interface InstallResult {
  * swapped in, so a failed unpack never leaves half a plugin) and lists it in
  * the marketplace file.
  */
-export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths): Promise<InstallResult> {
+/**
+ * Points the plugin's mcp.json at one Node: ChatGPT desktop starts the server
+ * with its own PATH, which often has no `node` (on Windows it has only its
+ * bundled runtime), so the tools silently never appear. Pinning the Node that
+ * ran the install makes the server start wherever that Node is. Returns
+ * whether it changed anything.
+ */
+export async function pinServerNode(pluginDir: string, nodePath: string): Promise<boolean> {
+  const file = path.join(pluginDir, 'mcp.json');
+  let data: { mcpServers?: Record<string, { command?: string }> };
+  try {
+    data = JSON.parse(await fs.readFile(file, 'utf8'));
+  } catch {
+    return false;
+  }
+  const server = data.mcpServers?.[PLUGIN_NAME];
+  if (!server || server.command !== 'node') return false;
+  server.command = nodePath;
+  await fs.writeFile(file, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  return true;
+}
+
+export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths, options: { nodePath?: string } = {}): Promise<InstallResult> {
   const staging = `${paths.pluginDir}.new-${process.pid}`;
   await fs.rm(staging, { recursive: true, force: true });
   await fs.mkdir(staging, { recursive: true });
@@ -167,6 +189,7 @@ export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths)
     const manifest = JSON.parse(await fs.readFile(path.join(staging, 'plugin.json'), 'utf8')) as { name?: string; version?: string };
     if (manifest.name !== PLUGIN_NAME || !manifest.version) throw new Error('This zip is not the Feima Design ChatGPT plugin (plugin.json name is not feima-design).');
     version = manifest.version;
+    if (options.nodePath) await pinServerNode(staging, options.nodePath);
   } catch (err) {
     await fs.rm(staging, { recursive: true, force: true });
     throw err;
