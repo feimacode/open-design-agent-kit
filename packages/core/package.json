@@ -9,6 +9,7 @@
   "dependencies": {
     "@babel/parser": "^7.29.9",
     "@modelcontextprotocol/ext-apps": "1.7.5",
+    "axe-core": "^4.14.1",
     "cheerio": "^1.2.0",
     "gray-matter": "^4.0.3",
     "jsqr": "^1.4.0",

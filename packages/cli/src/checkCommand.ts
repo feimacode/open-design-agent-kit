@@ -39,6 +39,36 @@ export interface CheckCliOptions {
   states?: boolean;
   /** Print the result as JSON instead of text (for scripts such as the evals scorer). */
   json?: boolean;
+  /** Output format: text (default), json (same as --json) or github (workflow annotations). */
+  format?: string;
+}
+
+export type CheckFormat = 'text' | 'json' | 'github';
+
+/** --format wins; --json alone means json. */
+export function checkFormat(flags: Pick<CheckCliOptions, 'json' | 'format'>): CheckFormat {
+  if (flags.format === undefined) return flags.json ? 'json' : 'text';
+  if (flags.format !== 'text' && flags.format !== 'json' && flags.format !== 'github') throw new ExportArgsError(`--format must be text, json or github (got "${flags.format}").`);
+  return flags.format;
+}
+
+/** GitHub Actions escapes for an annotation's message and its properties. */
+function escapeData(value: string): string {
+  return value.replace(/%/g, '%25').replace(/\r/g, '%0D').replace(/\n/g, '%0A');
+}
+function escapeProperty(value: string): string {
+  return escapeData(value).replace(/:/g, '%3A').replace(/,/g, '%2C');
+}
+
+/** One `::error` / `::warning` / `::notice` line per finding, titled with the code and the catalogue rule. */
+export function githubAnnotations(result: Extract<CheckArtifactResult, { ok: true }>, file: string): string[] {
+  return result.findings.map((f) => {
+    const level = f.severity === 'error' ? 'error' : f.severity === 'warning' ? 'warning' : 'notice';
+    const rule = f.rule ? ` ${f.rule.title} (${f.rule.source})` : '';
+    const where = [f.viewport, f.selector].filter(Boolean).join(' ');
+    const message = `${where ? `${where}: ` : ''}${f.message}`;
+    return `::${level} file=${escapeProperty(file)},title=${escapeProperty(`${f.check}${rule}`)}::${escapeData(message)}`;
+  });
 }
 
 export type FailOn = 'error' | 'warning';
@@ -112,9 +142,11 @@ export async function runCheck(
   check: (options: CheckArtifactOptions) => Promise<CheckArtifactResult> = checkArtifact,
 ): Promise<number> {
   const { options, failOn } = parseCheckFlags(flags);
+  const format = checkFormat(flags);
+  const json = format === 'json';
   const { root: workspaceRoot, visible, designsDir } = await resolveWorkspace(entryArg, flags.workspace, cwd);
   const entryPath = path.relative(workspaceRoot, path.resolve(cwd, entryArg));
-  if (await isPhotoBook(workspaceRoot, entryPath)) return runPhotoBookCheck(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, { browser: flags.browser, json: flags.json });
+  if (await isPhotoBook(workspaceRoot, entryPath)) return runPhotoBookCheck(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, { browser: flags.browser, json });
   const contentIndex = new ContentIndex(getContentAssetsRoot());
 
   const result = await check({
@@ -126,14 +158,20 @@ export async function runCheck(
     lookupAspectHint: async (id) => (await contentIndex.getSkill(id))?.aspectHint,
   });
   if (!result.ok) {
-    if (flags.json) console.log(JSON.stringify(result));
+    if (json) console.log(JSON.stringify(result));
     else {
       console.error(formatCheckResult(result));
       console.error(`See ${TROUBLESHOOTING_URL}`);
     }
     return 1;
   }
-  if (!flags.json) console.log(formatCheckResult(result));
+  if (format === 'text') console.log(formatCheckResult(result));
+  if (format === 'github') {
+    for (const line of githubAnnotations(result, entryArg)) console.log(line);
+    const errors = result.findings.filter((f) => f.severity === 'error').length;
+    const warnings = result.findings.filter((f) => f.severity === 'warning').length;
+    console.log(`Feima Design check: ${errors} error(s), ${warnings} warning(s) in ${entryArg}`);
+  }
   const written: string[] = [];
   if (flags.screenshots !== undefined && result.images.length > 0) {
     const dir = path.resolve(cwd, flags.screenshots);
@@ -142,10 +180,10 @@ export async function runCheck(
       const file = path.join(dir, screenshotFileName(image.label));
       await fs.writeFile(file, image.data);
       written.push(file);
-      if (!flags.json) console.log(file);
+      if (format === 'text') console.log(file);
     }
   }
-  if (flags.json) console.log(JSON.stringify(checkResultJson(result, written)));
+  if (json) console.log(JSON.stringify(checkResultJson(result, written)));
   if (failOn === 'error' && result.findings.some((f) => f.severity === 'error')) return 1;
   if (failOn === 'warning' && result.findings.some((f) => f.severity === 'error' || f.severity === 'warning')) return 1;
   return 0;

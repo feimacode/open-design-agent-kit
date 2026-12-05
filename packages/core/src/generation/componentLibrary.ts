@@ -16,7 +16,7 @@ import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate'
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { findCollectionArtifacts } from '../workspace/collectionScan';
 import { resolveDesignSystemDetailTokens } from './designSystemPreview';
-import { buildLibraryTheme, COMPONENT_LIBRARIES, darkTokensOf, hasThemeTokens, type ComponentLibrary, type LibraryTheme } from './libraryThemes';
+import { buildLibraryTheme, COMPONENT_LIBRARIES, hasThemeTokens, type ComponentLibrary, type LibraryTheme } from './libraryThemes';
 import { extractRootTokens } from './styleTiles';
 
 export const COMPONENT_LIBRARY_TOOL_NAME = 'prepare_feima_design_component_library';
@@ -590,8 +590,9 @@ async function themeSourceFor(options: PrepareComponentLibraryOptions, artifacts
     if (!detail) continue;
     const resolved = resolveDesignSystemDetailTokens(detail);
     const note = ids.length > 1 ? ` (the designs use ${ids.length} design systems: ${ids.join(', ')}; this one is first)` : '';
-    const dark = library === 'nativewind' ? darkTokensOf(detail.tokensCss, resolved.tokens) : undefined;
-    return { label: `the \`${detail.id}\` design system${note}`, theme: buildLibraryTheme(resolved.tokens, library, dark) };
+    // The other scheme from the resolver (openspec add-readable-colour-pairs): the system's own block, or derived with readable pairs.
+    const other = library === 'nativewind' ? resolved.otherScheme : undefined;
+    return { label: `the \`${detail.id}\` design system${note}`, theme: buildLibraryTheme(resolved.tokens, library, other?.tokens, other?.derived) };
   }
   for (const a of artifacts) {
     const tokens = extractRootTokens(a.html);

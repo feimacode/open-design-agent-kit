@@ -5,6 +5,7 @@ The complete list of everything you can call or configure. `npm run lint` checks
 - [Tools](tools.md)
 - [Prompts and commands](prompts-and-commands.md)
 - [CLI](cli.md)
+- [Quality rules](quality-rules.md)
 - [Settings and environment variables](settings-and-env.md)
 - [Artifact manifest](artifact-manifest.md)
 - [Library format](library-format.md)

@@ -2,6 +2,8 @@
 // validation, free of Node APIs so the browser preview's shell can import it.
 // critique.ts adds what reads the workspace.
 
+import { ruleFor } from '../content/qualityRules';
+
 type JsonRecord = Record<string, unknown>;
 
 export const CRITIQUE_VERDICTS = ['ship', 'polish', 'rework'] as const;
@@ -10,6 +12,32 @@ export type CritiqueVerdict = (typeof CRITIQUE_VERDICTS)[number];
 /** The rubric's areas, in the order the critique skill lists them. */
 export const CRITIQUE_AREAS = ['purpose-hierarchy', 'typography', 'colour-contrast', 'layout-rhythm', 'copy', 'states', 'task', 'fit'] as const;
 export type CritiqueArea = (typeof CRITIQUE_AREAS)[number];
+
+/**
+ * The usability heuristics the rubric names per area (openspec name-heuristics-in-critic), lower case:
+ * Nielsen's ten heuristics and the Laws of UX the critic is told to look for.
+ */
+export const CRITIQUE_HEURISTICS = [
+  'aesthetic and minimalist design',
+  "hick's law",
+  'von restorff',
+  'recognition rather than recall',
+  'proximity and common region',
+  'match between the system and the real world',
+  'visibility of system status',
+  'help users recognise and recover from errors',
+  'user control and freedom',
+  'error prevention',
+  "fitts's law",
+  'consistency and standards',
+] as const;
+
+/** A heuristic name as the rubric lists it, or undefined for anything else (typographic apostrophes and case ignored). */
+export function knownHeuristic(value: unknown): string | undefined {
+  if (typeof value !== 'string') return undefined;
+  const key = value.trim().toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, ' ');
+  return (CRITIQUE_HEURISTICS as readonly string[]).includes(key) ? key : undefined;
+}
 
 export const MAX_CRITIQUE_FINDINGS = 5;
 /** Serialized size limit for `metadata.critique`, inside the manifest's 16 KB metadata limit. */
@@ -23,6 +51,10 @@ export interface CritiqueFinding {
   problem?: string;
   /** The change to make. */
   fix: string;
+  /** The usability heuristic it breaks, from CRITIQUE_HEURISTICS; anything else is dropped. */
+  heuristic?: string;
+  /** The quality rule it names, a catalogue id (openspec add-quality-rule-catalogue); anything else is dropped. */
+  rule?: string;
 }
 
 export interface CritiqueRecord {
@@ -70,6 +102,9 @@ export function validateCritique(input: unknown, defaults: { now?: Date; checkRu
       const problem = optionalString(f.problem, `findings[${i}].problem`);
       if (where) finding.where = where;
       if (problem) finding.problem = problem;
+      const heuristic = knownHeuristic(f.heuristic);
+      if (heuristic) finding.heuristic = heuristic;
+      if (typeof f.rule === 'string' && ruleFor(f.rule.trim())) finding.rule = f.rule.trim();
       return finding;
     });
     const record: CritiqueRecord = { verdict: input.verdict as CritiqueVerdict, findings, at: optionalString(input.at, 'at') ?? (defaults.now ?? new Date()).toISOString() };

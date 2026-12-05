@@ -54,11 +54,19 @@ The page preflight SHALL report `hard-offset-shadow` when three or more elements
 
 ### Requirement: Colour And Type Taste Tells
 
-The page preflight SHALL report these warnings: `gray-on-color` (grey text on a saturated background), `italic-serif-display` (the first-screen heading in an italic serif), `overused-font` (display or body font is Inter, Roboto, Arial, Open Sans or the system UI stack) and `cream-palette` (page background with high lightness, low chroma and hue 60 to 100 degrees). `overused-font` and `cream-palette` SHALL NOT fire when the font or background comes from the chosen design system's tokens.
+The page preflight SHALL report these warnings: `gray-on-color` (grey text on a saturated background), `italic-serif-display` (the first-screen heading in an italic serif), `overused-font` (display or body font is Inter, Roboto, Arial, Open Sans or the system UI stack) and `cream-palette` (page background with high lightness, low chroma and hue 60 to 100 degrees).
 
 #### Scenario: Font from the design system
 - **WHEN** the chosen design system's `--font-body` is Inter and the page uses it
 - **THEN** no `overused-font` finding SHALL be reported
+
+### Requirement: Token Choices Exempt Font And Background Tells
+
+`overused-font` and `cream-palette` SHALL NOT fire when the font or background comes from a token: the chosen design system's, or one the page declares on `:root`.
+
+#### Scenario: Cream set in place
+- **WHEN** a page sets `body{background:#f6f1e7}` with no background token of that value
+- **THEN** the check SHALL report `cream-palette`
 
 ### Requirement: Copy Taste Tells
 

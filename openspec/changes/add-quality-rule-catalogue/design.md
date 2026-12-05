@@ -30,3 +30,9 @@ Page scripts run inside the page and stay small. Rule data is joined in Node whe
 
 - **Upkeep.** Every new check needs a catalogue entry. The drift test makes that a failing test rather than a review comment.
 - **Source claims.** A wrong WCAG reference would mislead. Sources are reviewed once against the WCAG 2.2 Understanding pages when the catalogue is first written.
+
+## Implementation notes
+
+- **Kept in core, not content.** The catalogue is a typed array in `packages/core/src/content/qualityRules.ts` rather than JSON under `packages/content/local/`. Findings are tagged in core at check time (`withRule`), the hosted server and the bundled CLI and extension get it without loading content, and the compiler checks every entry's shape. `npm run generate:quality-rules` writes the reference page; `npm run lint` and a unit test fail when it is stale.
+- **Drift test scope.** The test reads the quality check sources (check, structural checks, page scripts, site audit, brand, motion, screen and app design system checks) and requires an entry for every code they emit, except codes about edits, stale sources, reference timing and device frames, which are not design-quality rules. Print set-up codes (bleed, card size, QR) stay out of the catalogue.
+- **axe rules** share one family entry, `a11y-*`; the finding's own WCAG criterion is in its message.

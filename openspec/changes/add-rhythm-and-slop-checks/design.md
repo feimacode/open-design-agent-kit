@@ -31,3 +31,10 @@ A "template look" claim about a client's hand-made site costs the user credibili
 - **False positives on deliberate styles.** An editorial design may use an italic serif display on purpose. The brief-wins rule and `data-od-allow` cover it, and the critic is told the brief overrides taste.
 - **Check time.** Thirteen tells add DOM walks. They share one element pass with the existing taste checks, bounded like the states pass.
 - **Language.** `marketing-buzzword` and `em-dash-overuse` are English-only and say so; other languages skip them.
+
+## Implementation notes
+
+- **Token exemption.** The page script cannot see which design system was chosen, so `overused-font` and `cream-palette` stay quiet when any font or background token on `:root` resolves to that value. A page that names its font as a token has made a choice; the tell is for faces and creams written in place. Kit examples that set Inter in place were changed to declare `--font-body`.
+- **Once per page.** Preflight runs at every viewport, so the rhythm checks and the new tells are kept from the first viewport that reports them (`oncePerPage`). The site audit runs them at desktop width only.
+- **Diagrams** skip `nested-cards`: boxes inside group boxes are their structure.
+- **Example scan (5 December 2026).** The kit's 26 examples are clean, apart from the two experiment-readout variants whose Tailwind CDN could not load in the test container (unstyled text). The 193 upstream examples fire most often on `overused-font` (59), `kicker-above-heading` (40), `em-dash-overuse` (39) and `monotonous-spacing` (38). They stay warnings; the taste calibration decides whether they count on live sites.

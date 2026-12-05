@@ -2,7 +2,7 @@
 
 ### Requirement: Structural Accessibility Findings
 
-`check_feima_design_artifact` SHALL run axe-core once per checked web page, app screen, prototype, site page and dashboard, at the first checked viewport, limited to the WCAG 2.0, 2.1 and 2.2 Level A and AA tags, with the `color-contrast`, `target-size` and `image-alt` rules disabled.
+`check_feima_design_artifact` SHALL run axe-core once per checked web page, app screen, prototype, site page and dashboard, at the first checked viewport, limited to the WCAG 2.0, 2.1 and 2.2 Level A and AA tags plus the `heading-order`, `page-has-heading-one` and `landmark-one-main` best-practice rules, with the `color-contrast`, `target-size` and `meta-viewport` rules disabled.
 
 #### Scenario: Missing page language
 - **WHEN** a page's `<html>` element has no `lang` attribute
@@ -12,9 +12,17 @@
 - **WHEN** a page has body text at 3:1 contrast
 - **THEN** the check SHALL report a `contrast` finding and no `a11y-color-contrast` finding
 
+### Requirement: Image Alt As Missing Alt
+
+The check SHALL report axe's `image-alt` rule as `missing-alt`; the site audit, which has its own `missing-alt`, SHALL disable it.
+
+#### Scenario: Image with no alt
+- **WHEN** a checked page has an `<img>` with no `alt` attribute
+- **THEN** the check SHALL report `missing-alt` and no `a11y-image-alt` finding
+
 ### Requirement: One Finding Per Rule
 
-Each violated axe rule SHALL produce one finding with check code `a11y-<rule id>`, the WCAG criterion, the number of elements and at most three selectors. Impact `serious` or `critical` SHALL map to severity `error`; `moderate` or `minor` to `warning`.
+Each violated axe rule SHALL produce one finding with check code `a11y-<rule id>`, the WCAG criterion, the number of elements and at most three selectors. Impact `serious` or `critical` SHALL map to severity `error`; `moderate` or `minor`, and every best-practice rule, to `warning`.
 
 #### Scenario: Unlabeled inputs
 - **WHEN** a page has twelve inputs with no label or accessible name
@@ -57,5 +65,5 @@ The check SHALL report `non-text-contrast` as a warning when the border of a vis
 A `data-od-allow` attribute listing an `a11y-*` code SHALL suppress that finding for the element and its descendants. The check-step guidance SHALL tell the agent to fix every `a11y-*` error and never to suppress one.
 
 #### Scenario: Decorative region allowed
-- **WHEN** a decorative section carries `data-od-allow="a11y-region"`
-- **THEN** no `a11y-region` finding SHALL be reported for content inside it
+- **WHEN** a section carries `data-od-allow="a11y-heading-order"`
+- **THEN** no `a11y-heading-order` finding SHALL be reported for headings inside it

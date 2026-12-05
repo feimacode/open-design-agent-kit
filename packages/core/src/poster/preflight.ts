@@ -6,6 +6,7 @@ import { bleedBox, mmToPx, type CanvasFormat } from './formats';
 import { applyShape, collectPreflight, measureScalables, type PageFinding, type ShapeCss } from './pageScripts';
 import { measureCardMm } from './printPdf';
 import { decodeQrPng } from './qr';
+import { ruleFor, ruleTag } from '../content/qualityRules';
 
 export type FindingSeverity = 'error' | 'warning' | 'info';
 
@@ -32,6 +33,8 @@ export interface Finding {
   state?: string;
   /** The screen of a collection the finding is on (openspec add-linked-flows). */
   screen?: string;
+  /** The quality rule it enforces, from the catalogue (openspec add-quality-rule-catalogue); set on check results. */
+  rule?: { title: string; source: string; enforcement: string };
 }
 
 export interface PreflightOptions {
@@ -49,6 +52,13 @@ export interface PreflightOptions {
   viewport?: string;
   /** Tag findings with this slide number (visual checks of decks). */
   slide?: number;
+}
+
+
+/** The finding with its catalogue rule attached, when the catalogue has one. */
+export function withRule(f: Finding): Finding {
+  const rule = ruleFor(f.check);
+  return rule ? { ...f, rule: { title: rule.title, source: rule.source, enforcement: rule.enforcement } } : f;
 }
 
 const FIXED_DESIGN_HINT = ' This design is fixed-size; use adapt_feima_design_artifact to make other shapes, or build it fluid (data-od-fluid) so export can reflow it.';
@@ -217,7 +227,8 @@ export function sortFindings(findings: Finding[]): Finding[] {
 
 export function formatFinding(f: Finding): string {
   const where = [f.screen ? `screen ${f.screen}` : '', f.state ? `${f.state} state` : '', f.viewport ? f.viewport : '', f.slide !== undefined ? `slide ${f.slide}` : '', f.shape ? `shape ${f.shape}` : '', f.row !== undefined ? `row ${f.row}${f.rowName ? ` (${f.rowName})` : ''}` : '', f.card !== undefined ? `card ${f.card}` : '', f.face ? `${f.face}` : ''].filter(Boolean).join(', ');
-  return `- ${f.severity.toUpperCase()} [${f.check}]${where ? ` ${where}:` : ''} ${f.message}`;
+  const tag = ruleTag(f.check);
+  return `- ${f.severity.toUpperCase()} [${f.check}]${tag ? ` [${tag}]` : ''}${where ? ` ${where}:` : ''} ${f.message}`;
 }
 
 /** The preflight section of a formatted export result. */
@@ -261,10 +272,24 @@ export function formatPreflight(findings: Finding[], recheck = 're-check with ch
     }
   }
   if (findings.some((f) => TASTE_CHECKS.has(f.check))) {
-    lines.push('Taste warnings (slop-glow, card-row, uniform-surface, type-scale, intent) point at common "default AI" looks: fix them unless the brief or the design system asks for that look. Don\'t add data-od-allow just to silence one.');
+    lines.push('Taste warnings (slop-glow, card-row, uniform-surface, type-scale, intent, gradient-text, overused-font and the other tells) point at common "default AI" looks: fix them unless the brief or the design system asks for that look. Don\'t add data-od-allow just to silence one.');
   }
   return [head, ...lines];
 }
 
-/** The taste check codes (openspec add-taste-checks): judgement calls, always warnings. */
-export const TASTE_CHECKS: ReadonlySet<string> = new Set(['slop-glow', 'card-row', 'uniform-surface', 'type-scale', 'intent']);
+/** Rhythm checks (openspec add-rhythm-and-slop-checks): measured craft rules, warnings. */
+export const RHYTHM_CHECKS: ReadonlySet<string> = new Set(['line-length', 'leading', 'spacing-scale', 'accent-count']);
+/** The taste tells added by add-rhythm-and-slop-checks. */
+export const MORE_TELLS: readonly string[] = ['gradient-text', 'nested-cards', 'icon-tile-stack', 'hero-eyebrow-chip', 'kicker-above-heading', 'gray-on-color', 'hard-offset-shadow', 'italic-serif-display', 'overused-font', 'cream-palette', 'em-dash-overuse', 'marketing-buzzword', 'monotonous-spacing'];
+/** The taste check codes (openspec add-taste-checks, add-rhythm-and-slop-checks): judgement calls, always warnings. */
+export const TASTE_CHECKS: ReadonlySet<string> = new Set(['slop-glow', 'card-row', 'uniform-surface', 'type-scale', 'intent', ...MORE_TELLS]);
+
+/** Rhythm checks and the newer tells describe the page, not a viewport: keep each code from the first viewport that reported it. */
+export function oncePerPage<F extends { check: string; viewport?: string }>(findings: F[]): F[] {
+  const first = new Map<string, string | undefined>();
+  return findings.filter((f) => {
+    if (!RHYTHM_CHECKS.has(f.check) && !MORE_TELLS.includes(f.check)) return true;
+    if (!first.has(f.check)) first.set(f.check, f.viewport);
+    return first.get(f.check) === f.viewport;
+  });
+}
