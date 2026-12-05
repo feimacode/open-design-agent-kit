@@ -37,7 +37,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 - **[Codex CLI](docs/getting-started/codex.md)**：Codex 独自の `.agents/skills` 形式の同じスキルと、MCP サーバー。
 - **[1 コマンドでのプロジェクトセットアップ](packages/cli/README.md)**：`npx @feimacode/open-design-agent-kit init` で、Claude Code や Codex をプロジェクトに組み込みます。
 - **[MCP サーバー](packages/mcp-server/README.md)**：Cursor やその他の MCP 対応エージェント向けの `npx @feimacode/open-design-agent-kit-mcp`。
-- **[`npx skills add`](https://github.com/vercel-labs/skills) 経由であらゆるエージェントに**：`npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/open-design` で、`skills` が対応する 75 以上のエージェント（Cursor、OpenCode、Cline など）のどれにでも同じスキルを追加できます。初めてデザインを依頼したときに MCP サーバーを自分で登録するので、事前に実行するものは何もありません。
+- **[`npx skills add`](https://github.com/vercel-labs/skills) 経由であらゆるエージェントに**：`npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/feima-design` で、`skills` が対応する 75 以上のエージェント（Cursor、OpenCode、Cline など）のどれにでも同じスキルを追加できます。初めてデザインを依頼したときに MCP サーバーを自分で登録するので、事前に実行するものは何もありません。
 
 **feimacode** の名義で公開しています。VS Code 拡張機能のパブリッシャー ID は `feima` です。
 
@@ -87,7 +87,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 - **Claude Desktop：** **Customize → Plugins** から同じプラグインをインストールし、Code タブ、またはフォルダを指定した Chat で使用します。必要に応じてデスクトップ拡張機能（[releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) の `open-design-<version>.mcpb`）を追加すると、Node.js なしでのツール利用、Figma トークンの入力フォーム、フォルダなしでの Chat が可能になります。[入門ガイド](docs/getting-started/claude-desktop.md)を参照してください。
 - **Codex CLI：** `npx @feimacode/open-design-agent-kit init --tools codex`。[入門ガイド](docs/getting-started/codex.md)を参照してください。
 - **あらゆる MCP エージェント（Cursor など）：** `npx -y @feimacode/open-design-agent-kit-mcp` を stdio MCP サーバーとして登録します。[MCP サーバーの README](packages/mcp-server/README.md) を参照してください。
-- **[`skills` が対応する 75 以上のエージェント](https://github.com/vercel-labs/skills)のいずれか：** `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/open-design`（特定のエージェントを直接対象にするには `--agent <name>` を追加）。スキルは初回実行時に MCP サーバーを自動で設定します。
+- **[`skills` が対応する 75 以上のエージェント](https://github.com/vercel-labs/skills)のいずれか：** `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/feima-design`（特定のエージェントを直接対象にするには `--agent <name>` を追加）。スキルは初回実行時に MCP サーバーを自動で設定します。
 - **スクリプトと CI：** `npx @feimacode/open-design-agent-kit export …`、`check …`、`render-video …`。[CLI ガイド](docs/getting-started/cli.md)を参照してください。
 
 ## 普段お使いのツールと連携
