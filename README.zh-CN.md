@@ -34,7 +34,7 @@ Feima Design 将 [Open Design](https://github.com/nexu-io/open-design) 的设计
 
 - **Claude Desktop：** 在 Customize → Plugins 中安装同一插件，然后在 Code 标签页或包含文件夹的聊天中使用它。你也可以从 [Releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) 下载桌面扩展 `open-design-<version>.mcpb`，以便在不安装 Node.js 的情况下使用相关工具。请参阅 [入门指南](docs/getting-started/claude-desktop.md)。
 
-- **其他支持 Skills 的 AI 助手：** 运行 `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/open-design`，即可将相应技能添加到 Cursor、OpenCode、Cline 等支持的助手中。首次提出设计需求时，系统会自动注册 MCP 服务器，无需预先启动其他服务。
+- **其他支持 Skills 的 AI 助手：** 运行 `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/feima-design`，即可将相应技能添加到 Cursor、OpenCode、Cline 等支持的助手中。首次提出设计需求时，系统会自动注册 MCP 服务器，无需预先启动其他服务。
 
 - **脚本与 CI：** 使用 `npx @feimacode/open-design-agent-kit export …`、`check …` 和 `render-video …`。请参阅 [CLI 指南](docs/getting-started/cli.md)。
 
