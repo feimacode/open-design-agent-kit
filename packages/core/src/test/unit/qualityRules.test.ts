@@ -12,6 +12,7 @@ const CRAFT_DIRS = [path.join(PACKAGES, 'content', 'local', 'craft'), path.join(
 const QUALITY_SOURCES = [
   'export/checkArtifact.ts',
   'export/structuralChecks.ts',
+  'export/schemeChecks.ts',
   'poster/pageScripts.ts',
   'export/siteAudit.ts',
   'export/brandChecks.ts',
