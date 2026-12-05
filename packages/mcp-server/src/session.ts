@@ -1009,6 +1009,15 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'review_feima_design_workspace',
+      description:
+        "Reviews every design in this workspace at once, library or not: how many there are, grouped by product or kind, which have check errors or warnings, which were never checked and which have open comments, most in need of attention first. Reads manifests, saved check runs and comments only, so it answers in seconds even for dozens of designs. Use it when the person asks to review, go over, look at, audit or see all the designs in this workspace, folder or library. Never answer that by rendering every design, writing a launch.json entry, starting a server or building a catalog page.",
+      inputSchema: { type: 'object', properties: { limit: { type: 'number', description: 'Designs to list in full (default 60); the summary always counts all.' } } },
+    },
+    handler: (ctx, args) => libraryTools.reviewWorkspaceTool(ctx, args as { limit?: number }),
+  },
+  {
+    tool: {
       name: 'find_feima_design_designs',
       description:
         "Finds designs by words in their title, product or group, by kind or by time, in this workspace's library first and then in the person's other libraries. Each result names its library; one from another library comes with the workspace to open (set_feima_design_workspace) before working on it. Use it for \"find my coffee poster\" or \"the Bloom onboarding screens from last week\".",

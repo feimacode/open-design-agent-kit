@@ -230,6 +230,16 @@ async function otherRecords(root: string): Promise<IndexRecord[]> {
 }
 
 /** Builds the index from the library's files and writes it to `.feima/index.json` (and the per-user cache when configDir is given). */
+/**
+ * The design records of any designs folder, library or not, without writing
+ * anything (for a review of a workspace that isn't a library yet).
+ */
+export async function readDesignRecords(root: string): Promise<IndexRecord[]> {
+  const pseudo = { root, marker: { formatVersion: 1, id: '', name: '', layout: 'hidden', backend: { kind: 'folder' }, createdAt: '' } } as FoundLibrary;
+  const { records } = await designRecords(pseudo, await walkManifests(root));
+  return records.sort((a, b) => (b.updatedAt ?? '').localeCompare(a.updatedAt ?? ''));
+}
+
 export async function buildLibraryIndex(library: FoundLibrary, options: { configDir?: string } = {}): Promise<LibraryIndex> {
   const manifests = await walkManifests(library.root);
   const { records, duplicates } = await designRecords(library, manifests);
