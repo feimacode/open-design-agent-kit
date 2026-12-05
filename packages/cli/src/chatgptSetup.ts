@@ -44,12 +44,21 @@ export function chatGptPaths(home = os.homedir()): ChatGptPaths {
   };
 }
 
+/** The rolling pre-release every dev build (`X.Y.Z-dev.N`, npm tag `next`) replaces; see dev-publish.yml. */
+export const DEV_BUILD_TAG = 'dev-build';
+
+/** Dev builds aren't released one by one: they all download the newest dev build's zip. */
+export function isDevBuild(version: string): boolean {
+  return /-dev\.\d+$/.test(version);
+}
+
 export function pluginZipName(version: string): string {
-  return `open-design-chatgpt-plugin-${version}.zip`;
+  return `open-design-chatgpt-plugin-${isDevBuild(version) ? 'dev' : version}.zip`;
 }
 
 export function pluginZipUrl(version: string): string {
-  return `${RELEASE_BASE_URL}/v${version}/${pluginZipName(version)}`;
+  const tag = isDevBuild(version) ? DEV_BUILD_TAG : `v${version}`;
+  return `${RELEASE_BASE_URL}/${tag}/${pluginZipName(version)}`;
 }
 
 export function marketplaceEntry(paths: ChatGptPaths): Record<string, unknown> {

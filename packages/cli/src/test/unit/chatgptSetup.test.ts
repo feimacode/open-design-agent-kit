@@ -137,5 +137,10 @@ describe('install chatgpt (add-chatgpt-desktop-plugin)', () => {
     const bad = (async (url: string) => (url.endsWith('.sha256') ? fake('0'.repeat(64)) : fake(zip))) as unknown as typeof fetch;
     await assert.rejects(downloadPluginZip('0.4.0', bad), /checksum doesn't match/);
     assert.strictEqual(pluginZipUrl('0.4.0'), 'https://github.com/feimacode/open-design-agent-kit/releases/download/v0.4.0/open-design-chatgpt-plugin-0.4.0.zip');
+    assert.strictEqual(pluginZipUrl('0.6.0-rc.1'), 'https://github.com/feimacode/open-design-agent-kit/releases/download/v0.6.0-rc.1/open-design-chatgpt-plugin-0.6.0-rc.1.zip');
+  });
+
+  it('dev builds download the rolling dev-build pre-release', () => {
+    assert.strictEqual(pluginZipUrl('0.6.0-dev.57'), 'https://github.com/feimacode/open-design-agent-kit/releases/download/dev-build/open-design-chatgpt-plugin-dev.zip');
   });
 });

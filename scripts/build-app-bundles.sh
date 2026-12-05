@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Builds and smoke-tests the app bundles a GitHub release carries, then writes a
+# .sha256 beside each: the Claude Desktop extension (.mcpb), the ChatGPT desktop
+# plugin (.zip) and the VS Code extension (.vsix). Used by release.yml (stable,
+# -rc) and dev-publish.yml (the rolling dev-build pre-release), so both ship
+# bundles built and checked the same way.
+#
+#   scripts/build-app-bundles.sh <version> <out dir> <content .tgz> [label]
+#
+# <version> must already be stamped into the packages (bump-version.mjs); the
+# smoke tests check the bundles report it. [label] goes in the file names and
+# defaults to <version>; dev builds pass "dev" so the names never change.
+# Run from the repository root after `npm ci`.
+set -euo pipefail
+
+VERSION="$1"
+OUT="$(mkdir -p "$2" && cd "$2" && pwd)"
+CONTENT="$(cd "$(dirname "$3")" && pwd)/$(basename "$3")"
+LABEL="${4:-$VERSION}"
+
+MCPB="open-design-${LABEL}.mcpb"
+CHATGPT="open-design-chatgpt-plugin-${LABEL}.zip"
+VSIX="open-design-agent-kit-${LABEL}.vsix"
+
+# --- Claude Desktop extension (openspec add-desktop-extension-bundle) ---
+# Built from this run's own content tarball and the pinned @anthropic-ai/mcpb
+# devDependency; nothing is fetched with npx. mcpb info prints the file, size
+# and signature status; test-mcpb.mjs checks the manifest's name and version,
+# the size limit, then starts the unzipped bundle outside the checkout and
+# completes an MCP handshake.
+npm run build --workspace=packages/desktop-extension -- --content "$CONTENT" --out "$OUT/$MCPB"
+node_modules/.bin/mcpb info "$OUT/$MCPB"
+node scripts/test-mcpb.mjs "$OUT/$MCPB" --version "$VERSION"
+
+# --- ChatGPT desktop plugin (openspec add-chatgpt-desktop-plugin) ---
+# Same bundled server and content as the .mcpb, plus .agents/skills/. The test
+# unzips outside the checkout, checks plugin.json and skills/, starts the server
+# the way mcp.json says and completes an MCP handshake.
+npm run build --workspace=packages/chatgpt-plugin -- --content "$CONTENT" --out "$OUT/$CHATGPT"
+node scripts/test-chatgpt-plugin.mjs "$OUT/$CHATGPT" --version "$VERSION"
+
+# --- VS Code extension ---
+# vsce runs this package's own "vscode:prepublish" script first (the esbuild
+# production bundle), then zips packages/vscode per .vscodeignore.
+#
+# --no-dependencies is required, not optional: packages/vscode has no
+# node_modules of its own (npm workspaces hoists everything to the repo root),
+# so without it vsce's production-dependency walk resolves the core package
+# through the root node_modules/@feimacode/ symlinks and sweeps in every other
+# workspace package too (a 16MB+ VSIX full of unrelated monorepo content).
+# Safe because esbuild already bundles every runtime dependency into
+# dist/extension.js with only `vscode` left external.
+(cd packages/vscode && npx --yes @vscode/vsce package --no-dependencies --out "$OUT/$VSIX")
+unzip -l "$OUT/$VSIX" | grep -E "extension.vsixmanifest|extension/package.json" >/dev/null || {
+  echo "❌ $VSIX is missing required files"
+  exit 1
+}
+echo "✅ VSIX structure validated"
+
+cd "$OUT"
+for f in "$MCPB" "$CHATGPT" "$VSIX"; do
+  sha256sum "$f" > "$f.sha256"
+  echo "$(cat "$f.sha256")"
+done
