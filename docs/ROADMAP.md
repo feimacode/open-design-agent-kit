@@ -70,6 +70,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Dark mode follow-through** (dark-mode gap check, 5 December 2026: 1 of 198 systems declares a second scheme, while 52 `DESIGN.md` files state one): stated dark or light values for the 28 kit-authored iOS systems at their generator and for 24 upstream systems through reviewed overlay decisions ([add-stated-dark-values](../openspec/changes/add-stated-dark-values/)), and a dark pass in the check and site audit ([add-dark-mode-check](../openspec/changes/add-dark-mode-check/)). Both build on readable colour pairs (shipped above).
 
 ### Later
 
@@ -226,6 +227,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - Implement the remaining design quality proposals above.
+- A dark pass in the check and the site audit for designs that ship a dark scheme ([add-dark-mode-check](../openspec/changes/add-dark-mode-check/)); listed with the dark mode follow-through under Design systems.
 
 ### Later
 
