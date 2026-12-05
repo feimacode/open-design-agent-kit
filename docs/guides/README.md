@@ -19,6 +19,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [Show your designs](showcase-your-designs.md)
 - [Interaction moments](interaction-moments.md)
 - [Steer one part of a design](steer-a-design.md)
+- [How Feima Design keeps designs good](design-quality.md)
 - [Turn a document into a deck](deck-from-a-document.md)
 - [Dashboards](dashboards.md)
 - [Data and charts](data-and-charts.md)
