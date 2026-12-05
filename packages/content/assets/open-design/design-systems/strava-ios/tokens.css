@@ -72,3 +72,14 @@
   --container-gutter-tablet: 16px;
   --container-gutter-phone: 16px;
 }
+
+/* The dark scheme as DESIGN.md §2 states it (openspec add-stated-dark-values). Roles not listed
+ * are derived by the kit, and every text pair is kept readable. */
+[data-theme="dark"] {
+  --bg: #0F0F0F; /* «Coal Black Canvas» under "Dark Mode" */
+  --surface: #1A1A1A; /* «Dark Surface 1» under "Dark Mode" */
+  --fg: #F2F2F2; /* «Dark Text Primary» under "Dark Mode" */
+  --muted: #A0A0A0; /* «Dark Text Secondary» under "Dark Mode" */
+  --border: #2A2A2A; /* «Dark Divider» under "Dark Mode" */
+  --accent: #FC4C02; /* «Strava Orange (dark)» under "Dark Mode" */
+}

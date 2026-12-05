@@ -72,3 +72,14 @@
   --container-gutter-tablet: 16px;
   --container-gutter-phone: 16px;
 }
+
+/* The light scheme as DESIGN.md §2 states it (openspec add-stated-dark-values). Roles not listed
+ * are derived by the kit, and every text pair is kept readable. */
+[data-theme="light"] {
+  --bg: #FFFFFF; /* «Canvas» under "Canvas & Surfaces (Light Theme)" */
+  --surface: #F7F7F7; /* «Surface 1» under "Canvas & Surfaces (Light Theme)" */
+  --fg: #000000; /* «Text Primary (Light)» under "Text" */
+  --muted: #707579; /* «Text Secondary (Light)» under "Text" */
+  --border: #C7C7CC; /* «Divider» under "Canvas & Surfaces (Light Theme)" */
+  --accent: #2B86FD; /* «Outgoing Bubble (Light)» under "Chat Bubbles" */
+}

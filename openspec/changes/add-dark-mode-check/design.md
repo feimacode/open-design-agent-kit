@@ -30,6 +30,10 @@ Reusing `contrast`, `state-contrast` and `chart-series-contrast` with `scheme: "
 
 `dark-hardcoded-surface`: an element at least 10% of the viewport area with an opaque background of luminance above 0.6, while `body`'s background luminance is below 0.2. `dark-invisible-asset`: for `<img>` and inline `<svg>` at least 24px, the dominant non-transparent colour from a downscaled canvas has under 1.5:1 against the colour behind it. Both are warnings, because a light card on dark can be deliberate.
 
+### Dark-first designs are checked in light
+
+A dark-first design system writes its other scheme as a light block (`add-readable-colour-pairs`). The same pass runs for it in light: the rendered scheme comes from the page background's luminance, and the pass checks the opposite one when the page declares it. Findings say "In light mode" and carry `scheme: "light"`; the two dark-only codes don't apply.
+
 ## Risks / Trade-offs
 
 - **Check time.** Up to two extra renders for designs with a dark scheme, none for the rest.

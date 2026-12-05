@@ -33,6 +33,8 @@ export interface Finding {
   state?: string;
   /** The screen of a collection the finding is on (openspec add-linked-flows). */
   screen?: string;
+  /** The colour scheme it was measured in, when not the page's own (openspec add-dark-mode-check). */
+  scheme?: 'light' | 'dark';
   /** The quality rule it enforces, from the catalogue (openspec add-quality-rule-catalogue); set on check results. */
   rule?: { title: string; source: string; enforcement: string };
 }

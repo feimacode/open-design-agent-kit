@@ -31,6 +31,7 @@ import {
 import { collectHorizontalScroll, collectTapTargets } from '../poster/pageScripts';
 import { collectInputBoundaries, collectZoomDisabled, structuralFindings, TEXT_SPACING_CSS } from './structuralChecks';
 import { MORE_TELLS, RHYTHM_CHECKS, runPreflight, withRule, type Finding } from '../poster/preflight';
+import { otherSchemePass } from './schemeChecks';
 import { LARGE_TEXT_ROOT_PX, SCREEN_ECONOMY_SCRIPT } from './screenChecks';
 import { TASTE_CALIBRATION, applyTasteCalibration, calibrationLine } from './tasteCalibration';
 
@@ -263,6 +264,8 @@ export interface AuditFinding {
   rect?: AuditRect;
   /** The quality rule it enforces (openspec add-quality-rule-catalogue). */
   rule?: { title: string; source: string; enforcement: string };
+  /** The colour scheme it was measured in, when not the page's own (openspec add-dark-mode-check). */
+  scheme?: 'light' | 'dark';
 }
 
 export interface AuditGroup {
@@ -691,7 +694,7 @@ export async function auditSite(input: AuditSiteInput): Promise<AuditSiteResult>
         const located = (await page.evaluate(locateDescribed, raw.map((f) => f.selector ?? ''))) as ReturnType<typeof locateDescribed>;
         raw.forEach((f, k) => {
           const loc = located[k] ?? { region: 'page', aboveFold: false };
-          findings.push({ check: f.check, severity: f.severity, message: f.message, selector: f.selector, page: pageUrl, viewport, region: f.selector ? loc.region : 'page', aboveFold: loc.aboveFold, rect: loc.rect, ...(withRule(f).rule ? { rule: withRule(f).rule } : {}) });
+          findings.push({ check: f.check, severity: f.severity, message: f.message, selector: f.selector, page: pageUrl, viewport, region: f.selector ? loc.region : 'page', aboveFold: loc.aboveFold, rect: loc.rect, ...(withRule(f).rule ? { rule: withRule(f).rule } : {}), ...(f.scheme ? { scheme: f.scheme } : {}) });
         });
       };
 
@@ -724,6 +727,19 @@ export async function auditSite(input: AuditSiteInput): Promise<AuditSiteResult>
       const structural = await structuralPasses(page, desktop);
       if (structural.note) notes.push(`${pageUrl}: ${structural.note}.`);
       await add(structural.findings, 'desktop');
+      // The site's other colour scheme, when its stylesheets declare one (openspec add-dark-mode-check).
+      try {
+        const scheme = await otherSchemePass(page, [{ name: 'desktop', ...DESKTOP_VIEWPORT }], { cardSelector: CARD_SELECTOR, screenshot: true });
+        if (scheme.checked && scheme.shot) {
+          const schemeShot = `${prefix}desktop-${scheme.checked}.png`;
+          await fs.writeFile(path.join(auditDir, schemeShot), scheme.shot);
+          screenshots.push(rel(schemeShot));
+        }
+        // Located in the page's own scheme: the pass leaves it there.
+        await add(scheme.findings, 'desktop');
+      } catch (err) {
+        notes.push(`${pageUrl}: the other colour scheme wasn't checked (${err instanceof Error ? err.message.split('\n')[0] : String(err)}).`);
+      }
 
       // Phone: a fresh load, measured for weight.
       // Not isMobile: mobile emulation zooms out to fit overflowing content, which hides sideways scroll. The viewport meta is checked from the DOM.

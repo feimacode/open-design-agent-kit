@@ -229,6 +229,38 @@ export function deriveOtherSchemeTokens(tokens: ReadonlyMap<string, string>, to:
   return out;
 }
 
+/**
+ * The other scheme from a block the system states, completed by derivation
+ * (openspec add-stated-dark-values): roles the block leaves out are derived as
+ * for a system with no block, then kept readable on the stated background, and
+ * every pair is derived again with the block's names counted as declared.
+ */
+export function completeOtherSchemeTokens(tokens: ReadonlyMap<string, string>, to: ColourScheme, stated: ReadonlyMap<string, string>): Map<string, string> {
+  const out = deriveOtherSchemeTokens(tokens, to);
+  for (const [name, value] of stated) out.set(name, value);
+  const bg = colourOr(out, '--bg');
+  if (!stated.has('--fg')) {
+    const fg = literalColour(out, '--fg');
+    if (fg) out.set('--fg', readableAgainst(fg, [bg, colourOr(out, '--surface')]));
+  }
+  if (!stated.has('--muted')) {
+    const muted = literalColour(out, '--muted');
+    if (muted) out.set('--muted', readableAgainst(muted, [bg], MIN_TEXT_CONTRAST));
+  }
+  for (const name of FILL_ROLES) {
+    if (stated.has(name)) continue;
+    const c = literalColour(tokens, name);
+    if (c) out.set(name, readableAgainst(c, [bg], MIN_FILL_CONTRAST));
+  }
+  for (const name of COLOUR_PAIR_NAMES) {
+    if (stated.has(name)) continue;
+    out.delete(name);
+    out.delete(`${name}-declared`);
+  }
+  for (const [name, value] of deriveColourPairs(out, new Set(stated.keys())).values) out.set(name, value);
+  return out;
+}
+
 /** Colour roles in a token map, for the brief and previews: `--name → literal`. */
 export function colourRoles(tokens: ReadonlyMap<string, string>, names: readonly string[]): Array<[string, string]> {
   return names.map((n) => [n, literalColour(tokens, n)] as [string, string | undefined]).filter((e): e is [string, string] => e[1] !== undefined);

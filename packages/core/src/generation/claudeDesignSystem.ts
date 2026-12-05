@@ -147,6 +147,7 @@ function declarations(body: string): Map<string, string> {
 }
 
 const isDarkSelector = (selector: string): boolean => /dark/i.test(selector);
+const isLightSelector = (selector: string): boolean => /light/i.test(selector) && !isDarkSelector(selector);
 
 /** Rough lightness 0–1 of a plain colour, for naming the first theme. */
 function lightness(value: string): number | undefined {
@@ -216,13 +217,29 @@ export function toClaudeDesignSystem(input: ToClaudeDesignSystemInput): ClaudeDe
   let motionSeen = false;
   const blocks = input.tokensCss ? cssBlocks(input.tokensCss) : [];
   const base = new Map<string, string>();
-  const dark = new Map<string, string>();
+  const darkDecls = new Map<string, string>();
+  // A dark-first system's stated light scheme (openspec add-stated-dark-values), e.g. `[data-theme="light"]`.
+  const lightDecls = new Map<string, string>();
   for (const block of blocks) {
     const decls = declarations(block.body);
     if (block.selector === ':root' && !block.darkMedia) for (const [k, v] of decls) base.set(k, v);
-    else if (block.darkMedia || isDarkSelector(block.selector)) for (const [k, v] of decls) dark.set(k, v);
+    else if (block.darkMedia || isDarkSelector(block.selector)) for (const [k, v] of decls) darkDecls.set(k, v);
+    else if (isLightSelector(block.selector)) for (const [k, v] of decls) lightDecls.set(k, v);
   }
   if (!input.tokensCss) notes.push('No tokens.css: only the README was exported.');
+  const bg = base.get('bg');
+  const firstThemeDark = bg !== undefined && (lightness(resolveColorValue(base.get('bg')!, (n) => base.get(n)) ?? bg) ?? 1) < 0.5;
+  // The second theme: dark overrides on a light base, or a stated light scheme on a dark base.
+  const dark = firstThemeDark ? lightDecls : darkDecls;
+  const otherId = firstThemeDark ? 'light' : 'dark';
+  const themes =
+    dark.size > 0
+      ? firstThemeDark
+        ? [{ id: 'dark', name: 'Dark' }, { id: 'light', name: 'Light' }]
+        : [{ id: 'light', name: 'Light' }, { id: 'dark', name: 'Dark' }]
+      : [{ id: firstThemeDark ? 'dark' : 'light', name: firstThemeDark ? 'Dark' : 'Light' }];
+  if (firstThemeDark && darkDecls.size > 0) notes.push('Dark-mode overrides skipped: the base theme is already dark.');
+  const hasDarkTheme = themes.length === 2;
 
   const lookupIn = (overlay?: Map<string, string>) => (name: string): string | undefined => overlay?.get(name) ?? base.get(name);
   const baseLookup = lookupIn();
@@ -259,15 +276,6 @@ export function toClaudeDesignSystem(input: ToClaudeDesignSystemInput): ClaudeDe
     return resolved;
   };
 
-  const bg = base.get('bg');
-  const firstThemeDark = bg !== undefined && (lightness(resolveColorValue(bg, baseLookup) ?? bg) ?? 1) < 0.5;
-  const themes = firstThemeDark
-    ? [{ id: 'dark', name: 'Dark' }]
-    : dark.size > 0
-      ? [{ id: 'light', name: 'Light' }, { id: 'dark', name: 'Dark' }]
-      : [{ id: 'light', name: 'Light' }];
-  if (firstThemeDark && dark.size > 0) notes.push('Dark-mode overrides skipped: the base theme is already dark.');
-  const hasDarkTheme = themes.length === 2;
 
   // Every family but type shares one name space on the page; a second use drops.
   const used = new Set<string>();
@@ -291,7 +299,7 @@ export function toClaudeDesignSystem(input: ToClaudeDesignSystemInput): ClaudeDe
     if (first === undefined && second === undefined) continue;
     if (!claim(name)) continue;
     // A token with no dark override stays a plain string: Claude reuses the first theme's value.
-    const value: ClaudeToken['value'] = second !== undefined && first !== undefined && second !== first ? { [themes[0].id]: first, dark: second } : first ?? second!;
+    const value: ClaudeToken['value'] = second !== undefined && first !== undefined && second !== first ? { [themes[0].id]: first, [otherId]: second } : first ?? second!;
     colorTokens.push({ name, value, usage: TEXT_GROUNDS[name] ?? contractDescription(name) ?? 'Brand-specific colour from Open Design.' });
   }
 
@@ -329,7 +337,7 @@ export function toClaudeDesignSystem(input: ToClaudeDesignSystemInput): ClaudeDe
       if (/color-mix\(/i.test(raw) && !mixed.includes(name)) mixed.push(name);
       const darkValue = hasDarkTheme ? resolveColorsIn(dark.get(name) ?? raw, darkLookup) : undefined;
       if (!claim(name)) continue;
-      shadow.push({ name, value: darkValue && darkValue !== first ? { [themes[0].id]: first, dark: darkValue } : first, usage });
+      shadow.push({ name, value: darkValue && darkValue !== first ? { [themes[0].id]: first, [otherId]: darkValue } : first, usage });
     } else if (LENGTH.test(value)) {
       if (claim(name)) (/radius|rounded/.test(name) ? radius : spacing).push({ name, value, usage });
     } else {

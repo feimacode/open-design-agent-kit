@@ -1,0 +1,10 @@
+:root {}
+
+/* scheme: generated from local/design-system-schemes.json by draft-design-system-schemes.mjs; do not edit. */
+[data-theme="dark"] {
+  --bg: #0E0E11; /* DESIGN.md «Canvas» under "Dark Mode" */
+  --surface: #19191E; /* DESIGN.md «Surface» under "Dark Mode" */
+  --fg: #D8D8D9; /* DESIGN.md «Title» rgba(255,255,255,0.84) under "Dark Mode", flattened on --bg */
+  --muted: #959596; /* DESIGN.md «Paragraph» rgba(255,255,255,0.56) under "Dark Mode", flattened on --bg */
+  --accent: #FF2E4D; /* DESIGN.md «Brand Primary» under "Dark Mode" */
+}

@@ -41,7 +41,7 @@ What it measures, by group:
 
 | Group | Examples of what it finds |
 |---|---|
-| Accessibility | Text below 4.5:1 (also on hover and focus), elements that show no change when focused, tap targets too small to hit, a page that scrolls sideways at 320 px, a layout that breaks with larger text or with WCAG text spacing, zoom turned off, field outlines and focus rings below 3:1, images without `alt`, animation that ignores "reduce motion" |
+| Accessibility | Text below 4.5:1 (also on hover and focus), elements that show no change when focused, tap targets too small to hit, a page that scrolls sideways at 320 px, a layout that breaks with larger text or with WCAG text spacing, zoom turned off, field outlines and focus rings below 3:1, images without `alt`, animation that ignores "reduce motion", and all of these again in the page's other colour scheme (dark mode), plus light panels and dark logos that don't follow the switch |
 | Structure | [axe-core](https://github.com/dequelabs/axe-core)'s WCAG 2.2 A and AA rules: page language and title, form labels, names for buttons and links, ARIA, tables; plus heading order and a main landmark as warnings |
 | Layout | Clipped or overflowing text, text covered by other elements, sideways scrolling on a phone, content outside print safe areas |
 | Type and tokens | Text too small for its size of design, headings off the design system's type scale, colours and sizes hard-coded instead of taken from tokens, fonts and colours off the brand |
