@@ -58,7 +58,7 @@ Unlike `init`, this writes in your home folder, and it prints every path it touc
 - replaces `~/.codex/plugins/feima-design/` with the zip's contents (unpacked beside it first, so a failed unpack never leaves half a plugin);
 - adds or updates one `feima-design` entry in `~/.agents/plugins/marketplace.json`, the personal marketplace the ChatGPT desktop app reads, creating the file if needed. Other plugins and fields in it are kept; a file that isn't valid JSON is left unchanged and the entry to add is printed. An `open-design` folder and entry from before the rename are removed.
 
-Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
+A dev build of the CLI (`@next`) installs the newest dev build from the `dev-build` pre-release instead. Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
 
 ### uninstall
 

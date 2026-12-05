@@ -188,94 +188,20 @@ jobs:
           npm pack --workspace=packages/mcp-server --pack-destination release
           npm pack --workspace=packages/cli --pack-destination release
 
-      # --- Claude Desktop extension (openspec add-desktop-extension-bundle) ---
-      # Built from this run's own content tarball and the pinned
-      # @anthropic-ai/mcpb devDependency (installed by npm ci above); nothing
-      # is fetched with npx.
-
-      - name: Build Claude Desktop extension (.mcpb)
+      # --- App bundles: Claude Desktop (.mcpb), ChatGPT desktop (.zip), VS Code (.vsix) ---
+      # Shared with dev-publish.yml (the rolling dev-build pre-release), so both
+      # build and smoke-test them the same way. Writes a .sha256 beside each.
+      - name: Build and smoke-test the app bundles
         run: |
           VERSION="${{ needs.validate.outputs.version }}"
-          npm run build --workspace=packages/desktop-extension -- \
-            --content "$GITHUB_WORKSPACE/release/feimacode-open-design-agent-kit-content-${VERSION}.tgz" \
-            --out "$GITHUB_WORKSPACE/release/open-design-${VERSION}.mcpb"
+          scripts/build-app-bundles.sh "$VERSION" release "release/feimacode-open-design-agent-kit-content-${VERSION}.tgz"
 
-      - name: Inspect and smoke-test the .mcpb
-        # mcpb info prints the file, size and signature status; test-mcpb.mjs
-        # checks the manifest's name and version, the size limit, then starts the
-        # unzipped bundle outside the checkout and completes an MCP handshake.
-        run: |
-          VERSION="${{ needs.validate.outputs.version }}"
-          node_modules/.bin/mcpb info "release/open-design-${VERSION}.mcpb"
-          node scripts/test-mcpb.mjs "release/open-design-${VERSION}.mcpb" --version "$VERSION"
-
-      # --- ChatGPT desktop plugin (openspec add-chatgpt-desktop-plugin) ---
-      # Same bundled server and content as the .mcpb, plus .agents/skills/.
-
-      - name: Build ChatGPT desktop plugin (.zip)
-        run: |
-          VERSION="${{ needs.validate.outputs.version }}"
-          npm run build --workspace=packages/chatgpt-plugin -- \
-            --content "$GITHUB_WORKSPACE/release/feimacode-open-design-agent-kit-content-${VERSION}.tgz" \
-            --out "$GITHUB_WORKSPACE/release/open-design-chatgpt-plugin-${VERSION}.zip"
-
-      - name: Smoke-test the ChatGPT desktop plugin
-        # Unzips outside the checkout, checks plugin.json and skills/, starts the
-        # server the way mcp.json says and completes an MCP handshake.
-        run: |
-          VERSION="${{ needs.validate.outputs.version }}"
-          node scripts/test-chatgpt-plugin.mjs "release/open-design-chatgpt-plugin-${VERSION}.zip" --version "$VERSION"
-
-      - name: Generate SHA-256 checksums for npm packages, the .mcpb and the ChatGPT plugin
+      - name: Generate SHA-256 checksums for the npm packages
         working-directory: release
         run: |
-          for f in *.tgz *.mcpb *.zip; do
+          for f in *.tgz; do
             sha256sum "$f" > "${f}.sha256"
           done
-
-      - name: Package VSIX
-        working-directory: packages/vscode
-        run: |
-          VERSION="${{ needs.validate.outputs.version }}"
-          mkdir -p ../../release
-          # vsce runs this package's own "vscode:prepublish" script first
-          # (the esbuild production bundle), then zips packages/vscode per
-          # .vscodeignore.
-          #
-          # --no-dependencies is required here, not optional: packages/vscode
-          # has no node_modules of its own (npm workspaces hoists everything
-          # to the repo root), so without this flag vsce's production-
-          # dependency walk resolves @feimacode/open-design-agent-kit-core up
-          # through the root node_modules/@feimacode/ symlink directory and
-          # sweeps in every OTHER sibling workspace package it finds sitting
-          # there too (packages/core, content, cli, codex, mcp-server,
-          # claude-plugin) — confirmed by an actual `vsce package` dry run,
-          # which produced a 16MB+ VSIX full of unrelated monorepo content.
-          # Safe to skip entirely because esbuild already bundles every
-          # runtime dependency (gray-matter, the core package) straight into
-          # dist/extension.js with only `vscode` left external — nothing this
-          # extension needs at runtime lives in node_modules.
-          npx --yes @vscode/vsce package --no-dependencies --out "../../release/${EXTENSION_NAME}-${VERSION}.vsix"
-
-      - name: Generate SHA-256 checksum
-        working-directory: release
-        run: |
-          VERSION="${{ needs.validate.outputs.version }}"
-          VSIX="${EXTENSION_NAME}-${VERSION}.vsix"
-          sha256sum "$VSIX" > "${VSIX}.sha256"
-          echo "Checksum: $(cat "${VSIX}.sha256")"
-
-      - name: Validate VSIX structure
-        working-directory: release
-        run: |
-          VERSION="${{ needs.validate.outputs.version }}"
-          VSIX="${EXTENSION_NAME}-${VERSION}.vsix"
-          unzip -l "$VSIX" | grep -E "extension.vsixmanifest|extension/package.json" || {
-            echo "❌ VSIX is missing required files"
-            exit 1
-          }
-          echo "✅ VSIX structure validated"
-          ls -lh "$VSIX"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
