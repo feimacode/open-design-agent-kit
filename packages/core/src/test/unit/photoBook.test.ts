@@ -101,6 +101,32 @@ describe('photo book layout (add-photo-book-layout)', () => {
       const r = validateAlbumPlan(plan, fakeSet(10));
       assert.ok(r.ok, r.ok ? '' : r.errors.join('\n'));
     });
+    it('keeps the three strip photos on one page clear of the binding gutter', () => {
+      const layout = LAYOUTS.find((l) => l.id === 'strip-3')!;
+      const photos = layout.slots.filter((s) => s.type === 'photo');
+      assert.strictEqual(photos.length, 3);
+      for (const f of BOOK_FORMATS) {
+        const rects = photos.map((s) => visibleRect(f, layout, s));
+        const widths = new Set(rects.map((r) => Math.round(r.w * 1000)));
+        const heights = new Set(rects.map((r) => Math.round(r.h * 1000)));
+        assert.strictEqual(widths.size, 1, `strip-3 photo widths differ on ${f.id}`);
+        assert.strictEqual(heights.size, 1, `strip-3 photo heights differ on ${f.id}`);
+        const sides = new Set(rects.map((r) => (r.x + r.w <= f.width ? 'left' : r.x >= f.width ? 'right' : 'crossing')));
+        assert.strictEqual(sides.size, 1, `strip-3 photos are not together on one page on ${f.id}`);
+        const side = [...sides][0];
+        assert.notStrictEqual(side, 'crossing', `strip-3 crosses the fold on ${f.id}`);
+        for (const r of rects) {
+          const clear = side === 'left' ? r.x + r.w <= f.width - f.book!.gutter + 0.01 : r.x >= f.width + f.book!.gutter - 0.01;
+          assert.ok(clear, `strip-3 photo enters the ${f.book!.gutter} mm binding gutter on ${f.id}`);
+        }
+        const facingText = layout.slots.some((s) => {
+          if (s.type !== 'text') return false;
+          const r = visibleRect(f, layout, s);
+          return side === 'left' ? r.x >= f.width : r.x + r.w <= f.width;
+        });
+        assert.ok(facingText, `strip-3 leaves no text slot on the facing page on ${f.id}`);
+      }
+    });
     it('names unknown photos, layouts, slots and long text by place', () => {
       const plan = samplePlan(2);
       const spreads = (plan.chapters as Array<{ spreads: Array<{ layout: string; slots: Record<string, unknown> }> }>)[0].spreads;
