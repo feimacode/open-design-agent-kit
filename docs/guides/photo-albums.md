@@ -49,7 +49,7 @@ Lulu has two profiles, from Lulu's own book creation guide: `lulu-hardcover` (fr
 
 ## How the book is built
 
-The book is a plan the agent writes (`album.json`, saved beside the book): an opening page, chapters of facing pages (spreads), and a closing page, each using one of 26 layouts: title and closing pages, chapter openers, full-bleed heroes, framed singles, pairs, three-photo strips, grids of 4, 6 and 8, a panorama band, quotes and date pages. A slot holds a photo number, optionally with the point to keep in view when it's cropped, or a few words. Pages = 2 × spreads + 2: page 1 is a right-hand page, as in a printed book.
+The book is a plan the agent writes (`album.json`, saved beside the book): an opening page, chapters of facing pages (spreads), and a closing page, each using one of 26 layouts: title and closing pages, chapter openers, full-bleed heroes, framed singles, pairs, three-photo strips with room for text, grids of 4, 6 and 8, a panorama band, quotes and date pages. A slot holds a photo number, optionally with the point to keep in view when it's cropped, or a few words. Pages = 2 × spreads + 2: page 1 is a right-hand page, as in a printed book.
 
 The kit places every photo to fill its slot around that point, runs edge-to-edge photos into the print edge, keeps text inside the safe margin and away from the fold, and shows the book as facing pages with the fold shaded. A photo across the fold continues onto the next page, as it will in print. The book uses your style's colours and fonts when you have one.
 
