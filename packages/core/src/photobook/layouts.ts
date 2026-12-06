@@ -129,6 +129,13 @@ export const LAYOUTS: readonly LayoutDef[] = [
   { id: 'two-plus-hero', label: 'Two photos left, hero right', kind: 'spread', use: 'photos', slots: [...grid('left', 1, 2, 'p'), photo('hero', FULL_RIGHT, true)] },
   { id: 'hero-plus-four', label: 'Hero left, four photos right', kind: 'spread', use: 'photos', slots: [photo('hero', FULL_LEFT, true), ...grid('right', 2, 2, 'p')] },
   { id: 'three-side-by-side', label: 'Hero left, two side by side right', kind: 'spread', use: 'photos', slots: [photo('hero', inPage('left', 0, 0, 1, 1), true), ...grid('right', 2, 1, 'p')] },
+  {
+    id: 'strip-3',
+    label: 'Three photos in a row',
+    kind: 'spread',
+    use: 'photos',
+    slots: grid('left', 3, 1, 'p', 1, { x: OX, y: CONTENT_Y.y, w: 1 - 2 * OX, h: CONTENT_Y.h }).map((s) => (s.id === 'p2' ? { ...s, hero: true } : s)),
+  },
   { id: 'grid-4', label: 'Four photos, two per page', kind: 'spread', use: 'photos', slots: [...grid('left', 1, 2, 'p', 1), ...grid('right', 1, 2, 'p', 3)] },
   {
     id: 'grid-6',

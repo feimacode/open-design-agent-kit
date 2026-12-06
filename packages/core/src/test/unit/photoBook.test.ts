@@ -93,6 +93,14 @@ describe('photo book layout (add-photo-book-layout)', () => {
       assert.strictEqual(r.plan.units[1].firstPage, 2);
       assert.strictEqual(r.plan.units[r.plan.units.length - 1].firstPage, 20);
     });
+    it('accepts a three-photo strip spread plan', () => {
+      const plan = samplePlan(1, 'photobook-square-20', ['caption-pair']);
+      const spread = (plan.chapters as Array<{ spreads: Array<{ layout: string; slots: Record<string, unknown> }> }>)[0].spreads[0];
+      spread.layout = 'strip-3';
+      spread.slots = { p1: { photo: 1 }, p2: { photo: 2 }, p3: { photo: 3 } };
+      const r = validateAlbumPlan(plan, fakeSet(10));
+      assert.ok(r.ok, r.ok ? '' : r.errors.join('\n'));
+    });
     it('names unknown photos, layouts, slots and long text by place', () => {
       const plan = samplePlan(2);
       const spreads = (plan.chapters as Array<{ spreads: Array<{ layout: string; slots: Record<string, unknown> }> }>)[0].spreads;
