@@ -39,6 +39,7 @@ A page you made in a Claude chat (a landing page, a dashboard, a React prototype
 In Claude Code and Claude Desktop the agent reads the artifact with its Artifact tool and saves it in your folder. In any other host (ChatGPT, Copilot, Codex, VS Code), use Claude Design's **Export → HTML** ZIP: attach it or put it in your folder. The agent then calls [`import_feima_design_claude_artifact`](../reference/tools.md#import_feima_design_claude_artifact) and goes on with what you asked.
 
 - An HTML page stays as it is; images embedded in it become files.
+- An export with several pages (say a desktop and a phone version) is looked through first: the agent tells you what it found, and every page comes in as its own design, kept together in one collection.
 - A React component is wrapped so it runs as a page (React, Babel and Tailwind load from CDNs when it renders). shadcn/ui components aren't on a CDN: they show as plain boxes and the agent replaces them with plain elements in your design system's style.
 - Ask for a "flat" version for print or email: the page is rendered once and saved without scripts.
 - Features that only work inside Claude (asking Claude for text, files uploaded to the chat, artifact storage) are named in the reply.

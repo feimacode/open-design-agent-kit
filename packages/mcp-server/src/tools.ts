@@ -66,6 +66,8 @@ import {
   importClaudeDesignCanvas,
   importClaudeArtifact,
   formatClaudeArtifactImportResult,
+  inspectClaudeExport,
+  formatExportInspection,
   formatCanvasImportResult,
   formatAuditSiteResult,
   formatExtractSiteResult,
@@ -1358,9 +1360,13 @@ export async function importCanvas(ctx: ToolContext, input: { folder?: string; u
 }
 
 /** import_feima_design_claude_artifact: a Claude artifact, a Claude Design export ZIP or an HTML file from Claude, as one kit design (openspec add-claude-artifact-import). */
-export async function importClaudeArtifactTool(ctx: ToolContext, input: { kind?: string; path?: string; url?: string; name?: string; flatten?: boolean }): Promise<string> {
+export async function importClaudeArtifactTool(ctx: ToolContext, input: { kind?: string; path?: string; url?: string; name?: string; flatten?: boolean; inspect?: boolean; main?: string }): Promise<string> {
   if (input.kind !== 'artifact' && input.kind !== 'export-zip' && input.kind !== 'html') return 'Pass kind: "artifact" (a claude.ai artifact you read with your Artifact tool and saved, with its url), "export-zip" (a Claude Design export ZIP in the workspace) or "html" (an HTML file from Claude with no link).';
   if (typeof input.path !== 'string' || !input.path.trim()) return 'Pass path: the workspace path of the saved artifact file, the ZIP or the HTML file.';
+  if (input.inspect === true) {
+    if (input.kind !== 'export-zip') return 'inspect is for an export ZIP (kind "export-zip"); a single page or component is one design.';
+    return formatExportInspection(await inspectClaudeExport({ workspaceRoot: ctx.workspaceRoot, path: input.path.trim(), main: typeof input.main === 'string' ? input.main : undefined }));
+  }
   const result = await importClaudeArtifact({
     workspaceRoot: ctx.workspaceRoot,
     outputDir: ctx.outputDir,
@@ -1369,6 +1375,7 @@ export async function importClaudeArtifactTool(ctx: ToolContext, input: { kind?:
     url: typeof input.url === 'string' ? input.url : undefined,
     name: typeof input.name === 'string' ? input.name : undefined,
     flatten: input.flatten === true,
+    main: typeof input.main === 'string' ? input.main : undefined,
   });
   const active = await ctx.store.get().catch(() => undefined);
   return formatClaudeArtifactImportResult(result, { activeDesignSystem: Boolean(active) });
