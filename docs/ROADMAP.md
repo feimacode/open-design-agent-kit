@@ -192,7 +192,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Later
 
 - "What changed since you last looked", a decisions log, and review requests in Slack (team collaboration research, items 5 to 7).
-- Direction voting, and a client picking between redesign concepts (team collaboration research item 9; web agency research item 3).
+- Direction voting, and a client picking between redesign concepts (team collaboration research item 9; web agency research item 3). Board votes in [add-board-recipes](../openspec/changes/add-board-recipes/) cover voting on directions once boards ship.
 - A "replaced by" state, so an old concept points to the design that superseded it.
 - Accounts on the hosted gateway, so projects outlive the 7-day anonymous window ([add-gateway-sign-in](../openspec/changes/add-gateway-sign-in/)). The identity provider side is a draft.
 
@@ -264,7 +264,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- Nothing queued; new items come from Later or a new study.
+- **Boards (a whiteboard in every host):** a kit board that people and their agent build together, with the same kind of experience as Claude Whiteboards in ChatGPT, Codex, Copilot, VS Code and Claude, and that turns into real designs. Proposed as five changes, in order: the board format, ops and layout help ([add-board-format](../openspec/changes/add-board-format/)); an editable canvas in the browser preview, MCP App view and VS Code ([add-board-canvas](../openspec/changes/add-board-canvas/)); the board skill, recipes, board to design and design to board ([add-board-recipes](../openspec/changes/add-board-recipes/)); live board rooms on the gateway for teams ([add-board-sharing](../openspec/changes/add-board-sharing/), area 4); and Excalidraw, tldraw, Miro, Claude Whiteboards and FigJam in and out ([add-board-bridge](../openspec/changes/add-board-bridge/), area 3). Whiteboard assessment, 5 to 7 December 2026.
 
 ### Later
 
