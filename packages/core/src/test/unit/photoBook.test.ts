@@ -101,8 +101,10 @@ describe('photo book layout (add-photo-book-layout)', () => {
       const r = validateAlbumPlan(plan, fakeSet(10));
       assert.ok(r.ok, r.ok ? '' : r.errors.join('\n'));
     });
-    it('keeps the three strip photos on one page clear of the binding gutter', () => {
+    it('keeps the three strip photos on one page clear of the binding gutter', async () => {
       const layout = LAYOUTS.find((l) => l.id === 'strip-3')!;
+      const { printHouses } = await loadPrintHouses(path.resolve(__dirname, '../../../../content/local'));
+      const printerGutter = Math.max(0, ...printHouses.map((p) => p.book?.gutterMm ?? 0));
       const photos = layout.slots.filter((s) => s.type === 'photo');
       assert.strictEqual(photos.length, 3);
       for (const f of BOOK_FORMATS) {
@@ -115,9 +117,10 @@ describe('photo book layout (add-photo-book-layout)', () => {
         assert.strictEqual(sides.size, 1, `strip-3 photos are not together on one page on ${f.id}`);
         const side = [...sides][0];
         assert.notStrictEqual(side, 'crossing', `strip-3 crosses the fold on ${f.id}`);
+        const gutter = Math.max(f.book!.gutter, printerGutter);
         for (const r of rects) {
-          const clear = side === 'left' ? r.x + r.w <= f.width - f.book!.gutter + 0.01 : r.x >= f.width + f.book!.gutter - 0.01;
-          assert.ok(clear, `strip-3 photo enters the ${f.book!.gutter} mm binding gutter on ${f.id}`);
+          const clear = side === 'left' ? r.x + r.w <= f.width - gutter + 0.01 : r.x >= f.width + gutter - 0.01;
+          assert.ok(clear, `strip-3 photo enters the ${gutter} mm binding gutter on ${f.id}`);
         }
         const facingText = layout.slots.some((s) => {
           if (s.type !== 'text') return false;
