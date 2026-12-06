@@ -907,4 +907,20 @@ describe('own brand design systems (connect-brand-design-systems)', () => {
     const md = await fs.readFile(path.join(ctx.workspaceRoot, entryPath, 'exports', 'board.md'), 'utf8');
     assert.match(md, /- Free trial, 14 days/);
   });
+  it('a design made from a board records it and says when the board changed since', async () => {
+    const ctx = await makeContext();
+    const created = await tools.createBoardTool(ctx, { title: 'Flow', ops: [{ op: 'add', element: { type: 'sketch', title: 'Home', html: '<h1>Home</h1>' } }] });
+    const id = /Added: (e\d+) r1/.exec(created)![1];
+    await fs.mkdir(path.join(ctx.workspaceRoot, '.open-design/home'), { recursive: true });
+    await fs.writeFile(path.join(ctx.workspaceRoot, '.open-design/home/index.html'), '<!doctype html><title>Home</title><h1>Home</h1>');
+    const board = { entryPath: '.open-design/boards/flow', elementIds: [id] };
+    assert.match(await tools.registerArtifact(ctx, { entryPath: '.open-design/home/index.html', kind: 'html', title: 'Home', board }), /"board": \{/);
+    const fresh = JSON.parse((await tools.getArtifact(ctx, { entryPath: '.open-design/home/index.html' })).text);
+    assert.strictEqual(fresh.boardSource.changed, false);
+    await tools.updateBoardTool(ctx, { entryPath: board.entryPath, ops: [{ op: 'update', id, rev: 1, set: { title: 'Home v2' } }] });
+    const later = JSON.parse((await tools.getArtifact(ctx, { entryPath: '.open-design/home/index.html' })).text);
+    assert.strictEqual(later.boardSource.changed, true);
+    assert.match(later.boardSource.note, /Source changed on the board/);
+    assert.match(await tools.registerArtifact(ctx, { entryPath: '.open-design/home/index.html', kind: 'html', title: 'Home', board: { entryPath: board.entryPath, elementIds: ['e99'] } }), /no element e99/);
+  });
 });

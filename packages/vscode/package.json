@@ -3884,6 +3884,9 @@
         "path": "./prompts/feima-design-custom-design-system.prompt.md"
       },
       {
+        "path": "./prompts/local/feima-design-board.prompt.md"
+      },
+      {
         "path": "./prompts/local/feima-design-campaign.prompt.md"
       },
       {

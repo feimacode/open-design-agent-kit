@@ -9,3 +9,4 @@ export * from './checks';
 export * from './outline';
 export * from './store';
 export * from './exports';
+export * from './designLink';

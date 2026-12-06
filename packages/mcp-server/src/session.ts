@@ -513,6 +513,12 @@ const TOOL_DEFS: ToolDef[] = [
           screenIndex: { type: 'number', description: '0-based position of this screen within its collection (0 for the first screen, 1 for the second, ...).' },
           screenRole: { type: 'string', description: 'The same screenRole passed to prepare_feima_design_brief, if this screen is part of a design collection.' },
           flow: { ...FLOW_INPUT_SCHEMA, description: "The same flow plan passed to prepare_feima_design_brief, for a screen of a planned flow. Stored as the manifest's metadata.flow with this screen's id (its screenRole)." },
+          board: {
+            type: 'object',
+            description: "For a design made from a board (create_feima_design_board): { entryPath: the board, elementIds: the elements it came from }. Stored as metadata.board with the board's version, so reading the design later says when the board changed. Add a link card to the board beside those elements too.",
+            properties: { entryPath: { type: 'string' }, elementIds: { type: 'array', items: { type: 'string' } } },
+            required: ['entryPath'],
+          },
           explorationId: { type: 'string', description: 'The explorationId from prepare_feima_design_exploration, if this artifact belongs to a design exploration. Updates its comparison page.' },
           directionId: {
             type: 'string',
@@ -585,6 +591,7 @@ const TOOL_DEFS: ToolDef[] = [
           portfolio?: unknown;
           moments?: unknown;
           product?: unknown;
+          board?: unknown;
         },
       ),
   },

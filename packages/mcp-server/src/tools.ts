@@ -75,6 +75,8 @@ import {
   formatBoardExport,
   checkBoardText,
   handleBoardRequest,
+  boardSourceRecord,
+  boardSourceStatus,
   inspectClaudeExport,
   formatExportInspection,
   formatCanvasImportResult,
@@ -583,6 +585,7 @@ export async function registerArtifact(
     portfolio?: unknown;
     moments?: unknown;
     product?: unknown;
+    board?: unknown;
   },
 ): Promise<string> {
   if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the portfolio folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
@@ -599,6 +602,8 @@ export async function registerArtifact(
   if (portfolioRecord && !portfolioRecord.ok) return `Failed to register artifact: ${portfolioRecord.error}`;
   const productRecord = input.product === undefined ? undefined : validateProductInput(input.product);
   if (productRecord && !productRecord.ok) return `Failed to register artifact: ${productRecord.error}`;
+  const boardRecord = input.board === undefined ? undefined : await boardSourceRecord(ctx.workspaceRoot, input.board);
+  if (boardRecord && !boardRecord.ok) return `Failed to register artifact: ${boardRecord.error}`;
   const renderer = KIND_TO_RENDERER[input.kind];
   const exportsList = exportsForKind(input.kind);
   if (!renderer || !exportsList) {
@@ -654,7 +659,7 @@ export async function registerArtifact(
         explorationId: input.explorationId,
         directionId: input.directionId,
         sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-        metadata: critique?.ok ? withCritique(metadata, critique.record) : metadata,
+        metadata: withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined),
       },
     });
     await recordDesignHistory(ctx.workspaceRoot, {
@@ -693,6 +698,12 @@ export async function registerArtifact(
     const message = err instanceof Error ? err.message : String(err);
     return `Failed to register artifact: ${message}`;
   }
+}
+
+/** metadata.board on a design made from a board (openspec add-board-recipes). */
+function withBoardSource<T>(metadata: T, board: { entryPath: string; elementIds: string[]; version: number } | undefined): T {
+  if (!board) return metadata;
+  return { ...((metadata ?? {}) as object), board } as T;
 }
 
 /**
@@ -742,6 +753,7 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
     staleSources: recorded.length > 0 ? await findStaleSources(ctx.workspaceRoot, ctx.outputDir, recorded) : undefined,
     previewUrl: latestShareFor(readShareRecords(result.manifest), CLAUDE_ARTIFACT_PROVIDER)?.url,
     library: await statusForReply(ctx),
+    boardSource: await boardSourceStatus(ctx.workspaceRoot, result.manifest?.metadata),
   };
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
