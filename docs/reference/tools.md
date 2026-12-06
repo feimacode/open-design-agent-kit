@@ -368,8 +368,9 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `trading-card` | print | 2.5×3.5 in, corners cut round (0.125 in) | 0.125 in | 0.125 in | 6 pt | |
 | `tarot-card` | print | 2.75×4.75 in, corners cut round (0.125 in) | 0.125 in | 0.125 in | 6 pt | |
 | `mini-card` | print | 1.75×2.5 in, corners cut round (0.125 in) | 0.125 in | 0.125 in | 5 pt | |
+| `photobook-landscape-a4` | print | 297×210 mm | 8 mm | 3 mm | 8 pt | |
 
-Headers, banners, the email header, the display ads, shop images, business cards and game cards are left out of a shape sheet that names no `presets`, since they need a design's own banner layout. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
+Headers, banners, the email header, the display ads, shop images, business cards, game cards and photo books are left out of a shape sheet that names no `presets`, since they need layouts shaped for their own use. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
 
 ### register_feima_design_artifact
 
@@ -1166,7 +1167,7 @@ Lays out a photo book from an **album plan** and registers it. The agent chooses
 
 The plan: `{ format, photoSet, title, designSystem?, printHouse?, paper?, spineMm?, opening, chapters, closing, cover? }`.
 
-- `format`: a photo book format: `photobook-square-20`, `photobook-square-30`, `photobook-square-8in`, `photobook-square-8.5in`, `photobook-square-12in`, `photobook-landscape-11x8.5`, `photobook-portrait-a4`, `photobook-portrait-8.5x11`.
+- `format`: a photo book format: `photobook-square-20`, `photobook-square-30`, `photobook-square-8in`, `photobook-square-8.5in`, `photobook-square-12in`, `photobook-landscape-11x8.5`, `photobook-landscape-a4`, `photobook-portrait-a4`, `photobook-portrait-8.5x11`.
 - `opening` and `closing`: single pages, `{ layout, slots }`. Page 1 is a right-hand page and the last page a left-hand one.
 - `chapters`: `[{ title?, spreads: [{ layout, slots }] }]`. Pages = 2 × spreads + 2.
 - A slot takes a photo number (`12`), `{ photo: 12, focus: [x, y] }` (the point to keep in view, as fractions of the photo's width and height), or `{ text }`.
