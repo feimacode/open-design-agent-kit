@@ -20,6 +20,7 @@
 // Anthropic and can change: what can't be converted is reported, not guessed.
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
+import * as os from 'node:os';
 import * as path from 'node:path';
 import { parse as babelParse } from '@babel/parser';
 import * as cheerio from 'cheerio';
@@ -95,6 +96,8 @@ export interface ClaudeArtifactImportInput {
   name?: string;
   /** Render once and keep the DOM without scripts. */
   flatten?: boolean;
+  /** Export ZIP: the page to make the main design (as inspectClaudeExport lists it). Default: picked by name and size. */
+  main?: string;
   browserPath?: string;
   now?: Date;
 }
@@ -113,6 +116,9 @@ export type ClaudeArtifactImportResult =
       originalFile?: string;
       /** The print version of an export ZIP, kept as a supporting file. */
       printPage?: string;
+      /** An export ZIP's other pages (a phone version, more screens), each imported as its own design in one collection with the main page. */
+      otherDesigns?: Array<{ entryPath: string; title: string; phone: boolean; status: 'new' | 'changed' | 'unchanged' }>;
+      collectionId?: string;
       assets: string[];
       findings: Finding[];
     }
@@ -531,17 +537,86 @@ export async function unpackZip(data: Buffer, targetAbs: string, limits: { maxBy
 }
 
 /** The standalone page and the print page of an unpacked export. */
-export async function chooseExportPages(dirAbs: string, files: string[]): Promise<{ standalone?: string; print?: string; guessed: boolean }> {
+export async function chooseExportPages(dirAbs: string, files: string[], preferred?: string): Promise<{ standalone?: string; print?: string; others: string[]; guessed: boolean }> {
   const pages = files.filter((f) => /\.html?$/i.test(f));
   const top = pages.filter((f) => !f.includes('/'));
   const print = top.find((f) => PRINT_PAGE.test(f)) ?? pages.find((f) => PRINT_PAGE.test(path.posix.basename(f)));
-  const known = KNOWN_STANDALONE_PAGES.map((n) => top.find((f) => f.toLowerCase() === n)).find(Boolean);
-  if (known) return { standalone: known, print, guessed: false };
   const candidates = (top.length ? top : pages).filter((f) => f !== print);
-  if (!candidates.length) return { standalone: print, print: undefined, guessed: true };
+  if (!candidates.length) return { standalone: print, print: undefined, others: [], guessed: true };
+  const chosen = preferred ? candidates.find((f) => f === preferred || f.toLowerCase() === preferred.toLowerCase()) : undefined;
+  const known = chosen ?? KNOWN_STANDALONE_PAGES.map((n) => candidates.find((f) => f.toLowerCase() === n)).find(Boolean);
+  // The main page: a known name, else a page named for desktop, else the largest page that isn't named for a phone.
   const sized = await Promise.all(candidates.map(async (f) => ({ f, size: (await fs.stat(path.join(dirAbs, f)).catch(() => ({ size: 0 }))).size })));
   sized.sort((a, b) => b.size - a.size);
-  return { standalone: sized[0].f, print, guessed: true };
+  const standalone = known ?? candidates.find((f) => DESKTOP_PAGE.test(f)) ?? sized.find((x) => !PHONE_PAGE.test(x.f))?.f ?? sized[0].f;
+  // Every other top-level page (a phone version, more screens) is a design too.
+  const others = sized.map((x) => x.f).filter((f) => f !== standalone && !f.includes('/')).sort((a, b) => a.localeCompare(b));
+  return { standalone, print, others, guessed: !known };
+}
+
+const PHONE_PAGE = /mobile|phone|iphone|android|\bapp\b/i;
+const DESKTOP_PAGE = /desktop|web\b/i;
+
+/** Whether a page is laid out for a phone: named for one, or its body or main wrapper fixed at a phone width. */
+export function isPhonePage(fileName: string, html: string): boolean {
+  if (PHONE_PAGE.test(fileName)) return true;
+  const css = html.match(/<style[^>]*>[\s\S]*?<\/style>/gi)?.join('\n') ?? '';
+  return /(?:^|[}\s,])(?:body|html|\.(?:phone|mobile|device|screen|frame)[\w-]*|#app|#root)\s*\{[^}]*?(?:max-)?width\s*:\s*(3[2-9]\d|4[0-3]\d)px/i.test(css);
+}
+
+/** Whether a page has any responsive CSS (a media or container query). */
+export function hasResponsiveCss(html: string): boolean {
+  return /@media[^{]*(?:width|orientation)|@container/i.test(html);
+}
+
+export interface ExportPageInfo {
+  page: string;
+  title?: string;
+  /** The design it becomes on import: the main one, another design in the same collection, or the print version kept beside the main one. */
+  role: 'main' | 'design' | 'print';
+  phone: boolean;
+  responsive: boolean;
+  bytes: number;
+}
+
+export type ExportInspection = { ok: true; zip: string; pages: ExportPageInfo[]; skipped: Finding[] } | { ok: false; error: string };
+
+/** Looks inside an export ZIP and lists its pages and what each would become, writing nothing to the workspace. */
+export async function inspectClaudeExport(input: { workspaceRoot: string; path: string; main?: string }): Promise<ExportInspection> {
+  const rootAbs = path.resolve(input.workspaceRoot);
+  const fileAbs = typeof input.path === 'string' && input.path.trim() ? insideWorkspace(rootAbs, input.path.trim()) : undefined;
+  if (!fileAbs) return { ok: false, error: 'path must be a file inside the workspace.' };
+  const data = await fs.readFile(fileAbs).catch(() => undefined);
+  if (!data) return { ok: false, error: `No ZIP at ${input.path}. Save the Claude Design export ZIP in the workspace first.` };
+  if (!(data[0] === 0x50 && data[1] === 0x4b)) return { ok: false, error: `${input.path} is not a ZIP file.` };
+  const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'od-claude-export-'));
+  try {
+    const unpacked = await unpackZip(data, tmp);
+    if (!unpacked.ok) return { ok: false, error: unpacked.error };
+    const choice = await chooseExportPages(tmp, unpacked.unpacked.files, input.main);
+    if (!choice.standalone) return { ok: false, error: 'The ZIP holds no HTML page. Export the design as HTML (a ZIP with the page in it).' };
+    const roles: Array<[string, ExportPageInfo['role']]> = [[choice.standalone, 'main'], ...choice.others.map((p): [string, ExportPageInfo['role']] => [p, 'design']), ...(choice.print ? [[choice.print, 'print'] as [string, ExportPageInfo['role']]] : [])];
+    const pages: ExportPageInfo[] = [];
+    for (const [page, role] of roles) {
+      const html = await fs.readFile(path.join(tmp, page), 'utf8').catch(() => '');
+      pages.push({ page, title: cheerio.load(html)('head title').first().text().trim() || undefined, role, phone: isPhonePage(page, html), responsive: hasResponsiveCss(html), bytes: Buffer.byteLength(html) });
+    }
+    return { ok: true, zip: path.relative(rootAbs, fileAbs).split(path.sep).join('/'), pages, skipped: unpacked.unpacked.findings };
+  } finally {
+    await fs.rm(tmp, { recursive: true, force: true });
+  }
+}
+
+export function formatExportInspection(result: ExportInspection): string {
+  if (!result.ok) return `Not inspected: ${result.error}`;
+  const lines = [`${result.zip} holds ${result.pages.length} page${result.pages.length === 1 ? '' : 's'}. Nothing was imported yet. On import:`];
+  for (const p of result.pages) {
+    const role = p.role === 'main' ? 'the main design' : p.role === 'print' ? 'kept beside the main design as its print version' : 'its own design, in the same collection';
+    lines.push(`- ${p.page}${p.title ? ` ("${p.title}")` : ''}: ${role}; ${p.phone ? 'laid out for a phone' : 'laid out for a wide screen'}${p.responsive ? ', responsive' : ', not responsive'}`);
+  }
+  for (const f of result.skipped) lines.push(`${f.severity.toUpperCase()} [${f.check}] ${f.message}`);
+  lines.push(`Tell the user in a line which pages you found and which is the main one, then import with kind "export-zip" (pass main to make another page the main design). Ask first only if what they asked for names one page and the export has several.`);
+  return lines.join('\n');
 }
 
 // ---------------------------------------------------------------- flatten
@@ -603,7 +678,8 @@ async function findPrevious(rootAbs: string, importsRel: string, match: { url?: 
       }
       const meta = isRecord(manifest) && isRecord(manifest.metadata) ? manifest.metadata : undefined;
       const src = meta && isRecord(meta.source) ? meta.source : undefined;
-      if (!src || (src.kind !== 'claude-artifact' && src.kind !== 'claude-design-export')) continue;
+      // An export's extra pages follow their main page; only the main page identifies the import.
+      if (!src || (src.kind !== 'claude-artifact' && src.kind !== 'claude-design-export') || src.part === 'page') continue;
       const found: PreviousImport = { entryPath: path.posix.join(importsRel, dir.name, f.slice(0, -'.artifact.json'.length)), sha256: typeof src.sha256 === 'string' ? src.sha256 : undefined };
       if (match.url && src.url === match.url) return found;
       if (!byHash && src.sha256 === match.sha256 && (!match.url || !src.url)) byHash = found;
@@ -687,15 +763,18 @@ export async function importClaudeArtifact(input: ClaudeArtifactImportInput): Pr
   let title: string;
   let originalFile: string | undefined;
   let printPage: string | undefined;
+  let otherPages: string[] = [];
   const assets: string[] = [];
 
   if (kind === 'export-zip') {
     const unpacked = await unpackZip(data, dirAbs);
     if (!unpacked.ok) return { ok: false, error: unpacked.error };
     findings.push(...unpacked.unpacked.findings);
-    const pages = await chooseExportPages(dirAbs, unpacked.unpacked.files);
+    const pages = await chooseExportPages(dirAbs, unpacked.unpacked.files, input.main);
+    if (input.main && pages.standalone !== input.main) findings.push({ check: 'import-partial', severity: 'warning', message: `${input.main} isn't a page in the export, so ${pages.standalone} was taken as the main design.` });
     if (!pages.standalone) return { ok: false, error: 'The ZIP holds no HTML page. Export the design from Claude Design as HTML (a ZIP with the page in it).' };
-    if (pages.guessed) findings.push({ check: 'import-format-unknown', severity: 'info', message: `The export's page names aren't ones the importer has seen, so the largest page (${pages.standalone}) was used as the design${pages.print ? ` and ${pages.print} kept as the print version` : ''}. Say if another page is the one to use.` });
+    if (pages.guessed) findings.push({ check: 'import-format-unknown', severity: 'info', message: `The export's page names aren't ones the importer has seen, so ${pages.standalone} was taken as the main design${pages.others.length ? ` and ${pages.others.join(', ')} imported beside it` : ''}${pages.print ? `, with ${pages.print} kept as the print version` : ''}. Say if another page is the main one.` });
+    otherPages = pages.others;
     printPage = pages.print ? path.posix.join(dirRel, pages.print) : undefined;
     entryPath = path.posix.join(dirRel, pages.standalone);
     const entryAbs = path.join(rootAbs, entryPath);
@@ -765,7 +844,63 @@ export async function importClaudeArtifact(input: ClaudeArtifactImportInput): Pr
     },
   });
 
-  return { ok: true, entryPath, dir: dirRel, title, sourceKind, status, react, flattened, ...(originalFile ? { originalFile } : {}), ...(printPage ? { printPage } : {}), assets, findings };
+  // An export with several pages (a desktop and a phone version, or more screens): each page is its own design, in one collection.
+  const otherDesigns: Array<{ entryPath: string; title: string; phone: boolean; status: 'new' | 'changed' | 'unchanged' }> = [];
+  let collectionId: string | undefined;
+  if (otherPages.length) {
+    collectionId = `claude-export-${dirName}`.slice(0, 64);
+    const mainHtml = await fs.readFile(path.join(rootAbs, entryPath), 'utf8');
+    const all = [{ rel: path.posix.basename(entryPath), main: true }, ...otherPages.map((rel) => ({ rel, main: false }))];
+    for (const [index, page] of all.entries()) {
+      const pageEntry = path.posix.join(dirRel, page.rel);
+      const pageAbs = path.join(rootAbs, pageEntry);
+      let html: string;
+      let pageTitle = title;
+      if (page.main) html = mainHtml;
+      else {
+        const raw = await fs.readFile(pageAbs, 'utf8');
+        const intake = await intakeHtml(raw, path.dirname(pageAbs));
+        html = intake.html;
+        await fs.writeFile(pageAbs, html);
+        findings.push(...intake.findings.filter((f) => !findings.some((g) => g.check === f.check && g.message === f.message)));
+        assets.push(...intake.assets.filter((a) => !assets.includes(a)));
+        pageTitle = intake.title && intake.title !== title ? intake.title : `${title} (${humanize(page.rel.replace(/\.html?$/i, ''))})`;
+      }
+      const phone = isPhonePage(page.rel, html);
+      const pageHash = sha256(html);
+      const prev = await readArtifact({ workspaceRoot: rootAbs, entryPath: pageEntry }).catch(() => null);
+      const prevPageMeta = isRecord(prev?.manifest?.metadata) ? (prev!.manifest!.metadata as JsonRecord) : {};
+      const prevSource = isRecord(prevPageMeta.source) ? prevPageMeta.source : undefined;
+      // The main page's manifest was just written above; keep its fields.
+      const base = page.main && isRecord(prev?.manifest) ? (prev!.manifest as JsonRecord) : undefined;
+      const baseSource = prevSource ?? {};
+      await writeArtifactManifest({
+        workspaceRoot: rootAbs,
+        entryPath: pageEntry,
+        artifactManifest: {
+          kind: 'html',
+          renderer: 'html',
+          exports: ['png', 'pdf', 'html'],
+          title: pageTitle,
+          supportingFiles: page.main ? (base?.supportingFiles as string[] | undefined) ?? [] : supporting.filter((f) => f !== page.rel && !f.startsWith(`${page.rel}.`)),
+          collectionId,
+          collectionName: title,
+          screenIndex: index,
+          metadata: {
+            ...prevPageMeta,
+            source: { ...baseSource, kind: sourceKind, ...(page.main ? {} : { part: 'page' }), ...(url ? { url } : {}), importedAt: (input.now ?? new Date()).toISOString(), sha256: page.main ? hash : pageHash, file: fileName, page: page.rel, ...(phone ? { viewport: 'phone' } : {}) },
+          },
+        },
+      });
+      if (!page.main) otherDesigns.push({ entryPath: pageEntry, title: pageTitle, phone, status: !prevSource ? 'new' : prevSource.sha256 === pageHash ? 'unchanged' : 'changed' });
+    }
+    const hasPhone = otherDesigns.some((d) => d.phone);
+    if (hasPhone && !isPhonePage(path.posix.basename(entryPath), mainHtml) && !hasResponsiveCss(mainHtml)) {
+      findings.push({ check: 'import-not-responsive', severity: 'info', message: `The export has a separate phone version, and ${path.posix.basename(entryPath)} has no responsive CSS, so it won't reflow on a phone. Judge the desktop page at desktop size and the phone page at phone size; the phone size check of the desktop page will show it squeezed.` });
+    }
+  }
+
+  return { ok: true, entryPath, dir: dirRel, title, sourceKind, status, react, flattened, ...(originalFile ? { originalFile } : {}), ...(printPage ? { printPage } : {}), ...(otherDesigns.length ? { otherDesigns, collectionId } : {}), assets, findings };
 }
 
 export function formatClaudeArtifactImportResult(result: ClaudeArtifactImportResult, options: { activeDesignSystem?: boolean } = {}): string {
@@ -776,10 +911,15 @@ export function formatClaudeArtifactImportResult(result: ClaudeArtifactImportRes
   ];
   if (result.react) lines.push(`It runs as a page: pinned React ${REACT_RUNTIME.react}, Babel and Tailwind load from CDNs when it renders. The original component is kept at ${result.originalFile}.`);
   if (result.flattened) lines.push('Flattened: saved without scripts, so it no longer responds to clicks.');
+  if (result.otherDesigns?.length) {
+    lines.push(`The export has ${result.otherDesigns.length + 1} pages, so each is its own design, in one collection "${result.collectionId}" with the main page:`);
+    for (const d of result.otherDesigns) lines.push(`- ${d.title}: ${d.entryPath} (${d.status}${d.phone ? ', laid out for a phone' : ''})`);
+  }
   if (result.printPage) lines.push(`The export's print version is kept beside it: ${result.printPage}.`);
   if (result.assets.length) lines.push(`Moved ${result.assets.length} inline image${result.assets.length === 1 ? '' : 's'} or font${result.assets.length === 1 ? '' : 's'} into assets/.`);
   for (const f of result.findings) lines.push(`${f.severity.toUpperCase()} [${f.check}] ${f.message}`);
-  lines.push(`Next: check it (check_feima_design_artifact with entryPath "${result.entryPath}"), then carry on with what the user asked (resize, restyle, export).`);
+  if (result.otherDesigns?.length) lines.push(`Next: check each design (check_feima_design_artifact with each entryPath; judge a phone page at phone size), then carry on with what the user asked. To present them together, build a showcase with collectionId "${result.collectionId}".`);
+  else lines.push(`Next: check it (check_feima_design_artifact with entryPath "${result.entryPath}"), then carry on with what the user asked (resize, restyle, export).`);
   if (!options.activeDesignSystem) lines.push(`To make later designs match it, offer to take a design system from it: extract_feima_design_design_system with sources [{ kind: "html", path: "${result.entryPath}" }] (add the check's desktop screenshot as { kind: "screenshot" } for colours a stylesheet doesn't declare).`);
   return lines.join('\n');
 }

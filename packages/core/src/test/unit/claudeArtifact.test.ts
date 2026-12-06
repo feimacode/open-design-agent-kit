@@ -9,6 +9,8 @@ import {
   buildReactWrapper,
   formatClaudeArtifactImportResult,
   importClaudeArtifact,
+  inspectClaudeExport,
+  formatExportInspection,
   looksLikeReact,
   mappedUrl,
   readReactImports,
@@ -213,6 +215,43 @@ describe('Claude artifact import', () => {
       assert.ok(again.ok);
       assert.strictEqual(again.status, 'unchanged');
       assert.strictEqual(again.entryPath, result.entryPath);
+    });
+
+    it('imports a desktop and a phone page as two designs in one collection, after listing them', async () => {
+      const desktop = `<!doctype html><html><head><title>Bloom</title><style>body{margin:0}.hero{padding:80px}</style></head><body>${'<section class="hero">Desktop</section>'.repeat(20)}</body></html>`;
+      const mobile = '<!doctype html><html><head><title>Bloom mobile</title><style>body{width:390px;margin:0 auto}</style></head><body><section>Phone</section></body></html>';
+      const rel = await writeZip({ 'Bloom Desktop.html': desktop, 'Bloom Mobile.html': mobile }, 'bloom.zip');
+
+      const looked = await inspectClaudeExport({ workspaceRoot: root, path: rel });
+      assert.ok(looked.ok, !looked.ok ? looked.error : '');
+      assert.deepStrictEqual(looked.pages.map((p) => [p.page, p.role, p.phone, p.responsive]), [['Bloom Desktop.html', 'main', false, false], ['Bloom Mobile.html', 'design', true, false]]);
+      assert.match(formatExportInspection(looked), /holds 2 pages\. Nothing was imported yet/);
+      await assert.rejects(fs.access(path.join(root, '.open-design')), 'inspect writes nothing');
+
+      const result = await importClaudeArtifact({ workspaceRoot: root, kind: 'export-zip', path: rel });
+      assert.ok(result.ok, !result.ok ? result.error : '');
+      assert.strictEqual(path.posix.basename(result.entryPath), 'Bloom Desktop.html');
+      assert.strictEqual(result.collectionId, 'claude-export-bloom');
+      assert.deepStrictEqual(result.otherDesigns?.map((d) => [path.posix.basename(d.entryPath), d.phone, d.status]), [['Bloom Mobile.html', true, 'new']]);
+      assert.ok(result.findings.some((f) => f.check === 'import-not-responsive'));
+      const main = await readArtifact({ workspaceRoot: root, entryPath: result.entryPath });
+      const phone = await readArtifact({ workspaceRoot: root, entryPath: result.otherDesigns![0].entryPath });
+      assert.strictEqual(main!.manifest!.collectionId, 'claude-export-bloom');
+      assert.strictEqual(phone!.manifest!.collectionId, 'claude-export-bloom');
+      assert.deepStrictEqual([main!.manifest!.screenIndex, phone!.manifest!.screenIndex], [0, 1]);
+      const phoneSource = (phone!.manifest!.metadata as Record<string, unknown>).source as Record<string, unknown>;
+      assert.deepStrictEqual([phoneSource.viewport, phoneSource.part, phoneSource.kind], ['phone', 'page', 'claude-design-export']);
+      assert.match(formatClaudeArtifactImportResult(result), /The export has 2 pages, so each is its own design/);
+
+      const again = await importClaudeArtifact({ workspaceRoot: root, kind: 'export-zip', path: rel });
+      assert.ok(again.ok);
+      assert.strictEqual(again.status, 'unchanged');
+      assert.strictEqual(again.entryPath, result.entryPath, 'found by the main page, not the phone page');
+      assert.strictEqual(again.otherDesigns![0].status, 'unchanged');
+
+      const flipped = await importClaudeArtifact({ workspaceRoot: root, kind: 'export-zip', path: rel, main: 'Bloom Mobile.html' });
+      assert.ok(flipped.ok);
+      assert.strictEqual(path.posix.basename(flipped.entryPath), 'Bloom Mobile.html');
     });
 
     it('uses the largest top-level page when the names are unknown, and says so', async () => {

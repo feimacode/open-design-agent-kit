@@ -1822,7 +1822,7 @@
       {
         "name": "import_feima_design_claude_artifact",
         "displayName": "Import from Claude",
-        "modelDescription": "Imports a page made in Claude as one design, so check, preview, edits and exports work on it, and records where it came from (metadata.source). kind \"export-zip\": the HTML ZIP from Claude Design's Export menu, saved in the workspace; unpacked safely (no paths leaving the folder, no symlinks, at most 100 MB and 2,000 files), the standalone page becomes the design and the print version is kept beside it. kind \"html\": an HTML page or a React .jsx/.tsx component the user saved from a Claude chat (pass url when they have the claude.ai link). HTML is kept as it is, with inline data: images moved into assets/; a React component is wrapped in a runnable page (pinned React 18 and common libraries from jsDelivr, Babel standalone, the Tailwind CDN), and imports the kit can't map (shadcn's @/components/ui/*) come back as import-partial findings to replace with plain markup. flatten renders once and saves the page without scripts. Importing the same file again updates the same design and says whether it changed. Afterwards, check it and offer to take a design system from it.",
+        "modelDescription": "Imports a page made in Claude as one design, so check, preview, edits and exports work on it, and records where it came from (metadata.source). kind \"export-zip\": the HTML ZIP from Claude Design's Export menu, saved in the workspace; unpacked safely (no paths leaving the folder, no symlinks, at most 100 MB and 2,000 files), the main page becomes the design, every other page (a phone version, more screens) becomes its own design in one collection with it, and the print version is kept beside it. For a ZIP, call first with inspect: true to list its pages without importing. kind \"html\": an HTML page or a React .jsx/.tsx component the user saved from a Claude chat (pass url when they have the claude.ai link). HTML is kept as it is, with inline data: images moved into assets/; a React component is wrapped in a runnable page (pinned React 18 and common libraries from jsDelivr, Babel standalone, the Tailwind CDN), and imports the kit can't map (shadcn's @/components/ui/*) come back as import-partial findings to replace with plain markup. flatten renders once and saves the page without scripts. Importing the same file again updates the same design and says whether it changed. Afterwards, check it and offer to take a design system from it.",
         "userDescription": "Bring a Claude Design export ZIP or a page from Claude into Feima Design",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-import-claude",
@@ -1853,6 +1853,14 @@
             "flatten": {
               "type": "boolean",
               "description": "Render once and save without scripts (for print, email, offline). Default false."
+            },
+            "inspect": {
+              "type": "boolean",
+              "description": "export-zip only: list the pages in the ZIP and what each would become, importing nothing."
+            },
+            "main": {
+              "type": "string",
+              "description": "export-zip only: the page to make the main design."
             }
           },
           "required": [
