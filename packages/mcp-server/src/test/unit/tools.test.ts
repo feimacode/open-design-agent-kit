@@ -890,4 +890,21 @@ describe('own brand design systems (connect-brand-design-systems)', () => {
     await fs.access(path.join(ctx.workspaceRoot, '.open-design/imports/rosa-menu/rosa-menu.html.artifact.json'));
     assert.match(await tools.importClaudeArtifactTool(ctx, { kind: 'artifact', path: 'saved/menu.html' }), /Not imported: Pass url/);
   });
+  it('board tools create, read, update and export a board, refusing a stale revision', async () => {
+    const ctx = await makeContext();
+    assert.match(await tools.createBoardTool(ctx, {}), /Pass title/);
+    const created = await tools.createBoardTool(ctx, { title: 'Launch ideas', ops: [{ op: 'add', key: 'a', element: { type: 'note', text: 'Free trial' } }] });
+    assert.match(created, /Board created: \.open-design\/boards\/launch-ideas\/index\.html/);
+    const id = /Added: (e\d+) r1/.exec(created)?.[1];
+    assert.ok(id);
+    const entryPath = '.open-design/boards/launch-ideas';
+    assert.match(await tools.getBoardTool(ctx, { entryPath }), /Free trial/);
+    assert.match(await tools.updateBoardTool(ctx, { entryPath, ops: [{ op: 'update', id, rev: 1, set: { text: 'Free trial, 14 days' } }] }), /Changed: e\d+ r2/);
+    const stale = await tools.updateBoardTool(ctx, { entryPath, ops: [{ op: 'update', id, rev: 1, set: { text: 'Lost' } }] });
+    assert.match(stale, /Nothing was changed/);
+    assert.match(stale, /14 days/);
+    assert.match(await tools.exportArtifact(ctx, { entryPath: `${entryPath}/index.html`, format: 'markdown' as never }), /board\.md/);
+    const md = await fs.readFile(path.join(ctx.workspaceRoot, entryPath, 'exports', 'board.md'), 'utf8');
+    assert.match(md, /- Free trial, 14 days/);
+  });
 });

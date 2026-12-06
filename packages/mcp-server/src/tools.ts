@@ -66,6 +66,15 @@ import {
   importClaudeDesignCanvas,
   importClaudeArtifact,
   formatClaudeArtifactImportResult,
+  createBoard,
+  updateBoard,
+  getBoardContext,
+  formatBoardWrite,
+  isBoard,
+  exportBoard,
+  formatBoardExport,
+  checkBoardText,
+  handleBoardRequest,
   inspectClaudeExport,
   formatExportInspection,
   formatCanvasImportResult,
@@ -1035,6 +1044,14 @@ export async function saveComment(ctx: ToolContext, input: { entryPath: string; 
   return { text: `Saved. ${result.comments.length} comments on ${input.entryPath}.`, structuredContent: { comments: result.comments } };
 }
 
+/** apply_feima_design_board_edits and report_feima_design_board_view: the board canvas in the MCP App (openspec add-board-canvas). */
+export async function boardCanvasRequest(ctx: ToolContext, input: { entryPath?: string; request?: unknown; view?: unknown }): Promise<ToolOutput> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath) throw new Error('Pass entryPath.');
+  const request = input.view !== undefined ? { kind: 'view', view: input.view } : input.request;
+  const reply = await handleBoardRequest({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, request, host: 'mcp-app' });
+  return { text: reply.ok ? `Board version ${reply.version}.` : `Not applied: ${reply.errors.join(' ')}`, structuredContent: reply as unknown as Record<string, unknown> };
+}
+
 async function previewNoteAfterRegister(ctx: ToolContext, entryPath: string): Promise<string> {
   // A host that shows MCP Apps shows the design inline, with no local server (openspec inline-preview-in-place).
   if (ctx.rendersMcpApps) {
@@ -1381,6 +1398,39 @@ export async function importClaudeArtifactTool(ctx: ToolContext, input: { kind?:
   return formatClaudeArtifactImportResult(result, { activeDesignSystem: Boolean(active) });
 }
 
+/** create_feima_design_board: a new board folder with board.json and its rendered page (openspec add-board-format). */
+export async function createBoardTool(ctx: ToolContext, input: { title?: string; summary?: string; name?: string; ops?: unknown[] }): Promise<string> {
+  if (input.ops !== undefined && !Array.isArray(input.ops)) return 'ops must be an array of ops, e.g. [{ "op": "add", "element": { "type": "note", "text": "First idea" } }].';
+  const result = await createBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, title: input.title ?? '', summary: input.summary, name: input.name, ops: input.ops });
+  const text = formatBoardWrite(result, 'created');
+  if (!result.ok) return text;
+  return `${text}\nShow it with show_feima_design_artifact (or open the preview); change it with update_feima_design_board.`;
+}
+
+/** get_feima_design_board: the board as an outline (default) or full elements, with what changed since a version. */
+export async function getBoardTool(ctx: ToolContext, input: { entryPath?: string; detail?: string; ids?: string[]; sinceVersion?: number; page?: string }): Promise<string> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  return getBoardContext({
+    workspaceRoot: ctx.workspaceRoot,
+    entryPath: input.entryPath.trim(),
+    detail: input.detail === 'full' ? 'full' : 'outline',
+    ids: Array.isArray(input.ids) ? input.ids.filter((i): i is string => typeof i === 'string') : undefined,
+    sinceVersion: typeof input.sinceVersion === 'number' ? input.sinceVersion : undefined,
+    page: typeof input.page === 'string' ? input.page : undefined,
+  });
+}
+
+/** update_feima_design_board: one batch of ops, all or nothing. */
+export async function updateBoardTool(
+  ctx: ToolContext,
+  input: { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean },
+): Promise<string> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  if (!Array.isArray(input.ops)) return 'Pass ops: an array of ops (add, update, move, remove, order, group, layout, page).';
+  const result = await updateBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath.trim(), ops: input.ops, by: 'agent', claim: input.claim, release: input.release === true });
+  return formatBoardWrite(result, 'updated');
+}
+
 /** Hosts the eval runner serves fixture sites from; honoured only when OPEN_DESIGN_EVALS=1. */
 function evalAllowedHosts(): string[] | undefined {
   if (process.env.OPEN_DESIGN_EVALS !== '1') return undefined;
@@ -1529,6 +1579,10 @@ export async function exportArtifact(
     burnCaptions?: boolean;
     moment?: string;
     moments?: 'all';
+    /** Boards: a page id (svg, markdown). */
+    page?: string;
+    /** Boards: a section id (svg, markdown). */
+    section?: string;
   },
 ): Promise<string> {
   // Browser path: OPEN_DESIGN_BROWSER_PATH is read by core's discovery itself;
@@ -1538,7 +1592,14 @@ export async function exportArtifact(
   if ((input.format as string | undefined) === 'photo-order' || (await isPhotoBook(ctx.workspaceRoot, input.entryPath))) {
     return exportPhotoBookTool(ctx, { entryPath: input.entryPath, format: input.format as string | undefined, cropMarks: input.cropMarks });
   }
+  const fmt = input.format as string | undefined;
+  if (fmt === 'svg' || fmt === 'markdown') {
+    if (!(await isBoard(ctx.workspaceRoot, input.entryPath))) return `format "${fmt}" is for boards; this design exports as png, jpeg, webp, pdf, pptx or html.`;
+    return formatBoardExport(await exportBoard({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath, format: fmt, page: input.page, section: input.section }));
+  }
   const { printHouse: printHouseId, ...rest } = input;
+  delete rest.page;
+  delete rest.section;
   delete rest.collectionId;
   let printHouse: PrintHouse | undefined;
   if (printHouseId !== undefined) {
@@ -1610,6 +1671,7 @@ export async function checkArtifact(
     const book = await checkPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath, printHouse: (id) => ctx.contentIndex.getPrintHouse(id), spreads: input.slides });
     return { text: formatCheckPhotoBookResult(book, entryPath), images: book.images };
   }
+  const boardNote = (await isBoard(ctx.workspaceRoot, entryPath)) ? await checkBoardText({ workspaceRoot: ctx.workspaceRoot, entryPath }) : undefined;
   const result = await checkArtifactCore({
     ...input,
     entryPath,
@@ -1618,6 +1680,7 @@ export async function checkArtifact(
     lookupAspectHint,
     portfolioLinks: !ctx.hosted,
   });
+  if (boardNote) return { text: `${boardNote.text}\n\n${formatCheckResult(result)}`, images: result.ok ? result.images : [] };
   const versionNote = result.ok
     ? await afterStep(ctx, { entryPath, step: 'check', check: { errors: result.findings.filter((f) => f.severity === 'error').length, warnings: result.findings.filter((f) => f.severity === 'warning').length } })
     : '';

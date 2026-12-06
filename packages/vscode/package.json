@@ -1870,6 +1870,154 @@
         }
       },
       {
+        "name": "create_feima_design_board",
+        "displayName": "Start a board",
+        "modelDescription": "Starts a board: an open canvas for thinking with the user (brainstorms, affinity maps, user journeys, flows, retros, mood boards, rough screens, plans) that the user and you both edit, in any host. It lives in its own folder (boards/<name>/) as board.json, the source, with index.html rendered from it after every change, so preview, check, export, comments and the library work on it like any design. Use it when the user wants a whiteboard, a brainstorm, sticky notes, to map or sort ideas, a journey or flow, or to plan before designing; not for a finished diagram to publish (that is a design). Pass ops to fill it in the same call (see update_feima_design_board for the op and element shapes). The reply lists each new element's id and revision.",
+        "userDescription": "Start a whiteboard for brainstorming, mapping or planning with Feima Design",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-board-new",
+        "icon": "$(layout)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "title": {
+              "type": "string",
+              "description": "What the board is about, e.g. \"Onboarding ideas\"."
+            },
+            "summary": {
+              "type": "string",
+              "description": "One line on what the board is for; shown under the title."
+            },
+            "name": {
+              "type": "string",
+              "description": "Folder name under boards/. Default: from the title."
+            },
+            "ops": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "Ops to apply after creating it, as for update_feima_design_board (no rev needed for elements this call adds)."
+            }
+          },
+          "required": [
+            "title"
+          ]
+        }
+      },
+      {
+        "name": "get_feima_design_board",
+        "displayName": "Read a board",
+        "modelDescription": "Reads a board. By default an outline: each section with its elements (id, type, revision and first words), arrows as pairs, vote counts, open questions with any answers, comments, who is working where, and what the user has selected or is looking at in the preview (take \"this\" to mean the selection). Pass sinceVersion with the version you last saw to get only what changed since (by whom). Pass detail \"full\" or ids for whole elements as JSON. Read before changing a board the user may have edited: every element you change needs its current rev.",
+        "userDescription": "Read a Feima Design board as an outline",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-board",
+        "icon": "$(layout)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "The board's folder, its board.json or its index.html."
+            },
+            "detail": {
+              "type": "string",
+              "enum": [
+                "outline",
+                "full"
+              ],
+              "description": "outline (default) or full elements as JSON."
+            },
+            "ids": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Only these elements, in full."
+            },
+            "sinceVersion": {
+              "type": "integer",
+              "description": "The board version you last saw; adds the changes since."
+            },
+            "page": {
+              "type": "string",
+              "description": "Only this page."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
+        "name": "update_feima_design_board",
+        "displayName": "Change a board",
+        "modelDescription": "Changes a board. One batch of ops, applied all or nothing (nothing changes if any op fails). add: { op: \"add\", element: { type, ... }, key?, near?: { id, side: right|left|below|above }, in?: sectionId } (key names the new element so later ops in the batch can say \"$key\"). update: { op: \"update\", id, rev, set: { ... }, unset?: [...] }. move: { op: \"move\", id, rev, x?, y?, dx?, dy?, near?, page? }. remove: { op: \"remove\", id, rev, withMembers? } (arrows attached go too). order: { op: \"order\", ids, to: front|back }. group: { op: \"group\", ids, title, color?, layout? } wraps elements in a new section. layout: { op: \"layout\", id: sectionId (or ids), rev?, layout: { kind: row|column|grid|flow|tree|timeline, columns?, gap? } }. page: { op: \"page\", name, key? }. Elements: note { text, color: yellow|orange|red|pink|purple|blue|teal|green|grey|white }, shape { kind: rect|rounded|pill|ellipse|diamond|hexagon|database|document|cloud|person|parallelogram, text, color }, text { text, size: small|body|large|title|huge }, section { text (its title), color }, arrow { from, to (ids or [x,y]), label?, style?: solid|dashed, ends?: none|end|both }, table { rows: [[...]] }, image { src: a relative path in the board folder or a data:image URL, alt }, sketch { title, html: a rough screen in plain HTML, style: pen|clean }, drawing { svg }, embed { title, html } (sandboxed), link { design: a design id or entryPath, or url, title }, vote { on: id, by }. Text takes **bold**, *italic* and line breaks. Leave out x, y, w and h unless you need them: the server sizes boxes from their words and places them clear of others; use near, in and layout instead of computing coordinates. Every op on an existing element carries the rev you read; if the user changed it since, the whole batch is refused and the reply gives the element as it is now, so you can merge and send again without losing their edit. For a long job (sorting fifty notes), pass claim with the region or ids you are working on so the user sees it, and release: true with your last batch. Never edit board.json or index.html by hand.",
+        "userDescription": "Add, move or change things on a Feima Design board",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-board-edit",
+        "icon": "$(layout)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "The board's folder, its board.json or its index.html."
+            },
+            "ops": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "The batch of ops, applied in order, all or nothing."
+            },
+            "claim": {
+              "type": "object",
+              "description": "Show the user what you are working on: { label, region: { x, y, w, h, page? } } or { label, ids }. Lasts two minutes, renewed by each batch.",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "ids": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "region": {
+                  "type": "object",
+                  "properties": {
+                    "x": {
+                      "type": "number"
+                    },
+                    "y": {
+                      "type": "number"
+                    },
+                    "w": {
+                      "type": "number"
+                    },
+                    "h": {
+                      "type": "number"
+                    },
+                    "page": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "release": {
+              "type": "boolean",
+              "description": "End your claim with this batch."
+            }
+          },
+          "required": [
+            "entryPath",
+            "ops"
+          ]
+        }
+      },
+      {
         "name": "inspect_feima_design_reference_video",
         "displayName": "Read a Reference Video",
         "modelDescription": "Reads a reference video the user attached (a workspace file: .mp4, .mov, .m4v, .webm or .mkv, up to 200 MB and 180 seconds) with the installed ffmpeg, so a film is built from measured timing. Writes .open-design/.references/<id>/: facts.json (duration, size, fps, sound, shot cuts in seconds), up to 24 frames, contact.jpg and audio.wav when it has sound. Returns the facts, the contact sheet and a referenceId to pass to #od-prepare-brief and #od-check. Files only: for a link, ask the user to download and attach the video. Reuse its soundtrack only after the user confirms they may.",

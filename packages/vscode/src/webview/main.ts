@@ -269,6 +269,8 @@ function onBridgeMessage(message: FromBridge): void {
   switch (message.type) {
     case 'ready':
       bridgeReady = true;
+      // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
+      boardActive = message.board === true;
       // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
       mountDeviceShell(document, iframe, message.device, message.title);
       // The frame fits the panel (openspec improve-preview-stage).
@@ -302,8 +304,13 @@ function onBridgeMessage(message: FromBridge): void {
     case 'open-local-link':
       vscode.postMessage({ type: 'open-local-link', href: String(message.href ?? '') });
       break;
+    case 'board-request':
+      vscode.postMessage({ type: 'board-request', requestId: message.requestId, request: message.request });
+      break;
   }
 }
+
+let boardActive = false;
 
 function showBridgeUnavailable(): void {
   panel.hidden = false;
@@ -709,7 +716,11 @@ window.addEventListener('message', (event) => {
       tweaks.update(message.tweaks);
       setIframeContent(message.html, message.servedUrl);
       break;
+    case 'board-reply':
+      toBridge({ type: 'board-reply', requestId: String(message.requestId), reply: message.reply });
+      break;
     case 'source-updated':
+      if (boardActive) break;
       // External change (e.g. the model regenerated the file) wins over any
       // in-progress local edit — no version/diff UI in v1, see plan. The old
       // hover/selection belong to a now-replaced page (the new page's bridge

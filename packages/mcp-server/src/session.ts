@@ -783,6 +783,40 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'apply_feima_design_board_edits',
+      description: "Used by the Feima Design preview page only: the board canvas's reads and edits (load, changes since a version, a batch of ops by the person, an Ask). Agents change boards with update_feima_design_board.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string' },
+          request: { type: 'object', description: '{ kind: "load" } | { kind: "since", version } | { kind: "ops", ops } | { kind: "ask", text, selected }' },
+        },
+        required: ['entryPath', 'request'],
+      },
+      _meta: appOnlyToolMeta(),
+    },
+    handler: (ctx, args) => tools.boardCanvasRequest(ctx, args as { entryPath?: string; request?: unknown }),
+    appOnly: true,
+  },
+  {
+    tool: {
+      name: 'report_feima_design_board_view',
+      description: 'Used by the Feima Design preview page only: what the person has selected and is looking at on a board, so "this" in the chat means the selection.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string' },
+          view: { type: 'object', description: '{ selected, editing, page, viewport: { x, y, w, h } }' },
+        },
+        required: ['entryPath', 'view'],
+      },
+      _meta: appOnlyToolMeta(),
+    },
+    handler: (ctx, args) => tools.boardCanvasRequest(ctx, args as { entryPath?: string; view?: unknown }),
+    appOnly: true,
+  },
+  {
+    tool: {
       name: 'set_active_design_system',
       description:
         'Sets (or clears, if designSystemId is omitted/empty) the active Feima Design design system, persisted for this workspace. Used automatically by prepare_feima_design_brief whenever called without an explicit designSystemId. Not for setting up a design library (where designs and their versions are kept): that is set_up_feima_design_library.',
@@ -959,6 +993,61 @@ const TOOL_DEFS: ToolDef[] = [
       },
     },
     handler: (ctx, args) => tools.importCanvas(ctx, args as { folder?: string; url?: string; name?: string }),
+  },
+  {
+    tool: {
+      name: 'create_feima_design_board',
+      description:
+        "Starts a board: an open canvas for thinking with the user (brainstorms, affinity maps, user journeys, flows, retros, mood boards, rough screens, plans) that the user and you both edit, in any host. It lives in its own folder (boards/<name>/) as board.json, the source, with index.html rendered from it after every change, so preview, check, export, comments and the library work on it like any design. Use it when the user wants a whiteboard, a brainstorm, sticky notes, to map or sort ideas, a journey or flow, or to plan before designing; not for a finished diagram to publish (that is a design). Pass ops to fill it in the same call (see update_feima_design_board for the op and element shapes). The reply lists each new element's id and revision.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', description: 'What the board is about, e.g. "Onboarding ideas".' },
+          summary: { type: 'string', description: 'One line on what the board is for; shown under the title.' },
+          name: { type: 'string', description: 'Folder name under boards/. Default: from the title.' },
+          ops: { type: 'array', items: { type: 'object' }, description: 'Ops to apply after creating it, as for update_feima_design_board (no rev needed for elements this call adds).' },
+        },
+        required: ['title'],
+      },
+    },
+    handler: (ctx, args) => tools.createBoardTool(ctx, args as { title?: string; summary?: string; name?: string; ops?: unknown[] }),
+  },
+  {
+    tool: {
+      name: 'get_feima_design_board',
+      description:
+        "Reads a board. By default an outline: each section with its elements (id, type, revision and first words), arrows as pairs, vote counts, open questions with any answers, comments, who is working where, and what the user has selected or is looking at in the preview (take \"this\" to mean the selection). Pass sinceVersion with the version you last saw to get only what changed since (by whom). Pass detail \"full\" or ids for whole elements as JSON. Read before changing a board the user may have edited: every element you change needs its current rev.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          detail: { type: 'string', enum: ['outline', 'full'], description: 'outline (default) or full elements as JSON.' },
+          ids: { type: 'array', items: { type: 'string' }, description: 'Only these elements, in full.' },
+          sinceVersion: { type: 'integer', description: 'The board version you last saw; adds the changes since.' },
+          page: { type: 'string', description: 'Only this page.' },
+        },
+        required: ['entryPath'],
+      },
+    },
+    handler: (ctx, args) => tools.getBoardTool(ctx, args as { entryPath?: string; detail?: string; ids?: string[]; sinceVersion?: number; page?: string }),
+  },
+  {
+    tool: {
+      name: 'update_feima_design_board',
+      description:
+        "Changes a board. One batch of ops, applied all or nothing (nothing changes if any op fails). add: { op: \"add\", element: { type, ... }, key?, near?: { id, side: right|left|below|above }, in?: sectionId } (key names the new element so later ops in the batch can say \"$key\"). update: { op: \"update\", id, rev, set: { ... }, unset?: [...] }. move: { op: \"move\", id, rev, x?, y?, dx?, dy?, near?, page? }. remove: { op: \"remove\", id, rev, withMembers? } (arrows attached go too). order: { op: \"order\", ids, to: front|back }. group: { op: \"group\", ids, title, color?, layout? } wraps elements in a new section. layout: { op: \"layout\", id: sectionId (or ids), rev?, layout: { kind: row|column|grid|flow|tree|timeline, columns?, gap? } }. page: { op: \"page\", name, key? }. Elements: note { text, color: yellow|orange|red|pink|purple|blue|teal|green|grey|white }, shape { kind: rect|rounded|pill|ellipse|diamond|hexagon|database|document|cloud|person|parallelogram, text, color }, text { text, size: small|body|large|title|huge }, section { text (its title), color }, arrow { from, to (ids or [x,y]), label?, style?: solid|dashed, ends?: none|end|both }, table { rows: [[...]] }, image { src: a relative path in the board folder or a data:image URL, alt }, sketch { title, html: a rough screen in plain HTML, style: pen|clean }, drawing { svg }, embed { title, html } (sandboxed), link { design: a design id or entryPath, or url, title }, vote { on: id, by }. Text takes **bold**, *italic* and line breaks. Leave out x, y, w and h unless you need them: the server sizes boxes from their words and places them clear of others; use near, in and layout instead of computing coordinates. Every op on an existing element carries the rev you read; if the user changed it since, the whole batch is refused and the reply gives the element as it is now, so you can merge and send again without losing their edit. For a long job (sorting fifty notes), pass claim with the region or ids you are working on so the user sees it, and release: true with your last batch. Never edit board.json or index.html by hand.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          ops: { type: 'array', items: { type: 'object' }, description: 'The batch of ops, applied in order, all or nothing.' },
+          claim: { type: 'object', description: 'Show the user what you are working on: { label, region: { x, y, w, h, page? } } or { label, ids }. Lasts two minutes, renewed by each batch.', properties: { label: { type: 'string' }, ids: { type: 'array', items: { type: 'string' } }, region: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, page: { type: 'string' } } } } },
+          release: { type: 'boolean', description: 'End your claim with this batch.' },
+        },
+        required: ['entryPath', 'ops'],
+      },
+    },
+    handler: (ctx, args) => tools.updateBoardTool(ctx, args as { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean }),
   },
   {
     tool: {
@@ -1448,9 +1537,9 @@ const TOOL_DEFS: ToolDef[] = [
           },
           format: {
             type: 'string',
-            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order'],
+            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order', 'svg', 'markdown'],
             description:
-              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt).',
+              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief).',
           },
           quality: {
             type: 'integer',
@@ -1643,6 +1732,8 @@ const TOOL_DEFS: ToolDef[] = [
             description:
               'Device screens (data-od-device on <body>): PNG and JPEG exports show the screen inside the kit\'s generic device frame (status bar, cutout, home indicator, or a desktop title bar) by default. false exports the bare screen at the device\'s content size, for app store screenshots or handoff.',
           },
+          page: { type: 'string', description: 'Boards, svg or markdown: one page id (get_feima_design_board lists them).' },
+          section: { type: 'string', description: 'Boards, svg or markdown: one section id; only it and what is in it.' },
           campaignSheet: {
             type: 'boolean',
             description:
@@ -1696,6 +1787,8 @@ const TOOL_DEFS: ToolDef[] = [
           split?: boolean;
           presets?: string[];
           shapeSheet?: boolean;
+          page?: string;
+          section?: string;
         },
       ),
   },
