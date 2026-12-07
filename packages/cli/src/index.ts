@@ -13,6 +13,7 @@ import { runPreview, type PreviewCliOptions } from './previewCommand';
 import { cliHelpEpilogue } from './docsLinks';
 import { runInstallChatGpt, runUninstallChatGpt } from './chatgptCommand';
 import { runPhotoBookRender, runPhotosImport, runPhotosShow, type PhotoCliOptions } from './photoCommands';
+import { runMenuRender, runMenuSync, type MenuCliOptions } from './menuCommands';
 
 async function resolveTools(toolsFlag: string | undefined): Promise<ToolId[]> {
   if (toolsFlag !== undefined) return parseToolsArg(toolsFlag);
@@ -243,6 +244,35 @@ program
   .option('--workspace <dir>', 'Workspace root (default: the current folder)')
   .action(async (planFile: string, options: PhotoCliOptions & { entry?: string }) => {
     process.exitCode = await runPhotoBookRender(planFile, options);
+  });
+
+const menu = program.command('menu').description('Restaurant menus: a printed menu, web menu and menu board from one menu.json');
+menu
+  .command('render <file>')
+  .description('Render a menu from menu.json, or from a CSV, XLSX or JSON of items (a Square item library export works); then `check` and `export` it')
+  .option('--outputs <list>', 'Comma-separated: print, web, board (default the menu\'s own, or print)')
+  .option('--variants <list>', 'Variant ids to render as their own printed menus, or "all"')
+  .option('--sheet <name>', 'XLSX only: the sheet to read')
+  .option('--restaurant <name>', 'From a data file: the restaurant\'s name')
+  .option('--currency <code>', 'From a data file: the currency, e.g. AUD (default USD)')
+  .option('--entry <file.html>', 'Where the printed menu goes (default beside menu.json)')
+  .option('--browser <path>', 'Chrome, Edge or Chromium to fit the menu with')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (file: string, options: MenuCliOptions) => {
+    process.exitCode = await runMenuRender(file, options);
+  });
+menu
+  .command('sync <entry>')
+  .description('Render every output of a menu again from its menu.json and check they agree; --from-source re-imports the data file first')
+  .option('--url <link>', 'The web menu\'s published link, for the QR code')
+  .option('--from-source', 'Import the data file again first (stops on suspicious changes)')
+  .option('--force', 'Go ahead past a refresh guard or a changed link')
+  .option('--browser <path>', 'Chrome, Edge or Chromium to fit the menu with')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (entry: string, options: PhotoCliOptions & { url?: string; fromSource?: boolean; force?: boolean }) => {
+    process.exitCode = await runMenuSync(entry, options);
   });
 
 program

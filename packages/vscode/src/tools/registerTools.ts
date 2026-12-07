@@ -19,6 +19,7 @@ import { CreateBoardTool, ExportBoardTool, GetBoardTool, ImportBoardTool, ShareB
 import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
 import { EditPhotoBookTool, GetPhotoSetTool, ImportPhotosTool, RenderPhotoBookTool } from './photoTools';
+import { EditMenuTool, RenderMenuTool, SyncMenuTool } from './menuTools';
 import { PrepareEditTool } from './prepareEditTool';
 import { ExtractDesignSystemTool } from './extractDesignSystemTool';
 import { ExportDesignSystemTool } from './exportDesignSystemTool';
@@ -86,6 +87,9 @@ export function registerTools(
     ['get_feima_design_photo_set', new GetPhotoSetTool()],
     ['render_feima_design_photo_book', new RenderPhotoBookTool(contentIndex)],
     ['edit_feima_design_photo_book', new EditPhotoBookTool(contentIndex)],
+    ['render_feima_design_menu', new RenderMenuTool(contentIndex)],
+    ['edit_feima_design_menu', new EditMenuTool(contentIndex)],
+    ['sync_feima_design_menu', new SyncMenuTool(contentIndex)],
     ['prepare_feima_design_edit', new PrepareEditTool(contentIndex)],
     ['port_feima_design_artifact_to_app', new PortToAppCodeTool(contentIndex)],
     ['prepare_feima_design_component_library', new PrepareComponentLibraryTool(contentIndex)],

@@ -5,6 +5,7 @@ import {
   ContentIndex,
   formatCheckResult,
   isPhotoBook,
+  isMenu,
   REVIEW_VIEWS,
   type CheckArtifactOptions,
   type CheckArtifactResult,
@@ -15,6 +16,7 @@ import { TROUBLESHOOTING_URL } from './docsLinks';
 import { getContentAssetsRoot } from './env';
 import { ExportArgsError, resolveWorkspace } from './exportCommand';
 import { runPhotoBookCheck } from './photoCommands';
+import { runMenuCheck } from './menuCommands';
 
 export interface CheckCliOptions {
   /** Repeatable `name:WxH`, e.g. tablet:768x1024. */
@@ -146,6 +148,7 @@ export async function runCheck(
   const json = format === 'json';
   const { root: workspaceRoot, visible, designsDir } = await resolveWorkspace(entryArg, flags.workspace, cwd);
   const entryPath = path.relative(workspaceRoot, path.resolve(cwd, entryArg));
+  if (await isMenu(workspaceRoot, entryPath)) return runMenuCheck(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, { browser: flags.browser, json });
   if (await isPhotoBook(workspaceRoot, entryPath)) return runPhotoBookCheck(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, { browser: flags.browser, json });
   const contentIndex = new ContentIndex(getContentAssetsRoot());
 

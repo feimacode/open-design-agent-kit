@@ -47,6 +47,14 @@ export interface ArtifactComment {
   bookVerb?: BookVerb;
   /** What the person picked for the verb (a photo, a layout, a chapter or a focus point); absent means the agent chooses. */
   pick?: BookPick;
+  /** Menus (openspec add-menu-format): the section and item, so the pin survives a re-render. */
+  menu?: MenuAnchor;
+}
+
+/** A place in a menu: the item's and section's ids from menu.json. */
+export interface MenuAnchor {
+  section?: string;
+  item?: string;
 }
 
 /** A place in a photo book: spread (1-based, chapters only) or page, and the slot and photo there. */

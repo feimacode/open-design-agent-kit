@@ -79,6 +79,9 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'get_feima_design_photo_set',
   'render_feima_design_photo_book',
   'edit_feima_design_photo_book',
+  'render_feima_design_menu',
+  'edit_feima_design_menu',
+  'sync_feima_design_menu',
 ]);
 
 /** Tools a remote session hides, with why. */

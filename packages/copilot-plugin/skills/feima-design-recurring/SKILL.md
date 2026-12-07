@@ -52,7 +52,7 @@ If `start_feima_design_job_run` isn't one of your tools (VS Code has no schedule
 
 With the person, settle:
 
-- **What** to make, and with which recipe: `feima-design-dashboard` for a dashboard or KPI page from a data file, `feima-design-deck-from-source` for a report deck or one-pager from data, `feima-design-social-post` for a batch of posts, `feima-design-poster` for a print piece, `feima-design-docs` for pages from Markdown.
+- **What** to make, and with which recipe: `feima-design-dashboard` for a dashboard or KPI page from a data file, `feima-design-deck-from-source` for a report deck or one-pager from data, `feima-design-social-post` for a batch of posts, `feima-design-poster` for a print piece, `feima-design-docs` for pages from Markdown. A restaurant menu made from a spreadsheet or POS export (`feima-design-menu`) refreshes with one call each run: `sync_feima_design_menu` with `fromSource: true` (never `force`); when it stops on a big price change or missing dishes, the run needs review and the report says why.
 - **Sources**: workspace files (a CSV, a CHANGELOG, a report), or data a connector pulls (a sheet in Google Drive, a Notion database). Each connector source needs a `snapshot` workspace path the pulled data is saved to, so every number stays traceable.
 - **How often**: `day`, `week` or `month`, and the time zone (an IANA name such as `Europe/Berlin`).
 - **One file or one per period**: `mode: update` rewrites the same design each period (a living report); `mode: series` keeps one file per period, with `{period}` in the target (a weekly social batch).

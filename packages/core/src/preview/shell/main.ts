@@ -8,6 +8,7 @@
 // preview does) and to the preview server over fetch and an EventSource.
 // Bundled by the MCP server and the CLI as shell.js.
 import { bookAnchorLabel, bookCommentsMessage, isBookComment } from '../../photobook/bookVerbs';
+import { isMenuComment, menuAnchorLabel, menuCommentsMessage } from '../../menu/menuComments';
 import type { BookPickerData } from '../../photobook/picker';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import type { CheckRun } from '../../export/checkHistory';
@@ -587,7 +588,7 @@ async function startPreview(entryPath: string): Promise<void> {
               .map(
                 (c, i) => `<li data-comment="${escapeHtml(c.id)}"><span class="od-pin-mini">${i + 1}</span><div class="od-comment-item">
                 <p class="od-comment-note">${escapeHtml(c.note)}</p>
-                ${c.book ? `<p class="od-comment-target">${escapeHtml(bookAnchorLabel(c.book))}${detached(c) ? ' · detached: that spread is gone' : ''}</p>` : c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
+                ${c.book ? `<p class="od-comment-target">${escapeHtml(bookAnchorLabel(c.book))}${detached(c) ? ' · detached: that spread is gone' : ''}</p>` : c.menu ? `<p class="od-comment-target">${escapeHtml(menuAnchorLabel(c.menu))}</p>` : c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
                 <p class="od-comment-meta">${c.status === 'sent' ? 'Sent to agent' : 'Not sent yet'}${c.source === 'claude-artifact' || c.source === 'community' ? ` · from ${escapeHtml(c.author ?? 'a reviewer')}` : ''}</p>
                 <div class="od-comment-actions">
                   <button type="button" class="od-btn" data-show>${icon('eye', 12)}<span>Show</span></button>
@@ -872,7 +873,9 @@ async function startPreview(entryPath: string): Promise<void> {
     if (open.length === 0) return;
     const instruction = open.some(isBookComment)
       ? bookCommentsMessage(entryPath, open)
-      : `Apply my ${open.length === 1 ? 'comment' : `${open.length} comments`} on the Feima Design artifact "${entryPath}": call get_feima_design_artifact for it, address each open comment, then pass their ids as resolvedCommentIds when you re-register it.`;
+      : open.some(isMenuComment)
+        ? menuCommentsMessage(entryPath, open)
+        : `Apply my ${open.length === 1 ? 'comment' : `${open.length} comments`} on the Feima Design artifact "${entryPath}": call get_feima_design_artifact for it, address each open comment, then pass their ids as resolvedCommentIds when you re-register it.`;
     comments.markOpenSent();
     await copyForAgent(instruction);
   });

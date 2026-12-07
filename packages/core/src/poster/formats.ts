@@ -43,6 +43,36 @@ export interface CanvasFormat {
   platform?: string;
   /** Print only: a photo book page (openspec add-photo-book-layout). Made with render_feima_design_photo_book, not by hand. */
   book?: BookSpec;
+  /** A restaurant menu (openspec add-menu-format) or menu board (add-menu-channels). Made with render_feima_design_menu, not by hand. */
+  menu?: MenuSpec;
+}
+
+/** A menu panel: one face a reader sees, on one side of the sheet. */
+export interface MenuPanel {
+  /** 0 = the outside (or only) side, 1 = the inside. */
+  side: number;
+  /** Position along the fold axis on that side, from the left (x) or top (y), 0-based. */
+  index: number;
+  /** cover: the restaurant's name; back: hours, the allergen note and the QR code; flow: menu sections. */
+  role: 'cover' | 'back' | 'flow';
+  /** Printed upside down (the top face of a table tent). */
+  rotated?: boolean;
+}
+
+/** A menu format's sheet: how many sides, the panel sizes per side and the order a reader sees them. */
+export interface MenuSpec {
+  /** Print: 1 or 2 sides. Boards: 1. */
+  sides: number;
+  /** Folds run across x (vertical folds, panels side by side) or y (horizontal folds, panels stacked). */
+  axis: 'x' | 'y';
+  /** Panel sizes in mm along the axis, per side, left to right (or top to bottom). One entry for an unfolded side. */
+  panels: number[][];
+  /** Panels in the order a reader sees them. */
+  order: MenuPanel[];
+  /** Where the panel sizes come from. */
+  source?: string;
+  /** Boards: the viewing distance in metres that sets the smallest text. */
+  viewingDistanceM?: number;
 }
 
 /** A photo book format's binding facts: the gutter by the fold and the default page-count rules (a printer's profile can narrow them). */
@@ -110,6 +140,25 @@ const LIST: CanvasFormat[] = [
   { id: 'letter', label: 'US Letter (8.5×11 in)', fileLabel: 'letter', medium: 'print', width: 215.9, height: 279.4, unit: 'mm', safeInset: 5, bleed: US_BLEED, minTypePt: 9, skillHint: 'od:prototype:poster-hero' },
   { id: 'tabloid', label: 'Tabloid (11×17 in)', fileLabel: 'tabloid', medium: 'print', width: 279.4, height: 431.8, unit: 'mm', safeInset: 5, bleed: US_BLEED, minTypePt: 10, skillHint: 'od:prototype:poster-hero' },
   { id: 'poster-18x24', label: 'Poster 18×24 in', fileLabel: 'poster-18x24in', medium: 'print', width: 457.2, height: 609.6, unit: 'mm', safeInset: 10, bleed: US_BLEED, minTypePt: 14, skillHint: 'od:prototype:poster-hero' },
+  // Restaurant menus (openspec add-menu-format). Folded sizes follow common roll-fold printer templates: the
+  // panel that folds in is a few millimetres narrower (A4: 100/100/97 mm; US Letter: 3.6875/3.6875/3.625 in).
+  { id: 'menu-a4', label: 'Menu, A4 single page', fileLabel: 'menu-A4', medium: 'print', width: 210, height: 297, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[210]], order: [{ side: 0, index: 0, role: 'flow' }] } },
+  { id: 'menu-letter', label: 'Menu, US Letter single page', fileLabel: 'menu-letter', medium: 'print', width: 215.9, height: 279.4, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[215.9]], order: [{ side: 0, index: 0, role: 'flow' }] } },
+  { id: 'menu-a3', label: 'Menu, A3 single page', fileLabel: 'menu-A3', medium: 'print', width: 297, height: 420, unit: 'mm', safeInset: 10, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[297]], order: [{ side: 0, index: 0, role: 'flow' }] } },
+  { id: 'menu-tabloid', label: 'Menu, tabloid (11×17 in) single page', fileLabel: 'menu-tabloid', medium: 'print', width: 279.4, height: 431.8, unit: 'mm', safeInset: 10, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[279.4]], order: [{ side: 0, index: 0, role: 'flow' }] } },
+  { id: 'menu-dl', label: 'Menu insert, DL (99×210 mm)', fileLabel: 'menu-DL', medium: 'print', width: 99, height: 210, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[99]], order: [{ side: 0, index: 0, role: 'flow' }] } },
+  { id: 'menu-4x9', label: 'Menu insert, 4×9 in', fileLabel: 'menu-4x9in', medium: 'print', width: 101.6, height: 228.6, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[101.6]], order: [{ side: 0, index: 0, role: 'flow' }] } },
+  { id: 'menu-a4-trifold', label: 'Menu, A4 tri-fold (folds to 100×210 mm)', fileLabel: 'menu-A4-trifold', medium: 'print', width: 297, height: 210, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[97, 100, 100], [100, 100, 97]], order: [{ side: 0, index: 2, role: 'cover' }, { side: 0, index: 0, role: 'flow' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 1, index: 2, role: 'flow' }, { side: 0, index: 1, role: 'back' }], source: 'Roll-fold template: panels 100/100/97 mm, the inside flap narrower (common A4 tri-fold printer templates).' } },
+  { id: 'menu-letter-trifold', label: 'Menu, US Letter tri-fold (folds to 3.69×8.5 in)', fileLabel: 'menu-letter-trifold', medium: 'print', width: 279.4, height: 215.9, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[92.08, 93.66, 93.66], [93.66, 93.66, 92.08]], order: [{ side: 0, index: 2, role: 'cover' }, { side: 0, index: 0, role: 'flow' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 1, index: 2, role: 'flow' }, { side: 0, index: 1, role: 'back' }], source: 'Roll-fold template: panels 3.6875/3.6875/3.625 in, the inside flap narrower (common US Letter tri-fold printer templates).' } },
+  { id: 'menu-a3-bifold', label: 'Menu, A3 bi-fold (folds to A4)', fileLabel: 'menu-A3-bifold', medium: 'print', width: 420, height: 297, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[210, 210], [210, 210]], order: [{ side: 0, index: 1, role: 'cover' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'back' }], source: 'Half fold: two equal A4 panels per side.' } },
+  { id: 'menu-tabloid-bifold', label: 'Menu, tabloid bi-fold (folds to US Letter)', fileLabel: 'menu-tabloid-bifold', medium: 'print', width: 431.8, height: 279.4, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[215.9, 215.9], [215.9, 215.9]], order: [{ side: 0, index: 1, role: 'cover' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'back' }], source: 'Half fold: two equal Letter panels per side.' } },
+  { id: 'menu-a6-tent', label: 'Table tent, A6 faces (folded A5 sheet)', fileLabel: 'table-tent-A6', medium: 'print', width: 105, height: 296, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'y', panels: [[148, 148]], order: [{ side: 0, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'flow', rotated: true }], source: 'Tent fold: one sheet folded across the middle, two A6 faces back to back; the top face prints upside down.' } },
+  { id: 'menu-4x6-tent', label: 'Table tent, 4×6 in faces', fileLabel: 'table-tent-4x6in', medium: 'print', width: 101.6, height: 304.8, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'y', panels: [[152.4, 152.4]], order: [{ side: 0, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'flow', rotated: true }], source: 'Tent fold: one sheet folded across the middle, two 4×6 in faces back to back; the top face prints upside down.' } },
+  // Menu boards (openspec add-menu-channels): text sized from a 3 m viewing distance.
+  { id: 'menu-board-1080p', label: 'Menu board, 1920×1080 screen', fileLabel: 'menu-board-1080p', medium: 'screen', width: 1920, height: 1080, unit: 'px', safeInset: 64, multiCard: true, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[1920]], order: [{ side: 0, index: 0, role: 'flow' }], viewingDistanceM: 3 } },
+  { id: 'menu-board-1080p-portrait', label: 'Menu board, 1080×1920 screen', fileLabel: 'menu-board-1080p-portrait', medium: 'screen', width: 1080, height: 1920, unit: 'px', safeInset: 64, multiCard: true, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[1080]], order: [{ side: 0, index: 0, role: 'flow' }], viewingDistanceM: 3 } },
+  { id: 'menu-board-4k', label: 'Menu board, 3840×2160 screen', fileLabel: 'menu-board-4k', medium: 'screen', width: 3840, height: 2160, unit: 'px', safeInset: 128, multiCard: true, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[3840]], order: [{ side: 0, index: 0, role: 'flow' }], viewingDistanceM: 3 } },
+  { id: 'menu-board-4k-portrait', label: 'Menu board, 2160×3840 screen', fileLabel: 'menu-board-4k-portrait', medium: 'screen', width: 2160, height: 3840, unit: 'px', safeInset: 128, multiCard: true, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[2160]], order: [{ side: 0, index: 0, role: 'flow' }], viewingDistanceM: 3 } },
   // Photo books (openspec add-photo-book-layout): one entry per page size; spreads are two of these side by side.
   { id: 'photobook-square-20', label: 'Photo book, square 20 cm', fileLabel: 'photobook-20cm', medium: 'print', width: 200, height: 200, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 8, inDefaultSheet: false, book: { gutter: 10, pages: BOOK_PAGES } },
   { id: 'photobook-square-30', label: 'Photo book, square 30 cm', fileLabel: 'photobook-30cm', medium: 'print', width: 300, height: 300, unit: 'mm', safeInset: 10, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, book: { gutter: 12, pages: BOOK_PAGES } },

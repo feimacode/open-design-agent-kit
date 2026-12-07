@@ -5,6 +5,7 @@
 // The MCP Apps names below are pinned to @modelcontextprotocol/ext-apps
 // 1.7.5; this is the one place that declares them.
 import { bookCommentsMessage, isBookComment } from '../../photobook/bookVerbs';
+import { isMenuComment, menuCommentsMessage } from '../../menu/menuComments';
 import type { BookPickerData } from '../../photobook/picker';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 
@@ -239,8 +240,9 @@ export type PreviewAppState = PreviewAppArtifactState | PreviewAppExplorationSta
 export const PREVIEW_APP_VIEWS: readonly PreviewAppState['view'][] = ['artifact', 'exploration', 'examples', 'design-systems', 'campaign'];
 
 /** The chat message "Ask Claude to apply" sends. */
-export function applyCommentsMessage(entryPath: string, comments: (Pick<ArtifactComment, 'id' | 'note'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick'>>)[]): string {
+export function applyCommentsMessage(entryPath: string, comments: (Pick<ArtifactComment, 'id' | 'note'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu'>>)[]): string {
   if (comments.some(isBookComment)) return `${bookCommentsMessage(entryPath, comments)} The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
+  if (comments.some(isMenuComment)) return `${menuCommentsMessage(entryPath, comments)} The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
   const list = comments.map((c) => `- ${c.id}: ${c.note}`).join('\n');
   return `Apply my ${comments.length === 1 ? 'comment' : `${comments.length} comments`} on the Feima Design artifact "${entryPath}":\n${list}\n\nCall get_feima_design_artifact for it, address each comment, and pass their ids as resolvedCommentIds when you re-register it. The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
 }

@@ -281,6 +281,47 @@ Lays out a photo book from an album plan and registers it, the same as [`render_
 | `--output-dir <dir>` | Designs folder relative to the workspace, where the photo sets are. |
 | `--workspace <dir>` | Workspace root. Default: the current directory. |
 
+### menu
+
+[Restaurant menus](../guides/restaurant-menus.md): a printed menu, web menu and menu board from one `menu.json`. Two subcommands, `render` and `sync`. Then `check` an output (menus exit `1` when a finding is an error) and `export` the printed menu with `--format pdf` (the default for a printed menu; crop and fold marks are always added on folded formats, and with `--crop-marks` on the others).
+
+### render
+
+```bash
+npx @feimacode/open-design-agent-kit menu render <menu.json | items.csv> [options]
+```
+
+Renders a menu, the same as [`render_feima_design_menu`](tools.md#render_feima_design_menu): from a `menu.json`, or from a CSV, XLSX or JSON of items (a Square item library export works).
+
+| Option | Meaning |
+|---|---|
+| `--outputs <list>` | Comma-separated `print`, `web`, `board`. Default: the menu's own, or `print`. |
+| `--variants <list>` | Variant ids to render as their own printed menus, or `all`. |
+| `--sheet <name>` | XLSX only: the sheet to read. |
+| `--restaurant <name>` | From a data file: the restaurant's name. Default: the file's name. |
+| `--currency <code>` | From a data file: the currency, e.g. `AUD`. Default `USD`. |
+| `--entry <file.html>` | Where the printed menu goes. Default: beside `menu.json`. |
+| `--browser <path>` | Browser executable to fit the menu with. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
+| `--output-dir <dir>` | Designs folder relative to the workspace. |
+| `--workspace <dir>` | Workspace root. Default: the current directory. |
+
+### sync
+
+```bash
+npx @feimacode/open-design-agent-kit menu sync <entry | menu.json> [options]
+```
+
+Renders every output of a menu again and checks they agree, the same as [`sync_feima_design_menu`](tools.md#sync_feima_design_menu).
+
+| Option | Meaning |
+|---|---|
+| `--url <link>` | The web menu's published link, for the QR code. |
+| `--from-source` | Import the menu's data file again first; stops on a price that moved by more than half or a quarter of the items gone. |
+| `--force` | Go ahead past those stops or a changed link. |
+| `--browser <path>` | Browser executable to fit the menu with. |
+| `--output-dir <dir>` | Designs folder relative to the workspace. |
+| `--workspace <dir>` | Workspace root. Default: the current directory. |
+
 ### render-video
 
 Renders a HyperFrames composition to MP4 by running `npx hyperframes render`. It prints the exact command before running it.

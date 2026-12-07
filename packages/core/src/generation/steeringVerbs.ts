@@ -2,6 +2,7 @@
 // the preview shells can show the verb buttons and build the chat message.
 import type { ArtifactComment } from '../workspace/artifactCommentTypes';
 import { bookCommentsMessage, isBookComment } from '../photobook/bookVerbs';
+import { isMenuComment, menuCommentsMessage } from '../menu/menuComments';
 
 export const STEERING_VERBS = ['bolder', 'quieter', 'denser', 'roomier', 'distill', 'polish', 'harden', 'calmer', 'snappier', 'smoother'] as const;
 
@@ -49,9 +50,11 @@ export function verbCommentNote(verb: SteeringVerb): string {
 }
 
 /** The chat message a verb comment sends: a scoped edit through prepare_feima_design_edit, with the comment as its scope. */
-export function steerCommentMessage(entryPath: string, comment: Pick<ArtifactComment, 'id' | 'verb' | 'note' | 'text'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick'>>): string {
+export function steerCommentMessage(entryPath: string, comment: Pick<ArtifactComment, 'id' | 'verb' | 'note' | 'text'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu'>>): string {
   // A photo book changes through its plan (openspec add-photo-book-steering).
   if (isBookComment(comment)) return bookCommentsMessage(entryPath, [comment]);
+  // A menu changes through its menu file (openspec add-menu-format).
+  if (isMenuComment(comment)) return menuCommentsMessage(entryPath, [comment]);
   const verb = comment.verb ?? 'polish';
   const where = comment.text ? ` (the part that reads "${comment.text.slice(0, 60)}")` : '';
   return `${comment.note} on the Feima Design artifact "${entryPath}"${where}: call prepare_feima_design_edit with verb "${verb}" and scope { "commentId": "${comment.id}" }, follow its instructions, then check it with the editId and pass "${comment.id}" in resolvedCommentIds when you re-register it.`;
