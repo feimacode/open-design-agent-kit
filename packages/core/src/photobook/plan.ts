@@ -147,7 +147,7 @@ export function validateAlbumPlan(raw: unknown, set?: PhotoSet): PlanResult {
   if (!isObj(raw)) return { ok: false, errors: ['The plan must be a JSON object: { format, photoSet, title, opening, chapters, closing }.'] };
   const format = getFormat(typeof raw.format === 'string' ? raw.format : undefined);
   if (!format?.book) {
-    const books = ['photobook-square-20', 'photobook-square-30', 'photobook-square-8in', 'photobook-square-8.5in', 'photobook-square-12in', 'photobook-landscape-11x8.5', 'photobook-portrait-a4', 'photobook-portrait-8.5x11'];
+    const books = ['photobook-square-20', 'photobook-square-30', 'photobook-square-8in', 'photobook-square-8.5in', 'photobook-square-12in', 'photobook-landscape-11x8.5', 'photobook-landscape-a4', 'photobook-portrait-a4', 'photobook-portrait-8.5x11'];
     errors.push(`format: ${JSON.stringify(raw.format)} is not a photo book format. Use one of ${books.join(', ')}.`);
   }
   const photoSet = typeof raw.photoSet === 'string' && raw.photoSet.trim() ? raw.photoSet.trim() : undefined;
