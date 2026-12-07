@@ -12,6 +12,7 @@ import { injectPreviewBridge, injectPreviewErrorReporter } from '../../content/e
 import { listCheckRuns, readCheckRunImage } from '../../export/checkHistory';
 import { exportsForKind, PACKAGEABLE_KINDS } from '../../export/exportFormats';
 import { photoBookMetadata } from '../../photobook/book';
+import { bookPickerData } from '../../photobook/picker';
 import { workspaceAssetReader } from '../../export/workspaceAssets';
 import { isUnaddressed, type ArtifactComment, type ArtifactCommentStatus } from '../../workspace/artifactCommentTypes';
 import { mergeArtifactComments, readArtifactComments } from '../../workspace/artifactComments';
@@ -140,6 +141,11 @@ export async function buildArtifactPreviewState(input: { workspaceRoot: string; 
     exports: book ? [...BOOK_EXPORT_BUTTONS] : EXPORT_BUTTONS.filter((f) => exportable.includes(f)),
     ...(book ? { book: true } : {}),
   };
+  if (book) {
+    // The book verbs' pickers (openspec add-photo-book-steering): numbers only, since the page is inlined and thumbnails would weigh megabytes.
+    const picker = await bookPickerData(input).catch(() => undefined);
+    if (picker) state.bookPicker = { ...picker, photos: picker.photos.map((p) => ({ ...p, src: '' })) };
+  }
   if (packed.ok) state.html = injectPreviewErrorReporter(injectPreviewBridge(packed.html, input.bridgeJs));
   else state.fallback = packed.reason;
   return { ok: true, state, externalDependencies: packed.ok ? packed.externalDependencies : [] };

@@ -84,6 +84,7 @@ interface EditPhotoBookArgs {
   entryPath: string;
   edits?: unknown[];
   undo?: number;
+  resolvedCommentIds?: string[];
 }
 
 /** edit_feima_design_photo_book (openspec add-photo-book-steering). */
@@ -101,6 +102,7 @@ export class EditPhotoBookTool implements vscode.LanguageModelTool<EditPhotoBook
       entryPath: options.input.entryPath,
       edits: options.input.edits,
       undo: options.input.undo,
+      resolvedCommentIds: options.input.resolvedCommentIds,
       browserPath: browserPath(),
       designSystem: async (id) => {
         const wanted = id ?? getActiveDesignSystemId();

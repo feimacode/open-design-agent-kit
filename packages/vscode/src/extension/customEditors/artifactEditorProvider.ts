@@ -42,6 +42,8 @@ import {
   type FigmaCaptureDocument,
   type StaticServer,
   steerCommentMessage,
+  bookCommentsMessage,
+  isBookComment,
 } from '@feimacode/open-design-agent-kit-core';
 import type { ILogService } from '../log/logService';
 import { OD_TOKENS_CSS, odFontFaceCss } from '../webviews/openDesignTheme';
@@ -78,6 +80,8 @@ function resolveEntryPath(document: vscode.TextDocument): { workspaceRoot: strin
 function formatCommentsForChat(comments: ArtifactComment[], entryPath?: string): string {
   // A verb button's comment asks for a steering edit (openspec add-steering-edits).
   if (comments.length === 1 && comments[0].verb && entryPath) return steerCommentMessage(entryPath, comments[0]);
+  // A photo book changes through its plan (openspec add-photo-book-steering).
+  if (entryPath && comments.some(isBookComment)) return bookCommentsMessage(entryPath, comments);
   const items = comments
     .map((c, i) => `${i + 1}. On \`${c.selector || c.elementId || 'unknown element'}\` (${c.htmlHint}): ${c.note}`)
     .join('\n');

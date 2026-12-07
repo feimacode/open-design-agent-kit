@@ -8,6 +8,7 @@
 // ones the preview used directly before (dom/*.ts), unchanged.
 import { captureFigmaIr } from '../figma/captureIr';
 import { resolveCommentAnchor } from './dom/commentAnchors';
+import { bookSnapshotOf, resolveBookAnchor } from './dom/bookAnchors';
 import { commentTextExcerpt } from '../workspace/artifactCommentTypes';
 import { ensureDataOdId, htmlHintFor, selectorFor, sourceDataOdId } from './dom/elementTargeting';
 import { applyPatch, PREVIEW_ONLY_ATTR, PREVIEW_SRC_ATTR, serializeDocument } from './dom/sourcePatches';
@@ -66,9 +67,12 @@ function install(): void {
           ? comments
               .filter((c) => c.status !== 'resolved')
               .map((c) => {
-                const el = resolveCommentAnchor(document, c);
+                // A photo book comment is placed by spread and slot: the book is rendered again after each edit.
+                const el = c.book ? resolveBookAnchor(document, c.book) : resolveCommentAnchor(document, c);
                 // A pin on a part not showing (another spread of a photo book) has no place.
-                return { commentId: c.id, rect: el && highlightable(el) ? rectOf(el) : null };
+                const shown = el && highlightable(el);
+                // hidden: the part exists but isn't showing (another spread); no rect and no hidden means detached.
+                return { commentId: c.id, rect: shown ? rectOf(el) : null, ...(el && !shown ? { hidden: true } : {}) };
               })
           : [],
     });
@@ -94,7 +98,7 @@ function install(): void {
     document.head.appendChild(style);
   };
 
-  const snapshot = (el: HTMLElement): ElementSnapshot => {
+  const snapshot = (el: HTMLElement, click?: { clientX: number; clientY: number }): ElementSnapshot => {
     // Read before ensureDataOdId, which may add an id only the live page has.
     const sourceElementId = sourceDataOdId(el);
     const selector = selectorFor(el);
@@ -102,7 +106,9 @@ function install(): void {
     const elementId = ensureDataOdId(el);
     const cs = getComputedStyle(el);
     const rect = rectOf(el);
+    const book = bookSnapshotOf(el, click);
     return {
+      ...(book ? { book } : {}),
       elementId,
       sourceElementId,
       selector,
@@ -179,7 +185,7 @@ function install(): void {
       if (!highlightable(target)) return;
       selected = target;
       hover = null;
-      post({ type: 'select', element: snapshot(target) });
+      post({ type: 'select', element: snapshot(target, event as MouseEvent) });
       scheduleRects();
     },
     true,

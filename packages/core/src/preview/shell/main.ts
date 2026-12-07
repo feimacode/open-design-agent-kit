@@ -7,6 +7,8 @@
 // Talks to the design through the preview bridge (postMessage, as the VS Code
 // preview does) and to the preview server over fetch and an EventSource.
 // Bundled by the MCP server and the CLI as shell.js.
+import { bookAnchorLabel, bookCommentsMessage, isBookComment } from '../../photobook/bookVerbs';
+import type { BookPickerData } from '../../photobook/picker';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import type { CheckRun } from '../../export/checkHistory';
 import { critiqueSummary, type CritiqueRecord } from '../../workspace/critiqueTypes';
@@ -340,6 +342,7 @@ async function startPreview(entryPath: string): Promise<void> {
   // ── Screen switcher ──
   const screensToggle = document.getElementById('od-screens-toggle') as HTMLButtonElement | null;
   // A photo book's spread view (openspec add-photo-book-mode): the book runs it; the toolbar mirrors and drives it.
+  let bookBadgesDue = true;
   let bookState: { index: number; total: number; label: string; chapter: string; playing: boolean; overview: boolean } | undefined;
   const bookBar = document.getElementById('od-book') as HTMLElement;
   let bookRestore: number | undefined;
@@ -394,7 +397,7 @@ async function startPreview(entryPath: string): Promise<void> {
   let hoverRect: BridgeRect | null = null;
   let selection: ElementSnapshot | null = null;
   let selectionRect: BridgeRect | null = null;
-  let pinRects: { commentId: string; rect: BridgeRect | null }[] = [];
+  let pinRects: { commentId: string; rect: BridgeRect | null; hidden?: boolean }[] = [];
   let bridgeReady = false;
   let iframeLoaded = false;
   // Hidden while a crop is taken, so the screenshot shows the design only.
@@ -443,8 +446,13 @@ async function startPreview(entryPath: string): Promise<void> {
     onListChanged: () => {
       updateSend();
       toBridge({ type: 'set-comments', comments: comments.forBridge() });
+      // A photo book's strip shows a badge on each spread with open comments.
+      if (bookState) toBook({ odBook: 'badges', anchors: unresolved().filter((c) => c.book).map((c) => c.book) });
       renderOverlays();
     },
+    // Photo books: the pickers' photos, layouts and chapters (openspec add-photo-book-steering).
+    bookData: () => api<{ data: BookPickerData | null }>(`api/photobook?entry=${encodeURIComponent(entryPath)}`).then((r) => r.data ?? undefined),
+    bookAssetUrl: (src) => new URL(src, state.designUrl).href,
     onAdded: (comment, target) => {
       announce('Comment saved.');
       void captureCrop(comment, target);
@@ -577,7 +585,7 @@ async function startPreview(entryPath: string): Promise<void> {
               .map(
                 (c, i) => `<li data-comment="${escapeHtml(c.id)}"><span class="od-pin-mini">${i + 1}</span><div class="od-comment-item">
                 <p class="od-comment-note">${escapeHtml(c.note)}</p>
-                ${c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
+                ${c.book ? `<p class="od-comment-target">${escapeHtml(bookAnchorLabel(c.book))}${detached(c) ? ' · detached: that spread is gone' : ''}</p>` : c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
                 <p class="od-comment-meta">${c.status === 'sent' ? 'Sent to agent' : 'Not sent yet'}${c.source === 'claude-artifact' || c.source === 'community' ? ` · from ${escapeHtml(c.author ?? 'a reviewer')}` : ''}</p>
                 <div class="od-comment-actions">
                   <button type="button" class="od-btn" data-show>${icon('eye', 12)}<span>Show</span></button>
@@ -618,8 +626,16 @@ async function startPreview(entryPath: string): Promise<void> {
     event.stopPropagation();
     toggleComments(true);
   });
+  /** A book comment whose spread or page the book no longer has. */
+  function detached(c: ArtifactComment): boolean {
+    const placed = pinRects.find((p) => p.commentId === c.id);
+    return Boolean(c.book && placed && !placed.rect && !placed.hidden);
+  }
+
   function jumpTo(comment: ArtifactComment): void {
     if (mode !== 'comment') setMode('comment');
+    // A photo book shows one spread at a time: turn to the comment's spread first.
+    if (comment.book && bookState) toBook({ odBook: 'go', anchor: { spread: comment.book.spread, page: comment.book.page, photo: comment.book.photo } });
     if (comment.rect) toBridge({ type: 'scroll-to', x: 0, y: Math.max(0, comment.rect.y - 120) });
     flashId = comment.id;
     renderOverlays();
@@ -749,6 +765,10 @@ async function startPreview(entryPath: string): Promise<void> {
       bookRestore = undefined;
       bookState = { index: d.index as number, total: d.total as number, label: String(d.label ?? ''), chapter: String(d.chapter ?? ''), playing: d.playing === true, overview: d.overview === true };
       renderBook();
+      if (bookBadgesDue) {
+        bookBadgesDue = false;
+        toBook({ odBook: 'badges', anchors: unresolved().filter((c) => c.book).map((c) => c.book) });
+      }
       return;
     }
     if (!isBridgeMessage(event.data)) return;
@@ -811,6 +831,8 @@ async function startPreview(entryPath: string): Promise<void> {
   function loadDesign(keepScroll: boolean): void {
     // A reloaded book opens on the spread it showed (add-photo-book-mode).
     bookRestore = keepScroll ? bookState?.index : undefined;
+    // The reloaded book's strip needs its comment badges again.
+    bookBadgesDue = true;
     bridgeReady = false;
     iframeLoaded = false;
     previewErrors = [];
@@ -837,7 +859,9 @@ async function startPreview(entryPath: string): Promise<void> {
   sendBtn.addEventListener('click', async () => {
     const open = comments.open();
     if (open.length === 0) return;
-    const instruction = `Apply my ${open.length === 1 ? 'comment' : `${open.length} comments`} on the Feima Design artifact "${entryPath}": call get_feima_design_artifact for it, address each open comment, then pass their ids as resolvedCommentIds when you re-register it.`;
+    const instruction = open.some(isBookComment)
+      ? bookCommentsMessage(entryPath, open)
+      : `Apply my ${open.length === 1 ? 'comment' : `${open.length} comments`} on the Feima Design artifact "${entryPath}": call get_feima_design_artifact for it, address each open comment, then pass their ids as resolvedCommentIds when you re-register it.`;
     comments.markOpenSent();
     await copyForAgent(instruction);
   });

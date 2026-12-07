@@ -48,7 +48,7 @@ All Feima Design content (skill/template text, design system tokens, example bri
 - a dashboard or KPI report from data: `feima-design-dashboard`
 - a deck or one-pager from a document or repository files: `feima-design-deck-from-source`
 - a poster, flyer or print piece: `feima-design-poster`; a social post or carousel: `feima-design-social-post`; one brief for many channels or sizes: `feima-design-campaign`
-- a photo album or photo book from the user's own photos: `feima-design-photo-book`
+- a photo album or photo book from the user's own photos: `feima-design-photo-book`; a change to a photo book, or comments on one: `edit_feima_design_photo_book` (never the book's HTML)
 - a designer's portfolio: `feima-design-portfolio`; a folder of Markdown docs as pages: `feima-design-docs`<!-- directory-omit -->; a design made again on a schedule: `feima-design-recurring`<!-- /directory-omit -->
 - a page made in Claude to carry on with (a Claude Design export ZIP, a page saved from Claude, or a claude.ai artifact link where you can read artifacts): import it with `import_feima_design_claude_artifact` (see "Work from Claude" below), then do what they asked with it
 - review, go over, audit or see all the designs in this workspace, folder or library: `review_feima_design_workspace` (a summary from saved checks and comments in seconds; never render every design, write a launch.json entry or build a catalog page), then offer the preview's list or checks for the ones that need it

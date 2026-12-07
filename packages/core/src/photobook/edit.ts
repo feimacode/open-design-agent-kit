@@ -8,6 +8,7 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { PrintHouse } from '../poster/printHouses';
 import { readPhotoSet } from '../photos/photoSet';
+import { resolveArtifactComments } from '../workspace/artifactComments';
 import { readArtifact } from '../vendored/artifactCreate';
 import { checkPhotoBook, photoBookMetadata, renderPhotoBookArtifact, type CheckPhotoBookResult, type DesignSystemInput, type RenderPhotoBookResult } from './book';
 import type { BookFinding } from './checks';
@@ -39,6 +40,8 @@ export interface EditPhotoBookInput {
   browserPath?: string;
   /** Tests: skip the browser check after the render. */
   noCheck?: boolean;
+  /** Comments these edits address: marked resolved once the book is rendered. */
+  resolvedCommentIds?: string[];
 }
 
 export interface EditPhotoBookResult {
@@ -52,6 +55,9 @@ export interface EditPhotoBookResult {
   findings: BookFinding[];
   undone?: number;
   historyLeft: number;
+  /** Comment ids marked resolved, and ids that matched no comment. */
+  resolved?: string[];
+  unknownComments?: string[];
 }
 
 type RawSpread = { layout?: unknown; slots?: Record<string, unknown> };
@@ -334,7 +340,14 @@ export async function editPhotoBook(input: EditPhotoBookInput): Promise<EditPhot
     check = await checkPhotoBook({ workspaceRoot: input.workspaceRoot, outputDir: input.outputDir, entryPath, printHouse: input.printHouse, browserPath: input.browserPath, spreads: touched.slice(0, 6) });
     if (check.ok) findings = check.findings.filter(onTouched);
   }
-  return { ok: true, errors: [], touched, render, check, findings, undone, historyLeft };
+  let resolved: string[] | undefined;
+  let unknownComments: string[] | undefined;
+  if (input.resolvedCommentIds?.length) {
+    const r = await resolveArtifactComments(input.workspaceRoot, entryPath, input.resolvedCommentIds);
+    resolved = r.resolved;
+    unknownComments = r.unknown;
+  }
+  return { ok: true, errors: [], touched, render, check, findings, undone, historyLeft, resolved, unknownComments };
 }
 
 export function formatEditPhotoBookResult(r: EditPhotoBookResult, entryPath: string): string {
@@ -350,6 +363,8 @@ export function formatEditPhotoBookResult(r: EditPhotoBookResult, entryPath: str
   ];
   for (const f of r.findings) lines.push(`- [${f.severity}] ${f.where}: ${f.message}`);
   if (r.check?.images.length) lines.push(`Screenshots: ${r.check.shown.join('; ')}.`);
-  lines.push('Never edit the book\'s HTML: the next render replaces it. Resolve the comments you addressed (resolvedCommentIds on register_feima_design_artifact, or the preview).');
+  if (r.resolved?.length) lines.push(`Resolved comment${r.resolved.length === 1 ? '' : 's'}: ${r.resolved.join(', ')}.`);
+  if (r.unknownComments?.length) lines.push(`No such comment: ${r.unknownComments.join(', ')}.`);
+  lines.push('Never edit the book\'s HTML: the next render replaces it. Pass the ids of comments you addressed as resolvedCommentIds here.');
   return lines.join('\n');
 }

@@ -5,6 +5,11 @@ import * as path from 'node:path';
 import { renderPhotoBookArtifact } from '../../photobook/book';
 import { applyBookEdits, editPhotoBook, parseBookEdit, type BookEdit } from '../../photobook/edit';
 import { newPhotoSet, writePhotoSet, type PhotoRecord } from '../../photos/photoSet';
+import { bookCommentsMessage, bookVerbEdit, bookVerbNote } from '../../photobook/bookVerbs';
+import { bookPickerData } from '../../photobook/picker';
+import { steerCommentMessage } from '../../generation/steeringVerbs';
+import { applyCommentsMessage } from '../../preview/mcpApp/protocol';
+import { readArtifactComments, writeArtifactComments } from '../../workspace/artifactComments';
 
 function plan(): Record<string, unknown> {
   return {
@@ -115,12 +120,62 @@ describe('photo book edits (add-photo-book-steering)', () => {
       assert.match(nothing.errors[0], /nothing to undo/);
     });
 
+    it('resolves the comments an edit addresses', async () => {
+      const now = new Date().toISOString();
+      await writeArtifactComments(root, entryPath, [{ id: 'c-1', selector: 'img', htmlHint: '<img>', note: 'Swap', status: 'sent', createdAt: now, updatedAt: now, book: { spread: 1, slot: 'p1', photo: 1 }, bookVerb: 'swap', pick: { photo: 15 } }]);
+      const r = await editPhotoBook({ workspaceRoot: root, outputDir: 'Open Design', entryPath, edits: [{ op: 'swap', spread: 1, slot: 'p1', photo: 15 }], resolvedCommentIds: ['c-1', 'c-9'], noCheck: true });
+      assert.ok(r.ok, r.errors.join('\n'));
+      assert.deepStrictEqual(r.resolved, ['c-1']);
+      assert.deepStrictEqual(r.unknownComments, ['c-9']);
+      assert.strictEqual((await readArtifactComments(root, entryPath))[0].status, 'resolved');
+    });
+
+    it('gives the pickers the set (unused photos first), spread layouts and chapters', async () => {
+      const data = await bookPickerData({ workspaceRoot: root, outputDir: 'Open Design', entryPath });
+      assert.ok(data);
+      assert.strictEqual(data!.photos.length, 20);
+      assert.strictEqual(data!.photos[0].n, 9, 'photos 1-8 are in the book, so 9 comes first');
+      assert.ok(data!.photos.slice(0, 12).every((p) => !p.used));
+      assert.ok(data!.photos[0].src.endsWith('009.jpg'), data!.photos[0].src);
+      assert.deepStrictEqual(data!.chapters.map((c) => [c.title, c.spreads]), [['Tokyo', [1, 2]], ['Kyoto', [3]]]);
+      assert.ok(data!.layouts.some((l) => l.id === 'grid-4' && l.photos === 4));
+      assert.ok(data!.layouts.every((l) => l.photos >= 0));
+    });
+
     it('refuses an edit that leaves the plan invalid, writing nothing', async () => {
       const r = await editPhotoBook({ workspaceRoot: root, outputDir: 'Open Design', entryPath, edits: [{ op: 'swap', spread: 1, slot: 'p1', photo: 99 }], noCheck: true });
       assert.ok(!r.ok);
       assert.match(r.errors.join('\n'), /no photo #99/);
       assert.strictEqual((await read()).chapters[0].spreads[0].slots.p1, 1);
       await assert.rejects(fs.readdir(path.join(root, path.posix.dirname(entryPath), '.album-history')));
+    });
+  });
+
+  describe('book comments and verbs', () => {
+    const swap = { id: 'c-1', note: 'Swap spread 3, slot p2, photo #7 for photo #22', book: { spread: 3, slot: 'p2', photo: 7 }, bookVerb: 'swap' as const, pick: { photo: 22 } };
+
+    it('turns a picked verb into one exact edit, and leaves the rest to the agent', () => {
+      assert.deepStrictEqual(bookVerbEdit('swap', swap.book, swap.pick), { op: 'swap', spread: 3, slot: 'p2', photo: 22 });
+      assert.deepStrictEqual(bookVerbEdit('recrop', swap.book, { focus: [0.2, 0.8] }), { op: 'focus', spread: 3, slot: 'p2', focus: [0.2, 0.8] });
+      assert.deepStrictEqual(bookVerbEdit('layout', { spread: 3 }, { layout: 'grid-4' }), { op: 'layout', spread: 3, layout: 'grid-4' });
+      assert.strictEqual(bookVerbEdit('swap', swap.book, undefined), undefined);
+      assert.strictEqual(bookVerbEdit('quieter', { spread: 3, chapter: 'Kyoto' }, undefined), undefined);
+      assert.match(bookVerbNote('swap', swap.book, swap.pick), /Swap spread 3, slot p2, photo #7 for photo #22/);
+      assert.match(bookVerbNote('move', swap.book, { chapter: 1 }, 'Kyoto'), /Move photo #7 to Kyoto/);
+      assert.match(bookVerbNote('quieter', { spread: 3, chapter: 'Kyoto' }, undefined), /chapter "Kyoto" quieter/);
+    });
+
+    it('sends book comments to the book tool, never to HTML edits', () => {
+      const one = steerCommentMessage('Open Design/trip/index.html', { ...swap, text: undefined, verb: undefined });
+      assert.match(one, /edit_feima_design_photo_book/);
+      assert.match(one, /"op":"swap","spread":3,"slot":"p2","photo":22/);
+      assert.doesNotMatch(one, /prepare_feima_design_edit/);
+      const all = bookCommentsMessage('Open Design/trip/index.html', [swap, { id: 'c-2', note: 'Too dark', book: { spread: 1 } }]);
+      assert.match(all, /2 comments on the Feima Design photo book/);
+      assert.match(all, /- c-2 \[spread 1\]: Too dark/);
+      assert.match(all, /resolvedCommentIds/);
+      assert.match(applyCommentsMessage('Open Design/trip/index.html', [swap]), /edit_feima_design_photo_book/);
+      assert.doesNotMatch(applyCommentsMessage('Open Design/site/index.html', [{ id: 'c-3', note: 'Bigger' }]), /photo_book/);
     });
   });
 });

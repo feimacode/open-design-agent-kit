@@ -36,6 +36,8 @@ Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conve
 
 ## 1. Find the design, the verb and the part
 
+A photo book (made with `render_feima_design_photo_book`) is not edited here: change it with `edit_feima_design_photo_book` (swap, layout, move, focus, caption, spreads, undo), and pass the ids of the comments it addresses as `resolvedCommentIds`.
+
 The design is the one the user is looking at or just made; if there are several, use the most recent one they talked about. Map their words to one verb:
 
 | They say | Verb |

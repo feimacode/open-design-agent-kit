@@ -186,7 +186,7 @@ describe('photo book layout (add-photo-book-layout)', () => {
       assert.deepStrictEqual(geometry(a), geometry(b));
       assert.ok(b.includes('--bg:#000'));
       assert.ok(a.includes('src="../photos/trip/originals/001.jpg"'));
-      assert.strictEqual((a.match(/data-od-page="/g) ?? []).length, 20);
+      assert.strictEqual((a.match(/<section [^>]*data-od-page="/g) ?? []).length, 20);
     });
     it('shows screen copies on screen, keeps the original for print, and shows no agent note (fix-photo-book-previews)', () => {
       const set = fakeSet(60);

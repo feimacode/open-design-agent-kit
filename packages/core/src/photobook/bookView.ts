@@ -8,8 +8,10 @@
 //
 // Talks to a preview around it with window messages: it posts
 // { odBook: 'state', ... } to its parent after every change, and takes
+// { odBook: 'go', index } or { odBook: 'go', anchor: { photo?, spread?, page? } },
 // { odBook: 'go' | 'prev' | 'next' | 'play' | 'overview' | 'all' | 'hello' } and
-// { odBook: 'badges', badges: { [row index]: count } } for the strip's badges.
+// { odBook: 'badges', badges: { [row index]: count } } or
+// { odBook: 'badges', anchors: [{ spread } | { page }] } (one per open comment) for the strip's badges.
 
 /** Screen-only styles for the spread view. */
 export const BOOK_VIEW_CSS = `@media screen{
@@ -98,9 +100,11 @@ if(k==='ArrowRight'||k===']'){if(!all){show(i+1,true);e.preventDefault()}}else i
 else if(k==='Home'&&!all){show(0,false);e.preventDefault()}else if(k==='End'&&!all){show(n-1,false);e.preventDefault()}
 else if(k==='o'||k==='O'){overview();e.preventDefault()}else if(k==='Escape'&&ov){overview(false);e.preventDefault()}});
 w.addEventListener('message',function(e){var m=e.data;if(!m||e.source!==w.parent||typeof m.odBook!=='string')return;
-if(m.odBook==='go'&&typeof m.index==='number'){stop();show(m.index,false)}else if(m.odBook==='prev')show(i-1,true);else if(m.odBook==='next')show(i+1,true);
+if(m.odBook==='go'&&m.anchor&&typeof m.anchor==='object'){var a=m.anchor,el=(a.photo&&book.querySelector('img[data-od-photo="'+Number(a.photo)+'"]'))||(a.spread&&book.querySelector('[data-od-spread="'+Number(a.spread)+'"]'))||(a.page&&book.querySelector('[data-od-page="'+Number(a.page)+'"]'));var ri=el?rows.indexOf(el.closest('.row')):-1;if(ri>=0){stop();show(ri,false)}}
+else if(m.odBook==='go'&&typeof m.index==='number'){stop();show(m.index,false)}else if(m.odBook==='prev')show(i-1,true);else if(m.odBook==='next')show(i+1,true);
 else if(m.odBook==='play')play();else if(m.odBook==='overview')overview();else if(m.odBook==='all')pages();else if(m.odBook==='hello')post();
-else if(m.odBook==='badges'&&m.badges&&typeof m.badges==='object')[].forEach.call(d.querySelectorAll('.od-bv-thumb'),function(t){var v=m.badges[t.getAttribute('data-i')];if(v)t.setAttribute('data-badge',String(v).slice(0,3));else t.removeAttribute('data-badge')})});
+else if(m.odBook==='badges'&&Array.isArray(m.anchors)){var b={};m.anchors.forEach(function(a){var q=a&&a.spread?'[data-od-spread="'+Number(a.spread)+'"]':a&&a.page?'[data-od-page="'+Number(a.page)+'"]':null;var el=q&&book.querySelector(q);var i=el?rows.indexOf(el.closest('.row')):-1;if(i>=0)b[i]=(b[i]||0)+1});m={odBook:'badges',badges:b}}
+if(m.odBook==='badges'&&m.badges&&typeof m.badges==='object')[].forEach.call(d.querySelectorAll('.od-bv-thumb'),function(t){var v=m.badges[t.getAttribute('data-i')];if(v)t.setAttribute('data-badge',String(v).slice(0,3));else t.removeAttribute('data-badge')})});
 w.addEventListener('resize',fit);
 var h=/(^|[#&])spread=(\\d+)/.exec(location.hash);show(h?Math.min(n-2,Number(h[2])):0,false);
 })();`;

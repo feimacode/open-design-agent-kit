@@ -76,7 +76,7 @@ async function referencedOutside(root: string, entryRel: string): Promise<{ base
   if (!planned?.ok) return undefined;
   const entryDir = path.posix.dirname(entryRel);
   const inside = (f: string) => entryDir === '.' || f.startsWith(`${entryDir}/`);
-  const files = planned.plan.files.map((f) => f.sourcePath).filter((f) => !inside(f));
+  const files = planned.plan.files.map((f) => f.sourcePath).filter((f): f is string => typeof f === 'string' && !inside(f));
   if (!files.length) return undefined;
   return { baseDir: planned.plan.baseDir, files };
 }

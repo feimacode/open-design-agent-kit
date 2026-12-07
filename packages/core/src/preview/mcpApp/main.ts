@@ -227,6 +227,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     iframe: iframe ?? document.createElement('iframe'),
     host: 'mcp-app',
     pinDetails: true,
+    bookData: async () => state.bookPicker,
     persist: (changed, deletedIds) => {
       transport.persist(entryPath, changed, deletedIds).catch((err) => toast(`Couldn't save the comment: ${errorText(err)}`));
     },
