@@ -8,6 +8,8 @@ import {
   renderPhotoBookArtifact,
   formatRenderPhotoBookResult,
   checkPhotoBook as checkPhotoBookCore,
+  editPhotoBook as editPhotoBookCore,
+  formatEditPhotoBookResult,
   formatCheckPhotoBookResult,
   exportPhotoBook as exportPhotoBookCore,
   formatExportPhotoBookResult,
@@ -1813,6 +1815,27 @@ export async function renderPhotoBookTool(ctx: ToolContext, input: { plan?: unkn
     printHouse: (id) => ctx.contentIndex.getPrintHouse(id),
   });
   return formatRenderPhotoBookResult(result);
+}
+
+/** edit_feima_design_photo_book: plan edits (or undo), a new render and a re-check of what changed (openspec add-photo-book-steering). */
+export async function editPhotoBookTool(ctx: ToolContext, input: { entryPath?: unknown; edits?: unknown; undo?: unknown }): Promise<string> {
+  const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
+  if (!entryPath) return 'Pass entryPath: the photo book\'s HTML file.';
+  const result = await editPhotoBookCore({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    entryPath,
+    edits: Array.isArray(input.edits) ? input.edits : undefined,
+    undo: typeof input.undo === 'number' ? input.undo : undefined,
+    designSystem: async (id) => {
+      const wanted = id ?? (await ctx.store.get());
+      if (!wanted) return undefined;
+      const detail = await ctx.contentIndex.getDesignSystem(wanted);
+      return detail ? { id: wanted, body: detail.body, tokensCss: detail.tokensCss, tokensOverrideCss: detail.tokensOverrideCss } : undefined;
+    },
+    printHouse: (id) => ctx.contentIndex.getPrintHouse(id),
+  });
+  return formatEditPhotoBookResult(result, entryPath);
 }
 
 /** A photo book's export: the print PDFs (interior and cover) or the photo-order zip. */

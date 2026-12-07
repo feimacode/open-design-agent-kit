@@ -2443,6 +2443,39 @@
         }
       },
       {
+        "name": "edit_feima_design_photo_book",
+        "displayName": "Edit Photo Book",
+        "modelDescription": "Changes a photo book made with render_feima_design_photo_book by editing its plan (album.json) and rendering it again; never edit a book's HTML, the next render replaces it. edits is a list, applied together and all-or-nothing (if one fails or the plan would no longer be valid, nothing changes and the error names the edit, spread and slot). Spreads are numbered from 1 across chapters, as in the preview's \"Spread 3 of 11\". Ops: { op: \"swap\", spread, slot, photo, focus? } puts another photo from the set in a slot; { op: \"layout\", spread, layout } changes a spread's layout, carrying its photos over in reading order and its text by slot or role (the new layout must take the same number of photos); { op: \"move\", spread, slot, toSpread, toSlot } trades two photos' places, so both spreads stay full; { op: \"focus\", spread, slot, focus: [x, y] } sets the point to keep in view (fractions of the photo's width and height); { op: \"caption\", spread, slot, text } sets a text slot; { op: \"spreads\", chapter (number from 1, or title), spreads: [{ layout, slots }] } rewrites a chapter, for \"make this chapter quieter or busier\" (you choose the new layouts and photos). undo: n restores the plan from before the last n edits (the last 20 are kept). Returns the spreads that changed, the book checks for those spreads and the whole-book rules (page count, repeats, pacing), and their screenshots, saved as a check run for the preview. Preview comments on a book carry their spread, slot and photo, and any pick the person made (a photo, a layout, a chapter or a focus point): turn each into one edit, then resolve the comment.",
+        "userDescription": "Swap photos, change layouts, move photos or undo in a photo book, through its plan",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-photo-book-edit",
+        "icon": "$(book)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "The photo book's HTML file, as render_feima_design_photo_book returned it."
+            },
+            "edits": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "Plan edits, applied together: swap, layout, move, focus, caption or spreads (see the description)."
+            },
+            "undo": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Instead of edits: restore the plan from before the last n edits."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
         "name": "save_feima_design_portfolio_target",
         "displayName": "Save Portfolio Version",
         "modelDescription": "Saves a tailored version of the designer's portfolio (a target) under portfolio/targets/: one job, client, school or promotion, with its projects in order, a privacy ceiling, the outputs it wants (site, pdf, deck, images), a cover note and size limits (defaults per kind). Returns a suggested project order from the pasted notes with the words each project matched (show it; the designer decides), the projects the ceiling leaves out, and for a promotion each criterion with its evidence. Then build each output with portfolio: { target } in prepare_feima_design_brief. Export and publish refuse anything stricter than the ceiling; an internal version is exported as files only.",

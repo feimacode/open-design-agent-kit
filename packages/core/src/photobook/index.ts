@@ -5,3 +5,4 @@ export * from './render';
 export * from './checks';
 export * from './book';
 export * from './print';
+export * from './edit';
