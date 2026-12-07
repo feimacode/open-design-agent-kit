@@ -271,6 +271,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - **Photo books in the previews:** a book shows and works like a book in every preview. Proposed as three changes, in order: fixes for saved book checks, screen-size photos so the inline preview fits, photos on hosted links and book export buttons ([fix-photo-book-previews](../openspec/changes/fix-photo-book-previews/)); spread view with fit, navigation, a spread strip, an overview and a flip-through, which takes over task 4.2 of add-photo-book-print ([add-photo-book-mode](../openspec/changes/add-photo-book-mode/)); and comments pinned to spreads and photos, book verbs (swap photo, change layout, move, re-crop, quieter or busier chapter) and a plan edit tool with undo ([add-photo-book-steering](../openspec/changes/add-photo-book-steering/)). Photo book preview survey, 7 December 2026.
+- **Official menu and photo book examples:** three menu examples (trattoria tri-fold with web menu and board, café page from a Square CSV, wine list with a specials tent) and one short CC0 travel photo book, remixed through the menu and photo book tools rather than as HTML ([add-source-file-examples](../openspec/changes/add-source-file-examples/proposal.md)).
 
 ### Later
 
