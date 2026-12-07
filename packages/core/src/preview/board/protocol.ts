@@ -40,3 +40,10 @@ export type BoardReply =
   | { ok: false; version: number; errors: string[]; staleBy?: string; board?: ClientBoard; pages?: PageRender[] };
 
 export const BOARD_POLL_MS = 2000;
+
+/** What a shared board's view link may send: votes only (comments go through the Ask box). */
+export function viewerMayDo(op: unknown): boolean {
+  if (!op || typeof op !== 'object') return false;
+  const o = op as { op?: unknown; element?: unknown };
+  return o.op === 'add' && typeof o.element === 'object' && o.element !== null && (o.element as { type?: unknown }).type === 'vote';
+}

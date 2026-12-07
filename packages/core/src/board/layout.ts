@@ -344,7 +344,7 @@ export function layoutSection(board: Board, section: BoardElementBase, spec: Lay
 }
 
 /** An empty spot on a page for a new box of this size: to the right of everything, top-aligned. */
-export function openGround(board: Board, page: string, w: number, h: number): { x: number; y: number } {
+export function openGround(board: Board, page: string, _w: number, _h: number): { x: number; y: number } {
   const rects = board.elements.filter((e) => e.page === page).map(rectOf).filter((r): r is BoardRect => !!r);
   if (!rects.length) return { x: 0, y: 0 };
   const u = union(rects)!;

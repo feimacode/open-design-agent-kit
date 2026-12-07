@@ -7,6 +7,7 @@ import { renderPage, voteCounts } from '../../board/render';
 import { boardEntryPath } from '../../board/store';
 import type { Board } from '../../board/schema';
 import { mergeArtifactComments } from '../../workspace/artifactComments';
+import { roomCanvasRequest, type RoomTransport } from '../../board/room';
 import type { BoardReply, BoardRequest, ClientBoard, PageRender } from './protocol';
 
 export interface BoardApiInput {
@@ -17,6 +18,8 @@ export interface BoardApiInput {
   /** Who is editing: the person's name where the host knows it. */
   by?: string;
   host?: 'browser' | 'mcp-app' | 'vscode';
+  /** A shared board's room transport (the hosted gateway's own); by default HTTPS to the room's server. */
+  rooms?: RoomTransport;
 }
 
 const MAX_OPS = 200;
@@ -56,6 +59,10 @@ export async function handleBoardRequest(input: BoardApiInput): Promise<BoardRep
   const request = input.request;
   if (!isBoardRequest(request)) return { ok: false, version: 0, errors: ['Not a board request.'] };
   const by = typeof input.by === 'string' && input.by.trim() ? input.by.trim().slice(0, 60) : 'person';
+  // A shared board: the room is the live copy (openspec add-board-sharing).
+  // The owner's view and Ask stay here, for their own agent.
+  const shared = request.kind === 'view' || request.kind === 'ask' ? undefined : await roomCanvasRequest(ref, input.rooms, request, by === 'person' ? undefined : by);
+  if (shared) return shared;
   switch (request.kind) {
     case 'load': {
       const read = await readBoard(ref);

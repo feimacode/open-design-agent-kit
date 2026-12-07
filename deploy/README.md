@@ -50,6 +50,14 @@ DNS for feimacode.com is on Cloudflare. Set it up like this:
 - **Rate limit.** A rate-limiting rule on `/mcp`, for example 300 requests a minute per IP, as an outer guard. The gateway has its own per-project and per-network limits.
 - **Timeouts.** Cloudflare cuts proxied requests that stay idle for about 100 seconds. The gateway answers within [`OPEN_DESIGN_EXPORT_WAIT_SECONDS`](../docs/reference/settings-and-env.md#open_design_export_wait_seconds) (20 s) and hands back a job id for longer exports.
 
+## Shared board rooms
+
+Shared boards (`share_feima_design_board`) live under `<data>/rooms/` on the same volume, served on the user-content host only (`/b/<link>/`: the page, `room.js`, an event stream, and posts for edits and cursors), with the owner's server calling `/rooms` on the gateway host. Rooms need `OPEN_DESIGN_USERCONTENT_URL`; `OPEN_DESIGN_ROOM_DAYS` (default 7) sets how long an unused room is kept, swept with projects every hour.
+
+- **Event streams.** Each open room page holds one `text/event-stream` connection (heartbeat every 25 s). Traefik and Cloudflare must not buffer it or cut it short: no response buffering on the user-content router, and an idle timeout above 30 s (Cloudflare's 100 s default is fine). The page reconnects on its own after a drop.
+- **Limits.** 20 people at once per room (the 21st stream gets 429), 800 elements, 25 MB of images, 20 new rooms an hour per address, edits and cursor posts rate-limited per person.
+- **Health.** `GET /healthz` reports `rooms: true` when rooms are on.
+
 ## Backups
 
 A nightly job copies `/opt/feima/prod/open-design/data` to Cloudflare R2 (or Azure Blob) and keeps 7 copies. Anonymous projects live 7 days, so older copies would hold nothing useful.

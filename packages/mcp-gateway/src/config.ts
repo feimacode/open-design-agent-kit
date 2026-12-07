@@ -16,6 +16,7 @@
 //   OPEN_DESIGN_BROWSER_LIMIT         browsers running at once, across checks, comparisons and exports (default 3)
 //   OPEN_DESIGN_SESSION_IDLE_MINUTES  an MCP session unused this long is dropped; the client initializes again (default 30)
 //   OPEN_DESIGN_MAX_SESSIONS          MCP sessions held at once; a new one drops the least recently used (default 500)
+//   OPEN_DESIGN_ROOM_DAYS             a shared board room unused this long is deleted (default 7)
 //   OPEN_DESIGN_REMOTE_*              per-project limits (packages/mcp-server/src/remote.ts)
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -38,6 +39,8 @@ export interface GatewayConfig {
   browserLimit: number;
   sessionIdleMs: number;
   maxSessions: number;
+  /** Days a shared board room lasts after its last activity (openspec add-board-sharing). */
+  roomDays: number;
   limits: RemoteLimits;
 }
 
@@ -85,6 +88,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig 
     browserLimit: Math.floor(positive(env.OPEN_DESIGN_BROWSER_LIMIT, 3)),
     sessionIdleMs: positive(env.OPEN_DESIGN_SESSION_IDLE_MINUTES, 30) * 60 * 1000,
     maxSessions: Math.floor(positive(env.OPEN_DESIGN_MAX_SESSIONS, 500)),
+    roomDays: positive(env.OPEN_DESIGN_ROOM_DAYS, 7),
     limits: remoteLimits(env),
   };
 }

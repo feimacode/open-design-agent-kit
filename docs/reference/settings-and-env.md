@@ -153,7 +153,15 @@ Hosted gateway. The origin of the read-only viewer, on a different registrable d
 
 ### OPEN_DESIGN_SUPPORT_EMAIL
 
-Hosted gateway. Where the viewer's "Report this page" link writes to. Default `support@feimacode.com`.
+Hosted gateway. Where the viewer's "Report this page" link (and a shared board's "Report this board") writes to. Default `support@feimacode.com`.
+
+### OPEN_DESIGN_ROOM_DAYS
+
+Hosted gateway. Days a [shared board](../guides/boards.md#share-a-board-live) room lasts after its last activity, then it is deleted. Default 7. Rooms need `OPEN_DESIGN_USERCONTENT_URL`: their pages are served on that host only (`/b/<link>/`), and the owner's server talks to `/rooms` on the gateway's own host.
+
+### OPEN_DESIGN_ROOMS_URL
+
+MCP server, CLI and VS Code. The Feima Design server that hosts [shared board](../guides/boards.md#share-a-board-live) rooms for a local install. Default `https://open-design.feimacode.com`. The board leaves the computer only when it is shared; on a network that blocks this address, `share_feima_design_board` says so and the board stays local.
 
 ### OPEN_DESIGN_OPENAI_CHALLENGE
 

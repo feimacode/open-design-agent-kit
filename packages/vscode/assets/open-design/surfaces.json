@@ -313,6 +313,17 @@
       ]
     },
     {
+      "id": "board",
+      "label": "Board",
+      "description": "A whiteboard you and your agent both edit: a brainstorm, retro, user flow, journey map or rough screens.",
+      "icon": "lightbulb",
+      "status": "ready",
+      "prompt": "feima-design-board",
+      "entries": [
+        "frame-flowchart-sticky"
+      ]
+    },
+    {
       "id": "animation",
       "label": "Animation",
       "description": "Motion frames and short animated pieces: title cards, logo reveals, animated charts.",

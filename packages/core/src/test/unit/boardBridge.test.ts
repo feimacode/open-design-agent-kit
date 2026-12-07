@@ -30,7 +30,7 @@ function sample(): Board {
       { op: 'add', key: 's', element: { type: 'section', text: 'Ideas' } },
       { op: 'add', key: 'a', element: { type: 'note', text: 'First idea', fill: 'yellow' }, in: '$s' },
       { op: 'add', key: 'b', element: { type: 'shape', shape: 'rect', text: 'Second idea', fill: 'blue' }, near: { id: '$a', side: 'right' } },
-      { op: 'add', element: { type: 'arrow', from: '$a', to: '$b', text: 'leads to' } },
+      { op: 'add', element: { type: 'arrow', from: '$a', to: '$b', label: 'leads to' } },
       { op: 'add', element: { type: 'text', text: 'A heading', size: 'l' } },
     ],
   });

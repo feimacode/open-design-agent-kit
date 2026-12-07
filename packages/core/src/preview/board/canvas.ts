@@ -5,17 +5,26 @@
 // `send` (the bridge relays to the preview, which relays to the server).
 // There is no second model of the board: after every reply the page planes
 // are replaced with the server's render.
-import { BOARD_POLL_MS, type BoardReply, type BoardRequest, type ClientBoard, type ClientElement, type PageRender } from './protocol';
+import { BOARD_POLL_MS, viewerMayDo, type BoardReply, type BoardRequest, type ClientBoard, type ClientElement, type PageRender } from './protocol';
 
 export interface CanvasHost {
   send(request: BoardRequest): Promise<BoardReply>;
   /** The Ask box: where the host can put words in the chat, it does; otherwise the server saves a comment. */
   ask?(text: string, selected: string[]): Promise<string | undefined>;
+  /** view: a shared board's view link (openspec add-board-sharing): look, vote and comment; nothing moves or changes. */
+  role?: 'edit' | 'view';
+  /** The Ask box's placeholder, where the box is for something other than the agent (a shared room's comments). */
+  askPlaceholder?: string;
 }
 
 export interface CanvasHandle {
   setEnabled(on: boolean): void;
   refresh(): void;
+  /** For overlays such as other people's cursors in a shared room: the page shown, and board <-> client coordinates. */
+  page(): string;
+  selection(): string[];
+  toBoard(clientX: number, clientY: number): { x: number; y: number };
+  toClient(x: number, y: number): { x: number; y: number };
 }
 
 type Op = Record<string, unknown>;
@@ -175,6 +184,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   const pages = (): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>('.od-board-page'));
 
   let enabled = true;
+  const viewOnly = host.role === 'view';
   let board: ClientBoard | undefined;
   let renders: PageRender[] = [];
   let pageId = pages()[0]?.dataset.odPage ?? 'p1';
@@ -199,22 +209,28 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   const sep = () => bar.appendChild(h('span', { class: 'od-cv-sep', role: 'separator' }));
   const pageSelect = h('select', { 'aria-label': 'Page', title: 'Page' });
   pageSelect.addEventListener('change', () => showPage(pageSelect.value));
-  btn('+ Note', 'Add a note (N)', () => addAtCentre({ type: 'note', text: '' }, true));
-  btn('Shape', 'Add a shape', () => addAtCentre({ type: 'shape', kind: 'rounded', text: '' }, true));
-  btn('Text', 'Add text (T)', () => addAtCentre({ type: 'text', text: 'Text', size: 'large' }, true));
-  btn('Section', 'Add a section, or put the selection in one (G)', () => (selected.length ? group() : addAtCentre({ type: 'section', text: 'Section', w: 640, h: 400 }, true)));
-  sep();
+  const editOnly: HTMLElement[] = [];
+  const ed = <T extends HTMLElement>(node: T): T => {
+    editOnly.push(node);
+    return node;
+  };
+  ed(btn('+ Note', 'Add a note (N)', () => addAtCentre({ type: 'note', text: '' }, true)));
+  ed(btn('Shape', 'Add a shape', () => addAtCentre({ type: 'shape', kind: 'rounded', text: '' }, true)));
+  ed(btn('Text', 'Add text (T)', () => addAtCentre({ type: 'text', text: 'Text', size: 'large' }, true)));
+  ed(btn('Section', 'Add a section, or put the selection in one (G)', () => (selected.length ? group() : addAtCentre({ type: 'section', text: 'Section', w: 640, h: 400 }, true))));
+  ed(sep() as HTMLElement);
   const swatches = COLOURS.map((c) => {
-    const s = btn('', `Colour: ${c}`, () => recolour(c), { class: 'od-cv-sw' });
+    const s = ed(btn('', `Colour: ${c}`, () => recolour(c), { class: 'od-cv-sw' }));
     s.style.background = SWATCH[c];
     return s;
   });
   const voteBtn = btn('Vote', 'Vote for the selection (V)', () => vote());
-  const delBtn = btn('Delete', 'Delete the selection (Delete)', () => removeSelected());
+  const delBtn = ed(btn('Delete', 'Delete the selection (Delete)', () => removeSelected()));
   sep();
-  const undoBtn = btn('Undo', 'Undo your last change (Ctrl+Z)', () => void undo());
-  const redoBtn = btn('Redo', 'Redo (Ctrl+Shift+Z)', () => void redo());
-  sep();
+  const undoBtn = ed(btn('Undo', 'Undo your last change (Ctrl+Z)', () => void undo()));
+  const redoBtn = ed(btn('Redo', 'Redo (Ctrl+Shift+Z)', () => void redo()));
+  ed(sep() as HTMLElement);
+  if (viewOnly) for (const node of editOnly) node.hidden = true;
   bar.appendChild(pageSelect);
   bar.appendChild(h('span', { class: 'od-cv-grow' }));
   const zoomBtn = btn('100%', 'Zoom: fit (Shift+1), 100% (Shift+0)', () => fit(), { class: 'od-cv-zoom' });
@@ -226,7 +242,8 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   const live = h('div', { class: 'od-cv-sr', 'aria-live': 'polite' });
   document.body.appendChild(live);
   const askBox = h('form', { class: 'od-cv-ask' });
-  const askInput = h('input', { type: 'text', placeholder: 'Ask your agent about the board or the selection…', 'aria-label': 'Ask your agent' });
+  const askLabel = host.askPlaceholder ?? 'Ask your agent about the board or the selection…';
+  const askInput = h('input', { type: 'text', placeholder: askLabel, 'aria-label': askLabel.replace(/…$/, '') });
   askBox.append(askInput, h('button', { type: 'submit' }, 'Ask'));
   askBox.addEventListener('submit', (e) => {
     e.preventDefault();
@@ -365,6 +382,10 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   function send(ops: Op[], step?: UndoStep | ((reply: Extract<BoardReply, { ok: true }>) => UndoStep | undefined)): Promise<Extract<BoardReply, { ok: true }> | undefined> {
     const run = busy.then(async () => {
       if (!ops.length) return undefined;
+      if (viewOnly && !ops.every(viewerMayDo)) {
+        toast('This is a view link: you can vote and comment. Editing needs the edit link.');
+        return undefined;
+      }
       let reply: BoardReply;
       try {
         reply = await request({ kind: 'ops', ops });
@@ -474,7 +495,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
       box.appendChild(h('span', {}, `${c.by === 'agent' ? 'Agent' : c.by}${c.label ? `: ${c.label}` : ''}`));
       layer.appendChild(box);
     }
-    if (selected.length === 1 && enabled) {
+    if (selected.length === 1 && enabled && !viewOnly) {
       const e = el(selected[0]);
       if (e && MOVABLE.has(e.type) && e.x !== undefined && e.w !== undefined) {
         const br = toLayer(e.x + (e.w ?? 0), (e.y ?? 0) + (e.h ?? 0));
@@ -563,6 +584,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
       return;
     }
     if (!selected.includes(id)) select([id]);
+    if (viewOnly) return;
     const ids = selected.filter((s) => MOVABLE.has(el(s)?.type ?? '') && !el(s)?.locked);
     if (!ids.length) return;
     const k = view().k;
@@ -704,7 +726,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   }
 
   function onDoubleClick(ev: MouseEvent): void {
-    if (!enabled || !pageEl()?.contains(ev.target as Node)) return;
+    if (!enabled || viewOnly || !pageEl()?.contains(ev.target as Node)) return;
     const id = targetId(ev.target);
     if (id && TEXT_TYPES.has(el(id)?.type ?? '')) return editText(id);
     if (!id) {
@@ -986,6 +1008,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
     const mod = ev.ctrlKey || ev.metaKey;
     const k = ev.key;
+    if (viewOnly && (mod || !VIEW_KEYS.has(k))) return;
     if (mod && (k === 'z' || k === 'Z')) {
       void (ev.shiftKey ? redo() : undo());
     } else if (mod && (k === 'y' || k === 'Y')) {
@@ -1060,11 +1083,23 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
       if (!on) select([]);
     },
     refresh() {
-      void reload();
+      // Through the poll, so a refresh never re-renders under a text edit or a drag.
+      if (board) void poll();
+      else void reload();
+    },
+    page: () => pageId,
+    selection: () => [...selected],
+    toBoard,
+    toClient(x: number, y: number) {
+      const r = pageEl().getBoundingClientRect();
+      const p = toLayer(x, y);
+      return { x: p.x + r.left, y: p.y + r.top };
     },
   };
 }
 
+/** Keys a view link keeps: selection, votes, panels and zoom. */
+const VIEW_KEYS = new Set(['Escape', 'v', 'V', 'l', 'L', '?', '!', ')', 'Tab']);
 function CSS_escape(s: string): string {
   return s.replace(/["\\]/g, '\\$&');
 }

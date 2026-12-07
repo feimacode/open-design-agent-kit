@@ -11,3 +11,4 @@ export * from './store';
 export * from './exports';
 export * from './designLink';
 export * from './bridge';
+export * from './room';

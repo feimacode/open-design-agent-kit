@@ -84,7 +84,8 @@ If the board changes after a design was made from it, say so when you next read 
 ## Share and export
 
 - PNG or PDF of the whole board: `export_feima_design_artifact`. SVG (one page or section) or the Markdown outline: `format: "svg"` or `"markdown"`, with `page` or `section`.
-- A read-only link: `feima-design-publish` (the board's page is static).
+- **Live with other people** (a workshop, a retro, votes from the team): `share_feima_design_board` gives an edit link and a view link (look, vote and comment) that open in any browser with no account. Before the first share, tell the user in one line that the board goes to the Feima Design server while shared (and 7 days after the last activity). While shared, keep using `get_feima_design_board` and `update_feima_design_board`: they work on the room, and every read brings it back into the library with everyone's votes and comments (named by who wrote them). `viewOnly`, `rotate` and `people` are the owner's controls; `stop_sharing_feima_design_board` ends it and saves the room's last state as a version.
+- A read-only snapshot link: `feima-design-publish` (the board's page as it is now).
 
 ## Bring boards in and take them out
 

@@ -19,5 +19,5 @@
 ## 4. Checks and docs
 
 - [x] 4.1 Fixture tests for each mapper, including round trips
-- [ ] 4.2 Live probes: a real Miro board from ChatGPT, a Claude Whiteboard from Claude Desktop, a FigJam board through Figma's connector
-- [ ] 4.3 Docs: Boards guide (in and out), tools reference, CHANGELOG, roadmap Shipped
+- [ ] 4.2 Live probes: a real Miro board from ChatGPT, a Claude Whiteboard from Claude Desktop, a FigJam board through Figma's connector (needs live connectors)
+- [x] 4.3 Docs: Boards guide (in and out), tools reference, CHANGELOG, roadmap Shipped

@@ -1,5 +1,21 @@
 import * as vscode from 'vscode';
-import { createBoard, exportBoardTo, formatBoardWrite, formatExportBoard, formatImportBoard, getBoardContext, importBoard, updateBoard } from '@feimacode/open-design-agent-kit-core';
+import {
+  createBoard,
+  defaultRoomServer,
+  exportBoardTo,
+  formatBoardWrite,
+  formatExportBoard,
+  formatImportBoard,
+  formatParticipants,
+  getBoardContext,
+  importBoard,
+  pullRoom,
+  roomSettings,
+  shareBoard,
+  stopSharingBoard,
+  updateBoard,
+  updateRoomBoard,
+} from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot } from '../workspace/artifactWriter';
 
 // Boards (openspec add-board-format): the same three tools as the MCP server,
@@ -42,7 +58,9 @@ export class GetBoardTool implements vscode.LanguageModelTool<GetBoardInput> {
   async invoke(options: vscode.LanguageModelToolInvocationOptions<GetBoardInput>): Promise<vscode.LanguageModelToolResult> {
     const { entryPath, detail, ids, sinceVersion, page } = options.input;
     if (!entryPath) return text("Pass entryPath: the board's folder, its board.json or its index.html.");
-    return text(await getBoardContext({ workspaceRoot: getWorkspaceRoot(), entryPath, detail: detail === 'full' ? 'full' : 'outline', ids, sinceVersion, page }));
+    const pulled = await pullRoom({ workspaceRoot: getWorkspaceRoot(), entryPath });
+    const note = pulled && 'error' in pulled ? `\n(${pulled.error})` : pulled ? `\n${formatParticipants(pulled.participants)}` : '';
+    return text((await getBoardContext({ workspaceRoot: getWorkspaceRoot(), entryPath, detail: detail === 'full' ? 'full' : 'outline', ids, sinceVersion, page })) + note);
   }
 }
 
@@ -62,6 +80,8 @@ export class UpdateBoardTool implements vscode.LanguageModelTool<UpdateBoardInpu
     const { entryPath, ops, claim, release } = options.input;
     if (!entryPath) return text("Pass entryPath: the board's folder, its board.json or its index.html.");
     if (!Array.isArray(ops)) return text('Pass ops: an array of ops (add, update, move, remove, order, group, layout, page).');
+    const shared = await updateRoomBoard({ workspaceRoot: getWorkspaceRoot(), entryPath, ops, claim, release: release === true });
+    if (shared) return text(formatBoardWrite(shared, 'updated'));
     const result = await updateBoard({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath, ops, by: 'agent', claim, release: release === true });
     return text(formatBoardWrite(result, 'updated'));
   }
@@ -104,5 +124,53 @@ export class ExportBoardTool implements vscode.LanguageModelTool<ExportBoardInpu
     if (!entryPath) return text("Pass entryPath: the board's folder, its board.json or its index.html.");
     if (!to) return text('Pass to: excalidraw, tldraw, mermaid, miro, claude-whiteboard or figjam.');
     return text(formatExportBoard(await exportBoardTo({ workspaceRoot: getWorkspaceRoot(), entryPath, to, page })));
+  }
+}
+
+interface ShareBoardInput {
+  entryPath?: string;
+  viewOnly?: boolean;
+  rotate?: 'edit' | 'view' | 'both';
+  people?: boolean;
+}
+
+/** share_feima_design_board (openspec add-board-sharing): a live room on the Feima Design server, reached over HTTPS. */
+export class ShareBoardTool implements vscode.LanguageModelTool<ShareBoardInput> {
+  async prepareInvocation(): Promise<vscode.PreparedToolInvocation> {
+    return {
+      invocationMessage: 'Sharing the board',
+      confirmationMessages: { title: 'Share this board?', message: 'The board goes to the Feima Design server as a live room that anyone with the link can open, kept while shared and for 7 days after the last activity.' },
+    };
+  }
+
+  async invoke(options: vscode.LanguageModelToolInvocationOptions<ShareBoardInput>): Promise<vscode.LanguageModelToolResult> {
+    const { entryPath, viewOnly, rotate, people } = options.input;
+    if (!entryPath) return text("Pass entryPath: the board's folder, its board.json or its index.html.");
+    const ws = getWorkspaceRoot();
+    if (rotate || people) {
+      const out = await roomSettings({ workspaceRoot: ws, entryPath, viewOnly, rotate });
+      return text(out.ok ? `Edit link: ${out.links.editUrl}\nView link: ${out.links.viewUrl}\n${formatParticipants(out.participants)}` : `Not changed: ${out.error}`);
+    }
+    const result = await shareBoard({ workspaceRoot: ws, entryPath, server: defaultRoomServer(), viewOnly });
+    if (!result.ok) return text(`Not shared: ${result.error}`);
+    return text(
+      `${result.created ? 'Shared the board as a live room.' : 'The board is already shared.'}\nEdit link: ${result.links.editUrl}\nView link (look, vote and comment): ${result.links.viewUrl}\nWhile shared, get_feima_design_board and update_feima_design_board read and change the room; stop_sharing_feima_design_board brings it back.`,
+    );
+  }
+}
+
+interface StopSharingInput {
+  entryPath?: string;
+}
+
+export class StopSharingBoardTool implements vscode.LanguageModelTool<StopSharingInput> {
+  async prepareInvocation(): Promise<vscode.PreparedToolInvocation> {
+    return { invocationMessage: 'Stopping sharing and bringing the board back' };
+  }
+
+  async invoke(options: vscode.LanguageModelToolInvocationOptions<StopSharingInput>): Promise<vscode.LanguageModelToolResult> {
+    if (!options.input.entryPath) return text("Pass entryPath: the board's folder, its board.json or its index.html.");
+    const result = await stopSharingBoard({ workspaceRoot: getWorkspaceRoot(), entryPath: options.input.entryPath });
+    return text(result.ok ? `Stopped sharing: the links no longer work, and the board is back at version ${result.board.version}. ${formatParticipants(result.participants)}` : `Not stopped: ${result.error}`);
   }
 }

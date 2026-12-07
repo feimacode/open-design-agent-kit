@@ -263,14 +263,14 @@ async function manifestId(abs: string): Promise<string | undefined> {
 }
 
 /** After a check or export: save a version when something changed, else note the step on the latest one. */
-export async function afterStep(ctx: ToolContext, input: { entryPath: string; step: 'check' | 'export' | 'publish'; check?: VersionCheck; detail?: string }): Promise<string> {
+export async function afterStep(ctx: ToolContext, input: { entryPath: string; step: 'check' | 'export' | 'publish' | 'import'; check?: VersionCheck; detail?: string }): Promise<string> {
   try {
     const abs = entryAbs(ctx, input.entryPath);
     const library = await libraryForPath(abs);
     if (!library) return '';
     const designId = await manifestId(abs);
     if (!designId) return '';
-    const notes = await versionAndCommit(ctx, library, { designId, entry: abs, step: input.step, check: input.check, detail: input.detail, push: input.step !== 'check' });
+    const notes = await versionAndCommit(ctx, library, { designId, entry: abs, step: input.step, check: input.check, detail: input.detail, push: input.step !== 'check' && input.step !== 'import' });
     return notes.length ? `\n\n${notes.join('\n')}` : '';
   } catch {
     return '';

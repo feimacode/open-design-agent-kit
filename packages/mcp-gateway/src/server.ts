@@ -10,6 +10,8 @@
 //   GET  /.well-known/openai-apps-challenge     OpenAI domain verification
 //   GET  /.well-known/oauth-protected-resource  sign-in metadata (when sign-in is on)
 //   GET  /v/<view id>/…                         read-only viewer, on the user-content host only
+//   GET  /b/<link token>/…                      a shared board's room page, stream and posts, on the user-content host only
+//   POST /rooms, GET|DELETE /rooms/<id>, POST /rooms/<id>/{ops,request,settings}   shared board rooms for the owner's agent (add-board-sharing)
 //   GET  /measure/<sha256>.js                   the browser measurement script (add-browser-measured-source)
 //
 // MCP sessions hold only the client's capabilities (so MCP Apps views work);
@@ -36,11 +38,15 @@ import { ExportJobs } from './jobs';
 import { downloadUrl, verifyDownload } from './links';
 import { ProjectStore, type GatewayUser, type ProjectRef } from './projects';
 import { SessionTable } from './sessions';
-import { Viewer } from './viewer';
+import { Viewer, VIEWER_HEADERS } from './viewer';
+import { RoomRefused, RoomStore, roomPageHtml } from './rooms';
+import { loadPreviewAssets } from '@feimacode/open-design-agent-kit-core';
 import { canonicalToolName } from '@feimacode/open-design-agent-kit-mcp/src/session';
 import { folderUsage } from '@feimacode/open-design-agent-kit-mcp/src/remote';
 
 const MAX_BODY_BYTES = 8 * 1024 * 1024;
+/** A shared board with its images (25 MB) in base64. */
+const MAX_ROOM_BODY_BYTES = 36 * 1024 * 1024;
 const SESSION_SWEEP_MS = 5 * 60 * 1000;
 const STORE_SWEEP_MS = 60 * 60 * 1000;
 export const READ_ONLY_MESSAGE = 'Feima Design is in maintenance for a short while, so nothing can be made or changed right now. Browsing still works. Please try again later.';
@@ -111,12 +117,12 @@ function jsonRpcError(res: ServerResponse, status: number, message: string, head
   sendJson(res, status, { jsonrpc: '2.0', error: { code: -32000, message }, id: null }, headers);
 }
 
-async function readJsonBody(req: IncomingMessage): Promise<unknown> {
+async function readJsonBody(req: IncomingMessage, max = MAX_BODY_BYTES): Promise<unknown> {
   const chunks: Buffer[] = [];
   let size = 0;
   for await (const chunk of req) {
     size += (chunk as Buffer).length;
-    if (size > MAX_BODY_BYTES) throw new Error('Request body too large');
+    if (size > max) throw new Error('Request body too large');
     chunks.push(chunk as Buffer);
   }
   const text = Buffer.concat(chunks).toString('utf8');
@@ -170,6 +176,7 @@ export interface Gateway {
   port: number;
   close(): Promise<void>;
   store: ProjectStore;
+  rooms?: RoomStore;
 }
 
 export async function startGateway(config: GatewayConfig, serverVersion: string, verifier?: TokenVerifier): Promise<Gateway> {
@@ -179,7 +186,10 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
   const store = new ProjectStore(config.dataDir, config.limits);
   await store.init();
   const jobs = new ExportJobs(config.exportConcurrency, config.exportWaitMs);
-  const viewer = config.usercontentUrl ? new Viewer(store, config.usercontentUrl, process.env.OPEN_DESIGN_SUPPORT_EMAIL?.trim() || undefined) : undefined;
+  const reportEmail = process.env.OPEN_DESIGN_SUPPORT_EMAIL?.trim() || 'support@feimacode.com';
+  const viewer = config.usercontentUrl ? new Viewer(store, config.usercontentUrl, reportEmail) : undefined;
+  const rooms = config.usercontentUrl ? new RoomStore(config.dataDir, { baseUrl: config.usercontentUrl, days: config.roomDays }) : undefined;
+  await rooms?.init();
   const auth = verifier ?? (config.authIssuer && config.authJwksUrl ? new TokenVerifier(config.authIssuer, config.authJwksUrl) : undefined);
   const callers = new AsyncLocalStorage<CallContext & { origin: string }>();
   const caller = (): CallContext & { origin: string } => callers.getStore() ?? { ip: 'unknown', origin: config.publicUrl ?? 'http://localhost' };
@@ -195,6 +205,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     downloadLink: (rel) => downloadUrl(origin, config.linkSecret, ref.meta.filesRef, rel, Math.floor(Date.now() / 1000) + config.limits.linkHours * 3600),
     ...(viewer ? { viewLink: (entryPath: string) => viewer.mint(ref, entryPath) } : {}),
     uploadLink: (set) => uploadUrl(origin, config.linkSecret, ref.meta.filesRef, set, Math.floor(Date.now() / 1000) + UPLOAD_LINK_MINUTES * 60),
+    ...(rooms ? { rooms: rooms.transport(`project:${ref.meta.id}`), roomServer: origin } : {}),
   });
 
   const remote: RemoteSession = {
@@ -326,6 +337,105 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     return sendJson(res, 200, { ok: true, name: stored.name, bytes: stored.bytes }, pageHeaders);
   };
 
+  const roomError = (res: ServerResponse, err: unknown, page = false): void => {
+    const status = err instanceof RoomRefused ? err.status : 500;
+    const message = err instanceof Error ? err.message : 'Internal error';
+    if (res.headersSent) return void res.end();
+    if (page) {
+      res.writeHead(status, { ...VIEWER_HEADERS, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      res.end(
+        '<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Board not available</title>' +
+          '<body style="font:16px system-ui;margin:4rem auto;max-width:32rem;padding:0 1rem"><h1 style="font-size:1.4rem">This board isn\'t available</h1>' +
+          `<p>${message.replace(/[<&]/g, '')} Shared boards stop working when their owner stops sharing, or after ${config.roomDays} days without use.</p></body>`,
+      );
+      return;
+    }
+    sendJson(res, status, { error: message }, { 'cache-control': 'no-store' });
+  };
+
+  /** The room page and its calls, on the user-content host: /b/<link token>/… */
+  const handleRoomLink = async (req: IncomingMessage, url: URL, res: ServerResponse): Promise<void> => {
+    if (!rooms) return send(res, 404, 'Not found');
+    const match = /^\/b\/([^/]+)(\/.*)?$/.exec(url.pathname);
+    if (!match) return send(res, 404, 'Not found');
+    const linkToken = match[1];
+    const rest = match[2];
+    const base = `/b/${linkToken}/`;
+    const json = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow' };
+    try {
+      if (rest === undefined) {
+        res.writeHead(301, { location: base, ...VIEWER_HEADERS });
+        return void res.end();
+      }
+      if (req.method === 'GET' || req.method === 'HEAD') {
+        if (rest === '/') {
+          const page = await rooms.page(linkToken);
+          const body = Buffer.from(roomPageHtml(page.html, { role: page.role, base, title: page.title, reportEmail }));
+          res.writeHead(200, { ...VIEWER_HEADERS, 'content-type': 'text/html; charset=utf-8', 'content-length': String(body.length), 'cache-control': 'no-store' });
+          return void res.end(body);
+        }
+        if (rest === '/room.js') {
+          await rooms.open(linkToken);
+          const js = (await loadPreviewAssets()).roomJs;
+          return send(res, 200, js, { ...VIEWER_HEADERS, 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-cache' });
+        }
+        if (rest === '/events') return await rooms.events(linkToken, url.searchParams, res);
+        let rel: string;
+        try {
+          rel = decodeURIComponent(rest.slice(1));
+        } catch {
+          return send(res, 400, 'Bad path');
+        }
+        const file = await rooms.asset(linkToken, rel);
+        if (!file) return send(res, 404, 'Not found', VIEWER_HEADERS);
+        const stat = await fs.stat(file);
+        const ext = path.extname(file).toLowerCase();
+        res.writeHead(200, { ...VIEWER_HEADERS, 'content-type': DOWNLOAD_TYPES[ext] ?? (ext === '.avif' ? 'image/avif' : 'application/octet-stream'), 'content-length': String(stat.size), 'cache-control': 'public, max-age=300' });
+        return void createReadStream(file).pipe(res);
+      }
+      if (req.method !== 'POST') return send(res, 405, 'Method not allowed');
+      if (config.readOnly) return sendJson(res, 503, { error: READ_ONLY_MESSAGE }, json);
+      const body = ((await readJsonBody(req, 256 * 1024)) ?? {}) as Record<string, unknown>;
+      if (rest === '/api') return sendJson(res, 200, await rooms.request(linkToken, body), json);
+      if (rest === '/presence') {
+        await rooms.presence(linkToken, body);
+        return sendJson(res, 200, { ok: true }, json);
+      }
+      return send(res, 404, 'Not found');
+    } catch (err) {
+      return roomError(res, err, rest === '/' || rest === undefined);
+    }
+  };
+
+  /** The owner's agent: /rooms… on the gateway's own host, with the room's agent token. */
+  const handleRoomApi = async (req: IncomingMessage, url: URL, res: ServerResponse): Promise<void> => {
+    const headers = { 'cache-control': 'no-store' };
+    if (!rooms) return sendJson(res, 404, { error: 'This Feima Design server has no shared boards.' }, headers);
+    try {
+      if (url.pathname === '/rooms') {
+        if (req.method !== 'POST') return send(res, 405, 'Method not allowed');
+        if (config.readOnly) return sendJson(res, 503, { error: READ_ONLY_MESSAGE }, headers);
+        const body = ((await readJsonBody(req, MAX_ROOM_BODY_BYTES)) ?? {}) as Record<string, unknown>;
+        return sendJson(res, 200, await rooms.create(body, clientIp(req, config.trustProxy)), headers);
+      }
+      const match = /^\/rooms\/([^/]+)(\/(ops|request|settings))?$/.exec(url.pathname);
+      if (!match) return sendJson(res, 404, { error: 'Not found' }, headers);
+      const id = match[1];
+      const agentToken = String(req.headers.authorization ?? '').replace(/^Bearer\s+/i, '').trim();
+      const action = match[3];
+      if (!action && req.method === 'GET') return sendJson(res, 200, await rooms.read(id, agentToken), headers);
+      if (!action && req.method === 'DELETE') return sendJson(res, 200, await rooms.close(id, agentToken), headers);
+      if (!action || req.method !== 'POST') return send(res, 405, 'Method not allowed');
+      if (config.readOnly && action === 'ops') return sendJson(res, 503, { error: READ_ONLY_MESSAGE }, headers);
+      const body = ((await readJsonBody(req)) ?? {}) as Record<string, unknown>;
+      if (action === 'ops') return sendJson(res, 200, await rooms.ops(id, agentToken, body), headers);
+      if (action === 'request') return sendJson(res, 200, await rooms.agentRequest(id, agentToken, body), headers);
+      return sendJson(res, 200, await rooms.settings(id, agentToken, body), headers);
+    } catch (err) {
+      return roomError(res, err);
+    }
+  };
+
   const usercontentHost = config.usercontentUrl ? new URL(config.usercontentUrl).host : undefined;
 
   const httpServer = createServer((req, res) => {
@@ -336,11 +446,12 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
         const host = String(req.headers['x-forwarded-host'] ?? req.headers.host ?? '').split(',')[0].trim();
         if (usercontentHost && host === usercontentHost) {
           if (url.pathname === '/healthz') return send(res, 200, 'ok');
+          if (url.pathname.startsWith('/b/')) return await handleRoomLink(req, url, res);
           if ((req.method === 'GET' || req.method === 'HEAD') && viewer) return await viewer.serve(url.pathname, res);
           return send(res, 404, 'Not found');
         }
         if (url.pathname === '/healthz') {
-          return sendJson(res, 200, { ok: true, version: serverVersion, sessions: sessions.size, browsers: browserSlots.busy, zombies: await countZombies(), readOnly: config.readOnly, signIn: Boolean(auth), viewer: Boolean(viewer) });
+          return sendJson(res, 200, { ok: true, version: serverVersion, sessions: sessions.size, browsers: browserSlots.busy, zombies: await countZombies(), readOnly: config.readOnly, signIn: Boolean(auth), viewer: Boolean(viewer), rooms: Boolean(rooms) });
         }
         if ((req.method === 'GET' || req.method === 'HEAD') && sendIcon(res, url)) return;
         if (url.pathname === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
@@ -368,6 +479,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
           if (config.readOnly && req.method === 'POST') return send(res, 503, READ_ONLY_MESSAGE);
           return await handleUpload(req, url, res);
         }
+        if (url.pathname === '/rooms' || url.pathname.startsWith('/rooms/')) return await handleRoomApi(req, url, res);
         if (url.pathname === '/mcp') return await handleMcp(req, res, publicOrigin(req));
         return send(res, 404, 'Not found');
       } catch (err) {
@@ -377,9 +489,13 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     })();
   });
 
-  const sweepTimer = setInterval(() => void store.sweep().catch(() => undefined), STORE_SWEEP_MS);
+  const sweepAll = () => {
+    void store.sweep().catch(() => undefined);
+    void rooms?.sweep().catch(() => undefined);
+  };
+  const sweepTimer = setInterval(sweepAll, STORE_SWEEP_MS);
   sweepTimer.unref();
-  void store.sweep().catch(() => undefined);
+  sweepAll();
   const sessionTimer = setInterval(() => void sessions.sweep().catch(() => undefined), SESSION_SWEEP_MS);
   sessionTimer.unref();
 
@@ -395,6 +511,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
   return {
     port,
     store,
+    rooms,
     close: async () => {
       clearInterval(sweepTimer);
       clearInterval(sessionTimer);

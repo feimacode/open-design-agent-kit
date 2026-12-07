@@ -15,7 +15,7 @@ import { AuditSiteTool } from './auditSiteTool';
 import { BeforeAfterTool } from './beforeAfterTool';
 import { ShowcaseTool } from './showcaseTool';
 import { ImportClaudeArtifactTool } from './importClaudeArtifactTool';
-import { CreateBoardTool, ExportBoardTool, GetBoardTool, ImportBoardTool, UpdateBoardTool } from './boardTools';
+import { CreateBoardTool, ExportBoardTool, GetBoardTool, ImportBoardTool, ShareBoardTool, StopSharingBoardTool, UpdateBoardTool } from './boardTools';
 import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
 import { GetPhotoSetTool, ImportPhotosTool, RenderPhotoBookTool } from './photoTools';
@@ -75,6 +75,8 @@ export function registerTools(
     ['update_feima_design_board', new UpdateBoardTool()],
     ['import_feima_design_board', new ImportBoardTool()],
     ['export_feima_design_board', new ExportBoardTool()],
+    ['share_feima_design_board', new ShareBoardTool()],
+    ['stop_sharing_feima_design_board', new StopSharingBoardTool()],
     ['inspect_feima_design_reference_video', new ReferenceVideoTool()],
     ['save_feima_design_project', new SaveProjectTool(contentIndex)],
     ['save_feima_design_portfolio_target', new SaveTargetTool()],

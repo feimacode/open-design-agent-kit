@@ -133,6 +133,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Sound and captions in video export:** `<audio>` tracks and a music bed mixed into MP4 and WebM, loudness normalised, burned-in captions with a `.vtt` sidecar, and a check that the audio is there ([add-video-sound-and-captions](../openspec/changes/archive/2026-12-05-add-video-sound-and-captions/), [#150] → [#151]; vendoring upstream's audio examples is deferred).
 - **Claude artifacts in:** Claude chat artifacts (HTML and React) and Claude Design export ZIPs become kit designs with their origin recorded, through `import_feima_design_claude_artifact`; the ZIP route works in every host ([add-claude-artifact-import](../openspec/changes/archive/2026-12-05-add-claude-artifact-import/), [#200] → [#201], [guide](guides/showcase-your-designs.md#pages-from-claude)).
 - **Claude Design canvases in:** a canvas's artboards, read by the agent's Artifact tool, imported as kit designs (holes filled, flows kept clickable, uploads saved, suggested moments, re-import by hash), so checks, moments, showcases and exports work on them ([add-claude-design-import](../openspec/changes/add-claude-design-import/), [#193] → [#195]; kept open until a real canvas confirms the format).
+- **Boards in and out:** Excalidraw and tldraw files, Mermaid flowcharts and mind maps, and Miro, Claude Whiteboard and FigJam content carried by the agent's own connectors, with what can't be carried listed and re-import in place ([add-board-bridge](../openspec/changes/add-board-bridge/), [#231] → [#PRNUM]).
 
 ### In progress
 
@@ -171,6 +172,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Libraries:** a designs folder with a marker becomes a library, with stable design ids, a derived index, settings layers and a per-user list ([add-artifact-library](../openspec/changes/add-artifact-library/)); versions saved on register, check and export with history and restore ([add-library-versions](../openspec/changes/archive/2026-12-05-add-library-versions/)); one closing offer, "My designs" for Desktop's managed folder and a one-time import of older designs ([add-library-lifecycle](../openspec/changes/add-library-lifecycle/)); library grouping, Recent and a History tab in the preview ([add-library-preview-views](../openspec/changes/archive/2026-12-05-add-library-preview-views/)); GitHub as the source of truth ([add-github-library](../openspec/changes/add-github-library/)). Proposed in [#202], built in [#203], documented in [#204] ([guide](guides/libraries.md)), fixes in [#205] and [#206].
 - **Review a whole folder:** `review_feima_design_workspace` answers "review all the designs here" ([#211]).
 - **Design showcase:** one live, clickable page for 1 to 6 designs with playable moments and presets for team review, demo and client pitch; a landscape PDF, clips and a cover note; the channel picked by host (hosted viewer, Claude artifact, or files first with temporary or own hosting) ([add-design-showcase](../openspec/changes/archive/2026-12-05-add-design-showcase/), [#193] → [#195], [guide](guides/showcase-your-designs.md)).
+- **Shared boards:** a board shared as a live room on the gateway, with edit and view links, cursors and names, votes and comments from anyone with the link, the agent as a participant and the room pulled back into the library; anonymous rooms last 7 days after their last activity ([add-board-sharing](../openspec/changes/add-board-sharing/), [#231] → [#PRNUM]).
 
 ### In progress
 
@@ -192,7 +194,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Later
 
 - "What changed since you last looked", a decisions log, and review requests in Slack (team collaboration research, items 5 to 7).
-- Direction voting, and a client picking between redesign concepts (team collaboration research item 9; web agency research item 3). Board votes in [add-board-recipes](../openspec/changes/add-board-recipes/) cover voting on directions once boards ship.
+- Direction voting, and a client picking between redesign concepts (team collaboration research item 9; web agency research item 3). Board votes ([add-board-recipes](../openspec/changes/add-board-recipes/)) now cover voting on directions; a client picking between concepts in a review is still to come.
 - A "replaced by" state, so an old concept points to the design that superseded it.
 - Accounts on the hosted gateway, so projects outlive the 7-day anonymous window ([add-gateway-sign-in](../openspec/changes/add-gateway-sign-in/)). The identity provider side is a draft.
 
@@ -248,6 +250,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 - **App and web UI:** app screens, states boards and linked flows ([#86] → [#88] to [#92]); device shells, realistic sample data and task walkthroughs ([add-platform-shells](../openspec/changes/archive/2026-12-05-add-platform-shells/), [add-sample-data](../openspec/changes/archive/2026-12-05-add-sample-data/), [add-task-walkthrough](../openspec/changes/archive/2026-12-05-add-task-walkthrough/), [#93] → [#94] to [#96]).
 - **Web agencies:** audit a live site, redesign it with its real content, and show before and after ([add-site-audit](../openspec/changes/archive/2026-12-05-add-site-audit/), [add-redesign-from-url](../openspec/changes/archive/2026-12-05-add-redesign-from-url/), [add-before-after](../openspec/changes/archive/2026-12-05-add-before-after/), [#98] → [#99] to [#101]).
+- **Boards (a whiteboard in every host):** a board people and their agent build together in ChatGPT, Codex, Copilot, VS Code and Claude: `board.json` with ops, revisions and server-side layout ([add-board-format](../openspec/changes/add-board-format/)), an editable canvas in the browser preview, MCP App view and VS Code ([add-board-canvas](../openspec/changes/add-board-canvas/)), the `feima-design-board` skill with nine recipes and board-to-design links ([add-board-recipes](../openspec/changes/add-board-recipes/)), Excalidraw, tldraw, Mermaid, Miro, Claude Whiteboards and FigJam in and out ([add-board-bridge](../openspec/changes/add-board-bridge/)) and live rooms with edit and view links ([add-board-sharing](../openspec/changes/add-board-sharing/)). Proposed in [#231], built in [#PRNUM] ([guide](guides/boards.md)).
 - **Small sellers:** shop packs and card sets from a spreadsheet, and a Shopify hand-off ([add-shop-and-card-set-recipes](../openspec/changes/archive/2026-12-05-add-shop-and-card-set-recipes/), [add-shop-handoff](../openspec/changes/add-shop-handoff/), [#33] → [#34]).
 - **Earlier:** campaigns, decks from documents, code diagrams, engineering documents, 3D objects and scenes (archived changes, October 2026).
 - **Dashboards and data reports:** charts drawn by the kit from a CSV, Excel or JSON file, so every number matches the data ([add-data-bound-charts](../openspec/changes/archive/2026-12-05-add-data-bound-charts/)), and a dashboard recipe that asks who reads it and where it goes, with chart checks ([add-dashboard-recipe](../openspec/changes/archive/2026-12-05-add-dashboard-recipe/)). Both [#165] → [#166]. Live, connected dashboards stay out of scope.
@@ -256,6 +259,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### In progress
 
+- Boards: live probes (a Miro board from ChatGPT, a Claude Whiteboard from Claude Desktop, a FigJam board through Figma's connector), a shared room from Codex, ChatGPT and a phone, a 20-person load test, the board evals, and the rooms deployment (event-stream timeouts, listing and privacy re-check). VS Code opens boards in the preview; a custom editor for `board.json` is still to come.
 - Shopify: connect the connector to a development store and confirm what it can do (tasks 1.1, 1.2, 4.2 of [add-shop-handoff](../openspec/changes/add-shop-handoff/)).
 - End-to-end recipe runs for shop packs and card sets; publishing a whole flow to a real host.
 - Dashboards: the calibration run that may promote chart checks to warnings, and the with/without-kit eval (tasks 3.2 and 4.1 of [add-dashboard-recipe](../openspec/changes/archive/2026-12-05-add-dashboard-recipe/)).
@@ -264,7 +268,6 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- **Boards (a whiteboard in every host):** a kit board that people and their agent build together, with the same kind of experience as Claude Whiteboards in ChatGPT, Codex, Copilot, VS Code and Claude, and that turns into real designs. Proposed as five changes, in order: the board format, ops and layout help ([add-board-format](../openspec/changes/add-board-format/)); an editable canvas in the browser preview, MCP App view and VS Code ([add-board-canvas](../openspec/changes/add-board-canvas/)); the board skill, recipes, board to design and design to board ([add-board-recipes](../openspec/changes/add-board-recipes/)); live board rooms on the gateway for teams ([add-board-sharing](../openspec/changes/add-board-sharing/), area 4); and Excalidraw, tldraw, Miro, Claude Whiteboards and FigJam in and out ([add-board-bridge](../openspec/changes/add-board-bridge/), area 3). Whiteboard assessment, 5 to 7 December 2026.
 
 ### Later
 
@@ -468,3 +471,5 @@ Work that keeps the roadmap honest but belongs to no single area:
 [#205]: https://github.com/feimacode/open-design-agent-kit/pull/205
 [#206]: https://github.com/feimacode/open-design-agent-kit/pull/206
 [#211]: https://github.com/feimacode/open-design-agent-kit/pull/211
+[#231]: https://github.com/feimacode/open-design-agent-kit/pull/231
+[#PRNUM]: https://github.com/feimacode/open-design-agent-kit/pull/PRNUM

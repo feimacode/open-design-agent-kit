@@ -32,6 +32,8 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'get_feima_design_board',
   'update_feima_design_board',
   'import_feima_design_board',
+  'share_feima_design_board',
+  'stop_sharing_feima_design_board',
   'export_feima_design_board',
   'create_feima_design_design_system',
   'export_feima_design_design_system',
