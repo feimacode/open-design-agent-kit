@@ -1202,6 +1202,74 @@ Spreads are numbered from 1 across chapters, as the preview shows them ("Spread 
 
 In the [browser preview](../guides/photo-albums.md), a comment on a book keeps its spread, slot and photo, so its pin finds the photo again after a re-render. The comment panel offers the book verbs instead of the steering verbs: Swap photo (the set's photos, unused first), Change layout (layouts with the same photo count), Move to… (the chapters), Re-crop here (the clicked point becomes the focus), Quieter chapter and Busier chapter. The request the preview copies names this tool and gives the exact edit when the person picked everything. [`prepare_feima_design_edit`](#prepare_feima_design_edit) refuses photo books and points here.
 
+## Restaurant menus
+
+A restaurant, café or bar menu from one menu file ([Restaurant menus](../guides/restaurant-menus.md)): a printed menu, a phone web menu and a menu board, kept in step. The agent writes `menu.json` (or imports a spreadsheet); the kit fits, checks and exports it.
+
+### render_feima_design_menu
+
+Makes a menu from `menu.json` (or a data file) and registers each output: the printed menu, its variants, the web menu (`web/index.html`) and the board (`board/<name>-board.html`). The fitting engine runs in a browser and its result is saved in the page.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `menu` | object | one of `menu`, `menuPath`, `data` | The menu, below. Written to `menu.json` beside the printed menu. |
+| `menuPath` | string | | A workspace-relative `menu.json` to render, e.g. after editing it. |
+| `data` | string | | A workspace-relative CSV, XLSX or JSON of items to make the sections from (merged into `menu` or `menuPath` when given). A Square item library export works: variations become several prices. The column map is kept in `menu.json` as `source`. |
+| `columns` | object | no | The data file's columns by field when the guess is wrong: `section`, `name`, `description`, `price`, `variation`, `marks`, `id`, `soldOut`, `kcal`. |
+| `sheet` | string | no | XLSX only: the sheet to read. |
+| `entryPath` | string | no | Where the printed menu goes (default `<design folder>/<restaurant>-menu/<restaurant>.html`, or beside `menuPath`). |
+| `outputs` | string[] | no | `print`, `web`, `board`; default the ones the menu already has, or `print`. |
+| `variants` | string[] or `"all"` | no | Variants to render as their own printed menus. |
+
+The menu: `{ format, restaurant, tagline?, currency, priceStyle?, layout?, pricePlacement?, designSystem?, languages?, pages?, bodyPt?, qr?, photoSet?, info?, footer?, sections, variants?, board? }`.
+
+- `format`: `menu-a4`, `menu-letter`, `menu-a3`, `menu-tabloid`, `menu-dl`, `menu-4x9`, `menu-a4-trifold`, `menu-letter-trifold`, `menu-a3-bifold`, `menu-tabloid-bifold`, `menu-a6-tent`, `menu-4x6-tent`. Boards: `board: { format }` with `menu-board-1080p`, `menu-board-1080p-portrait`, `menu-board-4k` or `menu-board-4k-portrait` (default the first), `rotateSeconds`, `viewingDistanceM` (default 3).
+- `currency`: a three-letter code. `priceStyle`: `plain` (default; `24`, `16.50`), `decimal` (`24.00`) or `symbol` (`$24`).
+- `layout`: `single-column`, `two-column` (default), `three-column`, `photo-grid`, `featured`, `drinks`; a section may set its own. `pricePlacement`: `leaders`, `right` or `inline`.
+- `pages`: 1 to 4, single-page formats. `bodyPt`: the size to start fitting from, 9 to 16 (default 10.5).
+- `info`: `{ hours, address, phone, website }`. `footer`: `{ allergens, kcal, note }`; `allergens` defaults to a note asking guests to tell staff, `false` for none.
+- `sections`: `[{ id?, title, note?, layout?, priceHeads?, hidden?, items, translations? }]`; a `hidden` section shows only in variants that name it.
+- items: `{ id?, name, description?, price | prices | marketPrice, marks?, signature?, new?, soldOut?, kcal?, image?, photo?, translations? }`. Marks: `v`, `vg`, `gf`, `df`, `halal`, `kosher`, `spicy`, and the 14 allergens `celery`, `gluten`, `crustaceans`, `eggs`, `fish`, `lupin`, `milk`, `molluscs`, `mustard`, `nuts`, `peanuts`, `sesame`, `soya`, `sulphites`. Ids are filled in from names and kept.
+- `variants`: `[{ id?, name, sections?, prices?, items?, language?, format? }]`: the sections to include, price overrides by item id, extra items (`{ section, item }`), the language first, and a format.
+
+**Result:** each output with its fit (the size it fits at, and on boards how many screens), the sections changed since the last render, the column map of a data import, and the menu findings. Then [check](#check_feima_design_artifact) an output (findings `menu-fit`, `menu-type-size`, `menu-fold`, `menu-contrast`, `menu-leaders`, `menu-qr`, `menu-price`, `menu-repeats`, `menu-marks`, `menu-consistency`, `broken-image`, and a screenshot per side; the web menu is checked at phone width) and [export](#export_feima_design_artifact) the printed menu as `pdf` (crop and fold marks by default on folded formats; `cropMarks: false` turns them off) or a board as `png`.
+
+### edit_feima_design_menu
+
+Changes a menu by editing its `menu.json` and rendering every output again. A menu's HTML is never edited. Edits apply together and all-or-nothing.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | Any output of the menu (printed, web or board). |
+| `edits` | object[] | one of these two | Menu edits, below. |
+| `undo` | integer ≥ 1 | one of these two | Restore the menu from before the last n edits. The last 20 are kept in `.menu-history/` beside `menu.json`. |
+| `resolvedCommentIds` | string[] | no | Preview comments these edits address: marked resolved once the menu is rendered. |
+
+- `{ op: "price", item, price | prices }`
+- `{ op: "item", item, set }` changes a dish; `{ op: "item", section, set, after? }` adds one (`set` takes the item fields; `null` removes a field).
+- `{ op: "move", item, section?, after? }` (`after`: an item id, or `"start"`)
+- `{ op: "remove", item }`
+- `{ op: "soldOut", item, soldOut? }` (`false` puts it back)
+- `{ op: "section", section, set, moveAfter? }` changes a section; without `section` it adds one (`set.title`, `after?`); `remove: true` removes it.
+- `{ op: "layout", layout, section?, pricePlacement? }`
+- `{ op: "format", format, pages? }`
+- `{ op: "special", items, title?, format? }`: today's specials, a hidden `specials` section shown by a `specials` variant (a table tent by default).
+
+**Result:** every output, the sections changed, their checks and screenshots, how many edits can be undone, the comments resolved, and whether a published web menu needs [`sync_feima_design_menu`](#sync_feima_design_menu). A preview comment on a menu keeps its section and item ids, so its pin finds the dish after a re-render, and Send to agent asks for this tool. [`prepare_feima_design_edit`](#prepare_feima_design_edit) refuses menus and points here.
+
+### sync_feima_design_menu
+
+Renders every output of a menu again from `menu.json`, checks they agree item by item (a hand-edited or stale output is a `menu-consistency` error) and reports per output what changed. The web menu's link is what the printed QR codes open, so it never changes.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | Any output of the menu, or its `menu.json`. |
+| `url` | string | no | The web menu's published link, to record; the printed menu then carries its QR code. A different link than the one recorded stops the sync. |
+| `fromSource` | boolean | no | Import the menu's data file again through the kept column map first, and report new, removed and re-priced items. Stops before changing anything when a price moved by more than half or more than a quarter of the items are gone. |
+| `force` | boolean | no | Go ahead past those stops or a changed link, after the restaurant said yes. Never in a recurring job. |
+
+**Result:** the data file's changes, each output with its changed items, the checks, and how to republish the web menu to the same place (the tool doesn't publish). It stops, and says why, when the web menu was last published somewhere other than the recorded link.
+
 ## Boards
 
 A board is an open canvas you and your agent both edit: notes, shapes, text, sections, arrows, tables, images, rough screens (sketches), drawings, link cards and votes. It lives in its own folder as `board.json` (the source) with `index.html` rendered from it after every change, registered with `metadata.surface: "board"`, so preview, comments, check, export and the library work on it like any design. See [Boards](../guides/boards.md).
@@ -1550,7 +1618,7 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 |---|---|---|---|
 | `entryPath` | string | one of these two | The registered artifact's entry file. |
 | `collectionId` | string | one of these two | Export a whole collection as one [clickable prototype](../guides/app-screens.md#share-a-clickable-prototype): `<collection>/exports/<collectionId>-prototype.html`, one self-contained file (assets inlined, shared navigation included) in which links switch screens, with a corner menu to jump to any screen. Other arguments are ignored. |
-| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` · `photo-order` | no | Default `png` (`pdf` for a photo book). `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. A [photo book](#render_feima_design_photo_book) takes `pdf` (`<name>-interior.pdf`, one PDF page per printed page with trim and bleed boxes, photos at 300 dpi, and `<name>-cover.pdf` when the spine is known; it stops on page-count, resolution and safe-area errors, and uses the book's own printer) or `photo-order` (`<name>-photos.zip`: its photos renamed in book order, with `captions.txt`, for sites that only take photos through their own editor). |
+| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` · `photo-order` | no | Default `png` (`pdf` for a photo book or a printed menu). `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. A [photo book](#render_feima_design_photo_book) takes `pdf` (`<name>-interior.pdf`, one PDF page per printed page with trim and bleed boxes, photos at 300 dpi, and `<name>-cover.pdf` when the spine is known; it stops on page-count, resolution and safe-area errors, and uses the book's own printer) or `photo-order` (`<name>-photos.zip`: its photos renamed in book order, with `captions.txt`, for sites that only take photos through their own editor). A [printed menu](#render_feima_design_menu) takes `pdf`: `<name>-<format>.pdf` (`-marks` with crop and fold marks, the default on folded formats), one PDF page per side of the sheet with trim and bleed boxes. |
 | `quality` | integer 1–100 | no | JPEG quality. Default 90. |
 | `width`, `height` | integer 16–8192 | no | CSS pixels, given together. They override the skill's size for images, the measured slide size for decks, or the page size for page PDFs. |
 | `scale` | number 1–3 | no | Device scale factor. Default 2 for deck `pptx`/`pdf`, 1 otherwise. |

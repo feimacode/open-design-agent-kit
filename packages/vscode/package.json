@@ -2777,6 +2777,149 @@
         }
       },
       {
+        "name": "render_feima_design_menu",
+        "displayName": "Make Restaurant Menu",
+        "modelDescription": "Makes a restaurant menu from one menu file (menu.json) and registers it: a printed menu (single page, tri-fold, bi-fold, insert or table tent), a phone web menu and a menu board for a screen, all from the same file. You write the menu: { format, restaurant, tagline?, currency (AUD, USD, EUR...), priceStyle? (plain 24 / 16.5, decimal 24.00, symbol $24), layout? (single-column, two-column, three-column, photo-grid, featured, drinks), pricePlacement? (leaders, right, inline), designSystem?, languages?, pages? (1-4, single-page formats), bodyPt? (9-16, default 10.5), qr? (a link to print as a QR code), info?: { hours, address, phone, website }, footer?: { allergens (default asks guests to tell staff; false for none), kcal, note }, sections: [{ title, note?, layout?, priceHeads? (Glass, Bottle), hidden?, items: [{ name, description?, price (or prices, or marketPrice: true), marks? (v, vg, gf, df, halal, kosher, spicy, or the 14 allergens: celery, gluten, crustaceans, eggs, fish, lupin, milk, molluscs, mustard, nuts, peanuts, sesame, soya, sulphites), signature?, new?, soldOut?, kcal?, image?, photo?, translations? }] }], variants?: [{ name, sections?, prices?, items?, language?, format? }] }. Or pass data: a CSV, XLSX or JSON with one row per item (a Square item library export works; variations become several prices), and the column map is guessed and kept so a refresh reads it the same way. Only print marks and calories the restaurant gave you; never guess them. Errors name the section and item. The kit pours the sections into the panels in reading order, keeps each heading with two items, never splits an item, keeps a key of the marks used on each panel and steps the type down to 9 pt (boards: a size readable from 3 m) before it reports what doesn't fit. Formats: menu-a4, menu-letter, menu-a3, menu-tabloid, menu-dl, menu-4x9, menu-a4-trifold, menu-letter-trifold, menu-a3-bifold, menu-tabloid-bifold, menu-a6-tent, menu-4x6-tent, menu-board-1080p, menu-board-1080p-portrait, menu-board-4k, menu-board-4k-portrait. Then check_feima_design_artifact and export_feima_design_artifact with format \"pdf\" (print-ready, crop and fold marks on folded formats). Show the restaurant every price you read from a photo, PDF or website before it goes to print.",
+        "userDescription": "Make a printed menu, web menu and menu board from one menu file",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-menu-render",
+        "icon": "$(book)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "menu": {
+              "type": "object",
+              "description": "The menu (see the description). Written to menu.json beside the printed menu."
+            },
+            "menuPath": {
+              "type": "string",
+              "description": "Or a workspace-relative menu.json to render, e.g. after editing it."
+            },
+            "data": {
+              "type": "string",
+              "description": "Or a workspace-relative CSV, XLSX or JSON of items to make the sections from (merged into menu or menuPath when given)."
+            },
+            "columns": {
+              "type": "object",
+              "description": "The data file's columns by field, when the guess is wrong: { section, name, description, price, variation, marks, id, soldOut, kcal }.",
+              "additionalProperties": {
+                "type": "string"
+              }
+            },
+            "sheet": {
+              "type": "string",
+              "description": "XLSX only: the sheet to read."
+            },
+            "entryPath": {
+              "type": "string",
+              "description": "Where the printed menu goes (default <design folder>/<restaurant>-menu/<restaurant>.html, or beside menuPath)."
+            },
+            "outputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "print",
+                  "web",
+                  "board"
+                ]
+              },
+              "description": "Which outputs to make; default the ones the menu already has, or print. web is the phone menu a QR code opens; board a screen menu (board.format in the menu, default menu-board-1080p)."
+            },
+            "variants": {
+              "description": "Variant ids to render as their own printed menus, or \"all\".",
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                {
+                  "type": "string",
+                  "enum": [
+                    "all"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "name": "edit_feima_design_menu",
+        "displayName": "Edit Restaurant Menu",
+        "modelDescription": "Changes a menu made with render_feima_design_menu by editing its menu.json and rendering every output again (printed, web, board, variants); never edit a menu's HTML. edits is a list, applied together and all-or-nothing. Items and sections are named by id (as in menu.json and in preview comments). Ops: { op: \"price\", item, price | prices }; { op: \"item\", item, set: { name?, description?, price?, marks?, soldOut?, signature?, ... } } changes an item, or { op: \"item\", section, set: { name, price, ... }, after? } adds one; { op: \"move\", item, section?, after? (an item id, or \"start\") }; { op: \"remove\", item }; { op: \"soldOut\", item, soldOut? (false puts it back) }; { op: \"section\", section, set: { title?, note?, layout?, priceHeads? }, moveAfter? } changes a section, without section adds one (set.title, after?), with remove: true removes it; { op: \"layout\", layout, section?, pricePlacement? }; { op: \"format\", format, pages? }; { op: \"special\", items: [{ name, price, ... }], title?, format? } sets today's specials (a hidden section shown by a \"specials\" variant, a table tent by default). undo: n restores the menu from before the last n edits (the last 20 are kept). Returns every output, the fit, the checks for the changed sections and screenshots. Preview comments on a menu carry their section and item: turn each into one edit and pass its id in resolvedCommentIds. A published web menu needs sync_feima_design_menu afterwards to republish at the same link.",
+        "userDescription": "Change prices, items and sections of a menu and render it again",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-menu-edit",
+        "icon": "$(book)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "Any output of the menu (printed, web or board), as render_feima_design_menu returned it."
+            },
+            "edits": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              },
+              "description": "Menu edits, applied together: price, item, move, remove, soldOut, section, layout, format or special (see the description)."
+            },
+            "undo": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Instead of edits: restore the menu from before the last n edits."
+            },
+            "resolvedCommentIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Ids of the preview comments these edits address: marked resolved once the menu is rendered."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
+        "name": "sync_feima_design_menu",
+        "displayName": "Sync Menu Outputs",
+        "modelDescription": "Keeps every output of a menu in step with its menu.json: renders the printed menu, its variants, the web menu and the board again, checks they agree item by item (a hand-edited or stale output is an error), and reports per output what changed. The printed QR codes open the web menu's link, so the link never changes: pass url once, after the first publish, to record it and put the QR code on the printed menu; after that sync stops if the web menu was published elsewhere or another url is passed (force: true only when the restaurant will reprint the codes). It says how to republish the web menu to the same place; it doesn't publish. fromSource: true imports the menu's data file again through its kept column map first and reports new, removed and re-priced items; it stops before changing anything when a price moved by more than half or more than a quarter of the items disappeared (a broken spreadsheet more often than a new menu), unless force: true. In a recurring job, never pass force: report the stop to the owner.",
+        "userDescription": "Keep every output of a menu in step with its menu file",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-menu-sync",
+        "icon": "$(book)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "Any output of the menu, or its menu.json."
+            },
+            "url": {
+              "type": "string",
+              "description": "The web menu's published link, to record (the printed QR codes will open it)."
+            },
+            "fromSource": {
+              "type": "boolean",
+              "description": "Import the menu's data file again first (a refresh)."
+            },
+            "force": {
+              "type": "boolean",
+              "description": "Go ahead past a refresh guard or a changed link, after the restaurant said yes. Never in a recurring job."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
         "name": "save_feima_design_portfolio_target",
         "displayName": "Save Portfolio Version",
         "modelDescription": "Saves a tailored version of the designer's portfolio (a target) under portfolio/targets/: one job, client, school or promotion, with its projects in order, a privacy ceiling, the outputs it wants (site, pdf, deck, images), a cover note and size limits (defaults per kind). Returns a suggested project order from the pasted notes with the words each project matched (show it; the designer decides), the projects the ceiling leaves out, and for a promotion each criterion with its evidence. Then build each output with portfolio: { target } in prepare_feima_design_brief. Export and publish refuse anything stricter than the ceiling; an internal version is exported as files only.",
@@ -4098,6 +4241,9 @@
       },
       {
         "path": "./prompts/local/feima-design-integrations.prompt.md"
+      },
+      {
+        "path": "./prompts/local/feima-design-menu.prompt.md"
       },
       {
         "path": "./prompts/local/feima-design-new.prompt.md"

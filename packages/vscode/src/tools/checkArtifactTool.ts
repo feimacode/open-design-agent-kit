@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { checkArtifact, checkCollection, checkPhotoBook, formatCheckPhotoBookResult, isPhotoBook, formatCheckResult, formatCollectionCheckResult, type CheckViewport, type ContentIndex, type ReviewView } from '@feimacode/open-design-agent-kit-core';
+import { checkArtifact, checkCollection, checkMenu, formatCheckMenuResult, isMenu, checkPhotoBook, formatCheckPhotoBookResult, isPhotoBook, formatCheckResult, formatCollectionCheckResult, type CheckViewport, type ContentIndex, type ReviewView } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot } from '../workspace/artifactWriter';
 
 interface CheckArtifactInput {
@@ -40,6 +40,10 @@ export class CheckArtifactTool implements vscode.LanguageModelTool<CheckArtifact
       return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(formatCollectionCheckResult(collection)), ...shots]);
     }
     if (!options.input.entryPath) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart('Pass entryPath, or collectionId to check every screen of a collection and the links between them.')]);
+    if (await isMenu(getWorkspaceRoot(), options.input.entryPath)) {
+      const menu = await checkMenu({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath: options.input.entryPath, browserPath });
+      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(formatCheckMenuResult(menu, options.input.entryPath)), ...menu.images.map((i) => vscode.LanguageModelDataPart.image(i.data, i.mime))]);
+    }
     if (await isPhotoBook(getWorkspaceRoot(), options.input.entryPath)) {
       const book = await checkPhotoBook({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath: options.input.entryPath, browserPath, spreads: options.input.slides, printHouse: (id) => this.contentIndex.getPrintHouse(id) });
       return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(formatCheckPhotoBookResult(book, options.input.entryPath)), ...book.images.map((i) => vscode.LanguageModelDataPart.image(i.data, i.mime))]);

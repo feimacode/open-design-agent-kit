@@ -14,6 +14,18 @@ import {
   exportPhotoBook as exportPhotoBookCore,
   formatExportPhotoBookResult,
   isPhotoBook,
+  isMenu,
+  renderMenuArtifact,
+  formatRenderMenuResult,
+  checkMenu as checkMenuCore,
+  formatCheckMenuResult,
+  editMenu as editMenuCore,
+  formatEditMenuResult,
+  syncMenu as syncMenuCore,
+  formatSyncMenuResult,
+  exportMenu as exportMenuCore,
+  formatExportMenuResult,
+  menuMetadata,
   saveProject as saveLibraryProjectCore,
   formatLibrary,
   importWork as importWorkCore,
@@ -1693,6 +1705,10 @@ export async function exportArtifact(
   // OPEN_DESIGN_SHARE_BADGE by core's badge resolution.
   if (input.collectionId) return formatCollectionPrototypeResult(await exportCollectionPrototype(ctx.workspaceRoot, ctx.outputDir, input.collectionId));
   if (!input.entryPath) return 'Pass entryPath, or collectionId to export a collection as a clickable prototype.';
+  if ((input.format === undefined || input.format === 'pdf') && (await isMenu(ctx.workspaceRoot, input.entryPath))) {
+    const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+    if (menuMetadata(art?.manifest)?.kind === 'print') return formatExportMenuResult(await exportMenuCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, cropMarks: input.cropMarks }));
+  }
   if ((input.format as string | undefined) === 'photo-order' || (await isPhotoBook(ctx.workspaceRoot, input.entryPath))) {
     return exportPhotoBookTool(ctx, { entryPath: input.entryPath, format: input.format as string | undefined, cropMarks: input.cropMarks });
   }
@@ -1771,6 +1787,10 @@ export async function checkArtifact(
   }
   if (!input.entryPath) return { text: 'Pass entryPath, or collectionId to check every screen of a collection and the links between them.' };
   const entryPath = input.entryPath;
+  if (await isMenu(ctx.workspaceRoot, entryPath)) {
+    const menu = await checkMenuCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath });
+    return { text: formatCheckMenuResult(menu, entryPath), images: menu.images };
+  }
   if (await isPhotoBook(ctx.workspaceRoot, entryPath)) {
     const book = await checkPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath, printHouse: (id) => ctx.contentIndex.getPrintHouse(id), spreads: input.slides });
     return { text: formatCheckPhotoBookResult(book, entryPath), images: book.images };
@@ -2011,4 +2031,66 @@ export async function exportPhotoBookTool(ctx: ToolContext, input: { entryPath: 
   if (!(await isPhotoBook(ctx.workspaceRoot, input.entryPath))) return `"${input.entryPath}" isn't a photo book: format "photo-order" is only for books made with render_feima_design_photo_book.`;
   const result = await exportPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, format, cropMarks: input.cropMarks, printHouse: (id) => ctx.contentIndex.getPrintHouse(id) });
   return formatExportPhotoBookResult(result);
+}
+
+// ── Restaurant menus (openspec add-menu-format, add-menu-channels) ──
+
+async function menuDesignSystem(ctx: ToolContext, id: string | undefined) {
+  const wanted = id ?? (await ctx.store.get());
+  if (!wanted) return undefined;
+  const detail = await ctx.contentIndex.getDesignSystem(wanted);
+  return detail ? { id: wanted, body: detail.body, tokensCss: detail.tokensCss, tokensOverrideCss: detail.tokensOverrideCss } : undefined;
+}
+
+const optStr = (v: unknown): string | undefined => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+
+/** render_feima_design_menu: menu.json (or a data file) to a printed menu, web menu and board, fitted and registered. */
+export async function renderMenuTool(ctx: ToolContext, input: { menu?: unknown; menuPath?: unknown; data?: unknown; columns?: unknown; sheet?: unknown; entryPath?: unknown; outputs?: unknown; variants?: unknown }): Promise<string> {
+  const kinds = Array.isArray(input.outputs) ? input.outputs.filter((k): k is 'print' | 'web' | 'board' => k === 'print' || k === 'web' || k === 'board') : undefined;
+  const result = await renderMenuArtifact({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    menu: input.menu,
+    menuPath: optStr(input.menuPath),
+    data: optStr(input.data),
+    columns: input.columns && typeof input.columns === 'object' ? (input.columns as Record<string, string>) : undefined,
+    sheet: optStr(input.sheet),
+    entryPath: optStr(input.entryPath),
+    outputs: kinds,
+    variants: input.variants === 'all' ? 'all' : Array.isArray(input.variants) ? input.variants.filter((v): v is string => typeof v === 'string') : undefined,
+    designSystem: (id) => menuDesignSystem(ctx, id),
+  });
+  return formatRenderMenuResult(result);
+}
+
+/** edit_feima_design_menu: menu edits (or undo), every output rendered again, the changed sections re-checked. */
+export async function editMenuTool(ctx: ToolContext, input: { entryPath?: unknown; edits?: unknown; undo?: unknown; resolvedCommentIds?: unknown }): Promise<string> {
+  const entryPath = optStr(input.entryPath);
+  if (!entryPath) return 'Pass entryPath: any output of the menu (its printed menu, web menu or board).';
+  const result = await editMenuCore({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    entryPath,
+    edits: Array.isArray(input.edits) ? input.edits : undefined,
+    undo: typeof input.undo === 'number' ? input.undo : undefined,
+    resolvedCommentIds: Array.isArray(input.resolvedCommentIds) ? input.resolvedCommentIds.filter((id): id is string => typeof id === 'string') : undefined,
+    designSystem: (id) => menuDesignSystem(ctx, id),
+  });
+  return formatEditMenuResult(result, entryPath);
+}
+
+/** sync_feima_design_menu: every output from menu.json, the web link kept, optionally refreshed from the data file. */
+export async function syncMenuTool(ctx: ToolContext, input: { entryPath?: unknown; url?: unknown; fromSource?: unknown; force?: unknown }): Promise<string> {
+  const entryPath = optStr(input.entryPath);
+  if (!entryPath) return 'Pass entryPath: any output of the menu, or its menu.json.';
+  const result = await syncMenuCore({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    entryPath,
+    url: optStr(input.url),
+    fromSource: input.fromSource === true,
+    force: input.force === true,
+    designSystem: (id) => menuDesignSystem(ctx, id),
+  });
+  return formatSyncMenuResult(result);
 }

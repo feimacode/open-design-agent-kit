@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { ASSET_RESOLUTIONS, ContentIndex, exportArtifact, formatExportResult, isPhotoBook, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
+import { runMenuExport } from './menuCommands';
+import { ASSET_RESOLUTIONS, menuMetadata, readArtifact, ContentIndex, exportArtifact, formatExportResult, isMenu, isPhotoBook, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
 import { TROUBLESHOOTING_URL } from './docsLinks';
 import { getContentAssetsRoot } from './env';
 import { runPhotoBookExport } from './photoCommands';
@@ -185,6 +186,9 @@ export async function resolveWorkspace(entryPath: string, explicit: string | und
 export async function runExport(entryArg: string, flags: ExportCliOptions, cwd = process.cwd()): Promise<number> {
   const { root: workspaceRoot, visible, designsDir } = await resolveWorkspace(entryArg, flags.workspace, cwd);
   const entryPath = path.relative(workspaceRoot, path.resolve(cwd, entryArg));
+  if ((flags.format === undefined || flags.format === 'pdf') && (await isMenu(workspaceRoot, entryPath)) && (await menuKind(workspaceRoot, entryPath)) === 'print') {
+    return runMenuExport(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, { cropMarks: flags.cropMarks, browser: flags.browser });
+  }
   if (flags.format === 'photo-order' || (await isPhotoBook(workspaceRoot, entryPath))) {
     return runPhotoBookExport(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, flags.format, { cropMarks: flags.cropMarks, browser: flags.browser });
   }
@@ -238,4 +242,9 @@ export async function runRenderVideo(compositionDir: string, flags: { output: st
     });
     child.on('exit', (code) => resolve(code ?? 1));
   });
+}
+
+async function menuKind(workspaceRoot: string, entryPath: string): Promise<string | undefined> {
+  const art = await readArtifact({ workspaceRoot, entryPath }).catch(() => null);
+  return menuMetadata(art?.manifest)?.kind;
 }

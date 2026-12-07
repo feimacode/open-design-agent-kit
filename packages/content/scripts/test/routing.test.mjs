@@ -47,3 +47,15 @@ test('photo book changes go to the book tool, not HTML edits', async () => {
   assert.match(book.body, /resolvedCommentIds/);
   for (const { file } of OVERVIEWS) assert.match(routingRegion(await fs.readFile(file, 'utf8')), /edit_feima_design_photo_book/);
 });
+
+test('menu changes go to the menu tool, not HTML edits', async () => {
+  const prompts = await loadLocalPrompts(assetsRoot);
+  const menu = prompts.find((p) => p.name === 'feima-design-menu');
+  const edit = prompts.find((p) => p.name === 'feima-design-edit');
+  assert.ok(menu && edit);
+  for (const p of [menu, edit]) assert.match(p.body, /edit_feima_design_menu/, `${p.name} names the menu tool`);
+  assert.match(menu.body, /resolvedCommentIds/);
+  assert.match(menu.body, /sync_feima_design_menu/);
+  assert.match(menu.body, /confirm/, 'prices read from a photo, PDF or website are confirmed');
+  for (const { file } of OVERVIEWS) assert.match(routingRegion(await fs.readFile(file, 'utf8')), /edit_feima_design_menu/);
+});

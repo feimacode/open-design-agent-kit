@@ -87,6 +87,9 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   get_feima_design_photo_set: READS,
   render_feima_design_photo_book: WRITES,
   edit_feima_design_photo_book: WRITES,
+  render_feima_design_menu: WRITES,
+  edit_feima_design_menu: WRITES,
+  sync_feima_design_menu: WRITES,
 
   write_feima_design_file: OVERWRITES,
 
@@ -176,6 +179,9 @@ export const TOOL_TITLES: Record<string, string> = {
   get_feima_design_photo_set: 'Read a photo set',
   render_feima_design_photo_book: 'Lay out a photo book',
   edit_feima_design_photo_book: 'Edit a photo book',
+  render_feima_design_menu: 'Make a restaurant menu',
+  edit_feima_design_menu: 'Edit a restaurant menu',
+  sync_feima_design_menu: 'Sync a menu\'s outputs',
   publish_feima_design_artifact: 'Publish a design',
   publish_feima_design_artifact_to_canva: 'Send a design to Canva',
   publish_feima_design_artifact_to_shop: 'Send designs to a shop',

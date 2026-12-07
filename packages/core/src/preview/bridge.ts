@@ -9,6 +9,7 @@
 import { captureFigmaIr } from '../figma/captureIr';
 import { resolveCommentAnchor } from './dom/commentAnchors';
 import { bookSnapshotOf, resolveBookAnchor } from './dom/bookAnchors';
+import { menuSnapshotOf, resolveMenuAnchor } from './dom/menuAnchors';
 import { commentTextExcerpt } from '../workspace/artifactCommentTypes';
 import { ensureDataOdId, htmlHintFor, selectorFor, sourceDataOdId } from './dom/elementTargeting';
 import { applyPatch, PREVIEW_ONLY_ATTR, PREVIEW_SRC_ATTR, serializeDocument } from './dom/sourcePatches';
@@ -75,7 +76,7 @@ function install(): void {
               .filter((c) => c.status !== 'resolved')
               .map((c) => {
                 // A photo book comment is placed by spread and slot: the book is rendered again after each edit.
-                const el = c.book ? resolveBookAnchor(document, c.book) : resolveCommentAnchor(document, c);
+                const el = c.book ? resolveBookAnchor(document, c.book) : c.menu ? resolveMenuAnchor(document, c.menu) : resolveCommentAnchor(document, c);
                 // A pin on a part not showing (another spread of a photo book) has no place.
                 const shown = el && highlightable(el);
                 // hidden: the part exists but isn't showing (another spread); no rect and no hidden means detached.
@@ -114,8 +115,10 @@ function install(): void {
     const cs = getComputedStyle(el);
     const rect = rectOf(el);
     const book = bookSnapshotOf(el, click);
+    const menu = menuSnapshotOf(el);
     return {
       ...(book ? { book } : {}),
+      ...(menu ? { menu } : {}),
       elementId,
       sourceElementId,
       selector,

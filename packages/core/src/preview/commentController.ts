@@ -70,6 +70,7 @@ export function commentFromSnapshot(target: ElementSnapshot, note: string, host:
   return {
     ...(verb ? { verb } : {}),
     ...(book ? { book } : {}),
+    ...(target.menu ? { menu: target.menu } : {}),
     id: newCommentId(),
     ...(target.sourceElementId ? { elementId: target.sourceElementId } : {}),
     selector: target.selector,
@@ -258,7 +259,7 @@ export function createCommentController(options: CommentControllerOptions): Comm
     all: () => comments,
     open: () => comments.filter((c) => c.status === 'open'),
     openInput,
-    forBridge: () => comments.map((c) => ({ id: c.id, elementId: c.elementId, selector: c.selector, status: c.status, text: c.text, htmlHint: c.htmlHint, ...(c.book ? { book: c.book } : {}) })),
+    forBridge: () => comments.map((c) => ({ id: c.id, elementId: c.elementId, selector: c.selector, status: c.status, text: c.text, htmlHint: c.htmlHint, ...(c.book ? { book: c.book } : {}), ...(c.menu ? { menu: c.menu } : {}) })),
     pins(pinRects) {
       const out: HTMLElement[] = [];
       let n = 0;
