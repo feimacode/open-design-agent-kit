@@ -46,6 +46,15 @@ describe('poster formats', () => {
     for (const id of ['a4', 'a2', 'a1', 'a0', 'tabloid', 'poster-18x24', 'poster-24x36']) assert.strictEqual(FORMATS[id].medium, 'print', id);
   });
 
+  it('carries the landscape A4 photo book format', () => {
+    const book = getFormat('photobook-landscape-a4')!;
+    assert.deepStrictEqual(
+      [book.medium, book.width, book.height, book.unit, book.safeInset, book.bleed, book.minTypePt, book.book],
+      ['print', 297, 210, 'mm', 8, 3, 8, { gutter: 10, pages: { min: 20, max: 100, step: 2 } }],
+    );
+    assert.deepStrictEqual(bleedBox(book), { width: 303, height: 216, bleed: 3 });
+  });
+
   it('has small print, card and shop formats, with rounded corners only on cards', () => {
     for (const id of ['a5', 'a6', 'a7', 'postcard-4x6', 'business-card', 'business-card-us', 'trading-card', 'tarot-card', 'mini-card']) assert.strictEqual(FORMATS[id].medium, 'print', id);
     for (const id of ['shop-product', 'shop-banner', 'shop-collection']) assert.strictEqual(FORMATS[id].medium, 'screen', id);
