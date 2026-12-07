@@ -6,7 +6,8 @@
 import type { App } from '@modelcontextprotocol/ext-apps';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
-import { PREVIEW_APP_VIEWS, PREVIEW_STATE_TOOL, SAVE_COMMENT_TOOL, type PreviewAppAskImage, type PreviewAppDesignSystemPreview, type PreviewAppExamplePreview, type PreviewAppState, type ShowTarget } from './protocol';
+import type { BoardReply, BoardRequest } from '../board/protocol';
+import { BOARD_EDITS_TOOL, BOARD_VIEW_TOOL, PREVIEW_APP_VIEWS, PREVIEW_STATE_TOOL, SAVE_COMMENT_TOOL, type PreviewAppAskImage, type PreviewAppDesignSystemPreview, type PreviewAppExamplePreview, type PreviewAppState, type ShowTarget } from './protocol';
 
 export interface McpAppTransport {
   /** A view's data from get_feima_design_preview_state: the design with its comments, or one page of a picker (`cursor` for the next). */
@@ -29,6 +30,8 @@ export interface McpAppTransport {
   openLink(url: string): Promise<void>;
   /** The hosted gateway's project handle (openspec add-mcp-gateway), passed on every tool call once known. */
   setProject(project: string | undefined): void;
+  /** A board canvas request (openspec add-board-canvas): view reports go to their own tool, the rest to the edits tool. */
+  boardRequest(entryPath: string, request: BoardRequest): Promise<BoardReply>;
 }
 
 function resultText(result: CallToolResult): string {
@@ -101,6 +104,10 @@ export function createMcpAppTransport(app: App): McpAppTransport {
     async sendToChat(text) {
       const result = await app.sendMessage({ role: 'user', content: [{ type: 'text', text }] });
       if (result.isError) throw new Error('The chat refused the message.');
+    },
+    async boardRequest(entryPath, request) {
+      const result = await callTool(app, request.kind === 'view' ? BOARD_VIEW_TOOL : BOARD_EDITS_TOOL, request.kind === 'view' ? { entryPath, view: request.view } : { entryPath, request });
+      return (result.structuredContent ?? JSON.parse(resultText(result))) as unknown as BoardReply;
     },
     canOpenLinks() {
       return !!app.getHostCapabilities()?.openLinks;

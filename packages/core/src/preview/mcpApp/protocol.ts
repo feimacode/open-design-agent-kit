@@ -20,6 +20,9 @@ export const SHOW_EXAMPLES_TOOL = 'show_feima_design_examples';
 export const SHOW_DESIGN_SYSTEMS_TOOL = 'show_feima_design_design_systems';
 export const SAVE_COMMENT_TOOL = 'save_feima_design_comment';
 export const PREVIEW_STATE_TOOL = 'get_feima_design_preview_state';
+/** The board canvas's app-only tools (openspec add-board-canvas). */
+export const BOARD_EDITS_TOOL = 'apply_feima_design_board_edits';
+export const BOARD_VIEW_TOOL = 'report_feima_design_board_view';
 export const SHOW_QUESTIONS_TOOL = 'show_feima_design_questions';
 
 /** Remote hosts every preview may load from: Google Fonts' stylesheets and font files. */

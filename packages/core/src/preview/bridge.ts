@@ -13,6 +13,8 @@ import { ensureDataOdId, htmlHintFor, selectorFor, sourceDataOdId } from './dom/
 import { applyPatch, PREVIEW_ONLY_ATTR, PREVIEW_SRC_ATTR, serializeDocument } from './dom/sourcePatches';
 import { installStateSwitcher } from './stateSwitcher';
 import { deviceFromAttributes, type DeviceSpec } from './deviceShell';
+import { installBoardCanvas, type CanvasHandle } from './board/canvas';
+import type { BoardReply } from './board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeMode, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from './protocol';
 
 declare global {
@@ -34,6 +36,11 @@ function install(): void {
   let frame = 0;
   // The states board (openspec add-states-board): restores the frames' own hidden flags before a save.
   let restoreStates: (() => void) | undefined;
+  // A board page gets the canvas (openspec add-board-canvas); its requests go through the preview.
+  let canvas: CanvasHandle | undefined;
+  const pendingBoard = new Map<string, (reply: BoardReply) => void>();
+  let boardSeq = 0;
+  const isBoardPage = (): boolean => !!document.body?.hasAttribute('data-od-board');
 
   const post = (message: Untagged<FromBridge>): void => {
     window.parent.postMessage({ od: BRIDGE_TAG, ...message }, '*');
@@ -215,7 +222,7 @@ function install(): void {
     const message = event.data as ToBridge;
     switch (message.type) {
       case 'hello':
-        post({ type: 'ready', title: document.title, device: pageDevice() });
+        post({ type: 'ready', title: document.title, device: pageDevice(), board: isBoardPage() || undefined });
         break;
       case 'set-mode':
         mode = message.mode;
@@ -225,7 +232,14 @@ function install(): void {
         }
         updatePickStyle();
         scheduleRects();
+        canvas?.setEnabled(mode === 'view');
         break;
+      case 'board-reply': {
+        const resolve = pendingBoard.get(message.requestId);
+        pendingBoard.delete(message.requestId);
+        resolve?.(message.reply);
+        break;
+      }
       case 'clear-selection':
         selected = null;
         scheduleRects();
@@ -264,7 +278,21 @@ function install(): void {
   const announce = (): void => {
     updatePickStyle();
     restoreStates ??= installStateSwitcher(document);
-    post({ type: 'ready', title: document.title, device: pageDevice() });
+    if (isBoardPage() && !canvas) {
+      canvas = installBoardCanvas({
+        send: (request) =>
+          new Promise<BoardReply>((resolve, reject) => {
+            const requestId = `b${++boardSeq}`;
+            pendingBoard.set(requestId, resolve);
+            post({ type: 'board-request', requestId, request });
+            window.setTimeout(() => {
+              if (pendingBoard.delete(requestId)) reject(new Error('the preview did not answer'));
+            }, 20000);
+          }),
+      });
+      canvas.setEnabled(mode === 'view');
+    }
+    post({ type: 'ready', title: document.title, device: pageDevice(), board: isBoardPage() || undefined });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', announce);
   else announce();

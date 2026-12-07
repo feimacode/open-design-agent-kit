@@ -1,6 +1,6 @@
 # Privacy policy
 
-Last updated: 1 December 2026
+Last updated: 7 December 2026
 
 This policy covers Feima Design (“Feima Design”): the ChatGPT plugin, the Claude plugin and desktop extension, the VS Code extension, the npm packages and the CLI, and the hosted Feima Design server at `open-design.feimacode.com` (used by the Feima Design connector in Claude's directory and the Feima Design plugin in ChatGPT's directory), published by feimacode at [github.com/feimacode/open-design-agent-kit](https://github.com/feimacode/open-design-agent-kit).
 
@@ -23,6 +23,7 @@ Feima Design sends data to another service only when you, through your assistant
 - **Fonts, images and libraries** that a design refers to, when the design is checked, exported or bundled into one file.
 - **Publishing a link.** When you ask for a temporary or hosted link, the design's files are uploaded to the service you choose (Netlify, Cloudflare Pages, Vercel or GitHub Pages) under that service's terms and privacy policy.
 - **Services you connect**, such as Figma or Canva, with a token or connector you provide. Feima Design sends them only the design or frame you asked to send.
+- **Sharing a board live.** When you ask to share a board, that board (with its images) goes to our hosted server as a live room, so the people you give the links to can join. It is kept as described in [The hosted server](#the-hosted-server). Nothing else on your computer is sent.
 - **Open content catalogues**, such as the community design catalogue and free 3D asset libraries, when you browse or use them.
 - **Updates.** Installing or updating Feima Design downloads it from npm or GitHub.
 
@@ -32,7 +33,7 @@ Each of these services handles the data under its own policy.
 
 The connector in Claude's directory and the plugin in ChatGPT's directory use our hosted server, `open-design.feimacode.com`. It runs in Australia (Australia East), on Microsoft Azure, behind Cloudflare.
 
-**What it stores.** The tool requests your assistant sends it, and what they create: design files, the notes and comments saved with them, exports (PDFs, images, slides), and the read-only copies behind share links. Your conversation itself stays with your assistant's provider; the server sees only the tool requests.
+**What it stores.** The tool requests your assistant sends it, and what they create: design files, the notes and comments saved with them, exports (PDFs, images, slides), the read-only copies behind share links, and boards you share live (from the hosted server or from a copy on your own computer), with the display names, comments and votes of the people who join. Cursor positions are passed on to the others in the room and not stored. Your conversation itself stays with your assistant's provider; the server sees only the tool requests.
 
 **Accounts.** You can use it without an account. If you sign in (through Feima's sign-in service, `auth.feimacode.com`, with GitHub, email or another listed provider), we store an account identifier so your projects are kept for you; your sign-in details are handled by that service and the provider you choose.
 
@@ -40,11 +41,12 @@ The connector in Claude's directory and the plugin in ChatGPT's directory use ou
 - Projects without an account are deleted 7 days after their last use.
 - Projects in an account are deleted 180 days after their last use, or when you delete them.
 - Download links stop working after 24 hours; share links when their project is deleted.
+- A shared board's room is deleted when you stop sharing it, or 7 days after its last activity.
 - Backups are kept for 7 days.
 
 **Logs.** The server keeps technical logs (time, the tool called, errors and the network address used for rate limits) for up to 30 days to run and protect the service. They don't contain your designs.
 
-**Sharing.** We don't sell your data or use it for advertising or to train AI models. Cloudflare and Microsoft process it as our hosting providers. A share link shows that design to anyone who has the link.
+**Sharing.** We don't sell your data or use it for advertising or to train AI models. Cloudflare and Microsoft process it as our hosting providers. A share link shows that design to anyone who has the link; a shared board's edit link lets anyone who has it change the board.
 
 **Deleting your data.** Ask your assistant to delete a project, or email support@feimacode.com with the project or account to delete. We delete it within 30 days, including from backups as they expire.
 

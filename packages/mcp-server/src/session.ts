@@ -513,6 +513,12 @@ const TOOL_DEFS: ToolDef[] = [
           screenIndex: { type: 'number', description: '0-based position of this screen within its collection (0 for the first screen, 1 for the second, ...).' },
           screenRole: { type: 'string', description: 'The same screenRole passed to prepare_feima_design_brief, if this screen is part of a design collection.' },
           flow: { ...FLOW_INPUT_SCHEMA, description: "The same flow plan passed to prepare_feima_design_brief, for a screen of a planned flow. Stored as the manifest's metadata.flow with this screen's id (its screenRole)." },
+          board: {
+            type: 'object',
+            description: "For a design made from a board (create_feima_design_board): { entryPath: the board, elementIds: the elements it came from }. Stored as metadata.board with the board's version, so reading the design later says when the board changed. Add a link card to the board beside those elements too.",
+            properties: { entryPath: { type: 'string' }, elementIds: { type: 'array', items: { type: 'string' } } },
+            required: ['entryPath'],
+          },
           explorationId: { type: 'string', description: 'The explorationId from prepare_feima_design_exploration, if this artifact belongs to a design exploration. Updates its comparison page.' },
           directionId: {
             type: 'string',
@@ -585,6 +591,7 @@ const TOOL_DEFS: ToolDef[] = [
           portfolio?: unknown;
           moments?: unknown;
           product?: unknown;
+          board?: unknown;
         },
       ),
   },
@@ -783,6 +790,40 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'apply_feima_design_board_edits',
+      description: "Used by the Feima Design preview page only: the board canvas's reads and edits (load, changes since a version, a batch of ops by the person, an Ask). Agents change boards with update_feima_design_board.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string' },
+          request: { type: 'object', description: '{ kind: "load" } | { kind: "since", version } | { kind: "ops", ops } | { kind: "ask", text, selected }' },
+        },
+        required: ['entryPath', 'request'],
+      },
+      _meta: appOnlyToolMeta(),
+    },
+    handler: (ctx, args) => tools.boardCanvasRequest(ctx, args as { entryPath?: string; request?: unknown }),
+    appOnly: true,
+  },
+  {
+    tool: {
+      name: 'report_feima_design_board_view',
+      description: 'Used by the Feima Design preview page only: what the person has selected and is looking at on a board, so "this" in the chat means the selection.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string' },
+          view: { type: 'object', description: '{ selected, editing, page, viewport: { x, y, w, h } }' },
+        },
+        required: ['entryPath', 'view'],
+      },
+      _meta: appOnlyToolMeta(),
+    },
+    handler: (ctx, args) => tools.boardCanvasRequest(ctx, args as { entryPath?: string; view?: unknown }),
+    appOnly: true,
+  },
+  {
+    tool: {
       name: 'set_active_design_system',
       description:
         'Sets (or clears, if designSystemId is omitted/empty) the active Feima Design design system, persisted for this workspace. Used automatically by prepare_feima_design_brief whenever called without an explicit designSystemId. Not for setting up a design library (where designs and their versions are kept): that is set_up_feima_design_library.',
@@ -959,6 +1000,129 @@ const TOOL_DEFS: ToolDef[] = [
       },
     },
     handler: (ctx, args) => tools.importCanvas(ctx, args as { folder?: string; url?: string; name?: string }),
+  },
+  {
+    tool: {
+      name: 'create_feima_design_board',
+      description:
+        "Starts a board: an open canvas for thinking with the user (brainstorms, affinity maps, user journeys, flows, retros, mood boards, rough screens, plans) that the user and you both edit, in any host. It lives in its own folder (boards/<name>/) as board.json, the source, with index.html rendered from it after every change, so preview, check, export, comments and the library work on it like any design. Use it when the user wants a whiteboard, a brainstorm, sticky notes, to map or sort ideas, a journey or flow, or to plan before designing; not for a finished diagram to publish (that is a design). Pass ops to fill it in the same call (see update_feima_design_board for the op and element shapes). The reply lists each new element's id and revision.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', description: 'What the board is about, e.g. "Onboarding ideas".' },
+          summary: { type: 'string', description: 'One line on what the board is for; shown under the title.' },
+          name: { type: 'string', description: 'Folder name under boards/. Default: from the title.' },
+          ops: { type: 'array', items: { type: 'object' }, description: 'Ops to apply after creating it, as for update_feima_design_board (no rev needed for elements this call adds).' },
+        },
+        required: ['title'],
+      },
+    },
+    handler: (ctx, args) => tools.createBoardTool(ctx, args as { title?: string; summary?: string; name?: string; ops?: unknown[] }),
+  },
+  {
+    tool: {
+      name: 'get_feima_design_board',
+      description:
+        "Reads a board. By default an outline: each section with its elements (id, type, revision and first words), arrows as pairs, vote counts, open questions with any answers, comments, who is working where, and what the user has selected or is looking at in the preview (take \"this\" to mean the selection). Pass sinceVersion with the version you last saw to get only what changed since (by whom). Pass detail \"full\" or ids for whole elements as JSON. Read before changing a board the user may have edited: every element you change needs its current rev.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          detail: { type: 'string', enum: ['outline', 'full'], description: 'outline (default) or full elements as JSON.' },
+          ids: { type: 'array', items: { type: 'string' }, description: 'Only these elements, in full.' },
+          sinceVersion: { type: 'integer', description: 'The board version you last saw; adds the changes since.' },
+          page: { type: 'string', description: 'Only this page.' },
+        },
+        required: ['entryPath'],
+      },
+    },
+    handler: (ctx, args) => tools.getBoardTool(ctx, args as { entryPath?: string; detail?: string; ids?: string[]; sinceVersion?: number; page?: string }),
+  },
+  {
+    tool: {
+      name: 'update_feima_design_board',
+      description:
+        "Changes a board. One batch of ops, applied all or nothing (nothing changes if any op fails). add: { op: \"add\", element: { type, ... }, key?, near?: { id, side: right|left|below|above }, in?: sectionId } (key names the new element so later ops in the batch can say \"$key\"). update: { op: \"update\", id, rev, set: { ... }, unset?: [...] }. move: { op: \"move\", id, rev, x?, y?, dx?, dy?, near?, page? }. remove: { op: \"remove\", id, rev, withMembers? } (arrows attached go too). order: { op: \"order\", ids, to: front|back }. group: { op: \"group\", ids, title, color?, layout? } wraps elements in a new section. layout: { op: \"layout\", id: sectionId (or ids), rev?, layout: { kind: row|column|grid|flow|tree|timeline, columns?, gap? } }. page: { op: \"page\", name, key? }. Elements: note { text, color: yellow|peach|pink|green|blue|purple|grey|white }, shape { kind: rect|rounded|pill|ellipse|diamond|hexagon|database|document|cloud|person|parallelogram, text, color }, text { text, size: small|body|large|title|huge }, section { text (its title), color }, arrow { from, to (ids or [x,y]), label?, dash?: true, head?: end|both|none }, table { rows: [[...]] }, image { src: a relative path in the board folder or a data:image URL, alt }, sketch { title, html: a rough screen in plain HTML with layout classes, style?: pen|marker|blueprint }, drawing { svg }, embed { title, html } (sandboxed), link { design: a design id or entryPath, or href: a web address, title }, vote { on: id, by }. Text takes **bold**, *italic* and line breaks. Leave out x, y, w and h unless you need them: the server sizes boxes from their words and places them clear of others; use near, in and layout instead of computing coordinates. Every op on an existing element carries the rev you read; if the user changed it since, the whole batch is refused and the reply gives the element as it is now, so you can merge and send again without losing their edit. For a long job (sorting fifty notes), pass claim with the region or ids you are working on so the user sees it, and release: true with your last batch. Never edit board.json or index.html by hand.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          ops: { type: 'array', items: { type: 'object' }, description: 'The batch of ops, applied in order, all or nothing.' },
+          claim: { type: 'object', description: 'Show the user what you are working on: { label, region: { x, y, w, h, page? } } or { label, ids }. Lasts two minutes, renewed by each batch.', properties: { label: { type: 'string' }, ids: { type: 'array', items: { type: 'string' } }, region: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, page: { type: 'string' } } } } },
+          release: { type: 'boolean', description: 'End your claim with this batch.' },
+        },
+        required: ['entryPath', 'ops'],
+      },
+    },
+    handler: (ctx, args) => tools.updateBoardTool(ctx, args as { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean }),
+  },
+  {
+    tool: {
+      name: 'share_feima_design_board',
+      description:
+        "Shares a board as a live room anyone with the link can join in a browser, with no account: an edit link (change the board) and a view link (look, vote and comment). People see each other's cursors, names and selections, and edits as they happen; two people changing one note never overwrite each other. While shared, the room on the Feima Design server is the live copy: get_feima_design_board and update_feima_design_board read and change it there, and each read brings its state, votes and comments back into the library. Use it when the user wants to share a board with a team, run a workshop or retro with others, or get votes from people who don't use the kit. Before the first share, tell the user the board leaves their computer for the Feima Design server, kept while shared and for 7 days after the last activity. Calling it on a shared board returns the links. viewOnly: true makes the edit link view-only (false lifts it); rotate makes new links and drops anyone on the old ones; people: true lists who joined. Limits: 20 people at once, 800 elements, 25 MB of images. In Claude, Claude's own Whiteboard shares within the user's organisation; this is for boards made with the kit, or teams outside Claude.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          viewOnly: { type: 'boolean', description: 'true: the edit link opens the board view-only (votes and comments still work). false: lift it.' },
+          rotate: { type: 'string', enum: ['edit', 'view', 'both'], description: 'Make new links; anyone using the old ones is disconnected.' },
+          people: { type: 'boolean', description: 'List who has joined.' },
+        },
+        required: ['entryPath'],
+      },
+    },
+    handler: (ctx, args) => tools.shareBoardTool(ctx, args as { entryPath?: string; viewOnly?: boolean; rotate?: string; people?: boolean }),
+  },
+  {
+    tool: {
+      name: 'stop_sharing_feima_design_board',
+      description:
+        "Stops sharing a board: the room's last state (with everyone's edits, votes and comments) comes back into the library as a new version, the links stop working at once, and the room is deleted from the Feima Design server.",
+      inputSchema: {
+        type: 'object',
+        properties: { entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." } },
+        required: ['entryPath'],
+      },
+    },
+    handler: (ctx, args) => tools.stopSharingBoardTool(ctx, args as { entryPath?: string }),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_board',
+      description:
+        "Brings a board from another tool into a kit board, keeping what it says and where things sit. from: excalidraw (a .excalidraw file), tldraw (a .tldr file), mermaid (a flowchart or mindmap, laid out by the server), or a service you read with your own connector: miro (the SVG from Miro's canvas tools, or an element list), claude-whiteboard (an element list you read from a Claude Whiteboard with your Artifact tool), figjam (Mermaid, SVG or an element list from the Figma connector). Pass path for a workspace file or content for what you read. Colours map to the nearest board colours; anything the board can't hold (freehand strokes, embeds, comments, custom fonts) is listed in the reply, never dropped silently. Without entryPath it makes a new board; with entryPath it brings the elements into that board, and importing the same source again updates the elements that came from it in place (people's edits to other elements stay). The kit never signs in to Miro, Figma or Claude: your connectors carry the content.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          from: { type: 'string', enum: ['excalidraw', 'tldraw', 'mermaid', 'miro', 'claude-whiteboard', 'figjam'], description: 'Where it comes from.' },
+          path: { type: 'string', description: 'A workspace file: .excalidraw, .tldr, .mmd or .md (Mermaid), .svg or .json.' },
+          content: { type: 'string', description: 'Or the content itself: what you read with a connector (SVG, JSON element list or Mermaid).' },
+          entryPath: { type: 'string', description: 'A board to bring it into. Default: a new board.' },
+          title: { type: 'string', description: "A new board's title. Default: from the source." },
+          url: { type: 'string', description: "The board's address in the service, recorded as where it came from." },
+        },
+        required: ['from'],
+      },
+    },
+    handler: (ctx, args) => tools.importBoardTool(ctx, args as { from?: string; path?: string; content?: string; entryPath?: string; title?: string; url?: string }),
+  },
+  {
+    tool: {
+      name: 'export_feima_design_board',
+      description:
+        "Takes a board to another tool. to: excalidraw or tldraw writes a file in the board's exports/ folder that opens at excalidraw.com or tldraw.com (or their apps), with sections as frames, notes, shapes, text and arrows bound to their ends; mermaid writes the flow as a Mermaid flowchart; miro, claude-whiteboard and figjam return the content (an SVG for Miro's canvas tools, an element list for a Claude Whiteboard, Mermaid for Figma's diagram tool) and the steps to put it there with your own connector. For a board that came from that service, the reply lists the elements changed since it came in, so you send only those back. The reply lists anything that changes shape or is left out (sketches become images or frames, votes become counts). page: one page id (get_feima_design_board lists them).",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          to: { type: 'string', enum: ['excalidraw', 'tldraw', 'mermaid', 'miro', 'claude-whiteboard', 'figjam'], description: 'Where it goes.' },
+          page: { type: 'string', description: 'One page id. Default: the first page (tldraw takes every page).' },
+        },
+        required: ['entryPath', 'to'],
+      },
+    },
+    handler: (ctx, args) => tools.exportBoardToolTo(ctx, args as { entryPath?: string; to?: string; page?: string }),
   },
   {
     tool: {
@@ -1448,9 +1612,9 @@ const TOOL_DEFS: ToolDef[] = [
           },
           format: {
             type: 'string',
-            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order'],
+            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order', 'svg', 'markdown'],
             description:
-              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt).',
+              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief).',
           },
           quality: {
             type: 'integer',
@@ -1643,6 +1807,8 @@ const TOOL_DEFS: ToolDef[] = [
             description:
               'Device screens (data-od-device on <body>): PNG and JPEG exports show the screen inside the kit\'s generic device frame (status bar, cutout, home indicator, or a desktop title bar) by default. false exports the bare screen at the device\'s content size, for app store screenshots or handoff.',
           },
+          page: { type: 'string', description: 'Boards, svg or markdown: one page id (get_feima_design_board lists them).' },
+          section: { type: 'string', description: 'Boards, svg or markdown: one section id; only it and what is in it.' },
           campaignSheet: {
             type: 'boolean',
             description:
@@ -1696,6 +1862,8 @@ const TOOL_DEFS: ToolDef[] = [
           split?: boolean;
           presets?: string[];
           shapeSheet?: boolean;
+          page?: string;
+          section?: string;
         },
       ),
   },
@@ -2358,6 +2526,9 @@ export interface RemoteProject {
   viewLink?(entryPath: string): Promise<string | undefined>;
   /** A signed page where the user uploads photos into a set (openspec add-photo-intake). */
   uploadLink?(set: string): string;
+  /** The gateway's shared-board rooms, in-process, and the gateway's address (openspec add-board-sharing). */
+  rooms?: import('@feimacode/open-design-agent-kit-core').RoomTransport;
+  roomServer?: string;
 }
 
 /** What the hosted gateway gives createSession (openspec add-mcp-gateway). */
@@ -2613,7 +2784,7 @@ export function createSession(remote?: RemoteSession): Server {
     }
     const run = async (): Promise<ToolResult> => {
       try {
-        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined };
+        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
         if (project && name === 'publish_feima_design_artifact') return await remotePublish(project, args);
         const exporting = project !== undefined && name === 'export_feima_design_artifact';
         if (exporting && !(await project!.countExport())) {

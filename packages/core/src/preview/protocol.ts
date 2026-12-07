@@ -8,6 +8,7 @@
 import type { DeviceSpec } from './deviceShell';
 import type { ArtifactComment } from '../workspace/artifactCommentTypes';
 import type { ManualEditPatch } from './dom/sourcePatches';
+import type { BoardReply, BoardRequest } from './board/protocol';
 
 export const BRIDGE_TAG = 'bridge';
 
@@ -77,17 +78,21 @@ export type ToBridge =
   | { od: typeof BRIDGE_TAG; type: 'set-comments'; comments: Pick<ArtifactComment, 'id' | 'elementId' | 'selector' | 'status' | 'text' | 'htmlHint'>[] }
   | { od: typeof BRIDGE_TAG; type: 'apply-patches'; requestId: string; patches: ManualEditPatch[] }
   | { od: typeof BRIDGE_TAG; type: 'capture-figma'; requestId: string }
-  | { od: typeof BRIDGE_TAG; type: 'scroll-to'; x: number; y: number };
+  | { od: typeof BRIDGE_TAG; type: 'scroll-to'; x: number; y: number }
+  /** The board canvas's reply from the server (openspec add-board-canvas). */
+  | { od: typeof BRIDGE_TAG; type: 'board-reply'; requestId: string; reply: BoardReply };
 
 /** Page → preview. */
 export type FromBridge =
-  | { od: typeof BRIDGE_TAG; type: 'ready'; title: string; device?: DeviceSpec }
+  | { od: typeof BRIDGE_TAG; type: 'ready'; title: string; device?: DeviceSpec; board?: boolean }
   | { od: typeof BRIDGE_TAG; type: 'select'; element: ElementSnapshot }
   | { od: typeof BRIDGE_TAG; type: 'rects'; hover: BridgeRect | null; selection: BridgeRect | null; pins: { commentId: string; rect: BridgeRect | null }[] }
   | { od: typeof BRIDGE_TAG; type: 'patched'; requestId: string; ok: boolean; newSource?: string }
   | { od: typeof BRIDGE_TAG; type: 'figma-capture'; requestId: string; capture: unknown; truncated: boolean }
   | { od: typeof BRIDGE_TAG; type: 'open-local-link'; href: string }
-  | { od: typeof BRIDGE_TAG; type: 'scroll'; x: number; y: number };
+  | { od: typeof BRIDGE_TAG; type: 'scroll'; x: number; y: number }
+  /** The board canvas asks the server something; the preview relays it and answers with board-reply. */
+  | { od: typeof BRIDGE_TAG; type: 'board-request'; requestId: string; request: BoardRequest };
 
 /** A message without its `od` tag, distributed over the union. */
 export type Untagged<T> = T extends unknown ? Omit<T, 'od'> : never;
