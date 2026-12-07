@@ -6,6 +6,7 @@
 import * as path from 'node:path';
 import { resolveDesignSystemTokens } from '../generation/designSystemTokens';
 import type { PhotoSet } from '../photos/photoSet';
+import { BOOK_VIEW_CSS, BOOK_VIEW_JS } from './bookView';
 import { photoPath } from '../photos/photoSet';
 import { bleedBox, type CanvasFormat } from '../poster/formats';
 import { placePhoto, slotRect, unitTrim, visibleRect } from './geometry';
@@ -175,12 +176,17 @@ ${roles}
 export function renderPhotoBook(input: RenderInput): string {
   const { plan } = input;
   const rows: string[] = [];
+  const spreadCount = plan.units.filter((u) => u.layout.kind === 'spread').length;
   for (const unit of plan.units) {
+    // The spread view's label and chapter for this row (openspec add-photo-book-mode).
+    const chapter = unit.chapter >= 0 ? plan.chapters[unit.chapter]?.title ?? `Chapter ${unit.chapter + 1}` : '';
+    const label = unit.spread ? `Spread ${unit.spread} of ${spreadCount} · pages ${unit.firstPage}–${unit.firstPage + 1}` : `Page ${unit.firstPage}`;
+    const attrs = ` data-od-label="${esc(label)}"${chapter ? ` data-od-chapter="${esc(chapter)}"` : ''}`;
     if (unit.layout.kind === 'page') {
       const firstPage = unit.firstPage === 1;
       // Page 1 is a right-hand page facing the inside cover; the last page is a left-hand page.
-      rows.push(`<div class="row">${firstPage ? '<div class="blank"></div>' : ''}${pageHtml(input, unit, 0, firstPage ? 'right' : 'left')}${firstPage ? '' : '<div class="blank"></div>'}</div>`);
-    } else rows.push(`<div class="row">${pageHtml(input, unit, 0, 'left')}${pageHtml(input, unit, 1, 'right')}</div>`);
+      rows.push(`<div class="row"${attrs}>${firstPage ? '<div class="blank" data-od-inert></div>' : ''}${pageHtml(input, unit, 0, firstPage ? 'right' : 'left')}${firstPage ? '' : '<div class="blank" data-od-inert></div>'}</div>`);
+    } else rows.push(`<div class="row"${attrs}>${pageHtml(input, unit, 0, 'left')}${pageHtml(input, unit, 1, 'right')}</div>`);
   }
   const meta = {
     format: plan.format.id,
@@ -195,7 +201,8 @@ export function renderPhotoBook(input: RenderInput): string {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(plan.title)}</title>
-<style>${bookCss(plan.format, input.style)}</style>
+<style>${bookCss(plan.format, input.style)}
+${BOOK_VIEW_CSS}</style>
 <script type="application/json" id="${PHOTOBOOK_DATA_ID}">${JSON.stringify(meta).replace(/</g, '\\u003c')}</script>
 </head>
 <body data-od-photobook data-od-format="${plan.format.id}">
@@ -203,6 +210,7 @@ export function renderPhotoBook(input: RenderInput): string {
 <!-- ${esc(plan.title).replace(/-{2,}/g, '-')}: ${plan.pageCount} pages, ${esc(plan.format.label)}. Made from album.json by render_feima_design_photo_book: to change the book, edit the plan (or call edit_feima_design_photo_book) and render again; never edit this HTML. -->
 ${rows.join('\n')}
 </main>
+<script>${BOOK_VIEW_JS}</script>
 </body>
 </html>
 `;

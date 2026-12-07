@@ -18,6 +18,7 @@ import { exportPhotoBook } from '../../photobook/print';
 import { buildArtifactPreviewState } from '../../preview/server/mcpApp';
 import { readPhotoSet, writePhotoSet } from '../../photos/photoSet';
 import { listCheckRuns } from '../../export/checkHistory';
+import { startStaticServer } from '../../export/staticServer';
 import { bookStyle, renderPhotoBook, ROLE_SIZE } from '../../photobook/render';
 import { realJpeg, withExif } from './photoFixtures';
 
@@ -281,6 +282,41 @@ describe('photo book layout (add-photo-book-layout)', () => {
       assert.strictEqual((await listCheckRuns(root, 'Open Design', rendered.entryPath!)).length, 1);
       const bookHtml = await fs.readFile(path.join(root, rendered.entryPath!), 'utf8');
       assert.match(bookHtml, /src="[^"]*\/screen\/\d{3}\.webp" data-od-print-src="[^"]*\/originals\//);
+
+      // The spread view (add-photo-book-mode): one spread fitted to a laptop window, keys move by spread,
+      // #pages (what checks and print use) shows every page, and the book's own controls are inert.
+      {
+        const found = await findBrowser({});
+        const handle = await openHeadlessBrowser({ executablePath: found.ok ? found.executablePath : undefined });
+        const server = await startStaticServer(root);
+        try {
+          const page = await handle.browser.newPage();
+          await page.setViewport({ width: 1440, height: 900 });
+          const url = new URL(rendered.entryPath!.split('/').map(encodeURIComponent).join('/'), server.baseUrl).toString();
+          await page.goto(url, { waitUntil: 'networkidle0' });
+          const first = (await page.evaluate(() => {
+            const r = document.querySelector('.book>.row.is-current')!.getBoundingClientRect();
+            const shown = Array.from(document.querySelectorAll('.book>.row')).filter((x) => x.getBoundingClientRect().height > 0).length;
+            return { right: r.right, bottom: r.bottom, shown, label: document.querySelector('.od-bv-label')!.textContent, inert: document.querySelector('.od-bv-bar')!.hasAttribute('data-od-inert'), scrollW: document.documentElement.scrollWidth };
+          })) as { right: number; bottom: number; shown: number; label: string; inert: boolean; scrollW: number };
+          assert.strictEqual(first.shown, 1);
+          assert.ok(first.right <= 1440 && first.bottom <= 900, JSON.stringify(first));
+          assert.ok(first.scrollW <= 1440, 'no sideways scroll');
+          assert.strictEqual(first.label, 'Page 1');
+          assert.ok(first.inert);
+          await page.keyboard.press('ArrowRight');
+          await page.keyboard.press('ArrowRight');
+          assert.strictEqual(await page.evaluate(() => document.querySelector('.od-bv-label')!.textContent), 'Spread 2 of 11 · pages 4–5 · Tokyo');
+          await page.goto(`${url}#pages`, { waitUntil: 'networkidle0' });
+          await page.reload({ waitUntil: 'networkidle0' });
+          const all = (await page.evaluate(() => [Array.from(document.querySelectorAll('.book>.row')).filter((x) => x.getBoundingClientRect().height > 0).length, !!document.querySelector('.od-bv-bar')])) as [number, boolean];
+          assert.deepStrictEqual(all, [13, false]);
+          await page.close();
+        } finally {
+          await server.close();
+          await handle.close();
+        }
+      }
 
       // The inline preview: the live book within its limit, and book export buttons.
       const inline = await buildArtifactPreviewState({ workspaceRoot: root, outputDir: 'Open Design', entryPath: rendered.entryPath!, bridgeJs: '' });

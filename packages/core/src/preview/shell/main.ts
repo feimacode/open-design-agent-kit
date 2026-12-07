@@ -129,7 +129,7 @@ function sizeBox(size: Size, landscape: boolean): { width: number; height: numbe
 const SHORTCUTS: Array<[string, string]> = [
   ['V', 'View'],
   ['C', 'Comment'],
-  ['[  ]', 'Previous and next screen'],
+  ['[  ]', 'Previous and next screen or spread'],
   ['O', 'Overview and back'],
   ['Esc', 'Close a panel'],
   ['?', 'These shortcuts'],
@@ -190,6 +190,13 @@ async function startPreview(entryPath: string): Promise<void> {
     ${titleHtml}
     ${platformToggle}
     ${overviewMode ? '' : switcher}
+    <div class="od-switcher" id="od-book" role="group" aria-label="Spreads" hidden>
+      <button type="button" class="od-icon-btn" id="od-book-prev" title="Previous spread ([)" aria-label="Previous spread">${icon('chevronLeft')}</button>
+      <span class="od-switcher-pos" id="od-book-label" aria-live="polite"></span>
+      <button type="button" class="od-icon-btn" id="od-book-next" title="Next spread (])" aria-label="Next spread">${icon('chevronRight')}</button>
+      <button type="button" class="od-btn" id="od-book-overview" aria-pressed="false" title="Every spread (O)">${icon('grid')}<span class="od-label">Overview</span></button>
+      <button type="button" class="od-btn" id="od-book-play" aria-pressed="false" title="Flip through the book"><span class="od-label">Play</span></button>
+    </div>
     ${layoutToggle}
     <span class="od-toolbar-spacer"></span>
     <span id="od-live" class="od-live off" title="The preview reloads when your agent changes the design"><span id="od-live-text">Connecting…</span></span>
@@ -332,6 +339,29 @@ async function startPreview(entryPath: string): Promise<void> {
 
   // ── Screen switcher ──
   const screensToggle = document.getElementById('od-screens-toggle') as HTMLButtonElement | null;
+  // A photo book's spread view (openspec add-photo-book-mode): the book runs it; the toolbar mirrors and drives it.
+  let bookState: { index: number; total: number; label: string; chapter: string; playing: boolean; overview: boolean } | undefined;
+  const bookBar = document.getElementById('od-book') as HTMLElement;
+  let bookRestore: number | undefined;
+  const toBook = (message: Record<string, unknown>): void => {
+    iframe.contentWindow?.postMessage(message, config.designOrigin);
+  };
+  const renderBook = (): void => {
+    if (!bookState) return;
+    bookBar.hidden = false;
+    (document.getElementById('od-book-label') as HTMLElement).textContent = bookState.chapter ? `${bookState.label} · ${bookState.chapter}` : bookState.label;
+    (document.getElementById('od-book-prev') as HTMLButtonElement).disabled = bookState.index <= 0;
+    (document.getElementById('od-book-next') as HTMLButtonElement).disabled = bookState.index >= bookState.total - 1;
+    const play = document.getElementById('od-book-play') as HTMLButtonElement;
+    play.setAttribute('aria-pressed', String(bookState.playing));
+    play.querySelector('.od-label')!.textContent = bookState.playing ? 'Pause' : 'Play';
+    document.getElementById('od-book-overview')!.setAttribute('aria-pressed', String(bookState.overview));
+  };
+  document.getElementById('od-book-prev')!.addEventListener('click', () => toBook({ odBook: 'prev' }));
+  document.getElementById('od-book-next')!.addEventListener('click', () => toBook({ odBook: 'next' }));
+  document.getElementById('od-book-play')!.addEventListener('click', () => toBook({ odBook: 'play' }));
+  document.getElementById('od-book-overview')!.addEventListener('click', () => toBook({ odBook: 'overview' }));
+
   const step = (delta: number): void => {
     if (!view) return;
     const target = members[view.index + delta];
@@ -708,6 +738,19 @@ async function startPreview(entryPath: string): Promise<void> {
       }
       return;
     }
+    if (event.data && event.data.odBook === 'state' && typeof event.data.index === 'number' && typeof event.data.total === 'number') {
+      const d = event.data as Record<string, unknown>;
+      if (bookRestore !== undefined && bookRestore !== d.index) {
+        const index = bookRestore;
+        bookRestore = undefined;
+        toBook({ odBook: 'go', index });
+        return;
+      }
+      bookRestore = undefined;
+      bookState = { index: d.index as number, total: d.total as number, label: String(d.label ?? ''), chapter: String(d.chapter ?? ''), playing: d.playing === true, overview: d.overview === true };
+      renderBook();
+      return;
+    }
     if (!isBridgeMessage(event.data)) return;
     const message = event.data as FromBridge;
     switch (message.type) {
@@ -719,6 +762,7 @@ async function startPreview(entryPath: string): Promise<void> {
         applyFrame();
         toBridge({ type: 'set-mode', mode });
         toBridge({ type: 'set-comments', comments: comments.forBridge() });
+        toBook({ odBook: 'hello' });
         if (restoreScroll) {
           toBridge({ type: 'scroll-to', ...restoreScroll });
           restoreScroll = undefined;
@@ -765,6 +809,8 @@ async function startPreview(entryPath: string): Promise<void> {
 
   let version = 0;
   function loadDesign(keepScroll: boolean): void {
+    // A reloaded book opens on the spread it showed (add-photo-book-mode).
+    bookRestore = keepScroll ? bookState?.index : undefined;
     bridgeReady = false;
     iframeLoaded = false;
     previewErrors = [];
@@ -1026,6 +1072,9 @@ async function startPreview(entryPath: string): Promise<void> {
     const key = event.key;
     if (key === 'v' || key === 'V') setMode('view');
     else if (key === 'c' || key === 'C') setMode('comment');
+    else if (bookState && (key === '[' || key === 'ArrowLeft')) toBook({ odBook: 'prev' });
+    else if (bookState && (key === ']' || key === 'ArrowRight')) toBook({ odBook: 'next' });
+    else if (bookState && (key === 'o' || key === 'O')) toBook({ odBook: 'overview' });
     else if (key === '[') step(-1);
     else if (key === ']') step(1);
     else if (key === 'o' || key === 'O') toggleLayout();

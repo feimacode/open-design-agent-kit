@@ -350,7 +350,8 @@ export async function checkPhotoBook(input: CheckPhotoBookInput): Promise<CheckP
     await page.evaluate('globalThis.__name = globalThis.__name || ((fn) => fn)');
     const width = Math.ceil(((2 * valid.plan.format.width) / 25.4) * 96) + 80;
     await page.setViewport({ width, height: 1000, deviceScaleFactor: 1 });
-    const url = new URL(input.entryPath.split('/').map(encodeURIComponent).join('/'), server.baseUrl).toString();
+    // #pages: every page showing, not the on-screen spread view (add-photo-book-mode).
+    const url = `${new URL(input.entryPath.split('/').map(encodeURIComponent).join('/'), server.baseUrl).toString()}#pages`;
     await page.goto(url, { waitUntil: 'networkidle0', timeout: 60_000 });
     await page.evaluate(async () => {
       await document.fonts.ready;

@@ -44,6 +44,8 @@ function install(): void {
     return { left: r.left, top: r.top, width: r.width, height: r.height };
   };
 
+  const isInert = (el: Element | null): boolean => !!el?.closest?.('[data-od-inert]');
+
   const highlightable = (el: Element | null): el is HTMLElement => {
     if (!el || !el.isConnected) return false;
     const tag = el.tagName.toLowerCase();
@@ -65,7 +67,8 @@ function install(): void {
               .filter((c) => c.status !== 'resolved')
               .map((c) => {
                 const el = resolveCommentAnchor(document, c);
-                return { commentId: c.id, rect: el ? rectOf(el) : null };
+                // A pin on a part not showing (another spread of a photo book) has no place.
+                return { commentId: c.id, rect: el && highlightable(el) ? rectOf(el) : null };
               })
           : [],
     });
@@ -166,10 +169,13 @@ function install(): void {
         followLink(event);
         return;
       }
+      const target = event.target as Element | null;
+      // A page's own controls and fillers (a photo book's spread view and blank pages) aren't
+      // content: clicks on them still work in Comment mode and never pick them.
+      if (isInert(target)) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      const target = event.target as Element | null;
       if (!highlightable(target)) return;
       selected = target;
       hover = null;
@@ -183,7 +189,7 @@ function install(): void {
     (event) => {
       if (mode === 'view') return;
       const target = event.target as Element | null;
-      hover = highlightable(target) ? target : null;
+      hover = highlightable(target) && !isInert(target) ? target : null;
       scheduleRects();
     },
     true,

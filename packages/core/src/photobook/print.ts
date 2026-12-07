@@ -62,7 +62,8 @@ async function printHtml(browser: import('puppeteer-core').Browser, baseUrl: str
   await page.evaluateOnNewDocument('globalThis.__name = globalThis.__name || ((fn) => fn)');
   await page.evaluate('globalThis.__name = globalThis.__name || ((fn) => fn)');
   try {
-    const url = new URL(rel.split('/').map(encodeURIComponent).join('/'), baseUrl).toString();
+    // #pages: every page showing, not the on-screen spread view (add-photo-book-mode).
+    const url = `${new URL(rel.split('/').map(encodeURIComponent).join('/'), baseUrl).toString()}#pages`;
     await page.goto(url, { waitUntil: 'networkidle0', timeout: 120_000 });
     await page.evaluate(async (dpi: number) => {
       await document.fonts.ready;
