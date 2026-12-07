@@ -4,11 +4,15 @@
 // link opens that copy and nothing else.
 //
 // <data>/views/<view id>/view.json   { project folder, entry file, created }
-// <data>/views/<view id>/site/       the design's folder, without exports and hidden files
+// <data>/views/<view id>/site/       the design's folder, without exports and hidden files, plus
+//                                     files it references outside its folder (a photo book's
+//                                     photos, openspec fix-photo-book-previews) at the same
+//                                     relative place; then the entry sits in a subfolder
 import { randomBytes } from 'node:crypto';
 import { createReadStream, promises as fs } from 'node:fs';
 import type { ServerResponse } from 'node:http';
 import * as path from 'node:path';
+import { planSiteBundle } from '@feimacode/open-design-agent-kit-core';
 import type { ProjectRef, ProjectStore } from './projects';
 
 export const VIEW_ID = /^odv_[0-9a-f]{32}$/;
@@ -61,6 +65,22 @@ async function copyDesign(from: string, to: string): Promise<void> {
   }
 }
 
+/**
+ * Files the entry references outside its own folder but inside the project,
+ * and the folder they all share with the entry. None: the old one-folder copy.
+ */
+async function referencedOutside(root: string, entryRel: string): Promise<{ baseDir: string; files: string[] } | undefined> {
+  const html = await fs.readFile(path.join(root, entryRel), 'utf8').catch(() => undefined);
+  if (html === undefined) return undefined;
+  const planned = await planSiteBundle({ workspaceRoot: root, entryPath: entryRel, html }).catch(() => undefined);
+  if (!planned?.ok) return undefined;
+  const entryDir = path.posix.dirname(entryRel);
+  const inside = (f: string) => entryDir === '.' || f.startsWith(`${entryDir}/`);
+  const files = planned.plan.files.map((f) => f.sourcePath).filter((f): f is string => typeof f === 'string' && !inside(f));
+  if (!files.length) return undefined;
+  return { baseDir: planned.plan.baseDir, files };
+}
+
 export class Viewer {
   constructor(
     private readonly store: ProjectStore,
@@ -78,8 +98,25 @@ export class Viewer {
     if (!stat?.isFile()) throw new Error(`No design file at ${entryPath}. Register the design first.`);
     const id = `odv_${randomBytes(16).toString('hex')}`;
     const viewDir = path.join(this.store.dataDir, 'views', id);
-    await copyDesign(path.dirname(entry), path.join(viewDir, 'site'));
-    await fs.writeFile(path.join(viewDir, 'view.json'), JSON.stringify({ project: path.relative(this.store.dataDir, ref.dir), entry: path.basename(entry), createdAt: new Date().toISOString() }));
+    const site = path.join(viewDir, 'site');
+    const entryRel = path.relative(root, entry).split(path.sep).join('/');
+    const outside = await referencedOutside(root, entryRel);
+    let viewEntry = path.basename(entry);
+    if (outside) {
+      // Keep the layout the entry's relative links expect, rooted at the folder they share.
+      const fromBase = (rel: string) => (outside.baseDir === '.' ? rel : path.posix.relative(outside.baseDir, rel));
+      viewEntry = fromBase(entryRel);
+      await copyDesign(path.dirname(entry), path.join(site, path.posix.dirname(viewEntry)));
+      for (const file of outside.files) {
+        const src = path.join(root, file);
+        const stat = await fs.stat(src).catch(() => undefined);
+        if (!stat?.isFile() || stat.size > MAX_FILE_BYTES) continue;
+        const dest = path.join(site, fromBase(file));
+        await fs.mkdir(path.dirname(dest), { recursive: true });
+        await fs.copyFile(src, dest);
+      }
+    } else await copyDesign(path.dirname(entry), site);
+    await fs.writeFile(path.join(viewDir, 'view.json'), JSON.stringify({ project: path.relative(this.store.dataDir, ref.dir), entry: viewEntry, createdAt: new Date().toISOString() }));
     await this.store.update(ref, { views: [...(ref.meta.views ?? []), id] });
     return `${this.baseUrl.replace(/\/+$/, '')}/v/${id}/`;
   }
@@ -106,6 +143,12 @@ export class Viewer {
       rel = decodeURIComponent(match[2].slice(1));
     } catch {
       return expired(res, 400);
+    }
+    if (rel === '' && meta.entry.includes('/')) {
+      // An entry in a subfolder is served at its own path, so its relative links resolve.
+      res.writeHead(302, { location: `/v/${match[1]}/${meta.entry.split('/').map(encodeURIComponent).join('/')}`, ...VIEWER_HEADERS });
+      res.end();
+      return;
     }
     if (rel === '') rel = meta.entry;
     const site = path.join(viewDir, 'site');

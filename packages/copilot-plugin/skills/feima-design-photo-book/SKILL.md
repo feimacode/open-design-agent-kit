@@ -106,7 +106,20 @@ Show the book (`show_feima_design_artifact`): pages show as facing pages with th
 
 ## 8. Changes
 
-Change the book by changing the plan, never the HTML: swap a photo number, change a spread's layout, move a photo to another spread, make a chapter quieter (fewer photos, more white space) or busier (a grid). The plan is saved as `album.json` beside the book; render again with `planPath` or the whole `plan`. The reply says which spreads changed: check just those with `slides: [n, …]`.
+Change the book with `edit_feima_design_photo_book`, never by editing the HTML (the next render replaces it). Spreads are numbered from 1 across chapters, as the preview shows them ("Spread 3 of 11"):
+
+| They say | Edit |
+|---|---|
+| use another photo here, swap this one | `{ op: "swap", spread, slot, photo }` (an unused photo first) |
+| another layout for this spread | `{ op: "layout", spread, layout }` (same number of photos) |
+| put this photo in another chapter | `{ op: "move", spread, slot, toSpread, toSlot }` (the two photos trade places) |
+| the head is cut off, keep this part in view | `{ op: "focus", spread, slot, focus: [x, y] }` |
+| change the caption or title | `{ op: "caption", spread, slot, text }` |
+| make this chapter quieter (fewer photos, more white space) or busier (a grid) | `{ op: "spreads", chapter, spreads: [...] }`: you choose the new layouts and photos |
+
+Send all edits for one request in one call; they apply together or not at all. The reply says which spreads changed, with their checks and screenshots. `undo: 1` restores the plan from before the last edit (the last 20 are kept).
+
+Comments from the preview carry their spread, slot and photo, and a book verb with what the person picked (a photo, a layout, a chapter or a focus point). Read them with `get_feima_design_artifact`, turn each into one edit (the preview's request gives the exact edit when the person picked everything), and pass the comment ids as `resolvedCommentIds` on the same call.
 
 ## 9. Print
 

@@ -8,6 +8,7 @@
 // ones the preview used directly before (dom/*.ts), unchanged.
 import { captureFigmaIr } from '../figma/captureIr';
 import { resolveCommentAnchor } from './dom/commentAnchors';
+import { bookSnapshotOf, resolveBookAnchor } from './dom/bookAnchors';
 import { commentTextExcerpt } from '../workspace/artifactCommentTypes';
 import { ensureDataOdId, htmlHintFor, selectorFor, sourceDataOdId } from './dom/elementTargeting';
 import { applyPatch, PREVIEW_ONLY_ATTR, PREVIEW_SRC_ATTR, serializeDocument } from './dom/sourcePatches';
@@ -51,6 +52,8 @@ function install(): void {
     return { left: r.left, top: r.top, width: r.width, height: r.height };
   };
 
+  const isInert = (el: Element | null): boolean => !!el?.closest?.('[data-od-inert]');
+
   const highlightable = (el: Element | null): el is HTMLElement => {
     if (!el || !el.isConnected) return false;
     const tag = el.tagName.toLowerCase();
@@ -71,8 +74,12 @@ function install(): void {
           ? comments
               .filter((c) => c.status !== 'resolved')
               .map((c) => {
-                const el = resolveCommentAnchor(document, c);
-                return { commentId: c.id, rect: el ? rectOf(el) : null };
+                // A photo book comment is placed by spread and slot: the book is rendered again after each edit.
+                const el = c.book ? resolveBookAnchor(document, c.book) : resolveCommentAnchor(document, c);
+                // A pin on a part not showing (another spread of a photo book) has no place.
+                const shown = el && highlightable(el);
+                // hidden: the part exists but isn't showing (another spread); no rect and no hidden means detached.
+                return { commentId: c.id, rect: shown ? rectOf(el) : null, ...(el && !shown ? { hidden: true } : {}) };
               })
           : [],
     });
@@ -98,7 +105,7 @@ function install(): void {
     document.head.appendChild(style);
   };
 
-  const snapshot = (el: HTMLElement): ElementSnapshot => {
+  const snapshot = (el: HTMLElement, click?: { clientX: number; clientY: number }): ElementSnapshot => {
     // Read before ensureDataOdId, which may add an id only the live page has.
     const sourceElementId = sourceDataOdId(el);
     const selector = selectorFor(el);
@@ -106,7 +113,9 @@ function install(): void {
     const elementId = ensureDataOdId(el);
     const cs = getComputedStyle(el);
     const rect = rectOf(el);
+    const book = bookSnapshotOf(el, click);
     return {
+      ...(book ? { book } : {}),
       elementId,
       sourceElementId,
       selector,
@@ -173,14 +182,17 @@ function install(): void {
         followLink(event);
         return;
       }
+      const target = event.target as Element | null;
+      // A page's own controls and fillers (a photo book's spread view and blank pages) aren't
+      // content: clicks on them still work in Comment mode and never pick them.
+      if (isInert(target)) return;
       event.preventDefault();
       event.stopPropagation();
       event.stopImmediatePropagation();
-      const target = event.target as Element | null;
       if (!highlightable(target)) return;
       selected = target;
       hover = null;
-      post({ type: 'select', element: snapshot(target) });
+      post({ type: 'select', element: snapshot(target, event as MouseEvent) });
       scheduleRects();
     },
     true,
@@ -190,7 +202,7 @@ function install(): void {
     (event) => {
       if (mode === 'view') return;
       const target = event.target as Element | null;
-      hover = highlightable(target) ? target : null;
+      hover = highlightable(target) && !isInert(target) ? target : null;
       scheduleRects();
     },
     true,

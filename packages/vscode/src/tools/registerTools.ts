@@ -18,7 +18,7 @@ import { ImportClaudeArtifactTool } from './importClaudeArtifactTool';
 import { CreateBoardTool, ExportBoardTool, GetBoardTool, ImportBoardTool, ShareBoardTool, StopSharingBoardTool, UpdateBoardTool } from './boardTools';
 import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
-import { GetPhotoSetTool, ImportPhotosTool, RenderPhotoBookTool } from './photoTools';
+import { EditPhotoBookTool, GetPhotoSetTool, ImportPhotosTool, RenderPhotoBookTool } from './photoTools';
 import { PrepareEditTool } from './prepareEditTool';
 import { ExtractDesignSystemTool } from './extractDesignSystemTool';
 import { ExportDesignSystemTool } from './exportDesignSystemTool';
@@ -85,6 +85,7 @@ export function registerTools(
     ['import_feima_design_photos', new ImportPhotosTool()],
     ['get_feima_design_photo_set', new GetPhotoSetTool()],
     ['render_feima_design_photo_book', new RenderPhotoBookTool(contentIndex)],
+    ['edit_feima_design_photo_book', new EditPhotoBookTool(contentIndex)],
     ['prepare_feima_design_edit', new PrepareEditTool(contentIndex)],
     ['port_feima_design_artifact_to_app', new PortToAppCodeTool(contentIndex)],
     ['prepare_feima_design_component_library', new PrepareComponentLibraryTool(contentIndex)],

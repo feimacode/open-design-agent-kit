@@ -37,3 +37,13 @@ for (const { host, file } of OVERVIEWS) {
     assert.match(region, /only when the request names no task/);
   });
 }
+
+test('photo book changes go to the book tool, not HTML edits', async () => {
+  const prompts = await loadLocalPrompts(assetsRoot);
+  const book = prompts.find((p) => p.name === 'feima-design-photo-book');
+  const edit = prompts.find((p) => p.name === 'feima-design-edit');
+  assert.ok(book && edit);
+  for (const p of [book, edit]) assert.match(p.body, /edit_feima_design_photo_book/, `${p.name} names the book tool`);
+  assert.match(book.body, /resolvedCommentIds/);
+  for (const { file } of OVERVIEWS) assert.match(routingRegion(await fs.readFile(file, 'utf8')), /edit_feima_design_photo_book/);
+});

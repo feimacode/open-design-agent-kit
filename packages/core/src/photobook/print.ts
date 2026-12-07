@@ -62,12 +62,18 @@ async function printHtml(browser: import('puppeteer-core').Browser, baseUrl: str
   await page.evaluateOnNewDocument('globalThis.__name = globalThis.__name || ((fn) => fn)');
   await page.evaluate('globalThis.__name = globalThis.__name || ((fn) => fn)');
   try {
-    const url = new URL(rel.split('/').map(encodeURIComponent).join('/'), baseUrl).toString();
+    // #pages: every page showing, not the on-screen spread view (add-photo-book-mode).
+    const url = `${new URL(rel.split('/').map(encodeURIComponent).join('/'), baseUrl).toString()}#pages`;
     await page.goto(url, { waitUntil: 'networkidle0', timeout: 120_000 });
     await page.evaluate(async (dpi: number) => {
       await document.fonts.ready;
       const imgs = Array.from(document.querySelectorAll<HTMLImageElement>('img[data-od-print-mm]'));
-      await Promise.all(imgs.map((i) => (i.complete ? null : new Promise((r) => { i.addEventListener('load', r, { once: true }); i.addEventListener('error', r, { once: true }); }))));
+      // On screen the book shows screen copies; print from the originals.
+      for (const img of imgs) {
+        const original = img.getAttribute('data-od-print-src');
+        if (original) img.setAttribute('src', original);
+      }
+      await Promise.all(imgs.map((i) => i.decode().catch(() => undefined)));
       const cache = new Map<string, string>();
       for (const img of imgs) {
         const drawnMm = Number(img.getAttribute('data-od-print-mm'));

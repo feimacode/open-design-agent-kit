@@ -15,6 +15,10 @@ import { placePhoto, slotRect, visibleRect } from '../../photobook/geometry';
 import { crossesFold, LAYOUTS } from '../../photobook/layouts';
 import { validateAlbumPlan } from '../../photobook/plan';
 import { exportPhotoBook } from '../../photobook/print';
+import { buildArtifactPreviewState } from '../../preview/server/mcpApp';
+import { readPhotoSet, writePhotoSet } from '../../photos/photoSet';
+import { listCheckRuns } from '../../export/checkHistory';
+import { startStaticServer } from '../../export/staticServer';
 import { bookStyle, renderPhotoBook, ROLE_SIZE } from '../../photobook/render';
 import { realJpeg, withExif } from './photoFixtures';
 
@@ -219,7 +223,17 @@ describe('photo book layout (add-photo-book-layout)', () => {
       assert.deepStrictEqual(geometry(a), geometry(b));
       assert.ok(b.includes('--bg:#000'));
       assert.ok(a.includes('src="../photos/trip/originals/001.jpg"'));
-      assert.strictEqual((a.match(/data-od-page="/g) ?? []).length, 20);
+      assert.strictEqual((a.match(/<section [^>]*data-od-page="/g) ?? []).length, 20);
+    });
+    it('shows screen copies on screen, keeps the original for print, and shows no agent note (fix-photo-book-previews)', () => {
+      const set = fakeSet(60);
+      for (const p of set.photos) p.screen = `screen/${String(p.n).padStart(3, '0')}.webp`;
+      const r = validateAlbumPlan(samplePlan(3), set);
+      assert.ok(r.ok);
+      const html = renderPhotoBook({ plan: r.plan, set, outputDir: 'Open Design', entryPath: 'Open Design/japan/japan.html', style: bookStyle() });
+      assert.ok(html.includes('src="../photos/trip/screen/001.webp" data-od-print-src="../photos/trip/originals/001.jpg"'));
+      assert.doesNotMatch(html, /<header/);
+      assert.match(html, /<!-- Japan, April 2026: [^>]*album\.json[^>]*-->/);
     });
   });
 
@@ -267,6 +281,11 @@ describe('photo book layout (add-photo-book-layout)', () => {
       }
       const imported = await importPhotos({ workspaceRoot: root, outputDir: 'Open Design', set: 'trip', sources: [{ kind: 'folder', path: 'trip' }] });
       assert.strictEqual(imported.added.length, 40);
+      // Screen copies come with the import (fix-photo-book-previews).
+      const first = imported.added[0];
+      assert.match(first.screen ?? '', /^screen\/\d{3}\.webp$/);
+      const screen = await fs.readFile(path.join(root, 'Open Design/photos/trip', first.screen!));
+      assert.strictEqual(screen.subarray(8, 12).toString('ascii'), 'WEBP');
     });
     after(async () => {
       if (root && !process.env.KEEP_BOOK) await fs.rm(root, { recursive: true, force: true });
@@ -293,6 +312,60 @@ describe('photo book layout (add-photo-book-layout)', () => {
       assert.ok(checked.ok, checked.error);
       assert.ok(!checked.findings.some((f) => f.id === 'text-overflow' || f.id === 'broken-image'), JSON.stringify(checked.findings));
       assert.strictEqual(checked.images.length, 6);
+      // The check saves a run for the preview's Checks panel, covering more of the book (fix-photo-book-previews).
+      assert.ok(checked.saved, 'a saved check run');
+      assert.strictEqual(checked.saved!.run.images.length, 12);
+      assert.strictEqual(checked.saved!.run.mode, 'photo-book');
+      assert.strictEqual((await listCheckRuns(root, 'Open Design', rendered.entryPath!)).length, 1);
+      const bookHtml = await fs.readFile(path.join(root, rendered.entryPath!), 'utf8');
+      assert.match(bookHtml, /src="[^"]*\/screen\/\d{3}\.webp" data-od-print-src="[^"]*\/originals\//);
+
+      // The spread view (add-photo-book-mode): one spread fitted to a laptop window, keys move by spread,
+      // #pages (what checks and print use) shows every page, and the book's own controls are inert.
+      {
+        const found = await findBrowser({});
+        const handle = await openHeadlessBrowser({ executablePath: found.ok ? found.executablePath : undefined });
+        const server = await startStaticServer(root);
+        try {
+          const page = await handle.browser.newPage();
+          await page.setViewport({ width: 1440, height: 900 });
+          const url = new URL(rendered.entryPath!.split('/').map(encodeURIComponent).join('/'), server.baseUrl).toString();
+          await page.goto(url, { waitUntil: 'networkidle0' });
+          const first = (await page.evaluate(() => {
+            const r = document.querySelector('.book>.row.is-current')!.getBoundingClientRect();
+            const shown = Array.from(document.querySelectorAll('.book>.row')).filter((x) => x.getBoundingClientRect().height > 0).length;
+            return { right: r.right, bottom: r.bottom, shown, label: document.querySelector('.od-bv-label')!.textContent, inert: document.querySelector('.od-bv-bar')!.hasAttribute('data-od-inert'), scrollW: document.documentElement.scrollWidth };
+          })) as { right: number; bottom: number; shown: number; label: string; inert: boolean; scrollW: number };
+          assert.strictEqual(first.shown, 1);
+          assert.ok(first.right <= 1440 && first.bottom <= 900, JSON.stringify(first));
+          assert.ok(first.scrollW <= 1440, 'no sideways scroll');
+          assert.strictEqual(first.label, 'Page 1');
+          assert.ok(first.inert);
+          await page.keyboard.press('ArrowRight');
+          await page.keyboard.press('ArrowRight');
+          assert.strictEqual(await page.evaluate(() => document.querySelector('.od-bv-label')!.textContent), 'Spread 2 of 11 · pages 4–5 · Tokyo');
+          await page.goto(`${url}#pages`, { waitUntil: 'networkidle0' });
+          await page.reload({ waitUntil: 'networkidle0' });
+          const all = (await page.evaluate(() => [Array.from(document.querySelectorAll('.book>.row')).filter((x) => x.getBoundingClientRect().height > 0).length, !!document.querySelector('.od-bv-bar')])) as [number, boolean];
+          assert.deepStrictEqual(all, [13, false]);
+          await page.close();
+        } finally {
+          await server.close();
+          await handle.close();
+        }
+      }
+
+      // The inline preview: the live book within its limit, and book export buttons.
+      const inline = await buildArtifactPreviewState({ workspaceRoot: root, outputDir: 'Open Design', entryPath: rendered.entryPath!, bridgeJs: '' });
+      assert.ok(inline.ok);
+      if (inline.ok) {
+        assert.ok(inline.state.html, inline.state.fallback);
+        assert.ok(Buffer.byteLength(inline.state.html!) < 5 * 1024 * 1024);
+        assert.match(inline.state.html!, /data:image\/webp/);
+        assert.deepStrictEqual(inline.state.exports, ['pdf', 'photo-order']);
+        assert.strictEqual(inline.state.book, true);
+        assert.ok(inline.state.checkImages.length > 0, 'the fallback has the saved spreads');
+      }
       if (process.env.KEEP_BOOK) for (const [i, img] of checked.images.entries()) await fs.writeFile(path.join(root, `spread-${i}.jpg`), img.data);
 
       const pdf = await exportPhotoBook({ workspaceRoot: root, outputDir: 'Open Design', entryPath: rendered.entryPath!, format: 'pdf', printHouse });
@@ -319,6 +392,14 @@ describe('photo book layout (add-photo-book-layout)', () => {
       chapters[0].spreads[2] = { layout: 'framed-pair', slots: { left: { photo: 36 }, right: { photo: 37 } } };
       const again = await renderPhotoBookArtifact({ workspaceRoot: root, outputDir: 'Open Design', plan, printHouse });
       assert.deepStrictEqual(again.changedSpreads, [3]);
+
+      // A set from before screen copies gets them on the next render.
+      const set = (await readPhotoSet(root, 'Open Design', 'trip'))!;
+      delete set.photos[0].screen;
+      await writePhotoSet(root, 'Open Design', set);
+      const backfilled = await renderPhotoBookArtifact({ workspaceRoot: root, outputDir: 'Open Design', plan, printHouse });
+      assert.ok(backfilled.ok);
+      assert.ok((await readPhotoSet(root, 'Open Design', 'trip'))!.photos[0].screen);
     });
   });
 });

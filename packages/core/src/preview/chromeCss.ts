@@ -127,6 +127,14 @@ export const PREVIEW_CHROME_CSS = `
   .od-panel-footer .od-spacer { flex: 1; }
   .od-verbs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .od-verbs .od-verb { height: 26px; padding: 0 9px; font-size: 11px; border-radius: 13px; }
+  .od-book-pick-title { margin: 0 0 6px; font-size: 12px; }
+  .od-book-picks { display: flex; flex-wrap: wrap; gap: 4px; max-height: 240px; overflow: auto; margin-bottom: 8px; }
+  .od-book-picks.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+  .od-book-photo { position: relative; padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; cursor: pointer; aspect-ratio: 1; overflow: hidden; }
+  .od-book-photo:hover, .od-book-photo:focus-visible { border-color: currentColor; }
+  .od-book-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .od-book-photo.used img { opacity: .55; }
+  .od-book-photo span { position: absolute; left: 3px; bottom: 3px; font-size: 10px; padding: 0 4px; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
   .od-panel-footer button { height: 30px; padding: 0 14px; }
   .od-errors { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: min(720px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border: 1px solid var(--od-red); border-radius: 8px; background: var(--od-bg); box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: 12px; }
   .od-errors[hidden] { display: none; }

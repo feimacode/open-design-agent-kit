@@ -1178,6 +1178,30 @@ The tool's description lists the 26 layouts (4 single-page, 22 spread) with thei
 
 **Result:** the page count, which spreads changed since the last render, the cover sheet, and the plan's warnings. Then [check](#check_feima_design_artifact) the book (findings `resolution`, `fold`, `crop`, `pages`, `safe-area`, `type-size`, `repeat-photo`, `repeat-twin`, `repeat-layout`, `pacing`, `weak-hero`, `text-overflow`, `broken-image`, `cover-spine`, and up to 6 spread screenshots; `slides` picks spreads) and [export](#export_feima_design_artifact) it as `pdf` or `photo-order`.
 
+### edit_feima_design_photo_book
+
+Changes a rendered photo book by editing its plan (`album.json`) and rendering it again. A book's HTML is never edited: the next render replaces it. Edits apply together and all-or-nothing: if one fails, or the plan would no longer be valid, nothing changes and the error names the edit, spread and slot.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The photo book's HTML file, as `render_feima_design_photo_book` returned it. |
+| `edits` | object[] | one of these two | Plan edits, below. |
+| `undo` | integer ≥ 1 | one of these two | Restore the plan from before the last n edits. The last 20 plans are kept in `.album-history/` beside the book. |
+| `resolvedCommentIds` | string[] | no | Preview comments these edits address: marked resolved once the book is rendered. |
+
+Spreads are numbered from 1 across chapters, as the preview shows them ("Spread 3 of 11").
+
+- `{ op: "swap", spread, slot, photo, focus? }`: another photo from the set in a slot.
+- `{ op: "layout", spread, layout }`: another layout taking the same number of photos; photos carry over in reading order, text by slot or role.
+- `{ op: "move", spread, slot, toSpread, toSlot }`: two photos trade places, so both spreads stay full.
+- `{ op: "focus", spread, slot, focus: [x, y] }`: the point to keep in view, as fractions of the photo's width and height.
+- `{ op: "caption", spread, slot, text }`: a text slot.
+- `{ op: "spreads", chapter, spreads: [{ layout, slots }] }`: rewrites a chapter (a number from 1 or its title), for "make this chapter quieter or busier".
+
+**Result:** the spreads that changed, the book checks on those spreads plus the whole-book rules (page count, repeats, pacing) with their screenshots, saved as a check run for the preview, how many edits can be undone, and the comments it resolved.
+
+In the [browser preview](../guides/photo-albums.md), a comment on a book keeps its spread, slot and photo, so its pin finds the photo again after a re-render. The comment panel offers the book verbs instead of the steering verbs: Swap photo (the set's photos, unused first), Change layout (layouts with the same photo count), Move to… (the chapters), Re-crop here (the clicked point becomes the focus), Quieter chapter and Busier chapter. The request the preview copies names this tool and gives the exact edit when the person picked everything. [`prepare_feima_design_edit`](#prepare_feima_design_edit) refuses photo books and points here.
+
 ## Boards
 
 A board is an open canvas you and your agent both edit: notes, shapes, text, sections, arrows, tables, images, rough screens (sketches), drawings, link cards and votes. It lives in its own folder as `board.json` (the source) with `index.html` rendered from it after every change, registered with `metadata.surface: "board"`, so preview, comments, check, export and the library work on it like any design. See [Boards](../guides/boards.md).

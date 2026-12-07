@@ -33,14 +33,14 @@ A Play control SHALL turn spreads in order every 3 seconds with a page-turn tran
 - **THEN** spreads SHALL change with a fade and no page-turn movement
 
 ### Requirement: Same Book View in Every Surface
-Spread view SHALL work in the browser preview, the inline preview, the VS Code preview, the hosted viewer, published links and the standalone file. Inside a preview, the preview's controls SHALL drive the book and the book's own controls SHALL be hidden; elsewhere the book SHALL show its own previous, next, label, Play and strip. When the book's script cannot run, every page SHALL show as one scrolling page.
+Spread view SHALL work in the browser preview, the inline preview, the VS Code preview, the hosted viewer, published links and the standalone file, with the book's own previous, next, label, Play and strip in each. The browser preview SHALL also show the spread label in its toolbar and drive the book from its toolbar and keys. Checks and print SHALL open the book with every page showing. When the book's script cannot run, every page SHALL show as one scrolling page.
 
 #### Scenario: Published link
 - **WHEN** a person opens a published book link with no preview around it
 - **THEN** the book SHALL open in spread view with its own controls
 
 ### Requirement: Non-Content Not Selectable
-In Comment mode, the blank placeholder page and the fold shading SHALL NOT be selectable as comment targets.
+In Comment mode, the blank placeholder page, the fold shading and the book's own controls SHALL NOT be selectable as comment targets, and the book's controls SHALL keep working.
 
 #### Scenario: Click on the fold
 - **WHEN** the person clicks the shaded fold in Comment mode

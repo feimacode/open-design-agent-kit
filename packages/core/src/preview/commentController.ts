@@ -8,6 +8,9 @@ import type { ArtifactComment } from '../workspace/artifactCommentTypes';
 import { STEERING_VERB_HINTS, STEERING_VERB_LABELS, STEERING_VERBS, verbCommentNote, type SteeringVerb } from '../generation/steeringVerbs';
 import { escapeHtml, hostRectOf } from './overlays';
 import type { BridgeRect, ElementSnapshot, ToBridge } from './protocol';
+import { BOOK_VERB_HINTS, BOOK_VERB_LABELS, BOOK_VERBS, PHOTO_BOOK_VERBS, bookVerbNote, type BookVerb } from '../photobook/bookVerbs';
+import type { BookPickerData } from '../photobook/picker';
+import type { BookPick } from '../workspace/artifactCommentTypes';
 
 export interface CommentControllerOptions {
   /** The shell's floating panel; the controller fills it for the comment input and pin details. */
@@ -29,6 +32,13 @@ export interface CommentControllerOptions {
    * a verb saves a comment with that verb and hands it here to send at once.
    */
   sendVerb?(comment: ArtifactComment): void;
+  /**
+   * Photo books (openspec add-photo-book-steering): the pickers' data (photos, layouts,
+   * chapters). Without it the book verbs still send, and the agent chooses.
+   */
+  bookData?(): Promise<BookPickerData | undefined>;
+  /** A picker photo's `src` (relative to the book's entry file) as a URL this shell can load. */
+  bookAssetUrl?(src: string): string;
 }
 
 export interface CommentController {
@@ -40,7 +50,7 @@ export interface CommentController {
   /** The fields the bridge needs to report pin rects. */
   forBridge(): Extract<ToBridge, { type: 'set-comments' }>['comments'];
   /** Pin elements for every unresolved comment, placed from the bridge's pin rects. */
-  pins(pinRects: { commentId: string; rect: BridgeRect | null }[]): HTMLElement[];
+  pins(pinRects: { commentId: string; rect: BridgeRect | null; hidden?: boolean }[]): HTMLElement[];
   /** Marks every open comment sent and persists them; returns them. */
   markOpenSent(): ArtifactComment[];
   /** Applies a change to one comment and persists it. */
@@ -55,8 +65,11 @@ function newCommentId(): string {
 
 /** A new comment for the clicked element: the robust selector, text excerpt, document rect and viewport; never an invented id. */
 export function commentFromSnapshot(target: ElementSnapshot, note: string, host: NonNullable<ArtifactComment['host']>, now = new Date().toISOString(), verb?: SteeringVerb): ArtifactComment {
+  // A photo book comment keeps where it is in the book, not the picker hints.
+  const book = target.book ? (({ layout: _l, photosOnSpread: _p, point: _pt, ...anchor }) => anchor)(target.book) : undefined;
   return {
     ...(verb ? { verb } : {}),
+    ...(book ? { book } : {}),
     id: newCommentId(),
     ...(target.sourceElementId ? { elementId: target.sourceElementId } : {}),
     selector: target.selector,
@@ -81,8 +94,71 @@ export function createCommentController(options: CommentControllerOptions): Comm
     options.onListChanged();
   };
 
+  const sendBook = (target: ElementSnapshot, verb: BookVerb, pick: BookPick | undefined, chapterTitle?: string): void => {
+    const comment: ArtifactComment = { ...commentFromSnapshot(target, bookVerbNote(verb, target.book, pick, chapterTitle), options.host), bookVerb: verb, ...(pick ? { pick } : {}) };
+    comments.push(comment);
+    changed([comment]);
+    options.closePanel();
+    options.onAdded?.(comment, target);
+    options.sendVerb?.(comment);
+  };
+
+  /** The verbs a book part offers: photo verbs on a photo, layout on a spread, chapter verbs inside a chapter. */
+  const bookVerbsFor = (target: ElementSnapshot): BookVerb[] =>
+    BOOK_VERBS.filter((v) => {
+      const b = target.book!;
+      if (PHOTO_BOOK_VERBS.includes(v)) return Boolean(b.photo && b.slot && b.spread);
+      if (v === 'layout') return Boolean(b.spread);
+      return Boolean(b.chapter && b.spread);
+    });
+
+  const openPicker = async (target: ElementSnapshot, verb: BookVerb): Promise<void> => {
+    const book = target.book!;
+    if (verb === 'recrop' || verb === 'quieter' || verb === 'busier') {
+      sendBook(target, verb, verb === 'recrop' && book.point ? { focus: book.point } : undefined);
+      return;
+    }
+    const data = await options.bookData?.().catch(() => undefined);
+    const body = panel.querySelector('.od-panel-body');
+    if (!data || !body) {
+      sendBook(target, verb, undefined);
+      return;
+    }
+    const url = (src: string) => escapeHtml(options.bookAssetUrl ? options.bookAssetUrl(src) : src);
+    let items = '';
+    if (verb === 'swap') {
+      items = data.photos
+        .filter((p) => p.n !== book.photo)
+        .map((p) => `<button type="button" class="od-book-pick od-book-photo${p.used ? ' used' : ''}" data-pick="${p.n}" title="#${p.n} ${escapeHtml(p.name)}${p.used ? ' (in the book)' : ''}">${p.src ? `<img loading="lazy" alt="#${p.n}" src="${url(p.src)}">` : ''}<span>#${p.n}</span></button>`)
+        .join('');
+    } else if (verb === 'layout') {
+      items = data.layouts
+        .filter((l) => l.photos === book.photosOnSpread && l.id !== book.layout)
+        .map((l) => `<button type="button" class="od-btn od-book-pick" data-pick="${escapeHtml(l.id)}" title="${escapeHtml(l.id)}">${escapeHtml(l.label)}</button>`)
+        .join('');
+    } else if (verb === 'move') {
+      items = data.chapters
+        .filter((c) => c.title !== book.chapter && c.spreads.length)
+        .map((c) => `<button type="button" class="od-btn od-book-pick" data-pick="${c.index}">${escapeHtml(c.title)}</button>`)
+        .join('');
+    }
+    body.innerHTML = `<p class="od-book-pick-title">${escapeHtml(BOOK_VERB_LABELS[verb])}: ${escapeHtml(BOOK_VERB_HINTS[verb])}</p>
+      <div class="od-book-picks${verb === 'swap' ? ' photos' : ''}" role="group">${items || '<p class="od-check-empty">Nothing to pick here.</p>'}</div>
+      <button type="button" class="od-btn od-book-any">Let the agent choose</button>`;
+    body.querySelector('.od-book-any')!.addEventListener('click', () => sendBook(target, verb, undefined));
+    body.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const v = button.dataset.pick!;
+        if (verb === 'swap') sendBook(target, verb, { photo: Number(v) });
+        else if (verb === 'layout') sendBook(target, verb, { layout: v });
+        else sendBook(target, verb, { chapter: Number(v) }, data.chapters.find((c) => c.index === Number(v))?.title);
+      });
+    });
+  };
+
   const openInput = (target: ElementSnapshot): void => {
     panel.hidden = false;
+    const bookVerbs = target.book && options.sendVerb ? bookVerbsFor(target) : [];
     panel.innerHTML = `
     <div class="od-panel-header">
       <span class="od-panel-header-title">Add comment</span>
@@ -91,7 +167,13 @@ export function createCommentController(options: CommentControllerOptions): Comm
     <div class="od-panel-body">
       <textarea id="od-comment-text" class="od-textarea" rows="3" placeholder="What should change here?"></textarea>
       ${
-        options.sendVerb
+        target.book
+          ? bookVerbs.length
+            ? `<div class="od-verbs" role="group" aria-label="Or change the book">${bookVerbs
+                .map((v) => `<button type="button" class="od-btn od-verb" data-od-book-verb="${v}" title="${escapeHtml(BOOK_VERB_HINTS[v])}">${BOOK_VERB_LABELS[v]}</button>`)
+                .join('')}</div>`
+            : ''
+          : options.sendVerb
           ? `<div class="od-verbs" role="group" aria-label="Or steer this part">${STEERING_VERBS.map(
               (v) => `<button type="button" class="od-btn od-verb" data-od-verb="${v}" title="${escapeHtml(STEERING_VERB_HINTS[v])}">${STEERING_VERB_LABELS[v]}</button>`,
             ).join('')}</div>`
@@ -104,6 +186,9 @@ export function createCommentController(options: CommentControllerOptions): Comm
       <button id="od-comment-save" class="od-btn od-btn-primary">Add</button>
     </div>
   `;
+    panel.querySelectorAll<HTMLButtonElement>('[data-od-book-verb]').forEach((button) => {
+      button.addEventListener('click', () => void openPicker(target, button.dataset.odBookVerb as BookVerb));
+    });
     panel.querySelectorAll<HTMLButtonElement>('[data-od-verb]').forEach((button) => {
       button.addEventListener('click', () => {
         const verb = button.dataset.odVerb as SteeringVerb;
@@ -173,14 +258,17 @@ export function createCommentController(options: CommentControllerOptions): Comm
     all: () => comments,
     open: () => comments.filter((c) => c.status === 'open'),
     openInput,
-    forBridge: () => comments.map((c) => ({ id: c.id, elementId: c.elementId, selector: c.selector, status: c.status, text: c.text, htmlHint: c.htmlHint })),
+    forBridge: () => comments.map((c) => ({ id: c.id, elementId: c.elementId, selector: c.selector, status: c.status, text: c.text, htmlHint: c.htmlHint, ...(c.book ? { book: c.book } : {}) })),
     pins(pinRects) {
       const out: HTMLElement[] = [];
       let n = 0;
       for (const comment of comments) {
         if (comment.status === 'resolved') continue;
         n++;
-        const anchor = pinRects.find((p) => p.commentId === comment.id)?.rect;
+        const placed = pinRects.find((p) => p.commentId === comment.id);
+        // On a part not showing (another spread of a photo book): no pin until it shows.
+        if (placed?.hidden) continue;
+        const anchor = placed?.rect;
         const host = anchor ? hostRectOf(iframe, anchor) : null;
         const pin = document.createElement('div');
         pin.className = `od-pin ${host ? 'anchored' : 'lost'}${comment.status === 'sent' ? ' sent' : ''}`;

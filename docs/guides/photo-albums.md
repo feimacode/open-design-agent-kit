@@ -70,9 +70,25 @@ The agent checks the book before showing it and fixes errors by changing the pla
 
 It also attaches up to six spread screenshots, and the agent gets a second opinion from the critic on them.
 
+## Look through it
+
+The book opens on one spread, fitted to the window, in the browser preview, the inline preview in Claude Desktop and ChatGPT, and VS Code. Turn pages with ‹ › or the `[` `]` and arrow keys; the strip below shows every spread, **Overview** (`O`) shows them all grouped by chapter, and **Play** turns the pages for you. **All pages** (or `#pages` at the end of the link) shows every page one under another, as the check and the PDF see them. Screens show lighter copies of your photos; the PDF always uses the originals.
+
 ## Change it
 
-Ask in plain words: "swap the photo on page 9 for the one of the temple", "use a grid for the Kyoto market", "make the second chapter quieter", "move the sunset to the end". The agent changes the plan, not the pages, and renders again; only the spreads that changed are checked again.
+Ask in plain words: "swap the photo on page 9 for the one of the temple", "use a grid for the Kyoto market", "make the second chapter quieter", "move the sunset to the end". The agent changes the plan with `edit_feima_design_photo_book`, not the pages, and renders again; only the spreads that changed are checked again. "Undo that" restores the plan from before the last change (the last 20 are kept).
+
+Or comment in the preview: switch to **Comment** and click a photo. Besides writing a note, you can pick a change:
+
+| Button | What you pick |
+|---|---|
+| Swap photo | Another photo from the set; ones not in the book yet come first. |
+| Change layout | Another layout for the spread with the same number of photos. |
+| Move to… | The chapter the photo should go to. |
+| Re-crop here | Where you clicked becomes the part of the photo kept in view. |
+| Quieter chapter, Busier chapter | Nothing: the agent picks fewer or more photos per spread. |
+
+**Let the agent choose** leaves the pick to the agent. The request for your agent names the exact change when you picked everything. A comment stays with its photo even when spreads are added before it; if its spread is removed, the Comments list says so.
 
 ## Print a photo book
 

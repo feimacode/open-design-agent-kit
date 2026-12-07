@@ -5,17 +5,33 @@ import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { findBrowser, openHeadlessBrowser } from '../export/browserDiscovery';
-import { exportsForKind } from '../export/exportFormats';
+import { saveCheckRun, formatSavedCheckRun } from '../export/checkHistory';
 import { startStaticServer } from '../export/staticServer';
 import { readPhotoSet, type PhotoSet } from '../photos/photoSet';
+import { ensureScreenCopies } from '../photos/screenCopies';
 import { spineWidthFor, type PrintHouse } from '../poster/printHouses';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { bookFindings, formatBookFindings, type BookFinding, type PageRules } from './checks';
-import { ALBUM_PLAN_FILE, validateAlbumPlan, type AlbumPlan, type BookUnit } from './plan';
+import { ALBUM_PLAN_FILE, planPhotoNumbers, validateAlbumPlan, type AlbumPlan, type BookUnit } from './plan';
 import { bookStyle, renderPhotoBook, renderPhotoBookCover } from './render';
 
 export const PHOTOBOOK_SKILL_ID = 'feima-design-photo-book';
+
+/**
+ * What a photo book's manifest lists (openspec fix-photo-book-previews):
+ * print PDFs (interior and cover), the photos in book order (a zip, format
+ * "photo-order") and the shareable HTML forms. No PNG or PPTX: a book is
+ * pages to print. Manifest values come from a fixed upstream list, so the
+ * photo order is listed as "zip".
+ */
+export const PHOTOBOOK_EXPORTS: readonly string[] = ['pdf', 'zip', 'standalone', 'site'];
+
+/** The note the manifest keeps for agents (the page itself shows none). */
+export const PHOTOBOOK_AGENT_NOTE = 'Made from album.json. To change the book, edit the plan and render again (render_feima_design_photo_book); never edit the HTML.';
+
+/** Saved check runs keep up to this many spread screenshots; the agent sees up to 6. */
+export const BOOK_CHECK_RUN_IMAGES = 12;
 
 export interface DesignSystemInput {
   id: string;
@@ -102,6 +118,9 @@ export interface RenderPhotoBookInput {
   /** Resolves the plan's design system (with no id, the active one may be passed). */
   designSystem?: (id: string | undefined) => Promise<DesignSystemInput | undefined>;
   printHouse?: (id: string) => Promise<PrintHouse | undefined>;
+  browserPath?: string;
+  /** Skip making missing screen copies (tests, or no browser wanted). */
+  noBrowser?: boolean;
 }
 
 export interface RenderPhotoBookResult {
@@ -171,6 +190,11 @@ export async function renderPhotoBookArtifact(input: RenderPhotoBookInput): Prom
   if (plan.printHouse && !printHouse) notes.push(`There is no print-house profile "${plan.printHouse}"; list_feima_design_print_houses shows the book printers. Page rules fall back to the format's.`);
   const printer = printerFor(plan, printHouse);
 
+  // Screen copies first, so the book shows them instead of the originals (fix-photo-book-previews).
+  if (!input.noBrowser && set) {
+    const screens = await ensureScreenCopies({ workspaceRoot: input.workspaceRoot, outputDir: input.outputDir, set, photos: planPhotoNumbers(plan), browserPath: input.browserPath });
+    if (screens.missing) notes.push(`${screens.missing} photo${screens.missing === 1 ? ' has' : 's have'} no screen copy (no browser was found), so the book shows the originals and previews will be heavy. Render again where Chrome, Edge or Chromium is available.`);
+  }
   await fs.writeFile(path.resolve(input.workspaceRoot, planRel), `${JSON.stringify(raw, null, 2)}\n`);
   await fs.writeFile(path.resolve(input.workspaceRoot, entryPath), renderPhotoBook({ plan, set: set!, outputDir: input.outputDir, entryPath, style }));
 
@@ -194,6 +218,7 @@ export async function renderPhotoBookArtifact(input: RenderPhotoBookInput): Prom
   const metadata: JsonRecord = {
     ...previousMeta,
     format: plan.format.id,
+    agentNote: PHOTOBOOK_AGENT_NOTE,
     photoBook: {
       plan: ALBUM_PLAN_FILE,
       photoSet: plan.photoSet,
@@ -210,7 +235,7 @@ export async function renderPhotoBookArtifact(input: RenderPhotoBookInput): Prom
     artifactManifest: {
       kind: 'html',
       renderer: 'html',
-      exports: exportsForKind('html') ?? [],
+      exports: [...PHOTOBOOK_EXPORTS],
       title: plan.title,
       sourceSkillId: PHOTOBOOK_SKILL_ID,
       ...(style.designSystemId ? { designSystemId: style.designSystemId } : {}),
@@ -257,6 +282,8 @@ export interface CheckPhotoBookInput {
   browserPath?: string;
   /** Spreads to screenshot (1-based); default up to 6 across the book. */
   spreads?: number[];
+  /** false: don't save a check run (default: save one, so the preview's Checks panel shows it). */
+  saveRun?: boolean;
 }
 
 export interface CheckPhotoBookResult {
@@ -266,6 +293,7 @@ export interface CheckPhotoBookResult {
   images: Array<{ data: Buffer; mime: string }>;
   shown: string[];
   pages?: number;
+  saved?: Awaited<ReturnType<typeof saveCheckRun>>;
 }
 
 /** Up to `max` rows spread across the book, always with the first and last. */
@@ -295,11 +323,24 @@ export async function checkPhotoBook(input: CheckPhotoBookInput): Promise<CheckP
   const findings = bookFindings(valid.plan, set!, printer);
   for (const p of printer.problems) findings.push({ id: 'pages', severity: 'error', where: 'printer', message: p });
   const images: CheckPhotoBookResult['images'] = [];
+  const runImages: Array<{ label: string; data: Buffer; width: number; height: number }> = [];
   const shown: string[] = [];
+  const finish = async (): Promise<CheckPhotoBookResult> => {
+    const result: CheckPhotoBookResult = { ok: true, findings, images, shown, pages: valid.plan.pageCount };
+    if (input.saveRun === false) return result;
+    try {
+      result.saved = await saveCheckRun(input.workspaceRoot, input.outputDir, input.entryPath, {
+        mode: 'photo-book',
+        findings: findings.map((f) => ({ severity: f.severity, check: f.id, message: f.where ? `${f.where}: ${f.message}` : f.message })),
+        images: runImages,
+      });
+    } catch {
+      // A failed save never fails the check.
+    }
+    return result;
+  };
   const found = await findBrowser({ explicitPath: input.browserPath });
-  if (!found.ok && !process.env.OPEN_DESIGN_BROWSER_URL?.trim()) {
-    return { ok: true, findings, images, shown, pages: valid.plan.pageCount };
-  }
+  if (!found.ok && !process.env.OPEN_DESIGN_BROWSER_URL?.trim()) return finish();
   const handle = await openHeadlessBrowser(found.ok ? { executablePath: found.executablePath } : {});
   const server = await startStaticServer(input.workspaceRoot);
   try {
@@ -309,7 +350,8 @@ export async function checkPhotoBook(input: CheckPhotoBookInput): Promise<CheckP
     await page.evaluate('globalThis.__name = globalThis.__name || ((fn) => fn)');
     const width = Math.ceil(((2 * valid.plan.format.width) / 25.4) * 96) + 80;
     await page.setViewport({ width, height: 1000, deviceScaleFactor: 1 });
-    const url = new URL(input.entryPath.split('/').map(encodeURIComponent).join('/'), server.baseUrl).toString();
+    // #pages: every page showing, not the on-screen spread view (add-photo-book-mode).
+    const url = `${new URL(input.entryPath.split('/').map(encodeURIComponent).join('/'), server.baseUrl).toString()}#pages`;
     await page.goto(url, { waitUntil: 'networkidle0', timeout: 60_000 });
     await page.evaluate(async () => {
       await document.fonts.ready;
@@ -332,20 +374,28 @@ export async function checkPhotoBook(input: CheckPhotoBookInput): Promise<CheckP
     for (const b of dom.broken) findings.push({ id: 'broken-image', severity: 'error', where: `page ${b.page}`, page: b.page, photo: b.photo, message: `Photo #${b.photo} didn't load: is the photo set still there?` });
     const rows = await page.$$('.row');
     // Row 0 is page 1, row k is spread k, the last row is the last page.
-    const indexes = input.spreads?.length ? input.spreads.filter((n) => Number.isInteger(n) && n >= 1 && n <= rows.length - 2) : sampleRows(rows.length);
-    for (const i of indexes.slice(0, 6)) {
+    const label = (i: number) => (i === 0 ? 'page 1' : i === rows.length - 1 ? `page ${valid.plan.pageCount}` : `spread ${i} (pages ${2 * i}–${2 * i + 1})`);
+    const asked = input.spreads?.length ? input.spreads.filter((n) => Number.isInteger(n) && n >= 1 && n <= rows.length - 2).slice(0, 6) : undefined;
+    const forAgent = new Set(asked ?? sampleRows(rows.length));
+    // The saved run covers the book more widely than what the agent is shown (fix-photo-book-previews).
+    const forRun = asked ? [...forAgent] : sampleRows(rows.length, BOOK_CHECK_RUN_IMAGES);
+    for (const i of [...new Set([...forRun, ...forAgent])].sort((a, b) => a - b)) {
       const row = rows[i];
       if (!row) continue;
-      const shot = await row.screenshot({ type: 'jpeg', quality: 80 });
-      images.push({ data: Buffer.from(shot), mime: 'image/jpeg' });
-      shown.push(i === 0 ? 'page 1' : i === rows.length - 1 ? `page ${valid.plan.pageCount}` : `spread ${i} (pages ${2 * i}–${2 * i + 1})`);
+      const box = await row.boundingBox();
+      const data = Buffer.from(await row.screenshot({ type: 'jpeg', quality: 80 }));
+      runImages.push({ label: label(i), data, width: Math.round(box?.width ?? 0), height: Math.round(box?.height ?? 0) });
+      if (forAgent.has(i)) {
+        images.push({ data, mime: 'image/jpeg' });
+        shown.push(label(i));
+      }
     }
     await page.close();
   } finally {
     await server.close();
     await handle.close();
   }
-  return { ok: true, findings, images, shown, pages: valid.plan.pageCount };
+  return finish();
 }
 
 export function formatCheckPhotoBookResult(r: CheckPhotoBookResult, entryPath: string): string {
@@ -358,5 +408,6 @@ export function formatCheckPhotoBookResult(r: CheckPhotoBookResult, entryPath: s
     '',
     r.images.length ? `Screenshots (as facing pages, fold shaded): ${r.shown.join('; ')}. Pass spreads: [n, …] to see others.` : 'No browser was found, so only the geometric checks ran (no overflow check or screenshots).',
     errors ? 'Fix the errors in album.json and render again (render_feima_design_photo_book), then check again.' : 'No errors. For a second opinion, run the critic on these spread screenshots before calling it done.',
+    ...(r.saved ? formatSavedCheckRun(r.saved) : []),
   ].join('\n');
 }

@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import type { ContentIndex } from '@feimacode/open-design-agent-kit-core';
-import { formatImportPhotosResult, formatRenderPhotoBookResult, getPhotoSet, importPhotos, renderPhotoBookArtifact } from '@feimacode/open-design-agent-kit-core';
+import { editPhotoBook, formatEditPhotoBookResult, formatImportPhotosResult, formatRenderPhotoBookResult, getPhotoSet, importPhotos, renderPhotoBookArtifact } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot } from '../workspace/artifactWriter';
 import { getActiveDesignSystemId } from '../workspace/activeDesignSystem';
 
@@ -77,5 +77,42 @@ export class RenderPhotoBookTool implements vscode.LanguageModelTool<{ plan?: un
       printHouse: (id) => this.contentIndex.getPrintHouse(id),
     });
     return text(formatRenderPhotoBookResult(result));
+  }
+}
+
+interface EditPhotoBookArgs {
+  entryPath: string;
+  edits?: unknown[];
+  undo?: number;
+  resolvedCommentIds?: string[];
+}
+
+/** edit_feima_design_photo_book (openspec add-photo-book-steering). */
+export class EditPhotoBookTool implements vscode.LanguageModelTool<EditPhotoBookArgs> {
+  constructor(private readonly contentIndex: ContentIndex) {}
+
+  async prepareInvocation(): Promise<vscode.PreparedToolInvocation> {
+    return { invocationMessage: 'Editing the photo book' };
+  }
+
+  async invoke(options: vscode.LanguageModelToolInvocationOptions<EditPhotoBookArgs>): Promise<vscode.LanguageModelToolResult> {
+    const result = await editPhotoBook({
+      workspaceRoot: getWorkspaceRoot(),
+      outputDir: getOutputDirectory(),
+      entryPath: options.input.entryPath,
+      edits: options.input.edits,
+      undo: options.input.undo,
+      resolvedCommentIds: options.input.resolvedCommentIds,
+      browserPath: browserPath(),
+      designSystem: async (id) => {
+        const wanted = id ?? getActiveDesignSystemId();
+        if (!wanted) return undefined;
+        const detail = await this.contentIndex.getDesignSystem(wanted);
+        return detail ? { id: wanted, body: detail.body, tokensCss: detail.tokensCss, tokensOverrideCss: detail.tokensOverrideCss } : undefined;
+      },
+      printHouse: (id) => this.contentIndex.getPrintHouse(id),
+    });
+    const textOut = formatEditPhotoBookResult(result, options.input.entryPath);
+    return result.check?.images.length ? withImages(textOut, result.check.images) : text(textOut);
   }
 }

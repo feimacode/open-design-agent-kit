@@ -240,6 +240,17 @@ export function isPhotoFill(f: SlotFill | undefined): f is PhotoFill {
   return !!f && typeof (f as PhotoFill).photo === 'number';
 }
 
+/** Every photo number the plan places, cover included. */
+export function planPhotoNumbers(plan: AlbumPlan): number[] {
+  const out = new Set<number>();
+  for (const u of plan.units) for (const f of Object.values(u.fills)) if (isPhotoFill(f)) out.add(f.photo);
+  if (plan.cover) {
+    out.add(plan.cover.front.photo);
+    if (plan.cover.back?.photo) out.add(plan.cover.back.photo.photo);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
 export function slotsWithFills(unit: BookUnit): Array<{ slot: SlotDef; fill?: SlotFill }> {
   return unit.layout.slots.map((slot) => ({ slot, fill: unit.fills[slot.id] }));
 }

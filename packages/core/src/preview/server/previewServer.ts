@@ -7,6 +7,7 @@
 //    into every HTML document as served (never on disk).
 // Keeping the design on its own origin means the design's scripts (generated
 // or remixed code) can't call the write API.
+import { bookPickerData } from '../../photobook/picker';
 import { randomBytes } from 'node:crypto';
 import { promises as fs, watch, type FSWatcher } from 'node:fs';
 import * as http from 'node:http';
@@ -376,6 +377,12 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
     if (method === 'GET' && route === '/api/group') {
       const entryPath = await resolveEntry(entryParam);
       sendJson(res, 200, { view: (await buildGroupView(workspaceRoot, outputDir, entryPath)) ?? null });
+      return;
+    }
+    if (method === 'GET' && route === '/api/photobook') {
+      // The book verbs' pickers (openspec add-photo-book-steering); null when the entry isn't a book.
+      const entryPath = await resolveEntry(entryParam);
+      sendJson(res, 200, { data: (await bookPickerData({ workspaceRoot, outputDir, entryPath }).catch(() => undefined)) ?? null });
       return;
     }
     if (method === 'GET' && route === '/api/state') {
