@@ -4276,6 +4276,14 @@
             }
           },
           {
+            "id": "photoBook",
+            "title": "Make a photo book",
+            "description": "Turn photos from a folder on your computer, such as `./Japan`, into a printed photo book.\n[Start a photo book](command:workbench.action.chat.open?%7B%22query%22%3A%20%22/feima-design-photo-book%20%22%2C%20%22isPartialQuery%22%3A%20true%7D)",
+            "media": {
+              "markdown": "media/walkthrough/photo-book.md"
+            }
+          },
+          {
             "id": "export",
             "title": "Export images, PDF or PowerPoint",
             "description": "Turn any design into PNG or JPEG, a deck into PowerPoint or PDF, or a page into a PDF.\n[Open the docs](command:openDesign.openDocs)",
