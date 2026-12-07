@@ -149,7 +149,10 @@ jobs:
           for f in open-design-dev.mcpb open-design-chatgpt-plugin-dev.zip open-design-agent-kit-dev.vsix; do
             FILES+=("dev-release/$f" "dev-release/$f.sha256")
           done
+          # On a 404 gh still prints the error body on stdout, so keep PREV only
+          # when it is a commit sha (empty on the first build, when there is no tag).
           PREV=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null || true)
+          [[ "$PREV" =~ ^[0-9a-f]{40}$ ]] || PREV=""
           {
             echo "Feima Design \`$VERSION\`, built from [\`${DEV_SHA::7}\`](https://github.com/$GH_REPO/commit/$DEV_SHA) on \`dev\`. This pre-release is replaced by every dev build; it can break. For everyday use, take the latest stable release."
             if [ -n "$PREV" ] && [ "$PREV" != "$DEV_SHA" ]; then
