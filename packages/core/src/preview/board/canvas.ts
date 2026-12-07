@@ -56,8 +56,9 @@ export function reverseStep(step: UndoStep, b: ClientBoard): UndoStep {
   }
 }
 
-const COLOURS = ['yellow', 'orange', 'red', 'pink', 'purple', 'blue', 'teal', 'green', 'grey', 'white'];
-const SWATCH: Record<string, string> = { yellow: '#fff3a8', orange: '#ffd8a8', red: '#ffc9c9', pink: '#fcc2d7', purple: '#e5dbff', blue: '#d0ebff', teal: '#c3fae8', green: '#d3f9d8', grey: '#e9ecef', white: '#ffffff' };
+// The board's named fills (board/schema.ts FILL_COLOURS).
+const COLOURS = ['yellow', 'peach', 'pink', 'green', 'blue', 'purple', 'grey', 'white'];
+const SWATCH: Record<string, string> = { yellow: '#fff3a8', peach: '#ffd9b8', pink: '#ffd1dc', green: '#cdeccf', blue: '#cfe3ff', purple: '#e2d6ff', white: '#ffffff', grey: '#ececec' };
 const TEXT_TYPES = new Set(['note', 'shape', 'text', 'section']);
 const MOVABLE = new Set(['note', 'shape', 'text', 'section', 'table', 'image', 'sketch', 'drawing', 'embed', 'link']);
 
@@ -907,7 +908,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
         ['Arrows', 'Move the selection (Shift: further)'],
         ['Delete', 'Delete the selection'],
         ['V', 'Vote for the selection'],
-        ['1–9, 0', 'Colour the selection'],
+        ['1–8', 'Colour the selection'],
         ['Ctrl+Z', 'Undo your last change'],
         ['Ctrl+Shift+Z', 'Redo'],
         ['Tab', 'Next element'],
@@ -1014,7 +1015,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
       const v = view();
       const r = pageEl().getBoundingClientRect();
       zoomAt(1 / v.k, r.left + r.width / 2, r.top + r.height / 2);
-    } else if (/^[0-9]$/.test(k) && selected.length) recolour(COLOURS[(Number(k) + 9) % 10]);
+    } else if (/^[1-8]$/.test(k) && selected.length) recolour(COLOURS[Number(k) - 1]);
     else return;
     ev.preventDefault();
   }

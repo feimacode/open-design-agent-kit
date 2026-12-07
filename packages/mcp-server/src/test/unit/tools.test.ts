@@ -907,6 +907,17 @@ describe('own brand design systems (connect-brand-design-systems)', () => {
     const md = await fs.readFile(path.join(ctx.workspaceRoot, entryPath, 'exports', 'board.md'), 'utf8');
     assert.match(md, /- Free trial, 14 days/);
   });
+  it('board import and export tools carry a board to and from Mermaid and Excalidraw', async () => {
+    const ctx = await makeContext();
+    assert.match(await tools.importBoardTool(ctx, { content: 'x' }), /Pass from/);
+    const imported = await tools.importBoardTool(ctx, { from: 'mermaid', content: 'flowchart LR\n  A[Idea] --> B[Test]', title: 'Plan' });
+    assert.match(imported, /Imported into a new board from Mermaid: \.open-design\/boards\/plan/);
+    const exported = await tools.exportBoardToolTo(ctx, { entryPath: '.open-design/boards/plan', to: 'excalidraw' });
+    assert.match(exported, /Exported for Excalidraw: \.open-design\/boards\/plan\/exports\/board\.excalidraw/);
+    const file = JSON.parse(await fs.readFile(path.join(ctx.workspaceRoot, '.open-design/boards/plan/exports/board.excalidraw'), 'utf8'));
+    assert.ok(file.elements.some((e: { type: string }) => e.type === 'arrow'));
+    assert.match(await tools.exportBoardToolTo(ctx, { entryPath: '.open-design/boards/plan', to: 'figjam' }), /generate_diagram/);
+  });
   it('a design made from a board records it and says when the board changed since', async () => {
     const ctx = await makeContext();
     const created = await tools.createBoardTool(ctx, { title: 'Flow', ops: [{ op: 'add', element: { type: 'sketch', title: 'Home', html: '<h1>Home</h1>' } }] });

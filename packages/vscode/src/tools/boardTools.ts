@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { createBoard, formatBoardWrite, getBoardContext, updateBoard } from '@feimacode/open-design-agent-kit-core';
+import { createBoard, exportBoardTo, formatBoardWrite, formatExportBoard, formatImportBoard, getBoardContext, importBoard, updateBoard } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot } from '../workspace/artifactWriter';
 
 // Boards (openspec add-board-format): the same three tools as the MCP server,
@@ -64,5 +64,45 @@ export class UpdateBoardTool implements vscode.LanguageModelTool<UpdateBoardInpu
     if (!Array.isArray(ops)) return text('Pass ops: an array of ops (add, update, move, remove, order, group, layout, page).');
     const result = await updateBoard({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath, ops, by: 'agent', claim, release: release === true });
     return text(formatBoardWrite(result, 'updated'));
+  }
+}
+
+interface ImportBoardInput {
+  from?: string;
+  path?: string;
+  content?: string;
+  entryPath?: string;
+  title?: string;
+  url?: string;
+}
+
+export class ImportBoardTool implements vscode.LanguageModelTool<ImportBoardInput> {
+  async prepareInvocation(options: vscode.LanguageModelToolInvocationPrepareOptions<ImportBoardInput>): Promise<vscode.PreparedToolInvocation> {
+    return { invocationMessage: `Bringing in a board from ${options.input.from ?? 'another tool'}` };
+  }
+
+  async invoke(options: vscode.LanguageModelToolInvocationOptions<ImportBoardInput>): Promise<vscode.LanguageModelToolResult> {
+    const { from, path, content, entryPath, title, url } = options.input;
+    if (!from) return text('Pass from: excalidraw, tldraw, mermaid, miro, claude-whiteboard or figjam.');
+    return text(formatImportBoard(await importBoard({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), from, path, content, entryPath, title, url })));
+  }
+}
+
+interface ExportBoardInput {
+  entryPath?: string;
+  to?: string;
+  page?: string;
+}
+
+export class ExportBoardTool implements vscode.LanguageModelTool<ExportBoardInput> {
+  async prepareInvocation(options: vscode.LanguageModelToolInvocationPrepareOptions<ExportBoardInput>): Promise<vscode.PreparedToolInvocation> {
+    return { invocationMessage: `Taking the board to ${options.input.to ?? 'another tool'}` };
+  }
+
+  async invoke(options: vscode.LanguageModelToolInvocationOptions<ExportBoardInput>): Promise<vscode.LanguageModelToolResult> {
+    const { entryPath, to, page } = options.input;
+    if (!entryPath) return text("Pass entryPath: the board's folder, its board.json or its index.html.");
+    if (!to) return text('Pass to: excalidraw, tldraw, mermaid, miro, claude-whiteboard or figjam.');
+    return text(formatExportBoard(await exportBoardTo({ workspaceRoot: getWorkspaceRoot(), entryPath, to, page })));
   }
 }

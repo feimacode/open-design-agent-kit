@@ -75,6 +75,10 @@ import {
   formatBoardExport,
   checkBoardText,
   handleBoardRequest,
+  importBoard,
+  formatImportBoard,
+  exportBoardTo,
+  formatExportBoard,
   boardSourceRecord,
   boardSourceStatus,
   inspectClaudeExport,
@@ -1441,6 +1445,31 @@ export async function updateBoardTool(
   if (!Array.isArray(input.ops)) return 'Pass ops: an array of ops (add, update, move, remove, order, group, layout, page).';
   const result = await updateBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath.trim(), ops: input.ops, by: 'agent', claim: input.claim, release: input.release === true });
   return formatBoardWrite(result, 'updated');
+}
+
+/** import_feima_design_board: a board from Excalidraw, tldraw, Mermaid, or a service the agent read with its connector (openspec add-board-bridge). */
+export async function importBoardTool(ctx: ToolContext, input: { from?: string; path?: string; content?: string; entryPath?: string; title?: string; url?: string }): Promise<string> {
+  if (typeof input.from !== 'string' || !input.from.trim()) return 'Pass from: excalidraw, tldraw, mermaid, miro, claude-whiteboard or figjam.';
+  if (typeof input.path !== 'string' && typeof input.content !== 'string') return 'Pass path (a workspace file) or content (what you read from the service).';
+  return formatImportBoard(
+    await importBoard({
+      workspaceRoot: ctx.workspaceRoot,
+      outputDir: ctx.outputDir,
+      from: input.from,
+      path: typeof input.path === 'string' ? input.path : undefined,
+      content: typeof input.content === 'string' ? input.content : undefined,
+      entryPath: typeof input.entryPath === 'string' && input.entryPath.trim() ? input.entryPath.trim() : undefined,
+      title: typeof input.title === 'string' ? input.title : undefined,
+      url: typeof input.url === 'string' ? input.url : undefined,
+    }),
+  );
+}
+
+/** export_feima_design_board: a file for Excalidraw or tldraw, or a payload and steps for a service the agent reaches with its connector. */
+export async function exportBoardToolTo(ctx: ToolContext, input: { entryPath?: string; to?: string; page?: string }): Promise<string> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  if (typeof input.to !== 'string' || !input.to.trim()) return 'Pass to: excalidraw, tldraw, mermaid, miro, claude-whiteboard or figjam.';
+  return formatExportBoard(await exportBoardTo({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim(), to: input.to, page: typeof input.page === 'string' ? input.page : undefined }));
 }
 
 /** Hosts the eval runner serves fixture sites from; honoured only when OPEN_DESIGN_EVALS=1. */

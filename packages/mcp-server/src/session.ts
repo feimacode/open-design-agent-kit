@@ -1042,7 +1042,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'update_feima_design_board',
       description:
-        "Changes a board. One batch of ops, applied all or nothing (nothing changes if any op fails). add: { op: \"add\", element: { type, ... }, key?, near?: { id, side: right|left|below|above }, in?: sectionId } (key names the new element so later ops in the batch can say \"$key\"). update: { op: \"update\", id, rev, set: { ... }, unset?: [...] }. move: { op: \"move\", id, rev, x?, y?, dx?, dy?, near?, page? }. remove: { op: \"remove\", id, rev, withMembers? } (arrows attached go too). order: { op: \"order\", ids, to: front|back }. group: { op: \"group\", ids, title, color?, layout? } wraps elements in a new section. layout: { op: \"layout\", id: sectionId (or ids), rev?, layout: { kind: row|column|grid|flow|tree|timeline, columns?, gap? } }. page: { op: \"page\", name, key? }. Elements: note { text, color: yellow|orange|red|pink|purple|blue|teal|green|grey|white }, shape { kind: rect|rounded|pill|ellipse|diamond|hexagon|database|document|cloud|person|parallelogram, text, color }, text { text, size: small|body|large|title|huge }, section { text (its title), color }, arrow { from, to (ids or [x,y]), label?, style?: solid|dashed, ends?: none|end|both }, table { rows: [[...]] }, image { src: a relative path in the board folder or a data:image URL, alt }, sketch { title, html: a rough screen in plain HTML, style: pen|clean }, drawing { svg }, embed { title, html } (sandboxed), link { design: a design id or entryPath, or url, title }, vote { on: id, by }. Text takes **bold**, *italic* and line breaks. Leave out x, y, w and h unless you need them: the server sizes boxes from their words and places them clear of others; use near, in and layout instead of computing coordinates. Every op on an existing element carries the rev you read; if the user changed it since, the whole batch is refused and the reply gives the element as it is now, so you can merge and send again without losing their edit. For a long job (sorting fifty notes), pass claim with the region or ids you are working on so the user sees it, and release: true with your last batch. Never edit board.json or index.html by hand.",
+        "Changes a board. One batch of ops, applied all or nothing (nothing changes if any op fails). add: { op: \"add\", element: { type, ... }, key?, near?: { id, side: right|left|below|above }, in?: sectionId } (key names the new element so later ops in the batch can say \"$key\"). update: { op: \"update\", id, rev, set: { ... }, unset?: [...] }. move: { op: \"move\", id, rev, x?, y?, dx?, dy?, near?, page? }. remove: { op: \"remove\", id, rev, withMembers? } (arrows attached go too). order: { op: \"order\", ids, to: front|back }. group: { op: \"group\", ids, title, color?, layout? } wraps elements in a new section. layout: { op: \"layout\", id: sectionId (or ids), rev?, layout: { kind: row|column|grid|flow|tree|timeline, columns?, gap? } }. page: { op: \"page\", name, key? }. Elements: note { text, color: yellow|peach|pink|green|blue|purple|grey|white }, shape { kind: rect|rounded|pill|ellipse|diamond|hexagon|database|document|cloud|person|parallelogram, text, color }, text { text, size: small|body|large|title|huge }, section { text (its title), color }, arrow { from, to (ids or [x,y]), label?, dash?: true, head?: end|both|none }, table { rows: [[...]] }, image { src: a relative path in the board folder or a data:image URL, alt }, sketch { title, html: a rough screen in plain HTML with layout classes, style?: pen|marker|blueprint }, drawing { svg }, embed { title, html } (sandboxed), link { design: a design id or entryPath, or href: a web address, title }, vote { on: id, by }. Text takes **bold**, *italic* and line breaks. Leave out x, y, w and h unless you need them: the server sizes boxes from their words and places them clear of others; use near, in and layout instead of computing coordinates. Every op on an existing element carries the rev you read; if the user changed it since, the whole batch is refused and the reply gives the element as it is now, so you can merge and send again without losing their edit. For a long job (sorting fifty notes), pass claim with the region or ids you are working on so the user sees it, and release: true with your last batch. Never edit board.json or index.html by hand.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -1055,6 +1055,43 @@ const TOOL_DEFS: ToolDef[] = [
       },
     },
     handler: (ctx, args) => tools.updateBoardTool(ctx, args as { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean }),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_board',
+      description:
+        "Brings a board from another tool into a kit board, keeping what it says and where things sit. from: excalidraw (a .excalidraw file), tldraw (a .tldr file), mermaid (a flowchart or mindmap, laid out by the server), or a service you read with your own connector: miro (the SVG from Miro's canvas tools, or an element list), claude-whiteboard (an element list you read from a Claude Whiteboard with your Artifact tool), figjam (Mermaid, SVG or an element list from the Figma connector). Pass path for a workspace file or content for what you read. Colours map to the nearest board colours; anything the board can't hold (freehand strokes, embeds, comments, custom fonts) is listed in the reply, never dropped silently. Without entryPath it makes a new board; with entryPath it brings the elements into that board, and importing the same source again updates the elements that came from it in place (people's edits to other elements stay). The kit never signs in to Miro, Figma or Claude: your connectors carry the content.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          from: { type: 'string', enum: ['excalidraw', 'tldraw', 'mermaid', 'miro', 'claude-whiteboard', 'figjam'], description: 'Where it comes from.' },
+          path: { type: 'string', description: 'A workspace file: .excalidraw, .tldr, .mmd or .md (Mermaid), .svg or .json.' },
+          content: { type: 'string', description: 'Or the content itself: what you read with a connector (SVG, JSON element list or Mermaid).' },
+          entryPath: { type: 'string', description: 'A board to bring it into. Default: a new board.' },
+          title: { type: 'string', description: "A new board's title. Default: from the source." },
+          url: { type: 'string', description: "The board's address in the service, recorded as where it came from." },
+        },
+        required: ['from'],
+      },
+    },
+    handler: (ctx, args) => tools.importBoardTool(ctx, args as { from?: string; path?: string; content?: string; entryPath?: string; title?: string; url?: string }),
+  },
+  {
+    tool: {
+      name: 'export_feima_design_board',
+      description:
+        "Takes a board to another tool. to: excalidraw or tldraw writes a file in the board's exports/ folder that opens at excalidraw.com or tldraw.com (or their apps), with sections as frames, notes, shapes, text and arrows bound to their ends; mermaid writes the flow as a Mermaid flowchart; miro, claude-whiteboard and figjam return the content (an SVG for Miro's canvas tools, an element list for a Claude Whiteboard, Mermaid for Figma's diagram tool) and the steps to put it there with your own connector. For a board that came from that service, the reply lists the elements changed since it came in, so you send only those back. The reply lists anything that changes shape or is left out (sketches become images or frames, votes become counts). page: one page id (get_feima_design_board lists them).",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          to: { type: 'string', enum: ['excalidraw', 'tldraw', 'mermaid', 'miro', 'claude-whiteboard', 'figjam'], description: 'Where it goes.' },
+          page: { type: 'string', description: 'One page id. Default: the first page (tldraw takes every page).' },
+        },
+        required: ['entryPath', 'to'],
+      },
+    },
+    handler: (ctx, args) => tools.exportBoardToolTo(ctx, args as { entryPath?: string; to?: string; page?: string }),
   },
   {
     tool: {

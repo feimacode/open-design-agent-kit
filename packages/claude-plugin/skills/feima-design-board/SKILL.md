@@ -52,11 +52,11 @@ Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conve
 A recipe is a structure, not a template: the sections and the layout, filled with the user's content.
 
 - **Brainstorm and affinity map.** One section "Ideas" with `layout: grid`; one note per idea. To sort: `group` related notes into sections named for the theme (a short phrase), grid layout in each, colour per theme. Leave notes that fit nowhere in "Other".
-- **Retro.** Three sections in a `row`: "Went well" (green), "Didn't go well" (red), "Try next time" (blue); grid in each. Votes on "Try next time"; action items from the top votes.
+- **Retro.** Three sections in a `row`: "Went well" (green), "Didn't go well" (pink), "Try next time" (blue); grid in each. Votes on "Try next time"; action items from the top votes.
 - **User flow.** Shapes for steps (`rounded`), decisions (`diamond`, label the arrows "yes" / "no"), start and end (`pill`); arrows between them; `layout: flow` on a section, or `tree` for branching. One flow per page when there are several.
-- **Journey map.** Sections in a `row`, one per stage; in each, a `column` of notes for doing, thinking, feeling (colour by feeling: green good, yellow neutral, red pain) and an opportunity.
+- **Journey map.** Sections in a `row`, one per stage; in each, a `column` of notes for doing, thinking, feeling (colour by feeling: green good, yellow neutral, pink pain) and an opportunity.
 - **Sitemap or mind map.** The centre or home as a shape; children as shapes linked by arrows; `layout: tree`.
-- **Decision board.** One section per option in a `row`, each with notes for pros (green), cons (red) and cost; a vote round; a text "Decision" with what was chosen and why.
+- **Decision board.** One section per option in a `row`, each with notes for pros (green), cons (pink) and cost; a vote round; a text "Decision" with what was chosen and why.
 - **Plan.** A `timeline` section with a note per milestone (dates in the words), and a "Risks" section beside it.
 - **Wireframe board.** One `sketch` per screen (plain HTML with layout classes: `flex`, `grid`, `grid-cols-2`, `gap-2`, `border`, `p-4`; no colours), arrows for the taps between screens, `layout: flow`.
 - **Mood board.** `image` elements (files in the board folder or `data:` images) and notes on what each says, in a `grid` per theme; a text summary of the look in words a design system can use.
@@ -87,3 +87,11 @@ If the board changes after a design was made from it, say so when you next read 
 
 - PNG or PDF of the whole board: `export_feima_design_artifact`. SVG (one page or section) or the Markdown outline: `format: "svg"` or `"markdown"`, with `page` or `section`.
 - A read-only link: `feima-design-publish` (the board's page is static).
+
+## Bring boards in and take them out
+
+- **From a file.** An `.excalidraw` or `.tldr` file, or Mermaid (a flowchart or mind map, in a `.mmd`/`.md` file or pasted): `import_feima_design_board` with `from` and `path` (or `content`). Mermaid has no positions, so the server lays it out. Hand-drawn diagrams the user wants to keep editing in Excalidraw take this route.
+- **From a service, with your own connector.** Read the board with the connector you have (Miro's canvas tools, your Artifact tool for a Claude Whiteboard, Figma's `get_figjam`), then pass what you read as `content` with `from: "miro"`, `"claude-whiteboard"` or `"figjam"` and its address as `url`. The kit never signs in to those services. If there is no connector for it here, say which connector is needed and offer the file route instead.
+- **Again, later.** Import the same source into the same board (`entryPath`) to update the elements that came from it in place; the user's other edits stay.
+- **Out.** `export_feima_design_board` with `to`: `excalidraw` or `tldraw` writes a file that opens at excalidraw.com or tldraw.com; `mermaid` writes the flow; `miro`, `claude-whiteboard` and `figjam` return the content and the steps to put it there with your connector. For a board that came from that service, send back only the elements the reply lists as changed.
+- Tell the user, in one line, anything the reply lists as changed shape or left out.
