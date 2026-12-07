@@ -52,6 +52,34 @@ Game cards at trading-card size (2.5×3.5 in), one image per face, with bleed fo
 
 [Sell what you make](sell-what-you-make.md)
 
+## Photo albums
+
+Paste one of these, changing the photo folder to yours:
+
+```
+Make a photo book of our Japan trip. The photos are in ./photos/japan-trip. Use a 30 cm square book, about 32 pages, in a quiet editorial style.
+```
+
+```
+Make a wedding album. The photos are in ./photos/our-wedding. Use Lulu hardcover, 8.5×8.5 in, about 40 pages, in an elegant minimal style.
+```
+
+```
+Make a baby's first-year album. The photos are in ./photos/baby-first-year. Use an 8×8 in square book, about 28 pages, in a warm soft style.
+```
+
+```
+Make a school yearbook page set. The photos are in ./photos/class-of-2026. Use A4 landscape, about 24 pages, in a bright collage style.
+```
+
+```
+Make a quiet book of one place. The photos are in ./photos/hokkaido-winter. Use a 20 cm square book, about 24 pages, in a spare photographic style.
+```
+
+A print-ready photo book with a story in chapters, checked for print and exported as PDFs or as photos in book order.
+
+[Photo albums](photo-albums.md)
+
 ## Design systems
 
 ```
