@@ -169,3 +169,6 @@ export * from './generation/browserMeasure';
 export * from './import/claudeDesignCanvas';
 export * from './import/claudeArtifact';
 export * from './library/index';
+export * from './board/index';
+export * from './preview/board/api';
+export * from './preview/board/protocol';

@@ -4,6 +4,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import {
+  handleBoardRequest,
   exportArtifact,
   findCollectionArtifacts,
   formatExportResult,
@@ -348,6 +349,24 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
         case 'ready':
           await sendInit();
           break;
+        case 'board-request': {
+          // The board canvas (openspec add-board-canvas); the Ask box opens the chat with the words.
+          if (!location) break;
+          const request = message.request as { kind?: string; text?: string; selected?: string[] };
+          if (request?.kind === 'ask' && typeof request.text === 'string') {
+            const sel = Array.isArray(request.selected) && request.selected.length ? ` (selected on the board: ${request.selected.join(', ')})` : '';
+            await vscode.commands.executeCommand('workbench.action.chat.open', { query: `On the Feima Design board ${location.entryPath}${sel}: ${request.text}` });
+            webviewPanel.webview.postMessage({ type: 'board-reply', requestId: message.requestId, reply: { ok: true, version: 0, changed: false, message: 'Sent to the chat.' } });
+            break;
+          }
+          const reply = await handleBoardRequest({ workspaceRoot: location.workspaceRoot, outputDir: getOutputDirectory(), entryPath: location.entryPath, request: message.request, host: 'vscode' }).catch((err: unknown) => ({
+            ok: false as const,
+            version: 0,
+            errors: [err instanceof Error ? err.message : String(err)],
+          }));
+          webviewPanel.webview.postMessage({ type: 'board-reply', requestId: message.requestId, reply });
+          break;
+        }
         case 'open-local-link': {
           // A link to a neighbouring file (e.g. "Open full size" on a
           // comparison page): the webview can't navigate to it, so open it

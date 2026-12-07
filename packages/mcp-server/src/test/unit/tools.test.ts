@@ -890,4 +890,48 @@ describe('own brand design systems (connect-brand-design-systems)', () => {
     await fs.access(path.join(ctx.workspaceRoot, '.open-design/imports/rosa-menu/rosa-menu.html.artifact.json'));
     assert.match(await tools.importClaudeArtifactTool(ctx, { kind: 'artifact', path: 'saved/menu.html' }), /Not imported: Pass url/);
   });
+  it('board tools create, read, update and export a board, refusing a stale revision', async () => {
+    const ctx = await makeContext();
+    assert.match(await tools.createBoardTool(ctx, {}), /Pass title/);
+    const created = await tools.createBoardTool(ctx, { title: 'Launch ideas', ops: [{ op: 'add', key: 'a', element: { type: 'note', text: 'Free trial' } }] });
+    assert.match(created, /Board created: \.open-design\/boards\/launch-ideas\/index\.html/);
+    const id = /Added: (e\d+) r1/.exec(created)?.[1];
+    assert.ok(id);
+    const entryPath = '.open-design/boards/launch-ideas';
+    assert.match(await tools.getBoardTool(ctx, { entryPath }), /Free trial/);
+    assert.match(await tools.updateBoardTool(ctx, { entryPath, ops: [{ op: 'update', id, rev: 1, set: { text: 'Free trial, 14 days' } }] }), /Changed: e\d+ r2/);
+    const stale = await tools.updateBoardTool(ctx, { entryPath, ops: [{ op: 'update', id, rev: 1, set: { text: 'Lost' } }] });
+    assert.match(stale, /Nothing was changed/);
+    assert.match(stale, /14 days/);
+    assert.match(await tools.exportArtifact(ctx, { entryPath: `${entryPath}/index.html`, format: 'markdown' as never }), /board\.md/);
+    const md = await fs.readFile(path.join(ctx.workspaceRoot, entryPath, 'exports', 'board.md'), 'utf8');
+    assert.match(md, /- Free trial, 14 days/);
+  });
+  it('board import and export tools carry a board to and from Mermaid and Excalidraw', async () => {
+    const ctx = await makeContext();
+    assert.match(await tools.importBoardTool(ctx, { content: 'x' }), /Pass from/);
+    const imported = await tools.importBoardTool(ctx, { from: 'mermaid', content: 'flowchart LR\n  A[Idea] --> B[Test]', title: 'Plan' });
+    assert.match(imported, /Imported into a new board from Mermaid: \.open-design\/boards\/plan/);
+    const exported = await tools.exportBoardToolTo(ctx, { entryPath: '.open-design/boards/plan', to: 'excalidraw' });
+    assert.match(exported, /Exported for Excalidraw: \.open-design\/boards\/plan\/exports\/board\.excalidraw/);
+    const file = JSON.parse(await fs.readFile(path.join(ctx.workspaceRoot, '.open-design/boards/plan/exports/board.excalidraw'), 'utf8'));
+    assert.ok(file.elements.some((e: { type: string }) => e.type === 'arrow'));
+    assert.match(await tools.exportBoardToolTo(ctx, { entryPath: '.open-design/boards/plan', to: 'figjam' }), /generate_diagram/);
+  });
+  it('a design made from a board records it and says when the board changed since', async () => {
+    const ctx = await makeContext();
+    const created = await tools.createBoardTool(ctx, { title: 'Flow', ops: [{ op: 'add', element: { type: 'sketch', title: 'Home', html: '<h1>Home</h1>' } }] });
+    const id = /Added: (e\d+) r1/.exec(created)![1];
+    await fs.mkdir(path.join(ctx.workspaceRoot, '.open-design/home'), { recursive: true });
+    await fs.writeFile(path.join(ctx.workspaceRoot, '.open-design/home/index.html'), '<!doctype html><title>Home</title><h1>Home</h1>');
+    const board = { entryPath: '.open-design/boards/flow', elementIds: [id] };
+    assert.match(await tools.registerArtifact(ctx, { entryPath: '.open-design/home/index.html', kind: 'html', title: 'Home', board }), /"board": \{/);
+    const fresh = JSON.parse((await tools.getArtifact(ctx, { entryPath: '.open-design/home/index.html' })).text);
+    assert.strictEqual(fresh.boardSource.changed, false);
+    await tools.updateBoardTool(ctx, { entryPath: board.entryPath, ops: [{ op: 'update', id, rev: 1, set: { title: 'Home v2' } }] });
+    const later = JSON.parse((await tools.getArtifact(ctx, { entryPath: '.open-design/home/index.html' })).text);
+    assert.strictEqual(later.boardSource.changed, true);
+    assert.match(later.boardSource.note, /Source changed on the board/);
+    assert.match(await tools.registerArtifact(ctx, { entryPath: '.open-design/home/index.html', kind: 'html', title: 'Home', board: { entryPath: board.entryPath, elementIds: ['e99'] } }), /no element e99/);
+  });
 });

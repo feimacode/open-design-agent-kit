@@ -32,10 +32,12 @@ import {
 import { captureRerenderedCrop, captureWindowCrop, type Box } from './captureCrop';
 import type { PreviewWindow } from './openPreviewWindow';
 import { buildDesignIndex, buildGroupView } from './designIndex';
+import { handleBoardRequest } from '../board/api';
 import { renderShellPage } from './shellPage';
 import { defaultConfigDir, entryLibraryFields, historyFor, libraryHeader, libraryOf, listLibrariesForPreview, materializeVersion, recentDesigns } from './libraryViews';
 
 const MAX_COMMENTS_BODY = 256 * 1024;
+const MAX_BOARD_BODY = 1024 * 1024;
 const MAX_SMALL_BODY = 64 * 1024;
 const DEBOUNCE_MS = 150;
 const ENTRY_EXT = /\.(html?|svg)$/i;
@@ -395,6 +397,13 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
         comments: await readArtifactComments(workspaceRoot, entryPath),
         cropSupport: await cropSupport(),
       });
+      return;
+    }
+    if (method === 'POST' && route === '/api/board') {
+      // The board canvas's requests (openspec add-board-canvas).
+      const entryPath = await resolveEntry(entryParam);
+      const body = (await readBody(req, MAX_BOARD_BODY)) as { request?: unknown } | null;
+      sendJson(res, 200, await handleBoardRequest({ workspaceRoot, outputDir, entryPath, request: body?.request, host: 'browser' }));
       return;
     }
     if (method === 'POST' && route === '/api/comments') {

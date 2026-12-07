@@ -17,6 +17,7 @@ import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { DEVICE_CONTENT_SIZES, fitScale, mountDeviceShell, scaleDeviceShell, type DeviceSpec } from '../deviceShell';
+import type { BoardReply } from '../board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
 import type { GroupView } from '../server/designIndex';
 import { checksButtonLabel, deviceLabel, isTypingTarget, relativeTime } from './format';
@@ -408,6 +409,7 @@ async function startPreview(entryPath: string): Promise<void> {
   // A pin to flash once its rect arrives (after Show in the comments list).
   let flashId: string | undefined;
 
+  let boardActive = false;
   const toBridge = (message: Untagged<ToBridge>): void => {
     iframe.contentWindow?.postMessage({ od: BRIDGE_TAG, ...message }, config.designOrigin);
   };
@@ -779,6 +781,8 @@ async function startPreview(entryPath: string): Promise<void> {
         // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
         device = message.device;
         deviceTitle = message.title;
+        // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
+        boardActive = message.board === true;
         applyFrame();
         toBridge({ type: 'set-mode', mode });
         toBridge({ type: 'set-comments', comments: comments.forBridge() });
@@ -809,6 +813,13 @@ async function startPreview(entryPath: string): Promise<void> {
       case 'open-local-link':
         void openLocalLink(String(message.href ?? ''));
         break;
+      case 'board-request': {
+        const requestId = String(message.requestId);
+        api<BoardReply>(`api/board?${query}`, { method: 'POST', body: { request: message.request } })
+          .then((reply) => toBridge({ type: 'board-reply', requestId, reply }))
+          .catch((err) => toBridge({ type: 'board-reply', requestId, reply: { ok: false, version: 0, errors: [err instanceof Error ? err.message : String(err)] } }));
+        break;
+      }
     }
   });
 
@@ -1129,6 +1140,7 @@ async function startPreview(entryPath: string): Promise<void> {
   events.addEventListener('source-updated', () => {
     changedAt = Date.now();
     renderLive();
+    if (boardActive) return;
     announce('The design changed and has been reloaded.');
     loadDesign(true);
   });

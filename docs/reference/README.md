@@ -9,5 +9,6 @@ The complete list of everything you can call or configure. `npm run lint` checks
 - [Settings and environment variables](settings-and-env.md)
 - [Artifact manifest](artifact-manifest.md)
 - [Library format](library-format.md)
+- [Board format](board-format.md)
 - [brand.json](brand-json.md)
 - [Hosted server](remote-server.md)

@@ -18,6 +18,7 @@ import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { fitDeviceShell, mountDeviceShell } from '../deviceShell';
+import type { BoardReply } from '../board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
 import {
   applyCommentsMessage,
@@ -344,6 +345,8 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     switch (message.type) {
       case 'ready':
         bridgeReady = true;
+        // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
+        boardCanvasActive = message.board === true;
         // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
         mountDeviceShell(document, iframe, message.device, message.title);
         // A phone or tablet frame fits the inline view and fullscreen (openspec improve-preview-stage).
@@ -365,6 +368,22 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         pinRects = Array.isArray(message.pins) ? message.pins : [];
         renderOverlays();
         break;
+      case 'board-request': {
+        const requestId = String(message.requestId);
+        const request = message.request;
+        const answer = (reply: BoardReply) => toBridge({ type: 'board-reply', requestId, reply });
+        if (request.kind === 'ask') {
+          // The Ask box puts the words in the chat, where the agent answers them.
+          const sel = Array.isArray(request.selected) && request.selected.length ? ` (selected on the board: ${request.selected.join(', ')})` : '';
+          transport
+            .sendToChat(`On the board ${entryPath}${sel}: ${request.text}`)
+            .then(() => answer({ ok: true, version: 0, changed: false, message: 'Sent to the chat.' }))
+            .catch(() => transport.boardRequest(entryPath, request).then(answer, (err) => answer({ ok: false, version: 0, errors: [errorText(err)] })));
+          break;
+        }
+        transport.boardRequest(entryPath, request).then(answer, (err) => answer({ ok: false, version: 0, errors: [errorText(err)] }));
+        break;
+      }
       case 'open-local-link': {
         // A link to another screen of a flow (openspec add-linked-flows) opens it here; Back returns.
         const next = localLinkTarget(entryPath, String(message.href ?? ''));
@@ -842,6 +861,8 @@ function goBack(): void {
 // revision changes: checked every 3 s while visible, every 10 s after 2
 // minutes without a change, never while the user is commenting.
 const POLL_FAST_MS = 3000;
+/** Set while a board canvas is on screen; it follows changes itself. */
+let boardCanvasActive = false;
 const POLL_SLOW_MS = 10000;
 const POLL_IDLE_MS = 120000;
 let pollToken = 0;
@@ -874,7 +895,9 @@ function followEdits(shown: ShowTarget): void {
       }
       if (token !== pollToken) return;
       if (revision === undefined) revision = next;
-      else if (next !== revision && !userIsCommenting()) {
+      else if (next !== revision && boardCanvasActive) {
+        revision = next;
+      } else if (next !== revision && !userIsCommenting()) {
         // render() starts a fresh check against the new revision.
         await render();
         toast('Updated to the latest version.');

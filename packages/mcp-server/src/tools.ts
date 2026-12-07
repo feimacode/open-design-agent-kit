@@ -68,6 +68,31 @@ import {
   importClaudeDesignCanvas,
   importClaudeArtifact,
   formatClaudeArtifactImportResult,
+  createBoard,
+  updateBoard,
+  getBoardContext,
+  formatBoardWrite,
+  isBoard,
+  exportBoard,
+  formatBoardExport,
+  checkBoardText,
+  handleBoardRequest,
+  importBoard,
+  formatImportBoard,
+  shareBoard,
+  boardEntryPath,
+  stopSharingBoard,
+  roomSettings,
+  pullRoom,
+  updateRoomBoard,
+  defaultRoomServer,
+  formatParticipants,
+  ROOM_LIMITS,
+  type RoomTransport,
+  exportBoardTo,
+  formatExportBoard,
+  boardSourceRecord,
+  boardSourceStatus,
   inspectClaudeExport,
   formatExportInspection,
   formatCanvasImportResult,
@@ -253,6 +278,9 @@ export interface ToolContext {
   managedDesignSlug?: string;
   /** Hosted only: a signed page where the user uploads photos into a set (openspec add-photo-intake). */
   uploadLink?: (set: string) => string;
+  /** Hosted only: the gateway's own shared-board rooms, and its address (openspec add-board-sharing). Local servers reach the gateway over HTTPS. */
+  rooms?: RoomTransport;
+  roomServer?: string;
 }
 
 function slugify(input: string): string {
@@ -576,6 +604,7 @@ export async function registerArtifact(
     portfolio?: unknown;
     moments?: unknown;
     product?: unknown;
+    board?: unknown;
   },
 ): Promise<string> {
   if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the portfolio folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
@@ -592,6 +621,8 @@ export async function registerArtifact(
   if (portfolioRecord && !portfolioRecord.ok) return `Failed to register artifact: ${portfolioRecord.error}`;
   const productRecord = input.product === undefined ? undefined : validateProductInput(input.product);
   if (productRecord && !productRecord.ok) return `Failed to register artifact: ${productRecord.error}`;
+  const boardRecord = input.board === undefined ? undefined : await boardSourceRecord(ctx.workspaceRoot, input.board);
+  if (boardRecord && !boardRecord.ok) return `Failed to register artifact: ${boardRecord.error}`;
   const renderer = KIND_TO_RENDERER[input.kind];
   const exportsList = exportsForKind(input.kind);
   if (!renderer || !exportsList) {
@@ -647,7 +678,7 @@ export async function registerArtifact(
         explorationId: input.explorationId,
         directionId: input.directionId,
         sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-        metadata: critique?.ok ? withCritique(metadata, critique.record) : metadata,
+        metadata: withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined),
       },
     });
     await recordDesignHistory(ctx.workspaceRoot, {
@@ -686,6 +717,12 @@ export async function registerArtifact(
     const message = err instanceof Error ? err.message : String(err);
     return `Failed to register artifact: ${message}`;
   }
+}
+
+/** metadata.board on a design made from a board (openspec add-board-recipes). */
+function withBoardSource<T>(metadata: T, board: { entryPath: string; elementIds: string[]; version: number } | undefined): T {
+  if (!board) return metadata;
+  return { ...((metadata ?? {}) as object), board } as T;
 }
 
 /**
@@ -735,6 +772,7 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
     staleSources: recorded.length > 0 ? await findStaleSources(ctx.workspaceRoot, ctx.outputDir, recorded) : undefined,
     previewUrl: latestShareFor(readShareRecords(result.manifest), CLAUDE_ARTIFACT_PROVIDER)?.url,
     library: await statusForReply(ctx),
+    boardSource: await boardSourceStatus(ctx.workspaceRoot, result.manifest?.metadata),
   };
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
@@ -1035,6 +1073,14 @@ export async function saveComment(ctx: ToolContext, input: { entryPath: string; 
   const result = await saveCommentFromApp({ workspaceRoot: ctx.workspaceRoot, ...input });
   if (!result.ok) throw new Error(result.message);
   return { text: `Saved. ${result.comments.length} comments on ${input.entryPath}.`, structuredContent: { comments: result.comments } };
+}
+
+/** apply_feima_design_board_edits and report_feima_design_board_view: the board canvas in the MCP App (openspec add-board-canvas). */
+export async function boardCanvasRequest(ctx: ToolContext, input: { entryPath?: string; request?: unknown; view?: unknown }): Promise<ToolOutput> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath) throw new Error('Pass entryPath.');
+  const request = input.view !== undefined ? { kind: 'view', view: input.view } : input.request;
+  const reply = await handleBoardRequest({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, request, host: 'mcp-app', rooms: ctx.rooms });
+  return { text: reply.ok ? `Board version ${reply.version}.` : `Not applied: ${reply.errors.join(' ')}`, structuredContent: reply as unknown as Record<string, unknown> };
 }
 
 async function previewNoteAfterRegister(ctx: ToolContext, entryPath: string): Promise<string> {
@@ -1383,6 +1429,112 @@ export async function importClaudeArtifactTool(ctx: ToolContext, input: { kind?:
   return formatClaudeArtifactImportResult(result, { activeDesignSystem: Boolean(active) });
 }
 
+/** create_feima_design_board: a new board folder with board.json and its rendered page (openspec add-board-format). */
+export async function createBoardTool(ctx: ToolContext, input: { title?: string; summary?: string; name?: string; ops?: unknown[] }): Promise<string> {
+  if (input.ops !== undefined && !Array.isArray(input.ops)) return 'ops must be an array of ops, e.g. [{ "op": "add", "element": { "type": "note", "text": "First idea" } }].';
+  const result = await createBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, title: input.title ?? '', summary: input.summary, name: input.name, ops: input.ops });
+  const text = formatBoardWrite(result, 'created');
+  if (!result.ok) return text;
+  return `${text}\nShow it with show_feima_design_artifact (or open the preview); change it with update_feima_design_board.`;
+}
+
+/** get_feima_design_board: the board as an outline (default) or full elements, with what changed since a version. */
+export async function getBoardTool(ctx: ToolContext, input: { entryPath?: string; detail?: string; ids?: string[]; sinceVersion?: number; page?: string }): Promise<string> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  // A shared board: bring the room's state back first, so the read is what people see now.
+  const pulled = await pullRoom({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim() }, ctx.rooms);
+  const roomNote = pulled && 'error' in pulled ? `\n(${pulled.error})` : pulled ? `\n${formatParticipants(pulled.participants)}` : '';
+  return (
+    (await getBoardContext({
+    workspaceRoot: ctx.workspaceRoot,
+    entryPath: input.entryPath.trim(),
+    detail: input.detail === 'full' ? 'full' : 'outline',
+    ids: Array.isArray(input.ids) ? input.ids.filter((i): i is string => typeof i === 'string') : undefined,
+    sinceVersion: typeof input.sinceVersion === 'number' ? input.sinceVersion : undefined,
+    page: typeof input.page === 'string' ? input.page : undefined,
+    })) + roomNote
+  );
+}
+
+/** update_feima_design_board: one batch of ops, all or nothing. */
+export async function updateBoardTool(
+  ctx: ToolContext,
+  input: { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean },
+): Promise<string> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  if (!Array.isArray(input.ops)) return 'Pass ops: an array of ops (add, update, move, remove, order, group, layout, page).';
+  const shared = await updateRoomBoard({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim(), transport: ctx.rooms, ops: input.ops, claim: input.claim, release: input.release === true });
+  if (shared) return formatBoardWrite(shared, 'updated') + (shared.ok ? '\nApplied in the shared room; everyone on the board sees it now.' : '');
+  const result = await updateBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath.trim(), ops: input.ops, by: 'agent', claim: input.claim, release: input.release === true });
+  return formatBoardWrite(result, 'updated');
+}
+
+/** import_feima_design_board: a board from Excalidraw, tldraw, Mermaid, or a service the agent read with its connector (openspec add-board-bridge). */
+export async function importBoardTool(ctx: ToolContext, input: { from?: string; path?: string; content?: string; entryPath?: string; title?: string; url?: string }): Promise<string> {
+  if (typeof input.from !== 'string' || !input.from.trim()) return 'Pass from: excalidraw, tldraw, mermaid, miro, claude-whiteboard or figjam.';
+  if (typeof input.path !== 'string' && typeof input.content !== 'string') return 'Pass path (a workspace file) or content (what you read from the service).';
+  return formatImportBoard(
+    await importBoard({
+      workspaceRoot: ctx.workspaceRoot,
+      outputDir: ctx.outputDir,
+      from: input.from,
+      path: typeof input.path === 'string' ? input.path : undefined,
+      content: typeof input.content === 'string' ? input.content : undefined,
+      entryPath: typeof input.entryPath === 'string' && input.entryPath.trim() ? input.entryPath.trim() : undefined,
+      title: typeof input.title === 'string' ? input.title : undefined,
+      url: typeof input.url === 'string' ? input.url : undefined,
+    }),
+  );
+}
+
+/** export_feima_design_board: a file for Excalidraw or tldraw, or a payload and steps for a service the agent reaches with its connector. */
+export async function exportBoardToolTo(ctx: ToolContext, input: { entryPath?: string; to?: string; page?: string }): Promise<string> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  if (typeof input.to !== 'string' || !input.to.trim()) return 'Pass to: excalidraw, tldraw, mermaid, miro, claude-whiteboard or figjam.';
+  return formatExportBoard(await exportBoardTo({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim(), to: input.to, page: typeof input.page === 'string' ? input.page : undefined }));
+}
+
+/** share_feima_design_board: a live room with an edit and a view link, or the owner's controls for one (openspec add-board-sharing). */
+export async function shareBoardTool(ctx: ToolContext, input: { entryPath?: string; viewOnly?: boolean; rotate?: string; people?: boolean }): Promise<string> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  const entryPath = input.entryPath.trim();
+  if (!(await isBoard(ctx.workspaceRoot, entryPath))) return `${entryPath} isn't a board. Share a design with publish_feima_design_artifact.`;
+  const server = ctx.roomServer ?? defaultRoomServer();
+  const rotate = input.rotate === 'edit' || input.rotate === 'view' || input.rotate === 'both' ? input.rotate : undefined;
+  if (rotate || input.people) {
+    const out = await roomSettings({ workspaceRoot: ctx.workspaceRoot, entryPath, transport: ctx.rooms, viewOnly: input.viewOnly, rotate });
+    if (!out.ok) return `Not changed: ${out.error}`;
+    return [
+      rotate ? `New ${rotate === 'both' ? 'links' : `${rotate} link`}; anyone using the old one is disconnected.` : 'The board is shared.',
+      `Edit link: ${out.links.viewOnly ? '(view only for now) ' : ''}${out.links.editUrl}`,
+      `View link: ${out.links.viewUrl}`,
+      formatParticipants(out.participants),
+    ].join('\n');
+  }
+  const result = await shareBoard({ workspaceRoot: ctx.workspaceRoot, entryPath, transport: ctx.rooms, server, viewOnly: input.viewOnly });
+  if (!result.ok) return `Not shared: ${result.error}`;
+  const lines = [
+    result.created ? 'Shared the board as a live room.' : 'The board is already shared.',
+    `Edit link (anyone with it can change the board): ${result.links.viewOnly ? '(view only for now) ' : ''}${result.links.editUrl}`,
+    `View link (look, vote and comment): ${result.links.viewUrl}`,
+    `While it's shared, the room is the live copy: get_feima_design_board and update_feima_design_board read and change it there, and each read brings it back into the library. People join in a browser with no account; they see each other's cursors, and you show as "Agent".`,
+    `The board is kept on ${server.replace(/^https?:\/\//, '')} only while shared, and for ${ROOM_LIMITS.days} days after the last activity; stop_sharing_feima_design_board ends it and brings the latest state back.`,
+  ];
+  if (result.created) lines.push('Tell the user, once: the board now leaves this computer for the Feima Design server, and anyone with a link can open it.');
+  if (result.skipped.length) lines.push(`Left out (over ${ROOM_LIMITS.assetBytes / 1024 / 1024} MB of images): ${result.skipped.join(', ')}.`);
+  return lines.join('\n');
+}
+
+/** stop_sharing_feima_design_board: the links stop working and the room's last state comes back as a version. */
+export async function stopSharingBoardTool(ctx: ToolContext, input: { entryPath?: string }): Promise<string> {
+  if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  const entryPath = input.entryPath.trim();
+  const result = await stopSharingBoard({ workspaceRoot: ctx.workspaceRoot, entryPath, transport: ctx.rooms });
+  if (!result.ok) return `Not stopped: ${result.error}`;
+  const version = await afterStep(ctx, { entryPath: boardEntryPath(entryPath), step: 'import', detail: 'shared room' });
+  return `Stopped sharing: the links no longer work, and the board is back in the library at version ${result.board.version} (${result.board.elements.length} elements). ${formatParticipants(result.participants)}${version}`;
+}
+
 /** Hosts the eval runner serves fixture sites from; honoured only when OPEN_DESIGN_EVALS=1. */
 function evalAllowedHosts(): string[] | undefined {
   if (process.env.OPEN_DESIGN_EVALS !== '1') return undefined;
@@ -1531,6 +1683,10 @@ export async function exportArtifact(
     burnCaptions?: boolean;
     moment?: string;
     moments?: 'all';
+    /** Boards: a page id (svg, markdown). */
+    page?: string;
+    /** Boards: a section id (svg, markdown). */
+    section?: string;
   },
 ): Promise<string> {
   // Browser path: OPEN_DESIGN_BROWSER_PATH is read by core's discovery itself;
@@ -1540,7 +1696,14 @@ export async function exportArtifact(
   if ((input.format as string | undefined) === 'photo-order' || (await isPhotoBook(ctx.workspaceRoot, input.entryPath))) {
     return exportPhotoBookTool(ctx, { entryPath: input.entryPath, format: input.format as string | undefined, cropMarks: input.cropMarks });
   }
+  const fmt = input.format as string | undefined;
+  if (fmt === 'svg' || fmt === 'markdown') {
+    if (!(await isBoard(ctx.workspaceRoot, input.entryPath))) return `format "${fmt}" is for boards; this design exports as png, jpeg, webp, pdf, pptx or html.`;
+    return formatBoardExport(await exportBoard({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath, format: fmt, page: input.page, section: input.section }));
+  }
   const { printHouse: printHouseId, ...rest } = input;
+  delete rest.page;
+  delete rest.section;
   delete rest.collectionId;
   let printHouse: PrintHouse | undefined;
   if (printHouseId !== undefined) {
@@ -1612,6 +1775,7 @@ export async function checkArtifact(
     const book = await checkPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath, printHouse: (id) => ctx.contentIndex.getPrintHouse(id), spreads: input.slides });
     return { text: formatCheckPhotoBookResult(book, entryPath), images: book.images };
   }
+  const boardNote = (await isBoard(ctx.workspaceRoot, entryPath)) ? await checkBoardText({ workspaceRoot: ctx.workspaceRoot, entryPath }) : undefined;
   const result = await checkArtifactCore({
     ...input,
     entryPath,
@@ -1620,6 +1784,7 @@ export async function checkArtifact(
     lookupAspectHint,
     portfolioLinks: !ctx.hosted,
   });
+  if (boardNote) return { text: `${boardNote.text}\n\n${formatCheckResult(result)}`, images: result.ok ? result.images : [] };
   const versionNote = result.ok
     ? await afterStep(ctx, { entryPath, step: 'check', check: { errors: result.findings.filter((f) => f.severity === 'error').length, warnings: result.findings.filter((f) => f.severity === 'warning').length } })
     : '';

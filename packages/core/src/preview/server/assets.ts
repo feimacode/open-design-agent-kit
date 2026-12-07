@@ -10,6 +10,8 @@ export interface PreviewAssets {
   bridgeJs: string;
   /** The preview MCP App page's script (openspec add-mcp-app-preview). */
   mcpAppJs: string;
+  /** A shared board's page script on the gateway (openspec add-board-sharing). */
+  roomJs: string;
 }
 
 let cached: Promise<PreviewAssets> | undefined;
@@ -25,14 +27,14 @@ async function bundleInMemory(): Promise<PreviewAssets> {
     const file = (await fs.stat(ts).catch(() => undefined)) ? ts : path.join(src, `${entry}.js`);
     return (await esbuild.build({ entryPoints: [file], bundle: true, platform: 'browser', format: 'iife', target: 'es2020', write: false })).outputFiles[0].text;
   };
-  return { shellJs: await build(path.join('shell', 'main')), bridgeJs: await build('bridge'), mcpAppJs: await build(path.join('mcpApp', 'main')) };
+  return { shellJs: await build(path.join('shell', 'main')), bridgeJs: await build('bridge'), mcpAppJs: await build(path.join('mcpApp', 'main')), roomJs: await build(path.join('board', 'roomPage')) };
 }
 
 export function loadPreviewAssets(dir = path.join(__dirname, 'preview')): Promise<PreviewAssets> {
   cached ??= (async () => {
     try {
       const read = (file: string): Promise<string> => fs.readFile(path.join(dir, file), 'utf8');
-      return { shellJs: await read('shell.js'), bridgeJs: await read('bridge.js'), mcpAppJs: await read('mcp-app.js') };
+      return { shellJs: await read('shell.js'), bridgeJs: await read('bridge.js'), mcpAppJs: await read('mcp-app.js'), roomJs: await read('room.js').catch(() => '') };
     } catch (err) {
       try {
         return await bundleInMemory();

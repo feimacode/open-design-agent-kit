@@ -1202,6 +1202,118 @@ Spreads are numbered from 1 across chapters, as the preview shows them ("Spread 
 
 In the [browser preview](../guides/photo-albums.md), a comment on a book keeps its spread, slot and photo, so its pin finds the photo again after a re-render. The comment panel offers the book verbs instead of the steering verbs: Swap photo (the set's photos, unused first), Change layout (layouts with the same photo count), Move to… (the chapters), Re-crop here (the clicked point becomes the focus), Quieter chapter and Busier chapter. The request the preview copies names this tool and gives the exact edit when the person picked everything. [`prepare_feima_design_edit`](#prepare_feima_design_edit) refuses photo books and points here.
 
+## Boards
+
+A board is an open canvas you and your agent both edit: notes, shapes, text, sections, arrows, tables, images, rough screens (sketches), drawings, link cards and votes. It lives in its own folder as `board.json` (the source) with `index.html` rendered from it after every change, registered with `metadata.surface: "board"`, so preview, comments, check, export and the library work on it like any design. See [Boards](../guides/boards.md).
+
+| Tool | VS Code ref | MCP | What it does |
+|---|---|---|---|
+| [`create_feima_design_board`](#create_feima_design_board) | `#od-board-new` | yes | Start a board, optionally filled in the same call |
+| [`get_feima_design_board`](#get_feima_design_board) | `#od-board` | yes | Read a board as an outline or in full, with what changed |
+| [`update_feima_design_board`](#update_feima_design_board) | `#od-board-edit` | yes | One batch of ops, all or nothing |
+| [`import_feima_design_board`](#import_feima_design_board) | `#od-board-import` | yes | Bring a board in from Excalidraw, tldraw, Mermaid, Miro, a Claude Whiteboard or FigJam |
+| [`export_feima_design_board`](#export_feima_design_board) | `#od-board-export` | yes | Take a board to one of those |
+| [`share_feima_design_board`](#share_feima_design_board) | `#od-board-share` | yes | Share a board live with an edit and a view link |
+| [`stop_sharing_feima_design_board`](#stop_sharing_feima_design_board) | `#od-board-unshare` | yes | Stop sharing and bring the room's state back |
+| [`apply_feima_design_board_edits`](#apply_feima_design_board_edits) | none | MCP App page only | The canvas's reads and edits in the inline preview |
+| [`report_feima_design_board_view`](#report_feima_design_board_view) | none | MCP App page only | What the person is looking at in the inline preview |
+
+### create_feima_design_board
+
+Makes `<outputDir>/boards/<name>/` with `board.json` and `index.html`, and registers it.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `title` | string | yes | What the board is about. |
+| `summary` | string | no | One line on what it is for. |
+| `name` | string | no | The folder name. Default: from the title. |
+| `ops` | object[] | no | Ops to apply straight away, as for [`update_feima_design_board`](#update_feima_design_board) (no `rev` for elements this call adds). |
+
+**Result:** the entry path, and each new element's id and revision.
+
+### get_feima_design_board
+
+Reads a board. The outline lists pages, sections and what is in them in reading order (with ids, revisions and votes), open questions, claims, the person's current view and selection, and open comments, in a bounded size; large boards are summarised by section. On a shared board it first brings the room's state back into the library and says who has joined.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board's folder, its `board.json` or its `index.html`. |
+| `detail` | string | no | `outline` (default) or `full` (elements as JSON). |
+| `ids` | string[] | no | Only these elements, in full. |
+| `sinceVersion` | integer | no | The version you last saw: adds what was added, changed and removed since, and by whom. |
+| `page` | string | no | Only this page. |
+
+### update_feima_design_board
+
+Applies one batch of ops in order, all or nothing. Ops: `add` (`element`, `key`, `near: { id, side }`, `in: sectionId`), `update` (`id`, `rev`, `set`, `unset`), `move` (`id`, `rev`, `x`/`y`, `dx`/`dy`, `near`, `page`), `remove` (`id`, `rev`, `withMembers`), `order` (`ids`, `to: front|back`), `group` (`ids`, `title`, `color`, `layout`), `layout` (`id` or `ids`, `layout: { kind: row|column|grid|flow|tree|timeline }`) and `page` (`name`). A later op can name an element added earlier in the batch as `"$key"`. The server sizes boxes from their words and places new elements clear of others, so leave out `x`, `y`, `w` and `h` unless they matter. Every op on an existing element carries the `rev` you read; when someone changed it since, nothing is applied and the reply gives the element as it is now. On a shared board the batch is applied in the room.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `ops` | object[] | yes | The batch. |
+| `claim` | object | no | `{ label, region: { x, y, w, h, page } }` or `{ label, ids }`: shows the person what you are working on, for two minutes, renewed by each batch. |
+| `release` | boolean | no | End your claim with this batch. |
+
+### import_feima_design_board
+
+Brings a board from another tool into a kit board, keeping words, colours (mapped to the nearest board colours), positions, frames as sections and bound arrows. Mermaid has no positions, so the server lays it out. Elements keep their source id, so importing the same source into the same board again updates them in place and leaves other edits alone. The reply lists what changed shape or was left out (freehand strokes, embeds, comments, custom fonts), never dropping anything silently. **The kit never signs in to Miro, Figma or Claude:** the agent reads those with its own connector and passes the content.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `from` | string | yes | `excalidraw`, `tldraw`, `mermaid` (flowchart or mind map), `miro` (SVG from Miro's canvas tools, or an element list), `claude-whiteboard` (an element list) or `figjam` (Mermaid, SVG or an element list). |
+| `path` | string | no | A workspace file: `.excalidraw`, `.tldr`, `.mmd`/`.md`, `.svg` or `.json` (up to 20 MB). |
+| `content` | string | no | Or the content itself, as read with a connector. |
+| `entryPath` | string | no | A board to bring it into. Default: a new board. |
+| `title` | string | no | A new board's title. |
+| `url` | string | no | The board's address in the service, kept in `origin`. |
+
+### export_feima_design_board
+
+Writes `<board>/exports/board.<ext>`. `excalidraw` and `tldraw` files open at excalidraw.com and tldraw.com (tldraw at its 5.x schema, every page); `mermaid` writes the flow as a flowchart. For `miro`, `claude-whiteboard` and `figjam` the reply also carries the content (an SVG for Miro's `canvas_create_from_svg`, an element list for a Claude Whiteboard, Mermaid for Figma's `generate_diagram`) and the steps for the agent's connector. For a board imported from that service, the reply lists the elements changed since, so only those go back. Sketches become images or frames and votes become counts; the reply says so.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `to` | string | yes | `excalidraw`, `tldraw`, `mermaid`, `miro`, `claude-whiteboard` or `figjam`. |
+| `page` | string | no | One page id. Default: the first page. |
+
+### share_feima_design_board
+
+Shares a board as a live room on the Feima Design server, with an **edit link** and a **view link** (look, vote and comment). People join in any browser with no account and a display name; they see each other's cursors, names and selections, and changes as they happen. Edits use the same revisions as everywhere else, so two people changing one note never overwrite each other. While shared, the room is the live copy: [`get_feima_design_board`](#get_feima_design_board) and [`update_feima_design_board`](#update_feima_design_board) work on it, and every read brings it back into the library with everyone's votes and comments. A local server reaches the server over HTTPS ([`OPEN_DESIGN_ROOMS_URL`](settings-and-env.md#open_design_rooms_url)); the hosted server keeps rooms itself. Limits: 20 people at once, 800 elements, 25 MB of images. A room is deleted 7 days after its last activity. Calling it again on a shared board returns the links.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `viewOnly` | boolean | no | `true`: the edit link opens view-only (votes and comments still work); `false` lifts it. |
+| `rotate` | string | no | `edit`, `view` or `both`: new links; anyone on the old ones is disconnected. |
+| `people` | boolean | no | List who has joined. |
+
+### stop_sharing_feima_design_board
+
+Ends the room: its last state comes back into the library (saved as a version in a library), the links stop working at once, and the room is deleted from the server.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+
+### apply_feima_design_board_edits
+
+Called only by the board canvas in the inline preview (MCP Apps), like `save_feima_design_comment`: loads the board, polls for changes, applies the person's ops (as the person) and saves an Ask as a comment. Agents use [`update_feima_design_board`](#update_feima_design_board).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `request` | object | yes | `{ kind: "load" }`, `{ kind: "since", version }`, `{ kind: "ops", ops }` or `{ kind: "ask", text, selected }`. |
+
+### report_feima_design_board_view
+
+Called only by the board canvas in the inline preview: saves what the person is looking at (page, viewport, selection, the element being edited), which [`get_feima_design_board`](#get_feima_design_board) reports.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `view` | object | yes | `{ page, viewport: { x, y, w, h }, selected, editing }`. |
+
 ## Export
 
 ### check_feima_design_artifact

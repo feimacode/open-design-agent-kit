@@ -6,7 +6,7 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 
 /** What a library keeps out of git: the derived index, caches, check screenshots, exports and the version store's file copies (git already holds them). */
-export const LIBRARY_GITIGNORE = ['# Feima Design library: derived or large files stay out of git', '.feima/index.json', '.feima/cache/', '.feima/versions/objects/', '.checks/', 'exports/', '**/exports/', ''].join('\n');
+export const LIBRARY_GITIGNORE = ['# Feima Design library: derived or large files stay out of git', '.feima/index.json', '.feima/cache/', '.feima/versions/objects/', '.checks/', 'exports/', '**/exports/', '# Shared board room tokens and canvas views', '**/.room.json', '**/.view.json', ''].join('\n');
 
 export async function writeLibraryGitignore(libraryRoot: string, extra: string[] = []): Promise<void> {
   const file = path.join(libraryRoot, '.gitignore');
