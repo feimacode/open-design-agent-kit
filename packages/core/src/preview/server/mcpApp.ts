@@ -11,6 +11,7 @@ import { bundleStandaloneHtml } from '../../vendored/standaloneHtml';
 import { injectPreviewBridge, injectPreviewErrorReporter } from '../../content/exampleHtml';
 import { listCheckRuns, readCheckRunImage } from '../../export/checkHistory';
 import { exportsForKind, PACKAGEABLE_KINDS } from '../../export/exportFormats';
+import { photoBookMetadata } from '../../photobook/book';
 import { workspaceAssetReader } from '../../export/workspaceAssets';
 import { isUnaddressed, type ArtifactComment, type ArtifactCommentStatus } from '../../workspace/artifactCommentTypes';
 import { mergeArtifactComments, readArtifactComments } from '../../workspace/artifactComments';
@@ -33,6 +34,8 @@ import { OD_TOKENS_CSS } from '../theme';
 
 /** Formats the page offers as export buttons, in this order, when the kind supports them. */
 const EXPORT_BUTTONS = ['png', 'pdf', 'standalone', 'pptx'];
+/** A photo book's buttons: print PDFs (interior and cover) and the photos in book order. */
+const BOOK_EXPORT_BUTTONS = ['pdf', 'photo-order'];
 
 /** The MCP App page: Feima Design's tokens, the preview chrome shared with VS Code and the browser preview, and the app script, all inline. */
 export function renderPreviewAppPage(appJs: string): string {
@@ -126,6 +129,7 @@ export async function buildArtifactPreviewState(input: { workspaceRoot: string; 
     latestCheckImages(input.workspaceRoot, input.outputDir, input.entryPath),
   ]);
   const exportable = (kind ? exportsForKind(kind) : undefined) ?? [];
+  const book = photoBookMetadata(manifest) !== undefined;
   const state: PreviewAppArtifactState = {
     view: 'artifact',
     entryPath: input.entryPath,
@@ -133,7 +137,8 @@ export async function buildArtifactPreviewState(input: { workspaceRoot: string; 
     kind,
     comments,
     checkImages,
-    exports: EXPORT_BUTTONS.filter((f) => exportable.includes(f)),
+    exports: book ? [...BOOK_EXPORT_BUTTONS] : EXPORT_BUTTONS.filter((f) => exportable.includes(f)),
+    ...(book ? { book: true } : {}),
   };
   if (packed.ok) state.html = injectPreviewErrorReporter(injectPreviewBridge(packed.html, input.bridgeJs));
   else state.fallback = packed.reason;

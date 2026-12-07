@@ -49,7 +49,9 @@ import { createMcpAppTransport } from './transport';
 
 type Mode = 'view' | 'comment';
 
-const EXPORT_LABELS: Record<string, string> = { png: 'PNG', pdf: 'PDF', standalone: 'HTML file', pptx: 'PowerPoint' };
+const EXPORT_LABELS: Record<string, string> = { png: 'PNG', pdf: 'PDF', standalone: 'HTML file', pptx: 'PowerPoint', 'photo-order': 'Photos in order' };
+/** A photo book's PDF export makes the interior and the cover. */
+const BOOK_EXPORT_LABELS: Record<string, string> = { ...EXPORT_LABELS, pdf: 'Print PDFs' };
 
 const root = document.getElementById('root')!;
 const app = new App({ name: 'Feima Design preview', version: '1.0.0' });
@@ -166,8 +168,9 @@ async function send(text: string, done: string): Promise<boolean> {
 // ── An artifact ───────────────────────────────────────────────────────────
 function renderArtifact(state: PreviewAppArtifactState, reload: () => void): void {
   const { entryPath } = state;
+  const labels = state.book ? BOOK_EXPORT_LABELS : EXPORT_LABELS;
   const exportButtons = state.exports
-    .map((f) => `<button class="od-btn" data-export="${escapeHtml(f)}" title="Ask Claude to export it as ${escapeHtml(EXPORT_LABELS[f] ?? f)}">${icon('export')}<span class="od-label">${escapeHtml(EXPORT_LABELS[f] ?? f)}</span></button>`)
+    .map((f) => `<button class="od-btn" data-export="${escapeHtml(f)}" title="Ask Claude to export it as ${escapeHtml(labels[f] ?? f)}">${icon('export')}<span class="od-label">${escapeHtml(labels[f] ?? f)}</span></button>`)
     .join('');
   root.innerHTML = `
   <div class="od-toolbar" role="toolbar" aria-label="Preview">

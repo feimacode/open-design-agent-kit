@@ -113,6 +113,8 @@ export interface PreviewAppArtifactState {
   checkImages: PreviewAppCheckImage[];
   /** Export formats offered as buttons (each sends a chat request). */
   exports: string[];
+  /** A photo book (openspec fix-photo-book-previews): book export labels, and later the spread view. */
+  book?: boolean;
 }
 
 export interface PreviewAppDirection {

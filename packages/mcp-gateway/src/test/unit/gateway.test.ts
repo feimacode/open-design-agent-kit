@@ -276,6 +276,31 @@ describe('hosted gateway over HTTP', function () {
     }
   });
 
+  it('copies files a design references outside its folder, such as a photo book\'s photos (fix-photo-book-previews)', async () => {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'album' } });
+      await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: 'photos/trip/screen/001.svg', content: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="red"/></svg>' } });
+      await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: 'book/book.html', content: '<!doctype html><html><body><h1>Book</h1><img src="../photos/trip/screen/001.svg" alt=""></body></html>' } });
+      const reg = await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: 'book/book.html', kind: 'html', title: 'Book' } });
+      assert.ok(!reg.isError, text(reg));
+      const published = await client.callTool({ name: 'publish_feima_design_artifact', arguments: { project, entryPath: 'book/book.html', provider: 'netlify' } });
+      assert.ok(!published.isError, text(published));
+      const link = /http:\/\/localhost\/v\/(odv_[0-9a-f]{32})\//.exec(text(published))!;
+      const root = await hostRequest(`${base}/v/${link[1]}/`, 'localhost');
+      assert.strictEqual(root.status, 302);
+      const location = String(root.headers.location);
+      assert.strictEqual(location, `/v/${link[1]}/book/book.html`);
+      const page = await hostRequest(`${base}${location}`, 'localhost');
+      assert.match(page.body, /<h1>Book<\/h1>[\s\S]*data-od-report/);
+      const photo = await hostRequest(`${base}/v/${link[1]}/photos/trip/screen/001.svg`, 'localhost');
+      assert.strictEqual(photo.status, 200);
+    } finally {
+      await client.close();
+    }
+  });
+
   it('makes viewer links on the user-content host only, with no-index headers', async () => {
     const client = await connect();
     try {

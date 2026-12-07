@@ -76,10 +76,17 @@ export interface PlacedPhoto {
   page: number;
 }
 
+function relFromEntry(input: RenderInput, setRel: string): string {
+  const from = path.posix.dirname(input.entryPath.split(path.sep).join('/'));
+  return path.posix.relative(from, photoPath(input.outputDir, input.set.id, setRel)).split('/').map(encodeURIComponent).join('/');
+}
+
+/** The image attributes for photo n: the screen copy on screen when there is one, and the original for print. */
 function photoSrc(input: RenderInput, n: number): string {
   const p = input.set.photos.find((x) => x.n === n)!;
-  const from = path.posix.dirname(input.entryPath.split(path.sep).join('/'));
-  return path.posix.relative(from, photoPath(input.outputDir, input.set.id, p.file)).split('/').map(encodeURIComponent).join('/');
+  const original = relFromEntry(input, p.file);
+  if (!p.screen) return `src="${original}"`;
+  return `src="${relFromEntry(input, p.screen)}" data-od-print-src="${original}"`;
 }
 
 function slotHtml(input: RenderInput, unit: BookUnit, slot: SlotDef): string {
@@ -91,7 +98,7 @@ function slotHtml(input: RenderInput, unit: BookUnit, slot: SlotDef): string {
     if (!isPhotoFill(fill)) return '';
     const p = input.set.photos.find((x) => x.n === fill.photo)!;
     const place = placePhoto(box, visibleRect(f, unit.layout, slot), p.width, p.height, fill.focus);
-    return `<div class="slot photo" data-od-slot="${esc(slot.id)}" style="${pos}"><img src="${photoSrc(input, fill.photo)}" alt="" data-od-photo="${fill.photo}" data-od-print-mm="${Math.round(place.drawnW * 100) / 100}" style="object-position:${place.posX}% ${place.posY}%"></div>`;
+    return `<div class="slot photo" data-od-slot="${esc(slot.id)}" style="${pos}"><img ${photoSrc(input, fill.photo)} alt="" data-od-photo="${fill.photo}" data-od-print-mm="${Math.round(place.drawnW * 100) / 100}" style="object-position:${place.posX}% ${place.posY}%"></div>`;
   }
   if (!fill || isPhotoFill(fill)) return '';
   const role = slot.role ?? 'body';
@@ -134,7 +141,6 @@ ${style.rootCss}
 html,body{margin:0;padding:0}
 body{background:#cfcac2;font-family:var(--font-body);color:var(--fg);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .book{display:flex;flex-direction:column;align-items:center;gap:28px;padding:28px 16px}
-.book>header{font:14px/1.4 system-ui,sans-serif;color:#333;max-width:${mm(2 * format.width)};width:100%}
 .row{display:flex;box-shadow:0 2px 14px rgba(0,0,0,.18)}
 .blank{width:${mm(format.width)};height:${mm(format.height)};background:transparent}
 .page{position:relative;flex:none;width:${mm(box.width)};height:${mm(box.height)};margin:${mm(-b)};clip-path:inset(${mm(b)});overflow:hidden;background:var(--bg)}
@@ -158,7 +164,7 @@ ${roles}
 @media print{
   body{background:none}
   .book{display:block;padding:0}
-  .book>header,.blank{display:none}
+  .blank{display:none}
   .row{display:block;box-shadow:none}
   .page{margin:0;clip-path:none;break-after:page;page-break-after:always}
   .page::after{display:none}
@@ -194,7 +200,7 @@ export function renderPhotoBook(input: RenderInput): string {
 </head>
 <body data-od-photobook data-od-format="${plan.format.id}">
 <main class="book">
-<header><strong>${esc(plan.title)}</strong> · ${plan.pageCount} pages · ${esc(plan.format.label)}. Made from album.json: edit the plan, then render again.</header>
+<!-- ${esc(plan.title).replace(/-{2,}/g, '-')}: ${plan.pageCount} pages, ${esc(plan.format.label)}. Made from album.json by render_feima_design_photo_book: to change the book, edit the plan (or call edit_feima_design_photo_book) and render again; never edit this HTML. -->
 ${rows.join('\n')}
 </main>
 </body>
@@ -227,7 +233,7 @@ export function renderPhotoBookCover(input: RenderInput, geometry: CoverGeometry
   const img = (fill: PhotoFill, box: { x: number; y: number; w: number; h: number }, visible: { x: number; y: number; w: number; h: number }) => {
     const p = set.photos.find((x) => x.n === fill.photo)!;
     const place = placePhoto(box, visible, p.width, p.height, fill.focus);
-    return `<div class="slot photo" style="left:${mm(box.x)};top:${mm(box.y)};width:${mm(box.w)};height:${mm(box.h)}"><img src="${photoSrc(input, fill.photo)}" alt="" data-od-photo="${fill.photo}" data-od-print-mm="${Math.round(place.drawnW * 100) / 100}" style="object-position:${place.posX}% ${place.posY}%"></div>`;
+    return `<div class="slot photo" style="left:${mm(box.x)};top:${mm(box.y)};width:${mm(box.w)};height:${mm(box.h)}"><img ${photoSrc(input, fill.photo)} alt="" data-od-photo="${fill.photo}" data-od-print-mm="${Math.round(place.drawnW * 100) / 100}" style="object-position:${place.posX}% ${place.posY}%"></div>`;
   };
   // Front: the photo fills the front panel to the bleed on its three outer edges, over a title band.
   const frontX = b + W + S;

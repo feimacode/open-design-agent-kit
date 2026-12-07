@@ -33,7 +33,7 @@ When the hosted viewer or publish copies a design, it SHALL also copy files the 
 - **THEN** every photo SHALL load, and no file outside the workspace SHALL be copied
 
 ### Requirement: Book Export Buttons
-A photo book's manifest SHALL list the exports `pdf` (interior and cover PDFs, as the book export already makes both) and `photo-order`. The inline and browser previews SHALL offer those exports for a book and SHALL NOT offer PNG or PPTX. A standalone HTML export of a book SHALL inline the screen copies, not the originals.
+A photo book's manifest SHALL list `pdf` (the interior and cover PDFs) and `zip` (the photos in book order) among its exports, and SHALL NOT list PNG or PPTX. The inline preview SHALL offer "Print PDFs" and "Photos in order" for a book and SHALL NOT offer PNG or PPTX. A standalone HTML export of a book SHALL inline the screen copies, not the originals.
 
 #### Scenario: Inline export
 - **WHEN** a book is shown in the inline preview

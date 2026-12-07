@@ -15,6 +15,9 @@ import { placePhoto, slotRect, visibleRect } from '../../photobook/geometry';
 import { crossesFold, LAYOUTS } from '../../photobook/layouts';
 import { validateAlbumPlan } from '../../photobook/plan';
 import { exportPhotoBook } from '../../photobook/print';
+import { buildArtifactPreviewState } from '../../preview/server/mcpApp';
+import { readPhotoSet, writePhotoSet } from '../../photos/photoSet';
+import { listCheckRuns } from '../../export/checkHistory';
 import { bookStyle, renderPhotoBook, ROLE_SIZE } from '../../photobook/render';
 import { realJpeg, withExif } from './photoFixtures';
 
@@ -184,6 +187,16 @@ describe('photo book layout (add-photo-book-layout)', () => {
       assert.ok(a.includes('src="../photos/trip/originals/001.jpg"'));
       assert.strictEqual((a.match(/data-od-page="/g) ?? []).length, 20);
     });
+    it('shows screen copies on screen, keeps the original for print, and shows no agent note (fix-photo-book-previews)', () => {
+      const set = fakeSet(60);
+      for (const p of set.photos) p.screen = `screen/${String(p.n).padStart(3, '0')}.webp`;
+      const r = validateAlbumPlan(samplePlan(3), set);
+      assert.ok(r.ok);
+      const html = renderPhotoBook({ plan: r.plan, set, outputDir: 'Open Design', entryPath: 'Open Design/japan/japan.html', style: bookStyle() });
+      assert.ok(html.includes('src="../photos/trip/screen/001.webp" data-od-print-src="../photos/trip/originals/001.jpg"'));
+      assert.doesNotMatch(html, /<header/);
+      assert.match(html, /<!-- Japan, April 2026: [^>]*album\.json[^>]*-->/);
+    });
   });
 
   describe('book printers', () => {
@@ -230,6 +243,11 @@ describe('photo book layout (add-photo-book-layout)', () => {
       }
       const imported = await importPhotos({ workspaceRoot: root, outputDir: 'Open Design', set: 'trip', sources: [{ kind: 'folder', path: 'trip' }] });
       assert.strictEqual(imported.added.length, 40);
+      // Screen copies come with the import (fix-photo-book-previews).
+      const first = imported.added[0];
+      assert.match(first.screen ?? '', /^screen\/\d{3}\.webp$/);
+      const screen = await fs.readFile(path.join(root, 'Open Design/photos/trip', first.screen!));
+      assert.strictEqual(screen.subarray(8, 12).toString('ascii'), 'WEBP');
     });
     after(async () => {
       if (root && !process.env.KEEP_BOOK) await fs.rm(root, { recursive: true, force: true });
@@ -256,6 +274,25 @@ describe('photo book layout (add-photo-book-layout)', () => {
       assert.ok(checked.ok, checked.error);
       assert.ok(!checked.findings.some((f) => f.id === 'text-overflow' || f.id === 'broken-image'), JSON.stringify(checked.findings));
       assert.strictEqual(checked.images.length, 6);
+      // The check saves a run for the preview's Checks panel, covering more of the book (fix-photo-book-previews).
+      assert.ok(checked.saved, 'a saved check run');
+      assert.strictEqual(checked.saved!.run.images.length, 12);
+      assert.strictEqual(checked.saved!.run.mode, 'photo-book');
+      assert.strictEqual((await listCheckRuns(root, 'Open Design', rendered.entryPath!)).length, 1);
+      const bookHtml = await fs.readFile(path.join(root, rendered.entryPath!), 'utf8');
+      assert.match(bookHtml, /src="[^"]*\/screen\/\d{3}\.webp" data-od-print-src="[^"]*\/originals\//);
+
+      // The inline preview: the live book within its limit, and book export buttons.
+      const inline = await buildArtifactPreviewState({ workspaceRoot: root, outputDir: 'Open Design', entryPath: rendered.entryPath!, bridgeJs: '' });
+      assert.ok(inline.ok);
+      if (inline.ok) {
+        assert.ok(inline.state.html, inline.state.fallback);
+        assert.ok(Buffer.byteLength(inline.state.html!) < 5 * 1024 * 1024);
+        assert.match(inline.state.html!, /data:image\/webp/);
+        assert.deepStrictEqual(inline.state.exports, ['pdf', 'photo-order']);
+        assert.strictEqual(inline.state.book, true);
+        assert.ok(inline.state.checkImages.length > 0, 'the fallback has the saved spreads');
+      }
       if (process.env.KEEP_BOOK) for (const [i, img] of checked.images.entries()) await fs.writeFile(path.join(root, `spread-${i}.jpg`), img.data);
 
       const pdf = await exportPhotoBook({ workspaceRoot: root, outputDir: 'Open Design', entryPath: rendered.entryPath!, format: 'pdf', printHouse });
@@ -282,6 +319,14 @@ describe('photo book layout (add-photo-book-layout)', () => {
       chapters[0].spreads[2] = { layout: 'framed-pair', slots: { left: { photo: 36 }, right: { photo: 37 } } };
       const again = await renderPhotoBookArtifact({ workspaceRoot: root, outputDir: 'Open Design', plan, printHouse });
       assert.deepStrictEqual(again.changedSpreads, [3]);
+
+      // A set from before screen copies gets them on the next render.
+      const set = (await readPhotoSet(root, 'Open Design', 'trip'))!;
+      delete set.photos[0].screen;
+      await writePhotoSet(root, 'Open Design', set);
+      const backfilled = await renderPhotoBookArtifact({ workspaceRoot: root, outputDir: 'Open Design', plan, printHouse });
+      assert.ok(backfilled.ok);
+      assert.ok((await readPhotoSet(root, 'Open Design', 'trip'))!.photos[0].screen);
     });
   });
 });

@@ -22,6 +22,8 @@ export interface PhotoRecord {
   file: string;
   /** Set-relative path of a 256 px thumbnail, when a browser made one. */
   thumb?: string;
+  /** Set-relative path of a WebP screen copy (1,600 px long side) that previews show; prints use `file`. */
+  screen?: string;
   mime: string;
   width: number;
   height: number;

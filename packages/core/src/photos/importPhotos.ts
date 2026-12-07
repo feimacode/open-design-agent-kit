@@ -10,6 +10,7 @@ import { findBrowser, openHeadlessBrowser, type HeadlessBrowser } from '../expor
 import { validateLiveUrls } from '../export/livePage';
 import { imageSize, sniffImage, stripImageMetadata } from '../portfolio/images';
 import { analyzePhoto } from './analyze';
+import { SCREEN_DIR, screenCopyPath } from './screenCopies';
 import { writeContactSheets, SHEETS_DIR, type ContactSheet } from './contactSheet';
 import { isHeic, orientationSwapsSides, readExif } from './exif';
 import {
@@ -211,7 +212,7 @@ async function storePhoto(
   raw: Raw,
   browser: Awaited<ReturnType<LazyBrowser['get']>>,
   seen: Set<string>,
-): Promise<{ record: Omit<PhotoRecord, 'n' | 'file' | 'thumb'>; stored: Buffer; ext: string; thumb?: Buffer } | { skip: string } | { error: string }> {
+): Promise<{ record: Omit<PhotoRecord, 'n' | 'file' | 'thumb' | 'screen'>; stored: Buffer; ext: string; thumb?: Buffer; screen?: Buffer } | { skip: string } | { error: string }> {
   if (raw.data.length > MAX_PHOTO_BYTES) return { error: `it is ${(raw.data.length / 1048576).toFixed(1)} MB; the limit is ${MAX_PHOTO_BYTES / 1048576} MB per photo.` };
   if (isHeic(raw.data)) return { error: 'it is a HEIC photo, which the kit can\'t read. Export it as JPEG (in Photos: share or export as "Most Compatible" or JPEG) and import that.' };
   const mime = sniffImage(raw.data);
@@ -223,6 +224,7 @@ async function storePhoto(
   let width: number | undefined;
   let height: number | undefined;
   let thumb: Buffer | undefined;
+  let screen: Buffer | undefined;
   const measured: Partial<PhotoRecord> & { clipLow?: number; clipHigh?: number } = {};
   if (browser) {
     try {
@@ -234,6 +236,7 @@ async function storePhoto(
         storedMime = 'image/jpeg';
       }
       thumb = px.thumb;
+      screen = px.screen;
       Object.assign(measured, { hash: px.hash, sharpness: px.sharpness, brightness: px.brightness, clipLow: px.clipLow, clipHigh: px.clipHigh });
     } catch (err) {
       return { error: `the browser couldn't read it as an image (${err instanceof Error ? err.message.split('\n')[0] : String(err)}).` };
@@ -252,7 +255,7 @@ async function storePhoto(
   seen.add(digest);
   const flags = photoFlags({ width: width!, height: height!, sharpness: measured.sharpness, brightness: measured.brightness, clipLow: measured.clipLow, clipHigh: measured.clipHigh });
   const takenAt = exif.takenAt ?? raw.fileDate;
-  const record: Omit<PhotoRecord, 'n' | 'file' | 'thumb'> = {
+  const record: Omit<PhotoRecord, 'n' | 'file' | 'thumb' | 'screen'> = {
     mime: storedMime,
     width: width!,
     height: height!,
@@ -276,7 +279,7 @@ async function storePhoto(
     record.flags = [...record.flags];
   }
   const ext = storedMime === 'image/png' ? '.png' : storedMime === 'image/webp' ? '.webp' : '.jpg';
-  return { record, stored, ext, thumb };
+  return { record, stored, ext, thumb, screen };
 }
 
 /** Brings photos into a set; see the module comment. */
@@ -402,7 +405,7 @@ export async function importPhotos(input: ImportPhotosInput): Promise<ImportPhot
   const browser = new LazyBrowser(input.browserPath, input.noBrowser);
   const dir = photoSetAbsDir(input.workspaceRoot, input.outputDir, slug);
   try {
-    const pending: Array<{ record: Omit<PhotoRecord, 'n' | 'file' | 'thumb'>; stored: Buffer; ext: string; thumb?: Buffer }> = [];
+    const pending: Array<{ record: Omit<PhotoRecord, 'n' | 'file' | 'thumb' | 'screen'>; stored: Buffer; ext: string; thumb?: Buffer; screen?: Buffer }> = [];
     const seen = new Set<string>();
     const room = () => MAX_SET_PHOTOS - set.photos.length - pending.length;
     for (const raw of raws) {
@@ -432,7 +435,13 @@ export async function importPhotos(input: ImportPhotosInput): Promise<ImportPhot
         thumb = `thumbs/${String(n).padStart(3, '0')}.jpg`;
         await fs.writeFile(path.join(dir, thumb), p.thumb);
       }
-      const record: PhotoRecord = { n, file, ...(thumb ? { thumb } : {}), ...p.record };
+      let screen: string | undefined;
+      if (p.screen) {
+        await fs.mkdir(path.join(dir, SCREEN_DIR), { recursive: true });
+        screen = screenCopyPath(n);
+        await fs.writeFile(path.join(dir, screen), p.screen);
+      }
+      const record: PhotoRecord = { n, file, ...(thumb ? { thumb } : {}), ...(screen ? { screen } : {}), ...p.record };
       set.photos.push(record);
       result.added.push(record);
     }
