@@ -10,6 +10,18 @@ The agent finds remixable entries with [`list_feima_design_skills`](../reference
 
 > **In Claude Code / Codex:** the overview skill ships `references/remixable-examples.md`, a list of every example grouped by mode, which the agent can read without a tool call. Each example is also an MCP prompt named `od-<mode>-<id>` (in Claude Code, `/mcp__feima-design__od-…`). Selecting one prefills a remix request for you to edit and send.
 
+## Menus and photo books remix from their source
+
+A restaurant menu or a photo book is made from a source file (`menu.json`, or `album.json` with its photos), and the HTML is only its render. Remixing one of these examples copies the source (and the menu's spreadsheet, or the book's photos as a new photo set), renders it with the menu or photo book tool and registers it as a real menu or book. The agent then changes it with `edit_feima_design_menu` or `edit_feima_design_photo_book`, never by editing the HTML, so its checks, outputs and edit history all work. The examples:
+
+| Example | What it shows |
+|---|---|
+| `menu-trattoria-trifold` | An A4 tri-fold, its phone menu and a 1080p menu board, from one `menu.json` |
+| `menu-cafe-square` | A one-page café menu made from a Square item library CSV, kept beside it for refreshes |
+| `menu-wine-list` | A wine list with glass and bottle prices, and tonight's specials on a table tent from a variant |
+
+The restaurants, dishes and prices are made up. On the online gallery, each one's page also offers its source files.
+
 ## The online gallery
 
 The [Feima Design gallery](https://feimacode.github.io/open-design-agent-kit/) shows every example and design system as a web page, with no install. Search or filter by tag (a link can carry the filter, such as `examples/#tag=poster`), open one full size, and download its files. Each page hands the next step to your agent:
@@ -39,7 +51,7 @@ The gallery also shows designs contributed to [awesome-open-design](https://gith
 
 ## What you get
 
-A normal artifact, registered as kind `html`, with `metadata.remixedFrom` naming the example it came from. Remixed decks still [export as decks](export-decks.md#how-decks-are-detected).
+A normal artifact, registered as kind `html`, with `metadata.remixedFrom` naming the example it came from. Remixed decks still [export as decks](export-decks.md#how-decks-are-detected). A remixed menu or photo book is registered by its own tool, as a menu or a book, with the same `metadata.remixedFrom`.
 
 ## Related
 

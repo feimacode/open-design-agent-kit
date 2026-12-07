@@ -15,6 +15,8 @@ Make a menu for a restaurant, café or bar from the menu it already has. The age
 
 The agent asks, once, only what you didn't say: where the menu is now, what you need (printed, phone, screen) and the style.
 
+Or start from one of the three [menu examples](remix-and-gallery.md#menus-and-photo-books-remix-from-their-source): "remix the trattoria menu example for my restaurant". The remix is a working menu with its own `menu.json`, changed like any other.
+
 ## One menu file
 
 Everything comes from `menu.json` beside the printed menu: the sections, dishes, prices, marks, the restaurant's hours and address, and which outputs it has. The agent writes it from what you gave it and never invents a dish, a price, a dietary mark or a calorie count.

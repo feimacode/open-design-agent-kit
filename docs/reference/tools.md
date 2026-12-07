@@ -530,6 +530,8 @@ Copies a real example into the workspace (with its assets), registers it, and re
 
 **Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks.
 
+A menu or photo book example (one whose `open-design.json` names `od.source`) remixes through its render tool instead: its `menu.json` (and data file) or `album.json` (and photos, imported as a new set) is copied, rendered and registered as a menu or book with `metadata.remixedFrom`, and the result is `{ entryPath, kind, source, outputs, instructions }`, with instructions that name `edit_feima_design_menu` or `edit_feima_design_photo_book`. See [Menus and photo books remix from their source](../guides/remix-and-gallery.md#menus-and-photo-books-remix-from-their-source).
+
 ### add_feima_design_diagram_runtime
 
 Inserts the diagram layout runtime into a diagram's HTML entry file, or updates it in place: one `<script data-od-runtime="diagram">` block before `</body>`. Everything else in the file is left unchanged, and running it again on a current file changes nothing. It works before or after registration. See [Diagrams of your code](../guides/diagrams.md).

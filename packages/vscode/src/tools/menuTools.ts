@@ -8,13 +8,13 @@ import { getActiveDesignSystemId } from '../workspace/activeDesignSystem';
 // menu.json to a printed menu, web menu and board; edits and sync. Check and
 // export route menus themselves.
 
-function browserPath(): string | undefined {
+export function browserPath(): string | undefined {
   return vscode.workspace.getConfiguration('openDesign').get<string>('export.browserPath', '') || undefined;
 }
 
 const text = (t: string) => new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(t)]);
 
-function designSystems(contentIndex: ContentIndex) {
+export function designSystems(contentIndex: ContentIndex) {
   return async (id: string | undefined) => {
     const wanted = id ?? getActiveDesignSystemId();
     if (!wanted) return undefined;

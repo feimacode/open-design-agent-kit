@@ -1,0 +1,310 @@
+{
+  "format": "menu-a4",
+  "designSystem": "elegant",
+  "restaurant": "Bar Ostrea",
+  "tagline": "Wine, oysters and small plates",
+  "currency": "EUR",
+  "layout": "drinks",
+  "info": {
+    "hours": "Wed–Sat 4 pm–midnight",
+    "address": "Kaistraße 8"
+  },
+  "footer": {
+    "note": "A fictional wine bar: an example list made with Feima Design. Glass 150 ml. Prices in EUR include VAT."
+  },
+  "sections": [
+    {
+      "title": "Sparkling",
+      "layout": "drinks",
+      "priceHeads": [
+        "Glass",
+        "Bottle"
+      ],
+      "items": [
+        {
+          "name": "Crémant de Loire, Brut",
+          "description": "Chenin blanc · Loire, France",
+          "prices": [
+            11,
+            52
+          ],
+          "id": "cremant-de-loire-brut"
+        },
+        {
+          "name": "Franciacorta, Satèn",
+          "description": "Chardonnay · Lombardy, Italy",
+          "prices": [
+            14,
+            68
+          ],
+          "id": "franciacorta-saten"
+        },
+        {
+          "name": "Pét-nat Rosé",
+          "description": "Zweigelt · Burgenland, Austria",
+          "prices": [
+            12,
+            56
+          ],
+          "id": "pet-nat-rose"
+        }
+      ],
+      "id": "sparkling"
+    },
+    {
+      "title": "White",
+      "layout": "drinks",
+      "priceHeads": [
+        "Glass",
+        "Bottle"
+      ],
+      "items": [
+        {
+          "name": "Grüner Veltliner, Federspiel",
+          "description": "Wachau, Austria",
+          "prices": [
+            9,
+            42
+          ],
+          "id": "gruner-veltliner-federspiel"
+        },
+        {
+          "name": "Riesling, Trocken",
+          "description": "Mosel, Germany",
+          "prices": [
+            10,
+            46
+          ],
+          "id": "riesling-trocken"
+        },
+        {
+          "name": "Muscadet Sèvre et Maine, sur lie",
+          "description": "Loire, France",
+          "prices": [
+            9,
+            40
+          ],
+          "id": "muscadet-sevre-et-maine-sur-lie"
+        },
+        {
+          "name": "Assyrtiko",
+          "description": "Santorini, Greece",
+          "prices": [
+            13,
+            62
+          ],
+          "id": "assyrtiko"
+        },
+        {
+          "name": "Chablis, Premier Cru",
+          "description": "Burgundy, France",
+          "prices": [
+            16,
+            78
+          ],
+          "id": "chablis-premier-cru"
+        }
+      ],
+      "id": "white"
+    },
+    {
+      "title": "Orange & Rosé",
+      "layout": "drinks",
+      "priceHeads": [
+        "Glass",
+        "Bottle"
+      ],
+      "items": [
+        {
+          "name": "Rkatsiteli, amber",
+          "description": "Kakheti, Georgia",
+          "prices": [
+            11,
+            50
+          ],
+          "id": "rkatsiteli-amber"
+        },
+        {
+          "name": "Côtes de Provence Rosé",
+          "description": "Provence, France",
+          "prices": [
+            10,
+            46
+          ],
+          "id": "cotes-de-provence-rose"
+        }
+      ],
+      "id": "orange-rose"
+    },
+    {
+      "title": "Red",
+      "layout": "drinks",
+      "priceHeads": [
+        "Glass",
+        "Bottle"
+      ],
+      "items": [
+        {
+          "name": "Blaufränkisch",
+          "description": "Burgenland, Austria",
+          "prices": [
+            10,
+            46
+          ],
+          "id": "blaufrankisch"
+        },
+        {
+          "name": "Pinot Noir, Spätburgunder",
+          "description": "Baden, Germany",
+          "prices": [
+            13,
+            60
+          ],
+          "id": "pinot-noir-spatburgunder"
+        },
+        {
+          "name": "Etna Rosso",
+          "description": "Nerello Mascalese · Sicily, Italy",
+          "prices": [
+            14,
+            66
+          ],
+          "id": "etna-rosso"
+        },
+        {
+          "name": "Rioja, Reserva",
+          "description": "Tempranillo · Rioja, Spain",
+          "prices": [
+            12,
+            56
+          ],
+          "id": "rioja-reserva"
+        },
+        {
+          "name": "Barolo",
+          "description": "Nebbiolo · Piedmont, Italy",
+          "prices": [
+            22,
+            110
+          ],
+          "id": "barolo"
+        }
+      ],
+      "id": "red"
+    },
+    {
+      "title": "Oysters & small plates",
+      "layout": "single-column",
+      "items": [
+        {
+          "name": "Oysters, natural",
+          "description": "Each, with shallot vinegar and lemon",
+          "price": 4.5,
+          "marks": [
+            "molluscs",
+            "sulphites",
+            "gf",
+            "df"
+          ],
+          "id": "oysters-natural"
+        },
+        {
+          "name": "Gilda",
+          "description": "Anchovy, olive, guindilla pepper",
+          "price": 4,
+          "marks": [
+            "fish",
+            "gf",
+            "df"
+          ],
+          "id": "gilda"
+        },
+        {
+          "name": "Marcona almonds",
+          "description": "Smoked salt",
+          "price": 6,
+          "marks": [
+            "vg",
+            "gf",
+            "nuts"
+          ],
+          "id": "marcona-almonds"
+        },
+        {
+          "name": "Comté, 24 months",
+          "description": "Quince paste, crackers",
+          "price": 12,
+          "marks": [
+            "v",
+            "milk",
+            "gluten"
+          ],
+          "id": "comte-24-months"
+        }
+      ],
+      "id": "oysters-small-plates"
+    },
+    {
+      "id": "specials",
+      "title": "Tonight",
+      "hidden": true,
+      "layout": "single-column",
+      "items": [
+        {
+          "name": "Fines de claire No. 3",
+          "description": "Marennes-Oléron, half dozen",
+          "price": 24,
+          "marks": [
+            "molluscs",
+            "gf",
+            "df"
+          ],
+          "id": "fines-de-claire-no-3"
+        },
+        {
+          "name": "Assyrtiko by the glass",
+          "description": "Our wine of the week",
+          "price": 13,
+          "id": "assyrtiko-by-the-glass"
+        },
+        {
+          "name": "Sobrasada toast",
+          "description": "Honey, thyme",
+          "price": 9,
+          "marks": [
+            "gluten"
+          ],
+          "id": "sobrasada-toast"
+        }
+      ]
+    }
+  ],
+  "variants": [
+    {
+      "id": "specials",
+      "name": "Tonight's specials",
+      "sections": [
+        "specials"
+      ],
+      "format": "menu-a6-tent"
+    }
+  ],
+  "pages": 2,
+  "bodyPt": 14,
+  "priceStyle": "decimal",
+  "outputs": [
+    {
+      "kind": "print",
+      "entryPath": "bar-ostrea.html",
+      "format": "menu-a4",
+      "screens": 2
+    },
+    {
+      "kind": "print",
+      "entryPath": "bar-ostrea-specials.html",
+      "format": "menu-a6-tent",
+      "variant": "specials",
+      "screens": 1
+    }
+  ]
+}
