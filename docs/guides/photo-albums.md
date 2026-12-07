@@ -42,7 +42,7 @@ The agent never looks at full-size photos. It chooses from **contact sheets**: 2
 |---|---|---|
 | Square, 20 or 30 cm | `photobook-square-20`, `photobook-square-30` | 200×200, 300×300 mm |
 | Square, 8, 8.5 or 12 in | `photobook-square-8in`, `photobook-square-8.5in`, `photobook-square-12in` | 203.2, 215.9, 304.8 mm square |
-| Landscape 11×8.5 in | `photobook-landscape-11x8.5` | 279.4×215.9 mm |
+| Landscape 11×8.5 in or A4 | `photobook-landscape-11x8.5`, `photobook-landscape-a4` | 279.4×215.9, 297×210 mm |
 | Portrait A4 or 8.5×11 in | `photobook-portrait-a4`, `photobook-portrait-8.5x11` | 210×297, 215.9×279.4 mm |
 
 Lulu has two profiles, from Lulu's own book creation guide: `lulu-hardcover` (from 24 pages) and `lulu-paperback` (from 32 pages), for the 8.5 in square, 11×8.5 landscape and 8.5×11 portrait books. They set the page counts Lulu accepts, its 12.7 mm safe margin, and the spine width for the cover from the page count. For another printer, the agent asks for its spine width in mm, or leaves the cover out.

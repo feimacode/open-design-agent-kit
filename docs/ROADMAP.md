@@ -192,7 +192,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Later
 
 - "What changed since you last looked", a decisions log, and review requests in Slack (team collaboration research, items 5 to 7).
-- Direction voting, and a client picking between redesign concepts (team collaboration research item 9; web agency research item 3).
+- Direction voting, and a client picking between redesign concepts (team collaboration research item 9; web agency research item 3). Board votes in [add-board-recipes](../openspec/changes/add-board-recipes/) cover voting on directions once boards ship.
 - A "replaced by" state, so an old concept points to the design that superseded it.
 - Accounts on the hosted gateway, so projects outlive the 7-day anonymous window ([add-gateway-sign-in](../openspec/changes/add-gateway-sign-in/)). The identity provider side is a draft.
 
@@ -260,11 +260,12 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - End-to-end recipe runs for shop packs and card sets; publishing a whole flow to a real host.
 - Dashboards: the calibration run that may promote chart checks to warnings, and the with/without-kit eval (tasks 3.2 and 4.1 of [add-dashboard-recipe](../openspec/changes/archive/2026-12-05-add-dashboard-recipe/)).
 - Redesign concepts: the `redesign-trattoria` eval with three concepts (task 3.3 of [add-redesign-concepts](../openspec/changes/archive/2026-12-05-add-redesign-concepts/)).
-- Photo albums: a flip-through of books in the showcase and viewer (task 4.2 of [add-photo-book-print](../openspec/changes/add-photo-book-print/), kept open); what each host gives a tool for attached files; HEIC input (refused for now, as sharp isn't a dependency); a render of every layout in every shipped design system; the 24-page eval; Blurb.
+- Photo albums: what each host gives a tool for attached files; HEIC input (refused for now, as sharp isn't a dependency); a render of every layout in every shipped design system; the 24-page eval; Blurb.
 
 ### Next
 
-- Nothing queued; new items come from Later or a new study.
+- **Boards (a whiteboard in every host):** a kit board that people and their agent build together, with the same kind of experience as Claude Whiteboards in ChatGPT, Codex, Copilot, VS Code and Claude, and that turns into real designs. Proposed as five changes, in order: the board format, ops and layout help ([add-board-format](../openspec/changes/add-board-format/)); an editable canvas in the browser preview, MCP App view and VS Code ([add-board-canvas](../openspec/changes/add-board-canvas/)); the board skill, recipes, board to design and design to board ([add-board-recipes](../openspec/changes/add-board-recipes/)); live board rooms on the gateway for teams ([add-board-sharing](../openspec/changes/add-board-sharing/), area 4); and Excalidraw, tldraw, Miro, Claude Whiteboards and FigJam in and out ([add-board-bridge](../openspec/changes/add-board-bridge/), area 3). Whiteboard assessment, 5 to 7 December 2026.
+- **Photo books in the previews:** a book shows and works like a book in every preview. Proposed as three changes, in order: fixes for saved book checks, screen-size photos so the inline preview fits, photos on hosted links and book export buttons ([fix-photo-book-previews](../openspec/changes/fix-photo-book-previews/)); spread view with fit, navigation, a spread strip, an overview and a flip-through, which takes over task 4.2 of add-photo-book-print ([add-photo-book-mode](../openspec/changes/add-photo-book-mode/)); and comments pinned to spreads and photos, book verbs (swap photo, change layout, move, re-crop, quieter or busier chapter) and a plan edit tool with undo ([add-photo-book-steering](../openspec/changes/add-photo-book-steering/)). Photo book preview survey, 7 December 2026.
 
 ### Later
 

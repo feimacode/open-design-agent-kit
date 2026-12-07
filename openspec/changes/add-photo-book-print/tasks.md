@@ -16,7 +16,7 @@
 ## 4. Hand-off and proof
 
 - [x] 4.1 `photo-order` export: renamed photos in plan order plus captions.txt; tests
-- [ ] 4.2 Book support in the showcase share link and flip-through preview (open)
+- [ ] 4.2 Book support in the showcase share link and flip-through preview (moved to add-photo-book-mode, tasks 2.4 and 3.3)
 
 ## 5. Docs
 
