@@ -5,6 +5,7 @@
 // keeps a snapshot of the template it came from, and records
 // `metadata.fromTemplate`. The check compares a filled design with that
 // snapshot outside the slots (locks by comparison, not by blocking writes).
+import { canvaStockMediaOf, CANVA_STOCK_REFUSAL } from '../import/canvaDesign';
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -309,6 +310,7 @@ export async function saveTemplate(input: { workspaceRoot: string; entryPath: st
   const art = await readArtifact({ workspaceRoot: input.workspaceRoot, entryPath: input.entryPath });
   if (!art) return { ok: false, error: `No design at ${input.entryPath}.` };
   if (!art.manifest) return { ok: false, error: `${input.entryPath} isn't registered. Call register_feima_design_artifact first.` };
+  if (canvaStockMediaOf(art.manifest).length) return { ok: false, error: CANVA_STOCK_REFUSAL };
   if (readFromTemplate(art.manifest) && !readFromTemplate(art.manifest)?.detached) return { ok: false, error: 'This design was filled from a template. Save the template itself, or detach this design first.' };
   const inferred = inferSlots(art.entryContent);
   if (!Object.keys(inferred).length) return { ok: false, error: 'The design has no slots yet: mark each part that changes from one use to the next with data-od-field="<name>" (text, an img for a photo, an a for a link) or data-od-qr-field="<name>" for a QR code, then call again.' };

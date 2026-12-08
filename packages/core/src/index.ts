@@ -173,6 +173,8 @@ export * from './photobook';
 export * from './menu';
 export * from './generation/browserMeasure';
 export * from './import/claudeDesignCanvas';
+export * from './import/canvaDesign';
+export * from './import/canvaFidelity';
 export * from './import/claudeArtifact';
 export * from './library/index';
 export * from './board/index';
@@ -191,3 +193,5 @@ export { presentingReport, deckSlidesFromHtml, readRehearsal } from './preview/p
 export type { PresentingReport } from './preview/present/report';
 export { estimateSlideSeconds, formatClock, longSlides, validRehearsal } from './preview/present/timing';
 export { saveDeckRehearsal } from './preview/present/rehearsal';
+export * from './export/claudeDesignExport';
+export * from './generation/publishClaudeDesign';

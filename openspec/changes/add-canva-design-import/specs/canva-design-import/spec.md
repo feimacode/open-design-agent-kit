@@ -82,7 +82,7 @@ The reply SHALL give the agent a structure step: group the rebuilt elements into
 
 ### Requirement: Licence Guards On Imported Designs
 
-A design whose origin is Canva and holds Canva stock media SHALL NOT be offered as a remixable example, submitted to the gallery or saved as a brand template; the tool refusing SHALL say why. Publishing such a design to a public link, a shop or print-on-demand SHALL warn once that Canva stock media is licensed for the person's own designs.
+A design whose origin is Canva and holds Canva stock media SHALL NOT be offered as a remixable example, submitted to the gallery or saved as a brand template; the tool refusing SHALL say why. Publishing such a design to a public link, a shop or (once the kit hands off to one) print-on-demand SHALL warn once that Canva stock media is licensed for the person's own designs.
 
 #### Scenario: Save as template refused
 - **WHEN** the agent calls `save_feima_design_template` on an import holding Canva stock media

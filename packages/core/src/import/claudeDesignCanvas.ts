@@ -19,6 +19,7 @@ import type { AnyNode, Element } from 'domhandler';
 import type { Finding } from '../poster/preflight';
 import type { Moment, MomentStep } from '../generation/moments';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
+import { artboardContentHash, readExportMark } from '../export/claudeDesignMark';
 import type { JsonRecord } from '../vendored/artifactManifest';
 
 export const IMPORTS_DIR = 'imports';
@@ -67,6 +68,8 @@ export interface ImportedBoard {
   status: 'new' | 'changed' | 'unchanged';
   fluid: boolean;
   findings: Finding[];
+  /** The kit design this artboard was exported from (data-od-export), and whether it was edited on the canvas since. */
+  exportedFrom?: { entryPath: string; editedOnCanvas: boolean };
 }
 
 export type CanvasImportResult =
@@ -103,7 +106,12 @@ export function parseCanvasJson(raw: unknown): ParsedCanvas | { error: string } 
   const list: Array<Record<string, unknown>> = Array.isArray(raw.boards)
     ? raw.boards.filter(isRecord)
     : isRecord(raw.boards)
-      ? Object.entries(raw.boards).map(([key, v]) => ({ name: key, ...(isRecord(v) ? v : {}) }))
+      ? Object.entries(raw.boards).map(([key, v]) =>
+          // The Design type keys boards by file ("Main.dc.html"); the board's own title names it.
+          /\.dc\.html$/i.test(key)
+            ? { name: isRecord(v) && typeof v.title === 'string' && v.title.trim() ? v.title : key.replace(/\.dc\.html$/i, ''), file: key, ...(isRecord(v) ? v : {}) }
+            : { name: key, ...(isRecord(v) ? v : {}) },
+        )
       : [];
   if (list.length === 0) return { error: 'canvas.json lists no boards.' };
   const boards: CanvasBoard[] = [];
@@ -411,6 +419,8 @@ export async function importClaudeDesignCanvas(input: CanvasImportInput): Promis
       findings.push({ check: 'import-partial', severity: 'error', message: `Artboard "${board.name}": ${board.file} isn't in the folder, so it wasn't imported. Read it with the Artifact tool and import again.` });
       continue;
     }
+    const mark = readExportMark(source);
+    const exportedFrom = mark ? { entryPath: mark.entry, editedOnCanvas: artboardContentHash(source) !== mark.hash } : undefined;
     const ctx: ConvertContext = { folder: projectAbs, boardName: board.name, findings: boardFindings, unresolved: new Set(), depth: 0, runLogic: input.runLogic !== false };
     const $ = cheerio.load(source);
     $('script[src]').each((_, s) => {
@@ -498,7 +508,7 @@ export async function importClaudeDesignCanvas(input: CanvasImportInput): Promis
         },
       },
     });
-    designs.push({ board: board.name, entryPath, status, fluid: board.fluid, findings: boardFindings });
+    designs.push({ board: board.name, entryPath, status, fluid: board.fluid, findings: boardFindings, ...(exportedFrom ? { exportedFrom } : {}) });
   }
 
   // Copy the uploads the designs use.
@@ -565,6 +575,15 @@ export function formatCanvasImportResult(result: CanvasImportResult): string {
     `Imported "${result.canvas}": ${result.designs.length} artboard${result.designs.length === 1 ? '' : 's'} as designs under ${result.dir} (${counts('new')} new, ${counts('changed')} changed, ${counts('unchanged')} unchanged)${result.collectionId ? `, one collection "${result.collectionId}" so links between them work in the preview, checks and exports` : ''}.`,
     ...result.designs.map((d) => `- ${d.board}: ${d.entryPath}, ${d.status}${d.fluid ? ', fills the window' : ''}${d.findings.length ? `\n${d.findings.map((f) => `  - ${f.severity.toUpperCase()} [${f.check}] ${f.message}`).join('\n')}` : ''}`),
   ];
+  const fromKit = result.designs.filter((d) => d.exportedFrom);
+  if (fromKit.length) {
+    const edited = fromKit.filter((d) => d.exportedFrom!.editedOnCanvas);
+    lines.push(
+      edited.length
+        ? `Exported from the kit and edited on the canvas since: ${edited.map((d) => `${d.board} (from ${d.exportedFrom!.entryPath})`).join(', ')}. Compare each with its kit design (compare_feima_design_before_after) and carry the person's edits over to it; the other ${fromKit.length - edited.length} artboard${fromKit.length - edited.length === 1 ? ' is' : 's are'} as exported.`
+        : `All ${fromKit.length} kit artboard${fromKit.length === 1 ? ' is' : 's are'} as exported: nothing was edited on the canvas.`,
+    );
+  }
   if (result.removed.length) lines.push(`No longer on the canvas (kept, not deleted): ${result.removed.join(', ')}.`);
   for (const f of result.findings) lines.push(`${f.severity.toUpperCase()} [${f.check}] ${f.message}`);
   if (result.suggestedMoments.length) {

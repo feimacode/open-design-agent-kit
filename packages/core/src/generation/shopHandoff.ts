@@ -8,6 +8,8 @@
 // Shopify's connector is not verified yet (no development store was connected
 // when this was written), so the instructions find its tools at run time and
 // never assume it can attach images.
+import { readArtifact } from '../vendored/artifactCreate';
+import { canvaStockMediaOf, CANVA_STOCK_PUBLISH_WARNING } from '../import/canvaDesign';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { exportArtifact, type ExportArtifactOptions } from '../export/exportArtifact';
@@ -245,6 +247,20 @@ export interface PublishToShopInput {
 export async function publishToShop(input: PublishToShopInput): Promise<string> {
   if (!Array.isArray(input.entryPaths) || input.entryPaths.length === 0) return 'entryPaths needs at least one design, such as the product image.';
   if (!(SHOPS as readonly string[]).includes(input.shop)) return `shop must be one of ${SHOPS.join(', ')}.`;
+  const note = await canvaStockNote(input.workspaceRoot, input.entryPaths);
+  return `${await publishToShopInner(input)}${note}`;
+}
+
+/** Designs imported from Canva with stock media: selling them may need a licence (openspec add-canva-design-import). */
+async function canvaStockNote(workspaceRoot: string, entryPaths: string[]): Promise<string> {
+  for (const entryPath of entryPaths) {
+    const art = await readArtifact({ workspaceRoot, entryPath }).catch(() => null);
+    if (canvaStockMediaOf(art?.manifest).length) return `\n\n${CANVA_STOCK_PUBLISH_WARNING} (${entryPath})`;
+  }
+  return '';
+}
+
+async function publishToShopInner(input: PublishToShopInput): Promise<string> {
   if (input.shop === 'shopify' && !input.folder) return composeShopHandoffInstructions(input);
   if (!input.data) return `${input.shop === 'shopify' ? '' : `${composeShopHandoffInstructions(input)}\n\n`}The hand-off folder needs data: the product list (CSV, XLSX or JSON), one row per product. Nothing was written.`;
   const result = await writeShopHandoff({ ...input, data: input.data });

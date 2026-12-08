@@ -79,6 +79,13 @@ import {
   formatShowcaseResult,
   importClaudeDesignCanvas,
   importClaudeArtifact,
+  importCanvaDesign,
+  composeCanvaReadInstructions,
+  checkCanvaFidelity,
+  formatCanvaImportResult,
+  exportClaudeDesign,
+  formatClaudeDesignExport,
+  isClaudeDesignFormat,
   formatClaudeArtifactImportResult,
   createBoard,
   updateBoard,
@@ -1474,6 +1481,48 @@ export async function importClaudeArtifactTool(ctx: ToolContext, input: { kind?:
   return formatClaudeArtifactImportResult(result, { activeDesignSystem: Boolean(active) });
 }
 
+/** import_feima_design_canva_design: a Canva design rebuilt as kit designs, in two stages (openspec add-canva-design-import). */
+export async function importCanvaDesignTool(
+  ctx: ToolContext,
+  input: {
+    link?: string;
+    designId?: string;
+    brandTemplateId?: string;
+    designMetadata?: unknown;
+    pages?: Array<{ number: number; content: unknown }>;
+    assets?: Array<{ id: string; ownerTeamId?: string; name?: string }>;
+    pptx?: { fileUrl?: string; path?: string; data?: string };
+    pngs?: Array<{ page: number; fileUrl?: string; path?: string; data?: string }>;
+    name?: string;
+    asDeck?: boolean;
+    check?: boolean;
+  },
+): Promise<string> {
+  if (!Array.isArray(input.pages) || input.pages.length === 0) {
+    if (!input.link && !input.designId && !input.brandTemplateId) return 'Pass link (the Canva design or template link) or designId, and follow the steps it returns.';
+    const ref = input.link ? parseCanvaUrl(input.link) : undefined;
+    if (input.link && !ref) return `"${input.link}" isn't a Canva link I recognise. Pass the design's canva.com link, a canva.link short link, or designId.`;
+    return `Status: needs-canva-read\n\n${composeCanvaReadInstructions({ ref, designId: input.designId, brandTemplateId: input.brandTemplateId, hosted: ctx.hosted })}`;
+  }
+  const result = await importCanvaDesign({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    link: input.link,
+    designId: input.designId,
+    designMetadata: input.designMetadata,
+    pages: input.pages,
+    assets: input.assets,
+    pptx: input.pptx,
+    pngs: input.pngs,
+    name: input.name,
+    asDeck: input.asDeck,
+    hosted: ctx.hosted,
+  });
+  const fidelity = result.ok && input.check !== false ? await checkCanvaFidelity(ctx.workspaceRoot, result.pages).catch(() => []) : [];
+  const notes = result.ok ? await Promise.all(result.pages.filter((p, i, all) => all.findIndex((q) => q.entryPath === p.entryPath) === i).map((p) => afterStep(ctx, { entryPath: p.entryPath, step: 'import', detail: 'canva' }).catch(() => ''))) : [];
+  return formatCanvaImportResult(result, fidelity) + notes.join('');
+}
+
 /** create_feima_design_board: a new board folder with board.json and its rendered page (openspec add-board-format). */
 export async function createBoardTool(ctx: ToolContext, input: { title?: string; summary?: string; name?: string; ops?: unknown[] }): Promise<string> {
   if (input.ops !== undefined && !Array.isArray(input.ops)) return 'ops must be an array of ops, e.g. [{ "op": "add", "element": { "type": "note", "text": "First idea" } }].';
@@ -1752,6 +1801,11 @@ export async function exportArtifact(
     return exportPhotoBookTool(ctx, { entryPath: input.entryPath, format: input.format as string | undefined, cropMarks: input.cropMarks });
   }
   const fmt = input.format as string | undefined;
+  if (isClaudeDesignFormat(fmt)) {
+    const exported = await exportClaudeDesign({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath, format: fmt, outputDir: ctx.outputDir });
+    const note = exported.ok ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: fmt }) : '';
+    return formatClaudeDesignExport(exported) + note;
+  }
   if (fmt === 'svg' || fmt === 'markdown') {
     if (!(await isBoard(ctx.workspaceRoot, input.entryPath))) return `format "${fmt}" is for boards; this design exports as png, jpeg, webp, pdf, pptx or html.`;
     return formatBoardExport(await exportBoard({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath, format: fmt, page: input.page, section: input.section }));
@@ -1888,8 +1942,12 @@ export async function publishArtifact(
     includeFiles?: string[];
     published?: { provider: string; url: string; claimUrl?: string; expiresAt?: string; siteRef?: string };
     sync?: boolean;
+    uploads?: Record<string, string>;
   },
 ): Promise<ToolOutput> {
+  if (input.provider === 'claude-design' && !input.published && (ctx.managedWorkspace === true || ctx.hosted)) {
+    return { text: `Not published: provider "claude-design" publishes the export folder by path with your Artifact tool, and this design's files are on ${ctx.hosted ? 'the hosted server' : 'this machine, outside the chat'}, where it can't read them. Use provider "claude-artifact" (one page, handed to you as text) or export with format "claude-design" and publish from Claude Code or a chat with the folder connected.` };
+  }
   // A managed workspace's files are on this machine, out of reach of the agent's Artifact tool: hand it the page itself.
   const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true, claudeHost: isClaudeClient(ctx.clientName) });
   const versionNote = input.published ? await afterStep(ctx, { entryPath: input.entryPath, step: 'publish', detail: input.published.url }) : '';

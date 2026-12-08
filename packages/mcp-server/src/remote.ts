@@ -28,6 +28,7 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'showcase_feima_design',
   'import_feima_design_canvas',
   'import_feima_design_claude_artifact',
+  'import_feima_design_canva_design',
   'create_feima_design_board',
   'get_feima_design_board',
   'update_feima_design_board',

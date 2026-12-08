@@ -5,8 +5,8 @@
 // CLI login, and only after an explicit yes. openspec: add-artifact-sharing.
 import type { ArtifactPreflightFinding } from '../export/artifactPreflight';
 import type { PackageExportResult } from '../export/packageArtifact';
-import { CLAUDE_ARTIFACT_PROVIDER, HOSTING_PROVIDERS, latestShareFor, type HostingProvider, type ShareRecord } from '../workspace/shareRecords';
-import { CLAUDE_ARTIFACT_CHOICE, PUBLISH_RECIPES, type RecipeContext } from './publishProviders';
+import { CLAUDE_ARTIFACT_PROVIDER, CLAUDE_DESIGN_PROVIDER, HOSTING_PROVIDERS, latestShareFor, type HostingProvider, type ShareRecord } from '../workspace/shareRecords';
+import { CLAUDE_ARTIFACT_CHOICE, CLAUDE_DESIGN_CHOICE, PUBLISH_RECIPES, type RecipeContext } from './publishProviders';
 
 export const PUBLISH_TOOL_NAME = 'publish_feima_design_artifact';
 
@@ -73,6 +73,7 @@ function providerTable(): string {
   const rows = [
     ...HOSTING_PROVIDERS.map((id) => PUBLISH_RECIPES[id]),
     { id: CLAUDE_ARTIFACT_PROVIDER, ...CLAUDE_ARTIFACT_CHOICE },
+    { id: CLAUDE_DESIGN_PROVIDER, ...CLAUDE_DESIGN_CHOICE },
   ].map((r) => `| \`${r.id}\` | ${r.label} | ${r.account} | ${r.lifetime} | ${r.visibility} |`);
   return ['| provider | host | account needed | link lasts | who can see it |', '|---|---|---|---|---|', ...rows].join('\n');
 }
@@ -97,7 +98,7 @@ export function composePublishInstructions(input: ComposePublishInstructionsInpu
 
   if (!input.provider) {
     parts.push(
-      `\n\n## Stage 1 — choose where to publish\n\nShow the user these options and ask which one they want. Don't pick for them.\n\n${providerTable()}\n\nA temporary link suits a quick look ("can you see this?"). For a review that lasts days, or a link to keep, recommend their own account. \`${CLAUDE_ARTIFACT_PROVIDER}\` needs your own Artifact tool (Claude Code or Claude Desktop, signed in to claude.ai): if you have one, list it first, since it stays private until the user shares it; if you don't, leave it out of the options. Once they choose, call \`${PUBLISH_TOOL_NAME}\` again with the same \`entryPath\` and \`provider\` set to their choice, and follow the instructions it returns. Stop here until then.`,
+      `\n\n## Stage 1 — choose where to publish\n\nShow the user these options and ask which one they want. Don't pick for them.\n\n${providerTable()}\n\nA temporary link suits a quick look ("can you see this?"). For a review that lasts days, or a link to keep, recommend their own account. \`${CLAUDE_ARTIFACT_PROVIDER}\` needs your own Artifact tool (Claude Code or Claude Desktop, signed in to claude.ai): if you have one, list it first, since it stays private until the user shares it; if you don't, leave it out of the options. \`${CLAUDE_DESIGN_PROVIDER}\` needs the same tool: it puts the design on a Claude Design canvas (a deck becomes a Claude Slides deck) where the user can keep editing it; offer it for posters, social posts, screens and decks, and leave it out without an Artifact tool. Once they choose, call \`${PUBLISH_TOOL_NAME}\` again with the same \`entryPath\` and \`provider\` set to their choice, and follow the instructions it returns. Stop here until then.`,
     );
     return parts.join('');
   }

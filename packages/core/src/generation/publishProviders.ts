@@ -182,7 +182,16 @@ export const CLAUDE_ARTIFACT_CHOICE = {
   visibility: 'only the user, until they share it from claude.ai',
 } as const;
 
+/** The `claude-design` provider's row: a Design canvas (or a Slides deck for decks), published with the model's own Artifact tool. */
+export const CLAUDE_DESIGN_CHOICE = {
+  label: 'Claude Design canvas (private)',
+  account: "the user's claude.ai login; needs Claude Code or Claude Desktop with an Artifact tool",
+  lifetime: 'until deleted',
+  visibility: 'only the user, until they share it from claude.ai; editable there',
+} as const;
+
 /** A provider's display name, for share records and menus. */
 export function publishProviderLabel(provider: PublishProvider): string {
-  return isHostingProvider(provider) ? PUBLISH_RECIPES[provider].label : CLAUDE_ARTIFACT_CHOICE.label;
+  if (isHostingProvider(provider)) return PUBLISH_RECIPES[provider].label;
+  return provider === 'claude-design' ? CLAUDE_DESIGN_CHOICE.label : CLAUDE_ARTIFACT_CHOICE.label;
 }

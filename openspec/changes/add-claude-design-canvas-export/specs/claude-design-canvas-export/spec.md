@@ -2,7 +2,7 @@
 
 ### Requirement: Canvas Export Format
 
-`export_feima_design_artifact` with `format: "claude-design"` SHALL write `exports/claude-design/project/canvas.json` (`v: 3`, `createdOnFiles`, title, `boards` at the design's size 80 px apart, `order`, `launch`) and one `.dc.html` artboard per page or screen. Each artboard SHALL follow the Design type's skeleton (the `support.js` head line, `<x-dc>` with `<helmet>`, a `data-dc-script` block with `$preview`) with styles inline on elements.
+`export_feima_design_artifact` with `format: "claude-design"` SHALL write `exports/claude-design/project/canvas.json` (`v: 3`, boards at the design's size 80 px apart) and one `.dc.html` artboard per page or screen. Each artboard SHALL follow the Design type's skeleton (the `support.js` head line, `<x-dc>` with `<helmet>`, a `data-dc-script` block with `$preview`), keeping the design's own inline styles and putting its style sheets (local files inlined) in `<helmet>`.
 
 #### Scenario: Poster exported
 - **WHEN** a 1587×2245 poster is exported as `claude-design`
@@ -34,7 +34,7 @@ The export SHALL NOT write outside scripts, CDN links, iframes, objects or embed
 
 ### Requirement: Decks To Slides
 
-A deck exported with `format: "claude-slides"` SHALL follow the Slides type's published format. A slide that format can't hold faithfully SHALL be exported as a fixed 1920×1080 artboard on a Design canvas instead, and the reply SHALL say which.
+A deck exported with `format: "claude-slides"` SHALL follow the Slides type's published format. A slide that format can't hold faithfully SHALL be exported as one full-slide picture on its slide, so the deck keeps its order and notes, and the reply SHALL say which.
 
 #### Scenario: Ten-slide deck
 - **WHEN** a ten-slide kit deck is exported as `claude-slides`
@@ -70,8 +70,8 @@ When the design uses a design system with a Claude Design build, the publish ste
 
 ### Requirement: Round Trip With Canvas Import
 
-Each exported canvas SHALL carry a note naming the kit design, its origin and a content hash per artboard. `import_feima_design_canvas` on that canvas SHALL recognise the kit's artboards and report only artboards changed since the export.
+Each exported canvas SHALL carry a note naming the kit design, its origin and a content hash per artboard, and each artboard root SHALL carry `data-od-export` with its kit design and hash. `import_feima_design_canvas` on that canvas SHALL recognise the kit's artboards, link each to the kit design it came from and report only artboards changed since the export, without overwriting the kit design.
 
 #### Scenario: Canva to canvas and back
 - **WHEN** a Canva import is exported to a canvas, one artboard is edited there, and the canvas is imported again
-- **THEN** the import updates the same kit design and names only the edited artboard as changed
+- **THEN** the import names the kit design each artboard came from and only the edited artboard as edited on the canvas

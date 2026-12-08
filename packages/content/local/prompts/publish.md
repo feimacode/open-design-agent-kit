@@ -28,6 +28,7 @@ Call `publish_feima_design_artifact` with the `entryPath`. Pass `provider` only 
 
 <!-- claude-only -->
 - `claude-artifact`: only if you have an Artifact tool (Claude Code or Claude Desktop). A private Claude artifact the user can open, and share from claude.ai when they want to. Offer it first when you have one. Add `sync: true` only if the user agreed to carry the design's working files in it, to continue on another device or session; it's stored, so later publishes keep it until `sync: false`.
+- `claude-design`: also only with an Artifact tool. Puts the design on a Claude Design canvas (a deck becomes a Claude Slides deck) where the user can keep editing it in Claude. For posters, social posts, screens and decks, offer it first as "Open in Claude Design"; for a design that is mainly interactive, prefer `claude-artifact`.
 <!-- /claude-only -->
 - `netlify-temporary` or `cloudflare-temporary`: no account, the link lasts about an hour unless claimed
 - `netlify`, `vercel`, `cloudflare-pages` or `github-pages`: the user's own account, a link that lasts
@@ -37,7 +38,7 @@ Without a provider, the tool returns the choices: show them to the user and call
 ## 4. Follow the returned instructions exactly
 
 <!-- claude-only -->
-For `claude-artifact`, they name one file: publish it by its path with your Artifact tool, without reading it into the conversation, and mention what they say won't load in the artifact. There's no confirmation step, since the artifact stays private until the user shares it. For the other providers:
+For `claude-artifact`, they name one file: publish it by its path with your Artifact tool, without reading it into the conversation, and mention what they say won't load in the artifact. There's no confirmation step, since the artifact stays private until the user shares it. For `claude-design`, they go in stages: create the artifact (or reuse the one already recorded, after checking which artboards the user edited there and asking before replacing those), upload the listed files with `upload_asset`, call `publish_feima_design_artifact` again with `uploads`, publish the folder with `publish_files`, then record the link. For the other providers:
 <!-- /claude-only -->
 
 They check the host's CLI, then **stop for the user's explicit yes** before anything goes online. That stop is mandatory: say what goes out, who can see it, how long it lasts, and that the small "Made with Feima Design" footer badge is included unless they ask for `badge: false`. Deploy only the bundle folder the tool names.
