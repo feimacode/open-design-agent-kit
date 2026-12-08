@@ -2926,6 +2926,57 @@
         }
       },
       {
+        "name": "proof_feima_design_print",
+        "displayName": "Proof Print Design",
+        "modelDescription": "Proofs a print design (a poster, flyer, card set, menu or any design with a print format) before it goes to the printer: runs the print preflight on every card and side (bleed, safe area, type size, image resolution, QR, plus hairlines under 0.25 pt, small text in rich black, transparent printed backgrounds and the order of a double-sided set) and proofreading flags (a weekday that doesn't match its date, an email on another domain than the site, phone numbers that differ by a digit, and a list of emails, phones and links to confirm). Each finding has an id, its page or side and a proposed fix. Show the person the findings by page and apply the fixes they agree to, then call again; pass ignore with the ids they want left as they are (remembered on the design). Proofreading flags are for the person to confirm: never change a name, date, number or link without asking. pdf: true also writes a proof PDF to print at home at 100% on A4 or Letter, with crop marks, a PROOF stamp and a findings page. accept: true records the person's approval of this version (metadata.proof); a later print export says whether the design changed since. Photo books have their own print check (export with format \"pdf\").",
+        "userDescription": "Proof a poster, flyer, card set or menu before printing",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-proof",
+        "icon": "$(checklist)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "The print design's entry HTML file."
+            },
+            "ignore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Finding ids the person chose to leave as they are."
+            },
+            "unignore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Ignored finding ids to show again."
+            },
+            "accept": {
+              "type": "boolean",
+              "description": "Record the person's approval of this version. Only when they said so."
+            },
+            "pdf": {
+              "type": "boolean",
+              "description": "Also write a proof PDF to print at home."
+            },
+            "sheet": {
+              "type": "string",
+              "enum": [
+                "a4",
+                "letter"
+              ],
+              "description": "The proof PDF's paper; default A4, Letter for US sizes."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
         "name": "save_feima_design_portfolio_target",
         "displayName": "Save Portfolio Version",
         "modelDescription": "Saves a tailored version of the designer's portfolio (a target) under portfolio/targets/: one job, client, school or promotion, with its projects in order, a privacy ceiling, the outputs it wants (site, pdf, deck, images), a cover note and size limits (defaults per kind). Returns a suggested project order from the pasted notes with the words each project matched (show it; the designer decides), the projects the ceiling leaves out, and for a promotion each criterion with its evidence. Then build each output with portfolio: { target } in prepare_feima_design_brief. Export and publish refuse anything stricter than the ceiling; an internal version is exported as files only.",

@@ -1286,6 +1286,21 @@ A board is an open canvas you and your agent both edit: notes, shapes, text, sec
 | [`apply_feima_design_board_edits`](#apply_feima_design_board_edits) | none | MCP App page only | The canvas's reads and edits in the inline preview |
 | [`report_feima_design_board_view`](#report_feima_design_board_view) | none | MCP App page only | What the person is looking at in the inline preview |
 
+
+### proof_feima_design_print
+
+Proofs a print design (a poster, flyer, card set, menu or any design with a print `metadata.format`) before it goes to the printer: the print preflight on every card and side, plus `hairline`, `rich-black-text`, `printed-transparency` and `side-order`, and proofreading flags (`proofread`). See [Proof before printing](../guides/posters.md#proof-before-printing).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The print design's entry HTML file. |
+| `ignore` | string[] | no | Finding ids the person chose to leave as they are; remembered in `metadata.proof`. |
+| `unignore` | string[] | no | Ignored finding ids to show again. |
+| `accept` | boolean | no | Record the person's approval of this version (revision and date in `metadata.proof`). Only when they said so. |
+| `pdf` | boolean | no | Also write `<name>-proof.pdf`: pages at 100% on A4 or Letter with crop marks, a PROOF stamp, labels and a findings page. |
+| `sheet` | `"a4"` \| `"letter"` | no | The proof PDF's paper; default A4, Letter for US sizes. |
+
+**Result:** the findings by page, each `[id] page · severity · check: message Fix: …`, how many are ignored, the approval state, and the proof PDF's path. Refuses photo books (their print check is the book's PDF export) and designs with no print format. A print PDF export of an approved design adds a line saying whether it changed since the approval.
 ### create_feima_design_board
 
 Makes `<outputDir>/boards/<name>/` with `board.json` and `index.html`, and registers it.

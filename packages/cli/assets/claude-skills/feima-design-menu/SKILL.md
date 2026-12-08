@@ -101,4 +101,6 @@ For a menu made from a spreadsheet or export, `sync_feima_design_menu` with `fro
 
 ## 8. Print and hand over
 
+Before printing, call `proof_feima_design_print` on the printed menu: it adds proofreading flags (a weekday that doesn't match its date, phone numbers a digit apart, contacts to confirm) to the print checks. Show them to the owner; change nothing on a flag without asking, and pass `accept: true` once the owner approves.
+
 `export_feima_design_artifact` with `format: "pdf"` writes a print-ready PDF: one page per side, print edges, and on folded menus crop and fold marks outside the trim. Tell them how to print it (double-sided, flipped on the short edge for a landscape tri-fold) and to check one folded copy before printing many. Say plainly anything the check left as a warning.

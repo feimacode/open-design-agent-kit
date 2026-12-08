@@ -271,6 +271,8 @@ import {
   defaultView,
   readOwnMockups,
   presentingReport,
+  proofPrint as proofPrintCore,
+  proofStatusLine,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
@@ -1771,7 +1773,15 @@ export async function exportArtifact(
     lookupAspectHint: async (id) => (await ctx.contentIndex.getSkill(id))?.aspectHint,
   });
   const versionNote = result.ok && !input.checkOnly ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: input.format ?? 'png' }) : '';
-  return formatExportResult(result) + versionNote;
+  let proofNote = '';
+  if (result.ok && !input.checkOnly && (input.format ?? 'png') === 'pdf') {
+    const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+    const meta = (art?.manifest as { metadata?: Record<string, unknown> } | undefined)?.metadata;
+    const fmt = typeof meta?.format === 'string' ? getFormat(meta.format) : undefined;
+    const line = art && fmt?.medium === 'print' ? proofStatusLine(meta, art.entryContent) : undefined;
+    if (line) proofNote = `\n${line}`;
+  }
+  return formatExportResult(result) + proofNote + versionNote;
 }
 
 /** A tool result with images: the text always carries the complete result, so clients that ignore images lose nothing. */
@@ -2066,6 +2076,23 @@ export async function exportPhotoBookTool(ctx: ToolContext, input: { entryPath: 
   if (!(await isPhotoBook(ctx.workspaceRoot, input.entryPath))) return `"${input.entryPath}" isn't a photo book: format "photo-order" is only for books made with render_feima_design_photo_book.`;
   const result = await exportPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, format, cropMarks: input.cropMarks, printHouse: (id) => ctx.contentIndex.getPrintHouse(id) });
   return formatExportPhotoBookResult(result);
+}
+
+/** proof_feima_design_print: print preflight + proofreading, Ignore decisions, approval and a proof PDF (openspec add-print-proof). */
+export async function proofPrintTool(ctx: ToolContext, input: { entryPath?: unknown; ignore?: unknown; unignore?: unknown; accept?: unknown; pdf?: unknown; sheet?: unknown }): Promise<string> {
+  const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
+  if (!entryPath) return 'Pass entryPath: the print design\'s entry HTML file.';
+  const ids = (v: unknown) => (Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string') : undefined);
+  const result = await proofPrintCore({
+    workspaceRoot: ctx.workspaceRoot,
+    entryPath,
+    ignore: ids(input.ignore),
+    unignore: ids(input.unignore),
+    accept: input.accept === true,
+    pdf: input.pdf === true,
+    sheet: input.sheet === 'letter' || input.sheet === 'a4' ? input.sheet : undefined,
+  });
+  return result.ok ? result.text : result.error;
 }
 
 // ── Restaurant menus (openspec add-menu-format, add-menu-channels) ──
