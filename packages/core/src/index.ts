@@ -173,3 +173,9 @@ export * from './library/index';
 export * from './board/index';
 export * from './preview/board/api';
 export * from './preview/board/protocol';
+// Design views (openspec add-design-views)
+export type { DesignFacts, DesignChannel, OwnMockup, SceneSpec, ViewMount, ViewOption } from './preview/views/types';
+export { availableViews, defaultView, isAvailableView, resolveViewId } from './preview/views/registry';
+export { buildScene, mockupOptions, SCENE_IDS } from './preview/views/scenes';
+export { designFacts, readDesignFacts, readOwnMockups } from './preview/views/facts';
+export { exportViewImage, viewFilePart } from './export/viewImage';

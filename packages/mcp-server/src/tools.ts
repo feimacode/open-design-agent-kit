@@ -266,6 +266,10 @@ import {
   withProductMetadata,
   validateProductInput,
   momentsRegisterNote,
+  readDesignFacts,
+  availableViews,
+  defaultView,
+  readOwnMockups,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
@@ -771,6 +775,21 @@ function artifactPreviewHint(ctx: ToolContext, manifest: JsonRecord): string {
 }
 
 /** get_feima_design_artifact: the manifest, entry, supporting files and unaddressed comments, with up to 4 comment crops attached as images. */
+/** The views a design offers (openspec add-design-views), for get_feima_design_artifact; undefined for a plain page with none. */
+async function designViewsNote(workspaceRoot: string, entryPath: string): Promise<{ default: string; offered: string[]; problems?: string[]; note: string } | undefined> {
+  const facts = await readDesignFacts(workspaceRoot, entryPath).catch(() => undefined);
+  if (!facts) return undefined;
+  const offered = availableViews(facts).map((v) => v.id).filter((id) => id !== 'plain');
+  if (offered.length === 0) return undefined;
+  const own = await readOwnMockups(workspaceRoot, entryPath);
+  return {
+    default: defaultView(facts),
+    offered,
+    ...(own.problems.length ? { problems: own.problems } : {}),
+    note: 'Previews show the default view; none of these change the design or its normal exports. export_feima_design_artifact with view makes a presentation image of one (mockups for portfolios, pitches and shop listings).',
+  };
+}
+
 export async function getArtifact(ctx: ToolContext, input: { entryPath: string; critique?: boolean }): Promise<ToolOutput> {
   const result = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath });
   if (!result) {
@@ -791,6 +810,7 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
     boardSource: await boardSourceStatus(ctx.workspaceRoot, result.manifest?.metadata),
     // A board is changed with board ops, never by editing its HTML (openspec fix-board-comment-picking).
     board: isBoardManifest(result.manifest) ? BOARD_ARTIFACT_NOTE : undefined,
+    views: await designViewsNote(ctx.workspaceRoot, input.entryPath),
   };
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
@@ -1696,6 +1716,8 @@ export async function exportArtifact(
     campaignSheet?: boolean;
     transparent?: boolean;
     shell?: boolean;
+    view?: string;
+    guides?: boolean;
     fps?: number;
     duration?: number;
     loop?: boolean;

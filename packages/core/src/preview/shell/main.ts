@@ -19,6 +19,10 @@ import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { DEVICE_CONTENT_SIZES, fitScale, mountDeviceShell, scaleDeviceShell, type DeviceSpec } from '../deviceShell';
+import { mountView } from '../views/mountView';
+import { availableViews, defaultView } from '../views/registry';
+import { buildScene } from '../views/scenes';
+import type { DesignFacts } from '../views/types';
 import type { BoardReply } from '../board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
 import type { GroupView } from '../server/designIndex';
@@ -142,7 +146,7 @@ const SHORTCUTS: Array<[string, string]> = [
 
 // ── The preview ───────────────────────────────────────────────────────────
 async function startPreview(entryPath: string): Promise<void> {
-  let state: { title: string; designId?: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport };
+  let state: { title: string; designId?: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport; facts?: DesignFacts };
   let view: GroupView | undefined;
   try {
     [state, view] = await Promise.all([
@@ -211,6 +215,8 @@ async function startPreview(entryPath: string): Promise<void> {
         ? ''
         : `<div class="od-stage-controls">
       <span id="od-device-name" class="od-device-name" hidden></span>
+      <select id="od-view" class="od-select" aria-label="View" title="How the design is shown: a frame for its kind, or a mockup. The design itself never changes." hidden></select>
+      <button type="button" id="od-guides" class="od-btn" aria-pressed="false" title="Trim, bleed, safe area and folds" hidden><span class="od-label">Guides</span></button>
       <select id="od-size" class="od-select" aria-label="Page width" title="Page width" hidden>${SIZES.map((s) => `<option value="${s.value}">${s.label}</option>`).join('')}</select>
       <button type="button" id="od-rotate" class="od-icon-btn" title="Rotate" aria-label="Rotate" hidden>${icon('rotate')}</button>
       <select id="od-zoom" class="od-select" aria-label="Zoom" title="Zoom" hidden>${ZOOMS.map((z) => `<option value="${z.value}">${z.label}</option>`).join('')}</select>
@@ -341,6 +347,8 @@ async function startPreview(entryPath: string): Promise<void> {
   const zoomSelect = document.getElementById('od-zoom') as HTMLSelectElement;
   const rotateBtn = document.getElementById('od-rotate') as HTMLButtonElement;
   const deviceName = document.getElementById('od-device-name')!;
+  const viewSelect = document.getElementById('od-view') as HTMLSelectElement;
+  const guidesBtn = document.getElementById('od-guides') as HTMLButtonElement;
 
   // ── Screen switcher ──
   const screensToggle = document.getElementById('od-screens-toggle') as HTMLButtonElement | null;
@@ -542,6 +550,10 @@ async function startPreview(entryPath: string): Promise<void> {
 
   const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.od-seg-btn[data-mode]'));
   function setMode(next: Mode): void {
+    if (next === 'comment' && state.facts && iframe.parentElement?.classList.contains('od-view-scene')) {
+      toast('Comments are off in mockups: switch the View to a frame or Plain to comment.');
+      return;
+    }
     if (next !== 'view' && iframeLoaded && !bridgeReady) {
       showBridgeUnavailable();
       return;
@@ -684,16 +696,48 @@ async function startPreview(entryPath: string): Promise<void> {
     iframe.style.removeProperty('width');
     iframe.style.removeProperty('height');
   }
+  // ── Design views (openspec add-design-views): a frame for the design's kind, guides, or a mockup ──
+  const facts = state.facts;
+  const viewKey = facts ? `od-view-${facts.channel}` : '';
+  const offered = facts ? availableViews(facts) : [];
+  let currentView = facts ? (offered.find((v) => v.id === store.get(viewKey))?.id ?? defaultView(facts)) : 'device';
+  let guides = store.get('od-guides') === '1';
+  if (offered.length > 1) {
+    viewSelect.innerHTML = offered.map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.label)}</option>`).join('');
+    viewSelect.value = currentView;
+  }
+  const isScene = (): boolean => currentView.startsWith('mockup:');
   function applyFrame(): void {
-    if (device) {
+    // Undo any view unless one is wanted: mountView keeps a view that is already up, so the
+    // design isn't reloaded each time it says ready. Device shells and sized frames manage themselves.
+    const framedView = !!facts && currentView !== 'plain' && currentView !== 'device';
+    if (!framedView) mountView(document, iframe, undefined);
+    if (framedView) {
+      mountDeviceShell(document, iframe, undefined);
+      unwrapSized();
+      const scene = isScene() ? buildScene(currentView, facts!) : undefined;
+      const drawn = mountView(document, iframe, { view: currentView, facts: facts!, guides, ...(scene ? { scene } : {}) });
+      if (!drawn) {
+        currentView = 'plain';
+        viewSelect.value = 'plain';
+      }
+    }
+    if (framedView && currentView !== 'plain') {
+      // Comments can't follow a design drawn in perspective: a mockup is for looking only.
+      const commentBtn = modeButtons.find((b) => b.dataset.mode === 'comment');
+      if (commentBtn) {
+        commentBtn.disabled = isScene();
+        commentBtn.title = isScene() ? 'Comments are off in mockups: switch the View to a frame or Plain to comment' : 'Comment on elements (C)';
+      }
+      if (isScene() && mode === 'comment') setMode('view');
+    } else if (device && currentView !== 'plain') {
       unwrapSized();
       // A tablet can be turned; the page reflows to the other width.
       const spec = device.device === 'tablet' ? { ...device, orientation: landscape ? ('landscape' as const) : ('portrait' as const) } : device;
       mountDeviceShell(document, iframe, spec, deviceTitle);
     } else {
       mountDeviceShell(document, iframe, undefined);
-      // A board fills the stage: the page width picker means nothing for it (openspec polish-board-canvas).
-      const box = boardActive ? undefined : sizeBox(size, landscape);
+      const box = device ? DEVICE_CONTENT_SIZES[device.device === 'tablet' ? (landscape ? 'tablet-landscape' : 'tablet-portrait') : device.device] : sizeBox(size, landscape);
       if (!box) unwrapSized();
       else {
         let wrap = sizedWrapper();
@@ -708,16 +752,35 @@ async function startPreview(entryPath: string): Promise<void> {
         stage.classList.add('od-device-stage');
       }
     }
-    const framed = !!device || (size !== 'full' && !boardActive);
-    deviceName.hidden = !device;
+    if (!isScene()) {
+      const commentBtn = modeButtons.find((b) => b.dataset.mode === 'comment');
+      if (commentBtn) {
+        commentBtn.disabled = false;
+        commentBtn.title = 'Comment on elements (C)';
+      }
+    }
+    const inView = !!facts && currentView !== 'plain' && currentView !== 'device';
+    const framed = !!device || size !== 'full' || inView;
+    deviceName.hidden = !device || inView;
     deviceName.textContent = device ? (deviceLabel(device.device) ?? '') : '';
-    sizeSelect.hidden = !!device || boardActive;
-    rotateBtn.hidden = device ? device.device !== 'tablet' : size !== 'tablet' || boardActive;
-    // The board's own ? lists its keys, Comment mode's included: one help button.
-    helpBtn.hidden = boardActive;
+    viewSelect.hidden = offered.length <= 1;
+    guidesBtn.hidden = !(facts?.print && currentView === 'paper');
+    guidesBtn.setAttribute('aria-pressed', String(guides));
+    sizeSelect.hidden = !!device || inView;
+    rotateBtn.hidden = inView || (device ? device.device !== 'tablet' : size !== 'tablet');
     zoomSelect.hidden = !framed;
     applyZoom();
   }
+  viewSelect.addEventListener('change', () => {
+    currentView = viewSelect.value;
+    if (facts) store.set(viewKey, currentView);
+    applyFrame();
+  });
+  guidesBtn.addEventListener('click', () => {
+    guides = !guides;
+    store.set('od-guides', guides ? '1' : '0');
+    applyFrame();
+  });
   function applyZoom(): void {
     // Reset first, so the fit is measured at full size.
     scaleDeviceShell(iframe, 1);

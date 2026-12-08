@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { designFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/facts';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -309,14 +310,19 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
       const comments = location ? await readArtifactComments(location.workspaceRoot, location.entryPath) : [];
       const collection = await resolveCollectionNav(location);
       const shape = await resolveShapeInfo(document.getText(), location);
-      webviewPanel.webview.postMessage({ type: 'init', html: await previewHtml(), servedUrl: await servedUrl(), comments, collection, shape, tweaks: await tweaksInfo() });
+      webviewPanel.webview.postMessage({ type: 'init', html: await previewHtml(), servedUrl: await servedUrl(), comments, collection, shape, tweaks: await tweaksInfo(), facts: await viewFacts() });
     };
 
+    // Design views (openspec add-design-views): the frame for the design's kind, from its manifest and HTML.
+    const viewFacts = async () => {
+      const artifact = location ? await readArtifact(location).catch(() => null) : null;
+      return designFacts({ manifest: (artifact?.manifest ?? null) as Record<string, unknown> | null, html: document.getText() });
+    };
     const changeSub = vscode.workspace.onDidChangeTextDocument(async (e) => {
       if (e.document.uri.toString() === document.uri.toString()) {
         const collection = await resolveCollectionNav(location);
         const shape = await resolveShapeInfo(document.getText(), location);
-        webviewPanel.webview.postMessage({ type: 'source-updated', html: await previewHtml(), servedUrl: await servedUrl(), collection, shape, tweaks: await tweaksInfo() });
+        webviewPanel.webview.postMessage({ type: 'source-updated', html: await previewHtml(), servedUrl: await servedUrl(), collection, shape, tweaks: await tweaksInfo(), facts: await viewFacts() });
       }
     });
 

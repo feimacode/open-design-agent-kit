@@ -38,6 +38,7 @@ import { qrSvg } from '../poster/qr';
 import { composeShapeSheet, type ShapeThumbnail } from '../poster/shapeSheet';
 import { isFullyOpaquePng, usesWebgl, waitForScene, webglFindings } from './webgl';
 import { wrapInDeviceShell } from './deviceShellImage';
+import { exportViewImage } from './viewImage';
 import { hasIncludes, resolveIncludes } from './flowIncludes';
 import { DEVICE_CONTENT_SIZES, parseDevice } from '../preview/deviceShell';
 
@@ -77,6 +78,14 @@ export interface ExportArtifactOptions {
   transparent?: boolean;
   /** Device screens (data-od-device): draw the kit's device frame around PNG and JPEG exports. Default true; false exports the bare screen. */
   shell?: boolean;
+  /**
+   * A presentation image of the design in a view (openspec add-design-views): `frame` (the design's default frame),
+   * `paper`, `slide`, `feed-card`, `inbox`, or `mockup:<scene>` / `mockup:own:<id>`. PNG or JPEG only; never with
+   * print, shop or platform settings.
+   */
+  view?: string;
+  /** With a print design's view: draw the trim, bleed, safe area and fold guides. */
+  guides?: boolean;
   /** Re-encode as progressively lower-quality JPEG until each file fits. */
   maxBytes?: number;
   /** Explicit browser executable (setting/flag); falls back to discovery. */
@@ -291,6 +300,13 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
   if (o.maxBytes !== undefined && !(Number.isInteger(o.maxBytes) && o.maxBytes > 0)) return 'maxBytes must be a positive integer.';
   if (o.transparent && o.format !== undefined && o.format !== 'png') return `transparent exports a PNG (the only image format with transparency), not "${o.format}".`;
   if (o.selector !== undefined && o.selector.trim() === '') return 'selector must not be empty.';
+  if (o.view !== undefined) {
+    if (typeof o.view !== 'string' || o.view.trim() === '') return 'view must be a view id, such as "frame" or "mockup:poster-wall".';
+    if (o.format !== undefined && o.format !== 'png' && o.format !== 'jpeg') return `view exports a presentation image (PNG or JPEG), not "${o.format}".`;
+    const clash = (['preset', 'presets', 'printHouse', 'dpi', 'bleed', 'cropMarks', 'data', 'selector', 'slides', 'checkOnly', 'transparent', 'width', 'height', 'shapeSheet', 'campaignSheet', 'maxBytes'] as const).filter((k) => o[k] !== undefined);
+    if (clash.length > 0) return `view makes a presentation image only; it can't be combined with ${clash.join(', ')}. Print, shop and platform exports carry the design alone.`;
+  }
+  if (o.guides !== undefined && o.view === undefined) return 'guides applies to a view export (view: "paper" or "frame" on a print design).';
   if (o.shell !== undefined && o.format !== undefined && o.format !== 'png' && o.format !== 'jpeg') return `shell applies to PNG and JPEG exports of device screens, not "${o.format}".`;
   if (isPackageFormat(o.format) && (o.selector !== undefined || o.slides !== undefined || o.maxBytes !== undefined)) {
     return `selector, slides and maxBytes apply to image, PDF and PPTX exports, not "${o.format}".`;
@@ -558,6 +574,7 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
   if (!artifact.manifest) {
     return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.`);
   }
+  if (options.view !== undefined) return exportView(options, artifact.manifest);
   if (isPackageFormat(options.format)) {
     // Browserless: never looks for Chrome, so it works on CI and bare machines.
     const relEntry = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
@@ -1328,4 +1345,48 @@ async function documentPostPdf(page: Page, selector: string, scale: number, titl
     if (pdf.length <= maxBytes) return { ok: true, pdf, pages: shots.length, note: `The document was over ${(maxBytes / 1_000_000).toFixed(1)} MB, so its pages were saved as JPEG at quality ${q}.` };
   }
   return { ok: true, pdf, pages: shots.length, note: `The document is still over ${(maxBytes / 1_000_000).toFixed(1)} MB at the lowest image quality; use fewer or smaller photos.` };
+}
+
+/** A view export (openspec add-design-views): the presentation image, recorded in the manifest with its view. */
+async function exportView(options: ExportArtifactOptions, manifest: NonNullable<Awaited<ReturnType<typeof readArtifact>>>['manifest'] & object): Promise<ExportArtifactResult> {
+  const result = await exportViewImage({
+    workspaceRoot: options.workspaceRoot,
+    entryPath: options.entryPath,
+    view: options.view!,
+    format: options.format === 'jpeg' ? 'jpeg' : 'png',
+    quality: options.quality,
+    scale: options.scale,
+    guides: options.guides,
+    browserPath: options.browserPath,
+    readyTimeoutMs: options.readyTimeoutMs,
+    settleMs: options.settleMs,
+    layout: options.layout,
+    loadPage,
+  });
+  if (!result.ok) return fail(result.code, result.error);
+  const warnings = [...result.warnings];
+  const bytes = (await fs.stat(path.join(options.workspaceRoot, result.path))).size;
+  try {
+    await writeArtifactManifest({
+      workspaceRoot: options.workspaceRoot,
+      entryPath: options.entryPath,
+      artifactManifest: {
+        ...manifest,
+        metadata: mergeExportRecords(manifest.metadata, [{ path: result.path, width: result.width, height: result.height, scale: options.scale ?? 1, format: result.format, view: result.view, exportedAt: new Date().toISOString() }]),
+      },
+    });
+  } catch (err) {
+    warnings.push(`Exported, but couldn't record the export in the manifest: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  return {
+    ok: true,
+    mode: 'image',
+    files: [{ path: result.path, width: result.width, height: result.height, bytes, format: result.format }],
+    viewport: { width: result.width, height: result.height },
+    scale: options.scale ?? 1,
+    sizeSource: 'element',
+    sizeDetail: `the ${result.view} view (a presentation image, not for print or upload)`,
+    warnings,
+    browserPath: result.browserPath,
+  };
 }

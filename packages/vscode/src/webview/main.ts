@@ -3,6 +3,10 @@ import type { ArtifactComment } from '@feimacode/open-design-agent-kit-core/src/
 import { createCommentController } from '@feimacode/open-design-agent-kit-core/src/preview/commentController';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '@feimacode/open-design-agent-kit-core/src/preview/overlays';
 import { fitDeviceShell, mountDeviceShell } from '@feimacode/open-design-agent-kit-core/src/preview/deviceShell';
+import { mountView } from '@feimacode/open-design-agent-kit-core/src/preview/views/mountView';
+import { availableViews, defaultView } from '@feimacode/open-design-agent-kit-core/src/preview/views/registry';
+import { buildScene } from '@feimacode/open-design-agent-kit-core/src/preview/views/scenes';
+import type { DesignFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/types';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type StyleSnapshot, type ToBridge, type Untagged } from '@feimacode/open-design-agent-kit-core/src/preview/protocol';
 import { icon } from '@feimacode/open-design-agent-kit-core/src/preview/dom/icons';
 import { attachMenu } from '@feimacode/open-design-agent-kit-core/src/preview/dom/menuButton';
@@ -32,6 +36,7 @@ root.innerHTML = `
       <button id="od-collection-next" class="od-icon-btn" aria-label="Next">${icon('chevronRight')}</button>
     </div>
     <span id="od-collection-title" class="od-pager-title" hidden></span>
+    <select id="od-view" class="od-select" aria-label="View" title="How the design is shown: a frame for its kind, or a mockup. The design itself never changes." hidden></select>
     <div id="od-shape" class="od-shape" hidden>
       <select id="od-shape-select" class="od-select od-shape-select" aria-label="Shape" title="Preview this fluid design at another shape (nothing is saved)"></select>
       <select id="od-zoom-select" class="od-select od-zoom-select" aria-label="Zoom" title="Preview zoom: Fit shows the whole poster; 100% is its size in CSS pixels">
@@ -133,6 +138,8 @@ let bridgeReady = false;
 let iframeLoaded = false;
 
 function setMode(next: Mode): void {
+  // Comments and edits can't follow a design drawn in perspective (openspec add-design-views).
+  if (next !== 'view' && iframe.parentElement?.classList.contains('od-view-scene')) return;
   if (next !== 'view' && iframeLoaded && !bridgeReady) {
     showBridgeUnavailable();
     return;
@@ -271,10 +278,11 @@ function onBridgeMessage(message: FromBridge): void {
       bridgeReady = true;
       // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
       boardActive = message.board === true;
-      // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
-      mountDeviceShell(document, iframe, message.device, message.title);
-      // The frame fits the panel (openspec improve-preview-stage).
-      fitDeviceShell(iframe);
+      // The device the page declares gets the kit's frame around it (openspec add-platform-shells),
+      // other designs their kind's frame (openspec add-design-views).
+      pageDevice = message.device;
+      pageTitle = message.title;
+      applyView();
       toBridge({ type: 'set-mode', mode });
       sendCommentsToBridge();
       break;
@@ -710,6 +718,7 @@ window.addEventListener('message', (event) => {
         .catch((err: unknown) => vscode.postMessage({ type: 'copy-result', ok: false, target: message.target, file: message.file, error: err instanceof Error ? err.message : String(err) }));
       break;
     case 'init':
+      applyViewFacts(message.facts);
       comments.setComments(message.comments ?? []);
       applyCollectionInfo(message.collection);
       applyShapeInfo(message.shape);
@@ -730,6 +739,7 @@ window.addEventListener('message', (event) => {
       selectionRect = null;
       pinRects = [];
       panel.hidden = true;
+      applyViewFacts(message.facts);
       applyCollectionInfo(message.collection);
       applyShapeInfo(message.shape);
       tweaks.update(message.tweaks);
@@ -931,3 +941,40 @@ function rgbToHex(rgb: string): string {
   const [, r, g, b] = match;
   return `#${[r, g, b].map((v) => parseInt(v, 10).toString(16).padStart(2, '0')).join('')}`;
 }
+
+// ── Design views (openspec add-design-views) ──
+// A fluid poster keeps its own shape canvas (applyShapeOverride); other designs get their kind's frame.
+const viewSelect = document.getElementById('od-view') as HTMLSelectElement;
+let viewFacts: DesignFacts | undefined;
+let currentView = 'device';
+let pageDevice: Parameters<typeof mountDeviceShell>[2];
+let pageTitle = '';
+function applyViewFacts(facts: DesignFacts | undefined): void {
+  const changed = JSON.stringify(facts) !== JSON.stringify(viewFacts);
+  viewFacts = facts;
+  if (!changed) return;
+  const views = facts ? availableViews(facts) : [];
+  currentView = facts ? defaultView(facts) : 'device';
+  viewSelect.innerHTML = views.map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.label)}</option>`).join('');
+  viewSelect.value = currentView;
+  viewSelect.hidden = views.length <= 1;
+}
+function applyView(): void {
+  // mountView keeps a view that is already up, so the design isn't reloaded each time it says ready.
+  const framed = !!viewFacts && !shapeInfo?.fluid && currentView !== 'plain' && currentView !== 'device';
+  if (framed) {
+    mountDeviceShell(document, iframe, undefined);
+    const scene = currentView.startsWith('mockup:') ? buildScene(currentView, viewFacts!) : undefined;
+    mountView(document, iframe, { view: currentView, facts: viewFacts!, ...(scene ? { scene } : {}) });
+  } else {
+    mountView(document, iframe, undefined);
+    mountDeviceShell(document, iframe, currentView === 'plain' ? undefined : pageDevice, pageTitle);
+  }
+  // The frame fits the panel (openspec improve-preview-stage).
+  fitDeviceShell(iframe);
+}
+viewSelect.addEventListener('change', () => {
+  currentView = viewSelect.value;
+  if (currentView.startsWith('mockup:')) setMode('view');
+  applyView();
+});

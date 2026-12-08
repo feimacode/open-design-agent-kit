@@ -7,6 +7,7 @@
 //    into every HTML document as served (never on disk).
 // Keeping the design on its own origin means the design's scripts (generated
 // or remixed code) can't call the write API.
+import { readDesignFacts } from '../views/facts';
 import { bookPickerData } from '../../photobook/picker';
 import { randomBytes } from 'node:crypto';
 import { promises as fs, watch, type FSWatcher } from 'node:fs';
@@ -398,6 +399,10 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
         designBase: design.baseUrl,
         comments: await readArtifactComments(workspaceRoot, entryPath),
         cropSupport: await cropSupport(),
+        // Design views (openspec add-design-views): what the View menu offers; own mockup photos load from the design server.
+        facts: await readDesignFacts(workspaceRoot, entryPath)
+          .then((f) => (f?.ownMockups ? { ...f, ownMockups: f.ownMockups.map((m) => ({ ...m, image: urlForPath(design.baseUrl, m.image) })) } : f))
+          .catch(() => undefined),
       });
       return;
     }

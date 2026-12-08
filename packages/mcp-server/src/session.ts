@@ -1844,6 +1844,12 @@ const TOOL_DEFS: ToolDef[] = [
             description:
               'Device screens (data-od-device on <body>): PNG and JPEG exports show the screen inside the kit\'s generic device frame (status bar, cutout, home indicator, or a desktop title bar) by default. false exports the bare screen at the device\'s content size, for app store screenshots or handoff.',
           },
+          view: {
+            type: 'string',
+            description:
+              'A presentation image of the design in a view (never for print, shop or platform uploads, which carry the design alone): "frame" (its kind\'s frame: a paper sheet for print, a slide, a neutral feed post, an inbox), "paper", "slide", "feed-card", "inbox", or a mockup: "mockup:poster-wall", "mockup:framed-print", "mockup:flyer-desk", "mockup:phone", "mockup:laptop", or "mockup:own:<id>" for the person\'s own photo (views/mockups/<id>.json beside the design: {"image","width","height","corners":[[x,y]×4 clockwise from top left],"label"}). get_feima_design_artifact lists the views a design has. PNG or JPEG; written as <name>-<view>.png. Use for portfolio pieces, pitch slides and shop listings.',
+          },
+          guides: { type: 'boolean', description: 'With view on a print design: draw the trim, bleed, safe area and fold guides.' },
           page: { type: 'string', description: 'Boards, svg or markdown: one page id (get_feima_design_board lists them).' },
           section: { type: 'string', description: 'Boards, svg or markdown: one section id; only it and what is in it.' },
           campaignSheet: {
@@ -1865,6 +1871,8 @@ const TOOL_DEFS: ToolDef[] = [
           campaignSheet?: boolean;
           transparent?: boolean;
           shell?: boolean;
+          view?: string;
+          guides?: boolean;
           fps?: number;
           duration?: number;
           loop?: boolean;

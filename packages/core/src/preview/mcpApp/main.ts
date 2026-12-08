@@ -18,6 +18,9 @@ import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { fitDeviceShell, mountDeviceShell } from '../deviceShell';
+import { mountView } from '../views/mountView';
+import { availableViews, defaultView } from '../views/registry';
+import { buildScene } from '../views/scenes';
 import type { BoardReply } from '../board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
 import {
@@ -170,6 +173,10 @@ async function send(text: string, done: string): Promise<boolean> {
 function renderArtifact(state: PreviewAppArtifactState, reload: () => void): void {
   const { entryPath } = state;
   const labels = state.book ? BOOK_EXPORT_LABELS : EXPORT_LABELS;
+  // Design views (openspec add-design-views): the design's kind frame by default, other frames and mockups on request.
+  const facts = state.facts;
+  const views = facts ? availableViews(facts) : [];
+  let currentView = facts ? defaultView(facts) : 'plain';
   const exportButtons = state.exports
     .map((f) => `<button class="od-btn" data-export="${escapeHtml(f)}" title="Ask Claude to export it as ${escapeHtml(labels[f] ?? f)}">${icon('export')}<span class="od-label">${escapeHtml(labels[f] ?? f)}</span></button>`)
     .join('');
@@ -181,6 +188,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
       <button data-mode="comment" class="od-seg-btn" role="radio" aria-checked="false" tabindex="-1" title="Comment on elements">${icon('comment')}<span class="od-label">Comment</span></button>
     </div>
     <span class="od-title" title="${escapeHtml(entryPath)}">${escapeHtml(state.title)}</span>
+    ${state.html && views.length > 1 ? `<select id="od-view" class="od-select" aria-label="View" title="How the design is shown. The design itself never changes.">${views.map((v) => `<option value="${escapeHtml(v.id)}"${v.id === currentView ? ' selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select>` : ''}
     <span class="od-toolbar-spacer"></span>
     <button id="od-apply" class="od-btn od-btn-primary" title="Send the open comments to Claude" hidden>${icon('send')}<span class="od-label">Ask Claude to apply</span><span id="od-apply-count" class="od-count"></span></button>
     ${exportButtons ? `<div class="od-export-group">${exportButtons}</div>` : ''}
@@ -295,6 +303,10 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
 
   const modeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.od-seg-btn[data-mode]'));
   function setMode(next: Mode): void {
+    if (next === 'comment' && currentView.startsWith('mockup:')) {
+      toast('Comments are off in mockups: pick a frame or Plain in the View menu to comment.');
+      return;
+    }
     if (next !== 'view' && !bridgeReady) {
       toast("Comment isn't available: the design's page didn't start the preview helper, usually because one of its scripts failed.");
       return;
@@ -347,8 +359,11 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         bridgeReady = true;
         // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
         boardCanvasActive = message.board === true;
-        // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
-        mountDeviceShell(document, iframe, message.device, message.title);
+        // The device the page declares gets the kit's frame around it (openspec add-platform-shells),
+        // other designs their kind's frame (openspec add-design-views).
+        deviceSpec = message.device;
+        deviceTitle = message.title;
+        applyView();
         // A phone or tablet frame fits the inline view and fullscreen (openspec improve-preview-stage).
         fitDeviceShell(iframe);
         toBridge({ type: 'set-mode', mode });
@@ -392,6 +407,29 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         break;
       }
     }
+  });
+  let deviceSpec: Parameters<typeof mountDeviceShell>[2];
+  let deviceTitle = '';
+  function applyView(): void {
+    if (!iframe) return;
+    // mountView keeps a view that is already up, so the design isn't reloaded each time it says ready.
+    const framed = !!facts && currentView !== 'plain' && currentView !== 'device';
+    if (framed) {
+      mountDeviceShell(document, iframe, undefined);
+      const scene = currentView.startsWith('mockup:') ? buildScene(currentView, facts!) : undefined;
+      mountView(document, iframe, { view: currentView, facts: facts!, ...(scene ? { scene } : {}) });
+    } else {
+      mountView(document, iframe, undefined);
+      mountDeviceShell(document, iframe, currentView === 'plain' && facts ? undefined : deviceSpec, deviceTitle);
+    }
+    fitDeviceShell(iframe);
+    renderOverlays();
+  }
+  document.getElementById('od-view')?.addEventListener('change', (event) => {
+    currentView = (event.target as HTMLSelectElement).value;
+    // Comments can't follow a design drawn in perspective.
+    if (currentView.startsWith('mockup:') && mode === 'comment') setMode('view');
+    applyView();
   });
   iframe.addEventListener('load', () => {
     toBridge({ type: 'hello' });
