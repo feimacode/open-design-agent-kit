@@ -41,6 +41,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [HTML email](html-email.md)
 - [Paste into WeChat, Notion and newsletters](paste-html.md)
 - [Posters and print](posters.md)
+- [Brand templates](brand-templates.md)
 - [Photo albums](photo-albums.md)
 - [Restaurant menus](restaurant-menus.md)
 - [Sell what you make](sell-what-you-make.md)

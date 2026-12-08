@@ -1057,6 +1057,7 @@ Searches the current library's index first, then the other listed libraries, by 
 | `kind` | string | no | A design kind (`html`, `deck`…) or a record kind (`design-system`, `portfolio-project`, `photo-set`, `source`). |
 | `since` | string | no | ISO date: only designs changed since then. |
 | `limit` | number | no | Default 20. |
+| `templates` | boolean | no | List this library's [brand templates](../guides/brand-templates.md) instead, each with the designs made from it: `current`, `outdated` (made from an older version; refill them) and `detached`. |
 
 ### set_up_feima_design_library
 
@@ -1301,6 +1302,36 @@ Proofs a print design (a poster, flyer, card set, menu or any design with a prin
 | `sheet` | `"a4"` \| `"letter"` | no | The proof PDF's paper; default A4, Letter for US sizes. |
 
 **Result:** the findings by page, each `[id] page · severity · check: message Fix: …`, how many are ignored, the approval state, and the proof PDF's path. Refuses photo books (their print check is the book's PDF export) and designs with no print format. A print PDF export of an approved design adds a line saying whether it changed since the approval.
+### save_feima_design_template
+
+Turns a registered design into a [brand template](../guides/brand-templates.md). Slots are the elements marked `data-od-field` (text, `img`, `a`) or `data-od-qr-field`; everything else is locked. Without `confirm` it only proposes the slots.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design to turn into a template. |
+| `name` | string | no | The template's name; default the design's title. Its id is the name in lowercase with dashes. |
+| `slots` | object | no | Per slot name: `{ label?, minLength?, maxLength?, aspect?, focus?, required? }`. Type comes from the element. |
+| `confirm` | boolean | no | Save the slots into `metadata.template`. Only after the person agreed. |
+
+**Result:** the slots with their type, label and limits; saved or proposed.
+
+### fill_feima_design_template
+
+Makes designs from a template, refills one from the template's current version, or detaches one.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `templatePath` | string | for a fill | The template's entry HTML file. |
+| `values` | object | no | Slot values for one design. A photo can be a URL or a workspace file (copied in beside the design). |
+| `dataPath` | string | no | Or a CSV, XLSX or JSON array: one design per row, columns named like the slots. |
+| `sheet` | string | no | XLSX only: the sheet to read. |
+| `nameField` | string | no | The column that names each design's folder. |
+| `entryPath` | string | no | One fill only: where the design goes. Default `<template id>-<first text value>/` beside the template's folder. |
+| `refill` | string | no | A design made from a template: fill it again from the template's current version, keeping its values. |
+| `detach` | string | no | A design made from a template: stop applying the template's locks. Only when the person asked. |
+
+**Result:** the designs made, each with any slot value findings, and warnings (columns missing for slots, rows without required values). Each design records `metadata.fromTemplate` (template id, path, version, values) and keeps a copy of the template it was filled from (`.<name>.template.html`) that `check_feima_design_artifact` compares with (`template-lock`, `slot-empty`, `slot-too-long`, `slot-too-short`, `template-outdated`).
+
 ### create_feima_design_board
 
 Makes `<outputDir>/boards/<name>/` with `board.json` and `index.html`, and registers it.

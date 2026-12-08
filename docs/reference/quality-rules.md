@@ -4,7 +4,7 @@
 
 Every design-quality rule Feima Design follows, once: what it asks, where it comes from, and who enforces it. **Checked** rules are measured by `check_feima_design_artifact` (and many by `audit_feima_design_site`); the id is the finding's check code. **Critic** rules are judged by the design critic. **Guidance only** rules are in the craft docs the agent reads before building, and nothing measures them yet. See [How Feima Design keeps designs good](../guides/design-quality.md).
 
-78 rules: 70 checked, 6 judged by the critic, 2 guidance only.
+83 rules: 75 checked, 6 judged by the critic, 2 guidance only.
 
 ## Accessibility
 
@@ -55,6 +55,11 @@ Every design-quality rule Feima Design follows, once: what it asks, where it com
 | `printed-transparency` Paper shows where nothing is painted | Unpainted areas of a print piece show the paper; that is a choice, not an accident. | Print practice | Checked (info) |  |
 | `side-order` Fronts and backs in order | A double-sided piece lists each front followed by its back, so the printer pairs them right. | Print practice | Checked (warning) |  |
 | `proofread` Facts to confirm | Names, dates, emails, phone numbers, links and handles are checked by a person before printing. | Print practice | Checked (info) |  |
+| `template-lock` Locked parts stay as the template | A design made from a brand template changes only its slots; layout, logo, colours and type come from the template. | Kit brand rule | Checked (error) |  |
+| `slot-empty` Required slots filled | Every required slot of a template has a value. | Kit brand rule | Checked (error) |  |
+| `slot-too-long` Slot values within their limits | A slot holds no more words than the template was designed for. | Kit brand rule | Checked (error) |  |
+| `slot-too-short` Slot values long enough | A slot holds at least as many words as the template expects. | Kit brand rule | Checked (warning) |  |
+| `template-outdated` On the template's current version | Designs made from a template follow its latest version. | Kit brand rule | Checked (info) |  |
 | `image-ppi` Image resolution | Printed images have enough pixels for their printed size. | Print practice (300 ppi) | Checked (warning) |  |
 
 ## Motion

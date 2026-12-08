@@ -273,6 +273,8 @@ import {
   presentingReport,
   proofPrint as proofPrintCore,
   proofStatusLine,
+  saveTemplate as saveTemplateCore,
+  fillTemplate as fillTemplateCore,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
@@ -2093,6 +2095,41 @@ export async function proofPrintTool(ctx: ToolContext, input: { entryPath?: unkn
     sheet: input.sheet === 'letter' || input.sheet === 'a4' ? input.sheet : undefined,
   });
   return result.ok ? result.text : result.error;
+}
+
+/** save_feima_design_template: propose, then save, a design's slots (openspec add-brand-template-slots). */
+export async function saveTemplateTool(ctx: ToolContext, input: { entryPath?: unknown; name?: unknown; slots?: unknown; confirm?: unknown }): Promise<string> {
+  const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
+  if (!entryPath) return 'Pass entryPath: the design to turn into a template.';
+  const result = await saveTemplateCore({
+    workspaceRoot: ctx.workspaceRoot,
+    entryPath,
+    name: typeof input.name === 'string' ? input.name : undefined,
+    slots: input.slots && typeof input.slots === 'object' && !Array.isArray(input.slots) ? (input.slots as Record<string, unknown>) : undefined,
+    confirm: input.confirm === true,
+  });
+  if (!result.ok) return result.error;
+  return result.text + (result.saved && result.designId ? await afterRegister(ctx, { entryPath, designId: result.designId, title: result.title ?? entryPath }) : '');
+}
+
+/** fill_feima_design_template: designs from a template, refill or detach (openspec add-brand-template-slots). */
+export async function fillTemplateTool(ctx: ToolContext, input: { templatePath?: unknown; values?: unknown; dataPath?: unknown; sheet?: unknown; nameField?: unknown; entryPath?: unknown; refill?: unknown; detach?: unknown }): Promise<string> {
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const result = await fillTemplateCore({
+    workspaceRoot: ctx.workspaceRoot,
+    templatePath: str(input.templatePath),
+    values: input.values && typeof input.values === 'object' && !Array.isArray(input.values) ? (input.values as Record<string, unknown>) : undefined,
+    dataPath: str(input.dataPath),
+    sheet: str(input.sheet),
+    nameField: str(input.nameField),
+    entryPath: str(input.entryPath),
+    refill: str(input.refill),
+    detach: str(input.detach),
+  });
+  if (!result.ok) return result.error;
+  let notes = '';
+  for (const d of result.designs) notes += await afterRegister(ctx, { entryPath: d.entryPath, designId: d.id, title: d.title });
+  return result.text + notes;
 }
 
 // ── Restaurant menus (openspec add-menu-format, add-menu-channels) ──

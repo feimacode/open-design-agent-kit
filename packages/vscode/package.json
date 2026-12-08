@@ -2977,6 +2977,91 @@
         }
       },
       {
+        "name": "save_feima_design_template",
+        "displayName": "Save Brand Template",
+        "modelDescription": "Turns a registered design into a brand template: the parts that change from one use to the next are named slots, and everything else (layout, logo, colours, type and the slots' own styles) is locked. First mark each slot in the HTML with data-od-field=\"<name>\" (text, an img for a photo, an a for a link) or data-od-qr-field=\"<name>\" for a QR code. Without confirm it proposes the slots: type from the element, a label, and for text a length limit from the current words. Show them to the person, adjust labels and limits with slots ({ name: { label?, minLength?, maxLength?, aspect?, focus?, required? } }), and call again with confirm: true once they agree. Saving again after editing the template makes a new version; fill_feima_design_template's refill brings designs made from older versions up to date.",
+        "userDescription": "Turn a design into a brand template with editable slots",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-template-save",
+        "icon": "$(lock)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "The design to turn into a template."
+            },
+            "name": {
+              "type": "string",
+              "description": "The template's name, e.g. \"Gig poster\". Default the design's title."
+            },
+            "slots": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              },
+              "description": "Per slot name: { label?, minLength?, maxLength?, aspect? (image width / height), focus? ([x, y] fractions), required? (default true) }."
+            },
+            "confirm": {
+              "type": "boolean",
+              "description": "Save the slots. Only after the person agreed to them."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
+        "name": "fill_feima_design_template",
+        "displayName": "Fill Brand Template",
+        "modelDescription": "Makes designs from a brand template saved with save_feima_design_template: one from values ({ slot: value }; a photo as a URL or a workspace file, copied in beside the design), or one per row of a spreadsheet (dataPath: CSV, XLSX or JSON; columns named as the slots; nameField names the files). Each design gets its own folder beside the template's, is registered, and records the template and version it came from (metadata.fromTemplate). Change only slot values in a filled design: check_feima_design_artifact reports any change outside the slots as template-lock (an error for print and upload sizes) and slot values against their limits (slot-too-long, slot-empty). refill: a design's entryPath fills it again from the template's current version with its own values (after the template changed; find_feima_design_designs with templates: true lists outdated designs). detach: a design's entryPath stops applying the template's locks to it, for a design that should go its own way; ask the person first.",
+        "userDescription": "Make designs from a brand template",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-template-fill",
+        "icon": "$(lock)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "templatePath": {
+              "type": "string",
+              "description": "The template's entry HTML file."
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Slot values for one design."
+            },
+            "dataPath": {
+              "type": "string",
+              "description": "Or a workspace-relative CSV, XLSX or JSON array: one design per row."
+            },
+            "sheet": {
+              "type": "string",
+              "description": "XLSX only: the sheet to read."
+            },
+            "nameField": {
+              "type": "string",
+              "description": "The column that names each design's folder."
+            },
+            "entryPath": {
+              "type": "string",
+              "description": "One fill only: where the design goes (default a folder beside the template's)."
+            },
+            "refill": {
+              "type": "string",
+              "description": "A design made from a template: fill it again from the template's current version, keeping its values."
+            },
+            "detach": {
+              "type": "string",
+              "description": "A design made from a template: stop applying the template's locks. Only when the person asked."
+            }
+          }
+        }
+      },
+      {
         "name": "save_feima_design_portfolio_target",
         "displayName": "Save Portfolio Version",
         "modelDescription": "Saves a tailored version of the designer's portfolio (a target) under portfolio/targets/: one job, client, school or promotion, with its projects in order, a privacy ceiling, the outputs it wants (site, pdf, deck, images), a cover note and size limits (defaults per kind). Returns a suggested project order from the pasted notes with the words each project matched (show it; the designer decides), the projects the ceiling leaves out, and for a promotion each criterion with its evidence. Then build each output with portfolio: { target } in prepare_feima_design_brief. Export and publish refuse anything stricter than the ceiling; an internal version is exported as files only.",

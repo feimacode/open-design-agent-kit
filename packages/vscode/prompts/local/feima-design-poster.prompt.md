@@ -88,6 +88,8 @@ For a shape that has errors or looks wrong, call `adapt_feima_design_artifact` w
 
 ## 7. Export
 
+If the user will make this poster again for other events, offer to save it as a brand template (`save_feima_design_template`): the changing parts become slots, the rest is locked, and `fill_feima_design_template` makes the next ones from values or a spreadsheet.
+
 Before the final print export, call `proof_feima_design_print`. Show the findings by page, apply the fixes the user agrees to, and pass `ignore` with the ids they want left as they are; never change a name, date, price, phone or link on a proofreading flag without asking. Offer `pdf: true` for a proof to print at home at 100%. When the user says it is good to go, call it with `accept: true`.
 
 - **One shape:** call `export_feima_design_artifact` with the entry path and `preset` set to the format id. A print format gives a PDF the size of the bleed box, with trim and bleed boxes set and the bleed added automatically; add `cropMarks: true` if the user's printer wants crop marks. A screen format gives a PNG within the platform's size limit.

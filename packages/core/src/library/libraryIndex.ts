@@ -32,6 +32,10 @@ export interface IndexRecord {
   checkStatus?: 'passed' | 'errors' | 'warnings';
   checkErrors?: number;
   origin?: string;
+  /** A brand template: its id (openspec add-brand-template-slots). */
+  template?: string;
+  /** Filled from a template: its id and entry path, and whether detached. */
+  fromTemplate?: { id: string; path: string; version: string; detached?: boolean };
   /** portfolio-project only */
   role?: string;
   privacy?: string;
@@ -143,6 +147,18 @@ async function latestCheck(libraryRoot: string, entryRel: string): Promise<Pick<
   return { checkStatus: errors > 0 ? 'errors' : (run.warnings ?? 0) > 0 ? 'warnings' : 'passed', checkErrors: errors };
 }
 
+function templateFields(metadata: JsonRecord): Pick<IndexRecord, 'template' | 'fromTemplate'> {
+  const t = metadata.template as JsonRecord | undefined;
+  const f = metadata.fromTemplate as JsonRecord | undefined;
+  const out: Pick<IndexRecord, 'template' | 'fromTemplate'> = {};
+  if (t && typeof t === 'object' && typeof t.id === 'string') out.template = t.id;
+  if (f && typeof f === 'object' && typeof f.templatePath === 'string') {
+    // The template path is workspace-relative, as fill_feima_design_template wrote it.
+    out.fromTemplate = { id: str(f.templateId) ?? '', path: f.templatePath, version: str(f.version) ?? '', ...(f.detached === true ? { detached: true } : {}) };
+  }
+  return out;
+}
+
 async function designRecords(library: FoundLibrary, manifests: Found[]): Promise<{ records: IndexRecord[]; duplicates: Map<string, string[]> }> {
   const records: IndexRecord[] = [];
   const byId = new Map<string, string[]>();
@@ -170,6 +186,7 @@ async function designRecords(library: FoundLibrary, manifests: Found[]): Promise
       explorationId: str(manifest.explorationId),
       designSystemId: str(manifest.designSystemId),
       origin: str(origin?.label) ?? str(origin?.path),
+      ...templateFields((manifest.metadata ?? {}) as JsonRecord),
       ...(await latestCheck(library.root, entryRel)),
     });
   }
