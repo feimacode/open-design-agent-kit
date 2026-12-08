@@ -48,6 +48,32 @@ The status next to the stage says **Auto-updates** while the preview follows the
 
 When you ask for the same product on the web and as an app, the agent registers both flows with one [product](../reference/artifact-manifest.md#metadataproduct). The preview then groups them, and **Web / App** opens the same screen on the other platform (by its flow screen id). When that screen has no counterpart yet, the other platform's first screen opens with a note saying so.
 
+## Views: frames, guides and mockups
+
+The **View** menu shows the design the way it will be seen, without changing it. Each kind of design opens in its own frame:
+
+| Design | Opens in | Also offered |
+|---|---|---|
+| Poster, flyer, card or menu (print size) | **Paper**: the sheet with a shadow, the bleed shown faintly outside the trim | **Guides** button: trim (red), bleed edge (dashed red), safe area (dashed blue) and folds |
+| Social post or carousel | **Feed post**: a neutral, grey feed card (no platform look-alikes) | Paper |
+| Banner or email header | **Paper** | |
+| Slide deck | **Slide**: a dark slide frame with its ratio | |
+| HTML email | **Inbox**: a mail window showing the sender, subject and preheader from the email's head | |
+| Phone, tablet or desktop app screen | **Device** frame | Screen only |
+
+**Mockups** put the design into a picture: a poster on a wall, a framed print, a flyer on a desk, a phone or a laptop. The kit draws these scenes itself, so they carry no third-party licence. Only scenes that suit the design's shape are offered. Comments are off in mockups, because a pin can't follow a design drawn in perspective: switch back to a frame or **Plain** to comment.
+
+**Your own photo** can be a mockup too. Put the photo in a `views/mockups/` folder beside the design, with a JSON file of the same name that says where the design goes:
+
+```json
+{ "label": "Café wall", "image": "cafe.jpg", "width": 3000, "height": 2000,
+  "corners": [[812, 410], [1630, 440], [1610, 1580], [830, 1560]] }
+```
+
+`width` and `height` are the photo's size in pixels, and `corners` are the four corners of the surface, clockwise from top left. Ask your agent to set this up: it can mark the corners with you. The photo then shows in the View menu as **Mockup: Café wall**.
+
+Your choice is remembered for each kind of design. Frames, guides and mockups never go into the design's files or its print and upload exports. To get a picture of a view, ask for one: the agent exports it with [`view`](export-images.md#presentation-images).
+
 ## Fitting the screen
 
 Phone, tablet and desktop app screens are drawn in their [device frame](app-screens.md#device-frames), scaled to fit the window (**Fit**, the default) so the whole frame shows on a laptop. Pick **50%**, **75%** or **100%** to change it; the choice is remembered. The device's name shows next to it, and a tablet can be rotated.

@@ -1187,7 +1187,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'find_feima_design_designs',
       description:
-        "Finds designs by words in their title, product or group, by kind or by time, in this workspace's library first and then in the person's other libraries. Each result names its library; one from another library comes with the workspace to open (set_feima_design_workspace) before working on it. Use it for \"find my coffee poster\" or \"the Bloom onboarding screens from last week\".",
+        "Finds designs by words in their title, product or group, by kind or by time, in this workspace's library first and then in the person's other libraries. Each result names its library; one from another library comes with the workspace to open (set_feima_design_workspace) before working on it. Use it for \"find my coffee poster\" or \"the Bloom onboarding screens from last week\". templates: true lists the brand templates in this workspace's library instead, each with the designs made from it, split into current, outdated (made from an older version of the template: refill them with fill_feima_design_template) and detached.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -1196,10 +1196,11 @@ const TOOL_DEFS: ToolDef[] = [
           kind: { type: 'string', description: 'A design kind (html, deck…) or a record kind (design-system, portfolio-project, photo-set, source).' },
           since: { type: 'string', description: 'ISO date: only designs changed since then.' },
           limit: { type: 'number', description: 'Default 20.' },
+          templates: { type: 'boolean', description: 'List the brand templates and the designs made from each (current, outdated, detached).' },
         },
       },
     },
-    handler: (ctx, args) => libraryTools.findDesignsTool(ctx, args as { query?: string; product?: string; kind?: string; since?: string; limit?: number }),
+    handler: (ctx, args) => libraryTools.findDesignsTool(ctx, args as { query?: string; product?: string; kind?: string; since?: string; limit?: number; templates?: boolean }),
   },
   {
     tool: {
@@ -1363,6 +1364,33 @@ const TOOL_DEFS: ToolDef[] = [
       inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "Any output of the menu, or its menu.json."}, "url": {"type": "string", "description": "The web menu's published link, to record (the printed QR codes will open it)."}, "fromSource": {"type": "boolean", "description": "Import the menu's data file again first (a refresh)."}, "force": {"type": "boolean", "description": "Go ahead past a refresh guard or a changed link, after the restaurant said yes. Never in a recurring job."}}, "required": ["entryPath"]},
     },
     handler: (ctx, args) => tools.syncMenuTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'proof_feima_design_print',
+      description:
+        "Proofs a print design (a poster, flyer, card set, menu or any design with a print format) before it goes to the printer: runs the print preflight on every card and side (bleed, safe area, type size, image resolution, QR, plus hairlines under 0.25 pt, small text in rich black, transparent printed backgrounds and the order of a double-sided set) and proofreading flags (a weekday that doesn't match its date, an email on another domain than the site, phone numbers that differ by a digit, and a list of emails, phones and links to confirm). Each finding has an id, its page or side and a proposed fix. Show the person the findings by page and apply the fixes they agree to, then call again; pass ignore with the ids they want left as they are (remembered on the design). Proofreading flags are for the person to confirm: never change a name, date, number or link without asking. pdf: true also writes a proof PDF to print at home at 100% on A4 or Letter, with crop marks, a PROOF stamp and a findings page. accept: true records the person's approval of this version (metadata.proof); a later print export says whether the design changed since. Photo books have their own print check (export with format \"pdf\").",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The print design's entry HTML file."}, "ignore": {"type": "array", "items": {"type": "string"}, "description": "Finding ids the person chose to leave as they are."}, "unignore": {"type": "array", "items": {"type": "string"}, "description": "Ignored finding ids to show again."}, "accept": {"type": "boolean", "description": "Record the person's approval of this version. Only when they said so."}, "pdf": {"type": "boolean", "description": "Also write a proof PDF to print at home."}, "sheet": {"type": "string", "enum": ["a4", "letter"], "description": "The proof PDF's paper; default A4, Letter for US sizes."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.proofPrintTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'save_feima_design_template',
+      description:
+        "Turns a registered design into a brand template: the parts that change from one use to the next are named slots, and everything else (layout, logo, colours, type and the slots' own styles) is locked. First mark each slot in the HTML with data-od-field=\"<name>\" (text, an img for a photo, an a for a link) or data-od-qr-field=\"<name>\" for a QR code. Without confirm it proposes the slots: type from the element, a label, and for text a length limit from the current words. Show them to the person, adjust labels and limits with slots ({ name: { label?, minLength?, maxLength?, aspect?, focus?, required? } }), and call again with confirm: true once they agree. Saving again after editing the template makes a new version; fill_feima_design_template's refill brings designs made from older versions up to date.",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The design to turn into a template."}, "name": {"type": "string", "description": "The template's name, e.g. \"Gig poster\". Default the design's title."}, "slots": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Per slot name: { label?, minLength?, maxLength?, aspect? (image width / height), focus? ([x, y] fractions), required? (default true) }."}, "confirm": {"type": "boolean", "description": "Save the slots. Only after the person agreed to them."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.saveTemplateTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'fill_feima_design_template',
+      description:
+        "Makes designs from a brand template saved with save_feima_design_template: one from values ({ slot: value }; a photo as a URL or a workspace file, copied in beside the design), or one per row of a spreadsheet (dataPath: CSV, XLSX or JSON; columns named as the slots; nameField names the files). Each design gets its own folder beside the template's, is registered, and records the template and version it came from (metadata.fromTemplate). Change only slot values in a filled design: check_feima_design_artifact reports any change outside the slots as template-lock (an error for print and upload sizes) and slot values against their limits (slot-too-long, slot-empty). refill: a design's entryPath fills it again from the template's current version with its own values (after the template changed; find_feima_design_designs with templates: true lists outdated designs). detach: a design's entryPath stops applying the template's locks to it, for a design that should go its own way; ask the person first.",
+      inputSchema: {"type": "object", "properties": {"templatePath": {"type": "string", "description": "The template's entry HTML file."}, "values": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Slot values for one design."}, "dataPath": {"type": "string", "description": "Or a workspace-relative CSV, XLSX or JSON array: one design per row."}, "sheet": {"type": "string", "description": "XLSX only: the sheet to read."}, "nameField": {"type": "string", "description": "The column that names each design's folder."}, "entryPath": {"type": "string", "description": "One fill only: where the design goes (default a folder beside the template's)."}, "refill": {"type": "string", "description": "A design made from a template: fill it again from the template's current version, keeping its values."}, "detach": {"type": "string", "description": "A design made from a template: stop applying the template's locks. Only when the person asked."}}},
+    },
+    handler: (ctx, args) => tools.fillTemplateTool(ctx, args),
   },
   {
     tool: {
@@ -1844,6 +1872,12 @@ const TOOL_DEFS: ToolDef[] = [
             description:
               'Device screens (data-od-device on <body>): PNG and JPEG exports show the screen inside the kit\'s generic device frame (status bar, cutout, home indicator, or a desktop title bar) by default. false exports the bare screen at the device\'s content size, for app store screenshots or handoff.',
           },
+          view: {
+            type: 'string',
+            description:
+              'A presentation image of the design in a view (never for print, shop or platform uploads, which carry the design alone): "frame" (its kind\'s frame: a paper sheet for print, a slide, a neutral feed post, an inbox), "paper", "slide", "feed-card", "inbox", or a mockup: "mockup:poster-wall", "mockup:framed-print", "mockup:flyer-desk", "mockup:phone", "mockup:laptop", or "mockup:own:<id>" for the person\'s own photo (views/mockups/<id>.json beside the design: {"image","width","height","corners":[[x,y]×4 clockwise from top left],"label"}). get_feima_design_artifact lists the views a design has. PNG or JPEG; written as <name>-<view>.png. Use for portfolio pieces, pitch slides and shop listings.',
+          },
+          guides: { type: 'boolean', description: 'With view on a print design: draw the trim, bleed, safe area and fold guides.' },
           page: { type: 'string', description: 'Boards, svg or markdown: one page id (get_feima_design_board lists them).' },
           section: { type: 'string', description: 'Boards, svg or markdown: one section id; only it and what is in it.' },
           campaignSheet: {
@@ -1865,6 +1899,8 @@ const TOOL_DEFS: ToolDef[] = [
           campaignSheet?: boolean;
           transparent?: boolean;
           shell?: boolean;
+          view?: string;
+          guides?: boolean;
           fps?: number;
           duration?: number;
           loop?: boolean;

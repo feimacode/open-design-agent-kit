@@ -1057,6 +1057,7 @@ Searches the current library's index first, then the other listed libraries, by 
 | `kind` | string | no | A design kind (`html`, `deck`…) or a record kind (`design-system`, `portfolio-project`, `photo-set`, `source`). |
 | `since` | string | no | ISO date: only designs changed since then. |
 | `limit` | number | no | Default 20. |
+| `templates` | boolean | no | List this library's [brand templates](../guides/brand-templates.md) instead, each with the designs made from it: `current`, `outdated` (made from an older version; refill them) and `detached`. |
 
 ### set_up_feima_design_library
 
@@ -1285,6 +1286,51 @@ A board is an open canvas you and your agent both edit: notes, shapes, text, sec
 | [`stop_sharing_feima_design_board`](#stop_sharing_feima_design_board) | `#od-board-unshare` | yes | Stop sharing and bring the room's state back |
 | [`apply_feima_design_board_edits`](#apply_feima_design_board_edits) | none | MCP App page only | The canvas's reads and edits in the inline preview |
 | [`report_feima_design_board_view`](#report_feima_design_board_view) | none | MCP App page only | What the person is looking at in the inline preview |
+
+
+### proof_feima_design_print
+
+Proofs a print design (a poster, flyer, card set, menu or any design with a print `metadata.format`) before it goes to the printer: the print preflight on every card and side, plus `hairline`, `rich-black-text`, `printed-transparency` and `side-order`, and proofreading flags (`proofread`). See [Proof before printing](../guides/posters.md#proof-before-printing).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The print design's entry HTML file. |
+| `ignore` | string[] | no | Finding ids the person chose to leave as they are; remembered in `metadata.proof`. |
+| `unignore` | string[] | no | Ignored finding ids to show again. |
+| `accept` | boolean | no | Record the person's approval of this version (revision and date in `metadata.proof`). Only when they said so. |
+| `pdf` | boolean | no | Also write `<name>-proof.pdf`: pages at 100% on A4 or Letter with crop marks, a PROOF stamp, labels and a findings page. |
+| `sheet` | `"a4"` \| `"letter"` | no | The proof PDF's paper; default A4, Letter for US sizes. |
+
+**Result:** the findings by page, each `[id] page · severity · check: message Fix: …`, how many are ignored, the approval state, and the proof PDF's path. Refuses photo books (their print check is the book's PDF export) and designs with no print format. A print PDF export of an approved design adds a line saying whether it changed since the approval.
+### save_feima_design_template
+
+Turns a registered design into a [brand template](../guides/brand-templates.md). Slots are the elements marked `data-od-field` (text, `img`, `a`) or `data-od-qr-field`; everything else is locked. Without `confirm` it only proposes the slots.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design to turn into a template. |
+| `name` | string | no | The template's name; default the design's title. Its id is the name in lowercase with dashes. |
+| `slots` | object | no | Per slot name: `{ label?, minLength?, maxLength?, aspect?, focus?, required? }`. Type comes from the element. |
+| `confirm` | boolean | no | Save the slots into `metadata.template`. Only after the person agreed. |
+
+**Result:** the slots with their type, label and limits; saved or proposed.
+
+### fill_feima_design_template
+
+Makes designs from a template, refills one from the template's current version, or detaches one.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `templatePath` | string | for a fill | The template's entry HTML file. |
+| `values` | object | no | Slot values for one design. A photo can be a URL or a workspace file (copied in beside the design). |
+| `dataPath` | string | no | Or a CSV, XLSX or JSON array: one design per row, columns named like the slots. |
+| `sheet` | string | no | XLSX only: the sheet to read. |
+| `nameField` | string | no | The column that names each design's folder. |
+| `entryPath` | string | no | One fill only: where the design goes. Default `<template id>-<first text value>/` beside the template's folder. |
+| `refill` | string | no | A design made from a template: fill it again from the template's current version, keeping its values. |
+| `detach` | string | no | A design made from a template: stop applying the template's locks. Only when the person asked. |
+
+**Result:** the designs made, each with any slot value findings, and warnings (columns missing for slots, rows without required values). Each design records `metadata.fromTemplate` (template id, path, version, values) and keeps a copy of the template it was filled from (`.<name>.template.html`) that `check_feima_design_artifact` compares with (`template-lock`, `slot-empty`, `slot-too-long`, `slot-too-short`, `template-outdated`).
 
 ### create_feima_design_board
 
@@ -1654,6 +1700,8 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `burnCaptions` | boolean | no | `false` writes only the `.vtt` sidecar. Default true. |
 | `shell` | boolean | no | Device screens (`data-od-device` on `<body>`): PNG and JPEG exports show the screen in the kit's device frame by default; `false` exports the bare screen at the device's screen size. Not for PDF or other formats. |
 | `transparent` | boolean | no | `png` only: capture without the page background, so whatever the design doesn't paint is transparent (cut-outs such as a [3D product shot](../guides/3d-objects.md)). The page, and a 3D scene's renderer, must have a transparent background; a warning says when every pixel came out opaque. Not re-encoded to fit `maxBytes`. |
+| `view` | string | no | A presentation image of the design in a view instead of the design itself: `frame` (the design's own frame), `paper`, `slide`, `feed-card`, `inbox`, or `mockup:<id>` (a kit scene, or `mockup:own:<id>` for the person's photo in `views/mockups/`). `png` or `jpeg` only; refused with print, preset, data, selector, slide, size and budget options. Saved as `<name>-frame-<view>.png` or `<name>-mockup-<id>.png`. See [presentation images](../guides/export-images.md#presentation-images). |
+| `guides` | boolean | no | With `view: "paper"` on a print format: draw trim, bleed, safe area and folds. |
 | `campaignSheet` | boolean | no | Fluid designs only: also write `exports/campaign-sheet.png`: the design at every shape in `presets`, plus the first screen of every other piece registered in the same collection (landing page, email…), each marked when it has errors. Next to it, `exports/campaign-sheet.json` lists each tile in order (label, shape preset or member entry path, exported file, image, error findings) and `exports/campaign-sheet-tiles/` holds each tile's image. See [Run a campaign](../guides/campaigns.md). |
 | `moment` | string | no | `mp4`/`webm`/`gif` only: record one [interaction moment](../guides/interaction-moments.md) by id as a clip. |
 | `moments` | `all` | no | `mp4`/`webm`/`gif` only: record every moment as its own clip, `exports/moments/<name>-<id>.<ext>`, with a PNG key frame beside it. A moment that fails its replay is skipped and reported. Can't be combined with `moment`, `fps`, `duration`, `audio`, `captions`, sizes or `preset`. On a [showcase](#showcase_feima_design), records the moments of every design in it. |

@@ -161,7 +161,7 @@ Hosted gateway. Days a [shared board](../guides/boards.md#share-a-board-live) ro
 
 ### OPEN_DESIGN_ROOMS_URL
 
-MCP server, CLI and VS Code. The Feima Design server that hosts [shared board](../guides/boards.md#share-a-board-live) rooms for a local install. Default `https://open-design.feimacode.com`. The board leaves the computer only when it is shared; on a network that blocks this address, `share_feima_design_board` says so and the board stays local.
+MCP server, CLI and VS Code. The Feima Design server that hosts [shared board](../guides/boards.md#share-a-board-live) rooms and the [phone remote](../guides/present-a-deck.md#phone-remote-and-follow-along-link) for a local install. Default `https://open-design.feimacode.com`. The board leaves the computer only when it is shared; on a network that blocks this address, `share_feima_design_board` says so and the board stays local.
 
 ### OPEN_DESIGN_OPENAI_CHALLENGE
 

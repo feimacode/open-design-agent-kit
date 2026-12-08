@@ -71,6 +71,7 @@ import {
   type Capture,
   type GuardViewportName,
 } from './editGuard';
+import { templateFindings } from '../templates/template';
 
 export interface CheckViewport {
   name: string;
@@ -299,6 +300,14 @@ export async function checkArtifact(options: CheckArtifactOptions): Promise<Chec
       else await noteUncheckedEdit(options, result);
     } catch (err) {
       result.warnings.push(`The edit check didn't run: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  if (result.ok) {
+    // Brand templates (openspec add-brand-template-slots): locks and slot values for a design filled from a template.
+    try {
+      result.findings.push(...(await templateFindings(options.workspaceRoot, options.entryPath)));
+    } catch (err) {
+      result.warnings.push(`The template locks weren't checked: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
   if (!result.ok || options.saveRun === false) return result;

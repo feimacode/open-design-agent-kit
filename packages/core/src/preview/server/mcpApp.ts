@@ -3,6 +3,8 @@
 // design as a standalone page with the preview bridge injected, comments,
 // check screenshots), comment writes from the page, and the text every host
 // gets from show_feima_design_artifact.
+import { designFacts } from '../views/facts';
+import { readRehearsal } from '../present/report';
 import type { JsonRecord } from '../../vendored/artifactManifest';
 import * as path from 'node:path';
 import { readArtifact } from '../../vendored/artifactCreate';
@@ -141,6 +143,11 @@ export async function buildArtifactPreviewState(input: { workspaceRoot: string; 
     exports: book ? [...BOOK_EXPORT_BUTTONS] : EXPORT_BUTTONS.filter((f) => exportable.includes(f)),
     ...(book ? { book: true } : {}),
   };
+  // Design views (openspec add-design-views): own mockup photos would weigh too much inline, so they stay out.
+  const facts = designFacts({ manifest: manifest as Record<string, unknown>, html: entryContent });
+  if (!book) state.facts = facts;
+  const rehearsed = readRehearsal((manifest as { metadata?: unknown }).metadata)?.seconds;
+  if (rehearsed) state.rehearsed = rehearsed;
   if (book) {
     // The book verbs' pickers (openspec add-photo-book-steering): numbers only, since the page is inlined and thumbnails would weigh megabytes.
     const picker = await bookPickerData(input).catch(() => undefined);

@@ -194,7 +194,11 @@ export function mountDeviceShell(doc: Document, iframe: HTMLIFrameElement, spec:
 /** The device shell (or sized frame) around `iframe`, if it has one. */
 function frameWrapper(iframe: HTMLIFrameElement): HTMLElement | null {
   const parent = iframe.parentElement;
-  return parent && (parent.classList.contains('od-device') || parent.classList.contains('od-sized')) ? parent : null;
+  if (parent && (parent.classList.contains('od-device') || parent.classList.contains('od-sized'))) return parent;
+  // A design view (openspec add-design-views) can hold the iframe a few levels down.
+  let el: HTMLElement | null = parent;
+  while (el && !el.classList.contains('od-view')) el = el.parentElement;
+  return el;
 }
 
 /**

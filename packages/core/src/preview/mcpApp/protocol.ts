@@ -4,6 +4,7 @@
 // MCP Apps (Claude Desktop Chat). Kept free of node: and DOM imports.
 // The MCP Apps names below are pinned to @modelcontextprotocol/ext-apps
 // 1.7.5; this is the one place that declares them.
+import type { DesignFacts } from '../views/types';
 import { bookCommentsMessage, isBookComment } from '../../photobook/bookVerbs';
 import { isMenuComment, menuCommentsMessage } from '../../menu/menuComments';
 import { boardCommentsMessage, isBoardComment } from '../../board/boardComments';
@@ -124,6 +125,10 @@ export interface PreviewAppArtifactState {
   book?: boolean;
   /** A photo book's picker data for the book verbs; photos carry no thumbnails here. */
   bookPicker?: BookPickerData;
+  /** What the design's views need (openspec add-design-views); own mockup photos are left out of the inline view. */
+  facts?: DesignFacts;
+  /** Seconds per slide from the deck's last rehearsal (openspec add-presenter-mode). */
+  rehearsed?: number[];
 }
 
 export interface PreviewAppDirection {

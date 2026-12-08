@@ -32,7 +32,7 @@ Follow the returned instructions. Read the parts of the extracted text you need,
 
 ## 5. Build and check
 
-Build from the approved outline. Use numbers, names and quotes exactly as in the sources, never invent a statistic, and put the detail you cut from each slide into its speaker notes, ending with a `Source:` line.
+Build from the approved outline. Use numbers, names and quotes exactly as in the sources, never invent a statistic, and put the detail you cut from each slide into its speaker notes (`<aside class="notes">` inside the slide, never on it), ending with a `Source:` line.
 
 Call `register_feima_design_artifact` with the same `sources`. For every number its result says it couldn't find in the sources, check it: fix it, or say in that slide's notes how it was derived. Register again after fixing.
 

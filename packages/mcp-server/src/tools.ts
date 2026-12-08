@@ -266,6 +266,15 @@ import {
   withProductMetadata,
   validateProductInput,
   momentsRegisterNote,
+  readDesignFacts,
+  availableViews,
+  defaultView,
+  readOwnMockups,
+  presentingReport,
+  proofPrint as proofPrintCore,
+  proofStatusLine,
+  saveTemplate as saveTemplateCore,
+  fillTemplate as fillTemplateCore,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
@@ -771,6 +780,21 @@ function artifactPreviewHint(ctx: ToolContext, manifest: JsonRecord): string {
 }
 
 /** get_feima_design_artifact: the manifest, entry, supporting files and unaddressed comments, with up to 4 comment crops attached as images. */
+/** The views a design offers (openspec add-design-views), for get_feima_design_artifact; undefined for a plain page with none. */
+async function designViewsNote(workspaceRoot: string, entryPath: string): Promise<{ default: string; offered: string[]; problems?: string[]; note: string } | undefined> {
+  const facts = await readDesignFacts(workspaceRoot, entryPath).catch(() => undefined);
+  if (!facts) return undefined;
+  const offered = availableViews(facts).map((v) => v.id).filter((id) => id !== 'plain');
+  if (offered.length === 0) return undefined;
+  const own = await readOwnMockups(workspaceRoot, entryPath);
+  return {
+    default: defaultView(facts),
+    offered,
+    ...(own.problems.length ? { problems: own.problems } : {}),
+    note: 'Previews show the default view; none of these change the design or its normal exports. export_feima_design_artifact with view makes a presentation image of one (mockups for portfolios, pitches and shop listings).',
+  };
+}
+
 export async function getArtifact(ctx: ToolContext, input: { entryPath: string; critique?: boolean }): Promise<ToolOutput> {
   const result = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath });
   if (!result) {
@@ -791,6 +815,9 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
     boardSource: await boardSourceStatus(ctx.workspaceRoot, result.manifest?.metadata),
     // A board is changed with board ops, never by editing its HTML (openspec fix-board-comment-picking).
     board: isBoardManifest(result.manifest) ? BOARD_ARTIFACT_NOTE : undefined,
+    views: await designViewsNote(ctx.workspaceRoot, input.entryPath),
+    // Presenting (openspec add-presenter-mode): notes coverage, the time estimate and the last rehearsal.
+    presenting: result.manifest?.kind === 'deck' ? presentingReport(result.entryContent, result.manifest?.metadata) : undefined,
   };
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
@@ -1696,6 +1723,8 @@ export async function exportArtifact(
     campaignSheet?: boolean;
     transparent?: boolean;
     shell?: boolean;
+    view?: string;
+    guides?: boolean;
     fps?: number;
     duration?: number;
     loop?: boolean;
@@ -1746,7 +1775,15 @@ export async function exportArtifact(
     lookupAspectHint: async (id) => (await ctx.contentIndex.getSkill(id))?.aspectHint,
   });
   const versionNote = result.ok && !input.checkOnly ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: input.format ?? 'png' }) : '';
-  return formatExportResult(result) + versionNote;
+  let proofNote = '';
+  if (result.ok && !input.checkOnly && (input.format ?? 'png') === 'pdf') {
+    const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+    const meta = (art?.manifest as { metadata?: Record<string, unknown> } | undefined)?.metadata;
+    const fmt = typeof meta?.format === 'string' ? getFormat(meta.format) : undefined;
+    const line = art && fmt?.medium === 'print' ? proofStatusLine(meta, art.entryContent) : undefined;
+    if (line) proofNote = `\n${line}`;
+  }
+  return formatExportResult(result) + proofNote + versionNote;
 }
 
 /** A tool result with images: the text always carries the complete result, so clients that ignore images lose nothing. */
@@ -2041,6 +2078,58 @@ export async function exportPhotoBookTool(ctx: ToolContext, input: { entryPath: 
   if (!(await isPhotoBook(ctx.workspaceRoot, input.entryPath))) return `"${input.entryPath}" isn't a photo book: format "photo-order" is only for books made with render_feima_design_photo_book.`;
   const result = await exportPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, format, cropMarks: input.cropMarks, printHouse: (id) => ctx.contentIndex.getPrintHouse(id) });
   return formatExportPhotoBookResult(result);
+}
+
+/** proof_feima_design_print: print preflight + proofreading, Ignore decisions, approval and a proof PDF (openspec add-print-proof). */
+export async function proofPrintTool(ctx: ToolContext, input: { entryPath?: unknown; ignore?: unknown; unignore?: unknown; accept?: unknown; pdf?: unknown; sheet?: unknown }): Promise<string> {
+  const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
+  if (!entryPath) return 'Pass entryPath: the print design\'s entry HTML file.';
+  const ids = (v: unknown) => (Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string') : undefined);
+  const result = await proofPrintCore({
+    workspaceRoot: ctx.workspaceRoot,
+    entryPath,
+    ignore: ids(input.ignore),
+    unignore: ids(input.unignore),
+    accept: input.accept === true,
+    pdf: input.pdf === true,
+    sheet: input.sheet === 'letter' || input.sheet === 'a4' ? input.sheet : undefined,
+  });
+  return result.ok ? result.text : result.error;
+}
+
+/** save_feima_design_template: propose, then save, a design's slots (openspec add-brand-template-slots). */
+export async function saveTemplateTool(ctx: ToolContext, input: { entryPath?: unknown; name?: unknown; slots?: unknown; confirm?: unknown }): Promise<string> {
+  const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
+  if (!entryPath) return 'Pass entryPath: the design to turn into a template.';
+  const result = await saveTemplateCore({
+    workspaceRoot: ctx.workspaceRoot,
+    entryPath,
+    name: typeof input.name === 'string' ? input.name : undefined,
+    slots: input.slots && typeof input.slots === 'object' && !Array.isArray(input.slots) ? (input.slots as Record<string, unknown>) : undefined,
+    confirm: input.confirm === true,
+  });
+  if (!result.ok) return result.error;
+  return result.text + (result.saved && result.designId ? await afterRegister(ctx, { entryPath, designId: result.designId, title: result.title ?? entryPath }) : '');
+}
+
+/** fill_feima_design_template: designs from a template, refill or detach (openspec add-brand-template-slots). */
+export async function fillTemplateTool(ctx: ToolContext, input: { templatePath?: unknown; values?: unknown; dataPath?: unknown; sheet?: unknown; nameField?: unknown; entryPath?: unknown; refill?: unknown; detach?: unknown }): Promise<string> {
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const result = await fillTemplateCore({
+    workspaceRoot: ctx.workspaceRoot,
+    templatePath: str(input.templatePath),
+    values: input.values && typeof input.values === 'object' && !Array.isArray(input.values) ? (input.values as Record<string, unknown>) : undefined,
+    dataPath: str(input.dataPath),
+    sheet: str(input.sheet),
+    nameField: str(input.nameField),
+    entryPath: str(input.entryPath),
+    refill: str(input.refill),
+    detach: str(input.detach),
+  });
+  if (!result.ok) return result.error;
+  let notes = '';
+  for (const d of result.designs) notes += await afterRegister(ctx, { entryPath: d.entryPath, designId: d.id, title: d.title });
+  return result.text + notes;
 }
 
 // ── Restaurant menus (openspec add-menu-format, add-menu-channels) ──

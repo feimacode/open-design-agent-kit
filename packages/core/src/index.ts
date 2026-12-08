@@ -143,6 +143,11 @@ export * from './poster/formats';
 export * from './poster/sharePlatforms';
 export * from './poster/data';
 export * from './poster/preflight';
+export * from './poster/proof';
+export * from './poster/proofPdf';
+export { proofreadText, weekdayMismatches, type ProofreadFinding } from './poster/proofread';
+export { collectPrintChecks } from './poster/printChecks';
+export * from './templates/template';
 export * from './poster/printPdf';
 export * from './poster/printHouses';
 export * from './poster/qr';
@@ -173,3 +178,16 @@ export * from './library/index';
 export * from './board/index';
 export * from './preview/board/api';
 export * from './preview/board/protocol';
+// Design views (openspec add-design-views)
+export type { DesignFacts, DesignChannel, OwnMockup, SceneSpec, ViewMount, ViewOption } from './preview/views/types';
+export { availableViews, defaultView, isAvailableView, resolveViewId } from './preview/views/registry';
+export { buildScene, mockupOptions, SCENE_IDS } from './preview/views/scenes';
+export { designFacts, readDesignFacts, readOwnMockups } from './preview/views/facts';
+export { exportViewImage, viewFilePart } from './export/viewImage';
+// Presenting decks (openspec add-presenter-mode).
+export { PRESENT_REACTIONS, presentRoomClient, parsePresentRoomEvent } from './preview/present/remoteClient';
+export type { PresentRoomLinks, PresentRoomState, PresentRoomEvent } from './preview/present/remoteClient';
+export { presentingReport, deckSlidesFromHtml, readRehearsal } from './preview/present/report';
+export type { PresentingReport } from './preview/present/report';
+export { estimateSlideSeconds, formatClock, longSlides, validRehearsal } from './preview/present/timing';
+export { saveDeckRehearsal } from './preview/present/rehearsal';

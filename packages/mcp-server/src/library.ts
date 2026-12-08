@@ -356,7 +356,8 @@ export async function listLibrariesTool(ctx: ToolContext, input: { orphans?: boo
 }
 
 /** find_feima_design_designs: the current library first, then the others, each result labelled with its library. */
-export async function findDesignsTool(ctx: ToolContext, input: { query?: string; product?: string; kind?: string; since?: string; limit?: number }): Promise<string> {
+export async function findDesignsTool(ctx: ToolContext, input: { query?: string; product?: string; kind?: string; since?: string; limit?: number; templates?: boolean }): Promise<string> {
+  if (input.templates) return listTemplatesTool(ctx);
   const configDir = libraryConfigDir(ctx);
   const current = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
   const libraries: Array<{ library: FoundLibrary; workspaceRoot: string }> = [];
@@ -400,6 +401,27 @@ export async function findDesignsTool(ctx: ToolContext, input: { query?: string;
   if (!results.length) return libraries.length ? `No designs match${input.query ? ` "${input.query}"` : ''} in ${libraries.map((l) => l.library.marker.name).join(', ')}.` : 'No libraries yet: designs here are in no library. set_up_feima_design_library makes one.';
   const note = results.some((r) => !r.here) ? '\n\nA design from another library: to work on it, call set_feima_design_workspace with its "workspace" first (or copy it here with add_to_feima_design_library).' : '';
   return JSON.stringify({ results: results.slice(0, limit), more: results.length > limit ? results.length - limit : undefined }, null, 2) + note;
+}
+
+/** find_feima_design_designs with templates: the brand templates here, each with the designs made from it (openspec add-brand-template-slots). */
+async function listTemplatesTool(ctx: ToolContext): Promise<string> {
+  const library = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
+  if (!library) return 'No library here yet, so templates can\'t be listed: set_up_feima_design_library makes one. A template is any design saved with save_feima_design_template.';
+  const index: LibraryIndex | undefined = await loadLibraryIndex(library, { configDir: libraryConfigDir(ctx), force: true }).catch(() => undefined);
+  const records = index?.records ?? [];
+  const rel = (p: string) => path.relative(ctx.workspaceRoot, path.join(library.root, p)).split(path.sep).join('/');
+  const templates = records.filter((r) => r.template);
+  if (!templates.length) return 'No templates in this library. save_feima_design_template turns a design into one.';
+  const { templateUsage } = await import('@feimacode/open-design-agent-kit-core');
+  const out = [];
+  for (const t of templates) {
+    const entryPath = rel(t.path);
+    const made = records.filter((r) => r.fromTemplate?.path === entryPath).map((r) => rel(r.path));
+    const usage = await templateUsage(ctx.workspaceRoot, entryPath, made);
+    out.push({ template: t.template, title: t.title, entryPath, current: usage.current, outdated: usage.outdated, detached: usage.detached });
+  }
+  const outdated = out.reduce((n, t) => n + t.outdated.length, 0);
+  return JSON.stringify({ templates: out }, null, 2) + (outdated ? `\n\n${outdated} design(s) were made from an older version of their template: fill_feima_design_template with refill: <entryPath> brings each up to date, keeping its values.` : '');
 }
 
 /** set_up_feima_design_library */
