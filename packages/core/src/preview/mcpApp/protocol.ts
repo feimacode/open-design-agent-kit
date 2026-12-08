@@ -127,6 +127,8 @@ export interface PreviewAppArtifactState {
   bookPicker?: BookPickerData;
   /** What the design's views need (openspec add-design-views); own mockup photos are left out of the inline view. */
   facts?: DesignFacts;
+  /** Seconds per slide from the deck's last rehearsal (openspec add-presenter-mode). */
+  rehearsed?: number[];
 }
 
 export interface PreviewAppDirection {

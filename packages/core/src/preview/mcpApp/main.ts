@@ -19,6 +19,7 @@ import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { fitDeviceShell, mountDeviceShell } from '../deviceShell';
 import { mountView } from '../views/mountView';
+import { Presenter } from '../present/presenter';
 import { availableViews, defaultView } from '../views/registry';
 import { buildScene } from '../views/scenes';
 import type { BoardReply } from '../board/protocol';
@@ -189,6 +190,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     </div>
     <span class="od-title" title="${escapeHtml(entryPath)}">${escapeHtml(state.title)}</span>
     ${state.html && views.length > 1 ? `<select id="od-view" class="od-select" aria-label="View" title="How the design is shown. The design itself never changes.">${views.map((v) => `<option value="${escapeHtml(v.id)}"${v.id === currentView ? ' selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select>` : ''}
+    ${state.html && facts?.channel === 'deck' ? `<button id="od-present" class="od-btn" title="Present this deck">${icon('monitor')}<span class="od-label">Present</span></button>` : ''}
     <span class="od-toolbar-spacer"></span>
     <button id="od-apply" class="od-btn od-btn-primary" title="Send the open comments to Claude" hidden>${icon('send')}<span class="od-label">Ask Claude to apply</span><span id="od-apply-count" class="od-count"></span></button>
     ${exportButtons ? `<div class="od-export-group">${exportButtons}</div>` : ''}
@@ -355,8 +357,16 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     if (!isBridgeMessage(event.data)) return;
     const message = event.data as FromBridge;
     switch (message.type) {
+      case 'present-info':
+      case 'present-key':
+        presenter?.bridge(message);
+        break;
       case 'ready':
         bridgeReady = true;
+        if (presenter?.active) {
+          toBridge({ type: 'present', action: 'start', index: presenter.state.index });
+          break;
+        }
         // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
         boardCanvasActive = message.board === true;
         // The device the page declares gets the kit's frame around it (openspec add-platform-shells),
@@ -425,6 +435,32 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     fitDeviceShell(iframe);
     renderOverlays();
   }
+  // Presenting in place (openspec add-presenter-mode): fullscreen where the host allows it, notes in a drawer (N).
+  let wentFullscreen = false;
+  const presenter = iframe
+    ? new Presenter({
+        doc: document,
+        iframe,
+        title: state.title,
+        rehearsed: state.rehearsed,
+        send: (m) => toBridge(m),
+        prepare: () => {
+          if (mode !== 'view') setMode('view');
+          mountView(document, iframe, undefined);
+          mountDeviceShell(document, iframe, undefined);
+          if (canGoFullscreen() && currentDisplayMode() !== 'fullscreen') {
+            wentFullscreen = true;
+            requestDisplayMode('fullscreen').catch(() => (wentFullscreen = false));
+          }
+        },
+        restore: () => {
+          applyView();
+          if (wentFullscreen) requestDisplayMode('inline').catch(() => undefined);
+          wentFullscreen = false;
+        },
+      })
+    : undefined;
+  document.getElementById('od-present')?.addEventListener('click', () => presenter?.start(0));
   document.getElementById('od-view')?.addEventListener('change', (event) => {
     currentView = (event.target as HTMLSelectElement).value;
     // Comments can't follow a design drawn in perspective.

@@ -179,3 +179,10 @@ export { availableViews, defaultView, isAvailableView, resolveViewId } from './p
 export { buildScene, mockupOptions, SCENE_IDS } from './preview/views/scenes';
 export { designFacts, readDesignFacts, readOwnMockups } from './preview/views/facts';
 export { exportViewImage, viewFilePart } from './export/viewImage';
+// Presenting decks (openspec add-presenter-mode).
+export { PRESENT_REACTIONS, presentRoomClient, parsePresentRoomEvent } from './preview/present/remoteClient';
+export type { PresentRoomLinks, PresentRoomState, PresentRoomEvent } from './preview/present/remoteClient';
+export { presentingReport, deckSlidesFromHtml, readRehearsal } from './preview/present/report';
+export type { PresentingReport } from './preview/present/report';
+export { estimateSlideSeconds, formatClock, longSlides, validRehearsal } from './preview/present/timing';
+export { saveDeckRehearsal } from './preview/present/rehearsal';

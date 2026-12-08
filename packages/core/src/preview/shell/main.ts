@@ -20,6 +20,8 @@ import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { DEVICE_CONTENT_SIZES, fitScale, mountDeviceShell, scaleDeviceShell, type DeviceSpec } from '../deviceShell';
 import { mountView } from '../views/mountView';
+import { Presenter, type PresentCommand, type RemoteLinks } from '../present/presenter';
+import { renderPresenterWindow } from '../present/presenterWindow';
 import { availableViews, defaultView } from '../views/registry';
 import { buildScene } from '../views/scenes';
 import type { DesignFacts } from '../views/types';
@@ -146,7 +148,7 @@ const SHORTCUTS: Array<[string, string]> = [
 
 // ── The preview ───────────────────────────────────────────────────────────
 async function startPreview(entryPath: string): Promise<void> {
-  let state: { title: string; designId?: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport; facts?: DesignFacts };
+  let state: { title: string; designId?: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport; facts?: DesignFacts; rehearsed?: number[] };
   let view: GroupView | undefined;
   try {
     [state, view] = await Promise.all([
@@ -160,6 +162,11 @@ async function startPreview(entryPath: string): Promise<void> {
     return;
   }
   const params = new URLSearchParams(location.search);
+  // The presenter window (openspec add-presenter-mode): notes, timers and controls for a deck shown in the other window.
+  if (params.get('present') === 'presenter') {
+    renderPresenterWindow({ root, title: state.title, designUrl: state.designUrl, designOrigin: config.designOrigin, channel: `od-present:${entryPath}` });
+    return;
+  }
   const overviewMode = params.get('view') === 'overview' && !!view?.overview;
   const query = `entry=${encodeURIComponent(entryPath)}`;
   const members = view?.members ?? [];
@@ -217,6 +224,7 @@ async function startPreview(entryPath: string): Promise<void> {
       <span id="od-device-name" class="od-device-name" hidden></span>
       <select id="od-view" class="od-select" aria-label="View" title="How the design is shown: a frame for its kind, or a mockup. The design itself never changes." hidden></select>
       <button type="button" id="od-guides" class="od-btn" aria-pressed="false" title="Trim, bleed, safe area and folds" hidden><span class="od-label">Guides</span></button>
+      <button type="button" id="od-present" class="od-btn" title="Present this deck full screen (P)" hidden>${icon('monitor')}<span class="od-label">Present</span></button>
       <select id="od-size" class="od-select" aria-label="Page width" title="Page width" hidden>${SIZES.map((s) => `<option value="${s.value}">${s.label}</option>`).join('')}</select>
       <button type="button" id="od-rotate" class="od-icon-btn" title="Rotate" aria-label="Rotate" hidden>${icon('rotate')}</button>
       <select id="od-zoom" class="od-select" aria-label="Zoom" title="Zoom" hidden>${ZOOMS.map((z) => `<option value="${z.value}">${z.label}</option>`).join('')}</select>
@@ -781,6 +789,64 @@ async function startPreview(entryPath: string): Promise<void> {
     store.set('od-guides', guides ? '1' : '0');
     applyFrame();
   });
+  // ── Presenting (openspec add-presenter-mode) ──
+  const presentBtn = document.getElementById('od-present') as HTMLButtonElement;
+  presentBtn.hidden = facts?.channel !== 'deck';
+  let roomId: string | undefined;
+  let roomEvents: EventSource | undefined;
+  let onRemoteCommand: (c: PresentCommand) => void = () => undefined;
+  let onRemoteReaction: (emoji: string) => void = () => undefined;
+  let lastPush = '';
+  const presenter = new Presenter({
+    doc: document,
+    iframe,
+    title: state.title,
+    rehearsed: state.rehearsed,
+    channel: `od-present:${entryPath}`,
+    send: (m) => toBridge(m),
+    prepare: () => {
+      if (mode !== 'view') setMode('view');
+      mountView(document, iframe, undefined);
+      mountDeviceShell(document, iframe, undefined);
+      unwrapSized();
+      scaleDeviceShell(iframe, 1);
+    },
+    restore: () => applyFrame(),
+    openPresenterWindow: () => !!window.open(`?${query}&present=presenter`, 'od-presenter', 'popup,width=1280,height=800'),
+    saveRehearsal: async (seconds) => (await api<{ message: string }>(`api/present/rehearsal?${query}`, { method: 'POST', body: { seconds } })).message,
+    remote: {
+      start: async (input) => {
+        const r = await api<RemoteLinks & { id: string }>(`api/present/remote?${query}`, { method: 'POST', body: input });
+        roomId = r.id;
+        roomEvents = new EventSource(`api/present/events?${query}&id=${encodeURIComponent(r.id)}`);
+        roomEvents.onmessage = (e) => {
+          const ev = JSON.parse(e.data as string) as { kind: string; command?: PresentCommand; emoji?: string };
+          if (ev.kind === 'command' && ev.command) onRemoteCommand(ev.command);
+          else if (ev.kind === 'reaction' && ev.emoji) onRemoteReaction(ev.emoji);
+        };
+        return r;
+      },
+      push: (st) => {
+        const body = JSON.stringify(st);
+        if (!roomId || body === lastPush) return;
+        lastPush = body;
+        void api(`api/present/state?${query}&id=${encodeURIComponent(roomId)}`, { method: 'POST', body: st }).catch(() => undefined);
+      },
+      stop: () => {
+        roomEvents?.close();
+        roomEvents = undefined;
+        if (roomId) void api(`api/present/stop?${query}&id=${encodeURIComponent(roomId)}`, { method: 'POST', body: {} }).catch(() => undefined);
+        roomId = undefined;
+        lastPush = '';
+      },
+      onCommand: (cb) => (onRemoteCommand = cb),
+      onReaction: (cb) => (onRemoteReaction = cb),
+    },
+  });
+  function startPresenting(): void {
+    presenter.start(0, { presenterWindow: true });
+  }
+  presentBtn.addEventListener('click', startPresenting);
   function applyZoom(): void {
     // Reset first, so the fit is measured at full size.
     scaleDeviceShell(iframe, 1);
@@ -844,8 +910,17 @@ async function startPreview(entryPath: string): Promise<void> {
     if (!isBridgeMessage(event.data)) return;
     const message = event.data as FromBridge;
     switch (message.type) {
+      case 'present-info':
+      case 'present-key':
+        presenter.bridge(message);
+        break;
       case 'ready':
         bridgeReady = true;
+        if (presenter.active) {
+          // The deck changed while presenting: carry on at the same slide.
+          toBridge({ type: 'present', action: 'start', index: presenter.state.index });
+          break;
+        }
         // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
         device = message.device;
         deviceTitle = message.title;
@@ -1159,7 +1234,12 @@ async function startPreview(entryPath: string): Promise<void> {
 
   // ── Keyboard ──
   document.addEventListener('keydown', (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || presenter.active) return;
+    if ((event.key === 'p' || event.key === 'P') && !presentBtn.hidden && !isTypingTarget(event.target as Element | null)) {
+      event.preventDefault();
+      startPresenting();
+      return;
+    }
     if (event.key === 'Escape') {
       // The newest open panel closes first; then the selection; then Comment mode.
       const top = [...openers.keys()].reverse().find((el) => !el.hidden);

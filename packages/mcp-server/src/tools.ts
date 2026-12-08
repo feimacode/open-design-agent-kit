@@ -270,6 +270,7 @@ import {
   availableViews,
   defaultView,
   readOwnMockups,
+  presentingReport,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
@@ -811,6 +812,8 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
     // A board is changed with board ops, never by editing its HTML (openspec fix-board-comment-picking).
     board: isBoardManifest(result.manifest) ? BOARD_ARTIFACT_NOTE : undefined,
     views: await designViewsNote(ctx.workspaceRoot, input.entryPath),
+    // Presenting (openspec add-presenter-mode): notes coverage, the time estimate and the last rehearsal.
+    presenting: result.manifest?.kind === 'deck' ? presentingReport(result.entryContent, result.manifest?.metadata) : undefined,
   };
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }

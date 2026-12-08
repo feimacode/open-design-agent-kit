@@ -4,6 +4,7 @@ import { createCommentController } from '@feimacode/open-design-agent-kit-core/s
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '@feimacode/open-design-agent-kit-core/src/preview/overlays';
 import { fitDeviceShell, mountDeviceShell } from '@feimacode/open-design-agent-kit-core/src/preview/deviceShell';
 import { mountView } from '@feimacode/open-design-agent-kit-core/src/preview/views/mountView';
+import { Presenter } from '@feimacode/open-design-agent-kit-core/src/preview/present/presenter';
 import { availableViews, defaultView } from '@feimacode/open-design-agent-kit-core/src/preview/views/registry';
 import { buildScene } from '@feimacode/open-design-agent-kit-core/src/preview/views/scenes';
 import type { DesignFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/types';
@@ -36,6 +37,7 @@ root.innerHTML = `
       <button id="od-collection-next" class="od-icon-btn" aria-label="Next">${icon('chevronRight')}</button>
     </div>
     <span id="od-collection-title" class="od-pager-title" hidden></span>
+    <button id="od-present" class="od-btn" title="Present this deck" hidden>${icon('monitor')}<span class="od-label">Present</span></button>
     <select id="od-view" class="od-select" aria-label="View" title="How the design is shown: a frame for its kind, or a mockup. The design itself never changes." hidden></select>
     <div id="od-shape" class="od-shape" hidden>
       <select id="od-shape-select" class="od-select od-shape-select" aria-label="Shape" title="Preview this fluid design at another shape (nothing is saved)"></select>
@@ -274,8 +276,16 @@ function sendCommentsToBridge(): void {
 
 function onBridgeMessage(message: FromBridge): void {
   switch (message.type) {
+    case 'present-info':
+    case 'present-key':
+      presenter.bridge(message);
+      break;
     case 'ready':
       bridgeReady = true;
+      if (presenter.active) {
+        toBridge({ type: 'present', action: 'start', index: presenter.state.index });
+        break;
+      }
       // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
       boardActive = message.board === true;
       // The device the page declares gets the kit's frame around it (openspec add-platform-shells),
@@ -719,6 +729,7 @@ window.addEventListener('message', (event) => {
       break;
     case 'init':
       applyViewFacts(message.facts);
+      presenter.state.rehearsed = message.rehearsed;
       comments.setComments(message.comments ?? []);
       applyCollectionInfo(message.collection);
       applyShapeInfo(message.shape);
@@ -744,6 +755,10 @@ window.addEventListener('message', (event) => {
       applyShapeInfo(message.shape);
       tweaks.update(message.tweaks);
       setIframeContent(message.html, message.servedUrl);
+      break;
+    case 'present-rehearsal-saved':
+      rehearsalSaved?.(String(message.message ?? ''));
+      rehearsalSaved = undefined;
       break;
     case 'shape-checked':
       showShapeCheck(message);
@@ -950,6 +965,7 @@ let currentView = 'device';
 let pageDevice: Parameters<typeof mountDeviceShell>[2];
 let pageTitle = '';
 function applyViewFacts(facts: DesignFacts | undefined): void {
+  presentBtn.hidden = facts?.channel !== 'deck';
   const changed = JSON.stringify(facts) !== JSON.stringify(viewFacts);
   viewFacts = facts;
   if (!changed) return;
@@ -978,3 +994,25 @@ viewSelect.addEventListener('change', () => {
   if (currentView.startsWith('mockup:')) setMode('view');
   applyView();
 });
+
+// ── Presenting in place (openspec add-presenter-mode): notes in a drawer (N), rehearsals saved by the extension ──
+const presentBtn = document.getElementById('od-present') as HTMLButtonElement;
+let rehearsalSaved: ((message: string) => void) | undefined;
+const presenter = new Presenter({
+  doc: document,
+  iframe,
+  title: document.title,
+  send: (m) => toBridge(m),
+  prepare: () => {
+    if (mode !== 'view') setMode('view');
+    mountView(document, iframe, undefined);
+    mountDeviceShell(document, iframe, undefined);
+  },
+  restore: () => applyView(),
+  saveRehearsal: (seconds) =>
+    new Promise<string>((resolve) => {
+      rehearsalSaved = resolve;
+      vscode.postMessage({ type: 'present-rehearsal', seconds });
+    }),
+});
+presentBtn.addEventListener('click', () => presenter.start(0));

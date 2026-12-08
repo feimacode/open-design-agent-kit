@@ -40,6 +40,7 @@ import { ProjectStore, type GatewayUser, type ProjectRef } from './projects';
 import { SessionTable } from './sessions';
 import { Viewer, VIEWER_HEADERS } from './viewer';
 import { RoomRefused, RoomStore, roomPageHtml } from './rooms';
+import { PresentRefused, PresentRoomStore, presentPageHtml } from './presentRooms';
 import { loadPreviewAssets } from '@feimacode/open-design-agent-kit-core';
 import { canonicalToolName } from '@feimacode/open-design-agent-kit-mcp/src/session';
 import { folderUsage } from '@feimacode/open-design-agent-kit-mcp/src/remote';
@@ -190,6 +191,8 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
   const viewer = config.usercontentUrl ? new Viewer(store, config.usercontentUrl, reportEmail) : undefined;
   const rooms = config.usercontentUrl ? new RoomStore(config.dataDir, { baseUrl: config.usercontentUrl, days: config.roomDays }) : undefined;
   await rooms?.init();
+  // Present rooms (openspec add-presenter-mode): phone remotes and follow-along links, in memory.
+  const presentRooms = config.usercontentUrl ? new PresentRoomStore({ baseUrl: config.usercontentUrl }) : undefined;
   const auth = verifier ?? (config.authIssuer && config.authJwksUrl ? new TokenVerifier(config.authIssuer, config.authJwksUrl) : undefined);
   const callers = new AsyncLocalStorage<CallContext & { origin: string }>();
   const caller = (): CallContext & { origin: string } => callers.getStore() ?? { ip: 'unknown', origin: config.publicUrl ?? 'http://localhost' };
@@ -436,6 +439,74 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     }
   };
 
+  const presentError = (res: ServerResponse, err: unknown, page = false): void => {
+    const status = err instanceof PresentRefused ? err.status : 500;
+    const message = err instanceof Error ? err.message : 'Internal error';
+    if (res.headersSent) return void res.end();
+    if (page) return send(res, status, `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Presentation ended</title><body style="font:17px system-ui;margin:3rem 1.2rem">${message.replace(/[<&]/g, '')}</body>`, { ...VIEWER_HEADERS, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+    sendJson(res, status, { error: message }, { 'cache-control': 'no-store' });
+  };
+
+  /** A phone remote or follow-along page and its calls, on the user-content host: /p/<link token>/… */
+  const handlePresentLink = async (req: IncomingMessage, url: URL, res: ServerResponse): Promise<void> => {
+    if (!presentRooms) return send(res, 404, 'Not found');
+    const match = /^\/p\/([^/]+)(\/.*)?$/.exec(url.pathname);
+    if (!match) return send(res, 404, 'Not found');
+    const link = match[1];
+    const rest = match[2];
+    const base = `/p/${link}/`;
+    const json = { 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex, nofollow' };
+    try {
+      if (rest === undefined) {
+        res.writeHead(301, { location: base, ...VIEWER_HEADERS });
+        return void res.end();
+      }
+      if (req.method === 'GET' && rest === '/') {
+        const { room, role } = presentRooms.open(link);
+        return send(res, 200, presentPageHtml({ role, base, title: room.title }), { ...VIEWER_HEADERS, 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
+      }
+      if (req.method === 'GET' && rest === '/events') return presentRooms.linkEvents(link, res);
+      if (req.method !== 'POST') return send(res, 405, 'Method not allowed');
+      const body = ((await readJsonBody(req, 4 * 1024)) ?? {}) as Record<string, unknown>;
+      if (rest === '/command') presentRooms.command(link, body);
+      else if (rest === '/react') presentRooms.react(link, body);
+      else return send(res, 404, 'Not found');
+      return sendJson(res, 200, { ok: true }, json);
+    } catch (err) {
+      return presentError(res, err, rest === '/' || rest === undefined);
+    }
+  };
+
+  /** The presenter's preview: /present… on the gateway's own host, with the room's owner token. */
+  const handlePresentApi = async (req: IncomingMessage, url: URL, res: ServerResponse): Promise<void> => {
+    const headers = { 'cache-control': 'no-store' };
+    if (!presentRooms) return sendJson(res, 404, { error: 'This Feima Design server has no phone remotes.' }, headers);
+    try {
+      if (url.pathname === '/present') {
+        if (req.method !== 'POST') return send(res, 405, 'Method not allowed');
+        const body = ((await readJsonBody(req, 16 * 1024)) ?? {}) as Record<string, unknown>;
+        return sendJson(res, 200, presentRooms.create(body, clientIp(req, config.trustProxy)), headers);
+      }
+      const match = /^\/present\/([^/]+)(\/(state|events))?$/.exec(url.pathname);
+      if (!match) return sendJson(res, 404, { error: 'Not found' }, headers);
+      const ownerToken = String(req.headers.authorization ?? '').replace(/^Bearer\s+/i, '').trim();
+      const id = match[1];
+      const action = match[3];
+      if (!action && req.method === 'DELETE') {
+        presentRooms.close(id, ownerToken);
+        return sendJson(res, 200, { ok: true }, headers);
+      }
+      if (action === 'events' && req.method === 'GET') return presentRooms.ownerEvents(id, ownerToken, res);
+      if (action === 'state' && req.method === 'POST') {
+        presentRooms.state(id, ownerToken, ((await readJsonBody(req, 64 * 1024)) ?? {}) as Record<string, unknown>);
+        return sendJson(res, 200, { ok: true }, headers);
+      }
+      return send(res, 405, 'Method not allowed');
+    } catch (err) {
+      return presentError(res, err);
+    }
+  };
+
   const usercontentHost = config.usercontentUrl ? new URL(config.usercontentUrl).host : undefined;
 
   const httpServer = createServer((req, res) => {
@@ -447,6 +518,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
         if (usercontentHost && host === usercontentHost) {
           if (url.pathname === '/healthz') return send(res, 200, 'ok');
           if (url.pathname.startsWith('/b/')) return await handleRoomLink(req, url, res);
+          if (url.pathname.startsWith('/p/')) return await handlePresentLink(req, url, res);
           if ((req.method === 'GET' || req.method === 'HEAD') && viewer) return await viewer.serve(url.pathname, res);
           return send(res, 404, 'Not found');
         }
@@ -480,6 +552,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
           return await handleUpload(req, url, res);
         }
         if (url.pathname === '/rooms' || url.pathname.startsWith('/rooms/')) return await handleRoomApi(req, url, res);
+        if (url.pathname === '/present' || url.pathname.startsWith('/present/')) return await handlePresentApi(req, url, res);
         if (url.pathname === '/mcp') return await handleMcp(req, res, publicOrigin(req));
         return send(res, 404, 'Not found');
       } catch (err) {
@@ -492,6 +565,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
   const sweepAll = () => {
     void store.sweep().catch(() => undefined);
     void rooms?.sweep().catch(() => undefined);
+    presentRooms?.sweep();
   };
   const sweepTimer = setInterval(sweepAll, STORE_SWEEP_MS);
   sweepTimer.unref();

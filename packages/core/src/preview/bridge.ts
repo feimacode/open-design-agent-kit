@@ -14,6 +14,7 @@ import { commentTextExcerpt } from '../workspace/artifactCommentTypes';
 import { ensureDataOdId, htmlHintFor, selectorFor, sourceDataOdId } from './dom/elementTargeting';
 import { applyPatch, PREVIEW_ONLY_ATTR, PREVIEW_SRC_ATTR, serializeDocument } from './dom/sourcePatches';
 import { installStateSwitcher } from './stateSwitcher';
+import { setBlank, showSlide, startPresenting, stopPresenting } from './present/inPage';
 import { deviceFromAttributes, type DeviceSpec } from './deviceShell';
 import { installBoardCanvas, type CanvasHandle, type CanvasHit } from './board/canvas';
 import type { BoardAnchor } from '../workspace/artifactCommentTypes';
@@ -292,6 +293,35 @@ function install(): void {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', watchLayout);
   else watchLayout();
 
+  // Present mode: keys, clicks and swipes go to the preview, which moves every window in step.
+  let presenting = false;
+  const PRESENT_KEYS = new Set(['ArrowRight', 'ArrowLeft', 'ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', ' ', 'Enter', 'Home', 'End', 'Escape', 'b', 'B', 'n', 'N', 'p', 'P', '.', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0']);
+  window.addEventListener(
+    'keydown',
+    (e) => {
+      if (!presenting || e.metaKey || e.ctrlKey || e.altKey || !PRESENT_KEYS.has(e.key)) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      post({ type: 'present-key', key: e.key });
+    },
+    true,
+  );
+  window.addEventListener(
+    'click',
+    (e) => {
+      if (!presenting || e.button !== 0 || (e.target as Element | null)?.closest?.('a[href], button, input, select, textarea, video, [data-od-moment]')) return;
+      post({ type: 'present-key', key: e.clientX < window.innerWidth / 4 ? 'ArrowLeft' : 'ArrowRight' });
+    },
+    true,
+  );
+  let touchX: number | undefined;
+  window.addEventListener('touchstart', (e) => (touchX = presenting ? e.touches[0]?.clientX : undefined), { passive: true });
+  window.addEventListener('touchend', (e) => {
+    const end = e.changedTouches[0]?.clientX;
+    if (!presenting || touchX === undefined || end === undefined || Math.abs(end - touchX) < 40) return;
+    post({ type: 'present-key', key: end < touchX ? 'ArrowRight' : 'ArrowLeft' });
+  });
+
   window.addEventListener('message', (event) => {
     if (event.source !== window.parent || !isBridgeMessage(event.data)) return;
     const message = event.data as ToBridge;
@@ -349,6 +379,20 @@ function install(): void {
       case 'scroll-to':
         if (Number.isFinite(message.x) && Number.isFinite(message.y)) window.scrollTo(message.x, message.y);
         break;
+      case 'present': {
+        // Present mode (openspec add-presenter-mode): the preview decides the slide; keys come back to it.
+        if (message.action === 'start') {
+          presenting = true;
+          const deck = startPresenting(document, message.index ?? 0);
+          post({ type: 'present-info', deck, index: showSlide(document, message.index ?? 0) });
+        } else if (message.action === 'go' && presenting) showSlide(document, message.index ?? 0);
+        else if (message.action === 'blank' && presenting) setBlank(document, message.blank === true);
+        else if (message.action === 'stop') {
+          presenting = false;
+          stopPresenting(document);
+        }
+        break;
+      }
       case 'capture-figma': {
         const { capture, truncated } = captureFigmaIr(document, { title: document.title || 'Artifact' });
         post({ type: 'figma-capture', requestId: message.requestId, capture, truncated });

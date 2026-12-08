@@ -1,5 +1,7 @@
 import { randomBytes } from 'node:crypto';
 import { designFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/facts';
+import { readRehearsal } from '@feimacode/open-design-agent-kit-core/src/preview/present/report';
+import { saveDeckRehearsal } from '@feimacode/open-design-agent-kit-core/src/preview/present/rehearsal';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -310,10 +312,14 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
       const comments = location ? await readArtifactComments(location.workspaceRoot, location.entryPath) : [];
       const collection = await resolveCollectionNav(location);
       const shape = await resolveShapeInfo(document.getText(), location);
-      webviewPanel.webview.postMessage({ type: 'init', html: await previewHtml(), servedUrl: await servedUrl(), comments, collection, shape, tweaks: await tweaksInfo(), facts: await viewFacts() });
+      webviewPanel.webview.postMessage({ type: 'init', html: await previewHtml(), servedUrl: await servedUrl(), comments, collection, shape, tweaks: await tweaksInfo(), facts: await viewFacts(), rehearsed: await rehearsedSeconds() });
     };
 
     // Design views (openspec add-design-views): the frame for the design's kind, from its manifest and HTML.
+    const rehearsedSeconds = async () => {
+      const artifact = location ? await readArtifact(location).catch(() => null) : null;
+      return readRehearsal((artifact?.manifest as { metadata?: unknown } | undefined)?.metadata)?.seconds;
+    };
     const viewFacts = async () => {
       const artifact = location ? await readArtifact(location).catch(() => null) : null;
       return designFacts({ manifest: (artifact?.manifest ?? null) as Record<string, unknown> | null, html: document.getText() });
@@ -322,7 +328,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
       if (e.document.uri.toString() === document.uri.toString()) {
         const collection = await resolveCollectionNav(location);
         const shape = await resolveShapeInfo(document.getText(), location);
-        webviewPanel.webview.postMessage({ type: 'source-updated', html: await previewHtml(), servedUrl: await servedUrl(), collection, shape, tweaks: await tweaksInfo(), facts: await viewFacts() });
+        webviewPanel.webview.postMessage({ type: 'source-updated', html: await previewHtml(), servedUrl: await servedUrl(), collection, shape, tweaks: await tweaksInfo(), facts: await viewFacts(), rehearsed: await rehearsedSeconds() });
       }
     });
 
@@ -396,6 +402,12 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
           }
           if (/\.html?$/i.test(rel)) await vscode.commands.executeCommand('vscode.openWith', target, ARTIFACT_EDITOR_VIEW_TYPE);
           else await vscode.commands.executeCommand('vscode.open', target);
+          break;
+        }
+        case 'present-rehearsal': {
+          // Presenting (openspec add-presenter-mode): a rehearsal's seconds per slide go into the manifest.
+          const saved = location ? await saveDeckRehearsal({ ...location, seconds: message.seconds }) : { ok: false, message: 'Open the deck from a workspace folder to save rehearsals.' };
+          webviewPanel.webview.postMessage({ type: 'present-rehearsal-saved', ...saved });
           break;
         }
         case 'preview-errors-to-chat': {
