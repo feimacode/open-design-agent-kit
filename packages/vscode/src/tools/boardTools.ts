@@ -9,6 +9,8 @@ import {
   formatParticipants,
   getBoardContext,
   importBoard,
+  commentIdsFrom,
+  resolveBoardComments,
   pullRoom,
   roomSettings,
   shareBoard,
@@ -69,6 +71,7 @@ interface UpdateBoardInput {
   ops?: unknown[];
   claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] };
   release?: boolean;
+  resolvedCommentIds?: string[];
 }
 
 export class UpdateBoardTool implements vscode.LanguageModelTool<UpdateBoardInput> {
@@ -79,11 +82,14 @@ export class UpdateBoardTool implements vscode.LanguageModelTool<UpdateBoardInpu
   async invoke(options: vscode.LanguageModelToolInvocationOptions<UpdateBoardInput>): Promise<vscode.LanguageModelToolResult> {
     const { entryPath, ops, claim, release } = options.input;
     if (!entryPath) return text("Pass entryPath: the board's folder, its board.json or its index.html.");
+    const commentIds = commentIdsFrom(options.input.resolvedCommentIds);
+    // Only resolving comments: no ops to apply (openspec fix-board-comment-picking).
+    if ((!Array.isArray(ops) || ops.length === 0) && commentIds.length) return text(`No changes.${await resolveBoardComments(getWorkspaceRoot(), entryPath, commentIds)}`);
     if (!Array.isArray(ops)) return text('Pass ops: an array of ops (add, update, move, remove, order, group, layout, page).');
     const shared = await updateRoomBoard({ workspaceRoot: getWorkspaceRoot(), entryPath, ops, claim, release: release === true });
-    if (shared) return text(formatBoardWrite(shared, 'updated'));
+    if (shared) return text(formatBoardWrite(shared, 'updated') + (shared.ok ? await resolveBoardComments(getWorkspaceRoot(), entryPath, commentIds) : ''));
     const result = await updateBoard({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath, ops, by: 'agent', claim, release: release === true });
-    return text(formatBoardWrite(result, 'updated'));
+    return text(formatBoardWrite(result, 'updated') + (result.ok ? await resolveBoardComments(getWorkspaceRoot(), entryPath, commentIds) : ''));
   }
 }
 

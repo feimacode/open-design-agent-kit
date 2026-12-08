@@ -3,6 +3,7 @@
 import type { ArtifactComment } from '../workspace/artifactCommentTypes';
 import { bookCommentsMessage, isBookComment } from '../photobook/bookVerbs';
 import { isMenuComment, menuCommentsMessage } from '../menu/menuComments';
+import { boardCommentsMessage, isBoardComment } from '../board/boardComments';
 
 export const STEERING_VERBS = ['bolder', 'quieter', 'denser', 'roomier', 'distill', 'polish', 'harden', 'calmer', 'snappier', 'smoother'] as const;
 
@@ -50,7 +51,9 @@ export function verbCommentNote(verb: SteeringVerb): string {
 }
 
 /** The chat message a verb comment sends: a scoped edit through prepare_feima_design_edit, with the comment as its scope. */
-export function steerCommentMessage(entryPath: string, comment: Pick<ArtifactComment, 'id' | 'verb' | 'note' | 'text'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu'>>): string {
+export function steerCommentMessage(entryPath: string, comment: Pick<ArtifactComment, 'id' | 'verb' | 'note' | 'text'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu' | 'board'>>): string {
+  // A board changes through its ops (openspec fix-board-comment-picking).
+  if (isBoardComment(comment)) return boardCommentsMessage(entryPath, [comment]);
   // A photo book changes through its plan (openspec add-photo-book-steering).
   if (isBookComment(comment)) return bookCommentsMessage(entryPath, [comment]);
   // A menu changes through its menu file (openspec add-menu-format).

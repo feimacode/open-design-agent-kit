@@ -82,7 +82,9 @@ describe('preview library views', function () {
     assert.strictEqual(history.body.versions[1].note, 'sent to client');
     assert.ok(history.body.versions[0].changes.changed.length > 0);
     assert.strictEqual(await fs.readFile(path.join(designsDir, '.feima/versions/designs', `${id}.json`), 'utf8'), before, 'the history route changes no file');
-    assert.strictEqual((await getJson(server, `api/artifacts/${newUlid()}/history`)).status, 404);
+    const none = await getJson<{ versions: unknown[] }>(server, `api/artifacts/${newUlid()}/history`);
+    assert.strictEqual(none.status, 200);
+    assert.deepStrictEqual(none.body.versions, [], 'a design with no saved versions has an empty history, not a 404');
 
     const v2 = (history.body.versions[1] as unknown as { id: string }).id;
     const preview = await getJson<{ designUrl: string }>(server, `api/version-preview?design=${id}&version=${encodeURIComponent(v2)}`);

@@ -12,3 +12,5 @@ export * from './exports';
 export * from './designLink';
 export * from './bridge';
 export * from './room';
+export * from './boardComments';
+export * from './resolveComments';

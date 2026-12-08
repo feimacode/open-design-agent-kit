@@ -1313,14 +1313,15 @@ Reads a board. The outline lists pages, sections and what is in them in reading 
 
 ### update_feima_design_board
 
-Applies one batch of ops in order, all or nothing. Ops: `add` (`element`, `key`, `near: { id, side }`, `in: sectionId`), `update` (`id`, `rev`, `set`, `unset`), `move` (`id`, `rev`, `x`/`y`, `dx`/`dy`, `near`, `page`), `remove` (`id`, `rev`, `withMembers`), `order` (`ids`, `to: front|back`), `group` (`ids`, `title`, `color`, `layout`), `layout` (`id` or `ids`, `layout: { kind: row|column|grid|flow|tree|timeline }`) and `page` (`name`). A later op can name an element added earlier in the batch as `"$key"`. The server sizes boxes from their words and places new elements clear of others, so leave out `x`, `y`, `w` and `h` unless they matter. Every op on an existing element carries the `rev` you read; when someone changed it since, nothing is applied and the reply gives the element as it is now. On a shared board the batch is applied in the room.
+Applies one batch of ops in order, all or nothing. Ops: `add` (`element`, `key`, `near: { id, side }`, `in: sectionId`), `update` (`id`, `rev`, `set`, `unset`), `move` (`id`, `rev`, `x`/`y`, `dx`/`dy`, `near`, `page`), `remove` (`id`, `rev`, `withMembers`), `order` (`ids`, `to: front|back`), `group` (`ids`, `title`, `color`, `layout`), `layout` (`id` or `ids`, `layout: { kind: row|column|grid|flow|tree|timeline }`) and `page` (`name`). A later op can name an element added earlier in the batch as `"$key"`. The server sizes boxes from their words and places new elements clear of others, so leave out `x`, `y`, `w` and `h` unless they matter. Every op on an existing element carries the `rev` you read; when someone changed it since, nothing is applied and the reply gives the element as it is now. On a shared board the batch is applied in the room. Preview comments on a board carry the element they are on (`board.elementId`, with its type and words) or a point (`board.x`, `board.y`); turn each into ops and pass its id in `resolvedCommentIds`.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `entryPath` | string | yes | The board. |
-| `ops` | object[] | yes | The batch. |
+| `ops` | object[] | yes, unless only resolving | The batch. |
 | `claim` | object | no | `{ label, region: { x, y, w, h, page } }` or `{ label, ids }`: shows the person what you are working on, for two minutes, renewed by each batch. |
 | `release` | boolean | no | End your claim with this batch. |
+| `resolvedCommentIds` | string[] | no | Ids of the preview comments this batch addresses, marked resolved once it applies. With no `ops`, only resolves them (a comment that needed no change). |
 
 ### import_feima_design_board
 

@@ -184,4 +184,52 @@ describe('board canvas in the browser preview (real browser)', function () {
     await updateBoard({ workspaceRoot: root, outputDir: '.open-design', entryPath, ops: [{ op: 'add', element: { type: 'note', text: 'From the agent' } }] });
     await until(async () => (await f.$$eval('[data-od-el]', (els) => els.map((e) => e.textContent ?? ''))).some((t) => t.includes('From the agent')), 'the agent note in the canvas');
   });
+
+  // openspec fix-board-comment-picking: Comment mode picks board elements, never the canvas's own controls.
+  it('in Comment mode, comments on a note and on an empty spot, never on the toolbar, and drags pan', async () => {
+    const f = await frame();
+    const beta = (await board()).elements.find((e) => e.text === 'Beta')!;
+    const composerOpen = async () => page.$eval('#od-comment-text', (n) => (n as HTMLElement).offsetParent !== null).catch(() => false);
+    await page.click('button[data-mode="comment"]');
+    await until(async () => f.$('html.od-commenting'), 'the canvas in Comment mode');
+    assert.strictEqual(await f.$eval('.od-cv-ask', (n) => getComputedStyle(n).display), 'none', 'Ask is hidden while commenting');
+    // The note selected in View mode (the drag above) carries over: its composer opens.
+    await until(composerOpen, 'the composer for the carried selection');
+    await page.click('#od-comment-cancel');
+    // The toolbar is not a target.
+    const bar = await (await f.$('.od-cv-bar'))!.boundingBox();
+    await page.mouse.click(bar!.x + 60, bar!.y + bar!.height / 2);
+    await new Promise((r) => setTimeout(r, 300));
+    assert.strictEqual(await composerOpen(), false, 'no composer for the toolbar');
+    // A note.
+    const nb = await (await f.$(`[data-od-el="${beta.id}"]`))!.boundingBox();
+    await page.mouse.click(nb!.x + nb!.width / 2, nb!.y + nb!.height / 2);
+    await until(composerOpen, 'the composer');
+    assert.strictEqual(await page.$$eval('.od-verb', (v) => v.length), 0, 'no style verbs on a board');
+    await page.type('#od-comment-text', 'Make this a question');
+    await page.click('#od-comment-save');
+    // A drag pans and opens nothing.
+    const pg = await (await f.$('.od-board-page.od-active'))!.boundingBox();
+    const before = await f.$eval('.od-board-page.od-active .od-scale', (n) => (n as HTMLElement).style.transform);
+    await page.mouse.move(pg!.x + pg!.width - 100, pg!.y + pg!.height - 150);
+    await page.mouse.down();
+    await page.mouse.move(pg!.x + pg!.width - 200, pg!.y + pg!.height - 200, { steps: 6 });
+    await page.mouse.up();
+    await new Promise((r) => setTimeout(r, 300));
+    assert.notStrictEqual(await f.$eval('.od-board-page.od-active .od-scale', (n) => (n as HTMLElement).style.transform), before, 'the drag panned');
+    assert.strictEqual(await composerOpen(), false, 'a pan is not a pick');
+    // An empty spot.
+    await page.mouse.click(pg!.x + pg!.width - 60, pg!.y + pg!.height - 120);
+    await until(composerOpen, 'the composer for a spot');
+    await page.type('#od-comment-text', 'Add a risks section here');
+    await page.click('#od-comment-save');
+    const saved = await until(async () => {
+      const list = await readArtifactComments(root, entryPath);
+      return list.length >= 2 ? list : undefined;
+    }, 'both comments on disk');
+    const onNote = saved.find((c) => c.note === 'Make this a question')!;
+    assert.deepStrictEqual({ elementId: onNote.board?.elementId, type: onNote.board?.type }, { elementId: beta.id, type: 'note' });
+    const atSpot = saved.find((c) => c.note === 'Add a risks section here')!;
+    assert.ok(atSpot.board && typeof atSpot.board.x === 'number' && typeof atSpot.board.y === 'number' && !atSpot.board.elementId, JSON.stringify(atSpot.board));
+  });
 });
