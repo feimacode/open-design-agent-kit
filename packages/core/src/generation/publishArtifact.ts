@@ -21,8 +21,11 @@ import { buildInlinedShowcase, showcaseOf } from '../export/showcase';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { collectSyncBundle, encodeSyncBlock, injectSyncBlock } from '../workspace/artifactSync';
+import { canvaStockMediaOf, CANVA_STOCK_PUBLISH_WARNING } from '../import/canvaDesign';
+import { prepareClaudeDesignPublish } from './publishClaudeDesign';
 import {
   CLAUDE_ARTIFACT_PROVIDER,
+  CLAUDE_DESIGN_PROVIDER,
   isExpired,
   isHostingProvider,
   isPublishProvider,
@@ -74,6 +77,10 @@ export interface PublishArtifactOptions {
    * published with no provider goes to a Claude artifact when it fits (openspec add-design-showcase).
    */
   claudeHost?: boolean;
+  /** claude-design, second call: placeholder → /_blob/ URL from upload_asset (openspec add-claude-design-canvas-export). */
+  uploads?: Record<string, string>;
+  /** claude-design: the browser for decks and pages with scripts. */
+  browserPath?: string;
 }
 
 /** `page`: with inlinePage, the standalone page for the agent to publish, when it is small enough. */
@@ -91,7 +98,10 @@ export async function publishArtifact(options: PublishArtifactOptions): Promise<
   if (!result.ok || options.published) return result;
   const html = await fs.readFile(path.join(options.workspaceRoot, options.entryPath), 'utf8').catch(() => '');
   const manifest = (await readArtifact({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath }).catch(() => null))?.manifest;
-  return hasConceptRibbon(html) || showcaseOf(manifest)?.concept ? { ...result, text: `${result.text}\n\n${CONCEPT_PUBLISH_WARNING}` } : result;
+  let out = hasConceptRibbon(html) || showcaseOf(manifest)?.concept ? { ...result, text: `${result.text}\n\n${CONCEPT_PUBLISH_WARNING}` } : result;
+  // Canva stock media: a public link may need a licence (openspec add-canva-design-import).
+  if (canvaStockMediaOf(manifest).length && options.provider !== CLAUDE_ARTIFACT_PROVIDER && options.provider !== CLAUDE_DESIGN_PROVIDER) out = { ...out, text: `${out.text}\n\n${CANVA_STOCK_PUBLISH_WARNING}` };
+  return out;
 }
 
 async function publishArtifactInner(options: PublishArtifactOptions): Promise<PublishArtifactResult> {
@@ -149,6 +159,13 @@ async function publishArtifactInner(options: PublishArtifactOptions): Promise<Pu
   if (showcase && options.provider === undefined) {
     showcaseNote = `Channel for a showcase on this host: the files first. Export the PDF (export_feima_design_artifact with format "pdf") and, if the designs have moments, their clips (format "gif" or "mp4", moments "all"), and give the user their paths; they work as attachments with no link. Then offer a link: the steps below host the whole showcase folder (the page and its copied designs). This host has no Artifact tool, so a temporary or own-hosted link is the only live option. Tell the user which channel you used and why.\n\n`;
   }
+  if (options.provider === CLAUDE_DESIGN_PROVIDER) {
+    if (options.includeFiles?.length) return { ok: false, text: 'includeFiles needs a hosted site. Give the user the exported files\' paths instead.\n\nNothing was published.' };
+    return withGuardNotes(
+      await prepareClaudeDesignPublish({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath, manifest, title, records, uploads: options.uploads, outputDir: options.outputDir, browserPath: options.browserPath }),
+    );
+  }
+  if (options.uploads) return { ok: false, text: `Not published (invalid-args): uploads works only with provider "${CLAUDE_DESIGN_PROVIDER}".\n\nNothing was published.` };
   if (options.provider === CLAUDE_ARTIFACT_PROVIDER) {
     if (options.includeFiles?.length) {
       return { ok: false, text: 'includeFiles needs a hosted site: a Claude artifact is one page. Give the user the exported files\' paths instead, or pick a hosting provider.\n\nNothing was published.' };

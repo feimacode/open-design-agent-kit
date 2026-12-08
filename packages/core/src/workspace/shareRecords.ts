@@ -18,7 +18,10 @@ export type HostingProvider = (typeof HOSTING_PROVIDERS)[number];
 /** A private Claude artifact, published by the model with its own Artifact tool (openspec add-claude-artifact-provider). */
 export const CLAUDE_ARTIFACT_PROVIDER = 'claude-artifact';
 
-export const PUBLISH_PROVIDERS = [...HOSTING_PROVIDERS, CLAUDE_ARTIFACT_PROVIDER] as const;
+/** A Claude Design canvas or Slides deck, published by the model with its own Artifact tool (openspec add-claude-design-canvas-export). */
+export const CLAUDE_DESIGN_PROVIDER = 'claude-design';
+
+export const PUBLISH_PROVIDERS = [...HOSTING_PROVIDERS, CLAUDE_ARTIFACT_PROVIDER, CLAUDE_DESIGN_PROVIDER] as const;
 export type PublishProvider = (typeof PUBLISH_PROVIDERS)[number];
 
 export const MAX_SHARE_RECORDS = 20;
@@ -69,8 +72,8 @@ function isHttpsUrl(value: unknown): value is string {
 export function validatePublished(input: PublishedInput, now = new Date()): { ok: true; record: ShareRecord } | { ok: false; error: string } {
   if (!isPublishProvider(input.provider)) return { ok: false, error: `published.provider must be one of ${PUBLISH_PROVIDERS.join(', ')}.` };
   if (!isHttpsUrl(input.url)) return { ok: false, error: `published.url must be an https URL (got "${input.url}").` };
-  if (input.provider === CLAUDE_ARTIFACT_PROVIDER && !isClaudeUrl(input.url)) {
-    return { ok: false, error: `published.url for claude-artifact must be the artifact's https://claude.ai/... link (got "${input.url}").` };
+  if ((input.provider === CLAUDE_ARTIFACT_PROVIDER || input.provider === CLAUDE_DESIGN_PROVIDER) && !isClaudeUrl(input.url)) {
+    return { ok: false, error: `published.url for ${input.provider} must be the artifact's https://claude.ai/... link (got "${input.url}").` };
   }
   if (input.claimUrl !== undefined && !isHttpsUrl(input.claimUrl)) return { ok: false, error: 'published.claimUrl must be an https URL.' };
   if (input.expiresAt !== undefined && Number.isNaN(Date.parse(input.expiresAt))) {
@@ -84,7 +87,7 @@ export function validatePublished(input: PublishedInput, now = new Date()): { ok
   if (input.expiresAt) record.expiresAt = new Date(input.expiresAt).toISOString();
   if (input.siteRef) record.siteRef = input.siteRef;
   // An artifact is identified by its URL: the next publish updates it as a new version.
-  else if (input.provider === CLAUDE_ARTIFACT_PROVIDER) record.siteRef = input.url;
+  else if (input.provider === CLAUDE_ARTIFACT_PROVIDER || input.provider === CLAUDE_DESIGN_PROVIDER) record.siteRef = input.url;
   return { ok: true, record };
 }
 

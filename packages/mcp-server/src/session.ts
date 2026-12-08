@@ -1148,6 +1148,48 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'import_feima_design_canva_design',
+      description:
+        "Rebuilds a Canva design (or a template the user customized into their own design) as kit designs, so it can be remixed: steered, resized, explored, filled per spreadsheet row, exported or put in Claude Design. Two stages. Call first with link (or designId): it returns the read steps for the Canva connector (needs-canva-read), never touching the design: read the pages' structure in a read-only editing transaction that you cancel at once, read the assets' owners, export PPTX (font names and full-size pictures) and PNG (the reference). Then call again with what those returned: pages (each page number with its page object), designMetadata, assets, pptx and pngs (Canva's export file URLs, or workspace paths). Each page becomes a fixed-size HTML design at Canva's sizes, positions, colours and text, under imports/canva-<name>/ (several pages: one collection; a presentation: one deck), with metadata.origin recording the design, the pages and a hash so importing again reports new, changed and unchanged pages. Fonts Canva doesn't hand over get Google stand-ins (listed); effects it can't rebuild are crops of the PNG (import-flattened). The rebuild is compared with Canva's PNG (import-fidelity). Canva stock media is recorded: such a design can't be saved as a template, and public links and shop listings get a licence note. The reply then asks for a structure pass (regions, slots) before remixing.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          link: { type: 'string', description: 'The Canva design link (canva.com/design/...), or a public template link (the steps ask the user to customize it first).' },
+          designId: { type: 'string', description: "The design's id, when there is no link." },
+          brandTemplateId: { type: 'string', description: "A brand template's id: the steps create a design from it, only once the user agrees." },
+          designMetadata: { type: 'object', description: "Second call: the design's metadata as the connector returned it (title, owner, page count, design types)." },
+          pages: {
+            type: 'array',
+            maxItems: 10,
+            items: { type: 'object', properties: { number: { type: 'integer', minimum: 1 }, content: { type: 'object', description: 'The page object from the transaction read, unchanged.' } }, required: ['number', 'content'] },
+            description: 'Second call: each page to import (at most 10), with its page object from read-design in the transaction.',
+          },
+          assets: {
+            type: 'array',
+            items: { type: 'object', properties: { id: { type: 'string' }, ownerTeamId: { type: 'string' }, name: { type: 'string' } }, required: ['id'] },
+            description: "Second call: each image asset id with its owner's team id and name, from get-assets.",
+          },
+          pptx: {
+            type: 'object',
+            properties: { fileUrl: { type: 'string' }, path: { type: 'string' }, data: { type: 'string' } },
+            description: "Second call: the PPTX export, as Canva's export file URL, a workspace path or base64 data.",
+          },
+          pngs: {
+            type: 'array',
+            items: { type: 'object', properties: { page: { type: 'integer', minimum: 1 }, fileUrl: { type: 'string' }, path: { type: 'string' }, data: { type: 'string' } }, required: ['page'] },
+            description: 'Second call: the PNG export of each page.',
+          },
+          name: { type: 'string', description: 'Folder name under imports/ (default: from the title).' },
+          asDeck: { type: 'boolean', description: 'One deck with a slide per page (default: presentations with more than one page).' },
+          check: { type: 'boolean', description: 'Compare the rebuild with the PNG export in a browser. Default true.' },
+        },
+        required: [],
+      },
+    },
+    handler: (ctx, args) => tools.importCanvaDesignTool(ctx, args as Parameters<typeof tools.importCanvaDesignTool>[1]),
+  },
+  {
+    tool: {
       name: 'save_feima_design_project',
       description:
         "Saves to the designer's portfolio (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
@@ -1677,9 +1719,9 @@ const TOOL_DEFS: ToolDef[] = [
           },
           format: {
             type: 'string',
-            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order', 'svg', 'markdown'],
+            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order', 'svg', 'markdown', 'claude-design', 'claude-slides'],
             description:
-              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief).',
+              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief). claude-design: a Claude Design canvas folder (exports/claude-design/: project/canvas.json, one .dc.html artboard per page or collection screen, uploads.json with the pictures and fonts to upload); scripts, iframes and canvases become pictures. claude-slides: decks only, a Claude Slides deck folder (exports/claude-slides/: project/deck.json, deck.css, one slide file per slide with its notes). Put either in Claude with publish_feima_design_artifact, provider claude-design.',
           },
           quality: {
             type: 'integer',
@@ -2229,7 +2271,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'publish_feima_design_artifact',
       description:
-        "Publishes a registered Feima Design artifact as a live web page, so the user can share a link with teammates or stakeholders. Use when the user asks to share, publish, deploy, host or \"get a link\" for a design. (For a single file to attach or send, use export_feima_design_artifact with format \"standalone\" instead.) It builds a deploy-ready folder (exports/site/) locally, then returns step-by-step instructions for publishing it with the host's own CLI from your terminal, under the user's own login or a temporary no-account link: netlify-temporary or cloudflare-temporary (no account, about 60 minutes unless claimed), or netlify, vercel, cloudflare-pages or github-pages (the user's own account). It never deploys anything itself and never handles tokens. Without provider, the instructions ask the user to choose. The instructions require the user's explicit yes before anything goes online. With provider claude-artifact (only if you have an Artifact tool: Claude Code or Claude Desktop), it writes the standalone file instead, checks it against the artifact viewer's limits, and returns instructions to publish that file by path with your Artifact tool; the artifact stays private until the user shares it, so there is no confirmation step. After a successful deploy or publish, call this tool again with published: { provider, url, claimUrl?, expiresAt?, siteRef? } to record the link, so the next publish updates the same site or artifact. With claude-artifact, sync: true also carries the design's working files in the page, so it can be restored elsewhere with restore_feima_design_artifact; turn it on only after the user agrees.",
+        "Publishes a registered Feima Design artifact as a live web page, so the user can share a link with teammates or stakeholders. Use when the user asks to share, publish, deploy, host or \"get a link\" for a design. (For a single file to attach or send, use export_feima_design_artifact with format \"standalone\" instead.) It builds a deploy-ready folder (exports/site/) locally, then returns step-by-step instructions for publishing it with the host's own CLI from your terminal, under the user's own login or a temporary no-account link: netlify-temporary or cloudflare-temporary (no account, about 60 minutes unless claimed), or netlify, vercel, cloudflare-pages or github-pages (the user's own account). It never deploys anything itself and never handles tokens. Without provider, the instructions ask the user to choose. The instructions require the user's explicit yes before anything goes online. With provider claude-artifact (only if you have an Artifact tool: Claude Code or Claude Desktop), it writes the standalone file instead, checks it against the artifact viewer's limits, and returns instructions to publish that file by path with your Artifact tool; the artifact stays private until the user shares it, so there is no confirmation step. After a successful deploy or publish, call this tool again with published: { provider, url, claimUrl?, expiresAt?, siteRef? } to record the link, so the next publish updates the same site or artifact. With claude-artifact, sync: true also carries the design's working files in the page, so it can be restored elsewhere with restore_feima_design_artifact; turn it on only after the user agrees. With provider claude-design (also only with an Artifact tool) it exports the design as a Claude Design canvas (a deck as a Claude Slides deck) the user can keep editing in Claude, and returns steps: create or reuse the artifact, upload the listed files, call again with uploads (placeholder to /_blob/ url), publish the folder with publish_files, then record the link; republishing first checks for artboards the person edited on the canvas.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2239,7 +2281,7 @@ const TOOL_DEFS: ToolDef[] = [
           },
           provider: {
             type: 'string',
-            enum: ['netlify-temporary', 'cloudflare-temporary', 'netlify', 'vercel', 'cloudflare-pages', 'github-pages', 'claude-artifact'],
+            enum: ['netlify-temporary', 'cloudflare-temporary', 'netlify', 'vercel', 'cloudflare-pages', 'github-pages', 'claude-artifact', 'claude-design'],
             description: 'Where to publish. Omit to get the choices to show the user.',
           },
           badge: {
@@ -2256,11 +2298,16 @@ const TOOL_DEFS: ToolDef[] = [
             type: 'boolean',
             description: "claude-artifact only: carry the design's working files (entry, manifest, comments, supporting files, a custom design system's DESIGN.md) in the page, so restore_feima_design_artifact can pick the design up on another device or session. Anyone the artifact is shared with can read them. Stored in the manifest: omit it to keep the stored setting, false turns it off. Only with the user's agreement.",
           },
+          uploads: {
+            type: 'object',
+            additionalProperties: { type: 'string' },
+            description: 'claude-design, second call: each placeholder from the steps (__od_upload_N__) mapped to the /_blob/<id> url upload_asset returned for that file.',
+          },
           published: {
             type: 'object',
             description: 'Record mode: what the deploy reported. Doesn\'t rebuild anything.',
             properties: {
-              provider: { type: 'string', enum: ['netlify-temporary', 'cloudflare-temporary', 'netlify', 'vercel', 'cloudflare-pages', 'github-pages', 'claude-artifact'] },
+              provider: { type: 'string', enum: ['netlify-temporary', 'cloudflare-temporary', 'netlify', 'vercel', 'cloudflare-pages', 'github-pages', 'claude-artifact', 'claude-design'] },
               url: { type: 'string', description: 'The public https link, or the https://claude.ai/... artifact link.' },
               claimUrl: { type: 'string', description: "Temporary providers: the https link the user claims the site with. It's private to the user." },
               expiresAt: { type: 'string', description: 'Temporary providers: ISO date-time when the link stops working unless claimed.' },
@@ -2282,6 +2329,7 @@ const TOOL_DEFS: ToolDef[] = [
           includeFiles?: string[];
           published?: { provider: string; url: string; claimUrl?: string; expiresAt?: string; siteRef?: string };
           sync?: boolean;
+          uploads?: Record<string, string>;
         },
       ),
   },

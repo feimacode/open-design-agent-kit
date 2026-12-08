@@ -143,11 +143,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Component set: end-to-end runs on a fresh MUI app and a shadcn app (tasks 4.2 and 4.3 of [add-component-library-port](../openspec/changes/archive/2026-12-05-add-component-library-port/)).
 - Claude artifact import: built against hand-written fixtures; left: the probes on a real export ZIP and two real artifacts (tasks 1.1, 1.2), live runs in Claude Code and ChatGPT (5.1, 5.2), and the hosted egress check for unpkg and the Tailwind CDN (3.2).
 - Claude Design import: the probe on a real canvas (format, uploads, Share › Export), then a live import and showcase from Claude Desktop (tasks 1.1 and 4.1 of [add-claude-design-import](../openspec/changes/add-claude-design-import/)).
+- Canva designs in: built ([add-canva-design-import](../openspec/changes/add-canva-design-import/)); left: more probe designs as fixtures (a deck, shapes and frames, groups, effects), a live import on a person's machine and through the hosted gateway, and the VS Code route.
+- Kit designs to Claude Design: built ([add-claude-design-canvas-export](../openspec/changes/add-claude-design-canvas-export/)); left: a live publish and round trip from Claude Desktop, and the canvas format added to the import's tested releases.
 
 ### Next
 
-- **Canva designs in:** a Canva design's pages rebuilt as kit designs from the page structure Canva's connector returns (read-only, transaction cancelled) plus its PPTX and PNG exports: fonts named from the PPTX, pictures from its media, a fidelity check against Canva's PNG, a structure pass so edits and resizes work, and licence guards for Canva stock media ([add-canva-design-import](../openspec/changes/add-canva-design-import/)).
-- **Kit designs to Claude Design:** any kit design as editable artboards on a Claude Design canvas, decks as Slides, published through the agent's Artifact tool with provider `claude-design`, canvas edits kept on republish and a round trip with the canvas import; with Canva import this gives Canva → kit → Claude Design ([add-claude-design-canvas-export](../openspec/changes/add-claude-design-canvas-export/)).
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
