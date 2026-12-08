@@ -71,10 +71,12 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Brand templates with locked slots** (Canva survey, 8 December 2026): make a template from a design, with named slots and everything else locked; fill it from the conversation, a spreadsheet row or a recurring job; the check enforces locks with the edit guard ([add-brand-template-slots](../openspec/changes/add-brand-template-slots/), proposed).
 - Offer the three transcribed upstream scheme blocks (GitHub, IBM, Xiaohongshu) upstream as one pull request (task 4.2 of [add-stated-dark-values](../openspec/changes/add-stated-dark-values/)).
 
 ### Later
 
+- Examples gallery shown in the active design system, so people pick a layout already in their colours (Canva survey, item 8).
 - Palettes generated from one pinned brand colour (Astryx study, item 3).
 - Corner radius by role with one roundness dial and a nested-corner rule; motion as two dials moved into [add-motion-vocabulary](../openspec/changes/archive/2026-12-05-add-motion-vocabulary/) (Astryx study, item 4).
 - Numbered design rules that checks can cite (Astryx study, item 6).
@@ -188,6 +190,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Design views: frames, print guides and mockups** (Iven's idea and the Canva survey, 8 December 2026): one layer registry for everything drawn around a design without changing it. Device shells move into it; frames per kind (paper sheet, slide, neutral feed card, inbox); a print guides overlay (trim, bleed, safe area, folds); mockup scenes on CC0 or the person's own photos, live in the preview and exportable as presentation images ([add-design-views](../openspec/changes/add-design-views/), proposed).
 - **Review on the artifact:** pull comments people leave on a shared Claude artifact into the design's comments, and store direction picks in the artifact's database ([add-artifact-comment-review](../openspec/changes/add-artifact-comment-review/), proposed, 2 of 12 tasks).
 - **Approval pinned to a revision:** a review status that says "changed since approved" once the design moves on (team collaboration research, item 2).
 
@@ -230,10 +233,12 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Print proof** (Canva survey, 8 December 2026): proof findings per page with Fix and Ignore, marked on the page with print guides; hairline, rich black, printed transparency, side order and proofreading checks; a 100% proof PDF; approval pinned to the revision ([add-print-proof](../openspec/changes/add-print-proof/), proposed).
 - Implement the remaining design quality proposals above.
 
 ### Later
 
+- Learn a workspace's preferences from accepted and rejected steering edits, beside variety memory (Canva survey, item 12).
 - Dice-rolled directions with re-roll "plainer, safer, bolder" (Impeccable study, item 4).
 - Critic verdicts that can say "rebuild", with a stored score and trend (Impeccable study, item 5).
 - Skeleton-first layered builds, and compact briefs that fit Claude's Free plan limits (delayed on 24 October 2026).
@@ -270,12 +275,14 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Present any deck** (Canva survey, 8 December 2026): a Present button for every deck, a presenter window with notes, next slide and time estimates, a phone remote and optional follow-along link through a gateway room, and rehearsal timings ([add-presenter-mode](../openspec/changes/add-presenter-mode/), proposed).
 - **Boards in the previews:** commenting on a board picks its notes, sections and arrows (not the toolbar or the whole canvas), with comments anchored to board elements and sent to the agent as board ops ([fix-board-comment-picking](../openspec/changes/fix-board-comment-picking/)); a visible selection, an editor that matches the zoom, a toolbar that fits narrow views, board history and better link cards ([polish-board-canvas](../openspec/changes/polish-board-canvas/)); and notes for guessed field names plus arrows kept clear of section titles ([warn-board-unknown-fields](../openspec/changes/warn-board-unknown-fields/)). Board preview audit, 8 December 2026.
 - **Photo books in the previews:** a book shows and works like a book in every preview. Proposed as three changes, in order: fixes for saved book checks, screen-size photos so the inline preview fits, photos on hosted links and book export buttons ([fix-photo-book-previews](../openspec/changes/fix-photo-book-previews/)); spread view with fit, navigation, a spread strip, an overview and a flip-through, which takes over task 4.2 of add-photo-book-print ([add-photo-book-mode](../openspec/changes/add-photo-book-mode/)); and comments pinned to spreads and photos, book verbs (swap photo, change layout, move, re-crop, quieter or busier chapter) and a plan edit tool with undo ([add-photo-book-steering](../openspec/changes/add-photo-book-steering/)). Photo book preview survey, 7 December 2026.
 - **Official menu and photo book examples:** three menu examples (trattoria tri-fold with web menu and board, café page from a Square CSV, wine list with a specials tent) and one short CC0 travel photo book, remixed through the menu and photo book tools rather than as HTML ([add-source-file-examples](../openspec/changes/add-source-file-examples/proposal.md)).
 
 ### Later
 
+- From the Canva survey (8 December 2026): a deck to one-pager, email or post recipe; hand-off to print-on-demand services (Gelato, Printful) through `print-houses.json`; a tested layout set for posters and social posts, like the photo book's layouts.
 - Ask for flow tasks at plan time, not at the end.
 - App store rules check, a finding for screens that drift from their siblings.
 - Refresh the vendored HyperFrames template to upstream (audio clips, shader transitions, lint), and list video editors as hand-off integrations (motion design study, recommendation 5).
