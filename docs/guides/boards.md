@@ -27,12 +27,18 @@ Open the board in the preview ("show me the board"). The board is a canvas there
 
 - **Add** a note (N, or double-click the empty board), a shape, text (T) or a section (G puts the selection in one).
 - **Move** things by dragging, or with the arrow keys (Shift for bigger steps). Resize from the corner handle; drag from the dot on the right edge to another element to connect them.
-- **Edit** words with Enter or a double-click. **Recolour** with the swatches or keys 1 to 8. **Vote** with V.
+- **Edit** words with Enter or a double-click. **Recolour** with the colour button or keys 1 to 8. **Vote** with V. In a narrow window, Shape, Text, Section, Vote, Delete and Redo are under **More**.
 - **Undo** and **redo** your own changes (Ctrl+Z, Ctrl+Shift+Z). Undo leaves alone anything someone else changed since.
 - **List** (L) shows everything on the board as a list you can move through with a screen reader or the keyboard; `?` lists the shortcuts.
 - **Ask** at the bottom sends your words, and what you selected, to your agent: into the chat where the host allows it (the inline preview, VS Code), otherwise as a comment the agent reads next.
 
 The agent sees your changes, your selection and the part of the board you are looking at the next time it reads the board.
+
+### Comment on a board
+
+Switch the preview to **Comment** and click a note, a shape, a section's title, an arrow or a table to comment on it, or click an empty spot to leave a comment there ("put the risks here"). Drag to move around and zoom as usual; the board's own tools are put away until you switch back to View. A note you had selected in View opens its comment box straight away. Pins stay on their element as you pan and zoom, and a comment whose element was deleted is marked as gone.
+
+**Send to agent** asks your agent to make each change with board edits (by the element's id), never by editing the page, and to mark the comments done. Ask comments are listed with the others.
 
 > **In VS Code:** the board opens in the Feima Design preview beside the chat.
 

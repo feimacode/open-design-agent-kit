@@ -71,6 +71,7 @@ export function commentFromSnapshot(target: ElementSnapshot, note: string, host:
     ...(verb ? { verb } : {}),
     ...(book ? { book } : {}),
     ...(target.menu ? { menu: target.menu } : {}),
+    ...(target.board ? { board: target.board } : {}),
     id: newCommentId(),
     ...(target.sourceElementId ? { elementId: target.sourceElementId } : {}),
     selector: target.selector,
@@ -166,7 +167,7 @@ export function createCommentController(options: CommentControllerOptions): Comm
       <button id="od-comment-close" class="od-panel-close" aria-label="Close">×</button>
     </div>
     <div class="od-panel-body">
-      <textarea id="od-comment-text" class="od-textarea" rows="3" placeholder="What should change here?"></textarea>
+      <textarea id="od-comment-text" class="od-textarea" rows="3" placeholder="${target.board && !target.board.elementId ? 'What should go here, or what is this about?' : 'What should change here?'}"></textarea>
       ${
         target.book
           ? bookVerbs.length
@@ -174,7 +175,7 @@ export function createCommentController(options: CommentControllerOptions): Comm
                 .map((v) => `<button type="button" class="od-btn od-verb" data-od-book-verb="${v}" title="${escapeHtml(BOOK_VERB_HINTS[v])}">${BOOK_VERB_LABELS[v]}</button>`)
                 .join('')}</div>`
             : ''
-          : options.sendVerb
+          : options.sendVerb && !target.board
           ? `<div class="od-verbs" role="group" aria-label="Or steer this part">${STEERING_VERBS.map(
               (v) => `<button type="button" class="od-btn od-verb" data-od-verb="${v}" title="${escapeHtml(STEERING_VERB_HINTS[v])}">${STEERING_VERB_LABELS[v]}</button>`,
             ).join('')}</div>`
@@ -259,7 +260,7 @@ export function createCommentController(options: CommentControllerOptions): Comm
     all: () => comments,
     open: () => comments.filter((c) => c.status === 'open'),
     openInput,
-    forBridge: () => comments.map((c) => ({ id: c.id, elementId: c.elementId, selector: c.selector, status: c.status, text: c.text, htmlHint: c.htmlHint, ...(c.book ? { book: c.book } : {}), ...(c.menu ? { menu: c.menu } : {}) })),
+    forBridge: () => comments.map((c) => ({ id: c.id, elementId: c.elementId, selector: c.selector, status: c.status, text: c.text, htmlHint: c.htmlHint, ...(c.book ? { book: c.book } : {}), ...(c.menu ? { menu: c.menu } : {}), ...(c.board ? { board: c.board } : {}) })),
     pins(pinRects) {
       const out: HTMLElement[] = [];
       let n = 0;

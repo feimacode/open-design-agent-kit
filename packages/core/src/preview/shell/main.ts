@@ -9,6 +9,7 @@
 // Bundled by the MCP server and the CLI as shell.js.
 import { bookAnchorLabel, bookCommentsMessage, isBookComment } from '../../photobook/bookVerbs';
 import { isMenuComment, menuAnchorLabel, menuCommentsMessage } from '../../menu/menuComments';
+import { boardAnchorLabel, boardCommentsMessage, isBoardComment } from '../../board/boardComments';
 import type { BookPickerData } from '../../photobook/picker';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import type { CheckRun } from '../../export/checkHistory';
@@ -588,7 +589,7 @@ async function startPreview(entryPath: string): Promise<void> {
               .map(
                 (c, i) => `<li data-comment="${escapeHtml(c.id)}"><span class="od-pin-mini">${i + 1}</span><div class="od-comment-item">
                 <p class="od-comment-note">${escapeHtml(c.note)}</p>
-                ${c.book ? `<p class="od-comment-target">${escapeHtml(bookAnchorLabel(c.book))}${detached(c) ? ' · detached: that spread is gone' : ''}</p>` : c.menu ? `<p class="od-comment-target">${escapeHtml(menuAnchorLabel(c.menu))}</p>` : c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
+                ${c.book ? `<p class="od-comment-target">${escapeHtml(bookAnchorLabel(c.book))}${detached(c) ? ' · detached: that spread is gone' : ''}</p>` : c.menu ? `<p class="od-comment-target">${escapeHtml(menuAnchorLabel(c.menu))}</p>` : c.board ? `<p class="od-comment-target">${escapeHtml(boardAnchorLabel(c.board))}${detached(c) ? ' · detached: that element is gone' : ''}</p>` : c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
                 <p class="od-comment-meta">${c.status === 'sent' ? 'Sent to agent' : 'Not sent yet'}${c.source === 'claude-artifact' || c.source === 'community' ? ` · from ${escapeHtml(c.author ?? 'a reviewer')}` : ''}</p>
                 <div class="od-comment-actions">
                   <button type="button" class="od-btn" data-show>${icon('eye', 12)}<span>Show</span></button>
@@ -632,7 +633,7 @@ async function startPreview(entryPath: string): Promise<void> {
   /** A book comment whose spread or page the book no longer has. */
   function detached(c: ArtifactComment): boolean {
     const placed = pinRects.find((p) => p.commentId === c.id);
-    return Boolean(c.book && placed && !placed.rect && !placed.hidden);
+    return Boolean((c.book || c.board) && placed && !placed.rect && !placed.hidden);
   }
 
   function jumpTo(comment: ArtifactComment): void {
@@ -691,7 +692,8 @@ async function startPreview(entryPath: string): Promise<void> {
       mountDeviceShell(document, iframe, spec, deviceTitle);
     } else {
       mountDeviceShell(document, iframe, undefined);
-      const box = sizeBox(size, landscape);
+      // A board fills the stage: the page width picker means nothing for it (openspec polish-board-canvas).
+      const box = boardActive ? undefined : sizeBox(size, landscape);
       if (!box) unwrapSized();
       else {
         let wrap = sizedWrapper();
@@ -706,11 +708,13 @@ async function startPreview(entryPath: string): Promise<void> {
         stage.classList.add('od-device-stage');
       }
     }
-    const framed = !!device || size !== 'full';
+    const framed = !!device || (size !== 'full' && !boardActive);
     deviceName.hidden = !device;
     deviceName.textContent = device ? (deviceLabel(device.device) ?? '') : '';
-    sizeSelect.hidden = !!device;
-    rotateBtn.hidden = device ? device.device !== 'tablet' : size !== 'tablet';
+    sizeSelect.hidden = !!device || boardActive;
+    rotateBtn.hidden = device ? device.device !== 'tablet' : size !== 'tablet' || boardActive;
+    // The board's own ? lists its keys, Comment mode's included: one help button.
+    helpBtn.hidden = boardActive;
     zoomSelect.hidden = !framed;
     applyZoom();
   }
@@ -871,7 +875,9 @@ async function startPreview(entryPath: string): Promise<void> {
   sendBtn.addEventListener('click', async () => {
     const open = comments.open();
     if (open.length === 0) return;
-    const instruction = open.some(isBookComment)
+    const instruction = boardActive || open.some(isBoardComment)
+      ? boardCommentsMessage(entryPath, open)
+      : open.some(isBookComment)
       ? bookCommentsMessage(entryPath, open)
       : open.some(isMenuComment)
         ? menuCommentsMessage(entryPath, open)

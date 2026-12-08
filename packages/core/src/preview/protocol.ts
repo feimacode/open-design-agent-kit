@@ -6,7 +6,7 @@
 // capture need goes through these messages. Every message carries
 // `od: 'bridge'`.
 import type { DeviceSpec } from './deviceShell';
-import type { ArtifactComment, BookAnchor, MenuAnchor } from '../workspace/artifactCommentTypes';
+import type { ArtifactComment, BoardAnchor, BookAnchor, MenuAnchor } from '../workspace/artifactCommentTypes';
 import type { ManualEditPatch } from './dom/sourcePatches';
 import type { BoardReply, BoardRequest } from './board/protocol';
 
@@ -72,6 +72,8 @@ export interface ElementSnapshot {
   book?: BookSnapshot;
   /** In a menu: the item and section clicked (openspec add-menu-format). */
   menu?: MenuAnchor;
+  /** On a board: the element (or page point) the canvas picked (openspec fix-board-comment-picking). */
+  board?: BoardAnchor;
 }
 
 /** A photo book part: its anchor, plus what the verb pickers need. */
@@ -89,7 +91,7 @@ export type ToBridge =
   | { od: typeof BRIDGE_TAG; type: 'hello' }
   | { od: typeof BRIDGE_TAG; type: 'set-mode'; mode: BridgeMode }
   | { od: typeof BRIDGE_TAG; type: 'clear-selection' }
-  | { od: typeof BRIDGE_TAG; type: 'set-comments'; comments: (Pick<ArtifactComment, 'id' | 'elementId' | 'selector' | 'status' | 'text' | 'htmlHint'> & Partial<Pick<ArtifactComment, 'book' | 'menu'>>)[] }
+  | { od: typeof BRIDGE_TAG; type: 'set-comments'; comments: (Pick<ArtifactComment, 'id' | 'elementId' | 'selector' | 'status' | 'text' | 'htmlHint'> & Partial<Pick<ArtifactComment, 'book' | 'menu' | 'board'>>)[] }
   | { od: typeof BRIDGE_TAG; type: 'apply-patches'; requestId: string; patches: ManualEditPatch[] }
   | { od: typeof BRIDGE_TAG; type: 'capture-figma'; requestId: string }
   | { od: typeof BRIDGE_TAG; type: 'scroll-to'; x: number; y: number }

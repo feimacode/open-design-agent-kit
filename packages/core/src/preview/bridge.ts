@@ -15,7 +15,8 @@ import { ensureDataOdId, htmlHintFor, selectorFor, sourceDataOdId } from './dom/
 import { applyPatch, PREVIEW_ONLY_ATTR, PREVIEW_SRC_ATTR, serializeDocument } from './dom/sourcePatches';
 import { installStateSwitcher } from './stateSwitcher';
 import { deviceFromAttributes, type DeviceSpec } from './deviceShell';
-import { installBoardCanvas, type CanvasHandle } from './board/canvas';
+import { installBoardCanvas, type CanvasHandle, type CanvasHit } from './board/canvas';
+import type { BoardAnchor } from '../workspace/artifactCommentTypes';
 import type { BoardReply } from './board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeMode, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from './protocol';
 
@@ -34,6 +35,8 @@ function install(): void {
   let mode: BridgeMode = 'view';
   let hover: Element | null = null;
   let selected: Element | null = null;
+  // A board comment on empty canvas is on a point, not an element (openspec fix-board-comment-picking).
+  let selectedPoint: BoardAnchor | undefined;
   let comments: Extract<ToBridge, { type: 'set-comments' }>['comments'] = [];
   let frame = 0;
   // The states board (openspec add-states-board): restores the frames' own hidden flags before a save.
@@ -63,18 +66,30 @@ function install(): void {
     return r.width > 0 && r.height > 0;
   };
 
+  /** A board anchor's place now: the element's box, a small box at a point, null when it isn't showing, undefined when it is gone. */
+  const boardRect = (anchor: BoardAnchor): BridgeRect | null | undefined => {
+    const where = canvas?.locate(anchor);
+    if (where === undefined || where === null) return where;
+    if (where instanceof Element) return highlightable(where) ? rectOf(where) : null;
+    return { left: where.x - 6, top: where.y - 6, width: 12, height: 12 };
+  };
+
   const reportRects = (): void => {
     frame = 0;
     if (mode === 'view') return;
     post({
       type: 'rects',
       hover: highlightable(hover) && hover !== selected ? rectOf(hover) : null,
-      selection: highlightable(selected) ? rectOf(selected) : null,
+      selection: selectedPoint ? (boardRect(selectedPoint) ?? null) : highlightable(selected) ? rectOf(selected) : null,
       pins:
         mode === 'comment'
           ? comments
               .filter((c) => c.status !== 'resolved')
               .map((c) => {
+                if (c.board && canvas) {
+                  const rect = boardRect(c.board);
+                  return { commentId: c.id, rect: rect ?? null, ...(rect === null ? { hidden: true } : {}) };
+                }
                 // A photo book comment is placed by spread and slot: the book is rendered again after each edit.
                 const el = c.book ? resolveBookAnchor(document, c.book) : c.menu ? resolveMenuAnchor(document, c.menu) : resolveCommentAnchor(document, c);
                 // A pin on a part not showing (another spread of a photo book) has no place.
@@ -94,7 +109,8 @@ function install(): void {
   // entrance animation, so otherwise only buttons would be pickable.
   const updatePickStyle = (): void => {
     const existing = document.getElementById(PICK_STYLE_ID);
-    if (mode === 'view') {
+    // A board's canvas does its own hit testing: forcing pointer events would wake its see-through layers.
+    if (mode === 'view' || isBoardPage()) {
       existing?.remove();
       return;
     }
@@ -106,7 +122,7 @@ function install(): void {
     document.head.appendChild(style);
   };
 
-  const snapshot = (el: HTMLElement, click?: { clientX: number; clientY: number }): ElementSnapshot => {
+  const snapshot = (el: HTMLElement, click?: { clientX: number; clientY: number }, board?: BoardAnchor): ElementSnapshot => {
     // Read before ensureDataOdId, which may add an id only the live page has.
     const sourceElementId = sourceDataOdId(el);
     const selector = selectorFor(el);
@@ -117,6 +133,7 @@ function install(): void {
     const book = bookSnapshotOf(el, click);
     const menu = menuSnapshotOf(el);
     return {
+      ...(board ? { board } : {}),
       ...(book ? { book } : {}),
       ...(menu ? { menu } : {}),
       elementId,
@@ -178,11 +195,41 @@ function install(): void {
     post({ type: 'open-local-link', href });
   };
 
+  /** Picks what the board canvas says is under the pointer. */
+  const pickOnBoard = (hit: CanvasHit, click?: MouseEvent): void => {
+    hover = null;
+    if (hit.anchor.elementId) {
+      selected = hit.node;
+      selectedPoint = undefined;
+    } else {
+      selected = null;
+      selectedPoint = hit.anchor;
+    }
+    post({ type: 'select', element: snapshot(hit.node as HTMLElement, click, hit.anchor) });
+    scheduleRects();
+  };
+
   window.addEventListener(
     'click',
     (event) => {
       if (mode === 'view') {
         followLink(event);
+        return;
+      }
+      if (canvas) {
+        // A drag that panned ends in a click: not a pick.
+        if (canvas.tookDrag()) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        const hit = canvas.hitTest(event.clientX, event.clientY);
+        // Off the page or on the canvas's own controls: they keep working (zoom, page, list).
+        if (!hit) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        pickOnBoard(hit, event);
         return;
       }
       const target = event.target as Element | null;
@@ -201,9 +248,22 @@ function install(): void {
     true,
   );
   window.addEventListener(
+    'mousemove',
+    (event) => {
+      if (mode === 'view' || !canvas) return;
+      const hit = canvas.hitTest(event.clientX, event.clientY);
+      const next = hit?.anchor.elementId ? hit.node : null;
+      if (next !== hover) {
+        hover = next;
+        scheduleRects();
+      }
+    },
+    true,
+  );
+  window.addEventListener(
     'mouseover',
     (event) => {
-      if (mode === 'view') return;
+      if (mode === 'view' || canvas) return;
       const target = event.target as Element | null;
       hover = highlightable(target) && !isInert(target) ? target : null;
       scheduleRects();
@@ -240,15 +300,23 @@ function install(): void {
         post({ type: 'ready', title: document.title, device: pageDevice(), board: isBoardPage() || undefined });
         break;
       case 'set-mode':
+      {
+        const was = mode;
         mode = message.mode;
+        // One element selected on the board carries into Comment mode: the composer opens on it.
+        const carried = canvas && was === 'view' && mode !== 'view' ? canvas.selection() : [];
         if (mode === 'view') {
           hover = null;
           selected = null;
+          selectedPoint = undefined;
         }
         updatePickStyle();
+        canvas?.setCommenting(mode !== 'view');
+        const carriedHit = carried.length === 1 ? canvas?.hitFor(carried[0]) : undefined;
+        if (carriedHit) pickOnBoard(carriedHit);
         scheduleRects();
-        canvas?.setEnabled(mode === 'view');
         break;
+      }
       case 'board-reply': {
         const resolve = pendingBoard.get(message.requestId);
         pendingBoard.delete(message.requestId);
@@ -257,6 +325,7 @@ function install(): void {
       }
       case 'clear-selection':
         selected = null;
+        selectedPoint = undefined;
         scheduleRects();
         break;
       case 'set-comments':
@@ -305,7 +374,8 @@ function install(): void {
             }, 20000);
           }),
       });
-      canvas.setEnabled(mode === 'view');
+      canvas.setCommenting(mode !== 'view');
+      updatePickStyle();
     }
     post({ type: 'ready', title: document.title, device: pageDevice(), board: isBoardPage() || undefined });
   };

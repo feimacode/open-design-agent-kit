@@ -356,6 +356,9 @@ export interface Route {
 }
 
 /** Routes an arrow: right-angle legs between facing sides, around other elements where it can. */
+/** The top of a section that holds its title, in board px. */
+export const SECTION_TITLE_BAND = 40;
+
 export function routeArrow(board: Board, arrow: BoardElementBase): Route | undefined {
   const byId = new Map(board.elements.map((e) => [e.id, e]));
   const endRect = (end: unknown): BoardRect | undefined => {
@@ -388,6 +391,12 @@ export function routeArrow(board: Board, arrow: BoardElementBase): Route | undef
     .filter((e) => e.page === arrow.page && e.id !== arrow.from && e.id !== arrow.to && e.type !== 'section' && e.type !== 'arrow' && e.type !== 'vote' && !sectionIds.has(e.id))
     .map(rectOf)
     .filter((r): r is BoardRect => !!r && r.w > 0 && r.h > 0);
+  // A section's title band is no place for a line (openspec warn-board-unknown-fields), unless the section is an end.
+  const sections = board.elements
+    .filter((e) => e.page === arrow.page && e.type === 'section' && e.id !== arrow.from && e.id !== arrow.to)
+    .map(rectOf)
+    .filter((r): r is BoardRect => !!r && r.w > 0 && r.h > 0);
+  for (const r of sections) obstacles.push({ x: r.x, y: r.y, w: r.w, h: Math.min(SECTION_TITLE_BAND, r.h) });
   let best: Route | undefined;
   const all = candidates(p, fromSide, q, toSide);
   const first = all.map((pts) => ({ pts, hits: pathHits(pts, obstacles) }));
@@ -398,11 +407,20 @@ export function routeArrow(board: Board, arrow: BoardElementBase): Route | undef
     if (!best || score < best.crosses * 100000 + pathLength(best.points) + best.points.length * 10) best = { points: pts, fromSide, toSide, crosses: c.hits };
   }
   if (best) {
-    // Label in the middle of the longest leg.
+    // Label in the middle of the longest leg, not on a section's border.
+    const onBorder = (pt: Point) =>
+      sections.some((r) => {
+        const inX = pt.x >= r.x - 10 && pt.x <= r.x + r.w + 10;
+        const inY = pt.y >= r.y - 10 && pt.y <= r.y + r.h + 10;
+        return (inX && (Math.abs(pt.y - r.y) < 10 || Math.abs(pt.y - (r.y + r.h)) < 10)) || (inY && (Math.abs(pt.x - r.x) < 10 || Math.abs(pt.x - (r.x + r.w)) < 10));
+      });
     let li = 0;
     let ll = -1;
     for (let i = 0; i < best.points.length - 1; i++) {
-      const l = Math.abs(best.points[i + 1].x - best.points[i].x) + Math.abs(best.points[i + 1].y - best.points[i].y);
+      const a = best.points[i];
+      const b = best.points[i + 1];
+      const len = Math.abs(b.x - a.x) + Math.abs(b.y - a.y);
+      const l = onBorder({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }) ? len / 4 : len;
       if (l > ll) {
         ll = l;
         li = i;

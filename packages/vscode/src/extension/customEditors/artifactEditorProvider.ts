@@ -46,6 +46,8 @@ import {
   bookCommentsMessage,
   isBookComment,
   isMenuComment,
+  isBoardComment,
+  boardCommentsMessage,
   menuCommentsMessage,
 } from '@feimacode/open-design-agent-kit-core';
 import type { ILogService } from '../log/logService';
@@ -85,6 +87,8 @@ function formatCommentsForChat(comments: ArtifactComment[], entryPath?: string):
   if (comments.length === 1 && comments[0].verb && entryPath) return steerCommentMessage(entryPath, comments[0]);
   // A photo book changes through its plan (openspec add-photo-book-steering).
   if (entryPath && comments.some(isBookComment)) return bookCommentsMessage(entryPath, comments);
+  // A board changes through its ops (openspec fix-board-comment-picking).
+  if (entryPath && comments.some(isBoardComment)) return boardCommentsMessage(entryPath, comments);
   // A menu changes through its menu file (openspec add-menu-format).
   if (entryPath && comments.some(isMenuComment)) return menuCommentsMessage(entryPath, comments);
   const items = comments

@@ -256,7 +256,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
   applyBtn.addEventListener('click', async () => {
     const open = comments.open();
     if (open.length === 0) return;
-    if (await send(applyCommentsMessage(entryPath, open), 'Sent to Claude.')) comments.markOpenSent();
+    if (await send(applyCommentsMessage(entryPath, open, boardCanvasActive), 'Sent to Claude.')) comments.markOpenSent();
   });
 
   comments.setComments(state.comments);

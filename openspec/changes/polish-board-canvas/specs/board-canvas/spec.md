@@ -22,7 +22,7 @@ The board toolbar SHALL fit its surface without sideways scrolling. Colours SHAL
 
 ### Requirement: Board Chrome In The Shell
 
-For a board, the browser preview shell SHALL NOT show the size picker, and SHALL show one help button that lists the board shortcuts. The history route SHALL answer for a board with its versions from the change log, never with 404.
+For a board, the browser preview shell SHALL NOT show the size picker, and SHALL show one help button that lists the board shortcuts. The history route SHALL answer for a board (and any design with no saved versions) with its versions, or an empty list, never with 404.
 
 #### Scenario: Opening a board
 - **WHEN** the person opens a board in the browser preview

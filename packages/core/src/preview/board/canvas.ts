@@ -6,6 +6,7 @@
 // There is no second model of the board: after every reply the page planes
 // are replaced with the server's render.
 import { BOARD_POLL_MS, viewerMayDo, type BoardReply, type BoardRequest, type ClientBoard, type ClientElement, type PageRender } from './protocol';
+import type { BoardAnchor } from '../../workspace/artifactCommentTypes';
 
 export interface CanvasHost {
   send(request: BoardRequest): Promise<BoardReply>;
@@ -17,8 +18,24 @@ export interface CanvasHost {
   askPlaceholder?: string;
 }
 
+/** What a Comment-mode click is on (openspec fix-board-comment-picking): a board element, or a point on the page. */
+export interface CanvasHit {
+  node: Element;
+  anchor: BoardAnchor;
+}
+
 export interface CanvasHandle {
   setEnabled(on: boolean): void;
+  /** Comment mode: edit tools and Ask hidden, a drag pans, a click is the preview's to pick. */
+  setCommenting(on: boolean): void;
+  /** The board element (or the page point) under a client point; undefined over the canvas's own controls or off the page. */
+  hitTest(clientX: number, clientY: number): CanvasHit | undefined;
+  /** True once, after a drag that panned: the click that ends it isn't a pick. */
+  tookDrag(): boolean;
+  /** A board element as a hit, as if it had been clicked. */
+  hitFor(id: string): CanvasHit | undefined;
+  /** The element's node on the page shown, or the client point of a page point; null when it isn't showing; undefined when it is gone. */
+  locate(anchor: BoardAnchor): Element | { x: number; y: number } | null | undefined;
   refresh(): void;
   /** For overlays such as other people's cursors in a shared room: the page shown, and board <-> client coordinates. */
   page(): string;
@@ -82,7 +99,7 @@ html.od-canvas,html.od-canvas body{height:100%;overflow:hidden}
 .od-canvas .od-el{cursor:move}
 .od-canvas .od-el:focus{outline:none}
 .od-canvas .od-el:focus-visible{outline:2px dashed #3b6fe0;outline-offset:3px}
-.od-canvas .od-sel{outline:2px solid #3b6fe0;outline-offset:2px}
+.od-canvas .od-sel,.od-canvas .od-el.od-sel:focus,.od-canvas .od-el.od-sel:focus-visible{outline:2px solid #3b6fe0;outline-offset:2px}
 .od-canvas g.od-sel path:first-child{stroke:#3b6fe0!important;stroke-width:3}
 .od-canvas .od-new{animation:od-in .5s ease-out}
 @keyframes od-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
@@ -94,6 +111,16 @@ html.od-canvas,html.od-canvas body{height:100%;overflow:hidden}
 .od-cv-bar .od-cv-sep{width:1px;height:22px;background:#e4e4e0;margin:0 4px;flex:none}
 .od-cv-bar .od-cv-sw{width:22px;height:22px;padding:0;border:1px solid rgba(0,0,0,.15);border-radius:50%}
 .od-cv-bar .od-cv-zoom{min-width:52px}
+.od-cv-bar .od-cv-sw,.od-cv-pop .od-cv-sw{flex:none;cursor:pointer}
+.od-cv-bar .od-cv-more{display:none}
+@media (max-width:759px){.od-cv-bar .od-cv-wide{display:none}.od-cv-bar .od-cv-more{display:inline-block}html.od-commenting .od-cv-bar .od-cv-more{display:none}}
+.od-cv-pop{position:fixed;top:44px;display:flex;flex-wrap:wrap;gap:6px;max-width:210px;padding:8px;background:#fff;border:1px solid #ddd;border-radius:10px;box-shadow:0 4px 18px rgba(0,0,0,.12);z-index:13;font:13px system-ui,-apple-system,"Segoe UI",sans-serif}
+.od-cv-pop .od-cv-sw{width:24px;height:24px;padding:0;border:1px solid rgba(0,0,0,.15);border-radius:50%}
+.od-cv-pop .od-cv-sw:disabled{opacity:.4;cursor:default}
+.od-cv-pop-more{flex-direction:column;gap:2px;min-width:140px}
+.od-cv-pop-more button{font:inherit;text-align:left;border:0;background:none;padding:6px 10px;border-radius:6px;cursor:pointer;color:#222}
+.od-cv-pop-more button:hover{background:#f0f0ec}
+.od-cv-pop-more button:disabled{opacity:.4;cursor:default}
 .od-cv-bar .od-cv-grow{flex:1}
 .od-cv-layer{position:fixed;left:0;right:0;top:44px;bottom:0;pointer-events:none;z-index:5;overflow:hidden}
 .od-cv-box{position:absolute;border:1.5px dashed #3b6fe0;background:rgba(59,111,224,.06)}
@@ -102,8 +129,12 @@ html.od-canvas,html.od-canvas body{height:100%;overflow:hidden}
 .od-cv-handle{position:absolute;width:12px;height:12px;background:#fff;border:2px solid #3b6fe0;border-radius:3px;pointer-events:auto;cursor:nwse-resize}
 .od-cv-link{position:absolute;width:16px;height:16px;background:#3b6fe0;border:2px solid #fff;border-radius:50%;pointer-events:auto;cursor:crosshair;box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .od-cv-line{position:absolute;left:0;top:0;overflow:visible}
-.od-cv-edit{position:absolute;pointer-events:auto;font:inherit;border:2px solid #3b6fe0;border-radius:6px;padding:8px;resize:none;background:#fffef6;z-index:6;line-height:1.35;box-shadow:0 4px 18px rgba(0,0,0,.15)}
+.od-cv-edit{position:absolute;box-sizing:border-box;pointer-events:auto;font:inherit;color:#1f1f1f;border:2px solid #3b6fe0;border-radius:6px;padding:8px;resize:none;background:#fffef6;z-index:6;line-height:1.35;box-shadow:0 4px 18px rgba(0,0,0,.15);outline:none}
 .od-cv-toast{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);background:#222;color:#fff;padding:8px 14px;border-radius:8px;font:13px system-ui,sans-serif;z-index:20;max-width:80vw}
+.od-cv-ask[hidden]{display:none!important}
+html.od-commenting .od-cv-bar .od-cv-tool,html.od-commenting .od-cv-bar .od-cv-sep{display:none}
+html.od-commenting .od-board-page{cursor:crosshair}
+html.od-commenting .od-board-page .od-el,html.od-commenting .od-board-page .od-hit{cursor:pointer}
 .od-cv-ask{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;background:#fff;border:1px solid #ddd;border-radius:12px;padding:6px;box-shadow:0 4px 18px rgba(0,0,0,.12);z-index:10;width:min(560px,90vw)}
 .od-cv-ask input{flex:1;font:14px system-ui,sans-serif;border:0;outline:none;padding:4px 8px;min-width:0}
 .od-cv-ask button{font:13px system-ui,sans-serif;border:0;background:#222;color:#fff;border-radius:8px;padding:0 12px;cursor:pointer}
@@ -126,7 +157,7 @@ function h<K extends keyof HTMLElementTagNameMap>(tag: K, attrs: Record<string, 
 }
 
 function words(el: ClientElement): string {
-  const t = typeof el.text === 'string' ? el.text : typeof el.title === 'string' ? (el.title as string) : typeof el.alt === 'string' ? (el.alt as string) : '';
+  const t = typeof el.text === 'string' ? el.text : typeof el.title === 'string' ? (el.title as string) : typeof el.alt === 'string' ? (el.alt as string) : typeof el.label === 'string' ? (el.label as string) : '';
   return t.replace(/\*\*?([^*]+)\*\*?/g, '$1').replace(/`([^`]+)`/g, '$1').replace(/\s+/g, ' ').trim();
 }
 
@@ -184,6 +215,8 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   const pages = (): HTMLElement[] => Array.from(document.querySelectorAll<HTMLElement>('.od-board-page'));
 
   let enabled = true;
+  let commenting = false;
+  let dragged = false;
   const viewOnly = host.role === 'view';
   let board: ClientBoard | undefined;
   let renders: PageRender[] = [];
@@ -197,7 +230,8 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   let seen = new Set<string>();
 
   // ── Chrome ──
-  const bar = h('div', { class: 'od-cv-bar', role: 'toolbar', 'aria-label': 'Board' });
+  // The canvas's own controls are never content: Comment mode doesn't pick them (data-od-inert).
+  const bar = h('div', { class: 'od-cv-bar', role: 'toolbar', 'aria-label': 'Board', 'data-od-inert': '' });
   const btn = (label: string, title: string, on: () => void, extra: Record<string, string> = {}) => {
     const b = h('button', { type: 'button', title, 'aria-label': title, ...extra }, label);
     b.addEventListener('click', () => {
@@ -212,24 +246,75 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   const editOnly: HTMLElement[] = [];
   const ed = <T extends HTMLElement>(node: T): T => {
     editOnly.push(node);
+    node.classList.add('od-cv-tool');
+    return node;
+  };
+  // Below 760 px the less used tools move into More (openspec polish-board-canvas): `wide` marks them.
+  const wide = <T extends HTMLElement>(node: T): T => {
+    node.classList.add('od-cv-wide');
     return node;
   };
   ed(btn('+ Note', 'Add a note (N)', () => addAtCentre({ type: 'note', text: '' }, true)));
-  ed(btn('Shape', 'Add a shape', () => addAtCentre({ type: 'shape', kind: 'rounded', text: '' }, true)));
-  ed(btn('Text', 'Add text (T)', () => addAtCentre({ type: 'text', text: 'Text', size: 'large' }, true)));
-  ed(btn('Section', 'Add a section, or put the selection in one (G)', () => (selected.length ? group() : addAtCentre({ type: 'section', text: 'Section', w: 640, h: 400 }, true))));
+  const shapeBtn = wide(ed(btn('Shape', 'Add a shape', () => addAtCentre({ type: 'shape', kind: 'rounded', text: '' }, true))));
+  const textBtn = wide(ed(btn('Text', 'Add text (T)', () => addAtCentre({ type: 'text', text: 'Text', size: 'large' }, true))));
+  const sectionBtn = wide(ed(btn('Section', 'Add a section, or put the selection in one (G)', () => (selected.length ? group() : addAtCentre({ type: 'section', text: 'Section', w: 640, h: 400 }, true)))));
   ed(sep() as HTMLElement);
+  // One colour button; the eight colours open under it.
+  const colourBtn = ed(btn('', 'Colour (1–8)', () => togglePop('colour'), { class: 'od-cv-sw od-cv-colour', 'aria-haspopup': 'true', 'aria-expanded': 'false' }));
   const swatches = COLOURS.map((c) => {
-    const s = ed(btn('', `Colour: ${c}`, () => recolour(c), { class: 'od-cv-sw' }));
+    const s = h('button', { type: 'button', class: 'od-cv-sw', title: `Colour: ${c}`, 'aria-label': `Colour: ${c}` });
     s.style.background = SWATCH[c];
+    s.addEventListener('click', () => {
+      if (!enabled) return;
+      recolour(c);
+      closePop();
+    });
     return s;
   });
-  const voteBtn = btn('Vote', 'Vote for the selection (V)', () => vote());
-  const delBtn = ed(btn('Delete', 'Delete the selection (Delete)', () => removeSelected()));
+  const voteBtn = wide(btn('Vote', 'Vote for the selection (V)', () => vote()));
+  voteBtn.classList.add('od-cv-tool');
+  const delBtn = wide(ed(btn('Delete', 'Delete the selection (Delete)', () => removeSelected())));
   sep();
   const undoBtn = ed(btn('Undo', 'Undo your last change (Ctrl+Z)', () => void undo()));
-  const redoBtn = ed(btn('Redo', 'Redo (Ctrl+Shift+Z)', () => void redo()));
+  const redoBtn = wide(ed(btn('Redo', 'Redo (Ctrl+Shift+Z)', () => void redo())));
+  const moreBtn = ed(btn('More', 'More tools', () => togglePop('more'), { class: 'od-cv-more', 'aria-haspopup': 'true', 'aria-expanded': 'false' }));
   ed(sep() as HTMLElement);
+  if (viewOnly) voteBtn.classList.remove('od-cv-wide');
+  let pop: HTMLElement | undefined;
+  let popKind: 'colour' | 'more' | undefined;
+  function closePop(): void {
+    pop?.remove();
+    pop = undefined;
+    popKind = undefined;
+    colourBtn.setAttribute('aria-expanded', 'false');
+    moreBtn.setAttribute('aria-expanded', 'false');
+  }
+  function togglePop(kind: 'colour' | 'more'): void {
+    if (popKind === kind) return closePop();
+    closePop();
+    const anchor = kind === 'colour' ? colourBtn : moreBtn;
+    pop = h('div', { class: `od-cv-pop od-cv-pop-${kind}`, role: 'menu', 'data-od-inert': '' });
+    if (kind === 'colour') pop.append(...swatches);
+    else
+      for (const b of [shapeBtn, textBtn, sectionBtn, voteBtn, delBtn, redoBtn]) {
+        if (b.hidden) continue;
+        const item = h('button', { type: 'button', role: 'menuitem', title: b.title }, b.textContent ?? '');
+        item.disabled = (b as HTMLButtonElement).disabled;
+        item.addEventListener('click', () => {
+          closePop();
+          b.click();
+        });
+        pop.appendChild(item);
+      }
+    const r = anchor.getBoundingClientRect();
+    pop.style.left = `${Math.max(4, Math.min(r.left, window.innerWidth - 220))}px`;
+    document.body.appendChild(pop);
+    popKind = kind;
+    anchor.setAttribute('aria-expanded', 'true');
+  }
+  document.addEventListener('pointerdown', (ev) => {
+    if (pop && !pop.contains(ev.target as Node) && ev.target !== colourBtn && ev.target !== moreBtn) closePop();
+  });
   if (viewOnly) for (const node of editOnly) node.hidden = true;
   bar.appendChild(pageSelect);
   bar.appendChild(h('span', { class: 'od-cv-grow' }));
@@ -237,11 +322,11 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   const listBtn = btn('List', 'Everything on the board as a list (L)', () => togglePanel('list'), { 'aria-pressed': 'false' });
   btn('?', 'Keyboard shortcuts (?)', () => togglePanel('help'));
   document.body.prepend(bar);
-  const layer = h('div', { class: 'od-cv-layer', 'aria-hidden': 'true' });
+  const layer = h('div', { class: 'od-cv-layer', 'aria-hidden': 'true', 'data-od-inert': '' });
   document.body.appendChild(layer);
   const live = h('div', { class: 'od-cv-sr', 'aria-live': 'polite' });
   document.body.appendChild(live);
-  const askBox = h('form', { class: 'od-cv-ask' });
+  const askBox = h('form', { class: 'od-cv-ask', 'data-od-inert': '' });
   const askLabel = host.askPlaceholder ?? 'Ask your agent about the board or the selection…';
   const askInput = h('input', { type: 'text', placeholder: askLabel, 'aria-label': askLabel.replace(/…$/, '') });
   askBox.append(askInput, h('button', { type: 'submit' }, 'Ask'));
@@ -256,7 +341,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   let toastTimer = 0;
   const toast = (text: string) => {
     document.querySelector('.od-cv-toast')?.remove();
-    const t = h('div', { class: 'od-cv-toast', role: 'status' }, text);
+    const t = h('div', { class: 'od-cv-toast', role: 'status', 'data-od-inert': '' }, text);
     document.body.appendChild(t);
     window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => t.remove(), 3500);
@@ -467,6 +552,9 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   function updateButtons(): void {
     const any = selected.length > 0;
     for (const s of swatches) s.disabled = !any;
+    colourBtn.disabled = !any;
+    const first = selected.length ? el(selected[0]) : undefined;
+    colourBtn.style.background = typeof first?.color === 'string' && SWATCH[first.color] ? SWATCH[first.color] : 'conic-gradient(#fff3a8 0 25%,#ffd1dc 0 50%,#cfe3ff 0 75%,#cdeccf 0)';
     voteBtn.disabled = !any;
     delBtn.disabled = !any;
     undoBtn.disabled = !undoStack.length;
@@ -495,7 +583,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
       box.appendChild(h('span', {}, `${c.by === 'agent' ? 'Agent' : c.by}${c.label ? `: ${c.label}` : ''}`));
       layer.appendChild(box);
     }
-    if (selected.length === 1 && enabled && !viewOnly) {
+    if (selected.length === 1 && enabled && !viewOnly && !commenting) {
       const e = el(selected[0]);
       if (e && MOVABLE.has(e.type) && e.x !== undefined && e.w !== undefined) {
         const br = toLayer(e.x + (e.w ?? 0), (e.y ?? 0) + (e.h ?? 0));
@@ -538,9 +626,33 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   let pinch: { d: number } | undefined;
 
   function targetId(t: EventTarget | null): string | undefined {
-    const node = (t as Element | null)?.closest?.('[data-od-el]');
+    const node = (t as Element | null)?.closest?.('[data-od-el],[data-od-label-for]');
     if (!node || (node as Element).closest('.od-sketch-screen iframe')) return undefined;
-    return (node as HTMLElement).dataset?.odEl ?? node.getAttribute('data-od-el') ?? undefined;
+    // An arrow's label stands for its arrow.
+    return node.getAttribute('data-od-el') ?? node.getAttribute('data-od-label-for') ?? undefined;
+  }
+
+  const anchorOf = (e: ClientElement): BoardAnchor => {
+    const text = words(e).replace(/\s+/g, ' ').trim().slice(0, 120);
+    return { elementId: e.id, type: e.type, page: e.page, ...(text ? { text } : {}) };
+  };
+
+  function hitTest(cx: number, cy: number): CanvasHit | undefined {
+    const p = pageEl();
+    if (!p) return undefined;
+    const r = p.getBoundingClientRect();
+    if (cx < r.left || cx > r.right || cy < r.top || cy > r.bottom) return undefined;
+    // Topmost first: a note over its section, an arrow's stroke (its hit path) over the page.
+    for (const n of document.elementsFromPoint(cx, cy)) {
+      if (n.closest('[data-od-inert]')) return undefined;
+      if (!p.contains(n)) continue;
+      const id = targetId(n);
+      const e = id ? el(id) : undefined;
+      const node = id ? domOf(id) : null;
+      if (e && node) return { node, anchor: anchorOf(e) };
+    }
+    const b = toBoard(cx, cy);
+    return { node: p, anchor: { page: pageId, x: Math.round(b.x), y: Math.round(b.y) } };
   }
 
   function onPointerDown(ev: PointerEvent): void {
@@ -553,17 +665,20 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
       pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) };
       return;
     }
-    const id = targetId(ev.target);
+    const id = commenting ? undefined : targetId(ev.target);
     const start = { x: ev.clientX, y: ev.clientY };
+    dragged = false;
     if (!id) {
       if (ev.shiftKey) return startBoxSelect(ev);
-      // Empty board: pan.
-      if (!ev.shiftKey) select([]);
+      // Empty board (or anywhere, in Comment mode): pan.
+      if (!ev.shiftKey && !commenting) select([]);
       const v = view();
       const origin = { px: v.px, py: v.py };
       p.classList.add('od-panning');
       const move = (e: PointerEvent) => {
         if (pinch) return;
+        if (!dragged && Math.hypot(e.clientX - start.x, e.clientY - start.y) < 4) return;
+        dragged = true;
         v.px = origin.px + e.clientX - start.x;
         v.py = origin.py + e.clientY - start.y;
         applyView();
@@ -726,7 +841,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   }
 
   function onDoubleClick(ev: MouseEvent): void {
-    if (!enabled || viewOnly || !pageEl()?.contains(ev.target as Node)) return;
+    if (!enabled || viewOnly || commenting || !pageEl()?.contains(ev.target as Node)) return;
     const id = targetId(ev.target);
     if (id && TEXT_TYPES.has(el(id)?.type ?? '')) return editText(id);
     if (!id) {
@@ -850,16 +965,28 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
     editing = id;
     reportView();
     const v = view();
-    const p = toLayer(e.x ?? 0, e.y ?? 0);
-    const ta = h('textarea', { class: 'od-cv-edit', 'aria-label': `Edit ${e.type}` });
+    const ta = h('textarea', { class: 'od-cv-edit', 'data-od-inert': '', 'aria-label': `Edit ${e.type}` });
     ta.value = typeof e.text === 'string' ? e.text : '';
-    const fontPx = parseFloat(getComputedStyle(node).fontSize) || 16;
+    // The editor sits exactly over the element, at the zoom, in its colours (openspec polish-board-canvas).
+    const words = node.querySelector<HTMLElement>('.od-words, .od-section-title') ?? node;
+    const cs = getComputedStyle(words);
+    const fontPx = parseFloat(cs.fontSize) || 16;
+    const box = node.getBoundingClientRect();
+    const lr = layer.getBoundingClientRect();
+    const size = Math.max(11, fontPx * v.k);
+    const fill = typeof e.color === 'string' && SWATCH[e.color] ? SWATCH[e.color] : e.type === 'note' ? SWATCH.yellow : e.type === 'section' ? '#f6f6f4' : '#ffffff';
     Object.assign(ta.style, {
-      left: `${p.x}px`,
-      top: `${p.y}px`,
-      width: `${Math.max(160, (e.w ?? 160) * v.k)}px`,
-      height: `${Math.max(e.type === 'section' ? 40 : 80, Math.min(400, (e.type === 'section' ? 40 : e.h ?? 100) * v.k))}px`,
-      fontSize: `${Math.max(12, fontPx * v.k)}px`,
+      left: `${box.left - lr.left}px`,
+      top: `${box.top - lr.top}px`,
+      width: `${Math.max(box.width, 60)}px`,
+      height: `${Math.max(e.type === 'section' ? size * 2 : box.height, size * 2.2)}px`,
+      fontSize: `${size}px`,
+      fontFamily: cs.fontFamily,
+      fontWeight: cs.fontWeight,
+      lineHeight: cs.lineHeight,
+      textAlign: e.type === 'note' || e.type === 'section' ? 'left' : cs.textAlign,
+      padding: `${Math.max(2, 10 * v.k)}px`,
+      background: fill,
     });
     layer.appendChild(ta);
     ta.focus();
@@ -912,7 +1039,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
       return;
     }
     panel?.remove();
-    panel = h('div', { class: 'od-cv-panel', role: 'dialog', 'aria-label': kind === 'list' ? 'Board as a list' : 'Keyboard shortcuts' });
+    panel = h('div', { class: 'od-cv-panel', 'data-od-inert': '', role: 'dialog', 'aria-label': kind === 'list' ? 'Board as a list' : 'Keyboard shortcuts' });
     panelKind = kind;
     listBtn.setAttribute('aria-pressed', String(kind === 'list'));
     document.body.appendChild(panel);
@@ -940,6 +1067,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
         ['Ctrl+wheel, pinch', 'Zoom'],
         ['Drag the background', 'Pan; Shift+drag selects a box'],
         ['Double-click', 'Edit, or add a note on empty board'],
+        ['Comment mode', 'Click an element, or an empty spot, to comment; drag to pan'],
       ]) {
         dl.append(h('dt', {}, k), h('dd', {}, d));
       }
@@ -958,7 +1086,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
       const votes = board!.elements.filter((v) => v.type === 'vote' && v.on === e.id).length;
       const b = h('button', { type: 'button' }, `${e.type === 'section' ? '▸ ' : ''}${words(e) || e.type}${votes ? ` (${votes} vote${votes === 1 ? '' : 's'})` : ''}`);
       b.addEventListener('click', () => {
-        select([e.id]);
+        if (!commenting) select([e.id]);
         centreOn(e);
         (domOf(e.id) as HTMLElement | null)?.focus?.();
       });
@@ -1009,6 +1137,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
     const mod = ev.ctrlKey || ev.metaKey;
     const k = ev.key;
     if (viewOnly && (mod || !VIEW_KEYS.has(k))) return;
+    if (commenting && (mod || !COMMENT_KEYS.has(k))) return;
     if (mod && (k === 'z' || k === 'Z')) {
       void (ev.shiftKey ? redo() : undo());
     } else if (mod && (k === 'y' || k === 'Y')) {
@@ -1046,7 +1175,7 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
   // Focus follows Tab through elements; focusing one selects it.
   document.addEventListener('focusin', (ev) => {
     const id = targetId(ev.target);
-    if (id && enabled && !selected.includes(id) && !editing) select([id]);
+    if (id && enabled && !commenting && !selected.includes(id) && !editing) select([id]);
   });
 
   document.addEventListener('pointerdown', onPointerDown);
@@ -1079,8 +1208,43 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
     setEnabled(on: boolean) {
       enabled = on;
       bar.style.opacity = on ? '' : '.5';
-      askBox.hidden = !on;
+      askBox.hidden = !on || commenting;
       if (!on) select([]);
+    },
+    setCommenting(on: boolean) {
+      if (commenting === on) return;
+      commenting = on;
+      docEl.classList.toggle('od-commenting', on);
+      closePop();
+      askBox.hidden = on || !enabled;
+      if (on) {
+        // An open text edit is saved, as a click elsewhere would.
+        document.querySelector<HTMLElement>('.od-cv-edit')?.blur();
+        select([]);
+      } else drawLayer();
+    },
+    hitTest,
+    hitFor(id: string) {
+      const e = el(id);
+      const node = domOf(id);
+      return e && node ? { node, anchor: anchorOf(e) } : undefined;
+    },
+    tookDrag() {
+      const was = dragged;
+      dragged = false;
+      return was;
+    },
+    locate(anchor: BoardAnchor) {
+      if (anchor.elementId) {
+        const e = el(anchor.elementId);
+        if (!e) return board ? undefined : null;
+        return e.page === pageId ? domOf(e.id) : null;
+      }
+      if (typeof anchor.x !== 'number' || typeof anchor.y !== 'number') return undefined;
+      if ((anchor.page ?? pageId) !== pageId) return board?.pages.some((pg) => pg.id === anchor.page) ? null : undefined;
+      const r = pageEl().getBoundingClientRect();
+      const pt = toLayer(anchor.x, anchor.y);
+      return { x: pt.x + r.left, y: pt.y + r.top };
     },
     refresh() {
       // Through the poll, so a refresh never re-renders under a text edit or a drag.
@@ -1100,6 +1264,8 @@ export function installBoardCanvas(host: CanvasHost): CanvasHandle {
 
 /** Keys a view link keeps: selection, votes, panels and zoom. */
 const VIEW_KEYS = new Set(['Escape', 'v', 'V', 'l', 'L', '?', '!', ')', 'Tab']);
+/** Keys Comment mode keeps: zoom, the list and help (openspec fix-board-comment-picking). */
+const COMMENT_KEYS = new Set(['l', 'L', '?', '!', ')']);
 function CSS_escape(s: string): string {
   return s.replace(/["\\]/g, '\\$&');
 }

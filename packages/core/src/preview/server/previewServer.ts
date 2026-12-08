@@ -363,9 +363,10 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
     }
     const historyMatch = /^\/api\/artifacts\/([^/]+)\/history$/.exec(route);
     if (method === 'GET' && historyMatch) {
-      const view = await historyFor(await libraryOf(workspaceRoot, outputDir), decodeURIComponent(historyMatch[1]));
-      if (!view) throw new HttpError(404, 'No saved versions for that design here.');
-      sendJson(res, 200, view);
+      const designId = decodeURIComponent(historyMatch[1]);
+      const view = await historyFor(await libraryOf(workspaceRoot, outputDir), designId);
+      // A design with no saved versions (not in a library, or a board) has an empty history, not a missing one.
+      sendJson(res, 200, view ?? { designId, versions: [] });
       return;
     }
     if (method === 'GET' && route === '/api/version-preview') {

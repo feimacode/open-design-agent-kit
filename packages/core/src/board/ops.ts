@@ -47,6 +47,39 @@ function clone<T>(v: T): T {
 }
 
 /** Applies a batch to a copy of the board; the original is untouched. */
+/**
+ * Field names agents guess for board elements, and the field the board reads
+ * (openspec warn-board-unknown-fields). The guessed field is kept as written
+ * (round trips keep unknown fields), but nothing reads it, so the reply says so.
+ */
+const LIKELY_FIELDS: Array<{ from: string[]; to: string; types?: string[]; not?: string[] }> = [
+  { from: ['fill', 'colour', 'background', 'backgroundColor', 'bg'], to: 'color', not: ['table'] },
+  { from: ['fill', 'colour', 'background', 'color'], to: 'fills', types: ['table'] },
+  { from: ['textColor', 'fontColor', 'textColour'], to: 'ink' },
+  { from: ['parent', 'group', 'container', 'sectionId'], to: 'section' },
+  { from: ['label', 'content', 'body'], to: 'text', not: ['arrow', 'link', 'table', 'image', 'sketch', 'drawing', 'embed', 'vote'] },
+  { from: ['name'], to: 'text', types: ['section'] },
+  { from: ['url', 'link'], to: 'href', types: ['link'] },
+  { from: ['name', 'label', 'text'], to: 'title', types: ['link'] },
+  { from: ['shape'], to: 'kind', types: ['shape'] },
+];
+
+/** Notes for guessed field names on an element (or an update's set, with the element's type). */
+export function unknownFieldNotes(fields: Record<string, unknown>, type: unknown, where: string): string[] {
+  const out: string[] = [];
+  for (const rule of LIKELY_FIELDS) {
+    if (typeof type !== 'string') continue;
+    if (rule.types && !rule.types.includes(type)) continue;
+    if (rule.not?.includes(type)) continue;
+    for (const f of rule.from) {
+      if (fields[f] === undefined || fields[rule.to] !== undefined) continue;
+      const how = rule.to === 'section' ? ' (or pass in: sectionId on the add op)' : '';
+      out.push(`${where}: a ${type} has no ${f}; it was kept but nothing reads it. Did you mean ${rule.to}${how}?`);
+    }
+  }
+  return out;
+}
+
 export function applyOps(original: Board, input: ApplyInput): ApplyResult {
   const board = clone(original);
   const now = input.now ?? new Date();
@@ -174,6 +207,7 @@ export function applyOps(original: Board, input: ApplyInput): ApplyResult {
           errors.push(...problems.map((p) => `${where}: ${p}`));
           return;
         }
+        notes.push(...unknownFieldNotes(el, el.type, where));
         if (el.type === 'arrow') {
           for (const end of [el.from, el.to]) if (typeof end === 'string' && !index.has(end)) errors.push(`${where}: arrow end ${end} does not exist.`);
         }
@@ -242,6 +276,7 @@ export function applyOps(original: Board, input: ApplyInput): ApplyResult {
             return;
           }
         }
+        notes.push(...unknownFieldNotes(set, el.type, where));
         const next: Record<string, unknown> = { ...el, ...set };
         if (Array.isArray(op.unset)) for (const k of op.unset) if (typeof k === 'string' && !IMMUTABLE.has(k) && k !== 'page') delete next[k];
         if (op.fit === true) {

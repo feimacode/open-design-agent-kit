@@ -6,6 +6,7 @@
 // 1.7.5; this is the one place that declares them.
 import { bookCommentsMessage, isBookComment } from '../../photobook/bookVerbs';
 import { isMenuComment, menuCommentsMessage } from '../../menu/menuComments';
+import { boardCommentsMessage, isBoardComment } from '../../board/boardComments';
 import type { BookPickerData } from '../../photobook/picker';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 
@@ -240,7 +241,8 @@ export type PreviewAppState = PreviewAppArtifactState | PreviewAppExplorationSta
 export const PREVIEW_APP_VIEWS: readonly PreviewAppState['view'][] = ['artifact', 'exploration', 'examples', 'design-systems', 'campaign'];
 
 /** The chat message "Ask Claude to apply" sends. */
-export function applyCommentsMessage(entryPath: string, comments: (Pick<ArtifactComment, 'id' | 'note'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu'>>)[]): string {
+export function applyCommentsMessage(entryPath: string, comments: (Pick<ArtifactComment, 'id' | 'note'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu' | 'board' | 'kind'>>)[], board = false): string {
+  if (board || comments.some(isBoardComment)) return `${boardCommentsMessage(entryPath, comments)} The board I commented on updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
   if (comments.some(isBookComment)) return `${bookCommentsMessage(entryPath, comments)} The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
   if (comments.some(isMenuComment)) return `${menuCommentsMessage(entryPath, comments)} The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
   const list = comments.map((c) => `- ${c.id}: ${c.note}`).join('\n');

@@ -147,7 +147,16 @@ export function renderElement(el: BoardElementBase, ctx: RenderContext = {}): st
     case 'link': {
       const thumb = safeImageSrc(el.thumbnail);
       const href = typeof el.href === 'string' && /^https?:\/\//.test(el.href) ? el.href : undefined;
-      const inner = `${thumb ? `<img class="od-link-thumb" src="${esc(thumb)}" alt="">` : '<span class="od-link-thumb od-link-blank"></span>'}<span class="od-link-text"><strong>${esc(el.title ?? 'Design')}</strong><small>${esc(el.kind ?? (el.design ? 'design' : 'link'))}</small></span>`;
+      // A web link shows its site (openspec polish-board-canvas); no empty picture box.
+      let host: string | undefined;
+      try {
+        host = href ? new URL(href).hostname.replace(/^www\./, '') : undefined;
+      } catch {
+        host = undefined;
+      }
+      const title = typeof el.title === 'string' && el.title.trim() ? el.title : (host ?? 'Design');
+      const sub = typeof el.kind === 'string' ? el.kind : host ?? (el.design || el.entry ? 'design' : 'link');
+      const inner = `${thumb ? `<img class="od-link-thumb" src="${esc(thumb)}" alt="">` : ''}<span class="od-link-text"><strong>${esc(title)}</strong><small>${esc(sub)}</small></span>`;
       const open = href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${inner}</a>` : `<span${el.entry ? ` data-od-design="${esc(el.entry)}"` : ''}>${inner}</span>`;
       return `<div class="od-el od-link" ${attrs(el)} style="${box(el, el.thumbnail ? '' : '')}">${open}${voteBadge(el, ctx)}</div>`;
     }
@@ -259,7 +268,8 @@ html,body{margin:0;background:#fbfbf9;font:15px/1.35 system-ui,-apple-system,"Se
 .od-embed-title{height:26px;padding:4px 10px;font-size:12px;color:#555;background:#f4f4f1;border-bottom:1px solid #e4e4e0}
 .od-embed iframe{border:0;width:100%;height:calc(100% - 26px);display:block}
 .od-link{border:1px solid #ddd;border-radius:10px;background:#fff;overflow:hidden}
-.od-link a,.od-link>span{display:flex;align-items:center;gap:10px;height:100%;padding:6px;color:inherit;text-decoration:none}
+.od-link a,.od-link>span{display:flex;align-items:center;gap:10px;height:100%;padding:6px 12px 6px 6px;color:inherit;text-decoration:none}
+.od-link a:not(:has(img)),.od-link>span:not(:has(img)){padding-left:12px}
 .od-link-thumb{width:64px;height:100%;object-fit:cover;border-radius:6px;flex:none;background:#eee}
 .od-link-text{display:flex;flex-direction:column;min-width:0}
 .od-link-text strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

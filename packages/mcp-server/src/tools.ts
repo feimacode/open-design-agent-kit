@@ -85,6 +85,10 @@ import {
   getBoardContext,
   formatBoardWrite,
   isBoard,
+  isBoardManifest,
+  BOARD_ARTIFACT_NOTE,
+  commentIdsFrom,
+  resolveBoardComments,
   exportBoard,
   formatBoardExport,
   checkBoardText,
@@ -785,6 +789,8 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
     previewUrl: latestShareFor(readShareRecords(result.manifest), CLAUDE_ARTIFACT_PROVIDER)?.url,
     library: await statusForReply(ctx),
     boardSource: await boardSourceStatus(ctx.workspaceRoot, result.manifest?.metadata),
+    // A board is changed with board ops, never by editing its HTML (openspec fix-board-comment-picking).
+    board: isBoardManifest(result.manifest) ? BOARD_ARTIFACT_NOTE : undefined,
   };
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
@@ -1471,14 +1477,18 @@ export async function getBoardTool(ctx: ToolContext, input: { entryPath?: string
 /** update_feima_design_board: one batch of ops, all or nothing. */
 export async function updateBoardTool(
   ctx: ToolContext,
-  input: { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean },
+  input: { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean; resolvedCommentIds?: unknown },
 ): Promise<string> {
   if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  const entryPath = input.entryPath.trim();
+  const commentIds = commentIdsFrom(input.resolvedCommentIds);
+  // Only resolving comments (one that needed no change): no ops to apply.
+  if ((!Array.isArray(input.ops) || input.ops.length === 0) && commentIds.length) return `No changes.${await resolveBoardComments(ctx.workspaceRoot, entryPath, commentIds)}`;
   if (!Array.isArray(input.ops)) return 'Pass ops: an array of ops (add, update, move, remove, order, group, layout, page).';
-  const shared = await updateRoomBoard({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim(), transport: ctx.rooms, ops: input.ops, claim: input.claim, release: input.release === true });
-  if (shared) return formatBoardWrite(shared, 'updated') + (shared.ok ? '\nApplied in the shared room; everyone on the board sees it now.' : '');
-  const result = await updateBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath.trim(), ops: input.ops, by: 'agent', claim: input.claim, release: input.release === true });
-  return formatBoardWrite(result, 'updated');
+  const shared = await updateRoomBoard({ workspaceRoot: ctx.workspaceRoot, entryPath, transport: ctx.rooms, ops: input.ops, claim: input.claim, release: input.release === true });
+  if (shared) return formatBoardWrite(shared, 'updated') + (shared.ok ? `\nApplied in the shared room; everyone on the board sees it now.${await resolveBoardComments(ctx.workspaceRoot, entryPath, commentIds)}` : '');
+  const result = await updateBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath, ops: input.ops, by: 'agent', claim: input.claim, release: input.release === true });
+  return formatBoardWrite(result, 'updated') + (result.ok ? await resolveBoardComments(ctx.workspaceRoot, entryPath, commentIds) : '');
 }
 
 /** import_feima_design_board: a board from Excalidraw, tldraw, Mermaid, or a service the agent read with its connector (openspec add-board-bridge). */
