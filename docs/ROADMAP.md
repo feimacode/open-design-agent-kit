@@ -146,13 +146,14 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Canva designs in:** a Canva design's pages rebuilt as kit designs from the page structure Canva's connector returns (read-only, transaction cancelled) plus its PPTX and PNG exports: fonts named from the PPTX, pictures from its media, a fidelity check against Canva's PNG, a structure pass so edits and resizes work, and licence guards for Canva stock media ([add-canva-design-import](../openspec/changes/add-canva-design-import/)).
+- **Kit designs to Claude Design:** any kit design as editable artboards on a Claude Design canvas, decks as Slides, published through the agent's Artifact tool with provider `claude-design`, canvas edits kept on republish and a round trip with the canvas import; with Canva import this gives Canva → kit → Claude Design ([add-claude-design-canvas-export](../openspec/changes/add-claude-design-canvas-export/)).
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
 
 - Export into a customer's own PowerPoint slide master (`.potx`). Keep the editable-PPTX extractor separate from the writer so a second writer can fill a template package.
 - Developer spec / handoff packet export: measurements, tokens used, states and assets for a developer (UI design research item 9, team collaboration research item 3).
-- Import a Canva design itself, not just its brand (needs a real Canva design to test).
 - Figma Motion timelines in (Figma MCP `get_motion_context`), and playing a supplied Lottie file in designs and exports (motion design study, recommendation 4).
 
 ### Parked
