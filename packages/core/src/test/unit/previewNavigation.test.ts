@@ -22,6 +22,7 @@ describe('preview navigation', () => {
       assert.strictEqual(stripGroupPrefix('Atlas — Saved', 'Atlas'), 'Saved');
       assert.strictEqual(stripGroupPrefix('atlas: Saved', 'Atlas'), 'Saved');
       assert.strictEqual(stripGroupPrefix('Atlas - Home', 'Atlas'), 'Home');
+      assert.strictEqual(stripGroupPrefix('Atlas (Saved (v1))', 'Atlas'), 'Saved (v1)');
     });
     it('keeps titles that only start with the same letters', () => {
       assert.strictEqual(stripGroupPrefix('Atlassian home', 'Atlas'), 'Atlassian home');

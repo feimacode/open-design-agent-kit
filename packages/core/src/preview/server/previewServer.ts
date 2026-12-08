@@ -347,6 +347,7 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
       // `artifacts`: the flat list older shells read.
       sendJson(res, 200, {
         groups,
+        designBase: design.baseUrl,
         library: await libraryHeader(library),
         artifacts: groups.flatMap((g) => g.entries.map((e) => ({ entryPath: e.entryPath, title: e.title, kind: e.kind, ...fields.get(e.entryPath), library: library?.marker.name ?? null }))),
       });
