@@ -148,6 +148,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Design files in:** any PDF, PowerPoint, SVG, PNG or JPG (including a Canva download, no connector needed) rebuilt as an editable kit design with positions kept, a fidelity check against the original and the origin recorded, through `import_feima_design_file` ([add-design-file-import](../openspec/changes/add-design-file-import/)).
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
