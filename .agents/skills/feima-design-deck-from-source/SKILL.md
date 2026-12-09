@@ -7,6 +7,8 @@ description: Turn a document (a report, spec, spreadsheet, PDF, existing deck, o
 
 Build a deck (or a one-pager) from existing documents with Feima Design, storyline first, keeping every fact traceable to its source.
 
+To keep an existing deck or PDF as it looks (same slides, same layout) and change it, use `import_feima_design_file` instead: this workflow makes a new deck from a document's content.
+
 Request: the rest of the user's message (if there is none, ask the user: "Which document should the deck be built from, and for whom?")
 
 **How to talk to the user.** Many people using Feima Design don't write code, so:

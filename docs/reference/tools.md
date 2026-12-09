@@ -92,7 +92,7 @@ It makes the managed folder, `~/Documents/Open Design/`, the workspace for the r
 
 MCP only, and only in a folder opened with `use_feima_design_managed_workspace`. Everywhere else Claude writes design files with its own tools and this tool refuses. It is the one exception to "the agent writes the files": Claude still writes every byte, and the server only saves them where it can't. The file is written exactly as sent; the result gives its path, size and SHA-256.
 
-Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2 .zip` as base64 (a `.zip` is a Claude Design export for [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact)); at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
+Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2 .zip .pdf .pptx` as base64 (a `.zip` is a Claude Design export for [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact); a `.pdf` or `.pptx` is a design file for [`import_feima_design_file`](#import_feima_design_file)); at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
 
 | Argument | Required | Description |
 |---|---|---|
@@ -823,6 +823,39 @@ Each page becomes a fixed-size HTML design at Canva's sizes, positions, rotation
 **Result:** the designs, the font stand-ins, a licence line when there is stock media, findings (`import-pptx-missing`, `import-pptx-pages`, `import-png-missing`, `import-font-unknown`, `import-flattened` for parts taken from the PNG, `import-fidelity` with the share of the page that matches the PNG and the elements that differ most), then the structure pass to do before remixing (named regions with `data-od-id`, slots with `data-od-field`, nothing visible changed).
 
 Licence guards: a design holding Canva stock media can't be saved as a template ([`save_feima_design_template`](#save_feima_design_template) refuses it), and a public link ([`publish_feima_design_artifact`](#publish_feima_design_artifact) with a hosting provider) or a shop listing ([`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop)) gets a licence note.
+
+### import_feima_design_file
+
+Rebuilds a design file as kit designs that keep their layout, so check, [steering edits](../guides/steer-a-design.md), other sizes and exports work on it. The file can be a PowerPoint (`.pptx`, `.potx`), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download made without the Canva connector. See [Rebuild a design from a file](../guides/import-a-design-file.md). The format is read from the file's bytes, not its name. An HTML file goes to [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact), and a Canva design link to [`import_feima_design_canva_design`](#import_feima_design_canva_design). MCP and VS Code (path only).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `path` | string | no | Workspace-relative path of the file. In a chat without a folder, save the attachment first with [`write_feima_design_file`](#write_feima_design_file). |
+| `data` | string | no | The file as base64, with `fileName`. |
+| `fileName` | string | no | With `data`: the file's name (folder and title). |
+| `fileUrl` | string | no | A Canva export link (Canva's export host only). |
+| `pages` | array | no | Pages or slides to import (1-based). Default: all; a PDF: the first 20. |
+| `name` | string | no | The folder under `<outputDir>/imports/file-<name>/`. Default: from the file name. |
+| `asDeck` | boolean | no | One deck with a slide per page. Default: `true` for a PowerPoint with several slides. |
+| `reference` | array | no | `{ page?, path?, data? }` per slide: a PNG to check a PowerPoint rebuild against. |
+| `rebuilds` | array | no | The picture route's second call: `{ page?, html, crops? }` per picture or scanned page; `crops` are `{ name, x, y, w, h, type? }` in page px, saved as `assets/<name>.png` (or `.jpg`). |
+| `usesCanvaPhotos` | boolean | no | A Canva download: the person's answer to whether it uses Canva library photos or graphics. |
+| `check` | boolean | no | Compare the rebuild with the original in a browser. Default `true`. |
+| `entryPath` | string | no | With `ownership`: a design imported from a file, to record the answer on. |
+| `ownership` | string | no | With `entryPath`: `own`, `licensed` or `not-mine`. |
+
+How each format is read:
+
+- **PowerPoint:** every shape at its own position and size, with group transforms, rotation and flips. Text keeps its runs, fonts, sizes, colours, alignment, spacing and bullets. Placeholder positions and styles come from the slide layout and master, theme colours and fonts are resolved, and the master's own shapes are drawn. Pictures keep their crop. Tables, speaker notes (`<aside class="notes">`) and common preset shapes are kept. Charts, SmartArt, video and shapes it can't draw are cut from the reference (`import-flattened`), or shown as labelled placeholders when there is no reference.
+- **PDF:** read with pdf.js (Apache-2.0) in the kit's browser, never in Node. Text items are regrouped into lines and paragraphs, with the colour read from the pixels the text adds. Pictures become files at their boxes, and the rest of the drawing is one picture beneath them. Embedded font files are never extracted. A page with no text layer (a scan) goes the picture route.
+- **SVG:** scripts, event handlers, `foreignObject`, embedded pages and outside references are removed (`import-svg-cleaned`), and embedded pictures move to `assets/`. `<text>` stays text, and top-level groups get `data-od-id` and `data-od-name`. An SVG with no text and many paths gets `import-outlined-text`.
+- **Picture or scanned page:** the reply is `Status: needs-visual-rebuild` with each page's size, the picture's colours and the steps. The agent writes the page (root `data-od-import-page`), names crops of the original for photos and art, and calls again with `rebuilds`. Scripts and outside pictures in that HTML are removed. The design is marked `origin.approximate`.
+
+Each page becomes a fixed-size design (several pages: one collection; a PowerPoint: one deck). The manifest records `metadata.size`, `metadata.fonts` and `metadata.origin` `{ kind: "file" | "canva-file", format, file, sha256, pages, importedAt, hash, pageHashes?, approximate?, canvaPhotos?, ownership? }`, so importing the same file again reports each page `new`, `changed` or `unchanged`. A PowerPoint or PDF made by Canva is `canva-file`: the reply asks once whether it uses Canva photos, and `usesCanvaPhotos: true` turns on the Canva licence guards.
+
+**Result:** the designs, the font stand-ins (Calibri → Carlito, Times New Roman → Tinos…), and findings. The findings are `import-name-mismatch`, `import-reference`, `import-flattened`, `import-svg-cleaned`, `import-outlined-text`, `import-crop`, `import-rebuild`, and `import-fidelity`, which gives the share of each page that matches the original's render and the parts that differ most. Then come the picture route's steps when any page needs them, and the structure pass to do before remixing.
+
+Ownership guard: before a design from a file is published on a public link ([`publish_feima_design_artifact`](#publish_feima_design_artifact) with a hosting provider) or a shop ([`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop)), the reply asks whether the person owns it. [`save_feima_design_template`](#save_feima_design_template) refuses until the answer is recorded, and refuses `not-mine`.
 
 ### import_feima_design_claude_artifact
 

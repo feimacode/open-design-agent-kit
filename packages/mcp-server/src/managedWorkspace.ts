@@ -111,7 +111,7 @@ function defaultLegacyRoots(managedRoot: string): string[] {
 }
 
 export const TEXT_EXTENSIONS = ['.html', '.htm', '.css', '.js', '.mjs', '.jsx', '.tsx', '.json', '.svg', '.md', '.txt', '.csv'];
-export const BINARY_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.woff', '.woff2', '.zip'];
+export const BINARY_EXTENSIONS = ['.png', '.jpg', '.jpeg', '.webp', '.gif', '.woff', '.woff2', '.zip', '.pdf', '.pptx'];
 export const MAX_WRITE_BYTES = 5 * 1024 * 1024;
 
 export interface WriteManagedFileInput {

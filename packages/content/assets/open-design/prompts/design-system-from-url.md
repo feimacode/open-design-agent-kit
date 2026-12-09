@@ -8,6 +8,8 @@ model_trigger: use whenever the user wants a design system, brand kit, theme or 
 
 Make a Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
 
+To rebuild a design file itself (a PDF, PowerPoint, SVG or picture) as an editable design, use `import_feima_design_file` instead: this workflow takes only the brand (colours, fonts, spacing) from a source.
+
 Request: {{brief}}
 
 {{voice}}

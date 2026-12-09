@@ -82,6 +82,10 @@ import {
   importCanvaDesign,
   composeCanvaReadInstructions,
   checkCanvaFidelity,
+  checkImportFidelity,
+  importDesignFile,
+  formatDesignFileImportResult,
+  recordFileOwnership,
   formatCanvaImportResult,
   exportClaudeDesign,
   formatClaudeDesignExport,
@@ -1521,6 +1525,59 @@ export async function importCanvaDesignTool(
   const fidelity = result.ok && input.check !== false ? await checkCanvaFidelity(ctx.workspaceRoot, result.pages).catch(() => []) : [];
   const notes = result.ok ? await Promise.all(result.pages.filter((p, i, all) => all.findIndex((q) => q.entryPath === p.entryPath) === i).map((p) => afterStep(ctx, { entryPath: p.entryPath, step: 'import', detail: 'canva' }).catch(() => ''))) : [];
   return formatCanvaImportResult(result, fidelity) + notes.join('');
+}
+
+/** import_feima_design_file: a PowerPoint, PDF, SVG or picture rebuilt as kit designs that keep their layout (openspec add-design-file-import). */
+export async function importDesignFileTool(
+  ctx: ToolContext,
+  input: {
+    path?: string;
+    data?: string;
+    fileName?: string;
+    fileUrl?: string;
+    pages?: number[];
+    name?: string;
+    asDeck?: boolean;
+    reference?: Array<{ page?: number; path?: string; data?: string }>;
+    rebuilds?: Array<{ page?: number; html: string; crops?: Array<{ name: string; x: number; y: number; w: number; h: number; type?: 'png' | 'jpeg' }> }>;
+    usesCanvaPhotos?: boolean;
+    check?: boolean;
+    entryPath?: string;
+    ownership?: string;
+  },
+): Promise<string> {
+  if (typeof input.entryPath === 'string' && input.entryPath.trim()) {
+    if (typeof input.ownership !== 'string') return 'With entryPath, pass ownership ("own", "licensed" or "not-mine"): the person\'s answer about the file the design was rebuilt from.';
+    return recordFileOwnership({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim(), ownership: input.ownership });
+  }
+  if (!input.path && !input.data && !input.fileUrl) return 'Pass path (a PowerPoint, PDF, SVG, PNG, JPEG or WebP file in the workspace), data (base64) with fileName, or fileUrl (a Canva export link). In a chat without a folder, save an attached file first with write_feima_design_file (base64).';
+  const result = await importDesignFile({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    path: typeof input.path === 'string' ? input.path.trim() : undefined,
+    data: typeof input.data === 'string' ? input.data : undefined,
+    fileName: typeof input.fileName === 'string' ? input.fileName : undefined,
+    fileUrl: typeof input.fileUrl === 'string' ? input.fileUrl : undefined,
+    pages: Array.isArray(input.pages) ? input.pages.filter((n) => Number.isInteger(n) && n > 0) : undefined,
+    name: typeof input.name === 'string' ? input.name : undefined,
+    asDeck: typeof input.asDeck === 'boolean' ? input.asDeck : undefined,
+    reference: Array.isArray(input.reference) ? input.reference : undefined,
+    rebuilds: Array.isArray(input.rebuilds) ? input.rebuilds : undefined,
+    usesCanvaPhotos: typeof input.usesCanvaPhotos === 'boolean' ? input.usesCanvaPhotos : undefined,
+    hosted: ctx.hosted,
+  });
+  if (result.ok && result.kind === 'handoff') {
+    const imported = await importClaudeArtifact({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, kind: 'html', path: result.path, name: result.name });
+    const active = await ctx.store.get().catch(() => undefined);
+    return `The file is HTML, so it was imported as a page (import_feima_design_claude_artifact, kind "html").\n${formatClaudeArtifactImportResult(imported, { activeDesignSystem: Boolean(active) })}`;
+  }
+  const fidelity = result.ok && result.kind === 'imported' && input.check !== false ? await checkImportFidelity(ctx.workspaceRoot, result.pages, { labels: result.fidelityLabels }).catch(() => []) : [];
+  const notes =
+    result.ok && result.kind === 'imported'
+      ? await Promise.all(result.pages.filter((p, i, all) => all.findIndex((q) => q.entryPath === p.entryPath) === i).map((p) => afterStep(ctx, { entryPath: p.entryPath, step: 'import', detail: result.format }).catch(() => '')))
+      : [];
+  const callArgs = input.path ? `path "${input.path}"` : input.data ? 'the same data and fileName' : 'the same fileUrl (or the downloaded file\'s path, if the link has expired)';
+  return formatDesignFileImportResult(result, fidelity, { hosted: ctx.hosted, callArgs }) + notes.join('');
 }
 
 /** create_feima_design_board: a new board folder with board.json and its rendered page (openspec add-board-format). */

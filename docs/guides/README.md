@@ -22,6 +22,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [Steer one part of a design](steer-a-design.md)
 - [How Feima Design keeps designs good](design-quality.md)
 - [Turn a document into a deck](deck-from-a-document.md)
+- [Rebuild a design from a file](import-a-design-file.md)
 - [Present a deck](present-a-deck.md)
 - [Dashboards](dashboards.md)
 - [Data and charts](data-and-charts.md)

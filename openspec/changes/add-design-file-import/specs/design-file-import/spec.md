@@ -14,7 +14,7 @@
 
 ### Requirement: Shared Layout Model
 
-Every reader SHALL produce pages of positioned elements (text runs, boxes, lines, paths, pictures, background) that one shared writer turns into fixed-size HTML, and the Canva import SHALL use the same writer, fonts, origin, re-import and fidelity code with no change in its results.
+Every file reader SHALL produce pages of positioned elements (text runs, boxes, paths, pictures, tables, groups, background) that one renderer turns into fixed-size HTML, and the Canva import SHALL use the same writer, fonts, origin, re-import and fidelity code with no change in its results.
 
 #### Scenario: Canva import unchanged
 - **WHEN** the Canva import's tests run after the move
@@ -34,7 +34,7 @@ The PPTX reader SHALL place every shape from its own position and size with grou
 
 ### Requirement: PDF Layout
 
-The PDF reader SHALL read each page's size, text with font, size, colour and position, and pictures through pdf.js in the kit's browser, regroup text into lines and paragraphs, keep vector drawing as an SVG layer beneath the text, and send a page without a text layer to the picture route. It SHALL NOT extract embedded font files.
+The PDF reader SHALL read each page's size, text with font, size, colour and position, and pictures through pdf.js in the kit's browser, regroup text into lines and paragraphs, keep the rest of the drawing as one picture layer beneath the pictures and text, and send a page without a text layer to the picture route. It SHALL NOT extract embedded font files.
 
 #### Scenario: Scanned page
 - **WHEN** a PDF page is a scan with no text layer

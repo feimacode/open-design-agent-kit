@@ -15,6 +15,7 @@ import { AuditSiteTool } from './auditSiteTool';
 import { BeforeAfterTool } from './beforeAfterTool';
 import { ShowcaseTool } from './showcaseTool';
 import { ImportClaudeArtifactTool } from './importClaudeArtifactTool';
+import { ImportDesignFileTool } from './importDesignFileTool';
 import { CreateBoardTool, ExportBoardTool, GetBoardTool, ImportBoardTool, ShareBoardTool, StopSharingBoardTool, UpdateBoardTool } from './boardTools';
 import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
@@ -73,6 +74,7 @@ export function registerTools(
     ['compare_feima_design_before_after', new BeforeAfterTool()],
     ['showcase_feima_design', new ShowcaseTool()],
     ['import_feima_design_claude_artifact', new ImportClaudeArtifactTool()],
+    ['import_feima_design_file', new ImportDesignFileTool()],
     ['create_feima_design_board', new CreateBoardTool()],
     ['get_feima_design_board', new GetBoardTool()],
     ['update_feima_design_board', new UpdateBoardTool()],
