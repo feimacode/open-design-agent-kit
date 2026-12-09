@@ -22,6 +22,7 @@ import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate'
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { collectSyncBundle, encodeSyncBlock, injectSyncBlock } from '../workspace/artifactSync';
 import { canvaStockMediaOf, CANVA_STOCK_PUBLISH_WARNING } from '../import/canvaDesign';
+import { fileOriginOf, FILE_NOT_OWNED_NOTE, FILE_OWNERSHIP_QUESTION } from '../import/designFile';
 import { prepareClaudeDesignPublish } from './publishClaudeDesign';
 import {
   CLAUDE_ARTIFACT_PROVIDER,
@@ -100,7 +101,11 @@ export async function publishArtifact(options: PublishArtifactOptions): Promise<
   const manifest = (await readArtifact({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath }).catch(() => null))?.manifest;
   let out = hasConceptRibbon(html) || showcaseOf(manifest)?.concept ? { ...result, text: `${result.text}\n\n${CONCEPT_PUBLISH_WARNING}` } : result;
   // Canva stock media: a public link may need a licence (openspec add-canva-design-import).
-  if (canvaStockMediaOf(manifest).length && options.provider !== CLAUDE_ARTIFACT_PROVIDER && options.provider !== CLAUDE_DESIGN_PROVIDER) out = { ...out, text: `${out.text}\n\n${CANVA_STOCK_PUBLISH_WARNING}` };
+  const publicLink = options.provider !== CLAUDE_ARTIFACT_PROVIDER && options.provider !== CLAUDE_DESIGN_PROVIDER;
+  if (canvaStockMediaOf(manifest).length && publicLink) out = { ...out, text: `${out.text}\n\n${CANVA_STOCK_PUBLISH_WARNING}` };
+  // A design rebuilt from a file (openspec add-design-file-import): ask whether it is theirs before a public link.
+  const fromFile = fileOriginOf(manifest);
+  if (fromFile.fromFile && publicLink && fromFile.ownership !== 'own' && fromFile.ownership !== 'licensed') out = { ...out, text: `${out.text}\n\n${fromFile.ownership === 'not-mine' ? FILE_NOT_OWNED_NOTE : FILE_OWNERSHIP_QUESTION}` };
   return out;
 }
 

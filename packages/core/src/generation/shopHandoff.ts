@@ -10,6 +10,7 @@
 // never assume it can attach images.
 import { readArtifact } from '../vendored/artifactCreate';
 import { canvaStockMediaOf, CANVA_STOCK_PUBLISH_WARNING } from '../import/canvaDesign';
+import { fileOriginOf, FILE_NOT_OWNED_NOTE, FILE_OWNERSHIP_QUESTION } from '../import/designFile';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { exportArtifact, type ExportArtifactOptions } from '../export/exportArtifact';
@@ -256,6 +257,9 @@ async function canvaStockNote(workspaceRoot: string, entryPaths: string[]): Prom
   for (const entryPath of entryPaths) {
     const art = await readArtifact({ workspaceRoot, entryPath }).catch(() => null);
     if (canvaStockMediaOf(art?.manifest).length) return `\n\n${CANVA_STOCK_PUBLISH_WARNING} (${entryPath})`;
+    // A design rebuilt from a file (openspec add-design-file-import): ask whether it is theirs before selling it.
+    const fromFile = fileOriginOf(art?.manifest);
+    if (fromFile.fromFile && fromFile.ownership !== 'own' && fromFile.ownership !== 'licensed') return `\n\n${fromFile.ownership === 'not-mine' ? FILE_NOT_OWNED_NOTE : FILE_OWNERSHIP_QUESTION} (${entryPath})`;
   }
   return '';
 }

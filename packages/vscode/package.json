@@ -1870,6 +1870,133 @@
         }
       },
       {
+        "name": "import_feima_design_file",
+        "displayName": "Import a design file",
+        "modelDescription": "Rebuilds a design file in the workspace as designs that keep their layout, so check, steering, sizes and exports work on it: a PowerPoint (.pptx/.potx), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download. The format is read from the content. PowerPoint: shapes at their positions (groups, rotation, flips), text with fonts, sizes, colours and bullets, placeholders and theme from the layout and master, picture crops, tables, notes; several slides become a deck. PDF (pdf.js in the browser, 20 pages a call): text regrouped into paragraphs, pictures as files, the drawing as a picture beneath; scans go the picture route. SVG: cleaned (no scripts or outside links), text editable, groups named. A picture or scanned page returns needs-visual-rebuild steps: look at it, write the page, call again with rebuilds (HTML and crops); the result is marked a reconstruction. Pages go under imports/file-<name>/ with metadata.origin (file, hash per page), so re-importing reports new, changed and unchanged pages. Fonts get Google stand-ins; the rebuild is compared with the original (import-fidelity); for PowerPoint pass slide PNGs as reference. Before publishing publicly, selling or making a template, ask whether the person owns the file and record it with entryPath and ownership.",
+        "userDescription": "Rebuild a PDF, PowerPoint, SVG or picture as an editable Feima Design design",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-import-file",
+        "icon": "$(file-media)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Workspace-relative path of the file."
+            },
+            "pages": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "description": "Pages or slides to import (1-based). Default: all; a PDF: the first 20."
+            },
+            "name": {
+              "type": "string",
+              "description": "Folder name under imports/. Default: from the file name."
+            },
+            "asDeck": {
+              "type": "boolean",
+              "description": "One deck with a slide per page. Default: true for a PowerPoint with several slides."
+            },
+            "reference": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "PowerPoint: a PNG of each slide to check the rebuild against."
+            },
+            "rebuilds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "html": {
+                    "type": "string"
+                  },
+                  "crops": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "w": {
+                          "type": "number"
+                        },
+                        "h": {
+                          "type": "number"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "x",
+                        "y",
+                        "w",
+                        "h"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "html"
+                ]
+              },
+              "description": "Second call of the picture route: your page for each picture or scanned page, and crops of the original in page px."
+            },
+            "usesCanvaPhotos": {
+              "type": "boolean",
+              "description": "A Canva download: whether it uses Canva library photos (the person's answer)."
+            },
+            "check": {
+              "type": "boolean",
+              "description": "Compare the rebuild with the original in a browser. Default true."
+            },
+            "entryPath": {
+              "type": "string",
+              "description": "With ownership: a design imported from a file."
+            },
+            "ownership": {
+              "type": "string",
+              "enum": [
+                "own",
+                "licensed",
+                "not-mine"
+              ],
+              "description": "With entryPath: the person's answer about owning the original file."
+            }
+          }
+        }
+      },
+      {
         "name": "create_feima_design_board",
         "displayName": "Start a board",
         "modelDescription": "Starts a board: an open canvas for thinking with the user (brainstorms, affinity maps, user journeys, flows, retros, mood boards, rough screens, plans) that the user and you both edit, in any host. It lives in its own folder (boards/<name>/) as board.json, the source, with index.html rendered from it after every change, so preview, check, export, comments and the library work on it like any design. Use it when the user wants a whiteboard, a brainstorm, sticky notes, to map or sort ideas, a journey or flow, or to plan before designing; not for a finished diagram to publish (that is a design). Pass ops to fill it in the same call (see update_feima_design_board for the op and element shapes). The reply lists each new element's id and revision.",

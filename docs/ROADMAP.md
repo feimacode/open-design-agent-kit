@@ -144,11 +144,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Claude artifact import: built against hand-written fixtures; left: the probes on a real export ZIP and two real artifacts (tasks 1.1, 1.2), live runs in Claude Code and ChatGPT (5.1, 5.2), and the hosted egress check for unpkg and the Tailwind CDN (3.2).
 - Claude Design import: the probe on a real canvas (format, uploads, Share › Export), then a live import and showcase from Claude Desktop (tasks 1.1 and 4.1 of [add-claude-design-import](../openspec/changes/add-claude-design-import/)).
 - Canva designs in: built ([add-canva-design-import](../openspec/changes/add-canva-design-import/)); left: more probe designs as fixtures (a deck, shapes and frames, groups, effects), a live import on a person's machine and through the hosted gateway, and the VS Code route.
+- Design files in: built ([add-design-file-import](../openspec/changes/add-design-file-import/)); left: real-world fixtures (a designer's PowerPoint with masters and charts, a Canva PowerPoint and PDF download, a scanned flyer) and the live comparison with the Canva connector import (task 6.2).
 - Kit designs to Claude Design: built ([add-claude-design-canvas-export](../openspec/changes/add-claude-design-canvas-export/)); left: a live publish and round trip from Claude Desktop, and the canvas format added to the import's tested releases.
 
 ### Next
 
-- **Design files in:** any PDF, PowerPoint, SVG, PNG or JPG (including a Canva download, no connector needed) rebuilt as an editable kit design with positions kept, a fidelity check against the original and the origin recorded, through `import_feima_design_file` ([add-design-file-import](../openspec/changes/add-design-file-import/)).
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later

@@ -1190,6 +1190,53 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'import_feima_design_file',
+      description:
+        "Rebuilds a design file as kit designs that keep their layout, so it can be edited, steered, resized and exported: a PowerPoint (.pptx/.potx), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download (Share › Download) when the Canva connector isn't connected. The format is read from the file's content, not its name. PowerPoint: every shape at its own position with group transforms, text with its fonts, sizes, colours and bullets, placeholders and theme from the layout and master, picture crops, tables and speaker notes; several slides become one deck. PDF (read with pdf.js in the kit's browser, at most 20 pages a call): text regrouped into lines and paragraphs, pictures as files, the drawing kept as a picture beneath them; a scanned page goes the picture route. SVG: kept as it is, cleaned (no scripts or outside links), text editable, top-level groups named. A picture or a scanned page returns needs-visual-rebuild steps: look at it, write the page, and call again with rebuilds (your HTML and crops of the original for photos and art); the result is marked as a reconstruction. Each page becomes a fixed-size design under imports/file-<name>/ (several pages: one collection), with metadata.origin recording the file and a hash per page, so importing the same file again reports new, changed and unchanged pages. Fonts the kit can't link get Google stand-ins (listed); parts it can't draw are cut from the reference picture (import-flattened). The rebuild is compared with the original (import-fidelity): a PDF's own render, the SVG's render, the picture, or for PowerPoint the slide PNGs you pass as reference. HTML files go to import_feima_design_claude_artifact; a Canva design link to import_feima_design_canva_design. Word and Excel layouts aren't rebuilt (save as PDF). Before a design from a file is published publicly, sold or made a template, ask whether the person owns it and record the answer here with entryPath and ownership. Not for making a new deck from a document's content (feima-design-deck-from-source) or a design system from a file (extract_feima_design_design_system).",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          path: { type: 'string', description: 'Workspace-relative path of the file. In a chat without a folder, save the attachment first with write_feima_design_file (base64).' },
+          data: { type: 'string', description: 'The file as base64, with fileName (when it is not in the workspace).' },
+          fileName: { type: 'string', description: "With data: the file's name (used for the folder and the title)." },
+          fileUrl: { type: 'string', description: "A Canva export link (Canva's export host only), e.g. from the Canva connector's export-design." },
+          pages: { type: 'array', items: { type: 'integer', minimum: 1 }, description: 'Pages or slides to import (1-based). Default: all; a PDF: the first 20.' },
+          name: { type: 'string', description: 'Folder name under imports/ (default: from the file name).' },
+          asDeck: { type: 'boolean', description: 'One deck with a slide per page. Default: true for a PowerPoint with several slides, false otherwise.' },
+          reference: {
+            type: 'array',
+            items: { type: 'object', properties: { page: { type: 'integer', minimum: 1 }, path: { type: 'string' }, data: { type: 'string' } } },
+            description: 'PowerPoint: a PNG of each slide (exported from PowerPoint, Keynote or Canva) to check the rebuild against.',
+          },
+          rebuilds: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                page: { type: 'integer', minimum: 1 },
+                html: { type: 'string', description: 'The page as one HTML document, its root marked data-od-import-page.' },
+                crops: {
+                  type: 'array',
+                  items: { type: 'object', properties: { name: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, type: { type: 'string', enum: ['png', 'jpeg'] } }, required: ['name', 'x', 'y', 'w', 'h'] },
+                  description: 'Regions of the original to save as assets/<name>.png (or .jpg), in page px.',
+                },
+              },
+              required: ['html'],
+            },
+            description: 'Second call of the picture route: your page for each picture or scanned page, with the crops it uses.',
+          },
+          usesCanvaPhotos: { type: 'boolean', description: "A Canva download: the person's answer to whether it uses Canva library photos or graphics." },
+          check: { type: 'boolean', description: 'Compare the rebuild with the original in a browser. Default true.' },
+          entryPath: { type: 'string', description: 'With ownership: a design imported from a file, to record the answer on.' },
+          ownership: { type: 'string', enum: ['own', 'licensed', 'not-mine'], description: "With entryPath: the person's answer about owning the original file." },
+        },
+        required: [],
+      },
+    },
+    handler: (ctx, args) => tools.importDesignFileTool(ctx, args as Parameters<typeof tools.importDesignFileTool>[1]),
+  },
+  {
+    tool: {
       name: 'save_feima_design_project',
       description:
         "Saves to the designer's portfolio (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
@@ -2542,7 +2589,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'write_feima_design_file',
       description:
-        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 .zip as base64 with encoding \"base64\" (a .zip is a Claude Design export for import_feima_design_claude_artifact); at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
+        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 .zip .pdf .pptx as base64 with encoding \"base64\" (a .zip is a Claude Design export for import_feima_design_claude_artifact; a .pdf or .pptx is a design file for import_feima_design_file); at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
       inputSchema: {
         type: 'object',
         properties: {
