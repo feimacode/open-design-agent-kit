@@ -72,6 +72,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Logos and icons:** SVG files become designs (previewed at 16 px to full size, checked, versioned); a logo skill makes directions and a full logo pack; a stock icon tool (Lucide, drawn in the design system's stroke and size) replaces hand-drawn icons, and design systems gain icon settings, `icons/` and logo files ([add-logo-and-icon-designs](../openspec/changes/add-logo-and-icon-designs/)). SVG survey, 9 December 2026, recommendation 2.
 - Offer the three transcribed upstream scheme blocks (GitHub, IBM, Xiaohongshu) upstream as one pull request (task 4.2 of [add-stated-dark-values](../openspec/changes/add-stated-dark-values/)).
 
 ### Later
@@ -149,10 +150,12 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **SVG export:** charts, diagrams, QR codes, logos and icons leave the kit as clean `.svg` files with target profiles (web, Office, Figma, Canva, print), and the `svg` and `diagram` exports listed today start working ([add-svg-export](../openspec/changes/add-svg-export/)). SVG survey, 9 December 2026, recommendation 1.
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
 
+- From the SVG survey (9 December 2026): SVG kept as native PowerPoint shapes and as vector layers in the Figma push (item 4); animated SVG for icons, loaders and logo stings (item 6); DXF beside SVG for cutting machines.
 - Export into a customer's own PowerPoint slide master (`.potx`). Keep the editable-PPTX extractor separate from the writer so a second writer can fill a template package.
 - Developer spec / handoff packet export: measurements, tokens used, states and assets for a developer (UI design research item 9, team collaboration research item 3).
 - Figma Motion timelines in (Figma MCP `get_motion_context`), and playing a supplied Lottie file in designs and exports (motion design study, recommendation 4).
@@ -236,6 +239,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **SVG checks:** file hygiene, legibility at 16 px, target profile limits, logo pack and icon set consistency ([add-svg-checks](../openspec/changes/add-svg-checks/)). SVG survey, 9 December 2026, recommendation 3.
 - Implement the remaining design quality proposals above.
 
 ### Later
@@ -284,6 +288,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Later
 
+- Cut files and stickers: sticker sheets, die-cut stickers and craft files with a cut-line layer and machine profiles (Cricut, Silhouette, laser colour codes), beside the shop pack (SVG survey, 9 December 2026, item 5).
 - From the Canva survey (8 December 2026): a deck to one-pager, email or post recipe; hand-off to print-on-demand services (Gelato, Printful) through `print-houses.json`; a tested layout set for posters and social posts, like the photo book's layouts.
 - Ask for flow tasks at plan time, not at the end.
 - App store rules check, a finding for screens that drift from their siblings.
