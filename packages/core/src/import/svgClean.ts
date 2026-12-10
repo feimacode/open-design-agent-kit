@@ -111,7 +111,7 @@ const partSlug = (s: string) =>
  * viewBox ensured, and data-od-id on top-level groups and named shapes so comments and steering can point at them.
  */
 export function prepareSvgDesign(source: string): PreparedSvgDesign {
-  const $ = cheerio.load(source.replace(/^﻿/, ''), { xml: true });
+  const $ = cheerio.load(source.replace(/^\uFEFF/, ''), { xml: true });
   const root = $('svg').first();
   if (!root.length) throw new Error('the file has no <svg> element');
   const { removed } = cleanSvgTree($, { extractPictures: false });

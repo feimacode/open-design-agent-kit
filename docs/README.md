@@ -53,6 +53,7 @@ Task-by-task, for every host ([how the guides are laid out](guides/README.md)):
 - [Posters and print](guides/posters.md): print-ready PDFs with bleed, preflight checks, real QR codes, other sizes, one per spreadsheet row, and cards for a print house
 - [Sell what you make](guides/sell-what-you-make.md): product images, parcel cards and game card sets from your list and photos, and into your shop
 - [Photo albums](guides/photo-albums.md): a printed photo book from your own photos, wherever they are, laid out from tested layouts, checked for print and changed through its plan
+- [SVG files, logos and icons](guides/svg-logos-icons.md): export clean SVG for the web, Office, Figma, Canva and print; logo packs and icon sets as SVG designs, checked at 16 px
 - [Restaurant menus](guides/restaurant-menus.md): a printed menu, a phone menu behind a QR code and a screen menu board from one menu file, kept in step
 - [Run a campaign](guides/campaigns.md): one master design in every channel size and language, with a campaign sheet
 - [YouTube videos](guides/youtube-video.md): HyperFrames compositions rendered to MP4

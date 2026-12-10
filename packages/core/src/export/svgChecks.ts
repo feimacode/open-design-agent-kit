@@ -26,7 +26,7 @@ export function svgFileFindings(svg: string, opts: SvgFileCheckOptions = {}): Fi
   const name = opts.file ? `${opts.file}: ` : '';
   let $: cheerio.CheerioAPI;
   try {
-    $ = cheerio.load(svg.replace(/^﻿/, ''), { xml: true });
+    $ = cheerio.load(svg.replace(/^\uFEFF/, ''), { xml: true });
   } catch (err) {
     return [{ check: 'svg-unsafe', severity: 'error', message: `${name}the SVG can't be read (${err instanceof Error ? err.message : String(err)}).` }];
   }
