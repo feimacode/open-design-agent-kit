@@ -44,6 +44,8 @@ The agent asks for the name, what it's for and the feel, explores three directio
 
 Each SVG design opens in the preview on a stage: on white, on dark, and at 16, 32 and 128 px, so you judge it where it will live. Comments pin to its groups. Exporting one as `png` with a `width` draws it at that exact size with a transparent background (`favicon-16.png`).
 
+To start from a finished pack instead, remix one of the made-up samples: `logo-pack` (Luma, a lighting studio) or `logo-pack-kiln` (Kiln, a ceramics studio). The usage sheet and every SVG file in `assets/` are copied into your folder. In VS Code, `.svg` designs open in the Artifact Preview with the same stage.
+
 Logos are original: the skill steers away from another company's mark or a look-alike. A trademark search before you rely on a logo is your step.
 
 To keep the logo with your style, save `logo.svg`, `logo-on-dark.svg` and `mark.svg` beside your design system's `DESIGN.md`. [Exporting the design system to Claude Design](design-systems.md) carries them.
@@ -73,6 +75,8 @@ For a whole set in your style:
 > **In VS Code:** `/feima-design-icons 12 icons for our banking app's tab bar and settings, rounded`
 
 The agent starts from Lucide where an icon fits, draws the rest on the same grid and keylines, writes one SVG per icon with a `sprite.svg` and a `specimen.html`, checks the set and offers to save it to your design system's `icons/`.
+
+The `icon-set` sample (Ledgerly, a made-up banking app) is a finished set to remix: 14 icons in `assets/icons/`, a `sprite.svg` and a specimen with the icons in an app screen.
 
 ## Checks
 
