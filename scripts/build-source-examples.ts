@@ -5,7 +5,10 @@
 // example.html and the rendered source (with its output records) back as the
 // source file. Run `npm run apply-overlay -w packages/content` afterwards.
 //
-//   npx tsx scripts/build-source-examples.ts [id ...]
+//   npx tsx scripts/build-source-examples.ts [--dir <examples folder>] [id ...]
+//
+// --dir builds another catalog's examples instead, such as a clone of
+// awesome-open-design (--dir ../awesome-open-design/examples photo-book-travel).
 //
 // Needs Chromium (OPEN_DESIGN_BROWSER_PATH, or one findBrowser finds).
 import { promises as fs } from 'node:fs';
@@ -19,7 +22,9 @@ import { importPhotos } from '../packages/core/src/photos/importPhotos';
 import { renderPhotoBookArtifact, checkPhotoBook } from '../packages/core/src/photobook/book';
 
 const repo = path.resolve(__dirname, '..');
-const localExamples = path.join(repo, 'packages/content/local/examples');
+const args = process.argv.slice(2);
+const dirFlag = args.indexOf('--dir');
+const localExamples = dirFlag < 0 ? path.join(repo, 'packages/content/local/examples') : path.resolve(args.splice(dirFlag, 2)[1]);
 const assetsRoot = path.join(repo, 'packages/content/assets/open-design');
 const contentIndex = new ContentIndex(assetsRoot);
 
@@ -110,7 +115,7 @@ async function inlinePhotos(html: string, dir: string): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  const only = process.argv.slice(2);
+  const only = args;
   for (const id of (await fs.readdir(localExamples)).sort()) {
     if (only.length && !only.includes(id)) continue;
     const manifestPath = path.join(localExamples, id, 'open-design.json');

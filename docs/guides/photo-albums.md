@@ -15,7 +15,7 @@ Make a printed photo book from your own photos. You say what it's for and where 
 
 The agent asks, once, only what you didn't say: the occasion and who it's for, where the photos are, the size or printer, about how many pages, and a style. For a book over 24 pages it shows you a short story outline (chapters, roughly how many pages each, the cover photo) before laying anything out.
 
-Or start from the [photo book example](remix-and-gallery.md#menus-and-photo-books-remix-from-their-source): "remix the travel photo book example with my photos". The remix is a working book with its own `album.json`, changed like any other.
+In VS Code, you can also start from the photo book example in the [community catalog](community-designs.md): "remix the travel photo book example with my photos". The remix is a working book with its own `album.json`, changed like any other.
 
 ## Where your photos are
 

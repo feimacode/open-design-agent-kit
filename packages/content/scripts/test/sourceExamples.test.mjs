@@ -29,10 +29,11 @@ async function sourceExamples() {
   return out;
 }
 
-test('there are three menu examples and one photo book, and their sources exist', async () => {
+test('there are three menu examples and their sources exist', async () => {
   const all = await sourceExamples();
   assert.equal(all.filter((e) => e.source.kind === 'menu').length, 3);
-  assert.equal(all.filter((e) => e.source.kind === 'photo-book').length, 1);
+  // The photo book example lives in awesome-open-design: its photos would add 5.5 MB to every package.
+  assert.equal(all.filter((e) => e.source.kind === 'photo-book').length, 0);
   for (const e of all) {
     await fs.access(path.join(e.dir, e.source.file));
     await fs.access(path.join(e.dir, 'example.html'));

@@ -15,6 +15,7 @@
 
 - [x] 3.1 Pick 16 to 20 CC0 or public-domain travel photos (Openverse, Wikimedia Commons), check each licence on its page, resize to 2000 px, strip EXIF; `NOTICES.md` Note: 20 photos of the Cinque Terre from Wikimedia Commons
 - [x] 3.2 `album.json` with chapters and captions, rendered on a Lulu hardcover size, 12 to 16 pages; check passes; baked `example.html`; under 6 MB Note: 24 pages, not 12 to 16, because the Lulu hardcover profile takes no fewer (and no photo book format under 20); the check has no errors, and warns that 2000 px photos print under 250 dpi in the larger slots; `example.html` has small copies of the photos inlined
+- [x] 3.3 Move the example to the awesome-open-design catalog, so its photos don't add 5.5 MB to every package; the kit keeps the mechanism and the menu examples
 
 ## 4. Listings, tests and docs
 
