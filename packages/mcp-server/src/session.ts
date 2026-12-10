@@ -224,6 +224,25 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'get_feima_design_icons',
+      description:
+        "Gets icons as inline SVG for a design: by name (\"search\", \"arrow-right\", \"shopping-cart\") or by search words (\"delete\", \"user settings\"). Uses the design system's own icons/ folder first, then the bundled Lucide set (about 2,000 stroke icons on a 24 grid), with the stroke width, caps, joins, corner radius and size from the design system's icon tokens (--icon-stroke, --icon-cap, --icon-join, --icon-radius, --icon-size). Each icon draws in currentColor and is aria-hidden, so label its button or link. Use it instead of drawing icons by hand or using emoji as icons.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          names: { type: 'array', items: { type: 'string' }, description: 'Icon names, up to 40 (Lucide names, or file names in the design system\'s icons/ folder).' },
+          search: { type: 'string', description: 'Words to search names and tags; returns the best 12 matches with their markup.' },
+          size: { type: 'number', description: 'Size in px (default the design system\'s --icon-size, else 24).' },
+          stroke: { type: 'number', description: 'Stroke width in 24-grid units, over the design system\'s --icon-stroke (default 2).' },
+          designSystem: { type: 'string', description: 'A design system id; default the active one.' },
+        },
+      },
+    },
+    handler: (ctx, args) => tools.getIcons(ctx, args as { names?: string[]; search?: string; size?: number; stroke?: number; designSystem?: string }),
+    catalogOnly: true,
+  },
+  {
+    tool: {
       name: 'recommend_feima_design_design_systems',
       description:
         "Recommends 3 to 5 Feima Design design systems for a design, ranked the same way every time, each with a one-line reason and its look (light or dark, accent, display type, corner shape). Use it before prepare_feima_design_brief when the user hasn't named a design system or a look, no design system is active, and they want a new design (not an edit, remix or export). Fill the profile from the request, the conversation and the workspace; leave out what you don't know. If the result includes `questions`, ask them once, in one message, and accept \"you pick\" (then use the first recommendation). Otherwise use the first recommendation, say which one you used and that they can switch. Does NOT change the active design system: pass the chosen id to prepare_feima_design_brief. Product-named looks (Stripe, Linear…) are recommended only when the user names that product, via likeBrands or the brief.",

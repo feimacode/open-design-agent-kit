@@ -533,6 +533,11 @@ export function exportArtifact(options: ExportArtifactOptions & { format: Packag
 export function exportArtifact(options: ExportArtifactOptions & { format?: CaptureFormat }): Promise<ExportArtifactResult>;
 export function exportArtifact(options: ExportArtifactOptions): Promise<AnyExportResult>;
 export async function exportArtifact(options: ExportArtifactOptions): Promise<AnyExportResult> {
+  // SVG designs as pictures (openspec add-logo-and-icon-designs): favicons, app icons and PNG logos at exact sizes.
+  if (/\.svg$/i.test(options.entryPath) && (options.format === 'png' || options.format === 'jpeg') && !options.checkOnly) {
+    const { exportSvgPicture } = await import('./svgExport');
+    return exportSvgPicture({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath, format: options.format, width: options.width, height: options.height, scale: options.scale, browserPath: options.browserPath });
+  }
   const invalid = validateOptions(options);
   if (invalid) return fail('invalid-args', invalid);
   // Portfolio work under a privacy ceiling never leaves in a file it isn't allowed in (openspec add-tailored-portfolios).

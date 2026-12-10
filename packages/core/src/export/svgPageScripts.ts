@@ -71,7 +71,8 @@ export async function collectSvgParts(opts: SvgCollectOptions): Promise<SvgColle
   };
   const COLOUR_PROPS = new Set(['fill', 'stroke', 'stop-color']);
 
-  const canvas = document.createElement('canvas');
+  // createElementNS: in an SVG document (kind svg) createElement makes SVG-namespace elements with no canvas API.
+  const canvas = document.createElementNS('http://www.w3.org/1999/xhtml', 'canvas');
   canvas.width = 1;
   canvas.height = 1;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -137,9 +138,12 @@ export async function collectSvgParts(opts: SvgCollectOptions): Promise<SvgColle
     return undefined;
   };
 
-  const host = document.createElement('div');
+  // In an SVG document the host is a <g> moved out of view (a <div> wouldn't render there).
+  const svgDocument = document.documentElement.namespaceURI === 'http://www.w3.org/2000/svg';
+  const host = svgDocument ? document.createElementNS('http://www.w3.org/2000/svg', 'g') : document.createElement('div');
   host.setAttribute('data-od-svg-export-host', '');
-  host.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:visible;pointer-events:none';
+  if (svgDocument) host.setAttribute('transform', 'translate(-100000 0)');
+  else host.style.cssText = 'position:absolute;left:-100000px;top:0;visibility:visible;pointer-events:none';
   document.body ? document.body.appendChild(host) : document.documentElement.appendChild(host);
 
   const fetchAsDataUri = async (url: string): Promise<string | undefined> => {

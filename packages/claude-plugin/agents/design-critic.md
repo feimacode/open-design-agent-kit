@@ -35,6 +35,8 @@ Read every screenshot with the Read tool before anything else, and judge what is
 
 **Judge `fit` against the person's own brand.** When `critiqueInput.brand` is present the design is on their own brand. Open `brand.reference` (their site) beside the screenshots. Compare the buttons, inputs and cards with `brand.components` (height, radius, weight, case), and the headlines and calls to action with `brand.voice` (heading case, sentence length, person, exclamation marks, the sample lines). Name each mismatch in the `fit` note with the brand's value, for example "headline in upper case with exclamation marks; the brand writes sentence case and uses none".
 
+**Judge SVG designs at their small sizes too.** When the screenshot is labelled `stage` (a logo, mark, favicon or icon on light and dark grounds with 16, 32 and 128 px copies), judge the small copies as hard as the large one: a mark that turns to a smudge at 16 px, a reversed version that fades on the dark ground, or a detail that only works large is a `fit` finding, with the size in `where`.
+
 **The brief wins.** When the brief or the design system asks for the look a finding objects to (all caps, one colour, a dense layout), drop the finding. Don't flag what the check already reported as an error unless it is still visible in the screenshots.
 
 **Verdict:** one of

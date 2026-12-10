@@ -48,6 +48,7 @@ All Feima Design content (skill/template text, design system tokens, example bri
 - a dashboard or KPI report from data: `feima-design-dashboard`
 - a deck or one-pager from a document or repository files: `feima-design-deck-from-source`
 - a poster, flyer or print piece: `feima-design-poster`; a social post or carousel: `feima-design-social-post`; one brief for many channels or sizes: `feima-design-campaign`
+- a logo, wordmark, brand mark, monogram, favicon or app icon: `feima-design-logo`; an icon set or custom icons: `feima-design-icons`; icons inside any design: `get_feima_design_icons` (never emoji or hand-drawn icons)
 - a photo album or photo book from the user's own photos: `feima-design-photo-book`; a change to a photo book, or comments on one: `edit_feima_design_photo_book` (never the book's HTML)
 - a restaurant, café or bar menu, a drinks list, a table tent, a menu board or a QR menu: `feima-design-menu`; a change to a menu (a price, a sold-out dish, today's specials), or comments on one: `edit_feima_design_menu` (never the menu's HTML), then `sync_feima_design_menu` when its phone menu is published
 - a designer's portfolio: `feima-design-portfolio`; a folder of Markdown docs as pages: `feima-design-docs`<!-- directory-omit -->; a design made again on a schedule: `feima-design-recurring`<!-- /directory-omit -->

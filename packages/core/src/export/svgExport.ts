@@ -13,7 +13,9 @@ import type { Page } from 'puppeteer-core';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import { openArtifactPage, type ArtifactPageSession } from './artifactPage';
 import { findBrowser } from './browserDiscovery';
-import { loadPage, mergeExportRecords } from './exportArtifact';
+import { loadPage, mergeExportRecords, type ExportArtifactResult } from './exportArtifact';
+import { cleanSvgSource } from '../import/svgClean';
+import { svgNaturalSize } from '../preview/svgStage';
 import { collectSvgParts, fetchBase64, type SvgCharRun, type SvgCollectResult, type SvgFontFace, type SvgPart } from './svgPageScripts';
 import { svgFileFindings } from './svgChecks';
 import { formatPreflight, type Finding } from '../poster/preflight';
@@ -434,4 +436,93 @@ export function formatSvgExportResult(result: SvgExportResult): string {
   const warnings = result.warnings.filter((w) => !w.startsWith('Failed to load: '));
   if (warnings.length) lines.push('Warnings:', ...warnings.map((w) => `- ${w}`));
   return lines.join('\n');
+}
+
+/**
+ * An SVG design as a PNG or JPEG at an exact size (favicons, app icons, PNG logos): width alone keeps the
+ * drawing's aspect, width and height fit it inside that box, neither gives its own size times scale.
+ * PNGs keep a transparent background. Written to exports/<name>-<width>[x<height>].<ext>.
+ */
+export async function exportSvgPicture(options: { workspaceRoot: string; entryPath: string; format: 'png' | 'jpeg'; width?: number; height?: number; scale?: number; browserPath?: string }): Promise<ExportArtifactResult> {
+  const bad = (error: string): ExportArtifactResult => ({ ok: false, code: 'invalid-args', error });
+  const dim = (v: number | undefined, name: string) => (v !== undefined && !(Number.isInteger(v) && v >= 8 && v <= 8192) ? `${name} must be a whole number of px between 8 and 8192.` : undefined);
+  const invalid = dim(options.width, 'width') ?? dim(options.height, 'height') ?? (options.scale !== undefined && !(options.scale > 0 && options.scale <= 8) ? 'scale must be between 0 and 8.' : undefined);
+  if (invalid) return bad(invalid);
+  let artifact;
+  try {
+    artifact = await readArtifact({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath });
+  } catch (err) {
+    return bad(err instanceof Error ? err.message : String(err));
+  }
+  if (!artifact) return { ok: false, code: 'not-found', error: `No artifact entry file found at ${options.entryPath}.` };
+  if (!artifact.manifest) return { ok: false, code: 'not-registered', error: `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.` };
+  let svg: string;
+  try {
+    svg = cleanSvgSource(artifact.entryContent).svg;
+  } catch {
+    return { ok: false, code: 'capture-failed', error: 'The file has no <svg> element.' };
+  }
+  const natural = svgNaturalSize(svg);
+  const aspect = natural.width / natural.height;
+  let width: number;
+  let height: number;
+  if (options.width !== undefined && options.height !== undefined) {
+    width = options.width;
+    height = options.height;
+  } else if (options.width !== undefined) {
+    width = options.width;
+    height = Math.max(1, Math.round(width / aspect));
+  } else if (options.height !== undefined) {
+    height = options.height;
+    width = Math.max(1, Math.round(height * aspect));
+  } else {
+    width = Math.max(1, Math.round(natural.width * (options.scale ?? 1)));
+    height = Math.max(1, Math.round(natural.height * (options.scale ?? 1)));
+  }
+  const browser = await findBrowser({ explicitPath: options.browserPath });
+  if (!browser.ok) return { ok: false, code: 'no-browser', error: browser.message };
+  const relEntry = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
+  const base = path.posix.basename(relEntry, path.posix.extname(relEntry));
+  const ext = options.format === 'png' ? 'png' : 'jpg';
+  const square = width === height || (options.height === undefined && options.width !== undefined) || (options.width === undefined && options.height !== undefined);
+  const rel = path.posix.join(path.posix.dirname(relEntry), 'exports', `${base}-${square ? width : `${width}x${height}`}.${ext}`);
+  let session: ArtifactPageSession | undefined;
+  try {
+    session = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry, executablePath: browser.executablePath });
+    const { page } = session;
+    await page.setViewport({ width, height, deviceScaleFactor: 1 });
+    const src = `data:image/svg+xml;base64,${Buffer.from(svg, 'utf8').toString('base64')}`;
+    const ground = options.format === 'png' ? 'transparent' : '#ffffff';
+    await page.setContent(
+      `<!doctype html><html><body style="margin:0;background:${ground}"><img src="${src}" alt="" style="display:block;width:${width}px;height:${height}px;object-fit:contain"></body></html>`,
+      { waitUntil: 'load' },
+    );
+    await page.evaluate('document.images[0].decode()');
+    const data = Buffer.from(
+      await page.screenshot(options.format === 'png' ? { type: 'png', omitBackground: true, clip: { x: 0, y: 0, width, height } } : { type: 'jpeg', quality: 92, clip: { x: 0, y: 0, width, height } }),
+    );
+    await fs.mkdir(path.dirname(path.join(options.workspaceRoot, rel)), { recursive: true });
+    await fs.writeFile(path.join(options.workspaceRoot, rel), data);
+    const exportedAt = new Date().toISOString();
+    await writeArtifactManifest({
+      workspaceRoot: options.workspaceRoot,
+      entryPath: relEntry,
+      artifactManifest: { ...artifact.manifest, metadata: mergeExportRecords(artifact.manifest.metadata, [{ path: rel, format: options.format, width, height, exportedAt }]) },
+    });
+    return {
+      ok: true,
+      mode: 'image',
+      files: [{ path: rel, width, height, bytes: data.length, format: options.format }],
+      viewport: { width, height },
+      scale: 1,
+      sizeSource: options.width !== undefined || options.height !== undefined ? 'explicit' : 'default',
+      sizeDetail: `the SVG drawn at ${width}×${height} px`,
+      warnings: [],
+      browserPath: browser.browserURL ?? browser.executablePath,
+    };
+  } catch (err) {
+    return { ok: false, code: 'capture-failed', error: `Export failed using ${browser.executablePath}: ${err instanceof Error ? err.message : String(err)}` };
+  } finally {
+    await session?.close();
+  }
 }

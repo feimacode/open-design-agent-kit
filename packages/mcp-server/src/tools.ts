@@ -291,6 +291,7 @@ import {
   saveTemplate as saveTemplateCore,
   fillTemplate as fillTemplateCore,
 } from '@feimacode/open-design-agent-kit-core';
+import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
@@ -2345,4 +2346,15 @@ export async function syncMenuTool(ctx: ToolContext, input: { entryPath?: unknow
     designSystem: (id) => menuDesignSystem(ctx, id),
   });
   return formatSyncMenuResult(result);
+}
+
+/** get_feima_design_icons (openspec add-logo-and-icon-designs): icons with the design system's icon settings; its icons/ folder first. */
+export async function getIcons(ctx: ToolContext, input: { names?: string[]; search?: string; size?: number; stroke?: number; designSystem?: string }): Promise<string> {
+  const wanted = input.designSystem?.trim() || (await ctx.store.get().catch(() => undefined)) || undefined;
+  const detail = wanted ? await ctx.contentIndex.getDesignSystem(wanted) : undefined;
+  if (input.designSystem?.trim() && !detail) throw new Error(`No design system "${input.designSystem}". Pick one from list_feima_design_design_systems.`);
+  const tokensCss = detail ? [detail.tokensCss, detail.tokensOverrideCss].filter(Boolean).join('\n') : undefined;
+  const ownIconsDir = detail?.source === 'user' && ctx.workspaceRoot ? path.join(ctx.workspaceRoot, ctx.outputDir, 'design-systems', detail.id.replace(/^user:/, ''), 'icons') : undefined;
+  const result = await getIconsCore({ assetsRoot: ctx.assetsRoot, input, tokensCss, ownIconsDir, designSystemId: detail?.id });
+  return formatIconsResult(result);
 }

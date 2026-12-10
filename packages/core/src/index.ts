@@ -207,3 +207,4 @@ export { estimateSlideSeconds, formatClock, longSlides, validRehearsal } from '.
 export { saveDeckRehearsal } from './preview/present/rehearsal';
 export * from './export/claudeDesignExport';
 export * from './generation/publishClaudeDesign';
+export * from './content/icons';
