@@ -5,7 +5,7 @@ import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '@feimacod
 import { fitDeviceShell, mountDeviceShell } from '@feimacode/open-design-agent-kit-core/src/preview/deviceShell';
 import { mountView } from '@feimacode/open-design-agent-kit-core/src/preview/views/mountView';
 import { Presenter } from '@feimacode/open-design-agent-kit-core/src/preview/present/presenter';
-import { availableViews, defaultView } from '@feimacode/open-design-agent-kit-core/src/preview/views/registry';
+import { availableViews, defaultView, factsForShape } from '@feimacode/open-design-agent-kit-core/src/preview/views/registry';
 import { buildScene } from '@feimacode/open-design-agent-kit-core/src/preview/views/scenes';
 import type { DesignFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/types';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type StyleSnapshot, type ToBridge, type Untagged } from '@feimacode/open-design-agent-kit-core/src/preview/protocol';
@@ -867,6 +867,20 @@ function applyShapeOverride(): void {
   const styleEl = doc.createElement('style');
   styleEl.id = SHAPE_STYLE_ID;
   styleEl.setAttribute(PREVIEW_ONLY_ATTR, '');
+  if (viewActive()) {
+    // In a frame or mockup the view is the canvas and does the fitting: only the shape is set,
+    // and the card sits at the frame's corner, the size the view drew for it (shapedFacts).
+    styleEl.textContent =
+      'html, body { margin: 0 !important; padding: 0 !important; }' +
+      (shape
+        ? ` [data-od-card][data-od-fluid] { --od-w: ${shape.width}${shape.unit} !important; --od-h: ${shape.height}${shape.unit} !important; --od-bleed: 0mm !important;` +
+          ` width: ${shape.width}${shape.unit} !important; height: ${shape.height}${shape.unit} !important; max-width: none !important; max-height: none !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; }`
+        : '');
+    doc.head.appendChild(styleEl);
+    zoomSelect.options[0].textContent = 'Fit';
+    renderOverlays();
+    return;
+  }
   // Set the size itself too, not just the variables: a card the author sized another way
   // (e.g. width: 100%) would otherwise ignore them and never change shape.
   const vars = shape
@@ -901,6 +915,8 @@ shapeSelect.addEventListener('change', () => {
   currentShape = shapeSelect.value || undefined;
   applyShapeOverride();
   renderShapeControls();
+  // A frame or mockup is redrawn at the new shape's size.
+  applyView();
 });
 
 shapeCheckBtn.addEventListener('click', () => {
@@ -958,7 +974,8 @@ function rgbToHex(rgb: string): string {
 }
 
 // ── Design views (openspec add-design-views) ──
-// A fluid poster keeps its own shape canvas (applyShapeOverride); other designs get their kind's frame.
+// Each design gets its kind's frame. A fluid poster shows the shape picked in the shape picker:
+// on its own canvas when Plain (applyShapeOverride), and in frames and mockups at that shape's size.
 const viewSelect = document.getElementById('od-view') as HTMLSelectElement;
 let viewFacts: DesignFacts | undefined;
 let currentView = 'device';
@@ -975,13 +992,21 @@ function applyViewFacts(facts: DesignFacts | undefined): void {
   viewSelect.value = currentView;
   viewSelect.hidden = views.length <= 1;
 }
+function viewActive(): boolean {
+  return !!viewFacts && currentView !== 'plain' && currentView !== 'device';
+}
+/** The facts the view is drawn from: a fluid poster's card follows the shape picked for it. */
+function shapedFacts(): DesignFacts {
+  const shape = shapeInfo?.fluid ? shapeInfo.formats.find((f) => f.id === currentShape) : undefined;
+  return shape ? factsForShape(viewFacts!, shape) : viewFacts!;
+}
 function applyView(): void {
   // mountView keeps a view that is already up, so the design isn't reloaded each time it says ready.
-  const framed = !!viewFacts && !shapeInfo?.fluid && currentView !== 'plain' && currentView !== 'device';
-  if (framed) {
+  if (viewActive()) {
     mountDeviceShell(document, iframe, undefined);
-    const scene = currentView.startsWith('mockup:') ? buildScene(currentView, viewFacts!) : undefined;
-    mountView(document, iframe, { view: currentView, facts: viewFacts!, ...(scene ? { scene } : {}) });
+    const facts = shapedFacts();
+    const scene = currentView.startsWith('mockup:') ? buildScene(currentView, facts) : undefined;
+    mountView(document, iframe, { view: currentView, facts, ...(scene ? { scene } : {}) });
   } else {
     mountView(document, iframe, undefined);
     mountDeviceShell(document, iframe, currentView === 'plain' ? undefined : pageDevice, pageTitle);
@@ -993,6 +1018,8 @@ viewSelect.addEventListener('change', () => {
   currentView = viewSelect.value;
   if (currentView.startsWith('mockup:')) setMode('view');
   applyView();
+  // A fluid poster's own canvas is for Plain only: in a view the frame is the canvas.
+  applyShapeOverride();
 });
 
 // ── Presenting in place (openspec add-presenter-mode): notes in a drawer (N), rehearsals saved by the extension ──

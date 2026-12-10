@@ -36,6 +36,10 @@ export function mountView(doc: Document, iframe: HTMLIFrameElement, mount: ViewM
     }
     old.remove();
     ['width', 'height', 'transform', 'transform-origin', 'position', 'left', 'top'].forEach((p) => iframe.style.removeProperty(p));
+    if (iframe.hasAttribute('data-od-view-noscroll')) {
+      iframe.removeAttribute('data-od-view-noscroll');
+      iframe.removeAttribute('scrolling');
+    }
   }
   if (!mount || mount.view === 'plain' || mount.view === 'device') return undefined;
   const stage = iframe.parentElement;
@@ -206,6 +210,15 @@ export function mountView(doc: Document, iframe: HTMLIFrameElement, mount: ViewM
     stage.classList.remove('od-device-stage');
     stage.classList.remove('od-view-stage');
     return undefined;
+  }
+  // A frame that holds the whole card, and any mockup, never scrolls inside: a design a
+  // fraction of a pixel larger than its frame otherwise shows scrollbars at some screen
+  // scales. Set on the iframe, so the design's document is left alone.
+  if (mount.view.startsWith('mockup:') || (card && card.count <= 1 && mount.view !== 'inbox')) {
+    if (!iframe.hasAttribute('scrolling')) {
+      iframe.setAttribute('scrolling', 'no');
+      iframe.setAttribute('data-od-view-noscroll', '');
+    }
   }
   (wrap as Kept).odViewKey = key;
   (wrap as Kept).odViewSize = size;

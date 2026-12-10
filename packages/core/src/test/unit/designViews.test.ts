@@ -8,7 +8,7 @@ import { viewFilePart } from '../../export/viewImage';
 import { writeArtifactManifest } from '../../vendored/artifactCreate';
 import { designFacts, emailHeader, looksLikeEmail, readDesignFacts, readOwnMockups } from '../../preview/views/facts';
 import { homography, project, quadMatrix3d } from '../../preview/views/quad';
-import { availableViews, defaultView, isAvailableView, overlayIds, resolveViewId } from '../../preview/views/registry';
+import { availableViews, cardPx, defaultView, factsForShape, isAvailableView, overlayIds, resolveViewId } from '../../preview/views/registry';
 import { buildScene, mockupOptions, ownMockupProblem, SCENE_IDS } from '../../preview/views/scenes';
 import type { DesignFacts } from '../../preview/views/types';
 
@@ -45,6 +45,23 @@ describe('design views: facts', () => {
     assert.ok((f.print?.bleedMm ?? 0) > 0);
     assert.deepStrictEqual(f.print?.folds.atMm, []);
     assert.ok(f.card && f.card.width > 0 && f.card.height > f.card.width);
+  });
+
+  it('rounds print card sizes up, so the frame is never a fraction smaller than the design', () => {
+    // A3 with 3 mm bleed is 303 × 426 mm: 1145.2 × 1610.1 px.
+    const f = designFacts({ manifest: { metadata: { format: 'a3' } }, html: '<div data-od-card></div>' });
+    assert.deepStrictEqual(f.card, { width: 1146, height: 1611, count: 1 });
+    assert.strictEqual(cardPx(1080), 1080);
+    assert.strictEqual(cardPx(1080.0000001), 1080);
+  });
+
+  it('follows the shape a fluid design is previewed at', () => {
+    const a4 = designFacts({ manifest: { metadata: { format: 'a4' } }, html: '<div data-od-card data-od-fluid></div>' });
+    const a5 = factsForShape(a4, { width: 148, height: 210, unit: 'mm' });
+    assert.deepStrictEqual(a5.card, { width: 560, height: 794, count: 1 });
+    assert.deepStrictEqual([a5.print?.trimWidthMm, a5.print?.bleedMm, a5.channel], [148, 0, 'print']);
+    const square = factsForShape(a4, { width: 1080, height: 1080, unit: 'px' });
+    assert.deepStrictEqual([square.card?.width, square.print], [1080, undefined]);
   });
 
   it('reads the folds of a tri-fold menu', () => {
@@ -253,6 +270,11 @@ describe('design views: browser preview (real browser, skipped when none is inst
         if (inside < 0) await new Promise((r) => setTimeout(r, 100));
       }
       assert.strictEqual(inside, 0);
+      // A mockup never scrolls inside; Plain gives the page its scrolling back.
+      assert.strictEqual(await page.$eval('.od-view-scene iframe', (f) => f.getAttribute('scrolling')), 'no');
+      await page.select('#od-view', 'plain');
+      await page.waitForFunction(() => !document.querySelector('.od-view'), { timeout: 5000 });
+      assert.strictEqual(await page.$eval('#od-preview', (f) => f.getAttribute('scrolling')), null);
     } finally {
       await browser.close();
       await server.close();
