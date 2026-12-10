@@ -57,3 +57,26 @@ export function resolveViewId(facts: DesignFacts, view: string): string {
   const v = view.trim();
   return v === 'frame' ? defaultView(facts) : v;
 }
+
+/**
+ * A view's frame size in whole CSS px from a size in px that may be fractional (mm sizes
+ * rarely land on a pixel). Rounds up, so the frame is never a fraction smaller than the
+ * design: that sliver showed scrollbars inside frames and mockups at some screen scales.
+ */
+export function cardPx(px: number): number {
+  return Math.ceil(px - 0.001);
+}
+
+/**
+ * The facts for a fluid design previewed at another shape (the VS Code shape picker): the
+ * card follows the shape, with no bleed. A print shape keeps the print guides, sized to
+ * it without folds; a screen shape drops them.
+ */
+export function factsForShape(facts: DesignFacts, shape: { width: number; height: number; unit: string }): DesignFacts {
+  const mm = shape.unit === 'mm';
+  const px = (v: number): number => cardPx(mm ? (v * 96) / 25.4 : v);
+  const next: DesignFacts = { ...facts, card: { width: px(shape.width), height: px(shape.height), count: facts.card?.count ?? 1 } };
+  if (facts.print && mm) next.print = { ...facts.print, trimWidthMm: shape.width, trimHeightMm: shape.height, bleedMm: 0, folds: { axis: facts.print.folds.axis, atMm: [] } };
+  else delete next.print;
+  return next;
+}
