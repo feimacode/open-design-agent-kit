@@ -79,6 +79,8 @@ export interface PageEvidence {
   spacing: Array<{ px: number; count: number }>;
   /** px */
   containerMax?: number;
+  /** Small inline SVG icons (openspec add-logo-and-icon-designs): the library their classes name, and the common stroke. */
+  icons?: { count: number; set?: string; stroke?: number; cap?: string; size?: number };
   /** Transition durations in ms, and easing functions, with counts. */
   transitions: { durations: Array<{ ms: number; count: number }>; easings: Array<{ value: string; count: number }> };
   /** The card shadow, when cards have one. */
@@ -382,6 +384,20 @@ export function evidenceToTokens(evidence: SiteEvidence): DraftTokens {
   }
 
   if (first.containerMax) tokens['--container-max'] = `${Math.round(first.containerMax)}px`;
+  // Icon settings (openspec add-logo-and-icon-designs), from the page's small inline SVG icons.
+  const icons = evidence.pages.find((p) => p.icons && p.icons.count >= 3)?.icons;
+  if (icons) {
+    const iconPage = evidence.pages.find((p) => p.icons === icons)?.url ?? first.url;
+    const add = (name: string, value: string | undefined) => {
+      if (value === undefined) return;
+      tokens[name] = value;
+      sources[name] = { selector: 'svg icons', page: iconPage, basis: 'observed' };
+    };
+    add('--icon-set', icons.set ?? (icons.stroke !== undefined ? 'lucide' : undefined));
+    add('--icon-stroke', icons.stroke !== undefined ? String(icons.stroke) : undefined);
+    add('--icon-cap', icons.cap);
+    add('--icon-size', icons.size !== undefined ? `${icons.size}px` : undefined);
+  }
   const ring = first.cardShadow ? parseRingShadow(first.cardShadow) : undefined;
   if (ring) tokens['--elev-ring'] = `0 0 0 1px ${ring}`;
   else if (first.cardShadow) tokens['--elev-raised'] = first.cardShadow;

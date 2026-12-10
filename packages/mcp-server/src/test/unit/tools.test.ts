@@ -610,7 +610,7 @@ describe('mcp-server registration exports', () => {
     await fs.writeFile(path.join(ctx.workspaceRoot, '.open-design', 'd', 'd.html'), '<div class="slide"></div>');
     await tools.registerArtifact(ctx, { entryPath: '.open-design/d/d.html', kind: 'deck', title: 'D' });
     const manifest = JSON.parse(await fs.readFile(path.join(ctx.workspaceRoot, '.open-design', 'd', 'd.html.artifact.json'), 'utf8'));
-    assert.deepStrictEqual(manifest.exports, ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx']);
+    assert.deepStrictEqual(manifest.exports, ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx', 'svg']);
   });
 });
 

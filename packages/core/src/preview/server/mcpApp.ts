@@ -3,6 +3,7 @@
 // design as a standalone page with the preview bridge injected, comments,
 // check screenshots), comment writes from the page, and the text every host
 // gets from show_feima_design_artifact.
+import { renderSvgStage } from '../svgStage';
 import { designFacts } from '../views/facts';
 import { readRehearsal } from '../present/report';
 import type { JsonRecord } from '../../vendored/artifactManifest';
@@ -100,6 +101,11 @@ async function latestCheckImages(workspaceRoot: string, outputDir: string, entry
 type Packed = { ok: true; html: string; externalDependencies: string[] } | { ok: false; reason: string };
 
 async function packForPreview(workspaceRoot: string, entryPath: string, entryContent: string, kind: string | undefined): Promise<Packed> {
+  // An SVG design is shown on its stage (openspec add-logo-and-icon-designs), with the file inlined as data: URIs.
+  if (/\.svg$/i.test(entryPath)) {
+    const html = renderSvgStage(entryContent, path.posix.basename(entryPath), undefined, `data:image/svg+xml;base64,${Buffer.from(entryContent, 'utf8').toString('base64')}`);
+    return { ok: true, html, externalDependencies: [] };
+  }
   if (kind && !PACKAGEABLE_KINDS.has(kind)) return { ok: false, reason: `A ${kind} artifact isn't shown inline; this is its latest check screenshot.` };
   try {
     // A flow screen's shared navigation (openspec add-linked-flows) is filled in before inlining.

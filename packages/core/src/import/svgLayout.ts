@@ -7,10 +7,8 @@
 import * as cheerio from 'cheerio';
 import type { Finding } from '../poster/preflight';
 import { chooseFont, GOOGLE_FONT_FAMILIES } from './importFonts';
+import { cleanSvgTree } from './svgClean';
 import type { LayoutPage } from './layoutModel';
-
-const DROP = new Set(['script', 'foreignobject', 'iframe', 'embed', 'object', 'audio', 'video', 'handler', 'listener', 'sodipodi:namedview', 'metadata']);
-const PICTURE_TYPES: Record<string, string> = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/jpg': '.jpg', 'image/webp': '.webp', 'image/gif': '.gif' };
 
 /** A length in px: px, pt, pc, mm, cm, in or a bare number. Percentages are left to the viewBox. */
 export function svgLength(v: string | undefined): number | undefined {
@@ -20,18 +18,6 @@ export function svgLength(v: string | undefined): number | undefined {
   const unit = (m[2] ?? 'px').toLowerCase();
   const factor: Record<string, number> = { px: 1, pt: 4 / 3, pc: 16, mm: 96 / 25.4, cm: 96 / 2.54, in: 96 };
   return n * factor[unit]!;
-}
-
-function cleanCss(css: string, removed: Set<string>): string {
-  let out = css.replace(/@import[^;]*;?/gi, () => {
-    removed.add('a stylesheet @import');
-    return '';
-  });
-  out = out.replace(/url\(\s*(['"]?)(?!#|data:image\/)([^)'"]*)\1\s*\)/gi, () => {
-    removed.add('a link to an outside file in a style');
-    return 'none';
-  });
-  return out.replace(/expression\s*\(/gi, '(');
 }
 
 /** A font-family value with each family it can't link to swapped for a stand-in. */
@@ -71,48 +57,7 @@ export function readSvgLayout(source: string): SvgLayoutRead {
   const $ = cheerio.load(source.replace(/^\uFEFF/, ''), { xml: true });
   const root = $('svg').first();
   if (!root.length) throw new Error('the file has no <svg> element');
-  const removed = new Set<string>();
-  const files: Array<{ file: string; data: Buffer }> = [];
-  let pictures = 0;
-  $('*').each((_, node) => {
-    if (node.type !== 'tag') return;
-    const el = $(node);
-    const tag = node.tagName.toLowerCase();
-    if (DROP.has(tag)) {
-      if (tag !== 'metadata' && tag !== 'sodipodi:namedview') removed.add(tag === 'script' ? 'a script' : `a <${node.tagName}> element`);
-      el.remove();
-      return;
-    }
-    if (tag === 'style') {
-      el.text(cleanCss(el.text(), removed));
-      return;
-    }
-    for (const name of Object.keys(node.attribs)) {
-      const v = node.attribs[name] ?? '';
-      const lname = name.toLowerCase();
-      if (/^on/.test(lname)) {
-        removed.add('event handlers');
-        el.removeAttr(name);
-      } else if (/(^|:)href$/.test(lname)) {
-        const m = /^data:(image\/[a-z+]+);base64,([\s\S]*)$/i.exec(v.trim());
-        if (v.startsWith('#')) continue;
-        if (m && PICTURE_TYPES[m[1]!.toLowerCase()]) {
-          pictures += 1;
-          const file = `assets/svg-picture-${pictures}${PICTURE_TYPES[m[1]!.toLowerCase()]}`;
-          files.push({ file, data: Buffer.from(m[2]!.replace(/\s+/g, ''), 'base64') });
-          el.attr(name, file);
-        } else {
-          removed.add(/^javascript:/i.test(v.trim()) ? 'a javascript: link' : 'links to outside files');
-          el.removeAttr(name);
-        }
-      } else if (lname === 'style') el.attr(name, cleanCss(v, removed));
-      else if (/^(sodipodi|inkscape):/.test(lname) && lname !== 'inkscape:label') el.removeAttr(name);
-      else if (/url\(\s*['"]?(?!#)/i.test(v)) {
-        removed.add('links to outside files');
-        el.removeAttr(name);
-      }
-    }
-  });
+  const { removed, files } = cleanSvgTree($, { extractPictures: true });
   if (!root.attr('xmlns')) root.attr('xmlns', 'http://www.w3.org/2000/svg');
   if (/xlink:href/.test($.xml(root)) && !root.attr('xmlns:xlink')) root.attr('xmlns:xlink', 'http://www.w3.org/1999/xlink');
 

@@ -107,6 +107,8 @@ export * from './jobs/jobChecks';
 export * from './jobs/jobRun';
 
 export * from './export/exportArtifact';
+export * from './export/svgExport';
+export * from './export/svgChecks';
 export * from './export/checkArtifact';
 export * from './export/screenChecks';
 export * from './export/flowIncludes';
@@ -181,6 +183,8 @@ export * from './import/layoutWriter';
 export * from './import/pptxLayout';
 export * from './import/pdfLayout';
 export * from './import/svgLayout';
+export * from './import/svgClean';
+export * from './preview/svgStage';
 export * from './import/pictureRebuild';
 export * from './import/importBrowser';
 export * from './import/claudeArtifact';
@@ -203,3 +207,4 @@ export { estimateSlideSeconds, formatClock, longSlides, validRehearsal } from '.
 export { saveDeckRehearsal } from './preview/present/rehearsal';
 export * from './export/claudeDesignExport';
 export * from './generation/publishClaudeDesign';
+export * from './content/icons';

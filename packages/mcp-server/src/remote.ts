@@ -23,6 +23,7 @@ export function isRemoteProfile(env: NodeJS.ProcessEnv = process.env): boolean {
 export const REMOTE_AVAILABLE_TOOLS = new Set([
   'list_feima_design_skills',
   'list_feima_design_design_systems',
+  'get_feima_design_icons',
   'recommend_feima_design_design_systems',
   'prepare_feima_design_brief',
   'showcase_feima_design',

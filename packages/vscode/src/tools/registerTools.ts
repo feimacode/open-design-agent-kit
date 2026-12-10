@@ -26,6 +26,7 @@ import { FillTemplateTool, SaveTemplateTool } from './templateTools';
 import { PrepareEditTool } from './prepareEditTool';
 import { ExtractDesignSystemTool } from './extractDesignSystemTool';
 import { ExportDesignSystemTool } from './exportDesignSystemTool';
+import { GetIconsTool } from './getIconsTool';
 import { PortToAppCodeTool } from './portToAppCodeTool';
 import { PrepareComponentLibraryTool } from './prepareComponentLibraryTool';
 import { ShareToCommunityTool } from './shareToCommunityTool';
@@ -56,6 +57,7 @@ export function registerTools(
   const registrations: Array<[string, vscode.LanguageModelTool<any>]> = [
     ['list_feima_design_skills', new ListSkillsTool(contentIndex)],
     ['list_feima_design_design_systems', new ListDesignSystemsTool(contentIndex)],
+    ['get_feima_design_icons', new GetIconsTool(contentIndex, assetsRoot)],
     ['recommend_feima_design_design_systems', new RecommendDesignSystemsTool(contentIndex)],
     ['scan_feima_design_app', new ScanAppTool(contentIndex)],
     ['read_feima_design_source', new ReadSourceTool()],

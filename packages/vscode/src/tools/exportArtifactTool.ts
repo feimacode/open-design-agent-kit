@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { exportArtifact, exportMenu, formatExportMenuResult, isMenu, menuMetadata, readArtifact, exportPhotoBook, formatExportPhotoBookResult, isPhotoBook, exportCollectionPrototype, formatCollectionPrototypeResult, formatExportResult, resolvePrintHouse, type AssetResolution, type ContentIndex, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
+import { exportArtifact, exportMenu, formatExportMenuResult, isMenu, menuMetadata, readArtifact, exportPhotoBook, formatExportPhotoBookResult, isPhotoBook, exportCollectionPrototype, formatCollectionPrototypeResult, formatExportResult, resolvePrintHouse, type AssetResolution, type ContentIndex, type ExportFormat, type PasteTarget, type SvgProfileId } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot } from '../workspace/artifactWriter';
 
 interface ExportArtifactInput {
@@ -11,6 +11,8 @@ interface ExportArtifactInput {
   height?: number;
   scale?: number;
   selector?: string;
+  part?: string;
+  svgProfile?: SvgProfileId;
   maxBytes?: number;
   deck?: boolean;
   slides?: number[];
