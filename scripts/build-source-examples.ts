@@ -11,6 +11,7 @@
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import sharp from 'sharp';
 import { ContentIndex } from '../packages/core/src/content/contentIndex';
 import { readExampleSource } from '../packages/core/src/content/exampleSource';
 import { renderMenuArtifact, checkMenu } from '../packages/core/src/menu/menu';
@@ -82,10 +83,30 @@ async function buildBook(id: string, file: string, photos: string): Promise<void
   const r = await renderPhotoBookArtifact({ workspaceRoot: ws, outputDir: '.open-design', planPath: 'book/album.json', designSystem, printHouse: (h) => contentIndex.getPrintHouse(h) });
   if (!r.ok || !r.entryPath) throw new Error(`${id}: ${(r.errors ?? []).join(' ')}`);
   const check = await checkPhotoBook({ workspaceRoot: ws, outputDir: '.open-design', entryPath: r.entryPath, printHouse: (h) => contentIndex.getPrintHouse(h) }).catch(() => undefined);
-  for (const f of (check as { findings?: Array<{ severity: string; message: string }> } | undefined)?.findings ?? r.findings) console.log(`  ${id} [${f.severity}] ${f.message}`);
+  const findings = (check as { findings?: Array<{ severity: string; where?: string; message: string }> } | undefined)?.findings ?? r.findings;
+  for (const f of findings) console.log(`  ${id} [${f.severity}] ${f.where ?? ''} ${f.message}`);
+  const errs = findings.filter((f) => f.severity === 'error');
+  if (errs.length) throw new Error(`${id}: ${errs.length} check error(s): ${errs.map((e) => e.message).join(' | ')}`);
+  await fs.writeFile(path.join(exDir, 'example.html'), await inlinePhotos(await fs.readFile(path.join(ws, r.entryPath), 'utf8'), path.dirname(path.join(ws, r.entryPath))));
   console.log(`${id}: ${r.pages} pages; open ${path.join(ws, r.entryPath)}`);
-  // The baked book references its photos' screen copies; the example keeps the HTML only for the gallery.
-  await fs.copyFile(path.join(ws, r.entryPath), path.join(exDir, 'example.html'));
+}
+
+/** Long side, in px, and quality of the photos inlined in a baked book: enough for the gallery, small enough for the example's size budget. */
+const BAKED_PHOTO = { px: 560, quality: 45 };
+
+/**
+ * The rendered book points at the scratch workspace's photo set, which the
+ * example folder doesn't have, and an example is previewed as one file. So
+ * each photo is inlined as a small copy; the remix imports the real ones.
+ */
+async function inlinePhotos(html: string, dir: string): Promise<string> {
+  const uris = new Map<string, string>();
+  for (const [, src] of html.matchAll(/<img src="([^"]+)"/g)) {
+    if (uris.has(src)) continue;
+    const small = await sharp(path.join(dir, decodeURIComponent(src))).resize(BAKED_PHOTO.px, BAKED_PHOTO.px, { fit: 'inside' }).webp({ quality: BAKED_PHOTO.quality }).toBuffer();
+    uris.set(src, `data:image/webp;base64,${small.toString('base64')}`);
+  }
+  return html.replace(/<img src="([^"]+)"(?: data-od-print-src="[^"]*")?/g, (_, src: string) => `<img src="${uris.get(src)}"`);
 }
 
 async function main(): Promise<void> {

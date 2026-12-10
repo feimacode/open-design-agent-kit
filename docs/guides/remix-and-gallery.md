@@ -19,8 +19,9 @@ A restaurant menu or a photo book is made from a source file (`menu.json`, or `a
 | `menu-trattoria-trifold` | An A4 tri-fold, its phone menu and a 1080p menu board, from one `menu.json` |
 | `menu-cafe-square` | A one-page café menu made from a Square item library CSV, kept beside it for refreshes |
 | `menu-wine-list` | A wine list with glass and bottle prices, and tonight's specials on a table tent from a variant |
+| `photo-book-travel` | A 24-page square travel book of the Cinque Terre on a Lulu hardcover size: a chapter per village, captions and a cover, from 20 photos |
 
-The restaurants, dishes and prices are made up. On the online gallery, each one's page also offers its source files.
+The restaurants, dishes and prices are made up. The book's photos are CC0 or in the public domain, credited in its `NOTICES.md`; they are 2000 px copies, so swap in your own before printing. On the online gallery, each one's page also offers its source files.
 
 ## The online gallery
 

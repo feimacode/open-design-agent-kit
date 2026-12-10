@@ -13,13 +13,13 @@
 
 ## 3. Photo book example
 
-- [ ] 3.1 (blocked: the cloud environment can't reach Wikimedia Commons or Openverse) Pick 16 to 20 CC0 or public-domain travel photos (Openverse, Wikimedia Commons), check each licence on its page, resize to 2000 px, strip EXIF; `NOTICES.md`
-- [ ] 3.2 `album.json` with chapters and captions, rendered on a Lulu hardcover size, 12 to 16 pages; check passes; baked `example.html`; under 6 MB
+- [x] 3.1 Pick 16 to 20 CC0 or public-domain travel photos (Openverse, Wikimedia Commons), check each licence on its page, resize to 2000 px, strip EXIF; `NOTICES.md` Note: 20 photos of the Cinque Terre from Wikimedia Commons
+- [x] 3.2 `album.json` with chapters and captions, rendered on a Lulu hardcover size, 12 to 16 pages; check passes; baked `example.html`; under 6 MB Note: 24 pages, not 12 to 16, because the Lulu hardcover profile takes no fewer (and no photo book format under 20); the check has no errors, and warns that 2000 px photos print under 250 dpi in the larger slots; `example.html` has small copies of the photos inlined
 
 ## 4. Listings, tests and docs
 
 - [x] 4.1 Gallery build: thumbnails and source downloads for source-file examples
 - [x] 4.2 Content tests: licence notices, size budget, baked render matches source Note: menus built by scripts/build-source-examples.ts with the kit's own render; core test checks every item of the source is in example.html
-- [ ] 4.3 Docs: source-file remix in `remix-and-gallery.md`; examples linked from `restaurant-menus.md` and `photo-albums.md`; tools reference for `remix_feima_design_example`; CHANGELOG; docs check passes Note: done except `photo-albums.md`, which waits for the book example
+- [x] 4.3 Docs: source-file remix in `remix-and-gallery.md`; examples linked from `restaurant-menus.md` and `photo-albums.md`; tools reference for `remix_feima_design_example`; CHANGELOG; docs check passes
 - [x] 4.4 Guide indexes: photo albums in `docs/README.md`, restaurant menus in `docs/guides/README.md`
 - [ ] 4.5 ROADMAP: move to Shipped when done

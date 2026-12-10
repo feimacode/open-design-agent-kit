@@ -14,6 +14,7 @@
     "od:deck:kami-deck:example",
     "od:prototype:menu-trattoria-trifold",
     "od:prototype:menu-cafe-square",
-    "od:prototype:menu-wine-list"
+    "od:prototype:menu-wine-list",
+    "od:prototype:photo-book-travel"
   ]
 }

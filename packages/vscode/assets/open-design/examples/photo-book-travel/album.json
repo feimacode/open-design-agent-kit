@@ -1,0 +1,48 @@
+{
+  "format": "photobook-square-8.5in",
+  "printHouse": "lulu-hardcover",
+  "paper": "hardcover",
+  "photoSet": "photo-book-travel",
+  "title": "Cinque Terre",
+  "opening": { "layout": "title-photo-page", "slots": { "photo": 1, "title": "Cinque Terre", "subtitle": "Five villages on the Ligurian coast" } },
+  "chapters": [
+    {
+      "title": "Monterosso al Mare",
+      "spreads": [
+        { "layout": "opener-left-text", "slots": { "kicker": "The first village", "title": "Monterosso al Mare", "body": "The bay, seen from the footpath that comes over from Levanto.", "photo": { "photo": 2, "focus": [0.36, 0.6] } } },
+        { "layout": "caption-pair", "slots": { "left": 3, "leftCaption": "San Giovanni Battista and the clock tower.", "right": 4, "rightCaption": "Antipasto: octopus salad and anchovies on toast." } }
+      ]
+    },
+    {
+      "title": "Vernazza",
+      "spreads": [
+        { "layout": "opener-right-text", "slots": { "photo": { "photo": 5, "focus": [0.45, 0.5] }, "kicker": "The second village", "title": "Vernazza", "body": "The harbour and Piazza Marconi from above. Overleaf: boats, the church dome and the castle tower, and a lane held up by buttresses." } },
+        { "layout": "hero-plus-four", "slots": { "hero": { "photo": 6, "focus": [0.55, 0.6] }, "p1": { "photo": 7, "focus": [0.55, 0.4] }, "p2": { "photo": 8, "focus": [0.5, 0.35] }, "p3": { "photo": 9, "focus": [0.45, 0.6] }, "p4": { "photo": 10, "focus": [0.65, 0.6] } } },
+        { "layout": "framed-single-right", "slots": { "caption": "Sunset at Vernazza, October 2018.", "photo": { "photo": 11, "focus": [0.45, 0.5] } } }
+      ]
+    },
+    {
+      "title": "Corniglia",
+      "spreads": [
+        { "layout": "opener-left-text", "slots": { "kicker": "The third village", "title": "Corniglia", "body": "Seen from the hills. Overleaf: the footpath from Vernazza, and the narrow main street with its postcard shops.", "photo": { "photo": 12, "focus": [0.55, 0.45] } } },
+        { "layout": "framed-pair", "slots": { "left": { "photo": 13, "focus": [0.5, 0.6] }, "right": { "photo": 14, "focus": [0.5, 0.6] } } }
+      ]
+    },
+    {
+      "title": "Manarola",
+      "spreads": [
+        { "layout": "opener-right-text", "slots": { "photo": { "photo": 15, "focus": [0.58, 0.5] }, "kicker": "The fourth village", "title": "Manarola", "body": "Sunset, in a long exposure. Overleaf: a village lane, and the watermill wheel that may have given Manarola its name." } },
+        { "layout": "full-bleed-pair", "slots": { "left": { "photo": 16, "focus": [0.5, 0.45] }, "right": { "photo": 17, "focus": [0.5, 0.45] } } }
+      ]
+    },
+    {
+      "title": "Riomaggiore",
+      "spreads": [
+        { "layout": "opener-left-text", "slots": { "kicker": "The fifth village", "title": "Riomaggiore", "body": "Houses built one above another, on every level the slope allows.", "photo": { "photo": 18, "focus": [0.62, 0.5] } } },
+        { "layout": "caption-pair", "slots": { "left": 19, "leftCaption": "The street going down to the harbour.", "right": { "photo": 20, "focus": [0.5, 0.5] }, "rightCaption": "The train pulls into Riomaggiore." } }
+      ]
+    }
+  ],
+  "closing": { "layout": "closing-page", "slots": { "text": "Monterosso al Mare, Vernazza, Corniglia, Manarola, Riomaggiore.\n\nEvery photograph here is CC0 or in the public domain; NOTICES.md names the photographers." } },
+  "cover": { "front": { "photo": 18, "focus": [0.62, 0.5] }, "title": "Cinque Terre", "subtitle": "Five villages", "back": { "text": "Monterosso al Mare, Vernazza, Corniglia, Manarola and Riomaggiore." } }
+}
