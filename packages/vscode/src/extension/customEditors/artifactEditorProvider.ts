@@ -56,6 +56,7 @@ import {
 import type { ILogService } from '../log/logService';
 import { OD_TOKENS_CSS, odFontFaceCss } from '../webviews/openDesignTheme';
 import { PREVIEW_CHROME_CSS } from '@feimacode/open-design-agent-kit-core/src/preview/chromeCss';
+import { renderSvgStage } from '@feimacode/open-design-agent-kit-core/src/preview/svgStage';
 import { getOutputDirectory } from '../../workspace/artifactWriter';
 import { getActiveDesignSystemId } from '../../workspace/activeDesignSystem';
 
@@ -261,8 +262,19 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     // and runs the preview bridge Comment, Edit and Figma capture talk to
     // (openspec add-preview-bridge).
     const bridgeCode = await this.previewBridgeCode();
-    const previewHtml = async () =>
+    // SVG designs (openspec add-logo-and-icon-designs) show on the stage page: light, dark and 16/32/128 px.
+    // The copies load the file as a data: URI, since a srcdoc frame has no URL to resolve it against.
+    const svgEntry = /\.svg$/i.test(document.uri.fsPath);
+    const svgStageHtml = () =>
       injectScriptNonce(
+        injectPreviewBridge(
+          prepareHtml(renderSvgStage(document.getText(), path.basename(document.uri.fsPath), undefined, `data:image/svg+xml;base64,${Buffer.from(document.getText(), 'utf8').toString('base64')}`), documentDir),
+          bridgeCode,
+        ),
+        panelNonce,
+      );
+    const previewHtml = async () =>
+      svgEntry ? svgStageHtml() : injectScriptNonce(
         injectPreviewErrorReporter(
           injectPreviewBridge(
             prepareHtml(
@@ -284,7 +296,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     // DOM directly, which a cross-origin frame doesn't allow).
     let served: { server: StaticServer; url: string } | undefined;
     const servedUrl = async (): Promise<string | undefined> => {
-      if (!location || !vscode.workspace.getConfiguration('openDesign').get<boolean>('experimental.servedPreview', false)) return undefined;
+      if (svgEntry || !location || !vscode.workspace.getConfiguration('openDesign').get<boolean>('experimental.servedPreview', false)) return undefined;
       try {
         if (!served) {
           const server = await startStaticServer(location.workspaceRoot, {
@@ -481,6 +493,11 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
           break;
         }
         case 'apply-patch':
+          if (svgEntry) {
+            // The preview holds the stage page, not the file: saving it would replace the SVG with HTML.
+            vscode.window.showInformationMessage('Feima Design: SVG designs are changed by the agent or in an SVG editor; comment on a part to ask for a change.');
+            break;
+          }
           this.log.info(`ArtifactEditorProvider: applying WYSIWYG patch to ${document.uri.fsPath}`);
           await this.applyPatch(document, message.newSource as string);
           break;

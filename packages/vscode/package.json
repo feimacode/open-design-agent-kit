@@ -4843,6 +4843,9 @@
         "selector": [
           {
             "filenamePattern": "**/*.html"
+          },
+          {
+            "filenamePattern": "**/*.svg"
           }
         ],
         "priority": "option"

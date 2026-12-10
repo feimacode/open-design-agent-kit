@@ -178,7 +178,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       await recordDesignHistory(getWorkspaceRoot(), { entryPath, title, skillId: sourceSkillId, designSystemId, collectionId, explorationId, directionId });
       const sourceNote = (sourceRegistration ? `\n\n${formatSourceRegistration(sourceRegistration)}` : '') + (svgNote ? `\n\n${svgNote}` : '');
 
-      const isHtml = entryPath.toLowerCase().endsWith('.html');
+      const isHtml = /\.(html|svg)$/i.test(entryPath);
       if (isHtml) {
         const uri = vscode.Uri.file(path.join(getWorkspaceRoot(), entryPath));
         vscode.commands.executeCommand('openDesign.openArtifactPreview', uri).then(undefined, () => {
