@@ -71,6 +71,9 @@ import {
   type Capture,
   type GuardViewportName,
 } from './editGuard';
+import { templateFindings } from '../templates/template';
+import { checkSvgDesign } from './svgRenderChecks';
+import { svgRoleOf } from './svgChecks';
 
 export interface CheckViewport {
   name: string;
@@ -271,6 +274,33 @@ async function composeSheet(browser: Browser, thumbnails: ShapeThumbnail[]): Pro
   }
 }
 
+async function checkSvgEntry(options: CheckArtifactOptions, svg: string, manifest: JsonRecord, maxImages: number): Promise<CheckArtifactResult> {
+  const browser = await findBrowser({ explicitPath: options.browserPath });
+  if (!browser.ok) return fail('no-browser', browser.message);
+  const warnings: string[] = [];
+  const relEntry = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
+  const meta = manifest.metadata && typeof manifest.metadata === 'object' ? (manifest.metadata as Record<string, unknown>) : {};
+  const svgMeta = meta.svg && typeof meta.svg === 'object' ? (meta.svg as Record<string, unknown>) : {};
+  let session: ArtifactPageSession | undefined;
+  try {
+    session = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry, executablePath: browser.executablePath });
+    const { browser: instance, page } = session;
+    const out = await checkSvgDesign(page, {
+      workspaceRoot: options.workspaceRoot,
+      entryPath: relEntry,
+      svg,
+      role: svgRoleOf(manifest.metadata),
+      title: typeof manifest.title === 'string' ? manifest.title : undefined,
+      ground: typeof svgMeta.ground === 'string' ? svgMeta.ground : undefined,
+      screenshot: maxImages > 0,
+    });
+    const images = out.stage ? [await toCheckImage(instance, 'stage: light, dark, 16/32/128 px', out.stage)] : [];
+    return { ok: true, mode: 'page', findings: out.findings.map(withRule), images, omitted: [], warnings, browserPath: browser.browserURL ?? browser.executablePath };
+  } finally {
+    await session?.close();
+  }
+}
+
 async function settle(page: Page, ms = 150): Promise<void> {
   await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
   if (ms > 0) await new Promise((r) => setTimeout(r, ms));
@@ -299,6 +329,14 @@ export async function checkArtifact(options: CheckArtifactOptions): Promise<Chec
       else await noteUncheckedEdit(options, result);
     } catch (err) {
       result.warnings.push(`The edit check didn't run: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  if (result.ok) {
+    // Brand templates (openspec add-brand-template-slots): locks and slot values for a design filled from a template.
+    try {
+      result.findings.push(...(await templateFindings(options.workspaceRoot, options.entryPath)));
+    } catch (err) {
+      result.warnings.push(`The template locks weren't checked: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
   if (!result.ok || options.saveRun === false) return result;
@@ -333,6 +371,8 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
   const kind = typeof manifest.kind === 'string' ? manifest.kind : undefined;
   const sourceSkillId = typeof manifest.sourceSkillId === 'string' ? manifest.sourceSkillId : undefined;
   const maxImages = options.maxImages ?? DEFAULT_MAX_IMAGES;
+  // SVG designs (openspec add-svg-checks): file, small-size, logo and icon checks, and the stage as the screenshot.
+  if (/\.svg$/i.test(options.entryPath)) return checkSvgEntry(options, artifact.entryContent, manifest, maxImages);
   const isDiagram = renderer === 'diagram' || /\bdata-od-diagram\b/.test(artifact.entryContent);
   // A device screen is checked at its device's size; other app screens at tablet widths too (openspec add-platform-shells).
   const device = isDiagram ? undefined : parseDevice(artifact.entryContent);

@@ -9,6 +9,7 @@
 // Bundled by the MCP server and the CLI as shell.js.
 import { bookAnchorLabel, bookCommentsMessage, isBookComment } from '../../photobook/bookVerbs';
 import { isMenuComment, menuAnchorLabel, menuCommentsMessage } from '../../menu/menuComments';
+import { boardAnchorLabel, boardCommentsMessage, isBoardComment } from '../../board/boardComments';
 import type { BookPickerData } from '../../photobook/picker';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import type { CheckRun } from '../../export/checkHistory';
@@ -18,6 +19,12 @@ import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
 import { DEVICE_CONTENT_SIZES, fitScale, mountDeviceShell, scaleDeviceShell, type DeviceSpec } from '../deviceShell';
+import { mountView } from '../views/mountView';
+import { Presenter, type PresentCommand, type RemoteLinks } from '../present/presenter';
+import { renderPresenterWindow } from '../present/presenterWindow';
+import { availableViews, defaultView } from '../views/registry';
+import { buildScene } from '../views/scenes';
+import type { DesignFacts } from '../views/types';
 import type { BoardReply } from '../board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
 import type { GroupView } from '../server/designIndex';
@@ -141,7 +148,7 @@ const SHORTCUTS: Array<[string, string]> = [
 
 // ── The preview ───────────────────────────────────────────────────────────
 async function startPreview(entryPath: string): Promise<void> {
-  let state: { title: string; designId?: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport };
+  let state: { title: string; designId?: string; designUrl: string; designBase?: string; comments: ArtifactComment[]; cropSupport: CropSupport; facts?: DesignFacts; rehearsed?: number[] };
   let view: GroupView | undefined;
   try {
     [state, view] = await Promise.all([
@@ -155,6 +162,11 @@ async function startPreview(entryPath: string): Promise<void> {
     return;
   }
   const params = new URLSearchParams(location.search);
+  // The presenter window (openspec add-presenter-mode): notes, timers and controls for a deck shown in the other window.
+  if (params.get('present') === 'presenter') {
+    renderPresenterWindow({ root, title: state.title, designUrl: state.designUrl, designOrigin: config.designOrigin, channel: `od-present:${entryPath}` });
+    return;
+  }
   const overviewMode = params.get('view') === 'overview' && !!view?.overview;
   const query = `entry=${encodeURIComponent(entryPath)}`;
   const members = view?.members ?? [];
@@ -210,6 +222,9 @@ async function startPreview(entryPath: string): Promise<void> {
         ? ''
         : `<div class="od-stage-controls">
       <span id="od-device-name" class="od-device-name" hidden></span>
+      <select id="od-view" class="od-select" aria-label="View" title="How the design is shown: a frame for its kind, or a mockup. The design itself never changes." hidden></select>
+      <button type="button" id="od-guides" class="od-btn" aria-pressed="false" title="Trim, bleed, safe area and folds" hidden><span class="od-label">Guides</span></button>
+      <button type="button" id="od-present" class="od-btn" title="Present this deck full screen (P)" hidden>${icon('monitor')}<span class="od-label">Present</span></button>
       <select id="od-size" class="od-select" aria-label="Page width" title="Page width" hidden>${SIZES.map((s) => `<option value="${s.value}">${s.label}</option>`).join('')}</select>
       <button type="button" id="od-rotate" class="od-icon-btn" title="Rotate" aria-label="Rotate" hidden>${icon('rotate')}</button>
       <select id="od-zoom" class="od-select" aria-label="Zoom" title="Zoom" hidden>${ZOOMS.map((z) => `<option value="${z.value}">${z.label}</option>`).join('')}</select>
@@ -340,6 +355,8 @@ async function startPreview(entryPath: string): Promise<void> {
   const zoomSelect = document.getElementById('od-zoom') as HTMLSelectElement;
   const rotateBtn = document.getElementById('od-rotate') as HTMLButtonElement;
   const deviceName = document.getElementById('od-device-name')!;
+  const viewSelect = document.getElementById('od-view') as HTMLSelectElement;
+  const guidesBtn = document.getElementById('od-guides') as HTMLButtonElement;
 
   // ── Screen switcher ──
   const screensToggle = document.getElementById('od-screens-toggle') as HTMLButtonElement | null;
@@ -541,6 +558,10 @@ async function startPreview(entryPath: string): Promise<void> {
 
   const modeButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.od-seg-btn[data-mode]'));
   function setMode(next: Mode): void {
+    if (next === 'comment' && state.facts && iframe.parentElement?.classList.contains('od-view-scene')) {
+      toast('Comments are off in mockups: switch the View to a frame or Plain to comment.');
+      return;
+    }
     if (next !== 'view' && iframeLoaded && !bridgeReady) {
       showBridgeUnavailable();
       return;
@@ -588,7 +609,7 @@ async function startPreview(entryPath: string): Promise<void> {
               .map(
                 (c, i) => `<li data-comment="${escapeHtml(c.id)}"><span class="od-pin-mini">${i + 1}</span><div class="od-comment-item">
                 <p class="od-comment-note">${escapeHtml(c.note)}</p>
-                ${c.book ? `<p class="od-comment-target">${escapeHtml(bookAnchorLabel(c.book))}${detached(c) ? ' · detached: that spread is gone' : ''}</p>` : c.menu ? `<p class="od-comment-target">${escapeHtml(menuAnchorLabel(c.menu))}</p>` : c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
+                ${c.book ? `<p class="od-comment-target">${escapeHtml(bookAnchorLabel(c.book))}${detached(c) ? ' · detached: that spread is gone' : ''}</p>` : c.menu ? `<p class="od-comment-target">${escapeHtml(menuAnchorLabel(c.menu))}</p>` : c.board ? `<p class="od-comment-target">${escapeHtml(boardAnchorLabel(c.board))}${detached(c) ? ' · detached: that element is gone' : ''}</p>` : c.text ? `<p class="od-comment-target">On “${escapeHtml(c.text.slice(0, 80))}”</p>` : ''}
                 <p class="od-comment-meta">${c.status === 'sent' ? 'Sent to agent' : 'Not sent yet'}${c.source === 'claude-artifact' || c.source === 'community' ? ` · from ${escapeHtml(c.author ?? 'a reviewer')}` : ''}</p>
                 <div class="od-comment-actions">
                   <button type="button" class="od-btn" data-show>${icon('eye', 12)}<span>Show</span></button>
@@ -632,7 +653,7 @@ async function startPreview(entryPath: string): Promise<void> {
   /** A book comment whose spread or page the book no longer has. */
   function detached(c: ArtifactComment): boolean {
     const placed = pinRects.find((p) => p.commentId === c.id);
-    return Boolean(c.book && placed && !placed.rect && !placed.hidden);
+    return Boolean((c.book || c.board) && placed && !placed.rect && !placed.hidden);
   }
 
   function jumpTo(comment: ArtifactComment): void {
@@ -683,15 +704,48 @@ async function startPreview(entryPath: string): Promise<void> {
     iframe.style.removeProperty('width');
     iframe.style.removeProperty('height');
   }
+  // ── Design views (openspec add-design-views): a frame for the design's kind, guides, or a mockup ──
+  const facts = state.facts;
+  const viewKey = facts ? `od-view-${facts.channel}` : '';
+  const offered = facts ? availableViews(facts) : [];
+  let currentView = facts ? (offered.find((v) => v.id === store.get(viewKey))?.id ?? defaultView(facts)) : 'device';
+  let guides = store.get('od-guides') === '1';
+  if (offered.length > 1) {
+    viewSelect.innerHTML = offered.map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.label)}</option>`).join('');
+    viewSelect.value = currentView;
+  }
+  const isScene = (): boolean => currentView.startsWith('mockup:');
   function applyFrame(): void {
-    if (device) {
+    // Undo any view unless one is wanted: mountView keeps a view that is already up, so the
+    // design isn't reloaded each time it says ready. Device shells and sized frames manage themselves.
+    const framedView = !!facts && currentView !== 'plain' && currentView !== 'device';
+    if (!framedView) mountView(document, iframe, undefined);
+    if (framedView) {
+      mountDeviceShell(document, iframe, undefined);
+      unwrapSized();
+      const scene = isScene() ? buildScene(currentView, facts!) : undefined;
+      const drawn = mountView(document, iframe, { view: currentView, facts: facts!, guides, ...(scene ? { scene } : {}) });
+      if (!drawn) {
+        currentView = 'plain';
+        viewSelect.value = 'plain';
+      }
+    }
+    if (framedView && currentView !== 'plain') {
+      // Comments can't follow a design drawn in perspective: a mockup is for looking only.
+      const commentBtn = modeButtons.find((b) => b.dataset.mode === 'comment');
+      if (commentBtn) {
+        commentBtn.disabled = isScene();
+        commentBtn.title = isScene() ? 'Comments are off in mockups: switch the View to a frame or Plain to comment' : 'Comment on elements (C)';
+      }
+      if (isScene() && mode === 'comment') setMode('view');
+    } else if (device && currentView !== 'plain') {
       unwrapSized();
       // A tablet can be turned; the page reflows to the other width.
       const spec = device.device === 'tablet' ? { ...device, orientation: landscape ? ('landscape' as const) : ('portrait' as const) } : device;
       mountDeviceShell(document, iframe, spec, deviceTitle);
     } else {
       mountDeviceShell(document, iframe, undefined);
-      const box = sizeBox(size, landscape);
+      const box = device ? DEVICE_CONTENT_SIZES[device.device === 'tablet' ? (landscape ? 'tablet-landscape' : 'tablet-portrait') : device.device] : sizeBox(size, landscape);
       if (!box) unwrapSized();
       else {
         let wrap = sizedWrapper();
@@ -706,14 +760,93 @@ async function startPreview(entryPath: string): Promise<void> {
         stage.classList.add('od-device-stage');
       }
     }
-    const framed = !!device || size !== 'full';
-    deviceName.hidden = !device;
+    if (!isScene()) {
+      const commentBtn = modeButtons.find((b) => b.dataset.mode === 'comment');
+      if (commentBtn) {
+        commentBtn.disabled = false;
+        commentBtn.title = 'Comment on elements (C)';
+      }
+    }
+    const inView = !!facts && currentView !== 'plain' && currentView !== 'device';
+    const framed = !!device || size !== 'full' || inView;
+    deviceName.hidden = !device || inView;
     deviceName.textContent = device ? (deviceLabel(device.device) ?? '') : '';
-    sizeSelect.hidden = !!device;
-    rotateBtn.hidden = device ? device.device !== 'tablet' : size !== 'tablet';
+    viewSelect.hidden = offered.length <= 1;
+    guidesBtn.hidden = !(facts?.print && currentView === 'paper');
+    guidesBtn.setAttribute('aria-pressed', String(guides));
+    sizeSelect.hidden = !!device || inView;
+    rotateBtn.hidden = inView || (device ? device.device !== 'tablet' : size !== 'tablet');
     zoomSelect.hidden = !framed;
     applyZoom();
   }
+  viewSelect.addEventListener('change', () => {
+    currentView = viewSelect.value;
+    if (facts) store.set(viewKey, currentView);
+    applyFrame();
+  });
+  guidesBtn.addEventListener('click', () => {
+    guides = !guides;
+    store.set('od-guides', guides ? '1' : '0');
+    applyFrame();
+  });
+  // ── Presenting (openspec add-presenter-mode) ──
+  const presentBtn = document.getElementById('od-present') as HTMLButtonElement;
+  presentBtn.hidden = facts?.channel !== 'deck';
+  let roomId: string | undefined;
+  let roomEvents: EventSource | undefined;
+  let onRemoteCommand: (c: PresentCommand) => void = () => undefined;
+  let onRemoteReaction: (emoji: string) => void = () => undefined;
+  let lastPush = '';
+  const presenter = new Presenter({
+    doc: document,
+    iframe,
+    title: state.title,
+    rehearsed: state.rehearsed,
+    channel: `od-present:${entryPath}`,
+    send: (m) => toBridge(m),
+    prepare: () => {
+      if (mode !== 'view') setMode('view');
+      mountView(document, iframe, undefined);
+      mountDeviceShell(document, iframe, undefined);
+      unwrapSized();
+      scaleDeviceShell(iframe, 1);
+    },
+    restore: () => applyFrame(),
+    openPresenterWindow: () => !!window.open(`?${query}&present=presenter`, 'od-presenter', 'popup,width=1280,height=800'),
+    saveRehearsal: async (seconds) => (await api<{ message: string }>(`api/present/rehearsal?${query}`, { method: 'POST', body: { seconds } })).message,
+    remote: {
+      start: async (input) => {
+        const r = await api<RemoteLinks & { id: string }>(`api/present/remote?${query}`, { method: 'POST', body: input });
+        roomId = r.id;
+        roomEvents = new EventSource(`api/present/events?${query}&id=${encodeURIComponent(r.id)}`);
+        roomEvents.onmessage = (e) => {
+          const ev = JSON.parse(e.data as string) as { kind: string; command?: PresentCommand; emoji?: string };
+          if (ev.kind === 'command' && ev.command) onRemoteCommand(ev.command);
+          else if (ev.kind === 'reaction' && ev.emoji) onRemoteReaction(ev.emoji);
+        };
+        return r;
+      },
+      push: (st) => {
+        const body = JSON.stringify(st);
+        if (!roomId || body === lastPush) return;
+        lastPush = body;
+        void api(`api/present/state?${query}&id=${encodeURIComponent(roomId)}`, { method: 'POST', body: st }).catch(() => undefined);
+      },
+      stop: () => {
+        roomEvents?.close();
+        roomEvents = undefined;
+        if (roomId) void api(`api/present/stop?${query}&id=${encodeURIComponent(roomId)}`, { method: 'POST', body: {} }).catch(() => undefined);
+        roomId = undefined;
+        lastPush = '';
+      },
+      onCommand: (cb) => (onRemoteCommand = cb),
+      onReaction: (cb) => (onRemoteReaction = cb),
+    },
+  });
+  function startPresenting(): void {
+    presenter.start(0, { presenterWindow: true });
+  }
+  presentBtn.addEventListener('click', startPresenting);
   function applyZoom(): void {
     // Reset first, so the fit is measured at full size.
     scaleDeviceShell(iframe, 1);
@@ -777,8 +910,17 @@ async function startPreview(entryPath: string): Promise<void> {
     if (!isBridgeMessage(event.data)) return;
     const message = event.data as FromBridge;
     switch (message.type) {
+      case 'present-info':
+      case 'present-key':
+        presenter.bridge(message);
+        break;
       case 'ready':
         bridgeReady = true;
+        if (presenter.active) {
+          // The deck changed while presenting: carry on at the same slide.
+          toBridge({ type: 'present', action: 'start', index: presenter.state.index });
+          break;
+        }
         // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
         device = message.device;
         deviceTitle = message.title;
@@ -871,7 +1013,9 @@ async function startPreview(entryPath: string): Promise<void> {
   sendBtn.addEventListener('click', async () => {
     const open = comments.open();
     if (open.length === 0) return;
-    const instruction = open.some(isBookComment)
+    const instruction = boardActive || open.some(isBoardComment)
+      ? boardCommentsMessage(entryPath, open)
+      : open.some(isBookComment)
       ? bookCommentsMessage(entryPath, open)
       : open.some(isMenuComment)
         ? menuCommentsMessage(entryPath, open)
@@ -1090,7 +1234,12 @@ async function startPreview(entryPath: string): Promise<void> {
 
   // ── Keyboard ──
   document.addEventListener('keydown', (event) => {
-    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    if (event.metaKey || event.ctrlKey || event.altKey || presenter.active) return;
+    if ((event.key === 'p' || event.key === 'P') && !presentBtn.hidden && !isTypingTarget(event.target as Element | null)) {
+      event.preventDefault();
+      startPresenting();
+      return;
+    }
     if (event.key === 'Escape') {
       // The newest open panel closes first; then the selection; then Comment mode.
       const top = [...openers.keys()].reverse().find((el) => !el.hidden);

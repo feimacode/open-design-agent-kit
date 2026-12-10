@@ -3,6 +3,11 @@ import type { ArtifactComment } from '@feimacode/open-design-agent-kit-core/src/
 import { createCommentController } from '@feimacode/open-design-agent-kit-core/src/preview/commentController';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '@feimacode/open-design-agent-kit-core/src/preview/overlays';
 import { fitDeviceShell, mountDeviceShell } from '@feimacode/open-design-agent-kit-core/src/preview/deviceShell';
+import { mountView } from '@feimacode/open-design-agent-kit-core/src/preview/views/mountView';
+import { Presenter } from '@feimacode/open-design-agent-kit-core/src/preview/present/presenter';
+import { availableViews, defaultView, factsForShape } from '@feimacode/open-design-agent-kit-core/src/preview/views/registry';
+import { buildScene } from '@feimacode/open-design-agent-kit-core/src/preview/views/scenes';
+import type { DesignFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/types';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type StyleSnapshot, type ToBridge, type Untagged } from '@feimacode/open-design-agent-kit-core/src/preview/protocol';
 import { icon } from '@feimacode/open-design-agent-kit-core/src/preview/dom/icons';
 import { attachMenu } from '@feimacode/open-design-agent-kit-core/src/preview/dom/menuButton';
@@ -32,6 +37,8 @@ root.innerHTML = `
       <button id="od-collection-next" class="od-icon-btn" aria-label="Next">${icon('chevronRight')}</button>
     </div>
     <span id="od-collection-title" class="od-pager-title" hidden></span>
+    <button id="od-present" class="od-btn" title="Present this deck" hidden>${icon('monitor')}<span class="od-label">Present</span></button>
+    <select id="od-view" class="od-select" aria-label="View" title="How the design is shown: a frame for its kind, or a mockup. The design itself never changes." hidden></select>
     <div id="od-shape" class="od-shape" hidden>
       <select id="od-shape-select" class="od-select od-shape-select" aria-label="Shape" title="Preview this fluid design at another shape (nothing is saved)"></select>
       <select id="od-zoom-select" class="od-select od-zoom-select" aria-label="Zoom" title="Preview zoom: Fit shows the whole poster; 100% is its size in CSS pixels">
@@ -133,6 +140,8 @@ let bridgeReady = false;
 let iframeLoaded = false;
 
 function setMode(next: Mode): void {
+  // Comments and edits can't follow a design drawn in perspective (openspec add-design-views).
+  if (next !== 'view' && iframe.parentElement?.classList.contains('od-view-scene')) return;
   if (next !== 'view' && iframeLoaded && !bridgeReady) {
     showBridgeUnavailable();
     return;
@@ -267,14 +276,23 @@ function sendCommentsToBridge(): void {
 
 function onBridgeMessage(message: FromBridge): void {
   switch (message.type) {
+    case 'present-info':
+    case 'present-key':
+      presenter.bridge(message);
+      break;
     case 'ready':
       bridgeReady = true;
+      if (presenter.active) {
+        toBridge({ type: 'present', action: 'start', index: presenter.state.index });
+        break;
+      }
       // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
       boardActive = message.board === true;
-      // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
-      mountDeviceShell(document, iframe, message.device, message.title);
-      // The frame fits the panel (openspec improve-preview-stage).
-      fitDeviceShell(iframe);
+      // The device the page declares gets the kit's frame around it (openspec add-platform-shells),
+      // other designs their kind's frame (openspec add-design-views).
+      pageDevice = message.device;
+      pageTitle = message.title;
+      applyView();
       toBridge({ type: 'set-mode', mode });
       sendCommentsToBridge();
       break;
@@ -710,6 +728,8 @@ window.addEventListener('message', (event) => {
         .catch((err: unknown) => vscode.postMessage({ type: 'copy-result', ok: false, target: message.target, file: message.file, error: err instanceof Error ? err.message : String(err) }));
       break;
     case 'init':
+      applyViewFacts(message.facts);
+      presenter.state.rehearsed = message.rehearsed;
       comments.setComments(message.comments ?? []);
       applyCollectionInfo(message.collection);
       applyShapeInfo(message.shape);
@@ -730,10 +750,15 @@ window.addEventListener('message', (event) => {
       selectionRect = null;
       pinRects = [];
       panel.hidden = true;
+      applyViewFacts(message.facts);
       applyCollectionInfo(message.collection);
       applyShapeInfo(message.shape);
       tweaks.update(message.tweaks);
       setIframeContent(message.html, message.servedUrl);
+      break;
+    case 'present-rehearsal-saved':
+      rehearsalSaved?.(String(message.message ?? ''));
+      rehearsalSaved = undefined;
       break;
     case 'shape-checked':
       showShapeCheck(message);
@@ -842,6 +867,20 @@ function applyShapeOverride(): void {
   const styleEl = doc.createElement('style');
   styleEl.id = SHAPE_STYLE_ID;
   styleEl.setAttribute(PREVIEW_ONLY_ATTR, '');
+  if (viewActive()) {
+    // In a frame or mockup the view is the canvas and does the fitting: only the shape is set,
+    // and the card sits at the frame's corner, the size the view drew for it (shapedFacts).
+    styleEl.textContent =
+      'html, body { margin: 0 !important; padding: 0 !important; }' +
+      (shape
+        ? ` [data-od-card][data-od-fluid] { --od-w: ${shape.width}${shape.unit} !important; --od-h: ${shape.height}${shape.unit} !important; --od-bleed: 0mm !important;` +
+          ` width: ${shape.width}${shape.unit} !important; height: ${shape.height}${shape.unit} !important; max-width: none !important; max-height: none !important; min-width: 0 !important; min-height: 0 !important; margin: 0 !important; }`
+        : '');
+    doc.head.appendChild(styleEl);
+    zoomSelect.options[0].textContent = 'Fit';
+    renderOverlays();
+    return;
+  }
   // Set the size itself too, not just the variables: a card the author sized another way
   // (e.g. width: 100%) would otherwise ignore them and never change shape.
   const vars = shape
@@ -876,6 +915,8 @@ shapeSelect.addEventListener('change', () => {
   currentShape = shapeSelect.value || undefined;
   applyShapeOverride();
   renderShapeControls();
+  // A frame or mockup is redrawn at the new shape's size.
+  applyView();
 });
 
 shapeCheckBtn.addEventListener('click', () => {
@@ -931,3 +972,74 @@ function rgbToHex(rgb: string): string {
   const [, r, g, b] = match;
   return `#${[r, g, b].map((v) => parseInt(v, 10).toString(16).padStart(2, '0')).join('')}`;
 }
+
+// ── Design views (openspec add-design-views) ──
+// Each design gets its kind's frame. A fluid poster shows the shape picked in the shape picker:
+// on its own canvas when Plain (applyShapeOverride), and in frames and mockups at that shape's size.
+const viewSelect = document.getElementById('od-view') as HTMLSelectElement;
+let viewFacts: DesignFacts | undefined;
+let currentView = 'device';
+let pageDevice: Parameters<typeof mountDeviceShell>[2];
+let pageTitle = '';
+function applyViewFacts(facts: DesignFacts | undefined): void {
+  presentBtn.hidden = facts?.channel !== 'deck';
+  const changed = JSON.stringify(facts) !== JSON.stringify(viewFacts);
+  viewFacts = facts;
+  if (!changed) return;
+  const views = facts ? availableViews(facts) : [];
+  currentView = facts ? defaultView(facts) : 'device';
+  viewSelect.innerHTML = views.map((v) => `<option value="${escapeHtml(v.id)}">${escapeHtml(v.label)}</option>`).join('');
+  viewSelect.value = currentView;
+  viewSelect.hidden = views.length <= 1;
+}
+function viewActive(): boolean {
+  return !!viewFacts && currentView !== 'plain' && currentView !== 'device';
+}
+/** The facts the view is drawn from: a fluid poster's card follows the shape picked for it. */
+function shapedFacts(): DesignFacts {
+  const shape = shapeInfo?.fluid ? shapeInfo.formats.find((f) => f.id === currentShape) : undefined;
+  return shape ? factsForShape(viewFacts!, shape) : viewFacts!;
+}
+function applyView(): void {
+  // mountView keeps a view that is already up, so the design isn't reloaded each time it says ready.
+  if (viewActive()) {
+    mountDeviceShell(document, iframe, undefined);
+    const facts = shapedFacts();
+    const scene = currentView.startsWith('mockup:') ? buildScene(currentView, facts) : undefined;
+    mountView(document, iframe, { view: currentView, facts, ...(scene ? { scene } : {}) });
+  } else {
+    mountView(document, iframe, undefined);
+    mountDeviceShell(document, iframe, currentView === 'plain' ? undefined : pageDevice, pageTitle);
+  }
+  // The frame fits the panel (openspec improve-preview-stage).
+  fitDeviceShell(iframe);
+}
+viewSelect.addEventListener('change', () => {
+  currentView = viewSelect.value;
+  if (currentView.startsWith('mockup:')) setMode('view');
+  applyView();
+  // A fluid poster's own canvas is for Plain only: in a view the frame is the canvas.
+  applyShapeOverride();
+});
+
+// ── Presenting in place (openspec add-presenter-mode): notes in a drawer (N), rehearsals saved by the extension ──
+const presentBtn = document.getElementById('od-present') as HTMLButtonElement;
+let rehearsalSaved: ((message: string) => void) | undefined;
+const presenter = new Presenter({
+  doc: document,
+  iframe,
+  title: document.title,
+  send: (m) => toBridge(m),
+  prepare: () => {
+    if (mode !== 'view') setMode('view');
+    mountView(document, iframe, undefined);
+    mountDeviceShell(document, iframe, undefined);
+  },
+  restore: () => applyView(),
+  saveRehearsal: (seconds) =>
+    new Promise<string>((resolve) => {
+      rehearsalSaved = resolve;
+      vscode.postMessage({ type: 'present-rehearsal', seconds });
+    }),
+});
+presentBtn.addEventListener('click', () => presenter.start(0));

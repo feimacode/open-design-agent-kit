@@ -77,7 +77,7 @@ The board stays the source. A design made from a board records it, and a link ca
 - **A deck or document.** `export_feima_design_artifact` with `format: "markdown"` gives the outline (sections as headings, notes as bullets, votes and open questions); pass it to `feima-design-deck-from-source` as the source.
 - **A brief.** For any other design, the Markdown outline (or one section of it) is the brief for `prepare_feima_design_brief`.
 - **Directions to vote on.** After `feima-design-explore`, put a `link` card per direction on a board in a `row` and ask the user to vote; the top vote is the pick. A showcase's designs go on a board the same way.
-- **Comments.** Comments on the board's elements are the user's notes: act on them like design comments, and resolve them when done.
+- **Comments.** Comments on the board are the user's notes. Each carries the element it is on (`board.elementId`, with its type and words) or a point (`board.x`, `board.y`) where something should go: make each change with `update_feima_design_board` and pass the comment ids in its `resolvedCommentIds`. Never edit the board's HTML; the next render replaces it.
 
 If the board changes after a design was made from it, say so when you next read that design, and offer to update it; never update it on your own.
 

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luma: logo and usage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter+Tight:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #fbf7f0;
+  --surface: #ffffff;
+  --fg: #1f2430;
+  --muted: color-mix(in srgb, #1f2430 74%, #fbf7f0);
+  --border: color-mix(in srgb, #1f2430 14%, #fbf7f0);
+  --accent: #e8a33d;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter Tight", system-ui, sans-serif;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body); }
+main { max-width: 1120px; margin: 0 auto; padding: 56px 32px 72px; }
+header { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-bottom: 40px; border-bottom: 1px solid var(--border); }
+.hero { width: min(520px, 100%); height: auto; display: block; }
+h1 { font: 600 13px/1.2 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 28px; }
+.tag { max-width: 34ch; color: var(--muted); margin: 0; text-align: right; }
+h2 { font: 600 22px/1.2 var(--font-display); margin: 56px 0 20px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.tile { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.ground { height: 190px; display: flex; align-items: center; justify-content: center; gap: 28px; padding: 28px; }
+.ground.light { background: #fff; }
+.ground.tint { background: color-mix(in srgb, var(--accent) 16%, #fff); }
+.ground.dark { background: #1f2430; }
+.lockup { width: 78%; height: auto; }
+.stacked { height: 120px; width: auto; }
+.markimg { width: 96px; height: 96px; }
+.sizes { align-items: flex-end; }
+figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13px; }
+figcaption span { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+.rules { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.clear { position: relative; display: inline-block; padding: 24px; outline: 1px dashed color-mix(in srgb, var(--accent) 70%, #fff); outline-offset: -1px; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 10%, #fff) 0 6px, #fff 6px 12px); }
+.clear { max-width: 100%; } .clear svg { display: block; width: 300px; max-width: 100%; height: auto; background: #fff; } .panel { min-width: 0; }
+.panel p { margin: 12px 0 0; color: var(--muted); }
+.min { display: flex; align-items: flex-end; gap: 24px; margin-top: 8px; }
+.min svg { height: 24px; width: auto; }
+.min .mk { height: 16px; width: 16px; }
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sw { border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+.sw i { display: block; height: 72px; }
+.sw div { padding: 10px 12px; font-size: 13px; }
+.sw code { display: block; color: var(--muted); font-size: 12px; }
+.donts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.dont { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.dont .ground { height: 130px; }
+.dont svg { width: 70%; height: auto; }
+.dont figcaption { justify-content: flex-start; }
+.x { color: #b3261e; font-weight: 700; }
+.busy { background: conic-gradient(from 30deg, #f4c96b, #d85f5f, #7a5bd6, #3fa7c9, #f4c96b); }
+footer { margin-top: 56px; color: var(--muted); font-size: 13px; }
+@media (max-width: 820px) { .grid, .donts { grid-template-columns: 1fr 1fr; } .rules { grid-template-columns: 1fr; } header { grid-template-columns: 1fr; } .tag { text-align: left; } }
+@media (max-width: 520px) { .grid, .donts, .swatches { grid-template-columns: 1fr; } main { padding: 32px 18px 48px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Luma · logo and usage</h1><svg class="hero" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#1f2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div>
+  <p class="tag">A lighting studio for homes and small shops. The mark is a low sun on the horizon: warm light, drawn with three shapes.</p>
+</header>
+
+<h2>The versions</h2>
+<div class="grid">
+<figure class="tile"><div class="ground light"><svg class="lockup" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#1f2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div><figcaption><b>Primary</b><span>logo-luma.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground light"><svg class="stacked" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 81.5 77.5" width="81.5" height="77.5"><title>Luma</title><g data-od-id="mark" transform="translate(16.75 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g><g data-od-id="wordmark" transform="translate(4.0 52) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#1f2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div><figcaption><b>Stacked</b><span>logo-luma-stacked.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground light"><svg class="markimg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><title>Luma mark</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g></svg>
+</div><figcaption><b>Mark</b><span>logo-luma-mark.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground tint" style="color:#1f2430"><svg class="lockup" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="currentColor"/><rect x="4" y="28" width="40" height="4" rx="2" fill="currentColor"/><rect x="12" y="36" width="24" height="4" rx="2" fill="currentColor"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div><figcaption><b>One colour</b><span>logo-luma-one-colour.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground dark"><svg class="lockup" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#ffffff"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#ffffff"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div><figcaption><b>Reversed</b><span>logo-luma-reversed.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground light sizes"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48dGl0bGU+THVtYTwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmYmY3ZjAiLz48ZyBkYXRhLW9kLWlkPSJtYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0IDQpIHNjYWxlKDAuODMzMzMzMzMzMzMzMzMzNCkiPjxwYXRoIGQ9Ik04IDI0QTE2IDE2IDAgMCAxIDQwIDI0WiIgZmlsbD0iI2U4YTMzZCIvPjxyZWN0IHg9IjQiIHk9IjI4IiB3aWR0aD0iNDAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiMxZjI0MzAiLz48cmVjdCB4PSIxMiIgeT0iMzYiIHdpZHRoPSIyNCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzFmMjQzMCIvPjwvZz48L3N2Zz4K" alt="" width="16" height="16"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48dGl0bGU+THVtYTwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmYmY3ZjAiLz48ZyBkYXRhLW9kLWlkPSJtYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0IDQpIHNjYWxlKDAuODMzMzMzMzMzMzMzMzMzNCkiPjxwYXRoIGQ9Ik04IDI0QTE2IDE2IDAgMCAxIDQwIDI0WiIgZmlsbD0iI2U4YTMzZCIvPjxyZWN0IHg9IjQiIHk9IjI4IiB3aWR0aD0iNDAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiMxZjI0MzAiLz48cmVjdCB4PSIxMiIgeT0iMzYiIHdpZHRoPSIyNCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzFmMjQzMCIvPjwvZz48L3N2Zz4K" alt="" width="32" height="32"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48dGl0bGU+THVtYTwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmYmY3ZjAiLz48ZyBkYXRhLW9kLWlkPSJtYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0IDQpIHNjYWxlKDAuODMzMzMzMzMzMzMzMzMzNCkiPjxwYXRoIGQ9Ik04IDI0QTE2IDE2IDAgMCAxIDQwIDI0WiIgZmlsbD0iI2U4YTMzZCIvPjxyZWN0IHg9IjQiIHk9IjI4IiB3aWR0aD0iNDAiIGhlaWdodD0iNCIgcng9IjIiIGZpbGw9IiMxZjI0MzAiLz48cmVjdCB4PSIxMiIgeT0iMzYiIHdpZHRoPSIyNCIgaGVpZ2h0PSI0IiByeD0iMiIgZmlsbD0iIzFmMjQzMCIvPjwvZz48L3N2Zz4K" alt="" width="64" height="64"></div><figcaption><b>Favicon</b><span>16, 32 and 64 px</span></figcaption></figure>
+</div>
+
+<h2>Clear space and minimum size</h2>
+<div class="rules">
+  <div class="panel">
+    <span class="clear"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#1f2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</span>
+    <p>Keep clear space on every side equal to the height of the mark's top shape. Nothing else sits inside it: no text, no edges, no other logos.</p>
+  </div>
+  <div class="panel">
+    <div class="min"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#1f2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+<svg class="mk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><title>Luma mark</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g></svg>
+</div>
+    <p>The primary logo is never shorter than 24 px on screen (8 mm in print). Below that, use the mark alone, down to 16 px.</p>
+  </div>
+</div>
+
+<h2>Colours</h2>
+<div class="swatches">
+  <div class="sw"><i style="background:#1f2430"></i><div><b>Ink</b><code>#1f2430</code></div></div>
+  <div class="sw"><i style="background:#e8a33d"></i><div><b>Accent</b><code>#e8a33d</code></div></div>
+  <div class="sw"><i style="background:#fbf7f0"></i><div><b>Paper</b><code>#fbf7f0</code></div></div>
+</div>
+
+<h2>Don't</h2>
+<div class="donts">
+  <figure class="dont"><div class="ground light"><svg style="transform:scaleX(1.45)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#1f2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div><figcaption><span class="x">✕</span>&nbsp;Stretch or squash it</figcaption></figure>
+  <figure class="dont"><div class="ground light" style="color:#3b82f6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#3b82f6"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#3b82f6"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#3b82f6"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#3b82f6" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div><figcaption><span class="x">✕</span>&nbsp;Recolour it</figcaption></figure>
+  <figure class="dont"><div class="ground light"><svg style="filter:drop-shadow(4px 6px 3px rgba(0,0,0,.45))" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#1f2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div><figcaption><span class="x">✕</span>&nbsp;Add effects</figcaption></figure>
+  <figure class="dont"><div class="ground busy"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 135.5 48" width="135.5" height="48"><title>Luma</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M8 24A16 16 0 0 1 40 24Z" fill="#e8a33d"/><rect x="4" y="28" width="40" height="4" rx="2" fill="#1f2430"/><rect x="12" y="36" width="24" height="4" rx="2" fill="#1f2430"/></g><g data-od-id="wordmark" transform="translate(60 12.25) scale(0.5)"><path d="M3.5 3.5V43.5H27.5M39.5 3.5V27.5A12 12 0 0 0 63.5 27.5V3.5M75.5 43.5V3.5L89.5 29.5L103.5 3.5V43.5M115.5 43.5L129.5 3.5L143.5 43.5M120.8 30.5H138.2" fill="none" stroke="#1f2430" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></g></svg>
+</div><figcaption><span class="x">✕</span>&nbsp;Put it on busy pictures</figcaption></figure>
+</div>
+
+<footer>Luma is a made-up brand. The logo files are in this example's <code>assets/</code> folder.</footer>
+</main>
+</body>
+</html>

@@ -5,6 +5,7 @@ import type { Page } from 'puppeteer-core';
 import { bleedBox, mmToPx, type CanvasFormat } from './formats';
 import { applyShape, collectPreflight, measureScalables, type PageFinding, type ShapeCss } from './pageScripts';
 import { measureCardMm } from './printPdf';
+import { collectPrintChecks } from './printChecks';
 import { decodeQrPng } from './qr';
 import { ruleFor, ruleTag } from '../content/qualityRules';
 
@@ -115,6 +116,8 @@ export async function runPreflight(page: Page, options: PreflightOptions): Promi
     }
   }
 
+  // Print-only checks (openspec add-print-proof): hairlines, small rich black, transparency, side order.
+  if (print) findings.push(...(await page.evaluate(collectPrintChecks, { cardSelector: options.cardSelector, smallTextPt: 10 })));
   findings.push(...(await checkQrCodes(page)));
   for (const f of findings) {
     if (options.row !== undefined) f.row = options.row;

@@ -7,6 +7,8 @@ description: Make a design system from a website, a Figma file or a Canva design
 
 Make a Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
 
+To rebuild a design file itself (a PDF, PowerPoint, SVG or picture) as an editable design, use `import_feima_design_file` instead: this workflow takes only the brand (colours, fonts, spacing) from a source.
+
 Request: the rest of the user's message (if there is none, ask the user: "Which website, Figma file or Canva design should the design system come from?")
 
 **How to talk to the user.** Many people using Feima Design don't write code, so:

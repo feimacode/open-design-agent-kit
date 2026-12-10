@@ -8,11 +8,13 @@ import type { IndexEntry, IndexGroup } from '../server/designIndex';
 import type { LibraryHeader, LibraryListItem, RecentItem } from '../server/libraryViews';
 import { icon, type IconName } from '../dom/icons';
 import { escapeHtml } from '../overlays';
+import { DEVICE_CONTENT_SIZES } from '../deviceShell';
+import { designUrl } from './overview';
 import { checkStatus, deviceLabel, filterGroups, groupEyebrow, kindCounts, kindLabel, relativeTime, SEARCH_THRESHOLD } from './format';
 
 export interface IndexPageOptions {
   root: HTMLElement;
-  fetchIndex(): Promise<{ groups: IndexGroup[]; library?: LibraryHeader | null }>;
+  fetchIndex(): Promise<{ groups: IndexGroup[]; library?: LibraryHeader | null; designBase?: string }>;
   /** Other libraries and Recent (openspec add-library-preview-views); left out by older servers. */
   fetchLibraries?(): Promise<{ libraries: LibraryListItem[] }>;
   fetchRecent?(): Promise<{ recent: RecentItem[] }>;
@@ -28,13 +30,41 @@ export const entryHref = (entryPath: string, extra = ''): string => `?entry=${en
 
 const KIND_ICONS: Record<string, IconName> = { deck: 'layers', svg: 'image', diagram: 'share', 'mini-app': 'phone' };
 
+// Where designs are served, for live thumbnails of designs with no check screenshot yet.
+let designBase = '';
+
+/** The size a design is drawn at in a live thumbnail: its device's screen, or a 1280 px wide page. */
+function liveSize(entry: IndexEntry): { w: number; h: number } {
+  const key = entry.device === 'tablet' ? 'tablet-portrait' : entry.device;
+  const size = key ? DEVICE_CONTENT_SIZES[key] : undefined;
+  return size ? { w: size.width, h: size.height } : { w: 1280, h: 960 };
+}
+
 function thumb(entry: IndexEntry): string {
   if (entry.check?.image) {
     const src = `api/check-image?entry=${encodeURIComponent(entry.entryPath)}&run=${encodeURIComponent(entry.check.runId)}&file=${encodeURIComponent(entry.check.image)}`;
     return `<div class="od-card-thumb"><img src="${src}" alt="" loading="lazy" decoding="async"></div>`;
   }
+  // Not checked yet: the design itself, live and scaled down, as the overview shows it.
+  if (designBase && /\.html?$/i.test(entry.entryPath)) {
+    const { w, h } = liveSize(entry);
+    return `<div class="od-card-thumb od-card-thumb-live" data-w="${w}" data-h="${h}"><iframe src="${designUrl(designBase, entry.entryPath)}" title="" aria-hidden="true" tabindex="-1" loading="lazy" style="width:${w}px;height:${h}px"></iframe></div>`;
+  }
   const name: IconName = entry.platform === 'app' ? 'phone' : (entry.kind && KIND_ICONS[entry.kind]) || 'file';
   return `<div class="od-card-thumb od-card-thumb-empty">${icon(name, 28)}</div>`;
+}
+
+/** Scales each live thumbnail to its card: a page fills the width, a screen fits the height. */
+function fitLiveThumbs(scope: ParentNode): void {
+  scope.querySelectorAll<HTMLElement>('.od-card-thumb-live').forEach((box) => {
+    const frame = box.querySelector('iframe');
+    const w = Number(box.dataset.w);
+    const h = Number(box.dataset.h);
+    if (!frame || !w || !h || !box.clientWidth) return;
+    const scale = w > h ? box.clientWidth / w : Math.min(box.clientHeight / h, box.clientWidth / w);
+    frame.style.transform = `scale(${scale})`;
+    frame.style.left = `${Math.max(0, (box.clientWidth - w * scale) / 2)}px`;
+  });
 }
 
 /** The last two parts of a path or a label ("app/.open-design" from "/home/me/app/.open-design"). */
@@ -196,7 +226,9 @@ export async function renderIndexPage(options: IndexPageOptions): Promise<void> 
   let groups: IndexGroup[];
   let library: LibraryHeader | null | undefined;
   try {
-    ({ groups, library } = await options.fetchIndex());
+    let base: string | undefined;
+    ({ groups, library, designBase: base } = await options.fetchIndex());
+    designBase = base ?? '';
   } catch {
     noteEl.textContent = 'The preview has stopped, so the list can’t be loaded. Ask your agent to open the preview again.';
     noteEl.classList.add('od-index-stopped');
@@ -260,8 +292,10 @@ export async function renderIndexPage(options: IndexPageOptions): Promise<void> 
     list.querySelectorAll<HTMLButtonElement>('[data-copy-path]').forEach((b) =>
       b.addEventListener('click', async () => options.toast((await options.copy(b.dataset.copyPath!)) ? 'Path copied.' : b.dataset.copyPath!)),
     );
+    fitLiveThumbs(list);
   };
   draw();
+  window.addEventListener('resize', () => fitLiveThumbs(list));
 
   if (searchable) {
     const search = document.getElementById('od-search') as HTMLInputElement;

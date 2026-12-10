@@ -144,6 +144,43 @@
         }
       },
       {
+        "name": "get_feima_design_icons",
+        "displayName": "Get Feima Design Icons",
+        "modelDescription": "Gets icons as inline SVG for a design: by name (\"search\", \"arrow-right\", \"shopping-cart\") or by search words (\"delete\", \"user settings\"). Uses the design system's own icons/ folder first, then the bundled Lucide set (about 2,000 stroke icons on a 24 grid), with the stroke width, caps, joins, corner radius and size from the design system's icon tokens (--icon-stroke, --icon-cap, --icon-join, --icon-radius, --icon-size). Each icon draws in currentColor and is aria-hidden, so label its button or link. Use it instead of drawing icons by hand or using emoji as icons.",
+        "userDescription": "Get icons in the design system's style",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-icons",
+        "icon": "$(symbol-misc)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "names": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Icon names, up to 40 (Lucide names, or file names in the design system's icons/ folder)."
+            },
+            "search": {
+              "type": "string",
+              "description": "Words to search names and tags; returns the best 12 matches with their markup."
+            },
+            "size": {
+              "type": "number",
+              "description": "Size in px (default the design system's --icon-size, else 24)."
+            },
+            "stroke": {
+              "type": "number",
+              "description": "Stroke width in 24-grid units, over the design system's --icon-stroke (default 2)."
+            },
+            "designSystem": {
+              "type": "string",
+              "description": "A design system id; default the active one."
+            }
+          }
+        }
+      },
+      {
         "name": "recommend_feima_design_design_systems",
         "displayName": "Recommend Feima Design Design Systems",
         "modelDescription": "Recommends 3 to 5 Feima Design design systems for a design, ranked the same way every time, each with a one-line reason and its look (light or dark, accent, display type, corner shape). Use it before prepare_feima_design_brief when the user hasn't named a design system or a look, no design system is active, and they want a new design (not an edit, remix or export). Fill the profile from the request, the conversation and the workspace; leave out what you don't know. If the result includes `questions`, ask them once, in one message, and accept \"you pick\" (then use the first recommendation). Otherwise use the first recommendation, say which one you used and that they can switch (or browse with the 'OpenDesign: Browse Design Systems' command). Does NOT change the active design system: pass the chosen id to prepare_feima_design_brief. Product-named looks (Stripe, Linear…) are recommended only when the user names that product, via likeBrands or the brief.",
@@ -787,6 +824,19 @@
                 "design-system"
               ],
               "description": "The kind of artifact."
+            },
+            "svgRole": {
+              "type": "string",
+              "enum": [
+                "logo",
+                "logo-one-colour",
+                "logo-reversed",
+                "mark",
+                "favicon",
+                "icon",
+                "drawing"
+              ],
+              "description": "svg only (an .svg entry with kind svg): what the file is, for the logo and icon checks. Default drawing."
             },
             "title": {
               "type": "string",
@@ -1870,6 +1920,133 @@
         }
       },
       {
+        "name": "import_feima_design_file",
+        "displayName": "Import a design file",
+        "modelDescription": "Rebuilds a design file in the workspace as designs that keep their layout, so check, steering, sizes and exports work on it: a PowerPoint (.pptx/.potx), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download. The format is read from the content. PowerPoint: shapes at their positions (groups, rotation, flips), text with fonts, sizes, colours and bullets, placeholders and theme from the layout and master, picture crops, tables, notes; several slides become a deck. PDF (pdf.js in the browser, 20 pages a call): text regrouped into paragraphs, pictures as files, the drawing as a picture beneath; scans go the picture route. SVG: cleaned (no scripts or outside links), text editable, groups named. A picture or scanned page returns needs-visual-rebuild steps: look at it, write the page, call again with rebuilds (HTML and crops); the result is marked a reconstruction. Pages go under imports/file-<name>/ with metadata.origin (file, hash per page), so re-importing reports new, changed and unchanged pages. Fonts get Google stand-ins; the rebuild is compared with the original (import-fidelity); for PowerPoint pass slide PNGs as reference. Before publishing publicly, selling or making a template, ask whether the person owns the file and record it with entryPath and ownership.",
+        "userDescription": "Rebuild a PDF, PowerPoint, SVG or picture as an editable Feima Design design",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-import-file",
+        "icon": "$(file-media)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Workspace-relative path of the file."
+            },
+            "pages": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "description": "Pages or slides to import (1-based). Default: all; a PDF: the first 20."
+            },
+            "name": {
+              "type": "string",
+              "description": "Folder name under imports/. Default: from the file name."
+            },
+            "asDeck": {
+              "type": "boolean",
+              "description": "One deck with a slide per page. Default: true for a PowerPoint with several slides."
+            },
+            "reference": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              },
+              "description": "PowerPoint: a PNG of each slide to check the rebuild against."
+            },
+            "rebuilds": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "page": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "html": {
+                    "type": "string"
+                  },
+                  "crops": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "x": {
+                          "type": "number"
+                        },
+                        "y": {
+                          "type": "number"
+                        },
+                        "w": {
+                          "type": "number"
+                        },
+                        "h": {
+                          "type": "number"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "png",
+                            "jpeg"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "x",
+                        "y",
+                        "w",
+                        "h"
+                      ]
+                    }
+                  }
+                },
+                "required": [
+                  "html"
+                ]
+              },
+              "description": "Second call of the picture route: your page for each picture or scanned page, and crops of the original in page px."
+            },
+            "usesCanvaPhotos": {
+              "type": "boolean",
+              "description": "A Canva download: whether it uses Canva library photos (the person's answer)."
+            },
+            "check": {
+              "type": "boolean",
+              "description": "Compare the rebuild with the original in a browser. Default true."
+            },
+            "entryPath": {
+              "type": "string",
+              "description": "With ownership: a design imported from a file."
+            },
+            "ownership": {
+              "type": "string",
+              "enum": [
+                "own",
+                "licensed",
+                "not-mine"
+              ],
+              "description": "With entryPath: the person's answer about owning the original file."
+            }
+          }
+        }
+      },
+      {
         "name": "create_feima_design_board",
         "displayName": "Start a board",
         "modelDescription": "Starts a board: an open canvas for thinking with the user (brainstorms, affinity maps, user journeys, flows, retros, mood boards, rough screens, plans) that the user and you both edit, in any host. It lives in its own folder (boards/<name>/) as board.json, the source, with index.html rendered from it after every change, so preview, check, export, comments and the library work on it like any design. Use it when the user wants a whiteboard, a brainstorm, sticky notes, to map or sort ideas, a journey or flow, or to plan before designing; not for a finished diagram to publish (that is a design). Pass ops to fill it in the same call (see update_feima_design_board for the op and element shapes). The reply lists each new element's id and revision.",
@@ -1952,7 +2129,7 @@
       {
         "name": "update_feima_design_board",
         "displayName": "Change a board",
-        "modelDescription": "Changes a board. One batch of ops, applied all or nothing (nothing changes if any op fails). add: { op: \"add\", element: { type, ... }, key?, near?: { id, side: right|left|below|above }, in?: sectionId } (key names the new element so later ops in the batch can say \"$key\"). update: { op: \"update\", id, rev, set: { ... }, unset?: [...] }. move: { op: \"move\", id, rev, x?, y?, dx?, dy?, near?, page? }. remove: { op: \"remove\", id, rev, withMembers? } (arrows attached go too). order: { op: \"order\", ids, to: front|back }. group: { op: \"group\", ids, title, color?, layout? } wraps elements in a new section. layout: { op: \"layout\", id: sectionId (or ids), rev?, layout: { kind: row|column|grid|flow|tree|timeline, columns?, gap? } }. page: { op: \"page\", name, key? }. Elements: note { text, color: yellow|peach|pink|green|blue|purple|grey|white }, shape { kind: rect|rounded|pill|ellipse|diamond|hexagon|database|document|cloud|person|parallelogram, text, color }, text { text, size: small|body|large|title|huge }, section { text (its title), color }, arrow { from, to (ids or [x,y]), label?, dash?: true, head?: end|both|none }, table { rows: [[...]] }, image { src: a relative path in the board folder or a data:image URL, alt }, sketch { title, html: a rough screen in plain HTML with layout classes, style?: pen|marker|blueprint }, drawing { svg }, embed { title, html } (sandboxed), link { design: a design id or entryPath, or href: a web address, title }, vote { on: id, by }. Text takes **bold**, *italic* and line breaks. Leave out x, y, w and h unless you need them: the server sizes boxes from their words and places them clear of others; use near, in and layout instead of computing coordinates. Every op on an existing element carries the rev you read; if the user changed it since, the whole batch is refused and the reply gives the element as it is now, so you can merge and send again without losing their edit. For a long job (sorting fifty notes), pass claim with the region or ids you are working on so the user sees it, and release: true with your last batch. Never edit board.json or index.html by hand.",
+        "modelDescription": "Changes a board. One batch of ops, applied all or nothing (nothing changes if any op fails). add: { op: \"add\", element: { type, ... }, key?, near?: { id, side: right|left|below|above }, in?: sectionId } (key names the new element so later ops in the batch can say \"$key\"). update: { op: \"update\", id, rev, set: { ... }, unset?: [...] }. move: { op: \"move\", id, rev, x?, y?, dx?, dy?, near?, page? }. remove: { op: \"remove\", id, rev, withMembers? } (arrows attached go too). order: { op: \"order\", ids, to: front|back }. group: { op: \"group\", ids, title, color?, layout? } wraps elements in a new section. layout: { op: \"layout\", id: sectionId (or ids), rev?, layout: { kind: row|column|grid|flow|tree|timeline, columns?, gap? } }. page: { op: \"page\", name, key? }. Elements: note { text, color: yellow|peach|pink|green|blue|purple|grey|white }, shape { kind: rect|rounded|pill|ellipse|diamond|hexagon|database|document|cloud|person|parallelogram, text, color }, text { text, size: small|body|large|title|huge }, section { text (its title), color }, arrow { from, to (ids or [x,y]), label?, dash?: true, head?: end|both|none }, table { rows: [[...]] }, image { src: a relative path in the board folder or a data:image URL, alt }, sketch { title, html: a rough screen in plain HTML with layout classes, style?: pen|marker|blueprint }, drawing { svg }, embed { title, html } (sandboxed), link { design: a design id or entryPath, or href: a web address, title }, vote { on: id, by }. Text takes **bold**, *italic* and line breaks. Leave out x, y, w and h unless you need them: the server sizes boxes from their words and places them clear of others; use near, in and layout instead of computing coordinates. Every op on an existing element carries the rev you read; if the user changed it since, the whole batch is refused and the reply gives the element as it is now, so you can merge and send again without losing their edit. For a long job (sorting fifty notes), pass claim with the region or ids you are working on so the user sees it, and release: true with your last batch. Never edit board.json or index.html by hand. Preview comments on a board carry the element id (board.elementId) or a point (board.x, board.y): turn each into ops and pass its id in resolvedCommentIds.",
         "userDescription": "Add, move or change things on a Feima Design board",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-board-edit",
@@ -2009,11 +2186,17 @@
             "release": {
               "type": "boolean",
               "description": "End your claim with this batch."
+            },
+            "resolvedCommentIds": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Ids of the preview comments this batch addresses: marked resolved once it applies. With no ops, only resolves them."
             }
           },
           "required": [
-            "entryPath",
-            "ops"
+            "entryPath"
           ]
         }
       },
@@ -2920,6 +3103,142 @@
         }
       },
       {
+        "name": "proof_feima_design_print",
+        "displayName": "Proof Print Design",
+        "modelDescription": "Proofs a print design (a poster, flyer, card set, menu or any design with a print format) before it goes to the printer: runs the print preflight on every card and side (bleed, safe area, type size, image resolution, QR, plus hairlines under 0.25 pt, small text in rich black, transparent printed backgrounds and the order of a double-sided set) and proofreading flags (a weekday that doesn't match its date, an email on another domain than the site, phone numbers that differ by a digit, and a list of emails, phones and links to confirm). Each finding has an id, its page or side and a proposed fix. Show the person the findings by page and apply the fixes they agree to, then call again; pass ignore with the ids they want left as they are (remembered on the design). Proofreading flags are for the person to confirm: never change a name, date, number or link without asking. pdf: true also writes a proof PDF to print at home at 100% on A4 or Letter, with crop marks, a PROOF stamp and a findings page. accept: true records the person's approval of this version (metadata.proof); a later print export says whether the design changed since. Photo books have their own print check (export with format \"pdf\").",
+        "userDescription": "Proof a poster, flyer, card set or menu before printing",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-proof",
+        "icon": "$(checklist)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "The print design's entry HTML file."
+            },
+            "ignore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Finding ids the person chose to leave as they are."
+            },
+            "unignore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Ignored finding ids to show again."
+            },
+            "accept": {
+              "type": "boolean",
+              "description": "Record the person's approval of this version. Only when they said so."
+            },
+            "pdf": {
+              "type": "boolean",
+              "description": "Also write a proof PDF to print at home."
+            },
+            "sheet": {
+              "type": "string",
+              "enum": [
+                "a4",
+                "letter"
+              ],
+              "description": "The proof PDF's paper; default A4, Letter for US sizes."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
+        "name": "save_feima_design_template",
+        "displayName": "Save Brand Template",
+        "modelDescription": "Turns a registered design into a brand template: the parts that change from one use to the next are named slots, and everything else (layout, logo, colours, type and the slots' own styles) is locked. First mark each slot in the HTML with data-od-field=\"<name>\" (text, an img for a photo, an a for a link) or data-od-qr-field=\"<name>\" for a QR code. Without confirm it proposes the slots: type from the element, a label, and for text a length limit from the current words. Show them to the person, adjust labels and limits with slots ({ name: { label?, minLength?, maxLength?, aspect?, focus?, required? } }), and call again with confirm: true once they agree. Saving again after editing the template makes a new version; fill_feima_design_template's refill brings designs made from older versions up to date.",
+        "userDescription": "Turn a design into a brand template with editable slots",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-template-save",
+        "icon": "$(lock)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "The design to turn into a template."
+            },
+            "name": {
+              "type": "string",
+              "description": "The template's name, e.g. \"Gig poster\". Default the design's title."
+            },
+            "slots": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "object"
+              },
+              "description": "Per slot name: { label?, minLength?, maxLength?, aspect? (image width / height), focus? ([x, y] fractions), required? (default true) }."
+            },
+            "confirm": {
+              "type": "boolean",
+              "description": "Save the slots. Only after the person agreed to them."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
+        "name": "fill_feima_design_template",
+        "displayName": "Fill Brand Template",
+        "modelDescription": "Makes designs from a brand template saved with save_feima_design_template: one from values ({ slot: value }; a photo as a URL or a workspace file, copied in beside the design), or one per row of a spreadsheet (dataPath: CSV, XLSX or JSON; columns named as the slots; nameField names the files). Each design gets its own folder beside the template's, is registered, and records the template and version it came from (metadata.fromTemplate). Change only slot values in a filled design: check_feima_design_artifact reports any change outside the slots as template-lock (an error for print and upload sizes) and slot values against their limits (slot-too-long, slot-empty). refill: a design's entryPath fills it again from the template's current version with its own values (after the template changed; find_feima_design_designs with templates: true lists outdated designs). detach: a design's entryPath stops applying the template's locks to it, for a design that should go its own way; ask the person first.",
+        "userDescription": "Make designs from a brand template",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-template-fill",
+        "icon": "$(lock)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "templatePath": {
+              "type": "string",
+              "description": "The template's entry HTML file."
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Slot values for one design."
+            },
+            "dataPath": {
+              "type": "string",
+              "description": "Or a workspace-relative CSV, XLSX or JSON array: one design per row."
+            },
+            "sheet": {
+              "type": "string",
+              "description": "XLSX only: the sheet to read."
+            },
+            "nameField": {
+              "type": "string",
+              "description": "The column that names each design's folder."
+            },
+            "entryPath": {
+              "type": "string",
+              "description": "One fill only: where the design goes (default a folder beside the template's)."
+            },
+            "refill": {
+              "type": "string",
+              "description": "A design made from a template: fill it again from the template's current version, keeping its values."
+            },
+            "detach": {
+              "type": "string",
+              "description": "A design made from a template: stop applying the template's locks. Only when the person asked."
+            }
+          }
+        }
+      },
+      {
         "name": "save_feima_design_portfolio_target",
         "displayName": "Save Portfolio Version",
         "modelDescription": "Saves a tailored version of the designer's portfolio (a target) under portfolio/targets/: one job, client, school or promotion, with its projects in order, a privacy ceiling, the outputs it wants (site, pdf, deck, images), a cover note and size limits (defaults per kind). Returns a suggested project order from the pasted notes with the words each project matched (show it; the designer decides), the projects the ceiling leaves out, and for a promotion each criterion with its evidence. Then build each output with portfolio: { target } in prepare_feima_design_brief. Export and publish refuse anything stricter than the ceiling; an internal version is exported as files only.",
@@ -3488,7 +3807,8 @@
                 "mp4",
                 "webm",
                 "gif",
-                "photo-order"
+                "photo-order",
+                "svg"
               ],
               "description": "Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html (to attach or send); site: a deploy-ready folder. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact's assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book's own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt)."
             },
@@ -3518,7 +3838,22 @@
             },
             "selector": {
               "type": "string",
-              "description": "CSS selector; each matching element is exported as its own numbered image (e.g. \"[data-od-card]\")."
+              "description": "CSS selector; each matching element is exported as its own numbered image (e.g. \"[data-od-card]\"), or with format \"svg\" as its own .svg (e.g. \"[data-od-chart]\")."
+            },
+            "part": {
+              "type": "string",
+              "description": "svg only: one drawing in the design by its data-od-id (written as <name>-<part>.svg)."
+            },
+            "svgProfile": {
+              "type": "string",
+              "enum": [
+                "web",
+                "office",
+                "figma",
+                "canva",
+                "print"
+              ],
+              "description": "svg only: who opens the file. web (default): live text, a one-colour mark keeps currentColor. office: PowerPoint, Word, Excel (Insert > Pictures, then Convert to Shape). figma: live text, groups named as layers. canva: SVG 1.1, text outlined, under 3 MB. print: text outlined, literal colours. svg exports drawings (charts, QR codes, logos, icons) picked by part or selector, whole diagrams and SVG designs; text and photos are refused (export png or pdf)."
             },
             "maxBytes": {
               "type": "integer",
@@ -4240,7 +4575,13 @@
         "path": "./prompts/local/feima-design-explore.prompt.md"
       },
       {
+        "path": "./prompts/local/feima-design-icons.prompt.md"
+      },
+      {
         "path": "./prompts/local/feima-design-integrations.prompt.md"
+      },
+      {
+        "path": "./prompts/local/feima-design-logo.prompt.md"
       },
       {
         "path": "./prompts/local/feima-design-menu.prompt.md"
@@ -4502,6 +4843,9 @@
         "selector": [
           {
             "filenamePattern": "**/*.html"
+          },
+          {
+            "filenamePattern": "**/*.svg"
           }
         ],
         "priority": "option"

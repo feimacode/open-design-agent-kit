@@ -73,8 +73,12 @@ const str = (v: unknown): string | undefined => (typeof v === 'string' && v ? v 
 export function stripGroupPrefix(title: string, groupName: string): string {
   const name = groupName.trim();
   if (!name || !title.toLowerCase().startsWith(name.toLowerCase())) return title;
-  const rest = title.slice(name.length).replace(/^\s*[—–:\-|·]\s*/, '');
-  return rest && rest !== title.slice(name.length) ? rest : title;
+  const tail = title.slice(name.length);
+  // "Atlas (Saved)" reads "Saved" too.
+  const bracketed = /^\s*\((.+)\)\s*$/.exec(tail);
+  if (bracketed) return bracketed[1].trim();
+  const rest = tail.replace(/^\s*[—–:\-|·]\s*/, '');
+  return rest && rest !== tail ? rest : title;
 }
 
 function toEntry(raw: RawEntry): IndexEntry {

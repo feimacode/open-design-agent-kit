@@ -211,6 +211,11 @@ describe('browser preview navigation (real browser)', function () {
     assert.deepStrictEqual(flowCards, ['1today', '2stats', '3settings']);
     assert.ok(await page.$('a.od-btn[href*="view=overview"]'));
     assert.match(await page.$eval('#od-index-main', (el) => el.textContent ?? ''), /Seed swap poster/);
+    // Not checked yet: each card shows the design itself, live and scaled down.
+    const thumbs = await page.$$eval('.od-card-thumb-live iframe', (els) => els.map((e) => ({ src: (e as HTMLIFrameElement).src, scaled: /scale\(/.test((e as HTMLElement).style.transform) })));
+    assert.strictEqual(thumbs.length, 4);
+    assert.ok(thumbs.every((t) => t.scaled));
+    assert.ok(thumbs.some((t) => t.src.endsWith('/.open-design/habit/today.html')));
   });
 
   it('moves between screens with the switcher and the [ ] keys', async () => {

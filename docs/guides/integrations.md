@@ -58,6 +58,18 @@ The **Publish to Canva** button in the VS Code preview, and the [`publish_feima_
 
 Without a Canva connection, the agent offers to set one up once, and otherwise gives you the file and Canva's **Import a file** steps. Decks arrive as one image per slide either way, so their text isn't separately editable.
 
+### Remix a Canva design
+
+You can also go the other way: give the agent a Canva design link and it rebuilds the design as a kit design you can steer, resize, explore and export ([`import_feima_design_canva_design`](../reference/tools.md#import_feima_design_canva_design)). The agent reads the design through your Canva connection without changing it (it opens a read-only editing session and cancels it straight away) and exports it as PowerPoint and PNG for the font names, the full-size pictures and a reference image. Each page comes back at Canva's exact size and positions, and the agent then sorts it into named parts so steering and resizing work.
+
+- **Templates:** open a public template in Canva with **Customize this template** first, then share that design's link. A brand template becomes a design only after you agree.
+- **Fonts:** Canva hands over font names, not files, so fonts that aren't on Google Fonts get a close Google stand-in, which the reply lists. If you own the font, add its files to the design.
+- **Stock photos:** pictures from Canva's library stay licensed for your own designs. A design holding them can't be saved as a template, and the agent mentions the licence before a public link or a shop listing.
+
+No Canva connection? Download the design from Canva as PowerPoint or PDF and give the agent the file instead ([Rebuild a design from a file](import-a-design-file.md#a-canva-design-without-the-canva-connector)).
+
+To carry the result into Claude Design, export it with `format: "claude-design"` (a canvas you can keep editing in Claude) or, for a deck, `"claude-slides"`, and publish it with `provider: "claude-design"`.
+
 ## API keys
 
 Some services, Buffer for example, use an API key instead of a browser sign-in. The agent **never asks you for the key in chat and never writes it into a file.** You set it yourself:

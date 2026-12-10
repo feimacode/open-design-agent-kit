@@ -1,6 +1,6 @@
 # Remixable Feima Design examples
 
-196 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
+199 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
 
 ## prototype
 
@@ -186,6 +186,9 @@
 
 ## design-system
 
+- **od:design-system:icon-set:example** — Icon set: Ledgerly: Fourteen icons for Ledgerly, a made-up banking app: one 1.5 line weight with rounded ends on a 24-pixel grid, each as an SVG file plus a sprite, with a specimen sheet at 16, 24 and 48 px on light and dark and the icons in an app screen.
+- **od:design-system:logo-pack-kiln** — Logo pack: Kiln: A logo pack for Kiln, a made-up ceramics studio: an arch-and-flame mark with a geometric wordmark, every version as SVG, with a usage sheet. The craft-studio variant.
+- **od:design-system:logo-pack:example** — Logo pack: Luma: A logo pack for Luma, a made-up lighting studio: primary lockup, stacked version, mark, one-colour and reversed versions and a favicon as SVG files, with a usage sheet.
 - **od:design-system:style-tile:example** — Style tile: Harbor: A style tile for a calm fintech brand: cool neutrals, a deep harbor-blue accent, a serif display face with a geometric sans, soft radii.
 
 ## image

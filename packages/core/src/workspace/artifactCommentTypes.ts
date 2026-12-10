@@ -49,6 +49,20 @@ export interface ArtifactComment {
   pick?: BookPick;
   /** Menus (openspec add-menu-format): the section and item, so the pin survives a re-render. */
   menu?: MenuAnchor;
+  /** Boards (openspec fix-board-comment-picking): the board element, or a point on a page. */
+  board?: BoardAnchor;
+  /** "ask": written by a board's Ask box rather than Comment mode. */
+  kind?: 'ask';
+}
+
+/** A place on a board: an element by its board.json id (with its type, page and words), or a point on a page in board coordinates. */
+export interface BoardAnchor {
+  elementId?: string;
+  type?: string;
+  page?: string;
+  text?: string;
+  x?: number;
+  y?: number;
 }
 
 /** A place in a menu: the item's and section's ids from menu.json. */

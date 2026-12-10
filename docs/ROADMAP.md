@@ -60,6 +60,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Readable colour pairs and the other scheme.** `-on` and `-text` pairs at 4.5:1 for every system (a failing `--accent-on` replaced in 62), a dark or light scheme from the system's own block or derived, with chart colours for both; in the brief only when asked ([add-readable-colour-pairs](../openspec/changes/add-readable-colour-pairs/)).
 - **Stated dark and light values.** The other scheme a `DESIGN.md` states, transcribed with its source lines: 24 kit iOS systems at their generator, GitHub, IBM and Xiaohongshu through reviewed overlay entries; partial blocks completed at readable ratios; a light theme for dark-first Claude Design builds ([add-stated-dark-values](../openspec/changes/add-stated-dark-values/)). Left: offer the three upstream blocks upstream (task 4.2).
 - **Earlier foundations.** Active design system per workspace, custom and imported systems, mobile systems, and a preview page (archived changes from September and October 2026).
+- **Brand templates with locked slots.** `save_feima_design_template` turns a design into a template (slots proposed from its `data-od-field` parts, confirmed by the person, everything else locked); `fill_feima_design_template` makes designs from values or one per spreadsheet row, refills outdated ones and detaches; the check compares a filled design with its template outside the slots (`template-lock`) and checks slot values ([add-brand-template-slots](../openspec/changes/add-brand-template-slots/)). Left: slot outlines in the preview, a templates group in the preview list, a job-file `template` key, live check.
+- **Logos and icons.** SVG files are designs: cleaned and given part ids on registration, shown on a light, dark and 16/32/128 px stage in every preview, checked, versioned, and exported as exact-size PNGs. `feima-design-logo` makes directions and a logo pack with a usage sheet; `feima-design-icons` makes sets; `get_feima_design_icons` returns bundled Lucide icons (ISC) in the design system's `--icon-*` stroke and size, its own `icons/` first; site extraction fills the icon tokens and design system exports carry `icons/` and logo files ([add-logo-and-icon-designs](../openspec/changes/add-logo-and-icon-designs/)). SVG survey, 9 December 2026, recommendation 2.
 
 ### In progress
 
@@ -68,6 +70,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Extraction benchmark: the first baseline, and before/after numbers for accent candidates and coverage voting ([add-extraction-benchmark](../openspec/changes/archive/2026-12-05-add-extraction-benchmark/)). Needs a machine with open network access.
 - Claude Design: import one system through "Add design system → GitHub repo" (task 4.2 of [add-claude-design-system-builds](../openspec/changes/archive/2026-12-05-add-claude-design-system-builds/)).
 - Upstream reports: the source-conflict audit table and the summaries that say "dark" over light tokens ([reconcile-design-system-sources](../openspec/changes/archive/2026-12-05-reconcile-design-system-sources/) 5.2, [add-design-system-matching](../openspec/changes/archive/2026-12-05-add-design-system-matching/) 1.4).
+- Logos and icons: the eval (a logo brief and an icon set brief, kit against bare model, judged on the 16 px render) and live runs in Claude Code and Claude Desktop (tasks 4.2 and 4.3 of [add-logo-and-icon-designs](../openspec/changes/add-logo-and-icon-designs/)).
 
 ### Next
 
@@ -75,6 +78,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Later
 
+- Examples gallery shown in the active design system, so people pick a layout already in their colours (Canva survey, item 8).
 - Palettes generated from one pinned brand colour (Astryx study, item 3).
 - Corner radius by role with one roundness dial and a nested-corner rule; motion as two dials moved into [add-motion-vocabulary](../openspec/changes/archive/2026-12-05-add-motion-vocabulary/) (Astryx study, item 4).
 - Numbered design rules that checks can cite (Astryx study, item 6).
@@ -134,6 +138,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Claude artifacts in:** Claude chat artifacts (HTML and React) and Claude Design export ZIPs become kit designs with their origin recorded, through `import_feima_design_claude_artifact`; the ZIP route works in every host ([add-claude-artifact-import](../openspec/changes/archive/2026-12-05-add-claude-artifact-import/), [#200] → [#201], [guide](guides/showcase-your-designs.md#pages-from-claude)).
 - **Claude Design canvases in:** a canvas's artboards, read by the agent's Artifact tool, imported as kit designs (holes filled, flows kept clickable, uploads saved, suggested moments, re-import by hash), so checks, moments, showcases and exports work on them ([add-claude-design-import](../openspec/changes/add-claude-design-import/), [#193] → [#195]; kept open until a real canvas confirms the format).
 - **Boards in and out:** Excalidraw and tldraw files, Mermaid flowcharts and mind maps, and Miro, Claude Whiteboard and FigJam content carried by the agent's own connectors, with what can't be carried listed and re-import in place ([add-board-bridge](../openspec/changes/add-board-bridge/), [#231] → [#232]).
+- **SVG export.** Logos, icons, charts, QR codes, diagrams and SVG designs export as clean `.svg` files: computed paint written as attributes, colours in hex, ids made unique, text turned into shapes from the page's font files, with `web`, `office`, `figma`, `canva` and `print` profiles; `part` picks a drawing by `data-od-id` ([add-svg-export](../openspec/changes/add-svg-export/)). SVG survey, 9 December 2026, recommendation 1.
 
 ### In progress
 
@@ -141,6 +146,10 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Component set: end-to-end runs on a fresh MUI app and a shadcn app (tasks 4.2 and 4.3 of [add-component-library-port](../openspec/changes/archive/2026-12-05-add-component-library-port/)).
 - Claude artifact import: built against hand-written fixtures; left: the probes on a real export ZIP and two real artifacts (tasks 1.1, 1.2), live runs in Claude Code and ChatGPT (5.1, 5.2), and the hosted egress check for unpkg and the Tailwind CDN (3.2).
 - Claude Design import: the probe on a real canvas (format, uploads, Share › Export), then a live import and showcase from Claude Desktop (tasks 1.1 and 4.1 of [add-claude-design-import](../openspec/changes/add-claude-design-import/)).
+- Canva designs in: built ([add-canva-design-import](../openspec/changes/add-canva-design-import/)); left: more probe designs as fixtures (a deck, shapes and frames, groups, effects), a live import on a person's machine and through the hosted gateway, and the VS Code route.
+- Design files in: built ([add-design-file-import](../openspec/changes/add-design-file-import/)); left: real-world fixtures (a designer's PowerPoint with masters and charts, a Canva PowerPoint and PDF download, a scanned flyer) and the live comparison with the Canva connector import (task 6.2).
+- Kit designs to Claude Design: built ([add-claude-design-canvas-export](../openspec/changes/add-claude-design-canvas-export/)); left: a live publish and round trip from Claude Desktop, and the canvas format added to the import's tested releases.
+- SVG export: open the files in PowerPoint, Figma and Canva by hand and record what each keeps (task 5.3 of [add-svg-export](../openspec/changes/add-svg-export/)).
 
 ### Next
 
@@ -148,9 +157,9 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Later
 
+- From the SVG survey (9 December 2026): SVG kept as native PowerPoint shapes and as vector layers in the Figma push (item 4); animated SVG for icons, loaders and logo stings (item 6); DXF beside SVG for cutting machines.
 - Export into a customer's own PowerPoint slide master (`.potx`). Keep the editable-PPTX extractor separate from the writer so a second writer can fill a template package.
 - Developer spec / handoff packet export: measurements, tokens used, states and assets for a developer (UI design research item 9, team collaboration research item 3).
-- Import a Canva design itself, not just its brand (needs a real Canva design to test).
 - Figma Motion timelines in (Figma MCP `get_motion_context`), and playing a supplied Lottie file in designs and exports (motion design study, recommendation 4).
 
 ### Parked
@@ -173,6 +182,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Review a whole folder:** `review_feima_design_workspace` answers "review all the designs here" ([#211]).
 - **Design showcase:** one live, clickable page for 1 to 6 designs with playable moments and presets for team review, demo and client pitch; a landscape PDF, clips and a cover note; the channel picked by host (hosted viewer, Claude artifact, or files first with temporary or own hosting) ([add-design-showcase](../openspec/changes/archive/2026-12-05-add-design-showcase/), [#193] → [#195], [guide](guides/showcase-your-designs.md)).
 - **Shared boards:** a board shared as a live room on the gateway, with edit and view links, cursors and names, votes and comments from anyone with the link, the agent as a participant and the room pulled back into the library; anonymous rooms last 7 days after their last activity ([add-board-sharing](../openspec/changes/add-board-sharing/), [#231] → [#232]).
+- **Design views: frames, print guides and mockups.** One layer registry for everything drawn around a design without changing it: device shells, frames per kind (paper sheet, slide, neutral feed card, inbox), a print guides overlay and mockup scenes (kit-drawn, or the person's own photos) in every preview, plus `view` on export for presentation images ([add-design-views](../openspec/changes/add-design-views/)). Left: CC0 photo scenes, live checks.
 
 ### In progress
 
@@ -219,6 +229,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Interaction moments:** the 2 or 3 things worth trying on a design, played by every check and recorded as clips with key frames ([add-interaction-moments](../openspec/changes/archive/2026-12-05-add-interaction-moments/), [#193] → [#195], [guide](guides/interaction-moments.md)).
 - **Structure, rules and heuristics:** axe-core's WCAG 2.2 A and AA rules plus zoom, text-spacing and non-text-contrast checks in the check and the site audit ([add-structural-accessibility-checks](../openspec/changes/add-structural-accessibility-checks/)); one catalogue of quality rules, named on every finding, with `check --format github` for CI ([add-quality-rule-catalogue](../openspec/changes/add-quality-rule-catalogue/)); heuristics named in the critic's rubric ([name-heuristics-in-critic](../openspec/changes/name-heuristics-in-critic/)). Rhythm checks and 13 more template tells, notes on live sites until calibrated ([add-rhythm-and-slop-checks](../openspec/changes/add-rhythm-and-slop-checks/)). Rule corpora, per-rule comparison, a blind judge and a scorecard; first results wait on a model endpoint ([add-quality-scorecard](../openspec/changes/add-quality-scorecard/)).
 - **Dark mode in the check:** pages that declare a second scheme are checked in it too (contrast, states, field outlines), plus light panels that don't switch and logos that vanish, with a dark screenshot for the critic; the site audit and charts too ([add-dark-mode-check](../openspec/changes/add-dark-mode-check/)).
+- **Print proof.** `proof_feima_design_print`: preflight on every card and side with new hairline, rich black, printed transparency and side order checks, proofreading flags, a fix per finding, Ignore remembered, approval pinned to the revision, and a 100% proof PDF ([add-print-proof](../openspec/changes/add-print-proof/)). Left: finding pins in the preview, live print test.
+- **SVG checks.** SVG designs and exports are checked for unsafe content, `viewBox`, title, size, nodes and target profile limits; favicons, marks and icons for detail under 1 px at 16 px; logo packs for one colour, reversed contrast and square marks; icon sets for one stroke, the half-unit grid and heavy icons; all in the quality rules, with a critic line for the small sizes ([add-svg-checks](../openspec/changes/add-svg-checks/)). SVG survey, 9 December 2026, recommendation 3.
 
 ### In progress
 
@@ -234,6 +246,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Later
 
+- Learn a workspace's preferences from accepted and rejected steering edits, beside variety memory (Canva survey, item 12).
 - Dice-rolled directions with re-roll "plainer, safer, bolder" (Impeccable study, item 4).
 - Critic verdicts that can say "rebuild", with a stored score and trend (Impeccable study, item 5).
 - Skeleton-first layered builds, and compact briefs that fit Claude's Free plan limits (delayed on 24 October 2026).
@@ -257,6 +270,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Photo albums:** printed photo books from the person's own photos, wherever they are (a folder, Google Photos, Drive, Dropbox, OneDrive, the hosted upload page). The AI picks, orders and captions the photos from contact sheets; 26 tested layouts styled by the design system place them; checks enforce print rules; interior and cover PDFs (Lulu hardcover and paperback profiles), or the photos in order for editor-only sites ([add-photo-intake](../openspec/changes/archive/2026-12-05-add-photo-intake/), [add-photo-book-layout](../openspec/changes/archive/2026-12-05-add-photo-book-layout/), [add-photo-book-print](../openspec/changes/add-photo-book-print/), [#196] → [#197]).
 - **Restaurant menus:** one menu file the agent writes (or imports from the restaurant's spreadsheet or till export) drives a printed menu (single page, folded, insert, table tent) set by a type-fitting engine with marks, a key per panel and print checks ([add-menu-format](../openspec/changes/add-menu-format/)), a phone web menu behind a QR code and a screen menu board, all kept in step when a price changes, with a refresh from the spreadsheet that stops on suspicious changes ([add-menu-channels](../openspec/changes/add-menu-channels/)).
 - **Redesign concepts for a pitch:** 2 or 3 concepts of one site (keep, refresh, bold) with its real content and facts, a base screen each, and checks for a bold concept that only recolours and audit errors left open; presented with the showcase's `client-pitch` preset ([add-redesign-concepts](../openspec/changes/archive/2026-12-05-add-redesign-concepts/), [#193] → [#195]).
+- **Present any deck.** A Present button in every preview, a presenter window with notes, next slide and time estimates, rehearsal timings, and a phone remote and follow-along link through a gateway room ([add-presenter-mode](../openspec/changes/add-presenter-mode/)). Left: target duration in the brief, slide images on the follow link, live checks.
 
 ### In progress
 
@@ -270,11 +284,14 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Boards in the previews:** commenting on a board picks its notes, sections and arrows (not the toolbar or the whole canvas), with comments anchored to board elements and sent to the agent as board ops ([fix-board-comment-picking](../openspec/changes/fix-board-comment-picking/)); a visible selection, an editor that matches the zoom, a toolbar that fits narrow views, board history and better link cards ([polish-board-canvas](../openspec/changes/polish-board-canvas/)); and notes for guessed field names plus arrows kept clear of section titles ([warn-board-unknown-fields](../openspec/changes/warn-board-unknown-fields/)). Board preview audit, 8 December 2026.
 - **Photo books in the previews:** a book shows and works like a book in every preview. Proposed as three changes, in order: fixes for saved book checks, screen-size photos so the inline preview fits, photos on hosted links and book export buttons ([fix-photo-book-previews](../openspec/changes/fix-photo-book-previews/)); spread view with fit, navigation, a spread strip, an overview and a flip-through, which takes over task 4.2 of add-photo-book-print ([add-photo-book-mode](../openspec/changes/add-photo-book-mode/)); and comments pinned to spreads and photos, book verbs (swap photo, change layout, move, re-crop, quieter or busier chapter) and a plan edit tool with undo ([add-photo-book-steering](../openspec/changes/add-photo-book-steering/)). Photo book preview survey, 7 December 2026.
 - **Official menu and photo book examples:** three menu examples (trattoria tri-fold with web menu and board, café page from a Square CSV, wine list with a specials tent) and one short CC0 travel photo book, remixed through the menu and photo book tools rather than as HTML ([add-source-file-examples](../openspec/changes/add-source-file-examples/proposal.md)).
 
 ### Later
 
+- Cut files and stickers: sticker sheets, die-cut stickers and craft files with a cut-line layer and machine profiles (Cricut, Silhouette, laser colour codes), beside the shop pack (SVG survey, 9 December 2026, item 5).
+- From the Canva survey (8 December 2026): a deck to one-pager, email or post recipe; hand-off to print-on-demand services (Gelato, Printful) through `print-houses.json`; a tested layout set for posters and social posts, like the photo book's layouts.
 - Ask for flow tasks at plan time, not at the end.
 - App store rules check, a finding for screens that drift from their siblings.
 - Refresh the vendored HyperFrames template to upstream (audio clips, shader transitions, lint), and list video editors as hand-off integrations (motion design study, recommendation 5).

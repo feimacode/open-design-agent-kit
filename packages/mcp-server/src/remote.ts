@@ -23,11 +23,14 @@ export function isRemoteProfile(env: NodeJS.ProcessEnv = process.env): boolean {
 export const REMOTE_AVAILABLE_TOOLS = new Set([
   'list_feima_design_skills',
   'list_feima_design_design_systems',
+  'get_feima_design_icons',
   'recommend_feima_design_design_systems',
   'prepare_feima_design_brief',
   'showcase_feima_design',
   'import_feima_design_canvas',
   'import_feima_design_claude_artifact',
+  'import_feima_design_canva_design',
+  'import_feima_design_file',
   'create_feima_design_board',
   'get_feima_design_board',
   'update_feima_design_board',
@@ -82,6 +85,9 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'render_feima_design_menu',
   'edit_feima_design_menu',
   'sync_feima_design_menu',
+  'proof_feima_design_print',
+  'save_feima_design_template',
+  'fill_feima_design_template',
 ]);
 
 /** Tools a remote session hides, with why. */

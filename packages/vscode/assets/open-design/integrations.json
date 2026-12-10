@@ -61,7 +61,8 @@
       "caveats": [
         "Brand templates and brand kits need a Canva plan that includes them.",
         "import-design-from-url needs a public HTTPS URL (a PDF, PPTX or webpage) and returns an editable design; create-upload-url plus a raw POST puts a private file in the user's Uploads (a fileId, not a design). Both tested 2026-10-10.",
-        "list-brand-kits returns only each kit's id, name and thumbnail: no tool reads a Brand Kit's colours, fonts or logos. To draft a design system from Canva, export a design made with the kit (PPTX plus PNG pages) and pass the export links to extract_feima_design_design_system. export-design links come from export-download.canva.com (checked 2026-11-09)."
+        "list-brand-kits returns only each kit's id, name and thumbnail: no tool reads a Brand Kit's colours, fonts or logos. To draft a design system from Canva, export a design made with the kit (PPTX plus PNG pages) and pass the export links to extract_feima_design_design_system. export-design links come from export-download.canva.com (checked 2026-11-09).",
+        "To remix a Canva design, import_feima_design_canva_design reads each page's structure with read-design and open_transaction: true (cancelled at once with edit-design finalize: cancel, never committed), the assets' owners with get-assets, and PPTX plus PNG exports for font names, full-size pictures and the reference image (checked 2026-12-08)."
       ],
       "docsUrl": "https://canva.dev/docs/mcp/",
       "docs": { "summary": "Import a design, upload assets, export, read brand kits", "signIn": "Canva account", "notes": "Also a claude.ai connector" },

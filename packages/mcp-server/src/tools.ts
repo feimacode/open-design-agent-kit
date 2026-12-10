@@ -79,12 +79,27 @@ import {
   formatShowcaseResult,
   importClaudeDesignCanvas,
   importClaudeArtifact,
+  importCanvaDesign,
+  composeCanvaReadInstructions,
+  checkCanvaFidelity,
+  checkImportFidelity,
+  importDesignFile,
+  formatDesignFileImportResult,
+  recordFileOwnership,
+  formatCanvaImportResult,
+  exportClaudeDesign,
+  formatClaudeDesignExport,
+  isClaudeDesignFormat,
   formatClaudeArtifactImportResult,
   createBoard,
   updateBoard,
   getBoardContext,
   formatBoardWrite,
   isBoard,
+  isBoardManifest,
+  BOARD_ARTIFACT_NOTE,
+  commentIdsFrom,
+  resolveBoardComments,
   exportBoard,
   formatBoardExport,
   checkBoardText,
@@ -210,6 +225,10 @@ import {
   type ActiveDesignSystemStore,
   type ContentIndex,
   type ExportFormat,
+  type SvgProfileId,
+  prepareSvgDesign,
+  SVG_ROLES,
+  svgRoleOf,
   type LocalPrompt,
   startJobRun as startJobRunCore,
   finishJobRun as finishJobRunCore,
@@ -263,7 +282,17 @@ import {
   withProductMetadata,
   validateProductInput,
   momentsRegisterNote,
+  readDesignFacts,
+  availableViews,
+  defaultView,
+  readOwnMockups,
+  presentingReport,
+  proofPrint as proofPrintCore,
+  proofStatusLine,
+  saveTemplate as saveTemplateCore,
+  fillTemplate as fillTemplateCore,
 } from '@feimacode/open-design-agent-kit-core';
+import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
@@ -618,6 +647,7 @@ export async function registerArtifact(
     moments?: unknown;
     product?: unknown;
     board?: unknown;
+    svgRole?: string;
   },
 ): Promise<string> {
   if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the portfolio folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
@@ -640,6 +670,28 @@ export async function registerArtifact(
   const exportsList = exportsForKind(input.kind);
   if (!renderer || !exportsList) {
     return `Unsupported kind "${input.kind}". Allowed: ${Object.keys(KIND_TO_RENDERER).join(', ')}`;
+  }
+  // SVG designs (openspec add-logo-and-icon-designs): an .svg entry is kind svg, cleaned and given part ids on registration.
+  const svgEntry = /\.svg$/i.test(input.entryPath);
+  if (svgEntry && input.kind !== 'svg') return `Failed to register artifact: an .svg entry registers with kind "svg" (got "${input.kind}").`;
+  if (input.svgRole !== undefined && !(SVG_ROLES as readonly string[]).includes(input.svgRole)) return `Failed to register artifact: svgRole must be one of ${SVG_ROLES.join(', ')}.`;
+  let svgNote = '';
+  if (svgEntry) {
+    const abs = path.resolve(ctx.workspaceRoot, input.entryPath);
+    let prepared;
+    try {
+      prepared = prepareSvgDesign(await fs.readFile(abs, 'utf8'));
+    } catch (err) {
+      return `Failed to register artifact: ${input.entryPath} ${err instanceof Error ? err.message : String(err)}.`;
+    }
+    if (prepared.changed) await fs.writeFile(abs, prepared.svg, 'utf8');
+    svgNote = [
+      prepared.removed.length ? `Removed from the SVG for safety: ${prepared.removed.join(', ')}.` : '',
+      prepared.named.length ? `Parts you can point at (data-od-id): ${prepared.named.slice(0, 12).join(', ')}${prepared.named.length > 12 ? ', …' : ''}.` : '',
+      ...prepared.notes,
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   try {
@@ -691,7 +743,7 @@ export async function registerArtifact(
         explorationId: input.explorationId,
         directionId: input.directionId,
         sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-        metadata: withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined),
+        metadata: withSvgRole(withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined), svgEntry ? (input.svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
       },
     });
     await recordDesignHistory(ctx.workspaceRoot, {
@@ -725,11 +777,19 @@ export async function registerArtifact(
     const momentsNote = momentsRegisterNote(manifest);
     const briefText = brief.brief && typeof brief.brief === 'object' ? JSON.stringify(brief.brief) : undefined;
     const libraryNote = await afterRegister(ctx, { entryPath: input.entryPath, designId: String(manifest.id), title: input.title, text: briefText });
-    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${momentsNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}${libraryNote}`;
+    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${svgNote ? `\n\n${svgNote}` : ''}${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${momentsNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}${libraryNote}`;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return `Failed to register artifact: ${message}`;
   }
+}
+
+/** metadata.svg.role on an SVG design (openspec add-logo-and-icon-designs): what the logo and icon checks judge it as. */
+function withSvgRole<T>(metadata: T, role: string | undefined): T {
+  if (!role) return metadata;
+  const m = (metadata ?? {}) as Record<string, unknown>;
+  const svg = m.svg && typeof m.svg === 'object' ? (m.svg as Record<string, unknown>) : {};
+  return { ...m, svg: { ...svg, role } } as T;
 }
 
 /** metadata.board on a design made from a board (openspec add-board-recipes). */
@@ -768,6 +828,21 @@ function artifactPreviewHint(ctx: ToolContext, manifest: JsonRecord): string {
 }
 
 /** get_feima_design_artifact: the manifest, entry, supporting files and unaddressed comments, with up to 4 comment crops attached as images. */
+/** The views a design offers (openspec add-design-views), for get_feima_design_artifact; undefined for a plain page with none. */
+async function designViewsNote(workspaceRoot: string, entryPath: string): Promise<{ default: string; offered: string[]; problems?: string[]; note: string } | undefined> {
+  const facts = await readDesignFacts(workspaceRoot, entryPath).catch(() => undefined);
+  if (!facts) return undefined;
+  const offered = availableViews(facts).map((v) => v.id).filter((id) => id !== 'plain');
+  if (offered.length === 0) return undefined;
+  const own = await readOwnMockups(workspaceRoot, entryPath);
+  return {
+    default: defaultView(facts),
+    offered,
+    ...(own.problems.length ? { problems: own.problems } : {}),
+    note: 'Previews show the default view; none of these change the design or its normal exports. export_feima_design_artifact with view makes a presentation image of one (mockups for portfolios, pitches and shop listings).',
+  };
+}
+
 export async function getArtifact(ctx: ToolContext, input: { entryPath: string; critique?: boolean }): Promise<ToolOutput> {
   const result = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath });
   if (!result) {
@@ -786,6 +861,11 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
     previewUrl: latestShareFor(readShareRecords(result.manifest), CLAUDE_ARTIFACT_PROVIDER)?.url,
     library: await statusForReply(ctx),
     boardSource: await boardSourceStatus(ctx.workspaceRoot, result.manifest?.metadata),
+    // A board is changed with board ops, never by editing its HTML (openspec fix-board-comment-picking).
+    board: isBoardManifest(result.manifest) ? BOARD_ARTIFACT_NOTE : undefined,
+    views: await designViewsNote(ctx.workspaceRoot, input.entryPath),
+    // Presenting (openspec add-presenter-mode): notes coverage, the time estimate and the last rehearsal.
+    presenting: result.manifest?.kind === 'deck' ? presentingReport(result.entryContent, result.manifest?.metadata) : undefined,
   };
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
@@ -1442,6 +1522,101 @@ export async function importClaudeArtifactTool(ctx: ToolContext, input: { kind?:
   return formatClaudeArtifactImportResult(result, { activeDesignSystem: Boolean(active) });
 }
 
+/** import_feima_design_canva_design: a Canva design rebuilt as kit designs, in two stages (openspec add-canva-design-import). */
+export async function importCanvaDesignTool(
+  ctx: ToolContext,
+  input: {
+    link?: string;
+    designId?: string;
+    brandTemplateId?: string;
+    designMetadata?: unknown;
+    pages?: Array<{ number: number; content: unknown }>;
+    assets?: Array<{ id: string; ownerTeamId?: string; name?: string }>;
+    pptx?: { fileUrl?: string; path?: string; data?: string };
+    pngs?: Array<{ page: number; fileUrl?: string; path?: string; data?: string }>;
+    name?: string;
+    asDeck?: boolean;
+    check?: boolean;
+  },
+): Promise<string> {
+  if (!Array.isArray(input.pages) || input.pages.length === 0) {
+    if (!input.link && !input.designId && !input.brandTemplateId) return 'Pass link (the Canva design or template link) or designId, and follow the steps it returns.';
+    const ref = input.link ? parseCanvaUrl(input.link) : undefined;
+    if (input.link && !ref) return `"${input.link}" isn't a Canva link I recognise. Pass the design's canva.com link, a canva.link short link, or designId.`;
+    return `Status: needs-canva-read\n\n${composeCanvaReadInstructions({ ref, designId: input.designId, brandTemplateId: input.brandTemplateId, hosted: ctx.hosted })}`;
+  }
+  const result = await importCanvaDesign({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    link: input.link,
+    designId: input.designId,
+    designMetadata: input.designMetadata,
+    pages: input.pages,
+    assets: input.assets,
+    pptx: input.pptx,
+    pngs: input.pngs,
+    name: input.name,
+    asDeck: input.asDeck,
+    hosted: ctx.hosted,
+  });
+  const fidelity = result.ok && input.check !== false ? await checkCanvaFidelity(ctx.workspaceRoot, result.pages).catch(() => []) : [];
+  const notes = result.ok ? await Promise.all(result.pages.filter((p, i, all) => all.findIndex((q) => q.entryPath === p.entryPath) === i).map((p) => afterStep(ctx, { entryPath: p.entryPath, step: 'import', detail: 'canva' }).catch(() => ''))) : [];
+  return formatCanvaImportResult(result, fidelity) + notes.join('');
+}
+
+/** import_feima_design_file: a PowerPoint, PDF, SVG or picture rebuilt as kit designs that keep their layout (openspec add-design-file-import). */
+export async function importDesignFileTool(
+  ctx: ToolContext,
+  input: {
+    path?: string;
+    data?: string;
+    fileName?: string;
+    fileUrl?: string;
+    pages?: number[];
+    name?: string;
+    asDeck?: boolean;
+    reference?: Array<{ page?: number; path?: string; data?: string }>;
+    rebuilds?: Array<{ page?: number; html: string; crops?: Array<{ name: string; x: number; y: number; w: number; h: number; type?: 'png' | 'jpeg' }> }>;
+    usesCanvaPhotos?: boolean;
+    check?: boolean;
+    entryPath?: string;
+    ownership?: string;
+  },
+): Promise<string> {
+  if (typeof input.entryPath === 'string' && input.entryPath.trim()) {
+    if (typeof input.ownership !== 'string') return 'With entryPath, pass ownership ("own", "licensed" or "not-mine"): the person\'s answer about the file the design was rebuilt from.';
+    return recordFileOwnership({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim(), ownership: input.ownership });
+  }
+  if (!input.path && !input.data && !input.fileUrl) return 'Pass path (a PowerPoint, PDF, SVG, PNG, JPEG or WebP file in the workspace), data (base64) with fileName, or fileUrl (a Canva export link). In a chat without a folder, save an attached file first with write_feima_design_file (base64).';
+  const result = await importDesignFile({
+    workspaceRoot: ctx.workspaceRoot,
+    outputDir: ctx.outputDir,
+    path: typeof input.path === 'string' ? input.path.trim() : undefined,
+    data: typeof input.data === 'string' ? input.data : undefined,
+    fileName: typeof input.fileName === 'string' ? input.fileName : undefined,
+    fileUrl: typeof input.fileUrl === 'string' ? input.fileUrl : undefined,
+    pages: Array.isArray(input.pages) ? input.pages.filter((n) => Number.isInteger(n) && n > 0) : undefined,
+    name: typeof input.name === 'string' ? input.name : undefined,
+    asDeck: typeof input.asDeck === 'boolean' ? input.asDeck : undefined,
+    reference: Array.isArray(input.reference) ? input.reference : undefined,
+    rebuilds: Array.isArray(input.rebuilds) ? input.rebuilds : undefined,
+    usesCanvaPhotos: typeof input.usesCanvaPhotos === 'boolean' ? input.usesCanvaPhotos : undefined,
+    hosted: ctx.hosted,
+  });
+  if (result.ok && result.kind === 'handoff') {
+    const imported = await importClaudeArtifact({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, kind: 'html', path: result.path, name: result.name });
+    const active = await ctx.store.get().catch(() => undefined);
+    return `The file is HTML, so it was imported as a page (import_feima_design_claude_artifact, kind "html").\n${formatClaudeArtifactImportResult(imported, { activeDesignSystem: Boolean(active) })}`;
+  }
+  const fidelity = result.ok && result.kind === 'imported' && input.check !== false ? await checkImportFidelity(ctx.workspaceRoot, result.pages, { labels: result.fidelityLabels }).catch(() => []) : [];
+  const notes =
+    result.ok && result.kind === 'imported'
+      ? await Promise.all(result.pages.filter((p, i, all) => all.findIndex((q) => q.entryPath === p.entryPath) === i).map((p) => afterStep(ctx, { entryPath: p.entryPath, step: 'import', detail: result.format }).catch(() => '')))
+      : [];
+  const callArgs = input.path ? `path "${input.path}"` : input.data ? 'the same data and fileName' : 'the same fileUrl (or the downloaded file\'s path, if the link has expired)';
+  return formatDesignFileImportResult(result, fidelity, { hosted: ctx.hosted, callArgs }) + notes.join('');
+}
+
 /** create_feima_design_board: a new board folder with board.json and its rendered page (openspec add-board-format). */
 export async function createBoardTool(ctx: ToolContext, input: { title?: string; summary?: string; name?: string; ops?: unknown[] }): Promise<string> {
   if (input.ops !== undefined && !Array.isArray(input.ops)) return 'ops must be an array of ops, e.g. [{ "op": "add", "element": { "type": "note", "text": "First idea" } }].';
@@ -1472,14 +1647,18 @@ export async function getBoardTool(ctx: ToolContext, input: { entryPath?: string
 /** update_feima_design_board: one batch of ops, all or nothing. */
 export async function updateBoardTool(
   ctx: ToolContext,
-  input: { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean },
+  input: { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean; resolvedCommentIds?: unknown },
 ): Promise<string> {
   if (typeof input.entryPath !== 'string' || !input.entryPath.trim()) return "Pass entryPath: the board's folder, its board.json or its index.html.";
+  const entryPath = input.entryPath.trim();
+  const commentIds = commentIdsFrom(input.resolvedCommentIds);
+  // Only resolving comments (one that needed no change): no ops to apply.
+  if ((!Array.isArray(input.ops) || input.ops.length === 0) && commentIds.length) return `No changes.${await resolveBoardComments(ctx.workspaceRoot, entryPath, commentIds)}`;
   if (!Array.isArray(input.ops)) return 'Pass ops: an array of ops (add, update, move, remove, order, group, layout, page).';
-  const shared = await updateRoomBoard({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim(), transport: ctx.rooms, ops: input.ops, claim: input.claim, release: input.release === true });
-  if (shared) return formatBoardWrite(shared, 'updated') + (shared.ok ? '\nApplied in the shared room; everyone on the board sees it now.' : '');
-  const result = await updateBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath.trim(), ops: input.ops, by: 'agent', claim: input.claim, release: input.release === true });
-  return formatBoardWrite(result, 'updated');
+  const shared = await updateRoomBoard({ workspaceRoot: ctx.workspaceRoot, entryPath, transport: ctx.rooms, ops: input.ops, claim: input.claim, release: input.release === true });
+  if (shared) return formatBoardWrite(shared, 'updated') + (shared.ok ? `\nApplied in the shared room; everyone on the board sees it now.${await resolveBoardComments(ctx.workspaceRoot, entryPath, commentIds)}` : '');
+  const result = await updateBoard({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath, ops: input.ops, by: 'agent', claim: input.claim, release: input.release === true });
+  return formatBoardWrite(result, 'updated') + (result.ok ? await resolveBoardComments(ctx.workspaceRoot, entryPath, commentIds) : '');
 }
 
 /** import_feima_design_board: a board from Excalidraw, tldraw, Mermaid, or a service the agent read with its connector (openspec add-board-bridge). */
@@ -1680,6 +1859,8 @@ export async function exportArtifact(
     height?: number;
     scale?: number;
     selector?: string;
+    part?: string;
+    svgProfile?: SvgProfileId;
     maxBytes?: number;
     deck?: boolean;
     slides?: number[];
@@ -1704,6 +1885,8 @@ export async function exportArtifact(
     campaignSheet?: boolean;
     transparent?: boolean;
     shell?: boolean;
+    view?: string;
+    guides?: boolean;
     fps?: number;
     duration?: number;
     loop?: boolean;
@@ -1731,8 +1914,14 @@ export async function exportArtifact(
     return exportPhotoBookTool(ctx, { entryPath: input.entryPath, format: input.format as string | undefined, cropMarks: input.cropMarks });
   }
   const fmt = input.format as string | undefined;
-  if (fmt === 'svg' || fmt === 'markdown') {
-    if (!(await isBoard(ctx.workspaceRoot, input.entryPath))) return `format "${fmt}" is for boards; this design exports as png, jpeg, webp, pdf, pptx or html.`;
+  if (isClaudeDesignFormat(fmt)) {
+    const exported = await exportClaudeDesign({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath, format: fmt, outputDir: ctx.outputDir });
+    const note = exported.ok ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: fmt }) : '';
+    return formatClaudeDesignExport(exported) + note;
+  }
+  // Boards export SVG and Markdown from board.json; other designs export SVG drawings through core (openspec add-svg-export).
+  if (fmt === 'markdown' || (fmt === 'svg' && (await isBoard(ctx.workspaceRoot, input.entryPath)))) {
+    if (!(await isBoard(ctx.workspaceRoot, input.entryPath))) return `format "${fmt}" is for boards; this design exports as png, jpeg, webp, pdf, pptx, svg or html.`;
     return formatBoardExport(await exportBoard({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath, format: fmt, page: input.page, section: input.section }));
   }
   const { printHouse: printHouseId, ...rest } = input;
@@ -1754,7 +1943,15 @@ export async function exportArtifact(
     lookupAspectHint: async (id) => (await ctx.contentIndex.getSkill(id))?.aspectHint,
   });
   const versionNote = result.ok && !input.checkOnly ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: input.format ?? 'png' }) : '';
-  return formatExportResult(result) + versionNote;
+  let proofNote = '';
+  if (result.ok && !input.checkOnly && (input.format ?? 'png') === 'pdf') {
+    const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+    const meta = (art?.manifest as { metadata?: Record<string, unknown> } | undefined)?.metadata;
+    const fmt = typeof meta?.format === 'string' ? getFormat(meta.format) : undefined;
+    const line = art && fmt?.medium === 'print' ? proofStatusLine(meta, art.entryContent) : undefined;
+    if (line) proofNote = `\n${line}`;
+  }
+  return formatExportResult(result) + proofNote + versionNote;
 }
 
 /** A tool result with images: the text always carries the complete result, so clients that ignore images lose nothing. */
@@ -1859,8 +2056,12 @@ export async function publishArtifact(
     includeFiles?: string[];
     published?: { provider: string; url: string; claimUrl?: string; expiresAt?: string; siteRef?: string };
     sync?: boolean;
+    uploads?: Record<string, string>;
   },
 ): Promise<ToolOutput> {
+  if (input.provider === 'claude-design' && !input.published && (ctx.managedWorkspace === true || ctx.hosted)) {
+    return { text: `Not published: provider "claude-design" publishes the export folder by path with your Artifact tool, and this design's files are on ${ctx.hosted ? 'the hosted server' : 'this machine, outside the chat'}, where it can't read them. Use provider "claude-artifact" (one page, handed to you as text) or export with format "claude-design" and publish from Claude Code or a chat with the folder connected.` };
+  }
   // A managed workspace's files are on this machine, out of reach of the agent's Artifact tool: hand it the page itself.
   const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true, claudeHost: isClaudeClient(ctx.clientName) });
   const versionNote = input.published ? await afterStep(ctx, { entryPath: input.entryPath, step: 'publish', detail: input.published.url }) : '';
@@ -2051,6 +2252,58 @@ export async function exportPhotoBookTool(ctx: ToolContext, input: { entryPath: 
   return formatExportPhotoBookResult(result);
 }
 
+/** proof_feima_design_print: print preflight + proofreading, Ignore decisions, approval and a proof PDF (openspec add-print-proof). */
+export async function proofPrintTool(ctx: ToolContext, input: { entryPath?: unknown; ignore?: unknown; unignore?: unknown; accept?: unknown; pdf?: unknown; sheet?: unknown }): Promise<string> {
+  const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
+  if (!entryPath) return 'Pass entryPath: the print design\'s entry HTML file.';
+  const ids = (v: unknown) => (Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string') : undefined);
+  const result = await proofPrintCore({
+    workspaceRoot: ctx.workspaceRoot,
+    entryPath,
+    ignore: ids(input.ignore),
+    unignore: ids(input.unignore),
+    accept: input.accept === true,
+    pdf: input.pdf === true,
+    sheet: input.sheet === 'letter' || input.sheet === 'a4' ? input.sheet : undefined,
+  });
+  return result.ok ? result.text : result.error;
+}
+
+/** save_feima_design_template: propose, then save, a design's slots (openspec add-brand-template-slots). */
+export async function saveTemplateTool(ctx: ToolContext, input: { entryPath?: unknown; name?: unknown; slots?: unknown; confirm?: unknown }): Promise<string> {
+  const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
+  if (!entryPath) return 'Pass entryPath: the design to turn into a template.';
+  const result = await saveTemplateCore({
+    workspaceRoot: ctx.workspaceRoot,
+    entryPath,
+    name: typeof input.name === 'string' ? input.name : undefined,
+    slots: input.slots && typeof input.slots === 'object' && !Array.isArray(input.slots) ? (input.slots as Record<string, unknown>) : undefined,
+    confirm: input.confirm === true,
+  });
+  if (!result.ok) return result.error;
+  return result.text + (result.saved && result.designId ? await afterRegister(ctx, { entryPath, designId: result.designId, title: result.title ?? entryPath }) : '');
+}
+
+/** fill_feima_design_template: designs from a template, refill or detach (openspec add-brand-template-slots). */
+export async function fillTemplateTool(ctx: ToolContext, input: { templatePath?: unknown; values?: unknown; dataPath?: unknown; sheet?: unknown; nameField?: unknown; entryPath?: unknown; refill?: unknown; detach?: unknown }): Promise<string> {
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const result = await fillTemplateCore({
+    workspaceRoot: ctx.workspaceRoot,
+    templatePath: str(input.templatePath),
+    values: input.values && typeof input.values === 'object' && !Array.isArray(input.values) ? (input.values as Record<string, unknown>) : undefined,
+    dataPath: str(input.dataPath),
+    sheet: str(input.sheet),
+    nameField: str(input.nameField),
+    entryPath: str(input.entryPath),
+    refill: str(input.refill),
+    detach: str(input.detach),
+  });
+  if (!result.ok) return result.error;
+  let notes = '';
+  for (const d of result.designs) notes += await afterRegister(ctx, { entryPath: d.entryPath, designId: d.id, title: d.title });
+  return result.text + notes;
+}
+
 // ── Restaurant menus (openspec add-menu-format, add-menu-channels) ──
 
 async function menuDesignSystem(ctx: ToolContext, id: string | undefined) {
@@ -2111,4 +2364,15 @@ export async function syncMenuTool(ctx: ToolContext, input: { entryPath?: unknow
     designSystem: (id) => menuDesignSystem(ctx, id),
   });
   return formatSyncMenuResult(result);
+}
+
+/** get_feima_design_icons (openspec add-logo-and-icon-designs): icons with the design system's icon settings; its icons/ folder first. */
+export async function getIcons(ctx: ToolContext, input: { names?: string[]; search?: string; size?: number; stroke?: number; designSystem?: string }): Promise<string> {
+  const wanted = input.designSystem?.trim() || (await ctx.store.get().catch(() => undefined)) || undefined;
+  const detail = wanted ? await ctx.contentIndex.getDesignSystem(wanted) : undefined;
+  if (input.designSystem?.trim() && !detail) throw new Error(`No design system "${input.designSystem}". Pick one from list_feima_design_design_systems.`);
+  const tokensCss = detail ? [detail.tokensCss, detail.tokensOverrideCss].filter(Boolean).join('\n') : undefined;
+  const ownIconsDir = detail?.source === 'user' && ctx.workspaceRoot ? path.join(ctx.workspaceRoot, ctx.outputDir, 'design-systems', detail.id.replace(/^user:/, ''), 'icons') : undefined;
+  const result = await getIconsCore({ assetsRoot: ctx.assetsRoot, input, tokensCss, ownIconsDir, designSystemId: detail?.id });
+  return formatIconsResult(result);
 }

@@ -151,6 +151,8 @@ export const SHELL_CSS = `
   .od-card-thumb { aspect-ratio: 4 / 3; background: var(--od-bg-panel); border-bottom: 1px solid var(--od-border-soft); overflow: hidden; display: flex; align-items: flex-start; justify-content: center; }
   .od-card-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top center; }
   .od-card-thumb-empty { align-items: center; color: var(--od-text-faint); }
+  .od-card-thumb-live { position: relative; display: block; background: #fff; }
+  .od-card-thumb-live iframe { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; pointer-events: none; }
   .od-card-body { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 10px; }
   .od-card-link { display: flex; align-items: center; min-width: 0; font-size: 13px; font-weight: 600; color: var(--od-text-strong); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   /* The whole card is the link's target. */

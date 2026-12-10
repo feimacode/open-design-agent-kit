@@ -23,6 +23,7 @@ Feima Design sends data to another service only when you, through your assistant
 - **Fonts, images and libraries** that a design refers to, when the design is checked, exported or bundled into one file.
 - **Publishing a link.** When you ask for a temporary or hosted link, the design's files are uploaded to the service you choose (Netlify, Cloudflare Pages, Vercel or GitHub Pages) under that service's terms and privacy policy.
 - **Services you connect**, such as Figma or Canva, with a token or connector you provide. Feima Design sends them only the design or frame you asked to send.
+- **A phone remote for a presentation.** When you start the phone remote while presenting, the slide number, slide count, timer start, the current slide's title and its speaker notes go to our hosted server, held in memory only, so your phone and the follow-along link can show them (the follow-along link gets the slide number only). The deck's files are not sent. The room is gone when you end the presentation, or after 4 hours.
 - **Sharing a board live.** When you ask to share a board, that board (with its images) goes to our hosted server as a live room, so the people you give the links to can join. It is kept as described in [The hosted server](#the-hosted-server). Nothing else on your computer is sent.
 - **Open content catalogues**, such as the community design catalogue and free 3D asset libraries, when you browse or use them.
 - **Updates.** Installing or updating Feima Design downloads it from npm or GitHub.

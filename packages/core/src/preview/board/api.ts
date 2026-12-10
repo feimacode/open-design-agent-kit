@@ -110,6 +110,12 @@ export async function handleBoardRequest(input: BoardApiInput): Promise<BoardRep
       const selected = Array.isArray(request.selected) ? request.selected.filter((s): s is string => typeof s === 'string') : [];
       const now = new Date().toISOString();
       const first = selected[0];
+      // The same comment Comment mode writes (openspec fix-board-comment-picking): anchored to the board element.
+      const before = await readBoard(ref);
+      const e = first && !('error' in before) ? before.board.elements.find((x) => x.id === first) : undefined;
+      const words = e ? String(e.text ?? e.title ?? e.label ?? '').replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+      // No selection: about the whole board (an empty anchor still marks it a board comment).
+      const board = e ? { elementId: e.id, type: e.type, page: e.page, ...(words ? { text: words } : {}) } : {};
       await mergeArtifactComments(
         input.workspaceRoot,
         ref.entryPath,
@@ -120,6 +126,8 @@ export async function handleBoardRequest(input: BoardApiInput): Promise<BoardRep
             selector: first ? `[data-od-id="${first}"]` : 'body',
             htmlHint: '',
             note: selected.length > 1 ? `${text} (selected: ${selected.join(', ')})` : text,
+            board,
+            kind: 'ask' as const,
             status: 'open',
             createdAt: now,
             updatedAt: now,

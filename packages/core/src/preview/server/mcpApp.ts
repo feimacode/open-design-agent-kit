@@ -3,6 +3,9 @@
 // design as a standalone page with the preview bridge injected, comments,
 // check screenshots), comment writes from the page, and the text every host
 // gets from show_feima_design_artifact.
+import { renderSvgStage } from '../svgStage';
+import { designFacts } from '../views/facts';
+import { readRehearsal } from '../present/report';
 import type { JsonRecord } from '../../vendored/artifactManifest';
 import * as path from 'node:path';
 import { readArtifact } from '../../vendored/artifactCreate';
@@ -98,6 +101,11 @@ async function latestCheckImages(workspaceRoot: string, outputDir: string, entry
 type Packed = { ok: true; html: string; externalDependencies: string[] } | { ok: false; reason: string };
 
 async function packForPreview(workspaceRoot: string, entryPath: string, entryContent: string, kind: string | undefined): Promise<Packed> {
+  // An SVG design is shown on its stage (openspec add-logo-and-icon-designs), with the file inlined as data: URIs.
+  if (/\.svg$/i.test(entryPath)) {
+    const html = renderSvgStage(entryContent, path.posix.basename(entryPath), undefined, `data:image/svg+xml;base64,${Buffer.from(entryContent, 'utf8').toString('base64')}`);
+    return { ok: true, html, externalDependencies: [] };
+  }
   if (kind && !PACKAGEABLE_KINDS.has(kind)) return { ok: false, reason: `A ${kind} artifact isn't shown inline; this is its latest check screenshot.` };
   try {
     // A flow screen's shared navigation (openspec add-linked-flows) is filled in before inlining.
@@ -141,6 +149,11 @@ export async function buildArtifactPreviewState(input: { workspaceRoot: string; 
     exports: book ? [...BOOK_EXPORT_BUTTONS] : EXPORT_BUTTONS.filter((f) => exportable.includes(f)),
     ...(book ? { book: true } : {}),
   };
+  // Design views (openspec add-design-views): own mockup photos would weigh too much inline, so they stay out.
+  const facts = designFacts({ manifest: manifest as Record<string, unknown>, html: entryContent });
+  if (!book) state.facts = facts;
+  const rehearsed = readRehearsal((manifest as { metadata?: unknown }).metadata)?.seconds;
+  if (rehearsed) state.rehearsed = rehearsed;
   if (book) {
     // The book verbs' pickers (openspec add-photo-book-steering): numbers only, since the page is inlined and thumbnails would weigh megabytes.
     const picker = await bookPickerData(input).catch(() => undefined);

@@ -33,6 +33,8 @@ export const DESCRIPTORS_FILE = 'design-system-descriptors.json';
 export const GALLERY_SITE_FILE = 'gallery-site.json';
 /** Third-party licence notices for ported content (openspec add-mobile-design-systems): local/notices/*, copied to the assets' notices/. */
 export const NOTICES_DIR = 'notices';
+/** Bundled icon sets (openspec add-logo-and-icon-designs): local/icons/<set>.json, copied to the assets' icons/. */
+export const ICONS_DIR = 'icons';
 /** Kit-owned craft docs (openspec add-states-and-microcopy-craft): local/craft/<id>.md, copied beside upstream's craft/ docs, never over one. */
 export const CRAFT_DIR = 'craft';
 /** Extra craft docs per skill or template id, merged into od.craft.requires at load: local/craft-requires.json, copied to the assets root. */
@@ -111,6 +113,7 @@ export async function listOverlayFiles(localRoot = LOCAL_ROOT) {
   for (const id of await listDirs(path.join(localRoot, 'examples'))) await walk(path.join('examples', id));
   for (const name of await listFiles(path.join(localRoot, 'prompts'))) files.push(path.join('prompts', name));
   for (const name of await listFiles(path.join(localRoot, NOTICES_DIR))) files.push(path.join(NOTICES_DIR, name));
+  for (const name of await listFiles(path.join(localRoot, ICONS_DIR))) files.push(path.join(ICONS_DIR, name));
   for (const name of await listLocalCraft(localRoot)) files.push(path.join(CRAFT_DIR, name));
   if (await pathExists(path.join(localRoot, CRAFT_REQUIRES_FILE))) files.push(CRAFT_REQUIRES_FILE);
   if (await pathExists(path.join(localRoot, SURFACES_FILE))) files.push(SURFACES_FILE);
@@ -303,6 +306,14 @@ export async function applyLocalOverlay(targetRoot, localRoot = LOCAL_ROOT) {
   else await fs.rm(path.join(targetRoot, VOICE_FILE), { force: true });
   if (await pathExists(path.join(localRoot, PRINT_HOUSES_FILE))) await fs.copyFile(path.join(localRoot, PRINT_HOUSES_FILE), path.join(targetRoot, PRINT_HOUSES_FILE));
   else await fs.rm(path.join(targetRoot, PRINT_HOUSES_FILE), { force: true });
+
+  // icons/: bundled icon sets, no upstream counterpart; replaced whole on every run.
+  await fs.rm(path.join(targetRoot, ICONS_DIR), { recursive: true, force: true });
+  const iconFiles = await listFiles(path.join(localRoot, ICONS_DIR));
+  if (iconFiles.length) {
+    await fs.mkdir(path.join(targetRoot, ICONS_DIR), { recursive: true });
+    for (const name of iconFiles) await fs.copyFile(path.join(localRoot, ICONS_DIR, name), path.join(targetRoot, ICONS_DIR, name));
+  }
 
   const hasSurfaces = await pathExists(path.join(localRoot, SURFACES_FILE));
   if (hasSurfaces) await fs.copyFile(path.join(localRoot, SURFACES_FILE), path.join(targetRoot, SURFACES_FILE));
