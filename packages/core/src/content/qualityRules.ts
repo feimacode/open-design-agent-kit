@@ -9,7 +9,7 @@
 import type { CritiqueArea } from '../workspace/critiqueTypes';
 
 export type RuleEnforcement = 'check' | 'critic' | 'guidance';
-export type RuleGroup = 'accessibility' | 'colour' | 'typography-layout' | 'motion' | 'taste' | 'states-copy' | 'brand-tokens' | 'usability';
+export type RuleGroup = 'accessibility' | 'colour' | 'typography-layout' | 'motion' | 'taste' | 'states-copy' | 'brand-tokens' | 'usability' | 'svg';
 
 export interface QualityRule {
   /** The check code, or `critic:<name>` / `guide:<name>`. A trailing `*` matches a family (`a11y-*`). */
@@ -40,6 +40,7 @@ export const RULE_GROUPS: ReadonlyArray<{ id: RuleGroup; title: string }> = [
   { id: 'states-copy', title: 'States, flows and copy' },
   { id: 'brand-tokens', title: 'Brand and tokens' },
   { id: 'usability', title: 'Usability' },
+  { id: 'svg', title: 'SVG files, logos and icons' },
 ];
 
 const A11Y = { doc: 'accessibility-baseline', heading: 'Keyboard operability and semantic structure' };
@@ -137,6 +138,22 @@ export const QUALITY_RULES: readonly QualityRule[] = [
   { id: 'token-hardcoded', title: 'Tokens, not hard-coded values', principle: 'Colours and sizes that have a token use it.', source: 'Kit craft rule', enforcement: 'check', group: 'brand-tokens', severity: 'warning', fix: 'Replace the value with its var(--token).', critic: 'fit' },
   { id: 'token-undefined', title: 'Tokens that exist', principle: 'Every var(--token) used is defined.', source: 'Kit craft rule', enforcement: 'check', group: 'brand-tokens', severity: 'error', fix: 'Use a token the design system defines.' },
 
+  // SVG files, logos and icons (openspec add-svg-checks)
+  { id: 'svg-unsafe', title: 'Safe, self-contained SVG', principle: 'An SVG holds no scripts, event handlers, outside links or stylesheets, so every app opens it the same way and it can run no code.', source: 'Kit craft rule (OWASP SVG guidance)', enforcement: 'check', group: 'svg', severity: 'error', fix: 'Remove scripts, on* attributes, outside href and @import; outline text or embed the font.' },
+  { id: 'svg-no-viewbox', title: 'SVG scales', principle: 'An SVG has a viewBox, so it scales to any size without clipping.', source: 'SVG 1.1 / SVG 2', enforcement: 'check', group: 'svg', severity: 'error', fix: 'Add viewBox="0 0 <width> <height>" to the root.' },
+  { id: 'svg-no-title', title: 'SVG has a name', principle: 'A meaningful SVG has a <title> first, so screen readers and file browsers can name it (decorative icons are exempt).', source: 'WCAG 2.2 SC 1.1.1', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Add <title> as the first child of the root.' },
+  { id: 'svg-raster-embedded', title: 'Vectors, not pictures', principle: 'An SVG design is drawn with shapes; embedded pictures don\'t scale and add weight.', source: 'Kit craft rule', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Redraw the picture as shapes, or ship a PNG for photographic art.' },
+  { id: 'svg-size', title: 'SVG file size', principle: 'Web SVGs stay under 200 KB (logos usually under 20 KB), and Canva uploads under 3 MB.', source: 'Kit craft rule (Canva upload limits)', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Simplify paths, merge shapes and drop hidden detail.' },
+  { id: 'svg-nodes', title: 'SVG element count', principle: 'An SVG keeps under 5,000 elements so it opens and edits quickly.', source: 'Kit craft rule', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Merge shapes and simplify.' },
+  { id: 'svg-precision', title: 'Coordinate precision', principle: 'Coordinates need no more than 2 or 3 decimals; more adds weight and nothing you can see.', source: 'Kit craft rule (SVGO defaults)', enforcement: 'check', group: 'svg', severity: 'info', fix: 'Export as SVG, which rounds to 2 decimals.' },
+  { id: 'svg-profile-*', title: 'Fits the target app', principle: 'An SVG export avoids what its target drops or changes: live text for Canva and print, CSS for Office, gradients, filters and masks where they flatten.', source: 'Kit craft rule (Canva, Office, Figma import notes)', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Use flat colours and outlined text for that target, or export PNG.' },
+  { id: 'svg-small-detail', title: 'Legible at small sizes', principle: 'Favicons, marks and icons keep strokes and gaps of at least 1 px at 16 px (logos at 32 px), so details don\'t vanish or merge.', source: 'Kit craft rule (favicon and app icon guidelines)', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Use the symbol-only mark, thicken strokes and widen gaps, or drop small detail.' },
+  { id: 'logo-one-colour', title: 'One-colour logo', principle: 'The one-colour version uses one colour, so it works for stamps, embroidery and single-ink print.', source: 'Kit craft rule (brand identity practice)', enforcement: 'check', group: 'svg', severity: 'error', fix: 'Use one colour, or currentColor, everywhere.' },
+  { id: 'logo-reversed-contrast', title: 'Reversed logo contrast', principle: 'The reversed version reads on its dark ground at 4.5:1 or more.', source: 'WCAG 2.2 SC 1.4.11 (raised to text contrast for logos)', enforcement: 'check', group: 'svg', severity: 'error', fix: 'Use white or the lightest brand colour on dark grounds.' },
+  { id: 'logo-mark-shape', title: 'Square mark', principle: 'Marks and favicons are square within 10%, since app icons, favicons and avatars crop to a square.', source: 'Kit craft rule (platform icon guidelines)', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Draw the mark on a square viewBox.' },
+  { id: 'icon-stroke-mismatch', title: 'One stroke per icon set', principle: 'Every icon in a set uses the same stroke width and cap.', source: 'Kit craft rule (Lucide and Material icon guidelines)', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Set the set\'s stroke-width and stroke-linecap on every icon.' },
+  { id: 'icon-off-grid', title: 'Icons on the grid', principle: 'Horizontal and vertical edges sit on the half-unit grid of a 24 grid, so they stay crisp at 24 px.', source: 'Kit craft rule (Lucide icon guidelines)', enforcement: 'check', group: 'svg', severity: 'warning', fix: 'Snap straight edges to 0.5 steps.' },
+  { id: 'icon-optical-size', title: 'Icons look the same size', principle: 'No icon carries much more ink than the set or reaches into the 1-unit padding.', source: 'Kit craft rule (keyline shapes)', enforcement: 'check', group: 'svg', severity: 'info', fix: 'Draw it inside the keylines and the 22-unit live area, or lighten it.' },
   // Usability (judged by the critic)
   { id: 'critic:purpose-hierarchy', title: 'Purpose and hierarchy', principle: 'In five seconds you can tell what this is and what to do; one thing leads.', source: 'Nielsen: aesthetic and minimalist design; Hick\'s law; Von Restorff', enforcement: 'critic', group: 'usability', fix: 'Cut what competes with the point; make one action the clear first.', craft: { doc: 'laws-of-ux', heading: 'Decision-making' }, critic: 'purpose-hierarchy' },
   { id: 'critic:grouping', title: 'Grouping', principle: 'Related things sit together and look like a group.', source: 'Laws of UX: proximity, common region', enforcement: 'critic', group: 'usability', fix: 'Move labels next to their fields and group related controls.', craft: { doc: 'laws-of-ux', heading: 'Perception and visual grouping' }, critic: 'layout-rhythm' },

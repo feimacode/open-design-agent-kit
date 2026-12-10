@@ -145,7 +145,8 @@ export function iconStrokeOf(svg: string, file: string): IconStroke {
     return found ?? undefined;
   };
   const w = pick('stroke-width');
-  // Coordinates off the half-unit grid: numbers in shape attributes and path data, scaled to a 24 grid.
+  // Straight edges off the half-unit grid (scaled to a 24 grid): only horizontal and vertical lines blur
+  // when they fall between pixels, so curves, arcs and diagonals are not counted.
   const vb = (root.attr('viewBox') ?? '0 0 24 24').split(/[\s,]+/).map(Number);
   const scale = vb[2] && vb[2] > 0 ? 24 / vb[2] : 1;
   let offGrid = 0;
@@ -153,23 +154,72 @@ export function iconStrokeOf(svg: string, file: string): IconStroke {
     const v = n * scale * 2;
     if (Math.abs(v - Math.round(v)) > 0.02) offGrid += 1;
   };
-  $('line, rect, circle, ellipse').each((_, el) => {
-    for (const a of ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'width', 'height']) {
-      const v = $(el).attr(a);
-      if (v !== undefined && Number.isFinite(Number(v))) check(Number(v));
-    }
+  const num = (el: Parameters<typeof $>[0], a: string) => Number($(el).attr(a) ?? 0);
+  $('line').each((_, el) => {
+    const [x1, y1, x2, y2] = ['x1', 'y1', 'x2', 'y2'].map((a) => num(el, a)) as [number, number, number, number];
+    if (x1 === x2) check(x1);
+    if (y1 === y2) check(y1);
   });
-  $('polyline, polygon').each((_, el) => {
-    for (const n of ($(el).attr('points') ?? '').split(/[\s,]+/).filter(Boolean).map(Number)) if (Number.isFinite(n)) check(n);
+  $('rect').each((_, el) => {
+    for (const a of ['x', 'y', 'width', 'height']) check(num(el, a));
   });
   $('path').each((_, el) => {
-    // Only absolute move and line commands: curves' control points needn't sit on the grid.
-    for (const m of ($(el).attr('d') ?? '').matchAll(/([ML])\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/g)) {
-      check(Number(m[2]));
-      check(Number(m[3]));
+    for (const c of axisSegments($(el).attr('d') ?? '')) check(c);
+  });
+  $('polyline, polygon').each((_, el) => {
+    const n = ($(el).attr('points') ?? '').split(/[\s,]+/).filter(Boolean).map(Number);
+    for (let i = 2; i + 1 < n.length; i += 2) {
+      if (n[i] === n[i - 2]) check(n[i]!);
+      if (n[i + 1] === n[i - 1]) check(n[i + 1]!);
     }
   });
   return { file, width: w !== undefined ? Number(w) : undefined, cap: pick('stroke-linecap'), join: pick('stroke-linejoin'), offGrid };
+}
+
+/** The fixed coordinate of every horizontal or vertical straight segment in path data (absolute units). */
+export function axisSegments(d: string): number[] {
+  const ARGS: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
+  const out: number[] = [];
+  let x = 0;
+  let y = 0;
+  let sx = 0;
+  let sy = 0;
+  for (const m of d.matchAll(/([MLHVCSQTAZmlhvcsqtaz])([^MLHVCSQTAZmlhvcsqtaz]*)/g)) {
+    const cmd = m[1]!;
+    const lower = cmd.toLowerCase();
+    const rel = cmd === lower;
+    const nums = (m[2]!.match(/-?(?:\d+\.?\d*|\.\d+)(?:e[-+]?\d+)?/gi) ?? []).map(Number);
+    if (lower === 'z') {
+      if (x === sx) out.push(x);
+      if (y === sy) out.push(y);
+      x = sx;
+      y = sy;
+      continue;
+    }
+    const k = ARGS[lower]!;
+    for (let i = 0; k > 0 && i + k <= nums.length; i += k) {
+      const a = nums.slice(i, i + k);
+      // A moveto's later pairs are linetos.
+      const op = lower === 'm' && i > 0 ? 'l' : lower;
+      let nx = x;
+      let ny = y;
+      if (op === 'h') nx = rel ? x + a[0]! : a[0]!;
+      else if (op === 'v') ny = rel ? y + a[0]! : a[0]!;
+      else {
+        nx = rel ? x + a[k - 2]! : a[k - 2]!;
+        ny = rel ? y + a[k - 1]! : a[k - 1]!;
+      }
+      if (op === 'h' || (op === 'l' && ny === y)) out.push(ny);
+      if (op === 'v' || (op === 'l' && nx === x)) out.push(nx);
+      x = nx;
+      y = ny;
+      if (op === 'm') {
+        sx = x;
+        sy = y;
+      }
+    }
+  }
+  return out;
 }
 
 /** Icon set checks across files: one stroke width and cap, coordinates on the half-unit grid. */
