@@ -25,6 +25,8 @@ Menus (`packages/core/src/menu/`) render from `menu.json`; the render bakes text
 
 4. **Photos: CC0 only, from Openverse or Wikimedia Commons, kept small.** Each photo is downloaded once, checked as CC0 or public domain on its source page, resized to 2000 px on the long side (enough for a 300 dpi check at small slot sizes on a screen example; the example's book check notes it is a screen sample, not a print master) and stripped of EXIF. Budget: under 6 MB for the photo book example and under 1 MB for each menu example. A `NOTICES.md` in the example folder lists each photo's title, author, source URL and licence. *Alternative:* generated images. Rejected: a photo book example should show real photographs and how the layout engine handles real aspect ratios and faces.
 
+   *Update:* the photo book added 5.5 MB to every package that bundles the examples, so it lives in the awesome-open-design catalog, which VS Code syncs on demand. Trade-off: it isn't listed in hosts without that catalog (the MCP server, CLI and online gallery).
+
 5. **One photo book, three menus.** Menus share the most structure and the three examples each show a different entry point (print + channels, import, drinks + variants). One short travel book is enough to show chapters, layouts and print checks without growing the package much.
 
 6. **The gallery offers the source.** The example page's download list adds the source file (and a zip of photos for the book), and the remix prompt names the example as usual; the remix path is the agent's job.

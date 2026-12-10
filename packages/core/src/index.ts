@@ -96,6 +96,8 @@ export * from './workspace/explorationStore';
 export * from './workspace/shareRecords';
 export * from './workspace/figmaCapture';
 export * from './workspace/remixExample';
+export * from './workspace/sourceRemix';
+export * from './content/exampleSource';
 export * from './workspace/sourceStore';
 
 export * from './export/browserDiscovery';

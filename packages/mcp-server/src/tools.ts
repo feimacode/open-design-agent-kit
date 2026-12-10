@@ -136,6 +136,7 @@ import {
   nativePromoteContext,
   prepareComponentLibrary as prepareComponentLibraryCore,
   copyExampleArtifact,
+  remixSourceExample,
   detectExistingApp,
   findProjectDesignMd,
   readProductContext,
@@ -1797,6 +1798,23 @@ export async function remixExample(ctx: ToolContext, input: { skillId: string })
   }
   if (!skill.exampleArtifactPath) {
     return `"${input.skillId}" has no remixable starting artifact. Pick an entry with remixable: true from list_feima_design_skills, or use prepare_feima_design_brief to generate from scratch instead.`;
+  }
+
+  // A menu or photo book example remixes through its render tool (openspec add-source-file-examples).
+  if (skill.exampleSource) {
+    const remixed = await remixSourceExample({
+      workspaceRoot: ctx.workspaceRoot,
+      outputDir: ctx.outputDir,
+      assetsRoot: ctx.assetsRoot,
+      skillId: input.skillId,
+      name: skill.name,
+      brief: skill.examplePrompt,
+      source: skill.exampleSource,
+      designSystem: (id) => menuDesignSystem(ctx, id),
+      printHouse: (id) => ctx.contentIndex.getPrintHouse(id),
+      hosted: ctx.hosted,
+    });
+    return JSON.stringify({ entryPath: remixed.entryPath ?? remixed.sourcePath, kind: remixed.kind, source: remixed.sourcePath, outputs: remixed.outputs, ...(remixed.errors ? { errors: remixed.errors } : {}), instructions: remixed.instructions }, null, 2);
   }
 
   const slug = slugify(skill.name);
