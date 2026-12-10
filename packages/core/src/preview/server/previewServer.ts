@@ -197,6 +197,7 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
 
   const design: StaticServer = await startStaticServer(workspaceRoot, {
     pathToken: designToken,
+    svgStage: true,
     transformHtml: (html) => injectPreviewErrorReporter(injectPreviewBridge(html, options.assets.bridgeJs)),
   });
 

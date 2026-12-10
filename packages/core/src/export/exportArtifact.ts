@@ -41,6 +41,7 @@ import { wrapInDeviceShell } from './deviceShellImage';
 import { exportViewImage } from './viewImage';
 import { hasIncludes, resolveIncludes } from './flowIncludes';
 import { DEVICE_CONTENT_SIZES, parseDevice } from '../preview/deviceShell';
+import { exportSvg, formatSvgExportResult, type SvgExportResult, type SvgProfileId } from './svgExport';
 
 export type ImageFormat = 'png' | 'jpeg';
 /** Formats rendered in a headless browser. */
@@ -48,8 +49,8 @@ export type CaptureFormat = ImageFormat | 'pdf' | 'pptx';
 /** Inlined-style HTML for inboxes (`email`) and for pasting into editors (`paste`). */
 export type InlineFormat = 'email' | 'paste';
 /** Every format: captures, the browserless `standalone`/`site` packaging formats, and the inlined `email`/`paste`. */
-export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat;
-const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif'];
+export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg';
+const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'svg'];
 
 function isInlineFormat(format: string | undefined): format is InlineFormat {
   return format === 'email' || format === 'paste';
@@ -74,6 +75,10 @@ export interface ExportArtifactOptions {
   editable?: boolean;
   /** Export each matching element as its own numbered image. */
   selector?: string;
+  /** svg: one part of the design by its data-od-id (openspec add-svg-export). */
+  part?: string;
+  /** svg: the target the file is made for (default web). */
+  svgProfile?: SvgProfileId;
   /** PNG with no page background (omitBackground), for cut-outs such as a 3D product shot. Image exports of pages only. */
   transparent?: boolean;
   /** Device screens (data-od-device): draw the kit's device frame around PNG and JPEG exports. Default true; false exports the bare screen. */
@@ -293,6 +298,10 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
   if (o.maxResolution !== undefined && !o.embedAssets) return 'maxResolution applies only with embedAssets.';
   if (o.slides !== undefined && (!Array.isArray(o.slides) || o.slides.length === 0 || !o.slides.every((n) => Number.isInteger(n) && n >= 1))) {
     return 'slides must be a non-empty list of 1-based slide numbers.';
+  }
+  if ((o.part !== undefined || o.svgProfile !== undefined) && o.format !== 'svg') return 'part and svgProfile apply to format "svg" only.';
+  if (o.format === 'svg' && (o.width !== undefined || o.scale !== undefined || o.preset !== undefined || o.presets !== undefined || o.data !== undefined || o.view !== undefined || o.maxBytes !== undefined)) {
+    return 'format "svg" writes vectors at the drawing\'s own size: leave out width, height, scale, preset(s), data, view and maxBytes.';
   }
   if (o.selector !== undefined && (o.format === 'pdf' || o.format === 'pptx' || o.slides !== undefined)) {
     return 'selector applies to image exports of pages; it can\'t be combined with pdf/pptx or slides.';
@@ -518,7 +527,7 @@ async function exportShowcase(options: ExportArtifactOptions, sc: NonNullable<Aw
 }
 
 /** A capture result, or a packaging result for the `standalone`/`site` formats. */
-export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult;
+export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult | SvgExportResult;
 
 export function exportArtifact(options: ExportArtifactOptions & { format: PackageFormat }): Promise<PackageExportResult>;
 export function exportArtifact(options: ExportArtifactOptions & { format?: CaptureFormat }): Promise<ExportArtifactResult>;
@@ -550,6 +559,18 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
   }
   if (isMotionFormat(options.format)) {
     return exportMotion({ ...options, format: options.format });
+  }
+  if (options.format === 'svg') {
+    return exportSvg({
+      workspaceRoot: options.workspaceRoot,
+      entryPath: options.entryPath,
+      selector: options.selector,
+      part: options.part,
+      profile: options.svgProfile,
+      browserPath: options.browserPath,
+      readyTimeoutMs: options.readyTimeoutMs,
+      settleMs: options.settleMs,
+    });
   }
   if (isInlineFormat(options.format)) {
     return exportInline({
@@ -1280,6 +1301,7 @@ export function formatExportResult(result: AnyExportResult): string {
   if ('output' in result) return formatPackageResult(result);
   if ('inline' in result) return formatInlineExportResult(result);
   if ('motion' in result) return formatMotionExportResult(result);
+  if ('svg' in result) return formatSvgExportResult(result);
   const checked = [result.rows !== undefined ? `${result.rows} data row(s)` : 'the page', result.shapes ? `at ${result.shapes.length} shapes` : result.shapeSheet ? 'at every shape' : ''].filter(Boolean).join(' ');
   const lines = result.checkOnly
     ? [`Checked ${checked} (checkOnly: ${result.shapeSheet ? 'only the shape sheet was written' : 'no files written'}).`]

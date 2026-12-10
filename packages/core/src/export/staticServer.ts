@@ -15,6 +15,7 @@ import { promises as fs } from 'node:fs';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
+import { renderSvgStage } from '../preview/svgStage';
 import { hasIncludes, resolveIncludes } from './flowIncludes';
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -67,6 +68,11 @@ export interface StaticServerOptions {
    * process that finds the port still can't read the workspace.
    */
   pathToken?: string;
+  /**
+   * SVG designs (openspec add-logo-and-icon-designs): a page navigation to a .svg file (Accept: text/html, no ?raw)
+   * gets the stage page (light and dark grounds, 16/32/128 px copies) instead of the bare file; <img> and fetch get the file.
+   */
+  svgStage?: boolean;
   /** Address to bind. Defaults to 127.0.0.1; a remote-browser caller opts in explicitly. */
   bindHost?: string;
   /** Host used in baseUrl. Defaults to 127.0.0.1; a remote-browser caller opts in explicitly. */
@@ -108,6 +114,15 @@ export async function startStaticServer(root: string, options: StaticServerOptio
       const stat = await fs.stat(abs);
       const file = stat.isDirectory() ? path.join(abs, 'index.html') : abs;
       let body = await fs.readFile(file);
+      const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+      if (options.svgStage && /\.svg$/i.test(file) && !url.searchParams.has('raw') && /text\/html/.test(String(req.headers.accept ?? ''))) {
+        let page = renderSvgStage(body.toString('utf8'), path.basename(file));
+        if (options.transformHtml) page = options.transformHtml(page, path.relative(absRoot, file).split(path.sep).join('/'));
+        body = Buffer.from(page, 'utf8');
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': body.length, 'Cache-Control': 'no-store' });
+        res.end(req.method === 'HEAD' ? undefined : body);
+        return;
+      }
       if (options.transformEntry && file === absEntry) body = Buffer.from(options.transformEntry(body.toString('utf8')), 'utf8');
       if (/\.html?$/i.test(file) && hasIncludes(body.toString('utf8'))) body = Buffer.from((await resolveIncludes(body.toString('utf8'), file, absRoot)).html, 'utf8');
       if (options.transformHtml && /\.html?$/i.test(file)) body = Buffer.from(options.transformHtml(body.toString('utf8'), path.relative(absRoot, file).split(path.sep).join('/')), 'utf8');

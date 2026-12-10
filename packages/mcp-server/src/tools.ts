@@ -224,6 +224,10 @@ import {
   type ActiveDesignSystemStore,
   type ContentIndex,
   type ExportFormat,
+  type SvgProfileId,
+  prepareSvgDesign,
+  SVG_ROLES,
+  svgRoleOf,
   type LocalPrompt,
   startJobRun as startJobRunCore,
   finishJobRun as finishJobRunCore,
@@ -641,6 +645,7 @@ export async function registerArtifact(
     moments?: unknown;
     product?: unknown;
     board?: unknown;
+    svgRole?: string;
   },
 ): Promise<string> {
   if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the portfolio folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
@@ -663,6 +668,28 @@ export async function registerArtifact(
   const exportsList = exportsForKind(input.kind);
   if (!renderer || !exportsList) {
     return `Unsupported kind "${input.kind}". Allowed: ${Object.keys(KIND_TO_RENDERER).join(', ')}`;
+  }
+  // SVG designs (openspec add-logo-and-icon-designs): an .svg entry is kind svg, cleaned and given part ids on registration.
+  const svgEntry = /\.svg$/i.test(input.entryPath);
+  if (svgEntry && input.kind !== 'svg') return `Failed to register artifact: an .svg entry registers with kind "svg" (got "${input.kind}").`;
+  if (input.svgRole !== undefined && !(SVG_ROLES as readonly string[]).includes(input.svgRole)) return `Failed to register artifact: svgRole must be one of ${SVG_ROLES.join(', ')}.`;
+  let svgNote = '';
+  if (svgEntry) {
+    const abs = path.resolve(ctx.workspaceRoot, input.entryPath);
+    let prepared;
+    try {
+      prepared = prepareSvgDesign(await fs.readFile(abs, 'utf8'));
+    } catch (err) {
+      return `Failed to register artifact: ${input.entryPath} ${err instanceof Error ? err.message : String(err)}.`;
+    }
+    if (prepared.changed) await fs.writeFile(abs, prepared.svg, 'utf8');
+    svgNote = [
+      prepared.removed.length ? `Removed from the SVG for safety: ${prepared.removed.join(', ')}.` : '',
+      prepared.named.length ? `Parts you can point at (data-od-id): ${prepared.named.slice(0, 12).join(', ')}${prepared.named.length > 12 ? ', …' : ''}.` : '',
+      ...prepared.notes,
+    ]
+      .filter(Boolean)
+      .join(' ');
   }
 
   try {
@@ -714,7 +741,7 @@ export async function registerArtifact(
         explorationId: input.explorationId,
         directionId: input.directionId,
         sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-        metadata: withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined),
+        metadata: withSvgRole(withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined), svgEntry ? (input.svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
       },
     });
     await recordDesignHistory(ctx.workspaceRoot, {
@@ -748,11 +775,19 @@ export async function registerArtifact(
     const momentsNote = momentsRegisterNote(manifest);
     const briefText = brief.brief && typeof brief.brief === 'object' ? JSON.stringify(brief.brief) : undefined;
     const libraryNote = await afterRegister(ctx, { entryPath: input.entryPath, designId: String(manifest.id), title: input.title, text: briefText });
-    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${momentsNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}${libraryNote}`;
+    return `Artifact registered at ${input.entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}\n\nWritten to ${path.join(ctx.workspaceRoot, input.entryPath)}.${svgNote ? `\n\n${svgNote}` : ''}${await previewNoteAfterRegister(ctx, input.entryPath)}${artifactPreviewHint(ctx, manifest)}${flowNote}${momentsNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}${await designSystemGalleryNote(ctx, input.designSystemId)}${libraryNote}`;
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     return `Failed to register artifact: ${message}`;
   }
+}
+
+/** metadata.svg.role on an SVG design (openspec add-logo-and-icon-designs): what the logo and icon checks judge it as. */
+function withSvgRole<T>(metadata: T, role: string | undefined): T {
+  if (!role) return metadata;
+  const m = (metadata ?? {}) as Record<string, unknown>;
+  const svg = m.svg && typeof m.svg === 'object' ? (m.svg as Record<string, unknown>) : {};
+  return { ...m, svg: { ...svg, role } } as T;
 }
 
 /** metadata.board on a design made from a board (openspec add-board-recipes). */
@@ -1805,6 +1840,8 @@ export async function exportArtifact(
     height?: number;
     scale?: number;
     selector?: string;
+    part?: string;
+    svgProfile?: SvgProfileId;
     maxBytes?: number;
     deck?: boolean;
     slides?: number[];
@@ -1863,8 +1900,9 @@ export async function exportArtifact(
     const note = exported.ok ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: fmt }) : '';
     return formatClaudeDesignExport(exported) + note;
   }
-  if (fmt === 'svg' || fmt === 'markdown') {
-    if (!(await isBoard(ctx.workspaceRoot, input.entryPath))) return `format "${fmt}" is for boards; this design exports as png, jpeg, webp, pdf, pptx or html.`;
+  // Boards export SVG and Markdown from board.json; other designs export SVG drawings through core (openspec add-svg-export).
+  if (fmt === 'markdown' || (fmt === 'svg' && (await isBoard(ctx.workspaceRoot, input.entryPath)))) {
+    if (!(await isBoard(ctx.workspaceRoot, input.entryPath))) return `format "${fmt}" is for boards; this design exports as png, jpeg, webp, pdf, pptx, svg or html.`;
     return formatBoardExport(await exportBoard({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath, format: fmt, page: input.page, section: input.section }));
   }
   const { printHouse: printHouseId, ...rest } = input;
