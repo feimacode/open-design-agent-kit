@@ -13,11 +13,16 @@
 #      VS Code .vsix), which `install chatgpt` in a dev CLI downloads.
 # Versions are stamped in this throwaway checkout only; nothing is committed
 # back to this repository.
+#
+# The build always runs from `dev`'s copy of this file. Scheduled runs use the
+# default branch's copy (main), which lags until a release, so a run anywhere
+# but `dev` only decides whether to build and then starts this workflow on
+# `dev`. A change to this file on `dev` takes effect the next night.
 name: Dev publish
 
 on:
-  # Scheduled runs use this file from the default branch (main), so the job
-  # checks out `dev` explicitly.
+  # Scheduled runs use this file from the default branch (main); the forward
+  # job hands them to `dev`.
   schedule:
     - cron: '0 16 * * *'
   workflow_dispatch:
@@ -26,6 +31,8 @@ permissions:
   # write: the dev-build pre-release and its tag (not covered by the v* tag ruleset).
   contents: write
   packages: write
+  # forward: start this workflow on `dev`.
+  actions: write
 
 concurrency:
   group: dev-publish
@@ -57,9 +64,23 @@ jobs:
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
 
+  # Outside `dev` (the nightly schedule, or Run workflow on main): start this
+  # workflow on `dev`, so the build runs `dev`'s copy of this file.
+  forward:
+    needs: changes
+    if: needs.changes.outputs.build == 'true' && github.ref != 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Dev publish on dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run dev-publish.yml --repo "$GITHUB_REPOSITORY" --ref dev
+          echo "Started Dev publish on dev: https://github.com/$GITHUB_REPOSITORY/actions/workflows/dev-publish.yml?query=branch%3Adev" >> "$GITHUB_STEP_SUMMARY"
+
   publish:
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/feimacode/open-design-gateway
