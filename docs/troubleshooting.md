@@ -196,3 +196,23 @@ Exports run the page on a virtual clock, so CSS animations, `requestAnimationFra
 ### The HyperFrames render hangs
 
 A render stalls partway through capturing frames. Some agent sandboxes (for example, sandboxed shell tools on macOS) stop headless Chrome from finishing. Run the same `npx hyperframes render …` command outside the sandbox: allow it in your agent, or run it yourself, or use [`render-video`](reference/cli.md#render-video). Renders take minutes; run them as a background or long-running command.
+
+## Photo books
+
+The book's check reports these by name; [The check](guides/photo-albums.md#the-check) in the Photo albums guide lists every finding and its limits. Ask the agent for the fix in plain words: it changes the album plan and renders again.
+
+### A photo is too small for its slot (resolution)
+
+The check says `Photo #12 … prints at about 120 dpi here`. As an error, it also stops saving as PDF with "The book can't go to print yet". The photo doesn't have enough pixels for the size it's printed at, so it would look soft. Ask the agent to put it in a smaller slot ("put photo 12 in a grid"). If it came from a link, it may be a preview: import the original file instead.
+
+### Text or a face falls in the fold (fold)
+
+The check says `Text runs within … mm of the fold, where the binding hides it`, or `Photo #8's focus lands … mm from the fold, where the binding swallows it`. The middle of a spread disappears into the binding, so text there, or the face in a photo that runs across both pages, is lost in print. Ask the agent to keep that photo on one page ("keep photo 8 on one page"); text near the fold moves to another layout.
+
+### The printer won't take this page count (pages)
+
+The check says `The book has 18 pages; … takes 20 to 100 pages in steps of 2. Nearest valid: 20 pages`, and saving as PDF stops. Each book size and printer profile binds only certain page counts, and a book always has 2 × spreads + 2 pages. Ask the agent to add or remove spreads to reach one of the counts the message names. See [Sizes and printers](guides/photo-albums.md#sizes-and-printers).
+
+### HEIC photos don't import
+
+The import lists them under `Failed` with `it is a HEIC photo, which the kit can't read`. iPhones usually save photos as HEIC. Export them as JPEG from Photos and import that folder; see [Before you start](guides/photo-albums.md#before-you-start).
