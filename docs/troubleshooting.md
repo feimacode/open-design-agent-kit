@@ -215,4 +215,4 @@ The check says `The book has 18 pages; … takes 20 to 100 pages in steps of 2. 
 
 ### HEIC photos don't import
 
-The import lists them under `Failed` with `it is a HEIC photo, which the kit can't read`. iPhones usually save photos as HEIC, a format the browser the kit works in can't decode. Export them as JPEG from Photos and import that folder; see [Before you start](guides/photo-albums.md#before-you-start).
+The import lists them under `Failed` with `it is a HEIC photo, which the kit can't read`. iPhones usually save photos as HEIC. Export them as JPEG from Photos and import that folder; see [Before you start](guides/photo-albums.md#before-you-start).
