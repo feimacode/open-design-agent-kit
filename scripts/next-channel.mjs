@@ -61,6 +61,8 @@ This build: server \`${MCP_PACKAGE}@${version}\` (npm tag \`next\`), hosted serv
 
 **claude.ai and Claude Desktop:** Customize > Plugins > Add marketplace, enter \`${NEXT_REPO}\`, and install **Feima Design next hosted**. Chat runs only the hosted one.
 
+**Codex and ChatGPT desktop (Codex mode):** \`codex plugin marketplace add ${NEXT_REPO}\`, then install **Feima Design next** from the plugin list and restart. It runs the server on your computer and needs Node.js (\`node\` and \`npx\` on the PATH).
+
 **GitHub Copilot CLI:** \`copilot plugin marketplace add ${NEXT_REPO}\`, then \`copilot plugin install feima-design-next@feima-design-next\`.
 
 Install one Feima Design plugin at a time: the stable and next plugins have the same skills.
@@ -84,6 +86,8 @@ export async function buildNextPlugins({ version, out, host = DEV_HOST }) {
   delete localPkg.scripts;
   await writeJson(path.join(local, 'package.json'), localPkg);
   await renamePlugin(path.join(local, '.claude-plugin', 'plugin.json'), 'feima-design-next', version);
+  // Codex and ChatGPT desktop read the Agent Plugins manifest (root plugin.json).
+  await renamePlugin(path.join(local, 'plugin.json'), 'feima-design-next', version);
 
   // Claude, hosted: the dev host instead of prod.
   const hosted = path.join(out, 'plugins', 'claude-hosted');
@@ -126,6 +130,8 @@ async function renamePlugin(file, name, version) {
   manifest.name = name;
   manifest.version = version;
   if (manifest.description) manifest.description = `Preview build. ${manifest.description}`;
+  const ui = manifest.extensions?.['com.openai']?.interface;
+  if (ui?.displayName) ui.displayName = `${ui.displayName} next`;
   await writeJson(file, manifest);
 }
 
