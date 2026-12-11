@@ -7,21 +7,32 @@
 #   2. pushes the gateway image as :dev and :X.Y.Z-dev.<run>, which the dev
 #      host (design-dev.feimacode.com) pulls on a timer;
 #   3. rewrites feimacode/feima-design-next, the preview marketplace for
-#      Claude and Copilot, pointed at that server and the dev host.
+#      Claude and Copilot, pointed at that server and the dev host;
+#   4. refreshes the rolling `dev-build` GitHub pre-release in this repository
+#      with the app bundles (Claude Desktop .mcpb, ChatGPT desktop plugin zip,
+#      VS Code .vsix), which `install chatgpt` in a dev CLI downloads.
 # Versions are stamped in this throwaway checkout only; nothing is committed
 # back to this repository.
+#
+# The build always runs from `dev`'s copy of this file. Scheduled runs use the
+# default branch's copy (main), which lags until a release, so a run anywhere
+# but `dev` only decides whether to build and then starts this workflow on
+# `dev`. A change to this file on `dev` takes effect the next night.
 name: Dev publish
 
 on:
-  # Scheduled runs use this file from the default branch (main), so the job
-  # checks out `dev` explicitly.
+  # Scheduled runs use this file from the default branch (main); the forward
+  # job hands them to `dev`.
   schedule:
     - cron: '0 16 * * *'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  # write: the dev-build pre-release and its tag (not covered by the v* tag ruleset).
+  contents: write
   packages: write
+  # forward: start this workflow on `dev`.
+  actions: write
 
 concurrency:
   group: dev-publish
@@ -53,9 +64,23 @@ jobs:
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
 
+  # Outside `dev` (the nightly schedule, or Run workflow on main): start this
+  # workflow on `dev`, so the build runs `dev`'s copy of this file.
+  forward:
+    needs: changes
+    if: needs.changes.outputs.build == 'true' && github.ref != 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Run Dev publish on dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run dev-publish.yml --repo "$GITHUB_REPOSITORY" --ref dev
+          echo "Started Dev publish on dev: https://github.com/$GITHUB_REPOSITORY/actions/workflows/dev-publish.yml?query=branch%3Adev" >> "$GITHUB_STEP_SUMMARY"
+
   publish:
     needs: changes
-    if: needs.changes.outputs.build == 'true'
+    if: needs.changes.outputs.build == 'true' && github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
     env:
       IMAGE: ghcr.io/feimacode/open-design-gateway
@@ -113,6 +138,11 @@ jobs:
           npm pack --workspace=packages/mcp-server --pack-destination dev-release
           npm pack --workspace=packages/cli --pack-destination dev-release
 
+      - name: Build and smoke-test the app bundles
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: scripts/build-app-bundles.sh "$VERSION" dev-release "dev-release/feimacode-open-design-agent-kit-content-$VERSION.tgz" dev
+
       - name: Publish to npm under next
         working-directory: dev-release
         env:
@@ -123,6 +153,52 @@ jobs:
           npm publish "feimacode-open-design-agent-kit-content-$VERSION.tgz" --tag next
           npm publish "feimacode-open-design-agent-kit-mcp-$VERSION.tgz" --tag next
           npm publish "feimacode-open-design-agent-kit-$VERSION.tgz" --tag next
+
+      # One pre-release, tag `dev-build`, replaced in place by every dev build:
+      # assets overwritten, the tag moved to the built commit, the notes
+      # rewritten. Editing a release sends no notifications, and it is never
+      # marked latest, so this repository's "latest release" stays stable.
+      - name: Update the dev-build pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ steps.version.outputs.version }}
+          DEV_SHA: ${{ needs.changes.outputs.sha }}
+        run: |
+          TAG=dev-build
+          FILES=()
+          for f in open-design-dev.mcpb open-design-chatgpt-plugin-dev.zip open-design-agent-kit-dev.vsix; do
+            FILES+=("dev-release/$f" "dev-release/$f.sha256")
+          done
+          # On a 404 gh still prints the error body on stdout, so keep PREV only
+          # when it is a commit sha (empty on the first build, when there is no tag).
+          PREV=$(gh api "repos/$GH_REPO/git/ref/tags/$TAG" --jq .object.sha 2>/dev/null || true)
+          [[ "$PREV" =~ ^[0-9a-f]{40}$ ]] || PREV=""
+          {
+            echo "Feima Design \`$VERSION\`, built from [\`${DEV_SHA::7}\`](https://github.com/$GH_REPO/commit/$DEV_SHA) on \`dev\`. This pre-release is replaced by every dev build; it can break. For everyday use, take the latest stable release."
+            if [ -n "$PREV" ] && [ "$PREV" != "$DEV_SHA" ]; then
+              echo ""
+              echo "Changes since the previous dev build: https://github.com/$GH_REPO/compare/${PREV::7}...${DEV_SHA::7}"
+            fi
+            echo ""
+            echo "## Install"
+            echo ""
+            echo "- **ChatGPT / Codex desktop:** \`npx @feimacode/open-design-agent-kit@$VERSION install chatgpt\` (or download the zip and add \`--from <file.zip>\`)."
+            echo "- **Claude Desktop:** download \`open-design-dev.mcpb\` and open it."
+            echo "- **VS Code:** download \`open-design-agent-kit-dev.vsix\`, then Extensions > ... > Install from VSIX."
+            echo "- **Claude Code, claude.ai, Copilot CLI:** the [feima-design-next](https://github.com/feimacode/feima-design-next) marketplace."
+            echo ""
+            echo "Each file has a \`.sha256\` beside it. npm: \`@feimacode/open-design-agent-kit-mcp@$VERSION\` (tag \`next\`)."
+          } > dev-build-notes.md
+          if [ -n "$PREV" ] && gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "${FILES[@]}" --clobber
+            gh api -X PATCH "repos/$GH_REPO/git/refs/tags/$TAG" -f sha="$DEV_SHA" -F force=true >/dev/null
+            gh release edit "$TAG" --title "Dev build $VERSION" --notes-file dev-build-notes.md --prerelease --latest=false
+          else
+            # A tag left without its release would keep pointing at an old commit.
+            if [ -n "$PREV" ]; then gh api -X DELETE "repos/$GH_REPO/git/refs/tags/$TAG"; fi
+            gh release create "$TAG" "${FILES[@]}" --target "$DEV_SHA" --title "Dev build $VERSION" --notes-file dev-build-notes.md --prerelease --latest=false
+          fi
 
       - name: Build and smoke-test the gateway image
         env:
@@ -171,3 +247,4 @@ jobs:
           echo "- npm: \`@feimacode/open-design-agent-kit-mcp@${{ steps.version.outputs.version }}\` (tag next)" >> "$GITHUB_STEP_SUMMARY"
           echo "- image: \`$IMAGE:dev\`" >> "$GITHUB_STEP_SUMMARY"
           echo "- plugins: https://github.com/feimacode/feima-design-next" >> "$GITHUB_STEP_SUMMARY"
+          echo "- app bundles: https://github.com/${{ github.repository }}/releases/tag/dev-build" >> "$GITHUB_STEP_SUMMARY"
