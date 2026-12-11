@@ -1,0 +1,301 @@
+{
+  "format": "menu-a4-trifold",
+  "designSystem": "terracotta",
+  "restaurant": "Trattoria Lucciola",
+  "tagline": "Handmade pasta, wood fire and a short Italian wine list",
+  "currency": "AUD",
+  "layout": "two-column",
+  "info": {
+    "hours": "Tue–Sun, 5:30–10 pm · lunch Fri–Sun from noon",
+    "address": "14 Vine Lane",
+    "phone": "(03) 5550 0142"
+  },
+  "footer": {
+    "note": "A fictional restaurant: an example menu made with Feima Design. Prices in AUD include GST. 10% surcharge on public holidays."
+  },
+  "board": {
+    "format": "menu-board-1080p"
+  },
+  "sections": [
+    {
+      "title": "Antipasti",
+      "items": [
+        {
+          "name": "Focaccia",
+          "description": "Warm from the wood oven, rosemary, sea salt, olive oil",
+          "price": 9,
+          "marks": [
+            "vg"
+          ],
+          "id": "focaccia"
+        },
+        {
+          "name": "Burrata",
+          "description": "Heirloom tomatoes, basil oil, grilled sourdough",
+          "price": 22,
+          "marks": [
+            "v"
+          ],
+          "signature": true,
+          "id": "burrata"
+        },
+        {
+          "name": "Arancini",
+          "description": "Saffron risotto, peas, smoked scamorza, aioli (three)",
+          "price": 16,
+          "marks": [
+            "v"
+          ],
+          "id": "arancini"
+        },
+        {
+          "name": "Vitello tonnato",
+          "description": "Slow-roasted veal, tuna mayonnaise, capers, rocket",
+          "price": 24,
+          "marks": [
+            "gf"
+          ],
+          "id": "vitello-tonnato"
+        },
+        {
+          "name": "Calamari fritti",
+          "description": "Lemon, parsley, chilli salt",
+          "price": 21,
+          "marks": [
+            "df"
+          ],
+          "id": "calamari-fritti"
+        }
+      ],
+      "id": "antipasti"
+    },
+    {
+      "title": "Pasta",
+      "note": "All pasta made in house every morning. Gluten-free penne on request.",
+      "items": [
+        {
+          "name": "Cacio e pepe",
+          "description": "Tonnarelli, pecorino romano, cracked black pepper",
+          "price": 26,
+          "marks": [
+            "v"
+          ],
+          "id": "cacio-e-pepe"
+        },
+        {
+          "name": "Pappardelle al ragù",
+          "description": "Eight-hour beef and pork ragù, parmigiano",
+          "price": 32,
+          "signature": true,
+          "id": "pappardelle-al-ragu"
+        },
+        {
+          "name": "Spaghetti alle vongole",
+          "description": "Clams, white wine, garlic, chilli, parsley",
+          "price": 34,
+          "marks": [
+            "df"
+          ],
+          "id": "spaghetti-alle-vongole"
+        },
+        {
+          "name": "Ravioli di zucca",
+          "description": "Roast pumpkin, sage brown butter, amaretti crumb",
+          "price": 29,
+          "marks": [
+            "v"
+          ],
+          "id": "ravioli-di-zucca"
+        },
+        {
+          "name": "Orecchiette",
+          "description": "Broccolini, fennel sausage, chilli, pangrattato",
+          "price": 30,
+          "marks": [
+            "spicy"
+          ],
+          "id": "orecchiette"
+        }
+      ],
+      "id": "pasta"
+    },
+    {
+      "title": "Secondi",
+      "items": [
+        {
+          "name": "Pollo al mattone",
+          "description": "Half chicken under a brick, salsa verde, lemon",
+          "price": 38,
+          "marks": [
+            "gf",
+            "df"
+          ],
+          "id": "pollo-al-mattone"
+        },
+        {
+          "name": "Pesce del giorno",
+          "description": "Today’s fish from the wood fire, ask your waiter",
+          "price": "MP",
+          "marks": [
+            "gf"
+          ],
+          "id": "pesce-del-giorno"
+        },
+        {
+          "name": "Bistecca",
+          "description": "Grass-fed rib-eye on the bone, 500 g, rosemary potatoes",
+          "price": 68,
+          "marks": [
+            "gf"
+          ],
+          "id": "bistecca"
+        },
+        {
+          "name": "Melanzane alla parmigiana",
+          "description": "Layered eggplant, tomato, mozzarella, basil",
+          "price": 30,
+          "marks": [
+            "v",
+            "gf"
+          ],
+          "id": "melanzane-alla-parmigiana"
+        }
+      ],
+      "id": "secondi"
+    },
+    {
+      "title": "Contorni",
+      "items": [
+        {
+          "name": "Patate al forno",
+          "description": "Rosemary, garlic",
+          "price": 12,
+          "marks": [
+            "vg",
+            "gf"
+          ],
+          "id": "patate-al-forno"
+        },
+        {
+          "name": "Insalata verde",
+          "description": "Leaves, shallot, lemon dressing",
+          "price": 11,
+          "marks": [
+            "vg",
+            "gf"
+          ],
+          "id": "insalata-verde"
+        },
+        {
+          "name": "Broccolini",
+          "description": "Chilli, garlic, lemon",
+          "price": 13,
+          "marks": [
+            "vg",
+            "gf"
+          ],
+          "id": "broccolini"
+        }
+      ],
+      "id": "contorni"
+    },
+    {
+      "title": "Dolci",
+      "items": [
+        {
+          "name": "Tiramisù",
+          "description": "Savoiardi, espresso, mascarpone, cocoa",
+          "price": 16,
+          "marks": [
+            "v"
+          ],
+          "signature": true,
+          "id": "tiramisu"
+        },
+        {
+          "name": "Panna cotta",
+          "description": "Vanilla, poached rhubarb",
+          "price": 15,
+          "marks": [
+            "v",
+            "gf"
+          ],
+          "id": "panna-cotta"
+        },
+        {
+          "name": "Affogato",
+          "description": "Fior di latte gelato, espresso; add Frangelico +$8",
+          "price": 10,
+          "marks": [
+            "v",
+            "gf"
+          ],
+          "id": "affogato"
+        }
+      ],
+      "id": "dolci"
+    },
+    {
+      "title": "Vini",
+      "layout": "drinks",
+      "priceHeads": [
+        "Glass",
+        "Bottle"
+      ],
+      "items": [
+        {
+          "name": "Prosecco, Valdobbiadene",
+          "prices": [
+            14,
+            64
+          ],
+          "id": "prosecco-valdobbiadene"
+        },
+        {
+          "name": "Vermentino, Sardinia",
+          "prices": [
+            15,
+            68
+          ],
+          "id": "vermentino-sardinia"
+        },
+        {
+          "name": "Chianti Classico, Tuscany",
+          "prices": [
+            16,
+            74
+          ],
+          "id": "chianti-classico-tuscany"
+        },
+        {
+          "name": "Nebbiolo, Langhe",
+          "prices": [
+            18,
+            86
+          ],
+          "id": "nebbiolo-langhe"
+        }
+      ],
+      "id": "vini"
+    }
+  ],
+  "bodyPt": 16,
+  "outputs": [
+    {
+      "kind": "print",
+      "entryPath": "trattoria-lucciola.html",
+      "format": "menu-a4-trifold",
+      "screens": 2
+    },
+    {
+      "kind": "web",
+      "entryPath": "web/index.html"
+    },
+    {
+      "kind": "board",
+      "entryPath": "board/trattoria-lucciola-board.html",
+      "format": "menu-board-1080p",
+      "screens": 3
+    }
+  ]
+}

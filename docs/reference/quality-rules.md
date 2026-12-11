@@ -4,7 +4,7 @@
 
 Every design-quality rule Feima Design follows, once: what it asks, where it comes from, and who enforces it. **Checked** rules are measured by `check_feima_design_artifact` (and many by `audit_feima_design_site`); the id is the finding's check code. **Critic** rules are judged by the design critic. **Guidance only** rules are in the craft docs the agent reads before building, and nothing measures them yet. See [How Feima Design keeps designs good](../guides/design-quality.md).
 
-83 rules: 75 checked, 6 judged by the critic, 2 guidance only.
+98 rules: 90 checked, 6 judged by the critic, 2 guidance only.
 
 ## Accessibility
 
@@ -128,3 +128,23 @@ Every design-quality rule Feima Design follows, once: what it asks, where it com
 | `critic:system-status` System status and recovery | People can see where they are and what is happening, and errors say how to recover. | Nielsen: visibility of system status; recognise, diagnose and recover from errors | Critic | state-coverage: Error state composition |
 | `critic:user-control` Control, error prevention and reach | Every step has a way back, destructive actions can be undone or confirmed, and the main action is easy to reach. | Nielsen: user control and freedom, error prevention; Fitts's law | Critic | laws-of-ux: Interaction and motor |
 | `critic:consistency` Consistency and standards | The same kind of action looks the same everywhere, and app screens follow their platform. | Nielsen: consistency and standards; Jakob's law | Critic | laws-of-ux: Behavior and expectation |
+
+## SVG files, logos and icons
+
+| Rule | Asks | Source | Enforced | Craft doc |
+|---|---|---|---|---|
+| `svg-unsafe` Safe, self-contained SVG | An SVG holds no scripts, event handlers, outside links or stylesheets, so every app opens it the same way and it can run no code. | Kit craft rule (OWASP SVG guidance) | Checked (error) |  |
+| `svg-no-viewbox` SVG scales | An SVG has a viewBox, so it scales to any size without clipping. | SVG 1.1 / SVG 2 | Checked (error) |  |
+| `svg-no-title` SVG has a name | A meaningful SVG has a <title> first, so screen readers and file browsers can name it (decorative icons are exempt). | WCAG 2.2 SC 1.1.1 | Checked (warning) |  |
+| `svg-raster-embedded` Vectors, not pictures | An SVG design is drawn with shapes; embedded pictures don't scale and add weight. | Kit craft rule | Checked (warning) |  |
+| `svg-size` SVG file size | Web SVGs stay under 200 KB (logos usually under 20 KB), and Canva uploads under 3 MB. | Kit craft rule (Canva upload limits) | Checked (warning) |  |
+| `svg-nodes` SVG element count | An SVG keeps under 5,000 elements so it opens and edits quickly. | Kit craft rule | Checked (warning) |  |
+| `svg-precision` Coordinate precision | Coordinates need no more than 2 or 3 decimals; more adds weight and nothing you can see. | Kit craft rule (SVGO defaults) | Checked (info) |  |
+| `svg-profile-*` Fits the target app | An SVG export avoids what its target drops or changes: live text for Canva and print, CSS for Office, gradients, filters and masks where they flatten. | Kit craft rule (Canva, Office, Figma import notes) | Checked (warning) |  |
+| `svg-small-detail` Legible at small sizes | Favicons, marks and icons keep strokes and gaps of at least 1 px at 16 px (logos at 32 px), so details don't vanish or merge. | Kit craft rule (favicon and app icon guidelines) | Checked (warning) |  |
+| `logo-one-colour` One-colour logo | The one-colour version uses one colour, so it works for stamps, embroidery and single-ink print. | Kit craft rule (brand identity practice) | Checked (error) |  |
+| `logo-reversed-contrast` Reversed logo contrast | The reversed version reads on its dark ground at 4.5:1 or more. | WCAG 2.2 SC 1.4.11 (raised to text contrast for logos) | Checked (error) |  |
+| `logo-mark-shape` Square mark | Marks and favicons are square within 10%, since app icons, favicons and avatars crop to a square. | Kit craft rule (platform icon guidelines) | Checked (warning) |  |
+| `icon-stroke-mismatch` One stroke per icon set | Every icon in a set uses the same stroke width and cap. | Kit craft rule (Lucide and Material icon guidelines) | Checked (warning) |  |
+| `icon-off-grid` Icons on the grid | Horizontal and vertical edges sit on the half-unit grid of a 24 grid, so they stay crisp at 24 px. | Kit craft rule (Lucide icon guidelines) | Checked (warning) |  |
+| `icon-optical-size` Icons look the same size | No icon carries much more ink than the set or reaches into the 1-unit padding. | Kit craft rule (keyline shapes) | Checked (info) |  |

@@ -39,11 +39,11 @@ Remixing an example that has `exampleSource` SHALL copy its source, data files a
 - **THEN** the same core remix SHALL run and give the same result as `remix_feima_design_example`
 
 ### Requirement: Official Menu and Photo Book Examples
-The kit SHALL ship three menu examples (a trattoria tri-fold with web menu and board, a café page from a Square CSV, a wine list with a specials tent variant) and one photo book of 16 to 20 CC0 or public-domain photos, all source-file examples made with the kit's tools, passing their checks, with fictional restaurants and recorded photo licences.
+The kit SHALL ship three menu examples (a trattoria tri-fold with web menu and board, a café page from a Square CSV, a wine list with a specials tent variant), all source-file examples made with the kit's tools, passing their checks, with fictional restaurants. The official photo book example, of 16 to 20 CC0 or public-domain photos with recorded licences, SHALL be kept in the awesome-open-design catalog and SHALL NOT be in the kit's packages, so its photos don't make every install bigger.
 
 #### Scenario: Examples are listed everywhere
 - **WHEN** the remixable-examples reference, MCP prompts and the online gallery are generated
-- **THEN** all four examples SHALL appear with a thumbnail and their brief
+- **THEN** the three menu examples SHALL appear with a thumbnail and their brief
 
 #### Scenario: Photo licences are recorded
 - **WHEN** the photo book example is built
@@ -51,7 +51,7 @@ The kit SHALL ship three menu examples (a trattoria tri-fold with web menu and b
 
 #### Scenario: Size budget
 - **WHEN** the content package is tested
-- **THEN** the photo book example SHALL be under 6 MB and each menu example under 1 MB
+- **THEN** each menu example SHALL be under 1 MB, a photo book example under 6 MB, and no photo book example SHALL be among the built-in ones
 
 #### Scenario: Baked render matches the source
 - **WHEN** the example tests run

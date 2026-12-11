@@ -11,6 +11,7 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 |---|---|---|---|
 | [`list_feima_design_skills`](#list_feima_design_skills) | `#od-skills` | yes | Browse skills, templates and remixable examples |
 | [`list_feima_design_design_systems`](#list_feima_design_design_systems) | `#od-design-systems` | yes | Browse brand design systems |
+| [`get_feima_design_icons`](#get_feima_design_icons) | `#od-icons` | yes | Icons as inline SVG in the design system's style |
 | [`recommend_feima_design_design_systems`](#recommend_feima_design_design_systems) | `#od-recommend-design-system` | yes | Recommend design systems for what you're making |
 | [`read_feima_design_source`](#read_feima_design_source) | `#od-read-source` | yes | Turn a document into Markdown source material |
 | [`prepare_feima_design_brief`](#prepare_feima_design_brief) | `#od-prepare-brief` | yes | Compose instructions for a new design |
@@ -92,7 +93,7 @@ It makes the managed folder, `~/Documents/Open Design/`, the workspace for the r
 
 MCP only, and only in a folder opened with `use_feima_design_managed_workspace`. Everywhere else Claude writes design files with its own tools and this tool refuses. It is the one exception to "the agent writes the files": Claude still writes every byte, and the server only saves them where it can't. The file is written exactly as sent; the result gives its path, size and SHA-256.
 
-Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2 .zip` as base64 (a `.zip` is a Claude Design export for [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact)); at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
+Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2 .zip .pdf .pptx` as base64 (a `.zip` is a Claude Design export for [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact); a `.pdf` or `.pptx` is a design file for [`import_feima_design_file`](#import_feima_design_file)); at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
 
 | Argument | Required | Description |
 |---|---|---|
@@ -230,6 +231,20 @@ Lists the brand design systems (198 bundled, 30 of them iOS app systems in the `
 | `category` | string | no | Exact category, e.g. `E-Commerce & Retail`. Call with no arguments to see the categories. |
 
 **Result:** a list of `{ id, name, summary, category, source, active }`. `source` is `built-in` or `user` (custom systems, with ids starting `user:`), and `active` marks the workspace's active design system.
+
+### get_feima_design_icons
+
+Gets icons as inline SVG, by name or by search words, in the active design system's icon style. The design system's own `icons/` folder comes first, then the bundled [Lucide](https://lucide.dev) set (about 2,000 stroke icons on a 24 grid, ISC licence). See [Icons](../guides/svg-logos-icons.md#icons).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `names` | string[] | one of these two | Up to 40 icon names, e.g. `search`, `arrow-right`, `shopping-cart` (spaces and `_` become `-`). |
+| `search` | string | one of these two | Words matched against names and tags; the best 12 are returned. |
+| `size` | number 8–512 | no | px. Default the design system's `--icon-size`, else 24. |
+| `stroke` | number 0–4 | no | Stroke width in 24-grid units, over the design system's `--icon-stroke`. Default 2. |
+| `designSystem` | string | no | A design system id. Default the active one. |
+
+**Result (text):** the settings used (size, stroke, caps, which design system), the matches for a search, close names for any name not found, then each icon's markup. Every icon has `stroke="currentColor"`, the stroke width, `stroke-linecap` and `stroke-linejoin` from `--icon-stroke`, `--icon-cap` and `--icon-join`, corners from `--icon-radius`, `aria-hidden="true"` and `data-icon="<set>:<name>"`; label the button or link that holds it.
 
 ### recommend_feima_design_design_systems
 
@@ -385,6 +400,7 @@ Call after the entry file (and any supporting files) is written. Validates the a
 | `supportingFiles` | string[] | no | Sibling files the entry depends on, relative to the entry's folder. |
 | `sourceSkillId` | string | no | The skill used. Export uses it for sizing (the skill's aspect hint) and deck detection. |
 | `designSystemId` | string | no | The design system used. |
+| `svgRole` | `logo` · `logo-one-colour` · `logo-reversed` · `mark` · `favicon` · `icon` · `drawing` | no | Kind `svg` only: what the SVG design is, so the [SVG checks](../guides/svg-logos-icons.md#checks) judge it right (favicons and marks at 16 px, reversed logos on dark, icons as a set with their folder). Stored as `metadata.svg.role`. An `.svg` entry is cleaned on registration (scripts, handlers and outside links removed, `viewBox` added) and its groups get `data-od-id`. |
 | `collectionId` | string | no | Same as passed to `prepare_feima_design_brief`. |
 | `collectionName` | string | no | Same as passed to `prepare_feima_design_brief`. |
 | `screenIndex` | number | no | 0-based position in the collection. |
@@ -530,6 +546,8 @@ Copies a real example into the workspace (with its assets), registers it, and re
 | `skillId` | string | yes | An id with `remixable: true`. |
 
 **Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks.
+
+A menu or photo book example (one whose `open-design.json` names `od.source`) remixes through its render tool instead: its `menu.json` (and data file) or `album.json` (and photos, imported as a new set) is copied, rendered and registered as a menu or book with `metadata.remixedFrom`, and the result is `{ entryPath, kind, source, outputs, instructions }`, with instructions that name `edit_feima_design_menu` or `edit_feima_design_photo_book`. See [Menus and photo books remix from their source](../guides/remix-and-gallery.md#menus-and-photo-books-remix-from-their-source).
 
 ### add_feima_design_diagram_runtime
 
@@ -823,6 +841,39 @@ Each page becomes a fixed-size HTML design at Canva's sizes, positions, rotation
 **Result:** the designs, the font stand-ins, a licence line when there is stock media, findings (`import-pptx-missing`, `import-pptx-pages`, `import-png-missing`, `import-font-unknown`, `import-flattened` for parts taken from the PNG, `import-fidelity` with the share of the page that matches the PNG and the elements that differ most), then the structure pass to do before remixing (named regions with `data-od-id`, slots with `data-od-field`, nothing visible changed).
 
 Licence guards: a design holding Canva stock media can't be saved as a template ([`save_feima_design_template`](#save_feima_design_template) refuses it), and a public link ([`publish_feima_design_artifact`](#publish_feima_design_artifact) with a hosting provider) or a shop listing ([`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop)) gets a licence note.
+
+### import_feima_design_file
+
+Rebuilds a design file as kit designs that keep their layout, so check, [steering edits](../guides/steer-a-design.md), other sizes and exports work on it. The file can be a PowerPoint (`.pptx`, `.potx`), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download made without the Canva connector. See [Rebuild a design from a file](../guides/import-a-design-file.md). The format is read from the file's bytes, not its name. An HTML file goes to [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact), and a Canva design link to [`import_feima_design_canva_design`](#import_feima_design_canva_design). MCP and VS Code (path only).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `path` | string | no | Workspace-relative path of the file. In a chat without a folder, save the attachment first with [`write_feima_design_file`](#write_feima_design_file). |
+| `data` | string | no | The file as base64, with `fileName`. |
+| `fileName` | string | no | With `data`: the file's name (folder and title). |
+| `fileUrl` | string | no | A Canva export link (Canva's export host only). |
+| `pages` | array | no | Pages or slides to import (1-based). Default: all; a PDF: the first 20. |
+| `name` | string | no | The folder under `<outputDir>/imports/file-<name>/`. Default: from the file name. |
+| `asDeck` | boolean | no | One deck with a slide per page. Default: `true` for a PowerPoint with several slides. |
+| `reference` | array | no | `{ page?, path?, data? }` per slide: a PNG to check a PowerPoint rebuild against. |
+| `rebuilds` | array | no | The picture route's second call: `{ page?, html, crops? }` per picture or scanned page; `crops` are `{ name, x, y, w, h, type? }` in page px, saved as `assets/<name>.png` (or `.jpg`). |
+| `usesCanvaPhotos` | boolean | no | A Canva download: the person's answer to whether it uses Canva library photos or graphics. |
+| `check` | boolean | no | Compare the rebuild with the original in a browser. Default `true`. |
+| `entryPath` | string | no | With `ownership`: a design imported from a file, to record the answer on. |
+| `ownership` | string | no | With `entryPath`: `own`, `licensed` or `not-mine`. |
+
+How each format is read:
+
+- **PowerPoint:** every shape at its own position and size, with group transforms, rotation and flips. Text keeps its runs, fonts, sizes, colours, alignment, spacing and bullets. Placeholder positions and styles come from the slide layout and master, theme colours and fonts are resolved, and the master's own shapes are drawn. Pictures keep their crop. Tables, speaker notes (`<aside class="notes">`) and common preset shapes are kept. Charts, SmartArt, video and shapes it can't draw are cut from the reference (`import-flattened`), or shown as labelled placeholders when there is no reference.
+- **PDF:** read with pdf.js (Apache-2.0) in the kit's browser, never in Node. Text items are regrouped into lines and paragraphs, with the colour read from the pixels the text adds. Pictures become files at their boxes, and the rest of the drawing is one picture beneath them. Embedded font files are never extracted. A page with no text layer (a scan) goes the picture route.
+- **SVG:** scripts, event handlers, `foreignObject`, embedded pages and outside references are removed (`import-svg-cleaned`), and embedded pictures move to `assets/`. `<text>` stays text, and top-level groups get `data-od-id` and `data-od-name`. An SVG with no text and many paths gets `import-outlined-text`.
+- **Picture or scanned page:** the reply is `Status: needs-visual-rebuild` with each page's size, the picture's colours and the steps. The agent writes the page (root `data-od-import-page`), names crops of the original for photos and art, and calls again with `rebuilds`. Scripts and outside pictures in that HTML are removed. The design is marked `origin.approximate`.
+
+Each page becomes a fixed-size design (several pages: one collection; a PowerPoint: one deck). The manifest records `metadata.size`, `metadata.fonts` and `metadata.origin` `{ kind: "file" | "canva-file", format, file, sha256, pages, importedAt, hash, pageHashes?, approximate?, canvaPhotos?, ownership? }`, so importing the same file again reports each page `new`, `changed` or `unchanged`. A PowerPoint or PDF made by Canva is `canva-file`: the reply asks once whether it uses Canva photos, and `usesCanvaPhotos: true` turns on the Canva licence guards.
+
+**Result:** the designs, the font stand-ins (Calibri → Carlito, Times New Roman → Tinos…), and findings. The findings are `import-name-mismatch`, `import-reference`, `import-flattened`, `import-svg-cleaned`, `import-outlined-text`, `import-crop`, `import-rebuild`, and `import-fidelity`, which gives the share of each page that matches the original's render and the parts that differ most. Then come the picture route's steps when any page needs them, and the structure pass to do before remixing.
+
+Ownership guard: before a design from a file is published on a public link ([`publish_feima_design_artifact`](#publish_feima_design_artifact) with a hosting provider) or a shop ([`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop)), the reply asks whether the person owns it. [`save_feima_design_template`](#save_feima_design_template) refuses until the answer is recorded, and refuses `not-mine`.
 
 ### import_feima_design_claude_artifact
 
@@ -1693,8 +1744,10 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 |---|---|---|---|
 | `entryPath` | string | one of these two | The registered artifact's entry file. |
 | `collectionId` | string | one of these two | Export a whole collection as one [clickable prototype](../guides/app-screens.md#share-a-clickable-prototype): `<collection>/exports/<collectionId>-prototype.html`, one self-contained file (assets inlined, shared navigation included) in which links switch screens, with a corner menu to jump to any screen. Other arguments are ignored. |
-| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` · `photo-order` · `claude-design` · `claude-slides` | no | Default `png` (`pdf` for a photo book or a printed menu). `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. A [photo book](#render_feima_design_photo_book) takes `pdf` (`<name>-interior.pdf`, one PDF page per printed page with trim and bleed boxes, photos at 300 dpi, and `<name>-cover.pdf` when the spine is known; it stops on page-count, resolution and safe-area errors, and uses the book's own printer) or `photo-order` (`<name>-photos.zip`: its photos renamed in book order, with `captions.txt`, for sites that only take photos through their own editor). A [printed menu](#render_feima_design_menu) takes `pdf`: `<name>-<format>.pdf` (`-marks` with crop and fold marks, the default on folded formats), one PDF page per side of the sheet with trim and bleed boxes. `claude-design` writes a Claude Design canvas folder, `exports/claude-design/`: `project/canvas.json` (boards in one row, 80 px apart, fixed at the design's size or `expand: "fill"` for a fluid page), one `<name>.dc.html` artboard per page or collection screen (links between screens point at each other's artboards), and `uploads.json` with `uploads/` (pictures and local fonts, standing in the artboards as `__od_upload_N__` until publish). Google Fonts stay linked; other fonts get a Google stand-in after them. A page with scripts is taken as the browser shows it, and its canvas, iframe, object, embed and video elements become pictures (`export-flattened`). `claude-slides` (decks only) writes a Claude Slides deck folder, `exports/claude-slides/`: `project/deck.json`, `project/deck.css` and `project/slides/s<N>.html`, each one `<section>` at 1920×1080 (1440×1080 for 4:3) with the slide's text as real text, shapes and pictures pinned in groups of at most 20, the rest in a background picture, and its notes in a last `<aside>`; a slide the format can't hold faithfully becomes one picture. Put either in Claude with [`publish_feima_design_artifact`](#publish_feima_design_artifact), `provider: "claude-design"`. |
+| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` · `photo-order` · `svg` · `claude-design` · `claude-slides` | no | Default `png` (`pdf` for a photo book or a printed menu). `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. A [photo book](#render_feima_design_photo_book) takes `pdf` (`<name>-interior.pdf`, one PDF page per printed page with trim and bleed boxes, photos at 300 dpi, and `<name>-cover.pdf` when the spine is known; it stops on page-count, resolution and safe-area errors, and uses the book's own printer) or `photo-order` (`<name>-photos.zip`: its photos renamed in book order, with `captions.txt`, for sites that only take photos through their own editor). A [printed menu](#render_feima_design_menu) takes `pdf`: `<name>-<format>.pdf` (`-marks` with crop and fold marks, the default on folded formats), one PDF page per side of the sheet with trim and bleed boxes. `claude-design` writes a Claude Design canvas folder, `exports/claude-design/`: `project/canvas.json` (boards in one row, 80 px apart, fixed at the design's size or `expand: "fill"` for a fluid page), one `<name>.dc.html` artboard per page or collection screen (links between screens point at each other's artboards), and `uploads.json` with `uploads/` (pictures and local fonts, standing in the artboards as `__od_upload_N__` until publish). Google Fonts stay linked; other fonts get a Google stand-in after them. A page with scripts is taken as the browser shows it, and its canvas, iframe, object, embed and video elements become pictures (`export-flattened`). `claude-slides` (decks only) writes a Claude Slides deck folder, `exports/claude-slides/`: `project/deck.json`, `project/deck.css` and `project/slides/s<N>.html`, each one `<section>` at 1920×1080 (1440×1080 for 4:3) with the slide's text as real text, shapes and pictures pinned in groups of at most 20, the rest in a background picture, and its notes in a last `<aside>`; a slide the format can't hold faithfully becomes one picture. Put either in Claude with [`publish_feima_design_artifact`](#publish_feima_design_artifact), `provider: "claude-design"`. |
 | `quality` | integer 1–100 | no | JPEG quality. Default 90. |
+| `part` | string | no | `svg` only: the `data-od-id` of the drawing to export (a logo, an icon, a chart). The file is `exports/<name>-<part>.svg`. See [SVG files](../guides/svg-logos-icons.md#svg-export). |
+| `svgProfile` | `web` · `office` · `figma` · `canva` · `print` | no | `svg` only: the app the file is for. `web` (default) keeps `currentColor` and live text; `office` writes colours as attributes for PowerPoint and Word; `figma` names layers from `data-od-id`; `canva` outlines text, writes SVG 1.1 and stays under 3 MB; `print` outlines text. Other profiles add `.<profile>` to the file name. |
 | `width`, `height` | integer 16–8192 | no | CSS pixels, given together. They override the skill's size for images, the measured slide size for decks, or the page size for page PDFs. |
 | `scale` | number 1–3 | no | Device scale factor. Default 2 for deck `pptx`/`pdf`, 1 otherwise. |
 | `selector` | string | no | Images only: export each matching element as its own image, e.g. `[data-od-card]`. Can't be combined with `pdf`, `pptx` or `slides`. |
@@ -1752,6 +1805,7 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `no-slides` | [Deck export found no slides](../troubleshooting.md#export-failed-no-slides). |
 | `not-a-deck` | [PPTX or `slides` requested for something that isn't a deck](../troubleshooting.md#export-failed-not-a-deck). |
 | `capture-failed` | The browser failed or timed out (each browser call is capped at 60 s). |
+| `svg-not-a-drawing` | `svg`: the part or selector is text, a picture or a mixed block, not a drawing (export it as PNG, or the page as PDF). |
 | `missing-references` | `standalone`/`site`: the page references a file that doesn't exist (the message names it and what referenced it). |
 | `path-outside-workspace` | `standalone`/`site`: a reference (or a symlink) points outside the workspace. |
 | `package-failed` | `standalone`/`site`: packaging failed for another reason, such as a size limit. |

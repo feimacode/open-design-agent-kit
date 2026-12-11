@@ -78,12 +78,14 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 
 | Option | Meaning |
 |---|---|
-| `--format <png\|jpeg\|pdf\|pptx\|standalone\|site\|email\|paste\|mp4\|webm\|gif>` | Output format. Default `png`. `pptx` is for decks; `pdf` works for decks and pages. `standalone` is one self-contained `.html`; `site` is a deploy-ready folder; `email` is an [inbox-ready HTML email](../guides/html-email.md); `paste` is HTML to [paste into another editor](../guides/paste-html.md) (with `--target`). `jpg` is accepted for `jpeg`. `mp4`, `webm` and `gif` are [animations](../guides/export-animations.md). |
+| `--format <png\|jpeg\|pdf\|pptx\|standalone\|site\|email\|paste\|mp4\|webm\|gif\|svg>` | Output format. Default `png`. `pptx` is for decks; `pdf` works for decks and pages. `standalone` is one self-contained `.html`; `site` is a deploy-ready folder; `email` is an [inbox-ready HTML email](../guides/html-email.md); `paste` is HTML to [paste into another editor](../guides/paste-html.md) (with `--target`). `jpg` is accepted for `jpeg`. `mp4`, `webm` and `gif` are [animations](../guides/export-animations.md). |
 | `--width <px>` | Width in CSS pixels, given with `--height`. Overrides the source skill's size, the measured slide size, or the page-PDF size. |
 | `--height <px>` | Height in CSS pixels, given with `--width`. |
 | `--scale <n>` | Device scale factor, 1–3. Default 2 for deck `pdf`/`pptx`, else 1. |
 | `--quality <1-100>` | JPEG quality. Default 90. |
 | `--selector <css>` | Export each matching element as its own image, e.g. `"[data-od-card]"`. |
+| `--part <id>` | `--format svg`: the `data-od-id` of the drawing to export as `<name>-<id>.svg` (a logo, an icon, a chart). An SVG design or a diagram needs none. |
+| `--svg-profile <web\|office\|figma\|canva\|print>` | `--format svg`: the app the file is for. Default `web`. See [SVG files](../guides/svg-logos-icons.md#svg-export). |
 | `--max-bytes <n>` | Per-file byte budget. Oversized images are re-encoded as JPEG; documents only get a warning. |
 | `--deck` | Treat the artifact as a slide deck. Decks registered as kind `deck`, or made from an `od:deck:*` skill, are detected without it. |
 | `--slides <list>` | Decks only: 1-based slide numbers, e.g. `1,3`. |

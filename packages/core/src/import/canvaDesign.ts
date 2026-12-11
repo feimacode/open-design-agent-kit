@@ -14,8 +14,9 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import JSZip from 'jszip';
 import type { Finding } from '../poster/preflight';
-import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
+import { groupFlattened, pageDocument, stableJson, writeImportedDesigns, type ImportedPage, type PageToWrite } from './layoutWriter';
+import { chooseFont, splitTypeface, type FontChoice } from './importFonts';
 import { DEFAULT_CANVA_EXPORT_HOSTS, fetchExportFile, isAllowedExportUrl, parseCanvaUrl, type CanvaLinkRef } from '../generation/canvaLink';
 
 export const CANVA_IMPORTS_DIR = 'imports';
@@ -290,137 +291,9 @@ export async function readCanvaPptx(data: Buffer): Promise<PptxRead> {
   return { width, height, slides };
 }
 
-// ── Fonts ────────────────────────────────────────────────────────────────
+// ── Fonts (shared with the file import: importFonts.ts) ─────────────────
 
-/** Weight and style words a PPTX typeface name can carry ("Aileron Bold"). */
-const WEIGHT_WORDS: Array<[RegExp, number]> = [
-  [/\b(thin|hairline)\b/i, 100],
-  [/\b(extra[- ]?light|ultra[- ]?light)\b/i, 200],
-  [/\blight\b/i, 300],
-  [/\b(regular|book|normal|roman)\b/i, 400],
-  [/\bmedium\b/i, 500],
-  [/\b(semi[- ]?bold|demi[- ]?bold)\b/i, 600],
-  [/\b(extra[- ]?bold|ultra[- ]?bold)\b/i, 800],
-  [/\b(black|heavy)\b/i, 900],
-  [/\bbold\b/i, 700],
-];
-
-/** A typeface name split into family and weight: "Aileron Bold" → Aileron, 700. */
-export function splitTypeface(name: string): { family: string; weight?: number; italic: boolean } {
-  let rest = name.trim();
-  let weight: number | undefined;
-  for (const [re, w] of WEIGHT_WORDS) {
-    if (re.test(rest)) {
-      weight ??= w;
-      rest = rest.replace(re, ' ');
-    }
-  }
-  const italic = /\b(italic|oblique)\b/i.test(rest);
-  rest = rest.replace(/\b(italic|oblique)\b/gi, ' ').replace(/\s+/g, ' ').trim();
-  return { family: rest || name.trim(), weight, italic };
-}
-
-/**
- * Families served by Google Fonts that Canva designs use often (checked against
- * fonts.google.com, December 2026). A family not listed here is treated as not
- * on Google Fonts and gets a listed stand-in, so a miss costs a substitution
- * note, never a broken link.
- */
-export const GOOGLE_FONT_FAMILIES: ReadonlySet<string> = new Set(
-  [
-    'Abril Fatface', 'Alegreya', 'Alfa Slab One', 'Amatic SC', 'Anton', 'Archivo', 'Archivo Black', 'Archivo Narrow', 'Arimo', 'Arvo', 'Asap', 'Barlow',
-    'Barlow Condensed', 'Bebas Neue', 'Big Shoulders Display', 'Bitter', 'Bodoni Moda', 'Bungee', 'Cabin', 'Caveat', 'Cinzel', 'Comfortaa', 'Cormorant',
-    'Cormorant Garamond', 'Crimson Text', 'DM Sans', 'DM Serif Display', 'Dancing Script', 'EB Garamond', 'Exo 2', 'Fira Sans', 'Fjalla One', 'Fraunces',
-    'Gloria Hallelujah', 'Great Vibes', 'Heebo', 'IBM Plex Sans', 'IBM Plex Serif', 'IBM Plex Mono', 'Inconsolata', 'Inter', 'Josefin Sans', 'Kanit', 'Karla',
-    'Lato', 'League Gothic', 'League Spartan', 'Libre Baskerville', 'Libre Franklin', 'Lilita One', 'Lobster', 'Lora', 'Manrope', 'Merriweather',
-    'Montserrat', 'Mulish', 'Noto Sans', 'Noto Serif', 'Nunito', 'Nunito Sans', 'Open Sans', 'Oswald', 'Outfit', 'Pacifico', 'Permanent Marker',
-    'Playfair Display', 'Plus Jakarta Sans', 'Poppins', 'Prata', 'PT Sans', 'PT Serif', 'Quicksand', 'Raleway', 'Roboto', 'Roboto Condensed', 'Roboto Mono',
-    'Roboto Slab', 'Rubik', 'Sacramento', 'Satisfy', 'Shadows Into Light', 'Sora', 'Source Sans 3', 'Source Serif 4', 'Space Grotesk', 'Space Mono',
-    'Spectral', 'Syne', 'Tenor Sans', 'Titillium Web', 'Ubuntu', 'Work Sans', 'Yeseva One', 'Zilla Slab',
-  ].map((f) => f.toLowerCase()),
-);
-
-/** Stand-ins for families Canva offers that Google Fonts doesn't (Canva-licensed or commercial). */
-const KNOWN_STAND_INS: Record<string, string> = {
-  'canva sans': 'Inter',
-  'canva student font': 'Patrick Hand',
-  'extenda': 'Big Shoulders Display',
-  'aileron': 'Inter',
-  'glacial indifference': 'Questrial',
-  'league spartan': 'League Spartan',
-  'horizon': 'Michroma',
-  'now': 'Montserrat',
-  'more sugar': 'Fredoka',
-  'brittany signature': 'Great Vibes',
-  'the seasons': 'Playfair Display',
-  'garet': 'Poppins',
-  'agrandir': 'Syne',
-  'codec pro': 'Manrope',
-  'tt norms': 'Manrope',
-  'tt commons': 'Plus Jakarta Sans',
-  'helvetica': 'Inter',
-  'helvetica neue': 'Inter',
-  'arial': 'Arimo',
-  'futura': 'Jost',
-  'avenir': 'Nunito Sans',
-  'gotham': 'Montserrat',
-  'proxima nova': 'Montserrat',
-  'garamond': 'EB Garamond',
-  'didot': 'Bodoni Moda',
-  'bodoni': 'Bodoni Moda',
-};
-
-export interface FontChoice {
-  /** The family the design uses in CSS. */
-  family: string;
-  /** The family Canva's PPTX named, when it differs. */
-  original?: string;
-  google: boolean;
-  generic: 'sans-serif' | 'serif' | 'monospace' | 'cursive';
-}
-
-const genericOf = (name: string): FontChoice['generic'] =>
-  /mono|code|courier/i.test(name) ? 'monospace' : /script|hand|signature|brush|vibes|marker|caveat|pacifico/i.test(name) ? 'cursive' : /serif|garamond|baskerville|bodoni|didot|times|playfair|lora|merriweather|prata|cormorant|spectral|fraunces|seasons/i.test(name) && !/sans/i.test(name) ? 'serif' : 'sans-serif';
-
-/** A family as the design uses it: Google Fonts when served there, else a listed stand-in. */
-/**
- * Google Fonts links, one pair per family: the full weight range (variable
- * families) and the plain family (static ones, where a range request fails).
- * A failing link is ignored by the browser, so one family can't break another.
- */
-export function googleFontLinks(families: Iterable<string>): string {
-  const list = [...new Set(families)].sort();
-  if (!list.length) return '';
-  const fam = (f: string) => encodeURIComponent(f).replace(/%20/g, '+');
-  return [
-    '<link rel="preconnect" href="https://fonts.googleapis.com">',
-    '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>',
-    ...list.flatMap((f) => [
-      `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${fam(f)}:ital,wght@0,100..900;1,100..900&amp;display=swap">`,
-      `<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=${fam(f)}&amp;display=swap">`,
-    ]),
-  ].join('\n') + '\n';
-}
-
-export function chooseFont(family: string): FontChoice {
-  const key = family.trim().toLowerCase();
-  if (GOOGLE_FONT_FAMILIES.has(key)) return { family: family.trim(), google: true, generic: genericOf(family) };
-  const stem = Object.keys(KNOWN_STAND_INS).find((k) => key === k || key.startsWith(`${k} `));
-  const generic = genericOf(family);
-  const standIn =
-    stem !== undefined
-      ? KNOWN_STAND_INS[stem]!
-      : /condensed|compressed|narrow|deca|gothic/i.test(family)
-        ? 'Big Shoulders Display'
-        : generic === 'serif'
-          ? 'Playfair Display'
-          : generic === 'cursive'
-            ? 'Caveat'
-            : generic === 'monospace'
-              ? 'IBM Plex Mono'
-              : 'Inter';
-  return { family: standIn, original: family.trim(), google: true, generic: genericOf(standIn) === 'sans-serif' ? generic : genericOf(standIn) };
-}
+export { splitTypeface, GOOGLE_FONT_FAMILIES, googleFontLinks, chooseFont, type FontChoice } from './importFonts';
 
 const norm = (s: string): string => s.replace(/\s+/g, '').toLowerCase();
 
@@ -622,20 +495,7 @@ export function rebuildCanvaPage(page: CanvaPage, ctx: RebuildContext, options: 
   const elements = page.elements.map((el) => elementHtml(el, page, ctx, options.alts ?? new Map())).join('\n');
   const body = `<div class="od-canva-page" data-od-card data-canva-page="${escAttr(page.id ?? String(ctx.pageNumber))}" style="position:relative;width:${px(width)};height:${px(height)};overflow:hidden;${background}">\n${bgLayer}${elements}\n</div>`;
   const families = [...ctx.usedFamilies].sort();
-  const fontsLink = googleFontLinks(families);
-  const html = `<!doctype html>
-<html lang="${escAttr(options.lang ?? 'en')}">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=${Math.round(width)}">
-<title>${esc(options.title)}</title>
-${fontsLink}<style>html,body{margin:0}body{width:${px(width)};min-height:${px(height)}}.od-canva-page p{margin:0}</style>
-</head>
-<body data-od-source="canva">
-${body}
-</body>
-</html>
-`;
+  const html = pageDocument({ title: options.title, lang: options.lang, width, height, families, source: 'canva', pageClass: 'od-canva-page', body });
   return { html, body, families };
 }
 
@@ -696,16 +556,7 @@ export interface CanvaImportInput {
   now?: Date;
 }
 
-export interface CanvaImportedPage {
-  page: number;
-  entryPath: string;
-  status: 'new' | 'changed' | 'unchanged';
-  width: number;
-  height: number;
-  /** Element boxes, for the fidelity check. */
-  boxes: Array<{ id: string; top: number; left: number; width: number; height: number }>;
-  referencePng?: string;
-}
+export type CanvaImportedPage = ImportedPage;
 
 export type CanvaImportResult =
   | {
@@ -751,13 +602,6 @@ async function loadSource(src: CanvaFileSource, label: string, input: CanvaImpor
 
 const designIdOf = (input: CanvaImportInput, meta: Record<string, unknown> | undefined): string | undefined =>
   input.designId ?? (typeof meta?.id === 'string' ? meta.id : undefined) ?? (input.link ? parseCanvaUrl(input.link)?.designId : undefined);
-
-/** Stable JSON for hashing: keys sorted. */
-function stable(v: unknown): string {
-  if (Array.isArray(v)) return `[${v.map(stable).join(',')}]`;
-  if (isRecord(v)) return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stable(v[k])}`).join(',')}}`;
-  return JSON.stringify(v);
-}
 
 /** Rebuilds the passed pages as kit designs under <outputDir>/imports/canva-<name>/ and registers them. */
 export async function importCanvaDesign(input: CanvaImportInput): Promise<CanvaImportResult> {
@@ -825,9 +669,7 @@ export async function importCanvaDesign(input: CanvaImportInput): Promise<CanvaI
   const now = (input.now ?? new Date()).toISOString();
   const collectionId = !deck && parsed.length > 1 ? `canva-${name}`.slice(0, 64) : undefined;
 
-  const pagesOut: CanvaImportedPage[] = [];
-  const deckBodies: string[] = [];
-  const deckFamilies = new Set<string>();
+  const toWrite: PageToWrite[] = [];
   for (const [i, { number, page, raw }] of parsed.entries()) {
     const slide = slideFor(i);
     const matched = matchPictures(page, slide, { width: pptx?.width ?? 0, height: pptx?.height ?? 0 });
@@ -847,89 +689,22 @@ export async function importCanvaDesign(input: CanvaImportInput): Promise<CanvaI
     const ctx: RebuildContext = { pageNumber: number, fonts, media, referencePng, findings, usedFamilies: new Set() };
     const pageTitle = parsed.length > 1 ? `${title} (page ${number})` : title;
     const rebuilt = rebuildCanvaPage(page, ctx, { title: pageTitle, alts });
-    const hash = createHash('sha256').update(stable(raw)).digest('hex').slice(0, 16);
+    const hash = createHash('sha256').update(stableJson(raw)).digest('hex').slice(0, 16);
     const boxes = flattenElements(page.elements).map((e) => ({ id: e.id, top: e.top, left: e.left, width: e.width, height: e.height }));
-    if (deck) {
-      deckBodies.push(rebuilt.body.replace('class="od-canva-page"', 'class="od-canva-page slide"'));
-      rebuilt.families.forEach((f) => deckFamilies.add(f));
-      pagesOut.push({ page: number, entryPath: path.posix.join(dirRel, 'deck.html'), status: 'new', width: page.dimensions.width, height: page.dimensions.height, boxes, referencePng: referencePng ? path.posix.join(dirRel, referencePng) : undefined });
-      (pagesOut.at(-1) as CanvaImportedPage & { hash?: string }).hash = hash;
-      continue;
-    }
-    const entryPath = path.posix.join(dirRel, `page-${number}.html`);
-    const previous = await readArtifact({ workspaceRoot: input.workspaceRoot, entryPath }).catch(() => null);
-    const prevMeta = isRecord(previous?.manifest?.metadata) ? (previous!.manifest!.metadata as JsonRecord) : {};
-    const prevOrigin = isRecord(prevMeta.origin) ? prevMeta.origin : undefined;
-    const status: CanvaImportedPage['status'] = !previous ? 'new' : prevOrigin?.hash === hash ? 'unchanged' : 'changed';
-    await fs.writeFile(path.join(input.workspaceRoot, entryPath), rebuilt.html);
-    await writeArtifactManifest({
-      workspaceRoot: input.workspaceRoot,
-      entryPath,
-      artifactManifest: {
-        kind: 'html',
-        renderer: 'html',
-        exports: ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf'],
-        title: pageTitle,
-        supportingFiles: ['assets'],
-        ...(collectionId ? { collectionId, collectionName: title, screenIndex: i } : {}),
-        metadata: {
-          ...prevMeta,
-          size: { width: page.dimensions.width, height: page.dimensions.height },
-          fonts: [...new Set([...fonts.values()].filter((f) => f.original && f.original !== f.family).map((f) => f.original!))],
-          origin: { kind: 'canva', ...(designId ? { designId } : {}), ...(input.link ? { link: input.link } : {}), pages: [number], readAt: now, hash, ...(stockMedia.length ? { stockMedia } : {}) },
-        },
-      },
-    });
-    pagesOut.push({ page: number, entryPath, status, width: page.dimensions.width, height: page.dimensions.height, boxes, referencePng: referencePng ? path.posix.join(dirRel, referencePng) : undefined });
+    toWrite.push({ number, width: page.dimensions.width, height: page.dimensions.height, title: pageTitle, html: rebuilt.html, body: rebuilt.body, families: rebuilt.families, hash, boxes, referencePng });
   }
-
-  if (deck) {
-    const entryPath = path.posix.join(dirRel, 'deck.html');
-    const families = [...deckFamilies].sort();
-    const first = parsed[0]!.page.dimensions;
-    const fontsLink = googleFontLinks(families);
-    const html = `<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(title)}</title>
-${fontsLink}<style>html,body{margin:0;background:#e9e9e9}.od-canva-page{margin:0 auto 24px}.od-canva-page p{margin:0}</style>
-</head>
-<body data-od-source="canva" data-od-deck-size="${Math.round(first.width)}x${Math.round(first.height)}">
-${deckBodies.join('\n')}
-</body>
-</html>
-`;
-    const hash = createHash('sha256').update(pagesOut.map((p) => (p as CanvaImportedPage & { hash?: string }).hash).join(',')).digest('hex').slice(0, 16);
-    const previous = await readArtifact({ workspaceRoot: input.workspaceRoot, entryPath }).catch(() => null);
-    const prevMeta = isRecord(previous?.manifest?.metadata) ? (previous!.manifest!.metadata as JsonRecord) : {};
-    const prevOrigin = isRecord(prevMeta.origin) ? prevMeta.origin : undefined;
-    const prevHashes = Array.isArray(prevOrigin?.pageHashes) ? (prevOrigin!.pageHashes as unknown[]) : [];
-    for (const [i, p] of pagesOut.entries()) {
-      const h = (p as CanvaImportedPage & { hash?: string }).hash;
-      p.status = !previous ? 'new' : prevHashes[i] === h ? 'unchanged' : 'changed';
-    }
-    await fs.writeFile(path.join(input.workspaceRoot, entryPath), html);
-    await writeArtifactManifest({
-      workspaceRoot: input.workspaceRoot,
-      entryPath,
-      artifactManifest: {
-        kind: 'deck',
-        renderer: 'html',
-        exports: ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx'],
-        title,
-        supportingFiles: ['assets'],
-        metadata: {
-          ...prevMeta,
-          size: { width: first.width, height: first.height },
-          fonts: [...new Set([...fonts.values()].filter((f) => f.original && f.original !== f.family).map((f) => f.original!))],
-          origin: { kind: 'canva', ...(designId ? { designId } : {}), ...(input.link ? { link: input.link } : {}), pages: parsed.map((p) => p.number), readAt: now, hash, pageHashes: pagesOut.map((p) => (p as CanvaImportedPage & { hash?: string }).hash), ...(stockMedia.length ? { stockMedia } : {}) },
-        },
-      },
-    });
-  }
-  for (const p of pagesOut) delete (p as CanvaImportedPage & { hash?: string }).hash;
+  const pagesOut = await writeImportedDesigns({
+    workspaceRoot: input.workspaceRoot,
+    dirRel,
+    title,
+    deck,
+    collectionId,
+    source: 'canva',
+    pageClass: 'od-canva-page',
+    pages: toWrite,
+    fonts: [...new Set([...fonts.values()].filter((f) => f.original && f.original !== f.family).map((f) => f.original!))],
+    origin: ({ pages, hash, pageHashes }) => ({ kind: 'canva', ...(designId ? { designId } : {}), ...(input.link ? { link: input.link } : {}), pages, readAt: now, hash, ...(pageHashes ? { pageHashes } : {}), ...(stockMedia.length ? { stockMedia } : {}) }),
+  });
 
   // Group the flattened findings: one line per page, not per element.
   const grouped = groupFlattened(findings);
@@ -946,29 +721,12 @@ ${deckBodies.join('\n')}
   };
 }
 
-function groupFlattened(findings: Finding[]): Finding[] {
-  const out: Finding[] = [];
-  const counts = new Map<string, { n: number; first: Finding }>();
-  for (const f of findings) {
-    if (f.check !== 'import-flattened') {
-      out.push(f);
-      continue;
-    }
-    const key = `${f.severity}:${/^Page \d+/.exec(f.message)?.[0] ?? ''}`;
-    const c = counts.get(key);
-    if (c) c.n++;
-    else counts.set(key, { n: 1, first: f });
-  }
-  for (const { n, first } of counts.values()) out.push(n === 1 ? first : { ...first, message: `${first.message} (and ${n - 1} more like it on this page)` });
-  return out;
-}
-
 // ── Licence guards ───────────────────────────────────────────────────────
 
-/** Canva stock media ids an imported design holds, from its manifest. */
+/** Canva stock media ids an imported design holds, from its manifest (a Canva download whose owner said it uses Canva photos: ["canva-file"]). */
 export function canvaStockMediaOf(manifest: JsonRecord | null | undefined): string[] {
   const meta = manifest?.metadata;
-  if (!isRecord(meta) || !isRecord(meta.origin) || meta.origin.kind !== 'canva') return [];
+  if (!isRecord(meta) || !isRecord(meta.origin) || (meta.origin.kind !== 'canva' && meta.origin.kind !== 'canva-file')) return [];
   return Array.isArray(meta.origin.stockMedia) ? meta.origin.stockMedia.filter((x): x is string => typeof x === 'string') : [];
 }
 

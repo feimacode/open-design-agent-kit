@@ -1,7 +1,11 @@
+import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { getOutputDirectory, getWorkspaceRoot, registerArtifact } from '../workspace/artifactWriter';
 import {
+  prepareSvgDesign,
+  SVG_ROLES,
+  svgRoleOf,
   critiqueSummary,
   exportsForKind,
   getFormat,
@@ -52,6 +56,15 @@ interface RegisterArtifactInput {
   portfolio?: unknown;
   moments?: unknown;
   product?: unknown;
+  svgRole?: string;
+}
+
+/** metadata.svg.role on an SVG design (openspec add-logo-and-icon-designs). */
+function withSvgRoleMetadata<T>(metadata: T, role: string | undefined): T {
+  if (!role) return metadata;
+  const m = (metadata ?? {}) as Record<string, unknown>;
+  const svg = m.svg && typeof m.svg === 'object' ? (m.svg as Record<string, unknown>) : {};
+  return { ...m, svg: { ...svg, role } } as T;
 }
 
 const KIND_TO_RENDERER: Record<string, string> = {
@@ -78,7 +91,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
   async invoke(
     options: vscode.LanguageModelToolInvocationOptions<RegisterArtifactInput>,
   ): Promise<vscode.LanguageModelToolResult> {
-    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio, moments, product } =
+    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio, moments, product, svgRole } =
       options.input;
 
     if (format !== undefined && !getFormat(format)) {
@@ -102,6 +115,22 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(`Unsupported kind "${kind}". Allowed: ${Object.keys(KIND_TO_RENDERER).join(', ')}`),
       ]);
+    }
+
+    // SVG designs (openspec add-logo-and-icon-designs): an .svg entry is kind svg, cleaned and given part ids on registration.
+    const svgEntry = /\.svg$/i.test(entryPath);
+    if (svgEntry && kind !== 'svg') return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: an .svg entry registers with kind "svg" (got "${kind}").`)]);
+    if (svgRole !== undefined && !(SVG_ROLES as readonly string[]).includes(svgRole)) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: svgRole must be one of ${SVG_ROLES.join(', ')}.`)]);
+    let svgNote = '';
+    if (svgEntry) {
+      try {
+        const abs = path.join(getWorkspaceRoot(), entryPath);
+        const prepared = prepareSvgDesign(await fs.readFile(abs, 'utf8'));
+        if (prepared.changed) await fs.writeFile(abs, prepared.svg, 'utf8');
+        svgNote = [prepared.removed.length ? `Removed from the SVG for safety: ${prepared.removed.join(', ')}.` : '', prepared.named.length ? `Parts you can point at (data-od-id): ${prepared.named.slice(0, 12).join(', ')}.` : '', ...prepared.notes].filter(Boolean).join(' ');
+      } catch (err) {
+        return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${entryPath} ${err instanceof Error ? err.message : String(err)}.`)]);
+      }
     }
 
     try {
@@ -143,13 +172,13 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
           explorationId,
           directionId,
           sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-          metadata: critiqueRecord?.ok ? withCritique(metadata, critiqueRecord.record) : metadata,
+          metadata: withSvgRoleMetadata(critiqueRecord?.ok ? withCritique(metadata, critiqueRecord.record) : metadata, svgEntry ? (svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
         },
       });
       await recordDesignHistory(getWorkspaceRoot(), { entryPath, title, skillId: sourceSkillId, designSystemId, collectionId, explorationId, directionId });
-      const sourceNote = sourceRegistration ? `\n\n${formatSourceRegistration(sourceRegistration)}` : '';
+      const sourceNote = (sourceRegistration ? `\n\n${formatSourceRegistration(sourceRegistration)}` : '') + (svgNote ? `\n\n${svgNote}` : '');
 
-      const isHtml = entryPath.toLowerCase().endsWith('.html');
+      const isHtml = /\.(html|svg)$/i.test(entryPath);
       if (isHtml) {
         const uri = vscode.Uri.file(path.join(getWorkspaceRoot(), entryPath));
         vscode.commands.executeCommand('openDesign.openArtifactPreview', uri).then(undefined, () => {

@@ -18,6 +18,7 @@ const WRITES_ONLINE: ToolAnnotations = { readOnlyHint: false, destructiveHint: f
 export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   list_feima_design_skills: READS,
   list_feima_design_design_systems: READS,
+  get_feima_design_icons: READS,
   recommend_feima_design_design_systems: READS,
   scan_feima_design_app: READS,
   prepare_feima_design_brief: READS,
@@ -66,6 +67,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   import_feima_design_canvas: WRITES,
   import_feima_design_claude_artifact: WRITES,
   import_feima_design_canva_design: WRITES,
+  import_feima_design_file: WRITES,
   create_feima_design_board: WRITES,
   get_feima_design_board: READS,
   update_feima_design_board: WRITES,
@@ -112,6 +114,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
 export const TOOL_TITLES: Record<string, string> = {
   list_feima_design_skills: 'List design recipes',
   list_feima_design_design_systems: 'List design systems',
+  get_feima_design_icons: 'Get icons',
   recommend_feima_design_design_systems: 'Recommend design systems',
   scan_feima_design_app: 'Scan the app',
   prepare_feima_design_brief: 'Prepare a design brief',
@@ -162,6 +165,7 @@ export const TOOL_TITLES: Record<string, string> = {
   import_feima_design_canvas: 'Import a Claude Design canvas',
   import_feima_design_claude_artifact: 'Import a Claude artifact or Claude Design export',
   import_feima_design_canva_design: 'Import a Canva design to remix',
+  import_feima_design_file: 'Rebuild a PDF, PowerPoint, SVG or picture as a design',
   create_feima_design_board: 'Start a board',
   get_feima_design_board: 'Read a board',
   update_feima_design_board: 'Change a board',

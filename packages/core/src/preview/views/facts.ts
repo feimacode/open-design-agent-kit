@@ -5,6 +5,7 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { getFormat, mmToPx } from '../../poster/formats';
 import { parseDevice } from '../deviceShell';
+import { cardPx } from './registry';
 import { ownMockupProblem } from './scenes';
 import type { DesignChannel, DesignFacts, OwnMockup } from './types';
 
@@ -81,7 +82,7 @@ export function designFacts(input: { manifest: JsonRecord | null | undefined; ht
     facts.formatLabel = format.label;
     if (format.medium === 'print') {
       const bleed = format.bleed ?? 0;
-      facts.card = { width: Math.round(mmToPx(format.width + 2 * bleed)), height: Math.round(mmToPx(format.height + 2 * bleed)), count: cardCount };
+      facts.card = { width: cardPx(mmToPx(format.width + 2 * bleed)), height: cardPx(mmToPx(format.height + 2 * bleed)), count: cardCount };
       const panels = format.menu?.panels[0] ?? [];
       const atMm: number[] = [];
       let acc = 0;

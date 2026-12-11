@@ -8,6 +8,8 @@ model_trigger: use whenever the user wants slides, a deck, a presentation or a o
 
 Build a deck (or a one-pager) from existing documents with Feima Design, storyline first, keeping every fact traceable to its source.
 
+To keep an existing deck or PDF as it looks (same slides, same layout) and change it, use `import_feima_design_file` instead: this workflow makes a new deck from a document's content.
+
 Request: {{brief}}
 
 {{voice}}

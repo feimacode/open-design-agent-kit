@@ -170,10 +170,12 @@ body{font-family:var(--font-body);color:var(--fg);-webkit-print-color-adjust:exa
 .od-section-note{color:var(--muted);font-style:italic;margin:-.15em 0 .4em}
 .od-heads{display:flex;justify-content:flex-end;color:var(--muted);font-size:max(var(--od-min-mark),calc(var(--od-body) * .8))}
 .od-pcol{display:inline-block;min-width:4.2em;text-align:right}
+.od-prices{display:flex;flex:none;white-space:nowrap}
+.od-prices .od-price{margin-left:0}
 .od-item{display:flex;gap:.6em;padding:.28em 0}
 .od-text{flex:1;min-width:0}
 .od-line{display:flex;align-items:baseline;gap:.25em}
-.od-name{font-weight:600}
+.od-name{font-weight:600;min-width:0;overflow-wrap:anywhere}
 .od-lead{flex:1;min-width:.8em}
 .od-dots{border-bottom:1px dotted var(--muted);transform:translateY(-.25em);min-width:2em}
 .od-price{font-variant-numeric:tabular-nums lining-nums;white-space:nowrap;margin-left:.3em}

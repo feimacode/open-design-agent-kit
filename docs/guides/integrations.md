@@ -66,6 +66,8 @@ You can also go the other way: give the agent a Canva design link and it rebuild
 - **Fonts:** Canva hands over font names, not files, so fonts that aren't on Google Fonts get a close Google stand-in, which the reply lists. If you own the font, add its files to the design.
 - **Stock photos:** pictures from Canva's library stay licensed for your own designs. A design holding them can't be saved as a template, and the agent mentions the licence before a public link or a shop listing.
 
+No Canva connection? Download the design from Canva as PowerPoint or PDF and give the agent the file instead ([Rebuild a design from a file](import-a-design-file.md#a-canva-design-without-the-canva-connector)).
+
 To carry the result into Claude Design, export it with `format: "claude-design"` (a canvas you can keep editing in Claude) or, for a deck, `"claude-slides"`, and publish it with `provider: "claude-design"`.
 
 ## API keys

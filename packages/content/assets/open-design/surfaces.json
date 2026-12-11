@@ -765,6 +765,42 @@
       ]
     },
     {
+      "id": "logo-icons",
+      "label": "Logo + icons",
+      "description": "An original logo as SVG files with a usage sheet, or a set of icons in one style with a sprite and a specimen.",
+      "icon": "symbol-misc",
+      "status": "ready",
+      "entries": [
+        "logo-pack",
+        "icon-set"
+      ],
+      "questions": [
+        {
+          "id": "what",
+          "text": "What do you need?",
+          "options": [
+            "A logo",
+            "An icon set",
+            "Both"
+          ],
+          "default": "A logo",
+          "changes": "which files and sheet you get"
+        },
+        {
+          "id": "feel",
+          "text": "How should it feel?",
+          "options": [
+            "Calm and simple",
+            "Warm and hand-made",
+            "Bold and geometric",
+            "Technical and precise"
+          ],
+          "default": "Calm and simple",
+          "changes": "shapes, line weight and corners"
+        }
+      ]
+    },
+    {
       "id": "3d",
       "label": "3D object",
       "description": "A product or object in 3D, from a brief or your own model, as stills or a turntable.",

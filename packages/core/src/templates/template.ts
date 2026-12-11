@@ -6,6 +6,7 @@
 // `metadata.fromTemplate`. The check compares a filled design with that
 // snapshot outside the slots (locks by comparison, not by blocking writes).
 import { canvaStockMediaOf, CANVA_STOCK_REFUSAL } from '../import/canvaDesign';
+import { fileOriginOf, FILE_NOT_OWNED_NOTE, FILE_OWNERSHIP_QUESTION } from '../import/designFile';
 import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -311,6 +312,10 @@ export async function saveTemplate(input: { workspaceRoot: string; entryPath: st
   if (!art) return { ok: false, error: `No design at ${input.entryPath}.` };
   if (!art.manifest) return { ok: false, error: `${input.entryPath} isn't registered. Call register_feima_design_artifact first.` };
   if (canvaStockMediaOf(art.manifest).length) return { ok: false, error: CANVA_STOCK_REFUSAL };
+  // A design rebuilt from a file (openspec add-design-file-import): only the owner's work becomes a template.
+  const fromFile = fileOriginOf(art.manifest);
+  if (fromFile.fromFile && !fromFile.ownership) return { ok: false, error: FILE_OWNERSHIP_QUESTION };
+  if (fromFile.ownership === 'not-mine') return { ok: false, error: FILE_NOT_OWNED_NOTE };
   if (readFromTemplate(art.manifest) && !readFromTemplate(art.manifest)?.detached) return { ok: false, error: 'This design was filled from a template. Save the template itself, or detach this design first.' };
   const inferred = inferSlots(art.entryContent);
   if (!Object.keys(inferred).length) return { ok: false, error: 'The design has no slots yet: mark each part that changes from one use to the next with data-od-field="<name>" (text, an img for a photo, an a for a link) or data-od-qr-field="<name>" for a QR code, then call again.' };

@@ -14,6 +14,10 @@ export interface ExportCliOptions {
   format?: string;
   quality?: string;
   selector?: string;
+  /** --part: svg only, one drawing by its data-od-id. */
+  part?: string;
+  /** --svg-profile: svg only. */
+  svgProfile?: string;
   maxBytes?: string;
   browser?: string;
   workspace?: string;
@@ -94,9 +98,9 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
   let format: ExportFormat | undefined;
   if (flags.format !== undefined) {
     const f = flags.format.toLowerCase();
-    if (f === 'png' || f === 'pdf' || f === 'pptx' || f === 'standalone' || f === 'site' || f === 'email' || f === 'paste' || f === 'mp4' || f === 'webm' || f === 'gif') format = f;
+    if (f === 'png' || f === 'pdf' || f === 'pptx' || f === 'standalone' || f === 'site' || f === 'email' || f === 'paste' || f === 'mp4' || f === 'webm' || f === 'gif' || f === 'svg') format = f;
     else if (f === 'jpeg' || f === 'jpg') format = 'jpeg';
-    else throw new ExportArgsError(`--format must be png, jpeg, pdf, pptx, standalone, site, email, paste, mp4, webm or gif (got "${flags.format}").`);
+    else throw new ExportArgsError(`--format must be png, jpeg, pdf, pptx, standalone, site, email, paste, mp4, webm, gif or svg (got "${flags.format}").`);
   }
   let slides: number[] | undefined;
   if (flags.slides !== undefined) {
@@ -114,6 +118,8 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
     maxBytes: parseIntFlag('max-bytes', flags.maxBytes),
     format,
     selector: flags.selector,
+    part: flags.part,
+    svgProfile: flags.svgProfile as ExportArtifactOptions['svgProfile'],
     browserPath: flags.browser,
     deck: flags.deck,
     slides,

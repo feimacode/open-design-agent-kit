@@ -125,6 +125,9 @@ export function renderBrandPage(detail: DesignSystemDetail, name: string, assets
  * design system. Assets (logo, icons, licensed fonts) go along only for an
  * own brand. Throws when the export doesn't match Claude's format.
  */
+/** Logo files a design system may keep beside DESIGN.md (openspec add-logo-and-icon-designs). */
+export const DESIGN_SYSTEM_LOGO_FILES = ['logo.svg', 'logo-on-dark.svg', 'mark.svg'] as const;
+
 export async function exportDesignSystemForClaude(input: { workspaceRoot: string; outputDir: string; detail: DesignSystemDetail; by?: string }): Promise<DesignSystemExportResult> {
   const { detail } = input;
   const name = exportName(detail);
@@ -168,6 +171,25 @@ export async function exportDesignSystemForClaude(input: { workspaceRoot: string
     if (assets.length === 0) notes.push('The brand has no files in its assets/ folder, so no logo or icons were exported.');
   } else if (detail.brand?.kind === 'reference' || !detail.id.startsWith('user:')) {
     notes.push('No logo or icons: this design system is a reference, not the user\'s own brand, so its marks are not copied.');
+  }
+
+  // The system's own icons/ and logo files (openspec add-logo-and-icon-designs), for any workspace system that isn't a reference.
+  if (detail.id.startsWith('user:') && detail.brand?.kind !== 'reference') {
+    const root = path.join(input.workspaceRoot, input.outputDir, 'design-systems', detail.id.slice('user:'.length));
+    const copy = async (from: string, rel: string) => {
+      if (assets.includes(`project/assets/${rel}`)) return;
+      const to = path.join(dir, 'project', 'assets', rel);
+      await fs.mkdir(path.dirname(to), { recursive: true });
+      await fs.copyFile(from, to);
+      assets.push(`project/assets/${rel}`);
+      written.push(path.posix.join(dirRel, 'project', 'assets', rel));
+    };
+    for (const name of DESIGN_SYSTEM_LOGO_FILES) {
+      if (await fs.stat(path.join(root, name)).then((st) => st.isFile(), () => false)) await copy(path.join(root, name), name);
+    }
+    const icons = (await fs.readdir(path.join(root, 'icons')).catch(() => [] as string[])).filter((n) => /\.svg$/i.test(n)).sort();
+    for (const name of icons) await copy(path.join(root, 'icons', name), `icons/${name}`);
+    if (icons.length) notes.push(`${icons.length} icon(s) from the design system's icons/ folder are under project/assets/icons/.`);
   }
 
   const brandPage = path.posix.join(dirRel, BRAND_PAGE_FILE);

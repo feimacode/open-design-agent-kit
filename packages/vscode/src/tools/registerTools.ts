@@ -15,6 +15,7 @@ import { AuditSiteTool } from './auditSiteTool';
 import { BeforeAfterTool } from './beforeAfterTool';
 import { ShowcaseTool } from './showcaseTool';
 import { ImportClaudeArtifactTool } from './importClaudeArtifactTool';
+import { ImportDesignFileTool } from './importDesignFileTool';
 import { CreateBoardTool, ExportBoardTool, GetBoardTool, ImportBoardTool, ShareBoardTool, StopSharingBoardTool, UpdateBoardTool } from './boardTools';
 import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
@@ -25,6 +26,7 @@ import { FillTemplateTool, SaveTemplateTool } from './templateTools';
 import { PrepareEditTool } from './prepareEditTool';
 import { ExtractDesignSystemTool } from './extractDesignSystemTool';
 import { ExportDesignSystemTool } from './exportDesignSystemTool';
+import { GetIconsTool } from './getIconsTool';
 import { PortToAppCodeTool } from './portToAppCodeTool';
 import { PrepareComponentLibraryTool } from './prepareComponentLibraryTool';
 import { ShareToCommunityTool } from './shareToCommunityTool';
@@ -55,6 +57,7 @@ export function registerTools(
   const registrations: Array<[string, vscode.LanguageModelTool<any>]> = [
     ['list_feima_design_skills', new ListSkillsTool(contentIndex)],
     ['list_feima_design_design_systems', new ListDesignSystemsTool(contentIndex)],
+    ['get_feima_design_icons', new GetIconsTool(contentIndex, assetsRoot)],
     ['recommend_feima_design_design_systems', new RecommendDesignSystemsTool(contentIndex)],
     ['scan_feima_design_app', new ScanAppTool(contentIndex)],
     ['read_feima_design_source', new ReadSourceTool()],
@@ -73,6 +76,7 @@ export function registerTools(
     ['compare_feima_design_before_after', new BeforeAfterTool()],
     ['showcase_feima_design', new ShowcaseTool()],
     ['import_feima_design_claude_artifact', new ImportClaudeArtifactTool()],
+    ['import_feima_design_file', new ImportDesignFileTool()],
     ['create_feima_design_board', new CreateBoardTool()],
     ['get_feima_design_board', new GetBoardTool()],
     ['update_feima_design_board', new UpdateBoardTool()],

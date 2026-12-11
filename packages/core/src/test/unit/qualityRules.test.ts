@@ -19,6 +19,9 @@ const QUALITY_SOURCES = [
   'export/motionAudit.ts',
   'export/screenChecks.ts',
   'generation/appDesignSystem.ts',
+  'export/svgChecks.ts',
+  'export/svgRenderChecks.ts',
+  'export/svgExport.ts',
 ];
 
 /** Codes these files emit that are about the edit, the run or print set-up, not design quality. */
@@ -26,6 +29,7 @@ const NOT_QUALITY = new Set([
   'edit-no-effect', 'edit-out-of-scope', 'edit-regression', 'edit-unchecked', 'edit-unknown',
   'stale-sources', 'app-design-system-stale', 'reference-timing-drift', 'token-missing', 'device-double-frame',
   'a11y', // the site audit's group key; findings carry a11y-<rule>
+  'svg-not-a-drawing', 'svg-picture-skipped', 'svg-text-live', // SVG export run notes
 ]);
 
 async function craftDoc(doc: string): Promise<string | undefined> {

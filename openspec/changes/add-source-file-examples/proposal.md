@@ -14,7 +14,7 @@ There are also no official examples for either topic, so the gallery, the remixa
   - a trattoria on an A4 tri-fold with its web menu and a 1080p landscape board (the "one file, every output" story);
   - a café on one A4 page, made from a Square item-library CSV kept beside it (the import story);
   - a wine bar's drinks list with Glass and Bottle prices, plus a daily specials table tent from a variant.
-- **One official photo book example:** a short travel book (16 to 20 public-domain (CC0) photos, 12 to 16 pages on a Lulu hardcover size), its photos cut to screen size so the example stays under a size budget, with each photo's source and licence listed in a notices file.
+- **One official photo book example:** a short travel book (20 public-domain or CC0 photos, 24 pages on a Lulu hardcover size) under 6 MB, with each photo's source and licence listed in a notices file. It lives in the awesome-open-design catalog, not the kit, so its photos don't add to every install.
 - **Listings.** The four examples appear in the online gallery (thumbnail from the cover or first page), in `references/remixable-examples.md` and as MCP prompts like any other example. The gallery page for a source-file example offers the source file for download alongside the HTML.
 - **Docs.** `remix-and-gallery.md` explains source-file remix; `restaurant-menus.md` and `photo-albums.md` each point to their examples. The guide indexes list both guides (the docs home lacked photo albums and the guides index lacked menus; fixed in this PR).
 
@@ -36,4 +36,4 @@ Not in this change: examples for other source-rendered kinds (boards, portfolios
 - `packages/content/local/examples/`: four new example folders (`menu-trattoria-trifold`, `menu-cafe-square`, `menu-wine-list`, `photo-book-travel`), with sources, baked HTML, photos and notices.
 - `scripts/build-gallery.ts`, the remixable-examples generator, MCP prompts (no change expected beyond new entries).
 - Docs: `docs/guides/remix-and-gallery.md`, `restaurant-menus.md`, `photo-albums.md`, `docs/README.md`, `docs/guides/README.md`, `docs/ROADMAP.md`.
-- Package size: the photo book example adds photos to the content package; the budget is in the design.
+- Package size: unchanged by photos: the photo book example is in awesome-open-design, not the content package.
