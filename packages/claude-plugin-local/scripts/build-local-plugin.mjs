@@ -7,13 +7,16 @@
 // marketplace installs: the same manifest, icon, agent and skills, with its own
 // .mcp.json, package.json, lockfile and launcher running the server locally.
 //
-// It also carries an Agent Plugins manifest (root plugin.json, written here from
-// .claude-plugin/plugin.json) and mcp.json, for Codex and ChatGPT desktop, which
-// install this plugin from the same marketplaces. Codex reads a root plugin.json
-// before .claude-plugin/plugin.json, and only expands ${PLUGIN_ROOT} in the
-// mcp.json of a root plugin.json: it starts .mcp.json servers with
-// ${CLAUDE_PLUGIN_ROOT} left as literal text, so the server never starts.
-// Claude Code reads only .claude-plugin/plugin.json and .mcp.json.
+// It also carries a Codex manifest (.codex-plugin/plugin.json, written here from
+// .claude-plugin/plugin.json) and .codex-mcp.json, for Codex and ChatGPT
+// desktop's Codex mode, which install this plugin from the same marketplaces.
+// Codex reads .codex-plugin/ before .claude-plugin/, and expands no
+// placeholder in a .codex-plugin MCP file (${CLAUDE_PLUGIN_ROOT} stays literal
+// text and the server never starts), so .codex-mcp.json runs the launcher by a
+// relative path with "cwd": ".", which Codex resolves to the plugin folder.
+// That works from Codex 0.146 (ChatGPT desktop, December 2026) on; a root
+// Agent Plugins plugin.json would need a newer Codex. Claude Code reads only
+// .claude-plugin/plugin.json and .mcp.json.
 //
 //   node ./scripts/build-local-plugin.mjs           copy them
 //   node ./scripts/build-local-plugin.mjs --check   fail if the copies are stale
@@ -48,10 +51,9 @@ async function filesUnder(root) {
 
 const REPO_URL = 'https://github.com/feimacode/open-design-agent-kit';
 
-/** The Agent Plugins manifest Codex and ChatGPT desktop read, from the Claude one. */
-export function agentPluginManifest(claude) {
+/** The Codex manifest (.codex-plugin/plugin.json), from the Claude one. */
+export function codexPluginManifest(claude) {
   return {
-    $schema: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
     name: claude.name,
     version: claude.version,
     description: claude.description,
@@ -60,24 +62,21 @@ export function agentPluginManifest(claude) {
     repository: REPO_URL,
     license: claude.license,
     keywords: claude.keywords,
-    extensions: {
-      'com.openai': {
-        onboardingSkill: './skills/feima-design/SKILL.md',
-        interface: {
-          displayName: 'Feima Design',
-          shortDescription: 'Posters, decks, pages, posts',
-          developerName: 'feimacode',
-          category: 'Productivity',
-          capabilities: ['Read', 'Write'],
-          websiteURL: REPO_URL,
-          supportURL: `${REPO_URL}/issues`,
-          privacyPolicyURL: claude.privacyPolicyUrl,
-          termsOfServiceURL: `${REPO_URL}/blob/main/docs/legal/terms.md`,
-          brandColor: '#FF5A1F',
-          composerIcon: claude.icon,
-          logo: claude.icon,
-        },
-      },
+    skills: './skills/',
+    mcpServers: './.codex-mcp.json',
+    interface: {
+      displayName: 'Feima Design',
+      shortDescription: 'Posters, decks, pages, posts',
+      developerName: 'feimacode',
+      category: 'Productivity',
+      capabilities: ['Read', 'Write'],
+      websiteURL: REPO_URL,
+      supportURL: `${REPO_URL}/issues`,
+      privacyPolicyURL: claude.privacyPolicyUrl,
+      termsOfServiceURL: `${REPO_URL}/blob/main/docs/legal/terms.md`,
+      brandColor: '#FF5A1F',
+      composerIcon: claude.icon,
+      logo: claude.icon,
     },
   };
 }
@@ -89,11 +88,15 @@ async function main() {
   const problems = [];
 
   const claude = JSON.parse(await fs.readFile(path.join(sourceRoot, '.claude-plugin', 'plugin.json'), 'utf8'));
-  const manifest = Buffer.from(`${JSON.stringify(agentPluginManifest(claude), null, 2)}\n`);
-  const actualManifest = await fs.readFile(path.join(localRoot, 'plugin.json')).catch(() => null);
+  const manifest = Buffer.from(`${JSON.stringify(codexPluginManifest(claude), null, 2)}\n`);
+  const codexManifest = path.join(localRoot, '.codex-plugin', 'plugin.json');
+  const actualManifest = await fs.readFile(codexManifest).catch(() => null);
   if (!actualManifest || !actualManifest.equals(manifest)) {
-    if (check) problems.push(`${actualManifest ? 'stale' : 'missing'} plugin.json`);
-    else await fs.writeFile(path.join(localRoot, 'plugin.json'), manifest);
+    if (check) problems.push(`${actualManifest ? 'stale' : 'missing'} .codex-plugin/plugin.json`);
+    else {
+      await fs.mkdir(path.dirname(codexManifest), { recursive: true });
+      await fs.writeFile(codexManifest, manifest);
+    }
   }
 
   for (const [rel, src] of expected) {

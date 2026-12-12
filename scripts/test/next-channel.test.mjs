@@ -31,14 +31,19 @@ test('writes both marketplaces and points the plugins at the dev server and host
     assert.equal((await read('plugins', 'claude-local', '.claude-plugin', 'plugin.json')).name, 'feima-design-next');
     await assert.rejects(fs.access(path.join(out, 'plugins', 'claude-local', 'node_modules')));
     await fs.access(path.join(out, 'plugins', 'claude-local', 'scripts', 'open-design-mcp.mjs'));
-    // Codex and ChatGPT desktop read the Agent Plugins manifest; its mcp.json
-    // must use ${PLUGIN_ROOT}, the only placeholder Codex expands there.
-    const agent = await read('plugins', 'claude-local', 'plugin.json');
-    assert.equal(agent.name, 'feima-design-next');
-    assert.equal(agent.$schema, 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json');
-    const agentMcp = await read('plugins', 'claude-local', 'mcp.json');
-    assert.deepEqual(agentMcp.mcpServers['feima-design'].args, ['${PLUGIN_ROOT}/scripts/open-design-mcp.mjs']);
-    assert.equal(agentMcp.mcpServers['feima-design'].env.OPEN_DESIGN_LAUNCHER, 'chatgpt-plugin');
+    // Codex and ChatGPT desktop read .codex-plugin/plugin.json. Codex expands no
+    // placeholder in its MCP file, so the launcher is started by a relative
+    // path from cwd ".", which Codex resolves to the plugin folder.
+    const codex = await read('plugins', 'claude-local', '.codex-plugin', 'plugin.json');
+    assert.equal(codex.name, 'feima-design-next');
+    assert.equal(codex.interface.displayName, 'Feima Design next');
+    assert.equal(codex.mcpServers, './.codex-mcp.json');
+    const codexMcp = await read('plugins', 'claude-local', '.codex-mcp.json');
+    const server = codexMcp.mcpServers['feima-design'];
+    assert.deepEqual(server.args, ['./scripts/open-design-mcp.mjs']);
+    assert.equal(server.cwd, '.');
+    assert.equal(server.env.OPEN_DESIGN_LAUNCHER, 'chatgpt-plugin');
+    assert.ok(!JSON.stringify(codexMcp).includes('${'), 'Codex expands no placeholders in .codex-mcp.json');
     await fs.access(path.join(out, 'plugins', 'claude-local', 'skills', 'feima-design', 'SKILL.md'));
 
     const hosted = await read('plugins', 'claude-hosted', '.mcp.json');

@@ -86,8 +86,8 @@ export async function buildNextPlugins({ version, out, host = DEV_HOST }) {
   delete localPkg.scripts;
   await writeJson(path.join(local, 'package.json'), localPkg);
   await renamePlugin(path.join(local, '.claude-plugin', 'plugin.json'), 'feima-design-next', version);
-  // Codex and ChatGPT desktop read the Agent Plugins manifest (root plugin.json).
-  await renamePlugin(path.join(local, 'plugin.json'), 'feima-design-next', version);
+  // Codex and ChatGPT desktop read .codex-plugin/plugin.json.
+  await renamePlugin(path.join(local, '.codex-plugin', 'plugin.json'), 'feima-design-next', version);
 
   // Claude, hosted: the dev host instead of prod.
   const hosted = path.join(out, 'plugins', 'claude-hosted');
@@ -130,7 +130,7 @@ async function renamePlugin(file, name, version) {
   manifest.name = name;
   manifest.version = version;
   if (manifest.description) manifest.description = `Preview build. ${manifest.description}`;
-  const ui = manifest.extensions?.['com.openai']?.interface;
+  const ui = manifest.interface;
   if (ui?.displayName) ui.displayName = `${ui.displayName} next`;
   await writeJson(file, manifest);
 }
