@@ -4,8 +4,8 @@
 // node_modules and runs from there. Claude Desktop installs none, so this
 // falls back to `npx` with the same pinned version (downloaded once, then
 // cached). No dependencies of its own: it has to run before any are installed.
-// Codex and ChatGPT desktop start it too, from the plugin's mcp.json (root
-// plugin.json), with OPEN_DESIGN_LAUNCHER=chatgpt-plugin and the plugin folder
+// Codex and ChatGPT desktop start it too, from .codex-mcp.json (named by
+// .codex-plugin/plugin.json), with OPEN_DESIGN_LAUNCHER=chatgpt-plugin and the plugin folder
 // as the working folder.
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ const { cmd, args } = command();
 // OPEN_DESIGN_LAUNCHER tells the server it runs for the plugin, so in Claude
 // Desktop it can hand its tools to the Feima Design desktop extension when that
 // is running too (openspec add-desktop-extension-bundle).
-// Codex and ChatGPT desktop set it to chatgpt-plugin in mcp.json; keep that.
+// Codex and ChatGPT desktop set it to chatgpt-plugin in .codex-mcp.json; keep that.
 const launcher = process.env.OPEN_DESIGN_LAUNCHER?.trim() === 'chatgpt-plugin' ? 'chatgpt-plugin' : 'claude-plugin';
 const env = { ...process.env, OPEN_DESIGN_LAUNCHER: launcher };
 // The plugin's own folder is never the user's: Codex starts plugin servers
