@@ -329,6 +329,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **ChatGPT install check.** `install chatgpt --check` says in plain words why the tools are missing (Node not found, an account-uploaded copy, WSL and Windows, an old bundled Codex); install checks the server starts; releases are tested with the Codex that ChatGPT desktop bundles ([add-chatgpt-install-check](../openspec/changes/add-chatgpt-install-check/)). Top gap in the ChatGPT gap survey, 12 December 2026.
 - **Redeploy the hosted production gateway on the next release**, so web users get the work merged to `dev` since 0.5.1: libraries, showcase, photo books, Claude artifact import, the preview changes.
 - **Registry listings:** claim the Glama listing, then awesome-mcp-servers, the GitHub MCP Registry, skills.sh, a `remotes` entry for the gateway in the official MCP registry, and `llms.txt` on the gallery site.
 
