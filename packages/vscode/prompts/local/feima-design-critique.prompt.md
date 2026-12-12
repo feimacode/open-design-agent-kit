@@ -56,7 +56,7 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 |---|---|---|
 | `purpose-hierarchy` | Can you tell in five seconds what this is and what to do? One clear first read. | Aesthetic and minimalist design (nothing competes with the point); Hick's law (how many choices compete for the first action); Von Restorff (one element stands out, and it's the right one); recognition rather than recall (visible labels, not icon-only navigation) |
 | `typography` | The display scale actually used, comfortable line length, not too many sizes or weights. | |
-| `colour-contrast` | The accent used for meaning, not decoration; contrast findings from the check. | |
+| `colour-contrast` | The accent used for meaning, not decoration; contrast findings from the check. Text laid over a picture or illustration stays readable across all of it (look at the screenshot, not only the findings). | |
 | `layout-rhythm` | Spacing on the design system's steps, alignment, crowded or dead areas. | Proximity and common region (labels sit with their fields; groups look like groups) |
 | `copy` | Filler, invented numbers, vague buttons ("Submit", "Learn more"). | Match between the system and the real world (the reader's words, not internal terms) |
 | `states` | Empty, loading and error states present where the design shows data. When a screenshot is labelled `states: …` (the states board), judge every frame on it: each says why it is in that state and offers a next action, and none is a blank panel or a near-copy of the default. | Visibility of system status (current page, selection, progress); help users recognise and recover from errors (what went wrong and what to do next) |

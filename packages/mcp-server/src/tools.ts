@@ -293,6 +293,7 @@ import {
   fillTemplate as fillTemplateCore,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
+import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
 import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
@@ -1581,20 +1582,39 @@ export async function importDesignFileTool(
     check?: boolean;
     entryPath?: string;
     ownership?: string;
+    file?: unknown;
+    plateFile?: unknown;
+    cleanPlate?: { page?: number; path?: string; data?: string; source?: 'editor' | 'canva' };
+    plateFill?: Array<{ page?: number; x: number; y: number; w: number; h: number }>;
+    generator?: string;
   },
 ): Promise<string> {
   if (typeof input.entryPath === 'string' && input.entryPath.trim()) {
     if (typeof input.ownership !== 'string') return 'With entryPath, pass ownership ("own", "licensed" or "not-mine"): the person\'s answer about the file the design was rebuilt from.';
     return recordFileOwnership({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath.trim(), ownership: input.ownership });
   }
-  if (!input.path && !input.data && !input.fileUrl) return 'Pass path (a PowerPoint, PDF, SVG, PNG, JPEG or WebP file in the workspace), data (base64) with fileName, or fileUrl (a Canva export link). In a chat without a folder, save an attached file first with write_feima_design_file (base64).';
+  // ChatGPT passes attached and generated files as file objects (openspec add-image-intake).
+  let filePath = typeof input.path === 'string' ? input.path.trim() : undefined;
+  let cleanPlate = input.cleanPlate && typeof input.cleanPlate === 'object' ? { ...input.cleanPlate } : undefined;
+  try {
+    if (!filePath && isChatGptFile(input.file)) filePath = await saveChatGptFile({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, file: input.file, prefix: 'picture' });
+    if (isChatGptFile(input.plateFile)) cleanPlate = { ...(cleanPlate ?? {}), path: await saveChatGptFile({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, file: input.plateFile, prefix: 'plate' }) };
+  } catch (err) {
+    return `Not imported: ${err instanceof Error ? err.message : String(err)}.`;
+  }
+  if (!filePath && !input.data && !input.fileUrl) {
+    return `Nothing to import: pass path (a PowerPoint, PDF, SVG, PNG, JPEG or WebP file in the workspace), data (base64 of a file you can read as bytes) with fileName, file (in ChatGPT, the attached or generated file), or fileUrl (a Canva export link). Never describe or redraw a picture you can only see: it has to arrive as a file. ${await intakeHint(ctx)}`;
+  }
   const result = await importDesignFile({
     workspaceRoot: ctx.workspaceRoot,
     outputDir: ctx.outputDir,
-    path: typeof input.path === 'string' ? input.path.trim() : undefined,
+    path: filePath,
     data: typeof input.data === 'string' ? input.data : undefined,
     fileName: typeof input.fileName === 'string' ? input.fileName : undefined,
     fileUrl: typeof input.fileUrl === 'string' ? input.fileUrl : undefined,
+    cleanPlate,
+    plateFill: Array.isArray(input.plateFill) ? input.plateFill : undefined,
+    generator: typeof input.generator === 'string' ? input.generator : undefined,
     pages: Array.isArray(input.pages) ? input.pages.filter((n) => Number.isInteger(n) && n > 0) : undefined,
     name: typeof input.name === 'string' ? input.name : undefined,
     asDeck: typeof input.asDeck === 'boolean' ? input.asDeck : undefined,
@@ -1613,8 +1633,30 @@ export async function importDesignFileTool(
     result.ok && result.kind === 'imported'
       ? await Promise.all(result.pages.filter((p, i, all) => all.findIndex((q) => q.entryPath === p.entryPath) === i).map((p) => afterStep(ctx, { entryPath: p.entryPath, step: 'import', detail: result.format }).catch(() => '')))
       : [];
-  const callArgs = input.path ? `path "${input.path}"` : input.data ? 'the same data and fileName' : 'the same fileUrl (or the downloaded file\'s path, if the link has expired)';
+  const callArgs = filePath ? `path "${filePath}"` : input.data ? 'the same data and fileName' : 'the same fileUrl (or the downloaded file\'s path, if the link has expired)';
   return formatDesignFileImportResult(result, fidelity, { hosted: ctx.hosted, callArgs }) + notes.join('');
+}
+
+/** The way in for a file on this host (openspec add-image-intake). */
+async function intakeHint(ctx: ToolContext): Promise<string> {
+  if (ctx.uploadLink) return 'Here, call request_feima_design_upload for an upload page the person drops the file on.';
+  return `Here, the person can save the file into ${path.join(ctx.workspaceRoot, ctx.outputDir, INTAKE_DIR)} (request_feima_design_upload gives the folder), then import its path.`;
+}
+
+/** request_feima_design_upload: where the person puts a picture or design file so the kit can read it (openspec add-image-intake). */
+export async function requestUploadTool(ctx: ToolContext, input: { name?: unknown }): Promise<string> {
+  const slug = slugifyPart(typeof input.name === 'string' && input.name.trim() ? input.name : 'picture', 'picture').slice(0, 40);
+  if (ctx.uploadLink) return intakeGuidance({ uploadLink: ctx.uploadLink(`design-${slug}`) });
+  const folder = path.join(ctx.workspaceRoot, ctx.outputDir, INTAKE_DIR);
+  await fs.mkdir(folder, { recursive: true });
+  return `${intakeGuidance({ folder })}\nIn ChatGPT, skip this: pass the attached or generated picture to import_feima_design_file as file.`;
+}
+
+/** list_feima_design_uploads: files waiting to be imported, newest first. */
+export async function listUploadsTool(ctx: ToolContext): Promise<string> {
+  const files = await listUploads({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, hosted: Boolean(ctx.uploadLink) });
+  if (!files.length) return 'No uploads yet. If the person said they dropped a file, ask them to check the upload page said it was sent (or that the file is in the folder), then call again.';
+  return ['Uploads, newest first (import one with import_feima_design_file and its path; a text-free version goes in cleanPlate.path):', ...files.map((f) => `- ${f.path} (${Math.max(1, Math.round(f.bytes / 1024))} KB, ${f.modified})`)].join('\n');
 }
 
 /** create_feima_design_board: a new board folder with board.json and its rendered page (openspec add-board-format). */

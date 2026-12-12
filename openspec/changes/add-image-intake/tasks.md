@@ -1,20 +1,20 @@
 ## 1. ChatGPT file parameters
 
-- [ ] 1.1 `file` and `cleanPlate` arguments with the four-property file schema; `_meta["openai/fileParams"]` on `import_feima_design_file` (local server and gateway)
-- [ ] 1.2 Download with guards: HTTPS only, 20 MiB cap, timeout, type sniffed from the bytes; saved under `imports/<name>/source/`
-- [ ] 1.3 Unit tests with a fake download URL; schema test against the Scan Tools rules
+- [x] 1.1 `file` and `plateFile` arguments with the four-property file schema; `_meta["openai/fileParams"]` on `import_feima_design_file` (local server and gateway)
+- [x] 1.2 Download with guards: HTTPS only, 20 MiB cap, timeout, type sniffed from the bytes; saved under `imports/uploads/`
+- [x] 1.3 Unit tests with a fake download URL; schema test against the Scan Tools rules
 
 ## 2. Upload link
 
-- [ ] 2.1 `request_feima_design_upload`: single-use token, 15-minute expiry, import formats only, size cap
-- [ ] 2.2 Drop page on the local preview server and on the gateway (project-scoped); shows the saved path
-- [ ] 2.3 `list_feima_design_uploads` (recent uploads in this workspace, newest first)
-- [ ] 2.4 Tests: expired and reused tokens refused, wrong types refused, path stays under the designs folder
+- [x] 2.1 `request_feima_design_upload`: hosted: the signed photo upload page (30 minutes, pictures only) under `.photo-uploads/design-<name>/`; local: the upload folder (spec amended)
+- [x] 2.2 Gateway upload page worded for designs when the set is `design-*`; no local drop page (the person saves into the folder)
+- [x] 2.3 `list_feima_design_uploads` (recent uploads in this workspace, newest first)
+- [x] 2.4 Tests: link guards are the existing photo upload tests; listing and file-name guards in `cleanPlate.test.ts`
 
 ## 3. Skills and docs
 
-- [ ] 3.1 Main, poster and social-post skills: how the image gets in, per host; no base64 of images the model only sees
-- [ ] 3.2 Import guide, tools reference, CHANGELOG, ROADMAP
+- [x] 3.1 Main, poster and social-post skills: how the image gets in, per host; no base64 of images the model only sees
+- [x] 3.2 Import guide, tools reference, CHANGELOG, ROADMAP
 
 ## 4. Verification
 

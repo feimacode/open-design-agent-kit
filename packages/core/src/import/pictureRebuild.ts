@@ -71,12 +71,47 @@ export interface PendingRebuild {
   colors: string[];
   /** Why this page goes the picture route. */
   why: 'picture' | 'scan';
+  /** A clean plate (the picture with its text removed) measured against the picture (openspec add-clean-plate-rebuild). */
+  plate?: PlateInfo;
 }
 
-export function composeVisualRebuildSteps(input: { tool: string; pending: PendingRebuild[]; callArgs: string; hosted?: boolean }): string {
+export interface PlateInfo {
+  /** Workspace-relative path of the saved plate, when it was accepted. */
+  path?: string;
+  /** The plate's path as the page uses it (assets/plate-<page>.png). */
+  src?: string;
+  source: 'editor' | 'canva' | 'kit-fill';
+  verdict: 'ok' | 'drift' | 'redrawn';
+  drift: number;
+  /** Text blocks in page px, with their ink colour. */
+  blocks: Array<{ x: number; y: number; w: number; h: number; ink: string; kind: 'text' | 'art' }>;
+}
+
+/** What to do without a clean plate: where one comes from, in order. */
+export function plateSourcesText(input: { tool: string; canva?: boolean }): string {
+  return `## If the words are painted into the art
+
+An AI-generated poster (ChatGPT, Gemini and the like) paints its lettering into the picture, so a crop of the art keeps the old words and live text on top doubles them. Don't crop such art. Get a clean plate, the same picture with the text removed, and call \`${input.tool}\` again with it before writing the page:
+
+1. **An image editor the person has.** Ask them to upload the picture to ChatGPT or Gemini (a new chat is fine) and send: "Remove all text from this image. Change nothing else: keep the size, the layout, the colours and every other detail." Import the result as \`cleanPlate\` (path, base64 data, or the ChatGPT file).
+2. **Canva**${input.canva === false ? ' (not connected here)' : ''}: with the Canva connector, upload the picture and use its \`separate-image-layers\` tool, which splits a flat graphic into text, objects and background; then import that design with import_feima_design_canva_design instead. Photos convert poorly.
+3. **The kit fills it.** Call again with \`plateFill\`: the text boxes you see, in page px (\`[{ "x": …, "y": …, "w": …, "h": … }]\`). The kit fills each box from its surroundings where the art there is plain (flat colour, gradients) and leaves detailed ones alone, naming them.
+
+The kit then measures where each line of text was and its colour, so you place the live text exactly.`;
+}
+
+function plateText(p: PendingRebuild): string {
+  const plate = p.plate!;
+  const text = plate.blocks.filter((b) => b.kind === 'text');
+  const lines = text.map((b, i) => `  ${i + 1}. x ${b.x}, y ${b.y}, ${b.w}×${b.h} px, ink ${b.ink}`).join('\n');
+  return `- Clean plate (${plate.source === 'kit-fill' ? 'filled by the kit' : plate.source === 'canva' ? 'from Canva' : 'from an image editor'}, drift ${(plate.drift * 100).toFixed(1)}%): \`${plate.src}\`. Put it as the page's first child, \`<img class="od-plate" src="${plate.src}" alt="" style="position:absolute;inset:0;width:100%;height:100%">\`, and don't crop art from the original. Measured text blocks (one per line of lettering, read the words from the original):\n${lines || '  (none found)'}\n  Set each block as live text at its box, in its ink colour, in the nearest Google Font at a size that fills the box's height.`;
+}
+
+export function composeVisualRebuildSteps(input: { tool: string; pending: PendingRebuild[]; callArgs: string; hosted?: boolean; canva?: boolean }): string {
   const pages = input.pending
-    .map((p) => `- Page ${p.page}${p.why === 'scan' ? ' (a scan: no text layer)' : ''}: ${p.width}×${p.height} px. Look at \`${p.reference}\`.${p.colors.length ? ` Its colours: ${p.colors.join(', ')}.` : ''}`)
+    .map((p) => `- Page ${p.page}${p.why === 'scan' ? ' (a scan: no text layer)' : ''}: ${p.width}×${p.height} px. Look at \`${p.reference}\`.${p.colors.length ? ` Its colours: ${p.colors.join(', ')}.` : ''}${p.plate?.src ? `\n${plateText(p)}` : ''}`)
     .join('\n');
+  const needPlate = input.pending.some((p) => !p.plate?.src);
   return `# Rebuild from a picture
 
 The kit can't read structure from a picture, so you rebuild it by eye and the kit checks the result against the picture. The result is a reconstruction, never an exact copy: say so to the person.
@@ -86,10 +121,10 @@ ${pages}
 For each page:
 1. Open the picture with your own file or image tool${input.hosted ? ' (it is in the workspace on the server; read it with read_feima_design_source if you can\'t open it directly)' : ''} and read it: the text, the layout, the colours.
 2. Write the page as one HTML document whose body holds one root element: \`<div class="od-import-page" data-od-card data-od-import-page="<page>" style="position:relative;width:<width>px;height:<height>px;overflow:hidden">\`. Inside it, place each part with absolute positions in px on that page, or with flex and grid where the layout is regular. Real text for every word you can read, in the nearest Google Font (link it in the head) at the size and weight you see. Plain shapes and colour blocks as CSS.
-3. Photos, logos, illustrations and anything you can't draw in CSS: don't redraw them. Name a crop of the picture for each one (\`{ "name": "hero-photo", "x": …, "y": …, "w": …, "h": … }\` in page px) and use \`assets/<name>.png\` (or \`.jpg\` with \`"type": "jpeg"\` for photos) in an \`<img>\` at that box. Don't crop regions that are mostly text.
+3. Photos, logos, illustrations and anything you can't draw in CSS: don't redraw them. Name a crop of the picture for each one (\`{ "name": "hero-photo", "x": …, "y": …, "w": …, "h": … }\` in page px) and use \`assets/<name>.png\` (or \`.jpg\` with \`"type": "jpeg"\` for photos) in an \`<img>\` at that box. Don't crop regions that are mostly text. With a clean plate, the plate already holds the art: crop only what must sit above the text.
 4. Call \`${input.tool}\` again with ${input.callArgs} and \`rebuilds: [{ "page": <page>, "html": "<the document>", "crops": [ … ] }]\`.
 
-The kit saves the crops, writes the page, compares it with the picture (import-fidelity), and marks it \`origin.approximate\`.`;
+The kit saves the crops, writes the page, compares it with the picture (import-fidelity), and marks it \`origin.approximate\`.${needPlate ? `\n\n${plateSourcesText({ tool: input.tool, canva: input.canva })}` : ''}`;
 }
 
 /** Google families a document links to (fonts.googleapis.com css2 links). */

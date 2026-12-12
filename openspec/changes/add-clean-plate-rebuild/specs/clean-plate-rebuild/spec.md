@@ -2,7 +2,7 @@
 
 ### Requirement: Clean Plate Input
 
-The picture route of `import_feima_design_file` SHALL accept an optional `cleanPlate` image (path, base64 or ChatGPT file). The kit SHALL align it with the original, fit its colours, and find text blocks as regions where the original falls outside the plate's local range, merged by line, each with its box, median ink colour and stroke density.
+The picture route of `import_feima_design_file` SHALL accept an optional clean plate: `cleanPlate` (path or base64) or, in ChatGPT, `plateFile` (a ChatGPT file). The plate SHALL be saved as `assets/plate-<page>.png`. The kit SHALL align it with the original, fit its colours, and find text blocks as regions where the original falls outside the plate's local range, merged by line, each with its box, median ink colour and stroke density.
 
 #### Scenario: Poster with a plate
 - **WHEN** an AI poster is imported with a text-free plate of the same image
@@ -30,7 +30,7 @@ Without a plate, the steps SHALL say how to get one, in order: an image editor t
 
 ### Requirement: Kit Fill
 
-On request with text boxes, the kit SHALL fill each box from its surroundings when the detail around it is low, and SHALL refuse busy boxes with `plate-fill-busy`, naming them.
+On request with text boxes (`plateFill`, boxes in page px), the kit SHALL fill each box from its surroundings when the detail around it is low, and SHALL refuse busy boxes with `plate-fill-busy`, naming them.
 
 #### Scenario: Gradient background
 - **WHEN** the headline sits on a smooth gradient

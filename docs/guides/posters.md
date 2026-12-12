@@ -14,6 +14,10 @@ Design a poster or flyer once, check it, and export it at any size: a PDF a prin
 
 If you don't say whether it's for print or screens, the agent asks first. You don't need to know the final size yet. The agent starts from the size you name, or A3 for print and Instagram portrait for screens, and you can change it later: see [Change the shape](#change-the-shape).
 
+### A poster you already have
+
+Made one in ChatGPT, Gemini or elsewhere? Give the agent the picture and it rebuilds it with real, editable text, then refines it: see [Refine an AI-made poster](import-a-design-file.md#refine-an-ai-made-poster).
+
 ## Formats
 
 | For | Format id | Size |

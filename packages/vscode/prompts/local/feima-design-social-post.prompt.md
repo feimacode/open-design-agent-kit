@@ -31,6 +31,8 @@ Brief: ${input:brief:What should the post say, and for which platform?}
 | inline preview, MCP App | the preview above |
 | library, marker, orphan | your library ("where your designs are kept"), designs in no library |
 
+**Refining a post someone already has** (an image from ChatGPT, Gemini or another image tool): import it with `import_feima_design_file` and follow its clean-plate steps, so the art stays and every word becomes live text; then offer the refine round the reply describes and export as usual.
+
 ## 1. Pick the platform and format
 
 If the brief names a platform or format, use it. Otherwise ask the user to pick one of the rows below before doing anything else. Don't guess.

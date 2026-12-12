@@ -20,7 +20,8 @@ import { pictureToPng, svgToPng } from './importBrowser';
 import { layoutBoxes, renderLayoutPage, type LayoutPage, type LayoutRenderContext } from './layoutModel';
 import { groupFlattened, pageDocument, slugifyPart, stableJson, statusCounts, writeImportedDesigns, type ImportedPage, type PageToWrite } from './layoutWriter';
 import { MAX_PDF_PAGES, readPdfLayout } from './pdfLayout';
-import { acceptRebuildHtml, composeVisualRebuildSteps, designSizeFor, pictureColors, pictureSize, type PendingRebuild } from './pictureRebuild';
+import { decodePng, encodePng, fillPlate, measurePlate, printSizes } from './cleanPlate';
+import { acceptRebuildHtml, composeVisualRebuildSteps, designSizeFor, pictureColors, pictureSize, type PendingRebuild, type PlateInfo } from './pictureRebuild';
 import { readPptxLayout } from './pptxLayout';
 import { readSvgLayout } from './svgLayout';
 
@@ -86,6 +87,12 @@ export interface DesignFileImportInput {
   reference?: Array<{ page?: number; path?: string; data?: string }>;
   /** The picture route's second call: the agent's page for each picture or scanned page. */
   rebuilds?: Array<{ page?: number; html: string; crops?: Array<{ name: string; x: number; y: number; w: number; h: number; type?: 'png' | 'jpeg' }> }>;
+  /** The picture with its text removed (openspec add-clean-plate-rebuild): a workspace path or base64, for one page (default 1). */
+  cleanPlate?: { page?: number; path?: string; data?: string; source?: 'editor' | 'canva' };
+  /** Ask the kit to make the plate: text boxes in page px to fill from their surroundings. */
+  plateFill?: Array<{ page?: number; x: number; y: number; w: number; h: number }>;
+  /** Which tool made the picture, when the file doesn't say (the person's answer). */
+  generator?: string;
   /** A Canva download: whether it holds Canva photos (the person's answer). */
   usesCanvaPhotos?: boolean;
   hosted?: boolean;
@@ -115,6 +122,12 @@ export type DesignFileImportResult =
       askCanvaPhotos: boolean;
       fidelityLabels: FidelityLabels;
       pageCount: number;
+      /** Which tool made a picture: from its C2PA credentials or the person's answer. */
+      generator?: { name: string; from: 'c2pa' | 'person' };
+      /** A picture with no credentials and no answer: ask once which tool made it. */
+      askGenerator: boolean;
+      /** A rebuilt AI-made picture: offer the refine round (openspec add-ai-image-refine). */
+      offerRefine: boolean;
     }
   | { ok: true; kind: 'handoff'; to: 'claude-artifact'; path: string; name?: string }
   | { ok: false; error: string };
@@ -156,6 +169,47 @@ const cleanTitle = (t: string | undefined): string | undefined => {
   const s = t?.replace(/^Microsoft (Word|PowerPoint) - /, '').replace(/\.(pptx?|pdf|docx?)$/i, '').trim();
   return s && !/^(about:blank|untitled|presentation|powerpoint presentation)$/i.test(s) ? s : undefined;
 };
+
+export const GENERATOR_ANSWERS = ['chatgpt', 'gemini', 'other', 'unknown'] as const;
+
+/**
+ * C2PA content credentials in a PNG (a caBX chunk) or JPEG (an APP11 JUMBF
+ * segment), and the generator they name. Presence only: the claim isn't
+ * validated, so it is a hint for provenance, never a proof.
+ */
+export function c2paGenerator(data: Buffer): { present: boolean; name?: 'chatgpt' | 'gemini' | 'other' } {
+  let box: Buffer | undefined;
+  if (data.length > 8 && data.readUInt32BE(0) === 0x89504e47) {
+    let i = 8;
+    while (i + 12 <= data.length) {
+      const len = data.readUInt32BE(i);
+      const type = data.toString('ascii', i + 4, i + 8);
+      if (type === 'caBX') {
+        box = data.subarray(i + 8, Math.min(data.length, i + 8 + len));
+        break;
+      }
+      if (type === 'IEND') break;
+      i += 12 + len;
+    }
+  } else if (data.length > 4 && data[0] === 0xff && data[1] === 0xd8) {
+    let i = 2;
+    const parts: Buffer[] = [];
+    while (i + 4 < data.length && data[i] === 0xff) {
+      const marker = data[i + 1]!;
+      if (marker === 0xda || marker === 0xd9) break;
+      const len = data.readUInt16BE(i + 2);
+      if (marker === 0xeb) parts.push(data.subarray(i + 4, Math.min(data.length, i + 2 + len)));
+      i += 2 + len;
+    }
+    const joined = Buffer.concat(parts);
+    if (/jumb|c2pa/.test(joined.toString('latin1'))) box = joined;
+  }
+  if (!box) return { present: false };
+  const text = box.toString('latin1');
+  if (/openai|chatgpt|dall.?e|gpt-image/i.test(text)) return { present: true, name: 'chatgpt' };
+  if (/google|gemini|imagen|synthid/i.test(text)) return { present: true, name: 'gemini' };
+  return { present: true, name: 'other' };
+}
 
 /** Reads, rebuilds and writes the file's pages under <outputDir>/imports/file-<name>/. */
 export async function importDesignFile(input: DesignFileImportInput): Promise<DesignFileImportResult> {
@@ -275,13 +329,15 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
   const rebuilds = new Map((input.rebuilds ?? []).filter((r) => typeof r?.html === 'string' && r.html.trim()).map((r) => [r.page ?? 1, r] as [number, NonNullable<DesignFileImportInput['rebuilds']>[number]]));
   const rebuiltPages: Array<{ number: number; width: number; height: number; html: string; body: string; families: string[]; reference: string }> = [];
   const stillPending: PendingRebuild[] = [];
+  const fills = (input.plateFill ?? []).filter((b) => b && [b.x, b.y, b.w, b.h].every((v) => typeof v === 'number' && Number.isFinite(v)) && b.w > 0 && b.h > 0);
   for (const p of pending) {
     const reference = `assets/page-${p.page}.png`;
     await fs.writeFile(path.join(dirAbs, reference), p.referenceData);
     p.reference = path.posix.join(dirRel, reference);
+    p.plate = await preparePlate(p, { input, dirAbs, dirRel, fills: fills.filter((b) => (b.page ?? 1) === p.page), findings });
     const rebuild = rebuilds.get(p.page);
     if (!rebuild) {
-      stillPending.push({ page: p.page, width: p.width, height: p.height, reference: p.reference, colors: p.colors, why: p.why });
+      stillPending.push({ page: p.page, width: p.width, height: p.height, reference: p.reference, colors: p.colors, why: p.why, ...(p.plate ? { plate: p.plate } : {}) });
       continue;
     }
     const crops = (rebuild.crops ?? []).filter((c) => c && typeof c.name === 'string' && [c.x, c.y, c.w, c.h].every((v) => typeof v === 'number' && Number.isFinite(v)));
@@ -331,6 +387,10 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
   toWrite.sort((a, b) => a.number - b.number);
   findings.push(...groupFlattened(renderFindings));
   const approximatePages = rebuiltPages.map((r) => r.number);
+  const usedPlate = pending.find((p) => rebuiltPages.some((r) => r.number === p.page) && p.plate?.src)?.plate;
+  const c2pa = fmt === 'picture' ? c2paGenerator(file.data) : { present: false };
+  const answered = typeof input.generator === 'string' && (GENERATOR_ANSWERS as readonly string[]).includes(input.generator) ? input.generator : undefined;
+  const generator = c2pa.name ? { name: c2pa.name, from: 'c2pa' as const } : answered ? { name: answered, from: 'person' as const } : undefined;
 
   const deck = toWrite.length > 1 && (input.asDeck ?? format === 'pptx');
   const collectionId = !deck && toWrite.length > 1 ? `file-${slug}`.slice(0, 64) : undefined;
@@ -365,6 +425,8 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
           ...(canvaPhotos !== undefined ? { canvaPhotos } : {}),
           ...(canvaPhotos ? { stockMedia: ['canva-file'] } : {}),
           ...(previous?.ownership ? { ownership: previous.ownership } : {}),
+          ...(usedPlate ? { plate: { source: usedPlate.source, drift: usedPlate.drift, blocks: usedPlate.blocks.filter((b) => b.kind === 'text').length } } : {}),
+          ...(generator ? { generator } : {}),
         };
       },
     });
@@ -388,7 +450,69 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
     askCanvaPhotos,
     fidelityLabels,
     pageCount: format === 'pdf' ? Math.min(pageCount, input.pages?.length ? pageCount : MAX_PDF_PAGES) : pageCount,
+    ...(generator ? { generator } : {}),
+    askGenerator: fmt === 'picture' && !generator,
+    offerRefine: rebuiltPages.length > 0 && (Boolean(usedPlate) || (generator !== undefined && generator.name !== 'unknown')),
   };
+}
+
+/**
+ * The clean plate for one picture page: measured from the plate passed in,
+ * made by the kit from fill boxes, or kept from an earlier call
+ * (openspec add-clean-plate-rebuild).
+ */
+async function preparePlate(
+  p: PendingRebuild & { referenceData: Buffer },
+  ctx: { input: DesignFileImportInput; dirAbs: string; dirRel: string; fills: Array<{ x: number; y: number; w: number; h: number }>; findings: Finding[] },
+): Promise<PlateInfo | undefined> {
+  const { input, dirAbs, dirRel, findings } = ctx;
+  const src = `assets/plate-${p.page}.png`;
+  const meta = path.join(dirAbs, `assets/plate-${p.page}.json`);
+  const page = { width: p.width, height: p.height };
+  let info: PlateInfo | undefined;
+  let platePng: Buffer | undefined;
+  try {
+    if (input.cleanPlate && (input.cleanPlate.page ?? 1) === p.page && (input.cleanPlate.path || input.cleanPlate.data)) {
+      const raw = await loadReference(input.cleanPlate, input);
+      const kind = await sniffDesignFile(raw);
+      if (kind !== 'png' && kind !== 'jpeg' && kind !== 'webp') throw new Error('the clean plate isn\'t a PNG, JPEG or WebP picture');
+      const png = kind === 'png' ? raw : (await pictureToPng(raw, kind === 'jpeg' ? 'image/jpeg' : 'image/webp', [], { browserPath: input.browserPath })).png;
+      const m = measurePlate(decodePng(p.referenceData), decodePng(png), page);
+      info = { source: input.cleanPlate.source === 'canva' ? 'canva' : 'editor', verdict: m.verdict, drift: m.drift, blocks: m.blocks };
+      if (m.verdict !== 'redrawn') platePng = png;
+      if (m.verdict === 'drift') findings.push({ check: 'plate-drift', severity: 'warning', message: `Page ${p.page}: the clean plate changed ${(m.drift * 100).toFixed(1)}% of the art outside the text. It is used, but compare the page with the original where the art matters.` });
+      if (m.verdict === 'redrawn') findings.push({ check: 'plate-redrawn', severity: 'warning', message: `Page ${p.page}: the clean plate redrew the art (${(m.drift * 100).toFixed(1)}% changed outside the text${m.blocks.some((b) => b.kind === 'art') ? ', with large areas repainted' : ''}), so it wasn't used. Try another source below.` });
+    } else if (ctx.fills.length) {
+      const original = decodePng(p.referenceData);
+      const r = fillPlate(original, ctx.fills, page);
+      if (r.busy.length) findings.push({ check: 'plate-fill-busy', severity: 'warning', message: `Page ${p.page}: ${r.busy.length} box${r.busy.length === 1 ? '' : 'es'} sit on detailed art (${r.busy.map((b) => `${Math.round(b.x)},${Math.round(b.y)} ${Math.round(b.w)}×${Math.round(b.h)}`).join('; ')}), so the kit didn't fill ${r.busy.length === 1 ? 'it' : 'them'}: a fill there would smear. Ask an image editor or Canva for a clean plate instead.` });
+      if (r.filled.length) {
+        const m = measurePlate(original, r.plate, page);
+        info = { source: 'kit-fill', verdict: 'ok', drift: m.drift, blocks: m.blocks.filter((b) => b.kind === 'text') };
+        platePng = encodePng(r.plate);
+      }
+    } else {
+      const kept = JSON.parse(await fs.readFile(meta, 'utf8').catch(() => 'null')) as PlateInfo | null;
+      if (kept && kept.src && (await fs.stat(path.join(dirAbs, kept.src)).catch(() => undefined))) return kept;
+      return undefined;
+    }
+  } catch (err) {
+    findings.push({ check: 'plate-unreadable', severity: 'warning', message: `Page ${p.page}: the clean plate couldn't be used (${err instanceof Error ? err.message : String(err)}).` });
+    return undefined;
+  }
+  if (!info) return undefined;
+  if (platePng) {
+    await fs.writeFile(path.join(dirAbs, src), platePng);
+    info.src = src;
+    info.path = path.posix.join(dirRel, src);
+    const px = pictureSize(platePng);
+    if (px) {
+      const sizes = printSizes(px);
+      findings.push({ check: 'plate-print-size', severity: 'info', message: `Page ${p.page}: the plate is ${px.width}×${px.height} px, enough to print up to about ${sizes.at150[0]}×${sizes.at150[1]} cm at 150 ppi (the minimum for print) or ${sizes.at300[0]}×${sizes.at300[1]} cm at 300 ppi. Screen and social sizes are fine.` });
+    }
+  }
+  await fs.writeFile(meta, JSON.stringify(info, null, 2));
+  return info;
 }
 
 // ── Ownership ────────────────────────────────────────────────────────────
@@ -428,9 +552,13 @@ export async function recordFileOwnership(input: { workspaceRoot: string; entryP
 
 // ── Reply ────────────────────────────────────────────────────────────────
 
+/** The refine round offered after an AI-made picture is rebuilt (openspec add-ai-image-refine). */
+export const REFINE_ROUND =
+  'Refine round: the person brought this picture to make it better, not to copy it. After the structure pass, offer one refine round and, if they agree: keep the art (the plate) as it is; set the type in the active design system (or one recommend_feima_design_design_systems suggests) instead of the stand-in fonts that copied the painted lettering; make one clear headline and readable details; put spacing on the system\'s scale. Then run check_feima_design_artifact (text over the art is checked for contrast; fix failures with a scrim, a shadow or a quieter spot, or the polish steering verb) and show compare_feima_design_before_after against the replica, which the library keeps as the first version. Don\'t judge the refined version by the import-fidelity score: it is meant to differ.';
+
 const FORMAT_NAMES: Record<string, string> = { pptx: 'PowerPoint', pdf: 'PDF', svg: 'SVG', picture: 'picture' };
 
-export function formatDesignFileImportResult(result: DesignFileImportResult, fidelity: Finding[] = [], options: { hosted?: boolean; callArgs?: string } = {}): string {
+export function formatDesignFileImportResult(result: DesignFileImportResult, fidelity: Finding[] = [], options: { hosted?: boolean; callArgs?: string; canva?: boolean } = {}): string {
   if (!result.ok) return `Not imported: ${result.error}`;
   if (result.kind === 'handoff') return `This file is HTML: import it with import_feima_design_claude_artifact (kind "html", path "${result.path}").`;
   const lines: string[] = [];
@@ -449,8 +577,13 @@ export function formatDesignFileImportResult(result: DesignFileImportResult, fid
   if (result.substitutions.length) lines.push(`Fonts: the file names fonts the kit can't link to, so these stand in (Google Fonts): ${result.substitutions.map((s) => `${s.original} → ${s.standIn}`).join(', ')}. If the person owns a font, put its files in the design's assets/ and add an @font-face.`);
   for (const f of [...result.findings, ...fidelity]) lines.push(`${f.severity.toUpperCase()} [${f.check}] ${f.message}`);
   if (result.askCanvaPhotos) lines.push(`This is a Canva download. Ask the person once whether it uses photos or graphics from Canva's library (Canva licenses those for their own designs only), then import again with usesCanvaPhotos true or false. With true, it can't become a template and public links and shops get a licence note.`);
+  if (result.format === 'picture') {
+    if (result.generator) lines.push(`Made with: ${result.generator.name}${result.generator.from === 'c2pa' ? ' (from the picture\'s content credentials)' : ''}.`);
+    else lines.push('Ask the person once which tool made this picture (chatgpt, gemini, other or unknown) and pass it as generator on the next call, so the design records where its art came from.');
+    lines.push('If the picture has a visible watermark (such as Gemini\'s sparkle), keep it: don\'t crop, cover or remove it. That is the person\'s call.');
+  }
   if (result.pending.length) {
-    lines.push('', `Status: needs-visual-rebuild (${result.pending.length} page${result.pending.length === 1 ? '' : 's'})`, '', composeVisualRebuildSteps({ tool: DESIGN_FILE_IMPORT_TOOL, pending: result.pending, callArgs: options.callArgs ?? 'the same file (path or data)', hosted: options.hosted }));
+    lines.push('', `Status: needs-visual-rebuild (${result.pending.length} page${result.pending.length === 1 ? '' : 's'})`, '', composeVisualRebuildSteps({ tool: DESIGN_FILE_IMPORT_TOOL, pending: result.pending, callArgs: options.callArgs ?? 'the same file (path or data)', hosted: options.hosted, canva: options.canva }));
   }
   if (result.pages.length) {
     lines.push(
@@ -458,6 +591,7 @@ export function formatDesignFileImportResult(result: DesignFileImportResult, fid
       'Next: the structure pass, so the design can be remixed. The rebuild places every part at its box from the file, which looks right but resists resizing and steering. For each page: group the parts into named regions (headline, details, picture, footer…) with flex or grid inside the same fixed page, keep sizes, colours and positions, mark text and pictures that change from one use to the next with data-od-field, and give each region a data-od-id. Keep the replica as the first version (the library keeps it), then run compare_feima_design_before_after or check_feima_design_artifact to show nothing visible changed. Then steering edits, other sizes (adapt_feima_design_artifact), campaigns and exports work as on any kit design.',
       'Before a public link, a shop listing or a template, the kit asks whether the person owns the original file.',
     );
+    if (result.offerRefine) lines.push('', REFINE_ROUND);
   }
   return lines.join('\n');
 }

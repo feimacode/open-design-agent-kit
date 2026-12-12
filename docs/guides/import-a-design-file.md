@@ -23,6 +23,28 @@ Fonts the kit can't link to get a close Google Fonts stand-in, and the reply lis
 
 Next, the agent sorts each page into named parts (headline, details, picture, footer) without changing how it looks, so steering and resizing work.
 
+## Refine an AI-made poster
+
+Made a poster in ChatGPT or Gemini and want to fix the words, try your brand, or get it ready to print? Give it to the agent:
+
+> I made this gig poster in ChatGPT. Fix the date, put it in our design system and make a print-ready A2.
+
+In an AI-made picture the words are painted into the art, so the agent needs a **clean plate**: the same picture with all its text removed. It asks for one, and there are three ways to get it:
+
+1. **Your image editor** (best). In the same ChatGPT or Gemini chat, ask: *"Remove all text from this image. Change nothing else: keep the size, the layout, the colours and every other detail."* Then give the agent both pictures.
+2. **Canva**. Canva's *separate image layers* splits the picture into text, objects and background. The agent can do this with the Canva connector and import the result.
+3. **The kit fills it**. The agent marks each line of text and the kit fills it from its surroundings. This works on plain backgrounds (skies, flat colour, soft gradients); text over detailed art is left alone and the agent tells you which.
+
+The kit lines the plate up with your picture and measures each line of text that was removed: where it sat, its colour and how heavy it was. The plate becomes the background and the words become real text in the same places. If the editor changed more than the words (a moved face, a redrawn sky), the kit says so, and refuses a plate that was redrawn.
+
+The agent also:
+
+- notes which tool made the picture (read from its content credentials when it has them, or asked once);
+- keeps any visible watermark, such as Gemini's sparkle;
+- tells you how big it prints sharply (a 1024 px picture is about 17 cm at 150 ppi);
+- checks that text over the picture is readable everywhere, not only on average;
+- offers a refine round once the rebuild matches: your design system's fonts and colours, a clearer hierarchy, and before and after side by side.
+
 ## A Canva design without the Canva connector
 
 In Canva, use **Share › Download** and pick **PowerPoint** (best, because its text stays editable) or **PDF**, then give the agent the file. The agent asks you once whether the design uses photos or graphics from Canva's library. If it does, it gets the same licence guards as a [connector import](integrations.md#remix-a-canva-design). With the connector, the agent reads the design exactly instead.
@@ -33,7 +55,15 @@ Every design records the file it came from. Before a design from a file goes on 
 
 ## In a chat without a folder
 
-In Claude Desktop Chat, ChatGPT or the hosted connector, the agent first saves the attached file to the workspace with `write_feima_design_file` (PDF and PowerPoint up to 5 MB), then imports it.
+In Claude Desktop Chat or the hosted connector, the agent first saves the attached file to the workspace with `write_feima_design_file` (PDF and PowerPoint up to 5 MB), then imports it.
+
+A picture you pasted, or one the chat made, is often something the agent can only see, not read as a file. Then:
+
+- **ChatGPT** passes the file to the kit directly, both your own uploads and pictures made in the chat.
+- **Hosted connector** (Claude on the web, phone): the agent gives you an upload page link, valid 30 minutes. Drop the picture there (and its clean plate), then tell the agent.
+- **A folder on your computer**: the agent tells you which folder to save the picture into.
+
+The agent never describes the picture in words or pastes it as text instead; it waits for the file.
 
 ## Not covered
 
