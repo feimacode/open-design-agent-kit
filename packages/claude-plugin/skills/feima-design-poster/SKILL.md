@@ -33,7 +33,7 @@ Brief: "$ARGUMENTS" — or, if that is empty, the user's request in this convers
 | inline preview, MCP App | the preview above |
 | library, marker, orphan | your library ("where your designs are kept"), designs in no library |
 
-**Refining a poster someone already has** (a picture from ChatGPT, Gemini or another image tool, "make this look less AI", "fix the text on my poster"): don't redesign from scratch. Import it with `import_feima_design_file` and follow its clean-plate steps, so the art stays and every word becomes live text; then offer the refine round the reply describes and continue from step 5.
+**Refining a poster someone already has** (a picture from Gemini's Nano Banana, ChatGPT, Midjourney or any image tool, made earlier or elsewhere, "make this look less AI", "fix the text on my poster"): don't redesign from scratch. Import it with `import_feima_design_file` and follow its clean-plate steps, so the art stays and every word becomes live text; then offer the refine round the reply describes and continue from step 5.
 
 ## 1. Pick the medium and a default shape
 

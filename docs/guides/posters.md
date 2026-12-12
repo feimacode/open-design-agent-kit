@@ -16,7 +16,7 @@ If you don't say whether it's for print or screens, the agent asks first. You do
 
 ### A poster you already have
 
-Made one in ChatGPT, Gemini or elsewhere? Give the agent the picture and it rebuilds it with real, editable text, then refines it: see [Refine an AI-made poster](import-a-design-file.md#refine-an-ai-made-poster).
+Made one with Gemini's Nano Banana, ChatGPT or another image tool, or only have a photo or screenshot of it? Give the agent the picture and it rebuilds it with real, editable text, then refines it: see [Refine a picture of a design](import-a-design-file.md#refine-a-picture-of-a-design).
 
 ## Formats
 

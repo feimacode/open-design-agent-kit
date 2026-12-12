@@ -1,8 +1,12 @@
 ## ADDED Requirements
 
-### Requirement: Refine Round After An AI Image Import
+### Requirement: Refine Round After A Picture Import
 
-After a picture is rebuilt from an AI-generated image, the skills SHALL offer one refine round that applies the active or a recommended design system's type, a clear headline and readable details, spacing on the system's scale and the usual checks. The rebuilt replica SHALL stay as the first version, the result SHALL be shown with a before and after against it, and the import-fidelity score SHALL NOT be used to judge the refined version.
+After any picture is rebuilt, the skills SHALL offer one refine round (not when the person asked for a faithful copy) that applies the active or a recommended design system's type, a clear headline and readable details, spacing on the system's scale and the usual checks. The rebuilt replica SHALL stay as the first version, the result SHALL be shown with a before and after against it, and the import-fidelity score SHALL NOT be used to judge the refined version.
+
+#### Scenario: Photo of a printed flyer
+- **WHEN** a photo of a printed flyer is rebuilt
+- **THEN** the refine round is offered as for an AI-made poster
 
 #### Scenario: Refining a ChatGPT poster
 - **WHEN** the person accepts the refine round on a rebuilt ChatGPT poster
@@ -22,7 +26,7 @@ The contrast check SHALL measure text placed on image and gradient backgrounds b
 
 ### Requirement: Art Provenance
 
-An import from an AI-generated image SHALL record `metadata.origin.generator`: `chatgpt` when the file carries OpenAI C2PA credentials, otherwise the person's answer (`chatgpt`, `gemini`, `other` or `unknown`), asked once. The skills SHALL NOT crop, cover or remove a visible watermark.
+A picture import SHALL record `metadata.origin.generator`: the maker named in the file's C2PA credentials (`chatgpt`, `gemini`), otherwise the person's answer (`chatgpt`, `gemini`, `other`, `not-ai` or `unknown`), asked once. The skills SHALL NOT crop, cover or remove a visible watermark.
 
 #### Scenario: Gemini watermark
 - **WHEN** the plate keeps a visible Gemini watermark

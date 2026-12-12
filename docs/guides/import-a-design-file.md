@@ -23,15 +23,17 @@ Fonts the kit can't link to get a close Google Fonts stand-in, and the reply lis
 
 Next, the agent sorts each page into named parts (headline, details, picture, footer) without changing how it looks, so steering and resizing work.
 
-## Refine an AI-made poster
+## Refine a picture of a design
 
-Made a poster in ChatGPT or Gemini and want to fix the words, try your brand, or get it ready to print? Give it to the agent:
+Have a design only as a picture? A poster you made with Gemini (Nano Banana), ChatGPT, Midjourney or another image model, maybe months ago; a screenshot; a photo of a printed flyer; a PNG someone exported. Bring it to whichever agent you use now, Claude, ChatGPT, Codex, Copilot or VS Code, to fix the words, try your brand, or get it ready to print:
 
-> I made this gig poster in ChatGPT. Fix the date, put it in our design system and make a print-ready A2.
+> Here's a gig poster I made with Nano Banana last year. Fix the date, put it in our design system and make a print-ready A2.
 
-In an AI-made picture the words are painted into the art, so the agent needs a **clean plate**: the same picture with all its text removed. It asks for one, and there are three ways to get it:
+> This is a photo of our old café flyer. Rebuild it so I can change the prices.
 
-1. **Your image editor** (best). In the same ChatGPT or Gemini chat, ask: *"Remove all text from this image. Change nothing else: keep the size, the layout, the colours and every other detail."* Then give the agent both pictures.
+In a picture the words are part of the pixels. Where they sit on a plain box the agent simply redraws the box, but where they sit on art or a photo the agent needs a **clean plate**: the same picture with all its text removed. It asks for one, and there are three ways to get it:
+
+1. **Your image editor** (best). In the tool that made it, or any image editor (Gemini, ChatGPT; a new chat is fine), ask: *"Remove all text from this image. Change nothing else: keep the size, the layout, the colours and every other detail."* Then give the agent both pictures. Claude can't edit pictures itself, so in Claude this step happens in the other app.
 2. **Canva**. Canva's *separate image layers* splits the picture into text, objects and background. The agent can do this with the Canva connector and import the result.
 3. **The kit fills it**. The agent marks each line of text and the kit fills it from its surroundings. This works on plain backgrounds (skies, flat colour, soft gradients); text over detailed art is left alone and the agent tells you which.
 
@@ -39,11 +41,11 @@ The kit lines the plate up with your picture and measures each line of text that
 
 The agent also:
 
-- notes which tool made the picture (read from its content credentials when it has them, or asked once);
+- notes where the picture came from (an image model, read from its content credentials when it has them, or asked once; or a photo, scan or screenshot);
 - keeps any visible watermark, such as Gemini's sparkle;
 - tells you how big it prints sharply (a 1024 px picture is about 17 cm at 150 ppi);
 - checks that text over the picture is readable everywhere, not only on average;
-- offers a refine round once the rebuild matches: your design system's fonts and colours, a clearer hierarchy, and before and after side by side.
+- offers a refine round once the rebuild matches (skip it if you only want a faithful copy): your design system's fonts and colours, a clearer hierarchy, and before and after side by side.
 
 ## A Canva design without the Canva connector
 
@@ -59,8 +61,9 @@ In Claude Desktop Chat or the hosted connector, the agent first saves the attach
 
 A picture you pasted, or one the chat made, is often something the agent can only see, not read as a file. Then:
 
+- **Claude Code, Codex, Copilot, VS Code, or Claude Desktop with a folder**: tell the agent where the picture is (your Downloads, say) and it copies it into the designs folder.
 - **ChatGPT** passes the file to the kit directly, both your own uploads and pictures made in the chat.
-- **Hosted connector** (Claude on the web, phone): the agent gives you an upload page link, valid 30 minutes. Drop the picture there (and its clean plate), then tell the agent.
+- **Hosted connector** (Claude on the web or phone, and other chats without a folder): the agent gives you an upload page link, valid 30 minutes. Drop the picture there (and its clean plate), then tell the agent.
 - **A folder on your computer**: the agent tells you which folder to save the picture into.
 
 The agent never describes the picture in words or pastes it as text instead; it waits for the file.

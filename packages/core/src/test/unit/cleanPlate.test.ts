@@ -170,7 +170,8 @@ describe('Clean plate in the file import (add-clean-plate-rebuild, add-ai-image-
     assert.match(text, /ink #ffffff/);
     assert.doesNotMatch(text, /If the words are painted into the art/);
     assert.match(text, /\[plate-print-size\]/);
-    assert.match(text, /Ask the person once which tool made this picture/);
+    assert.match(text, /Ask the person once where this picture came from/);
+    assert.match(text, /not-ai \(a photo, scan, screenshot/);
     assert.ok(first.askGenerator);
     // The second call: the plate is kept from the first, and the design records it.
     const html = '<!doctype html><html><head></head><body><div data-od-import-page="1"><img class="od-plate" src="assets/plate-1.png" alt=""><h1 style="position:absolute;left:50px;top:60px;color:#fff">SUMMER</h1></div></body></html>';
@@ -184,6 +185,11 @@ describe('Clean plate in the file import (add-clean-plate-rebuild, add-ai-image-
     assert.strictEqual(origin.plate.source, 'editor');
     assert.strictEqual(origin.plate.blocks, 3);
     assert.deepStrictEqual(origin.generator, { name: 'chatgpt', from: 'person' });
+    assert.match(formatDesignFileImportResult(second), /visible watermark/);
+    // A photo of a printed flyer: still offered the refine round, no watermark rule.
+    const photo = await importDesignFile({ workspaceRoot: root, path: 'poster.png', rebuilds: [{ page: 1, html }], generator: 'not-ai' });
+    assert.ok(photo.ok && photo.kind === 'imported' && photo.offerRefine);
+    assert.doesNotMatch(formatDesignFileImportResult(photo), /visible watermark/);
   });
 
   it('makes a plate from fill boxes, and without a plate says where to get one', async () => {

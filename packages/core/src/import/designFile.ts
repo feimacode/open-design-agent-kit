@@ -126,7 +126,7 @@ export type DesignFileImportResult =
       generator?: { name: string; from: 'c2pa' | 'person' };
       /** A picture with no credentials and no answer: ask once which tool made it. */
       askGenerator: boolean;
-      /** A rebuilt AI-made picture: offer the refine round (openspec add-ai-image-refine). */
+      /** A rebuilt picture (AI-made, a screenshot, a photo of a print): offer the refine round (openspec add-ai-image-refine). */
       offerRefine: boolean;
     }
   | { ok: true; kind: 'handoff'; to: 'claude-artifact'; path: string; name?: string }
@@ -170,7 +170,8 @@ const cleanTitle = (t: string | undefined): string | undefined => {
   return s && !/^(about:blank|untitled|presentation|powerpoint presentation)$/i.test(s) ? s : undefined;
 };
 
-export const GENERATOR_ANSWERS = ['chatgpt', 'gemini', 'other', 'unknown'] as const;
+/** Where a picture came from: an image model (chatgpt, gemini, other), not-ai (a photo, scan, screenshot or export), or unknown. */
+export const GENERATOR_ANSWERS = ['chatgpt', 'gemini', 'other', 'not-ai', 'unknown'] as const;
 
 /**
  * C2PA content credentials in a PNG (a caBX chunk) or JPEG (an APP11 JUMBF
@@ -452,7 +453,7 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
     pageCount: format === 'pdf' ? Math.min(pageCount, input.pages?.length ? pageCount : MAX_PDF_PAGES) : pageCount,
     ...(generator ? { generator } : {}),
     askGenerator: fmt === 'picture' && !generator,
-    offerRefine: rebuiltPages.length > 0 && (Boolean(usedPlate) || (generator !== undefined && generator.name !== 'unknown')),
+    offerRefine: rebuiltPages.length > 0 && fmt === 'picture',
   };
 }
 
@@ -552,9 +553,9 @@ export async function recordFileOwnership(input: { workspaceRoot: string; entryP
 
 // ── Reply ────────────────────────────────────────────────────────────────
 
-/** The refine round offered after an AI-made picture is rebuilt (openspec add-ai-image-refine). */
+/** The refine round offered after any picture is rebuilt (openspec add-ai-image-refine). */
 export const REFINE_ROUND =
-  'Refine round: the person brought this picture to make it better, not to copy it. After the structure pass, offer one refine round and, if they agree: keep the art (the plate) as it is; set the type in the active design system (or one recommend_feima_design_design_systems suggests) instead of the stand-in fonts that copied the painted lettering; make one clear headline and readable details; put spacing on the system\'s scale. Then run check_feima_design_artifact (text over the art is checked for contrast; fix failures with a scrim, a shadow or a quieter spot, or the polish steering verb) and show compare_feima_design_before_after against the replica, which the library keeps as the first version. Don\'t judge the refined version by the import-fidelity score: it is meant to differ.';
+  'Refine round: a picture usually comes in to be made better, not only copied (skip this if they asked for a faithful copy). After the structure pass, offer one refine round and, if they agree: keep the art (the plate or the crops) as it is; set the type in the active design system (or one recommend_feima_design_design_systems suggests) instead of the stand-in fonts that copied the painted lettering; make one clear headline and readable details; put spacing on the system\'s scale. Then run check_feima_design_artifact (text over the art is checked for contrast; fix failures with a scrim, a shadow or a quieter spot, or the polish steering verb) and show compare_feima_design_before_after against the replica, which the library keeps as the first version. Don\'t judge the refined version by the import-fidelity score: it is meant to differ.';
 
 const FORMAT_NAMES: Record<string, string> = { pptx: 'PowerPoint', pdf: 'PDF', svg: 'SVG', picture: 'picture' };
 
@@ -579,8 +580,8 @@ export function formatDesignFileImportResult(result: DesignFileImportResult, fid
   if (result.askCanvaPhotos) lines.push(`This is a Canva download. Ask the person once whether it uses photos or graphics from Canva's library (Canva licenses those for their own designs only), then import again with usesCanvaPhotos true or false. With true, it can't become a template and public links and shops get a licence note.`);
   if (result.format === 'picture') {
     if (result.generator) lines.push(`Made with: ${result.generator.name}${result.generator.from === 'c2pa' ? ' (from the picture\'s content credentials)' : ''}.`);
-    else lines.push('Ask the person once which tool made this picture (chatgpt, gemini, other or unknown) and pass it as generator on the next call, so the design records where its art came from.');
-    lines.push('If the picture has a visible watermark (such as Gemini\'s sparkle), keep it: don\'t crop, cover or remove it. That is the person\'s call.');
+    else lines.push('Ask the person once where this picture came from: an image model (chatgpt, gemini, or other for Midjourney and the rest), not-ai (a photo, scan, screenshot or export of a design), or unknown; pass it as generator on the next call, so the design records where its art came from.');
+    if (result.generator?.name !== 'not-ai') lines.push('If the picture has a visible watermark (such as Gemini\'s sparkle), keep it: don\'t crop, cover or remove it. That is the person\'s call.');
   }
   if (result.pending.length) {
     lines.push('', `Status: needs-visual-rebuild (${result.pending.length} page${result.pending.length === 1 ? '' : 's'})`, '', composeVisualRebuildSteps({ tool: DESIGN_FILE_IMPORT_TOOL, pending: result.pending, callArgs: options.callArgs ?? 'the same file (path or data)', hosted: options.hosted, canva: options.canva }));

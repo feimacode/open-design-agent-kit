@@ -123,6 +123,6 @@ export async function listUploads(input: { workspaceRoot: string; outputDir: str
 /** How the person gets a file to the kit on this host. */
 export function intakeGuidance(input: { hosted?: boolean; uploadLink?: string; folder?: string; chatgpt?: boolean }): string {
   if (input.uploadLink) return `Give the person this upload page (valid 30 minutes): ${input.uploadLink}\nThey drop the picture there (and its text-free version, if they have one), then come back and say so. Then call list_feima_design_uploads and import the path it lists.`;
-  if (input.folder) return `Ask the person to save the picture into this folder (drag it from the chat or their downloads): ${input.folder}\nThen call list_feima_design_uploads and import the path it lists.`;
+  if (input.folder) return `Ask the person to save the picture into this folder (from their downloads, or the app that made it): ${input.folder}\nIf you can read their files (a coding agent such as Claude Code, Codex or Copilot), ask where the picture is and copy it there yourself.\nThen call list_feima_design_uploads and import the path it lists.`;
   return 'This host has no upload page or folder here. In ChatGPT, attach the picture to the import call as file. Elsewhere, open a folder for the designs (use_feima_design_managed_workspace) and save the picture into it.';
 }

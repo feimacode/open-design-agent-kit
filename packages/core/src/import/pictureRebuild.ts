@@ -91,9 +91,9 @@ export interface PlateInfo {
 export function plateSourcesText(input: { tool: string; canva?: boolean }): string {
   return `## If the words are painted into the art
 
-An AI-generated poster (ChatGPT, Gemini and the like) paints its lettering into the picture, so a crop of the art keeps the old words and live text on top doubles them. Don't crop such art. Get a clean plate, the same picture with the text removed, and call \`${input.tool}\` again with it before writing the page:
+In a flat picture the lettering is part of the pixels: a poster from an image model (Gemini's Nano Banana, ChatGPT, Midjourney, made in this chat or long before), a screenshot, a photo of a printed flyer, an exported PNG. Where the words sit on art or a photo rather than a plain box, a crop of that art keeps the old words and live text on top doubles them, so don't crop it. Get a clean plate, the same picture with the text removed, and call \`${input.tool}\` again with it before writing the page:
 
-1. **An image editor the person has.** Ask them to upload the picture to ChatGPT or Gemini (a new chat is fine) and send: "Remove all text from this image. Change nothing else: keep the size, the layout, the colours and every other detail." Import the result as \`cleanPlate\` (path, base64 data, or the ChatGPT file).
+1. **An image editor the person has.** If this chat can't edit pictures, ask them to open the picture in the image tool that made it, or any they use (Gemini, ChatGPT; a new chat is fine), and send: "Remove all text from this image. Change nothing else: keep the size, the layout, the colours and every other detail." Bring the result in the same way as the picture and import it as \`cleanPlate\` (a path or base64 data; in ChatGPT, \`plateFile\`).
 2. **Canva**${input.canva === false ? ' (not connected here)' : ''}: with the Canva connector, upload the picture and use its \`separate-image-layers\` tool, which splits a flat graphic into text, objects and background; then import that design with import_feima_design_canva_design instead. Photos convert poorly.
 3. **The kit fills it.** Call again with \`plateFill\`: the text boxes you see, in page px (\`[{ "x": …, "y": …, "w": …, "h": … }]\`). The kit fills each box from its surroundings where the art there is plain (flat colour, gradients) and leaves detailed ones alone, naming them.
 
