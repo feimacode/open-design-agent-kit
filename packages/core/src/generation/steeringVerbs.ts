@@ -34,7 +34,7 @@ export const STEERING_VERB_HINTS: Record<SteeringVerb, string> = {
   denser: 'fits more: tighter spacing and rows, same items',
   roomier: 'more space: larger gaps and padding, fewer items per row',
   distill: 'removes what doesn’t serve the purpose: filler, badges, ornaments',
-  polish: 'finished: alignment, spacing on the scale, consistent styles and states',
+  polish: 'finished: alignment, spacing on the scale, consistent styles and states, text over pictures readable',
   harden: 'holds up: long and missing content, empty, loading and error states',
   calmer: 'less motion: fewer moving elements, shorter travel, no overshoot',
   snappier: 'quicker motion: shorter durations, stronger ease-out, no overshoot',

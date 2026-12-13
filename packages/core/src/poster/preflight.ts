@@ -116,6 +116,8 @@ export async function runPreflight(page: Page, options: PreflightOptions): Promi
     }
   }
 
+  findings.push(...(await measurePixelContrast(page)));
+
   // Print-only checks (openspec add-print-proof): hairlines, small rich black, transparency, side order.
   if (print) findings.push(...(await page.evaluate(collectPrintChecks, { cardSelector: options.cardSelector, smallTextPt: 10 })));
   findings.push(...(await checkQrCodes(page)));
@@ -127,6 +129,89 @@ export async function runPreflight(page: Page, options: PreflightOptions): Promi
     if (options.slide !== undefined) f.slide = options.slide;
   }
   return capFindings(findings);
+}
+
+interface PixelContrastCandidate {
+  name: string;
+  color: { r: number; g: number; b: number };
+  need: number;
+  large: boolean;
+  lines: Array<{ left: number; top: number; width: number; height: number }>;
+}
+
+const channel = (v: number): number => {
+  const c = v / 255;
+  return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+};
+const relLum = (r: number, g: number, b: number): number => 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+const ratioOf = (a: number, b: number): number => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
+/**
+ * Contrast of text over pictures, gradients and translucent layers
+ * (openspec add-ai-image-refine): the page is rendered once with all text
+ * hidden, and the text colour is tested against the light and dark ends
+ * (90th and 10th percentile luminance) of the pixels under each line.
+ */
+export async function measurePixelContrast(page: Page): Promise<Finding[]> {
+  const candidates = (await page.evaluate(() => (window as unknown as { __odPixelContrast?: unknown }).__odPixelContrast ?? []).catch(() => [])) as PixelContrastCandidate[];
+  if (!Array.isArray(candidates) || !candidates.length) return [];
+  const findings: Finding[] = [];
+  const styleId = 'od-hide-text-for-contrast';
+  try {
+    await page.evaluate((id: string) => {
+      const st = document.createElement('style');
+      st.id = id;
+      st.textContent = '*,*::before,*::after{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;text-decoration-color:transparent!important;caret-color:transparent!important}';
+      document.head.appendChild(st);
+    }, styleId);
+    const { PNG } = await import('pngjs');
+    for (const c of candidates.slice(0, 60)) {
+      const left = Math.min(...c.lines.map((l) => l.left));
+      const top = Math.min(...c.lines.map((l) => l.top));
+      const right = Math.max(...c.lines.map((l) => l.left + l.width));
+      const bottom = Math.max(...c.lines.map((l) => l.top + l.height));
+      if (!(right - left > 1 && bottom - top > 1)) continue;
+      const clip = { x: Math.max(0, left), y: Math.max(0, top), width: right - Math.max(0, left), height: bottom - Math.max(0, top) };
+      const shot = Buffer.from(await page.screenshot({ type: 'png', clip, captureBeyondViewport: true }));
+      const png = PNG.sync.read(shot);
+      const k = png.width / clip.width;
+      const lums: number[] = [];
+      for (const l of c.lines) {
+        // The middle band of each line, where the letters sit.
+        const x0 = Math.max(0, Math.floor((l.left - clip.x) * k));
+        const x1 = Math.min(png.width, Math.ceil((l.left + l.width - clip.x) * k));
+        const y0 = Math.max(0, Math.floor((l.top + l.height * 0.2 - clip.y) * k));
+        const y1 = Math.min(png.height, Math.ceil((l.top + l.height * 0.8 - clip.y) * k));
+        const step = Math.max(1, Math.floor(Math.sqrt(((x1 - x0) * (y1 - y0)) / 4000)));
+        for (let y = y0; y < y1; y += step) {
+          for (let x = x0; x < x1; x += step) {
+            const i = (y * png.width + x) * 4;
+            lums.push(relLum(png.data[i]!, png.data[i + 1]!, png.data[i + 2]!));
+          }
+        }
+      }
+      if (lums.length < 8) continue;
+      lums.sort((a, b) => a - b);
+      const dark = lums[Math.floor(lums.length * 0.1)]!;
+      const light = lums[Math.floor(lums.length * 0.9)]!;
+      const fg = relLum(c.color.r, c.color.g, c.color.b);
+      const worst = Math.min(ratioOf(fg, dark), ratioOf(fg, light));
+      if (worst < c.need) {
+        const where = ratioOf(fg, light) < ratioOf(fg, dark) ? 'the lighter parts' : 'the darker parts';
+        findings.push({
+          check: 'contrast',
+          severity: 'warning',
+          message: `${c.name} sits on a picture or gradient and drops to ${Math.floor(worst * 100) / 100}:1 over ${where} of it (needs ${c.need}:1 for ${c.large ? 'large' : 'body'} text). Add a scrim or a soft text shadow behind it, move it to a quieter part of the picture, or use the polish steering verb on it.`,
+          selector: c.name,
+        });
+      }
+    }
+  } catch {
+    // A page that can't be captured keeps its other findings.
+  } finally {
+    await page.evaluate((id: string) => document.getElementById(id)?.remove(), styleId).catch(() => undefined);
+  }
+  return findings;
 }
 
 /** Decodes every `[data-od-qr]` element at 2× and compares it to its attribute. */

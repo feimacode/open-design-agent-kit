@@ -274,6 +274,13 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
     }
 
     let contrastSkipped = 0;
+    // Text over pictures, gradients or translucent layers: measured afterwards from a
+    // render with the text hidden (openspec add-ai-image-refine).
+    const pixelContrast: any[] = [];
+    const pictures = Array.prototype.slice.call(card.querySelectorAll('img,picture,video,canvas,svg')).filter((p: any) => {
+      const pr = p.getBoundingClientRect();
+      return pr.width > 4 && pr.height > 4;
+    });
     byElement.forEach((entry: any, el: any) => {
       const cs = getComputedStyle(el);
       if (cs.visibility === 'hidden' || Number(cs.opacity) === 0) return;
@@ -341,8 +348,22 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
           break;
         }
       }
+      // No solid colour behind the text, but a picture under it: that picture is its background.
+      if (!skipped && !bg) {
+        const under = pictures.some((p: any) => {
+          if (p.contains(el) || el.contains(p)) return false;
+          const pr = p.getBoundingClientRect();
+          return pr.left < r.right - 1 && pr.right > r.left + 1 && pr.top < r.bottom - 1 && pr.bottom > r.top + 1;
+        });
+        if (under) skipped = true;
+      }
       const fg0 = skipped ? null : parseColor(cs.color);
-      if (skipped || !fg0) contrastSkipped++;
+      if (skipped) {
+        const fgPix = parseColor(cs.color);
+        const large = px >= 24 || (px >= 18.66 && Number(cs.fontWeight) >= 700);
+        if (fgPix && fgPix.a > 0.5 && entry.lines.length) pixelContrast.push({ name, color: { r: fgPix.r, g: fgPix.g, b: fgPix.b }, need: large ? 3 : 4.5, large, lines: entry.lines.slice(0, 12).map((l: any) => ({ left: l.left, top: l.top, width: l.right - l.left, height: l.bottom - l.top })) });
+        else contrastSkipped++;
+      } else if (!fg0) contrastSkipped++;
       else {
         if (!bg) bg = { r: 255, g: 255, b: 255, a: 1 };
         {
@@ -394,6 +415,7 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
       }
     }
 
+    (window as any).__odPixelContrast = pixelContrast;
     if (contrastSkipped > 0) {
       add({ check: 'contrast', severity: 'info', message: 'Contrast not checked for ' + contrastSkipped + ' text element(s) on gradient, image or translucent backgrounds — check those by eye.' });
     }

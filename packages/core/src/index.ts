@@ -188,6 +188,8 @@ export * from './import/svgLayout';
 export * from './import/svgClean';
 export * from './preview/svgStage';
 export * from './import/pictureRebuild';
+export * from './import/cleanPlate';
+export * from './import/intake';
 export * from './import/importBrowser';
 export * from './import/claudeArtifact';
 export * from './library/index';

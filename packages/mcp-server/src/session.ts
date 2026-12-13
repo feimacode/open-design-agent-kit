@@ -22,6 +22,7 @@ import {
   type Tool,
 } from '@modelcontextprotocol/sdk/types.js';
 import {
+  CHATGPT_FILE_SCHEMA,
   appOnlyToolMeta,
   clientSupportsMcpApps,
   ContentIndex,
@@ -1216,11 +1217,11 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'import_feima_design_file',
       description:
-        "Rebuilds a design file as kit designs that keep their layout, so it can be edited, steered, resized and exported: a PowerPoint (.pptx/.potx), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download (Share › Download) when the Canva connector isn't connected. The format is read from the file's content, not its name. PowerPoint: every shape at its own position with group transforms, text with its fonts, sizes, colours and bullets, placeholders and theme from the layout and master, picture crops, tables and speaker notes; several slides become one deck. PDF (read with pdf.js in the kit's browser, at most 20 pages a call): text regrouped into lines and paragraphs, pictures as files, the drawing kept as a picture beneath them; a scanned page goes the picture route. SVG: kept as it is, cleaned (no scripts or outside links), text editable, top-level groups named. A picture or a scanned page returns needs-visual-rebuild steps: look at it, write the page, and call again with rebuilds (your HTML and crops of the original for photos and art); the result is marked as a reconstruction. Each page becomes a fixed-size design under imports/file-<name>/ (several pages: one collection), with metadata.origin recording the file and a hash per page, so importing the same file again reports new, changed and unchanged pages. Fonts the kit can't link get Google stand-ins (listed); parts it can't draw are cut from the reference picture (import-flattened). The rebuild is compared with the original (import-fidelity): a PDF's own render, the SVG's render, the picture, or for PowerPoint the slide PNGs you pass as reference. HTML files go to import_feima_design_claude_artifact; a Canva design link to import_feima_design_canva_design. Word and Excel layouts aren't rebuilt (save as PDF). Before a design from a file is published publicly, sold or made a template, ask whether the person owns it and record the answer here with entryPath and ownership. Not for making a new deck from a document's content (feima-design-deck-from-source) or a design system from a file (extract_feima_design_design_system).",
+        "Rebuilds a design file as kit designs that keep their layout, so it can be edited, steered, resized and exported: a PowerPoint (.pptx/.potx), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download (Share › Download) when the Canva connector isn't connected. The format is read from the file's content, not its name. PowerPoint: every shape at its own position with group transforms, text with its fonts, sizes, colours and bullets, placeholders and theme from the layout and master, picture crops, tables and speaker notes; several slides become one deck. PDF (read with pdf.js in the kit's browser, at most 20 pages a call): text regrouped into lines and paragraphs, pictures as files, the drawing kept as a picture beneath them; a scanned page goes the picture route. SVG: kept as it is, cleaned (no scripts or outside links), text editable, top-level groups named. A picture or a scanned page returns needs-visual-rebuild steps: look at it, write the page, and call again with rebuilds (your HTML and crops of the original for photos and art); the result is marked as a reconstruction. For any picture whose words are painted onto art or a photo (an image model's poster from Gemini's Nano Banana, ChatGPT or Midjourney, a screenshot, a photo of a printed flyer), pass a clean plate (cleanPlate, plateFile, or plateFill for the kit to make one): the kit measures each line of text and its colour, the plate becomes the background, and the reply offers a refine round in the design system. Each page becomes a fixed-size design under imports/file-<name>/ (several pages: one collection), with metadata.origin recording the file and a hash per page, so importing the same file again reports new, changed and unchanged pages. Fonts the kit can't link get Google stand-ins (listed); parts it can't draw are cut from the reference picture (import-flattened). The rebuild is compared with the original (import-fidelity): a PDF's own render, the SVG's render, the picture, or for PowerPoint the slide PNGs you pass as reference. HTML files go to import_feima_design_claude_artifact; a Canva design link to import_feima_design_canva_design. Word and Excel layouts aren't rebuilt (save as PDF). Before a design from a file is published publicly, sold or made a template, ask whether the person owns it and record the answer here with entryPath and ownership. Not for making a new deck from a document's content (feima-design-deck-from-source) or a design system from a file (extract_feima_design_design_system).",
       inputSchema: {
         type: 'object',
         properties: {
-          path: { type: 'string', description: 'Workspace-relative path of the file. In a chat without a folder, save the attachment first with write_feima_design_file (base64).' },
+          path: { type: 'string', description: 'Workspace-relative path of the file. In ChatGPT pass file instead; for a picture the model can only see, use request_feima_design_upload.' },
           data: { type: 'string', description: 'The file as base64, with fileName (when it is not in the workspace).' },
           fileName: { type: 'string', description: "With data: the file's name (used for the folder and the title)." },
           fileUrl: { type: 'string', description: "A Canva export link (Canva's export host only), e.g. from the Canva connector's export-design." },
@@ -1253,11 +1254,42 @@ const TOOL_DEFS: ToolDef[] = [
           check: { type: 'boolean', description: 'Compare the rebuild with the original in a browser. Default true.' },
           entryPath: { type: 'string', description: 'With ownership: a design imported from a file, to record the answer on.' },
           ownership: { type: 'string', enum: ['own', 'licensed', 'not-mine'], description: "With entryPath: the person's answer about owning the original file." },
+          file: { ...CHATGPT_FILE_SCHEMA, description: 'ChatGPT only: the attached or generated file to import (ChatGPT fills in the link). Elsewhere use path.' },
+          plateFile: { ...CHATGPT_FILE_SCHEMA, description: 'ChatGPT only: the clean plate (the same picture with its text removed) as an attached or generated file.' },
+          cleanPlate: {
+            type: 'object',
+            properties: { page: { type: 'integer', minimum: 1 }, path: { type: 'string' }, data: { type: 'string' }, source: { type: 'string', enum: ['editor', 'canva'] } },
+            description: 'Picture route: the same picture with its text removed (from ChatGPT, Gemini or another image editor, or Canva), as a workspace path or base64. The kit measures where each line of text was and its colour, and the plate becomes the background, so painted-in words never show under the live text.',
+          },
+          plateFill: {
+            type: 'array',
+            items: { type: 'object', properties: { page: { type: 'integer', minimum: 1 }, x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' } }, required: ['x', 'y', 'w', 'h'] },
+            description: 'Picture route, when no image editor or Canva is at hand: the text boxes you see, in page px; the kit makes the clean plate by filling each from its surroundings where the art is plain, and names the boxes on detailed art it left alone.',
+          },
+          generator: { type: 'string', enum: ['chatgpt', 'gemini', 'other', 'not-ai', 'unknown'], description: "Picture route: where the picture came from (an image model, or not-ai for a photo, scan, screenshot or export), the person's answer when the file doesn't say." },
         },
         required: [],
       },
+      _meta: { 'openai/fileParams': ['file', 'plateFile'] },
     },
     handler: (ctx, args) => tools.importDesignFileTool(ctx, args as Parameters<typeof tools.importDesignFileTool>[1]),
+  },
+  {
+    tool: {
+      name: 'request_feima_design_upload',
+      description:
+        "Gives the way for the person to hand the kit a picture or design file it can't read from the chat: a pasted image, or one made in ChatGPT or Gemini that the model can only see. On the hosted server: an upload page (valid 30 minutes) where they drop the picture and its text-free version. Locally: the folder to save it into. Then call list_feima_design_uploads and import the path with import_feima_design_file. Not needed in ChatGPT (pass the file to import_feima_design_file as file) or when the file is already in the workspace.",
+      inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'A short name for what is coming, e.g. "summer-poster".' } }, required: [] },
+    },
+    handler: (ctx, args) => tools.requestUploadTool(ctx, args as { name?: unknown }),
+  },
+  {
+    tool: {
+      name: 'list_feima_design_uploads',
+      description: 'Lists files waiting to be imported (from the upload page, the upload folder, or ChatGPT files saved by import_feima_design_file), newest first, with their workspace paths.',
+      inputSchema: { type: 'object', properties: {}, required: [] },
+    },
+    handler: (ctx) => tools.listUploadsTool(ctx),
   },
   {
     tool: {

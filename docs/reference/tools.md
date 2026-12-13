@@ -848,7 +848,7 @@ Rebuilds a design file as kit designs that keep their layout, so check, [steerin
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `path` | string | no | Workspace-relative path of the file. In a chat without a folder, save the attachment first with [`write_feima_design_file`](#write_feima_design_file). |
+| `path` | string | no | Workspace-relative path of the file. In a chat without a folder, save the attachment first with [`write_feima_design_file`](#write_feima_design_file); for a picture the model can only see (pasted or made in the chat), use [`request_feima_design_upload`](#request_feima_design_upload). |
 | `data` | string | no | The file as base64, with `fileName`. |
 | `fileName` | string | no | With `data`: the file's name (folder and title). |
 | `fileUrl` | string | no | A Canva export link (Canva's export host only). |
@@ -861,6 +861,11 @@ Rebuilds a design file as kit designs that keep their layout, so check, [steerin
 | `check` | boolean | no | Compare the rebuild with the original in a browser. Default `true`. |
 | `entryPath` | string | no | With `ownership`: a design imported from a file, to record the answer on. |
 | `ownership` | string | no | With `entryPath`: `own`, `licensed` or `not-mine`. |
+| `file` | object | no | ChatGPT only: the attached or generated file, `{ download_url, file_id, mime_type?, file_name? }`, filled in by ChatGPT (`openai/fileParams`). The kit downloads it (HTTPS, at most 20 MiB) to `<outputDir>/imports/uploads/`. |
+| `plateFile` | object | no | ChatGPT only: the clean plate as an attached or generated file, same shape as `file`. |
+| `cleanPlate` | object | no | Picture route: `{ page?, path?, data?, source? }`, the same picture with its text removed, as a workspace path or base64; `source` is `editor` (ChatGPT, Gemini or another image editor) or `canva`. |
+| `plateFill` | array | no | Picture route, with no editor or Canva at hand: `{ page?, x, y, w, h }` text boxes in page px; the kit fills each from its surroundings where the art is plain. |
+| `generator` | string | no | Picture route: `chatgpt`, `gemini`, `other` (another image model), `not-ai` (a photo, scan, screenshot or export) or `unknown`, the person's answer when the file doesn't name its maker. |
 
 How each format is read:
 
@@ -868,12 +873,27 @@ How each format is read:
 - **PDF:** read with pdf.js (Apache-2.0) in the kit's browser, never in Node. Text items are regrouped into lines and paragraphs, with the colour read from the pixels the text adds. Pictures become files at their boxes, and the rest of the drawing is one picture beneath them. Embedded font files are never extracted. A page with no text layer (a scan) goes the picture route.
 - **SVG:** scripts, event handlers, `foreignObject`, embedded pages and outside references are removed (`import-svg-cleaned`), and embedded pictures move to `assets/`. `<text>` stays text, and top-level groups get `data-od-id` and `data-od-name`. An SVG with no text and many paths gets `import-outlined-text`.
 - **Picture or scanned page:** the reply is `Status: needs-visual-rebuild` with each page's size, the picture's colours and the steps. The agent writes the page (root `data-od-import-page`), names crops of the original for photos and art, and calls again with `rebuilds`. Scripts and outside pictures in that HTML are removed. The design is marked `origin.approximate`.
+- **Picture with a clean plate:** in any picture (a poster from Gemini's Nano Banana, ChatGPT or another image model, a screenshot, a photo of a printed flyer) the words are painted onto the art. With `cleanPlate`, `plateFile` or `plateFill`, the kit lines the plate up with the picture, measures each line of text it removed (box, ink colour, stroke weight) and lists them in the steps, and saves the plate as `assets/plate-<page>.png` for the agent to use as the page's background (`<img class="od-plate">`), so painted-in words never show under the live text. A plate that changed more than the words is `plate-drift` (2 to 8% of the rest of the picture moved) or refused as `plate-redrawn` (over 8%, or a changed area too large to be text). `plateFill` leaves boxes on detailed art alone (`plate-fill-busy`). Without a plate, the steps say where to get one. The reply then names the picture's maker (read from its C2PA content credentials, or asked once and recorded from `generator`), says to keep any visible watermark from an image model, gives the print size at 150 and 300 ppi (`plate-print-size`), and offers a refine round in the design system after the structure pass. See [Refine a poster you already have](../guides/import-a-design-file.md#refine-a-picture-of-a-design).
 
 Each page becomes a fixed-size design (several pages: one collection; a PowerPoint: one deck). The manifest records `metadata.size`, `metadata.fonts` and `metadata.origin` `{ kind: "file" | "canva-file", format, file, sha256, pages, importedAt, hash, pageHashes?, approximate?, canvaPhotos?, ownership? }`, so importing the same file again reports each page `new`, `changed` or `unchanged`. A PowerPoint or PDF made by Canva is `canva-file`: the reply asks once whether it uses Canva photos, and `usesCanvaPhotos: true` turns on the Canva licence guards.
 
 **Result:** the designs, the font stand-ins (Calibri → Carlito, Times New Roman → Tinos…), and findings. The findings are `import-name-mismatch`, `import-reference`, `import-flattened`, `import-svg-cleaned`, `import-outlined-text`, `import-crop`, `import-rebuild`, and `import-fidelity`, which gives the share of each page that matches the original's render and the parts that differ most. Then come the picture route's steps when any page needs them, and the structure pass to do before remixing.
 
+The origin also records `plate { source, drift, blocks }` and `generator { name, from }` for a rebuilt picture.
+
 Ownership guard: before a design from a file is published on a public link ([`publish_feima_design_artifact`](#publish_feima_design_artifact) with a hosting provider) or a shop ([`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop)), the reply asks whether the person owns it. [`save_feima_design_template`](#save_feima_design_template) refuses until the answer is recorded, and refuses `not-mine`.
+
+### request_feima_design_upload
+
+Gives the person a way to hand the kit a picture or design file it can't read from the chat: a pasted image, or one made in ChatGPT or Gemini that the model can only see. On the hosted server the reply is an upload page link (signed, valid 30 minutes, pictures only) where they drop the picture and, for an AI-made poster, its text-free version; the files land in `.photo-uploads/design-<name>/`. Locally it creates `<outputDir>/imports/uploads/` and returns that folder to save into. Not needed in ChatGPT (pass `file` to [`import_feima_design_file`](#import_feima_design_file)) or when the file is already in the workspace. MCP only.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `name` | string | no | A short name for what is coming, e.g. `summer-poster`. |
+
+### list_feima_design_uploads
+
+Lists files waiting to be imported, newest first, with their workspace paths: the upload page's design sets on the hosted server, the local upload folder, and ChatGPT files saved by [`import_feima_design_file`](#import_feima_design_file). **It takes no arguments and writes nothing.** MCP only.
 
 ### import_feima_design_claude_artifact
 

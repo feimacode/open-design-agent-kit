@@ -125,13 +125,17 @@ function tooBig(maxBytes: number, limits: { projectBytesLeft?: number }): string
 /** The upload page: picks photos and sends each one as its own POST to the same signed path. */
 export function uploadPage(set: string, search: string, expires: number): string {
   const until = new Date(expires * 1000).toISOString();
+  // A design import (openspec add-image-intake) uses sets named design-<name>: one picture, not an album.
+  const design = set.startsWith('design-');
+  const heading = design ? 'Upload a picture' : 'Upload photos';
+  const lead = design ? 'For the design you want to refine (a poster or graphic, and its text-free version if you have one).' : `For the album set <strong>${escapeHtml(set)}</strong>.`;
   return `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Upload photos · Feima Design</title>
+<title>${heading} · Feima Design</title>
 <style>
   :root { color-scheme: light dark; --bg: #faf8f5; --fg: #1d1b19; --muted: #6b655e; --line: #ddd6cc; --accent: #b4532a; }
   @media (prefers-color-scheme: dark) { :root { --bg: #171513; --fg: #f2eee8; --muted: #a59d93; --line: #3a352f; --accent: #e3875b; } }
@@ -153,8 +157,8 @@ export function uploadPage(set: string, search: string, expires: number): string
 </head>
 <body>
 <main>
-  <h1>Upload photos</h1>
-  <p>For the album set <strong>${escapeHtml(set)}</strong>. JPEG, PNG, WebP or GIF, up to 40 MB each (export HEIC photos as JPEG first). This page works until <span id="until">${escapeHtml(until)}</span>. When you're done, go back to the chat and say so.</p>
+  <h1>${heading}</h1>
+  <p>${lead} JPEG, PNG, WebP or GIF, up to 40 MB each (export HEIC photos as JPEG first). This page works until <span id="until">${escapeHtml(until)}</span>. When you're done, go back to the chat and say so.</p>
   <label class="drop" id="drop">
     <input type="file" id="files" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
     Drop photos or a folder here<br><span class="btn">Choose photos</span>

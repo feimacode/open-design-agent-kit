@@ -20,7 +20,7 @@ A probe script (project files, `ai-art-refine/probe/`, 12 December 2026) shows t
 - **Measured text blocks in the steps.** The `needs-visual-rebuild` steps list each block's box in page px, its median ink colour and stroke density, and tell the agent to place live text at those boxes with the plate as the page background (`assets/plate.png`), instead of cropping art.
 - **Drift verdicts.** Under 2% drift: the plate is used. 2% to 8%: used with a `plate-drift` warning naming where the art changed. Over 8%, or a changed region too large to be text: refused as `plate-redrawn`, and the steps fall back to another source.
 - **Getting a plate.** Without one, the steps say how to get one on this host, in order: an image editor (the exact request to paste, which works in a new chat), Canva layers when the Canva connector is listed (upload, `separate-image-layers`, then `import_feima_design_canva_design`), or the kit fill.
-- **Kit fill.** The rebuild callback may ask the kit to make the plate: `plate: { fill: [boxes] }` with the agent's text boxes. The kit measures fine detail in a ring around each box, fills plain ones from their surroundings (coarse-to-fine harmonic fill), and refuses busy ones with `plate-fill-busy`, naming the boxes and suggesting an editor or Canva.
+- **Kit fill.** The import may ask the kit to make the plate: `plateFill: [boxes]` with the agent's text boxes (on the first call or the rebuild call). The kit measures fine detail in a ring around each box, fills plain ones from their surroundings (coarse-to-fine harmonic fill), and refuses busy ones with `plate-fill-busy`, naming the boxes and suggesting an editor or Canva.
 - **Provenance.** `metadata.origin.plate = { source: "editor" | "canva" | "kit-fill", drift, blocks }`; the fidelity check compares plate plus live text with the original as today.
 
 Not in this change: the kit calling image models itself, AI inpainting inside the kit, vectorizing the image (Unlimited-SVG was considered and left for later), the refine pass (`add-ai-image-refine`).
@@ -31,7 +31,7 @@ Not in this change: the kit calling image models itself, AI inpainting inside th
 - `clean-plate-rebuild`: rebuilding a picture whose text is painted into its art, from a text-free plate and measured text blocks.
 
 ### Modified Capabilities
-None. Without `cleanPlate` or `plate`, the picture route behaves as today.
+None. Without `cleanPlate`, `plateFile` or `plateFill`, the picture route behaves as today.
 
 ## Impact
 
