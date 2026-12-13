@@ -16,7 +16,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const cliRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(cliRoot, '..', '..');
 
-const CLAUDE_SRC = path.join(repoRoot, 'packages', 'claude-plugin', 'skills');
+const CLAUDE_SRC = path.join(repoRoot, 'packages', 'claude-plugin-local', 'skills');
 const CLAUDE_DST = path.join(cliRoot, 'assets', 'claude-skills');
 const CODEX_SRC = path.join(repoRoot, '.agents', 'skills');
 const CODEX_DST = path.join(cliRoot, 'assets', 'codex-skills');

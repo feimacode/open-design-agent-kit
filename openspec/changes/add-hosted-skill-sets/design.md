@@ -33,7 +33,14 @@ Builds today:
 6. **One list of hidden tools.** The check imports `REMOTE_HIDDEN_TOOLS` from the server build (or a JSON export of it written at build time if importing TypeScript from a content script is awkward; settled in task 1.4). It scans the rendered hosted text for each tool name as a whole word.
 7. **Hosted MCP prompts follow the same rule.** A remote session lists only `full` and `partial` prompts and renders them hosted, so a host that loads no plugin skills sees the same set.
 
-## Risks / Trade-offs
+### Settled while implementing
+
+- **Overview source moved.** The overview skill (`feima-design`) was hand-written in `packages/claude-plugin/skills/`, which is now generated. Its source is `packages/content/local/overview/SKILL.md`, rendered by both the Claude and Codex generators per variant.
+- **`hosted` is required on task prompts only.** Hand-written skills in `local/skills/` and curated entries reach the user through `prepare_feima_design_brief`, which applies the variant at run time (`ctx.hosted`), so they carry regions but no field. The content check still validates their regions. A curated entry is in both plugins.
+- **Hidden list parsed from source (task 1.4).** `check-hosted-skills.mjs` reads the `REMOTE_HIDDEN_TOOLS` array out of `packages/mcp-server/src/remote.ts` as text. No JSON export and no build step; the check fails if it finds fewer than 10 names, so a refactor of that file can't silently empty the list.
+- **VS Code renders local.** The VS Code brief tool strips regions to the local variant.
+- **Directory copy.** `OMITTED_SKILLS` in `build-directory-plugin.mjs` is now empty: the recurring skill is `hosted: none`.
+
 
 - **Two renders to keep in step.** Sync checks already compare each output with a fresh render; they now run twice. Mitigation: one render function, tested once per variant.
 - **Hosted text goes stale relative to the server.** The hidden-tool check catches tool names, not wording such as "open the preview". Mitigation: the review checklist in the contributing notes asks for hosted text on every new skill.

@@ -4,6 +4,7 @@ description: Show which services Feima Design can use directly (Canva, Figma, No
 argument_hint: optionally, a service to set up (e.g. "set up Notion")
 placeholder: Anything you'd like to connect? (or leave empty to just see the list)
 model_trigger: use whenever the user asks which integrations, connectors or services Feima Design can use, what's connected, or how to connect Canva, Figma, Notion, Google Drive, Slack or a social posting service
+hosted: full
 ---
 
 Show the user Feima Design's integrations and whether each one is connected here.

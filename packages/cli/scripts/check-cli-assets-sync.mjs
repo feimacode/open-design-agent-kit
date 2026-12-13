@@ -13,7 +13,7 @@ const cliRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(cliRoot, '..', '..');
 
 const PAIRS = [
-  { src: path.join(repoRoot, 'packages', 'claude-plugin', 'skills'), dst: path.join(cliRoot, 'assets', 'claude-skills'), label: 'claude-skills' },
+  { src: path.join(repoRoot, 'packages', 'claude-plugin-local', 'skills'), dst: path.join(cliRoot, 'assets', 'claude-skills'), label: 'claude-skills' },
   { src: path.join(repoRoot, '.agents', 'skills'), dst: path.join(cliRoot, 'assets', 'codex-skills'), label: 'codex-skills' },
 ];
 

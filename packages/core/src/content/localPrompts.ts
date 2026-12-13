@@ -20,6 +20,8 @@ export interface LocalPrompt {
   placeholder: string;
   /** Hosts that get this prompt (vscode, claude, codex, mcp); all when absent. */
   hosts?: string[];
+  /** How the skill behaves on the hosted server: full, partial or none (openspec add-hosted-skill-sets). Older bundles: full. */
+  hosted: 'full' | 'partial' | 'none';
   body: string;
 }
 
@@ -49,6 +51,7 @@ export async function loadLocalPrompts(assetsRoot: string): Promise<LocalPrompt[
       modelTrigger: typeof data.model_trigger === 'string' ? data.model_trigger : undefined,
       placeholder: typeof data.placeholder === 'string' ? data.placeholder : 'Describe what you want.',
       hosts: Array.isArray(data.hosts) ? data.hosts.map(String) : undefined,
+      hosted: data.hosted === 'partial' || data.hosted === 'none' ? data.hosted : 'full',
       body: content.split(VOICE_PLACEHOLDER).join(voice).trim(),
     });
   }
@@ -65,7 +68,26 @@ export function localPromptForHost(text: string, host: string): string {
   return text.replace(CLAUDE_ONLY_RE, '\n').replace(/\n{3,}/g, '\n\n').trimEnd() + trailing;
 }
 
+export type SkillVariant = 'local' | 'hosted';
+
+/**
+ * Mirrors forVariant() in packages/content/scripts/localPrompts.mjs (openspec
+ * add-hosted-skill-sets): the other variant's local-only / hosted-only regions
+ * dropped, this variant's markers removed and their text kept.
+ */
+export function textForVariant(text: string, variant: SkillVariant): string {
+  const drop = variant === 'local' ? 'hosted-only' : 'local-only';
+  const keep = variant === 'local' ? 'local-only' : 'hosted-only';
+  const trailing = /\s*$/.exec(text)?.[0] ?? '';
+  let out = text
+    .replace(new RegExp(`<!-- ${drop} -->[^\\n]*?<!-- \\/${drop} -->`, 'g'), '')
+    .replace(new RegExp(`\\n?[ \\t]*<!-- ${drop} -->[\\s\\S]*?<!-- \\/${drop} -->[ \\t]*\\n?`, 'g'), '\n');
+  out = out.replace(new RegExp(`^[ \\t]*<!-- \\/?${keep} -->[ \\t]*\\n`, 'gm'), '').replace(new RegExp(`<!-- \\/?${keep} -->`, 'g'), '');
+  if (out === text) return text;
+  return out.replace(/\n{3,}/g, '\n\n').trimEnd() + trailing;
+}
+
 /** The MCP server's rendering: claude-only blocks are kept, since Claude clients use it too. */
-export function renderLocalPrompt(prompt: LocalPrompt, briefText: string, host = 'mcp'): string {
-  return localPromptForHost(prompt.body.split(BRIEF_PLACEHOLDER).join(briefText), host);
+export function renderLocalPrompt(prompt: LocalPrompt, briefText: string, host = 'mcp', variant: SkillVariant = 'local'): string {
+  return textForVariant(localPromptForHost(prompt.body.split(BRIEF_PLACEHOLDER).join(briefText), host), variant);
 }

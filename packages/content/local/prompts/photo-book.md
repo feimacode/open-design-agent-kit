@@ -4,6 +4,7 @@ description: Make a photo album (a printed photo book) from the user's own photo
 argument_hint: the occasion and where the photos are (e.g. "our Japan trip, the photos are in Google Photos, a 30x30 hardcover")
 placeholder: What is the album for, and where are the photos?
 model_trigger: use whenever the user wants a photo album, photo book, yearbook, wedding or baby album, travel book or any printed book of their own photos, or wants their photos laid out on pages to print, even if they don't mention Feima Design; not for a music album cover or a single poster
+hosted: full
 ---
 
 Make a photo book from the user's photos: you plan the story and choose the photos and words, the kit lays out every page from tested layouts, checks it for print, and exports it.

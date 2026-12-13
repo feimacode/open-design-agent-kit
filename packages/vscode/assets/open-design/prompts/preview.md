@@ -5,6 +5,7 @@ argument_hint: which design to show (e.g. "the landing page"); leave empty for t
 placeholder: Which design should the preview show?
 model_trigger: use whenever the user asks to see, show, preview or open a Feima Design artifact, or wants to comment on one visually
 hosts: [claude, codex, mcp]
+hosted: none
 ---
 
 Show a Feima Design artifact in the browser preview.

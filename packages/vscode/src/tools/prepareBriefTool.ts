@@ -27,7 +27,7 @@ import {
 } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot, slugify, suggestEntryPath } from '../workspace/artifactWriter';
 import { vscodeActiveDesignSystemStore } from '../workspace/activeDesignSystem';
-import { detectExistingApp } from '@feimacode/open-design-agent-kit-core';
+import { detectExistingApp, textForVariant } from '@feimacode/open-design-agent-kit-core';
 import { motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 
 interface PrepareBriefInput {
@@ -194,7 +194,8 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
     const recentDesigns = await loadRecentDesigns(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath, { collectionId, entryPath: suggestedEntryPath });
     const composed = composeInstructions({
       skillName: skill.name,
-      skillBody: skill.body,
+      // Skills may carry local-only / hosted-only text; VS Code runs locally (openspec add-hosted-skill-sets).
+      skillBody: textForVariant(skill.body, 'local'),
       designSystemTitle: designSystem?.name,
       designSystemBody: designSystem?.body,
       craftSections,

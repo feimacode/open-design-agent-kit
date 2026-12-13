@@ -4,6 +4,7 @@ description: Think on a board with the user — brainstorms and affinity maps, r
 argument_hint: what the board is for (e.g. "brainstorm onboarding ideas", "map the checkout flow", "retro for the launch")
 placeholder: What should the board be for?
 model_trigger: use whenever the user wants a whiteboard, a board, sticky notes, a brainstorm, an affinity map, a retro, a user flow or journey map, a sitemap or mind map, to sort or group ideas, to sketch rough screens on a board, or to plan before designing, even if they don't mention Feima Design; also when a board should become screens, a deck or a brief
+hosted: full
 ---
 
 Think on a board with the user: an open canvas you both edit, that stays the source when it becomes designs.

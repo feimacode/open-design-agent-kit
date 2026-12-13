@@ -57,7 +57,7 @@ Apply the changes on the **real** portfolio (and the review version), and resolv
 ## 4. Follow-up
 
 1. Before the first revision, store the posted version as each page's "before": prepare the page's brief again with `baseScreen` set to its unlisted address (or a screenshot of the posted page).
-2. After revising, make the before/after page with `compare_feima_design_before_after` (its `collectionId`): the posted pages beside the revised ones, at desktop and phone size.
+2. After revising, <!-- local-only -->make the before/after page with `compare_feima_design_before_after` (its `collectionId`): the posted pages beside the revised ones, at desktop and phone size.<!-- /local-only --><!-- hosted-only -->show the revised pages with `show_feima_design_artifact` and list what changed for each comment.<!-- /hosted-only -->
 3. Draft `follow-up-post.md`: thank the thread, then one line per resolved point ("Case studies were hard to read on a phone → body text is 18 px and images stack on small screens"), and the before/after link. Only points that are resolved.
 
 ## Rules

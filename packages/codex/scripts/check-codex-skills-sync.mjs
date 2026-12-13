@@ -8,14 +8,14 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectCuratedEntries } from '../../content/scripts/curatedEntries.mjs';
-import { forHost, loadLocalPrompts, promptIsForHost, renderPromptBody } from '../../content/scripts/localPrompts.mjs';
+import { forHost, forVariant, loadLocalPrompts, promptIsForHost, renderPromptBody } from '../../content/scripts/localPrompts.mjs';
 import { buildRemixableExamplesReference } from '../../content/scripts/remixableExamplesReference.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const codexPackageRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(codexPackageRoot, '..', '..');
 const assetsRoot = path.resolve(codexPackageRoot, '..', 'content', 'assets', 'open-design');
-const overviewSkillSource = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'feima-design', 'SKILL.md');
+const overviewSkillSource = path.join(repoRoot, 'packages', 'content', 'local', 'overview', 'SKILL.md');
 const skillsDir = path.join(repoRoot, '.agents', 'skills');
 const GENERATED_MARKER = '<!-- generated:open-design-agent-kit -->';
 
@@ -74,12 +74,12 @@ async function main() {
 
   const overviewSource = await fs.readFile(overviewSkillSource, 'utf8');
   const overviewParts = overviewSource.split(/^---\s*$/m);
-  const expectedOverview = `---${overviewParts[1]}---\n\n${GENERATED_MARKER}\n\n${forHost(overviewParts.slice(2).join('---').trimStart(), 'codex')}`;
+  const expectedOverview = `---${overviewParts[1]}---\n\n${GENERATED_MARKER}\n\n${forVariant(forHost(overviewParts.slice(2).join('---').trimStart(), 'codex'), 'local')}`;
   const overviewPath = path.join(skillsDir, 'feima-design', 'SKILL.md');
   if (!(await pathExists(overviewPath))) {
     problems.push('missing .agents/skills/feima-design/SKILL.md');
   } else if ((await fs.readFile(overviewPath, 'utf8')) !== expectedOverview) {
-    problems.push('.agents/skills/feima-design/SKILL.md is stale relative to the Claude plugin\'s authored version');
+    problems.push('.agents/skills/feima-design/SKILL.md is stale relative to its source, packages/content/local/overview/SKILL.md');
   }
 
   for (const entry of entries) {

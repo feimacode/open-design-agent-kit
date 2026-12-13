@@ -36,7 +36,7 @@ Request: the rest of the user's message (if there is none, ask the user: "Which 
 
 - **Designs**: at most six. An exploration's directions (`explorationId`), a flow or redesign (`collectionId`), or entry paths in the order to show them. If more than six fit the request, ask which six.
 - **Preset** from who looks at it: teammates → `team-review` (the default); a meeting or a recording → `demo`; a client or a prospect → `client-pitch`. Ask only if the audience isn't clear.
-- For `client-pitch`, use the sender's name, logo and contact if the user gave them (`agency`), and one closing question (`question`; the default is "Which of these should we take further?"). For a redesign pitch, the page shows the site's top audit findings and the ones each concept fixes only when `audit_feima_design_site` and `compare_feima_design_before_after` were run; if they weren't and this isn't the hosted server, offer to run them first.
+- For `client-pitch`, use the sender's name, logo and contact if the user gave them (`agency`), and one closing question (`question`; the default is "Which of these should we take further?"). For a redesign pitch, the page shows the site's top audit findings and the ones each concept fixes only when `audit_feima_design_site` and `compare_feima_design_before_after` were run; if they weren't, offer to run them first.
 
 ## 2. Make the moments worth playing
 

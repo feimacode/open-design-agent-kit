@@ -4,6 +4,7 @@ description: Make a restaurant, café or bar menu from the menu they already hav
 argument_hint: the place and where the menu is now (e.g. "our café menu, here's the Square export, an A4 tri-fold and a QR menu")
 placeholder: Which menu, and where is it now?
 model_trigger: use whenever the user wants a restaurant, café, bar, food truck or takeaway menu, a drinks or wine list, a table tent, a specials board, a menu board for a screen, or a QR code menu, or wants a menu changed, re-priced or kept in step across print and screen, even if they don't mention Feima Design; not for a navigation menu in an app or website
+hosted: full
 ---
 
 Make a menu: you turn what the restaurant has into one menu file, the kit fits it onto the printed sheet, a phone page and a screen, checks it, and keeps them in step.

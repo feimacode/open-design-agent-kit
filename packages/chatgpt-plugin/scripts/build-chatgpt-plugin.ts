@@ -13,13 +13,16 @@
 // --hosted <https://…/mcp> builds the directory-listing variant instead
 // (openspec deploy-hosted-gateway): mcp.json names the hosted gateway and the
 // zip has no server/. It is only for the ChatGPT plugin directory submission;
-// the release zip people install themselves stays local.
+// the release zip people install themselves stays local. Its skills/ is the
+// hosted render of the Codex skills (openspec add-hosted-skill-sets): skills
+// marked hosted: none are left out and the rest carry their hosted text.
 //
 //   npm run build --workspace=packages/chatgpt-plugin -- --hosted https://open-design.feimacode.com/mcp --out <file.zip>
 import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { repoRoot, serverVersion, stageBundledServer } from '../../desktop-extension/scripts/stageServer';
 
 const packageRoot = path.resolve(__dirname, '..');
@@ -70,7 +73,14 @@ async function main(): Promise<void> {
   const stage = await fs.mkdtemp(path.join(os.tmpdir(), 'od-chatgpt-plugin-'));
   try {
     if (!args.hosted) await stageBundledServer(stage, args.content!, version);
-    await fs.cp(path.join(repoRoot, '.agents', 'skills'), path.join(stage, 'skills'), { recursive: true });
+    if (args.hosted) {
+      // A .mjs generator; imported at run time so the TypeScript build needs no declaration for it.
+      const codexGenerator = path.join(repoRoot, 'packages', 'codex', 'scripts', 'generate-codex-skills.mjs');
+      const { generateCodexSkills } = (await import(pathToFileURL(codexGenerator).href)) as { generateCodexSkills: (dir: string, variant: string) => Promise<void> };
+      await generateCodexSkills(path.join(stage, 'skills'), 'hosted');
+    } else {
+      await fs.cp(path.join(repoRoot, '.agents', 'skills'), path.join(stage, 'skills'), { recursive: true });
+    }
     await fs.mkdir(path.join(stage, 'assets'));
     await fs.copyFile(path.join(repoRoot, 'packages', 'claude-plugin', 'assets', 'icon.png'), path.join(stage, 'assets', 'icon.png'));
     const manifest = await fs.readFile(path.join(packageRoot, 'plugin.template.json'), 'utf8');
