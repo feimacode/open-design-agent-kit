@@ -4,10 +4,14 @@
 // skills/ equals the repo's .agents/skills/, then starts the server the way
 // mcp.json says (${PLUGIN_ROOT} replaced, cwd = the plugin folder, as ChatGPT
 // does), completes an MCP initialize + tools/list handshake, and checks the
-// managed-folder tools are offered (no folder of its own). Proves the plugin
+// managed-folder tools are offered (no folder of its own); then starts it once
+// more as ChatGPT runs a zip uploaded in its Plugins screen (mcp.json as
+// written, ${PLUGIN_ROOT} not filled in, another working folder). Proves the plugin
 // runs with no repo node_modules, no npx and no network.
 //
-// Usage: node scripts/test-chatgpt-plugin.mjs <file.zip> [--version <x.y.z>]
+// Usage: node scripts/test-chatgpt-plugin.mjs <file.zip> [--version <x.y.z>] [--hosted <https://…/mcp>]
+// --hosted checks the directory zip instead: plugin.json, the gateway URL in
+// mcp.json, review metadata, and no bundled server.
 import { execFileSync, spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
@@ -76,6 +80,9 @@ async function main() {
   const expectedVersion =
     versionFlag !== -1 ? argv[versionFlag + 1] : JSON.parse(await fs.readFile(path.join(repoRoot, 'packages', 'mcp-server', 'package.json'), 'utf8')).version;
 
+  const hostedFlag = argv.indexOf('--hosted');
+  const hostedUrl = hostedFlag !== -1 ? argv[hostedFlag + 1] : undefined;
+
   const { size } = await fs.stat(file);
   assert(size <= MAX_BYTES, `${path.basename(file)} is ${(size / 1024 / 1024).toFixed(1)} MB, over ${MAX_BYTES / 1024 / 1024} MB`);
   log(`size ${(size / 1024 / 1024).toFixed(1)} MB`);
@@ -94,6 +101,21 @@ async function main() {
       if (icon) assert(await fs.stat(path.join(pluginRoot, icon)).catch(() => null), `icon ${icon} is missing`);
     }
     log(`plugin.json ${manifest.name}@${manifest.version} OK`);
+
+    if (hostedUrl) {
+      // The directory zip: the hosted gateway over streamable HTTP, no bundled server, OpenAI's review metadata.
+      const mcp = JSON.parse(await fs.readFile(path.join(pluginRoot, 'mcp.json'), 'utf8'));
+      const entry = mcp.mcpServers?.['feima-design'];
+      assert(entry?.type === 'streamable-http' && entry.url === hostedUrl, `mcp.json must name ${hostedUrl} over streamable-http, not ${JSON.stringify(entry)}`);
+      assert(!(await fs.stat(path.join(pluginRoot, 'server')).catch(() => null)), 'the hosted zip must not carry server/');
+      const review = manifest.extensions['com.openai'].review;
+      assert((review?.test_cases?.positive ?? []).length >= 5 && (review?.test_cases?.negative ?? []).length >= 3, 'plugin.json needs review test cases (5 positive, 3 negative)');
+      const skills = await listFiles(path.join(pluginRoot, 'skills'));
+      assert(skills.some((f) => f.endsWith('SKILL.md')), 'skills/ is empty');
+      log(`hosted zip OK (${hostedUrl}, ${skills.length} skill files)`);
+      log('PASS');
+      return;
+    }
 
     // The layout Codex reads (openspec add-chatgpt-install-check): same name and
     // version, the server path relative to the plugin folder, started there.
@@ -146,6 +168,25 @@ async function main() {
     const skills = await server.request('tools/call', { name: 'list_feima_design_skills', arguments: { query: 'poster' } });
     assert(!skills.result?.isError && /poster/i.test(JSON.stringify(skills.result)), 'list_feima_design_skills found no poster entries from the bundled content');
     log('bundled content resolves');
+    server.child.kill();
+
+    // A zip uploaded in ChatGPT desktop's own Plugins screen: ChatGPT copies
+    // the root mcp.json entry to .mcp.json, and Codex starts it as written:
+    // ${PLUGIN_ROOT} not filled in, the working folder the app's own, the
+    // plugin under CODEX_HOME/plugins/cache/<marketplace>/feima-design/<version>.
+    const codexHome = path.join(home, '.codex');
+    const cached = path.join(codexHome, 'plugins', 'cache', 'created-by-me-remote', 'feima-design', manifest.version);
+    await fs.mkdir(path.dirname(cached), { recursive: true });
+    await fs.cp(pluginRoot, cached, { recursive: true });
+    const appDir = path.join(scratch, 'app');
+    await fs.mkdir(appDir, { recursive: true });
+    server = startServer(process.execPath, entry.args, { cwd: appDir, env: { ...env, CODEX_HOME: codexHome } });
+    const uploadedInit = await server.request('initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'chatgpt-desktop-upload-test', version: '0' } });
+    assert(uploadedInit.result?.serverInfo?.version === expectedVersion, `mcp.json with \${PLUGIN_ROOT} left as written did not start the server: ${JSON.stringify(uploadedInit)}`);
+    server.notify('notifications/initialized');
+    const uploadedList = await server.request('tools/list', {});
+    assert((uploadedList.result?.tools ?? []).length === names.length, 'mcp.json with ${PLUGIN_ROOT} left as written lists a different set of tools');
+    log('mcp.json starts with ${PLUGIN_ROOT} left as written (ChatGPT Plugins-screen upload)');
     log('PASS');
   } finally {
     server?.child.kill();

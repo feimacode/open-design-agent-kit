@@ -219,6 +219,27 @@ export async function accountCopies(paths: ChatGptPaths): Promise<string[]> {
 }
 
 /**
+ * Whether an uploaded copy's server can start. ChatGPT rebuilds an uploaded
+ * plugin from its root mcp.json into .mcp.json, and Codex fills in no
+ * ${PLUGIN_ROOT} there: zips up to 0.5.1-dev.28 named the server as
+ * ${PLUGIN_ROOT}/server/out/index.js, which then never starts. Newer zips
+ * start it through a script that finds the plugin folder itself.
+ */
+export async function uploadedCopyStarts(dir: string): Promise<boolean> {
+  for (const name of ['.mcp.json', 'mcp.json']) {
+    try {
+      const data = (await readJson(path.join(dir, name))) as { mcpServers?: Record<string, McpServer> };
+      const server = data.mcpServers?.[PLUGIN_NAME] ?? data.mcpServers?.[LEGACY_PLUGIN_NAME];
+      if (!server) continue;
+      return !(server.args ?? []).some((a) => /^\$\{(?:PLUGIN_ROOT|CLAUDE_PLUGIN_ROOT)\}[\\/]/.test(a));
+    } catch {
+      // try the next file
+    }
+  }
+  return false;
+}
+
+/**
  * The Codex versions in ChatGPT desktop's logs (`client_version`). Logs are
  * kept in SQLite; the version strings sit in the file as text, so they are
  * read from the bytes and no SQLite library is needed.
@@ -354,12 +375,23 @@ export async function runChatGptChecks(paths: ChatGptPaths, options: CheckOption
 
   // 5. Copies uploaded to the person's ChatGPT account.
   const copies = await accountCopies(paths);
-  if (copies.length > 0) {
+  const broken: string[] = [];
+  for (const dir of copies) if (!(await uploadedCopyStarts(dir))) broken.push(dir);
+  if (broken.length > 0) {
     items.push({
       id: 'account-copy',
       status: 'warn',
-      message: `A copy of the plugin uploaded to your ChatGPT account is in ${copies.join(', ')}. An uploaded copy has the skills but no server, so it can hide this install's tools`,
-      fix: 'In ChatGPT, open Plugins, remove the Feima Design (or Open Design) plugin you uploaded, and keep the one under Personal',
+      message: `A copy of the plugin uploaded to your ChatGPT account is in ${broken.join(', ')}. It comes from a zip whose server can't start when uploaded (ChatGPT leaves \${PLUGIN_ROOT} in its path), so it shows the skills but no tools, and can hide this install's tools`,
+      fix: 'In ChatGPT, open Plugins and remove the Feima Design (or Open Design) plugin you uploaded. Keep the one under Personal, or upload a newer zip (one built after 2026-12-13)',
+    });
+  }
+  const working = copies.filter((dir) => !broken.includes(dir));
+  if (working.length > 0) {
+    items.push({
+      id: 'account-copy',
+      status: version ? 'warn' : 'info',
+      message: `A copy of the plugin uploaded to your ChatGPT account is in ${working.join(', ')}${version ? '. With this install too, ChatGPT may run either one' : ''}`,
+      ...(version ? { fix: 'Turn on only one Feima Design in ChatGPT\'s Plugins page: the one under Personal, or the one you uploaded' } : {}),
     });
   }
 

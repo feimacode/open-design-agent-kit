@@ -150,6 +150,24 @@ describe('install chatgpt --check (add-chatgpt-install-check)', () => {
     assert.deepStrictEqual(await accountCopies(paths), [path.join(paths.home, '.codex', 'plugins', 'cache', 'created-by-me-remote', 'feima-design', '1.0.0')]);
   });
 
+  it('tells an uploaded copy whose server cannot start (literal ${PLUGIN_ROOT}) from one that can', async () => {
+    const paths = chatGptPaths(await tempHome());
+    const copy = (v: string) => path.join(paths.home, '.codex', 'plugins', 'cache', 'created-by-me-remote', 'feima-design', v);
+    // As ChatGPT rebuilt a 0.5.1-dev.28 zip: .mcp.json from the root mcp.json, ${PLUGIN_ROOT} left as written.
+    await writeJson(path.join(copy('0.5.1-dev.28'), '.codex-plugin', 'plugin.json'), { name: 'feima-design', mcpServers: './.mcp.json' });
+    await writeJson(path.join(copy('0.5.1-dev.28'), '.mcp.json'), { mcpServers: { 'feima-design': { type: 'stdio', command: 'node', args: ['${PLUGIN_ROOT}/server/out/index.js'] } } });
+    let items = await runChatGptChecks(paths, { ...quiet, startServer: false });
+    assert.strictEqual(byId(items, 'account-copy')?.status, 'warn');
+    assert.match(byId(items, 'account-copy')!.message, /PLUGIN_ROOT/);
+
+    // A newer zip starts through the bootstrap script, which finds the folder itself.
+    await fs.rm(copy('0.5.1-dev.28'), { recursive: true });
+    await writeJson(path.join(copy('0.5.1-dev.29'), '.codex-plugin', 'plugin.json'), { name: 'feima-design', mcpServers: './.mcp.json' });
+    await writeJson(path.join(copy('0.5.1-dev.29'), '.mcp.json'), { mcpServers: { 'feima-design': { type: 'stdio', command: 'node', args: ['-e', 'require(...)', '${PLUGIN_ROOT}'] } } });
+    items = await runChatGptChecks(paths, { ...quiet, startServer: false });
+    assert.strictEqual(byId(items, 'account-copy')?.status, 'info');
+  });
+
   it('warns under WSL when ChatGPT for Windows has its own plugin folder', async () => {
     const paths = chatGptPaths(await tempHome());
     await install(paths);
