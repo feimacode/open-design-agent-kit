@@ -86,7 +86,8 @@ export function codexMcpJson(portable: { mcpServers: Record<string, { command: s
  * folder (where the host starts it in the plugin), then Codex's plugin cache
  * (CODEX_HOME or ~/.codex: plugins/cache/<marketplace>/feima-design/<version>,
  * this version first). It then runs the server from there, as .codex-mcp.json
- * does with "cwd": ".".
+ * does with "cwd": ".". The entry keeps to type, command, args and env:
+ * a root entry with "cwd" is dropped by that upload, leaving no server.
  */
 /** A name or version as it goes between single quotes in the bootstrap: no quotes or backslashes, so Windows argument quoting never changes it. */
 function quoteFree(value: string): string {
