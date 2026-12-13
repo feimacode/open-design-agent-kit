@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds and smoke-tests the app bundles a GitHub release carries, then writes a
 # .sha256 beside each: the Claude Desktop extension (.mcpb), the ChatGPT desktop
-# plugin (.zip) and the VS Code extension (.vsix). Used by release.yml (stable,
+# plugin (.zip), its hosted variant for the ChatGPT plugin directory
+# (-hosted.zip) and the VS Code extension (.vsix). Used by release.yml (stable,
 # -rc) and dev-publish.yml (the rolling dev-build pre-release), so both ship
 # bundles built and checked the same way.
 #
@@ -20,6 +21,9 @@ LABEL="${4:-$VERSION}"
 
 MCPB="open-design-${LABEL}.mcpb"
 CHATGPT="open-design-chatgpt-plugin-${LABEL}.zip"
+CHATGPT_HOSTED="open-design-chatgpt-plugin-${LABEL}-hosted.zip"
+# The hosted gateway the directory zip names; HOSTED_MCP_URL overrides it.
+HOSTED_URL="${HOSTED_MCP_URL:-https://open-design.feimacode.com/mcp}"
 VSIX="open-design-agent-kit-${LABEL}.vsix"
 
 # --- Claude Desktop extension (openspec add-desktop-extension-bundle) ---
@@ -45,6 +49,14 @@ node scripts/test-chatgpt-plugin.mjs "$OUT/$CHATGPT" --version "$VERSION"
 # the server.
 node scripts/test-codex-plugins.mjs "$OUT/$CHATGPT"
 
+# --- ChatGPT plugin directory zip (openspec deploy-hosted-gateway) ---
+# The listing allows only a hosted (remote) MCP server from publishers that
+# aren't verified partners, so the zip submitted to the directory names the
+# hosted gateway and carries no server/. Built here so every build has one
+# ready to upload; the local zip above stays the one people install.
+npm run build --workspace=packages/chatgpt-plugin -- --hosted "$HOSTED_URL" --out "$OUT/$CHATGPT_HOSTED"
+node scripts/test-chatgpt-plugin.mjs "$OUT/$CHATGPT_HOSTED" --version "$VERSION" --hosted "$HOSTED_URL"
+
 # --- VS Code extension ---
 # vsce runs this package's own "vscode:prepublish" script first (the esbuild
 # production bundle), then zips packages/vscode per .vscodeignore.
@@ -64,7 +76,7 @@ unzip -l "$OUT/$VSIX" | grep -E "extension.vsixmanifest|extension/package.json" 
 echo "✅ VSIX structure validated"
 
 cd "$OUT"
-for f in "$MCPB" "$CHATGPT" "$VSIX"; do
+for f in "$MCPB" "$CHATGPT" "$CHATGPT_HOSTED" "$VSIX"; do
   sha256sum "$f" > "$f.sha256"
   echo "$(cat "$f.sha256")"
 done

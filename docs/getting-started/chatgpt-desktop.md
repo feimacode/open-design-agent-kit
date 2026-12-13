@@ -45,7 +45,7 @@ npx @feimacode/open-design-agent-kit install chatgpt --check
 It looks at the plugin folder, its entry in ChatGPT's plugin list, the Node.js the server starts with, copies of the plugin uploaded to your ChatGPT account, WSL and Windows, and starts the server the way ChatGPT does. Each problem comes with its fix. The usual ones:
 
 - **Node.js not found:** ChatGPT starts the server with the Node.js that ran the install. Run the install again from a terminal where `node --version` shows 18 or later, also after you move, upgrade or remove that Node.
-- **An uploaded copy:** a plugin uploaded to your account brings the skills but not the server. Remove it in ChatGPT's **Plugins** page and keep the one under **Personal**.
+- **An uploaded copy:** a zip built before 2026-12-14 and uploaded in ChatGPT's **Plugins** page brings the skills but its server can't start. Remove it and keep the one under **Personal**, or upload a newer zip. Turn on only one Feima Design at a time.
 - **WSL and Windows:** an install inside WSL reaches only a ChatGPT running inside WSL. For ChatGPT for Windows, run the install from PowerShell too.
 - **An older copy still in use:** after upgrading, turn Feima Design off and on under **Plugins → Personal**, then quit and reopen ChatGPT.
 

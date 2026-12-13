@@ -1,7 +1,9 @@
 // Builds the ChatGPT desktop plugin, open-design-chatgpt-plugin-<version>.zip
 // (openspec add-chatgpt-desktop-plugin):
 //   plugin.json   OpenAI's portable manifest, rendered with the server's version
-//   mcp.json      one stdio server: node ${PLUGIN_ROOT}/server/out/index.js
+//   mcp.json      one stdio server: node -e <rootMcpBootstrap> ${PLUGIN_ROOT}, which
+//                 starts server/out/index.js whether or not the host fills in
+//                 ${PLUGIN_ROOT} (see rootMcpJson)
 //   .codex-plugin/plugin.json + .codex-mcp.json
 //                 the same plugin in the layout Codex reads (openspec
 //                 add-chatgpt-install-check): Codex 0.146 (ChatGPT desktop
@@ -70,6 +72,61 @@ export function codexMcpJson(portable: { mcpServers: Record<string, { command: s
   return { mcpServers };
 }
 
+/**
+ * The root mcp.json's server start, a short script for `node -e`. ChatGPT
+ * desktop rebuilds a plugin uploaded in its own Plugins screen from the root
+ * plugin.json and mcp.json: it writes our mcp.json entry to .mcp.json and
+ * points .codex-plugin/plugin.json at it, ignoring our .codex-plugin/ and
+ * .codex-mcp.json. Codex (0.146 and 0.177) takes .mcp.json literally, with
+ * no ${PLUGIN_ROOT} filled in and no working folder of the plugin's, so
+ * `node ${PLUGIN_ROOT}/server/out/index.js` looked for the server under the
+ * ChatGPT app's own install folder and exited (seen in ChatGPT desktop 26.727
+ * on Windows, 2026-12-13). The script finds the plugin folder from, in turn:
+ * its argument (${PLUGIN_ROOT}, where the host fills it in), the working
+ * folder (where the host starts it in the plugin), then Codex's plugin cache
+ * (CODEX_HOME or ~/.codex: plugins/cache/<marketplace>/feima-design/<version>,
+ * this version first). It then runs the server from there, as .codex-mcp.json
+ * does with "cwd": ".".
+ */
+/** A name or version as it goes between single quotes in the bootstrap: no quotes or backslashes, so Windows argument quoting never changes it. */
+function quoteFree(value: string): string {
+  if (!/^[A-Za-z0-9._+-]+$/.test(value)) throw new Error(`Unexpected plugin name or version "${value}"`);
+  return value;
+}
+
+export function rootMcpBootstrap(name: string, version: string): string {
+  return [
+    "const p=require('path'),f=require('fs'),o=require('os')",
+    "const s=p.join('server','out','index.js')",
+    "const ok=(d)=>{try{return !!d&&f.statSync(p.join(d,s)).isFile()}catch{return false}}",
+    "const c=[process.argv[1],process.cwd()]",
+    "const h=p.join(process.env.CODEX_HOME||p.join(o.homedir(),'.codex'),'plugins','cache')",
+    `const n='${quoteFree(name)}',v='${quoteFree(version)}'`,
+    "let m=[];try{m=f.readdirSync(h)}catch{}",
+    'for(const k of m)c.push(p.join(h,k,n,v))',
+    "for(const k of m){let vs=[];try{vs=f.readdirSync(p.join(h,k,n))}catch{}for(const x of vs)c.push(p.join(h,k,n,x))}",
+    'const r=c.find(ok)',
+    "if(!r){console.error('[feima-design] server/out/index.js not found beside the plugin; reinstall Feima Design');process.exit(1)}",
+    'process.chdir(r)',
+    'process.argv=[process.argv[0],p.join(r,s)]',
+    'require(p.join(r,s))',
+  ].join(';');
+}
+
+/** The root mcp.json, from the template's entry (node ${PLUGIN_ROOT}/server/out/index.js), started through rootMcpBootstrap. */
+export function rootMcpJson(template: { $schema?: string; mcpServers: Record<string, { type?: string; command: string; args?: string[]; env?: Record<string, string> }> }, name: string, version: string): Record<string, unknown> {
+  const mcpServers: Record<string, unknown> = {};
+  for (const [key, server] of Object.entries(template.mcpServers)) {
+    mcpServers[key] = {
+      ...(server.type ? { type: server.type } : {}),
+      command: server.command,
+      args: ['-e', rootMcpBootstrap(name, version), '${PLUGIN_ROOT}'],
+      ...(server.env ? { env: server.env } : {}),
+    };
+  }
+  return { ...(template.$schema ? { $schema: template.$schema } : {}), mcpServers };
+}
+
 export function parseArgs(argv: string[]): { content?: string; out?: string; hosted?: string; demo?: string } {
   const args: Record<string, string> = {};
   for (let i = 0; i < argv.length; i++) {
@@ -132,10 +189,10 @@ async function main(): Promise<void> {
     await fs.writeFile(path.join(stage, 'plugin.json'), args.hosted ? hostedManifest(rendered, review, args.demo) : rendered);
     if (args.hosted) await fs.writeFile(path.join(stage, 'mcp.json'), hostedMcpJson(args.hosted));
     else {
-      await fs.copyFile(path.join(packageRoot, 'mcp.template.json'), path.join(stage, 'mcp.json'));
+      const mcp = JSON.parse(await fs.readFile(path.join(packageRoot, 'mcp.template.json'), 'utf8'));
+      await fs.writeFile(path.join(stage, 'mcp.json'), `${JSON.stringify(rootMcpJson(mcp, JSON.parse(rendered).name, version), null, 2)}\n`);
       await fs.mkdir(path.join(stage, '.codex-plugin'));
       await fs.writeFile(path.join(stage, '.codex-plugin', 'plugin.json'), `${JSON.stringify(codexManifest(JSON.parse(rendered)), null, 2)}\n`);
-      const mcp = JSON.parse(await fs.readFile(path.join(packageRoot, 'mcp.template.json'), 'utf8'));
       await fs.writeFile(path.join(stage, '.codex-mcp.json'), `${JSON.stringify(codexMcpJson(mcp), null, 2)}\n`);
     }
 
