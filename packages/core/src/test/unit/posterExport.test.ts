@@ -124,7 +124,8 @@ describe('poster export (real browser; skipped when none is installed)', functio
       <span style="position:absolute;left:1mm;top:300mm;font-size:20pt">Edge</span>
       <span style="position:absolute;left:30mm;top:320mm;font-size:6pt">fine print</span>
       <span style="position:absolute;left:30mm;top:340mm;font-size:20pt;color:#1b2a4a">Low contrast</span>
-      <span style="position:absolute;left:30mm;top:360mm;font-size:20pt;background:linear-gradient(#000,#333)">On gradient</span>
+      <span style="position:absolute;left:30mm;top:360mm;font-size:20pt;color:#222;background:linear-gradient(#000,#333)">On gradient</span>
+      <span style="position:absolute;left:100mm;top:360mm;font-size:20pt;color:rgba(255,255,255,.3);background:linear-gradient(#000,#333)">Faint</span>
       <span style="position:absolute;left:30mm;top:380mm;font-size:20pt">Party 🎉</span>
       <img src="${tiny}" style="position:absolute;left:150mm;top:200mm;width:100mm;height:100mm">
       <div style="position:absolute;left:200mm;top:40mm;width:40mm">${(await qrSvg('https://example.com/b')).replace('data-od-qr="https://example.com/b"', 'data-od-qr="https://example.com/a"')}</div>
@@ -143,6 +144,8 @@ describe('poster export (real browser; skipped when none is installed)', functio
     has('safe-area', 'error', /Edge.*bleed/);
     has('min-type', 'warning', /fine print.*6pt/);
     has('contrast', 'warning', /Low contrast/);
+    // Text over a gradient is measured from the pixels (add-ai-image-refine); only translucent text is left unchecked.
+    has('contrast', 'warning', /On gradient.*sits on a picture or gradient/);
     has('contrast', 'info', /not checked for 1/);
     has('emoji', 'warning', /Party/);
     has('image-ppi', 'error', /img/);
