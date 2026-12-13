@@ -45,7 +45,7 @@ Also note whether the user says the site is theirs or the work is commissioned. 
 
 ## 2. Audit the site
 
-If `audit_feima_design_site` is available, call it with `url` and `extraUrls`. Tell the user the top problems in one or two lines each; the design will fix them. If it is `blocked`, say why and stop: the same pages won't load for the content either.
+The hosted server can't audit a live site. Ask the user what bothers them about the current site, and design to fix that; say a full audit needs the local Feima Design plugin.
 
 ## 3. Take the brand and the content in one visit
 
@@ -61,7 +61,7 @@ For a pitch of 2 or 3 concepts of the home page, after the audit and the extract
 
 1. Call `prepare_feima_design_exploration` with the home page's `skillId`, the brief and `redesign: { site, owned }`. Leave `axis` and `directionIds` out: the concepts are Keep the brand, Refresh it and Bold new direction (`count: 2` gives Keep and Bold). Each direction's instructions already carry the site's content, facts, the problems to fix and the concept band.
 2. Build each concept from `sharedInstructions` plus its own instructions, and register it with the `explorationId` and its `directionId`. Then `check_feima_design_artifact` each one and fix the errors.
-3. Run `compare_feima_design_before_after` on each concept (each has the site's home page as its base screen), then `compare_feima_design_exploration`. Fix what it reports: rebuild a Bold concept that is `concepts-too-similar` to Keep (another hero, navigation and order of sections, not other colours), and fix each `concept-audit-open` error.
+3. Run `compare_feima_design_exploration` on the concepts. Fix what it reports: rebuild a Bold concept that is `concepts-too-similar` to Keep (another hero, navigation and order of sections, not other colours).
 4. Present them with the `feima-design-showcase` skill, preset `client-pitch`, with the `explorationId`, the user's name or studio as `agency` if known, and one closing question. When the owner picks one, build it out across the inner pages from step 4 on.
 
 ## 4. Plan the pages
@@ -84,7 +84,7 @@ Call `check_feima_design_artifact` on each page and fix what it reports, includi
 
 ## 7. Before and after
 
-Call `compare_feima_design_before_after` with the `collectionId` (or the `entryPath` for a single page). It puts each old page beside the new one, re-checks every audit problem on the new design and lists the copy edits.
+The hosted server can't render the live site for a before and after. Show the new pages with `show_feima_design_artifact` and list what changed from the old site in plain words.
 
 - Problems marked **still open** aren't fixed: fix them and run it again, or tell the user plainly which remain.
 - Then run it once more with up to 3 `summary` lines for the client, each citing the fixed findings it rests on (`{ "text": "The booking button is readable and on the first phone screen.", "cites": ["F1", "F2"] }`). Lines that cite nothing or an open finding are left out. Don't claim anything the page doesn't show (speed, search ranking, sales).

@@ -4,6 +4,7 @@ description: Make a set of icons in one style (from the bundled Lucide set, tune
 argument_hint: which icons and for what (e.g. "12 icons for our banking app's tab bar and settings, rounded")
 placeholder: Which icons, and what are they for?
 model_trigger: use whenever the user wants an icon set, custom icons, icons in their brand's style, a sprite or icon font replacement, or icons drawn for an app or website, even if they don't mention Feima Design; for one or two icons inside a design, call get_feima_design_icons instead
+hosted: full
 ---
 
 Make an icon set: one style, one grid, one stroke, as SVG files the kit checks together and keeps with the design system.

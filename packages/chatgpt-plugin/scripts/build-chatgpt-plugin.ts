@@ -2,6 +2,12 @@
 // (openspec add-chatgpt-desktop-plugin):
 //   plugin.json   OpenAI's portable manifest, rendered with the server's version
 //   mcp.json      one stdio server: node ${PLUGIN_ROOT}/server/out/index.js
+//   .codex-plugin/plugin.json + .codex-mcp.json
+//                 the same plugin in the layout Codex reads (openspec
+//                 add-chatgpt-install-check): Codex 0.146 (ChatGPT desktop
+//                 26.727) and 0.177 find no server in the root plugin.json /
+//                 mcp.json layout, and expand no placeholder here, so the
+//                 server path is relative with "cwd": "." (as in #261)
 //   skills/       the repo's generated .agents/skills/ (the same files Codex uses)
 //   server/       the bundled server and content (../../desktop-extension/scripts/stageServer.ts)
 //   assets/       the icon
@@ -13,16 +19,56 @@
 // --hosted <https://…/mcp> builds the directory-listing variant instead
 // (openspec deploy-hosted-gateway): mcp.json names the hosted gateway and the
 // zip has no server/. It is only for the ChatGPT plugin directory submission;
-// the release zip people install themselves stays local.
+// the release zip people install themselves stays local. Its skills/ is the
+// hosted render of the Codex skills (openspec add-hosted-skill-sets): skills
+// marked hosted: none are left out and the rest carry their hosted text.
 //
 //   npm run build --workspace=packages/chatgpt-plugin -- --hosted https://open-design.feimacode.com/mcp --out <file.zip>
 import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { repoRoot, serverVersion, stageBundledServer } from '../../desktop-extension/scripts/stageServer';
 
 const packageRoot = path.resolve(__dirname, '..');
+
+/**
+ * The Codex manifest (.codex-plugin/plugin.json) from the portable one: the
+ * same name, version and listing, with skills and the server file named the
+ * way Codex expects.
+ */
+export function codexManifest(portable: Record<string, any>): Record<string, unknown> {
+  const ui = portable.extensions?.['com.openai']?.interface ?? {};
+  const { longDescription: _long, defaultPrompt: _prompts, ...iface } = ui;
+  return {
+    name: portable.name,
+    version: portable.version,
+    description: portable.description,
+    author: portable.author,
+    homepage: portable.homepage,
+    repository: portable.repository,
+    license: portable.license,
+    keywords: portable.keywords,
+    skills: './skills/',
+    mcpServers: './.codex-mcp.json',
+    interface: iface,
+  };
+}
+
+/** .codex-mcp.json: the stdio server with a path relative to the plugin folder, started there. */
+export function codexMcpJson(portable: { mcpServers: Record<string, { command: string; args?: string[]; env?: Record<string, string> }> }): Record<string, unknown> {
+  const mcpServers: Record<string, unknown> = {};
+  for (const [name, server] of Object.entries(portable.mcpServers)) {
+    mcpServers[name] = {
+      command: server.command,
+      args: (server.args ?? []).map((a) => a.replace('${PLUGIN_ROOT}/', './')),
+      cwd: '.',
+      ...(server.env ? { env: server.env } : {}),
+    };
+  }
+  return { mcpServers };
+}
 
 export function parseArgs(argv: string[]): { content?: string; out?: string; hosted?: string; demo?: string } {
   const args: Record<string, string> = {};
@@ -70,7 +116,14 @@ async function main(): Promise<void> {
   const stage = await fs.mkdtemp(path.join(os.tmpdir(), 'od-chatgpt-plugin-'));
   try {
     if (!args.hosted) await stageBundledServer(stage, args.content!, version);
-    await fs.cp(path.join(repoRoot, '.agents', 'skills'), path.join(stage, 'skills'), { recursive: true });
+    if (args.hosted) {
+      // A .mjs generator; imported at run time so the TypeScript build needs no declaration for it.
+      const codexGenerator = path.join(repoRoot, 'packages', 'codex', 'scripts', 'generate-codex-skills.mjs');
+      const { generateCodexSkills } = (await import(pathToFileURL(codexGenerator).href)) as { generateCodexSkills: (dir: string, variant: string) => Promise<void> };
+      await generateCodexSkills(path.join(stage, 'skills'), 'hosted');
+    } else {
+      await fs.cp(path.join(repoRoot, '.agents', 'skills'), path.join(stage, 'skills'), { recursive: true });
+    }
     await fs.mkdir(path.join(stage, 'assets'));
     await fs.copyFile(path.join(repoRoot, 'packages', 'claude-plugin', 'assets', 'icon.png'), path.join(stage, 'assets', 'icon.png'));
     const manifest = await fs.readFile(path.join(packageRoot, 'plugin.template.json'), 'utf8');
@@ -78,7 +131,13 @@ async function main(): Promise<void> {
     const review = args.hosted ? JSON.parse(await fs.readFile(path.join(packageRoot, 'review.json'), 'utf8')) : undefined;
     await fs.writeFile(path.join(stage, 'plugin.json'), args.hosted ? hostedManifest(rendered, review, args.demo) : rendered);
     if (args.hosted) await fs.writeFile(path.join(stage, 'mcp.json'), hostedMcpJson(args.hosted));
-    else await fs.copyFile(path.join(packageRoot, 'mcp.template.json'), path.join(stage, 'mcp.json'));
+    else {
+      await fs.copyFile(path.join(packageRoot, 'mcp.template.json'), path.join(stage, 'mcp.json'));
+      await fs.mkdir(path.join(stage, '.codex-plugin'));
+      await fs.writeFile(path.join(stage, '.codex-plugin', 'plugin.json'), `${JSON.stringify(codexManifest(JSON.parse(rendered)), null, 2)}\n`);
+      const mcp = JSON.parse(await fs.readFile(path.join(packageRoot, 'mcp.template.json'), 'utf8'));
+      await fs.writeFile(path.join(stage, '.codex-mcp.json'), `${JSON.stringify(codexMcpJson(mcp), null, 2)}\n`);
+    }
 
     await fs.mkdir(path.dirname(out), { recursive: true });
     await fs.rm(out, { force: true });

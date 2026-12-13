@@ -4,6 +4,7 @@ description: Design a logo as clean SVG files (a primary lockup, a stacked versi
 argument_hint: the name and what it's for (e.g. "a logo for Fernhill Bakery, warm and hand-made")
 placeholder: Which name, and what is it for?
 model_trigger: use whenever the user wants a logo, wordmark, logotype, brand mark, monogram, favicon or app icon made or redrawn as a vector, or a logo pack (one-colour, reversed, mark only), even if they don't mention Feima Design; not for a whole brand kit from a website (that is feima-design-design-system-from-url) or a poster with a logo on it
+hosted: full
 ---
 
 Design a logo: you draw it as plain SVG files, the kit shows each one on light and dark grounds and at 16, 32 and 128 px, checks them, and exports them for the web, Office, Figma, Canva and print.

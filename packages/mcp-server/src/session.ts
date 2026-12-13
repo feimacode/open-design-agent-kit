@@ -3098,7 +3098,7 @@ export function createSession(remote?: RemoteSession): Server {
         messages: [
           {
             role: 'user' as const,
-            content: { type: 'text' as const, text: tools.buildLocalPromptMessage(localPrompt, request.params.arguments?.brief) },
+            content: { type: 'text' as const, text: tools.buildLocalPromptMessage(localPrompt, request.params.arguments?.brief, ctx) },
           },
         ],
       };

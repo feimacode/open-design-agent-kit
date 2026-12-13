@@ -7,13 +7,15 @@ import assert from 'node:assert/strict';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadLocalPrompts, promptIsForHost } from '../localPrompts.mjs';
+import { loadLocalPrompts, promptIsForHost, promptIsForVariant } from '../localPrompts.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const packages = path.resolve(here, '..', '..', '..');
 const assetsRoot = path.join(packages, 'content', 'assets', 'open-design');
 const OVERVIEWS = [
-  { host: 'claude', file: path.join(packages, 'claude-plugin', 'skills', 'feima-design', 'SKILL.md') },
+  { host: 'claude', file: path.join(packages, 'claude-plugin-local', 'skills', 'feima-design', 'SKILL.md') },
+  // The hosted plugin's overview routes only the skills it carries (openspec add-hosted-skill-sets).
+  { host: 'claude', variant: 'hosted', file: path.join(packages, 'claude-plugin', 'skills', 'feima-design', 'SKILL.md') },
   { host: 'vscode', file: path.join(packages, 'vscode', 'instructions', 'open-design.instructions.md') },
 ];
 
@@ -23,12 +25,12 @@ function routingRegion(text) {
   return match[1];
 }
 
-for (const { host, file } of OVERVIEWS) {
-  test(`${host} overview routes every task before the flow and asks only when unclear`, async () => {
+for (const { host, file, variant = 'local' } of OVERVIEWS) {
+  test(`${host} ${variant} overview routes every task before the flow and asks only when unclear`, async () => {
     const text = await fs.readFile(file, 'utf8');
     const region = routingRegion(text);
     assert.ok(text.indexOf('<!-- routing:end -->') < text.indexOf('1. Call `list_feima_design_skills`'), 'routing comes before the build flow');
-    const tasks = (await loadLocalPrompts(assetsRoot)).filter((p) => p.modelTrigger && promptIsForHost(p, host));
+    const tasks = (await loadLocalPrompts(assetsRoot)).filter((p) => p.modelTrigger && promptIsForHost(p, host) && promptIsForVariant(p, variant));
     assert.ok(tasks.length > 10);
     const missing = tasks.map((p) => p.name).filter((name) => !region.includes(`\`${name}\``));
     assert.deepEqual(missing, [], 'task prompts the routing region does not name');

@@ -92,7 +92,8 @@ program
   .command('install <app>')
   .description('Install Feima Design into a desktop app outside any project. Only "chatgpt" for now: unpacks the ChatGPT desktop plugin into ~/.codex/plugins/feima-design and lists it in ~/.agents/plugins/marketplace.json (writes in your home folder)')
   .option('--from <file.zip>', 'Use this plugin zip instead of downloading the release that matches this CLI')
-  .action(async (app: string, options: { from?: string }) => {
+  .option('--check', 'Install nothing: check the installed plugin and say why its tools may be missing in ChatGPT (plugin folder, marketplace entry, Node.js, uploaded copies, WSL, server start)')
+  .action(async (app: string, options: { from?: string; check?: boolean }) => {
     process.exitCode = await runInstallChatGpt(app, options);
   });
 

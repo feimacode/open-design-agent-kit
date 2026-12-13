@@ -37,7 +37,9 @@ The hosted server keeps only the files of your designs and what's needed to run 
 
 The hosted connector can't reach your computer or your accounts, so these aren't offered: saving into a folder of yours, opening a live browser preview, turning a document from your disk into a deck, taking a design system from a website, Figma, Canva and shop hand-offs, porting to app code, and recurring jobs. The full list is in [Hosted server](../reference/remote-server.md#what-a-project-can-do).
 
-The skills that guide each kind of design aren't loaded either. The server gives the assistant a short version of the main flow instead, so results can be a little less polished than with the plugin.
+With the connector alone, the skills that guide each kind of design aren't loaded. The server gives the assistant a short version of the main flow instead, so results can be a little less polished than with a plugin.
+
+The hosted plugins (**Feima Design Hosted**, the Claude directory plugin and the ChatGPT directory app) carry the skills, minus the ones that need your computer: website audits, recurring jobs, the live browser preview and turning a docs folder into pages. Ask for one of those and the assistant says it needs the local version. The skills they keep are written for the hosted server, for example asking you to attach a document instead of reading it from a folder.
 
 ## Next
 

@@ -44,19 +44,23 @@ Safe to re-run: generated skills are refreshed, stale generated ones are removed
 Installs Feima Design into a desktop app, outside any project. The only app so far is `chatgpt`: the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md).
 
 ```bash
-npx @feimacode/open-design-agent-kit install chatgpt [--from <file.zip>]
+npx @feimacode/open-design-agent-kit install chatgpt [--from <file.zip>] [--check]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `app` | `chatgpt`. |
 | `--from <file.zip>` | Use this plugin zip instead of downloading the release that matches the CLI's version. |
+| `--check` | Install nothing: say why Feima Design's tools may be missing in ChatGPT. Prints one line per item (plugin folder and its Codex layout, marketplace entry, the Node.js the server starts with, leftovers from before the rename, copies uploaded to your ChatGPT account or an older copy ChatGPT still uses, WSL and Windows, the Codex version in ChatGPT's logs, and the server started from your home folder with no `node` on the PATH), each with its fix. Exits 1 when any item fails. Writes nothing. |
 
 Unlike `init`, this writes in your home folder, and it prints every path it touches:
 
 - downloads `open-design-chatgpt-plugin-<version>.zip` from the GitHub release with the CLI's own version and checks it against the release's `.sha256` file (skipped with `--from`);
 - replaces `~/.codex/plugins/feima-design/` with the zip's contents (unpacked beside it first, so a failed unpack never leaves half a plugin);
+- pins the Node.js that runs the install into the plugin's `.codex-mcp.json`, the server file ChatGPT desktop's Codex reads, because ChatGPT's own PATH often has no `node`;
 - adds or updates one `feima-design` entry in `~/.agents/plugins/marketplace.json`, the personal marketplace the ChatGPT desktop app reads, creating the file if needed. Other plugins and fields in it are kept; a file that isn't valid JSON is left unchanged and the entry to add is printed. An `open-design` folder and entry from before the rename are removed.
+
+Then it starts the installed server once, the way ChatGPT does, and exits 1 with the server's first error line if it doesn't start (the files are kept; run `--check` for the cause).
 
 A dev build of the CLI (`@next`) installs the newest dev build from the `dev-build` pre-release instead. Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
 

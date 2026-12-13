@@ -167,14 +167,20 @@ export interface InstallResult {
  * the marketplace file.
  */
 /**
- * Points the plugin's mcp.json at one Node: ChatGPT desktop starts the server
+ * Points the plugin's server at one Node: ChatGPT desktop starts the server
  * with its own PATH, which often has no `node` (on Windows it has only its
  * bundled runtime), so the tools silently never appear. Pinning the Node that
  * ran the install makes the server start wherever that Node is. Returns
  * whether it changed anything.
  */
 export async function pinServerNode(pluginDir: string, nodePath: string): Promise<boolean> {
-  const file = path.join(pluginDir, 'mcp.json');
+  // Codex 0.146 (ChatGPT desktop 26.727) reads .codex-mcp.json, where a pinned
+  // path works. Codex 0.177 reads the root mcp.json when the plugin has a root
+  // plugin.json, and drops a server there whose command is an absolute path,
+  // so that file keeps plain "node" (openspec add-chatgpt-install-check).
+  // A plugin from before .codex-mcp.json gets its mcp.json pinned as before.
+  const codexFile = path.join(pluginDir, '.codex-mcp.json');
+  const file = (await exists(codexFile)) ? codexFile : path.join(pluginDir, 'mcp.json');
   let data: { mcpServers?: Record<string, { command?: string }> };
   try {
     data = JSON.parse(await fs.readFile(file, 'utf8'));

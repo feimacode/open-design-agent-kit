@@ -4,6 +4,7 @@ description: Make a design system from a website, a Figma file or a Canva design
 argument_hint: the website address, Figma link or Canva design link, and optionally light/dark/both and whether it's your brand (e.g. "https://example.com, dark, our brand")
 placeholder: Which website, Figma file or Canva design should the design system come from?
 model_trigger: use whenever the user wants a design system, brand kit, theme or tokens taken from a website, URL, Figma file or Canva design ("make a design system from stripe.com", "take our design system from my Figma file", "use my Canva brand", "match our site's look", "extract the brand from this page"), even if they don't mention Feima Design
+hosted: partial
 ---
 
 Make a Feima Design design system from a website or a Figma file: measure the rendered site (or read the file's variables), write `DESIGN.md` and `tokens.css` from one set of measurements, and check the result against the source before saving it.
@@ -102,7 +103,7 @@ Call `set_active_design_system` with the returned `id` if the user wants to desi
 
 For the user's own brand, also offer to write the project's root `DESIGN.md` (`set_active_design_system` with `writeProjectDesignMd: true`), saying that other design tools in the project (Claude Design, Cursor, v0, Stitch and other agents) read that file, so they will use the brand too. Skip the offer if the project already has a root `DESIGN.md` the user wrote.
 
-If the site is one the user wants to improve or pitch a redesign for, offer to audit it too: `audit_feima_design_site` checks the same pages for contrast, phone layout and other problems (the `feima-design-site-audit` skill has the steps).
+<!-- local-only -->If the site is one the user wants to improve or pitch a redesign for, offer to audit it too: `audit_feima_design_site` checks the same pages for contrast, phone layout and other problems (the `feima-design-site-audit` skill has the steps).<!-- /local-only --><!-- hosted-only -->If the site is one the user wants to improve or pitch a redesign for, say that a full site audit needs the local Feima Design plugin, which runs on their computer.<!-- /hosted-only -->
 
 <!-- claude-only -->
 **Claude Design.** If you have Claude's Artifact tool, offer to copy the design system into Claude Design as a Design System artifact — including one drafted from a Figma file, once it is saved. Call `export_feima_design_design_system` with its id: it writes Claude's `project/` files (checked against Claude's format), the brand's logo and icons under `project/assets/` for the user's own brand, and a `brand.html` page. Then publish the `project/` files with your Artifact tool as a Design System artifact, and show the user `brand.html`.

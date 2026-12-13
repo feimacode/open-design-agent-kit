@@ -4,6 +4,7 @@ description: Set up a design that rebuilds itself on a schedule (a weekly report
 argument_hint: what to make and how often (e.g. "a KPI deck from data/kpis.csv every Monday"), or "Run the Feima Design job <path>"
 placeholder: What should be rebuilt, from which sources, and how often?
 model_trigger: use whenever the user wants a design made again every day, every week or every month, on a schedule, or as a recurring job, or when a prompt says "Run the Feima Design job" followed by a job file path (or "Run the Open Design job", from before the rename), even if they don't mention Feima Design
+hosted: none
 ---
 
 Recurring Feima Design jobs: one job file describes what to make each period, and a scheduler runs it.

@@ -4,6 +4,7 @@ description: Audit a live website with Feima Design's own checks — contrast, t
 argument_hint: the website address, and optionally up to 3 more pages (e.g. "https://rosas.example, plus /menu and /contact")
 placeholder: Which website should be audited?
 model_trigger: use whenever the user wants a website audited, checked or reviewed for design, accessibility or mobile problems ("audit this site", "what's wrong with our website", "find problems on example.com", "why does our site look bad on phones"), or wants talking points before pitching a redesign, even if they don't mention Feima Design
+hosted: none
 ---
 
 Audit a live website with Feima Design's checks and report what a visitor runs into.

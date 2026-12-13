@@ -4,6 +4,7 @@ description: Share a Feima Design artifact as a live link (a temporary no-accoun
 argument_hint: which design to share, and optionally where (e.g. "the pitch deck, temporary link")
 placeholder: Which design should we share, and how?
 model_trigger: use whenever the user wants to share, publish, deploy or host a Feima Design artifact, or get a link to send to teammates or stakeholders; also when they want a single HTML file to attach or send
+hosted: partial
 ---
 
 Share a Feima Design artifact with people who don't have this project open.
@@ -47,8 +48,8 @@ They check the host's CLI, then **stop for the user's explicit yes** before anyt
 
 Give the user the link. For a temporary link, also give the claim URL and when it expires, for them only. Then record it by calling `publish_feima_design_artifact` again with `published`, as the instructions show, so a later publish updates the same site.
 
-For a redesign with a base screen, offer a before/after page for the client (`compare_feima_design_before_after`). On a flow, run it before publishing: the published site links to it from the map. Otherwise publish the before/after page itself like any design.
+<!-- local-only -->For a redesign with a base screen, offer a before/after page for the client (`compare_feima_design_before_after`). On a flow, run it before publishing: the published site links to it from the map. Otherwise publish the before/after page itself like any design.<!-- /local-only -->
 
 <!-- claude-only -->
-For an artifact, also say it's private until they share it from claude.ai. With sync on, also say what the instructions name: anyone it's shared with can read the design's working files, and earlier versions keep their copy. To pick a synced design up elsewhere, read the artifact with your Artifact tool and pass the saved page's path and the link to `restore_feima_design_artifact`.
+For an artifact, also say it's private until they share it from claude.ai. With sync on, also say what the instructions name: anyone it's shared with can read the design's working files, and earlier versions keep their copy. <!-- local-only -->To pick a synced design up elsewhere, read the artifact with your Artifact tool and pass the saved page's path and the link to `restore_feima_design_artifact`.<!-- /local-only -->
 <!-- /claude-only -->

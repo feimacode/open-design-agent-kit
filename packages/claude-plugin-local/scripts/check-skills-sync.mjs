@@ -10,7 +10,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectCuratedEntries } from '../../content/scripts/curatedEntries.mjs';
-import { loadLocalPrompts, promptIsForHost, renderPromptBody } from '../../content/scripts/localPrompts.mjs';
+import { forVariant, loadLocalPrompts, promptIsForHost, promptIsForVariant, renderPromptBody } from '../../content/scripts/localPrompts.mjs';
 import { buildRemixableExamplesReference } from '../../content/scripts/remixableExamplesReference.mjs';
 import { checkIntegrationUsage } from '../../content/scripts/integrations.mjs';
 import { loadVoice, voiceRegionIsCurrent } from '../../content/scripts/voice.mjs';
@@ -22,6 +22,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pluginRoot = path.resolve(__dirname, '..', '..', 'claude-plugin');
 const assetsRoot = path.resolve(pluginRoot, '..', 'content', 'assets', 'open-design');
 const committedSkillsDir = path.join(pluginRoot, 'skills');
+// The hosted text goes to packages/claude-plugin, the local text to this plugin (openspec add-hosted-skill-sets).
+const VARIANT_DIRS = { hosted: committedSkillsDir, local: path.resolve(__dirname, '..', 'skills') };
+const overviewSource = path.resolve(pluginRoot, '..', 'content', 'local', 'overview', 'SKILL.md');
 
 // Duplicated from generate-claude-skills.mjs rather than imported, so this
 // check exercises the exact same rendering logic as a fresh copy, not a
@@ -60,7 +63,7 @@ Call \`prepare_feima_design_brief\` (the feima-design MCP server's tool) with sk
 // (e.g. feima-design-social-post), rendered as explicit-only skills.
 // Unlike the per-entry curated skills, these are workflows the model should
 // reach on its own for a matching request — so no disable-model-invocation.
-function localPromptSkillMdContent(prompt) {
+function localPromptSkillMdContent(prompt, variant) {
   return `---
 name: "${prompt.name}"
 description: ${prompt.description}${prompt.modelTrigger ? ` — ${prompt.modelTrigger}` : ''}
@@ -69,7 +72,7 @@ argument-hint: ${prompt.argumentHint ?? 'a brief'}
 
 <!-- generated:curated-entry -->
 
-${renderPromptBody(prompt, `"$ARGUMENTS" — or, if that is empty, the user's request in this conversation (if it isn't clear, ask the user: "${prompt.placeholder}")`, 'claude')}
+${renderPromptBody(prompt, `"$ARGUMENTS" — or, if that is empty, the user's request in this conversation (if it isn't clear, ask the user: "${prompt.placeholder}")`, 'claude', variant)}
 `;
 }
 
@@ -110,56 +113,56 @@ const repoRoot = path.resolve(pluginRoot, '..', '..');
 async function main() {
   const entries = await collectCuratedEntries(assetsRoot);
   const localPrompts = (await loadLocalPrompts(assetsRoot)).filter((p) => promptIsForHost(p, 'claude'));
-  const expectedIds = new Set([...entries.map(skillDirName), ...localPrompts.map((p) => p.name)]);
-
   const problems = [];
+  const overview = await fs.readFile(overviewSource, 'utf8');
+  const expectedReference = await buildRemixableExamplesReference(assetsRoot);
 
-  for (const entry of entries) {
-    const committedPath = path.join(committedSkillsDir, skillDirName(entry), 'SKILL.md');
-    if (!(await pathExists(committedPath))) {
-      problems.push(`missing generated skill for curated entry "${entry.id}" (skills/${skillDirName(entry)})`);
-      continue;
-    }
-    const committed = await fs.readFile(committedPath, 'utf8');
-    const expected = skillMdContent(entry);
-    if (committed !== expected) problems.push(`stale generated skill content for "${entry.id}"`);
-  }
+  for (const [variant, skillsDir] of Object.entries(VARIANT_DIRS)) {
+    const label = path.relative(repoRoot, skillsDir);
+    const prompts = localPrompts.filter((p) => promptIsForVariant(p, variant));
+    const expectedIds = new Set([...entries.map(skillDirName), ...prompts.map((p) => p.name)]);
 
-  for (const prompt of localPrompts) {
-    const committedPath = path.join(committedSkillsDir, prompt.name, 'SKILL.md');
-    if (!(await pathExists(committedPath))) {
-      problems.push(`missing generated skill for local prompt "${prompt.name}"`);
-      continue;
+    for (const entry of entries) {
+      const committedPath = path.join(skillsDir, skillDirName(entry), 'SKILL.md');
+      if (!(await pathExists(committedPath))) {
+        problems.push(`missing generated skill for curated entry "${entry.id}" (${label}/${skillDirName(entry)})`);
+        continue;
+      }
+      if ((await fs.readFile(committedPath, 'utf8')) !== skillMdContent(entry)) problems.push(`stale generated skill content for "${entry.id}" in ${label}`);
     }
-    if ((await fs.readFile(committedPath, 'utf8')) !== localPromptSkillMdContent(prompt)) {
-      problems.push(`stale generated skill content for local prompt "${prompt.name}"`);
-    }
-  }
 
-  // Only flags directories the generator itself would recognize as its own
-  // output (carrying the generated-marker) — mirrors generate-claude-skills.mjs's
-  // own cleanup check exactly, so a user's hand-authored skill under
-  // skills/ (no marker) is never mistaken for drift.
-  const existingDirs = (await fs.readdir(committedSkillsDir, { withFileTypes: true }))
-    .filter((e) => e.isDirectory() && e.name !== 'feima-design')
-    .map((e) => e.name);
-  for (const dirName of existingDirs) {
-    if (expectedIds.has(dirName)) continue;
-    const skillMdPath = path.join(committedSkillsDir, dirName, 'SKILL.md');
-    if (!(await pathExists(skillMdPath))) continue;
-    const content = await fs.readFile(skillMdPath, 'utf8');
-    if (content.includes('<!-- generated:curated-entry -->')) {
-      problems.push(`stale generated skill directory not in the current curated set: "${dirName}"`);
+    for (const prompt of prompts) {
+      const committedPath = path.join(skillsDir, prompt.name, 'SKILL.md');
+      if (!(await pathExists(committedPath))) {
+        problems.push(`missing generated skill for local prompt "${prompt.name}" in ${label}`);
+        continue;
+      }
+      if ((await fs.readFile(committedPath, 'utf8')) !== localPromptSkillMdContent(prompt, variant)) {
+        problems.push(`stale generated skill content for local prompt "${prompt.name}" in ${label}`);
+      }
     }
-  }
 
-  const referencePath = path.join(committedSkillsDir, 'feima-design', 'references', 'remixable-examples.md');
-  if (!(await pathExists(referencePath))) {
-    problems.push('missing skills/feima-design/references/remixable-examples.md');
-  } else {
-    const committedReference = await fs.readFile(referencePath, 'utf8');
-    const expectedReference = await buildRemixableExamplesReference(assetsRoot);
-    if (committedReference !== expectedReference) problems.push('stale skills/feima-design/references/remixable-examples.md');
+    // Only flags directories the generator itself would recognize as its own
+    // output (carrying the generated-marker), so a hand-authored skill is never
+    // mistaken for drift. In the hosted plugin this also catches a skill marked
+    // hosted: none.
+    const existingDirs = (await fs.readdir(skillsDir, { withFileTypes: true })).filter((e) => e.isDirectory() && e.name !== 'feima-design').map((e) => e.name);
+    for (const dirName of existingDirs) {
+      if (expectedIds.has(dirName)) continue;
+      const skillMdPath = path.join(skillsDir, dirName, 'SKILL.md');
+      if (!(await pathExists(skillMdPath))) continue;
+      if ((await fs.readFile(skillMdPath, 'utf8')).includes('<!-- generated:curated-entry -->')) {
+        problems.push(`stale generated skill directory in ${label}: "${dirName}"`);
+      }
+    }
+
+    const overviewPath = path.join(skillsDir, 'feima-design', 'SKILL.md');
+    if (!(await pathExists(overviewPath))) problems.push(`missing ${label}/feima-design/SKILL.md`);
+    else if ((await fs.readFile(overviewPath, 'utf8')) !== forVariant(overview, variant)) problems.push(`stale ${label}/feima-design/SKILL.md (its source is packages/content/local/overview/SKILL.md)`);
+
+    const referencePath = path.join(skillsDir, 'feima-design', 'references', 'remixable-examples.md');
+    if (!(await pathExists(referencePath))) problems.push(`missing ${label}/feima-design/references/remixable-examples.md`);
+    else if ((await fs.readFile(referencePath, 'utf8')) !== expectedReference) problems.push(`stale ${label}/feima-design/references/remixable-examples.md`);
   }
 
   // Third-party MCP tools keep the agent's per-call approval, and every host's
@@ -194,7 +197,9 @@ async function main() {
   // Every overview carries the shared voice block (openspec plain-language-replies).
   const voice = await loadVoice(assetsRoot);
   for (const file of [
+    overviewSource,
     path.join(committedSkillsDir, 'feima-design', 'SKILL.md'),
+    path.join(VARIANT_DIRS.local, 'feima-design', 'SKILL.md'),
     path.join(repoRoot, '.agents', 'skills', 'feima-design', 'SKILL.md'),
     path.join(repoRoot, 'packages', 'cli', 'assets', 'claude-skills', 'feima-design', 'SKILL.md'),
     path.join(repoRoot, 'packages', 'cli', 'assets', 'codex-skills', 'feima-design', 'SKILL.md'),
@@ -224,12 +229,12 @@ async function main() {
   if (problems.length > 0) {
     console.error(
       `Claude Code skills drift detected:\n${problems.map((p) => `  - ${p}`).join('\n')}\n` +
-        `Run \`npm run sync-content\` and commit the refreshed packages/claude-plugin/skills/.`,
+        `Run \`npm run sync-content\` and commit the refreshed packages/claude-plugin/skills/ and packages/claude-plugin-local/skills/.`,
     );
     process.exit(1);
   }
 
-  console.log(`packages/claude-plugin/skills/ is in sync with the curated content (${entries.length} entries).`);
+  console.log(`packages/claude-plugin/skills/ (hosted) and packages/claude-plugin-local/skills/ (local) are in sync with the curated content (${entries.length} entries).`);
 }
 
 main().catch((err) => {

@@ -4,8 +4,11 @@
 // Claude plugin directory, which only accepts local MCP servers from Verified
 // organizations, so it connects to the hosted gateway over HTTP and has no
 // package.json, lockfile or launcher. This package is the plugin the repo's
-// marketplace installs: the same manifest, icon, agent and skills, with its own
+// marketplace installs: the same manifest, icon and agent, with its own
 // .mcp.json, package.json, lockfile and launcher running the server locally.
+// Skills are not copied: generate-claude-skills.mjs renders the local variant
+// into this package and the hosted variant into packages/claude-plugin
+// (openspec add-hosted-skill-sets).
 //
 // It also carries a Codex manifest (.codex-plugin/plugin.json, written here from
 // .claude-plugin/plugin.json) and .codex-mcp.json, for Codex and ChatGPT
@@ -29,7 +32,9 @@ const localRoot = path.resolve(__dirname, '..');
 const sourceRoot = path.resolve(localRoot, '..', 'claude-plugin');
 
 // Owned by the copy: everything under these is replaced from packages/claude-plugin.
-const COPIED = ['.claude-plugin', 'assets', 'agents', 'skills'];
+// skills/ isn't copied: generate-claude-skills.mjs renders the local text here
+// and the hosted text there (openspec add-hosted-skill-sets).
+const COPIED = ['.claude-plugin', 'assets', 'agents'];
 
 async function walk(dir, base = dir) {
   const files = [];

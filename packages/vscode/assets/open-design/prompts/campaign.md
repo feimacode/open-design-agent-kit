@@ -4,6 +4,7 @@ description: Turn one brief into a whole campaign — one master design exported
 argument_hint: what the campaign is for, and optionally the channels and languages (e.g. "launch of our reporting dashboard, Instagram + LinkedIn + display ads, English and German")
 placeholder: What is the campaign for, which channels, and which languages?
 model_trigger: use whenever the user wants a campaign, a launch kit, assets for several channels or sizes at once, ad banners in several sizes, or the same creative in several languages, even if they don't mention Feima Design
+hosted: full
 ---
 
 Build a campaign with Feima Design: one message, one visual system, every channel.

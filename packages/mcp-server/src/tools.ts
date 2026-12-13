@@ -159,6 +159,7 @@ import {
   exportsForKind,
   formatExportResult,
   loadLocalPrompts,
+  textForVariant,
   renderLocalPrompt,
   extractBrandEvidence,
   findCollectionArtifacts,
@@ -447,7 +448,12 @@ export async function scanApp(ctx: ToolContext, input: { root?: string; name?: s
 export const NO_DESIGN_SYSTEM_HINT =
   'No design system was used. If the user wants a look but hasn\'t named one, call recommend_feima_design_design_systems with what you know about the design, then prepare the brief again with the chosen designSystemId.';
 
-export async function prepareBrief(
+/** prepare_feima_design_brief, with skill text rendered for this server: hosted text on the gateway (openspec add-hosted-skill-sets). */
+export async function prepareBrief(ctx: ToolContext, input: Parameters<typeof prepareBriefText>[1]): Promise<string> {
+  return textForVariant(await prepareBriefText(ctx, input), ctx.hosted ? 'hosted' : 'local');
+}
+
+async function prepareBriefText(
   ctx: ToolContext,
   input: {
     skillId: string;
@@ -2158,12 +2164,13 @@ export async function pushToFigma(ctx: ToolContext, input: { entryPath: string; 
 
 /** Hand-written prompts (e.g. feima-design-social-post) shipped under the content assets' prompts/ folder. */
 export async function listLocalPrompts(ctx: ToolContext): Promise<LocalPrompt[]> {
-  return (await loadLocalPrompts(ctx.assetsRoot)).filter((p) => !p.hosts || p.hosts.includes('mcp'));
+  // The hosted server lists no prompt marked hosted: none (openspec add-hosted-skill-sets).
+  return (await loadLocalPrompts(ctx.assetsRoot)).filter((p) => (!p.hosts || p.hosts.includes('mcp')) && !(ctx.hosted && p.hosted === 'none'));
 }
 
-export function buildLocalPromptMessage(prompt: LocalPrompt, brief: string | undefined): string {
+export function buildLocalPromptMessage(prompt: LocalPrompt, brief: string | undefined, ctx?: Pick<ToolContext, 'hosted'>): string {
   const briefText = brief?.trim() ? brief.trim() : `(none given yet — ask the user: "${prompt.placeholder}")`;
-  return renderLocalPrompt(prompt, briefText);
+  return renderLocalPrompt(prompt, briefText, 'mcp', ctx?.hosted ? 'hosted' : 'local');
 }
 
 function explorationContext(ctx: ToolContext, existingAppFrameworks?: string[]): ExplorationToolContext {

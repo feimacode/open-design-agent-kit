@@ -123,7 +123,7 @@ Call `set_active_design_system` with the returned `id` if the user wants to desi
 
 For the user's own brand, also offer to write the project's root `DESIGN.md` (`set_active_design_system` with `writeProjectDesignMd: true`), saying that other design tools in the project (Claude Design, Cursor, v0, Stitch and other agents) read that file, so they will use the brand too. Skip the offer if the project already has a root `DESIGN.md` the user wrote.
 
-If the site is one the user wants to improve or pitch a redesign for, offer to audit it too: `audit_feima_design_site` checks the same pages for contrast, phone layout and other problems (the `feima-design-site-audit` skill has the steps).
+If the site is one the user wants to improve or pitch a redesign for, say that a full site audit needs the local Feima Design plugin, which runs on their computer.
 
 <!-- claude-only -->
 **Claude Design.** If you have Claude's Artifact tool, offer to copy the design system into Claude Design as a Design System artifact — including one drafted from a Figma file, once it is saved. Call `export_feima_design_design_system` with its id: it writes Claude's `project/` files (checked against Claude's format), the brand's logo and icons under `project/assets/` for the user's own brand, and a `brand.html` page. Then publish the `project/` files with your Artifact tool as a Design System artifact, and show the user `brand.html`.

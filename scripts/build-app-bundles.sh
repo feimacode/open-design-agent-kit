@@ -38,6 +38,12 @@ node scripts/test-mcpb.mjs "$OUT/$MCPB" --version "$VERSION"
 # the way mcp.json says and completes an MCP handshake.
 npm run build --workspace=packages/chatgpt-plugin -- --content "$CONTENT" --out "$OUT/$CHATGPT"
 node scripts/test-chatgpt-plugin.mjs "$OUT/$CHATGPT" --version "$VERSION"
+# ChatGPT desktop runs plugins through the Codex it bundles and shows no error
+# when it finds no server (openspec add-chatgpt-install-check). Install the zip
+# and the marketplace plugin with each Codex in
+# packages/chatgpt-plugin/codex-versions.json and check `codex mcp list` finds
+# the server.
+node scripts/test-codex-plugins.mjs "$OUT/$CHATGPT"
 
 # --- VS Code extension ---
 # vsce runs this package's own "vscode:prepublish" script first (the esbuild

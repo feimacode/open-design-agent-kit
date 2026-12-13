@@ -7,7 +7,9 @@
 //   - every `<!-- directory-omit -->…<!-- /directory-omit -->` region in a
 //     Markdown file (running the hosted server's measurement script in a page,
 //     downloading the desktop extension);
-//   - the skills in OMITTED_SKILLS (recurring jobs run unattended).
+//   - the skills in OMITTED_SKILLS (none today: the recurring-jobs skill, which
+//     runs unattended, is `hosted: none`, so the hosted plugin no longer has it;
+//     openspec add-hosted-skill-sets).
 // Everything else is copied as it is. The output folder's .git, README.md and
 // LICENSE are kept.
 //
@@ -19,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const source = path.join(repoRoot, 'packages', 'claude-plugin');
 const KEPT = new Set(['.git', 'README.md', 'LICENSE']);
-export const OMITTED_SKILLS = ['feima-design-recurring'];
+export const OMITTED_SKILLS = [];
 // A region inside one line drops just that text; a region over several lines drops them.
 const OMIT_INLINE_RE = /<!-- directory-omit -->[^\n]*?<!-- \/directory-omit -->/g;
 const OMIT_RE = /\n?<!-- directory-omit -->[\s\S]*?<!-- \/directory-omit -->\n?/g;
@@ -74,7 +76,8 @@ async function main() {
     if (!KEPT.has(name)) await fs.rm(path.join(target, name), { recursive: true, force: true });
   }
   await copyTree(source, target);
-  console.log(`Built the directory plugin into ${target} (left out: ${OMITTED_SKILLS.join(', ')} and directory-omit regions).`);
+  const omitted = OMITTED_SKILLS.length ? `${OMITTED_SKILLS.join(', ')} and ` : '';
+  console.log(`Built the directory plugin into ${target} (left out: ${omitted}directory-omit regions).`);
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
