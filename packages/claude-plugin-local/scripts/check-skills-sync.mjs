@@ -196,16 +196,18 @@ async function main() {
 
   // Every overview carries the shared voice block (openspec plain-language-replies).
   const voice = await loadVoice(assetsRoot);
-  for (const file of [
-    overviewSource,
-    path.join(committedSkillsDir, 'feima-design', 'SKILL.md'),
-    path.join(VARIANT_DIRS.local, 'feima-design', 'SKILL.md'),
-    path.join(repoRoot, '.agents', 'skills', 'feima-design', 'SKILL.md'),
-    path.join(repoRoot, 'packages', 'cli', 'assets', 'claude-skills', 'feima-design', 'SKILL.md'),
-    path.join(repoRoot, 'packages', 'cli', 'assets', 'codex-skills', 'feima-design', 'SKILL.md'),
-    path.join(repoRoot, 'packages', 'vscode', 'instructions', 'open-design.instructions.md'),
+  // Rendered overviews carry the voice block rendered for their variant (local-only / hosted-only regions, openspec add-hosted-skill-sets).
+  for (const [file, variant] of [
+    [overviewSource, undefined],
+    [path.join(committedSkillsDir, 'feima-design', 'SKILL.md'), 'hosted'],
+    [path.join(VARIANT_DIRS.local, 'feima-design', 'SKILL.md'), 'local'],
+    [path.join(repoRoot, '.agents', 'skills', 'feima-design', 'SKILL.md'), 'local'],
+    [path.join(repoRoot, 'packages', 'cli', 'assets', 'claude-skills', 'feima-design', 'SKILL.md'), 'local'],
+    [path.join(repoRoot, 'packages', 'cli', 'assets', 'codex-skills', 'feima-design', 'SKILL.md'), 'local'],
+    [path.join(repoRoot, 'packages', 'vscode', 'instructions', 'open-design.instructions.md'), 'local'],
   ]) {
-    if ((await pathExists(file)) && !voiceRegionIsCurrent(await fs.readFile(file, 'utf8'), voice)) problems.push(`stale or missing voice block in ${path.relative(repoRoot, file)}`);
+    const expected = variant ? forVariant(voice, variant).trim() : voice;
+    if ((await pathExists(file)) && !voiceRegionIsCurrent(await fs.readFile(file, 'utf8'), expected)) problems.push(`stale or missing voice block in ${path.relative(repoRoot, file)}`);
   }
 
   // The design-critic agent carries the critique skill's rubric (openspec add-design-critic).

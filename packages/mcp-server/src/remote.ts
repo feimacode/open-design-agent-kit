@@ -10,7 +10,7 @@
 //   handles, signed links and sweeps live in packages/mcp-gateway.
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { browserMeasureLoader, browserMeasureScript, MAX_MEASURED_SOURCES } from '@feimacode/open-design-agent-kit-core';
+import { browserMeasureLoader, browserMeasureScript, MAX_MEASURED_SOURCES, zipFolder } from '@feimacode/open-design-agent-kit-core';
 import { parseCanvaUrl, parseFigmaUrl } from '@feimacode/open-design-agent-kit-core';
 
 export const REMOTE_PROFILE = 'remote';
@@ -279,7 +279,7 @@ export class MinuteRateLimiter {
 }
 
 /** Export files a remote session hands out links for. */
-export const DOWNLOADABLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.pptx', '.mp4', '.webm', '.zip', '.html', '.svg']);
+export const DOWNLOADABLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.pptx', '.mp4', '.webm', '.zip', '.html', '.svg', '.excalidraw', '.tldr', '.mmd']);
 
 /** path → mtimeMs for every file under dir, workspace-relative with / separators. Skips hidden folders such as .open-design. */
 export async function snapshotFiles(dir: string): Promise<Map<string, number>> {
@@ -302,12 +302,66 @@ export async function snapshotFiles(dir: string): Promise<Map<string, number>> {
   return out;
 }
 
-/** Files that are new or changed between two snapshots and are downloadable exports. */
+/** Tools whose new files a hosted session links (openspec fix-hosted-download-links). */
+export const HOSTED_FILE_TOOLS = new Set(['export_feima_design_artifact', 'export_feima_design_board']);
+
+/** Folder exports (site, Claude Design, Claude Slides) a hosted session hands out as one zip each (openspec fix-hosted-download-links). */
+export const FOLDER_EXPORTS = new Set(['site', 'claude-design', 'claude-slides']);
+
+const inExports = (rel: string): boolean => rel.split('/').includes('exports');
+
+/** Files that are new or changed between two snapshots and are downloadable exports: a downloadable type anywhere, or any file in an exports/ folder. */
 export function newDownloads(before: Map<string, number>, after: Map<string, number>): string[] {
   return [...after.entries()]
-    .filter(([rel, mtime]) => before.get(rel) !== mtime && DOWNLOADABLE_EXTENSIONS.has(path.extname(rel).toLowerCase()))
+    .filter(([rel, mtime]) => before.get(rel) !== mtime && (DOWNLOADABLE_EXTENSIONS.has(path.extname(rel).toLowerCase()) || inExports(rel)))
     .map(([rel]) => rel)
     .sort();
+}
+
+/** The folder export (…/exports/site and so on) a file belongs to, or undefined. */
+export function folderExportOf(rel: string): string | undefined {
+  const parts = rel.split('/');
+  for (let i = 0; i < parts.length - 2; i += 1) {
+    if (parts[i] === 'exports' && FOLDER_EXPORTS.has(parts[i + 1])) return parts.slice(0, i + 2).join('/');
+  }
+  return undefined;
+}
+
+/** What to link after an export: single files, and folder exports to zip (each zip goes beside its folder, as <folder>.zip). */
+export function planDownloads(files: string[]): { files: string[]; folders: string[] } {
+  const folders = new Set<string>();
+  const single: string[] = [];
+  for (const rel of files) {
+    const folder = folderExportOf(rel);
+    if (folder) folders.add(folder);
+    else single.push(rel);
+  }
+  const zips = new Set([...folders].map((f) => `${f}.zip`));
+  return { files: single.filter((rel) => !zips.has(rel)), folders: [...folders].sort() };
+}
+
+/** Writes <folder>.zip beside a folder export and returns its root-relative path. */
+export async function zipFolderExport(root: string, folderRel: string): Promise<string> {
+  await zipFolder(path.join(root, ...folderRel.split('/')));
+  return `${folderRel}.zip`;
+}
+
+/**
+ * The download block a hosted export reply ends with (openspec fix-hosted-download-links):
+ * one Markdown link per file, named by its file name, so no path reaches the user.
+ */
+export async function hostedDownloadBlock(root: string, before: Map<string, number>, link: (rel: string) => string, linkHours: number): Promise<string | undefined> {
+  const plan = planDownloads(newDownloads(before, await snapshotFiles(root)));
+  const zips: string[] = [];
+  for (const folder of plan.folders) zips.push(await zipFolderExport(root, folder));
+  const all = [...plan.files, ...zips];
+  if (!all.length) return undefined;
+  const lines = all.map((rel) => `- [${path.posix.basename(rel)}](${link(rel)})`);
+  const zipped = zips.length ? ` A folder export comes as one .zip: the user unzips it (${zips.map((z) => path.posix.basename(z)).join(', ')}).` : '';
+  return [
+    `Download links (each works for ${linkHours} hours; the project's files are kept for a while after its last use, so a new link can be made by exporting again). These files are on the Feima Design server, not the user's computer: give the user every link below as it is, as a Markdown link named by its file name, and never a file or folder path.${zipped}`,
+    ...lines,
+  ].join('\n');
 }
 
 /** Links a hosted project can hand out. */

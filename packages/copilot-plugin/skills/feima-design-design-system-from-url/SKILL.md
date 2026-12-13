@@ -125,5 +125,5 @@ Call `set_active_design_system` with the returned `id` if the user wants to desi
 
 For the user's own brand, also offer to write the project's root `DESIGN.md` (`set_active_design_system` with `writeProjectDesignMd: true`), saying that other design tools in the project (Claude Design, Cursor, v0, Stitch and other agents) read that file, so they will use the brand too. Skip the offer if the project already has a root `DESIGN.md` the user wrote.
 
-If the site is one the user wants to improve or pitch a redesign for, say that a full site audit needs the local Feima Design plugin, which runs on their computer.
+If the site is one the user wants to improve or pitch a redesign for, offer to audit it too: `audit_feima_design_site` checks the same pages for contrast, phone layout and other problems (the `feima-design-site-audit` skill has the steps).
 

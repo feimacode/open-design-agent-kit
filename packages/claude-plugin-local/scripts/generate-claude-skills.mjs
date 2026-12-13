@@ -31,7 +31,7 @@ const GENERATED_MARKER = '<!-- generated:curated-entry -->';
 // The hand-authored overviews whose voice region this script fills (openspec plain-language-replies).
 // The hand-authored critic agent whose rubric region this script fills (openspec add-design-critic).
 const CRITIC_AGENT = path.join(pluginRoot, 'agents', 'design-critic.md');
-const VOICE_OVERVIEWS = [OVERVIEW_SOURCE, path.resolve(pluginRoot, '..', 'vscode', 'instructions', 'open-design.instructions.md')];
+const VSCODE_INSTRUCTIONS = path.resolve(pluginRoot, '..', 'vscode', 'instructions', 'open-design.instructions.md');
 
 // A skill's folder must be named like its `name` (the Agent Skills spec); the
 // Claude plugin directory's scan can't list a skill whose two differ.
@@ -105,7 +105,9 @@ async function main() {
 
   // The voice region is filled in the overview's source, then rendered.
   const voice = await loadVoice(assetsRoot);
-  for (const file of VOICE_OVERVIEWS) await fs.writeFile(file, fillVoiceRegion(await fs.readFile(file, 'utf8'), voice));
+  // The overview source keeps the regions (each build renders its variant); VS Code's instructions are local only.
+  await fs.writeFile(OVERVIEW_SOURCE, fillVoiceRegion(await fs.readFile(OVERVIEW_SOURCE, 'utf8'), voice));
+  await fs.writeFile(VSCODE_INSTRUCTIONS, fillVoiceRegion(await fs.readFile(VSCODE_INSTRUCTIONS, 'utf8'), forVariant(voice, 'local').trim()));
   const overview = await fs.readFile(OVERVIEW_SOURCE, 'utf8');
   const reference = await buildRemixableExamplesReference(assetsRoot);
 

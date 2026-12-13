@@ -399,6 +399,41 @@ describe('hosted gateway over HTTP', function () {
     }
   });
 
+  it('ends every hosted export with download links, never paths (fix-hosted-download-links)', async function () {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'coffee' } });
+      await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: 'coffee/coffee.html', content: '<!doctype html><body style="margin:0;background:#c19a6b"><h1>Coffee</h1></body>' } });
+      await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', kind: 'html', title: 'Coffee' } });
+      const links = (t: string) => [...t.matchAll(/^- \[([^\]]+)\]\((http[^)]+)\)$/gm)].map((m) => ({ name: m[1], url: m[2] }));
+      const shown = text(await client.callTool({ name: 'show_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html' } }));
+      assert.doesNotMatch(shown, /open_feima_design_preview/);
+      assert.match(shown, /Viewer link/);
+      // A folder export comes as one zip.
+      const site = text(await client.callTool({ name: 'export_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', format: 'site' } }));
+      assert.deepStrictEqual(links(site).map((l) => l.name), ['site.zip'], site);
+      const zip = await fetch(links(site)[0].url);
+      assert.strictEqual(zip.status, 200);
+      assert.strictEqual(Buffer.from(await zip.arrayBuffer()).subarray(0, 2).toString('latin1'), 'PK');
+      // Board exports to other tools get links too.
+      const board = text(await client.callTool({ name: 'create_feima_design_board', arguments: { project, title: 'Retro', template: 'retro' } }));
+      const entry = board.match(/boards\/[\w-]+\/index\.html/)![0];
+      const excalidraw = text(await client.callTool({ name: 'export_feima_design_board', arguments: { project, entryPath: entry, to: 'excalidraw' } }));
+      assert.deepStrictEqual(links(excalidraw).map((l) => l.name), ['board.excalidraw'], excalidraw);
+      assert.strictEqual((await fetch(links(excalidraw)[0].url)).status, 200);
+      for (const t of [shown, site, excalidraw]) assert.doesNotMatch(t, new RegExp(dataDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      if (!(await findBrowser()).ok) return this.skip();
+      const png = text(await client.callTool({ name: 'export_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', format: 'png' } }));
+      assert.deepStrictEqual(links(png).map((l) => l.name), ['coffee.png'], png);
+      const got = await fetch(links(png)[0].url);
+      assert.strictEqual(got.status, 200);
+      assert.match(got.headers.get('content-disposition') ?? '', /attachment; filename="coffee.png"/);
+    } finally {
+      await client.close();
+    }
+  });
+
   it('refuses download links with a bad signature', async () => {
     const res = await fetch(`${base}/files/odf_${'0'.repeat(32)}/x.pdf?exp=99999999999&sig=nope`);
     assert.strictEqual(res.status, 403);

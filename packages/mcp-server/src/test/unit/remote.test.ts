@@ -4,11 +4,16 @@ import * as assert from 'node:assert';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import JSZip from 'jszip';
 import {
+  folderExportOf,
+  HOSTED_FILE_TOOLS,
   hostedDesignSystemResult,
+  hostedDownloadBlock,
   isRemoteProfile,
   MinuteRateLimiter,
   newDownloads,
+  planDownloads,
   remoteArgRefusal,
   remoteLimits,
   REMOTE_AVAILABLE_TOOLS,
@@ -126,5 +131,46 @@ describe('remote profile (add-remote-mcp-server)', () => {
     await fs.writeFile(path.join(root, 'p', 'notes.md'), 'md');
     await fs.writeFile(path.join(root, 'p', '.open-design', 'shot.png'), 'png');
     assert.deepStrictEqual(newDownloads(before, await snapshotFiles(root)), ['p/p-A4.pdf']);
+  });
+
+  it('links any file an export writes in an exports/ folder, and board exports (fix-hosted-download-links)', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-remote-exports-'));
+    await fs.mkdir(path.join(root, 'boards', 'retro', 'exports'), { recursive: true });
+    const before = await snapshotFiles(root);
+    await fs.writeFile(path.join(root, 'boards', 'retro', 'exports', 'board.md'), '# Retro');
+    await fs.writeFile(path.join(root, 'boards', 'retro', 'exports', 'board.excalidraw'), '{}');
+    await fs.writeFile(path.join(root, 'boards', 'retro', 'notes.md'), 'not an export');
+    assert.deepStrictEqual(newDownloads(before, await snapshotFiles(root)), ['boards/retro/exports/board.excalidraw', 'boards/retro/exports/board.md']);
+    assert.ok(HOSTED_FILE_TOOLS.has('export_feima_design_artifact') && HOSTED_FILE_TOOLS.has('export_feima_design_board'));
+  });
+
+  it('groups folder exports so each becomes one zip', () => {
+    assert.strictEqual(folderExportOf('p/exports/site/index.html'), 'p/exports/site');
+    assert.strictEqual(folderExportOf('p/exports/claude-design/project/canvas.json'), 'p/exports/claude-design');
+    assert.strictEqual(folderExportOf('p/exports/p.html'), undefined);
+    assert.strictEqual(folderExportOf('p/site/index.html'), undefined);
+    assert.deepStrictEqual(planDownloads(['p/exports/site.zip', 'p/exports/site/a.png', 'p/exports/site/index.html', 'p/p.png']), { files: ['p/p.png'], folders: ['p/exports/site'] });
+  });
+
+  it('ends a hosted export with Markdown links named by file name, zipping folder exports, never a path', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-remote-block-'));
+    await fs.mkdir(path.join(root, 'p', 'exports'), { recursive: true });
+    await fs.writeFile(path.join(root, 'p', 'p.html'), '<p>');
+    const before = await snapshotFiles(root);
+    assert.strictEqual(await hostedDownloadBlock(root, before, () => 'x', 24), undefined);
+    await fs.writeFile(path.join(root, 'p', 'p-A4.pdf'), 'pdf');
+    await fs.mkdir(path.join(root, 'p', 'exports', 'site', 'assets'), { recursive: true });
+    await fs.writeFile(path.join(root, 'p', 'exports', 'site', 'index.html'), '<h1>');
+    await fs.writeFile(path.join(root, 'p', 'exports', 'site', 'assets', 'a.png'), 'png');
+    const block = (await hostedDownloadBlock(root, before, (rel) => `https://gw.example/files/odf_1/${rel}?sig=s`, 24))!;
+    const links = [...block.matchAll(/^- \[([^\]]+)\]\((https:[^)]+)\)$/gm)].map((m) => [m[1], m[2]]);
+    assert.deepStrictEqual(links, [
+      ['p-A4.pdf', 'https://gw.example/files/odf_1/p/p-A4.pdf?sig=s'],
+      ['site.zip', 'https://gw.example/files/odf_1/p/exports/site.zip?sig=s'],
+    ]);
+    assert.match(block, /24 hours/);
+    assert.match(block, /never a file or folder path/);
+    const zip = await JSZip.loadAsync(await fs.readFile(path.join(root, 'p', 'exports', 'site.zip')));
+    assert.deepStrictEqual(Object.keys(zip.files).filter((f) => !zip.files[f].dir).sort(), ['assets/a.png', 'index.html']);
   });
 });
