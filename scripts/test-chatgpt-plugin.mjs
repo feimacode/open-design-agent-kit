@@ -140,6 +140,10 @@ async function main() {
     const mcp = JSON.parse(await fs.readFile(path.join(pluginRoot, 'mcp.json'), 'utf8'));
     const entry = mcp.mcpServers?.['feima-design'];
     assert(entry?.type === 'stdio' && entry.command === 'node', 'mcp.json feima-design is not a node stdio server');
+    // ChatGPT's Plugins-screen upload drops a server whose entry has any other
+    // field (a "cwd" made it vanish, 2026-12-14), so keep to these four.
+    const extra = Object.keys(entry).filter((k) => !['type', 'command', 'args', 'env'].includes(k));
+    assert(extra.length === 0, `mcp.json feima-design must hold only type, command, args and env (ChatGPT's upload drops the server otherwise), not ${extra.join(', ')}`);
     const args = entry.args.map((a) => a.replaceAll('${PLUGIN_ROOT}', pluginRoot));
 
     const home = path.join(scratch, 'home');
