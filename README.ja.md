@@ -10,7 +10,7 @@ Feima Design は、[Open Design](https://github.com/nexu-io/open-design) のデ�
 
 ## 別のアプリより組み込み型が優れている理由
 
-Open Design 自体は、独自のデーモン、プロジェクトデータベース、モデル設定を備えた、ローカルファーストの本格的なデスクトップアプリです。優れたアプリですが、インストールし、起動し続け、設定し、切り替えて使うものがもう 1 つ増えることになります。日々の作業で価値をもたらしているものの大半は、アプリそのものではありません。それは**コンテンツ**です：181 のスキル、114 のデザインテンプレート、198 のブランドデザインシステム、193 のリミックス可能なサンプル成果物、そして 13 のクラフトドキュメント（タイポグラフィ、カラー、アクセシビリティ、「AI スロップ」対策）。Feima Design は、そのコンテンツとそれを取り巻く生成ワークフローを、エージェントに直接組み込みます：
+Open Design 自体は、独自のデーモン、プロジェクトデータベース、モデル設定を備えた、ローカルファーストの本格的なデスクトップアプリです。優れたアプリですが、インストールし、起動し続け、設定し、切り替えて使うものがもう 1 つ増えることになります。日々の作業で価値をもたらしているものの大半は、アプリそのものではありません。それは**コンテンツ**です：199 のスキル、114 のデザインテンプレート、198 のブランドデザインシステム、199 のリミックス可能なサンプル成果物、そして 18 のクラフトドキュメント（タイポグラフィ、カラー、アクセシビリティ、「AI スロップ」対策）。Feima Design は、そのコンテンツとそれを取り巻く生成ワークフローを、エージェントに直接組み込みます：
 
 | | Open Design デスクトップアプリ | Feima Design |
 |---|---|---|
@@ -25,7 +25,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 
 - **各エージェントにネイティブ対応。** ラッパーでも別の UI でもありません。各インテグレーションはエージェント自身の仕組みを使います。Copilot では VS Code の `languageModelTools`、チャットの指示、スラッシュコマンド。Claude Code ではスキルと同梱の MCP サーバーを備えたプラグイン。Codex では `.agents/skills` と MCP です。エージェントが自分でツールを見つけるので、欲しいものを説明するだけです。
 - **プロンプトではなく、厳選されたライブラリ。** タスク別のレシピ、ブランドに忠実なデザイントークン、苦労して得たクラフトのルール。それが「ありがちなグラデーションのカードレイアウト」と、デザインされたように見えるものとの違いです。
-- **白紙から始めず、リミックスする。** 193 の実際にレンダリングされたサンプルと、拡大し続けるコミュニティカタログのどれからでも始められ、モデルがゼロから作り出すのではなく、それを応用します。
+- **白紙から始めず、リミックスする。** 199 の実際にレンダリングされたサンプルと、拡大し続けるコミュニティカタログのどれからでも始められ、モデルがゼロから作り出すのではなく、それを応用します。
 - **デフォルトでブランドの一貫性を維持。** デザインシステムを一度選べば（同梱のもの、概要から作り出したもの、自分のものをインポートしたもの）、それ以降のすべての生成でそれが使われます。
 - **コードベースに根ざし、コードベースへ向かう。** 生成ではまず実際のコンポーネントを参照します。プロトタイプが完成したら、1 回のツール呼び出しで、慣用的な本番コードとしてアプリに移植できます。
 - **すべてがファイル。** 成果物、マニフェスト、コメント、カスタムデザインシステムは、ワークスペース内のプレーンなファイルです。データベースもロックインもなく、エクスポートするものもありません。
@@ -43,7 +43,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 
 ## 作れるものを見る
 
-約 280 ある同梱スキルとテンプレートのうち 6 つを、そのままレンダリングしたものです — レタッチも、都合のよい切り抜きもしていません：
+約 310 ある同梱スキルとテンプレートのうち 6 つを、そのままレンダリングしたものです — レタッチも、都合のよい切り抜きもしていません：
 
 <table>
 <tr>
@@ -80,11 +80,47 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 
 これらはすべて、`remix_feima_design_example`（実際のサンプルをコピーしてから修正）または `prepare_feima_design_brief`（指示を組み立ててゼロから生成）から始まっています — 以下のどの利用方法でも、使うのはこの同じ 2 つのツールです。
 
+## 新しく加わったもの：メニュー、フォトブック、ボード、ロゴ
+
+最新のデザインの種類。どれもキット自身のツールで作り、ブラウザプレビューで表示しています：
+
+<table>
+<tr>
+<td colspan="2" valign="top">
+<img src="docs/screenshots/features/menu.png" alt="1 つのメニューファイルから作ったレストランのメニュー：A4 三つ折りの内側、QR コードで開くスマートフォン用メニュー、店内スクリーン用メニューボード" width="100%"/><br/>
+<sub><b>「この Square のエクスポートからメニューを。印刷用、QR コードのメニュー、カウンターの画面用に。」</b><br/>1 つの <code>menu.json</code> から 3 つを作り、内容を揃えます。<a href="docs/guides/restaurant-menus.md">レストランのメニュー</a>（英語）を参照。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/photo-book.jpg" alt="プレビューで開いた横長のフォトブック。ひまわりの写真の見開き" width="100%"/><br/>
+<sub><b>「春の庭の写真でフォトブックを。花ごとに 1 章。」</b><br/>フォルダ、Google フォト、Drive、Dropbox、OneDrive の写真を、検証済みのレイアウトで組み、印刷用にチェックします。<a href="docs/guides/photo-albums.md">フォトアルバム</a>を参照。</sub>
+</td>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/board.png" alt="3 つの色分けされたセクションの付箋、投票数、矢印でつないだ 3 つのラフ画面があるボード" width="100%"/><br/>
+<sub><b>「オンボーディングのアイデアをボードでブレストして、グループ分けしてからフローを描いて。」</b><br/>あなたとエージェントが一緒に編集するホワイトボード。画面、デッキ、ブリーフに変換できます。<a href="docs/guides/boards.md">ボード</a>を参照。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/logo-pack.png" alt="Luma のロゴ使用ガイド：メイン、縦組み、マーク、単色、反転、ファビコン" width="100%"/><br/>
+<sub><b>「照明スタジオ Luma のロゴを、一式そろえてデザインして。」</b><br/>クリーンな SVG ファイル一式。16・32 px と暗い背景でチェック済み。<a href="docs/guides/svg-logos-icons.md">ロゴ、アイコン、SVG</a>を参照。</sub>
+</td>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/library.png" alt="ブラウザプレビューのライブラリ内デザイン一覧：ライブサムネイル、種類、日時、チェック状態" width="100%"/><br/>
+<sub><b>「このフォルダにデザインライブラリを作って、全部のデザインを管理して。」</b><br/>各デザインはバージョンを保ち、どのフォルダからでも見つけられます。<a href="docs/guides/libraries.md">ライブラリ</a>を参照。</sub>
+</td>
+</tr>
+</table>
+
+ほかにも：どのデッキもプレゼンター表示付きで発表、プレビューの **View** メニュー（裁ち落としとトンボ付きの用紙、スライド、フィードカード、受信トレイ、モックアップ）、印刷前の校正、PDF・PowerPoint・SVG・画像（Canva のダウンロードや画像生成モデルが作ったポスターを含む）から編集できるデザインへの再構築、ブランドテンプレート、SVG 書き出し。
+
 ## はじめに
 
 - **VS Code（GitHub Copilot Chat）：** [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit) から「Feima Design」をインストールしてください。[入門ガイド](docs/getting-started/vscode.md)を参照してください。
 - **Claude Code：** `/plugin marketplace add feimacode/open-design-agent-kit` の後、`/plugin install feima-design` を実行します。または、プロジェクトで `npx @feimacode/open-design-agent-kit init --tools claude` を実行します。[入門ガイド](docs/getting-started/claude-code.md)を参照してください。
 - **Claude Desktop：** **Customize → Plugins** から同じプラグインをインストールし、Code タブ、またはフォルダを指定した Chat で使用します。必要に応じてデスクトップ拡張機能（[releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) の `open-design-<version>.mcpb`）を追加すると、Node.js なしでのツール利用、Figma トークンの入力フォーム、フォルダなしでの Chat が可能になります。[入門ガイド](docs/getting-started/claude-desktop.md)を参照してください。
+- **Web 版の Claude・ChatGPT、スマートフォン：** ホスト型コネクタ `https://open-design.feimacode.com/mcp` を追加します。インストール不要で、デザインはサーバーに保存され、書き出しはダウンロードリンクで返ります。[入門ガイド](docs/getting-started/claude-and-chatgpt-web.md)を参照してください。
 - **Codex CLI：** `npx @feimacode/open-design-agent-kit init --tools codex`。[入門ガイド](docs/getting-started/codex.md)を参照してください。
 - **あらゆる MCP エージェント（Cursor など）：** `npx -y @feimacode/open-design-agent-kit-mcp` を stdio MCP サーバーとして登録します。[MCP サーバーの README](packages/mcp-server/README.md) を参照してください。
 - **[`skills` が対応する 75 以上のエージェント](https://github.com/vercel-labs/skills)のいずれか：** `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/feima-design`（特定のエージェントを直接対象にするには `--agent <name>` を追加）。スキルは初回実行時に MCP サーバーを自動で設定します。

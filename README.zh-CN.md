@@ -22,6 +22,41 @@ Feima Design 将 [Open Design](https://github.com/nexu-io/open-design) 的设计
 
 - **所有内容都是普通文件。** 设计产物、清单、注释和自定义设计系统都以文件形式保存在工作区中，无需数据库，不受特定平台锁定，也不需要额外导出。
 
+## 新增：菜单、相册、白板和标志
+
+最新的几种设计类型，均由本工具包自身的工具生成，并在其浏览器预览中展示：
+
+<table>
+<tr>
+<td colspan="2" valign="top">
+<img src="docs/screenshots/features/menu.png" alt="同一个菜单文件生成的餐厅菜单：A4 三折页内页、扫码打开的手机菜单和店内屏幕菜单" width="100%"/><br/>
+<sub><b>“用这份 Square 导出做菜单：印刷版、扫码菜单和柜台屏幕。”</b><br/>一个 <code>menu.json</code> 生成三种菜单并保持一致。参阅 <a href="docs/guides/restaurant-menus.md">餐厅菜单</a>（英文）。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/photo-book.jpg" alt="预览中打开的横版相册，展示一组向日葵照片的跨页" width="100%"/><br/>
+<sub><b>“把春天花园的照片做成相册，每种花一章。”</b><br/>照片可来自本地文件夹、Google Photos、Drive、Dropbox 或 OneDrive，按经过验证的版式排版并做印前检查。参阅 <a href="docs/guides/photo-albums.md">相册</a>。</sub>
+</td>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/board.png" alt="白板：三个彩色分区的便利贴、投票数，以及用箭头连接的三张草图界面" width="100%"/><br/>
+<sub><b>“在白板上头脑风暴新手引导的点子，分组后画出流程。”</b><br/>你和 AI 助手共同编辑的白板，可转成界面、演示文稿或简报。参阅 <a href="docs/guides/boards.md">白板</a>。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/logo-pack.png" alt="Luma 标志的使用规范页：主标志、竖排、图形标、单色、反白和网站图标" width="100%"/><br/>
+<sub><b>“为灯光工作室 Luma 设计标志，给我整套文件。”</b><br/>干净的 SVG 文件，在 16、32 像素和深色背景上检查过。参阅 <a href="docs/guides/svg-logos-icons.md">标志、图标与 SVG</a>。</sub>
+</td>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/library.png" alt="浏览器预览中设计库的设计列表：实时缩略图、类型、时间和检查状态" width="100%"/><br/>
+<sub><b>“为这个文件夹建立设计库，跟踪我所有的设计。”</b><br/>每个设计都保留历史版本，可从任何文件夹找回。参阅 <a href="docs/guides/libraries.md">设计库</a>。</sub>
+</td>
+</tr>
+</table>
+
+另外：演示任意幻灯片并带演讲者视图、预览中的 **View** 菜单（纸张出血与裁切线、幻灯片、信息流卡片、收件箱和样机）、印前校样、从 PDF、PowerPoint、SVG 或图片（包括 Canva 下载文件和 AI 生成的海报图片）重建可编辑设计、品牌模板，以及 SVG 导出。
+
 ## 快速开始
 
 - **VS Code（GitHub Copilot Chat）：** 从 [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit) 安装 Feima Design。请参阅 [入门指南](docs/getting-started/vscode.md)。
@@ -35,6 +70,8 @@ Feima Design 将 [Open Design](https://github.com/nexu-io/open-design) 的设计
 - **Claude Desktop：** 在 Customize → Plugins 中安装同一插件，然后在 Code 标签页或包含文件夹的聊天中使用它。你也可以从 [Releases](https://github.com/feimacode/open-design-agent-kit/releases/latest) 下载桌面扩展 `open-design-<version>.mcpb`，以便在不安装 Node.js 的情况下使用相关工具。请参阅 [入门指南](docs/getting-started/claude-desktop.md)。
 
 - **其他支持 Skills 的 AI 助手：** 运行 `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/feima-design`，即可将相应技能添加到 Cursor、OpenCode、Cline 等支持的助手中。首次提出设计需求时，系统会自动注册 MCP 服务器，无需预先启动其他服务。
+
+- **网页版 Claude 或 ChatGPT、手机：** 添加托管连接器 `https://open-design.feimacode.com/mcp`，无需安装；设计保存在服务器上，导出结果以下载链接返回。请参阅 [入门指南](docs/getting-started/claude-and-chatgpt-web.md)。
 
 - **脚本与 CI：** 使用 `npx @feimacode/open-design-agent-kit export …`、`check …` 和 `render-video …`。请参阅 [CLI 指南](docs/getting-started/cli.md)。
 

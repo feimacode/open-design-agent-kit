@@ -9,6 +9,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 > **From the CLI:** the scripted equivalent, where there is one.
 
 - [Generate a design](generate-a-design.md)
+- [Prompts to try](prompts-to-try.md)
 - [App screens and flows](app-screens.md)
 - [Design from your app](design-from-your-app.md)
 - [Audit a website](site-audit.md)
@@ -28,6 +29,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [Data and charts](data-and-charts.md)
 - [Diagrams of your code](diagrams.md)
 - [3D objects and product shots](3d-objects.md)
+- [3D scenes](3d-scenes.md)
 - [Engineering documents](engineering-docs.md)
 - [Design systems](design-systems.md)
 - [Remix and the gallery](remix-and-gallery.md)
@@ -37,6 +39,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [Inline preview in Claude Desktop Chat](inline-preview.md)
 - [Figma](figma.md)
 - [Promote to app code](promote-to-app-code.md)
+- [Build a component set](component-library.md)
 - [Works with Impeccable](impeccable.md)
 - [Social media posts](social-posts.md)
 - [HTML email](html-email.md)
@@ -45,6 +48,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [Brand templates](brand-templates.md)
 - [Photo albums](photo-albums.md)
 - [Restaurant menus](restaurant-menus.md)
+- [SVG files, logos and icons](svg-logos-icons.md)
 - [Sell what you make](sell-what-you-make.md)
 - [Run a campaign](campaigns.md)
 - [YouTube videos](youtube-video.md)
