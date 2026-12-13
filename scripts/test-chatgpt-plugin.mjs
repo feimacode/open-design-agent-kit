@@ -95,6 +95,17 @@ async function main() {
     }
     log(`plugin.json ${manifest.name}@${manifest.version} OK`);
 
+    // The layout Codex reads (openspec add-chatgpt-install-check): same name and
+    // version, the server path relative to the plugin folder, started there.
+    const codexManifest = JSON.parse(await fs.readFile(path.join(pluginRoot, '.codex-plugin', 'plugin.json'), 'utf8'));
+    assert(codexManifest.name === manifest.name && codexManifest.version === manifest.version, '.codex-plugin/plugin.json name or version differs from plugin.json');
+    assert(codexManifest.mcpServers === './.codex-mcp.json' && codexManifest.skills === './skills/', '.codex-plugin/plugin.json must name ./.codex-mcp.json and ./skills/');
+    const codexMcp = JSON.parse(await fs.readFile(path.join(pluginRoot, '.codex-mcp.json'), 'utf8'));
+    const codexEntry = codexMcp.mcpServers?.['feima-design'];
+    assert(codexEntry?.command === 'node' && codexEntry.cwd === '.' && codexEntry.args?.[0] === './server/out/index.js', '.codex-mcp.json must run node ./server/out/index.js with cwd "."');
+    assert(!JSON.stringify(codexMcp).includes('${'), '.codex-mcp.json must hold no placeholder (Codex expands none there)');
+    log('.codex-plugin layout OK');
+
     const ours = await listFiles(path.join(repoRoot, '.agents', 'skills'));
     const theirs = await listFiles(path.join(pluginRoot, 'skills'));
     assert(JSON.stringify(ours) === JSON.stringify(theirs), 'skills/ lists different files from .agents/skills/');

@@ -49,6 +49,11 @@ describe('install chatgpt (add-chatgpt-desktop-plugin)', () => {
     assert.strictEqual(written.mcpServers['feima-design'].command, nodePath);
     assert.deepStrictEqual(written.mcpServers['feima-design'].args, ['${PLUGIN_ROOT}/server/out/index.js']);
     assert.strictEqual((await installChatGptPlugin(pluginZip('0.4.0', { 'mcp.json': mcp }), paths, { nodePath })).outcome, 'unchanged');
+    // With .codex-mcp.json (the layout Codex 0.146 reads), only that file is pinned:
+    // Codex 0.177 drops a root mcp.json server whose command is an absolute path.
+    await installChatGptPlugin(pluginZip('0.4.2', { 'mcp.json': mcp, '.codex-mcp.json': mcp }), paths, { nodePath });
+    assert.strictEqual(JSON.parse(await fs.readFile(path.join(paths.pluginDir, '.codex-mcp.json'), 'utf8')).mcpServers['feima-design'].command, nodePath);
+    assert.strictEqual(JSON.parse(await fs.readFile(path.join(paths.pluginDir, 'mcp.json'), 'utf8')).mcpServers['feima-design'].command, 'node');
     // No nodePath: the zip's mcp.json is kept as shipped.
     await installChatGptPlugin(pluginZip('0.4.1', { 'mcp.json': mcp }), paths);
     assert.strictEqual(JSON.parse(await fs.readFile(path.join(paths.pluginDir, 'mcp.json'), 'utf8')).mcpServers['feima-design'].command, 'node');

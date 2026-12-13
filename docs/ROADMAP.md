@@ -320,6 +320,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### In progress
 
+- **ChatGPT install check:** `install chatgpt --check` says in plain words why the tools are missing (Node.js, an uploaded copy, WSL and Windows, an older copy, the plugin layout), and install starts the server once. The release zip gains the `.codex-plugin/` layout, because Codex 0.146 (ChatGPT desktop on Windows) and 0.177 found no server in the 0.5.1 zip; releases are gated on `codex mcp list` with each Codex in `codex-versions.json` ([add-chatgpt-install-check](../openspec/changes/add-chatgpt-install-check/)). Left: a run on Windows and in WSL with the release build.
 - **Hosted skill sets:** the hosted plugins (Claude hosted, the Claude directory copy, the ChatGPT hosted zip) are rendered from the same sources with `hosted: full | partial | none` and `local-only` / `hosted-only` regions, so they leave out site audit, recurring jobs, the preview and docs skills and never name a tool the hosted server hides; `npm run lint` checks it ([add-hosted-skill-sets](../openspec/changes/add-hosted-skill-sets/)). Left: one run each in ChatGPT web and Claude web, then rebuild and resubmit both directory listings after the release.
 - **Rename to Feima Design, clean-up:** plugin, server and skills renamed to `feima-design` with a placeholder under the old names and `init`/ChatGPT installer migration ([rename-ids-to-feima-design](../openspec/changes/rename-ids-to-feima-design/)), and every tool to `*_feima_design*` with the old names answering for one release ([rename-tools-to-feima-design](../openspec/changes/rename-tools-to-feima-design/)). Left: release, ask Anthropic how the directory treats the new name, resubmit ChatGPT, drop the placeholder a release later.
 - Claude directory review of the remote-only plugin.
@@ -330,7 +331,6 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- **ChatGPT install check.** `install chatgpt --check` says in plain words why the tools are missing (Node not found, an account-uploaded copy, WSL and Windows, an old bundled Codex); install checks the server starts; releases are tested with the Codex that ChatGPT desktop bundles ([add-chatgpt-install-check](../openspec/changes/add-chatgpt-install-check/)). Top gap in the ChatGPT gap survey, 12 December 2026.
 - **Redeploy the hosted production gateway on the next release**, so web users get the work merged to `dev` since 0.5.1: libraries, showcase, photo books, Claude artifact import, the preview changes.
 - **Registry listings:** claim the Glama listing, then awesome-mcp-servers, the GitHub MCP Registry, skills.sh, a `remotes` entry for the gateway in the official MCP registry, and `llms.txt` on the gallery site.
 

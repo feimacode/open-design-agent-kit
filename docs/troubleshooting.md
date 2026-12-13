@@ -69,6 +69,26 @@ To use a token instead:
 
 Also use a frame link from **Copy link to selection** (it contains `node-id`), not a file link.
 
+## ChatGPT desktop
+
+Start with `npx @feimacode/open-design-agent-kit install chatgpt --check`: it changes nothing and names the problem and its fix. See [If the tools don't appear](getting-started/chatgpt-desktop.md#if-the-tools-dont-appear).
+
+### ChatGPT desktop: Node.js not found
+
+ChatGPT starts the server with its own PATH, which often has no `node` (on Windows it has only ChatGPT's own runtime). `install chatgpt` pins the Node.js that ran it. If you moved, upgraded or removed that Node, run the install again from a terminal where `node --version` shows 18 or later, then restart ChatGPT.
+
+### ChatGPT desktop: the skills load but the tools don't (uploaded plugin)
+
+A plugin zip uploaded to your ChatGPT account brings the skills but never starts the server, and it can hide the one you installed. In ChatGPT's **Plugins** page, remove the uploaded Feima Design (or Open Design) and keep the one under **Personal**. The check names the folder it found (under `~/.codex/plugins/cache/`).
+
+### ChatGPT desktop: installed in WSL, but ChatGPT runs on Windows
+
+An install inside WSL writes to the Linux home, which only a ChatGPT running inside WSL reads. ChatGPT for Windows reads `C:\Users\<you>\.codex`. Run the install from PowerShell too.
+
+### ChatGPT desktop: no tools after an update
+
+Plugins from Feima Design 0.5.1 and earlier have only the root `plugin.json` and `mcp.json`, and the Codex in current ChatGPT desktop builds (0.146 on Windows) doesn't find a server there. Run the install again to get a plugin with the `.codex-plugin/` layout. If ChatGPT still uses its older copy, turn Feima Design off and on under **Plugins → Personal**, then quit and reopen the app. The check prints the Codex versions in ChatGPT's logs; include them in a bug report.
+
 ## Claude Desktop
 
 See [Claude Desktop](getting-started/claude-desktop.md) for what works where.

@@ -34,9 +34,25 @@ Designs are saved in **Documents/Open Design** (or **Feima Design** in your home
 - Update: `npx @feimacode/open-design-agent-kit@latest install chatgpt`, then restart ChatGPT.
 - Remove: `npx @feimacode/open-design-agent-kit uninstall chatgpt`. Your designs are kept.
 
+## If the tools don't appear
+
+ChatGPT shows no error when it can't start a plugin's server: the skills load, but Feima Design's tools are missing, and the assistant may say so. Run this in a terminal. It changes nothing and says what's wrong:
+
+```bash
+npx @feimacode/open-design-agent-kit install chatgpt --check
+```
+
+It looks at the plugin folder, its entry in ChatGPT's plugin list, the Node.js the server starts with, copies of the plugin uploaded to your ChatGPT account, WSL and Windows, and starts the server the way ChatGPT does. Each problem comes with its fix. The usual ones:
+
+- **Node.js not found:** ChatGPT starts the server with the Node.js that ran the install. Run the install again from a terminal where `node --version` shows 18 or later, also after you move, upgrade or remove that Node.
+- **An uploaded copy:** a plugin uploaded to your account brings the skills but not the server. Remove it in ChatGPT's **Plugins** page and keep the one under **Personal**.
+- **WSL and Windows:** an install inside WSL reaches only a ChatGPT running inside WSL. For ChatGPT for Windows, run the install from PowerShell too.
+- **An older copy still in use:** after upgrading, turn Feima Design off and on under **Plugins → Personal**, then quit and reopen ChatGPT.
+
+The install itself also starts the server once and stops with the reason if it doesn't start. If the check passes and the tools are still missing, [open an issue](https://github.com/feimacode/open-design-agent-kit/issues) with its output, which includes the Codex version from ChatGPT's logs.
+
 ## Good to know
 
 - **In-chat previews.** Whether ChatGPT shows Feima Design's inline preview, pickers and question cards for a desktop plugin is still being checked. Until then, the agent describes the design and gives you its file path; open it in a browser, or ask for a PNG or PDF export.
 - **Claude-only features** (Claude Design systems, Claude artifacts) aren't offered in ChatGPT.
-- **Feima Design's tools don't appear** after turning the plugin on: ChatGPT most likely couldn't start the server. Run the install again from a terminal where `node --version` shows 18 or later (also after you move, upgrade or remove that Node), then restart ChatGPT. Install it with `install chatgpt`, not by uploading the zip to your account: an uploaded plugin brings the skills but not the server.
 - **ChatGPT on the web** uses the hosted connector instead. See [Claude and ChatGPT on the web](claude-and-chatgpt-web.md).

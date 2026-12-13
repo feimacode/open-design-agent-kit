@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { chatGptPaths, downloadPluginZip, installChatGptPlugin, isDevBuild, malformedMarketplaceHelp, pluginZipUrl, uninstallChatGptPlugin, type ChatGptPaths } from './chatgptSetup';
+import { formatCheckItems, runChatGptChecks, startInstalledServer, type ServerStartResult } from './chatgptCheck';
 import { cliVersion } from './packageVersion';
 
 function unknownApp(app: string): number {
@@ -8,8 +9,34 @@ function unknownApp(app: string): number {
   return 1;
 }
 
-export async function runInstallChatGpt(app: string, options: { from?: string }, paths: ChatGptPaths = chatGptPaths()): Promise<number> {
+export interface InstallChatGptOptions {
+  from?: string;
+  /** Check the install and say why the tools may be missing; writes nothing. */
+  check?: boolean;
+}
+
+/** `install chatgpt --check`: one line per item, exit 1 when any item fails. */
+export async function runCheckChatGpt(app: string, paths: ChatGptPaths = chatGptPaths()): Promise<number> {
   if (app !== 'chatgpt') return unknownApp(app);
+  try {
+    console.log('Checking Feima Design for ChatGPT desktop (this changes nothing)...\n');
+    const items = await runChatGptChecks(paths);
+    console.log(formatCheckItems(items));
+    return items.some((i) => i.status === 'fail') ? 1 : 0;
+  } catch (err) {
+    console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    return 1;
+  }
+}
+
+export async function runInstallChatGpt(
+  app: string,
+  options: InstallChatGptOptions,
+  paths: ChatGptPaths = chatGptPaths(),
+  startServer: (paths: ChatGptPaths) => Promise<ServerStartResult> = (p) => startInstalledServer(p),
+): Promise<number> {
+  if (app !== 'chatgpt') return unknownApp(app);
+  if (options.check) return runCheckChatGpt(app, paths);
   try {
     let zip: Uint8Array;
     if (options.from) {
@@ -34,6 +61,14 @@ export async function runInstallChatGpt(app: string, options: { from?: string },
     } else {
       console.log(`${result.marketplace === 'unchanged' ? 'Kept' : result.marketplace === 'created' ? 'Created' : 'Updated'} ${paths.marketplace}`);
     }
+    console.log('Starting the server the way ChatGPT desktop does...');
+    const started = await startServer(paths);
+    if (!started.ok) {
+      console.error(`Error: the plugin is installed, but its server didn't start: ${started.error}`);
+      console.error('ChatGPT would show no Feima Design tools. Run `install chatgpt --check` for the likely cause and its fix. The installed files are kept.');
+      return 1;
+    }
+    console.log(`The server started and lists ${started.tools} tools.`);
     console.log(
       '\nNext: quit and reopen the ChatGPT desktop app, open Plugins, and turn on Feima Design under Personal. Then, in Work or Codex, ask for a design ("make a poster for our Saturday jazz night"). Designs are saved in Documents/Open Design. If you later move or remove this Node.js, run this command again.',
     );

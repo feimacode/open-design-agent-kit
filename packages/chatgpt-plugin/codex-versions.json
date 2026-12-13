@@ -1,0 +1,4 @@
+{
+  "$comment": "Codex CLI versions a ChatGPT plugin release must start in (openspec add-chatgpt-install-check). 0.146.0 is the Codex ChatGPT desktop 26.727 bundles on Windows (client_version in its logs). Add the version a new ChatGPT desktop build bundles; `install chatgpt --check` prints it from the person's logs.",
+  "versions": ["0.146.0", "0.177.1"]
+}
