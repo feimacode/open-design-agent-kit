@@ -329,6 +329,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Hosted skill sets.** The hosted plugins (Claude hosted, the Claude directory copy, the ChatGPT hosted zip) carry only skills that work on the hosted server, with hosted wording where it differs; every skill declares `hosted: full | partial | none`, and a build check fails when a hosted skill names a hidden tool ([add-hosted-skill-sets](../openspec/changes/add-hosted-skill-sets/)). Both directory listings are hosted, so this is what reviewers and most new users see.
 - **ChatGPT install check.** `install chatgpt --check` says in plain words why the tools are missing (Node not found, an account-uploaded copy, WSL and Windows, an old bundled Codex); install checks the server starts; releases are tested with the Codex that ChatGPT desktop bundles ([add-chatgpt-install-check](../openspec/changes/add-chatgpt-install-check/)). Top gap in the ChatGPT gap survey, 12 December 2026.
 - **Redeploy the hosted production gateway on the next release**, so web users get the work merged to `dev` since 0.5.1: libraries, showcase, photo books, Claude artifact import, the preview changes.
 - **Registry listings:** claim the Glama listing, then awesome-mcp-servers, the GitHub MCP Registry, skills.sh, a `remotes` entry for the gateway in the official MCP registry, and `llms.txt` on the gallery site.
