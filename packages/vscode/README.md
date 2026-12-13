@@ -2,7 +2,7 @@
 
 **Pro-grade UI design, built right into GitHub Copilot Chat.**
 
-Ask Copilot for a pitch deck, a landing page, a dashboard, or a mobile prototype, and get something that looks designed, not generated. Feima Design gives Copilot [Open Design](https://github.com/nexu-io/open-design)'s library: 270+ design skills, 150+ brand design systems, 160+ remixable examples, and the craft rules that keep output from looking like AI slop. Copilot's own model then builds the result as real files in your workspace.
+Ask Copilot for a pitch deck, a landing page, a dashboard, or a mobile prototype, and get something that looks designed, not generated. Feima Design gives Copilot [Open Design](https://github.com/nexu-io/open-design)'s library: 310+ design skills and templates, 190+ brand design systems, 190+ remixable examples, and the craft rules that keep output from looking like AI slop. Copilot's own model then builds the result as real files in your workspace.
 
 **No desktop app. No daemon. No MCP server. No API keys, no model settings, no extra account.** Install it and ask.
 
@@ -21,7 +21,7 @@ Most design tools for AI make you leave your editor: another app to install, a b
 
 ## See what it builds
 
-Six of the ~280 bundled skills and templates, rendered exactly as-is:
+Six of the ~310 bundled skills and templates, rendered exactly as-is, and four of the newest design types (photo books, boards, restaurant menus and logos):
 
 <table>
 <tr>
@@ -44,13 +44,33 @@ Six of the ~280 bundled skills and templates, rendered exactly as-is:
 <sub><b>"Turn this CSV into a weekly metrics report."</b></sub>
 </td>
 </tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/features/photo-book.jpg" alt="A photo book open on a spread of sunflower photos in the preview" width="100%"/><br/>
+<sub><b>"A photo book of our spring garden, a chapter per flower."</b></sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/features/board.png" alt="A board with sections of sticky notes, votes and three rough screens joined by arrows" width="100%"/><br/>
+<sub><b>"Brainstorm onboarding ideas on a board, then sketch the flow."</b></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/features/menu.png" alt="A restaurant menu in print, on a phone and on a menu board, from one menu file" width="100%"/><br/>
+<sub><b>"Our menu for print, a QR code menu and the screen by the counter."</b></sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/features/logo-pack.png" alt="A logo usage sheet with primary, stacked, mark, one-colour, reversed and favicon versions" width="100%"/><br/>
+<sub><b>"A logo for Luma, a lighting studio, with the whole pack as SVG."</b></sub>
+</td>
+</tr>
 </table>
 
 ## What you get
 
-- **A 277-entry skill catalog.** 163 skills and 114 design templates covering prototypes, decks, dashboards, images, video, and more. Browse with `#od-skills` or just ask; Copilot's agent mode calls `list_feima_design_skills` on its own.
-- **152 brand design systems.** Use `#od-design-systems`, or **Feima Design: Browse Design Systems** in the Command Palette or status bar (fuzzy-searchable, grouped into ~22 categories). Picking one makes it the workspace's active design system, and `prepare_feima_design_brief` applies its tokens automatically from then on. Say "use Starbucks" once per session, not on every request.
-- **167 remixable examples,** browsable as a searchable card grid with live thumbnails (above) via **Feima Design: Open Gallery Grid**, or from the Feima Design activity-bar icon. Picking one copies it into your workspace and tells the model to modify it instead of starting from scratch.
+- **A 313-entry skill catalog.** 199 skills and 114 design templates covering prototypes, decks, dashboards, images, video, and more. Browse with `#od-skills` or just ask; Copilot's agent mode calls `list_feima_design_skills` on its own.
+- **198 brand design systems.** Use `#od-design-systems`, or **Feima Design: Browse Design Systems** in the Command Palette or status bar (fuzzy-searchable, grouped into ~22 categories). Picking one makes it the workspace's active design system, and `prepare_feima_design_brief` applies its tokens automatically from then on. Say "use Starbucks" once per session, not on every request.
+- **199 remixable examples,** browsable as a searchable card grid with live thumbnails (above) via **Feima Design: Open Gallery Grid**, or from the Feima Design activity-bar icon. Picking one copies it into your workspace and tells the model to modify it instead of starting from scratch.
 - **Community designs.** An optional, growing catalog of community-contributed designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) appears next to the built-in gallery. When you're proud of something you built, `#od-share-to-community` packages it up and opens a PR to share it back. It always checks with you before publishing.
 - **27 one-click slash commands** for the most-curated entries: `/od-deck-guizang-ppt`, `/od-prototype-data-report`, `/od-deck-deck-swiss-international` and more. There's also `/feima-design-new` (pick what to make: a wireframe, a poster, a diagram…), `/feima-design-generate` and `/feima-design-list-skills` as general entry points, workflow commands such as `/feima-design-social-post`, `/feima-design-poster`, `/feima-design-campaign` and `/feima-design-explore`, and `/feima-design-custom-design-system` for inventing a design system. [All prompts and commands](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/prompts-and-commands.md).
 - **Explore before you commit.** `/feima-design-explore` builds 2–4 genuinely different directions (or style tiles) side by side, with a comparison page and contact sheet; pick one and it becomes the full design. [Guide](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/explore-directions.md).
@@ -70,10 +90,13 @@ Six of the ~280 bundled skills and templates, rendered exactly as-is:
   **View**: just the rendered page.
 
   The toolbar also has **Tweaks** (live controls for a design's colors, type and spacing, saved as variants or applied to your own design system), a **Shape** picker with preflight **Check** for fluid posters, and **Export** and **Share** menus. If the page throws errors, a banner offers to send them to the agent to fix.
-- **Your own design systems** beyond the bundled 152. Invent one from a brief (`create_feima_design_design_system`, optionally seeded from a reference URL), or import an existing one from a file, pasted content, or a GitHub repo with **Feima Design: Import Design System**. Import doesn't use a model, and the original source is always kept.
+- **Your own design systems** beyond the bundled 198. Invent one from a brief (`create_feima_design_design_system`, optionally seeded from a reference URL), or import an existing one from a file, pasted content, or a GitHub repo with **Feima Design: Import Design System**. Import doesn't use a model, and the original source is always kept.
 - **From prototype to production.** When you're happy with an artifact, `port_feima_design_artifact_to_app` (or the "Promote to code" button in the preview toolbar) ports it into your real app as idiomatic production code, modeled on an existing component you point to or one it finds itself. It runs once rather than syncing, and it leaves routing and navigation for you to wire up. To get reusable components instead, `prepare_feima_design_component_library` ("A component set" under the same button) builds a themed MUI (Material 3) or shadcn/ui set with a gallery from one or more designs, after you approve the component list.
 - **Social posts, ready to upload.** `/feima-design-social-post` asks where you're posting (X, Instagram, LinkedIn, Xiaohongshu, Stories/Reels, a YouTube thumbnail or video), picks the right size and skill, and exports PNG/JPEG files into the artifact's `exports/` folder with `export_feima_design_artifact` (`#od-export`). Carousels come out as one image per card, and files over the platform's size limit are re-encoded as JPEG. YouTube videos render to MP4 with the HyperFrames CLI.
 - **Posters, print and campaigns.** `/feima-design-poster` makes one fluid design that reflows to any size, from A0 to an Instagram story, and exports print-ready PDFs with bleed, real QR codes, and one copy per spreadsheet row (name cards, certificates). `/feima-design-campaign` takes one master design to every channel size and language. Preflight checks catch clipped text, low contrast and low-resolution photos before you export. [Posters](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/posters.md), [campaigns](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/campaigns.md).
+- **Boards, photo books, menus and logos.** Brainstorm on a board you and Copilot both edit (`/feima-design-board`), then turn it into screens, a deck or a brief. Make a printed photo book from your own photos (`/feima-design-photo-book`), a restaurant menu in print, on phones behind a QR code and on a screen from one menu file (`/feima-design-menu`), or a logo pack and icon set as clean SVG files (`/feima-design-logo`, `/feima-design-icons`). [Boards](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/boards.md), [photo albums](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/photo-albums.md), [restaurant menus](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/restaurant-menus.md), [logos, icons and SVG](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/svg-logos-icons.md).
+- **Present and proof.** **Present** shows any deck one slide at a time, full screen, with notes. The **View** menu shows each design the way it will be seen (a print piece on its sheet with bleed and trim guides, a post in a feed card, an email in an inbox, or a mockup), and `proof_feima_design_print` proofs print pieces before they go to the printer. [Present a deck](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/present-a-deck.md), [posters and print](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/posters.md#proof-before-printing).
+- **Bring designs in.** `import_feima_design_file` rebuilds a PDF, PowerPoint, SVG or picture (a Canva download, or a poster an image model made) as a design you can edit, steer and export, and `import_feima_design_claude_artifact` brings in a Claude artifact or Claude Design export. Brand templates turn a design into named slots you fill from values or a spreadsheet. [Rebuild a design from a file](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/import-a-design-file.md), [brand templates](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/brand-templates.md).
 - **Decks to PowerPoint and PDF.** Ask Copilot to "export this deck as PowerPoint" (or PDF) and `export_feima_design_artifact` writes a `.pptx` with one full-bleed image per slide (pixel-perfect, not editable text) or a one-page-per-slide `.pdf`. Ask for slides you can edit and you get an editable `.pptx` instead: text boxes, shapes and pictures, close to the deck. Ordinary pages export to a vector PDF with selectable text.
 - **Animations, email and paste-ready HTML.** Export an animated design as a frame-exact MP4, WebM or GIF, a newsletter as inbox-safe email HTML, or any design as HTML that keeps its look when pasted into WeChat, Notion or a newsletter tool.
 - **Share a link.** `/feima-design-publish` packages a design as one self-contained HTML file or a static site, and walks Copilot through publishing it to a temporary link or your own Netlify, Vercel, Cloudflare Pages or GitHub Pages. [Guide](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/share-and-publish.md).

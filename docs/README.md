@@ -89,4 +89,5 @@ Task-by-task, for every host ([how the guides are laid out](guides/README.md)):
 
 - [Roadmap](ROADMAP.md): northstar areas, and what's shipped, in progress, next, later and parked in each
 - [Contributing](contributing/README.md): architecture, content sync, adding skills and prompts, upstream ports, releasing
+- [Screenshots](screenshots/README.md): how the README images were made, and photo credits
 - [3D test cases](test-cases/3d/README.md): manual quality benchmarks for 3D designs, adapted from the Gemini 4 Argon showcase

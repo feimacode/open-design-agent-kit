@@ -2,7 +2,7 @@
 
 **Give Claude Code and Codex the skills to design, not just code.**
 
-Run one command in your project and your agent can build decks, landing pages, dashboards, prototypes, social posts, and videos that look designed rather than generated. It works by writing [Open Design](https://github.com/nexu-io/open-design)'s skills straight into your repo, in each agent's own native skill format, plus the MCP server that goes with them — drawing on 163 skills, 114 design templates, 152 brand design systems, and 167 remixable examples so your agent has real design taste to work from instead of guessing.
+Run one command in your project and your agent can build decks, landing pages, dashboards, prototypes, social posts, and videos that look designed rather than generated. It works by writing [Open Design](https://github.com/nexu-io/open-design)'s skills straight into your repo, in each agent's own native skill format, plus the MCP server that goes with them — drawing on 199 skills, 114 design templates, 198 brand design systems, and 199 remixable examples so your agent has real design taste to work from instead of guessing.
 
 - **No desktop app, no daemon, no account.** Nothing runs in the background — the skills are plain files in your repo.
 - **No API keys or model settings.** Your agent's own model does all the generation.
@@ -11,7 +11,7 @@ Run one command in your project and your agent can build decks, landing pages, d
 
 ## See what it builds
 
-Four of the ~280 vendored skills and templates, rendered exactly as-is:
+Four of the ~310 vendored skills and templates, rendered exactly as-is, and four of the newest design types (photo books, boards, restaurant menus and logos):
 
 <table>
 <tr>
@@ -32,6 +32,26 @@ Four of the ~280 vendored skills and templates, rendered exactly as-is:
 <td width="50%" valign="top">
 <img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/card-xiaohongshu.png" alt="Xiaohongshu-style swipeable knowledge card" width="100%"/><br/>
 <sub><b>"5 tips, as a Xiaohongshu-style swipeable card carousel."</b></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/features/photo-book.jpg" alt="A photo book open on a spread of sunflower photos in the preview" width="100%"/><br/>
+<sub><b>"A photo book of our spring garden, a chapter per flower."</b></sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/features/board.png" alt="A board with sections of sticky notes, votes and three rough screens joined by arrows" width="100%"/><br/>
+<sub><b>"Brainstorm onboarding ideas on a board, then sketch the flow."</b></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/features/menu.png" alt="A restaurant menu in print, on a phone and on a menu board, from one menu file" width="100%"/><br/>
+<sub><b>"Our menu for print, a QR code menu and the screen by the counter."</b></sub>
+</td>
+<td width="50%" valign="top">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/features/logo-pack.png" alt="A logo usage sheet with primary, stacked, mark, one-colour, reversed and favicon versions" width="100%"/><br/>
+<sub><b>"A logo for Luma, a lighting studio, with the whole pack as SVG."</b></sub>
 </td>
 </tr>
 </table>
