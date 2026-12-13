@@ -230,8 +230,13 @@ export async function buildArtifactAskImage(input: { workspaceRoot: string; outp
 export type ShowResult = { ok: true; target: ShowTarget; text: string } | { ok: false; text: string };
 
 /** show_feima_design_artifact's target and the text every host gets (title, path, open comments; the browser-preview hint when the host can't render the app). */
-export async function prepareShow(input: { workspaceRoot: string; outputDir: string; entryPath?: string; explorationId?: string; campaign?: boolean; hostRendersApp: boolean }): Promise<ShowResult> {
-  const hint = input.hostRendersApp ? '' : '\n\nThis host doesn\'t show MCP Apps inline. Call open_feima_design_preview to show it in a live browser preview instead.';
+export async function prepareShow(input: { workspaceRoot: string; outputDir: string; entryPath?: string; explorationId?: string; campaign?: boolean; hostRendersApp: boolean; hosted?: boolean }): Promise<ShowResult> {
+  // The hosted server has no browser preview: its viewer link is how the user sees a design (openspec fix-hosted-download-links).
+  const hint = input.hostRendersApp
+    ? ''
+    : input.hosted
+      ? `\n\nThis host doesn't show MCP Apps inline. ${input.entryPath && !input.explorationId ? 'Give the user the viewer link below, as a Markdown link.' : 'For a viewer link, call show_feima_design_artifact with one design\'s entryPath and give the user that link.'}`
+      : '\n\nThis host doesn\'t show MCP Apps inline. Call open_feima_design_preview to show it in a live browser preview instead.';
   if (input.explorationId) {
     const plan = await readExplorationPlan(input.workspaceRoot, input.outputDir, input.explorationId);
     if (!plan) return { ok: false, text: `No exploration "${input.explorationId}" found.` };

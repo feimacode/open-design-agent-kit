@@ -1004,7 +1004,7 @@ async function cachedExamplePreview(ctx: ToolContext, exampleId: string): Promis
 
 /** show_feima_design_artifact: the text every host gets, plus the target the preview app renders. */
 export async function showArtifact(ctx: ToolContext, input: { entryPath?: string; explorationId?: string; campaign?: boolean }): Promise<ToolOutput> {
-  const shown = await prepareShow({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, ...input, hostRendersApp: ctx.rendersMcpApps === true });
+  const shown = await prepareShow({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, ...input, hostRendersApp: ctx.rendersMcpApps === true, hosted: ctx.hosted });
   if (!shown.ok) return { text: shown.text };
   if (ctx.rendersMcpApps && input.entryPath && !input.campaign) shownInline.add(`${ctx.workspaceRoot}\0${input.entryPath}`);
   return { text: shown.text, structuredContent: { ...shown.target } };

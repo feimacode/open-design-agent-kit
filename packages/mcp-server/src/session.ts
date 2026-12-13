@@ -45,7 +45,7 @@ import {
 import { defaultWorkspaceProblem, getAssetsRoot, getDefaultWorkspace, getFigmaToken, getOutputDirectory, getWorkspaceRootOverride, isDesktopExtension, isFolderlessAppHost, isPluginLaunched, workspaceRootFromArg, workspaceRootFromClientRoots } from './env';
 import { DEFERRED_TO_EXTENSION_MESSAGE, extensionLockPath, holdExtensionLock, readLiveExtensionLock, shouldDeferToExtension, watchExtensionLock } from './extensionLock';
 import { desktopLayout, type WorkspaceLayout } from './layout';
-import { folderUsage, hostedDesignSystemResult, newDownloads, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
+import { folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
 import { getManagedRoot, openManagedWorkspace } from './managedWorkspace';
 import { createFileActiveDesignSystemStore } from './store';
 import { TOOL_ANNOTATIONS, TOOL_TITLES } from './toolAnnotations';
@@ -3024,7 +3024,8 @@ export function createSession(remote?: RemoteSession): Server {
         if (exporting && !(await project!.countExport())) {
           return textResult(`This project has reached its limit of ${remote!.limits.maxExports} exports. Nothing was exported. Start a new project with start_feima_design_project.`, true);
         }
-        const before = exporting ? await snapshotFiles(project!.root) : undefined;
+        // Every hosted tool that writes files for the user hands out links to them (openspec fix-hosted-download-links).
+        const before = project && HOSTED_FILE_TOOLS.has(name) ? await snapshotFiles(project.root) : undefined;
         let out = await def.handler(callCtx, args);
         if (project && typeof out === 'string') {
           const p = project;
@@ -3032,16 +3033,11 @@ export function createSession(remote?: RemoteSession): Server {
         }
         const structuredContent = typeof out === 'string' ? undefined : out.structuredContent;
         const content: ToolResult['content'] = tools.toCallToolContent(out);
-        if (exporting && before) {
-          // Hosted exports are files on the server: hand out signed, expiring links (openspec add-mcp-gateway).
-          const files = newDownloads(before, await snapshotFiles(project!.root));
-          if (files.length) {
-            const links = files.map((rel) => `- ${rel}: ${project!.downloadLink(rel)}`).join('\n');
-            content.push({
-              type: 'text',
-              text: `Download links (valid for ${remote!.limits.linkHours} hours; give them to the user, as these files are on the Feima Design server, not their computer):\n${links}`,
-            });
-          }
+        if (project && before) {
+          // Hosted exports are files on the server: signed, expiring links, never paths (openspec add-mcp-gateway, fix-hosted-download-links).
+          const p = project;
+          const block = await hostedDownloadBlock(p.root, before, (rel) => p.downloadLink(rel), remote!.limits.linkHours);
+          if (block) content.push({ type: 'text', text: block });
         }
         if (project && name === 'show_feima_design_artifact' && typeof args.entryPath === 'string' && !args.explorationId) {
           const link = await project.viewLink?.(args.entryPath).catch(() => undefined);

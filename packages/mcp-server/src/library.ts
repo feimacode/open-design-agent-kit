@@ -190,6 +190,7 @@ async function publicPushWarning(library: FoundLibrary, confirmed = false): Prom
 
 /** In a cloud sandbox, designs reach the person only through the session's branch and pull request. */
 async function sandboxNote(ctx: ToolContext): Promise<string> {
+  if (ctx.hosted) return '';
   const host = detectHost(ctx.clientName);
   if (!isCloudSandbox(host)) return '';
   const unpushed = await unpushedCommits(ctx.workspaceRoot);

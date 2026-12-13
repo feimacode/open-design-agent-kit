@@ -26,7 +26,7 @@ const sourceRoot = path.join(repoRoot, 'packages', 'claude-plugin');
 const localRoot = path.join(repoRoot, 'packages', 'claude-plugin-local');
 const pluginRoot = path.join(repoRoot, 'packages', 'copilot-plugin');
 const MCP_PACKAGE = '@feimacode/open-design-agent-kit-mcp';
-/** Source folder in packages/claude-plugin -> folder in the Copilot plugin. */
+/** Source folder (assets from packages/claude-plugin, skills and agents from packages/claude-plugin-local) -> folder in the Copilot plugin. */
 const COPIED = { assets: 'assets', skills: 'skills', agents: path.join('com.github.copilot', 'agents') };
 /** Folders this script owns: files in them that it didn't write are removed. */
 const OWNED = ['assets', 'skills', 'com.github.copilot', 'agents', 'scripts'];
@@ -87,8 +87,10 @@ export function withToolNote(text) {
 async function expectedFiles() {
   const files = new Map();
   for (const [from, to] of Object.entries(COPIED)) {
-    for (const rel of await walk(path.join(sourceRoot, from))) {
-      files.set(path.join(to, rel), forCopilot(rel, await fs.readFile(path.join(sourceRoot, from, rel)), from === 'agents'));
+    // Skills and agents come from the local plugin: packages/claude-plugin's are the hosted render (openspec add-hosted-skill-sets), and Copilot runs the local server.
+    const root = from === 'assets' ? sourceRoot : localRoot;
+    for (const rel of await walk(path.join(root, from))) {
+      files.set(path.join(to, rel), forCopilot(rel, await fs.readFile(path.join(root, from, rel)), from === 'agents'));
     }
   }
 

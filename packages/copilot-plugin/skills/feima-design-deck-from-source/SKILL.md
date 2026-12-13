@@ -41,7 +41,7 @@ Request: "$ARGUMENTS" — or, if that is empty, the user's request in this conve
 
 Identify the workspace files the request is based on. If it names none, ask which documents to use before doing anything else. Repository files count: `CHANGELOG.md` for a release deck, `docs/adr/*.md` for an architecture review, a metrics CSV or spreadsheet for a board update. Use up to 10 files; for a folder, pick the relevant files.
 
-The hosted server can't open files on the user's computer: ask the user to attach the document, and read it with your own tools.
+If you're unsure what a document contains, call `read_feima_design_source` with its path. It returns an outline, and you can read the extracted Markdown by line range. If your Feima Design tools don't include it, read the document with your own tools.
 
 ## 2. Pick the format
 

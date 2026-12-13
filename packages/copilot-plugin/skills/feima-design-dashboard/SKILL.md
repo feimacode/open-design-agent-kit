@@ -43,7 +43,7 @@ Find the data before anything else:
 - **Pasted data.** Save it as a CSV in the workspace (for example `data/<topic>.csv`) and use that file.
 - **No data.** Offer sample data. If the user takes it, write realistic sample rows to a CSV and put a visible "Sample data" label on the dashboard.
 
-Read the file's columns (ask the user to attach the file if they haven't, and read it with your own tools). Before building, tell the user in two or three lines which columns become KPI cards and which become charts, and which period each covers.
+Read the file's columns (call `read_feima_design_source` for a spreadsheet; if your Feima Design tools don't include it, read the file with your own tools). Before building, tell the user in two or three lines which columns become KPI cards and which become charts, and which period each covers.
 
 **Live data.** The kit doesn't connect to live systems (databases, Notion, analytics tools). If the user asks for a "live" dashboard, say so in one sentence: the kit builds the dashboard from a file, and the same design can be refreshed from a new file every day, week or month (step 7).
 
@@ -87,7 +87,7 @@ Call `check_feima_design_artifact`. Fix every error. Chart notes (`chart-series-
 
 - **Send it:** `export_feima_design_artifact` with `format: "pdf"`, and offer PowerPoint (`format: "pptx"`, and `editable: true` for slides people can edit; charts stay as pictures).
 - **Share a link:** load the `feima-design-publish` skill.
-- **An app screen:** offer the HTML and the data file for the app's developers; porting into an app's code needs the local plugin.
+- **An app screen:** offer to port it to the app's code with `port_feima_design_artifact_to_app`; the data file becomes the app's mocks.
 
 End with the **Files** list: the dashboard, its data file and the source data, then each export.
 
