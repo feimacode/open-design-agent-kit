@@ -72,3 +72,13 @@
   --container-gutter-tablet: 22px;
   --container-gutter-phone: 22px;
 }
+
+/* The light scheme as DESIGN.md §2 states it (openspec add-stated-dark-values). Roles not listed
+ * are derived by the kit, and every text pair is kept readable. */
+[data-theme="light"] {
+  --bg: #FFFFFF; /* «Canvas White» under "Canvas & Surfaces (Light — secondary inversion)" */
+  --surface: #F4F4F4; /* «Surface Gray» under "Canvas & Surfaces (Light — secondary inversion)" */
+  --fg: #101010; /* «Text Primary Light» under "Text" */
+  --muted: #6B6B6B; /* «Text Secondary Light» under "Text" */
+  --border: #E2E2E2; /* «Divider Light» under "Canvas & Surfaces (Light — secondary inversion)" */
+}

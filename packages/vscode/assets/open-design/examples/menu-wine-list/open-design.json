@@ -1,0 +1,16 @@
+{
+  "name": "example-menu-wine-list",
+  "title": "Bar Ostrea — wine list and specials table tent",
+  "description": "A fictional wine bar's drinks list with glass and bottle prices, oysters and small plates, and tonight's specials on an A6 table tent from a variant.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Design a wine list for our wine bar with glass and bottle prices, plus a table tent for tonight's specials."
+      }
+    },
+    "source": {
+      "kind": "menu",
+      "file": "menu.json"
+    }
+  }
+}

@@ -40,7 +40,7 @@ async function main() {
   try {
     await stageBundledServer(stage, args.content, version);
 
-    await fs.copyFile(path.join(repoRoot, 'packages', 'claude-plugin', '.claude-plugin', 'icon.png'), path.join(stage, 'icon.png'));
+    await fs.copyFile(path.join(repoRoot, 'packages', 'claude-plugin', 'assets', 'icon.png'), path.join(stage, 'icon.png'));
     const template = await fs.readFile(path.join(packageRoot, 'manifest.template.json'), 'utf8');
     await fs.writeFile(path.join(stage, 'manifest.json'), template.replace('"${VERSION}"', JSON.stringify(version)));
 

@@ -18,6 +18,17 @@ npx @feimacode/open-design-agent-kit init --tools codex
 
 This writes the skills into `.agents/skills/` and creates `.codex/config.toml` with the MCP server registered. If `.codex/config.toml` already exists it is left untouched, and `init` prints the snippet to add yourself. Re-running `init` refreshes the generated skills and never touches a skill you wrote by hand. See [`init`](../reference/cli.md#init).
 
+## Install the plugin (all projects)
+
+Codex (the CLI and the ChatGPT desktop app's Codex mode) can install the Feima Design plugin from this repository's marketplace. It brings the skills and runs the server on your computer:
+
+```bash
+codex plugin marketplace add feimacode/open-design-agent-kit
+codex plugin add feima-design@open-design-agent-kit
+```
+
+Restart Codex, then run `codex mcp list`: `feima-design` should show its full path under the installed plugin. Preview builds are in the `feimacode/feima-design-next` marketplace (`feima-design-next@feima-design-next`). Install one Feima Design plugin at a time.
+
 ## Set up by hand
 
 1. Register the MCP server, either with a command:

@@ -1,12 +1,13 @@
 ---
 name: feima-design-portfolio
-description: Build a designer's portfolio from their real work — a work library of projects, facts and images (screenshots, Figma frames, live pages, kit designs) entered once, with privacy levels, redaction and alt text, then a portfolio site or interview deck from it
+description: Build a designer's portfolio from their real work — a portfolio of projects, facts and images (screenshots, Figma frames, live pages, kit designs) entered once, with privacy levels, redaction and alt text, then a portfolio site or interview deck from it
 argument_hint: what you design and the work to include (e.g. "product designer, my checkout redesign and the bank app, screenshots in ./shots")
 placeholder: What do you design, and which projects should go in?
 model_trigger: use whenever the user wants to build, update or tidy a design portfolio, case studies or a body of work to show (job hunting, client pitches, Dribbble or Behance, a portfolio review, a promotion packet), or wants to add a project, screenshots, Figma frames or a live product to their portfolio, even if they don't mention Feima Design
+hosted: full
 ---
 
-Build the designer's work library: their projects, the facts about each and their images, entered once for every portfolio output.
+Build the designer's portfolio: their projects, the facts about each and their images, entered once for every portfolio output.
 
 Request: {{brief}}
 
@@ -14,7 +15,7 @@ Request: {{brief}}
 
 ## 1. Read the library first
 
-Call `get_feima_design_library`. If it is empty, start it; if it has projects, work on what the request names and keep everything else as it is.
+Call `get_feima_design_portfolio`. If it is empty, start it; if it has projects, work on what the request names and keep everything else as it is.
 
 ## 2. The designer and their projects
 

@@ -262,7 +262,7 @@ ${input.kitFiles.length ? `<section><h2>Feima Design files</h2>${fileList('kit',
   return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'design-systems', script: COPY_JS + TABS_JS, index: input.index, description: item.summary });
 }
 
-export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean }): string {
+export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[] }): string {
   const { item, id } = input;
   const preview = input.hasPreview
     ? `<div class="frame"><iframe src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>`
@@ -275,6 +275,7 @@ ${preview}
 <aside>
 <section><h2>Remix it with Feima Design</h2><p>In a chat or editor where the Feima Design is installed, paste this. Claude asks what to make, then starts from this example.</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', false)}</section>
 ${input.examplePrompt ? `<section><h2>Make one like it in Claude</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', true)}</section>` : ''}
+${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders them again with the kit's own tools.</p><ul class="files">${input.sourceFiles.map((f) => `<li><a href="source/${esc(f)}" download>${esc(f)}</a></li>`).join('')}</ul></section>` : ''}
 <section><h2>Source</h2><p><a href="https://github.com/${REPO}/blob/main/${esc(input.sourcePath)}">example.html on GitHub</a></p></section>
 </aside>
 </div>`;
@@ -308,6 +309,8 @@ export interface ExampleRecord {
   examplePrompt?: string;
   sourcePath: string;
   hasPreview: boolean;
+  /** A source-file example's own files (menu.json and its data file, album.json, NOTICES.md, photos), offered for download (openspec add-source-file-examples). */
+  sourceFiles?: string[];
 }
 
 /**
@@ -590,6 +593,15 @@ async function listFiles(dir: string, base = dir): Promise<string[]> {
   return out.sort();
 }
 
+/** A source-file example's files to offer: everything in its folder except the baked render and catalog files. */
+async function exampleSourceFiles(index: ContentIndex, id: string): Promise<string[]> {
+  const skill = await index.getSkill(id);
+  if (!skill?.exampleSource || !skill.exampleArtifactPath) return [];
+  const folder = path.join(ASSETS, path.dirname(skill.exampleArtifactPath));
+  const skip = new Set(['example.html', 'SKILL.md', 'open-design.json', '.od-local-overlay']);
+  return (await listFiles(folder)).filter((f) => !skip.has(f)).sort();
+}
+
 async function copyFiles(from: string, to: string, files: string[]): Promise<void> {
   for (const f of files) {
     await fs.mkdir(path.dirname(path.join(to, f)), { recursive: true });
@@ -712,7 +724,9 @@ async function main(): Promise<void> {
       if (html) await fs.writeFile(path.join(dir, 'preview.html'), html);
       if (html && shooter && (await shooter.shoot(html, path.join(opts.out, 'examples', 'thumbs', `${slug}.webp`)))) item.thumb = `${slug}.webp`;
       const sourcePath = path.relative(ROOT, path.join(ASSETS, rel)).split(path.sep).join('/');
-      const record: ExampleRecord = { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html };
+      const sourceFiles = await exampleSourceFiles(index, s.id);
+      if (sourceFiles.length) await copyFiles(path.join(ASSETS, path.dirname(rel)), path.join(dir, 'source'), sourceFiles);
+      const record: ExampleRecord = { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}) };
       await fs.writeFile(path.join(dir, 'index.html'), renderExampleSpoke({ ...record, index: opts.index }));
       exItems.push(item);
       exRecords.push(record);

@@ -7,6 +7,13 @@
 //    into every HTML document as served (never on disk).
 // Keeping the design on its own origin means the design's scripts (generated
 // or remixed code) can't call the write API.
+import { readDesignFacts } from '../views/facts';
+import { readRehearsal } from '../present/report';
+import { saveDeckRehearsal } from '../present/rehearsal';
+import { presentRoomClient, type PresentRoomEvent, type PresentRoomLinks } from '../present/remoteClient';
+import { qrSvg } from '../../poster/qr';
+import { defaultRoomServer } from '../../board/room';
+import { bookPickerData } from '../../photobook/picker';
 import { randomBytes } from 'node:crypto';
 import { promises as fs, watch, type FSWatcher } from 'node:fs';
 import * as http from 'node:http';
@@ -30,9 +37,13 @@ import {
 } from '../../workspace/artifactComments';
 import { captureRerenderedCrop, captureWindowCrop, type Box } from './captureCrop';
 import type { PreviewWindow } from './openPreviewWindow';
+import { buildDesignIndex, buildGroupView } from './designIndex';
+import { handleBoardRequest } from '../board/api';
 import { renderShellPage } from './shellPage';
+import { defaultConfigDir, entryLibraryFields, historyFor, libraryHeader, libraryOf, listLibrariesForPreview, materializeVersion, recentDesigns } from './libraryViews';
 
 const MAX_COMMENTS_BODY = 256 * 1024;
+const MAX_BOARD_BODY = 1024 * 1024;
 const MAX_SMALL_BODY = 64 * 1024;
 const DEBOUNCE_MS = 150;
 const ENTRY_EXT = /\.(html?|svg)$/i;
@@ -60,6 +71,12 @@ export interface PreviewServerOptions {
    */
   rootLatest?: boolean;
   log?: (message: string) => void;
+  /** The per-user Feima Design config folder (the library list). Default $XDG_CONFIG_HOME/open-design. */
+  configDir?: string;
+  /** The server that hosts present rooms for the phone remote (openspec add-presenter-mode). Default OPEN_DESIGN_ROOMS_URL. */
+  roomServer?: string;
+  /** For tests: the fetch the present room client uses. */
+  fetchImpl?: typeof fetch;
 }
 
 export interface PreviewServer {
@@ -173,14 +190,87 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
   const workspaceRoot = path.resolve(options.workspaceRoot);
   const outputDir = options.outputDir ?? '.open-design';
   const log = options.log ?? (() => undefined);
+  const configDir = options.configDir ?? defaultConfigDir();
   const shellToken = token();
   const designToken = token();
   let window: PreviewWindow | undefined;
 
   const design: StaticServer = await startStaticServer(workspaceRoot, {
     pathToken: designToken,
+    svgStage: true,
     transformHtml: (html) => injectPreviewErrorReporter(injectPreviewBridge(html, options.assets.bridgeJs)),
   });
+
+  // ── Presenting (openspec add-presenter-mode): rehearsal timings, QR codes and the phone remote's room ──
+  const rooms = new Map<string, { links: PresentRoomLinks; abort: AbortController; clients: Set<http.ServerResponse> }>();
+  const roomClient = presentRoomClient(options.roomServer ?? defaultRoomServer(), options.fetchImpl);
+  const handlePresent = async (method: string, route: string, req: http.IncomingMessage, res: http.ServerResponse, entryParam: string | null, url: URL): Promise<void> => {
+    if (method === 'POST' && route === '/api/present/rehearsal') {
+      const entryPath = await resolveEntry(entryParam);
+      const body = (await readBody(req, 64 * 1024)) as { seconds?: unknown } | null;
+      const saved = await saveDeckRehearsal({ workspaceRoot, entryPath, seconds: body?.seconds });
+      if (!saved.ok) throw new HttpError(400, saved.message);
+      sendJson(res, 200, saved);
+      return;
+    }
+    if (method === 'POST' && route === '/api/present/remote') {
+      const body = (await readBody(req, 16 * 1024)) as { title?: unknown; count?: unknown } | null;
+      const title = typeof body?.title === 'string' ? body.title.slice(0, 120) : 'Presentation';
+      const count = typeof body?.count === 'number' && body.count > 0 ? Math.min(999, Math.round(body.count)) : 1;
+      let links: PresentRoomLinks;
+      try {
+        links = await roomClient.create({ title, count });
+      } catch (err) {
+        throw new HttpError(502, err instanceof Error ? err.message : String(err));
+      }
+      const abort = new AbortController();
+      const room = { links, abort, clients: new Set<http.ServerResponse>() };
+      rooms.set(links.id, room);
+      const relay = (e: PresentRoomEvent): void => {
+        for (const c of room.clients) c.write(`data: ${JSON.stringify(e)}\n\n`);
+      };
+      void roomClient.events(links.id, links.token, abort.signal, relay).catch(() => undefined).finally(() => {
+        for (const c of room.clients) c.end();
+        rooms.delete(links.id);
+      });
+      sendJson(res, 200, { id: links.id, remoteUrl: links.remoteUrl, followUrl: links.followUrl, remoteQr: await qrSvg(links.remoteUrl), followQr: await qrSvg(links.followUrl) });
+      return;
+    }
+    const id = url.searchParams.get('id') ?? '';
+    const room = rooms.get(id);
+    if (!room) throw new HttpError(404, 'No such present room.');
+    if (method === 'GET' && route === '/api/present/events') {
+      res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-store', Connection: 'keep-alive' });
+      res.write('retry: 3000\n\n');
+      room.clients.add(res);
+      req.on('close', () => room.clients.delete(res));
+      return;
+    }
+    if (method === 'POST' && route === '/api/present/state') {
+      const body = ((await readBody(req, 64 * 1024)) ?? {}) as Record<string, unknown>;
+      const n = (v: unknown, d: number): number => (typeof v === 'number' && Number.isFinite(v) ? v : d);
+      await roomClient
+        .state(id, room.links.token, {
+          index: n(body.index, 0),
+          count: n(body.count, 1),
+          blank: body.blank === true,
+          startedAt: n(body.startedAt, Date.now()),
+          ...(typeof body.title === 'string' ? { title: body.title.slice(0, 200) } : {}),
+          ...(typeof body.notes === 'string' ? { notes: body.notes.slice(0, 4000) } : {}),
+        })
+        .catch(() => undefined);
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+    if (method === 'POST' && route === '/api/present/stop') {
+      room.abort.abort();
+      rooms.delete(id);
+      await roomClient.close(id, room.links.token).catch(() => undefined);
+      sendJson(res, 200, { ok: true });
+      return;
+    }
+    throw new HttpError(404, 'Not found.');
+  };
 
   /** A registered artifact entry inside the workspace, workspace-relative with forward slashes. */
   const resolveEntry = async (raw: string | null): Promise<string> => {
@@ -332,24 +422,82 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
       return;
     }
     if (method === 'GET' && route === '/api/artifacts') {
-      const found = await scanArtifactManifests(workspaceRoot, outputDir);
-      const list = found
-        .filter((a) => ENTRY_EXT.test(a.entryPath))
-        .map((a) => ({ entryPath: a.entryPath, title: typeof a.manifest.title === 'string' ? a.manifest.title : a.entryPath, kind: typeof a.manifest.kind === 'string' ? a.manifest.kind : undefined }))
-        .sort((a, b) => a.entryPath.localeCompare(b.entryPath));
-      sendJson(res, 200, { artifacts: list });
+      const groups = await buildDesignIndex(workspaceRoot, outputDir);
+      const library = await libraryOf(workspaceRoot, outputDir);
+      const fields = await entryLibraryFields(library, workspaceRoot, groups.flatMap((g) => g.entries.map((e) => e.entryPath)), configDir);
+      for (const g of groups) for (const e of g.entries) Object.assign(e, fields.get(e.entryPath));
+      // `artifacts`: the flat list older shells read.
+      sendJson(res, 200, {
+        groups,
+        designBase: design.baseUrl,
+        library: await libraryHeader(library),
+        artifacts: groups.flatMap((g) => g.entries.map((e) => ({ entryPath: e.entryPath, title: e.title, kind: e.kind, ...fields.get(e.entryPath), library: library?.marker.name ?? null }))),
+      });
+      return;
+    }
+    if (method === 'GET' && route === '/api/libraries') {
+      sendJson(res, 200, { libraries: await listLibrariesForPreview(configDir, await libraryOf(workspaceRoot, outputDir)) });
+      return;
+    }
+    if (method === 'GET' && route === '/api/recent') {
+      sendJson(res, 200, { recent: await recentDesigns(configDir, workspaceRoot, await libraryOf(workspaceRoot, outputDir)) });
+      return;
+    }
+    const historyMatch = /^\/api\/artifacts\/([^/]+)\/history$/.exec(route);
+    if (method === 'GET' && historyMatch) {
+      const designId = decodeURIComponent(historyMatch[1]);
+      const view = await historyFor(await libraryOf(workspaceRoot, outputDir), designId);
+      // A design with no saved versions (not in a library, or a board) has an empty history, not a missing one.
+      sendJson(res, 200, view ?? { designId, versions: [] });
+      return;
+    }
+    if (method === 'GET' && route === '/api/version-preview') {
+      const library = await libraryOf(workspaceRoot, outputDir);
+      const entry = library ? await materializeVersion(library, workspaceRoot, url.searchParams.get('design') ?? '', url.searchParams.get('version') ?? '') : undefined;
+      if (!entry) throw new HttpError(404, 'That version can’t be shown on this computer.');
+      sendJson(res, 200, { designUrl: urlForPath(design.baseUrl, entry) });
+      return;
+    }
+    if (method === 'GET' && route === '/api/group') {
+      const entryPath = await resolveEntry(entryParam);
+      sendJson(res, 200, { view: (await buildGroupView(workspaceRoot, outputDir, entryPath)) ?? null });
+      return;
+    }
+    if (method === 'GET' && route === '/api/photobook') {
+      // The book verbs' pickers (openspec add-photo-book-steering); null when the entry isn't a book.
+      const entryPath = await resolveEntry(entryParam);
+      sendJson(res, 200, { data: (await bookPickerData({ workspaceRoot, outputDir, entryPath }).catch(() => undefined)) ?? null });
       return;
     }
     if (method === 'GET' && route === '/api/state') {
       const entryPath = await resolveEntry(entryParam);
-      const manifest = JSON.parse(await fs.readFile(path.join(workspaceRoot, `${entryPath}.artifact.json`), 'utf8').catch(() => '{}')) as { title?: unknown };
+      const manifest = JSON.parse(await fs.readFile(path.join(workspaceRoot, `${entryPath}.artifact.json`), 'utf8').catch(() => '{}')) as { title?: unknown; id?: unknown };
       sendJson(res, 200, {
         entryPath,
         title: typeof manifest.title === 'string' ? manifest.title : entryPath,
+        designId: typeof manifest.id === 'string' ? manifest.id : undefined,
         designUrl: urlForPath(design.baseUrl, entryPath),
+        designBase: design.baseUrl,
         comments: await readArtifactComments(workspaceRoot, entryPath),
         cropSupport: await cropSupport(),
+        // Design views (openspec add-design-views): what the View menu offers; own mockup photos load from the design server.
+        // Presenting (openspec add-presenter-mode): the last rehearsal's seconds per slide.
+        rehearsed: readRehearsal((manifest as { metadata?: unknown }).metadata)?.seconds,
+        facts: await readDesignFacts(workspaceRoot, entryPath)
+          .then((f) => (f?.ownMockups ? { ...f, ownMockups: f.ownMockups.map((m) => ({ ...m, image: urlForPath(design.baseUrl, m.image) })) } : f))
+          .catch(() => undefined),
       });
+      return;
+    }
+    if (route.startsWith('/api/present/')) {
+      await handlePresent(method, route, req, res, entryParam, url);
+      return;
+    }
+    if (method === 'POST' && route === '/api/board') {
+      // The board canvas's requests (openspec add-board-canvas).
+      const entryPath = await resolveEntry(entryParam);
+      const body = (await readBody(req, MAX_BOARD_BODY)) as { request?: unknown } | null;
+      sendJson(res, 200, await handleBoardRequest({ workspaceRoot, outputDir, entryPath, request: body?.request, host: 'browser' }));
       return;
     }
     if (method === 'POST' && route === '/api/comments') {
@@ -468,6 +616,12 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
     getWindow: () => (window?.isOpen() ? window : undefined),
     close: async () => {
       offChecks();
+      for (const [id, room] of rooms) {
+        room.abort.abort();
+        for (const c of room.clients) c.end();
+        await roomClient.close(id, room.links.token).catch(() => undefined);
+      }
+      rooms.clear();
       for (const [entryPath, w] of watches) {
         for (const res of w.clients) res.end();
         w.clients.clear();

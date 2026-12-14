@@ -2,7 +2,9 @@
 
 ## Purpose
 Turn a registered Open Design artifact into files ready to upload or share (PNG/JPEG images, deck PPTX/PDF, page PDF, a self-contained standalone HTML file, a deploy-ready site folder, and daemon-free HyperFrames MP4 renders). The same export runs in the VS Code tool, the MCP tool and the CLI, uses an already-installed Chromium-family browser, and writes next to the artifact under `exports/`.
+
 ## Requirements
+
 ### Requirement: Raster Export of Registered Artifacts
 The system SHALL provide an `export_open_design_artifact` tool, in both the VS Code language-model tool surface and the MCP server, that renders a registered HTML artifact's entry file in a headless Chromium-family browser and writes it as PNG (default) or JPEG. The tool SHALL NOT write or modify the artifact's own source files.
 
@@ -221,3 +223,46 @@ Page-mode export results SHALL include the preflight findings defined by the exp
 - **WHEN** an existing caller exports a page as PNG with the same arguments as before
 - **THEN** the same files SHALL be written and the result SHALL additionally contain a preflight section
 
+### Requirement: Embedded Remote Assets in Standalone Export
+The `standalone` export SHALL accept `embedAssets` (default false) and `maxResolution` (default `1k`). With `embedAssets`, it SHALL download every remote asset the page declares (a `3d-scene` page's scene spec `assets`, including each file a glTF model references, or a `3d-object` page's `<script type="application/od-assets+json">` asset block), embed each as base64 in a single `<script type="application/od-embedded-assets+json">` block keyed by the URL the page requests, and inject an inline runtime that runs before the page's scripts, creates a `blob:` URL for each asset, and answers requests for the original URL with it: `fetch` (including a `Request`), `XMLHttpRequest` and an `<img>` `src`, which is what three.js's loaders use. Poly Haven assets SHALL be fetched at `maxResolution`. The result SHALL list each embedded asset with its size and the page's total size, SHALL warn from 12 MB and SHALL fail above 16 MB naming the largest assets. An asset that can't be downloaded SHALL be reported and left as its remote URL. The source file SHALL NOT change.
+
+#### Scenario: Courtyard embedded
+- **WHEN** the courtyard example is exported with `format: "standalone"` and `embedAssets: true`
+- **THEN** the file SHALL render the same scene with no network requests to Poly Haven, and the result SHALL list the HDRI, textures and lantern model with their sizes
+
+#### Scenario: Too large
+- **WHEN** the embedded page would exceed 16 MB because the scene uses 4k textures and `maxResolution: "4k"`
+- **THEN** the export SHALL fail with the total size and the largest assets named
+
+#### Scenario: Download fails
+- **WHEN** one texture URL returns 404
+- **THEN** the export SHALL succeed, report that texture as not embedded, and keep its remote URL
+
+### Requirement: Readable Export Names in the Visible Layout
+In the visible layout, exports SHALL be written in the design's own folder instead of an `exports/` subfolder, named `<design>-<size>.<ext>`, where `<size>` is the format's `fileLabel` from the format registry (for example `A4`, `instagram-portrait`, `story`), or `<design>.<ext>` when the export has no size. In the classic layout, export paths SHALL stay as they are.
+
+#### Scenario: Print PDF in the visible layout
+- **WHEN** the user exports `Open Design/seed-swap-flyer/seed-swap-flyer.html` as a PDF with preset `a4`
+- **THEN** `Open Design/seed-swap-flyer/seed-swap-flyer-A4.pdf` SHALL be written and listed in the result
+
+#### Scenario: One file per spreadsheet row
+- **WHEN** the user exports name badges with `data` and `nameField: "name"`, and a row's name is "Ana Lopez"
+- **THEN** that row's image SHALL be named `name-badge-ana-lopez.png` (the row name made file-safe) in the design's folder
+
+#### Scenario: Classic layout unchanged
+- **WHEN** the same export runs in a Claude Code project
+- **THEN** the PDF SHALL be written under `.open-design/seed-swap-flyer/exports/` as before
+
+### Requirement: Row, Index and Shape Sheet Names
+In the visible layout, spreadsheet-row exports SHALL add the row name to the export name, multi-image exports SHALL keep their two-digit index, and a shape sheet SHALL be named `<design>-all-sizes.png`.
+
+#### Scenario: Shape sheet
+- **WHEN** the user asks to see the seed swap flyer in every size
+- **THEN** the sheet SHALL be written as `seed-swap-flyer-all-sizes.png` in the design's folder
+
+### Requirement: Exports Don't Overwrite Other Files
+An export SHALL NOT overwrite a file in the design's folder that the manifest doesn't record as an earlier export of that design; it SHALL add `-2` (then `-3`, and so on) to the name instead.
+
+#### Scenario: Name already taken by a supporting file
+- **WHEN** `seed-swap-flyer-A4.pdf` exists in the design's folder and isn't recorded as an export
+- **THEN** the export SHALL be written as `seed-swap-flyer-A4-2.pdf`

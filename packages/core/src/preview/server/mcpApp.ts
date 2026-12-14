@@ -3,6 +3,9 @@
 // design as a standalone page with the preview bridge injected, comments,
 // check screenshots), comment writes from the page, and the text every host
 // gets from show_feima_design_artifact.
+import { renderSvgStage } from '../svgStage';
+import { designFacts } from '../views/facts';
+import { readRehearsal } from '../present/report';
 import type { JsonRecord } from '../../vendored/artifactManifest';
 import * as path from 'node:path';
 import { readArtifact } from '../../vendored/artifactCreate';
@@ -11,6 +14,8 @@ import { bundleStandaloneHtml } from '../../vendored/standaloneHtml';
 import { injectPreviewBridge, injectPreviewErrorReporter } from '../../content/exampleHtml';
 import { listCheckRuns, readCheckRunImage } from '../../export/checkHistory';
 import { exportsForKind, PACKAGEABLE_KINDS } from '../../export/exportFormats';
+import { photoBookMetadata } from '../../photobook/book';
+import { bookPickerData } from '../../photobook/picker';
 import { workspaceAssetReader } from '../../export/workspaceAssets';
 import { isUnaddressed, type ArtifactComment, type ArtifactCommentStatus } from '../../workspace/artifactCommentTypes';
 import { mergeArtifactComments, readArtifactComments } from '../../workspace/artifactComments';
@@ -33,6 +38,8 @@ import { OD_TOKENS_CSS } from '../theme';
 
 /** Formats the page offers as export buttons, in this order, when the kind supports them. */
 const EXPORT_BUTTONS = ['png', 'pdf', 'standalone', 'pptx'];
+/** A photo book's buttons: print PDFs (interior and cover) and the photos in book order. */
+const BOOK_EXPORT_BUTTONS = ['pdf', 'photo-order'];
 
 /** The MCP App page: Feima Design's tokens, the preview chrome shared with VS Code and the browser preview, and the app script, all inline. */
 export function renderPreviewAppPage(appJs: string): string {
@@ -94,6 +101,11 @@ async function latestCheckImages(workspaceRoot: string, outputDir: string, entry
 type Packed = { ok: true; html: string; externalDependencies: string[] } | { ok: false; reason: string };
 
 async function packForPreview(workspaceRoot: string, entryPath: string, entryContent: string, kind: string | undefined): Promise<Packed> {
+  // An SVG design is shown on its stage (openspec add-logo-and-icon-designs), with the file inlined as data: URIs.
+  if (/\.svg$/i.test(entryPath)) {
+    const html = renderSvgStage(entryContent, path.posix.basename(entryPath), undefined, `data:image/svg+xml;base64,${Buffer.from(entryContent, 'utf8').toString('base64')}`);
+    return { ok: true, html, externalDependencies: [] };
+  }
   if (kind && !PACKAGEABLE_KINDS.has(kind)) return { ok: false, reason: `A ${kind} artifact isn't shown inline; this is its latest check screenshot.` };
   try {
     // A flow screen's shared navigation (openspec add-linked-flows) is filled in before inlining.
@@ -126,6 +138,7 @@ export async function buildArtifactPreviewState(input: { workspaceRoot: string; 
     latestCheckImages(input.workspaceRoot, input.outputDir, input.entryPath),
   ]);
   const exportable = (kind ? exportsForKind(kind) : undefined) ?? [];
+  const book = photoBookMetadata(manifest) !== undefined;
   const state: PreviewAppArtifactState = {
     view: 'artifact',
     entryPath: input.entryPath,
@@ -133,8 +146,19 @@ export async function buildArtifactPreviewState(input: { workspaceRoot: string; 
     kind,
     comments,
     checkImages,
-    exports: EXPORT_BUTTONS.filter((f) => exportable.includes(f)),
+    exports: book ? [...BOOK_EXPORT_BUTTONS] : EXPORT_BUTTONS.filter((f) => exportable.includes(f)),
+    ...(book ? { book: true } : {}),
   };
+  // Design views (openspec add-design-views): own mockup photos would weigh too much inline, so they stay out.
+  const facts = designFacts({ manifest: manifest as Record<string, unknown>, html: entryContent });
+  if (!book) state.facts = facts;
+  const rehearsed = readRehearsal((manifest as { metadata?: unknown }).metadata)?.seconds;
+  if (rehearsed) state.rehearsed = rehearsed;
+  if (book) {
+    // The book verbs' pickers (openspec add-photo-book-steering): numbers only, since the page is inlined and thumbnails would weigh megabytes.
+    const picker = await bookPickerData(input).catch(() => undefined);
+    if (picker) state.bookPicker = { ...picker, photos: picker.photos.map((p) => ({ ...p, src: '' })) };
+  }
   if (packed.ok) state.html = injectPreviewErrorReporter(injectPreviewBridge(packed.html, input.bridgeJs));
   else state.fallback = packed.reason;
   return { ok: true, state, externalDependencies: packed.ok ? packed.externalDependencies : [] };
@@ -206,8 +230,13 @@ export async function buildArtifactAskImage(input: { workspaceRoot: string; outp
 export type ShowResult = { ok: true; target: ShowTarget; text: string } | { ok: false; text: string };
 
 /** show_feima_design_artifact's target and the text every host gets (title, path, open comments; the browser-preview hint when the host can't render the app). */
-export async function prepareShow(input: { workspaceRoot: string; outputDir: string; entryPath?: string; explorationId?: string; campaign?: boolean; hostRendersApp: boolean }): Promise<ShowResult> {
-  const hint = input.hostRendersApp ? '' : '\n\nThis host doesn\'t show MCP Apps inline. Call open_feima_design_preview to show it in a live browser preview instead.';
+export async function prepareShow(input: { workspaceRoot: string; outputDir: string; entryPath?: string; explorationId?: string; campaign?: boolean; hostRendersApp: boolean; hosted?: boolean }): Promise<ShowResult> {
+  // The hosted server has no browser preview: its viewer link is how the user sees a design (openspec fix-hosted-download-links).
+  const hint = input.hostRendersApp
+    ? ''
+    : input.hosted
+      ? `\n\nThis host doesn't show MCP Apps inline. ${input.entryPath && !input.explorationId ? 'Give the user the viewer link below, as a Markdown link.' : 'For a viewer link, call show_feima_design_artifact with one design\'s entryPath and give the user that link.'}`
+      : '\n\nThis host doesn\'t show MCP Apps inline. Call open_feima_design_preview to show it in a live browser preview instead.';
   if (input.explorationId) {
     const plan = await readExplorationPlan(input.workspaceRoot, input.outputDir, input.explorationId);
     if (!plan) return { ok: false, text: `No exploration "${input.explorationId}" found.` };

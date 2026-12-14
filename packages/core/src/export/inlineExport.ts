@@ -49,6 +49,8 @@ export type InlineExportResult =
       findings: Finding[];
       warnings: string[];
       browserPath: string;
+      /** A showcase's email export: the cover note's text (openspec add-design-showcase). */
+      coverNote?: string;
     }
   | { ok: false; code: 'invalid-args' | 'not-found' | 'not-registered' | 'unsupported-kind' | 'no-browser' | 'capture-failed'; error: string };
 
@@ -269,6 +271,9 @@ const PASTE_INTO: Record<PasteTarget, string> = {
 
 export function formatInlineExportResult(result: InlineExportResult): string {
   if (!result.ok) return `Export failed (${result.code}): ${result.error}`;
+  if (result.coverNote !== undefined) {
+    return [`Cover note written: ${result.files[0].path}. The kit doesn't send email: give the user the text to paste into a new message, and attach the PDF or include the link.`, '', result.coverNote.trimEnd(), ...result.warnings.map((w) => `\n${w}`)].join('\n');
+  }
   const lines = [`Exported ${result.inline === 'email' ? 'an email' : `paste-ready HTML for ${result.target}`}:`, ...result.files.map((f) => `- ${f.path} — ${(f.bytes / 1024).toFixed(0)} KB`)];
   if (result.inline === 'email' || result.target === 'newsletter') lines.push(...formatPreflight(result.findings, 'export again'));
   else if (result.findings.length > 0) lines.push(...formatPreflight(result.findings, 'export again'));

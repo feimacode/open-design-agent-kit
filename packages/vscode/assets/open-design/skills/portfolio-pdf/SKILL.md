@@ -3,8 +3,8 @@ name: portfolio-pdf
 zh_name: "作品集 PDF"
 en_name: "Portfolio PDF"
 emoji: "📄"
-description: "A designer's portfolio as a PDF or an image set for one situation: a job application, a client, a school (titled pieces within its limits) or a promotion packet with a criteria map, from their work library and a saved target."
-en_description: "A designer's portfolio as a PDF or an image set for one situation: a job application, a client, a school (titled pieces within its limits) or a promotion packet with a criteria map, from their work library and a saved target."
+description: "A designer's portfolio as a PDF or an image set for one situation: a job application, a client, a school (titled pieces within its limits) or a promotion packet with a criteria map, from their portfolio and a saved target."
+en_description: "A designer's portfolio as a PDF or an image set for one situation: a job application, a client, a school (titled pieces within its limits) or a promotion packet with a criteria map, from their portfolio and a saved target."
 category: slides
 scenario: personal
 tags: ["portfolio pdf", "pdf portfolio", "school portfolio", "slideroom", "promotion packet", "promo packet", "作品集PDF"]
@@ -28,7 +28,7 @@ od:
     entry: index.html
   design_system:
     requires: true
-  example_prompt: "A 10 MB PDF of my portfolio for the Acme senior product designer job, from my work library, with a short cover note."
+  example_prompt: "A 10 MB PDF of my portfolio for the Acme senior product designer job, from my portfolio, with a short cover note."
 ---
 
 <!-- Kit skill (openspec add-tailored-portfolios). -->
@@ -38,7 +38,7 @@ A portfolio as pages: one `.slide` per page at the target's size, exported as a 
 
 ## Before the first page
 
-1. **Read the library** (`get_feima_design_library`) and the target. If there is no target for this situation, save one: its name and kind, the pasted ad, brief, rules or criteria as `notes`, and the projects. Show the suggested order with the words each project matched, and let the designer change it.
+1. **Read the library** (`get_feima_design_portfolio`) and the target. If there is no target for this situation, save one: its name and kind, the pasted ad, brief, rules or criteria as `notes`, and the projects. Show the suggested order with the words each project matched, and let the designer change it.
 2. **Brief** with `prepare_feima_design_brief` and `portfolio: { target: "<slug>" }`. The brief lists the target's projects in order, only work within its ceiling, the cover note, the page size and the limits, and its kind's part. Register with the same `portfolio`.
 3. **Check** with `check_feima_design_artifact`, then **export**: `export_feima_design_artifact` with `format: "pdf"` and the target's `maxBytes`; for a school image set, `format: "jpeg"` with the image limit as `maxBytes`. If the PDF can't fit, the export names the heaviest pages: use smaller pictures there or split them.
 

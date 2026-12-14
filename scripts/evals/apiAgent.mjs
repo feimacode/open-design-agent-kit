@@ -179,7 +179,7 @@ export function mcpToFunctions(tools) {
 
 /** The plugin's main skill without its frontmatter: what Claude Code would load for a design request. */
 export async function kitSystemPrompt(repoRoot) {
-  const file = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'feima-design', 'SKILL.md');
+  const file = path.join(repoRoot, 'packages', 'claude-plugin-local', 'skills', 'feima-design', 'SKILL.md');
   const text = await fs.readFile(file, 'utf8');
   return text.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
 }

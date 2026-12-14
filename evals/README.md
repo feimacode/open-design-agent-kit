@@ -109,6 +109,14 @@ Across the run: check errors per repeat, distinct signatures, and the agent's co
 
 Model output varies, so each brief runs twice. A change counts as an improvement when the error total drops on both repeats and no brief gets worse by more than one error.
 
+## Rule corpora, per-rule comparison, judge and scorecard
+
+- **Rule corpora** ([rules/](rules/README.md)): a known-bad page per taste and rhythm rule and 20 known-good kit examples, checked by a unit test with no agent.
+- **Per rule:** a run with both arms appends a table to RESULTS.md giving, for each check code, the share of designs it fired on with and without the kit, most improved first.
+- **`--judge`** (with `--agent api --arm both`): the same endpoint, which must accept images, sees the brief and the two designs' first screenshots in random order with no arm labels and answers first, second or same with one sentence. RESULTS.md gets the kit's wins, ties and losses; the run folder gets `judgements.json`.
+- **Critic verdicts:** the ship, polish and rework counts of designs that have a critique.
+- **Scorecard:** `npm run evals:scorecard` writes [SCORECARD.md](SCORECARD.md) from the taste calibration and the newest RESULTS.md sections that have each kind of evidence, with their dates and kit versions. Run it after committing new results.
+
 ## Results
 
 Each run appends a dated section to [RESULTS.md](RESULTS.md): kit version and commit, model, mode, the summary, the score table and the "must" notes to tick. The run folder stays out of git except its `contact-sheet.png` (every design side by side, under 1 MB), which RESULTS.md links to. Commit both with the PR.

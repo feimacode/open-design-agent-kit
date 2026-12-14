@@ -21,6 +21,7 @@ import { checkDescriptors } from './designSystemDescriptors.mjs';
 import { checkGallerySite } from './gallerySite.mjs';
 import { SCAFFOLD_MARKERS, findUnreviewedScaffolds } from './scaffoldGuard.mjs';
 import { checkConsistency } from './audit-design-system-consistency.mjs';
+import { checkSchemes } from './designSystemSchemes.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const assetsRoot = path.join(__dirname, '..', 'assets', 'open-design');
@@ -66,6 +67,18 @@ async function checkRedundantOverrides() {
 // disagree must have a confirmed decision in local/design-system-sources.json,
 // with its generated overlays current (openspec reconcile-design-system-sources).
 // Catches an upstream update that introduces a new disagreement, too.
+// Stated other schemes for upstream systems (openspec add-stated-dark-values): entries well formed,
+// generated scheme parts current, none made redundant by an upstream block. Drafts are listed, not failed.
+async function checkDesignSystemSchemes() {
+  const { failures, removable, drafts } = await checkSchemes(assetsRoot, LOCAL_ROOT);
+  const problems = [...failures, ...removable.map((r) => `${r}: remove its entry from local/design-system-schemes.json, then run \`npm run draft-design-system-schemes -- --write\` and \`npm run apply-overlay\``)];
+  if (drafts.length > 0) console.log(`Design system schemes waiting for review (not applied): ${drafts.join(', ')}.`);
+  if (problems.length > 0) {
+    console.error(`Design system schemes (${problems.length}):\n  ${problems.join('\n  ')}`);
+    process.exit(1);
+  }
+}
+
 async function checkDesignSystemConsistency() {
   const { failures, removable } = await checkConsistency(assetsRoot, LOCAL_ROOT);
   const problems = [...failures, ...removable.map((r) => `${r}: remove its decision and overlays, then run \`npm run apply-overlay\``)];
@@ -209,6 +222,7 @@ async function main() {
   await checkLocalCraft();
   await checkRedundantOverrides();
   await checkDesignSystemConsistency();
+  await checkDesignSystemSchemes();
 
   let manifest;
   try {

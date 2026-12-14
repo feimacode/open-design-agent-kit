@@ -1,4 +1,4 @@
-// The work library (openspec add-work-library): a designer's projects, the
+// The portfolio (openspec add-work-library): a designer's projects, the
 // facts about each (role, team, dates, decisions, outcomes) and their images,
 // entered once and read by every portfolio output. Plain JSON and image files
 // under <designs folder>/portfolio/, so it works the same in every host and can

@@ -11,6 +11,7 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 |---|---|---|---|
 | [`list_feima_design_skills`](#list_feima_design_skills) | `#od-skills` | yes | Browse skills, templates and remixable examples |
 | [`list_feima_design_design_systems`](#list_feima_design_design_systems) | `#od-design-systems` | yes | Browse brand design systems |
+| [`get_feima_design_icons`](#get_feima_design_icons) | `#od-icons` | yes | Icons as inline SVG in the design system's style |
 | [`recommend_feima_design_design_systems`](#recommend_feima_design_design_systems) | `#od-recommend-design-system` | yes | Recommend design systems for what you're making |
 | [`read_feima_design_source`](#read_feima_design_source) | `#od-read-source` | yes | Turn a document into Markdown source material |
 | [`prepare_feima_design_brief`](#prepare_feima_design_brief) | `#od-prepare-brief` | yes | Compose instructions for a new design |
@@ -26,7 +27,11 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`audit_feima_design_site`](#audit_feima_design_site) | `#od-audit-site` | yes | Check a live website for design and accessibility problems, with a plain-language report |
 | [`inspect_feima_design_reference_video`](#inspect_feima_design_reference_video) | `#od-reference-video` | yes | Measure a reference video the user attached: cuts, frames, contact sheet and sound |
 | [`compare_feima_design_before_after`](#compare_feima_design_before_after) | `#od-before-after` | yes | Put a redesign beside the site as it is, with the audit's problems re-checked |
-| [`get_feima_design_library`](#get_feima_design_library) | `#od-library` | yes | Read the designer's work library: projects, privacy and what each still lacks |
+| [`showcase_feima_design`](#showcase_feima_design) | `#od-showcase` | yes | One live page for up to six designs, with playable moments, for a review, demo or pitch |
+| [`import_feima_design_canvas`](#import_feima_design_canvas) | — | yes | Import a Claude Design canvas's artboards as designs |
+| [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact) | `#od-import-claude` | yes | Import a Claude artifact, a Claude Design export ZIP or an HTML file from Claude as one design |
+| [`import_feima_design_canva_design`](#import_feima_design_canva_design) | none | yes (MCP only) | Rebuild a Canva design as kit designs to remix, through your Canva connector |
+| [`get_feima_design_portfolio`](#get_feima_design_portfolio) | `#od-library` | yes | Read the designer's portfolio: projects, privacy and what each still lacks |
 | [`save_feima_design_project`](#save_feima_design_project) | `#od-save-project` | yes | Save the designer's details, the portfolio style, project order and one project's facts |
 | [`import_feima_design_work`](#import_feima_design_work) | `#od-import-work` | yes | Bring screenshots, Figma frames, live pages and designs into a portfolio project |
 | [`save_feima_design_portfolio_target`](#save_feima_design_portfolio_target) | `#od-portfolio-target` | yes | Save a portfolio version for one job, client, school, promotion or community review |
@@ -88,7 +93,7 @@ It makes the managed folder, `~/Documents/Open Design/`, the workspace for the r
 
 MCP only, and only in a folder opened with `use_feima_design_managed_workspace`. Everywhere else Claude writes design files with its own tools and this tool refuses. It is the one exception to "the agent writes the files": Claude still writes every byte, and the server only saves them where it can't. The file is written exactly as sent; the result gives its path, size and SHA-256.
 
-Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2` as base64; at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
+Limits: the path must be under the designs folder (the managed folder itself, or `.open-design/` in a folder from an earlier release), with no `..` or link leading out of it; only `.html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv` as text and `.png .jpg .jpeg .webp .gif .woff .woff2 .zip .pdf .pptx` as base64 (a `.zip` is a Claude Design export for [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact); a `.pdf` or `.pptx` is a design file for [`import_feima_design_file`](#import_feima_design_file)); at most 5 MiB per file. Manifests (`*.artifact.json`), comments (`*.comments.json`), `config.json`, anything in an `exports/` folder and check screenshots belong to other tools and are refused. It never deletes or moves anything.
 
 | Argument | Required | Description |
 |---|---|---|
@@ -227,6 +232,20 @@ Lists the brand design systems (198 bundled, 30 of them iOS app systems in the `
 
 **Result:** a list of `{ id, name, summary, category, source, active }`. `source` is `built-in` or `user` (custom systems, with ids starting `user:`), and `active` marks the workspace's active design system.
 
+### get_feima_design_icons
+
+Gets icons as inline SVG, by name or by search words, in the active design system's icon style. The design system's own `icons/` folder comes first, then the bundled [Lucide](https://lucide.dev) set (about 2,000 stroke icons on a 24 grid, ISC licence). See [Icons](../guides/svg-logos-icons.md#icons).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `names` | string[] | one of these two | Up to 40 icon names, e.g. `search`, `arrow-right`, `shopping-cart` (spaces and `_` become `-`). |
+| `search` | string | one of these two | Words matched against names and tags; the best 12 are returned. |
+| `size` | number 8–512 | no | px. Default the design system's `--icon-size`, else 24. |
+| `stroke` | number 0–4 | no | Stroke width in 24-grid units, over the design system's `--icon-stroke`. Default 2. |
+| `designSystem` | string | no | A design system id. Default the active one. |
+
+**Result (text):** the settings used (size, stroke, caps, which design system), the matches for a search, close names for any name not found, then each icon's markup. Every icon has `stroke="currentColor"`, the stroke width, `stroke-linecap` and `stroke-linejoin` from `--icon-stroke`, `--icon-cap` and `--icon-join`, corners from `--icon-radius`, `aria-hidden="true"` and `data-icon="<set>:<name>"`; label the button or link that holds it.
+
 ### recommend_feima_design_design_systems
 
 Recommends 3 to 5 design systems for a design, from a short profile the agent fills in from the conversation. The ranking is a plain function of the profile and the catalog, so every host gives the same answer. It never changes the active design system: the agent passes the chosen id to [`prepare_feima_design_brief`](#prepare_feima_design_brief). See [Not sure which one?](../guides/design-systems.md#not-sure-which-one).
@@ -290,6 +309,8 @@ Composes the instructions for a new design. It combines the skill's workflow, th
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_feima_design_skills`. |
+| `product` | string | no | The product or brand the design is for. In a library the suggested path is `<product>/<group>/<design>/`; pass the same name as `product` to `register_feima_design_artifact`. The reply's `library` names the library status, and `libraryRoute` says when the product is in another library. |
+| `group` | string | no | With `product`: a group inside it, such as a flow or campaign. |
 | `brief` | string | yes | The request, in the user's words. |
 | `designSystemId` | string | no | A design system id. When omitted, the active one is used. When given, it also becomes the active one. |
 | `collectionId` | string | no | Set for one screen of a multi-screen [collection](../guides/generate-a-design.md#collections): a slug reused on every screen. |
@@ -297,7 +318,7 @@ Composes the instructions for a new design. It combines the skill's workflow, th
 | `screenRole` | string | no | This screen's role, e.g. `splash`, `checkout`. Required with `collectionId`. |
 | `screenTotal` | number | no | Planned number of screens, for "screen N of M" framing. |
 | `flow` | `{ screens, links?, nav? }` | no | A [flow plan](../guides/app-screens.md#linked-flows) for the collection: `screens` (≤ 20) of `{ id, title, role?, end? }`, `links` (≤ 80) of `{ from, trigger, to }` and an optional shared `nav` (≤ 7) of `{ label, to }`. Needs `collectionId`; `screenRole` names this screen's id. The instructions list every screen, this screen's links as `<a href="<id>.html" data-od-goto="<id>">` and the shared-navigation include. Left out, the most recently registered plan of the collection is used. `kind: "site"` makes the collection a website: it needs a screen with id `index`, the home page, which the [site export](#publish_feima_design_artifact) publishes as `index.html` with no flow map (the map stays in the preview). |
-| `portfolio` | `{ projects, length? }` | no | For a [portfolio site or interview deck](../guides/portfolio.md#a-portfolio-site) from the work library: library project slugs (up to 6 for a site, 1 or 2 for the `portfolio-interview-deck` skill) and, for a deck, the talk's `length` (30, 45 or 60 minutes; default 45). Adds a **Portfolio content** section with the designer and each project's facts (outcomes shown as written, with "about" or without a number), what's missing, the pictures it may show (copied next to the design as `media/<project>/`, with `srcset` markup and `data-od-asset`; internal pictures and videos are left out), drafted alt text to confirm, and the process records the kit has for the project's designs (explorations, comparisons, checked edits, resolved comments, before/after pages), or a note to leave the "How I worked" block out. With no `designSystemId`, the library's style is used. An internal project or an unknown slug is an error. `target` names a [tailored version](#save_feima_design_portfolio_target): its projects and order are used when `projects` is left out, nothing stricter than its ceiling is listed, and the section adds its cover note, notes, PDF page size and limit, and its kind's part (a client's "For you" section, a school's titled pieces, a promotion's criteria map with every criterion kept). Pass the same object when registering. |
+| `portfolio` | `{ projects, length? }` | no | For a [portfolio site or interview deck](../guides/portfolio.md#a-portfolio-site) from the portfolio: library project slugs (up to 6 for a site, 1 or 2 for the `portfolio-interview-deck` skill) and, for a deck, the talk's `length` (30, 45 or 60 minutes; default 45). Adds a **Portfolio content** section with the designer and each project's facts (outcomes shown as written, with "about" or without a number), what's missing, the pictures it may show (copied next to the design as `media/<project>/`, with `srcset` markup and `data-od-asset`; internal pictures and videos are left out), drafted alt text to confirm, and the process records the kit has for the project's designs (explorations, comparisons, checked edits, resolved comments, before/after pages), or a note to leave the "How I worked" block out. With no `designSystemId`, the library's style is used. An internal project or an unknown slug is an error. `target` names a [tailored version](#save_feima_design_portfolio_target): its projects and order are used when `projects` is left out, nothing stricter than its ceiling is listed, and the section adds its cover note, notes, PDF page size and limit, and its kind's part (a client's "For you" section, a school's titled pieces, a promotion's criteria map with every criterion kept). Pass the same object when registering. |
 | `redesign` | `{ site, owned? }` | no | For a [redesign of a live website](../guides/redesign-a-website.md). Reads the `content.json` that [`extract_feima_design_design_system`](#extract_feima_design_design_system) wrote with `content: true` (an error says to call it first) and, if the site was [audited](#audit_feima_design_site), its top 5 problems. Adds a **Redesign** section: put `data-od-redesign="<site>"` on `<body>`, bind the site's words from the inventory with `data-od-bind`, restructure rather than copy the layout, mark rewritten text with `data-od-copy-edit` and its original in `data-od-original`, fix each audit problem, and, unless `owned` is `true`, show the concept ribbon (`<aside data-od-concept>`). |
 | `baseScreen` | string | no | For a [redesign](../guides/design-from-your-app.md#redesign-a-screen-you-have): a workspace image (PNG, JPEG, WebP) of the screen as it is, or its URL (captured in a browser). Copied or captured to `.open-design/.bases/` (never published); the instructions treat it as the screen to change, and the check shows it beside the new design. |
 | `sources` | string[] (1–10) | no | Workspace paths of documents to [build from](../guides/deck-from-a-document.md). Each is extracted with [`read_feima_design_source`](#read_feima_design_source), and the instructions add the material, an outline-first workflow (write `outline.md`, get approval, then build) and accuracy rules. |
@@ -363,8 +384,9 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `trading-card` | print | 2.5×3.5 in, corners cut round (0.125 in) | 0.125 in | 0.125 in | 6 pt | |
 | `tarot-card` | print | 2.75×4.75 in, corners cut round (0.125 in) | 0.125 in | 0.125 in | 6 pt | |
 | `mini-card` | print | 1.75×2.5 in, corners cut round (0.125 in) | 0.125 in | 0.125 in | 5 pt | |
+| `photobook-landscape-a4` | print | 297×210 mm | 8 mm | 3 mm | 8 pt | |
 
-Headers, banners, the email header, the display ads, shop images, business cards and game cards are left out of a shape sheet that names no `presets`, since they need a design's own banner layout. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
+Headers, banners, the email header, the display ads, shop images, business cards, game cards and photo books are left out of a shape sheet that names no `presets`, since they need layouts shaped for their own use. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
 
 ### register_feima_design_artifact
 
@@ -378,11 +400,13 @@ Call after the entry file (and any supporting files) is written. Validates the a
 | `supportingFiles` | string[] | no | Sibling files the entry depends on, relative to the entry's folder. |
 | `sourceSkillId` | string | no | The skill used. Export uses it for sizing (the skill's aspect hint) and deck detection. |
 | `designSystemId` | string | no | The design system used. |
+| `svgRole` | `logo` · `logo-one-colour` · `logo-reversed` · `mark` · `favicon` · `icon` · `drawing` | no | Kind `svg` only: what the SVG design is, so the [SVG checks](../guides/svg-logos-icons.md#checks) judge it right (favicons and marks at 16 px, reversed logos on dark, icons as a set with their folder). Stored as `metadata.svg.role`. An `.svg` entry is cleaned on registration (scripts, handlers and outside links removed, `viewBox` added) and its groups get `data-od-id`. |
 | `collectionId` | string | no | Same as passed to `prepare_feima_design_brief`. |
 | `collectionName` | string | no | Same as passed to `prepare_feima_design_brief`. |
 | `screenIndex` | number | no | 0-based position in the collection. |
 | `screenRole` | string | no | Same as passed to `prepare_feima_design_brief`. |
 | `flow` | object | no | The same flow plan passed to `prepare_feima_design_brief`. Stored as [`metadata.flow`](artifact-manifest.md#metadataflow) with this screen's id (`screenRole`); a screen that isn't in the plan is added to it, with a note. Needs `collectionId` and `screenRole`. |
+| `product` | `{ id, name? }` | no | The product this design belongs to, when the same product is designed for the web and as an app. `id` is 1 to 64 letters, digits, `-` and `_`; `name` (≤ 120 characters) defaults to the id. Stored as [`metadata.product`](artifact-manifest.md#metadataproduct); omitted keeps the stored product. The [browser preview](../guides/browser-preview.md#web-and-app) groups both platforms' flows under one name and switches between screens with the same flow screen id. |
 | `explorationId` | string | no | The [exploration](#exploring-directions) this artifact belongs to. Registering refreshes its comparison page. |
 | `directionId` | string | no | The direction this sketch is. Leave it out for a built-out or merged version registered against the exploration. |
 | `sources` | string[] | no | The same source paths passed to `prepare_feima_design_brief`. Each source's hash is recorded in the manifest. |
@@ -391,6 +415,7 @@ Call after the entry file (and any supporting files) is written. Validates the a
 | `brief` | `{ text?, answers?, assumptions? }` | no | What was asked and assumed: the request in one line (`text`, ≤ 500 characters) and the same `answers` and `assumptions` passed to `prepare_feima_design_brief`. Stored as `metadata.brief`; a new one replaces the old, and registering without it keeps the old one. |
 | `critique` | object | no | The design critic's latest opinion from the [`feima-design-critique` skill](../guides/generate-a-design.md#second-opinion): `{ verdict, findings, checkRunId?, at? }`, with `verdict` `ship`, `polish` or `rework` and at most 5 `findings` of `{ area, where?, problem?, fix }`. Stored as [`metadata.critique`](artifact-manifest.md#metadatacritique), replacing the last one; `checkRunId` defaults to the latest saved check run and `at` to now. An unknown verdict or area, a finding without `fix`, more than 5 findings or a record over 4 KB fails the registration and leaves the manifest as it was. |
 | `portfolio` | object | no | The same `portfolio` passed to `prepare_feima_design_brief`. Stored as `metadata.portfolio`, which turns on the [portfolio checks](#check_feima_design_artifact). |
+| `moments` | `{ id?, title, viewport?, steps?, expect?, fromTask? }[]` (≤ 8) | no | The [interaction moments](../guides/interaction-moments.md): the 2 or 3 things worth trying on the design. Each is a list of at most 12 `steps` of `{ action, target?, value? }` with `action` `click`, `hover`, `type`, `scroll`, `wait` (≤ 3000 ms), `resize` (`desktop`, `phone` or `<w>x<h>`) or `navigate` (a linked page's relative path), at `viewport` `desktop` (default, 1440×900) or `phone` (390×844). A `target` is a `data-od-id`, a CSS selector or `text=<label>`. `expect` may name what must be `visible`, `text` on the page or text the `url` contains at the end. A screen of a planned flow can use `fromTask` (a flow task's name) instead of `steps`: the clicks along its shortest path. Stored as `metadata.moments`; omitted keeps the stored moments, `[]` clears them. The [check](#check_feima_design_artifact) plays every moment, and the [export](#export_feima_design_artifact) records them as clips. |
 
 **Result:** the written manifest. See [Artifact manifest](artifact-manifest.md). Registering also adds or updates the design's line in `.open-design/history.json` (see [Why designs vary](../guides/generate-a-design.md#why-designs-vary)). With `explorationId`, the result also reports the comparison page's path and which directions are still missing. If the exploration has no plan, the artifact is still registered and the result carries a warning. While the [public gallery](../../gallery/README.md#linking-it-from-the-kit) is live, a design made with a bundled design system (the one passed as `designSystemId`, or the active one) also gets `designSystem: { id, name, galleryUrl }`, the system's gallery page, which the skill names when the design is ready.
 
@@ -522,6 +547,8 @@ Copies a real example into the workspace (with its assets), registers it, and re
 
 **Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks.
 
+A menu or photo book example (one whose `open-design.json` names `od.source`) remixes through its render tool instead: its `menu.json` (and data file) or `album.json` (and photos, imported as a new set) is copied, rendered and registered as a menu or book with `metadata.remixedFrom`, and the result is `{ entryPath, kind, source, outputs, instructions }`, with instructions that name `edit_feima_design_menu` or `edit_feima_design_photo_book`. See [Menus and photo books remix from their source](../guides/remix-and-gallery.md#menus-and-photo-books-remix-from-their-source).
+
 ### add_feima_design_diagram_runtime
 
 Inserts the diagram layout runtime into a diagram's HTML entry file, or updates it in place: one `<script data-od-runtime="diagram">` block before `</body>`. Everything else in the file is left unchanged, and running it again on a current file changes nothing. It works before or after registration. See [Diagrams of your code](../guides/diagrams.md).
@@ -557,16 +584,18 @@ Use it instead of `prepare_feima_design_brief` when the user asks for options to
 | `skillId` | string | yes | A full `od:<mode>:<name>` id from `list_feima_design_skills`. |
 | `brief` | string | yes | The request, in the user's words. |
 | `count` | integer 2–6 | no | Number of directions: 2–4, default 3; with the `style-tile` skill 2–6, default 4 (the visual library has five, so six tiles need `customDirections`). |
-| `axis` | `visual` · `structure` · `custom` | no | What the directions differ in. Default: `structure` when a design system is active, otherwise `visual`. `visual` with an active design system sets it aside for this exploration. |
+| `axis` | `visual` · `structure` · `custom` · `pitch` | no | What the directions differ in. Default: `pitch` with `redesign`, else `structure` when a design system is active, otherwise `visual`. `visual` with an active design system sets it aside for this exploration. `pitch` needs `redesign`. |
 | `directionIds` | string[] | no | Specific directions, in order, from the axis's library (see below). Sets the count. |
 | `customDirections` | `{ label, brief }[]` | no | 2–4 directions for a user-named axis. Implies `axis: "custom"`. |
 | `designSystemId` | string | no | A design system id. When omitted, the active one is used. When given, it also becomes the active one. |
+| `redesign` | `{ site, owned? }` | no | [Concepts for a redesign](../guides/redesign-a-website.md#pitch-two-or-three-concepts) of a live site, as on [`prepare_feima_design_brief`](#prepare_feima_design_brief). Refused when the site has no content inventory (run [extraction](#extract_feima_design_design_system) with `content: true` first). Every direction's instructions start with the brief's redesign section: the site's content and its facts (phones, addresses, hours, prices) to keep word for word, the copy-edit rule, the audit's problems to fix and, unless `owned`, the concept band. Each concept gets the extraction's home page screenshot as its base screen, so [`compare_feima_design_before_after`](#compare_feima_design_before_after) works on it. |
 
 Direction libraries:
 
 - **Visual** (from upstream Open Design): `modern-minimal`, `human-approachable`, `tech-utility`, `editorial-monocle`, `brutalist-experimental`. The default takes the first `count` in this order.
 - **Structure, pages:** `classic-hero-grid`, `story-led-scroll`, `product-ui-first`, `dense-utility`.
 - **Structure, decks:** `problem-solution`, `narrative-journey`, `data-led`, `demo-first`.
+- **Pitch** (with `redesign`): `keep` (the brand as it is, restructured and fixed), `refresh` (logo and main colour kept, a modern type, spacing and layout) and `bold` (only the logo and the content stay). The default is all three; `count: 2` gives `keep` and `bold`.
 
 **Result:** `{ explorationId, title, axis, designSystemId?, designSystemName?, designSystemSetAside?, comparePath, howToUse, sharedInstructions, directions: [{ directionId, label, suggestedEntryPath, suggestedKind, instructions }] }`. For each direction, follow `sharedInstructions` and then that direction's `instructions`, write the file at `suggestedEntryPath` (`<output>/<explorationId>/<directionId>.html`), and register it with `explorationId` and `directionId`. Directions are sketches: one screen, or a cover plus two slides for a deck.
 
@@ -580,6 +609,8 @@ Refreshes the exploration's comparison page and reports its state. Optionally re
 |---|---|---|---|
 | `explorationId` | string | yes | From `prepare_feima_design_exploration`. |
 | `contactSheet` | boolean | no | Also render the comparison page to `<output>/<explorationId>/exports/contact-sheet.png`. Default false. |
+
+For a redesign exploration the result also has `redesign` and `findings`: `concepts-too-similar` (warning) when the Bold concept has the Keep concept's layout, at least 90% of the same elements in the same order, so it only changed colours; `concept-audit-open` (error) for each audit error a concept's [before/after page](#compare_feima_design_before_after) still shows as open. `conceptNotes` names concepts not yet re-checked against the audit, or says the site has no audit.
 
 **Result:** `{ explorationId, title, comparePath, compareFile, registered, missing, chosen?, contactSheetPath?, contactSheetNote?, next }`. When no browser is found, `contactSheetNote` explains why and the rest of the result is unchanged.
 
@@ -705,7 +736,7 @@ Audits a live website with the kit's own checks and writes a short report for a 
 | `url` | string | yes | The page to audit, usually the home page. `http` or `https` only. |
 | `extraUrls` | string[] | no | Up to 3 more pages on the same site. |
 
-What it checks: text contrast, overflowing and covered text, and the default-template looks (`slop-glow`, `card-row`, `uniform-surface`, `intent`) at both sizes; on the phone, sideways scrolling (`horizontal-scroll`), tap targets, a first screen with nothing to tap (`screen-economy`), layout with the reader's text at 20 px (`large-text-overflow`), images without `alt` (`missing-alt`), a missing viewport tag (`missing-viewport`), files that fail to load from the site (`broken-asset`) and the phone load's size and request count (`page-weight`, over 2 MB or 80 requests); then sideways scrolling at 320 px (`reflow`). Checks that need Feima Design markup (states, flows, sample data, tokens, type scale) don't run. Common cookie banners are hidden before measuring, and the result says so.
+What it checks: text contrast, overflowing and covered text, and the default-template looks (`slop-glow`, `card-row`, `uniform-surface`, `intent`) at both sizes; on the phone, sideways scrolling (`horizontal-scroll`), tap targets, a first screen with nothing to tap (`screen-economy`), layout with the reader's text at 20 px (`large-text-overflow`), images without `alt` (`missing-alt`), a missing viewport tag (`missing-viewport`), files that fail to load from the site (`broken-asset`) and the phone load's size and request count (`page-weight`, over 2 MB or 80 requests); then sideways scrolling at 320 px (`reflow`); and at desktop width the same structural pass as the design check: axe-core's WCAG A and AA rules (`a11y-<rule>`, each reported in plain words such as "Hard to use with a screen reader or keyboard"), zoom turned off (`zoom-disabled`), text that breaks under WCAG text spacing (`text-spacing`) and faint field outlines (`non-text-contrast`). Checks that need Feima Design markup (states, flows, sample data, tokens, type scale) don't run. Common cookie banners are hidden before measuring, and the result says so.
 
 **Result:** `status` (`ok`, `partial` when some pages were blocked, or `blocked`), `report` (the `index.html` path), `top` (at most 5 finding groups, ranked by what they cost a visitor, each with a title, where, cost, fix, a developer detail and a crop with the element marked in red; the first crop is attached as an image), `otherGroups`, `pageWeight`, `blocked` and `screenshots`. `audit.json` beside the report keeps every finding. The report lists what was checked and what wasn't measured (SEO, real-user speed, conversion, pages behind a login) and gives no score.
 
@@ -746,9 +777,151 @@ The base screen is traced to its old page through the origin recorded beside it 
 
 **Result:** `status` (`ok`, `no-base` with how to store one, `no-browser` or `invalid-args`), `page`, per page the findings with `status`, `before` and `after`, the copy edit count and notes, `summary`, `rejectedSummary` and `next`. The page is one self-contained HTML file, registered as its own design (`metadata.beforeAfter`), so [`export_feima_design_artifact`](#export_feima_design_artifact) makes a PDF with one page per screen and [`publish_feima_design_artifact`](#publish_feima_design_artifact) publishes it. A flow's [site export](../guides/share-and-publish.md) includes `before-after.html` and links to it from the map. A redesign with the concept band carries it on this page too.
 
-### get_feima_design_library
+### showcase_feima_design
 
-Reads the [work library](../guides/portfolio.md#the-work-library): the owner, the portfolio style and every project in order with its privacy level, number of assets and what it still lacks for a case study. **It changes nothing.**
+Builds a [showcase](../guides/showcase-your-designs.md): one page that presents 1 to 6 designs to people who look at them, each live in a frame with a desktop/phone switch, and its [interaction moments](../guides/interaction-moments.md) as numbered hotspots and play buttons. **It changes nothing in the designs.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPaths` | string[] (1–6) | one of | The designs to show, in order. Seven or more are refused with a message to pick six. |
+| `explorationId` | string | one of | An [exploration](../guides/explore-directions.md)'s directions. |
+| `collectionId` | string | one of | A flow's or a redesign's screens. Each frame can still follow links to the others. |
+| `preset` | `team-review` · `demo` · `client-pitch` | no | Default `team-review`: each design's latest check (errors, warnings and the top three findings), its version and, when a showcase of the same `name` was built before, whether it is new, changed or unchanged since. `demo`: a full-screen button per design and "Play all moments"; no check details or file names. `client-pitch`: the site's top [audit](#audit_feima_design_site) findings and, under each concept, the ones its [before/after page](#compare_feima_design_before_after) shows fixed (when both exist), the `agency` header, "Concept N" labels and the closing `question`; no badge unless `badge` is true. |
+| `title` | string | no | The page title. Default: from the designs. |
+| `name` | string | no | The folder: `<outputDir>/showcase/<name>/`. Default: from the title. Building with the same name again replaces the copy and keeps a published link's address. |
+| `notes` | `{ [entryPath]: string }` | no | A short note per design, shown under its title. |
+| `agency` | `{ name?, logo?, contact? }` | no | `client-pitch`: the header. `logo` is a workspace image path, copied into `media/`. |
+| `question` | string | no | One closing question. `client-pitch` default: "Which of these should we take further?" |
+| `badge` | boolean | no | The "Made with Feima Design" badge. Default: the host's badge setting for `team-review` and `demo`, off for `client-pitch`. |
+
+The tool copies each design's folder into `showcase/<name>/designs/<slug>/` the way the [hosted viewer](../guides/share-and-publish.md) does (no `exports/`, hidden files, manifests or files over 50 MB), fills in shared fragments, and copies files a page references outside its folder into `_shared/`. Designs sharing a folder (an exploration's directions, a flow's screens) share one copy. Moment clips already recorded are copied into `media/` and linked beside each play button. The page carries `noindex`, prints its build time and each design's version (a hash of its page), and plays moments only when it is served (a preview, a hosted link or the viewer); opened as a file, the play buttons say so and link the clip.
+
+**Result:** the page path, per design its moments, change and fixed findings, the audit's top findings for `client-pitch`, and notes: designs without moments (offer to add them), a pitch with no audit (on the hosted server, where sites can't be audited, the concepts are shown without "before" findings), a folder over 100 MB. The page is registered as its own design (`metadata.showcase`, `supportingFiles` `designs` and `media`), so:
+
+- [`export_feima_design_artifact`](#export_feima_design_artifact) with `format: "pdf"` writes `exports/<name>.pdf`: A4 landscape, a cover, one section per design with desktop and phone stills and each moment's key frame and clip name, and the closing question. `format: "email"` writes `exports/<name>-cover-note.txt` (subject, two or three lines, the live link if the showcase was published or a note that the PDF is attached, and the question); the kit never sends email. `format: "gif"`/`"mp4"` with `moments: "all"` records the clips of every design.
+- [`publish_feima_design_artifact`](#publish_feima_design_artifact) picks the channel by host when no `provider` is given: on the hosted server, the viewer link (the page and its copied designs under one link); on Claude Code and Claude Desktop, a private Claude artifact with every design inlined when it fits the 16 MB limit (otherwise it refuses and offers the PDF, clips or a hosted link); elsewhere (VS Code, ChatGPT desktop), the PDF and clips first, with a temporary or own-hosted link offered. A showcase of concepts keeps the warning against posting it publicly.
+
+### import_feima_design_canvas
+
+Imports a [Claude Design canvas](../guides/showcase-your-designs.md#designs-from-claude-design) as kit designs, so checks, [moments](../guides/interaction-moments.md), showcases and exports work on them. MCP only (it needs the agent's Artifact tool to read the canvas). **It never changes the canvas.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `folder` | string | yes | The workspace folder where the agent saved the canvas: `canvas.json` (or `project/canvas.json`), each artboard's `.dc.html`, any component a `<dc-import>` names, and each `/_blob/<id>` upload as a file named by its id. |
+| `url` | string | yes | The canvas's claude.ai link, recorded as each design's source. |
+| `name` | string | no | The folder under `<outputDir>/imports/`. Default: from the canvas title. |
+
+Each artboard becomes `imports/<canvas>/<artboard>.html`: `{{holes}}` filled from its `data-props` defaults and its `renderVals()` (run without network or host access, at most 1 s; **not run on the hosted server**, where the defaults are used), `<sc-if>`, `<sc-for>` and `<dc-import>` expanded, uploads copied to `uploads/`, and prototype links between artboards rewritten to relative links (`data-od-goto`), so a flow stays clickable. A fixed artboard keeps its width from `canvas.json`; `expand: "fill"` is a fluid page. Several artboards are one collection, in the canvas's order. Each is registered with `metadata.source` `{ kind: "claude-design", url, board, hash, importedAt }`, keeping any moments added since.
+
+**Result:** per artboard its design, `new`, `changed` or `unchanged` (by a hash of its file, on a re-import) and its findings; designs whose artboard is gone (kept); suggested moments along the prototype links, ready to pass to `register_feima_design_artifact`; and findings: `import-partial` (an unknown canvas element, a component not in the folder, a hole with no value, a `renderVals()` that failed: the artboard is still imported), `import-upload-missing` (shown as a labelled placeholder; read it and import again) and `import-format-unknown` (the canvas format's release hasn't been checked with the importer).
+
+### import_feima_design_canva_design
+
+Rebuilds a Canva design (or a public template the person customized into their own design) as kit designs, so it can be steered, resized, explored, filled per spreadsheet row, exported or put in Claude Design. See [Remix a Canva design](../guides/integrations.md#remix-a-canva-design). Two stages, through the agent's own Canva connector; **the kit never signs in to Canva and never changes the design.** MCP only.
+
+1. Called with `link` (or `designId`), it returns `Status: needs-canva-read` and the steps: read the design's metadata and pages, read each page's structure with `read-design` and `open_transaction: true` and cancel that transaction at once (`edit-design` with `finalize: "cancel"`, never a commit), read the image assets' owners with `get-assets`, export PPTX (font names and full-size pictures) and PNG (the reference). A public template link asks the person to use "Customize this template" first; a brand template id makes a design from it only once the person agrees.
+2. Called again with what those returned, it rebuilds each page.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `link` | string | no | The Canva design link (`canva.com/design/…`, a share link, `canva.link/…`) or a public template link. |
+| `designId` | string | no | The design id, when there is no link. |
+| `brandTemplateId` | string | no | A brand template's id: a design is made from it only once the person agrees. |
+| `designMetadata` | object | no | Second call: the design's metadata as the connector returned it (title, owner, page count, design types). |
+| `pages` | array | no | Second call: up to 10 `{ number, content }`, `content` being the page object from the transaction read, unchanged. |
+| `assets` | array | no | Second call: `{ id, ownerTeamId?, name? }` per image asset, from `get-assets`. An asset owned by another team than the design's owner is Canva stock media. |
+| `pptx` | object | no | Second call: the PPTX export as `{ fileUrl }` (Canva's export host only), `{ path }` (workspace, not on the hosted server) or `{ data }` (base64). |
+| `pngs` | array | no | Second call: `{ page, fileUrl? , path?, data? }` per page, the PNG export. |
+| `name` | string | no | The folder under `<outputDir>/imports/canva-<name>/`. Default: from the title. |
+| `asDeck` | boolean | no | One deck with a slide per page. Default: a presentation with more than one page. |
+| `check` | boolean | no | Compare the rebuild with the PNG export in a browser. Default `true`. |
+
+Each page becomes a fixed-size HTML design at Canva's sizes, positions, rotation, colours and text (font size, weight, line height, letter spacing, alignment, lists), with pictures from the PPTX export placed at Canva's crop. Fonts Canva doesn't hand over get Google Fonts stand-ins (Extenda → Big Shoulders Display, Canva Sans and Aileron → Inter…), listed in the reply and in `metadata.fonts`. Several pages share one collection; a presentation becomes one deck. The manifest records `metadata.size` and `metadata.origin` `{ kind: "canva", designId, link, pages, readAt, hash, pageHashes?, stockMedia? }`, so importing again reports each page `new`, `changed` or `unchanged`.
+
+**Result:** the designs, the font stand-ins, a licence line when there is stock media, findings (`import-pptx-missing`, `import-pptx-pages`, `import-png-missing`, `import-font-unknown`, `import-flattened` for parts taken from the PNG, `import-fidelity` with the share of the page that matches the PNG and the elements that differ most), then the structure pass to do before remixing (named regions with `data-od-id`, slots with `data-od-field`, nothing visible changed).
+
+Licence guards: a design holding Canva stock media can't be saved as a template ([`save_feima_design_template`](#save_feima_design_template) refuses it), and a public link ([`publish_feima_design_artifact`](#publish_feima_design_artifact) with a hosting provider) or a shop listing ([`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop)) gets a licence note.
+
+### import_feima_design_file
+
+Rebuilds a design file as kit designs that keep their layout, so check, [steering edits](../guides/steer-a-design.md), other sizes and exports work on it. The file can be a PowerPoint (`.pptx`, `.potx`), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download made without the Canva connector. See [Rebuild a design from a file](../guides/import-a-design-file.md). The format is read from the file's bytes, not its name. An HTML file goes to [`import_feima_design_claude_artifact`](#import_feima_design_claude_artifact), and a Canva design link to [`import_feima_design_canva_design`](#import_feima_design_canva_design). MCP and VS Code (path only).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `path` | string | no | Workspace-relative path of the file. In a chat without a folder, save the attachment first with [`write_feima_design_file`](#write_feima_design_file); for a picture the model can only see (pasted or made in the chat), use [`request_feima_design_upload`](#request_feima_design_upload). |
+| `data` | string | no | The file as base64, with `fileName`. |
+| `fileName` | string | no | With `data`: the file's name (folder and title). |
+| `fileUrl` | string | no | A Canva export link (Canva's export host only). |
+| `pages` | array | no | Pages or slides to import (1-based). Default: all; a PDF: the first 20. |
+| `name` | string | no | The folder under `<outputDir>/imports/file-<name>/`. Default: from the file name. |
+| `asDeck` | boolean | no | One deck with a slide per page. Default: `true` for a PowerPoint with several slides. |
+| `reference` | array | no | `{ page?, path?, data? }` per slide: a PNG to check a PowerPoint rebuild against. |
+| `rebuilds` | array | no | The picture route's second call: `{ page?, html, crops? }` per picture or scanned page; `crops` are `{ name, x, y, w, h, type? }` in page px, saved as `assets/<name>.png` (or `.jpg`). |
+| `usesCanvaPhotos` | boolean | no | A Canva download: the person's answer to whether it uses Canva library photos or graphics. |
+| `check` | boolean | no | Compare the rebuild with the original in a browser. Default `true`. |
+| `entryPath` | string | no | With `ownership`: a design imported from a file, to record the answer on. |
+| `ownership` | string | no | With `entryPath`: `own`, `licensed` or `not-mine`. |
+| `file` | object | no | ChatGPT only: the attached or generated file, `{ download_url, file_id, mime_type?, file_name? }`, filled in by ChatGPT (`openai/fileParams`). The kit downloads it (HTTPS, at most 20 MiB) to `<outputDir>/imports/uploads/`. |
+| `plateFile` | object | no | ChatGPT only: the clean plate as an attached or generated file, same shape as `file`. |
+| `cleanPlate` | object | no | Picture route: `{ page?, path?, data?, source? }`, the same picture with its text removed, as a workspace path or base64; `source` is `editor` (ChatGPT, Gemini or another image editor) or `canva`. |
+| `plateFill` | array | no | Picture route, with no editor or Canva at hand: `{ page?, x, y, w, h }` text boxes in page px; the kit fills each from its surroundings where the art is plain. |
+| `generator` | string | no | Picture route: `chatgpt`, `gemini`, `other` (another image model), `not-ai` (a photo, scan, screenshot or export) or `unknown`, the person's answer when the file doesn't name its maker. |
+
+How each format is read:
+
+- **PowerPoint:** every shape at its own position and size, with group transforms, rotation and flips. Text keeps its runs, fonts, sizes, colours, alignment, spacing and bullets. Placeholder positions and styles come from the slide layout and master, theme colours and fonts are resolved, and the master's own shapes are drawn. Pictures keep their crop. Tables, speaker notes (`<aside class="notes">`) and common preset shapes are kept. Charts, SmartArt, video and shapes it can't draw are cut from the reference (`import-flattened`), or shown as labelled placeholders when there is no reference.
+- **PDF:** read with pdf.js (Apache-2.0) in the kit's browser, never in Node. Text items are regrouped into lines and paragraphs, with the colour read from the pixels the text adds. Pictures become files at their boxes, and the rest of the drawing is one picture beneath them. Embedded font files are never extracted. A page with no text layer (a scan) goes the picture route.
+- **SVG:** scripts, event handlers, `foreignObject`, embedded pages and outside references are removed (`import-svg-cleaned`), and embedded pictures move to `assets/`. `<text>` stays text, and top-level groups get `data-od-id` and `data-od-name`. An SVG with no text and many paths gets `import-outlined-text`.
+- **Picture or scanned page:** the reply is `Status: needs-visual-rebuild` with each page's size, the picture's colours and the steps. The agent writes the page (root `data-od-import-page`), names crops of the original for photos and art, and calls again with `rebuilds`. Scripts and outside pictures in that HTML are removed. The design is marked `origin.approximate`.
+- **Picture with a clean plate:** in any picture (a poster from Gemini's Nano Banana, ChatGPT or another image model, a screenshot, a photo of a printed flyer) the words are painted onto the art. With `cleanPlate`, `plateFile` or `plateFill`, the kit lines the plate up with the picture, measures each line of text it removed (box, ink colour, stroke weight) and lists them in the steps, and saves the plate as `assets/plate-<page>.png` for the agent to use as the page's background (`<img class="od-plate">`), so painted-in words never show under the live text. A plate that changed more than the words is `plate-drift` (2 to 8% of the rest of the picture moved) or refused as `plate-redrawn` (over 8%, or a changed area too large to be text). `plateFill` leaves boxes on detailed art alone (`plate-fill-busy`). Without a plate, the steps say where to get one. The reply then names the picture's maker (read from its C2PA content credentials, or asked once and recorded from `generator`), says to keep any visible watermark from an image model, gives the print size at 150 and 300 ppi (`plate-print-size`), and offers a refine round in the design system after the structure pass. See [Refine a poster you already have](../guides/import-a-design-file.md#refine-a-picture-of-a-design).
+
+Each page becomes a fixed-size design (several pages: one collection; a PowerPoint: one deck). The manifest records `metadata.size`, `metadata.fonts` and `metadata.origin` `{ kind: "file" | "canva-file", format, file, sha256, pages, importedAt, hash, pageHashes?, approximate?, canvaPhotos?, ownership? }`, so importing the same file again reports each page `new`, `changed` or `unchanged`. A PowerPoint or PDF made by Canva is `canva-file`: the reply asks once whether it uses Canva photos, and `usesCanvaPhotos: true` turns on the Canva licence guards.
+
+**Result:** the designs, the font stand-ins (Calibri → Carlito, Times New Roman → Tinos…), and findings. The findings are `import-name-mismatch`, `import-reference`, `import-flattened`, `import-svg-cleaned`, `import-outlined-text`, `import-crop`, `import-rebuild`, and `import-fidelity`, which gives the share of each page that matches the original's render and the parts that differ most. Then come the picture route's steps when any page needs them, and the structure pass to do before remixing.
+
+The origin also records `plate { source, drift, blocks }` and `generator { name, from }` for a rebuilt picture.
+
+Ownership guard: before a design from a file is published on a public link ([`publish_feima_design_artifact`](#publish_feima_design_artifact) with a hosting provider) or a shop ([`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop)), the reply asks whether the person owns it. [`save_feima_design_template`](#save_feima_design_template) refuses until the answer is recorded, and refuses `not-mine`.
+
+### request_feima_design_upload
+
+Gives the person a way to hand the kit a picture or design file it can't read from the chat: a pasted image, or one made in ChatGPT or Gemini that the model can only see. On the hosted server the reply is an upload page link (signed, valid 30 minutes, pictures only) where they drop the picture and, for an AI-made poster, its text-free version; the files land in `.photo-uploads/design-<name>/`. Locally it creates `<outputDir>/imports/uploads/` and returns that folder to save into. Not needed in ChatGPT (pass `file` to [`import_feima_design_file`](#import_feima_design_file)) or when the file is already in the workspace. MCP only.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `name` | string | no | A short name for what is coming, e.g. `summer-poster`. |
+
+### list_feima_design_uploads
+
+Lists files waiting to be imported, newest first, with their workspace paths: the upload page's design sets on the hosted server, the local upload folder, and ChatGPT files saved by [`import_feima_design_file`](#import_feima_design_file). **It takes no arguments and writes nothing.** MCP only.
+
+### import_feima_design_claude_artifact
+
+Imports a page made in Claude as one design, so check, preview, [steering edits](../guides/steer-a-design.md) and exports work on it, and records where it came from. See [Pages from Claude](../guides/showcase-your-designs.md#pages-from-claude). **It never fetches or changes anything on claude.ai.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `kind` | string | yes | `artifact`: a Claude artifact (a page or a React component) the agent read with its Artifact tool and saved in the workspace (MCP only). `export-zip`: the HTML ZIP from Claude Design's Export menu, in any host. `html`: an HTML file (or React component) from Claude with no link. VS Code offers `export-zip` and `html`. |
+| `path` | string | yes | Workspace path of the saved file (`.html`, `.jsx`, `.tsx`) or the ZIP. On the hosted server, write it first with [`write_feima_design_file`](#write_feima_design_file) (a ZIP as base64, at most 5 MiB). |
+| `url` | string | for `artifact` | The artifact's `https://claude.ai/...` link, recorded only. |
+| `name` | string | no | The folder under `<outputDir>/imports/`. Default: from the page title, the component's name, the link or the file name. |
+| `flatten` | boolean | no | Render the page once in the kit's browser and save it without scripts (no `<script>`, no inline handlers). For print, email and offline use; buttons and animation stop working. Default `false`. |
+| `inspect` | boolean | no | `export-zip` only: list every page in the ZIP (title, main / other design / print, phone or wide, responsive or not) and import nothing. The skills call it first for every ZIP. |
+| `main` | string | no | `export-zip` only: the page to make the main design. Default: `index.html`, a page named for desktop, else the largest page not named for a phone. |
+
+What it does with each input:
+
+- **HTML** is kept as it is: inline `data:` images and fonts move into `assets/` files (one file per distinct image), the `<title>` and `lang` stay, and a charset and viewport are added when missing.
+- **A React component** (`.jsx`, `.tsx`, or a file that exports a default component) is wrapped in a runnable page: an import map to pinned jsDelivr builds (React and ReactDOM 18.3.1, `lucide-react` 0.383.0, `recharts` 2.12.7, `lodash` 4.17.21, `d3` 7.9.0, `three` 0.128.0, `mathjs` 12.4.2, `papaparse` 5.4.1, `chart.js` 4.4.1), Babel standalone 7.26.4 compiling the component in the page, and the Tailwind CDN 3.4.1 for its class names. The original file is kept beside it. Rendering needs network access, like three.js designs; `flatten` gives a page that doesn't. An import the kit doesn't map (shadcn's `@/components/ui/*`, `@/lib/utils`, the artifact's own files, other libraries) renders as a plain stand-in marked `data-od-missing`, so the page still shows, and is named in an `import-partial` finding.
+- **An export ZIP** is unpacked into the import folder: entries whose path would leave it and symbolic links are skipped and reported, at most 100 MB and 2,000 files, only page, style, script, image, font and media files are kept, and a single top folder is dropped. The main page (`main`, else `index.html`, a page named for desktop, else the largest top-level page not named for a phone, reported) becomes the design. Every other top-level page (a phone version, more screens) becomes its own design, and all of them share one collection (`claude-export-<name>`), so the preview and showcases keep them together; a page named for a phone, or with its body fixed at a phone width, is marked `viewport: "phone"`. A page with "print" in its name is kept beside the main design as the print version.
+
+The design is registered as kind `html` with `metadata.source` `{ kind: "claude-artifact" | "claude-design-export", url?, importedAt, sha256, file, react?, flattened?, printPage? }`. Importing the same link again, or a file with the same content, updates the same design (comments and checks kept) and reports `unchanged` or `changed`; a ZIP or file without a link is also matched by its folder name.
+
+**Result:** the design's entry path, `new`, `changed` or `unchanged`, the original component or print page when there is one, and findings: `import-partial` (an unmapped import, or a Claude-only call: `window.claude.complete`, `window.fs.readFile`, `window.storage`), `import-remote` (files the page loads from other sites), `import-blocked-host` (hosts Claude's artifact viewer blocks, so the page may have looked different there), `import-unsafe-path` (skipped ZIP entries), `import-format-unknown` (the export's page names weren't recognised), `import-not-responsive` (a desktop page with a separate phone version and no responsive CSS, so its phone-size check shows it squeezed) and `import-flattened`. With no design system active, the reply suggests taking one from the imported page with [`extract_feima_design_design_system`](#extract_feima_design_design_system) (`sources: [{ kind: "html", path }]`).
+
+### get_feima_design_portfolio
+
+Reads the [portfolio](../guides/portfolio.md#the-portfolio): the owner, the portfolio style and every project in order with its privacy level, number of assets and what it still lacks for a case study. **It changes nothing.**
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -756,7 +929,7 @@ Reads the [work library](../guides/portfolio.md#the-work-library): the owner, th
 
 ### save_feima_design_project
 
-Saves to the work library in `<designs folder>/portfolio/`. It is the only way the library's facts change; [`write_feima_design_file`](#write_feima_design_file) refuses that folder, and no design can be registered inside it. Fields you pass replace the stored ones; fields you leave out stay. The reply lists what the project still lacks, for the agent to ask the designer about.
+Saves to the portfolio in `<designs folder>/portfolio/`. It is the only way the library's facts change; [`write_feima_design_file`](#write_feima_design_file) refuses that folder, and no design can be registered inside it. Fields you pass replace the stored ones; fields you leave out stay. The reply lists what the project still lacks, for the agent to ask the designer about.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
@@ -952,6 +1125,409 @@ A push always adds a new frame and never changes existing layers. Without a Figm
 
 **Result:** the instructions text, after writing `exports/figma/` (`part-NN.js`, `images/`, `manifest.json`) and `<entry>.od-figma.json`. See [Figma](../guides/figma.md).
 
+## Libraries
+
+A library is a designs folder with a `feima-library.json` marker: `.open-design/`, `Open Design/` or `~/Documents/Open Design` become libraries where they are, and nothing moves. A library keeps an index (`.feima/index.json`) and every design's versions (`.feima/versions/`). See the [Libraries guide](../guides/libraries.md) and the [library format](library-format.md). The kit never asks about libraries before the first design; [`register_feima_design_artifact`](#register_feima_design_artifact) may end with one library offer, and [`prepare_feima_design_brief`](#prepare_feima_design_brief) and [`get_feima_design_artifact`](#get_feima_design_artifact) return `library: { status: "linked" | "available" | "none", library?, candidates?, route? }`.
+
+### list_feima_design_libraries
+
+Lists the person's libraries from the per-user list (`~/.config/open-design/libraries.json`): name, path, default, the "always add here" library, whether the folder is still there, and for a GitHub library its storage, unpushed commits and conflict branches. Says which library this workspace is in. **It changes nothing** (it records that the import offer was made when `orphans` is set).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `orphans` | boolean | no | Also list designs in no library, from the folders the kit has used and the usual design folders, grouped by folder, newest first. |
+
+### review_feima_design_workspace
+
+Reviews every design in this workspace at once, whether or not it is a library. It counts them, groups them by product or kind, and says which have check errors or warnings, which were never checked and which have open comments, most in need of attention first. It reads the manifests, the saved check runs and the comments only. Nothing is rendered or written, so it answers in seconds even for dozens of designs. The reply's `next` tells the agent to give an overview first and offer the preview's list or checks for the ones that need it. **It changes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `limit` | number | no | Designs listed in full (default 60). The summary always counts all of them. |
+
+### find_feima_design_designs
+
+Searches the current library's index first, then the other listed libraries, by words in the title, product, group or path, by kind and by time. Each result names its library; one from another library comes with the workspace to open. **It changes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `query` | string | no | Words to look for. |
+| `product` | string | no | Only designs for this product. |
+| `kind` | string | no | A design kind (`html`, `deck`…) or a record kind (`design-system`, `portfolio-project`, `photo-set`, `source`). |
+| `since` | string | no | ISO date: only designs changed since then. |
+| `limit` | number | no | Default 20. |
+| `templates` | boolean | no | List this library's [brand templates](../guides/brand-templates.md) instead, each with the designs made from it: `current`, `outdated` (made from an older version; refill them) and `detached`. |
+
+### set_up_feima_design_library
+
+Sets up a library when the person asks or accepts the closing offer. `kind: "folder"` writes the marker in a folder (by default this workspace's designs folder, in place) and adds it to the per-user list. `kind: "github"` keeps the library in a GitHub repository with the host's git and sign-in: `mode` `connect` clones, `create` makes a private repository with `gh`, `convert` pushes the current library. `gitMode` `managed` (default) fast-forwards on open, commits each version and pushes at the end of a task; `follow` is for an app's own repository: it commits only design files on the current branch, never on the default branch, and never pulls or pushes. Without git, `github` is unavailable and the reply says why. Hidden on the hosted server, where each project is its own library.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `kind` | string | no | `folder` (default) or `github`. |
+| `path` | string | no | folder: where the library goes. github: where the local copy lives. |
+| `name` | string | no | The library's name. |
+| `makeDefault` | boolean | no | Make it the default library. |
+| `repo` | string | no | github: `owner/name`. |
+| `mode` | string | no | github: `connect` (default), `create` or `convert`. |
+| `branch` | string | no | github: the branch, default the repository's current one. |
+| `gitMode` | string | no | github: `managed` (default) or `follow`. |
+| `remove` | string | no | A library name or id to take off the list; its folder is not touched. |
+
+### add_to_feima_design_library
+
+Answers the closing offer or the person's ask. `action`: `copy` (default) copies designs into a library with comments, supporting files, sources, assets they refer to and a custom design system, rewrites paths, records `metadata.origin` and saves a first version with step `import`; the original stays, and a design already in the library becomes a new version of it, while a different design with the same name gets a suffix. `link` makes this workspace's designs folder a library in place. `gather` copies every design in no library into the library; identical copies are skipped and nothing is kept in sync. `always` stores the library as `autoLink`, so later designs are copied in and only mentioned. `not-now` stops offers in this folder for 30 days, or until the person mentions another device, app, earlier version or teammate. Hidden on the hosted server.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `action` | string | no | `copy`, `link`, `gather`, `always` or `not-now`. |
+| `entryPath` | string | no | copy: the design to copy. |
+| `entryPaths` | string[] | no | copy: several designs. |
+| `library` | string | no | The target library by name or id; default the default library. |
+| `product` | string | no | copy: the product folder to put it under. |
+| `group` | string | no | copy: a group folder inside the product. |
+| `name` | string | no | link: the library's name. |
+
+### get_feima_design_history
+
+Lists a design's versions newest first, each with its time, step (`register`, `check`, `export`, `publish`, `restore`, `import`), note, where it was made (host, folder, repository and branch, session link), the files added, changed or removed, its check result and later steps that changed nothing. **It changes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design. |
+| `limit` | number | no | Default 20. |
+
+### restore_feima_design_version
+
+Writes a version back as the current design and saves that as a new version with step `restore`, so a restore can be undone; the comments file is never rolled back. In a GitHub library a version whose files aren't on this computer is read from its commit. With `nameOnly` and `note` it names the version instead; named versions survive pruning (the first, every named one and the latest 50 are kept, `keepVersions` in settings).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design. |
+| `version` | string | yes | The version's number or id from `get_feima_design_history`. |
+| `note` | string | no | A note for the new version, or the name with `nameOnly`. |
+| `nameOnly` | boolean | no | Name the version instead of restoring it. |
+
+### sync_feima_design_library
+
+For a `managed` GitHub library: fast-forwards from GitHub and pushes this computer's commits. It never force-pushes: when another computer changed different designs it rebases; when it changed the same design, this computer's version goes to `conflict/<design>-<host>-<time>` and the branch keeps GitHub's. Before a push to a public repository it warns when the portfolio has unlisted pictures (internal ones are kept out of git). A `follow` library is never synced. Hidden on the hosted server.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `library` | string | no | Library name or id; default the one this workspace is in. |
+| `confirmPublic` | boolean | no | Push to a public repository despite unlisted pictures, after the person agreed. |
+
+## Photo albums
+
+A printed photo book from the user's own photos ([Photo albums](../guides/photo-albums.md)). The host brings the photos in, the agent plans the book, and the kit lays out, checks and exports it. Full-size photos never pass through the model: the agent chooses from contact sheets.
+
+### import_feima_design_photos
+
+Brings photos into a numbered **photo set** at `<designs folder>/photos/<set>/` (`set.json`, `originals/`, `thumbs/`, `sheets/`). The kit never signs in to a photo account: the agent asks where the photos are and brings them with what it has (its file tools, a storage connector, a photo picker, the upload page).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `set` | string | yes | A short name for the set, e.g. `japan-2026`. Importing again into the same name adds to it. |
+| `title` | string | no | The set's title, e.g. "Japan, April 2026". |
+| `allowPlace` | boolean | no | Keep each photo's GPS position in `set.json` for grouping by place. Never written into any output. Default `false`. |
+| `sources` | object[] (≤ 200) | yes | What to import, each with a `kind` and the fields below. |
+
+| `kind` | Fields | What it imports |
+|---|---|---|
+| `file` | `path` | One image in the workspace. Not on the hosted server. |
+| `folder` | `path` | Every image in a workspace folder, and in its subfolders two levels down. Not on the hosted server. |
+| `url` | `url`, `name` | A direct image link: a Google Photos picker `baseUrl` with `=d`, a Drive, Dropbox or OneDrive download link, or a link a connector returned. Public addresses only, checked again on every redirect; a link that answers 401 or 403, or with a web page, is refused as needing sign-in. The address is recorded without its query. |
+| `data` | `data`, `name` | A photo as base64, for a few attached photos: at most 4 MB each and 10 per call. |
+| `upload` | (none) | The photos the user put in the set's upload page. On the hosted server the reply includes the page's link (valid 30 minutes); locally there is no upload page. |
+
+JPEG, PNG, WebP and GIF are read; HEIC is refused with a message to export it as JPEG. At most 500 photos a set and 40 MB a photo. For each photo the kit reads the capture date, camera and orientation from EXIF before removing all camera and location metadata from the stored copy, turns it upright, and with a browser makes a thumbnail, a difference hash (photos within 6 bits share a duplicate group), a sharpness score and an exposure reading. Flags: `small` (under 1500 px on the long side), `blurry`, `dark`, `blown`. Photos are numbered by capture date; a later import numbers its new photos after the existing ones and skips exact repeats.
+
+**Result:** a summary (added, skipped, failed with reasons), the set's contact sheets (24 numbered thumbnails each, 6 across, a divider at each new day) with the first two attached as images, and the upload page link when there is one.
+
+### get_feima_design_photo_set
+
+Reads a photo set. **It writes nothing.**
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `set` | string | no | The set. Without it, lists the sets. |
+| `sheets` | integer[] (≤ 4) | no | Contact sheet numbers to attach as images. Default the first two. |
+
+**Result:** one line per photo (number, date, orientation and size, camera, duplicate group, flags), then the chosen contact sheets as images.
+
+### render_feima_design_photo_book
+
+Lays out a photo book from an **album plan** and registers it. The agent chooses the photos, the layouts and the words; the kit places every photo (cover fit around its focus point, into the bleed on the trim edges), keeps text inside the safe area and away from the fold, and writes the book's HTML, `album.json` beside it, and a cover sheet when the spine width is known.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `plan` | object | one of these two | The album plan, below. Saved as `album.json` beside the book. |
+| `planPath` | string | one of these two | A workspace-relative `album.json` to render, for example after editing it. |
+| `entryPath` | string | no | Where the book goes. Default `<designs folder>/<title>/<title>.html`, or beside `planPath`. |
+
+The plan: `{ format, photoSet, title, designSystem?, printHouse?, paper?, spineMm?, opening, chapters, closing, cover? }`.
+
+- `format`: a photo book format: `photobook-square-20`, `photobook-square-30`, `photobook-square-8in`, `photobook-square-8.5in`, `photobook-square-12in`, `photobook-landscape-11x8.5`, `photobook-landscape-a4`, `photobook-portrait-a4`, `photobook-portrait-8.5x11`.
+- `opening` and `closing`: single pages, `{ layout, slots }`. Page 1 is a right-hand page and the last page a left-hand one.
+- `chapters`: `[{ title?, spreads: [{ layout, slots }] }]`. Pages = 2 × spreads + 2.
+- A slot takes a photo number (`12`), `{ photo: 12, focus: [x, y] }` (the point to keep in view, as fractions of the photo's width and height), or `{ text }`.
+- `cover`: `{ front: { photo, focus? }, title, subtitle?, back?: { photo?, text? }, spine? }`. Spine text is left off, with a warning, when the spine is narrower than the printer allows.
+- `printHouse` (a book printer from [`list_feima_design_print_houses`](#list_feima_design_print_houses)) brings its page counts, safe margin and spine; `paper` picks its paper. Without one, `spineMm` gives the spine width for the cover.
+
+The tool's description lists the 26 layouts (4 single-page, 22 spread) with their slots, roles and how many characters each text slot holds. Errors name the place, like "chapter 2, spread 3, slot left: there is no photo #61 in the set".
+
+**Result:** the page count, which spreads changed since the last render, the cover sheet, and the plan's warnings. Then [check](#check_feima_design_artifact) the book (findings `resolution`, `fold`, `crop`, `pages`, `safe-area`, `type-size`, `repeat-photo`, `repeat-twin`, `repeat-layout`, `pacing`, `weak-hero`, `text-overflow`, `broken-image`, `cover-spine`, and up to 6 spread screenshots; `slides` picks spreads) and [export](#export_feima_design_artifact) it as `pdf` or `photo-order`.
+
+### edit_feima_design_photo_book
+
+Changes a rendered photo book by editing its plan (`album.json`) and rendering it again. A book's HTML is never edited: the next render replaces it. Edits apply together and all-or-nothing: if one fails, or the plan would no longer be valid, nothing changes and the error names the edit, spread and slot.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The photo book's HTML file, as `render_feima_design_photo_book` returned it. |
+| `edits` | object[] | one of these two | Plan edits, below. |
+| `undo` | integer ≥ 1 | one of these two | Restore the plan from before the last n edits. The last 20 plans are kept in `.album-history/` beside the book. |
+| `resolvedCommentIds` | string[] | no | Preview comments these edits address: marked resolved once the book is rendered. |
+
+Spreads are numbered from 1 across chapters, as the preview shows them ("Spread 3 of 11").
+
+- `{ op: "swap", spread, slot, photo, focus? }`: another photo from the set in a slot.
+- `{ op: "layout", spread, layout }`: another layout taking the same number of photos; photos carry over in reading order, text by slot or role.
+- `{ op: "move", spread, slot, toSpread, toSlot }`: two photos trade places, so both spreads stay full.
+- `{ op: "focus", spread, slot, focus: [x, y] }`: the point to keep in view, as fractions of the photo's width and height.
+- `{ op: "caption", spread, slot, text }`: a text slot.
+- `{ op: "spreads", chapter, spreads: [{ layout, slots }] }`: rewrites a chapter (a number from 1 or its title), for "make this chapter quieter or busier".
+
+**Result:** the spreads that changed, the book checks on those spreads plus the whole-book rules (page count, repeats, pacing) with their screenshots, saved as a check run for the preview, how many edits can be undone, and the comments it resolved.
+
+In the [browser preview](../guides/photo-albums.md), a comment on a book keeps its spread, slot and photo, so its pin finds the photo again after a re-render. The comment panel offers the book verbs instead of the steering verbs: Swap photo (the set's photos, unused first), Change layout (layouts with the same photo count), Move to… (the chapters), Re-crop here (the clicked point becomes the focus), Quieter chapter and Busier chapter. The request the preview copies names this tool and gives the exact edit when the person picked everything. [`prepare_feima_design_edit`](#prepare_feima_design_edit) refuses photo books and points here.
+
+## Restaurant menus
+
+A restaurant, café or bar menu from one menu file ([Restaurant menus](../guides/restaurant-menus.md)): a printed menu, a phone web menu and a menu board, kept in step. The agent writes `menu.json` (or imports a spreadsheet); the kit fits, checks and exports it.
+
+### render_feima_design_menu
+
+Makes a menu from `menu.json` (or a data file) and registers each output: the printed menu, its variants, the web menu (`web/index.html`) and the board (`board/<name>-board.html`). The fitting engine runs in a browser and its result is saved in the page.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `menu` | object | one of `menu`, `menuPath`, `data` | The menu, below. Written to `menu.json` beside the printed menu. |
+| `menuPath` | string | | A workspace-relative `menu.json` to render, e.g. after editing it. |
+| `data` | string | | A workspace-relative CSV, XLSX or JSON of items to make the sections from (merged into `menu` or `menuPath` when given). A Square item library export works: variations become several prices. The column map is kept in `menu.json` as `source`. |
+| `columns` | object | no | The data file's columns by field when the guess is wrong: `section`, `name`, `description`, `price`, `variation`, `marks`, `id`, `soldOut`, `kcal`. |
+| `sheet` | string | no | XLSX only: the sheet to read. |
+| `entryPath` | string | no | Where the printed menu goes (default `<design folder>/<restaurant>-menu/<restaurant>.html`, or beside `menuPath`). |
+| `outputs` | string[] | no | `print`, `web`, `board`; default the ones the menu already has, or `print`. |
+| `variants` | string[] or `"all"` | no | Variants to render as their own printed menus. |
+
+The menu: `{ format, restaurant, tagline?, currency, priceStyle?, layout?, pricePlacement?, designSystem?, languages?, pages?, bodyPt?, qr?, photoSet?, info?, footer?, sections, variants?, board? }`.
+
+- `format`: `menu-a4`, `menu-letter`, `menu-a3`, `menu-tabloid`, `menu-dl`, `menu-4x9`, `menu-a4-trifold`, `menu-letter-trifold`, `menu-a3-bifold`, `menu-tabloid-bifold`, `menu-a6-tent`, `menu-4x6-tent`. Boards: `board: { format }` with `menu-board-1080p`, `menu-board-1080p-portrait`, `menu-board-4k` or `menu-board-4k-portrait` (default the first), `rotateSeconds`, `viewingDistanceM` (default 3).
+- `currency`: a three-letter code. `priceStyle`: `plain` (default; `24`, `16.50`), `decimal` (`24.00`) or `symbol` (`$24`).
+- `layout`: `single-column`, `two-column` (default), `three-column`, `photo-grid`, `featured`, `drinks`; a section may set its own. `pricePlacement`: `leaders`, `right` or `inline`.
+- `pages`: 1 to 4, single-page formats. `bodyPt`: the size to start fitting from, 9 to 16 (default 10.5).
+- `info`: `{ hours, address, phone, website }`. `footer`: `{ allergens, kcal, note }`; `allergens` defaults to a note asking guests to tell staff, `false` for none.
+- `sections`: `[{ id?, title, note?, layout?, priceHeads?, hidden?, items, translations? }]`; a `hidden` section shows only in variants that name it.
+- items: `{ id?, name, description?, price | prices | marketPrice, marks?, signature?, new?, soldOut?, kcal?, image?, photo?, translations? }`. Marks: `v`, `vg`, `gf`, `df`, `halal`, `kosher`, `spicy`, and the 14 allergens `celery`, `gluten`, `crustaceans`, `eggs`, `fish`, `lupin`, `milk`, `molluscs`, `mustard`, `nuts`, `peanuts`, `sesame`, `soya`, `sulphites`. Ids are filled in from names and kept.
+- `variants`: `[{ id?, name, sections?, prices?, items?, language?, format? }]`: the sections to include, price overrides by item id, extra items (`{ section, item }`), the language first, and a format.
+
+**Result:** each output with its fit (the size it fits at, and on boards how many screens), the sections changed since the last render, the column map of a data import, and the menu findings. Then [check](#check_feima_design_artifact) an output (findings `menu-fit`, `menu-type-size`, `menu-fold`, `menu-contrast`, `menu-leaders`, `menu-qr`, `menu-price`, `menu-repeats`, `menu-marks`, `menu-consistency`, `broken-image`, and a screenshot per side; the web menu is checked at phone width) and [export](#export_feima_design_artifact) the printed menu as `pdf` (crop and fold marks by default on folded formats; `cropMarks: false` turns them off) or a board as `png`.
+
+### edit_feima_design_menu
+
+Changes a menu by editing its `menu.json` and rendering every output again. A menu's HTML is never edited. Edits apply together and all-or-nothing.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | Any output of the menu (printed, web or board). |
+| `edits` | object[] | one of these two | Menu edits, below. |
+| `undo` | integer ≥ 1 | one of these two | Restore the menu from before the last n edits. The last 20 are kept in `.menu-history/` beside `menu.json`. |
+| `resolvedCommentIds` | string[] | no | Preview comments these edits address: marked resolved once the menu is rendered. |
+
+- `{ op: "price", item, price | prices }`
+- `{ op: "item", item, set }` changes a dish; `{ op: "item", section, set, after? }` adds one (`set` takes the item fields; `null` removes a field).
+- `{ op: "move", item, section?, after? }` (`after`: an item id, or `"start"`)
+- `{ op: "remove", item }`
+- `{ op: "soldOut", item, soldOut? }` (`false` puts it back)
+- `{ op: "section", section, set, moveAfter? }` changes a section; without `section` it adds one (`set.title`, `after?`); `remove: true` removes it.
+- `{ op: "layout", layout, section?, pricePlacement? }`
+- `{ op: "format", format, pages? }`
+- `{ op: "special", items, title?, format? }`: today's specials, a hidden `specials` section shown by a `specials` variant (a table tent by default).
+
+**Result:** every output, the sections changed, their checks and screenshots, how many edits can be undone, the comments resolved, and whether a published web menu needs [`sync_feima_design_menu`](#sync_feima_design_menu). A preview comment on a menu keeps its section and item ids, so its pin finds the dish after a re-render, and Send to agent asks for this tool. [`prepare_feima_design_edit`](#prepare_feima_design_edit) refuses menus and points here.
+
+### sync_feima_design_menu
+
+Renders every output of a menu again from `menu.json`, checks they agree item by item (a hand-edited or stale output is a `menu-consistency` error) and reports per output what changed. The web menu's link is what the printed QR codes open, so it never changes.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | Any output of the menu, or its `menu.json`. |
+| `url` | string | no | The web menu's published link, to record; the printed menu then carries its QR code. A different link than the one recorded stops the sync. |
+| `fromSource` | boolean | no | Import the menu's data file again through the kept column map first, and report new, removed and re-priced items. Stops before changing anything when a price moved by more than half or more than a quarter of the items are gone. |
+| `force` | boolean | no | Go ahead past those stops or a changed link, after the restaurant said yes. Never in a recurring job. |
+
+**Result:** the data file's changes, each output with its changed items, the checks, and how to republish the web menu to the same place (the tool doesn't publish). It stops, and says why, when the web menu was last published somewhere other than the recorded link.
+
+## Boards
+
+A board is an open canvas you and your agent both edit: notes, shapes, text, sections, arrows, tables, images, rough screens (sketches), drawings, link cards and votes. It lives in its own folder as `board.json` (the source) with `index.html` rendered from it after every change, registered with `metadata.surface: "board"`, so preview, comments, check, export and the library work on it like any design. See [Boards](../guides/boards.md).
+
+| Tool | VS Code ref | MCP | What it does |
+|---|---|---|---|
+| [`create_feima_design_board`](#create_feima_design_board) | `#od-board-new` | yes | Start a board, optionally filled in the same call |
+| [`get_feima_design_board`](#get_feima_design_board) | `#od-board` | yes | Read a board as an outline or in full, with what changed |
+| [`update_feima_design_board`](#update_feima_design_board) | `#od-board-edit` | yes | One batch of ops, all or nothing |
+| [`import_feima_design_board`](#import_feima_design_board) | `#od-board-import` | yes | Bring a board in from Excalidraw, tldraw, Mermaid, Miro, a Claude Whiteboard or FigJam |
+| [`export_feima_design_board`](#export_feima_design_board) | `#od-board-export` | yes | Take a board to one of those |
+| [`share_feima_design_board`](#share_feima_design_board) | `#od-board-share` | yes | Share a board live with an edit and a view link |
+| [`stop_sharing_feima_design_board`](#stop_sharing_feima_design_board) | `#od-board-unshare` | yes | Stop sharing and bring the room's state back |
+| [`apply_feima_design_board_edits`](#apply_feima_design_board_edits) | none | MCP App page only | The canvas's reads and edits in the inline preview |
+| [`report_feima_design_board_view`](#report_feima_design_board_view) | none | MCP App page only | What the person is looking at in the inline preview |
+
+
+### proof_feima_design_print
+
+Proofs a print design (a poster, flyer, card set, menu or any design with a print `metadata.format`) before it goes to the printer: the print preflight on every card and side, plus `hairline`, `rich-black-text`, `printed-transparency` and `side-order`, and proofreading flags (`proofread`). See [Proof before printing](../guides/posters.md#proof-before-printing).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The print design's entry HTML file. |
+| `ignore` | string[] | no | Finding ids the person chose to leave as they are; remembered in `metadata.proof`. |
+| `unignore` | string[] | no | Ignored finding ids to show again. |
+| `accept` | boolean | no | Record the person's approval of this version (revision and date in `metadata.proof`). Only when they said so. |
+| `pdf` | boolean | no | Also write `<name>-proof.pdf`: pages at 100% on A4 or Letter with crop marks, a PROOF stamp, labels and a findings page. |
+| `sheet` | `"a4"` \| `"letter"` | no | The proof PDF's paper; default A4, Letter for US sizes. |
+
+**Result:** the findings by page, each `[id] page · severity · check: message Fix: …`, how many are ignored, the approval state, and the proof PDF's path. Refuses photo books (their print check is the book's PDF export) and designs with no print format. A print PDF export of an approved design adds a line saying whether it changed since the approval.
+### save_feima_design_template
+
+Turns a registered design into a [brand template](../guides/brand-templates.md). Slots are the elements marked `data-od-field` (text, `img`, `a`) or `data-od-qr-field`; everything else is locked. Without `confirm` it only proposes the slots.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design to turn into a template. |
+| `name` | string | no | The template's name; default the design's title. Its id is the name in lowercase with dashes. |
+| `slots` | object | no | Per slot name: `{ label?, minLength?, maxLength?, aspect?, focus?, required? }`. Type comes from the element. |
+| `confirm` | boolean | no | Save the slots into `metadata.template`. Only after the person agreed. |
+
+**Result:** the slots with their type, label and limits; saved or proposed.
+
+### fill_feima_design_template
+
+Makes designs from a template, refills one from the template's current version, or detaches one.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `templatePath` | string | for a fill | The template's entry HTML file. |
+| `values` | object | no | Slot values for one design. A photo can be a URL or a workspace file (copied in beside the design). |
+| `dataPath` | string | no | Or a CSV, XLSX or JSON array: one design per row, columns named like the slots. |
+| `sheet` | string | no | XLSX only: the sheet to read. |
+| `nameField` | string | no | The column that names each design's folder. |
+| `entryPath` | string | no | One fill only: where the design goes. Default `<template id>-<first text value>/` beside the template's folder. |
+| `refill` | string | no | A design made from a template: fill it again from the template's current version, keeping its values. |
+| `detach` | string | no | A design made from a template: stop applying the template's locks. Only when the person asked. |
+
+**Result:** the designs made, each with any slot value findings, and warnings (columns missing for slots, rows without required values). Each design records `metadata.fromTemplate` (template id, path, version, values) and keeps a copy of the template it was filled from (`.<name>.template.html`) that `check_feima_design_artifact` compares with (`template-lock`, `slot-empty`, `slot-too-long`, `slot-too-short`, `template-outdated`).
+
+### create_feima_design_board
+
+Makes `<outputDir>/boards/<name>/` with `board.json` and `index.html`, and registers it.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `title` | string | yes | What the board is about. |
+| `summary` | string | no | One line on what it is for. |
+| `name` | string | no | The folder name. Default: from the title. |
+| `ops` | object[] | no | Ops to apply straight away, as for [`update_feima_design_board`](#update_feima_design_board) (no `rev` for elements this call adds). |
+
+**Result:** the entry path, and each new element's id and revision.
+
+### get_feima_design_board
+
+Reads a board. The outline lists pages, sections and what is in them in reading order (with ids, revisions and votes), open questions, claims, the person's current view and selection, and open comments, in a bounded size; large boards are summarised by section. On a shared board it first brings the room's state back into the library and says who has joined.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board's folder, its `board.json` or its `index.html`. |
+| `detail` | string | no | `outline` (default) or `full` (elements as JSON). |
+| `ids` | string[] | no | Only these elements, in full. |
+| `sinceVersion` | integer | no | The version you last saw: adds what was added, changed and removed since, and by whom. |
+| `page` | string | no | Only this page. |
+
+### update_feima_design_board
+
+Applies one batch of ops in order, all or nothing. Ops: `add` (`element`, `key`, `near: { id, side }`, `in: sectionId`), `update` (`id`, `rev`, `set`, `unset`), `move` (`id`, `rev`, `x`/`y`, `dx`/`dy`, `near`, `page`), `remove` (`id`, `rev`, `withMembers`), `order` (`ids`, `to: front|back`), `group` (`ids`, `title`, `color`, `layout`), `layout` (`id` or `ids`, `layout: { kind: row|column|grid|flow|tree|timeline }`) and `page` (`name`). A later op can name an element added earlier in the batch as `"$key"`. The server sizes boxes from their words and places new elements clear of others, so leave out `x`, `y`, `w` and `h` unless they matter. Every op on an existing element carries the `rev` you read; when someone changed it since, nothing is applied and the reply gives the element as it is now. On a shared board the batch is applied in the room. Preview comments on a board carry the element they are on (`board.elementId`, with its type and words) or a point (`board.x`, `board.y`); turn each into ops and pass its id in `resolvedCommentIds`.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `ops` | object[] | yes, unless only resolving | The batch. |
+| `claim` | object | no | `{ label, region: { x, y, w, h, page } }` or `{ label, ids }`: shows the person what you are working on, for two minutes, renewed by each batch. |
+| `release` | boolean | no | End your claim with this batch. |
+| `resolvedCommentIds` | string[] | no | Ids of the preview comments this batch addresses, marked resolved once it applies. With no `ops`, only resolves them (a comment that needed no change). |
+
+### import_feima_design_board
+
+Brings a board from another tool into a kit board, keeping words, colours (mapped to the nearest board colours), positions, frames as sections and bound arrows. Mermaid has no positions, so the server lays it out. Elements keep their source id, so importing the same source into the same board again updates them in place and leaves other edits alone. The reply lists what changed shape or was left out (freehand strokes, embeds, comments, custom fonts), never dropping anything silently. **The kit never signs in to Miro, Figma or Claude:** the agent reads those with its own connector and passes the content.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `from` | string | yes | `excalidraw`, `tldraw`, `mermaid` (flowchart or mind map), `miro` (SVG from Miro's canvas tools, or an element list), `claude-whiteboard` (an element list) or `figjam` (Mermaid, SVG or an element list). |
+| `path` | string | no | A workspace file: `.excalidraw`, `.tldr`, `.mmd`/`.md`, `.svg` or `.json` (up to 20 MB). |
+| `content` | string | no | Or the content itself, as read with a connector. |
+| `entryPath` | string | no | A board to bring it into. Default: a new board. |
+| `title` | string | no | A new board's title. |
+| `url` | string | no | The board's address in the service, kept in `origin`. |
+
+### export_feima_design_board
+
+Writes `<board>/exports/board.<ext>`. `excalidraw` and `tldraw` files open at excalidraw.com and tldraw.com (tldraw at its 5.x schema, every page); `mermaid` writes the flow as a flowchart. For `miro`, `claude-whiteboard` and `figjam` the reply also carries the content (an SVG for Miro's `canvas_create_from_svg`, an element list for a Claude Whiteboard, Mermaid for Figma's `generate_diagram`) and the steps for the agent's connector. For a board imported from that service, the reply lists the elements changed since, so only those go back. Sketches become images or frames and votes become counts; the reply says so.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `to` | string | yes | `excalidraw`, `tldraw`, `mermaid`, `miro`, `claude-whiteboard` or `figjam`. |
+| `page` | string | no | One page id. Default: the first page. |
+
+### share_feima_design_board
+
+Shares a board as a live room on the Feima Design server, with an **edit link** and a **view link** (look, vote and comment). People join in any browser with no account and a display name; they see each other's cursors, names and selections, and changes as they happen. Edits use the same revisions as everywhere else, so two people changing one note never overwrite each other. While shared, the room is the live copy: [`get_feima_design_board`](#get_feima_design_board) and [`update_feima_design_board`](#update_feima_design_board) work on it, and every read brings it back into the library with everyone's votes and comments. A local server reaches the server over HTTPS ([`OPEN_DESIGN_ROOMS_URL`](settings-and-env.md#open_design_rooms_url)); the hosted server keeps rooms itself. Limits: 20 people at once, 800 elements, 25 MB of images. A room is deleted 7 days after its last activity. Calling it again on a shared board returns the links.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `viewOnly` | boolean | no | `true`: the edit link opens view-only (votes and comments still work); `false` lifts it. |
+| `rotate` | string | no | `edit`, `view` or `both`: new links; anyone on the old ones is disconnected. |
+| `people` | boolean | no | List who has joined. |
+
+### stop_sharing_feima_design_board
+
+Ends the room: its last state comes back into the library (saved as a version in a library), the links stop working at once, and the room is deleted from the server.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+
+### apply_feima_design_board_edits
+
+Called only by the board canvas in the inline preview (MCP Apps), like `save_feima_design_comment`: loads the board, polls for changes, applies the person's ops (as the person) and saves an Ask as a comment. Agents use [`update_feima_design_board`](#update_feima_design_board).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `request` | object | yes | `{ kind: "load" }`, `{ kind: "since", version }`, `{ kind: "ops", ops }` or `{ kind: "ask", text, selected }`. |
+
+### report_feima_design_board_view
+
+Called only by the board canvas in the inline preview: saves what the person is looking at (page, viewport, selection, the element being edited), which [`get_feima_design_board`](#get_feima_design_board) reports.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The board. |
+| `view` | object | yes | `{ page, viewport: { x, y, w, h }, selected, editing }`. |
+
 ## Export
 
 ### check_feima_design_artifact
@@ -1010,7 +1586,34 @@ Besides the [preflight checks](../guides/posters.md#preflight-checks), the check
 | `type-scale` | Pages that declare `--text-*` or `--font-display`/`--font-body`: an `h1`/`h2` whose size is more than 1 px from every `--text-*` step (the finding names the nearest), or whose font is neither display nor body |
 | `intent` | A button or button-like link whose text says it destroys something (delete, remove, discard, erase, revoke, reset, cancel subscription, close account) or that has `data-intent="destructive"`, coloured neither red nor with `--danger`; or a primary action (`type="submit"` or `data-intent="primary"`) styled exactly like a button next to it |
 
+| `gradient-text` | A heading painted with `background-clip: text` and a gradient |
+| `nested-cards` | Pages: a card-like box (border or shadow, radius ≥ 4 px, a fill) inside a wider one. Not in diagrams |
+| `icon-tile-stack` | Pages: three or more icons in tinted rounded tiles (28–88 px) directly above a heading, in one section |
+| `hero-eyebrow-chip` | Pages: a pill (≤ 40 px tall, ≤ 48 characters, fully rounded, filled or bordered) directly above the first-screen `h1` |
+| `kicker-above-heading` | Pages: a small (≤ 16 px) upper-case, letter-spaced (≥ 0.05em) line directly above a heading, three or more times |
+| `gray-on-color` | Pages: neutral grey text (saturation < 0.08) on a saturated background (≥ 0.4) |
+| `hard-offset-shadow` | Pages: three or more elements with a zero-blur offset shadow |
+| `italic-serif-display` | Pages: the first-screen `h1` in an italic serif |
+| `overused-font` | Pages: the body or hero font is Inter, Roboto, Arial, Open Sans, Helvetica or the system stack, unless a font token (`--font-body`, `--font-display` or the page's own `--font…`) names it |
+| `cream-palette` | Pages: a warm cream page background (OKLCH lightness ≥ 0.93, chroma 0.008–0.05, hue 60–100°), unless a background token (`--bg`, `--surface`, `--paper`…) sets it |
+| `em-dash-overuse` | English pages (or no `lang`): more than one em dash per 100 words of body copy, at least 3, in 150 words or more |
+| `marketing-buzzword` | English pages: two or more stock phrases in headings, buttons and short links ("seamless", "unlock", "supercharge", "revolutionize", "next-level", "empower"…) |
+| `monotonous-spacing` | Pages: five or more full-width sections with the same top and bottom padding |
+
 For a deliberate exception (a brand that really is purple, three equal pricing tiers), put `data-od-allow` on the element or an ancestor, listing the codes: `<html data-od-allow="slop-glow">`. The agent doesn't add it just to pass. The destructive words are English; on other pages use `data-intent`.
+
+The thirteen tells from `gradient-text` to `monotonous-spacing` come from the [Impeccable](https://github.com/pbakaus/impeccable) study (rules re-written for the kit's page checks, not copied) and are reported once per page.
+
+**Rhythm** (pages; warnings, once per page). The measurable craft rules, with thresholds wider than the craft docs so a finding is a clear miss:
+
+| Check | Finds |
+|---|---|
+| `line-length` | At desktop width (≥ 1000 px): paragraphs, list items and quotes of 120+ characters averaging more than 90 characters per line over at least two lines. One finding with the count |
+| `leading` | Body text (≤ 22 px, 60+ characters, two lines or more) with a line height below 1.3 or above 1.9, or a heading over 32 px above 1.4. At most 3 |
+| `spacing-scale` | When the page declares two or more `--space-*` tokens: padding, gaps and block margins (≥ 4 px) more than 2 px from every step. One finding naming the three commonest off-scale values and their nearest steps |
+| `accent-count` | More than three separate elements filled or outlined with `--accent` within one screen-high band |
+
+On live sites ([`audit_feima_design_site`](#audit_feima_design_site)) the rhythm checks and the thirteen tells are notes until a taste calibration includes them.
 
 **Accessibility in states** (pages only; decks, posters and cards skip them; `states: false` turns them off):
 
@@ -1022,6 +1625,28 @@ For a deliberate exception (a brand that really is purple, three equal pricing t
 | `reflow` | An error: at 320 px wide (WCAG 1.4.10), the page scrolls sideways or clips text. Not repeated when the phone viewport already scrolls sideways |
 | `reduced-motion` | When the page animates: with `prefers-reduced-motion: reduce`, a transition longer than 200 ms still running. Canvases (three.js) are exempt |
 | `motion-no-reduced-path` | An error: with `prefers-reduced-motion: reduce`, an animation longer than 200 ms (an entrance or a loop) still running, or an element with `will-change: transform` or an inline transform still moving (a script loop such as GSAP) |
+
+**Structure and accessibility** (pages, mini-apps and emails; posters, cards, slides and diagrams skip them). At the first viewport, before the state checks, the check injects [axe-core](https://github.com/dequelabs/axe-core) and runs its WCAG 2.0, 2.1 and 2.2 A and AA rules, plus three best-practice rules on headings and landmarks. Each failing rule is one finding, coded `a11y-<axe rule id>` and naming the success criterion and up to three elements; serious and critical rules are errors, the rest (and the best-practice ones) warnings. Emails run only the rules that apply to mail (language and data tables). axe's colour-contrast, target-size and meta-viewport rules are left to the kit's own `contrast`, `tap-target` and `zoom-disabled`, and its image-alt rule reports as `missing-alt`. If axe can't run, the check says so in `warnings` and carries on. Every finding carries its [quality rule](quality-rules.md) as `rule` (title, source, enforcement).
+
+| Check | Finds |
+|---|---|
+| `a11y-<rule>` | An axe-core rule failing, for example `a11y-html-has-lang`, `a11y-label` (a form field with no label), `a11y-button-name`, `a11y-link-name`, `a11y-heading-order` (a warning), `a11y-landmark-one-main` (a warning) |
+| `missing-alt` | An image with no `alt` attribute (decorative images use `alt=""`) |
+| `zoom-disabled` | An error: a viewport meta tag with `user-scalable=no` or `maximum-scale` below 2 |
+| `text-spacing` | An error: with WCAG 1.4.12 text spacing applied (line height 1.5, letter spacing 0.12em, word spacing 0.16em, paragraph spacing 2em), text that newly overflows its box or overlaps another element. At most 5 |
+| `non-text-contrast` | A warning: a form field whose border or ring is below 3:1 against the page and whose fill doesn't reach 3:1 either, or a focus outline below 3:1 against what is behind it (WCAG 1.4.11) |
+
+Suppress one with `data-od-allow` as for taste checks, e.g. `data-od-allow="a11y-heading-order"`; `zoom-disabled` and `text-spacing` read it from `<html>`.
+
+**The other colour scheme** (pages and mini-apps; diagrams skip it). When a page declares a second scheme (a `prefers-color-scheme` media rule, or a `dark`/`light` selector such as `[data-theme="dark"]`, `.dark` or `[data-mode]` that sets colours or custom properties), the check switches to the scheme it didn't render first, at desktop and the narrowest phone width, and runs `contrast`, `state-contrast` and `non-text-contrast` there again. Those findings start with "In dark mode:" (or "In light mode:") and carry `scheme`. A desktop screenshot of that scheme is added to the run for the critic. Dark-first pages are checked in light. If the page looks the same after the switch, nothing more is reported; if the switch fails, the check says so in `warnings`. The site audit does the same at desktop and saves `desktop-dark.png` (or `desktop-light.png`).
+
+| Check | Finds |
+|---|---|
+| `dark-hardcoded-surface` | A warning, in dark only: an opaque light background (luminance above 0.6) covering at least 10% of the viewport that didn't follow the switch |
+| `dark-invisible-asset` | A warning, in dark only: a logo or icon (an image or inline SVG of at least 16 px) below 1.5:1 against what it sits on, such as a black logo on the dark page |
+| `dark-mode-missing` | Info: the brief asks for dark mode, light mode or a theme switch, and the page declares no second scheme |
+
+Charts get `chart-series-contrast` per scheme too: a series colour below 3:1 on the dark background is reported as info, "In dark mode: …".
 
 **Motion** (pages, mini-apps and films whose source has transitions, animations or script motion; warnings). The check plays the design on the virtual clock: 3 seconds of load, then four scroll steps. It lists what moves from `document.getAnimations()` and every element's computed transitions (what hover and focus will run), plus inline style changes made by scripts, which it reports as inferred. Films (a video recipe or a `data-duration` storyboard) get only `motion-crowded` and `motion-off-vocabulary`. `motion: false` skips this pass.
 
@@ -1139,8 +1764,10 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 |---|---|---|---|
 | `entryPath` | string | one of these two | The registered artifact's entry file. |
 | `collectionId` | string | one of these two | Export a whole collection as one [clickable prototype](../guides/app-screens.md#share-a-clickable-prototype): `<collection>/exports/<collectionId>-prototype.html`, one self-contained file (assets inlined, shared navigation included) in which links switch screens, with a corner menu to jump to any screen. Other arguments are ignored. |
-| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` | no | Default `png`. `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. |
+| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` · `photo-order` · `svg` · `claude-design` · `claude-slides` | no | Default `png` (`pdf` for a photo book or a printed menu). `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. A [photo book](#render_feima_design_photo_book) takes `pdf` (`<name>-interior.pdf`, one PDF page per printed page with trim and bleed boxes, photos at 300 dpi, and `<name>-cover.pdf` when the spine is known; it stops on page-count, resolution and safe-area errors, and uses the book's own printer) or `photo-order` (`<name>-photos.zip`: its photos renamed in book order, with `captions.txt`, for sites that only take photos through their own editor). A [printed menu](#render_feima_design_menu) takes `pdf`: `<name>-<format>.pdf` (`-marks` with crop and fold marks, the default on folded formats), one PDF page per side of the sheet with trim and bleed boxes. `claude-design` writes a Claude Design canvas folder, `exports/claude-design/`: `project/canvas.json` (boards in one row, 80 px apart, fixed at the design's size or `expand: "fill"` for a fluid page), one `<name>.dc.html` artboard per page or collection screen (links between screens point at each other's artboards), and `uploads.json` with `uploads/` (pictures and local fonts, standing in the artboards as `__od_upload_N__` until publish). Google Fonts stay linked; other fonts get a Google stand-in after them. A page with scripts is taken as the browser shows it, and its canvas, iframe, object, embed and video elements become pictures (`export-flattened`). `claude-slides` (decks only) writes a Claude Slides deck folder, `exports/claude-slides/`: `project/deck.json`, `project/deck.css` and `project/slides/s<N>.html`, each one `<section>` at 1920×1080 (1440×1080 for 4:3) with the slide's text as real text, shapes and pictures pinned in groups of at most 20, the rest in a background picture, and its notes in a last `<aside>`; a slide the format can't hold faithfully becomes one picture. Put either in Claude with [`publish_feima_design_artifact`](#publish_feima_design_artifact), `provider: "claude-design"`. |
 | `quality` | integer 1–100 | no | JPEG quality. Default 90. |
+| `part` | string | no | `svg` only: the `data-od-id` of the drawing to export (a logo, an icon, a chart). The file is `exports/<name>-<part>.svg`. See [SVG files](../guides/svg-logos-icons.md#svg-export). |
+| `svgProfile` | `web` · `office` · `figma` · `canva` · `print` | no | `svg` only: the app the file is for. `web` (default) keeps `currentColor` and live text; `office` writes colours as attributes for PowerPoint and Word; `figma` names layers from `data-od-id`; `canva` outlines text, writes SVG 1.1 and stays under 3 MB; `print` outlines text. Other profiles add `.<profile>` to the file name. |
 | `width`, `height` | integer 16–8192 | no | CSS pixels, given together. They override the skill's size for images, the measured slide size for decks, or the page size for page PDFs. |
 | `scale` | number 1–3 | no | Device scale factor. Default 2 for deck `pptx`/`pdf`, 1 otherwise. |
 | `selector` | string | no | Images only: export each matching element as its own image, e.g. `[data-od-card]`. Can't be combined with `pdf`, `pptx` or `slides`. |
@@ -1174,7 +1801,11 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `burnCaptions` | boolean | no | `false` writes only the `.vtt` sidecar. Default true. |
 | `shell` | boolean | no | Device screens (`data-od-device` on `<body>`): PNG and JPEG exports show the screen in the kit's device frame by default; `false` exports the bare screen at the device's screen size. Not for PDF or other formats. |
 | `transparent` | boolean | no | `png` only: capture without the page background, so whatever the design doesn't paint is transparent (cut-outs such as a [3D product shot](../guides/3d-objects.md)). The page, and a 3D scene's renderer, must have a transparent background; a warning says when every pixel came out opaque. Not re-encoded to fit `maxBytes`. |
+| `view` | string | no | A presentation image of the design in a view instead of the design itself: `frame` (the design's own frame), `paper`, `slide`, `feed-card`, `inbox`, or `mockup:<id>` (a kit scene, or `mockup:own:<id>` for the person's photo in `views/mockups/`). `png` or `jpeg` only; refused with print, preset, data, selector, slide, size and budget options. Saved as `<name>-frame-<view>.png` or `<name>-mockup-<id>.png`. See [presentation images](../guides/export-images.md#presentation-images). |
+| `guides` | boolean | no | With `view: "paper"` on a print format: draw trim, bleed, safe area and folds. |
 | `campaignSheet` | boolean | no | Fluid designs only: also write `exports/campaign-sheet.png`: the design at every shape in `presets`, plus the first screen of every other piece registered in the same collection (landing page, email…), each marked when it has errors. Next to it, `exports/campaign-sheet.json` lists each tile in order (label, shape preset or member entry path, exported file, image, error findings) and `exports/campaign-sheet-tiles/` holds each tile's image. See [Run a campaign](../guides/campaigns.md). |
+| `moment` | string | no | `mp4`/`webm`/`gif` only: record one [interaction moment](../guides/interaction-moments.md) by id as a clip. |
+| `moments` | `all` | no | `mp4`/`webm`/`gif` only: record every moment as its own clip, `exports/moments/<name>-<id>.<ext>`, with a PNG key frame beside it. A moment that fails its replay is skipped and reported. Can't be combined with `moment`, `fps`, `duration`, `audio`, `captions`, sizes or `preset`. On a [showcase](#showcase_feima_design), records the moments of every design in it. |
 
 **Card backs:** a design with a `[data-od-card][data-od-side="back"]` element exports its faces as `<name>-front` and `<name>-back` (numbered when there are several fronts, and per row with `data`). A back with no bound fields is written once for the whole export, unless the printer wants one back per card. A print PDF puts the back on the page after its front, for double-sided printing.
 
@@ -1194,6 +1825,7 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `no-slides` | [Deck export found no slides](../troubleshooting.md#export-failed-no-slides). |
 | `not-a-deck` | [PPTX or `slides` requested for something that isn't a deck](../troubleshooting.md#export-failed-not-a-deck). |
 | `capture-failed` | The browser failed or timed out (each browser call is capped at 60 s). |
+| `svg-not-a-drawing` | `svg`: the part or selector is text, a picture or a mixed block, not a drawing (export it as PNG, or the page as PDF). |
 | `missing-references` | `standalone`/`site`: the page references a file that doesn't exist (the message names it and what referenced it). |
 | `path-outside-workspace` | `standalone`/`site`: a reference (or a symlink) points outside the workspace. |
 | `package-failed` | `standalone`/`site`: packaging failed for another reason, such as a size limit. |
@@ -1262,15 +1894,18 @@ Generates a QR code offline as SVG, writes it to `<artifact-dir>/assets/<name>.s
 
 Packages a registered artifact into a deploy-ready folder (`exports/site/`) and composes step-by-step instructions to publish it as a link, with the host's own CLI and the user's own login, or as a temporary no-account link. **It deploys nothing and handles no tokens.** The instructions stop for the user's explicit yes before any deploy command. A second mode records the link afterwards. See [Share and publish](../guides/share-and-publish.md).
 
+With `provider: "claude-design"`, it exports the design as a Claude Design canvas (a deck as a Claude Slides deck; see the `claude-design` and `claude-slides` formats of [`export_feima_design_artifact`](#export_feima_design_artifact)) and returns the steps for the agent's Artifact tool: create the artifact from the Design (or Slides) type, or reuse the one in `metadata.shares`; upload the files in `uploads.json` with `upload_asset`; call again with `uploads`; publish the folder with `publish_files`; record the link with `published`. Republishing first has the agent read the artifact and compare each artboard with the last export (each artboard root carries `data-od-export="<entry>#<hash>"`), naming the ones the person edited and asking before replacing them. Not offered in a managed folder or on the hosted server, where the Artifact tool can't read the files.
+
 With `provider: "claude-artifact"`, it writes the `standalone` file (`exports/<name>.html`) instead, checks it against the Claude artifact viewer's limits (16 MB, and which hosts may serve scripts and stylesheets), and returns instructions for the agent to publish that file by its path with its own Artifact tool. The artifact is private until the user shares it, so there is no confirmation stage, and the badge is off unless asked. A page over 16 MB returns `artifact-too-large` and no instructions. Only agents with an Artifact tool (Claude Code, Claude Desktop) can use it.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `entryPath` | string | yes | The registered artifact's entry file. |
-| `provider` | `netlify-temporary` · `cloudflare-temporary` · `netlify` · `vercel` · `cloudflare-pages` · `github-pages` · `claude-artifact` | no | Where to publish. Omitted: the instructions list the choices for the user to pick. |
+| `provider` | `netlify-temporary` · `cloudflare-temporary` · `netlify` · `vercel` · `cloudflare-pages` · `github-pages` · `claude-artifact` · `claude-design` | no | Where to publish. Omitted: the instructions list the choices for the user to pick. |
 | `includeFiles` | string[] | no | Up to 10 files from this artifact's own `exports/` folder (e.g. an exported PDF) to host alongside the page, at `files/<name>` in the bundle and publicly downloadable at `<site URL>/files/<name>`. They're listed among the files going out at the confirmation stage. A path outside the artifact's `exports/`, a missing file or a duplicate name is an error, and nothing is built. The Canva flow uses this to give Canva a URL to import. |
 | `badge` | boolean | no | Add the closeable "Made with Feima Design" footer badge. Default `true`, unless [`openDesign.share.badge`](settings-and-env.md#opendesignsharebadge) is off or [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) is `0`. |
 | `sync` | boolean | no | `claude-artifact` only (any other provider is an `invalid-args` error): carry the design's working files in the page, so [`restore_feima_design_artifact`](#restore_feima_design_artifact) can pick it up elsewhere. Stored as [`metadata.sync`](artifact-manifest.md#metadatasync); omitted, the stored setting is used, and `false` turns it off. See [Continue on another device](../guides/share-and-publish.md#continue-on-another-device). MCP only. |
+| `uploads` | object | no | `claude-design` only, the second call: each placeholder (`__od_upload_N__`) mapped to the `/_blob/<id>` URL `upload_asset` returned for that file. The kit swaps them into the export and returns the `publish_files` step. |
 | `published` | object | no | Record mode, after a successful deploy or publish: `{ provider, url, claimUrl?, expiresAt?, siteRef? }`. `url` and `claimUrl` must be `https:`; for `claude-artifact`, `url` is the `https://claude.ai/…` link and is also used as `siteRef`. Nothing is rebuilt. |
 
 **Result (text):**
@@ -1380,7 +2015,7 @@ Every result says the license (CC0: no attribution needed, free for any use) and
 
 ### list_feima_design_print_houses
 
-Lists the card and sticker printers whose upload sizes the kit knows, from the content's `print-houses.json`. Each profile has the formats it takes with the exact pixel size, file type and dpi, how it wants card backs (`per-card`, `shared` or `none`), and the printer's own page the sizes came from, with the date they were checked. **It takes no arguments and writes nothing.** Pass a profile's id as `printHouse` to [`export_feima_design_artifact`](#export_feima_design_artifact). When the user's printer isn't listed, the agent exports at 300 dpi and asks them to check the size against the printer's upload page.
+Lists the card, sticker and photo book printers whose upload sizes the kit knows, from the content's `print-houses.json`. Each profile has the formats it takes with the exact pixel size, file type and dpi, how it wants card backs (`per-card`, `shared` or `none`), and the printer's own page the sizes came from, with the date they were checked. **It takes no arguments and writes nothing.** Pass a card printer's id as `printHouse` to [`export_feima_design_artifact`](#export_feima_design_artifact), and a book printer's (`lulu-hardcover`, `lulu-paperback`: page counts, papers, spine width, safe margin) in a [photo book's plan](#render_feima_design_photo_book). When the user's printer isn't listed, the agent exports at 300 dpi and asks them to check the size against the printer's upload page.
 
 **Result (text):** one line per profile, then that advice.
 

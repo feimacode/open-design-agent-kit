@@ -278,8 +278,8 @@ describe('site preflight', () => {
 
 describe('packaging formats in manifests', () => {
   it('lists standalone and site for page kinds only', () => {
-    assert.deepStrictEqual(exportsForKind('html'), ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf']);
-    assert.deepStrictEqual(exportsForKind('deck'), ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx']);
+    assert.deepStrictEqual(exportsForKind('html'), ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'svg']);
+    assert.deepStrictEqual(exportsForKind('deck'), ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx', 'svg']);
     assert.ok(!exportsForKind('svg')!.includes('site'));
   });
 });

@@ -9,6 +9,7 @@ import type { Browser } from 'puppeteer-core';
 import { findBrowser, openHeadlessBrowser, type HeadlessBrowser } from '../export/browserDiscovery';
 import { gotoPage, hideConsentBanners, launchLiveBrowser, validateLiveUrls } from '../export/livePage';
 import { startStaticServer } from '../export/staticServer';
+import { remoteServeOptions } from '../export/remoteServing';
 import { fetchFigmaFrameImage, parseFigmaUrl } from '../generation/figmaPull';
 import {
   ASSET_DEVICES,
@@ -202,7 +203,7 @@ async function captureUrl(browsers: Browsers, url: string, fullPage: boolean): P
 async function captureDesign(browsers: Browsers, workspaceRoot: string, entryPath: string, fullPage: boolean): Promise<{ desktop: Buffer; phone: Buffer } | { error: string }> {
   const browser = await browsers.image();
   if (!browser) return { error: 'capturing a design needs Chrome, Edge or Chromium, and none was found.' };
-  const server = await startStaticServer(workspaceRoot);
+  const server = await startStaticServer(workspaceRoot, remoteServeOptions());
   const page = await browser.newPage();
   try {
     const url = new URL(entryPath.split('/').map(encodeURIComponent).join('/'), server.baseUrl).toString();
@@ -305,7 +306,7 @@ export async function importWork(input: ImportWorkInput): Promise<ImportWorkResu
   const result: ImportWorkResult = { ok: false, imported: [], failed: [], steps: [], notes: [] };
   const project = await readProject(input.workspaceRoot, input.outputDir, input.project);
   if (!project) {
-    result.error = `There is no project "${input.project}" in the work library. Save it first with save_feima_design_project (a title, role and privacy level are enough).`;
+    result.error = `There is no project "${input.project}" in the portfolio. Save it first with save_feima_design_project (a title, role and privacy level are enough).`;
     return result;
   }
   result.project = project.slug;

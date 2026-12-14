@@ -1,4 +1,5 @@
-import { copyExampleArtifact, exportsForKind, resolveContentRoot, type ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import { copyExampleArtifact, exportsForKind, remixSourceExample, resolveContentRoot, type ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import { browserPath, designSystems } from '../tools/menuTools';
 import { getWorkspaceRoot, getOutputDirectory, slugify, registerArtifact } from './artifactWriter';
 
 export interface RemixResult {
@@ -37,6 +38,25 @@ export async function performRemix(
   }
 
   const workspaceRoot = getWorkspaceRoot();
+
+  // A menu or photo book example remixes through its render tool (openspec add-source-file-examples).
+  if (skill.exampleSource) {
+    const remixed = await remixSourceExample({
+      workspaceRoot,
+      outputDir: getOutputDirectory(),
+      assetsRoot: resolveContentRoot(skill.source, { assetsRoot, communityContentDir }),
+      skillId,
+      name: skill.name,
+      brief: skill.examplePrompt,
+      source: skill.exampleSource,
+      designSystem: designSystems(contentIndex),
+      printHouse: (id) => contentIndex.getPrintHouse(id),
+      browserPath: browserPath(),
+    });
+    if (!remixed.entryPath) return { ok: false, error: remixed.instructions };
+    return { ok: true, result: { entryPath: remixed.entryPath, displayName: skill.name, instructions: remixed.instructions, manifest: { kind: remixed.kind, outputs: remixed.outputs, source: remixed.sourcePath } } };
+  }
+
   const slug = slugify(skill.name);
   const entryPath = `${getOutputDirectory()}/${slug}/${slug}.html`;
 

@@ -7,6 +7,7 @@
     "design.read": "Read a design's structure, layers, variables or content",
     "design.write": "Create or edit designs in the service",
     "brand.kits": "Read the user's brand kit (colors, fonts, logos)",
+    "image.layers": "Split a flat picture into separate text, object and background layers",
     "docs.read": "Read a page or document",
     "docs.write": "Create or update a page or document",
     "storage.read": "Read a stored file's content",
@@ -51,7 +52,8 @@
         "design.export": "export-design",
         "design.read": "read-design",
         "design.write": "create-design",
-        "brand.kits": "list-brand-kits"
+        "brand.kits": "list-brand-kits",
+        "image.layers": "separate-image-layers"
       },
       "exportHosts": ["export-download.canva.com"],
       "server": { "transport": "http", "url": "https://mcp.canva.com/mcp", "suggestedName": "canva" },
@@ -61,7 +63,9 @@
       "caveats": [
         "Brand templates and brand kits need a Canva plan that includes them.",
         "import-design-from-url needs a public HTTPS URL (a PDF, PPTX or webpage) and returns an editable design; create-upload-url plus a raw POST puts a private file in the user's Uploads (a fileId, not a design). Both tested 2026-10-10.",
-        "list-brand-kits returns only each kit's id, name and thumbnail: no tool reads a Brand Kit's colours, fonts or logos. To draft a design system from Canva, export a design made with the kit (PPTX plus PNG pages) and pass the export links to extract_feima_design_design_system. export-design links come from export-download.canva.com (checked 2026-11-09)."
+        "list-brand-kits returns only each kit's id, name and thumbnail: no tool reads a Brand Kit's colours, fonts or logos. To draft a design system from Canva, export a design made with the kit (PPTX plus PNG pages) and pass the export links to extract_feima_design_design_system. export-design links come from export-download.canva.com (checked 2026-11-09).",
+        "To remix a Canva design, import_feima_design_canva_design reads each page's structure with read-design and open_transaction: true (cancelled at once with edit-design finalize: cancel, never committed), the assets' owners with get-assets, and PPTX plus PNG exports for font names, full-size pictures and the reference image (checked 2026-12-08).",
+        "To refine an AI-made picture whose words are painted into the art, separate-image-layers turns a flat image already in the user's Canva account into a design with text, objects and background as separate elements (flat graphics convert well, photos poorly); import_feima_design_canva_design then reads it. The picture must be uploaded to Canva first (upload-asset-from-url needs a public URL). Read from the tool description 2026-12-12, not yet run live."
       ],
       "docsUrl": "https://canva.dev/docs/mcp/",
       "docs": { "summary": "Import a design, upload assets, export, read brand kits", "signIn": "Canva account", "notes": "Also a claude.ai connector" },

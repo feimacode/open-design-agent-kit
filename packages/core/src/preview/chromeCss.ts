@@ -95,7 +95,9 @@ export const PREVIEW_CHROME_CSS = `
     border: 3px solid #fff; border-radius: 50% 50% 50% 10px;
     background: var(--od-pin); box-shadow: 0 10px 22px rgba(33, 24, 18, .22);
     cursor: pointer; transition: background 100ms, transform 100ms;
+    display: flex; align-items: center; justify-content: center; color: #fff; font: 700 14px/1 var(--od-font);
   }
+  .od-pin.od-pin-flash { outline: 3px solid var(--od-blue); outline-offset: 2px; }
   .od-pin:hover { background: var(--od-pin-hover); transform: translateY(-1px); }
   .od-pin.lost { background: var(--od-text-faint); }
   .od-pin.sent { opacity: .65; }
@@ -125,6 +127,14 @@ export const PREVIEW_CHROME_CSS = `
   .od-panel-footer .od-spacer { flex: 1; }
   .od-verbs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
   .od-verbs .od-verb { height: 26px; padding: 0 9px; font-size: 11px; border-radius: 13px; }
+  .od-book-pick-title { margin: 0 0 6px; font-size: 12px; }
+  .od-book-picks { display: flex; flex-wrap: wrap; gap: 4px; max-height: 240px; overflow: auto; margin-bottom: 8px; }
+  .od-book-picks.photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(64px, 1fr)); gap: 6px; }
+  .od-book-photo { position: relative; padding: 0; border: 2px solid transparent; border-radius: 6px; background: none; cursor: pointer; aspect-ratio: 1; overflow: hidden; }
+  .od-book-photo:hover, .od-book-photo:focus-visible { border-color: currentColor; }
+  .od-book-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .od-book-photo.used img { opacity: .55; }
+  .od-book-photo span { position: absolute; left: 3px; bottom: 3px; font-size: 10px; padding: 0 4px; border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; }
   .od-panel-footer button { height: 30px; padding: 0 14px; }
   .od-errors { position: absolute; top: 12px; left: 50%; transform: translateX(-50%); z-index: 5; max-width: min(720px, calc(100% - 24px)); display: flex; align-items: center; gap: 10px; padding: 8px 10px 8px 12px; border: 1px solid var(--od-red); border-radius: 8px; background: var(--od-bg); box-shadow: 0 4px 16px rgba(0,0,0,.18); font-size: 12px; }
   .od-errors[hidden] { display: none; }

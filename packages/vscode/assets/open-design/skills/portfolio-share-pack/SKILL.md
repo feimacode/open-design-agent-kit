@@ -3,8 +3,8 @@ name: portfolio-share-pack
 zh_name: "作品分享包"
 en_name: "Portfolio Share Pack"
 emoji: "📣"
-description: "Everything to post one project from a designer's work library: a cover, three to five Dribbble shots, Behance modules, a LinkedIn document post, an Instagram carousel and a marketplace cover, at each platform's size and limit, with the post text drafted from the project's facts."
-en_description: "Everything to post one project from a designer's work library: a cover, three to five Dribbble shots, Behance modules, a LinkedIn document post, an Instagram carousel and a marketplace cover, at each platform's size and limit, with the post text drafted from the project's facts."
+description: "Everything to post one project from a designer's portfolio: a cover, three to five Dribbble shots, Behance modules, a LinkedIn document post, an Instagram carousel and a marketplace cover, at each platform's size and limit, with the post text drafted from the project's facts."
+en_description: "Everything to post one project from a designer's portfolio: a cover, three to five Dribbble shots, Behance modules, a LinkedIn document post, an Instagram carousel and a marketplace cover, at each platform's size and limit, with the post text drafted from the project's facts."
 category: social
 scenario: personal
 tags: ["dribbble shot", "behance project", "linkedin document post", "linkedin carousel", "share my work", "upwork portfolio", "作品分享"]
@@ -27,17 +27,17 @@ od:
     entry: index.html
   design_system:
     requires: true
-  example_prompt: "Make a share pack of the checkout redesign from my work library: Dribbble shots, a Behance cover, a LinkedIn document post and the post text."
+  example_prompt: "Make a share pack of the checkout redesign from my portfolio: Dribbble shots, a Behance cover, a LinkedIn document post and the post text."
 ---
 
 <!-- Kit skill (openspec add-portfolio-share-and-review). -->
 # Portfolio Share Pack
 
-One project, ready to post: each piece at its platform's exact size and upload limit, made from the work library, with the post text written from the project's facts.
+One project, ready to post: each piece at its platform's exact size and upload limit, made from the portfolio, with the post text written from the project's facts.
 
 ## Before the first piece
 
-1. **Read the library** (`get_feima_design_library` with the project). A share pack uses **public** work only. If the project or a picture is unlisted or internal, say so and ask whether to change its level (`save_feima_design_project`); never post around it.
+1. **Read the library** (`get_feima_design_portfolio` with the project). A share pack uses **public** work only. If the project or a picture is unlisted or internal, say so and ask whether to change its level (`save_feima_design_project`); never post around it.
 2. **Ask once:** which platforms (default Dribbble, LinkedIn and Instagram; Behance, Upwork, Contra or Fiverr if they use them) and the one thing the project should be remembered for.
 3. **Brief each piece** with `prepare_feima_design_brief`, `portfolio: { projects: ["<slug>"] }` and the piece's `format`. The brief lists the facts, the pictures with their markup and, for screens with a device, the same picture **in its device frame** (`data-od-framed`): use the framed one in shots and covers. Register every piece with the same `portfolio` and one shared `collectionId` (e.g. `<slug>-share`), so they export together.
 

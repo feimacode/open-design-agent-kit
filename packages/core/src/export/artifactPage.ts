@@ -8,6 +8,7 @@ import type { Browser, Page } from 'puppeteer-core';
 import { openHeadlessBrowser } from './browserDiscovery';
 import { injectDeckStageFallback } from './deck/deckStageFallback';
 import { startStaticServer, urlForPath } from './staticServer';
+import { remoteServeOptions } from './remoteServing';
 import { webglLaunchArgs } from './webgl';
 
 export interface ArtifactPageSession {
@@ -33,7 +34,12 @@ export async function openArtifactPage(options: {
   const entry = await fs.readFile(path.join(options.workspaceRoot, options.relEntry), 'utf8').catch(() => '');
   const extraArgs = [...new Set([...webglLaunchArgs(entry), ...(options.extraArgs ?? [])])];
   // The <deck-stage> fallback is injected into the served entry only (never the file on disk).
-  const server = await startStaticServer(options.workspaceRoot, { entryPath: options.relEntry, transformEntry: injectDeckStageFallback });
+  // With a remote browser this opts into a routable bind behind a fresh path token.
+  const server = await startStaticServer(options.workspaceRoot, {
+    entryPath: options.relEntry,
+    transformEntry: injectDeckStageFallback,
+    ...remoteServeOptions(),
+  });
   let target: { browser: Browser; close(): Promise<void> } | undefined;
   const close = async (): Promise<void> => {
     await target?.close();

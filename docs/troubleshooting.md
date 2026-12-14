@@ -69,6 +69,26 @@ To use a token instead:
 
 Also use a frame link from **Copy link to selection** (it contains `node-id`), not a file link.
 
+## ChatGPT desktop
+
+Start with `npx @feimacode/open-design-agent-kit install chatgpt --check`: it changes nothing and names the problem and its fix. See [If the tools don't appear](getting-started/chatgpt-desktop.md#if-the-tools-dont-appear).
+
+### ChatGPT desktop: Node.js not found
+
+ChatGPT starts the server with its own PATH, which often has no `node` (on Windows it has only ChatGPT's own runtime). `install chatgpt` pins the Node.js that ran it. If you moved, upgraded or removed that Node, run the install again from a terminal where `node --version` shows 18 or later, then restart ChatGPT.
+
+### ChatGPT desktop: the skills load but the tools don't (uploaded plugin)
+
+A plugin zip uploaded to your ChatGPT account brings the skills but never starts the server, and it can hide the one you installed. In ChatGPT's **Plugins** page, remove the uploaded Feima Design (or Open Design) and keep the one under **Personal**. The check names the folder it found (under `~/.codex/plugins/cache/`).
+
+### ChatGPT desktop: installed in WSL, but ChatGPT runs on Windows
+
+An install inside WSL writes to the Linux home, which only a ChatGPT running inside WSL reads. ChatGPT for Windows reads `C:\Users\<you>\.codex`. Run the install from PowerShell too.
+
+### ChatGPT desktop: no tools after an update
+
+Plugins from Feima Design 0.5.1 and earlier have only the root `plugin.json` and `mcp.json`, and the Codex in current ChatGPT desktop builds (0.146 on Windows) doesn't find a server there. Run the install again to get a plugin with the `.codex-plugin/` layout. If ChatGPT still uses its older copy, turn Feima Design off and on under **Plugins → Personal**, then quit and reopen the app. The check prints the Codex versions in ChatGPT's logs; include them in a bug report.
+
 ## Claude Desktop
 
 See [Claude Desktop](getting-started/claude-desktop.md) for what works where.
@@ -196,3 +216,23 @@ Exports run the page on a virtual clock, so CSS animations, `requestAnimationFra
 ### The HyperFrames render hangs
 
 A render stalls partway through capturing frames. Some agent sandboxes (for example, sandboxed shell tools on macOS) stop headless Chrome from finishing. Run the same `npx hyperframes render …` command outside the sandbox: allow it in your agent, or run it yourself, or use [`render-video`](reference/cli.md#render-video). Renders take minutes; run them as a background or long-running command.
+
+## Photo books
+
+The book's check reports these by name; [The check](guides/photo-albums.md#the-check) in the Photo albums guide lists every finding and its limits. Ask the agent for the fix in plain words: it changes the album plan and renders again.
+
+### A photo is too small for its slot (resolution)
+
+The check says `Photo #12 … prints at about 120 dpi here`. As an error, it also stops saving as PDF with "The book can't go to print yet". The photo doesn't have enough pixels for the size it's printed at, so it would look soft. Ask the agent to put it in a smaller slot ("put photo 12 in a grid"). If it came from a link, it may be a preview: import the original file instead.
+
+### Text or a face falls in the fold (fold)
+
+The check says `Text runs within … mm of the fold, where the binding hides it`, or `Photo #8's focus lands … mm from the fold, where the binding swallows it`. The middle of a spread disappears into the binding, so text there, or the face in a photo that runs across both pages, is lost in print. Ask the agent to keep that photo on one page ("keep photo 8 on one page"); text near the fold moves to another layout.
+
+### The printer won't take this page count (pages)
+
+The check says `The book has 18 pages; … takes 20 to 100 pages in steps of 2. Nearest valid: 20 pages`, and saving as PDF stops. Each book size and printer profile binds only certain page counts, and a book always has 2 × spreads + 2 pages. Ask the agent to add or remove spreads to reach one of the counts the message names. See [Sizes and printers](guides/photo-albums.md#sizes-and-printers).
+
+### HEIC photos don't import
+
+The import lists them under `Failed` with `it is a HEIC photo, which the kit can't read`. iPhones usually save photos as HEIC. Export them as JPEG from Photos and import that folder; see [Before you start](guides/photo-albums.md#before-you-start).

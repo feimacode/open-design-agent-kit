@@ -2,7 +2,9 @@
 
 ## Purpose
 Multi-screen flows: a flow plan of screens, links and shared navigation, real links between screens, a flow map, flow findings, and click-through in every preview, export and publish.
+
 ## Requirements
+
 ### Requirement: Flow Plan
 
 `prepare_open_design_brief` SHALL accept an optional `flow` with at most 20 screens (id, title, role), at most 80 links (from screen, trigger label, to screen) and a shared navigation; the instructions for each screen SHALL include the plan and that screen's outgoing links, and `register_open_design_artifact` SHALL store the plan and the screen's id as `metadata.flow` on the screen's manifest.
@@ -58,3 +60,11 @@ Checking a collection SHALL report `flow-broken-link` for a link to a missing sc
 #### Scenario: Drifted tab label
 - **WHEN** one screen inlines its own tab bar labelled "Your Library" where the shared nav says "Library"
 - **THEN** the check reports `flow-nav-drift` on that screen
+
+### Requirement: Task Paths on the Flow Map
+
+The flow map SHALL draw the path of each task in the flow plan in its own colour, from its start screen to its end screen, and SHALL mark a task with no path as unreachable.
+
+#### Scenario: Two tasks on one map
+- **WHEN** a flow plan has the tasks "Change plan" and "Update card"
+- **THEN** the map shows both paths in two colours, with a legend naming them

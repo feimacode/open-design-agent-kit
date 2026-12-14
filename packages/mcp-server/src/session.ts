@@ -22,6 +22,7 @@ import {
   type Tool,
 } from '@modelcontextprotocol/sdk/types.js';
 import {
+  CHATGPT_FILE_SCHEMA,
   appOnlyToolMeta,
   clientSupportsMcpApps,
   ContentIndex,
@@ -32,6 +33,7 @@ import {
   DESIGN_SURFACES,
   DESIGN_THEMES,
   FORMAT_IDS,
+  layoutCatalog,
   MCP_APP_MIME_TYPE,
   PREVIEW_APP_URI,
   previewAppToolMeta,
@@ -43,11 +45,12 @@ import {
 import { defaultWorkspaceProblem, getAssetsRoot, getDefaultWorkspace, getFigmaToken, getOutputDirectory, getWorkspaceRootOverride, isDesktopExtension, isFolderlessAppHost, isPluginLaunched, workspaceRootFromArg, workspaceRootFromClientRoots } from './env';
 import { DEFERRED_TO_EXTENSION_MESSAGE, extensionLockPath, holdExtensionLock, readLiveExtensionLock, shouldDeferToExtension, watchExtensionLock } from './extensionLock';
 import { desktopLayout, type WorkspaceLayout } from './layout';
-import { folderUsage, hostedDesignSystemResult, newDownloads, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
+import { folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
 import { getManagedRoot, openManagedWorkspace } from './managedWorkspace';
 import { createFileActiveDesignSystemStore } from './store';
 import { TOOL_ANNOTATIONS, TOOL_TITLES } from './toolAnnotations';
 import * as tools from './tools';
+import * as libraryTools from './library';
 import type { ToolContext } from './tools';
 import {
   hasNoFolderOfItsOwn,
@@ -120,13 +123,15 @@ const FLOW_INPUT_SCHEMA = {
 const PORTFOLIO_INPUT_SCHEMA = {
   type: 'object',
   description:
-    'For a portfolio site or interview deck built from the work library (the portfolio-site and portfolio-interview-deck skills): which library projects to show and, for a deck, the talk\'s length. The brief adds each project\'s facts, the pictures it may show (copied next to the design as media/<project>/ with srcset markup; internal ones never), drafted alt text to confirm, and the process records that exist. The library\'s style is used when no designSystemId is given. Pass the same object to register_feima_design_artifact so the portfolio checks run.',
+    'For a portfolio site or interview deck built from the portfolio (the portfolio-site and portfolio-interview-deck skills): which library projects to show and, for a deck, the talk\'s length. The brief adds each project\'s facts, the pictures it may show (copied next to the design as media/<project>/ with srcset markup; internal ones never), drafted alt text to confirm, and the process records that exist. The library\'s style is used when no designSystemId is given. Pass the same object to register_feima_design_artifact so the portfolio checks run.',
   properties: {
     projects: { type: 'array', items: { type: 'string' }, minItems: 1, maxItems: 6, description: 'Library project slugs, in the order to show them: up to 6 for a site, 1 or 2 for an interview deck.' },
     length: { type: 'number', enum: [30, 45, 60], description: 'Interview decks only: the talk in minutes (default 45).' },
     target: { type: 'string', description: 'A tailored version from save_feima_design_portfolio_target: its projects and order (when projects is left out), privacy ceiling, cover note, limits and kind-specific sections (a client\'s "For you", a school\'s pieces, a promotion\'s criteria map).' },
   },
 };
+
+const MOMENTS_INPUT_SCHEMA = {"type": "array", "maxItems": 8, "description": "Interaction moments: the 2 or 3 things worth trying on this design (tap Book, open the menu on a phone, move to the next screen), as steps. Stored as metadata.moments; leave it out to keep the stored ones, [] clears them. check_feima_design_artifact plays each one (moment-target-missing, moment-no-effect, moment-console-error, moment-expect-failed); export_feima_design_artifact with a gif, mp4 or webm format and moments \"all\" records them as clips; the showcase page plays them.", "items": {"type": "object", "properties": {"id": {"type": "string", "description": "Lowercase id; default from the title."}, "title": {"type": "string", "description": "What the viewer tries, e.g. \"Book a table\"."}, "viewport": {"type": "string", "enum": ["desktop", "phone"], "description": "Default desktop (1440\u00d7900); phone is 390\u00d7844."}, "steps": {"type": "array", "maxItems": 12, "items": {"type": "object", "properties": {"action": {"type": "string", "enum": ["click", "hover", "type", "scroll", "wait", "resize", "navigate"]}, "target": {"type": "string", "description": "A data-od-id value, a CSS selector, or \"text=<label>\" for the control with that visible text or aria-label."}, "value": {"type": ["string", "number"], "description": "type: the text; scroll: pixels (no target); wait: ms (at most 3000); resize: \"desktop\", \"phone\" or \"<w>x<h>\"; navigate: a linked page's relative path."}}, "required": ["action"]}}, "expect": {"type": "object", "properties": {"visible": {"type": "string"}, "text": {"type": "string"}, "url": {"type": "string"}}, "description": "What must hold at the end: a target visible, text on the page, or text in the page's address."}, "fromTask": {"type": "string", "description": "A flow screen only: a task name from the flow plan; the steps are the clicks along its shortest path (give no steps)."}}, "required": ["title"]}};
 
 const CRITIQUE_INPUT_SCHEMA = {
   type: 'object',
@@ -220,6 +225,25 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'get_feima_design_icons',
+      description:
+        "Gets icons as inline SVG for a design: by name (\"search\", \"arrow-right\", \"shopping-cart\") or by search words (\"delete\", \"user settings\"). Uses the design system's own icons/ folder first, then the bundled Lucide set (about 2,000 stroke icons on a 24 grid), with the stroke width, caps, joins, corner radius and size from the design system's icon tokens (--icon-stroke, --icon-cap, --icon-join, --icon-radius, --icon-size). Each icon draws in currentColor and is aria-hidden, so label its button or link. Use it instead of drawing icons by hand or using emoji as icons.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          names: { type: 'array', items: { type: 'string' }, description: 'Icon names, up to 40 (Lucide names, or file names in the design system\'s icons/ folder).' },
+          search: { type: 'string', description: 'Words to search names and tags; returns the best 12 matches with their markup.' },
+          size: { type: 'number', description: 'Size in px (default the design system\'s --icon-size, else 24).' },
+          stroke: { type: 'number', description: 'Stroke width in 24-grid units, over the design system\'s --icon-stroke (default 2).' },
+          designSystem: { type: 'string', description: 'A design system id; default the active one.' },
+        },
+      },
+    },
+    handler: (ctx, args) => tools.getIcons(ctx, args as { names?: string[]; search?: string; size?: number; stroke?: number; designSystem?: string }),
+    catalogOnly: true,
+  },
+  {
+    tool: {
       name: 'recommend_feima_design_design_systems',
       description:
         "Recommends 3 to 5 Feima Design design systems for a design, ranked the same way every time, each with a one-line reason and its look (light or dark, accent, display type, corner shape). Use it before prepare_feima_design_brief when the user hasn't named a design system or a look, no design system is active, and they want a new design (not an edit, remix or export). Fill the profile from the request, the conversation and the workspace; leave out what you don't know. If the result includes `questions`, ask them once, in one message, and accept \"you pick\" (then use the first recommendation). Otherwise use the first recommendation, say which one you used and that they can switch. Does NOT change the active design system: pass the chosen id to prepare_feima_design_brief. Product-named looks (Stripe, Linear…) are recommended only when the user names that product, via likeBrands or the brief.",
@@ -275,11 +299,13 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'prepare_feima_design_brief',
       description:
-        "Composes generation instructions for a Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath'. Does NOT write any files — after calling it, author the entry file (and any supporting files) yourself with your normal file-editing tools, then call register_feima_design_artifact.",
+        "Composes generation instructions for a Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath'. Writes no files (it only creates the empty folder of suggestedEntryPath, so your file tools can write into it) — after calling it, author the entry file (and any supporting files) yourself with your normal file-editing tools, then call register_feima_design_artifact.",
       inputSchema: {
         type: 'object',
         properties: {
           skillId: { type: 'string', description: "A skill id from list_feima_design_skills, in its full 'od:<mode>:<name>' form." },
+          product: { type: 'string', description: "Optional: the product or brand this design is for (e.g. \"Bloom app\"). In a library the design goes under <product>/<group>/<design>/; pass the same name as product { id, name } to register_feima_design_artifact." },
+          group: { type: 'string', description: 'Optional, with product: a group inside the product, such as a flow or campaign (e.g. "onboarding").' },
           designSystemId: {
             type: 'string',
             description:
@@ -380,6 +406,8 @@ const TOOL_DEFS: ToolDef[] = [
           redesign?: unknown;
           portfolio?: unknown;
           referenceId?: string;
+          product?: string;
+          group?: string;
         },
       ),
   },
@@ -387,7 +415,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'prepare_feima_design_exploration',
       description:
-        "Use INSTEAD of prepare_feima_design_brief when the user explicitly asks for options, directions, alternatives or several versions of a design. Assigns 2–4 deliberately different directions (visual styles when no design system is active, layout/narrative structures when one is, or labels you pass for a named axis), writes the exploration's plan, and returns sharedInstructions plus one short instructions block, entry path and directionId per direction. Directions are quick sketches; only the one the user picks is built out. Writes no design files: write each direction yourself (follow sharedInstructions + that direction's instructions), register it with explorationId and directionId, then call compare_feima_design_exploration. STYLE TILES: with skillId od:design-system:style-tile the directions are compact color + type tiles (default 4, visual axis even with an active design system; axis \"custom\" with an active system evolves it). Choosing one with next \"save-design-system\" copies the tile's tokens verbatim.",
+        "Use INSTEAD of prepare_feima_design_brief when the user explicitly asks for options, directions, alternatives or several versions of a design. Assigns 2–4 deliberately different directions (visual styles when no design system is active, layout/narrative structures when one is, labels you pass for a named axis, or for a redesign the keep/refresh/bold pitch range), writes the exploration's plan, and returns sharedInstructions plus one short instructions block, entry path and directionId per direction. Directions are quick sketches; only the one the user picks is built out. Writes no design files: write each direction yourself (follow sharedInstructions + that direction's instructions), register it with explorationId and directionId, then call compare_feima_design_exploration. STYLE TILES: with skillId od:design-system:style-tile the directions are compact color + type tiles (default 4, visual axis even with an active design system; axis \"custom\" with an active system evolves it). Choosing one with next \"save-design-system\" copies the tile's tokens verbatim.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -396,9 +424,9 @@ const TOOL_DEFS: ToolDef[] = [
           count: { type: 'integer', minimum: 2, maximum: 6, description: 'How many directions: 2–4, default 3; for the style-tile skill 2–6, default 4.' },
           axis: {
             type: 'string',
-            enum: ['visual', 'structure', 'custom'],
+            enum: ['visual', 'structure', 'custom', 'pitch'],
             description:
-              "What the directions differ in. Omit for the default: 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections.",
+              "What the directions differ in. Omit for the default: 'pitch' with redesign, else 'structure' when a design system is active (brand stays fixed), otherwise 'visual'. 'visual' with an active design system sets that system aside for this exploration. 'custom' needs customDirections. 'pitch' (keep, refresh, bold) needs redesign.",
           },
           directionIds: {
             type: 'array',
@@ -418,6 +446,16 @@ const TOOL_DEFS: ToolDef[] = [
           designSystemId: {
             type: 'string',
             description: 'Optional design system id. If omitted, the active one is used. If given, it also becomes the active one.',
+          },
+          redesign: {
+            type: 'object',
+            description:
+              "Concepts for a redesign of a live website: { site, owned }, as on prepare_feima_design_brief. Refused without the content inventory (extract_feima_design_design_system with content: true first). Every direction's instructions carry the site's own content and facts, the copy-edit rule, the audit problems to fix and, unless owned, the concept ribbon. With no directions named, the directions are the pitch range: keep (the brand as it is, restructured), refresh (logo and main colour kept) and bold (only the logo and content stay); count 2 gives keep and bold. Each concept gets the extraction's home page screenshot as its base screen, so compare_feima_design_before_after works on it, and compare_feima_design_exploration reports concepts-too-similar and concept-audit-open.",
+            properties: {
+              site: { type: 'string', description: 'The site being redesigned, as given to extraction.' },
+              owned: { type: 'boolean', description: 'True only when the user says the site is theirs or the work is commissioned: no concept ribbon.' },
+            },
+            required: ['site'],
           },
         },
         required: ['skillId', 'brief'],
@@ -480,7 +518,12 @@ const TOOL_DEFS: ToolDef[] = [
           kind: {
             type: 'string',
             enum: ['html', 'deck', 'react-component', 'markdown-document', 'svg', 'diagram', 'code-snippet', 'mini-app', 'design-system'],
-            description: 'The kind of artifact.',
+            description: 'The kind of artifact. svg: an .svg entry file (a logo, mark, icon or drawing), cleaned and given part ids (data-od-id) on registration, shown on a stage (light and dark, 16/32/128 px) in the previews, checked with the SVG checks and exported with format "svg".',
+          },
+          svgRole: {
+            type: 'string',
+            enum: ['logo', 'logo-one-colour', 'logo-reversed', 'mark', 'favicon', 'icon', 'drawing'],
+            description: 'svg only: what the file is, for the logo and icon checks (one colour, reversed contrast, square mark, small-size detail, icon set consistency). Default drawing.',
           },
           title: { type: 'string', description: 'A short human-readable title for the artifact.' },
           supportingFiles: {
@@ -495,6 +538,12 @@ const TOOL_DEFS: ToolDef[] = [
           screenIndex: { type: 'number', description: '0-based position of this screen within its collection (0 for the first screen, 1 for the second, ...).' },
           screenRole: { type: 'string', description: 'The same screenRole passed to prepare_feima_design_brief, if this screen is part of a design collection.' },
           flow: { ...FLOW_INPUT_SCHEMA, description: "The same flow plan passed to prepare_feima_design_brief, for a screen of a planned flow. Stored as the manifest's metadata.flow with this screen's id (its screenRole)." },
+          board: {
+            type: 'object',
+            description: "For a design made from a board (create_feima_design_board): { entryPath: the board, elementIds: the elements it came from }. Stored as metadata.board with the board's version, so reading the design later says when the board changed. Add a link card to the board beside those elements too.",
+            properties: { entryPath: { type: 'string' }, elementIds: { type: 'array', items: { type: 'string' } } },
+            required: ['entryPath'],
+          },
           explorationId: { type: 'string', description: 'The explorationId from prepare_feima_design_exploration, if this artifact belongs to a design exploration. Updates its comparison page.' },
           directionId: {
             type: 'string',
@@ -527,6 +576,17 @@ const TOOL_DEFS: ToolDef[] = [
           },
           critique: CRITIQUE_INPUT_SCHEMA,
           portfolio: { ...PORTFOLIO_INPUT_SCHEMA, description: "The same portfolio object passed to prepare_feima_design_brief. Stored as the manifest's metadata.portfolio, which turns on the portfolio checks (first screen, case-study length and summary, alt text, page weight, live links, internal pictures, deck timing)." },
+          moments: MOMENTS_INPUT_SCHEMA,
+          product: {
+            type: 'object',
+            properties: {
+              id: { type: 'string', description: '1 to 64 letters, digits, - or _; the same on both platforms.' },
+              name: { type: 'string', description: "The product's name, shown in the preview." },
+            },
+            required: ['id'],
+            description:
+              'One product across platforms: the same id and name on the web and the app flows of one product (for example when the user asks for a website and an app), so the preview groups them and its Web / App toggle opens the matching screen (same flow screen id). Stored as metadata.product; leave it out to keep the stored one.',
+          },
         },
         required: ['entryPath', 'kind', 'title'],
       },
@@ -554,6 +614,9 @@ const TOOL_DEFS: ToolDef[] = [
           brief?: unknown;
           critique?: unknown;
           portfolio?: unknown;
+          moments?: unknown;
+          product?: unknown;
+          board?: unknown;
         },
       ),
   },
@@ -752,9 +815,43 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'apply_feima_design_board_edits',
+      description: "Used by the Feima Design preview page only: the board canvas's reads and edits (load, changes since a version, a batch of ops by the person, an Ask). Agents change boards with update_feima_design_board.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string' },
+          request: { type: 'object', description: '{ kind: "load" } | { kind: "since", version } | { kind: "ops", ops } | { kind: "ask", text, selected }' },
+        },
+        required: ['entryPath', 'request'],
+      },
+      _meta: appOnlyToolMeta(),
+    },
+    handler: (ctx, args) => tools.boardCanvasRequest(ctx, args as { entryPath?: string; request?: unknown }),
+    appOnly: true,
+  },
+  {
+    tool: {
+      name: 'report_feima_design_board_view',
+      description: 'Used by the Feima Design preview page only: what the person has selected and is looking at on a board, so "this" in the chat means the selection.',
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string' },
+          view: { type: 'object', description: '{ selected, editing, page, viewport: { x, y, w, h } }' },
+        },
+        required: ['entryPath', 'view'],
+      },
+      _meta: appOnlyToolMeta(),
+    },
+    handler: (ctx, args) => tools.boardCanvasRequest(ctx, args as { entryPath?: string; view?: unknown }),
+    appOnly: true,
+  },
+  {
+    tool: {
       name: 'set_active_design_system',
       description:
-        'Sets (or clears, if designSystemId is omitted/empty) the active Feima Design design system, persisted for this workspace. Used automatically by prepare_feima_design_brief whenever called without an explicit designSystemId.',
+        'Sets (or clears, if designSystemId is omitted/empty) the active Feima Design design system, persisted for this workspace. Used automatically by prepare_feima_design_brief whenever called without an explicit designSystemId. Not for setting up a design library (where designs and their versions are kept): that is set_up_feima_design_library.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -776,7 +873,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'create_feima_design_design_system',
       description:
-        'Composes instructions for authoring a brand-new, custom design system as a DESIGN.md file plus a sibling tokens.css following the Open Design token contract. Writes no DESIGN.md or tokens.css; with kind it writes the system\'s brand.json (own brand or reference, descriptor, and from evidenceDir the source URLs and the site screenshot as reference.png), which the recommender, the check and the critic read. If sourceUrl is given, performs a best-effort extraction of candidate colors/fonts from that page. After writing the files, call set_active_design_system with the returned id. To write ONLY a tokens.css for an existing custom design system (id starting with user:), pass existingDesignSystemId instead of name/brief.',
+        'Composes instructions for authoring a brand-new, custom design system (colours, type and tokens; not a design library, which set_up_feima_design_library makes) as a DESIGN.md file plus a sibling tokens.css following the Open Design token contract. Writes no DESIGN.md or tokens.css; with kind it writes the system\'s brand.json (own brand or reference, descriptor, and from evidenceDir the source URLs and the site screenshot as reference.png), which the recommender, the check and the critic read. If sourceUrl is given, performs a best-effort extraction of candidate colors/fonts from that page. After writing the files, call set_active_design_system with the returned id. To write ONLY a tokens.css for an existing custom design system (id starting with user:), pass existingDesignSystemId instead of name/brief.',
       inputSchema: {
         type: 'object',
         properties: {
@@ -887,27 +984,447 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'showcase_feima_design',
+      description:
+        "Builds one page that presents 1 to 6 designs to people who look at them: each design live in a frame with a desktop/phone switch, its interaction moments as numbered hotspots and play buttons that run the same steps the check replays, with a visible pointer. The designs are copied into showcase/<name>/designs/, so the page shows them as they were at build time and prints the build time and each design's version. Presets: team-review (default; each design's latest check and what changed since the last showcase of the same name), demo (full screen and a guided play through every moment; no check details or file names), client-pitch (the site's top audit findings and the ones each concept fixes when an audit and a before/after exist, an agency header, concept labels and one closing question; no badge unless asked). Registers the page as its own design: export it with format \"pdf\" (landscape, stills and key frames), \"email\" (a cover note as text; the kit never sends email) or \"gif\"/\"mp4\" with moments \"all\" (clips of every design); publish_feima_design_artifact picks the channel for the host. Build again after a design changes.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPaths: { type: 'array', items: { type: 'string' }, maxItems: 6, description: 'The designs to show, 1 to 6, in order. Give this, explorationId or collectionId.' },
+          explorationId: { type: 'string', description: "An exploration's directions (at most 6)." },
+          collectionId: { type: 'string', description: "A flow's or redesign's screens (at most 6; each frame can still follow links to the others)." },
+          preset: { type: 'string', enum: ['team-review', 'demo', 'client-pitch'], description: 'Who it is for. Default team-review.' },
+          title: { type: 'string', description: 'The page title, e.g. "Rosa\'s Cafe: three directions". Default: from the designs.' },
+          name: { type: 'string', description: 'Folder name under showcase/ (from the title when omitted). The same name rebuilds the same showcase and keeps its link.' },
+          notes: { type: 'object', additionalProperties: { type: 'string' }, description: 'A short note per design, keyed by entry path, shown under its title.' },
+          agency: {
+            type: 'object',
+            properties: { name: { type: 'string' }, logo: { type: 'string', description: 'Workspace path of a logo image.' }, contact: { type: 'string', description: 'e.g. an email address or phone number.' } },
+            description: 'client-pitch: the header with the sender\'s name, logo and contact.',
+          },
+          question: { type: 'string', description: 'One closing question for the viewer. client-pitch default: "Which of these should we take further?"' },
+          badge: { type: 'boolean', description: 'Show the "Made with Feima Design" badge. Default: the host setting for team-review and demo, off for client-pitch.' },
+        },
+      },
+    },
+    handler: (ctx, args) => tools.showcaseDesigns(ctx, args as Parameters<typeof tools.showcaseDesigns>[1]),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_canvas',
+      description:
+        "Imports a Claude Design canvas (a claude.ai Design artifact) as kit designs, so checks, moments, showcases and exports work on them. First read the canvas with your own Artifact tool and save its files in one workspace folder: project/canvas.json, each artboard's .dc.html it lists (and any component a <dc-import> names), and each /_blob/<id> upload as a file named by its id (read with the asset id). Only the user's own canvases (or ones they can edit) come back as files. Each artboard becomes a plain HTML design under imports/<canvas>/: {{holes}} filled from its data-props defaults and its renderVals() (not run on the hosted server), <sc-if>, <sc-for> and <dc-import> expanded, uploads saved beside it, prototype links between artboards kept as relative links, sized from canvas.json (expand \"fill\" is a fluid page). Several artboards share one collection, so the flow stays clickable. Registered with metadata.source { kind: \"claude-design\", url, board }. Importing the same canvas again updates the same designs and says which artboards changed. The reply suggests moments along the prototype links and reports import-partial (what couldn't be converted), import-upload-missing and import-format-unknown. Never changes the canvas.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          folder: { type: 'string', description: 'Workspace folder holding canvas.json (or project/canvas.json), the artboard files and the saved uploads.' },
+          url: { type: 'string', description: "The canvas's claude.ai link." },
+          name: { type: 'string', description: 'Folder name under imports/. Default: from the canvas title.' },
+        },
+        required: ['folder', 'url'],
+      },
+    },
+    handler: (ctx, args) => tools.importCanvas(ctx, args as { folder?: string; url?: string; name?: string }),
+  },
+  {
+    tool: {
+      name: 'create_feima_design_board',
+      description:
+        "Starts a board: an open canvas for thinking with the user (brainstorms, affinity maps, user journeys, flows, retros, mood boards, rough screens, plans) that the user and you both edit, in any host. It lives in its own folder (boards/<name>/) as board.json, the source, with index.html rendered from it after every change, so preview, check, export, comments and the library work on it like any design. Use it when the user wants a whiteboard, a brainstorm, sticky notes, to map or sort ideas, a journey or flow, or to plan before designing; not for a finished diagram to publish (that is a design). Pass ops to fill it in the same call (see update_feima_design_board for the op and element shapes). The reply lists each new element's id and revision.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', description: 'What the board is about, e.g. "Onboarding ideas".' },
+          summary: { type: 'string', description: 'One line on what the board is for; shown under the title.' },
+          name: { type: 'string', description: 'Folder name under boards/. Default: from the title.' },
+          ops: { type: 'array', items: { type: 'object' }, description: 'Ops to apply after creating it, as for update_feima_design_board (no rev needed for elements this call adds).' },
+        },
+        required: ['title'],
+      },
+    },
+    handler: (ctx, args) => tools.createBoardTool(ctx, args as { title?: string; summary?: string; name?: string; ops?: unknown[] }),
+  },
+  {
+    tool: {
+      name: 'get_feima_design_board',
+      description:
+        "Reads a board. By default an outline: each section with its elements (id, type, revision and first words), arrows as pairs, vote counts, open questions with any answers, comments, who is working where, and what the user has selected or is looking at in the preview (take \"this\" to mean the selection). Pass sinceVersion with the version you last saw to get only what changed since (by whom). Pass detail \"full\" or ids for whole elements as JSON. Read before changing a board the user may have edited: every element you change needs its current rev.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          detail: { type: 'string', enum: ['outline', 'full'], description: 'outline (default) or full elements as JSON.' },
+          ids: { type: 'array', items: { type: 'string' }, description: 'Only these elements, in full.' },
+          sinceVersion: { type: 'integer', description: 'The board version you last saw; adds the changes since.' },
+          page: { type: 'string', description: 'Only this page.' },
+        },
+        required: ['entryPath'],
+      },
+    },
+    handler: (ctx, args) => tools.getBoardTool(ctx, args as { entryPath?: string; detail?: string; ids?: string[]; sinceVersion?: number; page?: string }),
+  },
+  {
+    tool: {
+      name: 'update_feima_design_board',
+      description:
+        "Changes a board. One batch of ops, applied all or nothing (nothing changes if any op fails). add: { op: \"add\", element: { type, ... }, key?, near?: { id, side: right|left|below|above }, in?: sectionId } (key names the new element so later ops in the batch can say \"$key\"). update: { op: \"update\", id, rev, set: { ... }, unset?: [...] }. move: { op: \"move\", id, rev, x?, y?, dx?, dy?, near?, page? }. remove: { op: \"remove\", id, rev, withMembers? } (arrows attached go too). order: { op: \"order\", ids, to: front|back }. group: { op: \"group\", ids, title, color?, layout? } wraps elements in a new section. layout: { op: \"layout\", id: sectionId (or ids), rev?, layout: { kind: row|column|grid|flow|tree|timeline, columns?, gap? } }. page: { op: \"page\", name, key? }. Elements: note { text, color: yellow|peach|pink|green|blue|purple|grey|white }, shape { kind: rect|rounded|pill|ellipse|diamond|hexagon|database|document|cloud|person|parallelogram, text, color }, text { text, size: small|body|large|title|huge }, section { text (its title), color }, arrow { from, to (ids or [x,y]), label?, dash?: true, head?: end|both|none }, table { rows: [[...]] }, image { src: a relative path in the board folder or a data:image URL, alt }, sketch { title, html: a rough screen in plain HTML with layout classes, style?: pen|marker|blueprint }, drawing { svg }, embed { title, html } (sandboxed), link { design: a design id or entryPath, or href: a web address, title }, vote { on: id, by }. Text takes **bold**, *italic* and line breaks. Leave out x, y, w and h unless you need them: the server sizes boxes from their words and places them clear of others; use near, in and layout instead of computing coordinates. Every op on an existing element carries the rev you read; if the user changed it since, the whole batch is refused and the reply gives the element as it is now, so you can merge and send again without losing their edit. For a long job (sorting fifty notes), pass claim with the region or ids you are working on so the user sees it, and release: true with your last batch. Never edit board.json or index.html by hand. Preview comments on a board carry the element id (board.elementId) or a point (board.x, board.y): turn each into ops and pass its id in resolvedCommentIds.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          ops: { type: 'array', items: { type: 'object' }, description: 'The batch of ops, applied in order, all or nothing.' },
+          claim: { type: 'object', description: 'Show the user what you are working on: { label, region: { x, y, w, h, page? } } or { label, ids }. Lasts two minutes, renewed by each batch.', properties: { label: { type: 'string' }, ids: { type: 'array', items: { type: 'string' } }, region: { type: 'object', properties: { x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, page: { type: 'string' } } } } },
+          release: { type: 'boolean', description: 'End your claim with this batch.' },
+          resolvedCommentIds: { type: 'array', items: { type: 'string' }, description: "Ids of the preview comments this batch addresses: marked resolved once it applies. With no ops, only resolves them." },
+        },
+        required: ['entryPath'],
+      },
+    },
+    handler: (ctx, args) => tools.updateBoardTool(ctx, args as { entryPath?: string; ops?: unknown[]; claim?: { label?: string; region?: { x: number; y: number; w: number; h: number; page?: string }; ids?: string[] }; release?: boolean; resolvedCommentIds?: unknown }),
+  },
+  {
+    tool: {
+      name: 'share_feima_design_board',
+      description:
+        "Shares a board as a live room anyone with the link can join in a browser, with no account: an edit link (change the board) and a view link (look, vote and comment). People see each other's cursors, names and selections, and edits as they happen; two people changing one note never overwrite each other. While shared, the room on the Feima Design server is the live copy: get_feima_design_board and update_feima_design_board read and change it there, and each read brings its state, votes and comments back into the library. Use it when the user wants to share a board with a team, run a workshop or retro with others, or get votes from people who don't use the kit. Before the first share, tell the user the board leaves their computer for the Feima Design server, kept while shared and for 7 days after the last activity. Calling it on a shared board returns the links. viewOnly: true makes the edit link view-only (false lifts it); rotate makes new links and drops anyone on the old ones; people: true lists who joined. Limits: 20 people at once, 800 elements, 25 MB of images. In Claude, Claude's own Whiteboard shares within the user's organisation; this is for boards made with the kit, or teams outside Claude.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          viewOnly: { type: 'boolean', description: 'true: the edit link opens the board view-only (votes and comments still work). false: lift it.' },
+          rotate: { type: 'string', enum: ['edit', 'view', 'both'], description: 'Make new links; anyone using the old ones is disconnected.' },
+          people: { type: 'boolean', description: 'List who has joined.' },
+        },
+        required: ['entryPath'],
+      },
+    },
+    handler: (ctx, args) => tools.shareBoardTool(ctx, args as { entryPath?: string; viewOnly?: boolean; rotate?: string; people?: boolean }),
+  },
+  {
+    tool: {
+      name: 'stop_sharing_feima_design_board',
+      description:
+        "Stops sharing a board: the room's last state (with everyone's edits, votes and comments) comes back into the library as a new version, the links stop working at once, and the room is deleted from the Feima Design server.",
+      inputSchema: {
+        type: 'object',
+        properties: { entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." } },
+        required: ['entryPath'],
+      },
+    },
+    handler: (ctx, args) => tools.stopSharingBoardTool(ctx, args as { entryPath?: string }),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_board',
+      description:
+        "Brings a board from another tool into a kit board, keeping what it says and where things sit. from: excalidraw (a .excalidraw file), tldraw (a .tldr file), mermaid (a flowchart or mindmap, laid out by the server), or a service you read with your own connector: miro (the SVG from Miro's canvas tools, or an element list), claude-whiteboard (an element list you read from a Claude Whiteboard with your Artifact tool), figjam (Mermaid, SVG or an element list from the Figma connector). Pass path for a workspace file or content for what you read. Colours map to the nearest board colours; anything the board can't hold (freehand strokes, embeds, comments, custom fonts) is listed in the reply, never dropped silently. Without entryPath it makes a new board; with entryPath it brings the elements into that board, and importing the same source again updates the elements that came from it in place (people's edits to other elements stay). The kit never signs in to Miro, Figma or Claude: your connectors carry the content.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          from: { type: 'string', enum: ['excalidraw', 'tldraw', 'mermaid', 'miro', 'claude-whiteboard', 'figjam'], description: 'Where it comes from.' },
+          path: { type: 'string', description: 'A workspace file: .excalidraw, .tldr, .mmd or .md (Mermaid), .svg or .json.' },
+          content: { type: 'string', description: 'Or the content itself: what you read with a connector (SVG, JSON element list or Mermaid).' },
+          entryPath: { type: 'string', description: 'A board to bring it into. Default: a new board.' },
+          title: { type: 'string', description: "A new board's title. Default: from the source." },
+          url: { type: 'string', description: "The board's address in the service, recorded as where it came from." },
+        },
+        required: ['from'],
+      },
+    },
+    handler: (ctx, args) => tools.importBoardTool(ctx, args as { from?: string; path?: string; content?: string; entryPath?: string; title?: string; url?: string }),
+  },
+  {
+    tool: {
+      name: 'export_feima_design_board',
+      description:
+        "Takes a board to another tool. to: excalidraw or tldraw writes a file in the board's exports/ folder that opens at excalidraw.com or tldraw.com (or their apps), with sections as frames, notes, shapes, text and arrows bound to their ends; mermaid writes the flow as a Mermaid flowchart; miro, claude-whiteboard and figjam return the content (an SVG for Miro's canvas tools, an element list for a Claude Whiteboard, Mermaid for Figma's diagram tool) and the steps to put it there with your own connector. For a board that came from that service, the reply lists the elements changed since it came in, so you send only those back. The reply lists anything that changes shape or is left out (sketches become images or frames, votes become counts). page: one page id (get_feima_design_board lists them).",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          entryPath: { type: 'string', description: "The board's folder, its board.json or its index.html." },
+          to: { type: 'string', enum: ['excalidraw', 'tldraw', 'mermaid', 'miro', 'claude-whiteboard', 'figjam'], description: 'Where it goes.' },
+          page: { type: 'string', description: 'One page id. Default: the first page (tldraw takes every page).' },
+        },
+        required: ['entryPath', 'to'],
+      },
+    },
+    handler: (ctx, args) => tools.exportBoardToolTo(ctx, args as { entryPath?: string; to?: string; page?: string }),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_claude_artifact',
+      description:
+        "Imports a page made in Claude as one kit design, so check, preview, steering edits and exports work on it, and records where it came from (metadata.source: kind, url, import time, SHA-256). Three kinds: \"artifact\" is a Claude artifact (a page or a React component from a claude.ai chat) that you read with your own Artifact tool and saved in the workspace, with its claude.ai link as url; only the user's own artifacts (or ones they can edit) come back as files. \"export-zip\" is the HTML ZIP from Claude Design's Export menu, saved or attached in the workspace: it works in any host, so someone who started in Claude can carry on here. \"html\" is an HTML file the user says came from Claude, with no link. The design goes under imports/<name>/. HTML is kept as it is: inline data: images and fonts become files in assets/, the title and lang stay, and the reply reports outside hosts and Claude-only calls (window.claude.complete, window.fs.readFile, window.storage). A React .jsx/.tsx component is wrapped in a runnable page (pinned React 18, lucide-react, recharts, lodash, d3, three, mathjs, papaparse and chart.js builds from jsDelivr through an import map, Babel standalone, the Tailwind CDN), registered as an ordinary html design with the original file kept beside it; an import the kit can't map (shadcn's @/components/ui/*, the artifact's own files) renders as a plain stand-in and comes back as an import-partial finding saying what to replace. For a ZIP, call first with inspect: true: it lists every page (main, other designs, print version; phone or wide, responsive or not) and imports nothing. The ZIP is unpacked safely (no paths leaving the folder, no symlinks, at most 100 MB and 2,000 files): the main page becomes the design, every other page (a phone version, more screens) becomes its own design in one collection with it, and a print version is kept beside it. flatten renders the page once and saves it without scripts (for print, email and offline use; interactivity is gone). Importing the same link, or the same ZIP, again updates the same design and says whether it changed; comments and checks are kept. The kit never fetches the claude.ai link. Not for Claude Design canvases (import_feima_design_canvas) or artifacts the kit published itself.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['artifact', 'export-zip', 'html'], description: 'artifact: a claude.ai artifact you saved (pass url). export-zip: a Claude Design export ZIP. html: an HTML file from Claude with no link.' },
+          path: { type: 'string', description: 'Workspace path of the saved artifact file (.html, .jsx or .tsx), the ZIP or the HTML file.' },
+          url: { type: 'string', description: "The artifact's claude.ai link. Required for kind artifact; the kit only records it." },
+          name: { type: 'string', description: 'Folder name under imports/. Default: from the page title, the component name, the link or the file name.' },
+          flatten: { type: 'boolean', description: 'Render once and save without scripts. For posters, one-pagers and anything printed or emailed; buttons and animation stop working. Default false.' },
+          inspect: { type: 'boolean', description: 'export-zip only: list the pages in the ZIP and what each would become, importing nothing. Do this first for every ZIP.' },
+          main: { type: 'string', description: 'export-zip only: the page (as inspect lists it) to make the main design. Default: index.html, a page named for desktop, else the largest page not named for a phone.' },
+        },
+        required: ['kind', 'path'],
+      },
+    },
+    handler: (ctx, args) => tools.importClaudeArtifactTool(ctx, args as { kind?: string; path?: string; url?: string; name?: string; flatten?: boolean; inspect?: boolean; main?: string }),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_canva_design',
+      description:
+        "Rebuilds a Canva design (or a template the user customized into their own design) as kit designs, so it can be remixed: steered, resized, explored, filled per spreadsheet row, exported or put in Claude Design. Two stages. Call first with link (or designId): it returns the read steps for the Canva connector (needs-canva-read), never touching the design: read the pages' structure in a read-only editing transaction that you cancel at once, read the assets' owners, export PPTX (font names and full-size pictures) and PNG (the reference). Then call again with what those returned: pages (each page number with its page object), designMetadata, assets, pptx and pngs (Canva's export file URLs, or workspace paths). Each page becomes a fixed-size HTML design at Canva's sizes, positions, colours and text, under imports/canva-<name>/ (several pages: one collection; a presentation: one deck), with metadata.origin recording the design, the pages and a hash so importing again reports new, changed and unchanged pages. Fonts Canva doesn't hand over get Google stand-ins (listed); effects it can't rebuild are crops of the PNG (import-flattened). The rebuild is compared with Canva's PNG (import-fidelity). Canva stock media is recorded: such a design can't be saved as a template, and public links and shop listings get a licence note. The reply then asks for a structure pass (regions, slots) before remixing.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          link: { type: 'string', description: 'The Canva design link (canva.com/design/...), or a public template link (the steps ask the user to customize it first).' },
+          designId: { type: 'string', description: "The design's id, when there is no link." },
+          brandTemplateId: { type: 'string', description: "A brand template's id: the steps create a design from it, only once the user agrees." },
+          designMetadata: { type: 'object', description: "Second call: the design's metadata as the connector returned it (title, owner, page count, design types)." },
+          pages: {
+            type: 'array',
+            maxItems: 10,
+            items: { type: 'object', properties: { number: { type: 'integer', minimum: 1 }, content: { type: 'object', description: 'The page object from the transaction read, unchanged.' } }, required: ['number', 'content'] },
+            description: 'Second call: each page to import (at most 10), with its page object from read-design in the transaction.',
+          },
+          assets: {
+            type: 'array',
+            items: { type: 'object', properties: { id: { type: 'string' }, ownerTeamId: { type: 'string' }, name: { type: 'string' } }, required: ['id'] },
+            description: "Second call: each image asset id with its owner's team id and name, from get-assets.",
+          },
+          pptx: {
+            type: 'object',
+            properties: { fileUrl: { type: 'string' }, path: { type: 'string' }, data: { type: 'string' } },
+            description: "Second call: the PPTX export, as Canva's export file URL, a workspace path or base64 data.",
+          },
+          pngs: {
+            type: 'array',
+            items: { type: 'object', properties: { page: { type: 'integer', minimum: 1 }, fileUrl: { type: 'string' }, path: { type: 'string' }, data: { type: 'string' } }, required: ['page'] },
+            description: 'Second call: the PNG export of each page.',
+          },
+          name: { type: 'string', description: 'Folder name under imports/ (default: from the title).' },
+          asDeck: { type: 'boolean', description: 'One deck with a slide per page (default: presentations with more than one page).' },
+          check: { type: 'boolean', description: 'Compare the rebuild with the PNG export in a browser. Default true.' },
+        },
+        required: [],
+      },
+    },
+    handler: (ctx, args) => tools.importCanvaDesignTool(ctx, args as Parameters<typeof tools.importCanvaDesignTool>[1]),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_file',
+      description:
+        "Rebuilds a design file as kit designs that keep their layout, so it can be edited, steered, resized and exported: a PowerPoint (.pptx/.potx), a PDF, an SVG, or a picture (PNG, JPEG, WebP), including a Canva download (Share › Download) when the Canva connector isn't connected. The format is read from the file's content, not its name. PowerPoint: every shape at its own position with group transforms, text with its fonts, sizes, colours and bullets, placeholders and theme from the layout and master, picture crops, tables and speaker notes; several slides become one deck. PDF (read with pdf.js in the kit's browser, at most 20 pages a call): text regrouped into lines and paragraphs, pictures as files, the drawing kept as a picture beneath them; a scanned page goes the picture route. SVG: kept as it is, cleaned (no scripts or outside links), text editable, top-level groups named. A picture or a scanned page returns needs-visual-rebuild steps: look at it, write the page, and call again with rebuilds (your HTML and crops of the original for photos and art); the result is marked as a reconstruction. For any picture whose words are painted onto art or a photo (an image model's poster from Gemini's Nano Banana, ChatGPT or Midjourney, a screenshot, a photo of a printed flyer), pass a clean plate (cleanPlate, plateFile, or plateFill for the kit to make one): the kit measures each line of text and its colour, the plate becomes the background, and the reply offers a refine round in the design system. Each page becomes a fixed-size design under imports/file-<name>/ (several pages: one collection), with metadata.origin recording the file and a hash per page, so importing the same file again reports new, changed and unchanged pages. Fonts the kit can't link get Google stand-ins (listed); parts it can't draw are cut from the reference picture (import-flattened). The rebuild is compared with the original (import-fidelity): a PDF's own render, the SVG's render, the picture, or for PowerPoint the slide PNGs you pass as reference. HTML files go to import_feima_design_claude_artifact; a Canva design link to import_feima_design_canva_design. Word and Excel layouts aren't rebuilt (save as PDF). Before a design from a file is published publicly, sold or made a template, ask whether the person owns it and record the answer here with entryPath and ownership. Not for making a new deck from a document's content (feima-design-deck-from-source) or a design system from a file (extract_feima_design_design_system).",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          path: { type: 'string', description: 'Workspace-relative path of the file. In ChatGPT pass file instead; for a picture the model can only see, use request_feima_design_upload.' },
+          data: { type: 'string', description: 'The file as base64, with fileName (when it is not in the workspace).' },
+          fileName: { type: 'string', description: "With data: the file's name (used for the folder and the title)." },
+          fileUrl: { type: 'string', description: "A Canva export link (Canva's export host only), e.g. from the Canva connector's export-design." },
+          pages: { type: 'array', items: { type: 'integer', minimum: 1 }, description: 'Pages or slides to import (1-based). Default: all; a PDF: the first 20.' },
+          name: { type: 'string', description: 'Folder name under imports/ (default: from the file name).' },
+          asDeck: { type: 'boolean', description: 'One deck with a slide per page. Default: true for a PowerPoint with several slides, false otherwise.' },
+          reference: {
+            type: 'array',
+            items: { type: 'object', properties: { page: { type: 'integer', minimum: 1 }, path: { type: 'string' }, data: { type: 'string' } } },
+            description: 'PowerPoint: a PNG of each slide (exported from PowerPoint, Keynote or Canva) to check the rebuild against.',
+          },
+          rebuilds: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                page: { type: 'integer', minimum: 1 },
+                html: { type: 'string', description: 'The page as one HTML document, its root marked data-od-import-page.' },
+                crops: {
+                  type: 'array',
+                  items: { type: 'object', properties: { name: { type: 'string' }, x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' }, type: { type: 'string', enum: ['png', 'jpeg'] } }, required: ['name', 'x', 'y', 'w', 'h'] },
+                  description: 'Regions of the original to save as assets/<name>.png (or .jpg), in page px.',
+                },
+              },
+              required: ['html'],
+            },
+            description: 'Second call of the picture route: your page for each picture or scanned page, with the crops it uses.',
+          },
+          usesCanvaPhotos: { type: 'boolean', description: "A Canva download: the person's answer to whether it uses Canva library photos or graphics." },
+          check: { type: 'boolean', description: 'Compare the rebuild with the original in a browser. Default true.' },
+          entryPath: { type: 'string', description: 'With ownership: a design imported from a file, to record the answer on.' },
+          ownership: { type: 'string', enum: ['own', 'licensed', 'not-mine'], description: "With entryPath: the person's answer about owning the original file." },
+          file: { ...CHATGPT_FILE_SCHEMA, description: 'ChatGPT only: the attached or generated file to import (ChatGPT fills in the link). Elsewhere use path.' },
+          plateFile: { ...CHATGPT_FILE_SCHEMA, description: 'ChatGPT only: the clean plate (the same picture with its text removed) as an attached or generated file.' },
+          cleanPlate: {
+            type: 'object',
+            properties: { page: { type: 'integer', minimum: 1 }, path: { type: 'string' }, data: { type: 'string' }, source: { type: 'string', enum: ['editor', 'canva'] } },
+            description: 'Picture route: the same picture with its text removed (from ChatGPT, Gemini or another image editor, or Canva), as a workspace path or base64. The kit measures where each line of text was and its colour, and the plate becomes the background, so painted-in words never show under the live text.',
+          },
+          plateFill: {
+            type: 'array',
+            items: { type: 'object', properties: { page: { type: 'integer', minimum: 1 }, x: { type: 'number' }, y: { type: 'number' }, w: { type: 'number' }, h: { type: 'number' } }, required: ['x', 'y', 'w', 'h'] },
+            description: 'Picture route, when no image editor or Canva is at hand: the text boxes you see, in page px; the kit makes the clean plate by filling each from its surroundings where the art is plain, and names the boxes on detailed art it left alone.',
+          },
+          generator: { type: 'string', enum: ['chatgpt', 'gemini', 'other', 'not-ai', 'unknown'], description: "Picture route: where the picture came from (an image model, or not-ai for a photo, scan, screenshot or export), the person's answer when the file doesn't say." },
+        },
+        required: [],
+      },
+      _meta: { 'openai/fileParams': ['file', 'plateFile'] },
+    },
+    handler: (ctx, args) => tools.importDesignFileTool(ctx, args as Parameters<typeof tools.importDesignFileTool>[1]),
+  },
+  {
+    tool: {
+      name: 'request_feima_design_upload',
+      description:
+        "Gives the way for the person to hand the kit a picture or design file it can't read from the chat: a pasted image, or one made in ChatGPT or Gemini that the model can only see. On the hosted server: an upload page (valid 30 minutes) where they drop the picture and its text-free version. Locally: the folder to save it into. Then call list_feima_design_uploads and import the path with import_feima_design_file. Not needed in ChatGPT (pass the file to import_feima_design_file as file) or when the file is already in the workspace.",
+      inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'A short name for what is coming, e.g. "summer-poster".' } }, required: [] },
+    },
+    handler: (ctx, args) => tools.requestUploadTool(ctx, args as { name?: unknown }),
+  },
+  {
+    tool: {
+      name: 'list_feima_design_uploads',
+      description: 'Lists files waiting to be imported (from the upload page, the upload folder, or ChatGPT files saved by import_feima_design_file), newest first, with their workspace paths.',
+      inputSchema: { type: 'object', properties: {}, required: [] },
+    },
+    handler: (ctx) => tools.listUploadsTool(ctx),
+  },
+  {
+    tool: {
       name: 'save_feima_design_project',
       description:
-        "Saves to the designer's work library (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
-      inputSchema: {"type": "object", "properties": {"owner": {"type": "object", "description": "The designer: { name, role, location, bio, email, links: [{ label, url }] }. Only what they gave you.", "properties": {"name": {"type": "string"}, "role": {"type": "string"}, "location": {"type": "string"}, "bio": {"type": "string"}, "email": {"type": "string"}, "links": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "url": {"type": "string"}}, "required": ["label", "url"]}}}}, "style": {"type": "string", "description": "A design system id from list_feima_design_design_systems to use as the portfolio's look, or \"\" to clear it."}, "order": {"type": "array", "items": {"type": "string"}, "description": "Project slugs in the order the designer wants them shown."}, "project": {"type": "object", "description": "One project's facts. slug picks an existing project; a new one is named from its title. Fields: title, role, privacy, company, client, team, dates { start, end } (YYYY, YYYY-MM or YYYY-MM-DD; end may be \"now\"), platforms, problem, constraints, decisions [{ choice, rejected, why, tradeOff }], outcomes [{ text, value, source }], links [{ kind: live | prototype | write-up | other, url, label }], tags, designs (entry paths of kit designs made for it).", "properties": {"slug": {"type": "string"}, "title": {"type": "string"}, "role": {"type": "string"}, "privacy": {"type": "string", "enum": ["public", "unlisted", "internal"]}, "company": {"type": "string"}, "client": {"type": "string"}, "team": {"type": "array", "items": {"type": "string"}}, "dates": {"type": "object", "properties": {"start": {"type": "string"}, "end": {"type": "string"}}}, "platforms": {"type": "array", "items": {"type": "string"}}, "problem": {"type": "string"}, "constraints": {"type": "array", "items": {"type": "string"}}, "decisions": {"type": "array", "items": {"type": "object", "properties": {"choice": {"type": "string"}, "rejected": {"type": "array", "items": {"type": "string"}}, "why": {"type": "string"}, "tradeOff": {"type": "string"}}, "required": ["choice"]}}, "outcomes": {"type": "array", "items": {"type": "object", "properties": {"text": {"type": "string"}, "value": {"type": "string"}, "source": {"type": "string", "enum": ["measured", "estimated", "qualitative"]}}, "required": ["text", "source"]}}, "links": {"type": "array", "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["live", "prototype", "write-up", "other"]}, "url": {"type": "string"}, "label": {"type": "string"}}, "required": ["url"]}}, "tags": {"type": "array", "items": {"type": "string"}}, "designs": {"type": "array", "items": {"type": "string"}}}}, "assets": {"type": "array", "description": "Edits to the project's imported assets (pass project: { slug } with them): { id, alt, confirmAlt, caption, privacy (or null for the project's), redactions [{ x, y, width, height }] from 0 to 1 ([] clears), device, assetKind, remove }. Alt text you write stays a draft until the designer confirms it (confirmAlt: true).", "items": {"type": "object", "properties": {"id": {"type": "string"}, "alt": {"type": "string"}, "confirmAlt": {"type": "boolean"}, "caption": {"type": "string"}, "privacy": {"type": ["string", "null"], "enum": ["public", "unlisted", "internal", null]}, "redactions": {"type": "array", "items": {"type": "object", "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "width": {"type": "number"}, "height": {"type": "number"}, "note": {"type": "string"}}, "required": ["x", "y", "width", "height"]}}, "device": {"type": ["string", "null"], "enum": ["iphone", "android", "ipad", "browser", "macbook", null]}, "assetKind": {"type": "string", "enum": ["screen", "photo", "video", "design", "other"]}, "remove": {"type": "boolean"}}, "required": ["id"]}}}},
+        "Saves to the designer's portfolio (portfolio/ in the designs folder), which every portfolio output reads: the owner (name, role, location, bio, email, links), the library's style (a design system id), the project order, one project's facts, and edits to its imported assets (alt text, captions, privacy, redaction boxes, device). A new project needs a title, the designer's role and a privacy level: public, unlisted (only for people the designer sends it to) or internal (under NDA or only for a promotion packet). Every outcome needs a source: measured (the designer has the number), estimated (shown with \"about\") or qualitative (no number). Never invent facts: ask the designer for what's missing; the reply lists it. Fields you pass replace the stored ones; fields you leave out stay. An asset can't be looser than its project. Changing redactions remakes the asset's copies in a browser so no output can show what a box covers.",
+      inputSchema: {"type": "object", "properties": {"owner": {"type": "object", "description": "The designer: { name, role, location, bio, email, links: [{ label, url }] }. Only what they gave you.", "properties": {"name": {"type": "string"}, "role": {"type": "string"}, "location": {"type": "string"}, "bio": {"type": "string"}, "email": {"type": "string"}, "links": {"type": "array", "items": {"type": "object", "properties": {"label": {"type": "string"}, "url": {"type": "string"}}, "required": ["label", "url"]}}}}, "style": {"type": "string", "description": "A design system id from list_feima_design_design_systems to use as the portfolio's look, or \"\" to clear it."}, "order": {"type": "array", "items": {"type": "string"}, "description": "Project slugs in the order the designer wants them shown."}, "project": {"type": "object", "description": "One project's facts. slug picks an existing project; a new one is named from its title. Fields: title, role, privacy, company, client, team, dates { start, end } (YYYY, YYYY-MM or YYYY-MM-DD; end may be \"now\"), platforms, problem, constraints, decisions [{ choice, rejected, why, tradeOff }], outcomes [{ text, value, source }], links [{ kind: live | prototype | write-up | other, url, label }], tags, designs (ids or entry paths of designs in this library made for it; a design from another library is copied in first with add_to_feima_design_library).", "properties": {"slug": {"type": "string"}, "title": {"type": "string"}, "role": {"type": "string"}, "privacy": {"type": "string", "enum": ["public", "unlisted", "internal"]}, "company": {"type": "string"}, "client": {"type": "string"}, "team": {"type": "array", "items": {"type": "string"}}, "dates": {"type": "object", "properties": {"start": {"type": "string"}, "end": {"type": "string"}}}, "platforms": {"type": "array", "items": {"type": "string"}}, "problem": {"type": "string"}, "constraints": {"type": "array", "items": {"type": "string"}}, "decisions": {"type": "array", "items": {"type": "object", "properties": {"choice": {"type": "string"}, "rejected": {"type": "array", "items": {"type": "string"}}, "why": {"type": "string"}, "tradeOff": {"type": "string"}}, "required": ["choice"]}}, "outcomes": {"type": "array", "items": {"type": "object", "properties": {"text": {"type": "string"}, "value": {"type": "string"}, "source": {"type": "string", "enum": ["measured", "estimated", "qualitative"]}}, "required": ["text", "source"]}}, "links": {"type": "array", "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["live", "prototype", "write-up", "other"]}, "url": {"type": "string"}, "label": {"type": "string"}}, "required": ["url"]}}, "tags": {"type": "array", "items": {"type": "string"}}, "designs": {"type": "array", "items": {"type": "string"}}}}, "assets": {"type": "array", "description": "Edits to the project's imported assets (pass project: { slug } with them): { id, alt, confirmAlt, caption, privacy (or null for the project's), redactions [{ x, y, width, height }] from 0 to 1 ([] clears), device, assetKind, remove }. Alt text you write stays a draft until the designer confirms it (confirmAlt: true).", "items": {"type": "object", "properties": {"id": {"type": "string"}, "alt": {"type": "string"}, "confirmAlt": {"type": "boolean"}, "caption": {"type": "string"}, "privacy": {"type": ["string", "null"], "enum": ["public", "unlisted", "internal", null]}, "redactions": {"type": "array", "items": {"type": "object", "properties": {"x": {"type": "number"}, "y": {"type": "number"}, "width": {"type": "number"}, "height": {"type": "number"}, "note": {"type": "string"}}, "required": ["x", "y", "width", "height"]}}, "device": {"type": ["string", "null"], "enum": ["iphone", "android", "ipad", "browser", "macbook", null]}, "assetKind": {"type": "string", "enum": ["screen", "photo", "video", "design", "other"]}, "remove": {"type": "boolean"}}, "required": ["id"]}}}},
     },
     handler: (ctx, args) => tools.saveLibraryProject(ctx, args),
   },
   {
     tool: {
-      name: 'get_feima_design_library',
+      name: 'get_feima_design_portfolio',
       description:
-        "Reads the designer's work library: the owner, the portfolio style, and each project in order with its privacy level, asset count and what it still lacks for a case study. With project, returns that project's facts and assets in full (ids, sizes, privacy, alt text and whether it is a draft, redaction boxes). Read it before any portfolio work, and use only facts it holds.",
-      inputSchema: {"type": "object", "properties": {"project": {"type": "string", "description": "A project slug, for its full facts and assets."}}},
+        "Reads the designer's portfolio: the owner, the portfolio style, and each project in order with its privacy level, asset count and what it still lacks for a case study. With project, returns that project's facts and assets in full (ids, sizes, privacy, alt text and whether it is a draft, redaction boxes). Read it before any portfolio work, and use only facts it holds. This is the portfolio only; to set up, list or search design libraries use set_up_feima_design_library, list_feima_design_libraries and find_feima_design_designs.",
+      inputSchema: {"type": "object", "properties": {"project": {"type": "string", "description": "A project slug, for its full facts, assets and linked designs."}}},
     },
     handler: (ctx, args) => tools.getLibrary(ctx, args as { project?: string }),
+  },
+  // Libraries (openspec add-artifact-library, add-library-versions, add-library-lifecycle, add-github-library).
+  {
+    tool: {
+      name: 'list_feima_design_libraries',
+      description:
+        "Lists the person's design libraries (a library is a designs folder the kit keeps an index and versions for): each one's name, where it is, whether it is the default or the one new designs are always added to, whether its folder is still there, and for a GitHub library its storage and anything unpushed or in conflict. Also says which library this workspace is in. With orphans: true it also lists designs in no library from the folders the kit has used and the usual design folders, grouped by folder, newest first (for \"gather my designs\" or \"where are my designs\").",
+      inputSchema: { type: 'object', properties: { orphans: { type: 'boolean', description: 'Also list designs that are in no library.' } } },
+    },
+    handler: (ctx, args) => libraryTools.listLibrariesTool(ctx, args as { orphans?: boolean }),
+  },
+  {
+    tool: {
+      name: 'review_feima_design_workspace',
+      description:
+        "Reviews every design in this workspace at once, library or not: how many there are, grouped by product or kind, which have check errors or warnings, which were never checked and which have open comments, most in need of attention first. Reads manifests, saved check runs and comments only, so it answers in seconds even for dozens of designs. Use it when the person asks to review, go over, look at, audit or see all the designs in this workspace, folder or library. Never answer that by rendering every design, writing a launch.json entry, starting a server or building a catalog page.",
+      inputSchema: { type: 'object', properties: { limit: { type: 'number', description: 'Designs to list in full (default 60); the summary always counts all.' } } },
+    },
+    handler: (ctx, args) => libraryTools.reviewWorkspaceTool(ctx, args as { limit?: number }),
+  },
+  {
+    tool: {
+      name: 'find_feima_design_designs',
+      description:
+        "Finds designs by words in their title, product or group, by kind or by time, in this workspace's library first and then in the person's other libraries. Each result names its library; one from another library comes with the workspace to open (set_feima_design_workspace) before working on it. Use it for \"find my coffee poster\" or \"the Bloom onboarding screens from last week\". templates: true lists the brand templates in this workspace's library instead, each with the designs made from it, split into current, outdated (made from an older version of the template: refill them with fill_feima_design_template) and detached.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          query: { type: 'string', description: 'Words to look for, e.g. "coffee poster".' },
+          product: { type: 'string' },
+          kind: { type: 'string', description: 'A design kind (html, deck…) or a record kind (design-system, portfolio-project, photo-set, source).' },
+          since: { type: 'string', description: 'ISO date: only designs changed since then.' },
+          limit: { type: 'number', description: 'Default 20.' },
+          templates: { type: 'boolean', description: 'List the brand templates and the designs made from each (current, outdated, detached).' },
+        },
+      },
+    },
+    handler: (ctx, args) => libraryTools.findDesignsTool(ctx, args as { query?: string; product?: string; kind?: string; since?: string; limit?: number; templates?: boolean }),
+  },
+  {
+    tool: {
+      name: 'set_up_feima_design_library',
+      description:
+        "Sets up a design library, the folder where designs are kept with their versions (not a design system: it writes no DESIGN.md or tokens). Use it when the person asks to create, make, init or set up a design library (\"design lib\") for a folder or workspace, or to track or keep their designs here (\"create a design lib for this folder and track all the designs\"), or says yes to the closing offer; never before the first design, and never build an HTML catalog page instead. kind \"folder\" (default): makes or uses a folder, writes the library marker and adds it to the person's list (no path: this workspace's designs folder, in place, nothing moves; every registered design already there gets an id and its first version, and the index is built). kind \"github\": keeps a library in a GitHub repository the person owns, using git and their own sign-in on this computer (mode connect clones an existing repo, create makes a private one with gh, convert pushes the current library to a repo); the kit then updates it on open, commits each version and pushes at the end of a task, and never force-pushes. gitMode \"follow\" is for designs inside an app's own repository: the kit only commits design files on the current branch and never pulls or pushes. remove takes a library off the list without touching its folder.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['folder', 'github'] },
+          path: { type: 'string', description: 'folder: where the library goes (absolute, ~/…, or workspace-relative). github: where the local copy lives.' },
+          name: { type: 'string', description: 'Its name, e.g. "Client work". Default: the folder name.' },
+          makeDefault: { type: 'boolean', description: 'Make it the default library.' },
+          repo: { type: 'string', description: 'github: owner/name.' },
+          mode: { type: 'string', enum: ['connect', 'create', 'convert'], description: 'github: connect (clone, default), create (new private repo) or convert (push the current library).' },
+          branch: { type: 'string' },
+          gitMode: { type: 'string', enum: ['managed', 'follow'], description: 'github: managed (a repo just for designs, default) or follow (an app repo).' },
+          remove: { type: 'string', description: 'A library name or id to take off the list.' },
+        },
+      },
+    },
+    handler: (ctx, args) => libraryTools.setUpLibraryTool(ctx, args as Parameters<typeof libraryTools.setUpLibraryTool>[1]),
+  },
+  {
+    tool: {
+      name: 'add_to_feima_design_library',
+      description:
+        "Answers the closing library offer, or the person's ask to put designs in a library. action \"copy\" (default): copies the design(s) at entryPath/entryPaths into a library (library: name or id; default the default library) with comments, supporting files, sources, assets it refers to and a custom design system, rewriting paths and recording where it came from; the original stays. A design already in that library becomes a new version of it. action \"link\": makes this workspace's designs folder a library in place (right for a code repo; nothing moves). action \"gather\": copies every design that is in no library (list_feima_design_libraries with orphans shows them) into the library; duplicates are skipped and nothing is kept in sync. action \"always\": from now on copy new designs into that library and only mention it. action \"not-now\": no library offer in this folder for 30 days.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          action: { type: 'string', enum: ['copy', 'link', 'gather', 'always', 'not-now'] },
+          entryPath: { type: 'string' },
+          entryPaths: { type: 'array', items: { type: 'string' } },
+          library: { type: 'string', description: 'The target library by name or id.' },
+          product: { type: 'string', description: 'copy: the product folder to put it under.' },
+          group: { type: 'string', description: 'copy: a group folder inside the product.' },
+          name: { type: 'string', description: 'link: the library name.' },
+        },
+      },
+    },
+    handler: (ctx, args) => libraryTools.addToLibraryTool(ctx, args as Parameters<typeof libraryTools.addToLibraryTool>[1]),
+  },
+  {
+    tool: {
+      name: 'get_feima_design_history',
+      description:
+        "Lists a design's saved versions, newest first: when, which step saved it (register, check, export, restore, import), its note, where it was made (host, repository and branch, session link), the files added, changed or removed, and the check result. Versions are kept for designs in a library. Use it for \"what changed\", \"go back to yesterday's version\" or \"the one I sent the client\".",
+      inputSchema: { type: 'object', properties: { entryPath: { type: 'string' }, limit: { type: 'number', description: 'Default 20.' } }, required: ['entryPath'] },
+    },
+    handler: (ctx, args) => libraryTools.historyTool(ctx, args as { entryPath: string; limit?: number }),
+  },
+  {
+    tool: {
+      name: 'restore_feima_design_version',
+      description:
+        "Brings back an earlier version of a design (version: its number or id from get_feima_design_history) and saves that as a new version, so the restore can itself be undone; comments added since are kept. With nameOnly: true and a note it names the version instead (named versions are always kept), e.g. \"sent to client\". Ask the person before restoring over unsaved work.",
+      inputSchema: {
+        type: 'object',
+        properties: { entryPath: { type: 'string' }, version: { type: 'string' }, note: { type: 'string' }, nameOnly: { type: 'boolean' } },
+        required: ['entryPath', 'version'],
+      },
+    },
+    handler: (ctx, args) => libraryTools.restoreVersionTool(ctx, args as { entryPath: string; version: string; note?: string; nameOnly?: boolean }),
+  },
+  {
+    tool: {
+      name: 'sync_feima_design_library',
+      description:
+        "For a library kept in GitHub by the kit: updates it from GitHub and pushes this computer's saved versions. Call it at the end of a task in such a library. It never force-pushes: if another computer changed the same design, this computer's version goes to a conflict branch and the reply says which; ask the person which to keep. A library inside an app's repository follows the person's own git and is never synced.",
+      inputSchema: { type: 'object', properties: { library: { type: 'string', description: 'Library name or id; default the one this workspace is in.' }, confirmPublic: { type: 'boolean', description: 'Push to a public repository even though the portfolio has unlisted pictures, after the person said yes.' } } },
+    },
+    handler: (ctx, args) => libraryTools.syncLibraryTool(ctx, args as { library?: string; confirmPublic?: boolean }),
   },
   {
     tool: {
       name: 'import_feima_design_work',
       description:
-        "Brings the designer's own work into a work library project (save the project first). Sources: { kind: \"file\", path } an image (PNG, JPEG, WebP, GIF) or MP4 in the workspace; { kind: \"data\", data, name } an image as base64 (for files the person attached); { kind: \"url\", url } a live page captured at desktop (1440 wide) and phone (390 wide), first screen or fullPage; { kind: \"design\", entryPath } a kit design captured the same way; { kind: \"figma\", url } a Figma frame as a picture, through the Figma token, or with data from the Figma connector's get_screenshot (the reply says how). Each source may carry alt (your draft, which stays a draft until the designer confirms it), caption, assetKind, device and privacy. Every image loses its camera and location metadata, keeps one original and gets WebP copies 800, 1400 and 2800 px wide (needs a browser). Images under 1600 px wide are flagged. Returns a small copy of each image so you can draft its alt text. At most 20 sources, 25 MB per image, 100 MB per video.",
+        "Brings the designer's own work into a portfolio project (save the project first). Sources: { kind: \"file\", path } an image (PNG, JPEG, WebP, GIF) or MP4 in the workspace; { kind: \"data\", data, name } an image as base64 (for files the person attached); { kind: \"url\", url } a live page captured at desktop (1440 wide) and phone (390 wide), first screen or fullPage; { kind: \"design\", entryPath } a kit design captured the same way; { kind: \"figma\", url } a Figma frame as a picture, through the Figma token, or with data from the Figma connector's get_screenshot (the reply says how). Each source may carry alt (your draft, which stays a draft until the designer confirms it), caption, assetKind, device and privacy. Every image loses its camera and location metadata, keeps one original and gets WebP copies 800, 1400 and 2800 px wide (needs a browser). Images under 1600 px wide are flagged. Returns a small copy of each image so you can draft its alt text. At most 20 sources, 25 MB per image, 100 MB per video.",
       inputSchema: {"type": "object", "properties": {"project": {"type": "string", "description": "The project slug from save_feima_design_project."}, "sources": {"type": "array", "maxItems": 20, "description": "What to import.", "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["file", "data", "url", "design", "figma"]}, "path": {"type": "string", "description": "kind file: workspace-relative path."}, "data": {"type": "string", "description": "kind data or figma: the image as base64."}, "name": {"type": "string", "description": "A short name for the asset id, e.g. \"checkout-before\"."}, "url": {"type": "string", "description": "kind url: the live page; kind figma: the frame link with node-id."}, "entryPath": {"type": "string", "description": "kind design: the design's entry file."}, "fullPage": {"type": "boolean", "description": "kind url or design: capture the whole page, not only the first screen."}, "alt": {"type": "string", "description": "Your draft alt text."}, "caption": {"type": "string"}, "assetKind": {"type": "string", "enum": ["screen", "photo", "video", "design", "other"]}, "device": {"type": "string", "enum": ["iphone", "android", "ipad", "browser", "macbook"], "description": "The device a screen is for, so share images can frame it."}, "privacy": {"type": "string", "enum": ["public", "unlisted", "internal"], "description": "Stricter than the project's, if this one image is more private."}}, "required": ["kind"]}}}, "required": ["project", "sources"]},
     },
     handler: (ctx, args) => tools.importLibraryWork(ctx, args as { project: string; sources: unknown[] }),
@@ -929,6 +1446,96 @@ const TOOL_DEFS: ToolDef[] = [
       inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The design (for community feedback on a site: its home page)."}, "source": {"type": "string", "enum": ["community", "claude-artifact"]}, "artifactUrl": {"type": "string", "description": "claude-artifact: the artifact the threads are on."}, "comments": {"type": "array", "maxItems": 100, "items": {"type": "object", "properties": {"text": {"type": "string", "description": "One point, in the reviewer's words."}, "externalId": {"type": "string", "description": "Its id where it came from (required for claude-artifact; community points get one from their text)."}, "author": {"type": "string"}, "page": {"type": "string", "description": "community: the entry path of the page it is about."}, "anchor": {"type": "object", "properties": {"selector": {"type": "string"}, "text": {"type": "string"}, "odId": {"type": "string"}}, "description": "The element it is about, when known."}, "createdAt": {"type": "string"}, "threadUrl": {"type": "string"}}, "required": ["text"]}}}, "required": ["entryPath", "source", "comments"]},
     },
     handler: (ctx, args) => tools.importDesignComments(ctx, args as { entryPath: string; source: unknown; artifactUrl?: unknown; comments: unknown }),
+  },
+  {
+    tool: {
+      name: 'import_feima_design_photos',
+      description:
+        "Brings photos into a numbered photo set for a photo album (photo book). The kit never reaches the user's photo accounts itself: ask the user where the photos are, then bring them with whatever you have. Sources: { kind: \"file\", path } an image in the workspace; { kind: \"folder\", path } every image in a workspace folder (not on the hosted server); { kind: \"url\", url, name? } a direct image link, such as a Google Photos picker baseUrl with =d, a Drive or Dropbox download link, or a link a photo connector returned (public addresses only; a sign-in page is refused with a message); { kind: \"data\", data, name } a photo as base64 (attached photos; at most 4 MB each and 10 per call); { kind: \"upload\" } the photos the user put in the set's upload page (on the hosted server, the reply gives that page's link when nothing is uploaded yet). JPEG, PNG, WebP and GIF; HEIC is refused (export as JPEG). Each photo keeps its capture date and camera from EXIF (place only with allowPlace), is turned upright, stored without camera or location metadata, and gets a thumbnail, a near-duplicate group, a blur score and an exposure reading; photos under 1500 px are flagged as small. Photos are numbered by capture date; importing again adds new ones after the old numbers and skips exact repeats. Returns the set summary and the first two contact sheets (24 numbered thumbnails each, a divider at each new day): choose photos from the sheets, never from full-size photos. At most 500 photos a set, 40 MB a photo.",
+      inputSchema: {"type": "object", "properties": {"set": {"type": "string", "description": "A short name for the set, e.g. \"japan-2026\". Importing again into the same name adds to it."}, "title": {"type": "string", "description": "The set's title, e.g. \"Japan, April 2026\"."}, "allowPlace": {"type": "boolean", "description": "Keep each photo's GPS position in set.json for grouping by place (never in any output). Default false: only ask for it when grouping by place helps."}, "sources": {"type": "array", "maxItems": 200, "items": {"type": "object", "properties": {"kind": {"type": "string", "enum": ["file", "folder", "url", "data", "upload"]}, "path": {"type": "string", "description": "kind file or folder: workspace-relative path."}, "url": {"type": "string", "description": "kind url: a direct link to the image file."}, "data": {"type": "string", "description": "kind data: the photo as base64."}, "name": {"type": "string", "description": "The photo's file name, when the link or data has none."}}, "required": ["kind"]}}}, "required": ["set", "sources"]},
+    },
+    handler: (ctx, args) => tools.importPhotosTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'get_feima_design_photo_set',
+      description:
+        "Reads a photo set: one line per photo (number, date, orientation and size, camera, duplicate group, flags such as small, blurry, dark or blown) and contact sheets as images (the first two by default; pass sheets for others, at most 4 a call). With no set, lists the sets. Use it to plan an album: pick photos by number, one per duplicate group, and avoid flagged ones for big slots.",
+      inputSchema: {"type": "object", "properties": {"set": {"type": "string", "description": "The set's name from import_feima_design_photos."}, "sheets": {"type": "array", "items": {"type": "integer", "minimum": 1}, "maxItems": 4, "description": "Contact sheet numbers to show (1-based)."}}},
+    },
+    handler: (ctx, args) => tools.getPhotoSetTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'render_feima_design_photo_book',
+      description:
+        "Lays out a photo book from an album plan (album.json) and registers it: you choose the photos, the layouts and the words; the kit places every photo (cover fit around its focus point, into the bleed at the trim edges), keeps text inside the safe area and the fold, and builds the HTML (one page per printed page; a spread's photos continue across the fold), plus the cover (back, spine and front) when the printer's spine is known. The plan: { format, photoSet, title, designSystem?, printHouse?, paper?, spineMm?, opening: { layout, slots }, chapters: [{ title?, spreads: [{ layout, slots }] }], closing: { layout, slots }, cover?: { front: { photo, focus? }, title, subtitle?, back?: { photo?, text? }, spine? } }. A slot takes a photo number (12), { photo: 12, focus: [0.4, 0.3] } (the point to keep in view, fractions of the photo's width and height), or { text }. Pages = 2 × spreads + 2: page 1 is the opening right-hand page, the last page the closing left-hand page. Formats: " + FORMAT_IDS.filter((f) => f.startsWith('photobook-')).join(', ') + ". With a printHouse (list_feima_design_print_houses: lulu-hardcover, lulu-paperback), its page counts, safe margin and spine apply; otherwise pass spineMm from the printer for a cover. Errors name the place (\"chapter 2, spread 3, slot left\"); fix the plan and call again. Re-rendering reports which spreads changed. Then check_feima_design_artifact (resolution, fold, crop, page count, safe area, repeats, pacing, text overflow, spread screenshots) and export_feima_design_artifact with format \"pdf\" (print-ready interior and cover) or \"photo-order\" (the photos in book order, for a print service's own editor). Layouts (id [kind, use]: slots, max characters):\n" + layoutCatalog(),
+      inputSchema: {"type": "object", "properties": {"plan": {"type": "object", "description": "The album plan (see the description). Written to album.json beside the book."}, "planPath": {"type": "string", "description": "Or a workspace-relative album.json to render, e.g. after editing it."}, "entryPath": {"type": "string", "description": "Where the book goes (default <design folder>/<title>/<title>.html, or beside planPath)."}}},
+    },
+    handler: (ctx, args) => tools.renderPhotoBookTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'edit_feima_design_photo_book',
+      description:
+        "Changes a photo book made with render_feima_design_photo_book by editing its plan (album.json) and rendering it again; never edit a book's HTML, the next render replaces it. edits is a list, applied together and all-or-nothing (if one fails or the plan would no longer be valid, nothing changes and the error names the edit, spread and slot). Spreads are numbered from 1 across chapters, as in the preview's \"Spread 3 of 11\". Ops: { op: \"swap\", spread, slot, photo, focus? } puts another photo from the set in a slot; { op: \"layout\", spread, layout } changes a spread's layout, carrying its photos over in reading order and its text by slot or role (the new layout must take the same number of photos); { op: \"move\", spread, slot, toSpread, toSlot } trades two photos' places, so both spreads stay full; { op: \"focus\", spread, slot, focus: [x, y] } sets the point to keep in view (fractions of the photo's width and height); { op: \"caption\", spread, slot, text } sets a text slot; { op: \"spreads\", chapter (number from 1, or title), spreads: [{ layout, slots }] } rewrites a chapter, for \"make this chapter quieter or busier\" (you choose the new layouts and photos). undo: n restores the plan from before the last n edits (the last 20 are kept). Returns the spreads that changed, the book checks for those spreads and the whole-book rules (page count, repeats, pacing), and their screenshots, saved as a check run for the preview. Preview comments on a book carry their spread, slot and photo, and any pick the person made (a photo, a layout, a chapter or a focus point): turn each into one edit and pass its id in resolvedCommentIds.",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The photo book's HTML file, as render_feima_design_photo_book returned it."}, "edits": {"type": "array", "items": {"type": "object"}, "description": "Plan edits, applied together: swap, layout, move, focus, caption or spreads (see the description)."}, "undo": {"type": "integer", "minimum": 1, "description": "Instead of edits: restore the plan from before the last n edits."}, "resolvedCommentIds": {"type": "array", "items": {"type": "string"}, "description": "Ids of the preview comments these edits address: marked resolved once the book is rendered."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.editPhotoBookTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'render_feima_design_menu',
+      description:
+        "Makes a restaurant menu from one menu file (menu.json) and registers it: a printed menu (single page, tri-fold, bi-fold, insert or table tent), a phone web menu and a menu board for a screen, all from the same file. You write the menu: { format, restaurant, tagline?, currency (AUD, USD, EUR...), priceStyle? (plain 24 / 16.5, decimal 24.00, symbol $24), layout? (single-column, two-column, three-column, photo-grid, featured, drinks), pricePlacement? (leaders, right, inline), designSystem?, languages?, pages? (1-4, single-page formats), bodyPt? (9-16, default 10.5), qr? (a link to print as a QR code), info?: { hours, address, phone, website }, footer?: { allergens (default asks guests to tell staff; false for none), kcal, note }, sections: [{ title, note?, layout?, priceHeads? (Glass, Bottle), hidden?, items: [{ name, description?, price (or prices, or marketPrice: true), marks? (v, vg, gf, df, halal, kosher, spicy, or the 14 allergens: celery, gluten, crustaceans, eggs, fish, lupin, milk, molluscs, mustard, nuts, peanuts, sesame, soya, sulphites), signature?, new?, soldOut?, kcal?, image?, photo?, translations? }] }], variants?: [{ name, sections?, prices?, items?, language?, format? }] }. Or pass data: a CSV, XLSX or JSON with one row per item (a Square item library export works; variations become several prices), and the column map is guessed and kept so a refresh reads it the same way. Only print marks and calories the restaurant gave you; never guess them. Errors name the section and item. The kit pours the sections into the panels in reading order, keeps each heading with two items, never splits an item, keeps a key of the marks used on each panel and steps the type down to 9 pt (boards: a size readable from 3 m) before it reports what doesn't fit. Formats: " + FORMAT_IDS.filter((f) => f.startsWith('menu-')).join(', ') + ". Then check_feima_design_artifact (fit, type size, folds, contrast, prices, marks, QR, a screenshot per side) and export_feima_design_artifact with format \"pdf\" (print-ready, crop and fold marks on folded formats) or \"png\" (one per board screen). Show the restaurant every price you read from a photo, PDF or website before it goes to print.",
+      inputSchema: {"type": "object", "properties": {"menu": {"type": "object", "description": "The menu (see the description). Written to menu.json beside the printed menu."}, "menuPath": {"type": "string", "description": "Or a workspace-relative menu.json to render, e.g. after editing it."}, "data": {"type": "string", "description": "Or a workspace-relative CSV, XLSX or JSON of items to make the sections from (merged into menu or menuPath when given)."}, "columns": {"type": "object", "description": "The data file's columns by field, when the guess is wrong: { section, name, description, price, variation, marks, id, soldOut, kcal }.", "additionalProperties": {"type": "string"}}, "sheet": {"type": "string", "description": "XLSX only: the sheet to read."}, "entryPath": {"type": "string", "description": "Where the printed menu goes (default <design folder>/<restaurant>-menu/<restaurant>.html, or beside menuPath)."}, "outputs": {"type": "array", "items": {"type": "string", "enum": ["print", "web", "board"]}, "description": "Which outputs to make; default the ones the menu already has, or print. web is the phone menu a QR code opens; board a screen menu (board.format in the menu, default menu-board-1080p)."}, "variants": {"description": "Variant ids to render as their own printed menus, or \"all\".", "anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "string", "enum": ["all"]}]}}},
+    },
+    handler: (ctx, args) => tools.renderMenuTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'edit_feima_design_menu',
+      description:
+        "Changes a menu made with render_feima_design_menu by editing its menu.json and rendering every output again (printed, web, board, variants); never edit a menu's HTML. edits is a list, applied together and all-or-nothing. Items and sections are named by id (as in menu.json and in preview comments). Ops: { op: \"price\", item, price | prices }; { op: \"item\", item, set: { name?, description?, price?, marks?, soldOut?, signature?, ... } } changes an item, or { op: \"item\", section, set: { name, price, ... }, after? } adds one; { op: \"move\", item, section?, after? (an item id, or \"start\") }; { op: \"remove\", item }; { op: \"soldOut\", item, soldOut? (false puts it back) }; { op: \"section\", section, set: { title?, note?, layout?, priceHeads? }, moveAfter? } changes a section, without section adds one (set.title, after?), with remove: true removes it; { op: \"layout\", layout, section?, pricePlacement? }; { op: \"format\", format, pages? }; { op: \"special\", items: [{ name, price, ... }], title?, format? } sets today's specials (a hidden section shown by a \"specials\" variant, a table tent by default). undo: n restores the menu from before the last n edits (the last 20 are kept). Returns every output, the fit, the checks for the changed sections and screenshots. Preview comments on a menu carry their section and item: turn each into one edit and pass its id in resolvedCommentIds. A published web menu needs sync_feima_design_menu afterwards to republish at the same link.",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "Any output of the menu (printed, web or board), as render_feima_design_menu returned it."}, "edits": {"type": "array", "items": {"type": "object"}, "description": "Menu edits, applied together: price, item, move, remove, soldOut, section, layout, format or special (see the description)."}, "undo": {"type": "integer", "minimum": 1, "description": "Instead of edits: restore the menu from before the last n edits."}, "resolvedCommentIds": {"type": "array", "items": {"type": "string"}, "description": "Ids of the preview comments these edits address: marked resolved once the menu is rendered."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.editMenuTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'sync_feima_design_menu',
+      description:
+        "Keeps every output of a menu in step with its menu.json: renders the printed menu, its variants, the web menu and the board again, checks they agree item by item (a hand-edited or stale output is an error), and reports per output what changed. The printed QR codes open the web menu's link, so the link never changes: pass url once, after the first publish, to record it and put the QR code on the printed menu; after that sync stops if the web menu was published elsewhere or another url is passed (force: true only when the restaurant will reprint the codes). It says how to republish the web menu to the same place; it doesn't publish. fromSource: true imports the menu's data file again through its kept column map first and reports new, removed and re-priced items; it stops before changing anything when a price moved by more than half or more than a quarter of the items disappeared (a broken spreadsheet more often than a new menu), unless force: true. In a recurring job, never pass force: report the stop to the owner.",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "Any output of the menu, or its menu.json."}, "url": {"type": "string", "description": "The web menu's published link, to record (the printed QR codes will open it)."}, "fromSource": {"type": "boolean", "description": "Import the menu's data file again first (a refresh)."}, "force": {"type": "boolean", "description": "Go ahead past a refresh guard or a changed link, after the restaurant said yes. Never in a recurring job."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.syncMenuTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'proof_feima_design_print',
+      description:
+        "Proofs a print design (a poster, flyer, card set, menu or any design with a print format) before it goes to the printer: runs the print preflight on every card and side (bleed, safe area, type size, image resolution, QR, plus hairlines under 0.25 pt, small text in rich black, transparent printed backgrounds and the order of a double-sided set) and proofreading flags (a weekday that doesn't match its date, an email on another domain than the site, phone numbers that differ by a digit, and a list of emails, phones and links to confirm). Each finding has an id, its page or side and a proposed fix. Show the person the findings by page and apply the fixes they agree to, then call again; pass ignore with the ids they want left as they are (remembered on the design). Proofreading flags are for the person to confirm: never change a name, date, number or link without asking. pdf: true also writes a proof PDF to print at home at 100% on A4 or Letter, with crop marks, a PROOF stamp and a findings page. accept: true records the person's approval of this version (metadata.proof); a later print export says whether the design changed since. Photo books have their own print check (export with format \"pdf\").",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The print design's entry HTML file."}, "ignore": {"type": "array", "items": {"type": "string"}, "description": "Finding ids the person chose to leave as they are."}, "unignore": {"type": "array", "items": {"type": "string"}, "description": "Ignored finding ids to show again."}, "accept": {"type": "boolean", "description": "Record the person's approval of this version. Only when they said so."}, "pdf": {"type": "boolean", "description": "Also write a proof PDF to print at home."}, "sheet": {"type": "string", "enum": ["a4", "letter"], "description": "The proof PDF's paper; default A4, Letter for US sizes."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.proofPrintTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'save_feima_design_template',
+      description:
+        "Turns a registered design into a brand template: the parts that change from one use to the next are named slots, and everything else (layout, logo, colours, type and the slots' own styles) is locked. First mark each slot in the HTML with data-od-field=\"<name>\" (text, an img for a photo, an a for a link) or data-od-qr-field=\"<name>\" for a QR code. Without confirm it proposes the slots: type from the element, a label, and for text a length limit from the current words. Show them to the person, adjust labels and limits with slots ({ name: { label?, minLength?, maxLength?, aspect?, focus?, required? } }), and call again with confirm: true once they agree. Saving again after editing the template makes a new version; fill_feima_design_template's refill brings designs made from older versions up to date.",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The design to turn into a template."}, "name": {"type": "string", "description": "The template's name, e.g. \"Gig poster\". Default the design's title."}, "slots": {"type": "object", "additionalProperties": {"type": "object"}, "description": "Per slot name: { label?, minLength?, maxLength?, aspect? (image width / height), focus? ([x, y] fractions), required? (default true) }."}, "confirm": {"type": "boolean", "description": "Save the slots. Only after the person agreed to them."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.saveTemplateTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'fill_feima_design_template',
+      description:
+        "Makes designs from a brand template saved with save_feima_design_template: one from values ({ slot: value }; a photo as a URL or a workspace file, copied in beside the design), or one per row of a spreadsheet (dataPath: CSV, XLSX or JSON; columns named as the slots; nameField names the files). Each design gets its own folder beside the template's, is registered, and records the template and version it came from (metadata.fromTemplate). Change only slot values in a filled design: check_feima_design_artifact reports any change outside the slots as template-lock (an error for print and upload sizes) and slot values against their limits (slot-too-long, slot-empty). refill: a design's entryPath fills it again from the template's current version with its own values (after the template changed; find_feima_design_designs with templates: true lists outdated designs). detach: a design's entryPath stops applying the template's locks to it, for a design that should go its own way; ask the person first.",
+      inputSchema: {"type": "object", "properties": {"templatePath": {"type": "string", "description": "The template's entry HTML file."}, "values": {"type": "object", "additionalProperties": {"type": "string"}, "description": "Slot values for one design."}, "dataPath": {"type": "string", "description": "Or a workspace-relative CSV, XLSX or JSON array: one design per row."}, "sheet": {"type": "string", "description": "XLSX only: the sheet to read."}, "nameField": {"type": "string", "description": "The column that names each design's folder."}, "entryPath": {"type": "string", "description": "One fill only: where the design goes (default a folder beside the template's)."}, "refill": {"type": "string", "description": "A design made from a template: fill it again from the template's current version, keeping its values."}, "detach": {"type": "string", "description": "A design made from a template: stop applying the template's locks. Only when the person asked."}}},
+    },
+    handler: (ctx, args) => tools.fillTemplateTool(ctx, args),
   },
   {
     tool: {
@@ -1215,9 +1822,9 @@ const TOOL_DEFS: ToolDef[] = [
           },
           format: {
             type: 'string',
-            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif'],
+            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order', 'svg', 'markdown', 'claude-design', 'claude-slides'],
             description:
-              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration.',
+              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). svg (openspec add-svg-export): clean vector files of drawings for a target (svgProfile): with part (a data-od-id) or selector, each matching drawing (an <svg>, or an element holding only one <svg>: a chart, QR code, logo, icon) becomes one .svg; a diagram exports whole, as does an SVG design; text blocks and photos are refused (export png or pdf); whole pages are never converted (pdf is their vector copy). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief). claude-design: a Claude Design canvas folder (exports/claude-design/: project/canvas.json, one .dc.html artboard per page or collection screen, uploads.json with the pictures and fonts to upload); scripts, iframes and canvases become pictures. claude-slides: decks only, a Claude Slides deck folder (exports/claude-slides/: project/deck.json, deck.css, one slide file per slide with its notes). Put either in Claude with publish_feima_design_artifact, provider claude-design.',
           },
           quality: {
             type: 'integer',
@@ -1245,7 +1852,17 @@ const TOOL_DEFS: ToolDef[] = [
           },
           selector: {
             type: 'string',
-            description: 'CSS selector; each matching element is exported as its own numbered image (e.g. "[data-od-card]").',
+            description: 'CSS selector; each matching element is exported as its own numbered image (e.g. "[data-od-card]"), or with format "svg" as its own .svg (e.g. "[data-od-chart]").',
+          },
+          part: {
+            type: 'string',
+            description: 'svg only: one drawing in the design by its data-od-id (written as <name>-<part>.svg).',
+          },
+          svgProfile: {
+            type: 'string',
+            enum: ['web', 'office', 'figma', 'canva', 'print'],
+            description:
+              'svg only: who opens the file. web (default): live text, a one-colour mark keeps currentColor. office: PowerPoint, Word, Excel (Insert > Pictures, then Convert to Shape). figma: live text, groups named as layers. canva: SVG 1.1, text outlined, under 3 MB, gradients reported. print: text outlined, literal colours. Offer SVG for logos, icons, charts, diagrams and QR codes going to Figma, Office, Canva, a website or a printer; posts, slides, pages and email stay png, pdf or html.',
           },
           maxBytes: {
             type: 'integer',
@@ -1390,6 +2007,16 @@ const TOOL_DEFS: ToolDef[] = [
             description:
               "mp4/webm/gif only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
           },
+          moment: {
+            type: 'string',
+            description:
+              "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
+          },
+          moments: {
+            type: 'string',
+            enum: ['all'],
+            description: 'mp4/webm/gif only: "all" records every moment of the design, one clip and key frame each. GIFs are kept under 8 MB unless maxBytes says otherwise.',
+          },
           transparent: {
             type: 'boolean',
             description:
@@ -1400,6 +2027,14 @@ const TOOL_DEFS: ToolDef[] = [
             description:
               'Device screens (data-od-device on <body>): PNG and JPEG exports show the screen inside the kit\'s generic device frame (status bar, cutout, home indicator, or a desktop title bar) by default. false exports the bare screen at the device\'s content size, for app store screenshots or handoff.',
           },
+          view: {
+            type: 'string',
+            description:
+              'A presentation image of the design in a view (never for print, shop or platform uploads, which carry the design alone): "frame" (its kind\'s frame: a paper sheet for print, a slide, a neutral feed post, an inbox), "paper", "slide", "feed-card", "inbox", or a mockup: "mockup:poster-wall", "mockup:framed-print", "mockup:flyer-desk", "mockup:phone", "mockup:laptop", or "mockup:own:<id>" for the person\'s own photo (views/mockups/<id>.json beside the design: {"image","width","height","corners":[[x,y]×4 clockwise from top left],"label"}). get_feima_design_artifact lists the views a design has. PNG or JPEG; written as <name>-<view>.png. Use for portfolio pieces, pitch slides and shop listings.',
+          },
+          guides: { type: 'boolean', description: 'With view on a print design: draw the trim, bleed, safe area and fold guides.' },
+          page: { type: 'string', description: 'Boards, svg or markdown: one page id (get_feima_design_board lists them).' },
+          section: { type: 'string', description: 'Boards, svg or markdown: one section id; only it and what is in it.' },
           campaignSheet: {
             type: 'boolean',
             description:
@@ -1419,6 +2054,8 @@ const TOOL_DEFS: ToolDef[] = [
           campaignSheet?: boolean;
           transparent?: boolean;
           shell?: boolean;
+          view?: string;
+          guides?: boolean;
           fps?: number;
           duration?: number;
           loop?: boolean;
@@ -1426,6 +2063,8 @@ const TOOL_DEFS: ToolDef[] = [
           audioVolume?: number;
           captions?: string;
           burnCaptions?: boolean;
+          moment?: string;
+          moments?: 'all';
           quality?: number;
           width?: number;
           height?: number;
@@ -1451,6 +2090,8 @@ const TOOL_DEFS: ToolDef[] = [
           split?: boolean;
           presets?: string[];
           shapeSheet?: boolean;
+          page?: string;
+          section?: string;
         },
       ),
   },
@@ -1743,7 +2384,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'publish_feima_design_artifact',
       description:
-        "Publishes a registered Feima Design artifact as a live web page, so the user can share a link with teammates or stakeholders. Use when the user asks to share, publish, deploy, host or \"get a link\" for a design. (For a single file to attach or send, use export_feima_design_artifact with format \"standalone\" instead.) It builds a deploy-ready folder (exports/site/) locally, then returns step-by-step instructions for publishing it with the host's own CLI from your terminal, under the user's own login or a temporary no-account link: netlify-temporary or cloudflare-temporary (no account, about 60 minutes unless claimed), or netlify, vercel, cloudflare-pages or github-pages (the user's own account). It never deploys anything itself and never handles tokens. Without provider, the instructions ask the user to choose. The instructions require the user's explicit yes before anything goes online. With provider claude-artifact (only if you have an Artifact tool: Claude Code or Claude Desktop), it writes the standalone file instead, checks it against the artifact viewer's limits, and returns instructions to publish that file by path with your Artifact tool; the artifact stays private until the user shares it, so there is no confirmation step. After a successful deploy or publish, call this tool again with published: { provider, url, claimUrl?, expiresAt?, siteRef? } to record the link, so the next publish updates the same site or artifact. With claude-artifact, sync: true also carries the design's working files in the page, so it can be restored elsewhere with restore_feima_design_artifact; turn it on only after the user agrees.",
+        "Publishes a registered Feima Design artifact as a live web page, so the user can share a link with teammates or stakeholders. Use when the user asks to share, publish, deploy, host or \"get a link\" for a design. (For a single file to attach or send, use export_feima_design_artifact with format \"standalone\" instead.) It builds a deploy-ready folder (exports/site/) locally, then returns step-by-step instructions for publishing it with the host's own CLI from your terminal, under the user's own login or a temporary no-account link: netlify-temporary or cloudflare-temporary (no account, about 60 minutes unless claimed), or netlify, vercel, cloudflare-pages or github-pages (the user's own account). It never deploys anything itself and never handles tokens. Without provider, the instructions ask the user to choose. The instructions require the user's explicit yes before anything goes online. With provider claude-artifact (only if you have an Artifact tool: Claude Code or Claude Desktop), it writes the standalone file instead, checks it against the artifact viewer's limits, and returns instructions to publish that file by path with your Artifact tool; the artifact stays private until the user shares it, so there is no confirmation step. After a successful deploy or publish, call this tool again with published: { provider, url, claimUrl?, expiresAt?, siteRef? } to record the link, so the next publish updates the same site or artifact. With claude-artifact, sync: true also carries the design's working files in the page, so it can be restored elsewhere with restore_feima_design_artifact; turn it on only after the user agrees. With provider claude-design (also only with an Artifact tool) it exports the design as a Claude Design canvas (a deck as a Claude Slides deck) the user can keep editing in Claude, and returns steps: create or reuse the artifact, upload the listed files, call again with uploads (placeholder to /_blob/ url), publish the folder with publish_files, then record the link; republishing first checks for artboards the person edited on the canvas.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -1753,7 +2394,7 @@ const TOOL_DEFS: ToolDef[] = [
           },
           provider: {
             type: 'string',
-            enum: ['netlify-temporary', 'cloudflare-temporary', 'netlify', 'vercel', 'cloudflare-pages', 'github-pages', 'claude-artifact'],
+            enum: ['netlify-temporary', 'cloudflare-temporary', 'netlify', 'vercel', 'cloudflare-pages', 'github-pages', 'claude-artifact', 'claude-design'],
             description: 'Where to publish. Omit to get the choices to show the user.',
           },
           badge: {
@@ -1770,11 +2411,16 @@ const TOOL_DEFS: ToolDef[] = [
             type: 'boolean',
             description: "claude-artifact only: carry the design's working files (entry, manifest, comments, supporting files, a custom design system's DESIGN.md) in the page, so restore_feima_design_artifact can pick the design up on another device or session. Anyone the artifact is shared with can read them. Stored in the manifest: omit it to keep the stored setting, false turns it off. Only with the user's agreement.",
           },
+          uploads: {
+            type: 'object',
+            additionalProperties: { type: 'string' },
+            description: 'claude-design, second call: each placeholder from the steps (__od_upload_N__) mapped to the /_blob/<id> url upload_asset returned for that file.',
+          },
           published: {
             type: 'object',
             description: 'Record mode: what the deploy reported. Doesn\'t rebuild anything.',
             properties: {
-              provider: { type: 'string', enum: ['netlify-temporary', 'cloudflare-temporary', 'netlify', 'vercel', 'cloudflare-pages', 'github-pages', 'claude-artifact'] },
+              provider: { type: 'string', enum: ['netlify-temporary', 'cloudflare-temporary', 'netlify', 'vercel', 'cloudflare-pages', 'github-pages', 'claude-artifact', 'claude-design'] },
               url: { type: 'string', description: 'The public https link, or the https://claude.ai/... artifact link.' },
               claimUrl: { type: 'string', description: "Temporary providers: the https link the user claims the site with. It's private to the user." },
               expiresAt: { type: 'string', description: 'Temporary providers: ISO date-time when the link stops working unless claimed.' },
@@ -1796,6 +2442,7 @@ const TOOL_DEFS: ToolDef[] = [
           includeFiles?: string[];
           published?: { provider: string; url: string; claimUrl?: string; expiresAt?: string; siteRef?: string };
           sync?: boolean;
+          uploads?: Record<string, string>;
         },
       ),
   },
@@ -2008,7 +2655,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'write_feima_design_file',
       description:
-        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 as base64 with encoding \"base64\"; at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
+        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 .zip .pdf .pptx as base64 with encoding \"base64\" (a .zip is a Claude Design export for import_feima_design_claude_artifact; a .pdf or .pptx is a design file for import_feima_design_file); at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2044,6 +2691,27 @@ function designsFolderText(ctx: ToolContext): string {
   return path.resolve(ctx.workspaceRoot, ctx.outputDir);
 }
 
+/**
+ * Why a call can't run because it left out a required argument (or sent the
+ * wrong type for one), or undefined when every required one is there. Hosts
+ * don't always check the schema, and a handler that reads a missing string
+ * fails with an unhelpful "Cannot read properties of undefined".
+ */
+export function missingRequiredArgs(tool: { name: string; inputSchema: { properties?: Record<string, unknown>; required?: string[] } }, args: Record<string, unknown>): string | undefined {
+  const properties = tool.inputSchema.properties ?? {};
+  const problems: string[] = [];
+  for (const key of tool.inputSchema.required ?? []) {
+    if (key === 'project') continue;
+    const value = args[key];
+    const type = (properties[key] as { type?: unknown } | undefined)?.type;
+    if (value === undefined || value === null || (type === 'string' && value === '')) problems.push(`${key} is missing`);
+    else if (type === 'string' && typeof value !== 'string') problems.push(`${key} must be a string, not ${Array.isArray(value) ? 'an array' : typeof value}`);
+  }
+  if (!problems.length) return undefined;
+  const given = Object.keys(args).filter((k) => k !== 'project');
+  return `Tool "${tool.name}" needs ${(tool.inputSchema.required ?? []).filter((k) => k !== 'project').join(', ')}: ${problems.join('; ')}. ${given.length ? `This call had ${given.join(', ')}.` : 'This call had no arguments.'} Call it again with every required argument. Nothing was done.`;
+}
+
 function textResult(text: string, isError = false) {
   return { content: [{ type: 'text' as const, text }], ...(isError ? { isError: true } : {}) };
 }
@@ -2055,8 +2723,15 @@ function textResult(text: string, isError = false) {
  * names still work when called, but aren't listed, so skills from an older
  * plugin (the Claude directory's copy updates on its own schedule) keep working.
  */
+/** Tools renamed after release, so skills and chats from before still work. */
+const RENAMED_TOOLS: Record<string, string> = {
+  // The portfolio reader was called "library" before libraries (openspec portfolio-in-library).
+  get_feima_design_library: 'get_feima_design_portfolio',
+};
+
 export function canonicalToolName(name: string): string {
-  return name.replace(/_open_design(?=_|$)/, '_feima_design');
+  const feima = name.replace(/_open_design(?=_|$)/, '_feima_design');
+  return RENAMED_TOOLS[feima] ?? feima;
 }
 
 export interface RemoteTool {
@@ -2083,6 +2758,11 @@ export interface RemoteProject {
   downloadLink(rel: string): string;
   /** A read-only viewer link for a registered design, or undefined when the gateway has no viewer. */
   viewLink?(entryPath: string): Promise<string | undefined>;
+  /** A signed page where the user uploads photos into a set (openspec add-photo-intake). */
+  uploadLink?(set: string): string;
+  /** The gateway's shared-board rooms, in-process, and the gateway's address (openspec add-board-sharing). */
+  rooms?: import('@feimacode/open-design-agent-kit-core').RoomTransport;
+  roomServer?: string;
 }
 
 /** What the hosted gateway gives createSession (openspec add-mcp-gateway). */
@@ -2135,7 +2815,10 @@ async function remotePublish(project: RemoteProject, args: Record<string, unknow
   if (!entryPath) return textResult('Pass entryPath: the registered design to publish.', true);
   const link = project.viewLink ? await project.viewLink(entryPath) : undefined;
   if (!link) return textResult("This Feima Design server can't make share links. Export the design (for example format \"standalone\") and give the user the download link instead.", true);
-  return textResult(`Published a read-only copy of ${entryPath}: ${link}\nGive the user this link. It shows the design as it is now (later edits need a new publish), and it stops working when the project is deleted.`);
+  const showcase = /(^|\/)showcase\/[^/]+\/index\.html$/.test(entryPath)
+    ? '\nThis is a showcase: the link serves the page and its copied designs together, so every design is live and its moments play. For an attachment, export it with format "pdf" (and clips with format "gif", moments "all"); those come as download links that expire after 24 hours.'
+    : '';
+  return textResult(`Published a read-only copy of ${entryPath}: ${link}\nGive the user this link. It shows the design as it is now (later edits need a new publish), and it stops working when the project is deleted.${showcase}`);
 }
 
 /** One MCP server: the stdio process's only one, or one per hosted session. */
@@ -2311,7 +2994,7 @@ export function createSession(remote?: RemoteSession): Server {
           );
         }
         return textResult(
-          `This design's folder is ${opened.designFolder} (${state}). Tell the user this path once, in one sentence, so they can open it. Save every file of this design with ${WRITE_FILE_TOOL} under ${opened.slug}/ (for example ${opened.slug}/${opened.slug}.html; workspace paths are relative to ${opened.root}, where every design gets its own folder), then register, check, show and export it as usual. Show it with show_feima_design_artifact. Saved PDFs and images land beside the design, named like ${opened.slug}-A4.pdf.`,
+          `This design's folder is ${opened.designFolder} (${state}). Tell the user once, in one sentence, where their designs are kept: "Your designs are kept in your library ${libraryTools.MY_DESIGNS} at ${opened.root}." (no question, nothing to set up). Save every file of this design with ${WRITE_FILE_TOOL} under ${opened.slug}/ (for example ${opened.slug}/${opened.slug}.html; workspace paths are relative to ${opened.root}, where every design gets its own folder), then register, check, show and export it as usual. Show it with show_feima_design_artifact. Saved PDFs and images land beside the design, named like ${opened.slug}-A4.pdf.`,
         );
       } catch (err) {
         return textResult(`Tool "${MANAGED_WORKSPACE_TOOL}" failed: ${err instanceof Error ? err.message : String(err)}`, true);
@@ -2327,19 +3010,23 @@ export function createSession(remote?: RemoteSession): Server {
     }
     const args = { ...((request.params.arguments as Record<string, unknown>) ?? {}) };
     if (remote) delete args.project;
+    const missing = missingRequiredArgs(def.tool, args);
+    if (missing) return textResult(missing, true);
     const catalogOnly = typeof def.catalogOnly === 'function' ? def.catalogOnly(args) : def.catalogOnly === true;
     if (!catalogOnly && needsFolderFromAgent({ root: ctx.workspaceRoot, source, desktopExtension: folderlessAppHost })) {
       return textResult(workspaceGuardMessage({ root: ctx.workspaceRoot, source, toolName: name, managedToolListed: folderless(), managedRoot: managedRoot(), defaultProblem: remote ? undefined : defaultWorkspaceProblem() }), true);
     }
     const run = async (): Promise<ToolResult> => {
       try {
-        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps() };
-        if (project && name === 'publish_feima_design_artifact') return await remotePublish(project, args);
+        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
+        // A Claude artifact goes through the kit's own publish, which hands the page to the agent as text (openspec offer-artifact-and-link-files).
+        if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact') return await remotePublish(project, args);
         const exporting = project !== undefined && name === 'export_feima_design_artifact';
         if (exporting && !(await project!.countExport())) {
           return textResult(`This project has reached its limit of ${remote!.limits.maxExports} exports. Nothing was exported. Start a new project with start_feima_design_project.`, true);
         }
-        const before = exporting ? await snapshotFiles(project!.root) : undefined;
+        // Every hosted tool that writes files for the user hands out links to them (openspec fix-hosted-download-links).
+        const before = project && HOSTED_FILE_TOOLS.has(name) ? await snapshotFiles(project.root) : undefined;
         let out = await def.handler(callCtx, args);
         if (project && typeof out === 'string') {
           const p = project;
@@ -2347,26 +3034,24 @@ export function createSession(remote?: RemoteSession): Server {
         }
         const structuredContent = typeof out === 'string' ? undefined : out.structuredContent;
         const content: ToolResult['content'] = tools.toCallToolContent(out);
-        if (exporting && before) {
-          // Hosted exports are files on the server: hand out signed, expiring links (openspec add-mcp-gateway).
-          const files = newDownloads(before, await snapshotFiles(project!.root));
-          if (files.length) {
-            const links = files.map((rel) => `- ${rel}: ${project!.downloadLink(rel)}`).join('\n');
-            content.push({
-              type: 'text',
-              text: `Download links (valid for ${remote!.limits.linkHours} hours; give them to the user, as these files are on the Feima Design server, not their computer):\n${links}`,
-            });
-          }
+        if (project && before) {
+          // Hosted exports are files on the server: signed, expiring links, never paths (openspec add-mcp-gateway, fix-hosted-download-links).
+          const p = project;
+          const block = await hostedDownloadBlock(p.root, before, (rel) => p.downloadLink(rel), remote!.limits.linkHours);
+          if (block) content.push({ type: 'text', text: block });
         }
+        let viewerLink: string | undefined;
         if (project && name === 'show_feima_design_artifact' && typeof args.entryPath === 'string' && !args.explorationId) {
-          const link = await project.viewLink?.(args.entryPath).catch(() => undefined);
-          if (link) content.push({ type: 'text', text: `Viewer link (opens in any browser, read-only, kept while the project is): ${link}` });
+          viewerLink = await project.viewLink?.(args.entryPath).catch(() => undefined);
+          if (viewerLink) content.push({ type: 'text', text: `Viewer link (opens in any browser, read-only, kept while the project is): ${viewerLink}` });
         }
         if (project) {
           // Hosted: the agent can't open server paths and the user mustn't see them (openspec keep-hosted-extraction-honest).
           for (const item of content) if (item.type === 'text') item.text = hideServerRoot(item.text, project.root);
         }
-        const structured = project && structuredContent && typeof structuredContent === 'object' && 'view' in structuredContent ? { ...structuredContent, project: project.id } : structuredContent;
+        // Some hosts (claude.ai among them) hand the model only structuredContent when a result has it, so the
+        // viewer link rides there too, or the agent never sees it.
+        const structured = project && structuredContent && typeof structuredContent === 'object' && 'view' in structuredContent ? { ...structuredContent, project: project.id, ...(viewerLink ? { viewerLink } : {}) } : structuredContent;
         return { content, ...(structured ? { structuredContent: structured } : {}) };
       } catch (err) {
         return textResult(`Tool "${name}" failed: ${err instanceof Error ? err.message : String(err)}`, true);
@@ -2413,7 +3098,7 @@ export function createSession(remote?: RemoteSession): Server {
         messages: [
           {
             role: 'user' as const,
-            content: { type: 'text' as const, text: tools.buildLocalPromptMessage(localPrompt, request.params.arguments?.brief) },
+            content: { type: 'text' as const, text: tools.buildLocalPromptMessage(localPrompt, request.params.arguments?.brief, ctx) },
           },
         ],
       };

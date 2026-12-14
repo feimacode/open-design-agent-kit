@@ -19,7 +19,7 @@ import { scanArtifactManifests } from '../../packages/core/src/workspace/collect
 import { findBrowser } from '../../packages/core/src/export/browserDiscovery';
 import { writeArtifactManifest } from '../../packages/core/src/vendored/artifactCreate';
 import { renderShapeSheetHtml } from '../../packages/core/src/poster/shapeSheet';
-import { armComparison, countAssumptionLines, DESIGN_FOLDERS, EVALS_DIR, htmlFiles, loadBriefs, lookSignature, REPO_ROOT, scoreTable, signatureKey, summary, total } from './lib.mjs';
+import { armComparison, countAssumptionLines, criticLine, DESIGN_FOLDERS, EVALS_DIR, htmlFiles, loadBriefs, lookSignature, preferenceLine, REPO_ROOT, ruleComparison, scoreTable, signatureKey, summary, total } from './lib.mjs';
 
 export * from './lib.mjs';
 const TSX = path.join(REPO_ROOT, 'node_modules', '.bin', 'tsx');
@@ -231,7 +231,7 @@ export async function kitVersion() {
 }
 
 /** Appends one dated section to evals/RESULTS.md. */
-export async function appendResults({ scores, briefs, mode, model, label, contactSheet, runDir, resultsFile = path.join(EVALS_DIR, 'RESULTS.md') }) {
+export async function appendResults({ scores, briefs, mode, model, label, contactSheet, runDir, judgements, resultsFile = path.join(EVALS_DIR, 'RESULTS.md') }) {
   const briefsById = new Map((briefs ?? []).map((b) => [b.id, b]));
   const date = new Date().toISOString().slice(0, 10);
   const rel = (p) => path.relative(path.dirname(resultsFile), p).split(path.sep).join('/');
@@ -247,6 +247,9 @@ export async function appendResults({ scores, briefs, mode, model, label, contac
     summary(scores),
     '',
     ...(armComparison(scores, briefsById) ? [armComparison(scores, briefsById), ''] : []),
+    ...(ruleComparison(scores) ? ['Per rule, the share of designs each check fired on:', '', ruleComparison(scores), ''] : []),
+    ...(preferenceLine(judgements) ? [preferenceLine(judgements), ''] : []),
+    ...(criticLine(scores) ? [criticLine(scores), ''] : []),
     scoreTable(scores, briefsById),
     '',
   ];

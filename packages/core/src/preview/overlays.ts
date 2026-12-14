@@ -14,7 +14,17 @@ export interface HostRect {
 /** A bridge rect (page viewport) in the shell document's coordinates: the iframe's own rect plus the element's rect within it. */
 export function hostRectOf(iframe: HTMLIFrameElement, r: BridgeRect): HostRect {
   const iframeRect = iframe.getBoundingClientRect();
-  return { left: iframeRect.left + r.left, top: iframeRect.top + r.top, width: r.width, height: r.height };
+  // A scaled device shell (openspec improve-preview-stage): the bridge measures in the page's own pixels.
+  const scale = frameScale(iframe, iframeRect);
+  return { left: iframeRect.left + r.left * scale, top: iframeRect.top + r.top * scale, width: r.width * scale, height: r.height * scale };
+}
+
+/** How much the frame is scaled on screen: its drawn width over its layout width (1 when not scaled). */
+export function frameScale(iframe: HTMLIFrameElement, iframeRect = iframe.getBoundingClientRect()): number {
+  const layout = iframe.offsetWidth;
+  if (!layout || !iframeRect.width) return 1;
+  const scale = iframeRect.width / layout;
+  return Math.abs(scale - 1) < 0.001 ? 1 : scale;
 }
 
 export function highlightBox(rect: HostRect, className: string): HTMLDivElement {

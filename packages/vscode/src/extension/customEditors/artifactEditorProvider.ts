@@ -1,9 +1,13 @@
 import { randomBytes } from 'node:crypto';
+import { designFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/facts';
+import { readRehearsal } from '@feimacode/open-design-agent-kit-core/src/preview/present/report';
+import { saveDeckRehearsal } from '@feimacode/open-design-agent-kit-core/src/preview/present/rehearsal';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import {
+  handleBoardRequest,
   exportArtifact,
   findCollectionArtifacts,
   formatExportResult,
@@ -42,10 +46,17 @@ import {
   type FigmaCaptureDocument,
   type StaticServer,
   steerCommentMessage,
+  bookCommentsMessage,
+  isBookComment,
+  isMenuComment,
+  isBoardComment,
+  boardCommentsMessage,
+  menuCommentsMessage,
 } from '@feimacode/open-design-agent-kit-core';
 import type { ILogService } from '../log/logService';
 import { OD_TOKENS_CSS, odFontFaceCss } from '../webviews/openDesignTheme';
 import { PREVIEW_CHROME_CSS } from '@feimacode/open-design-agent-kit-core/src/preview/chromeCss';
+import { renderSvgStage } from '@feimacode/open-design-agent-kit-core/src/preview/svgStage';
 import { getOutputDirectory } from '../../workspace/artifactWriter';
 import { getActiveDesignSystemId } from '../../workspace/activeDesignSystem';
 
@@ -78,6 +89,12 @@ function resolveEntryPath(document: vscode.TextDocument): { workspaceRoot: strin
 function formatCommentsForChat(comments: ArtifactComment[], entryPath?: string): string {
   // A verb button's comment asks for a steering edit (openspec add-steering-edits).
   if (comments.length === 1 && comments[0].verb && entryPath) return steerCommentMessage(entryPath, comments[0]);
+  // A photo book changes through its plan (openspec add-photo-book-steering).
+  if (entryPath && comments.some(isBookComment)) return bookCommentsMessage(entryPath, comments);
+  // A board changes through its ops (openspec fix-board-comment-picking).
+  if (entryPath && comments.some(isBoardComment)) return boardCommentsMessage(entryPath, comments);
+  // A menu changes through its menu file (openspec add-menu-format).
+  if (entryPath && comments.some(isMenuComment)) return menuCommentsMessage(entryPath, comments);
   const items = comments
     .map((c, i) => `${i + 1}. On \`${c.selector || c.elementId || 'unknown element'}\` (${c.htmlHint}): ${c.note}`)
     .join('\n');
@@ -245,8 +262,19 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     // and runs the preview bridge Comment, Edit and Figma capture talk to
     // (openspec add-preview-bridge).
     const bridgeCode = await this.previewBridgeCode();
-    const previewHtml = async () =>
+    // SVG designs (openspec add-logo-and-icon-designs) show on the stage page: light, dark and 16/32/128 px.
+    // The copies load the file as a data: URI, since a srcdoc frame has no URL to resolve it against.
+    const svgEntry = /\.svg$/i.test(document.uri.fsPath);
+    const svgStageHtml = () =>
       injectScriptNonce(
+        injectPreviewBridge(
+          prepareHtml(renderSvgStage(document.getText(), path.basename(document.uri.fsPath), undefined, `data:image/svg+xml;base64,${Buffer.from(document.getText(), 'utf8').toString('base64')}`), documentDir),
+          bridgeCode,
+        ),
+        panelNonce,
+      );
+    const previewHtml = async () =>
+      svgEntry ? svgStageHtml() : injectScriptNonce(
         injectPreviewErrorReporter(
           injectPreviewBridge(
             prepareHtml(
@@ -268,7 +296,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     // DOM directly, which a cross-origin frame doesn't allow).
     let served: { server: StaticServer; url: string } | undefined;
     const servedUrl = async (): Promise<string | undefined> => {
-      if (!location || !vscode.workspace.getConfiguration('openDesign').get<boolean>('experimental.servedPreview', false)) return undefined;
+      if (svgEntry || !location || !vscode.workspace.getConfiguration('openDesign').get<boolean>('experimental.servedPreview', false)) return undefined;
       try {
         if (!served) {
           const server = await startStaticServer(location.workspaceRoot, {
@@ -296,14 +324,23 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
       const comments = location ? await readArtifactComments(location.workspaceRoot, location.entryPath) : [];
       const collection = await resolveCollectionNav(location);
       const shape = await resolveShapeInfo(document.getText(), location);
-      webviewPanel.webview.postMessage({ type: 'init', html: await previewHtml(), servedUrl: await servedUrl(), comments, collection, shape, tweaks: await tweaksInfo() });
+      webviewPanel.webview.postMessage({ type: 'init', html: await previewHtml(), servedUrl: await servedUrl(), comments, collection, shape, tweaks: await tweaksInfo(), facts: await viewFacts(), rehearsed: await rehearsedSeconds() });
     };
 
+    // Design views (openspec add-design-views): the frame for the design's kind, from its manifest and HTML.
+    const rehearsedSeconds = async () => {
+      const artifact = location ? await readArtifact(location).catch(() => null) : null;
+      return readRehearsal((artifact?.manifest as { metadata?: unknown } | undefined)?.metadata)?.seconds;
+    };
+    const viewFacts = async () => {
+      const artifact = location ? await readArtifact(location).catch(() => null) : null;
+      return designFacts({ manifest: (artifact?.manifest ?? null) as Record<string, unknown> | null, html: document.getText() });
+    };
     const changeSub = vscode.workspace.onDidChangeTextDocument(async (e) => {
       if (e.document.uri.toString() === document.uri.toString()) {
         const collection = await resolveCollectionNav(location);
         const shape = await resolveShapeInfo(document.getText(), location);
-        webviewPanel.webview.postMessage({ type: 'source-updated', html: await previewHtml(), servedUrl: await servedUrl(), collection, shape, tweaks: await tweaksInfo() });
+        webviewPanel.webview.postMessage({ type: 'source-updated', html: await previewHtml(), servedUrl: await servedUrl(), collection, shape, tweaks: await tweaksInfo(), facts: await viewFacts(), rehearsed: await rehearsedSeconds() });
       }
     });
 
@@ -344,6 +381,24 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
         case 'ready':
           await sendInit();
           break;
+        case 'board-request': {
+          // The board canvas (openspec add-board-canvas); the Ask box opens the chat with the words.
+          if (!location) break;
+          const request = message.request as { kind?: string; text?: string; selected?: string[] };
+          if (request?.kind === 'ask' && typeof request.text === 'string') {
+            const sel = Array.isArray(request.selected) && request.selected.length ? ` (selected on the board: ${request.selected.join(', ')})` : '';
+            await vscode.commands.executeCommand('workbench.action.chat.open', { query: `On the Feima Design board ${location.entryPath}${sel}: ${request.text}` });
+            webviewPanel.webview.postMessage({ type: 'board-reply', requestId: message.requestId, reply: { ok: true, version: 0, changed: false, message: 'Sent to the chat.' } });
+            break;
+          }
+          const reply = await handleBoardRequest({ workspaceRoot: location.workspaceRoot, outputDir: getOutputDirectory(), entryPath: location.entryPath, request: message.request, host: 'vscode' }).catch((err: unknown) => ({
+            ok: false as const,
+            version: 0,
+            errors: [err instanceof Error ? err.message : String(err)],
+          }));
+          webviewPanel.webview.postMessage({ type: 'board-reply', requestId: message.requestId, reply });
+          break;
+        }
         case 'open-local-link': {
           // A link to a neighbouring file (e.g. "Open full size" on a
           // comparison page): the webview can't navigate to it, so open it
@@ -359,6 +414,12 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
           }
           if (/\.html?$/i.test(rel)) await vscode.commands.executeCommand('vscode.openWith', target, ARTIFACT_EDITOR_VIEW_TYPE);
           else await vscode.commands.executeCommand('vscode.open', target);
+          break;
+        }
+        case 'present-rehearsal': {
+          // Presenting (openspec add-presenter-mode): a rehearsal's seconds per slide go into the manifest.
+          const saved = location ? await saveDeckRehearsal({ ...location, seconds: message.seconds }) : { ok: false, message: 'Open the deck from a workspace folder to save rehearsals.' };
+          webviewPanel.webview.postMessage({ type: 'present-rehearsal-saved', ...saved });
           break;
         }
         case 'preview-errors-to-chat': {
@@ -432,6 +493,11 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
           break;
         }
         case 'apply-patch':
+          if (svgEntry) {
+            // The preview holds the stage page, not the file: saving it would replace the SVG with HTML.
+            vscode.window.showInformationMessage('Feima Design: SVG designs are changed by the agent or in an SVG editor; comment on a part to ask for a change.');
+            break;
+          }
           this.log.info(`ArtifactEditorProvider: applying WYSIWYG patch to ${document.uri.fsPath}`);
           await this.applyPatch(document, message.newSource as string);
           break;

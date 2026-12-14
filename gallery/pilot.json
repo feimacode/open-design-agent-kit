@@ -11,6 +11,9 @@
     "od:prototype:resume-modern:example",
     "od:prototype:email-campaign:example",
     "od:deck:deck-swiss-international:example",
-    "od:deck:kami-deck:example"
+    "od:deck:kami-deck:example",
+    "od:prototype:menu-trattoria-trifold",
+    "od:prototype:menu-cafe-square",
+    "od:prototype:menu-wine-list"
   ]
 }

@@ -10,7 +10,7 @@
 //   handles, signed links and sweeps live in packages/mcp-gateway.
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { browserMeasureLoader, browserMeasureScript, MAX_MEASURED_SOURCES } from '@feimacode/open-design-agent-kit-core';
+import { browserMeasureLoader, browserMeasureScript, MAX_MEASURED_SOURCES, zipFiles, zipFolder } from '@feimacode/open-design-agent-kit-core';
 import { parseCanvaUrl, parseFigmaUrl } from '@feimacode/open-design-agent-kit-core';
 
 export const REMOTE_PROFILE = 'remote';
@@ -23,8 +23,23 @@ export function isRemoteProfile(env: NodeJS.ProcessEnv = process.env): boolean {
 export const REMOTE_AVAILABLE_TOOLS = new Set([
   'list_feima_design_skills',
   'list_feima_design_design_systems',
+  'get_feima_design_icons',
   'recommend_feima_design_design_systems',
   'prepare_feima_design_brief',
+  'showcase_feima_design',
+  'import_feima_design_canvas',
+  'import_feima_design_claude_artifact',
+  'import_feima_design_canva_design',
+  'import_feima_design_file',
+  'request_feima_design_upload',
+  'list_feima_design_uploads',
+  'create_feima_design_board',
+  'get_feima_design_board',
+  'update_feima_design_board',
+  'import_feima_design_board',
+  'share_feima_design_board',
+  'stop_sharing_feima_design_board',
+  'export_feima_design_board',
   'create_feima_design_design_system',
   'export_feima_design_design_system',
   'extract_feima_design_design_system',
@@ -35,6 +50,8 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'show_feima_design_questions',
   'get_feima_design_preview_state',
   'save_feima_design_comment',
+  'apply_feima_design_board_edits',
+  'report_feima_design_board_view',
   'list_feima_design_integrations',
   'list_feima_design_print_houses',
   'find_feima_design_3d_assets',
@@ -55,9 +72,24 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'publish_feima_design_artifact',
   'save_feima_design_project',
   'save_feima_design_portfolio_target',
-  'get_feima_design_library',
+  'get_feima_design_portfolio',
+  'review_feima_design_workspace',
+  'list_feima_design_libraries',
+  'find_feima_design_designs',
+  'get_feima_design_history',
+  'restore_feima_design_version',
   'import_feima_design_work',
   'import_feima_design_comments',
+  'import_feima_design_photos',
+  'get_feima_design_photo_set',
+  'render_feima_design_photo_book',
+  'edit_feima_design_photo_book',
+  'render_feima_design_menu',
+  'edit_feima_design_menu',
+  'sync_feima_design_menu',
+  'proof_feima_design_print',
+  'save_feima_design_template',
+  'fill_feima_design_template',
 ]);
 
 /** Tools a remote session hides, with why. */
@@ -78,6 +110,9 @@ export const REMOTE_HIDDEN_TOOLS: Record<string, string> = {
   restore_feima_design_artifact: 'a Claude artifact read on the user’s side',
   audit_feima_design_site: 'rendering any website from the server',
   compare_feima_design_before_after: 'a redesign of a live website, which the hosted server doesn\'t render',
+  set_up_feima_design_library: "libraries on the user's computer (each hosted project is its own library)",
+  add_to_feima_design_library: "libraries on the user's computer (each hosted project is its own library)",
+  sync_feima_design_library: "git and the user's GitHub sign-in on their computer",
   inspect_feima_design_reference_video: "a video file on the user's computer (the hosted server takes no video uploads)",
 };
 
@@ -139,6 +174,12 @@ export function remoteArgRefusal(tool: string, args: Record<string, unknown>, op
     }
     if (sources.some((s) => s?.kind === 'figma' && !(typeof s.data === 'string' && s.data))) {
       return 'The hosted Feima Design server does not call Figma with a token. Read the frame with the Figma connector\'s get_screenshot, then pass { kind: "figma", url, data: <the image as base64> }.';
+    }
+  }
+  if (tool === 'import_feima_design_photos') {
+    const sources = Array.isArray(args.sources) ? (args.sources as Array<Record<string, unknown> | null>) : [];
+    if (sources.some((s) => s?.kind === 'folder' || s?.kind === 'file')) {
+      return 'The hosted Feima Design server has no folder of the user\'s. Bring the photos as { kind: "url", url } direct image links (from a photo connector, the Google Photos picker, or Drive or Dropbox download links), as { kind: "data", data, name } for a few attached photos, or call again with only { kind: "upload" } to get an upload page link for the user.';
     }
   }
   if (tool === 'export_feima_design_artifact' && args.embedAssets === true) {
@@ -238,7 +279,7 @@ export class MinuteRateLimiter {
 }
 
 /** Export files a remote session hands out links for. */
-export const DOWNLOADABLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.pptx', '.mp4', '.webm', '.zip', '.html', '.svg']);
+export const DOWNLOADABLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.pptx', '.mp4', '.webm', '.zip', '.html', '.svg', '.excalidraw', '.tldr', '.mmd']);
 
 /** path → mtimeMs for every file under dir, workspace-relative with / separators. Skips hidden folders such as .open-design. */
 export async function snapshotFiles(dir: string): Promise<Map<string, number>> {
@@ -261,12 +302,102 @@ export async function snapshotFiles(dir: string): Promise<Map<string, number>> {
   return out;
 }
 
-/** Files that are new or changed between two snapshots and are downloadable exports. */
+/** Tools whose new files a hosted session links (openspec fix-hosted-download-links). */
+export const HOSTED_FILE_TOOLS = new Set(['export_feima_design_artifact', 'export_feima_design_board']);
+
+/** Folder exports (site, Claude Design, Claude Slides) a hosted session hands out as one zip each (openspec fix-hosted-download-links). */
+export const FOLDER_EXPORTS = new Set(['site', 'claude-design', 'claude-slides']);
+
+const inExports = (rel: string): boolean => rel.split('/').includes('exports');
+
+/** Files that are new or changed between two snapshots and are downloadable exports: a downloadable type anywhere, or any file in an exports/ folder. */
 export function newDownloads(before: Map<string, number>, after: Map<string, number>): string[] {
   return [...after.entries()]
-    .filter(([rel, mtime]) => before.get(rel) !== mtime && DOWNLOADABLE_EXTENSIONS.has(path.extname(rel).toLowerCase()))
+    .filter(([rel, mtime]) => before.get(rel) !== mtime && (DOWNLOADABLE_EXTENSIONS.has(path.extname(rel).toLowerCase()) || inExports(rel)))
     .map(([rel]) => rel)
     .sort();
+}
+
+/** The folder export (…/exports/site and so on) a file belongs to, or undefined. */
+export function folderExportOf(rel: string): string | undefined {
+  const parts = rel.split('/');
+  for (let i = 0; i < parts.length - 2; i += 1) {
+    if (parts[i] === 'exports' && FOLDER_EXPORTS.has(parts[i + 1])) return parts.slice(0, i + 2).join('/');
+  }
+  return undefined;
+}
+
+/** What to link after an export: single files, and folder exports to zip (each zip goes beside its folder, as <folder>.zip). */
+export function planDownloads(files: string[]): { files: string[]; folders: string[] } {
+  const folders = new Set<string>();
+  const single: string[] = [];
+  for (const rel of files) {
+    const folder = folderExportOf(rel);
+    if (folder) folders.add(folder);
+    else single.push(rel);
+  }
+  const zips = new Set([...folders].map((f) => `${f}.zip`));
+  return { files: single.filter((rel) => !zips.has(rel)), folders: [...folders].sort() };
+}
+
+/** Writes <folder>.zip beside a folder export and returns its root-relative path. */
+export async function zipFolderExport(root: string, folderRel: string): Promise<string> {
+  await zipFolder(path.join(root, ...folderRel.split('/')));
+  return `${folderRel}.zip`;
+}
+
+/** The all-in-one zip's name for a design folder: `<folder>/<folder>-files.zip`. */
+export function packZipOf(folder: string): string {
+  return `${folder}/${folder}-files.zip`;
+}
+
+/**
+ * One zip of everything a design folder holds for the user (openspec fix-hosted-download-links):
+ * its pages and drawings and every export so far, so a logo pack or a poster with its sizes is one
+ * download. Leaves out manifests, hidden files, folders that have their own zip and earlier packs.
+ * Returns its root-relative path, or undefined when the folder holds fewer than two such files.
+ */
+export async function zipDesignFolder(root: string, folder: string): Promise<string | undefined> {
+  const pack = packZipOf(folder);
+  const files = [...(await snapshotFiles(path.join(root, folder))).keys()].map((rel) => `${folder}/${rel}`);
+  const zipped = new Set(files.filter((rel) => rel.endsWith('.zip')).map((rel) => rel.slice(0, -4)));
+  const keep = files.filter(
+    (rel) =>
+      rel !== pack &&
+      DOWNLOADABLE_EXTENSIONS.has(path.extname(rel).toLowerCase()) &&
+      !rel.split('/').some((_, i, parts) => i > 0 && i < parts.length - 1 && zipped.has(parts.slice(0, i + 1).join('/'))),
+  );
+  if (keep.length < 2) return undefined;
+  await zipFiles(root, keep, path.join(root, ...pack.split('/')));
+  return pack;
+}
+
+/**
+ * The download block a hosted export reply ends with (openspec fix-hosted-download-links):
+ * one Markdown link per file, named by its file name, so no path reaches the user.
+ */
+export async function hostedDownloadBlock(root: string, before: Map<string, number>, link: (rel: string) => string, linkHours: number): Promise<string | undefined> {
+  const plan = planDownloads(newDownloads(before, await snapshotFiles(root)));
+  const zips: string[] = [];
+  for (const folder of plan.folders) zips.push(await zipFolderExport(root, folder));
+  const all = [...plan.files, ...zips];
+  if (!all.length) return undefined;
+  // One zip per design folder touched, with everything in it so far, listed first.
+  const packs: string[] = [];
+  // Not the boards folder: it holds every board of the project, and a board export is one file anyway.
+  for (const folder of [...new Set(all.filter((rel) => rel.includes('/')).map((rel) => rel.split('/')[0]))].filter((f) => f !== 'boards').sort()) {
+    const pack = await zipDesignFolder(root, folder).catch(() => undefined);
+    if (pack) packs.push(pack);
+  }
+  const lines = [
+    ...packs.map((rel) => `- [${path.posix.basename(rel)}](${link(rel)})`),
+    ...all.map((rel) => `- [${path.posix.basename(rel)}](${link(rel)})`),
+  ];
+  const zipped = zips.length ? ` A folder export comes as one .zip: the user unzips it (${zips.map((z) => path.posix.basename(z)).join(', ')}).` : '';
+  return [
+    `Download links (each works for ${linkHours} hours; the project's files are kept for a while after its last use, so a new link can be made by exporting again). These files are on the Feima Design server, not the user's computer: give the user every link below as it is, as a Markdown link named by its file name, and never a file or folder path.${zipped}${packs.length ? ` The first link is one zip with all of this design's files so far (its pages and every export): put it first in the Files list, as the easy way to keep everything.` : ''}`,
+    ...lines,
+  ].join('\n');
 }
 
 /** Links a hosted project can hand out. */

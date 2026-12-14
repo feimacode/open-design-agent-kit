@@ -6,9 +6,9 @@
   <title>Experiment Readout · Growth Console</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <style>
+  <style>:root{--font-body:Inter,system-ui,sans-serif}
     :root{--bg:#07130f;--panel:#0e2119;--line:#1e3a30;--ink:#eefcf5;--muted:#93b5a7;--green:#2ff29a;--red:#ff6d6d;--blue:#64a7ff}
-    body{margin:0;background:radial-gradient(circle at 80% 0,#164632,#07130f 50%);color:var(--ink);font-family:Inter,system-ui,sans-serif}.page{max-width:1180px;margin:auto;padding:38px 26px 56px}
+    body{margin:0;background:radial-gradient(circle at 80% 0,#164632,#07130f 50%);color:var(--ink);font-family:var(--font-body)}.page{max-width:1180px;margin:auto;padding:38px 26px 56px}
     .panel{border:1px solid var(--line);background:rgba(14,33,25,.82);border-radius:8px}.chip{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:var(--muted)}
     .bar{height:10px;border-radius:999px;background:#17352a;overflow:hidden}.bar span{display:block;height:100%;background:var(--green);border-radius:999px}table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:13px;text-align:left;font-size:13px}th{font-size:11px;text-transform:uppercase;letter-spacing:.09em;color:var(--muted)}
   </style>
@@ -19,7 +19,7 @@
       <div class="flex flex-wrap justify-between gap-3"><div class="flex gap-2 flex-wrap"><span class="chip">Growth console</span><span class="chip">Onboarding checklist</span></div><span class="chip text-[var(--green)]">Decision: iterate + 50%</span></div>
       <div class="grid lg:grid-cols-[1fr_380px] gap-8 mt-8">
         <div><div class="text-xs uppercase tracking-widest font-extrabold text-[var(--muted)] mb-3">Primary readout</div><h1 class="text-6xl font-extrabold leading-[.94]">Activation is up. Friction is up too.</h1><p class="mt-5 text-lg leading-8 text-[var(--muted)]">The variant increases activation and teammate invites, while slightly raising support load around data-source setup.</p></div>
-        <div class="panel p-5"><div class="text-xs uppercase tracking-widest font-extrabold text-[var(--green)]">Primary metric</div><div class="mt-2 text-7xl font-extrabold">+5.5pp</div><p class="text-sm text-[var(--muted)] mt-2">21.4% control → 26.9% variant</p></div>
+        <div class="rounded-[8px] p-5 bg-[#11281e]"><div class="text-xs uppercase tracking-widest font-extrabold text-[var(--green)]">Primary metric</div><div class="mt-2 text-7xl font-extrabold">+5.5pp</div><p class="text-sm text-[var(--muted)] mt-2">21.4% control → 26.9% variant</p></div>
       </div>
     </section>
     <section class="grid lg:grid-cols-[.9fr_1.1fr] gap-5 mt-5">

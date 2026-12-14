@@ -9,9 +9,12 @@ the extension adds lives here instead:
   by `scripts/apply-local-overlay.mjs`, which `npm run sync` runs
   automatically after the upstream copy. An id that collides with an upstream
   skill or design template fails the sync.
+- `overview/SKILL.md`: the overview skill (`feima-design`) for the Claude and
+  Codex plugins, with `local-only` / `hosted-only` regions.
 - `prompts/<name>.md`: hand-written, host-agnostic prompts (frontmatter
-  `name` and `description`, optional `argument_hint`, `placeholder` and
-  `model_trigger`, then the body). `model_trigger` says when the model should
+  `name`, `description` and `hosted` (`full`, `partial` or `none`), optional
+  `argument_hint`, `placeholder` and `model_trigger`, then the body; see
+  [Hosted and local versions](../../../docs/contributing/adding-a-skill-or-prompt.md#hosted-and-local-versions)). `model_trigger` says when the model should
   reach for the prompt's skill on its own; it is appended to the generated
   Claude Code and Codex skill descriptions. Copied into
   `assets/open-design/prompts/`, then rendered per host (VS Code prompt file,
@@ -23,7 +26,9 @@ the extension adds lives here instead:
     `tokens.css` disagree. Both files are **generated** by
     `npm run audit-design-systems` from the decision recorded for that
     system in `design-system-sources.json` (below); never hand-edit them.
-    `tokens.override.css` is a `:root { … }` block copied beside the vendored
+    `tokens.override.css` is a `:root { … }` block (plus, for a system with a
+    reviewed scheme entry, one generated `[data-theme="dark"|"light"]` block
+    after it; see `design-system-schemes.json` below) copied beside the vendored
     `tokens.css`, which is never modified; core's
     `resolveDesignSystemTokens()` applies it on top. `DESIGN.sections.md`
     holds whole `## ` sections (Color, Typography, Spacing & Grid, and any
@@ -51,6 +56,19 @@ the extension adds lives here instead:
   above. A `design` decision still keeps the page's light/dark polarity and
   the eight-step type scale from `tokens.css`. The drift check fails on an
   undecided system, a suggestion, or a stale generated overlay.
+- `design-system-schemes.json`: the other colour scheme an upstream
+  `DESIGN.md` states but its `tokens.css` lacks (openspec
+  add-stated-dark-values): per system, the `mode` (`dark` or `light`), the
+  contract colour roles (`bg`, `surface`, `fg`, `muted`, `border`, `accent`,
+  `success`, `warn`, `danger`) as hex, the `DESIGN.md` line each value came
+  from, and a `reviewed` date (or `"status": "draft"`). `npm run
+  draft-design-system-schemes --workspace=@feimacode/open-design-agent-kit-content`
+  lists systems whose `DESIGN.md` states one; `-- --draft` adds draft entries
+  to review; `-- --write` regenerates the scheme part of each
+  `tokens.override.css` from the reviewed entries. The consistency audit keeps
+  that part when it rewrites `:root`. The drift check fails on an invalid
+  entry, a stale or hand-edited scheme block, or an entry upstream has made
+  redundant by shipping its own block; drafts are only listed.
 - `notices/`: licence notices for content ported from other projects,
   copied verbatim to `assets/open-design/notices/` so every host that mirrors
   the assets carries them.
@@ -124,6 +142,14 @@ it, files are fetched from GitHub. Scaffolds land in the gitignored
 `scripts/.ios-scaffold/<id>/`. Resolve `NOTES.md`, remove the `TODO`
 comments from `tokens.css`, then move the three files into
 `design-systems/<id>/` here as above.
+
+The scaffold's `tokens.css` ends with the app's other scheme as a
+`[data-theme="dark"]` block (`"light"` for dark-first apps) when the
+`DESIGN.md` states a background in that mode and at least two more roles,
+each value with its source line. To refresh just those blocks in the
+packages already here, run `npm run extract-ios
+--workspace=@feimacode/open-design-agent-kit-content -- --schemes` (a report)
+and `-- --schemes --write`.
 
 Run `npm run apply-overlay --workspace=@feimacode/open-design-agent-kit-content`
 to re-apply the overlay without re-cloning upstream. This only refreshes

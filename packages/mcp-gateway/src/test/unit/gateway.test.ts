@@ -6,6 +6,7 @@ import { promises as fs } from 'node:fs';
 import * as http from 'node:http';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import * as zlib from 'node:zlib';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/remote';
@@ -34,6 +35,25 @@ function hostRequest(url: string, host: string, method = 'GET'): Promise<{ statu
     req.on('error', reject);
     req.end();
   });
+}
+
+/** A small valid RGB PNG. */
+function tinyPng(w: number, h: number): Buffer {
+  const chunk = (type: string, data: Buffer): Buffer => {
+    const body = Buffer.concat([Buffer.from(type, 'ascii'), data]);
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(data.length);
+    const crc = Buffer.alloc(4);
+    crc.writeUInt32BE(zlib.crc32(body) >>> 0);
+    return Buffer.concat([len, body, crc]);
+  };
+  const ihdr = Buffer.alloc(13);
+  ihdr.writeUInt32BE(w, 0);
+  ihdr.writeUInt32BE(h, 4);
+  ihdr[8] = 8;
+  ihdr[9] = 2;
+  const rows = Buffer.concat(Array.from({ length: h }, (_, y) => Buffer.concat([Buffer.from([0]), Buffer.from(Array.from({ length: w * 3 }, (_, i) => (i * 40 + y * 70) % 256))])));
+  return Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), chunk('IHDR', ihdr), chunk('IDAT', zlib.deflateSync(rows)), chunk('IEND', Buffer.alloc(0))]);
 }
 
 function text(result: unknown): string {
@@ -227,6 +247,60 @@ describe('hosted gateway over HTTP', function () {
     }
   });
 
+  it('serves a showcase and its copied designs under one viewer link', async () => {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'cafe' } });
+      for (const name of ['a', 'b']) {
+        await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: `${name}/index.html`, content: `<!doctype html><html><body><h1>Direction ${name}</h1></body></html>` } });
+        const reg = await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: `${name}/index.html`, kind: 'html', title: `Direction ${name}` } });
+        assert.ok(!reg.isError, text(reg));
+      }
+      const built = await client.callTool({ name: 'showcase_feima_design', arguments: { project, entryPaths: ['a/index.html', 'b/index.html'], name: 'two', preset: 'demo' } });
+      assert.ok(!built.isError, text(built));
+      const page = /Showcase written: (\S+index\.html)/.exec(text(built))![1];
+      const published = await client.callTool({ name: 'publish_feima_design_artifact', arguments: { project, entryPath: page } });
+      assert.ok(!published.isError, text(published));
+      assert.match(text(published), /This is a showcase/);
+      const link = /http:\/\/localhost\/v\/(odv_[0-9a-f]{32})\//.exec(text(published))!;
+      const shown = await hostRequest(`${base}/v/${link[1]}/`, 'localhost');
+      assert.match(shown.body, /data-design="1"/);
+      for (const name of ['a', 'b']) {
+        const frame = await hostRequest(`${base}/v/${link[1]}/designs/${name}/index.html`, 'localhost');
+        assert.strictEqual(frame.status, 200);
+        assert.match(frame.body, new RegExp(`Direction ${name}`));
+      }
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('copies files a design references outside its folder, such as a photo book\'s photos (fix-photo-book-previews)', async () => {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'album' } });
+      await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: 'photos/trip/screen/001.svg', content: '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4" fill="red"/></svg>' } });
+      await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: 'book/book.html', content: '<!doctype html><html><body><h1>Book</h1><img src="../photos/trip/screen/001.svg" alt=""></body></html>' } });
+      const reg = await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: 'book/book.html', kind: 'html', title: 'Book' } });
+      assert.ok(!reg.isError, text(reg));
+      const published = await client.callTool({ name: 'publish_feima_design_artifact', arguments: { project, entryPath: 'book/book.html', provider: 'netlify' } });
+      assert.ok(!published.isError, text(published));
+      const link = /http:\/\/localhost\/v\/(odv_[0-9a-f]{32})\//.exec(text(published))!;
+      const root = await hostRequest(`${base}/v/${link[1]}/`, 'localhost');
+      assert.strictEqual(root.status, 302);
+      const location = String(root.headers.location);
+      assert.strictEqual(location, `/v/${link[1]}/book/book.html`);
+      const page = await hostRequest(`${base}${location}`, 'localhost');
+      assert.match(page.body, /<h1>Book<\/h1>[\s\S]*data-od-report/);
+      const photo = await hostRequest(`${base}/v/${link[1]}/photos/trip/screen/001.svg`, 'localhost');
+      assert.strictEqual(photo.status, 200);
+    } finally {
+      await client.close();
+    }
+  });
+
   it('makes viewer links on the user-content host only, with no-index headers', async () => {
     const client = await connect();
     try {
@@ -289,6 +363,83 @@ describe('hosted gateway over HTTP', function () {
       assert.match(text(gone), /unknown or has expired/, 'a claimed handle stops working anonymously');
     } finally {
       await Promise.all([alice.close(), bob.close(), anon.close()]);
+    }
+  });
+
+  it('hands out a photo upload page that stores photos for the next import', async () => {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: { title: 'Trip album' } })).structuredContent as { project: string }).project;
+      const folder = await client.callTool({ name: 'import_feima_design_photos', arguments: { project, set: 'trip', sources: [{ kind: 'folder', path: 'Pictures' }] } });
+      assert.ok(folder.isError);
+      assert.match(text(folder), /upload page/);
+      const first = await client.callTool({ name: 'import_feima_design_photos', arguments: { project, set: 'trip', sources: [{ kind: 'upload' }] } });
+      assert.ok(!first.isError, text(first));
+      const link = /Upload page for this set[^:]*: (\S+)/.exec(text(first))?.[1];
+      assert.ok(link?.startsWith(`${base}/upload/odf_`), text(first));
+      assert.ok(!text(first).includes(project), 'the upload link names no project handle');
+      const page = await fetch(link!);
+      assert.strictEqual(page.status, 200);
+      assert.match(page.headers.get('content-security-policy') ?? '', /connect-src 'self'/);
+      assert.match(await page.text(), /Upload photos/);
+      const png = tinyPng(4, 3);
+      const u = new URL(link!);
+      const post = (name: string, body: Buffer, type = 'image/png', search = u.search) => fetch(`${u.origin}${u.pathname}/${encodeURIComponent(name)}${search}`, { method: 'POST', body: new Uint8Array(body), headers: { 'content-type': type } });
+      assert.strictEqual((await post('beach.png', png)).status, 200);
+      assert.strictEqual((await post('notes.txt', Buffer.from('hi'), 'text/plain')).status, 415);
+      assert.strictEqual((await post('beach.png', png, 'image/png', u.search.replace(/sig=[^&]+/, 'sig=AAAA'))).status, 403);
+      assert.strictEqual((await fetch(`${u.origin}${u.pathname}/..%2Fescape.png${u.search}`, { method: 'POST', body: new Uint8Array(png) })).status, 200, 'a name with folders is stored by its base name');
+      const second = await client.callTool({ name: 'import_feima_design_photos', arguments: { project, set: 'trip', sources: [{ kind: 'upload' }] } });
+      assert.ok(!second.isError, text(second));
+      assert.match(text(second), /1 photo added/);
+      assert.match(text(second), /escape\.png: the same photo came twice/);
+      assert.ok(!text(second).includes(dataDir), 'no server paths');
+    } finally {
+      await client.close();
+    }
+  });
+
+  it('ends every hosted export with download links, never paths (fix-hosted-download-links)', async function () {
+    const client = await connect();
+    try {
+      const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+      await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'coffee' } });
+      await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: 'coffee/coffee.html', content: '<!doctype html><body style="margin:0;background:#c19a6b"><h1>Coffee</h1></body>' } });
+      await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', kind: 'html', title: 'Coffee' } });
+      const links = (t: string) => [...t.matchAll(/^- \[([^\]]+)\]\((http[^)]+)\)$/gm)].map((m) => ({ name: m[1], url: m[2] }));
+      const showResult = await client.callTool({ name: 'show_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html' } });
+      const shown = text(showResult);
+      assert.doesNotMatch(shown, /open_feima_design_preview/);
+      assert.match(shown, /Viewer link/);
+      // Hosts that pass the model only structuredContent still get the viewer link.
+      assert.match(String((showResult.structuredContent as { viewerLink?: string }).viewerLink), /^http/);
+      // A Claude artifact: the page comes back as text for the agent's own artifact tool, not a viewer link.
+      const artifact = await client.callTool({ name: 'publish_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', provider: 'claude-artifact' } });
+      const items = (artifact.content as Array<{ type: string; text?: string }>).filter((c) => c.type === 'text').map((c) => c.text ?? '');
+      assert.match(items[0], /Claude artifact/, items[0]);
+      assert.ok(items.some((t) => /<h1>Coffee<\/h1>/.test(t) && /^<!doctype/i.test(t.trim())), 'the page as a text item');
+      assert.ok(!items.join('\n').includes('/tmp/'), 'no server paths');
+      // A folder export comes as one zip.
+      const site = text(await client.callTool({ name: 'export_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', format: 'site' } }));
+      assert.deepStrictEqual(links(site).map((l) => l.name), ['coffee-files.zip', 'site.zip'], site);
+      const zip = await fetch(links(site)[1].url);
+      assert.strictEqual(zip.status, 200);
+      assert.strictEqual(Buffer.from(await zip.arrayBuffer()).subarray(0, 2).toString('latin1'), 'PK');
+      // Board exports to other tools get links too.
+      const board = text(await client.callTool({ name: 'create_feima_design_board', arguments: { project, title: 'Retro', template: 'retro' } }));
+      const entry = board.match(/boards\/[\w-]+\/index\.html/)![0];
+      const excalidraw = text(await client.callTool({ name: 'export_feima_design_board', arguments: { project, entryPath: entry, to: 'excalidraw' } }));
+      assert.deepStrictEqual(links(excalidraw).map((l) => l.name), ['board.excalidraw'], excalidraw);
+      assert.strictEqual((await fetch(links(excalidraw)[0].url)).status, 200);
+      for (const t of [shown, site, excalidraw]) assert.doesNotMatch(t, new RegExp(dataDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
+      if (!(await findBrowser()).ok) return this.skip();
+      const png = text(await client.callTool({ name: 'export_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', format: 'png' } }));
+      assert.deepStrictEqual(links(png).map((l) => l.name), ['coffee-files.zip', 'coffee.png'], png);
+      const got = await fetch(links(png)[1].url);
+      assert.strictEqual(got.status, 200);
+      assert.match(got.headers.get('content-disposition') ?? '', /attachment; filename="coffee.png"/);
+    } finally {
+      await client.close();
     }
   });
 

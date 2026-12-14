@@ -15,16 +15,16 @@
 // auto-trigger) does not.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { collectCuratedEntries } from '../../content/scripts/curatedEntries.mjs';
-import { forHost, loadLocalPrompts, promptIsForHost, renderPromptBody } from '../../content/scripts/localPrompts.mjs';
+import { forHost, forVariant, loadLocalPrompts, promptIsForHost, promptIsForVariant, renderPromptBody } from '../../content/scripts/localPrompts.mjs';
 import { buildRemixableExamplesReference } from '../../content/scripts/remixableExamplesReference.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const codexPackageRoot = path.resolve(__dirname, '..');
 const repoRoot = path.resolve(codexPackageRoot, '..', '..');
 const assetsRoot = path.resolve(codexPackageRoot, '..', 'content', 'assets', 'open-design');
-const overviewSkillSource = path.join(repoRoot, 'packages', 'claude-plugin', 'skills', 'feima-design', 'SKILL.md');
+const overviewSkillSource = path.join(repoRoot, 'packages', 'content', 'local', 'overview', 'SKILL.md');
 const skillsDir = path.join(repoRoot, '.agents', 'skills');
 const GENERATED_MARKER = '<!-- generated:open-design-agent-kit -->';
 
@@ -51,7 +51,7 @@ Call \`prepare_feima_design_brief\` (the feima-design MCP server's tool) with sk
 // (e.g. feima-design-social-post), rendered as explicit-only skills.
 // Unlike the per-entry curated skills, these are workflows the model should
 // reach on its own for a matching request — so no explicit-only policy sidecar.
-function localPromptSkillMdContent(prompt) {
+function localPromptSkillMdContent(prompt, variant = 'local') {
   return `---
 name: ${prompt.name}
 description: ${prompt.description}${prompt.modelTrigger ? ` — ${prompt.modelTrigger}` : ''}
@@ -59,7 +59,7 @@ description: ${prompt.description}${prompt.modelTrigger ? ` — ${prompt.modelTr
 
 ${GENERATED_MARKER}
 
-${renderPromptBody(prompt, `the rest of the user's message (if there is none, ask the user: "${prompt.placeholder}")`, 'codex')}
+${renderPromptBody(prompt, `the rest of the user's message (if there is none, ask the user: "${prompt.placeholder}")`, 'codex', variant)}
 `;
 }
 
@@ -84,7 +84,12 @@ async function isGeneratedSkillDir(dir) {
   return (await fs.readFile(skillMd, 'utf8')).includes(GENERATED_MARKER);
 }
 
-async function main() {
+/**
+ * Writes the Codex skills for `variant` into `skillsDir`: .agents/skills is the
+ * local text; the ChatGPT hosted zip renders the hosted text into its staging
+ * folder (openspec add-hosted-skill-sets), leaving out skills marked hosted: none.
+ */
+export async function generateCodexSkills(skillsDir, variant = 'local') {
   const entries = await collectCuratedEntries(assetsRoot);
 
   await fs.mkdir(skillsDir, { recursive: true });
@@ -103,7 +108,7 @@ async function main() {
   const overviewParts = overviewSource.split(/^---\s*$/m);
   // overviewParts: ['', frontmatter, body] — insert the marker right after
   // the frontmatter close, same position every generated file uses it.
-  const overviewContent = `---${overviewParts[1]}---\n\n${GENERATED_MARKER}\n\n${forHost(overviewParts.slice(2).join('---').trimStart(), 'codex')}`;
+  const overviewContent = `---${overviewParts[1]}---\n\n${GENERATED_MARKER}\n\n${forVariant(forHost(overviewParts.slice(2).join('---').trimStart(), 'codex'), variant)}`;
   await fs.writeFile(path.join(overviewDir, 'SKILL.md'), overviewContent);
 
   const referencesDir = path.join(overviewDir, 'references');
@@ -117,19 +122,21 @@ async function main() {
     await fs.writeFile(path.join(dir, 'agents', 'openai.yaml'), EXPLICIT_ONLY_POLICY);
   }
 
-  const localPrompts = (await loadLocalPrompts(assetsRoot)).filter((p) => promptIsForHost(p, 'codex'));
+  const localPrompts = (await loadLocalPrompts(assetsRoot)).filter((p) => promptIsForHost(p, 'codex') && promptIsForVariant(p, variant));
   for (const prompt of localPrompts) {
     const dir = path.join(skillsDir, prompt.name);
     await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, 'SKILL.md'), localPromptSkillMdContent(prompt));
+    await fs.writeFile(path.join(dir, 'SKILL.md'), localPromptSkillMdContent(prompt, variant));
   }
 
   console.log(
-    `Generated ${entries.length + localPrompts.length + 1} Codex skills (1 overview + ${entries.length} curated + ${localPrompts.length} local prompts) under .agents/skills/.`,
+    `Generated ${entries.length + localPrompts.length + 1} Codex skills (1 overview + ${entries.length} curated + ${localPrompts.length} local prompts) under ${path.relative(repoRoot, skillsDir) || skillsDir}/.`,
   );
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  generateCodexSkills(skillsDir).catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

@@ -2,7 +2,9 @@
 
 ## Purpose
 Export one image, or one PDF page, per row of a CSV, XLSX or JSON file by filling the design's marked fields in the rendered page, with the data checked before rendering and the design file left untouched.
+
 ## Requirements
+
 ### Requirement: Data-Bound Export
 `export_open_design_artifact` SHALL accept `data` (a workspace-relative CSV, XLSX or JSON-array file), an optional `sheet` (XLSX) and an optional `nameField`. For each row, the system SHALL fill every `[data-od-field="<column>"]` element in the served page with that row's value: `textContent` by default (line breaks in a value become `<br>`), `src` for `img`, `href` for `a`. It SHALL render a QR code of the value into every `[data-od-qr-field="<column>"]` element, then capture after fonts and images are ready. The artifact file on disk SHALL NOT be modified.
 
@@ -46,3 +48,13 @@ When `data` is combined with `presets` on a fluid design, the system SHALL expor
 - **WHEN** 200 rows are exported with `presets` of 3 shapes
 - **THEN** the export SHALL fail before rendering, saying 600 outputs exceeds the 400 limit
 
+### Requirement: Backs With Rows
+In a data-bound export, a back with no `data-od-field` SHALL be written once for the whole export as `<base>-back.<ext>`, and a back with fields SHALL be filled and written per row. Per-row preflight SHALL check both faces, and each finding SHALL say which face it is on.
+
+#### Scenario: Card set with a shared back
+- **WHEN** a trading card with a static back is exported as PNG from a 60-row spreadsheet
+- **THEN** 60 front images and one back image SHALL be written
+
+#### Scenario: Numbered backs
+- **WHEN** the back has a `data-od-field="number"` element
+- **THEN** a back image SHALL be written for every row, filled from that row

@@ -8,6 +8,7 @@
 //   mcp.json                           runs the pinned server with `npx`, so
 //                                      Copilot sees and manages the server
 //                                      process itself (no wrapper script)
+//   assets/icon.png                    the icon the Copilot app shows
 //   skills/                            standard skills
 //   com.github.copilot/agents/*.md     Copilot-specific content: the agent, with
 //                                      Copilot tool names in its frontmatter
@@ -25,14 +26,21 @@ const sourceRoot = path.join(repoRoot, 'packages', 'claude-plugin');
 const localRoot = path.join(repoRoot, 'packages', 'claude-plugin-local');
 const pluginRoot = path.join(repoRoot, 'packages', 'copilot-plugin');
 const MCP_PACKAGE = '@feimacode/open-design-agent-kit-mcp';
-/** Source folder in packages/claude-plugin -> folder in the Copilot plugin. */
-const COPIED = { skills: 'skills', agents: path.join('com.github.copilot', 'agents') };
+/** Source folder (assets from packages/claude-plugin, skills and agents from packages/claude-plugin-local) -> folder in the Copilot plugin. */
+const COPIED = { assets: 'assets', skills: 'skills', agents: path.join('com.github.copilot', 'agents') };
 /** Folders this script owns: files in them that it didn't write are removed. */
-const OWNED = ['skills', 'com.github.copilot', 'agents', 'scripts'];
+const OWNED = ['assets', 'skills', 'com.github.copilot', 'agents', 'scripts'];
 /** Claude Code tool names -> Copilot tool aliases, for agent frontmatter. */
 const COPILOT_TOOLS = { Read: 'read', Glob: 'search', Grep: 'search', Edit: 'edit', Write: 'edit', MultiEdit: 'edit', Bash: 'execute', WebFetch: 'web', WebSearch: 'web', Task: 'agent' };
 const CLAUDE_ONLY_RE = /\n?<!-- claude-only -->[\s\S]*?<!-- \/claude-only -->\n?/g;
 const REPO_URL = 'https://github.com/feimacode/open-design-agent-kit';
+/**
+ * Copilot lists an MCP server's tools with the server's name in front
+ * (feima-design-list_feima_design_skills), so a skill's bare tool names cost the
+ * agent a failed call ("Tool does not exist") before it finds the prefixed one.
+ */
+export const COPILOT_TOOL_NOTE =
+  '> **Tool names in GitHub Copilot:** Copilot lists this plugin\'s tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.';
 
 const readJson = async (file) => JSON.parse(await fs.readFile(file, 'utf8'));
 
@@ -65,14 +73,24 @@ function forCopilot(rel, content, isAgent) {
   let text = content.toString('utf8');
   if (text.includes('<!-- claude-only -->')) text = text.replace(CLAUDE_ONLY_RE, '\n').replace(/\n{3,}/g, '\n\n');
   if (isAgent) text = copilotTools(text, rel);
+  else if (/\b[a-z_]+_feima_design_[a-z_]*\b/.test(text)) text = withToolNote(text);
   return Buffer.from(text);
+}
+
+/** The tool-name note, right after the frontmatter. */
+export function withToolNote(text) {
+  const front = /^---\n[\s\S]*?\n---\n/.exec(text);
+  const at = front ? front[0].length : 0;
+  return `${text.slice(0, at)}\n${COPILOT_TOOL_NOTE}\n${text.slice(at)}`;
 }
 
 async function expectedFiles() {
   const files = new Map();
   for (const [from, to] of Object.entries(COPIED)) {
-    for (const rel of await walk(path.join(sourceRoot, from))) {
-      files.set(path.join(to, rel), forCopilot(rel, await fs.readFile(path.join(sourceRoot, from, rel)), from === 'agents'));
+    // Skills and agents come from the local plugin: packages/claude-plugin's are the hosted render (openspec add-hosted-skill-sets), and Copilot runs the local server.
+    const root = from === 'assets' ? sourceRoot : localRoot;
+    for (const rel of await walk(path.join(root, from))) {
+      files.set(path.join(to, rel), forCopilot(rel, await fs.readFile(path.join(root, from, rel)), from === 'agents'));
     }
   }
 
@@ -87,6 +105,9 @@ async function expectedFiles() {
     repository: REPO_URL,
     license: claude.license,
     keywords: [...claude.keywords, 'copilot', 'mcp'],
+    // Not an Agent Plugins 1.0 field (spec clients report and ignore it), but the
+    // GitHub Copilot app shows it as the plugin's icon, as it does for Claude's.
+    icon: claude.icon,
   };
   files.set('plugin.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
 

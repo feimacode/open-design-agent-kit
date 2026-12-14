@@ -4,6 +4,7 @@ description: Design a poster or flyer for print or screen, check it, and export 
 argument_hint: what the poster is for, and optionally the size (e.g. "A3 poster for our hackathon, with a QR code to the signup page")
 placeholder: What is the poster for, and is it for print (which size) or screens?
 model_trigger: use whenever the user wants a poster, flyer, event or gig poster, print piece, handout, certificate or name card set, or wants an existing design in other sizes or as a print-ready PDF, even if they don't mention Feima Design
+hosted: full
 ---
 
 Design a poster with Feima Design, check it, and export files that are ready to print or post.
@@ -11,6 +12,8 @@ Design a poster with Feima Design, check it, and export files that are ready to 
 Brief: {{brief}}
 
 {{voice}}
+
+**Refining a poster someone already has** (a picture from Gemini's Nano Banana, ChatGPT, Midjourney or any image tool, made earlier or elsewhere, "make this look less AI", "fix the text on my poster"): don't redesign from scratch. Import it with `import_feima_design_file` and follow its clean-plate steps, so the art stays and every word becomes live text; then offer the refine round the reply describes and continue from step 5.
 
 ## 1. Pick the medium and a default shape
 
@@ -73,6 +76,10 @@ When the user wants other sizes, or before the final export of a print piece, ca
 For a shape that has errors or looks wrong, call `adapt_feima_design_artifact` with the entry path and those format ids. For a fluid poster it returns **tune** instructions: fix that shape inside the same file with its `@container` rule, then check every shape again with a shape sheet. Don't create new files for other sizes.
 
 ## 7. Export
+
+If the user will make this poster again for other events, offer to save it as a brand template (`save_feima_design_template`): the changing parts become slots, the rest is locked, and `fill_feima_design_template` makes the next ones from values or a spreadsheet.
+
+Before the final print export, call `proof_feima_design_print`. Show the findings by page, apply the fixes the user agrees to, and pass `ignore` with the ids they want left as they are; never change a name, date, price, phone or link on a proofreading flag without asking. Offer `pdf: true` for a proof to print at home at 100%. When the user says it is good to go, call it with `accept: true`.
 
 - **One shape:** call `export_feima_design_artifact` with the entry path and `preset` set to the format id. A print format gives a PDF the size of the bleed box, with trim and bleed boxes set and the bleed added automatically; add `cropMarks: true` if the user's printer wants crop marks. A screen format gives a PNG within the platform's size limit.
 - **Several shapes:** pass `presets` with the format ids instead: one file per shape, named `<name>-<format>`.

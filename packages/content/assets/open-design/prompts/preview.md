@@ -5,6 +5,7 @@ argument_hint: which design to show (e.g. "the landing page"); leave empty for t
 placeholder: Which design should the preview show?
 model_trigger: use whenever the user asks to see, show, preview or open a Feima Design artifact, or wants to comment on one visually
 hosts: [claude, codex, mcp]
+hosted: none
 ---
 
 Show a Feima Design artifact in the browser preview.
@@ -20,3 +21,4 @@ Request: {{brief}}
 <!-- /claude-only -->
 3. Tell the user in one or two sentences what happened, using the tool's result: where the preview opened (or the URL to open, when it couldn't open a window), that it reloads by itself when the design changes, and that they can click **Comment**, then an element, to leave a comment, and **Send to agent** when they want you to apply them.
 4. If the design is a redesign with a base screen (the tool's result or the check names one under `.open-design/.bases/`), offer a before/after page: `compare_feima_design_before_after` puts the old page beside the new one and re-checks what the audit found.
+5. If the user wants other people to see the design (teammates, a client, a meeting) rather than look at it themselves, offer a showcase with the `feima-design-showcase` skill: the design live on one shareable page, with its moments to play.

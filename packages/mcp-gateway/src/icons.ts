@@ -1,6 +1,6 @@
 // The Feima Design icon, for hosts that show the gateway's icon: MCP serverInfo
 // icons, and the favicon that connector setup screens and chat avatars fetch
-// from the gateway's own host. Made from packages/claude-plugin/.claude-plugin/icon.png
+// from the gateway's own host. Same artwork as packages/claude-plugin/assets/icon.png
 // (and packages/vscode/assets/icons/extension-icon.svg); regenerate if that changes.
 
 export const ICON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" fill="none"><rect width="128" height="128" rx="28" fill="#202020"/><path d="M64 26L72.5 55.5L102 64L72.5 72.5L64 102L55.5 72.5L26 64L55.5 55.5Z" fill="#87ea5c"/></svg>';

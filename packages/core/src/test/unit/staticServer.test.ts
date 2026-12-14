@@ -5,6 +5,24 @@ import * as path from 'node:path';
 import { startStaticServer } from '../../export/staticServer';
 
 describe('static server', () => {
+  it('stays loopback-only even when a remote browser is configured', async () => {
+    const previous = process.env.OPEN_DESIGN_BROWSER_URL;
+    process.env.OPEN_DESIGN_BROWSER_URL = 'http://browser:9222';
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-loopback-'));
+    await fs.writeFile(path.join(root, 'a.html'), 'hello');
+    try {
+      const server = await startStaticServer(root);
+      try {
+        assert.match(server.baseUrl, /^http:\/\/127\.0\.0\.1:\d+\/$/);
+      } finally {
+        await server.close();
+      }
+    } finally {
+      if (previous === undefined) delete process.env.OPEN_DESIGN_BROWSER_URL;
+      else process.env.OPEN_DESIGN_BROWSER_URL = previous;
+    }
+  });
+
   it('requires the path token on every request when one is set', async () => {
     const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-token-'));
     await fs.writeFile(path.join(root, 'a.html'), 'hello');

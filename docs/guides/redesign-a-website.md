@@ -54,6 +54,20 @@ In the meeting, don't make the owner compare from memory. The agent calls `compa
 
 It's one file that works offline. Export it as a PDF to email (one page per screen), or publish the redesign: the published site links to the before/after page from its index. The concept band shows on it too, and the "before" screenshots are the owner's site as it is.
 
+## Pitch two or three concepts
+
+> Show Rosa's three concepts for a new site: one close to what they have, one refreshed, one bold.
+
+Ask for concepts instead of one redesign and the agent prepares an [exploration](explore-directions.md) with `redesign`: each concept gets the same site content, facts, audit problems and concept band as a single redesign, and the directions are the pitch range:
+
+| Concept | What changes |
+|---|---|
+| Keep the brand | Only the structure: the logo, colours and fonts stay, the problems are fixed. |
+| Refresh it | The logo and main colour stay; the type, spacing and layout are new. |
+| Bold new direction | Only the logo and the content stay. |
+
+Two concepts are Keep and Bold. The comparison warns when Bold only recolours Keep (`concepts-too-similar`), and with a before/after page per concept it names any audit error a concept leaves open (`concept-audit-open`). To present them to the owner, the agent builds a [showcase](showcase-your-designs.md) with the `client-pitch` preset: the site's top problems, the ones each concept fixes, your header and one closing question.
+
 ## Limits
 
 - The same limits as the [audit](site-audit.md#limits): public pages only, at most 4 pages, no logins or forms, and not on the hosted server.

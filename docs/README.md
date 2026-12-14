@@ -27,11 +27,15 @@ Task-by-task, for every host ([how the guides are laid out](guides/README.md)):
 
 - [Generate a design](guides/generate-a-design.md): skills, briefs, collections of screens
 - [Explore design directions](guides/explore-directions.md): 2–4 different sketches side by side, then build out the one you pick
+- [Show your designs](guides/showcase-your-designs.md): one page with up to six designs live, for a team review, a demo or a client pitch
+- [Interaction moments](guides/interaction-moments.md): the 2 or 3 things to try on a design, checked, recorded as clips and played in a showcase
 - [Turn a document into a deck](guides/deck-from-a-document.md): reports, spreadsheets, PDFs or repo files to slides, storyline first, numbers checked
+- [Rebuild a design from a file](guides/import-a-design-file.md): a PDF, PowerPoint, SVG or picture (or a Canva download) back as an editable design
 - [Diagrams of your code](guides/diagrams.md): architecture and dependency diagrams drawn from the repo, laid out automatically
 - [3D objects and product shots](guides/3d-objects.md): a lit three.js scene, exported as a still, a transparent cut-out or a turntable video
 - [3D scenes](guides/3d-scenes.md): a small world (a room, a courtyard, a diorama) planned first, lit by a real sky, with free CC0 textures and models, as stills or a flythrough video
 - [Engineering documents](guides/engineering-docs.md): RFCs, ADRs, postmortems, PR explainers and changelog pages grounded in git, and a folder of Markdown docs as designed pages
+- [Libraries](guides/libraries.md): where your designs are kept, their versions, bringing older designs in, and keeping a library in GitHub
 - [Design systems](guides/design-systems.md): the active design system, and how to specify, switch, invent or import one
 - [Remix and the gallery](guides/remix-and-gallery.md): start from a real example instead of a blank page
 - [Community designs](guides/community-designs.md): the awesome-open-design catalog, and contributing your own (VS Code)
@@ -48,6 +52,9 @@ Task-by-task, for every host ([how the guides are laid out](guides/README.md)):
 - [Paste into WeChat, Notion and newsletters](guides/paste-html.md): HTML that keeps its look when pasted into another editor
 - [Posters and print](guides/posters.md): print-ready PDFs with bleed, preflight checks, real QR codes, other sizes, one per spreadsheet row, and cards for a print house
 - [Sell what you make](guides/sell-what-you-make.md): product images, parcel cards and game card sets from your list and photos, and into your shop
+- [Photo albums](guides/photo-albums.md): a printed photo book from your own photos, wherever they are, laid out from tested layouts, checked for print and changed through its plan
+- [SVG files, logos and icons](guides/svg-logos-icons.md): export clean SVG for the web, Office, Figma, Canva and print; logo packs and icon sets as SVG designs, checked at 16 px
+- [Restaurant menus](guides/restaurant-menus.md): a printed menu, a phone menu behind a QR code and a screen menu board from one menu file, kept in step
 - [Run a campaign](guides/campaigns.md): one master design in every channel size and language, with a campaign sheet
 - [YouTube videos](guides/youtube-video.md): HyperFrames compositions rendered to MP4
 - [Export images](guides/export-images.md): PNG and JPEG, sizes, cards, file-size budgets
@@ -82,4 +89,5 @@ Task-by-task, for every host ([how the guides are laid out](guides/README.md)):
 
 - [Roadmap](ROADMAP.md): northstar areas, and what's shipped, in progress, next, later and parked in each
 - [Contributing](contributing/README.md): architecture, content sync, adding skills and prompts, upstream ports, releasing
+- [Screenshots](screenshots/README.md): how the README images were made, and photo credits
 - [3D test cases](test-cases/3d/README.md): manual quality benchmarks for 3D designs, adapted from the Gemini 4 Argon showcase

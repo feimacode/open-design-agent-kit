@@ -12,6 +12,8 @@ import { runExport, runRenderVideo, type ExportCliOptions } from './exportComman
 import { runPreview, type PreviewCliOptions } from './previewCommand';
 import { cliHelpEpilogue } from './docsLinks';
 import { runInstallChatGpt, runUninstallChatGpt } from './chatgptCommand';
+import { runPhotoBookRender, runPhotosImport, runPhotosShow, type PhotoCliOptions } from './photoCommands';
+import { runMenuRender, runMenuSync, type MenuCliOptions } from './menuCommands';
 
 async function resolveTools(toolsFlag: string | undefined): Promise<ToolId[]> {
   if (toolsFlag !== undefined) return parseToolsArg(toolsFlag);
@@ -90,7 +92,8 @@ program
   .command('install <app>')
   .description('Install Feima Design into a desktop app outside any project. Only "chatgpt" for now: unpacks the ChatGPT desktop plugin into ~/.codex/plugins/feima-design and lists it in ~/.agents/plugins/marketplace.json (writes in your home folder)')
   .option('--from <file.zip>', 'Use this plugin zip instead of downloading the release that matches this CLI')
-  .action(async (app: string, options: { from?: string }) => {
+  .option('--check', 'Install nothing: check the installed plugin and say why its tools may be missing in ChatGPT (plugin folder, marketplace entry, Node.js, uploaded copies, WSL, server start)')
+  .action(async (app: string, options: { from?: string; check?: boolean }) => {
     process.exitCode = await runInstallChatGpt(app, options);
   });
 
@@ -107,13 +110,15 @@ program
   .option('--width <px>', 'Viewport width (give with --height); default: the source skill\'s size')
   .option('--height <px>', 'Viewport height (give with --width)')
   .option('--scale <n>', 'Device scale factor, 1-3 (default 2 for deck pdf/pptx, else 1)')
-  .option('--format <png|jpeg|pdf|pptx|standalone|site|email|paste>', 'Output format (default png); pptx is for decks, pdf works for decks and pages, standalone is one self-contained .html, site is a deploy-ready folder, email is an inbox-ready HTML email, paste is HTML to paste into another editor (with --target)')
+  .option('--format <png|jpeg|pdf|pptx|standalone|site|email|paste|photo-order>', 'Output format (default png); pptx is for decks, pdf works for decks and pages, standalone is one self-contained .html, site is a deploy-ready folder, email is an inbox-ready HTML email, paste is HTML to paste into another editor (with --target). A photo book takes pdf (the default: print interior, plus the cover when the spine is known) or photo-order (its photos in book order, as a zip)')
   .option('--target <wechat|notion|newsletter|generic>', 'paste: where it will be pasted')
   .option('--base-url <https-url>', 'site, email, paste: where the files will be hosted, so image and link URLs become absolute')
   .option('--embed-assets', 'standalone: download the remote 3D assets the page declares (HDRIs, textures, models) and embed them, so it works offline and as a Claude artifact')
   .option('--max-resolution <1k|2k|4k>', 'With --embed-assets: the highest Poly Haven texture and HDRI resolution to fetch (default 1k)')
   .option('--quality <1-100>', 'JPEG quality (default 90)')
-  .option('--selector <css>', 'Export each matching element as its own numbered image, e.g. "[data-od-card]"')
+  .option('--selector <css>', 'Export each matching element as its own numbered image, e.g. "[data-od-card]" (with --format svg: each drawing as its own .svg)')
+  .option('--part <id>', 'svg only: one drawing by its data-od-id')
+  .option('--svg-profile <target>', 'svg only: web (default), office, figma, canva or print')
   .option('--max-bytes <n>', 'Per-file byte budget; over-budget images are re-encoded as JPEG until they fit')
   .option('--deck', 'Treat the artifact as a slide deck (auto-detected for decks registered as kind "deck")')
   .option('--slides <list>', 'Decks: comma-separated 1-based slide numbers to export, e.g. 1,3')
@@ -182,7 +187,8 @@ program
   .option('--no-states', 'Pages: skip the hover and focus, tap-target, 320 px reflow and reduced-motion checks (a faster check)')
   .option('--screenshots <dir>', 'Write the screenshots (JPEG) to this directory')
   .option('--fail-on <error|warning>', 'Exit 1 when a finding at or above this severity exists (for CI)')
-  .option('--json', 'Print the result as JSON (findings, saved run, screenshot files) instead of text')
+  .option('--json', 'Print the result as JSON (findings, saved run, screenshot files) instead of text; same as --format json')
+  .option('--format <text|json|github>', 'Output: text (default), json, or github (one workflow annotation per finding, titled with its quality rule)')
   .option('--browser <path>', 'Browser executable (default: OPEN_DESIGN_BROWSER_PATH, then auto-detect)')
   .option('--workspace <dir>', 'Workspace root (default: nearest ancestor containing .open-design/)')
   .action(async (entryPath: string, options: CheckCliOptions) => {
@@ -210,6 +216,66 @@ program
       console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
       process.exitCode = 1;
     }
+  });
+
+const photos = program.command('photos').description('Photo sets for albums: import photos and see them');
+photos
+  .command('import <set> <paths...>')
+  .description('Import photos (files, folders in the workspace, or direct image links) into a numbered photo set under <designs folder>/photos/<set>/, with capture dates, duplicate groups, quality flags and contact sheets. Camera and location data is removed from every stored copy')
+  .option('--title <text>', 'The set\'s title, e.g. "Japan, April 2026"')
+  .option('--allow-place', 'Keep GPS positions in set.json for grouping by place (never in any output)')
+  .option('--browser <path>', 'Browser executable for thumbnails, upright turns and quality readings (default: OPEN_DESIGN_BROWSER_PATH, then auto-detect)')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (set: string, paths: string[], options: PhotoCliOptions & { title?: string; allowPlace?: boolean }) => {
+    process.exitCode = await runPhotosImport(set, paths, options);
+  });
+photos
+  .command('show [set]')
+  .description('List the photo sets, or one set\'s photos with their numbers, dates, sizes, duplicate groups and flags')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (set: string | undefined, options: PhotoCliOptions) => {
+    process.exitCode = await runPhotosShow(set, options);
+  });
+
+program
+  .command('photobook <planFile>')
+  .description('Lay out a photo book from an album plan (album.json) and register it; then `check` and `export` it (pdf or photo-order)')
+  .option('--entry <file.html>', 'Where the book goes (default beside the plan)')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace, where the photo sets are (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (planFile: string, options: PhotoCliOptions & { entry?: string }) => {
+    process.exitCode = await runPhotoBookRender(planFile, options);
+  });
+
+const menu = program.command('menu').description('Restaurant menus: a printed menu, web menu and menu board from one menu.json');
+menu
+  .command('render <file>')
+  .description('Render a menu from menu.json, or from a CSV, XLSX or JSON of items (a Square item library export works); then `check` and `export` it')
+  .option('--outputs <list>', 'Comma-separated: print, web, board (default the menu\'s own, or print)')
+  .option('--variants <list>', 'Variant ids to render as their own printed menus, or "all"')
+  .option('--sheet <name>', 'XLSX only: the sheet to read')
+  .option('--restaurant <name>', 'From a data file: the restaurant\'s name')
+  .option('--currency <code>', 'From a data file: the currency, e.g. AUD (default USD)')
+  .option('--entry <file.html>', 'Where the printed menu goes (default beside menu.json)')
+  .option('--browser <path>', 'Chrome, Edge or Chromium to fit the menu with')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (file: string, options: MenuCliOptions) => {
+    process.exitCode = await runMenuRender(file, options);
+  });
+menu
+  .command('sync <entry>')
+  .description('Render every output of a menu again from its menu.json and check they agree; --from-source re-imports the data file first')
+  .option('--url <link>', 'The web menu\'s published link, for the QR code')
+  .option('--from-source', 'Import the data file again first (stops on suspicious changes)')
+  .option('--force', 'Go ahead past a refresh guard or a changed link')
+  .option('--browser <path>', 'Chrome, Edge or Chromium to fit the menu with')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (entry: string, options: PhotoCliOptions & { url?: string; fromSource?: boolean; force?: boolean }) => {
+    process.exitCode = await runMenuSync(entry, options);
   });
 
 program

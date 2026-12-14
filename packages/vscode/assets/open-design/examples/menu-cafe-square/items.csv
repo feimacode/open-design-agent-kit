@@ -1,0 +1,20 @@
+Token,Item Name,Variation Name,Description,Categories,Price,Dietary
+CF-001,Flat white,Regular,"Double shot, house blend",Coffee,5.20,
+CF-001,Flat white,Large,"Double shot, house blend",Coffee,6.00,
+CF-002,Long black,Regular,"Double shot over hot water",Coffee,4.80,vg
+CF-002,Long black,Large,"Double shot over hot water",Coffee,5.60,vg
+CF-003,Batch brew,Regular,"Today's single origin, ask the barista",Coffee,5.00,vg
+CF-003,Batch brew,Large,"Today's single origin, ask the barista",Coffee,5.80,vg
+CF-004,Chai latte,Regular,"Spiced black tea, steamed milk",Coffee,5.50,v
+CF-004,Chai latte,Large,"Spiced black tea, steamed milk",Coffee,6.30,v
+BK-001,Sourdough toast,,"Butter and house jam",Breakfast,9.00,v
+BK-002,Smashed avocado,,"Feta, chilli, lemon, dukkah on rye",Breakfast,19.50,v
+BK-003,Bacon and egg roll,,"Brioche bun, smoky tomato relish",Breakfast,15.00,
+BK-004,Bircher muesli,,"Oats, apple, yoghurt, berries, toasted seeds",Breakfast,14.50,v
+BK-005,Green eggs,,"Scrambled eggs, kale pesto, peas, sourdough",Breakfast,22.00,v
+LU-001,Chicken sandwich,,"Poached chicken, celery, mayo, watercress",Lunch,16.50,
+LU-002,Roast vegetable salad,,"Pumpkin, chickpeas, tahini, herbs",Lunch,18.00,vg/gf
+LU-003,Toastie,,"Ham, gruyère, mustard",Lunch,13.50,
+SW-001,Banana bread,,"Toasted, whipped butter",Sweets,7.50,v
+SW-002,Almond croissant,,"Baked here every morning",Sweets,6.80,v
+SW-003,Orange and almond cake,,"Flourless",Sweets,7.00,v/gf

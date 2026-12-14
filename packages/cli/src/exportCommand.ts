@@ -1,9 +1,11 @@
 import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { ASSET_RESOLUTIONS, ContentIndex, exportArtifact, formatExportResult, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
+import { runMenuExport } from './menuCommands';
+import { ASSET_RESOLUTIONS, menuMetadata, readArtifact, ContentIndex, exportArtifact, formatExportResult, isMenu, isPhotoBook, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
 import { TROUBLESHOOTING_URL } from './docsLinks';
 import { getContentAssetsRoot } from './env';
+import { runPhotoBookExport } from './photoCommands';
 
 export interface ExportCliOptions {
   width?: string;
@@ -12,6 +14,10 @@ export interface ExportCliOptions {
   format?: string;
   quality?: string;
   selector?: string;
+  /** --part: svg only, one drawing by its data-od-id. */
+  part?: string;
+  /** --svg-profile: svg only. */
+  svgProfile?: string;
   maxBytes?: string;
   browser?: string;
   workspace?: string;
@@ -92,9 +98,9 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
   let format: ExportFormat | undefined;
   if (flags.format !== undefined) {
     const f = flags.format.toLowerCase();
-    if (f === 'png' || f === 'pdf' || f === 'pptx' || f === 'standalone' || f === 'site' || f === 'email' || f === 'paste' || f === 'mp4' || f === 'webm' || f === 'gif') format = f;
+    if (f === 'png' || f === 'pdf' || f === 'pptx' || f === 'standalone' || f === 'site' || f === 'email' || f === 'paste' || f === 'mp4' || f === 'webm' || f === 'gif' || f === 'svg') format = f;
     else if (f === 'jpeg' || f === 'jpg') format = 'jpeg';
-    else throw new ExportArgsError(`--format must be png, jpeg, pdf, pptx, standalone, site, email, paste, mp4, webm or gif (got "${flags.format}").`);
+    else throw new ExportArgsError(`--format must be png, jpeg, pdf, pptx, standalone, site, email, paste, mp4, webm, gif or svg (got "${flags.format}").`);
   }
   let slides: number[] | undefined;
   if (flags.slides !== undefined) {
@@ -112,6 +118,8 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
     maxBytes: parseIntFlag('max-bytes', flags.maxBytes),
     format,
     selector: flags.selector,
+    part: flags.part,
+    svgProfile: flags.svgProfile as ExportArtifactOptions['svgProfile'],
     browserPath: flags.browser,
     deck: flags.deck,
     slides,
@@ -182,9 +190,15 @@ export async function resolveWorkspace(entryPath: string, explicit: string | und
 }
 
 export async function runExport(entryArg: string, flags: ExportCliOptions, cwd = process.cwd()): Promise<number> {
-  const options = parseExportFlags(flags);
   const { root: workspaceRoot, visible, designsDir } = await resolveWorkspace(entryArg, flags.workspace, cwd);
   const entryPath = path.relative(workspaceRoot, path.resolve(cwd, entryArg));
+  if ((flags.format === undefined || flags.format === 'pdf') && (await isMenu(workspaceRoot, entryPath)) && (await menuKind(workspaceRoot, entryPath)) === 'print') {
+    return runMenuExport(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, { cropMarks: flags.cropMarks, browser: flags.browser });
+  }
+  if (flags.format === 'photo-order' || (await isPhotoBook(workspaceRoot, entryPath))) {
+    return runPhotoBookExport(workspaceRoot, visible ? (designsDir ?? '.') : '.open-design', entryPath, flags.format, { cropMarks: flags.cropMarks, browser: flags.browser });
+  }
+  const options = parseExportFlags(flags);
   if (options.data !== undefined) options.data = path.relative(workspaceRoot, path.resolve(cwd, options.data));
   const contentIndex = new ContentIndex(getContentAssetsRoot());
   if (flags.printHouse !== undefined) {
@@ -234,4 +248,9 @@ export async function runRenderVideo(compositionDir: string, flags: { output: st
     });
     child.on('exit', (code) => resolve(code ?? 1));
   });
+}
+
+async function menuKind(workspaceRoot: string, entryPath: string): Promise<string | undefined> {
+  const art = await readArtifact({ workspaceRoot, entryPath }).catch(() => null);
+  return menuMetadata(art?.manifest)?.kind;
 }

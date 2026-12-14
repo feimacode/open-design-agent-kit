@@ -118,14 +118,14 @@ export async function portfolioPageFindings(input: { workspaceRoot: string; outp
   // Nothing internal: a project, or a picture by its data-od-asset or its copied file name.
   for (const [slug, p] of projects) {
     if (p.privacy === 'internal' && (input.record.projects.includes(slug) || caseStudy === slug)) {
-      findings.push({ check: 'portfolio-internal', severity: 'error', message: `"${p.title}" is internal in the work library, so it can't be in a portfolio. Remove it, or change its privacy with save_feima_design_project if the designer may show it.` });
+      findings.push({ check: 'portfolio-internal', severity: 'error', message: `"${p.title}" is internal in the portfolio, so it can't be in a portfolio. Remove it, or change its privacy with save_feima_design_project if the designer may show it.` });
     }
   }
   const reported = new Set<string>();
   const reportInternal = (p: Project, assetId: string, selector: string) => {
     if (reported.has(`${p.slug}/${assetId}`)) return;
     reported.add(`${p.slug}/${assetId}`);
-    findings.push({ check: 'portfolio-internal', severity: 'error', message: `The picture ${p.slug}/${assetId} is internal in the work library, so it can't be shown. Remove it from the page.`, selector });
+    findings.push({ check: 'portfolio-internal', severity: 'error', message: `The picture ${p.slug}/${assetId} is internal in the portfolio, so it can't be shown. Remove it from the page.`, selector });
   };
   $('img, video, source').each((_, el) => {
     const ref = $(el).attr('data-od-asset');
@@ -180,7 +180,7 @@ export async function portfolioPageFindings(input: { workspaceRoot: string; outp
   if (weight > PAGE_WEIGHT_BUDGET) {
     findings.push({ check: 'portfolio-page-weight', severity: 'warning', message: `The page and the files it loads weigh ${(weight / 1024 / 1024).toFixed(1)} MB; keep a portfolio page under ${PAGE_WEIGHT_BUDGET / 1024 / 1024} MB. Use the 800 or 1400 px variants with srcset, and loading="lazy" below the first screen.` });
   }
-  if (!library) findings.push({ check: 'portfolio-library-missing', severity: 'info', message: 'The work library is missing, so pictures and facts could not be checked against it.' });
+  if (!library) findings.push({ check: 'portfolio-library-missing', severity: 'info', message: 'The portfolio is missing, so pictures and facts could not be checked against it.' });
   return findings;
 }
 

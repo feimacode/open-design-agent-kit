@@ -47,6 +47,11 @@ else {
   if (server.env?.OPEN_DESIGN_LAUNCHER !== 'chatgpt-plugin') problems.push('mcp.template.json: env.OPEN_DESIGN_LAUNCHER must be chatgpt-plugin');
 }
 
+// codex-versions.json: the Codex versions the release gate starts the plugin in (openspec add-chatgpt-install-check).
+const codex = read('codex-versions.json');
+if (!Array.isArray(codex.versions) || codex.versions.length === 0 || !codex.versions.every((v) => /^\d+\.\d+\.\d+$/.test(v))) problems.push('codex-versions.json: versions must be a non-empty list of x.y.z');
+else if (!codex.versions.includes('0.146.0')) problems.push('codex-versions.json: keep 0.146.0 (ChatGPT desktop 26.727 on Windows) until a newer ChatGPT build is confirmed');
+
 // review.json: OpenAI's review metadata for the hosted (directory) zip: 5 positive and 3 negative test cases, release notes.
 const review = read('review.json');
 const cases = review.review?.test_cases ?? {};

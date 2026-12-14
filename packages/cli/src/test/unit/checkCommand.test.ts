@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import type { CheckArtifactOptions, CheckArtifactResult, Finding } from '@feimacode/open-design-agent-kit-core';
-import { parseCheckFlags, runCheck, screenshotFileName } from '../../checkCommand';
+import { checkFormat, parseCheckFlags, runCheck, screenshotFileName } from '../../checkCommand';
 
 function fakeCheck(findings: Finding[], seen: CheckArtifactOptions[] = []): (o: CheckArtifactOptions) => Promise<CheckArtifactResult> {
   return async (options) => {
@@ -92,6 +92,25 @@ describe('check command', () => {
     const out = JSON.parse(printed[0]);
     assert.deepStrictEqual(out.findings, [ERROR]);
     assert.deepStrictEqual(out.images[0], { label: 'desktop', width: 1440, height: 900, file: path.join(cwd, 'shots', 'desktop.jpg') });
+  });
+
+  it('reads --format, with --json as an alias and bad values rejected', () => {
+    assert.strictEqual(checkFormat({}), 'text');
+    assert.strictEqual(checkFormat({ json: true }), 'json');
+    assert.strictEqual(checkFormat({ format: 'github', json: true }), 'github');
+    assert.throws(() => checkFormat({ format: 'xml' }), /--format must be text, json or github/);
+  });
+
+  it('prints one GitHub annotation per finding with --format github, titled with the rule', async () => {
+    const printed: string[] = [];
+    console.log = (line: string) => printed.push(line);
+    const ruled: Finding = { ...WARNING, selector: 'p.note', rule: { title: 'Text contrast, minimum', source: 'WCAG 1.4.3', enforcement: 'check' } };
+    assert.strictEqual(await runCheck('designs/page.html', { format: 'github', failOn: 'error' }, cwd, fakeCheck([ERROR, ruled])), 1);
+    assert.deepStrictEqual(printed, [
+      '::error file=designs/page.html,title=horizontal-scroll::mobile: too wide',
+      '::warning file=designs/page.html,title=contrast Text contrast%2C minimum (WCAG 1.4.3)::p.note: low contrast',
+      'Feima Design check: 1 error(s), 1 warning(s) in designs/page.html',
+    ]);
   });
 
   it('names screenshot files from their labels', () => {

@@ -17,6 +17,8 @@ Brief: "$ARGUMENTS" — or, if that is empty, the user's request in this convers
 - Say where a file is the way the user would find it ("in your Open Design folder, under seed-swap-flyer"). Give a raw path only where the user can click it (Claude Code, Claude Desktop's Code tab, VS Code, GitHub Copilot) or asks for it, and never a `file://` link.
 - When a design is ready, and after each export, end with a short **Files** list: the design itself first, then every file you exported. Where paths are clickable, write each as a Markdown link named by its file name (`[seed-swap-poster.html](<.open-design/seed-swap-poster/seed-swap-poster.html>)`; the angle brackets keep a path with spaces working); elsewhere, name the folder as above. Then one line on where to look at it, only if that place lasts: its Claude artifact link if it has one; in Claude Desktop's Code tab, that clicking the design opens it in the Browser pane; in Claude Desktop Chat, the preview above; in VS Code, the Artifact Preview; in a terminal or GitHub Copilot, the live preview's address, saying it works while this session is open.
 - End each reply that finishes a step with one line on what they can do next, with at most two options ("Want it in Instagram sizes too, or is it ready to print?").
+- When a design has just been finished (made, imported or rebuilt, and checked), the first of those options is looking at it to refine it, since that is where the next round starts: offer to open it in the preview, where they can click any part to comment and send the comments to you ("Want to open it in the preview and mark anything to change, or save this as your style?"). If they are already looking at it (the preview above, a preview you opened in this session, VS Code's Artifact Preview, the Browser pane), don't offer it again: say in that line that they can comment on it there. Other offers (more sizes, saving a style, a library, a Claude artifact) come second. On a yes, follow the `feima-design-preview` skill.
+- Libraries (where designs are kept, with their versions): never ask about one before the first design of a request. Make a library offer only when a reply hands you one, only as the closing next step, once, in its words; it replaces the other next-step options except the preview offer on a just-finished design. "Not now" and "always" are answers to record, not to argue with. When a design was added to a library by itself, say so in one line. Where a reply says which library you're working in, say it in one sentence at the start, as a statement.
 
 | Instead of | Say |
 |---|---|
@@ -29,6 +31,7 @@ Brief: "$ARGUMENTS" — or, if that is empty, the user's request in this convers
 | preflight findings, errors | "I checked it and fixed…", "one thing to look at:" |
 | export | save as PDF, save as an image |
 | inline preview, MCP App | the preview above |
+| library, marker, orphan | your library ("where your designs are kept"), designs in no library |
 
 ## 1. Plan the directions
 
@@ -40,6 +43,7 @@ Call `list_feima_design_skills` to find the skill that fits what's being designe
 - If the user named what should vary ("three hero concepts", "different pricing layouts"), pass `axis: "custom"` and `customDirections`, one `{ label, brief }` per direction.
 - Otherwise leave `axis` out. The tool picks visual styles when no design system is active, and layout or narrative structures when one is, so the brand is kept.
 - Pass `directionIds` only when the brief's tone clearly calls for specific directions, e.g. `editorial-monocle` for a magazine or `brutalist-experimental` for an art or agency site.
+- For concepts of an existing website (a redesign pitch), use the `feima-design-redesign` skill instead: it passes `redesign`, which gives the keep, refresh and bold concepts with the site's own content.
 
 If the result says the active design system was set aside, tell the user.
 
@@ -60,6 +64,8 @@ Give the user the comparison page path (it opens in any browser straight from th
 - **build it out** at full fidelity,
 - **merge** in parts of another direction ("B, with A's hero"), or
 - **save it as a design system** for later work.
+
+If the choice isn't the user's alone (a team or a client decides), offer a showcase of the directions instead (`feima-design-showcase` with the `explorationId`): each direction live, with its moments to play.
 
 <!-- claude-only -->
 **In Claude Desktop Chat**, call `show_feima_design_artifact` with the `explorationId` to show the directions side by side, and where `show_feima_design_questions` is in your tool list, ask the choice through it instead of a chat message: a `direction` question with one option per direction (`imageRef: "artifact:<its entryPath>"`), a `next` question (Build it out, Merge in parts of another, Save as a design system) and a short `text` question for anything to change or take from another direction. Read the `<!-- od-answers {...} -->` line of the reply (`you-pick` means choose for them), then go on to step 5. If the user types their answer or taps "Take this one" instead, use that.

@@ -10,7 +10,7 @@ Feima Design brings [Open Design](https://github.com/nexu-io/open-design)'s desi
 
 ## Why built-in beats another app
 
-Open Design itself is a full local-first desktop app with its own daemon, project database, and model setup. It's excellent, but it's one more thing to install, keep running, configure, and switch into. Most of what makes it valuable day to day isn't the app. It's the **content**: 181 skills, 114 design templates, 198 brand design systems, 193 remixable example artifacts, and 13 craft docs (typography, color, accessibility, anti-"AI slop"). Feima Design takes that content and the generation workflow around it and builds them directly into your agent:
+Open Design itself is a full local-first desktop app with its own daemon, project database, and model setup. It's excellent, but it's one more thing to install, keep running, configure, and switch into. Most of what makes it valuable day to day isn't the app. It's the **content**: 199 skills, 114 design templates, 198 brand design systems, 199 remixable example artifacts, and 18 craft docs (typography, color, accessibility, anti-"AI slop"). Feima Design takes that content and the generation workflow around it and builds them directly into your agent:
 
 | | Open Design desktop app | Feima Design |
 |---|---|---|
@@ -25,7 +25,7 @@ Open Design itself is a full local-first desktop app with its own daemon, projec
 
 - **Native to each agent.** It isn't a wrapper or a separate UI; each integration uses the agent's own mechanism. In Copilot, that's VS Code `languageModelTools`, chat instructions, and slash commands. In Claude Code, it's a plugin with skills and a bundled MCP server. In Codex, it's `.agents/skills` plus MCP. The agent finds the tools on its own, so you just describe what you want.
 - **A curated library, not a prompt.** Task-specific recipes, brand-accurate design tokens, and hard-won craft rules. That's the difference between "a generic gradient card layout" and something that looks designed.
-- **Remix, don't start blank.** Start from any of 193 real rendered examples, plus a growing community catalog, and let the model adapt one instead of inventing from scratch.
+- **Remix, don't start blank.** Start from any of 199 real rendered examples, plus a growing community catalog, and let the model adapt one instead of inventing from scratch.
 - **Brand-consistent by default.** Pick a design system once (bundled, invented from a brief, or imported from your own) and every generation after that uses it.
 - **Grounded in your codebase, and headed there.** Generation looks at your real components first. When the prototype is right, one tool call ports it into your app as idiomatic production code.
 - **Checked before it's done.** The agent renders every design in a real browser, fixes what the checks find (clipped text, low contrast, missing focus states, print bleed, a generic "AI" look), then asks a critic with fresh eyes for a verdict. It asks at most three questions up front, and keeps new designs from all looking alike.
@@ -34,20 +34,20 @@ Open Design itself is a full local-first desktop app with its own daemon, projec
 Ways in:
 
 - **[VS Code extension](packages/vscode/README.md)**: native tools for GitHub Copilot Chat, plus a gallery, a live artifact preview with comments, WYSIWYG editing and a Tweaks panel, multi-screen collections and explorations, and an Integrations view.
-- **[Claude Code plugin](docs/getting-started/claude-code.md)**: `/plugin install feima-design` gives you skills that trigger on design requests (including social posts, posters, campaigns, explorations and decks from documents), 27 curated `/feima-design:*` commands, and the MCP server, registered automatically.
+- **[Claude Code plugin](docs/getting-started/claude-code.md)**: `/plugin install feima-design` gives you skills that trigger on design requests (including social posts, posters, campaigns, explorations, decks from documents, boards, photo books, restaurant menus and logos), 27 curated `/feima-design:*` commands, and the MCP server, registered automatically.
 - **[Claude Desktop](docs/getting-started/claude-desktop.md)**: the same plugin in the Code tab, Chat and Cowork, with designs shown inline in the conversation. An optional desktop extension (`.mcpb`) needs no Node.js and works in a Chat with no folder.
 - **[ChatGPT desktop](docs/getting-started/chatgpt-desktop.md)**: a desktop plugin for the Work and Codex tabs, installed with one `npx` command.
-- **[Claude and ChatGPT on the web](docs/getting-started/claude-and-chatgpt-web.md)**: a hosted connector, nothing to install, for when you can't run anything locally.
+- **[Claude and ChatGPT on the web](docs/getting-started/claude-and-chatgpt-web.md)**: a hosted connector, nothing to install, for when you can't run anything locally. Designs live on the server and every export comes back as a download link.
 - **[Codex CLI](docs/getting-started/codex.md)**: the same skills in Codex's own `.agents/skills` format, plus the MCP server.
 - **[One-command project setup](packages/cli/README.md)**: `npx @feimacode/open-design-agent-kit init` wires Claude Code and/or Codex into your project.
 - **[MCP server](packages/mcp-server/README.md)**: `npx @feimacode/open-design-agent-kit-mcp` for Cursor or any other MCP-capable agent.
-- **Any agent via [`npx skills add`](https://github.com/vercel-labs/skills)**: `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/open-design` drops the same skill into any of the 75+ agents `skills` supports (Cursor, OpenCode, Cline, and more). It registers the MCP server itself the first time you ask it to design something — nothing else to run first.
+- **Any agent via [`npx skills add`](https://github.com/vercel-labs/skills)**: `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/feima-design` drops the same skill into any of the 75+ agents `skills` supports (Cursor, OpenCode, Cline, and more). It registers the MCP server itself the first time you ask it to design something — nothing else to run first.
 
 Published under the **feimacode** entity; the VS Code extension's publisher id is `feima`.
 
 ## See what it builds
 
-Six of the ~280 vendored skills and templates, rendered exactly as-is — no retouching, no cherry-picked crops:
+Six of the ~310 vendored skills and templates, rendered exactly as-is — no retouching, no cherry-picked crops:
 
 <table>
 <tr>
@@ -84,6 +84,48 @@ Six of the ~280 vendored skills and templates, rendered exactly as-is — no ret
 
 Every one of these started from `remix_feima_design_example` (copy a real example, then modify it) or `prepare_feima_design_brief` (compose instructions and generate from scratch) — the same two tools regardless of which surface below you use.
 
+## Beyond the screen: menus, photo books, boards and logos
+
+The newest design types, each made with the kit's own tools and shown in its browser preview:
+
+<table>
+<tr>
+<td colspan="2" valign="top">
+<img src="docs/screenshots/features/menu.png" alt="A restaurant menu from one menu file: the inside of a printed A4 tri-fold, the phone menu a QR code opens, and a menu board for a screen" width="100%"/><br/>
+<sub><b>"Make our menu from this Square export: print, a QR code menu and a screen by the counter."</b><br/>One <code>menu.json</code> makes the printed tri-fold, the phone menu and the menu board, and keeps them the same. See <a href="docs/guides/restaurant-menus.md">Restaurant menus</a>.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/photo-book.jpg" alt="A landscape photo book open on a spread of sunflower photos in the preview, with the strip of all spreads below" width="100%"/><br/>
+<sub><b>"A photo book of our spring garden, a chapter per flower."</b><br/>Photos from your folder, Google Photos, Drive, Dropbox or OneDrive, laid out from tested spreads and checked for print. See <a href="docs/guides/photo-albums.md">Photo albums</a>.</sub>
+</td>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/board.png" alt="A board with three coloured sections of sticky notes, vote counts, and three rough screens joined by arrows" width="100%"/><br/>
+<sub><b>"Brainstorm onboarding ideas on a board, group them, then sketch the flow."</b><br/>A whiteboard you and your agent both edit, in every host, that turns into screens, a deck or a brief. See <a href="docs/guides/boards.md">Boards</a>.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/logo-pack.png" alt="A logo usage sheet: primary, stacked, mark, one-colour, reversed and favicon versions of the Luma logo" width="100%"/><br/>
+<sub><b>"Design a logo for Luma, a lighting studio, and give me the whole pack."</b><br/>Clean SVG files (lockup, stacked, mark, one-colour, reversed, favicon), checked at 16 and 32 px and on dark. See <a href="docs/guides/svg-logos-icons.md">Logos, icons and SVG</a>.</sub>
+</td>
+<td width="50%" valign="top">
+<img src="docs/screenshots/features/library.png" alt="The browser preview's list of designs in a library: cards with live thumbnails, kind, age and check status" width="100%"/><br/>
+<sub><b>"Set up a design library for this folder and track all my designs."</b><br/>Every design keeps its versions and can be found again from any folder. See <a href="docs/guides/libraries.md">Libraries</a>.</sub>
+</td>
+</tr>
+</table>
+
+Also new:
+
+- **Present any deck** from the preview, full screen, with a presenter view (notes, timers, next slide). See [Present a deck](docs/guides/present-a-deck.md).
+- **See it the way it will be seen:** the preview's **View** menu shows a print piece on its sheet with bleed, trim and fold guides, a slide in a slide frame, a post in a feed card, an email in an inbox, or the design in a mockup (a poster on a wall, a phone, a laptop), without changing the design. **Proof before printing** checks every page and side and writes a proof PDF. See [Browser preview](docs/guides/browser-preview.md#views-frames-guides-and-mockups) and [Posters and print](docs/guides/posters.md#proof-before-printing).
+- **Bring designs in:** rebuild a PDF, PowerPoint, SVG or picture as an editable design, including a Canva download, a Canva design read through your Canva connector, or a Claude artifact. Give it a picture of a poster an image model made, and it rebuilds it with real text you can edit, then offers a refine round. See [Rebuild a design from a file](docs/guides/import-a-design-file.md).
+- **Brand templates:** turn a design into a template with named slots, then fill it from values or one design per spreadsheet row. See [Brand templates](docs/guides/brand-templates.md).
+- **Show several designs on one page** for a team review, a demo or a client pitch, each live with its interaction moments. See [Show your designs](docs/guides/showcase-your-designs.md).
+- **SVG export** of a logo, an icon, a chart or a whole diagram from any design. See [Logos, icons and SVG](docs/guides/svg-logos-icons.md).
+
 ## Get started
 
 - **VS Code (GitHub Copilot Chat):** install "Feima Design" from the [Marketplace](https://marketplace.visualstudio.com/items?itemName=feima.open-design-agent-kit). See the [getting-started guide](docs/getting-started/vscode.md).
@@ -94,7 +136,7 @@ Every one of these started from `remix_feima_design_example` (copy a real exampl
 - **Claude or ChatGPT on the web, or your phone:** add the hosted connector `https://open-design.feimacode.com/mcp`. See the [getting-started guide](docs/getting-started/claude-and-chatgpt-web.md).
 - **Codex CLI:** `npx @feimacode/open-design-agent-kit init --tools codex`. See the [getting-started guide](docs/getting-started/codex.md).
 - **Any MCP agent (Cursor and others):** register `npx -y @feimacode/open-design-agent-kit-mcp` as a stdio MCP server. See the [MCP server README](packages/mcp-server/README.md).
-- **Any of the [75+ agents `skills` supports](https://github.com/vercel-labs/skills):** `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/open-design` (add `--agent <name>` to target one directly). The skill wires up the MCP server on its own the first time it runs.
+- **Any of the [75+ agents `skills` supports](https://github.com/vercel-labs/skills):** `npx skills add https://github.com/feimacode/open-design-agent-kit/tree/main/packages/claude-plugin/skills/feima-design` (add `--agent <name>` to target one directly). The skill wires up the MCP server on its own the first time it runs.
 - **Scripts and CI:** `npx @feimacode/open-design-agent-kit export …`, `check …` and `render-video …`. See the [CLI guide](docs/getting-started/cli.md).
 
 ## Works with the tools you already use
@@ -121,10 +163,10 @@ Everything lives in [`docs/`](docs/README.md):
 
 - **Getting started:** [VS Code](docs/getting-started/vscode.md), [Claude Code](docs/getting-started/claude-code.md), [Claude Desktop](docs/getting-started/claude-desktop.md), [ChatGPT desktop](docs/getting-started/chatgpt-desktop.md), [Claude and ChatGPT on the web](docs/getting-started/claude-and-chatgpt-web.md), [Codex](docs/getting-started/codex.md), [command line](docs/getting-started/cli.md).
 - **Guides:**
-  - [generate a design](docs/guides/generate-a-design.md), [app screens and flows](docs/guides/app-screens.md), [explore design directions](docs/guides/explore-directions.md), [audit a website](docs/guides/site-audit.md), [redesign a website](docs/guides/redesign-a-website.md), [steer one part of a design](docs/guides/steer-a-design.md), [prompts to try](docs/guides/prompts-to-try.md), [turn a document into a deck](docs/guides/deck-from-a-document.md), [diagrams of your code](docs/guides/diagrams.md), [3D objects](docs/guides/3d-objects.md), [3D scenes](docs/guides/3d-scenes.md), [engineering documents](docs/guides/engineering-docs.md);
-  - [design systems](docs/guides/design-systems.md), [design from your app](docs/guides/design-from-your-app.md), [remix and the gallery](docs/guides/remix-and-gallery.md), [community designs](docs/guides/community-designs.md);
-  - [preview, comment and edit](docs/guides/preview-comments-edit.md) (VS Code), [browser preview](docs/guides/browser-preview.md), [inline preview in Claude Desktop](docs/guides/inline-preview.md), [Figma](docs/guides/figma.md), [promote to app code](docs/guides/promote-to-app-code.md), [build a component set](docs/guides/component-library.md), [work with Impeccable](docs/guides/impeccable.md), [connect other services](docs/guides/integrations.md);
-  - [social media posts](docs/guides/social-posts.md), [HTML email](docs/guides/html-email.md), [paste into WeChat, Notion and newsletters](docs/guides/paste-html.md), [posters and print](docs/guides/posters.md), [sell what you make](docs/guides/sell-what-you-make.md), [run a campaign](docs/guides/campaigns.md), [YouTube videos](docs/guides/youtube-video.md);
+  - [generate a design](docs/guides/generate-a-design.md), [app screens and flows](docs/guides/app-screens.md), [explore design directions](docs/guides/explore-directions.md), [audit a website](docs/guides/site-audit.md), [redesign a website](docs/guides/redesign-a-website.md), [steer one part of a design](docs/guides/steer-a-design.md), [how Feima Design keeps designs good](docs/guides/design-quality.md), [prompts to try](docs/guides/prompts-to-try.md), [turn a document into a deck](docs/guides/deck-from-a-document.md), [present a deck](docs/guides/present-a-deck.md), [rebuild a design from a file](docs/guides/import-a-design-file.md), [boards](docs/guides/boards.md), [dashboards](docs/guides/dashboards.md), [data and charts](docs/guides/data-and-charts.md), [diagrams of your code](docs/guides/diagrams.md), [3D objects](docs/guides/3d-objects.md), [3D scenes](docs/guides/3d-scenes.md), [engineering documents](docs/guides/engineering-docs.md);
+  - [design systems](docs/guides/design-systems.md), [design from your app](docs/guides/design-from-your-app.md), [remix and the gallery](docs/guides/remix-and-gallery.md), [community designs](docs/guides/community-designs.md), [libraries](docs/guides/libraries.md);
+  - [preview, comment and edit](docs/guides/preview-comments-edit.md) (VS Code), [browser preview](docs/guides/browser-preview.md), [inline preview in Claude Desktop](docs/guides/inline-preview.md), [Figma](docs/guides/figma.md), [promote to app code](docs/guides/promote-to-app-code.md), [build a component set](docs/guides/component-library.md), [work with Impeccable](docs/guides/impeccable.md), [show your designs](docs/guides/showcase-your-designs.md), [interaction moments](docs/guides/interaction-moments.md), [connect other services](docs/guides/integrations.md);
+  - [social media posts](docs/guides/social-posts.md), [HTML email](docs/guides/html-email.md), [paste into WeChat, Notion and newsletters](docs/guides/paste-html.md), [posters and print](docs/guides/posters.md), [brand templates](docs/guides/brand-templates.md), [photo albums](docs/guides/photo-albums.md), [restaurant menus](docs/guides/restaurant-menus.md), [logos, icons and SVG](docs/guides/svg-logos-icons.md), [sell what you make](docs/guides/sell-what-you-make.md), [run a campaign](docs/guides/campaigns.md), [YouTube videos](docs/guides/youtube-video.md);
   - [export images](docs/guides/export-images.md), [export decks and PDFs](docs/guides/export-decks.md), [export animations](docs/guides/export-animations.md), [share and publish](docs/guides/share-and-publish.md), [portfolios](docs/guides/portfolio.md), [recurring design jobs](docs/guides/recurring-jobs.md).
 - **Reference:** [tools](docs/reference/tools.md), [prompts and commands](docs/reference/prompts-and-commands.md), [CLI](docs/reference/cli.md), [settings and environment variables](docs/reference/settings-and-env.md), [artifact manifest](docs/reference/artifact-manifest.md), [hosted server](docs/reference/remote-server.md).
 - **Help:** [troubleshooting](docs/troubleshooting.md), [privacy policy](docs/legal/privacy.md), [terms](docs/legal/terms.md).

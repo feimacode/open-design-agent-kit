@@ -16,7 +16,7 @@ Some folders are built from the content and checked by `npm run lint`. Never edi
 
 | Output | Built by | Rebuild with |
 |---|---|---|
-| `packages/claude-plugin/skills/` (generated skills), `.agents/skills/`, `packages/cli/assets/` | the plugin and Codex generators | `npm run sync-content` |
+| `packages/claude-plugin/skills/`, `packages/claude-plugin-local/skills/`, `.agents/skills/`, `packages/cli/assets/` | the plugin and Codex generators | `npm run sync-content` |
 | `packages/vscode` content mirror | `packages/vscode/scripts/copy-content-assets.mjs` | `npm run sync-content` |
 | `claude-design-systems/` | `scripts/build-claude-design-systems.ts` | `npm run sync-content` |
 | Integration tables in the README and docs | `scripts/generate-integrations-docs.mjs` | `node scripts/generate-integrations-docs.mjs` |

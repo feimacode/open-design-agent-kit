@@ -37,7 +37,7 @@ Feedback from strangers, without telling them who you are or where you work, and
 
 ## 1. The review version
 
-1. **Read the library** (`get_feima_design_library`) and pick the projects with the designer (usually the ones the portfolio leads with).
+1. **Read the library** (`get_feima_design_portfolio`) and pick the projects with the designer (usually the ones the portfolio leads with).
 2. **Save a review target** with `save_feima_design_portfolio_target`: `kind: "review"`, the community's posting rules pasted as `notes`, the projects, and `review: { community, questions, notWanted }`. At most three questions: if the designer gives more, ask which three to keep (the tool refuses four). Ask for a sector word per employer or client ("Grocery company, 2025") and save them as `review.labels`.
 3. **Build it** as a portfolio site (the `portfolio-site` structure) with `portfolio: { target: "<slug>" }` on every page. The brief's "Anonymise this version" part lists each name, email, profile link, employer, client and live link to replace and the neutral label for each. Its own collection, `noindex` in every page.
 4. **Pictures:** the check can't see inside images. Look at each one with the designer; a face, a logo, a name or an internal URL in a screenshot gets a redaction box (`save_feima_design_project`, the asset's `redactions`) before building.
@@ -57,7 +57,7 @@ Apply the changes on the **real** portfolio (and the review version), and resolv
 ## 4. Follow-up
 
 1. Before the first revision, store the posted version as each page's "before": prepare the page's brief again with `baseScreen` set to its unlisted address (or a screenshot of the posted page).
-2. After revising, make the before/after page with `compare_feima_design_before_after` (its `collectionId`): the posted pages beside the revised ones, at desktop and phone size.
+2. After revising, <!-- local-only -->make the before/after page with `compare_feima_design_before_after` (its `collectionId`): the posted pages beside the revised ones, at desktop and phone size.<!-- /local-only --><!-- hosted-only -->show the revised pages with `show_feima_design_artifact` and list what changed for each comment.<!-- /hosted-only -->
 3. Draft `follow-up-post.md`: thank the thread, then one line per resolved point ("Case studies were hard to read on a phone → body text is 18 px and images stack on small screens"), and the before/after link. Only points that are resolved.
 
 ## Rules

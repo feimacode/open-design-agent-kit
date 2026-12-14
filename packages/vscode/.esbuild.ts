@@ -1,5 +1,6 @@
 import * as esbuild from 'esbuild';
 import { cheerioLoadParsePlugin } from '../core/build/cheerioLoadParsePlugin';
+import { copyPdfjs } from '../core/build/previewBundles';
 
 const isWatch = process.argv.includes('--watch');
 const isDev = process.argv.includes('--dev');
@@ -47,6 +48,8 @@ async function main() {
   });
 
   const contexts = [extensionCtx, webviewCtx];
+  // pdf.js for reading PDFs in the file import (openspec add-design-file-import), beside dist/extension.js.
+  await copyPdfjs('dist/preview/pdfjs');
 
   if (isWatch) {
     await Promise.all(contexts.map((ctx) => ctx.watch()));

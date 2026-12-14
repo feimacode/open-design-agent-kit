@@ -27,8 +27,8 @@ import {
 } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot, slugify, suggestEntryPath } from '../workspace/artifactWriter';
 import { vscodeActiveDesignSystemStore } from '../workspace/activeDesignSystem';
-import { detectExistingApp } from '@feimacode/open-design-agent-kit-core';
-import { motionSectionForBrief, chartSectionForBrief, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
+import { detectExistingApp, textForVariant } from '@feimacode/open-design-agent-kit-core';
+import { motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 
 interface PrepareBriefInput {
   skillId: string;
@@ -157,7 +157,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
     }
 
     if (isInsideLibrary(getOutputDirectory(), suggestedEntryPath)) {
-      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`${suggestedEntryPath} would be inside the work library folder, which only the portfolio tools write. Use another collectionId, such as "portfolio-site".`)]);
+      return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`${suggestedEntryPath} would be inside the portfolio folder, which only the portfolio tools write. Use another collectionId, such as "portfolio-site".`)]);
     }
     const sources = await resolveBriefSources({
       workspaceRoot: vscode.workspace.workspaceFolders?.[0]?.uri.fsPath,
@@ -194,7 +194,8 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
     const recentDesigns = await loadRecentDesigns(vscode.workspace.workspaceFolders?.[0]?.uri.fsPath, { collectionId, entryPath: suggestedEntryPath });
     const composed = composeInstructions({
       skillName: skill.name,
-      skillBody: skill.body,
+      // Skills may carry local-only / hosted-only text; VS Code runs locally (openspec add-hosted-skill-sets).
+      skillBody: textForVariant(skill.body, 'local'),
       designSystemTitle: designSystem?.name,
       designSystemBody: designSystem?.body,
       craftSections,
@@ -212,7 +213,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       fluid: canvas.fluid,
       decisions: decisions.decisions,
       recentDesigns,
-      motionSection: [motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
+      motionSection: [colourSectionForBrief({ designSystem, brief: brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
     });
     const instructions = portfolio
       ? `${composed}\n\n${portfolio.section}\n\nWhen you register, pass \`portfolio\` (${JSON.stringify(portfolio.record)}) so the portfolio checks run.`

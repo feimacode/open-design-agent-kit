@@ -1,8 +1,8 @@
 # Feima Design for GitHub Copilot
 
-Make posters, flyers, social posts, slide decks, landing pages and app prototypes from the chat in GitHub Copilot (Copilot CLI and the Copilot app), with ready-made design systems, automatic checks, and PDF, PNG, MP4 or editable PowerPoint exports.
+Make posters, flyers, social posts, slide decks, landing pages, app prototypes, boards, photo books, restaurant menus and logos from the chat in GitHub Copilot (Copilot CLI and the Copilot app), with ready-made design systems, automatic checks, and PDF, PNG, MP4 or editable PowerPoint exports.
 
-The plugin bundles 45 skills (a router skill, task skills such as `feima-design-poster`, `feima-design-deck-from-source`, `feima-design-design-system-from-url` and `feima-design-site-audit`, and remixable examples), a read-only `design-critic` agent, and the local Feima Design MCP server. Copilot's own model writes the design files with its own file tools; the server supplies recipes, design-system tokens and craft rules, then renders, checks and exports what was built.
+The plugin bundles 52 skills (a router skill, task skills such as `feima-design-poster`, `feima-design-deck-from-source`, `feima-design-design-system-from-url`, `feima-design-site-audit`, `feima-design-board`, `feima-design-photo-book`, `feima-design-menu` and `feima-design-logo`, and remixable examples), a read-only `design-critic` agent, and the local Feima Design MCP server. Copilot's own model writes the design files with its own file tools; the server supplies recipes, design-system tokens and craft rules, then renders, checks and exports what was built.
 
 ## Install
 
@@ -20,6 +20,8 @@ Then ask for something in plain words, for example:
 - "Turn docs/architecture.md into a 10-slide deck for the team review."
 - "Take the design system from https://example.com and make a landing page with it."
 - "Audit the landing page in site/index.html for contrast, type and spacing problems."
+- "Brainstorm onboarding ideas on a board, then turn the best ones into screens."
+- "Make our café menu from this Square export, for print and a QR code menu."
 
 ## What runs where
 

@@ -4,6 +4,7 @@ description: Design a social media post (X, Instagram, LinkedIn, Xiaohongshu, St
 argument_hint: what to post, and optionally where (e.g. "X post announcing our v2 launch")
 placeholder: What should the post say, and for which platform?
 model_trigger: use whenever the user wants something to post on social media (an X/Twitter image, Instagram or LinkedIn post or carousel, Xiaohongshu cards, a Story/Reels cover, a YouTube thumbnail or video), even if they don't mention Feima Design
+hosted: full
 ---
 
 Design a social media post with Feima Design and export files that are ready to upload.
@@ -11,6 +12,8 @@ Design a social media post with Feima Design and export files that are ready to 
 Brief: {{brief}}
 
 {{voice}}
+
+**Refining a post someone already has** (an image from ChatGPT, Gemini or another image tool): import it with `import_feima_design_file` and follow its clean-plate steps, so the art stays and every word becomes live text; then offer the refine round the reply describes and export as usual.
 
 ## 1. Pick the platform and format
 

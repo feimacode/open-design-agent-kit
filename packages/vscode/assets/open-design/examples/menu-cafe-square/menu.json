@@ -1,0 +1,201 @@
+{
+  "format": "menu-a4",
+  "designSystem": "cafe",
+  "restaurant": "Little Finch Café",
+  "tagline": "Coffee, breakfast and lunch",
+  "currency": "AUD",
+  "priceStyle": "decimal",
+  "layout": "two-column",
+  "info": {
+    "hours": "Mon–Fri 7 am–3 pm · Sat–Sun 8 am–2 pm",
+    "address": "3 Wren Street"
+  },
+  "footer": {
+    "note": "A fictional café: an example menu made with Feima Design from a Square item library export. Oat and soy milk +$0.70."
+  },
+  "sections": [
+    {
+      "id": "coffee",
+      "title": "Coffee",
+      "items": [
+        {
+          "name": "Flat white",
+          "id": "cf-001",
+          "description": "Double shot, house blend",
+          "prices": [
+            5.2,
+            6
+          ]
+        },
+        {
+          "name": "Long black",
+          "id": "cf-002",
+          "description": "Double shot over hot water",
+          "marks": [
+            "vg"
+          ],
+          "prices": [
+            4.8,
+            5.6
+          ]
+        },
+        {
+          "name": "Batch brew",
+          "id": "cf-003",
+          "description": "Today's single origin, ask the barista",
+          "marks": [
+            "vg"
+          ],
+          "prices": [
+            5,
+            5.8
+          ]
+        },
+        {
+          "name": "Chai latte",
+          "id": "cf-004",
+          "description": "Spiced black tea, steamed milk",
+          "marks": [
+            "v"
+          ],
+          "prices": [
+            5.5,
+            6.3
+          ]
+        }
+      ],
+      "note": "Regular / large"
+    },
+    {
+      "id": "breakfast",
+      "title": "Breakfast",
+      "items": [
+        {
+          "name": "Sourdough toast",
+          "id": "bk-001",
+          "description": "Butter and house jam",
+          "marks": [
+            "v"
+          ],
+          "price": 9
+        },
+        {
+          "name": "Smashed avocado",
+          "id": "bk-002",
+          "description": "Feta, chilli, lemon, dukkah on rye",
+          "marks": [
+            "v"
+          ],
+          "price": 19.5
+        },
+        {
+          "name": "Bacon and egg roll",
+          "id": "bk-003",
+          "description": "Brioche bun, smoky tomato relish",
+          "price": 15
+        },
+        {
+          "name": "Bircher muesli",
+          "id": "bk-004",
+          "description": "Oats, apple, yoghurt, berries, toasted seeds",
+          "marks": [
+            "v"
+          ],
+          "price": 14.5
+        },
+        {
+          "name": "Green eggs",
+          "id": "bk-005",
+          "description": "Scrambled eggs, kale pesto, peas, sourdough",
+          "marks": [
+            "v"
+          ],
+          "price": 22
+        }
+      ]
+    },
+    {
+      "id": "lunch",
+      "title": "Lunch",
+      "items": [
+        {
+          "name": "Chicken sandwich",
+          "id": "lu-001",
+          "description": "Poached chicken, celery, mayo, watercress",
+          "price": 16.5
+        },
+        {
+          "name": "Roast vegetable salad",
+          "id": "lu-002",
+          "description": "Pumpkin, chickpeas, tahini, herbs",
+          "marks": [
+            "vg",
+            "gf"
+          ],
+          "price": 18
+        },
+        {
+          "name": "Toastie",
+          "id": "lu-003",
+          "description": "Ham, gruyère, mustard",
+          "price": 13.5
+        }
+      ]
+    },
+    {
+      "id": "sweets",
+      "title": "Sweets",
+      "items": [
+        {
+          "name": "Banana bread",
+          "id": "sw-001",
+          "description": "Toasted, whipped butter",
+          "marks": [
+            "v"
+          ],
+          "price": 7.5
+        },
+        {
+          "name": "Almond croissant",
+          "id": "sw-002",
+          "description": "Baked here every morning",
+          "marks": [
+            "v"
+          ],
+          "price": 6.8
+        },
+        {
+          "name": "Orange and almond cake",
+          "id": "sw-003",
+          "description": "Flourless",
+          "marks": [
+            "v",
+            "gf"
+          ],
+          "price": 7
+        }
+      ]
+    }
+  ],
+  "outputs": [
+    {
+      "kind": "print",
+      "entryPath": "little-finch-cafe.html",
+      "format": "menu-a4",
+      "screens": 1
+    }
+  ],
+  "bodyPt": 14,
+  "source": {
+    "data": "items.csv",
+    "columns": {
+      "section": "Categories",
+      "name": "Item Name",
+      "description": "Description",
+      "price": "Price",
+      "variation": "Variation Name",
+      "marks": "Dietary",
+      "id": "Token"
+    }
+  }
+}

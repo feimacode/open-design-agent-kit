@@ -3,7 +3,9 @@
 ## Purpose
 
 Lets VS Code Copilot Chat browse OpenDesign's bundled design skills, design templates, design systems, and remixable example artifacts, compose a generation brief for one of them, and register a workspace file as a recognized OpenDesign artifact — all in-process via native `languageModelTools`, with no daemon process and no MCP server involved. The model already selected in Copilot Chat performs the actual generation using its own native file-editing tools. A curated subset of skills/templates is also reachable as zero-ambiguity `/` slash commands. A single active design system persists per workspace, visible in the status bar, so it doesn't need to be re-specified on every request. A live preview editor lets a user view, comment on, and directly (WYSIWYG) edit HTML artifacts; a chat tool, a QuickPick command, an Explorer tree view, and a grid webview all let a user remix a vendored example into a real starting file, sharing identical remix logic.
+
 ## Requirements
+
 ### Requirement: Skill and Design System Discovery
 The system SHALL expose the vendored skill, design-template, and design system catalogs as `languageModelTools` (`list_open_design_skills`, `list_open_design_design_systems`) that return id/name/description for each entry, optionally filtered by a free-text query matched against name, description, and (for skills/design-templates) triggers and tags. Skills and design-templates SHALL be merged into a single catalog exposed by `list_open_design_skills`, each entry tagged with a `source` of `skill` or `design-template`; either may be passed as `skillId` to `prepare_open_design_brief`. Each entry's display name SHALL prefer an upstream `en_name` field over the raw `name` field when present, since `name` is frequently a machine slug rather than a human-readable title.
 
@@ -89,7 +91,7 @@ The system SHALL expose `prepare_open_design_brief`, which composes generation i
 - **THEN** `prepare_open_design_brief` SHALL behave exactly as it did before this detection existed, with no error and no existing-app section in the returned instructions
 
 ### Requirement: Artifact Registration Requires an Existing Entry File
-The system SHALL expose `register_open_design_artifact`, which validates and writes an artifact manifest sidecar (`<entry>.artifact.json`) next to an already-written entry file. It SHALL reject registration when the entry file does not yet exist in the workspace.
+The system SHALL expose `register_open_design_artifact`, which validates and writes an artifact manifest sidecar (`<entry>.artifact.json`) next to an already-written entry file. It SHALL reject registration when the entry file does not yet exist in the workspace. On MCP hosts its result SHALL NOT say that the host has no preview; when no preview is open it SHALL mention `open_open_design_preview`.
 
 #### Scenario: Entry file already written
 - **WHEN** `register_open_design_artifact` is invoked with an `entryPath` that exists in the workspace, plus a valid `kind` and `title`
@@ -99,8 +101,12 @@ The system SHALL expose `register_open_design_artifact`, which validates and wri
 - **WHEN** `register_open_design_artifact` is invoked with an `entryPath` that does not exist in the workspace
 - **THEN** the tool SHALL return an error instructing the caller to write the file first, and SHALL NOT write a manifest
 
+#### Scenario: Preview hint on MCP
+- **WHEN** an MCP client registers an artifact and no preview is open
+- **THEN** the result SHALL mention that `open_open_design_preview` shows it to the user
+
 ### Requirement: Artifact Readback
-The system SHALL expose `get_open_design_artifact`, returning the manifest (if present), entry file content, and supporting file list for a given workspace-relative entry path.
+The system SHALL expose `get_open_design_artifact`, returning the manifest (if present), entry file content, supporting file list and unaddressed comments for a given workspace-relative entry path. On the MCP server, when unaddressed comments have crops, the response SHALL be the JSON text followed by up to 4 of those crops as `image` items, newest first; the JSON SHALL name every comment's `screenshot` path.
 
 #### Scenario: Registered artifact
 - **WHEN** `get_open_design_artifact` is invoked with an `entryPath` that has both an entry file and a manifest sidecar
@@ -109,6 +115,10 @@ The system SHALL expose `get_open_design_artifact`, returning the manifest (if p
 #### Scenario: Entry file not found
 - **WHEN** `get_open_design_artifact` is invoked with an `entryPath` that does not exist
 - **THEN** the tool SHALL return a clear "not found" result rather than throwing
+
+#### Scenario: Comments with crops
+- **WHEN** an entry has 6 open comments that all have crops
+- **THEN** the MCP response SHALL contain one `text` item and 4 `image` items, and the text SHALL list all 6 screenshot paths
 
 ### Requirement: No Daemon or MCP Dependency
 The system SHALL perform all of the above without spawning open-design's daemon process and without an MCP transport. All skill/design-system content SHALL be vendored into the extension at build time, not fetched live from a daemon or an open-design checkout at runtime. When a vendored skill's text instructs the model to use the Open Design daemon (e.g. `$OD_BIN`, `od media`, "OD daemon"), `prepare_open_design_brief` SHALL append after the skill text either a skill-specific host override that gives a daemon-free equivalent or, if none exists, a notice that the daemon-backed step is unavailable in this host and the model should tell the user rather than improvise. Vendored skill files SHALL NOT be edited to achieve this.
@@ -130,11 +140,15 @@ The system SHALL perform all of the above without spawning open-design's daemon 
 - **THEN** every vendored upstream SKILL.md SHALL still match upstream byte for byte
 
 ### Requirement: Native File Authoring
-The system SHALL NOT provide any tool that writes design content (HTML/CSS/JS/etc.) on the caller's behalf. Artifact content SHALL be authored by the calling model using VS Code's own native file-editing tools; the extension's only file-write responsibility is the artifact manifest sidecar.
+The system SHALL NOT provide any tool that writes design content (HTML/CSS/JS/etc.) on the caller's behalf. Artifact content SHALL be authored by the calling model using VS Code's own native file-editing tools; the extension's only file-write responsibility is the artifact manifest sidecar. The single exception SHALL be the MCP server's `write_open_design_file`, which only writes content the calling model authored, unchanged, and only in a managed workspace created by `use_open_design_managed_workspace` for a chat where the model has no file tools that reach the server's files.
 
 #### Scenario: Generation flow
 - **WHEN** a chat agent follows the documented flow (list skills → optionally list design systems → prepare_open_design_brief → author files → register_open_design_artifact)
 - **THEN** the entry and supporting files SHALL be written by the calling model's own tools, and this extension SHALL only have written the `.artifact.json` sidecar
+
+#### Scenario: Managed workspace exception
+- **WHEN** the agent in a Claude Desktop Chat with no folder writes a design through `write_open_design_file` in a managed workspace
+- **THEN** the server SHALL write the model's content byte for byte, and SHALL NOT offer the same write in any workspace the model can reach with its own tools
 
 ### Requirement: Curated Slash-Command Shortcuts
 The system SHALL generate a `chatPromptFiles` entry for each catalog entry that is curated. An entry is curated if it is flagged in upstream frontmatter (a top-level `featured`, a top-level `recommended`, or an `od.default_for` field) or if its id appears in the extension-owned local curation list. Each entry SHALL pin that entry's exact `skillId` and, when available, its curated `example_prompt` as the default input. This generation SHALL be idempotent and re-derived from vendored content and the local curation list on every content sync, not hand-maintained per host.
@@ -293,19 +307,23 @@ While Comment or Edit mode is active, the system SHALL visually highlight the el
 - **THEN** hovering and clicking in Comment/Edit mode SHALL still work uniformly across all such elements, not only ones the artifact itself treats as interactive
 
 ### Requirement: Element-Anchored Comments With Chat Handoff, No Apply Engine
-The system SHALL let a user pin a comment to a specific element in the live preview, persisted as a workspace-local sidecar file (`<entry>.comments.json`) rather than any external database. The system SHALL NOT provide any mechanism that applies a comment to the artifact automatically; instead, selected open comments SHALL be gathered into a scoped instruction and handed to a new chat message for the calling model to act on with its own file-editing tools, matching the same mechanism by which any other requested change is made. `get_open_design_artifact` SHALL surface open (unaddressed) comments in its response.
+The system SHALL let a user pin a comment to a specific element in the live preview (the VS Code Artifact Preview or the browser preview), persisted as a workspace-local sidecar file (`<entry>.comments.json`) rather than any external database. The system SHALL NOT provide any mechanism that applies a comment to the artifact automatically; instead, selected open comments SHALL be gathered into a scoped instruction and handed to the agent (a new chat message in VS Code, a copied instruction in the browser preview) for the calling model to act on with its own file-editing tools, matching the same mechanism by which any other requested change is made. `get_open_design_artifact` SHALL surface unaddressed comments (status `open` or `sent`) in its response as `openComments`, each with its status.
 
 #### Scenario: Adding a comment persists it to the sidecar
-- **WHEN** a user pins a comment on an element in the preview's Comment mode
+- **WHEN** a user pins a comment on an element in either preview's Comment mode
 - **THEN** a comment record (including an element/selector anchor and the note text) SHALL be written to `<entry>.comments.json`
 
 #### Scenario: Sending comments to chat does not modify the artifact directly
-- **WHEN** a user sends one or more open comments to chat
-- **THEN** a new chat message SHALL be prefilled with a scoped instruction naming the targeted elements and their notes, and the artifact file SHALL remain unchanged until the calling model acts on that message with its own tools
+- **WHEN** a user sends one or more open comments to chat or to the agent
+- **THEN** a scoped instruction naming the targeted elements (VS Code) or the entry (browser preview) SHALL be handed off, and the artifact file SHALL remain unchanged until the calling model acts on it with its own tools
 
 #### Scenario: Pending comments are visible to the model
 - **WHEN** `get_open_design_artifact` is invoked for an entry with unaddressed comments
 - **THEN** its response SHALL include those comments so the model can address them before considering the task complete
+
+#### Scenario: Sent comments stay visible
+- **WHEN** a comment has been sent to the agent but not resolved
+- **THEN** `get_open_design_artifact` SHALL include it in `openComments` with status `sent`
 
 ### Requirement: Direct WYSIWYG Editing for HTML Artifacts
 The system SHALL let a user directly edit an HTML artifact's rendered elements from within the live preview, with changes written back to the underlying file through the standard editor edit/undo mechanism. The edit panel's content fields SHALL adapt to the clicked element's kind (an image gets URL/alt fields, a link gets text/href fields, a container gets its raw HTML, any other element gets a text field), and its style section SHALL cover a curated set of properties spanning typography (font family, size, weight, line height, letter spacing, text align), color (text, background, border), box model (border radius/width/style, independent per-side padding and margin), and opacity. The user SHALL also be able to remove the clicked element. This capability SHALL be limited to HTML artifacts; artifacts rendered via a non-HTML mechanism (e.g. JSX/react-component) SHALL remain preview-only.
@@ -433,3 +451,15 @@ When composing a generation brief (`prepare_open_design_brief`, exploration and 
 #### Scenario: Forward-referenced craft
 - **WHEN** a skill declares `typographic-rhythm`, for which no craft doc exists
 - **THEN** that slug SHALL be skipped without an error
+
+### Requirement: Comments That Carry a Verb
+
+A preview comment SHALL be able to carry an optional `verb` (one of the steering verbs), stored in `<entry>.comments.json` with the comment. When such a comment is sent to chat, the gathered instruction SHALL ask for a scoped edit with that verb, anchored to the comment's element, rather than a free-text change. Comments without a verb SHALL be sent as before.
+
+#### Scenario: Sending a verb comment
+- **WHEN** a comment with `verb: "distill"` on the footer is sent to chat
+- **THEN** the message SHALL ask for a `distill` edit through `prepare_open_design_edit`, with the comment as its scope
+
+#### Scenario: Plain comment unchanged
+- **WHEN** a comment without a verb is sent
+- **THEN** the message SHALL be the same as before this change

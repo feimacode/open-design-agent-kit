@@ -11,6 +11,7 @@
 //   npm run evals                                 every brief, twice
 //   npm run evals -- --only gig-poster --repeat 1 one quick look
 //   npm run evals -- --agent api --arm both       with vs without the kit (EVALS_BASE_URL, EVALS_MODEL, EVALS_API_KEY)
+//   npm run evals -- --agent api --arm both --judge   plus a blind preference judge
 //   npm run evals -- --score-only <dir>           score designs made elsewhere (Desktop, Codex)
 //
 // Costs model tokens: run it by hand before and after a quality change, not in CI.
@@ -35,8 +36,9 @@ import {
   summary,
   writeContactSheet,
 } from './score.mjs';
-import { armComparison, bareEligible, caseVerdict, siteContentType } from './lib.mjs';
+import { armComparison, bareEligible, caseVerdict, preferenceLine, siteContentType } from './lib.mjs';
 import { checkEndpoint, connectKit, fileTools, kitSystemPrompt, runTurn } from './apiAgent.mjs';
+import { judgePairs, pairsToJudge } from './judge.mjs';
 
 const DEFAULTS = { repeat: 2, model: 'claude-sonnet-5-5', maxTurns: 80, maxRounds: 3, roundTimeoutMinutes: 20 };
 // The api loop's endpoint, model and key come only from the environment, so a
@@ -68,6 +70,7 @@ const USAGE = `Usage: npm run evals -- [options]
   --agent <claude|api>    Claude Code (default), or the runner's own loop over an OpenAI-compatible endpoint
   --arm <kit|bare|both>   api only: with the kit (default), without it (file tools only), or both; the bare arm skips
                           briefs with an app, a site or follow-ups
+  --judge                 with --arm both: a blind judge (same endpoint, needs a vision model) picks kit or bare per brief
   --model <id>            claude only: model for every run (default ${DEFAULTS.model})
   The api agent is configured only by environment variables:
 ${Object.entries(API_ENV).map(([k, v]) => `    ${k.padEnd(20)}${v}`).join('\n')}
@@ -107,6 +110,7 @@ function parseArgs(argv) {
     else if (a === '--no-build') out.build = false;
     else if (a === '--no-results') out.results = false;
     else if (a === '--dry-run') out.dryRun = true;
+    else if (a === '--judge') out.judge = true;
     else if (a === '--agent') {
       out.agent = next(i++, a);
       if (!['claude', 'api'].includes(out.agent)) throw new Error(`--agent is claude or api (got "${out.agent}"); score other hosts' designs with --score-only.`);
@@ -117,6 +121,7 @@ function parseArgs(argv) {
     else throw new Error(`Unknown argument ${a}\n${USAGE}`);
   }
   if (out.agent === 'claude' && out.arm !== 'kit') throw new Error('--arm bare and both need --agent api: Claude Code always loads its own tools.');
+  if (out.judge && out.arm !== 'both') throw new Error('--judge compares the two arms: use it with --arm both.');
   if (out.agent === 'api') {
     if (out.model) throw new Error('--agent api takes its model from EVALS_MODEL, not --model.');
     out.model = process.env.EVALS_MODEL?.trim() || undefined;
@@ -410,13 +415,20 @@ async function main() {
     if (failedInARow >= MAX_FAILED_IN_A_ROW) throw new Error(`${failedInARow} cases in a row failed with an agent error and made nothing; the last one: ${score.agentError}. Nothing was appended to RESULTS.md.`);
   }
   await fs.writeFile(path.join(runDir, 'scores.json'), JSON.stringify(scores, null, 2) + '\n');
+  // Blind preference (openspec add-quality-scorecard): the same endpoint judges kit against bare, order random, no labels.
+  let judgements;
+  if (args.judge) {
+    judgements = await judgePairs({ pairs: pairsToJudge(scores), briefsById, endpoint: ctx.endpoint });
+    await fs.writeFile(path.join(runDir, 'judgements.json'), JSON.stringify(judgements, null, 2) + '\n');
+    console.log(preferenceLine(judgements) ?? 'Blind preference: no brief produced a design with a screenshot in both arms.');
+  }
   const contactSheet = await writeContactSheet(scores, path.join(runDir, 'contact-sheet.png'), browserPath);
   const comparison = armComparison(scores, briefsById);
   console.log(summary(scores));
   if (comparison) console.log(`\n${comparison}`);
   console.log(scoreTable(scores, briefsById));
   if (args.results) {
-    const file = await appendResults({ scores, briefs, mode, model: args.model, label: args.label, contactSheet, runDir });
+    const file = await appendResults({ scores, briefs, mode, model: args.model, label: args.label, contactSheet, runDir, judgements });
     console.log(`\nAppended to ${file}`);
   }
   // In GitHub Actions, the same numbers on the run's summary page.

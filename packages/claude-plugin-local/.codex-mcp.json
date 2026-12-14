@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "feima-design": {
+      "command": "node",
+      "args": ["./scripts/open-design-mcp.mjs"],
+      "cwd": ".",
+      "env": {
+        "OPEN_DESIGN_LAUNCHER": "chatgpt-plugin"
+      }
+    }
+  }
+}

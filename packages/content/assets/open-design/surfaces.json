@@ -313,6 +313,17 @@
       ]
     },
     {
+      "id": "board",
+      "label": "Board",
+      "description": "A whiteboard you and your agent both edit: a brainstorm, retro, user flow, journey map or rough screens.",
+      "icon": "lightbulb",
+      "status": "ready",
+      "prompt": "feima-design-board",
+      "entries": [
+        "frame-flowchart-sticky"
+      ]
+    },
+    {
       "id": "animation",
       "label": "Animation",
       "description": "Motion frames and short animated pieces: title cards, logo reveals, animated charts.",
@@ -750,6 +761,42 @@
           ],
           "default": "Light",
           "changes": "background and contrast"
+        }
+      ]
+    },
+    {
+      "id": "logo-icons",
+      "label": "Logo + icons",
+      "description": "An original logo as SVG files with a usage sheet, or a set of icons in one style with a sprite and a specimen.",
+      "icon": "symbol-misc",
+      "status": "ready",
+      "entries": [
+        "logo-pack",
+        "icon-set"
+      ],
+      "questions": [
+        {
+          "id": "what",
+          "text": "What do you need?",
+          "options": [
+            "A logo",
+            "An icon set",
+            "Both"
+          ],
+          "default": "A logo",
+          "changes": "which files and sheet you get"
+        },
+        {
+          "id": "feel",
+          "text": "How should it feel?",
+          "options": [
+            "Calm and simple",
+            "Warm and hand-made",
+            "Bold and geometric",
+            "Technical and precise"
+          ],
+          "default": "Calm and simple",
+          "changes": "shapes, line weight and corners"
         }
       ]
     },

@@ -1,6 +1,6 @@
 # Portfolios
 
-Designers don't keep one portfolio. They keep one body of work and cut it again for each situation: a job application, the portfolio interview, a post asking peers for a review, a client pitch, a marketplace profile, a school application or a promotion packet. Feima Design keeps that body of work in a **work library**, so the facts (role, team, dates, decisions, results) and the images are entered once and every portfolio output reads them.
+Designers don't keep one portfolio. They keep one body of work and cut it again for each situation: a job application, the portfolio interview, a post asking peers for a review, a client pitch, a marketplace profile, a school application or a promotion packet. Feima Design keeps that body of work in a **portfolio**, so the facts (role, team, dates, decisions, results) and the images are entered once and every portfolio output reads them.
 
 Ask for it in plain words, for example:
 
@@ -10,9 +10,9 @@ Ask for it in plain words, for example:
 
 The `feima-design-portfolio` skill takes it from there.
 
-## The work library
+## The portfolio
 
-The library lives in `portfolio/` in your designs folder (`.open-design/portfolio/`, or `Open Design/portfolio/` in Claude Desktop):
+Your portfolio lives in `portfolio/` in your designs folder (`.open-design/portfolio/`, or `Open Design/portfolio/` in Claude Desktop). When that folder is a [library](libraries.md), the portfolio belongs to it: a library has at most one portfolio, its projects are listed in the library's index, and a project can link the library's designs by id (a design from another library is copied in first):
 
 ```
 portfolio/
@@ -22,7 +22,7 @@ portfolio/
     assets/                    your images: originals, WebP widths, redacted copies
 ```
 
-Only the portfolio tools write there: [`save_feima_design_project`](../reference/tools.md#save_feima_design_project) saves facts and asset edits, [`import_feima_design_work`](../reference/tools.md#import_feima_design_work) brings images in, and [`get_feima_design_library`](../reference/tools.md#get_feima_design_library) reads it all back. It is plain JSON and image files, so you can back it up or keep it in git.
+Only the portfolio tools write there: [`save_feima_design_project`](../reference/tools.md#save_feima_design_project) saves facts and asset edits, [`import_feima_design_work`](../reference/tools.md#import_feima_design_work) brings images in, and [`get_feima_design_portfolio`](../reference/tools.md#get_feima_design_portfolio) reads it all back. It is plain JSON and image files, so you can back it up or keep it in git.
 
 A project records its title, your role and its privacy level, and can record the company or client, team, dates, platforms, problem, constraints, key decisions (the choice, the options you rejected, why, and the trade-off), outcomes, links and tags.
 

@@ -9,6 +9,23 @@
     "card-row": null,
     "uniform-surface": null,
     "intent": null,
+    "line-length": null,
+    "leading": null,
+    "spacing-scale": null,
+    "accent-count": null,
+    "gradient-text": null,
+    "nested-cards": null,
+    "icon-tile-stack": null,
+    "hero-eyebrow-chip": null,
+    "kicker-above-heading": null,
+    "gray-on-color": null,
+    "hard-offset-shadow": null,
+    "italic-serif-display": null,
+    "overused-font": null,
+    "cream-palette": null,
+    "em-dash-overuse": null,
+    "marketing-buzzword": null,
+    "monotonous-spacing": null,
     "template-look": null
   }
 }

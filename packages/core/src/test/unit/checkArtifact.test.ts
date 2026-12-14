@@ -45,7 +45,7 @@ function ok(result: CheckArtifactResult): Ok {
   return result as Ok;
 }
 
-const page = (body: string, style = '') => `<!doctype html><html><head><meta name="viewport" content="width=device-width"><style>
+const page = (body: string, style = '') => `<!doctype html><html lang="en"><head><title>Check</title><meta name="viewport" content="width=device-width"><style>
   body{margin:0;font:18px/1.5 sans-serif;color:#111;background:#fff}
   main{padding:24px}
   ${style}
@@ -87,7 +87,7 @@ describe('visual check (real browser; skipped when none is installed)', function
     assert.strictEqual(scroll[0].severity, 'error');
     assert.match(scroll[0].message, /^The page is \d+px wide in a 390px viewport.*table/);
     const text = formatCheckResult(result);
-    assert.match(text, /ERROR \[horizontal-scroll\] mobile:/);
+    assert.match(text, /ERROR \[horizontal-scroll\] \[craft\] mobile:/);
     assert.match(text, /Screenshots \(2, attached in this order\): desktop 1440×900; mobile 390×844/);
   });
 
@@ -182,7 +182,7 @@ describe('visual check (real browser; skipped when none is installed)', function
     assert.ok(overflow.every((f) => f.slide === 2), JSON.stringify(overflow));
     assert.deepStrictEqual(result.images.map((i) => i.label), ['slides 1–3']);
     assert.ok(Math.max(result.images[0].width, result.images[0].height) <= MAX_IMAGE_EDGE);
-    assert.match(formatCheckResult(result), /ERROR \[overflow\] slide 2:/);
+    assert.match(formatCheckResult(result), /ERROR \[overflow\] \[craft\] slide 2:/);
   });
 
   const diagram = (links: string) => `<!doctype html><html><head><style>body{margin:0;font:14px sans-serif}.n{width:120px;height:44px;border:1px solid #888;background:#fff}</style></head><body>

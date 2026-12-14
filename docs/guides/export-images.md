@@ -43,6 +43,12 @@ Carousels and card sets put several cards in one page. Mark each card with `data
 
 Pass `maxBytes` (X: 5000000, YouTube thumbnail: 2000000, Instagram: 8000000). An image over budget is re-encoded as JPEG at quality 90, 80, 70 and so on down to 40, stopping at the first that fits. If even quality 40 doesn't fit, the smallest version is kept with a warning.
 
+## Presentation images
+
+Pass `view` to get a picture of the design in a frame or a mockup, for a pitch, a portfolio or a social post about your work: `view: "frame"` (the design's own frame: paper, feed post, slide or inbox), a frame by name, or a mockup such as `"mockup:poster-wall"` or your own photo, `"mockup:own:cafe"`. Add `guides: true` to show print guides on paper. The file is named after the view (`gig-frame-paper.png`, `gig-mockup-poster-wall.png`) and saved beside the design's other exports. `get_feima_design_artifact` lists the views a design offers.
+
+A presentation image is not a file to print or upload: `view` can't be combined with print options (`bleed`, `cropMarks`, `dpi`, `printHouse`), presets, `data`, `selector`, `slides`, `width`, `height` or `maxBytes`, and PNG or JPEG are the only formats.
+
 ## What happens during export
 
 1. The workspace is served on a private `127.0.0.1` address, so ES modules, `fetch` and `../shared.css`-style paths work.

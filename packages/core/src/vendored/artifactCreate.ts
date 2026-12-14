@@ -8,6 +8,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { inferLegacyManifest, validateArtifactManifestInput, type JsonRecord } from './artifactManifest';
+import { newUlid } from '../library/ulid';
 
 export class ArtifactManifestRequiredError extends Error {
   code = 'ARTIFACT_MANIFEST_REQUIRED' as const;
@@ -84,8 +85,22 @@ export async function writeArtifactManifest(options: {
     throw new ArtifactEntryMissingError(options.entryPath);
   }
 
-  const manifest = resolveArtifactManifest({ entry: options.entryPath, artifactManifest: options.artifactManifest });
   const absSidecar = assertWorkspaceRelative(options.workspaceRoot, artifactManifestSidecarPath(options.entryPath));
+  // A design keeps its id and creation time through every rewrite (openspec add-artifact-library),
+  // whichever tool writes the manifest; a design without one gets a new id.
+  let previous: JsonRecord | undefined;
+  try {
+    previous = JSON.parse(await fs.readFile(absSidecar, 'utf8'));
+  } catch {
+    previous = undefined;
+  }
+  const input = options.artifactManifest && typeof options.artifactManifest === 'object' ? { ...(options.artifactManifest as JsonRecord) } : options.artifactManifest;
+  if (input && typeof input === 'object') {
+    const record = input as JsonRecord;
+    if (typeof record.id !== 'string') record.id = typeof previous?.id === 'string' ? previous.id : newUlid();
+    if (typeof record.createdAt !== 'string' && typeof previous?.createdAt === 'string') record.createdAt = previous.createdAt;
+  }
+  const manifest = resolveArtifactManifest({ entry: options.entryPath, artifactManifest: input });
   await fs.writeFile(absSidecar, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   return manifest;
 }

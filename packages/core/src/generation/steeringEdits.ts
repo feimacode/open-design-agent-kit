@@ -13,6 +13,8 @@ import { checkRunSlug } from '../export/checkHistory';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { readArtifactComments } from '../workspace/artifactComments';
+import { photoBookMetadata } from '../photobook/book';
+import { menuMetadata } from '../menu/menu';
 import { extractRootTokens } from './styleTiles';
 import { isSteeringVerb, PAGE_SCOPE_VERBS, STEERING_VERBS, type SteeringVerb } from './steeringVerbs';
 
@@ -350,6 +352,15 @@ export async function prepareEdit(input: PrepareEditInput): Promise<PrepareEditR
   if (!artifact.manifest) return { status: 'error', error: `${entryPath} isn't registered yet. Call register_feima_design_artifact first, then prepare the edit.` };
   const renderer = typeof artifact.manifest.renderer === 'string' ? artifact.manifest.renderer : 'html';
   if (!['html', 'mini-app', 'deck-html', 'diagram'].includes(renderer)) return { status: 'error', error: `Steering edits work on HTML designs; ${entryPath} is rendered as "${renderer}".` };
+  // A photo book is made from its plan, so its edits are plan edits (openspec add-photo-book-steering).
+  if (photoBookMetadata(artifact.manifest)) {
+    return { status: 'error', error: `${entryPath} is a photo book, made from its album.json: change it with edit_feima_design_photo_book (swap a photo, change a layout, move a photo, set a focus point, rewrite a chapter, or undo), never by editing the HTML.` };
+  }
+
+  // A menu is made from its menu.json, so its edits are menu edits (openspec add-menu-format).
+  if (menuMetadata(artifact.manifest)) {
+    return { status: 'error', error: `${entryPath} is a menu, made from its menu.json: change it with edit_feima_design_menu (a price, a dish, sold out, a section, the layout or format, today's specials, or undo), never by editing the HTML.` };
+  }
 
   if (typeof input.undo === 'string' && input.undo.trim()) return undoEdit(workspaceRoot, outputDir, entryPath, artifact.manifest, input.undo.trim());
 

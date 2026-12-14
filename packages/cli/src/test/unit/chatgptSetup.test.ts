@@ -40,6 +40,25 @@ describe('install chatgpt (add-chatgpt-desktop-plugin)', () => {
     assert.strictEqual(await fs.readFile(path.join(paths.pluginDir, 'skills', 'feima-design', 'SKILL.md'), 'utf8'), '# v0.4.0');
   });
 
+  it('pins the server to the Node that ran the install, so ChatGPT needs no node on its PATH', async () => {
+    const paths = chatGptPaths(await tempHome());
+    const mcp = JSON.stringify({ mcpServers: { 'feima-design': { type: 'stdio', command: 'node', args: ['${PLUGIN_ROOT}/server/out/index.js'] } } });
+    const nodePath = 'C:\\Program Files\\nodejs\\node.exe';
+    await installChatGptPlugin(pluginZip('0.4.0', { 'mcp.json': mcp }), paths, { nodePath });
+    const written = JSON.parse(await fs.readFile(path.join(paths.pluginDir, 'mcp.json'), 'utf8'));
+    assert.strictEqual(written.mcpServers['feima-design'].command, nodePath);
+    assert.deepStrictEqual(written.mcpServers['feima-design'].args, ['${PLUGIN_ROOT}/server/out/index.js']);
+    assert.strictEqual((await installChatGptPlugin(pluginZip('0.4.0', { 'mcp.json': mcp }), paths, { nodePath })).outcome, 'unchanged');
+    // With .codex-mcp.json (the layout Codex 0.146 reads), only that file is pinned:
+    // Codex 0.177 drops a root mcp.json server whose command is an absolute path.
+    await installChatGptPlugin(pluginZip('0.4.2', { 'mcp.json': mcp, '.codex-mcp.json': mcp }), paths, { nodePath });
+    assert.strictEqual(JSON.parse(await fs.readFile(path.join(paths.pluginDir, '.codex-mcp.json'), 'utf8')).mcpServers['feima-design'].command, nodePath);
+    assert.strictEqual(JSON.parse(await fs.readFile(path.join(paths.pluginDir, 'mcp.json'), 'utf8')).mcpServers['feima-design'].command, 'node');
+    // No nodePath: the zip's mcp.json is kept as shipped.
+    await installChatGptPlugin(pluginZip('0.4.1', { 'mcp.json': mcp }), paths);
+    assert.strictEqual(JSON.parse(await fs.readFile(path.join(paths.pluginDir, 'mcp.json'), 'utf8')).mcpServers['feima-design'].command, 'node');
+  });
+
   it('keeps other plugins and fields, and re-running the same version changes nothing', async () => {
     const paths = chatGptPaths(await tempHome());
     await fs.mkdir(path.dirname(paths.marketplace), { recursive: true });
@@ -123,5 +142,10 @@ describe('install chatgpt (add-chatgpt-desktop-plugin)', () => {
     const bad = (async (url: string) => (url.endsWith('.sha256') ? fake('0'.repeat(64)) : fake(zip))) as unknown as typeof fetch;
     await assert.rejects(downloadPluginZip('0.4.0', bad), /checksum doesn't match/);
     assert.strictEqual(pluginZipUrl('0.4.0'), 'https://github.com/feimacode/open-design-agent-kit/releases/download/v0.4.0/open-design-chatgpt-plugin-0.4.0.zip');
+    assert.strictEqual(pluginZipUrl('0.6.0-rc.1'), 'https://github.com/feimacode/open-design-agent-kit/releases/download/v0.6.0-rc.1/open-design-chatgpt-plugin-0.6.0-rc.1.zip');
+  });
+
+  it('dev builds download the rolling dev-build pre-release', () => {
+    assert.strictEqual(pluginZipUrl('0.6.0-dev.57'), 'https://github.com/feimacode/open-design-agent-kit/releases/download/dev-build/open-design-chatgpt-plugin-dev.zip');
   });
 });

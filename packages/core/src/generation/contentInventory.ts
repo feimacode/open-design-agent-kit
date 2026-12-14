@@ -240,6 +240,8 @@ export interface RedesignContext {
   pages: Array<{ url: string; title: string; headings: number; blocks: number; images: number }>;
   auditPath?: string;
   findings: Array<{ id: string; title: string; where: string; fix: string }>;
+  /** The business facts the inventory found (phones, emails, addresses, hours, prices), so no concept loses or invents them. */
+  facts?: { phones: string[]; emails: string[]; addresses: string[]; hours: string[]; prices: string[] };
 }
 
 /** The top 5 problem groups of a site's audit, as fixes for a redesign; undefined when the site wasn't audited. */
@@ -260,6 +262,18 @@ export async function loadAuditFixes(workspaceRoot: string, outputDir: string, s
   } catch {
     return undefined;
   }
+}
+
+function factsOf(inventory: ContentInventory): NonNullable<RedesignContext['facts']> {
+  const uniq = (xs: string[], n: number): string[] => [...new Set(xs.map((x) => x.trim()).filter(Boolean))].slice(0, n);
+  const pages = inventory.pages ?? [];
+  return {
+    phones: uniq(pages.flatMap((p) => p.contact?.phones ?? []), 4),
+    emails: uniq(pages.flatMap((p) => p.contact?.emails ?? []), 4),
+    addresses: uniq(pages.flatMap((p) => p.contact?.addresses ?? []), 3),
+    hours: uniq(pages.flatMap((p) => p.hours ?? []), 8),
+    prices: uniq(pages.flatMap((p) => (p.prices ?? []).map((x) => x.text)), 12),
+  };
 }
 
 /** Validates the brief's `redesign` input and loads the content inventory and audit for it. */
@@ -297,8 +311,23 @@ export async function loadRedesignContext(workspaceRoot: string, outputDir: stri
       pages: inventory.pages.map((p) => ({ url: p.url, title: p.title, headings: p.headings.length, blocks: p.blocks.length, images: p.images.length })),
       auditPath: auditFound ? auditPath : undefined,
       findings,
+      facts: factsOf(inventory),
     },
   };
+}
+
+function factsSection(ctx: RedesignContext): string {
+  const f = ctx.facts;
+  if (!f) return '';
+  const rows = [
+    ['Phone', f.phones],
+    ['Email', f.emails],
+    ['Address', f.addresses],
+    ['Hours', f.hours],
+    ['Prices', f.prices],
+  ].filter(([, v]) => (v as string[]).length) as Array<[string, string[]]>;
+  if (rows.length === 0) return '';
+  return `The facts a visitor needs, as the site states them (keep every one, word for word, and add none):\n\n${rows.map(([k, v]) => `- ${k}: ${v.join('; ')}`).join('\n')}\n\n`;
 }
 
 /** The brief's redesign section: the inventory, the findings to fix, copy-edit and concept rules. */
@@ -324,7 +353,7 @@ ${pages}
 
 Use it as the screen's data file: copy it to \`<name>.data.json\` beside a single page, or to \`_shared/data.json\` for several pages, and bind text with \`data-od-bind\` (e.g. \`data-od-bind="pages[0].headings[0].text"\`) and repeated items with \`data-od-repeat\`. Don't retype the copy, and don't invent business facts (prices, hours, people, awards) the inventory doesn't have. Images are the site's own URLs: use them as they are; copy them into the design only if the user says the site is theirs (extraction with \`localizeImages: true\`).
 
-Restructure, don't mirror: take the content and the brand, not the old layout. Lead with what a visitor comes for (book, call, buy, find the place), and put it in the first screen on a phone.
+${factsSection(ctx)}Restructure, don't mirror: take the content and the brand, not the old layout. Lead with what a visitor comes for (book, call, buy, find the place), and put it in the first screen on a phone.
 
 ### Copy edits
 

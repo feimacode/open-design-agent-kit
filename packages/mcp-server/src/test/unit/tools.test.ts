@@ -125,6 +125,15 @@ describe('mcp-server tools', () => {
     assert.strictEqual(await ctx.store.get(), undefined);
   });
 
+  it('prepareBrief creates the folder of suggestedEntryPath so a host file tool that never makes folders can write there', async () => {
+    const ctx = { ...(await makeContext()), outputDir: 'Open Design' };
+    const payload = JSON.parse(await tools.prepareBrief(ctx, { skillId: 'od:prototype:landing-page', brief: 'Sales dashboard slides' }));
+    assert.match(payload.suggestedEntryPath, /^Open Design\//);
+    const stat = await fs.stat(path.dirname(path.join(ctx.workspaceRoot, payload.suggestedEntryPath)));
+    assert.ok(stat.isDirectory());
+    await assert.rejects(fs.access(path.join(ctx.workspaceRoot, payload.suggestedEntryPath)), 'no file is written');
+  });
+
   it('prepareBrief reports an unknown skillId clearly', async () => {
     const ctx = await makeContext();
     const raw = await tools.prepareBrief(ctx, { skillId: 'nope', brief: 'anything' });
@@ -601,7 +610,7 @@ describe('mcp-server registration exports', () => {
     await fs.writeFile(path.join(ctx.workspaceRoot, '.open-design', 'd', 'd.html'), '<div class="slide"></div>');
     await tools.registerArtifact(ctx, { entryPath: '.open-design/d/d.html', kind: 'deck', title: 'D' });
     const manifest = JSON.parse(await fs.readFile(path.join(ctx.workspaceRoot, '.open-design', 'd', 'd.html.artifact.json'), 'utf8'));
-    assert.deepStrictEqual(manifest.exports, ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx']);
+    assert.deepStrictEqual(manifest.exports, ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx', 'svg']);
   });
 });
 
@@ -708,7 +717,7 @@ describe('check_feima_design_artifact (real browser; skipped when none is instal
     await fs.writeFile(path.join(ctx.workspaceRoot, entryPath), '<!doctype html><body style="margin:0"><h1>Hi</h1><table style="width:900px"><tr><td>x</td></tr></table></body>');
     await tools.registerArtifact(ctx, { entryPath, kind: 'html', title: 'Landing' });
     const out = await tools.checkArtifact(ctx, { entryPath });
-    assert.match(out.text, /ERROR \[horizontal-scroll\] mobile:/);
+    assert.match(out.text, /ERROR \[horizontal-scroll\] \[craft\] mobile:/);
     const content = tools.toCallToolContent(out);
     assert.strictEqual(content[0].type, 'text');
     assert.deepStrictEqual(content.slice(1).map((c) => (c.type === 'image' ? c.mimeType : c.type)), ['image/jpeg', 'image/jpeg']);
@@ -869,5 +878,60 @@ describe('own brand design systems (connect-brand-design-systems)', () => {
     assert.match(out.next, /Artifact tool/);
     await fs.access(path.join(ctx.workspaceRoot, `${out.brandPage}.artifact.json`));
     await assert.rejects(tools.exportDesignSystem(ctx, { designSystemId: 'user:nope' }), /No design system/);
+  });
+  it('import_feima_design_claude_artifact imports an HTML file from Claude and suggests a design system', async () => {
+    const ctx = await makeContext();
+    assert.match(await tools.importClaudeArtifactTool(ctx, { path: 'a.html' }), /Pass kind/);
+    await fs.mkdir(path.join(ctx.workspaceRoot, 'saved'), { recursive: true });
+    await fs.writeFile(path.join(ctx.workspaceRoot, 'saved', 'menu.html'), '<!doctype html><html lang="en"><head><title>Rosa menu</title></head><body><h1>Menu</h1></body></html>');
+    const text = await tools.importClaudeArtifactTool(ctx, { kind: 'html', path: 'saved/menu.html' });
+    assert.match(text, /Imported the Claude artifact "Rosa menu" as a design: \.open-design\/imports\/rosa-menu\/rosa-menu\.html \(new/);
+    assert.match(text, /extract_feima_design_design_system with sources \[\{ kind: "html"/);
+    await fs.access(path.join(ctx.workspaceRoot, '.open-design/imports/rosa-menu/rosa-menu.html.artifact.json'));
+    assert.match(await tools.importClaudeArtifactTool(ctx, { kind: 'artifact', path: 'saved/menu.html' }), /Not imported: Pass url/);
+  });
+  it('board tools create, read, update and export a board, refusing a stale revision', async () => {
+    const ctx = await makeContext();
+    assert.match(await tools.createBoardTool(ctx, {}), /Pass title/);
+    const created = await tools.createBoardTool(ctx, { title: 'Launch ideas', ops: [{ op: 'add', key: 'a', element: { type: 'note', text: 'Free trial' } }] });
+    assert.match(created, /Board created: \.open-design\/boards\/launch-ideas\/index\.html/);
+    const id = /Added: (e\d+) r1/.exec(created)?.[1];
+    assert.ok(id);
+    const entryPath = '.open-design/boards/launch-ideas';
+    assert.match(await tools.getBoardTool(ctx, { entryPath }), /Free trial/);
+    assert.match(await tools.updateBoardTool(ctx, { entryPath, ops: [{ op: 'update', id, rev: 1, set: { text: 'Free trial, 14 days' } }] }), /Changed: e\d+ r2/);
+    const stale = await tools.updateBoardTool(ctx, { entryPath, ops: [{ op: 'update', id, rev: 1, set: { text: 'Lost' } }] });
+    assert.match(stale, /Nothing was changed/);
+    assert.match(stale, /14 days/);
+    assert.match(await tools.exportArtifact(ctx, { entryPath: `${entryPath}/index.html`, format: 'markdown' as never }), /board\.md/);
+    const md = await fs.readFile(path.join(ctx.workspaceRoot, entryPath, 'exports', 'board.md'), 'utf8');
+    assert.match(md, /- Free trial, 14 days/);
+  });
+  it('board import and export tools carry a board to and from Mermaid and Excalidraw', async () => {
+    const ctx = await makeContext();
+    assert.match(await tools.importBoardTool(ctx, { content: 'x' }), /Pass from/);
+    const imported = await tools.importBoardTool(ctx, { from: 'mermaid', content: 'flowchart LR\n  A[Idea] --> B[Test]', title: 'Plan' });
+    assert.match(imported, /Imported into a new board from Mermaid: \.open-design\/boards\/plan/);
+    const exported = await tools.exportBoardToolTo(ctx, { entryPath: '.open-design/boards/plan', to: 'excalidraw' });
+    assert.match(exported, /Exported for Excalidraw: \.open-design\/boards\/plan\/exports\/board\.excalidraw/);
+    const file = JSON.parse(await fs.readFile(path.join(ctx.workspaceRoot, '.open-design/boards/plan/exports/board.excalidraw'), 'utf8'));
+    assert.ok(file.elements.some((e: { type: string }) => e.type === 'arrow'));
+    assert.match(await tools.exportBoardToolTo(ctx, { entryPath: '.open-design/boards/plan', to: 'figjam' }), /generate_diagram/);
+  });
+  it('a design made from a board records it and says when the board changed since', async () => {
+    const ctx = await makeContext();
+    const created = await tools.createBoardTool(ctx, { title: 'Flow', ops: [{ op: 'add', element: { type: 'sketch', title: 'Home', html: '<h1>Home</h1>' } }] });
+    const id = /Added: (e\d+) r1/.exec(created)![1];
+    await fs.mkdir(path.join(ctx.workspaceRoot, '.open-design/home'), { recursive: true });
+    await fs.writeFile(path.join(ctx.workspaceRoot, '.open-design/home/index.html'), '<!doctype html><title>Home</title><h1>Home</h1>');
+    const board = { entryPath: '.open-design/boards/flow', elementIds: [id] };
+    assert.match(await tools.registerArtifact(ctx, { entryPath: '.open-design/home/index.html', kind: 'html', title: 'Home', board }), /"board": \{/);
+    const fresh = JSON.parse((await tools.getArtifact(ctx, { entryPath: '.open-design/home/index.html' })).text);
+    assert.strictEqual(fresh.boardSource.changed, false);
+    await tools.updateBoardTool(ctx, { entryPath: board.entryPath, ops: [{ op: 'update', id, rev: 1, set: { title: 'Home v2' } }] });
+    const later = JSON.parse((await tools.getArtifact(ctx, { entryPath: '.open-design/home/index.html' })).text);
+    assert.strictEqual(later.boardSource.changed, true);
+    assert.match(later.boardSource.note, /Source changed on the board/);
+    assert.match(await tools.registerArtifact(ctx, { entryPath: '.open-design/home/index.html', kind: 'html', title: 'Home', board: { entryPath: board.entryPath, elementIds: ['e99'] } }), /no element e99/);
   });
 });

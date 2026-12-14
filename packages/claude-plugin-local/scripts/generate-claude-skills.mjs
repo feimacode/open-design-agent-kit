@@ -11,22 +11,27 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectCuratedEntries } from '../../content/scripts/curatedEntries.mjs';
-import { loadLocalPrompts, promptIsForHost, renderPromptBody } from '../../content/scripts/localPrompts.mjs';
+import { forVariant, loadLocalPrompts, promptIsForHost, promptIsForVariant, renderPromptBody } from '../../content/scripts/localPrompts.mjs';
 import { buildRemixableExamplesReference } from '../../content/scripts/remixableExamplesReference.mjs';
 import { fillVoiceRegion, loadVoice } from '../../content/scripts/voice.mjs';
 import { fillRubricRegion, rubricFromPrompts } from '../../content/scripts/critiqueRubric.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-// The skills and agent live in packages/claude-plugin, the plugin submitted to the
-// Claude plugin directory; build-local-plugin.mjs copies them into this one.
+// The agent lives in packages/claude-plugin, the plugin submitted to the Claude
+// plugin directory; build-local-plugin.mjs copies it into this one. Skills are
+// rendered twice (openspec add-hosted-skill-sets): the hosted text into
+// packages/claude-plugin (it connects to the hosted server), the local text into
+// packages/claude-plugin-local. Skills marked hosted: none are local only.
 const pluginRoot = path.resolve(__dirname, '..', '..', 'claude-plugin');
 const assetsRoot = path.resolve(pluginRoot, '..', 'content', 'assets', 'open-design');
-const skillsDir = path.join(pluginRoot, 'skills');
+const SKILL_DIRS = { hosted: path.join(pluginRoot, 'skills'), local: path.resolve(__dirname, '..', 'skills') };
+// The overview's single source; each plugin gets its own render.
+export const OVERVIEW_SOURCE = path.resolve(pluginRoot, '..', 'content', 'local', 'overview', 'SKILL.md');
 const GENERATED_MARKER = '<!-- generated:curated-entry -->';
 // The hand-authored overviews whose voice region this script fills (openspec plain-language-replies).
 // The hand-authored critic agent whose rubric region this script fills (openspec add-design-critic).
 const CRITIC_AGENT = path.join(pluginRoot, 'agents', 'design-critic.md');
-const VOICE_OVERVIEWS = [path.join(skillsDir, 'feima-design', 'SKILL.md'), path.resolve(pluginRoot, '..', 'vscode', 'instructions', 'open-design.instructions.md')];
+const VSCODE_INSTRUCTIONS = path.resolve(pluginRoot, '..', 'vscode', 'instructions', 'open-design.instructions.md');
 
 // A skill's folder must be named like its `name` (the Agent Skills spec); the
 // Claude plugin directory's scan can't list a skill whose two differ.
@@ -65,7 +70,7 @@ Call \`prepare_feima_design_brief\` (the feima-design MCP server's tool) with sk
 // (e.g. feima-design-social-post), rendered as explicit-only skills.
 // Unlike the per-entry curated skills, these are workflows the model should
 // reach on its own for a matching request — so no disable-model-invocation.
-function localPromptSkillMdContent(prompt) {
+function localPromptSkillMdContent(prompt, variant = 'local') {
   return `---
 name: "${prompt.name}"
 description: ${prompt.description}${prompt.modelTrigger ? ` — ${prompt.modelTrigger}` : ''}
@@ -74,7 +79,7 @@ argument-hint: ${prompt.argumentHint ?? 'a brief'}
 
 <!-- generated:curated-entry -->
 
-${renderPromptBody(prompt, `"$ARGUMENTS" — or, if that is empty, the user's request in this conversation (if it isn't clear, ask the user: "${prompt.placeholder}")`, 'claude')}
+${renderPromptBody(prompt, `"$ARGUMENTS" — or, if that is empty, the user's request in this conversation (if it isn't clear, ask the user: "${prompt.placeholder}")`, 'claude', variant)}
 `;
 }
 
@@ -96,38 +101,47 @@ async function isGeneratedSkillDir(dir) {
 
 async function main() {
   const entries = await collectCuratedEntries(assetsRoot);
+  const prompts = (await loadLocalPrompts(assetsRoot)).filter((p) => promptIsForHost(p, 'claude'));
 
-  await fs.mkdir(skillsDir, { recursive: true });
-  const existing = await fs.readdir(skillsDir, { withFileTypes: true });
-  for (const entry of existing) {
-    if (!entry.isDirectory() || entry.name === 'feima-design') continue;
-    const dir = path.join(skillsDir, entry.name);
-    if (await isGeneratedSkillDir(dir)) await fs.rm(dir, { recursive: true, force: true });
-  }
-
-  for (const entry of entries) {
-    const dir = path.join(skillsDir, skillDirName(entry));
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, 'SKILL.md'), skillMdContent(entry));
-  }
-
-  const localPrompts = (await loadLocalPrompts(assetsRoot)).filter((p) => promptIsForHost(p, 'claude'));
-  for (const prompt of localPrompts) {
-    const dir = path.join(skillsDir, prompt.name);
-    await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, 'SKILL.md'), localPromptSkillMdContent(prompt));
-  }
-
-  const referencesDir = path.join(skillsDir, 'feima-design', 'references');
-  await fs.mkdir(referencesDir, { recursive: true });
-  await fs.writeFile(path.join(referencesDir, 'remixable-examples.md'), await buildRemixableExamplesReference(assetsRoot));
-
-  await fs.writeFile(CRITIC_AGENT, fillRubricRegion(await fs.readFile(CRITIC_AGENT, 'utf8'), rubricFromPrompts(localPrompts)));
-
+  // The voice region is filled in the overview's source, then rendered.
   const voice = await loadVoice(assetsRoot);
-  for (const file of VOICE_OVERVIEWS) await fs.writeFile(file, fillVoiceRegion(await fs.readFile(file, 'utf8'), voice));
+  // The overview source keeps the regions (each build renders its variant); VS Code's instructions are local only.
+  await fs.writeFile(OVERVIEW_SOURCE, fillVoiceRegion(await fs.readFile(OVERVIEW_SOURCE, 'utf8'), voice));
+  await fs.writeFile(VSCODE_INSTRUCTIONS, fillVoiceRegion(await fs.readFile(VSCODE_INSTRUCTIONS, 'utf8'), forVariant(voice, 'local').trim()));
+  const overview = await fs.readFile(OVERVIEW_SOURCE, 'utf8');
+  const reference = await buildRemixableExamplesReference(assetsRoot);
 
-  console.log(`Generated ${entries.length} curated and ${localPrompts.length} local-prompt Feima Design skills under ${path.relative(pluginRoot, skillsDir)}/.`);
+  for (const [variant, skillsDir] of Object.entries(SKILL_DIRS)) {
+    await fs.mkdir(skillsDir, { recursive: true });
+    const existing = await fs.readdir(skillsDir, { withFileTypes: true });
+    for (const entry of existing) {
+      if (!entry.isDirectory() || entry.name === 'feima-design') continue;
+      const dir = path.join(skillsDir, entry.name);
+      if (await isGeneratedSkillDir(dir)) await fs.rm(dir, { recursive: true, force: true });
+    }
+
+    for (const entry of entries) {
+      const dir = path.join(skillsDir, skillDirName(entry));
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(path.join(dir, 'SKILL.md'), skillMdContent(entry));
+    }
+
+    for (const prompt of prompts.filter((p) => promptIsForVariant(p, variant))) {
+      const dir = path.join(skillsDir, prompt.name);
+      await fs.mkdir(dir, { recursive: true });
+      await fs.writeFile(path.join(dir, 'SKILL.md'), localPromptSkillMdContent(prompt, variant));
+    }
+
+    const referencesDir = path.join(skillsDir, 'feima-design', 'references');
+    await fs.mkdir(referencesDir, { recursive: true });
+    await fs.writeFile(path.join(skillsDir, 'feima-design', 'SKILL.md'), forVariant(overview, variant));
+    await fs.writeFile(path.join(referencesDir, 'remixable-examples.md'), reference);
+  }
+
+  await fs.writeFile(CRITIC_AGENT, fillRubricRegion(await fs.readFile(CRITIC_AGENT, 'utf8'), rubricFromPrompts(prompts)));
+
+  const hostedCount = prompts.filter((p) => promptIsForVariant(p, 'hosted')).length;
+  console.log(`Generated ${entries.length} curated and ${prompts.length} local-prompt Feima Design skills (${hostedCount} in the hosted plugin).`);
 }
 
 main().catch((err) => {

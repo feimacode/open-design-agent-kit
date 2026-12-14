@@ -4,7 +4,7 @@ import { formatImportWorkResult, formatLibrary, importWork, saveProject, saveTar
 import { getOutputDirectory, getWorkspaceRoot } from '../workspace/artifactWriter';
 import { getFigmaToken } from '../workspace/figmaTokenStore';
 
-// The work library tools (openspec add-work-library): the designer's
+// The portfolio tools (openspec add-work-library): the designer's
 // projects, facts and images, entered once for every portfolio output.
 
 function browserPath(): string | undefined {
@@ -18,7 +18,7 @@ export class SaveProjectTool implements vscode.LanguageModelTool<Record<string, 
 
   async prepareInvocation(options: vscode.LanguageModelToolInvocationPrepareOptions<Record<string, unknown>>): Promise<vscode.PreparedToolInvocation> {
     const project = options.input.project as { title?: string; slug?: string } | undefined;
-    return { invocationMessage: `Saving ${project?.title ?? project?.slug ?? 'the work library'}` };
+    return { invocationMessage: `Saving ${project?.title ?? project?.slug ?? 'the portfolio'}` };
   }
 
   async invoke(options: vscode.LanguageModelToolInvocationOptions<Record<string, unknown>>): Promise<vscode.LanguageModelToolResult> {
@@ -42,7 +42,7 @@ export class SaveProjectTool implements vscode.LanguageModelTool<Record<string, 
 
 export class GetLibraryTool implements vscode.LanguageModelTool<{ project?: string }> {
   async prepareInvocation(): Promise<vscode.PreparedToolInvocation> {
-    return { invocationMessage: 'Reading the work library' };
+    return { invocationMessage: 'Reading the portfolio' };
   }
 
   async invoke(options: vscode.LanguageModelToolInvocationOptions<{ project?: string }>): Promise<vscode.LanguageModelToolResult> {

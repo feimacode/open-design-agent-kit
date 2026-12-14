@@ -62,6 +62,13 @@ export function saturation(hex) {
 
 const isDark = (hex) => luminance(hex) < 0.2;
 
+/** `hex` at `alpha` over `under`, as #RRGGBB. */
+function blend(hex, under, alpha) {
+  const a = rgb(hex);
+  const b = rgb(under);
+  return '#' + a.map((v, i) => Math.round(v * alpha + b[i] * (1 - alpha)).toString(16).padStart(2, '0')).join('').toUpperCase();
+}
+
 // ---------- markdown helpers ----------
 
 /** Body of the `## <n>. …` section, without its heading. */
@@ -117,7 +124,7 @@ export function parseColorEntries(md) {
       }
       const desc = rest.replace(/^\(?`?#[^)]*\)?:?\s*/, '');
       const clause = desc.split(/\s[—–]\s|\.\s|;|,/)[0];
-      entries.push({ name, hex: hexes[0], byMode, sub: sub.heading, mode: modeOf(name) ?? subMode, desc, clause });
+      entries.push({ name, hex: hexes[0], byMode, sub: sub.heading, mode: modeOf(name) ?? subMode, desc, clause, rest });
     }
   }
   return entries;
@@ -126,7 +133,7 @@ export function parseColorEntries(md) {
 const hexFor = (e, mode) => e.byMode[mode] ?? e.hex;
 
 const NAME = {
-  bg: /\b(canvas|background|wallpaper)\b/i,
+  bg: /\b(canvas|background|wallpaper|bg)\b/i,
   surface:
     /^(?:(?:dark|light)\s+)?(?:surface(?:\s*1)?|card(?: surface| white)?|elevated surface|surface (?:gray|grey|raised))(?:\s*\((?:dark|light)[^)]*\))?$/i,
   fg: /text primary|primary text|label primary|^ink$|^(?:dark|light )?text(?: \((?:dark|light)\))?$|^body text/i,
@@ -425,6 +432,68 @@ export function extractIosTokens(md) {
   };
 }
 
+// ---------- the other scheme (openspec add-stated-dark-values) ----------
+
+/** Contract colour roles a stated other-scheme block may carry, in output order. */
+export const SCHEME_ROLES = ['bg', 'surface', 'fg', 'muted', 'border', 'accent'];
+/** Fewest stated roles for a block; with fewer, the resolver's derived scheme is used instead. */
+export const MIN_SCHEME_ROLES = 3;
+
+/** Only entries that name `mode` (an inline pair or a mode in the name or subsection heading). */
+const statedFor = (entries, mode) => entries.filter((e) => e.byMode[mode] || e.mode === mode);
+
+/**
+ * The scheme the app does not treat as primary, with only the roles §2 states
+ * for it: `{ mode, values: { '--bg': '#…' }, sources: { '--bg': '«name» under "heading"' } }`,
+ * or null when fewer than MIN_SCHEME_ROLES roles are stated, or the stated
+ * canvas isn't in that mode (a dark band on a light page, not a dark mode).
+ */
+export function extractOtherScheme(md) {
+  const entries = parseColorEntries(md);
+  const { mode: primary } = primaryMode(md, entries);
+  const mode = primary === 'dark' ? 'light' : 'dark';
+  const stated = statedFor(entries, mode);
+  const values = {};
+  const sources = {};
+  const where = (r) => `«${r.name}»${r.sub ? ` under "${r.sub}"` : ''}`;
+  for (const role of ['bg', 'surface', 'fg', 'muted', 'border']) {
+    const r = pickRole(stated, role, mode);
+    if (!r) continue;
+    // "`#EBEBF5` at 60% opacity": flattened onto the scheme's canvas, the colour a reader sees.
+    const alpha = stated.find((e) => e.name === r.name)?.rest.match(/\b(\d{1,3})%\s*(?:opacity|alpha)/i);
+    const bgNow = values['--bg'];
+    if (alpha && !bgNow) continue;
+    values[`--${role}`] = alpha ? blend(r.hex, bgNow, Number(alpha[1]) / 100) : r.hex;
+    sources[`--${role}`] = where(r) + (alpha ? ` at ${alpha[1]}% on --bg` : '');
+  }
+  const bg = values['--bg'];
+  if (!bg || isDark(bg) !== (mode === 'dark')) return null;
+  // The accent only when the app states one for this mode that stands out as a fill on this canvas (3:1).
+  const acc = pickAccent(stated, mode);
+  if (acc && saturation(acc.hex) > 0.25 && contrastRatio(acc.hex, bg) >= 3) {
+    values['--accent'] = acc.hex;
+    sources['--accent'] = where(acc);
+  }
+  const fg = values['--fg'];
+  if (fg && isDark(fg) === (mode === 'dark')) {
+    delete values['--fg'];
+    delete sources['--fg'];
+  }
+  if (Object.keys(values).length < MIN_SCHEME_ROLES) return null;
+  return { mode, values, sources };
+}
+
+/** The CSS block for a stated other scheme: `[data-theme="<mode>"] { … }` with each value's source. */
+export function otherSchemeBlock(scheme, origin = 'DESIGN.md §2') {
+  const lines = SCHEME_ROLES.filter((r) => scheme.values[`--${r}`]).map((r) => `  --${r}: ${scheme.values[`--${r}`]}; /* ${scheme.sources[`--${r}`]} */`);
+  return `/* The ${scheme.mode} scheme as ${origin} states it (openspec add-stated-dark-values). Roles not listed
+ * are derived by the kit, and every text pair is kept readable. */
+[data-theme="${scheme.mode}"] {
+${lines.join('\n')}
+}
+`;
+}
+
 // ---------- candidates ----------
 
 export const iosDesignSystemId = (app) => `${app}${ID_SUFFIX}`;
@@ -530,7 +599,15 @@ export function extractIosDesignSystemScaffold({ category, app, designMd, readme
   if (/gradient/i.test(section(designMd, 2)) || /rgba\(/.test(section(designMd, 2))) {
     notes.push('§2 uses gradients and/or rgba colours. Tokens only carry the flat fallbacks; make sure they are the right ones.');
   }
-  notes.push(`Primary mode: ${x.mode} (${x.modeWhy}).${x.hasLightAndDark ? ' The app also has the other mode; tokens.css only carries this one.' : ''}`);
+  const otherScheme = extractOtherScheme(designMd);
+  notes.push(
+    `Primary mode: ${x.mode} (${x.modeWhy}).` +
+      (otherScheme
+        ? ` The ${otherScheme.mode} scheme's stated roles are in the [data-theme="${otherScheme.mode}"] block (${Object.keys(otherScheme.values).join(', ')}); check each against the line its comment names.`
+        : x.hasLightAndDark
+          ? ` The app also has the other mode, but §2 states fewer than ${MIN_SCHEME_ROLES} of its roles, so the kit derives it.`
+          : ''),
+  );
 
   const bg = lines.bg?.hex ?? (x.mode === 'dark' ? '#000000' : '#FFFFFF');
   const fg = lines.fg?.hex ?? (x.mode === 'dark' ? '#FFFFFF' : '#000000');
@@ -623,7 +700,7 @@ ${Object.entries(t)
   --container-gutter-tablet: ${px(margin)};
   --container-gutter-phone: ${px(margin)};
 }
-`;
+${otherScheme ? '\n' + otherSchemeBlock(otherScheme) : ''}`;
 
   const summary = plainSummary(parseSummary(readmeMd));
   const body = designMd.slice(designMd.search(/^## 1\./m));

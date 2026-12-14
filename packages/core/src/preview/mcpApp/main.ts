@@ -17,7 +17,12 @@ import { createCommentController } from '../commentController';
 import { steerCommentMessage } from '../../generation/steeringVerbs';
 import { icon } from '../dom/icons';
 import { escapeHtml, highlightBox, hostRectOf, selectionGuides } from '../overlays';
-import { mountDeviceShell } from '../deviceShell';
+import { fitDeviceShell, mountDeviceShell } from '../deviceShell';
+import { mountView } from '../views/mountView';
+import { Presenter } from '../present/presenter';
+import { availableViews, defaultView } from '../views/registry';
+import { buildScene } from '../views/scenes';
+import type { BoardReply } from '../board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
 import {
   applyCommentsMessage,
@@ -49,7 +54,9 @@ import { createMcpAppTransport } from './transport';
 
 type Mode = 'view' | 'comment';
 
-const EXPORT_LABELS: Record<string, string> = { png: 'PNG', pdf: 'PDF', standalone: 'HTML file', pptx: 'PowerPoint' };
+const EXPORT_LABELS: Record<string, string> = { png: 'PNG', pdf: 'PDF', standalone: 'HTML file', pptx: 'PowerPoint', 'photo-order': 'Photos in order' };
+/** A photo book's PDF export makes the interior and the cover. */
+const BOOK_EXPORT_LABELS: Record<string, string> = { ...EXPORT_LABELS, pdf: 'Print PDFs' };
 
 const root = document.getElementById('root')!;
 const app = new App({ name: 'Feima Design preview', version: '1.0.0' });
@@ -166,8 +173,13 @@ async function send(text: string, done: string): Promise<boolean> {
 // ── An artifact ───────────────────────────────────────────────────────────
 function renderArtifact(state: PreviewAppArtifactState, reload: () => void): void {
   const { entryPath } = state;
+  const labels = state.book ? BOOK_EXPORT_LABELS : EXPORT_LABELS;
+  // Design views (openspec add-design-views): the design's kind frame by default, other frames and mockups on request.
+  const facts = state.facts;
+  const views = facts ? availableViews(facts) : [];
+  let currentView = facts ? defaultView(facts) : 'plain';
   const exportButtons = state.exports
-    .map((f) => `<button class="od-btn" data-export="${escapeHtml(f)}" title="Ask Claude to export it as ${escapeHtml(EXPORT_LABELS[f] ?? f)}">${icon('export')}<span class="od-label">${escapeHtml(EXPORT_LABELS[f] ?? f)}</span></button>`)
+    .map((f) => `<button class="od-btn" data-export="${escapeHtml(f)}" title="Ask Claude to export it as ${escapeHtml(labels[f] ?? f)}">${icon('export')}<span class="od-label">${escapeHtml(labels[f] ?? f)}</span></button>`)
     .join('');
   root.innerHTML = `
   <div class="od-toolbar" role="toolbar" aria-label="Preview">
@@ -177,6 +189,8 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
       <button data-mode="comment" class="od-seg-btn" role="radio" aria-checked="false" tabindex="-1" title="Comment on elements">${icon('comment')}<span class="od-label">Comment</span></button>
     </div>
     <span class="od-title" title="${escapeHtml(entryPath)}">${escapeHtml(state.title)}</span>
+    ${state.html && views.length > 1 ? `<select id="od-view" class="od-select" aria-label="View" title="How the design is shown. The design itself never changes.">${views.map((v) => `<option value="${escapeHtml(v.id)}"${v.id === currentView ? ' selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select>` : ''}
+    ${state.html && facts?.channel === 'deck' ? `<button id="od-present" class="od-btn" title="Present this deck">${icon('monitor')}<span class="od-label">Present</span></button>` : ''}
     <span class="od-toolbar-spacer"></span>
     <button id="od-apply" class="od-btn od-btn-primary" title="Send the open comments to Claude" hidden>${icon('send')}<span class="od-label">Ask Claude to apply</span><span id="od-apply-count" class="od-count"></span></button>
     ${exportButtons ? `<div class="od-export-group">${exportButtons}</div>` : ''}
@@ -224,6 +238,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     iframe: iframe ?? document.createElement('iframe'),
     host: 'mcp-app',
     pinDetails: true,
+    bookData: async () => state.bookPicker,
     persist: (changed, deletedIds) => {
       transport.persist(entryPath, changed, deletedIds).catch((err) => toast(`Couldn't save the comment: ${errorText(err)}`));
     },
@@ -251,7 +266,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
   applyBtn.addEventListener('click', async () => {
     const open = comments.open();
     if (open.length === 0) return;
-    if (await send(applyCommentsMessage(entryPath, open), 'Sent to Claude.')) comments.markOpenSent();
+    if (await send(applyCommentsMessage(entryPath, open, boardCanvasActive), 'Sent to Claude.')) comments.markOpenSent();
   });
 
   comments.setComments(state.comments);
@@ -290,6 +305,10 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
 
   const modeButtons = Array.from(root.querySelectorAll<HTMLButtonElement>('.od-seg-btn[data-mode]'));
   function setMode(next: Mode): void {
+    if (next === 'comment' && currentView.startsWith('mockup:')) {
+      toast('Comments are off in mockups: pick a frame or Plain in the View menu to comment.');
+      return;
+    }
     if (next !== 'view' && !bridgeReady) {
       toast("Comment isn't available: the design's page didn't start the preview helper, usually because one of its scripts failed.");
       return;
@@ -338,10 +357,25 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     if (!isBridgeMessage(event.data)) return;
     const message = event.data as FromBridge;
     switch (message.type) {
+      case 'present-info':
+      case 'present-key':
+        presenter?.bridge(message);
+        break;
       case 'ready':
         bridgeReady = true;
-        // The device the page declares gets the kit's frame around it (openspec add-platform-shells).
-        mountDeviceShell(document, iframe, message.device, message.title);
+        if (presenter?.active) {
+          toBridge({ type: 'present', action: 'start', index: presenter.state.index });
+          break;
+        }
+        // A board's canvas follows changes itself (openspec add-board-canvas): no reloads under it.
+        boardCanvasActive = message.board === true;
+        // The device the page declares gets the kit's frame around it (openspec add-platform-shells),
+        // other designs their kind's frame (openspec add-design-views).
+        deviceSpec = message.device;
+        deviceTitle = message.title;
+        applyView();
+        // A phone or tablet frame fits the inline view and fullscreen (openspec improve-preview-stage).
+        fitDeviceShell(iframe);
         toBridge({ type: 'set-mode', mode });
         toBridge({ type: 'set-comments', comments: comments.forBridge() });
         break;
@@ -359,6 +393,22 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         pinRects = Array.isArray(message.pins) ? message.pins : [];
         renderOverlays();
         break;
+      case 'board-request': {
+        const requestId = String(message.requestId);
+        const request = message.request;
+        const answer = (reply: BoardReply) => toBridge({ type: 'board-reply', requestId, reply });
+        if (request.kind === 'ask') {
+          // The Ask box puts the words in the chat, where the agent answers them.
+          const sel = Array.isArray(request.selected) && request.selected.length ? ` (selected on the board: ${request.selected.join(', ')})` : '';
+          transport
+            .sendToChat(`On the board ${entryPath}${sel}: ${request.text}`)
+            .then(() => answer({ ok: true, version: 0, changed: false, message: 'Sent to the chat.' }))
+            .catch(() => transport.boardRequest(entryPath, request).then(answer, (err) => answer({ ok: false, version: 0, errors: [errorText(err)] })));
+          break;
+        }
+        transport.boardRequest(entryPath, request).then(answer, (err) => answer({ ok: false, version: 0, errors: [errorText(err)] }));
+        break;
+      }
       case 'open-local-link': {
         // A link to another screen of a flow (openspec add-linked-flows) opens it here; Back returns.
         const next = localLinkTarget(entryPath, String(message.href ?? ''));
@@ -368,11 +418,63 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
       }
     }
   });
+  let deviceSpec: Parameters<typeof mountDeviceShell>[2];
+  let deviceTitle = '';
+  function applyView(): void {
+    if (!iframe) return;
+    // mountView keeps a view that is already up, so the design isn't reloaded each time it says ready.
+    const framed = !!facts && currentView !== 'plain' && currentView !== 'device';
+    if (framed) {
+      mountDeviceShell(document, iframe, undefined);
+      const scene = currentView.startsWith('mockup:') ? buildScene(currentView, facts!) : undefined;
+      mountView(document, iframe, { view: currentView, facts: facts!, ...(scene ? { scene } : {}) });
+    } else {
+      mountView(document, iframe, undefined);
+      mountDeviceShell(document, iframe, currentView === 'plain' && facts ? undefined : deviceSpec, deviceTitle);
+    }
+    fitDeviceShell(iframe);
+    renderOverlays();
+  }
+  // Presenting in place (openspec add-presenter-mode): fullscreen where the host allows it, notes in a drawer (N).
+  let wentFullscreen = false;
+  const presenter = iframe
+    ? new Presenter({
+        doc: document,
+        iframe,
+        title: state.title,
+        rehearsed: state.rehearsed,
+        send: (m) => toBridge(m),
+        prepare: () => {
+          if (mode !== 'view') setMode('view');
+          mountView(document, iframe, undefined);
+          mountDeviceShell(document, iframe, undefined);
+          if (canGoFullscreen() && currentDisplayMode() !== 'fullscreen') {
+            wentFullscreen = true;
+            requestDisplayMode('fullscreen').catch(() => (wentFullscreen = false));
+          }
+        },
+        restore: () => {
+          applyView();
+          if (wentFullscreen) requestDisplayMode('inline').catch(() => undefined);
+          wentFullscreen = false;
+        },
+      })
+    : undefined;
+  document.getElementById('od-present')?.addEventListener('click', () => presenter?.start(0));
+  document.getElementById('od-view')?.addEventListener('change', (event) => {
+    currentView = (event.target as HTMLSelectElement).value;
+    // Comments can't follow a design drawn in perspective.
+    if (currentView.startsWith('mockup:') && mode === 'comment') setMode('view');
+    applyView();
+  });
   iframe.addEventListener('load', () => {
     toBridge({ type: 'hello' });
     renderOverlays();
   });
-  window.addEventListener('resize', renderOverlays);
+  window.addEventListener('resize', () => {
+    fitDeviceShell(iframe);
+    renderOverlays();
+  });
   iframe.srcdoc = state.html!;
 }
 
@@ -833,6 +935,8 @@ function goBack(): void {
 // revision changes: checked every 3 s while visible, every 10 s after 2
 // minutes without a change, never while the user is commenting.
 const POLL_FAST_MS = 3000;
+/** Set while a board canvas is on screen; it follows changes itself. */
+let boardCanvasActive = false;
 const POLL_SLOW_MS = 10000;
 const POLL_IDLE_MS = 120000;
 let pollToken = 0;
@@ -865,7 +969,9 @@ function followEdits(shown: ShowTarget): void {
       }
       if (token !== pollToken) return;
       if (revision === undefined) revision = next;
-      else if (next !== revision && !userIsCommenting()) {
+      else if (next !== revision && boardCanvasActive) {
+        revision = next;
+      } else if (next !== revision && !userIsCommenting()) {
         // render() starts a fresh check against the new revision.
         await render();
         toast('Updated to the latest version.');

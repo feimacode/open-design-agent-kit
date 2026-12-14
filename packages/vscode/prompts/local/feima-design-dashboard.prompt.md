@@ -15,6 +15,8 @@ Request: ${input:brief:What should the dashboard show, from which data, and who 
 - Say where a file is the way the user would find it ("in your Open Design folder, under seed-swap-flyer"). Give a raw path only where the user can click it (Claude Code, Claude Desktop's Code tab, VS Code, GitHub Copilot) or asks for it, and never a `file://` link.
 - When a design is ready, and after each export, end with a short **Files** list: the design itself first, then every file you exported. Where paths are clickable, write each as a Markdown link named by its file name (`[seed-swap-poster.html](<.open-design/seed-swap-poster/seed-swap-poster.html>)`; the angle brackets keep a path with spaces working); elsewhere, name the folder as above. Then one line on where to look at it, only if that place lasts: its Claude artifact link if it has one; in Claude Desktop's Code tab, that clicking the design opens it in the Browser pane; in Claude Desktop Chat, the preview above; in VS Code, the Artifact Preview; in a terminal or GitHub Copilot, the live preview's address, saying it works while this session is open.
 - End each reply that finishes a step with one line on what they can do next, with at most two options ("Want it in Instagram sizes too, or is it ready to print?").
+- When a design has just been finished (made, imported or rebuilt, and checked), the first of those options is looking at it to refine it, since that is where the next round starts: offer to open it in the preview, where they can click any part to comment and send the comments to you ("Want to open it in the preview and mark anything to change, or save this as your style?"). If they are already looking at it (the preview above, a preview you opened in this session, VS Code's Artifact Preview, the Browser pane), don't offer it again: say in that line that they can comment on it there. Other offers (more sizes, saving a style, a library, a Claude artifact) come second. On a yes, follow the `feima-design-preview` skill.
+- Libraries (where designs are kept, with their versions): never ask about one before the first design of a request. Make a library offer only when a reply hands you one, only as the closing next step, once, in its words; it replaces the other next-step options except the preview offer on a just-finished design. "Not now" and "always" are answers to record, not to argue with. When a design was added to a library by itself, say so in one line. Where a reply says which library you're working in, say it in one sentence at the start, as a statement.
 
 | Instead of | Say |
 |---|---|
@@ -27,6 +29,7 @@ Request: ${input:brief:What should the dashboard show, from which data, and who 
 | preflight findings, errors | "I checked it and fixed…", "one thing to look at:" |
 | export | save as PDF, save as an image |
 | inline preview, MCP App | the preview above |
+| library, marker, orphan | your library ("where your designs are kept"), designs in no library |
 
 ## 1. Data first
 
@@ -36,7 +39,7 @@ Find the data before anything else:
 - **Pasted data.** Save it as a CSV in the workspace (for example `data/<topic>.csv`) and use that file.
 - **No data.** Offer sample data. If the user takes it, write realistic sample rows to a CSV and put a visible "Sample data" label on the dashboard.
 
-Read the file's columns (call `read_feima_design_source` for a spreadsheet). Before building, tell the user in two or three lines which columns become KPI cards and which become charts, and which period each covers.
+Read the file's columns (call `read_feima_design_source` for a spreadsheet; if your Feima Design tools don't include it, read the file with your own tools). Before building, tell the user in two or three lines which columns become KPI cards and which become charts, and which period each covers.
 
 **Live data.** The kit doesn't connect to live systems (databases, Notion, analytics tools). If the user asks for a "live" dashboard, say so in one sentence: the kit builds the dashboard from a file, and the same design can be refreshed from a new file every day, week or month (step 7).
 
@@ -86,4 +89,6 @@ End with the **Files** list: the dashboard, its data file and the source data, t
 
 ## 7. Offer a refresh
 
+<!-- directory-omit -->
 If the numbers come back every day, week or month, offer once: "Rebuild this every week from the new file?" On yes, load the `feima-design-recurring` skill and write the job with `refresh: data`, so each run swaps in the new data and keeps this design exactly as it is.
+<!-- /directory-omit -->

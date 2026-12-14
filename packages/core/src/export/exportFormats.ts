@@ -4,10 +4,12 @@
 // advertised upstream's list (`pdf`, `zip`) regardless of what existed here.
 // `html`/`md`/`jsx`/`svg`/`txt` mean "the source file itself"; `standalone`
 // (one self-contained .html) and `site` (a deploy-ready folder) are packaged.
+// For html, mini-app and deck, `svg` exports drawings picked by selector or
+// part (openspec add-svg-export); svg and diagram kinds export whole.
 export const EXPORTS_BY_KIND: Readonly<Record<string, readonly string[]>> = {
-  html: ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf'],
-  'mini-app': ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf'],
-  deck: ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx'],
+  html: ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'svg'],
+  'mini-app': ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'svg'],
+  deck: ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'pptx', 'svg'],
   svg: ['svg', 'png', 'jpeg'],
   diagram: ['svg', 'png', 'jpeg'],
   'markdown-document': ['md'],

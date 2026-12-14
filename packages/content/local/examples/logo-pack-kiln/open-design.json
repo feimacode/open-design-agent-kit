@@ -1,0 +1,12 @@
+{
+  "name": "example-logo-pack-kiln",
+  "title": "Logo pack: Kiln",
+  "description": "A logo pack and usage sheet for a made-up ceramics studio.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Make a logo for Kiln, a ceramics studio with a shared kiln: earthy, hand-made but bold. The full SVG pack and a usage sheet, please."
+      }
+    }
+  }
+}

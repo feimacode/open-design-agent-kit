@@ -44,12 +44,21 @@ export function chatGptPaths(home = os.homedir()): ChatGptPaths {
   };
 }
 
+/** The rolling pre-release every dev build (`X.Y.Z-dev.N`, npm tag `next`) replaces; see dev-publish.yml. */
+export const DEV_BUILD_TAG = 'dev-build';
+
+/** Dev builds aren't released one by one: they all download the newest dev build's zip. */
+export function isDevBuild(version: string): boolean {
+  return /-dev\.\d+$/.test(version);
+}
+
 export function pluginZipName(version: string): string {
-  return `open-design-chatgpt-plugin-${version}.zip`;
+  return `open-design-chatgpt-plugin-${isDevBuild(version) ? 'dev' : version}.zip`;
 }
 
 export function pluginZipUrl(version: string): string {
-  return `${RELEASE_BASE_URL}/v${version}/${pluginZipName(version)}`;
+  const tag = isDevBuild(version) ? DEV_BUILD_TAG : `v${version}`;
+  return `${RELEASE_BASE_URL}/${tag}/${pluginZipName(version)}`;
 }
 
 export function marketplaceEntry(paths: ChatGptPaths): Record<string, unknown> {
@@ -157,7 +166,35 @@ export interface InstallResult {
  * swapped in, so a failed unpack never leaves half a plugin) and lists it in
  * the marketplace file.
  */
-export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths): Promise<InstallResult> {
+/**
+ * Points the plugin's server at one Node: ChatGPT desktop starts the server
+ * with its own PATH, which often has no `node` (on Windows it has only its
+ * bundled runtime), so the tools silently never appear. Pinning the Node that
+ * ran the install makes the server start wherever that Node is. Returns
+ * whether it changed anything.
+ */
+export async function pinServerNode(pluginDir: string, nodePath: string): Promise<boolean> {
+  // Codex 0.146 (ChatGPT desktop 26.727) reads .codex-mcp.json, where a pinned
+  // path works. Codex 0.177 reads the root mcp.json when the plugin has a root
+  // plugin.json, and drops a server there whose command is an absolute path,
+  // so that file keeps plain "node" (openspec add-chatgpt-install-check).
+  // A plugin from before .codex-mcp.json gets its mcp.json pinned as before.
+  const codexFile = path.join(pluginDir, '.codex-mcp.json');
+  const file = (await exists(codexFile)) ? codexFile : path.join(pluginDir, 'mcp.json');
+  let data: { mcpServers?: Record<string, { command?: string }> };
+  try {
+    data = JSON.parse(await fs.readFile(file, 'utf8'));
+  } catch {
+    return false;
+  }
+  const server = data.mcpServers?.[PLUGIN_NAME];
+  if (!server || server.command !== 'node') return false;
+  server.command = nodePath;
+  await fs.writeFile(file, `${JSON.stringify(data, null, 2)}\n`, 'utf8');
+  return true;
+}
+
+export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths, options: { nodePath?: string } = {}): Promise<InstallResult> {
   const staging = `${paths.pluginDir}.new-${process.pid}`;
   await fs.rm(staging, { recursive: true, force: true });
   await fs.mkdir(staging, { recursive: true });
@@ -167,6 +204,7 @@ export async function installChatGptPlugin(zip: Uint8Array, paths: ChatGptPaths)
     const manifest = JSON.parse(await fs.readFile(path.join(staging, 'plugin.json'), 'utf8')) as { name?: string; version?: string };
     if (manifest.name !== PLUGIN_NAME || !manifest.version) throw new Error('This zip is not the Feima Design ChatGPT plugin (plugin.json name is not feima-design).');
     version = manifest.version;
+    if (options.nodePath) await pinServerNode(staging, options.nodePath);
   } catch (err) {
     await fs.rm(staging, { recursive: true, force: true });
     throw err;

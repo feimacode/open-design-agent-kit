@@ -119,6 +119,18 @@ describe('Claude Desktop chats over MCP', function () {
       assert.match(text(set), /visible folder/);
       const brief = await client.callTool({ name: 'prepare_feima_design_brief', arguments: { skillId: 'od:prototype:poster-hero', brief: 'Seed swap flyer' } });
       assert.match(text(brief), /"suggestedEntryPath": "Open Design\/seed-swap-flyer\/seed-swap-flyer\.html"/);
+      // Desktop Chat's own file tool won't create a missing parent folder.
+      assert.ok((await fs.stat(path.join(folder, 'Open Design', 'seed-swap-flyer'))).isDirectory());
+    });
+
+    it('refuses a register call with no entryPath by naming it, instead of crashing', async () => {
+      const folder = await tmp('od-connected-');
+      await client.callTool({ name: 'set_feima_design_workspace', arguments: { path: folder } });
+      const result = await client.callTool({ name: 'register_feima_design_artifact', arguments: { path: 'Open Design/x/x.html', kind: 'deck', title: 'Slides' } });
+      assert.strictEqual(result.isError, true);
+      assert.doesNotMatch(text(result), /Cannot read properties/);
+      assert.match(text(result), /entryPath is missing/);
+      assert.match(text(result), /This call had path, kind, title/);
     });
 
     it('keeps .open-design/ in a folder that already has designs there', async () => {

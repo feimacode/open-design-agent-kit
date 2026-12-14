@@ -1,0 +1,16 @@
+{
+  "name": "example-menu-cafe-square",
+  "title": "Little Finch Café — one-page menu from a Square export",
+  "description": "A fictional café's A4 menu made from a Square item library CSV, with coffee sizes as price columns; refreshes when the spreadsheet changes.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Turn our Square item library export into a one-page café menu we can print, with small and large coffee prices."
+      }
+    },
+    "source": {
+      "kind": "menu",
+      "file": "menu.json"
+    }
+  }
+}

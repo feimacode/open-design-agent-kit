@@ -1,4 +1,4 @@
-// Image handling for the work library (openspec add-work-library): metadata
+// Image handling for the portfolio (openspec add-work-library): metadata
 // stripping in plain JS (EXIF, XMP, IPTC and PNG text chunks, which carry
 // camera and location data), size reading without a decoder, and the browser
 // step that makes the WebP widths (800, 1400, 2800) and bakes redaction boxes

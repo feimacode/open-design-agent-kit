@@ -11,6 +11,7 @@ import type { Browser, Page } from 'puppeteer-core';
 import { readArtifact } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { openArtifactPage, type ArtifactPageSession } from './artifactPage';
+import { checkMoments } from './momentReplay';
 import { VIRTUAL_CLOCK_SCRIPT } from './motion/virtualClock';
 import { COLLECT_CAPTIONS_SCRIPT, captionSafeArea, cuesFromPage, installCaptionOverlay, type RawCaptionCue } from './motion/captions';
 import { filmSoundFindings } from './motion/filmChecks';
@@ -33,12 +34,15 @@ import { ELEMENT_LAYOUT_VIEWPORT, isValidDimension, resolveExportSize } from './
 import { getFormat, isFluidHtml } from '../poster/formats';
 import { platformLimitFindings } from '../poster/sharePlatforms';
 import { applyShape, collectHorizontalScroll, collectRunningMotion, collectStateTargets, collectTapTargets, compareStateStyles, fitBoundText, type ShapeCss, type StateLook } from '../poster/pageScripts';
-import { formatPreflight, runPreflight, type Finding } from '../poster/preflight';
+import { formatPreflight, oncePerPage, runPreflight, withRule, type Finding } from '../poster/preflight';
 import { renderShapeSheetHtml, type ShapeThumbnail } from '../poster/shapeSheet';
 import { isAppScreen, runScreenChecks } from './screenChecks';
+import { collectInputBoundaries, collectZoomDisabled, structuralFindings, TEXT_SPACING_CSS } from './structuralChecks';
 import { deviceViewports, drawsOwnFrame, parseDevice } from '../preview/deviceShell';
 import { hasDataBinds, resolveSampleData, sampleDataFindings, thinStaticTables } from './sampleData';
 import { chartFindings } from './chartChecks';
+import { darkModeMissing, otherSchemePass } from './schemeChecks';
+import { wantsOtherScheme } from '../generation/motionBrief';
 import { skillCharts } from '../generation/chartVocabulary';
 import { findBaseScreen } from '../generation/baseScreen';
 import { redesignFindings } from './redesignChecks';
@@ -61,11 +65,15 @@ import {
   hardeningSignals,
   leakCrop,
   newFindings,
+  rhythmCounts,
   verbEffect,
   writeWorkspaceFile,
   type Capture,
   type GuardViewportName,
 } from './editGuard';
+import { templateFindings } from '../templates/template';
+import { checkSvgDesign } from './svgRenderChecks';
+import { svgRoleOf } from './svgChecks';
 
 export interface CheckViewport {
   name: string;
@@ -191,7 +199,7 @@ const REDUCED_MOTION_WAIT_MS = 500;
 const REDUCED_MOTION_MIN_MS = 200;
 /** State-check findings are grouped per code, listing this many selectors. */
 const GROUP_SELECTORS = 5;
-const STATE_CODES = new Set(['state-contrast', 'focus-visible', 'tap-target', 'reflow', 'reduced-motion']);
+const STATE_CODES = new Set(['state-contrast', 'focus-visible', 'tap-target', 'reflow', 'reduced-motion', 'non-text-contrast']);
 
 function fail(code: ExportErrorCode, error: string): CheckArtifactResult {
   return { ok: false, code, error };
@@ -266,6 +274,33 @@ async function composeSheet(browser: Browser, thumbnails: ShapeThumbnail[]): Pro
   }
 }
 
+async function checkSvgEntry(options: CheckArtifactOptions, svg: string, manifest: JsonRecord, maxImages: number): Promise<CheckArtifactResult> {
+  const browser = await findBrowser({ explicitPath: options.browserPath });
+  if (!browser.ok) return fail('no-browser', browser.message);
+  const warnings: string[] = [];
+  const relEntry = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
+  const meta = manifest.metadata && typeof manifest.metadata === 'object' ? (manifest.metadata as Record<string, unknown>) : {};
+  const svgMeta = meta.svg && typeof meta.svg === 'object' ? (meta.svg as Record<string, unknown>) : {};
+  let session: ArtifactPageSession | undefined;
+  try {
+    session = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry, executablePath: browser.executablePath });
+    const { browser: instance, page } = session;
+    const out = await checkSvgDesign(page, {
+      workspaceRoot: options.workspaceRoot,
+      entryPath: relEntry,
+      svg,
+      role: svgRoleOf(manifest.metadata),
+      title: typeof manifest.title === 'string' ? manifest.title : undefined,
+      ground: typeof svgMeta.ground === 'string' ? svgMeta.ground : undefined,
+      screenshot: maxImages > 0,
+    });
+    const images = out.stage ? [await toCheckImage(instance, 'stage: light, dark, 16/32/128 px', out.stage)] : [];
+    return { ok: true, mode: 'page', findings: out.findings.map(withRule), images, omitted: [], warnings, browserPath: browser.browserURL ?? browser.executablePath };
+  } finally {
+    await session?.close();
+  }
+}
+
 async function settle(page: Page, ms = 150): Promise<void> {
   await page.evaluate('new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))');
   if (ms > 0) await new Promise((r) => setTimeout(r, ms));
@@ -278,12 +313,30 @@ function brokenAssetFindings(warnings: string[]): Finding[] {
 
 export async function checkArtifact(options: CheckArtifactOptions): Promise<CheckArtifactResult> {
   const result = await runCheck(options);
+  if (result.ok && result.mode !== 'deck') {
+    // Interaction moments (openspec add-interaction-moments): each one replayed, in its own browser session.
+    try {
+      const moments = await checkMoments({ workspaceRoot: options.workspaceRoot, outputDir: options.outputDir, entryPath: options.entryPath, browserPath: options.browserPath });
+      result.findings.push(...moments.findings);
+      result.warnings.push(...moments.warnings);
+    } catch (err) {
+      result.warnings.push(`The moments weren't played: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
   if (result.ok) {
     try {
       if (options.editId) await guardEdit(options, result);
       else await noteUncheckedEdit(options, result);
     } catch (err) {
       result.warnings.push(`The edit check didn't run: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+  if (result.ok) {
+    // Brand templates (openspec add-brand-template-slots): locks and slot values for a design filled from a template.
+    try {
+      result.findings.push(...(await templateFindings(options.workspaceRoot, options.entryPath)));
+    } catch (err) {
+      result.warnings.push(`The template locks weren't checked: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
   if (!result.ok || options.saveRun === false) return result;
@@ -318,6 +371,8 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
   const kind = typeof manifest.kind === 'string' ? manifest.kind : undefined;
   const sourceSkillId = typeof manifest.sourceSkillId === 'string' ? manifest.sourceSkillId : undefined;
   const maxImages = options.maxImages ?? DEFAULT_MAX_IMAGES;
+  // SVG designs (openspec add-svg-checks): file, small-size, logo and icon checks, and the stage as the screenshot.
+  if (/\.svg$/i.test(options.entryPath)) return checkSvgEntry(options, artifact.entryContent, manifest, maxImages);
   const isDiagram = renderer === 'diagram' || /\bdata-od-diagram\b/.test(artifact.entryContent);
   // A device screen is checked at its device's size; other app screens at tablet widths too (openspec add-platform-shells).
   const device = isDiagram ? undefined : parseDevice(artifact.entryContent);
@@ -457,7 +512,7 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       viewports: mode === 'page' ? viewports : undefined,
       ok: true,
       mode,
-      findings: [...tileFindings, ...deviceFindings, ...dataFindings, ...webgl, ...sceneSpecFindings(artifact.entryContent, sourceSkillId), ...out.findings, ...motion.findings, ...brokenAssetFindings(warnings), ...staleFindings],
+      findings: [...tileFindings, ...deviceFindings, ...dataFindings, ...webgl, ...sceneSpecFindings(artifact.entryContent, sourceSkillId), ...oncePerPage(out.findings), ...motion.findings, ...brokenAssetFindings(warnings), ...staleFindings].map(withRule),
       images,
       omitted: [...out.omitted, ...dropped],
       slideCount: mode === 'deck' ? slideCount : undefined,
@@ -510,6 +565,36 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
         const label = `states: ${screen.states.join(', ')}`;
         if (boardSlot > 0) result.images.splice(Math.min(1, result.images.length), 0, await toCheckImage(instance, label, await composeReviewSheet(instance, screen.shots)));
         else result.omitted.push(label);
+      }
+    }
+    if (!isDiagram) {
+      // How the page is built (openspec add-structural-accessibility-checks): axe-core, zoom, text spacing, field outlines.
+      await page.setViewport({ width: viewports[0].width, height: viewports[0].height, deviceScaleFactor: 1 });
+      await page.evaluate('window.scrollTo(0, 0)');
+      await settle(page);
+      result.findings.push(...(await structuralPass(page, viewports[0], result.findings, /\bdata-od-email\b/.test(artifact.entryContent), warnings)));
+    }
+    if (!isDiagram) {
+      // The other colour scheme (openspec add-dark-mode-check): only when the page declares one.
+      const desktop = viewports.find((v) => v.width > PHONE_MAX_WIDTH) ?? viewports[0];
+      const phone = viewports.filter((v) => v.width <= PHONE_MAX_WIDTH).sort((a, b) => a.width - b.width)[0];
+      try {
+        const pass = await otherSchemePass(page, phone && phone !== desktop ? [desktop, phone] : [desktop], {
+          cardSelector: CARD_SELECTOR,
+          screenshot: maxImages > 0,
+          extra: stateChecks
+            ? async (p, v) => (v === desktop ? (await statesPass(p, desktop, async () => undefined, warnings)).filter((f) => f.check === 'state-contrast' || f.check === 'non-text-contrast') : [])
+            : undefined,
+        });
+        result.findings.push(...mergeAcrossViewports(pass.findings));
+        const missing = darkModeMissing(briefTextOf(manifest), pass, (b) => wantsOtherScheme(b, undefined, 'dark'));
+        if (missing) result.findings.push(missing);
+        if (pass.shot && pass.checked) {
+          result.images.splice(Math.min(1, result.images.length), 0, await toCheckImage(instance, `${desktop.name} (${pass.checked})`, pass.shot));
+          while (result.images.length > maxImages) result.omitted.push(result.images.pop()!.label);
+        }
+      } catch (err) {
+        warnings.push(`The other colour scheme's checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
       }
     }
     if (probe && reviewable) {
@@ -715,6 +800,8 @@ async function guardEdit(options: CheckArtifactOptions, result: Extract<CheckArt
         findingsAfter: afterCounted,
         signalsBefore: hardeningSignals(saved.before),
         signalsAfter: hardeningSignals(afterHtml),
+        rhythmBefore: rhythmCounts(beforeFindings),
+        rhythmAfter: rhythmCounts(result.findings),
       });
       if (moved.length === 0) {
         findings.push({
@@ -1041,6 +1128,50 @@ async function statesPass(page: Page, viewport: CheckViewport, shoot: (label: st
   return findings;
 }
 
+/**
+ * Structural accessibility (openspec add-structural-accessibility-checks), at the first viewport: axe-core
+ * (email: the mail-client rules only), then zoom-disabled, field outlines below 3:1, and WCAG 1.4.12 text
+ * spacing (the overrides applied, overflow and overlap measured again, only new findings kept).
+ */
+export async function structuralPass(page: Page, viewport: CheckViewport, earlier: Finding[], email: boolean, warnings: string[]): Promise<Finding[]> {
+  const findings: Finding[] = [];
+  try {
+    findings.push(...(await structuralFindings(page, email ? 'email' : 'page')));
+  } catch (err) {
+    warnings.push(`The structural accessibility checks (axe-core) didn't run: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  if (email) return findings.map((f) => ({ ...f, viewport: viewport.name }));
+  findings.push(...((await page.evaluate(collectZoomDisabled)) as Finding[]));
+  findings.push(...((await page.evaluate(collectInputBoundaries)) as Finding[]));
+  findings.push(...(await textSpacingPass(page, viewport, earlier)));
+  return findings.map((f) => ({ ...f, viewport: f.viewport ?? viewport.name }));
+}
+
+/** WCAG 1.4.12: with the text-spacing overrides on, clipping or overlap that wasn't there before is an error. */
+async function textSpacingPass(page: Page, viewport: CheckViewport, earlier: Finding[]): Promise<Finding[]> {
+  const layout = (f: Finding): boolean => (f.check === 'overflow' || f.check === 'overlap') && !/ (extends outside|runs past the edge of) the card/.test(f.message);
+  const before = new Set(earlier.filter((f) => layout(f) && (f.viewport === undefined || f.viewport.split(', ').includes(viewport.name))).map((f) => f.selector ?? f.message));
+  const style = await page.addStyleTag({ content: TEXT_SPACING_CSS });
+  try {
+    await settle(page);
+    const allowed = (await page.evaluate(`(() => { const v = document.documentElement.getAttribute('data-od-allow'); return !!v && v.split(/\\s+/).indexOf('text-spacing') >= 0; })()`)) as boolean;
+    if (allowed) return [];
+    const after = (await runPreflight(page, { cardSelector: CARD_SELECTOR, viewport: viewport.name })).filter(layout);
+    const seen = new Set<string>();
+    const out: Finding[] = [];
+    for (const f of after) {
+      const key = f.selector ?? f.message;
+      if (before.has(key) || seen.has(key)) continue;
+      seen.add(key);
+      out.push({ ...f, check: 'text-spacing', severity: 'error', message: `With wider text spacing (WCAG 1.4.12: line height 1.5, letter spacing 0.12em, word spacing 0.16em, paragraph spacing 2em, as readers with dyslexia or low vision set it), ${f.message} Let the box grow with its text (no fixed height, min-height instead).` });
+    }
+    return out.slice(0, GROUP_SELECTORS);
+  } finally {
+    await style.evaluate((el) => (el as unknown as { remove(): void }).remove());
+    await settle(page, 50);
+  }
+}
+
 /** Reflow (WCAG 1.4.10): one render at 320 CSS px; sideways scroll or clipped text there is an error. Skips what the phone viewport already reported. */
 async function reflowPass(page: Page, earlier: Finding[], shoot: (label: string, take: () => Promise<Buffer>) => Promise<void>): Promise<Finding[]> {
   await page.setViewport({ width: REFLOW_WIDTH, height: REFLOW_HEIGHT, deviceScaleFactor: 1 });
@@ -1245,6 +1376,13 @@ export function formatCheckResult(result: CheckArtifactResult): string {
 }
 
 /** What the brief and the screen's flow plan say, for counts it promised ("6 products"). */
+/** `metadata.brief.text`, when the manifest records the brief. */
+function briefTextOf(manifest: JsonRecord): string | undefined {
+  const meta = manifest.metadata && typeof manifest.metadata === 'object' ? (manifest.metadata as JsonRecord) : {};
+  const brief = meta.brief && typeof meta.brief === 'object' ? (meta.brief as JsonRecord) : undefined;
+  return typeof brief?.text === 'string' ? brief.text : undefined;
+}
+
 function promisedTexts(manifest: JsonRecord): string[] {
   const meta = manifest.metadata && typeof manifest.metadata === 'object' ? (manifest.metadata as JsonRecord) : {};
   const out: string[] = [];

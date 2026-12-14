@@ -664,6 +664,34 @@ export function measurePageInBrowser(): MeasuredPage {
     if (mw && mw >= 600 && mw <= 2000) widths.set(mw, (widths.get(mw) ?? 0) + 1);
   }
   const containerMax = [...widths].sort((a, b) => b[1] - a[1])[0]?.[0];
+  // Icons: small inline SVGs, the library their classes name, and their stroke normalised to a 24 grid.
+  const iconLibs: Array<[string, RegExp]> = [['lucide', /\blucide\b/i], ['tabler', /\btabler-icon/i], ['phosphor', /\bph\b|phosphor/i], ['heroicons', /heroicon/i], ['feather', /\bfeather\b/i], ['material', /material-(symbols|icons)/i]];
+  const iconStrokes = new Map<number, number>();
+  const iconCaps = new Map<string, number>();
+  const iconSizes = new Map<number, number>();
+  const iconSets = new Map<string, number>();
+  let iconCount = 0;
+  for (const el of all('svg').slice(0, 400)) {
+    const r = el.getBoundingClientRect();
+    if (r.width < 10 || r.width > 40 || Math.abs(r.width - r.height) > 2) continue;
+    iconCount++;
+    iconSizes.set(Math.round(r.width), (iconSizes.get(Math.round(r.width)) ?? 0) + 1);
+    const cls = `${el.getAttribute('class') ?? ''} ${el.parentElement?.getAttribute('class') ?? ''} ${el.getAttribute('data-lucide') !== null ? 'lucide' : ''}`;
+    const lib = iconLibs.find(([, re]) => re.test(cls))?.[0];
+    if (lib) iconSets.set(lib, (iconSets.get(lib) ?? 0) + 1);
+    const vb = (el.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
+    const grid = vb.length === 4 && vb[2] > 0 ? 24 / vb[2] : 1;
+    const stroked = (el.getAttribute('stroke-width') ? el : el.querySelector('[stroke-width]')) as Element | null;
+    const sw = Number.parseFloat(stroked?.getAttribute('stroke-width') ?? '');
+    if (Number.isFinite(sw) && sw > 0) {
+      const v = Math.round(sw * grid * 4) / 4;
+      iconStrokes.set(v, (iconStrokes.get(v) ?? 0) + 1);
+    }
+    const cap = el.getAttribute('stroke-linecap') ?? el.querySelector('[stroke-linecap]')?.getAttribute('stroke-linecap');
+    if (cap) iconCaps.set(cap, (iconCaps.get(cap) ?? 0) + 1);
+  }
+  const most = <T,>(m: Map<T, number>): T | undefined => [...m].sort((a, b) => b[1] - a[1])[0]?.[0];
+  const icons = iconCount >= 3 ? { count: iconCount, set: most(iconSets), stroke: most(iconStrokes), cap: most(iconCaps), size: most(iconSizes) } : undefined;
   const durations = new Map<number, number>();
   const easings = new Map<string, number>();
   for (const el of [...buttons.slice(0, 40), ...all('a[href]').slice(0, 60), ...cards.slice(0, 40)]) {
@@ -758,6 +786,7 @@ export function measurePageInBrowser(): MeasuredPage {
     radii: [...radiusTally.values()],
     spacing: [...spacingTally].map(([v, count]) => ({ px: v, count })),
     containerMax,
+    icons,
     transitions: { durations: [...durations].map(([ms, count]) => ({ ms, count })), easings: [...easings].map(([value, count]) => ({ value, count })) },
     cardShadow,
     gradients: gradients.length > 0 ? gradients : undefined,
@@ -1217,6 +1246,7 @@ export async function extractSite(input: ExtractSiteInput): Promise<MeasuredSite
         radii: measured.radii,
         spacing: measured.spacing,
         containerMax: measured.containerMax,
+        icons: measured.icons,
         transitions: measured.transitions,
         cardShadow: measured.cardShadow,
         focusRing: measured.focusRing,

@@ -1,0 +1,12 @@
+{
+  "name": "example-icon-set",
+  "title": "Icon set: Ledgerly",
+  "description": "An icon set and specimen for a made-up banking app.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Make 14 icons for Ledgerly, our everyday banking app (home, accounts, card, send, request, transfer, bills, savings, insights, alerts, freeze card, profile, scan to pay, add money): light 1.5 line, rounded, on a 24 px grid. SVG files, a sprite and a specimen sheet."
+      }
+    }
+  }
+}

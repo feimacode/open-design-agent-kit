@@ -44,21 +44,25 @@ Safe to re-run: generated skills are refreshed, stale generated ones are removed
 Installs Feima Design into a desktop app, outside any project. The only app so far is `chatgpt`: the [ChatGPT desktop plugin](../getting-started/chatgpt-desktop.md).
 
 ```bash
-npx @feimacode/open-design-agent-kit install chatgpt [--from <file.zip>]
+npx @feimacode/open-design-agent-kit install chatgpt [--from <file.zip>] [--check]
 ```
 
 | Argument / option | Meaning |
 |---|---|
 | `app` | `chatgpt`. |
 | `--from <file.zip>` | Use this plugin zip instead of downloading the release that matches the CLI's version. |
+| `--check` | Install nothing: say why Feima Design's tools may be missing in ChatGPT. Prints one line per item (plugin folder and its Codex layout, marketplace entry, the Node.js the server starts with, leftovers from before the rename, copies uploaded to your ChatGPT account or an older copy ChatGPT still uses, WSL and Windows, the Codex version in ChatGPT's logs, and the server started from your home folder with no `node` on the PATH), each with its fix. Exits 1 when any item fails. Writes nothing. |
 
 Unlike `init`, this writes in your home folder, and it prints every path it touches:
 
 - downloads `open-design-chatgpt-plugin-<version>.zip` from the GitHub release with the CLI's own version and checks it against the release's `.sha256` file (skipped with `--from`);
 - replaces `~/.codex/plugins/feima-design/` with the zip's contents (unpacked beside it first, so a failed unpack never leaves half a plugin);
+- pins the Node.js that runs the install into the plugin's `.codex-mcp.json`, the server file ChatGPT desktop's Codex reads, because ChatGPT's own PATH often has no `node`;
 - adds or updates one `feima-design` entry in `~/.agents/plugins/marketplace.json`, the personal marketplace the ChatGPT desktop app reads, creating the file if needed. Other plugins and fields in it are kept; a file that isn't valid JSON is left unchanged and the entry to add is printed. An `open-design` folder and entry from before the rename are removed.
 
-Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
+Then it starts the installed server once, the way ChatGPT does, and exits 1 with the server's first error line if it doesn't start (the files are kept; run `--check` for the cause).
+
+A dev build of the CLI (`@next`) installs the newest dev build from the `dev-build` pre-release instead. Re-running the same version changes nothing. To upgrade, run `npx @feimacode/open-design-agent-kit@latest install chatgpt`. Then restart the ChatGPT desktop app.
 
 ### uninstall
 
@@ -78,12 +82,14 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 
 | Option | Meaning |
 |---|---|
-| `--format <png\|jpeg\|pdf\|pptx\|standalone\|site\|email\|paste\|mp4\|webm\|gif>` | Output format. Default `png`. `pptx` is for decks; `pdf` works for decks and pages. `standalone` is one self-contained `.html`; `site` is a deploy-ready folder; `email` is an [inbox-ready HTML email](../guides/html-email.md); `paste` is HTML to [paste into another editor](../guides/paste-html.md) (with `--target`). `jpg` is accepted for `jpeg`. `mp4`, `webm` and `gif` are [animations](../guides/export-animations.md). |
+| `--format <png\|jpeg\|pdf\|pptx\|standalone\|site\|email\|paste\|mp4\|webm\|gif\|svg>` | Output format. Default `png`. `pptx` is for decks; `pdf` works for decks and pages. `standalone` is one self-contained `.html`; `site` is a deploy-ready folder; `email` is an [inbox-ready HTML email](../guides/html-email.md); `paste` is HTML to [paste into another editor](../guides/paste-html.md) (with `--target`). `jpg` is accepted for `jpeg`. `mp4`, `webm` and `gif` are [animations](../guides/export-animations.md). |
 | `--width <px>` | Width in CSS pixels, given with `--height`. Overrides the source skill's size, the measured slide size, or the page-PDF size. |
 | `--height <px>` | Height in CSS pixels, given with `--width`. |
 | `--scale <n>` | Device scale factor, 1–3. Default 2 for deck `pdf`/`pptx`, else 1. |
 | `--quality <1-100>` | JPEG quality. Default 90. |
 | `--selector <css>` | Export each matching element as its own image, e.g. `"[data-od-card]"`. |
+| `--part <id>` | `--format svg`: the `data-od-id` of the drawing to export as `<name>-<id>.svg` (a logo, an icon, a chart). An SVG design or a diagram needs none. |
+| `--svg-profile <web\|office\|figma\|canva\|print>` | `--format svg`: the app the file is for. Default `web`. See [SVG files](../guides/svg-logos-icons.md#svg-export). |
 | `--max-bytes <n>` | Per-file byte budget. Oversized images are re-encoded as JPEG; documents only get a warning. |
 | `--deck` | Treat the artifact as a slide deck. Decks registered as kind `deck`, or made from an `od:deck:*` skill, are detected without it. |
 | `--slides <list>` | Decks only: 1-based slide numbers, e.g. `1,3`. |
@@ -115,6 +121,7 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 | `--embed-assets` | `standalone` only: download the remote 3D assets the page declares (HDRIs, textures, models) and embed them, so the file works offline and as a Claude artifact. Above 16 MB the export fails. |
 | `--max-resolution <1k\|2k\|4k>` | With `--embed-assets`: the highest Poly Haven texture and HDRI resolution to fetch. Default `1k`. |
 | `--badge`, `--no-badge` | `standalone`/`site` only: add or leave out the "Made with Feima Design" footer badge. Default: on for `site`, off for `standalone`, unless [`OPEN_DESIGN_SHARE_BADGE`](settings-and-env.md#open_design_share_badge) says otherwise. |
+| `--format <text\|json\|github>` | `text` (default); `json`, the same as `--json`; or `github`: one [workflow annotation](https://docs.github.com/actions/reference/workflow-commands-for-github-actions#setting-an-error-message) per finding (`::error`, `::warning` or `::notice`), titled with the check code and its [quality rule](quality-rules.md), then a one-line count. |
 | `--browser <path>` | Browser executable. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
 | `--workspace <dir>` | Workspace root. Default: the nearest folder above the entry file that contains `.open-design/`, else the current directory. |
 
@@ -177,8 +184,26 @@ Output: the findings on **stdout**, then each written screenshot's absolute path
 # Fail a CI job when a page scrolls sideways on phones or has clipped text
 npx @feimacode/open-design-agent-kit check .open-design/landing/landing.html --fail-on error
 
+# In a GitHub Actions job: findings appear as annotations on the pull request
+npx @feimacode/open-design-agent-kit check designs/landing/landing.html --format github --fail-on error
+
 # Save what the agent sees
 npx @feimacode/open-design-agent-kit check .open-design/pitch/pitch.html --screenshots ./check-shots
+```
+
+A workflow that checks a design on every pull request (Chrome is already on GitHub's Ubuntu runners):
+
+```yaml
+name: Design check
+on: pull_request
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npx @feimacode/open-design-agent-kit check designs/landing/landing.html --format github --fail-on error
 ```
 
 ### reference
@@ -219,6 +244,89 @@ Output: the preview URL on **stdout**, then how it was opened on stderr. Exit co
 ```bash
 npx @feimacode/open-design-agent-kit preview .open-design/landing/landing.html
 ```
+
+### photos
+
+Photo sets for [photo albums](../guides/photo-albums.md). Two subcommands, `import` and `show`. Sets live in `<designs folder>/photos/<set>/`; the designs folder is `--output-dir`, else `Open Design` when the workspace has one, else `.open-design`.
+
+### import
+
+```bash
+npx @feimacode/open-design-agent-kit photos import <set> <paths...> [options]
+```
+
+Imports photos into a set, the same as [`import_feima_design_photos`](tools.md#import_feima_design_photos). Each path is a file or folder inside the workspace, or a direct `http(s)` image link.
+
+| Option | Meaning |
+|---|---|
+| `--title <text>` | The set's title. |
+| `--allow-place` | Keep GPS positions in `set.json` for grouping by place (never in any output). |
+| `--browser <path>` | Browser executable for thumbnails, upright turns and quality readings. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
+| `--output-dir <dir>` | Designs folder relative to the workspace. |
+| `--workspace <dir>` | Workspace root. Default: the current directory. |
+
+### show
+
+```bash
+npx @feimacode/open-design-agent-kit photos show [set] [options]
+```
+
+Lists the sets, or one set's photos with their numbers, dates, sizes, duplicate groups and flags. Options: `--output-dir <dir>`, `--workspace <dir>`.
+
+### photobook
+
+```bash
+npx @feimacode/open-design-agent-kit photobook <album.json> [options]
+```
+
+Lays out a photo book from an album plan and registers it, the same as [`render_feima_design_photo_book`](tools.md#render_feima_design_photo_book). Then `check` it (photo books exit `1` when a finding is an error) and `export` it with `--format pdf` (the default for a photo book: interior, and the cover when the spine is known) or `--format photo-order`.
+
+| Option | Meaning |
+|---|---|
+| `--entry <file.html>` | Where the book goes. Default: beside the plan. |
+| `--output-dir <dir>` | Designs folder relative to the workspace, where the photo sets are. |
+| `--workspace <dir>` | Workspace root. Default: the current directory. |
+
+### menu
+
+[Restaurant menus](../guides/restaurant-menus.md): a printed menu, web menu and menu board from one `menu.json`. Two subcommands, `render` and `sync`. Then `check` an output (menus exit `1` when a finding is an error) and `export` the printed menu with `--format pdf` (the default for a printed menu; crop and fold marks are always added on folded formats, and with `--crop-marks` on the others).
+
+### render
+
+```bash
+npx @feimacode/open-design-agent-kit menu render <menu.json | items.csv> [options]
+```
+
+Renders a menu, the same as [`render_feima_design_menu`](tools.md#render_feima_design_menu): from a `menu.json`, or from a CSV, XLSX or JSON of items (a Square item library export works).
+
+| Option | Meaning |
+|---|---|
+| `--outputs <list>` | Comma-separated `print`, `web`, `board`. Default: the menu's own, or `print`. |
+| `--variants <list>` | Variant ids to render as their own printed menus, or `all`. |
+| `--sheet <name>` | XLSX only: the sheet to read. |
+| `--restaurant <name>` | From a data file: the restaurant's name. Default: the file's name. |
+| `--currency <code>` | From a data file: the currency, e.g. `AUD`. Default `USD`. |
+| `--entry <file.html>` | Where the printed menu goes. Default: beside `menu.json`. |
+| `--browser <path>` | Browser executable to fit the menu with. Default: [`OPEN_DESIGN_BROWSER_PATH`](settings-and-env.md#open_design_browser_path), then auto-detect. |
+| `--output-dir <dir>` | Designs folder relative to the workspace. |
+| `--workspace <dir>` | Workspace root. Default: the current directory. |
+
+### sync
+
+```bash
+npx @feimacode/open-design-agent-kit menu sync <entry | menu.json> [options]
+```
+
+Renders every output of a menu again and checks they agree, the same as [`sync_feima_design_menu`](tools.md#sync_feima_design_menu).
+
+| Option | Meaning |
+|---|---|
+| `--url <link>` | The web menu's published link, for the QR code. |
+| `--from-source` | Import the menu's data file again first; stops on a price that moved by more than half or a quarter of the items gone. |
+| `--force` | Go ahead past those stops or a changed link. |
+| `--browser <path>` | Browser executable to fit the menu with. |
+| `--output-dir <dir>` | Designs folder relative to the workspace. |
+| `--workspace <dir>` | Workspace root. Default: the current directory. |
 
 ### render-video
 

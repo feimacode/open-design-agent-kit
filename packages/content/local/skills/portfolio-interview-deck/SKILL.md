@@ -3,8 +3,8 @@ name: portfolio-interview-deck
 zh_name: "作品集面试演示"
 en_name: "Portfolio Interview Deck"
 emoji: "🎤"
-description: "The deck a designer presents in a portfolio interview: one or two projects from their work library, timed for a 30, 45 or 60 minute slot, with presenter notes, minute budgets and backup slides for the questions that come."
-en_description: "The deck a designer presents in a portfolio interview: one or two projects from their work library, timed for a 30, 45 or 60 minute slot, with presenter notes, minute budgets and backup slides for the questions that come."
+description: "The deck a designer presents in a portfolio interview: one or two projects from their portfolio, timed for a 30, 45 or 60 minute slot, with presenter notes, minute budgets and backup slides for the questions that come."
+en_description: "The deck a designer presents in a portfolio interview: one or two projects from their portfolio, timed for a 30, 45 or 60 minute slot, with presenter notes, minute budgets and backup slides for the questions that come."
 category: slides
 scenario: personal
 tags: ["portfolio presentation", "portfolio review", "design interview", "case study presentation", "panel interview", "作品集面试"]
@@ -28,17 +28,17 @@ od:
   design_system:
     requires: true
   speaker_notes: true
-  example_prompt: "My 45-minute portfolio presentation for a senior product designer panel, on the checkout redesign and the bank onboarding from my work library."
+  example_prompt: "My 45-minute portfolio presentation for a senior product designer panel, on the checkout redesign and the bank onboarding from my portfolio."
 ---
 
 <!-- Kit skill (openspec add-portfolio-site-and-deck). -->
 # Portfolio Interview Deck
 
-The deck a designer presents to a hiring panel, built from their work library. It tells one or two projects well inside the slot, leaves time for questions, and holds backup slides for the questions that usually come.
+The deck a designer presents to a hiring panel, built from their portfolio. It tells one or two projects well inside the slot, leaves time for questions, and holds backup slides for the questions that usually come.
 
 ## Before the first slide
 
-1. **Read the library** with `get_feima_design_library`. Use the feima-design-portfolio skill first if the projects lack problem, decisions (with rejected options) or outcomes.
+1. **Read the library** with `get_feima_design_portfolio`. Use the feima-design-portfolio skill first if the projects lack problem, decisions (with rejected options) or outcomes.
 2. **Ask once, together:** the slot length (30, 45 or 60 minutes; default 45), which one or two projects (suggest the ones closest to the role), and the role and company if known. Accept "you pick".
 3. **Brief** with `prepare_feima_design_brief`, `portfolio: { projects: [...], length: <minutes> }` (or `target: "<slug>"` for a saved job target, whose first two projects are used). The library's style is used unless the designer names another. Register with the same `portfolio`.
 4. **Check** with `check_feima_design_artifact`: it adds up the minute budgets and reports a talk more than 10% off the length, slides without notes or minutes, and no backup slides. Export as editable PowerPoint (`pptx`) and PDF when asked; the notes go with the PowerPoint.

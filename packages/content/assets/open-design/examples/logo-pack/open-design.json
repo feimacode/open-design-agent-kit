@@ -1,0 +1,12 @@
+{
+  "name": "example-logo-pack",
+  "title": "Logo pack: Luma",
+  "description": "A logo pack and usage sheet for a made-up lighting studio.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Design a logo for Luma, a small lighting studio for homes and shops: warm, calm and simple. Give me the full pack as SVG (lockup, stacked, mark, one-colour, reversed, favicon) and a usage sheet."
+      }
+    }
+  }
+}

@@ -56,11 +56,19 @@ The system SHALL provide a standalone MCP server (`packages/mcp-server`) exposin
 - **THEN** the MCP server's equivalent response SHALL instead state only that the file was written and its path, without referencing a preview editor that does not exist in this host
 
 ### Requirement: MCP Server Workspace Root and Local Persistence
-The MCP server SHALL treat its own working directory (`process.cwd()` at launch) as the workspace root by default, overridable via an `OPEN_DESIGN_WORKSPACE_ROOT` environment variable. It SHALL persist the active design system id as a local JSON file (`.open-design/config.json` under the workspace root) rather than any editor-specific settings store, and SHALL write generated artifacts and manifests under the same workspace-root-relative `.open-design/` convention the VS Code extension uses by default.
+The MCP server SHALL choose its workspace root in this order: a folder the agent set with `set_open_design_workspace`; the `OPEN_DESIGN_WORKSPACE_ROOT` environment variable; the client's MCP roots, when the client advertises them; the `OPEN_DESIGN_DEFAULT_WORKSPACE` environment variable, when it names an existing directory; its own working directory (`process.cwd()` at launch). It SHALL persist the active design system id as a local JSON file (`.open-design/config.json` under the workspace root) rather than any editor-specific settings store. It SHALL keep that config file under the workspace's hidden `.open-design/` folder, and SHALL write generated artifacts, their manifests, exports, saved design systems, recurring job files and check history (in a hidden `.checks/`) under the workspace's designs folder: `.open-design/`, the same convention the VS Code extension uses by default, unless the visible layout applies.
 
 #### Scenario: Default workspace root
-- **WHEN** the MCP server is launched with no `OPEN_DESIGN_WORKSPACE_ROOT` set
+- **WHEN** the MCP server is launched with neither `OPEN_DESIGN_WORKSPACE_ROOT` nor `OPEN_DESIGN_DEFAULT_WORKSPACE` set, the client advertises no roots, and the agent sets no folder
 - **THEN** it SHALL treat its own process working directory as the workspace root for all file reads and writes
+
+#### Scenario: Agent-set folder wins over roots
+- **WHEN** the agent has called `set_open_design_workspace` and the client later reports different MCP roots
+- **THEN** the server SHALL keep the agent's folder
+
+#### Scenario: Default workspace replaces the working directory
+- **WHEN** `OPEN_DESIGN_DEFAULT_WORKSPACE` names an existing directory, the client advertises no roots, and the agent sets no folder
+- **THEN** the server SHALL use that directory instead of its working directory
 
 #### Scenario: Active design system persists across tool calls
 - **WHEN** `set_active_design_system` is invoked with a `designSystemId`, followed by a separate `prepare_open_design_brief` call with no explicit `designSystemId`
@@ -70,23 +78,31 @@ The MCP server SHALL treat its own working directory (`process.cwd()` at launch)
 - **WHEN** `.open-design/config.json` names a design system id no longer present in the vendored catalog
 - **THEN** `prepare_open_design_brief` SHALL proceed as if no design system were active, rather than returning an error
 
+#### Scenario: Classic layout in a project
+- **WHEN** the server starts in a project folder (Claude Code, Codex, VS Code) and neither Desktop workspace tool is called
+- **THEN** designs, manifests and exports SHALL go under `.open-design/` exactly as before
+
 ### Requirement: No Editor Dependency in the MCP Server
-The MCP server SHALL run and serve all nine tools correctly with no VS Code (or any other editor) process present, using only `packages/core`, `packages/content`, Node's filesystem APIs, and an MCP transport library. It SHALL NOT provide live preview, pinned comments, or WYSIWYG editing — these SHALL remain exclusive to the VS Code extension's webview-based editor.
+The MCP server SHALL run and serve all of its tools correctly with no VS Code (or any other editor) process present, using only `packages/core`, `packages/content`, Node's filesystem APIs, an MCP transport library and the MCP Apps SDK. It MAY provide preview and comment features that render in the host (MCP Apps) or in a browser it opens; WYSIWYG editing SHALL remain exclusive to the VS Code extension's webview-based editor.
 
 #### Scenario: Runs standalone
 - **WHEN** the MCP server is started via its `npx`-invocable binary in an environment with no editor or daemon process running
-- **THEN** all nine tools SHALL function normally, sourcing content from `packages/content`'s bundled assets
+- **THEN** all of its tools SHALL function normally, sourcing content from `packages/content`'s bundled assets
 
 #### Scenario: No preview/comment/edit tools are exposed
 - **WHEN** an MCP client lists the tools this server provides
-- **THEN** no tool for opening a live preview, reading/writing pinned comments, or performing WYSIWYG edits SHALL be present
+- **THEN** no tool for performing WYSIWYG edits SHALL be present; preview and comment tools (the browser preview, the MCP App preview and its app-only comment tool) MAY be present
 
 ### Requirement: Claude Code Plugin Bundle
-The system SHALL provide a Claude Code plugin (`packages/claude-plugin`) bundling an MCP server registration for `packages/mcp-server`, one skill document (`skills/open-design/SKILL.md`) describing the end-to-end OpenDesign workflow, and a generated set of slash commands for curated vendored entries — mirroring, respectively, the VS Code extension's tool registration, its single `chatInstructions` document, and its generated `chatPromptFiles`. The plugin SHALL be installable directly from this repository via a root-level `.claude-plugin/marketplace.json`. The system SHALL NOT generate an individual Claude Skill per vendored OpenDesign skill or design-template.
+The system SHALL provide a Claude Code plugin (`packages/claude-plugin`) bundling an MCP server registration for `packages/mcp-server`, one skill document (`skills/open-design/SKILL.md`) describing the end-to-end OpenDesign workflow, and a generated set of slash commands for curated vendored entries — mirroring, respectively, the VS Code extension's tool registration, its single `chatInstructions` document, and its generated `chatPromptFiles`. The server registration SHALL start the server through the Plugin Server Launcher, so the same plugin works in Claude Code and in Claude Desktop. The plugin SHALL be installable directly from this repository via a root-level `.claude-plugin/marketplace.json`. The system SHALL NOT generate an individual Claude Skill per vendored OpenDesign skill or design-template.
 
 #### Scenario: Plugin installs from the repo directly
 - **WHEN** a user adds this repository as a Claude Code plugin marketplace and installs the OpenDesign plugin
 - **THEN** the MCP server, the overview skill document, and the generated per-entry skills SHALL all become available in that Claude Code session without any manual MCP configuration step
+
+#### Scenario: Plugin installs in Claude Desktop
+- **WHEN** a user installs the same plugin in Claude Desktop and opens a Chat with a connected folder
+- **THEN** the skills SHALL load and the MCP server SHALL start, without the user running `npm install`
 
 #### Scenario: One overview skill document, not one per full-catalog entry
 - **WHEN** the Claude Code plugin is installed
@@ -128,3 +144,210 @@ The system SHALL document, in `docs/codex.md`, how to register the MCP server wi
 #### Scenario: No automatic global config changes
 - **WHEN** any part of this system runs (sync scripts, the MCP server itself, or the Claude Code plugin)
 - **THEN** none of them SHALL write to `~/.codex/config.toml`, a project's `.agents/skills/`, or any other file outside the current project workspace on the user's behalf
+
+### Requirement: Managed Workspace for Chats Without a Folder
+The MCP server SHALL provide `use_open_design_managed_workspace` (MCP only) with a required `name`. It SHALL create, or reopen, a folder named by the slug of `name` under `OPEN_DESIGN_MANAGED_ROOT`, else under `OPEN_DESIGN_DEFAULT_WORKSPACE` (the desktop extension's default design folder) when that names an existing folder, else under `Open Design` in the user's home folder. It SHALL make that folder the session's workspace root as `set_open_design_workspace` does, mark the workspace as managed, and return the folder's absolute path.
+
+#### Scenario: First design in a chat with no folder
+- **WHEN** the agent calls `use_open_design_managed_workspace` with `name: "Coffee poster"`
+- **THEN** the server SHALL create `~/Open Design/coffee-poster/`, later tools SHALL work there, and the result SHALL give that absolute path
+
+#### Scenario: Continuing in a later chat
+- **WHEN** a later session calls the tool with the same name
+- **THEN** the server SHALL reopen the existing folder without removing anything in it
+
+### Requirement: Home-Folder Guard Names the Managed Workspace
+When the home-folder guard refuses a tool, its message SHALL also say that if the user has no folder, the agent can call `use_open_design_managed_workspace`.
+
+#### Scenario: Agent in a chat with no folder skips the step
+- **WHEN** the server runs in the home folder with nothing set and the agent calls `prepare_open_design_brief`
+- **THEN** the refusal SHALL name both `set_open_design_workspace` and `use_open_design_managed_workspace`
+
+### Requirement: Scoped File Write in a Managed Workspace
+The MCP server SHALL provide `write_open_design_file` (MCP only) with a required workspace-relative `path`, a required `content`, and an optional `encoding` of `"base64"`. It SHALL write `content` unchanged, never generating or altering design content, and SHALL return the path, byte count and SHA-256 of what it wrote. When the session's workspace is not managed it SHALL refuse, write nothing, and tell the agent to write the file with its own file tools.
+
+#### Scenario: Agent writes a poster in a managed workspace
+- **WHEN** the agent calls `write_open_design_file` with `.open-design/coffee-poster/coffee-poster.html` and its HTML
+- **THEN** the file SHALL contain exactly those bytes, and a following `register_open_design_artifact` for that path SHALL succeed
+
+#### Scenario: Refused in a user's folder
+- **WHEN** the workspace was set with `set_open_design_workspace` or comes from the working directory or MCP roots
+- **THEN** the tool SHALL refuse and say to use the agent's own file tools
+
+### Requirement: Write Tool Limits
+`write_open_design_file` SHALL refuse, writing nothing, when the path resolves outside the workspace's output directory (including through `..` or a symlink), when the file is server-owned (`*.artifact.json`, `*.comments.json`, `config.json`, export output, check screenshots), when its extension is not a design text, image or font type (`.html .htm .css .js .mjs .json .svg .md .txt .csv .png .jpg .jpeg .webp .gif .woff .woff2`), or when the decoded content exceeds 5 MiB.
+
+#### Scenario: Escape refused
+- **WHEN** the path is `../../.bashrc`
+- **THEN** the tool SHALL refuse and SHALL NOT write anything
+
+#### Scenario: Sidecar refused
+- **WHEN** the path is `.open-design/coffee-poster/coffee-poster.html.artifact.json`
+- **THEN** the tool SHALL refuse and point to `register_open_design_artifact`
+
+#### Scenario: Oversize refused
+- **WHEN** the decoded content is 6 MiB
+- **THEN** the tool SHALL refuse and name the 5 MiB limit
+
+### Requirement: Folderless Tool Listing
+The MCP server SHALL list `use_open_design_managed_workspace` and `write_open_design_file` only when it has no folder of its own: its working directory is the user's home folder (or it runs as the desktop extension, whose working directory is never the user's folder), `OPEN_DESIGN_WORKSPACE_ROOT` is unset, and the client reported no usable MCP root after the first roots lookup.
+
+#### Scenario: Claude Code project
+- **WHEN** Claude Code starts the server in a project folder
+- **THEN** neither tool SHALL appear in `tools/list`
+
+#### Scenario: Desktop Chat with the server installed directly
+- **WHEN** Claude Desktop starts the server in the home folder with no roots
+- **THEN** both tools SHALL appear in `tools/list`
+
+### Requirement: Artifact Publishing From a Managed Workspace
+When `publish_open_design_artifact` runs with `provider: "claude-artifact"` in a managed workspace, the instructions SHALL carry the standalone page's content as text for the agent to publish with its Artifact tool, instead of a file path, when the page is at most 2 MiB; above that they SHALL say the page is too large to publish from this chat and give the file's absolute path. In any other workspace the provider SHALL behave as before.
+
+#### Scenario: Small poster
+- **WHEN** a 300 KB poster is published as a Claude artifact from a managed workspace
+- **THEN** the result SHALL carry the page's content and SHALL NOT ask the agent to publish a file path
+
+#### Scenario: Normal project unchanged
+- **WHEN** the same call runs in a Claude Code project
+- **THEN** the instructions SHALL still ask the agent to publish the file by its path
+
+### Requirement: Managed Workspace Guidance
+The `open-design` overview skill for the Claude plugin and its generated copies SHALL tell the agent that in Claude Desktop Chat with no folder, when `use_open_design_managed_workspace` is available, it calls that tool first, tells the user the folder's absolute path, writes design files with `write_open_design_file`, and shows designs with `show_open_design_artifact` instead of a per-round Claude artifact preview.
+
+#### Scenario: Copies stay in sync
+- **WHEN** the skills are generated or checked for drift
+- **THEN** every copy of the overview skill SHALL name `use_open_design_managed_workspace` and `write_open_design_file`
+
+### Requirement: No-Server Fallback Guidance
+The `open-design` overview skill and its generated copies SHALL tell the agent that when it has no Open Design tools at all, it says what's missing (connect a folder, or install the Open Design desktop extension) and, only if the user wants to go ahead, makes one self-contained page and publishes it with its own Artifact tool.
+
+#### Scenario: Web chat with only the plugin's skills
+- **WHEN** a claude.ai web chat loads the skill and no Open Design tools are present
+- **THEN** the skill SHALL direct the agent to explain what's missing before making anything
+
+### Requirement: No Plugin Settings in the Server Registration
+The Claude Code plugin's `.mcp.json` SHALL NOT refer to plugin settings (`${user_config.*}`), because Claude Desktop does not start a plugin server whose registration does. The plugin's lint step SHALL fail when it does.
+
+#### Scenario: Plugin server starts in Claude Desktop
+- **WHEN** the plugin is installed in Claude Desktop and a Chat with a connected folder starts
+- **THEN** the `open-design` server SHALL NOT be reported as `not_started` with reason `user_config_unsupported`
+
+#### Scenario: Regression caught
+- **WHEN** someone adds `"${user_config.figma_token}"` to `.mcp.json`
+- **THEN** the plugin lint SHALL fail and name the offending reference
+
+### Requirement: First-Run Welcome Without Tools
+When the overview skill runs in Claude Desktop Chat or claude.ai and none of the Open Design tools are available, it SHALL tell the agent to reply, before making anything, with one plain sentence on what's missing, two numbered setup options, and the question "What's it for?". If the user wants to go ahead without setting up, the agent SHALL keep the single self-contained Claude artifact fallback.
+
+#### Scenario: Plain Chat with only the plugin
+- **WHEN** a user in Desktop Chat with no folder and no extension asks "help me make something for my café"
+- **THEN** the agent's reply SHALL say Open Design can't save or check designs in this chat yet, give both options as numbered steps, and ask what the design is for
+
+#### Scenario: User goes ahead anyway
+- **WHEN** the user answers "just make it here"
+- **THEN** the agent SHALL make one self-contained page and publish it as a Claude artifact
+
+### Requirement: Setup Options Name the Clicks
+The two setup options in the welcome SHALL name the actual steps: connect a folder through the chat's **+** menu, or download the desktop extension from the releases page, double-click it and start a new chat. They SHALL NOT name file extensions, package names, commands or tool names.
+
+#### Scenario: No technical names
+- **WHEN** the agent gives the setup options
+- **THEN** the reply SHALL NOT contain `.mcpb`, `npx`, `npm` or any `*_open_design_*` tool name
+
+### Requirement: Say Where Designs Are Saved
+In Claude Desktop, after the agent first sets the workspace in a session (`set_open_design_workspace` or `use_open_design_managed_workspace`), the overview skill SHALL tell it to say once, in one sentence, where the user's designs will be saved and that they can open that folder at any time. It SHALL NOT repeat this for later designs in the same session.
+
+#### Scenario: Managed workspace
+- **WHEN** the agent calls `use_open_design_managed_workspace` for "Seed swap flyer"
+- **THEN** its next reply SHALL name the folder's absolute path once
+
+#### Scenario: Second design in the same chat
+- **WHEN** the user asks for another design later in the same session
+- **THEN** the agent SHALL NOT repeat where designs are saved
+
+### Requirement: Relayable Home-Folder Guard
+When a tool refuses because the server would work in the user's home folder, its message SHALL begin with a sentence the agent can pass to the user unchanged ("I need a folder to save your designs in."), followed by the agent-facing instructions naming `set_open_design_workspace` and, when listed, `use_open_design_managed_workspace`.
+
+#### Scenario: Guard text
+- **WHEN** the server runs in the home folder with nothing set and the agent calls `prepare_open_design_brief`
+- **THEN** the refusal SHALL begin with "I need a folder to save your designs in." and SHALL still name the workspace tools
+
+### Requirement: Plugin Server Launcher
+The Claude Code plugin SHALL start its MCP server through a launcher script in the plugin (`scripts/open-design-mcp.mjs`) that has no dependencies of its own. The plugin SHALL NOT ship a top-level `bin/` directory, which claude.ai refuses to sync. When the pinned server package is installed in the plugin's `node_modules`, the launcher SHALL run it with the current Node. Otherwise it SHALL run `npx -y @feimacode/open-design-agent-kit-mcp@<pin>`, where `<pin>` is the version the plugin's `package.json` depends on. It SHALL pass stdio through, exit with the server's exit code, forward SIGINT and SIGTERM, and print an error naming the command when it can't be started.
+
+#### Scenario: Claude Code install
+- **WHEN** the plugin is installed by Claude Code, which installs its locked dependencies
+- **THEN** the launcher SHALL run the server from `node_modules` and SHALL NOT call npx
+
+#### Scenario: Claude Desktop install
+- **WHEN** the plugin is installed in Claude Desktop, which installs no plugin dependencies
+- **THEN** the launcher SHALL run the same pinned version through npx, and the server's tools SHALL appear in the chat
+
+#### Scenario: Node missing
+- **WHEN** the fallback command can't be started
+- **THEN** the launcher SHALL exit non-zero with a message saying Node.js 18 or later must be on PATH
+
+### Requirement: Shared Voice Block in Prompts and the Overview Skill
+The extension SHALL keep one voice block (`packages/content/local/voice.md`) with rules and a glossary for anything the agent says to the user. Every local prompt and the overview skill SHALL include it through a `{{voice}}` placeholder that the generators replace with the block's text, identically on every host. The content sync check SHALL fail, naming the file, when a local prompt or the overview skill's source lacks the placeholder.
+
+#### Scenario: New prompt without the block
+- **WHEN** a contributor adds `packages/content/local/prompts/menu.md` without `{{voice}}`
+- **THEN** the content sync check SHALL fail naming `menu.md`
+
+#### Scenario: Same text on every host
+- **WHEN** the prompts are generated for Claude Code, Codex and VS Code
+- **THEN** the voice block SHALL read the same in each generated copy
+
+### Requirement: Plain Words in Replies
+The voice block SHALL tell the agent to use the user's own terms when they use technical ones and plain terms otherwise, and never to put tool names, kit ids, internal file names, or the words "register", "manifest", "sidecar", "entry" or "surface" in a reply unless the user used them. It SHALL include a glossary mapping kit terms (artifact, design system, surface, workspace, bleed, trim size, preflight findings, export, inline preview) to plain ones.
+
+#### Scenario: Non-technical user in Desktop Chat
+- **WHEN** a user who has used no technical terms asks for a flyer and the agent saves, checks and exports it
+- **THEN** the agent's replies SHALL say "your design" and "your style" rather than "artifact" and "design system", and SHALL contain no tool name or `.open-design` path
+
+#### Scenario: Developer in Claude Code
+- **WHEN** the user writes "register the artifact and export a PNG"
+- **THEN** the agent MAY use "artifact" and "register" in its reply and SHALL give the PNG's path
+
+### Requirement: Explain Once and Point to the Next Step
+The voice block SHALL tell the agent to explain a print term such as bleed in one short clause the first time it comes up, to describe where a file is the way the user would find it (a raw path only where the host makes paths clickable or the user asks), and to end each reply that completes a step with one line on what the user can do next, offering at most two options.
+
+#### Scenario: First print export
+- **WHEN** the agent exports a flyer as a print PDF for a non-technical user
+- **THEN** its reply SHALL explain the print edge once, say where the PDF is in the user's folder, and end with one next step
+
+#### Scenario: Second print export
+- **WHEN** the agent exports another print PDF in the same conversation
+- **THEN** it SHALL NOT explain the print edge again
+
+### Requirement: Visible Designs Folder in Claude Desktop
+When the workspace is set by `set_open_design_workspace` or `use_open_design_managed_workspace`, the server SHALL use the visible layout: designs, manifests and exports go in `Open Design/` in a connected folder (or in the workspace root itself in a managed workspace), while state stays in `.open-design/`.
+
+#### Scenario: New connected folder
+- **WHEN** the agent calls `set_open_design_workspace` on a folder with no `.open-design/` and then makes a poster named "Seed swap flyer"
+- **THEN** the entry SHALL be written under `Open Design/seed-swap-flyer/` and `config.json` SHALL be under `.open-design/`
+
+### Requirement: Classic Layout Takes Precedence
+The server SHALL keep the classic layout, even when a Desktop workspace tool set the workspace, when `OPEN_DESIGN_OUTPUT_DIR` is set (that directory is then the designs folder) or when the workspace's `.open-design/` already holds a registered artifact.
+
+#### Scenario: Folder with existing designs
+- **WHEN** the folder's `.open-design/` already holds a `*.artifact.json`
+- **THEN** new designs SHALL also go under `.open-design/`
+
+#### Scenario: Explicit override
+- **WHEN** `OPEN_DESIGN_OUTPUT_DIR` is `designs`
+- **THEN** designs SHALL go under `designs/` regardless of how the workspace was set
+
+### Requirement: One Managed Folder With a Subfolder per Design
+In a chat with no folder, `use_open_design_managed_workspace` SHALL make the managed root the workspace: `OPEN_DESIGN_MANAGED_ROOT`, else `OPEN_DESIGN_DEFAULT_WORKSPACE` when it names an existing folder, else `Open Design` in the user's Documents folder when that exists, else `Open Design` in the home folder. It SHALL put each design in its own subfolder named by the slug of its name. Its result SHALL give that subfolder's absolute path.
+
+#### Scenario: First design with no folder
+- **WHEN** the agent calls `use_open_design_managed_workspace` with `name: "Seed swap flyer"`
+- **THEN** the design SHALL be written as `~/Documents/Open Design/seed-swap-flyer/seed-swap-flyer.html` and the result SHALL give `~/Documents/Open Design/seed-swap-flyer/` as an absolute path
+
+### Requirement: Legacy Managed Folders Reopen in Place
+A per-design folder created by an earlier release, under the managed root or under the old default `~/Open Design/`, whose `.open-design/` holds registered artifacts, SHALL be reopened where it is, as its own workspace in the classic layout.
+
+#### Scenario: Legacy managed folder
+- **WHEN** `~/Open Design/coffee-poster/.open-design/coffee-poster/coffee-poster.html.artifact.json` exists and the agent asks for "Coffee poster"
+- **THEN** the server SHALL reopen `~/Open Design/coffee-poster/` with its existing layout

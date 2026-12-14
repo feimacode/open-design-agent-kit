@@ -167,7 +167,7 @@ jobs:
         run: |
           TAG=dev-build
           FILES=()
-          for f in open-design-dev.mcpb open-design-chatgpt-plugin-dev.zip open-design-agent-kit-dev.vsix; do
+          for f in open-design-dev.mcpb open-design-chatgpt-plugin-dev.zip open-design-chatgpt-plugin-dev-hosted.zip open-design-agent-kit-dev.vsix; do
             FILES+=("dev-release/$f" "dev-release/$f.sha256")
           done
           # On a 404 gh still prints the error body on stdout, so keep PREV only
@@ -186,6 +186,7 @@ jobs:
             echo "- **ChatGPT / Codex desktop:** \`npx @feimacode/open-design-agent-kit@$VERSION install chatgpt\` (or download the zip and add \`--from <file.zip>\`)."
             echo "- **Claude Desktop:** download \`open-design-dev.mcpb\` and open it."
             echo "- **VS Code:** download \`open-design-agent-kit-dev.vsix\`, then Extensions > ... > Install from VSIX."
+            echo "- **ChatGPT plugin directory:** \`open-design-chatgpt-plugin-dev-hosted.zip\` is the hosted variant (no Node.js, names \`https://open-design.feimacode.com/mcp\`) to upload in the OpenAI plugin portal. Not for installing yourself."
             echo "- **Claude Code, claude.ai, Copilot CLI:** the [feima-design-next](https://github.com/feimacode/feima-design-next) marketplace."
             echo ""
             echo "Each file has a \`.sha256\` beside it. npm: \`@feimacode/open-design-agent-kit-mcp@$VERSION\` (tag \`next\`)."

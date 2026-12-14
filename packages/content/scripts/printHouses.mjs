@@ -50,10 +50,22 @@ export function checkPrintHouseCatalog(catalog) {
       if (seen.has(f.format)) problems.push(`${p.id}: ${f.format} listed twice`);
       seen.add(f.format);
       if (!TYPES.has(f.type)) problems.push(`${p.id} ${f.format}: type must be png, jpeg or pdf`);
+      if (p.book !== undefined && f.type !== 'pdf') problems.push(`${p.id} ${f.format}: a book printer's formats are PDFs`);
       if (f.type !== 'pdf') {
         if (!Number.isInteger(f.width) || !Number.isInteger(f.height) || f.width < 16 || f.height < 16 || f.width > 8192 || f.height > 8192) problems.push(`${p.id} ${f.format}: width and height must be whole pixels from 16 to 8192`);
         if (!Number.isInteger(f.dpi) || f.dpi < 150 || f.dpi > 600) problems.push(`${p.id} ${f.format}: dpi must be from 150 to 600`);
       }
+    }
+    if (p.book !== undefined) {
+      const b = p.book;
+      const pg = b?.pages;
+      if (!pg || ![pg.min, pg.max, pg.step].every((n) => Number.isInteger(n) && n > 0) || pg.min > pg.max) problems.push(`${p.id}: book.pages needs whole min, max and step`);
+      if (!Array.isArray(b?.papers) || b.papers.length === 0) problems.push(`${p.id}: book.papers needs at least one paper`);
+      for (const paper of Array.isArray(b?.papers) ? b.papers : []) {
+        if (!(typeof paper?.spine?.perPageMm === 'number' || (Array.isArray(paper?.spine?.table) && paper.spine.table.length))) problems.push(`${p.id}: paper ${paper?.id}: spine needs perPageMm or a table`);
+      }
+      if (typeof b?.spineTextMinMm !== 'number' || typeof b?.coverWrapMm !== 'number') problems.push(`${p.id}: book needs spineTextMinMm and coverWrapMm`);
+      if (typeof b?.colour !== 'string' || !b.colour) problems.push(`${p.id}: book needs a colour note`);
     }
   }
   return problems;

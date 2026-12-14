@@ -22,6 +22,8 @@ import { ELEMENT_LAYOUT_VIEWPORT, isValidDimension, resolveExportSize, type Size
 import { exportInline, formatInlineExportResult, type InlineExportResult, type PasteTarget } from './inlineExport';
 import type { MotionFormat } from './motion/ffmpeg';
 import { exportMotion, formatMotionExportResult, isMotionFormat, type MotionExportResult } from './motion/motionExport';
+import { exportMomentClips } from './momentReplay';
+import { exportShowcaseClips, exportShowcaseCoverNote, exportShowcasePdf, readShowcase } from './showcase';
 import { ASSET_RESOLUTIONS, type AssetResolution, type BinaryFetch } from './embedAssets';
 import { formatPackageResult, isPackageFormat, packageArtifact, type PackageExportResult, type PackageFormat } from './packageArtifact';
 import { checkDataAgainstFields, loadDataTable, rowFileSuffixes, scanBoundFields, type DataTable } from '../poster/data';
@@ -36,8 +38,10 @@ import { qrSvg } from '../poster/qr';
 import { composeShapeSheet, type ShapeThumbnail } from '../poster/shapeSheet';
 import { isFullyOpaquePng, usesWebgl, waitForScene, webglFindings } from './webgl';
 import { wrapInDeviceShell } from './deviceShellImage';
+import { exportViewImage } from './viewImage';
 import { hasIncludes, resolveIncludes } from './flowIncludes';
 import { DEVICE_CONTENT_SIZES, parseDevice } from '../preview/deviceShell';
+import { exportSvg, formatSvgExportResult, type SvgExportResult, type SvgProfileId } from './svgExport';
 
 export type ImageFormat = 'png' | 'jpeg';
 /** Formats rendered in a headless browser. */
@@ -45,8 +49,8 @@ export type CaptureFormat = ImageFormat | 'pdf' | 'pptx';
 /** Inlined-style HTML for inboxes (`email`) and for pasting into editors (`paste`). */
 export type InlineFormat = 'email' | 'paste';
 /** Every format: captures, the browserless `standalone`/`site` packaging formats, and the inlined `email`/`paste`. */
-export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat;
-const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif'];
+export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg';
+const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'svg'];
 
 function isInlineFormat(format: string | undefined): format is InlineFormat {
   return format === 'email' || format === 'paste';
@@ -71,10 +75,22 @@ export interface ExportArtifactOptions {
   editable?: boolean;
   /** Export each matching element as its own numbered image. */
   selector?: string;
+  /** svg: one part of the design by its data-od-id (openspec add-svg-export). */
+  part?: string;
+  /** svg: the target the file is made for (default web). */
+  svgProfile?: SvgProfileId;
   /** PNG with no page background (omitBackground), for cut-outs such as a 3D product shot. Image exports of pages only. */
   transparent?: boolean;
   /** Device screens (data-od-device): draw the kit's device frame around PNG and JPEG exports. Default true; false exports the bare screen. */
   shell?: boolean;
+  /**
+   * A presentation image of the design in a view (openspec add-design-views): `frame` (the design's default frame),
+   * `paper`, `slide`, `feed-card`, `inbox`, or `mockup:<scene>` / `mockup:own:<id>`. PNG or JPEG only; never with
+   * print, shop or platform settings.
+   */
+  view?: string;
+  /** With a print design's view: draw the trim, bleed, safe area and fold guides. */
+  guides?: boolean;
   /** Re-encode as progressively lower-quality JPEG until each file fits. */
   maxBytes?: number;
   /** Explicit browser executable (setting/flag); falls back to discovery. */
@@ -149,6 +165,10 @@ export interface ExportArtifactOptions {
   burnCaptions?: boolean;
   /** mp4/webm/gif: explicit ffmpeg (setting/flag); falls back to discovery. */
   ffmpegPath?: string;
+  /** mp4/webm/gif: record one interaction moment (its id) instead of the page's own animation (openspec add-interaction-moments). */
+  moment?: string;
+  /** mp4/webm/gif: "all" records every moment of the design, one clip each. */
+  moments?: 'all';
   /** mp4/webm/gif: progress after each captured frame. */
   onProgress?: (frame: number, total: number) => void;
   /** mp4/webm/gif: checked between frames. */
@@ -279,15 +299,33 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
   if (o.slides !== undefined && (!Array.isArray(o.slides) || o.slides.length === 0 || !o.slides.every((n) => Number.isInteger(n) && n >= 1))) {
     return 'slides must be a non-empty list of 1-based slide numbers.';
   }
+  if ((o.part !== undefined || o.svgProfile !== undefined) && o.format !== 'svg') return 'part and svgProfile apply to format "svg" only.';
+  if (o.format === 'svg' && (o.width !== undefined || o.scale !== undefined || o.preset !== undefined || o.presets !== undefined || o.data !== undefined || o.view !== undefined || o.maxBytes !== undefined)) {
+    return 'format "svg" writes vectors at the drawing\'s own size: leave out width, height, scale, preset(s), data, view and maxBytes.';
+  }
   if (o.selector !== undefined && (o.format === 'pdf' || o.format === 'pptx' || o.slides !== undefined)) {
     return 'selector applies to image exports of pages; it can\'t be combined with pdf/pptx or slides.';
   }
   if (o.maxBytes !== undefined && !(Number.isInteger(o.maxBytes) && o.maxBytes > 0)) return 'maxBytes must be a positive integer.';
   if (o.transparent && o.format !== undefined && o.format !== 'png') return `transparent exports a PNG (the only image format with transparency), not "${o.format}".`;
   if (o.selector !== undefined && o.selector.trim() === '') return 'selector must not be empty.';
+  if (o.view !== undefined) {
+    if (typeof o.view !== 'string' || o.view.trim() === '') return 'view must be a view id, such as "frame" or "mockup:poster-wall".';
+    if (o.format !== undefined && o.format !== 'png' && o.format !== 'jpeg') return `view exports a presentation image (PNG or JPEG), not "${o.format}".`;
+    const clash = (['preset', 'presets', 'printHouse', 'dpi', 'bleed', 'cropMarks', 'data', 'selector', 'slides', 'checkOnly', 'transparent', 'width', 'height', 'shapeSheet', 'campaignSheet', 'maxBytes'] as const).filter((k) => o[k] !== undefined);
+    if (clash.length > 0) return `view makes a presentation image only; it can't be combined with ${clash.join(', ')}. Print, shop and platform exports carry the design alone.`;
+  }
+  if (o.guides !== undefined && o.view === undefined) return 'guides applies to a view export (view: "paper" or "frame" on a print design).';
   if (o.shell !== undefined && o.format !== undefined && o.format !== 'png' && o.format !== 'jpeg') return `shell applies to PNG and JPEG exports of device screens, not "${o.format}".`;
   if (isPackageFormat(o.format) && (o.selector !== undefined || o.slides !== undefined || o.maxBytes !== undefined)) {
     return `selector, slides and maxBytes apply to image, PDF and PPTX exports, not "${o.format}".`;
+  }
+  if ((o.moment !== undefined || o.moments !== undefined) && !isMotionFormat(o.format)) return 'moment and moments record interaction moments as clips: use them with the mp4, webm or gif format.';
+  if (o.moment !== undefined && o.moments !== undefined) return 'Give moment (one id) or moments: "all", not both.';
+  if (o.moments !== undefined && o.moments !== 'all') return 'moments takes "all"; to record one moment, pass its id as moment.';
+  if (isMotionFormat(o.format) && (o.moment !== undefined || o.moments !== undefined)) {
+    const other = (['fps', 'duration', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'width', 'height', 'preset', 'scale'] as const).filter((k) => o[k] !== undefined);
+    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to moment clips (they play at the moment's own viewport, in real time; maxBytes and loop still apply).`;
   }
   if (isMotionFormat(o.format)) {
     const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target', 'transparent'] as const).filter((k) => o[k] !== undefined);
@@ -464,13 +502,42 @@ export async function loadPage(page: Page, url: string, readyTimeoutMs: number, 
   for (const f of failed) if (!/\/favicon\.ico \(/.test(f)) warnings.push(`Failed to load: ${f}`);
 }
 
+async function exportShowcase(options: ExportArtifactOptions, sc: NonNullable<Awaited<ReturnType<typeof readShowcase>>>): Promise<AnyExportResult> {
+  const entryPath = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
+  if (options.format === 'email') {
+    const note = await exportShowcaseCoverNote({ workspaceRoot: options.workspaceRoot, entryPath, manifest: sc.manifest, showcase: sc.showcase });
+    return { ok: true, inline: 'email', files: [{ path: note.path, bytes: note.bytes }], findings: [], warnings: [], browserPath: '', coverNote: note.text };
+  }
+  if (isMotionFormat(options.format)) {
+    return exportShowcaseClips({ workspaceRoot: options.workspaceRoot, outputDir: options.outputDir, entryPath, showcase: sc.showcase, format: options.format, moments: options.moment ?? 'all', maxBytes: options.maxBytes, browserPath: options.browserPath, ffmpegPath: options.ffmpegPath });
+  }
+  const pdf = await exportShowcasePdf({ workspaceRoot: options.workspaceRoot, entryPath, showcase: sc.showcase, browserPath: options.browserPath });
+  if (!pdf.ok) return fail(pdf.code, pdf.error);
+  return {
+    ok: true,
+    mode: 'page-pdf',
+    files: [{ path: pdf.path, width: 1123, height: 794, bytes: pdf.bytes, format: 'pdf' }],
+    viewport: { width: 1440, height: 900 },
+    scale: 1,
+    sizeSource: 'page-print',
+    sizeDetail: `A4 landscape, ${pdf.pages} pages: a cover, one section per design (desktop and phone stills, each moment's key frame) and the closing question when there is one`,
+    warnings: pdf.warnings,
+    browserPath: pdf.browserPath,
+  };
+}
+
 /** A capture result, or a packaging result for the `standalone`/`site` formats. */
-export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult;
+export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult | SvgExportResult;
 
 export function exportArtifact(options: ExportArtifactOptions & { format: PackageFormat }): Promise<PackageExportResult>;
 export function exportArtifact(options: ExportArtifactOptions & { format?: CaptureFormat }): Promise<ExportArtifactResult>;
 export function exportArtifact(options: ExportArtifactOptions): Promise<AnyExportResult>;
 export async function exportArtifact(options: ExportArtifactOptions): Promise<AnyExportResult> {
+  // SVG designs as pictures (openspec add-logo-and-icon-designs): favicons, app icons and PNG logos at exact sizes.
+  if (/\.svg$/i.test(options.entryPath) && (options.format === 'png' || options.format === 'jpeg') && !options.checkOnly) {
+    const { exportSvgPicture } = await import('./svgExport');
+    return exportSvgPicture({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath, format: options.format, width: options.width, height: options.height, scale: options.scale, browserPath: options.browserPath });
+  }
   const invalid = validateOptions(options);
   if (invalid) return fail('invalid-args', invalid);
   // Portfolio work under a privacy ceiling never leaves in a file it isn't allowed in (openspec add-tailored-portfolios).
@@ -478,8 +545,37 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
     const guard = await portfolioGuard({ workspaceRoot: options.workspaceRoot, outputDir: options.outputDir ?? '.open-design', entryPath: options.entryPath, action: 'export' });
     if (!guard.ok) return fail('privacy-ceiling', guard.text);
   }
+  // A showcase exports as a landscape PDF of its designs, a cover note, or the clips of every design (openspec add-design-showcase).
+  if (!options.checkOnly && (options.format === 'pdf' || options.format === 'email' || (isMotionFormat(options.format) && (options.moment !== undefined || options.moments !== undefined)))) {
+    const showcase = await readShowcase(options.workspaceRoot, options.entryPath);
+    if (showcase) return exportShowcase(options, showcase);
+  }
+  if (isMotionFormat(options.format) && (options.moment !== undefined || options.moments !== undefined)) {
+    return exportMomentClips({
+      workspaceRoot: options.workspaceRoot,
+      outputDir: options.outputDir,
+      entryPath: options.entryPath,
+      format: options.format,
+      moments: options.moment ?? 'all',
+      maxBytes: options.maxBytes,
+      browserPath: options.browserPath,
+      ffmpegPath: options.ffmpegPath,
+    });
+  }
   if (isMotionFormat(options.format)) {
     return exportMotion({ ...options, format: options.format });
+  }
+  if (options.format === 'svg') {
+    return exportSvg({
+      workspaceRoot: options.workspaceRoot,
+      entryPath: options.entryPath,
+      selector: options.selector,
+      part: options.part,
+      profile: options.svgProfile,
+      browserPath: options.browserPath,
+      readyTimeoutMs: options.readyTimeoutMs,
+      settleMs: options.settleMs,
+    });
   }
   if (isInlineFormat(options.format)) {
     return exportInline({
@@ -504,6 +600,7 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
   if (!artifact.manifest) {
     return fail('not-registered', `${options.entryPath} exists but isn't registered (no .artifact.json sidecar). Call register_feima_design_artifact first.`);
   }
+  if (options.view !== undefined) return exportView(options, artifact.manifest);
   if (isPackageFormat(options.format)) {
     // Browserless: never looks for Chrome, so it works on CI and bare machines.
     const relEntry = path.relative(options.workspaceRoot, path.resolve(options.workspaceRoot, options.entryPath)).split(path.sep).join('/');
@@ -1209,6 +1306,7 @@ export function formatExportResult(result: AnyExportResult): string {
   if ('output' in result) return formatPackageResult(result);
   if ('inline' in result) return formatInlineExportResult(result);
   if ('motion' in result) return formatMotionExportResult(result);
+  if ('svg' in result) return formatSvgExportResult(result);
   const checked = [result.rows !== undefined ? `${result.rows} data row(s)` : 'the page', result.shapes ? `at ${result.shapes.length} shapes` : result.shapeSheet ? 'at every shape' : ''].filter(Boolean).join(' ');
   const lines = result.checkOnly
     ? [`Checked ${checked} (checkOnly: ${result.shapeSheet ? 'only the shape sheet was written' : 'no files written'}).`]
@@ -1274,4 +1372,48 @@ async function documentPostPdf(page: Page, selector: string, scale: number, titl
     if (pdf.length <= maxBytes) return { ok: true, pdf, pages: shots.length, note: `The document was over ${(maxBytes / 1_000_000).toFixed(1)} MB, so its pages were saved as JPEG at quality ${q}.` };
   }
   return { ok: true, pdf, pages: shots.length, note: `The document is still over ${(maxBytes / 1_000_000).toFixed(1)} MB at the lowest image quality; use fewer or smaller photos.` };
+}
+
+/** A view export (openspec add-design-views): the presentation image, recorded in the manifest with its view. */
+async function exportView(options: ExportArtifactOptions, manifest: NonNullable<Awaited<ReturnType<typeof readArtifact>>>['manifest'] & object): Promise<ExportArtifactResult> {
+  const result = await exportViewImage({
+    workspaceRoot: options.workspaceRoot,
+    entryPath: options.entryPath,
+    view: options.view!,
+    format: options.format === 'jpeg' ? 'jpeg' : 'png',
+    quality: options.quality,
+    scale: options.scale,
+    guides: options.guides,
+    browserPath: options.browserPath,
+    readyTimeoutMs: options.readyTimeoutMs,
+    settleMs: options.settleMs,
+    layout: options.layout,
+    loadPage,
+  });
+  if (!result.ok) return fail(result.code, result.error);
+  const warnings = [...result.warnings];
+  const bytes = (await fs.stat(path.join(options.workspaceRoot, result.path))).size;
+  try {
+    await writeArtifactManifest({
+      workspaceRoot: options.workspaceRoot,
+      entryPath: options.entryPath,
+      artifactManifest: {
+        ...manifest,
+        metadata: mergeExportRecords(manifest.metadata, [{ path: result.path, width: result.width, height: result.height, scale: options.scale ?? 1, format: result.format, view: result.view, exportedAt: new Date().toISOString() }]),
+      },
+    });
+  } catch (err) {
+    warnings.push(`Exported, but couldn't record the export in the manifest: ${err instanceof Error ? err.message : String(err)}`);
+  }
+  return {
+    ok: true,
+    mode: 'image',
+    files: [{ path: result.path, width: result.width, height: result.height, bytes, format: result.format }],
+    viewport: { width: result.width, height: result.height },
+    scale: options.scale ?? 1,
+    sizeSource: 'element',
+    sizeDetail: `the ${result.view} view (a presentation image, not for print or upload)`,
+    warnings,
+    browserPath: result.browserPath,
+  };
 }

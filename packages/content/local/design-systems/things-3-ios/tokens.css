@@ -72,3 +72,13 @@
   --container-gutter-tablet: 20px;
   --container-gutter-phone: 20px;
 }
+
+/* The dark scheme as DESIGN.md §2 states it (openspec add-stated-dark-values). Roles not listed
+ * are derived by the kit, and every text pair is kept readable. */
+[data-theme="dark"] {
+  --bg: #1C1C1E; /* «Dark Canvas» under "Dark Mode" */
+  --surface: #2C2C2E; /* «Dark Surface» under "Dark Mode" */
+  --fg: #F2F2F7; /* «Dark Text Primary» under "Dark Mode" */
+  --muted: #98989F; /* «Dark Text Secondary» under "Dark Mode" */
+  --border: #38383A; /* «Dark Divider» under "Dark Mode" */
+}

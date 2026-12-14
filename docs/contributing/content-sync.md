@@ -11,7 +11,7 @@ flowchart TD
   sync --> assets["packages/content/assets/open-design/<br/>+ MANIFEST.json"]
   assets -->|"copy-content-assets.mjs"| vsassets["packages/vscode/assets/open-design/"]
   assets -->|"generate-featured-prompts.mjs"| vsprompts["packages/vscode/prompts/featured/ + prompts/local/<br/>+ package.json chatPromptFiles"]
-  assets -->|"generate-claude-skills.mjs"| cskills["packages/claude-plugin/skills/"]
+  assets -->|"generate-claude-skills.mjs"| cskills["packages/claude-plugin-local/skills/ (local)<br/>packages/claude-plugin/skills/ (hosted)"]
   assets -->|"generate-codex-skills.mjs"| xskills[".agents/skills/"]
   cskills -->|"copy-skill-content.mjs"| cliassets["packages/cli/assets/"]
   xskills -->|"copy-skill-content.mjs"| cliassets
@@ -73,4 +73,4 @@ An entry gets a one-step command when upstream frontmatter has `featured`, `reco
 | `packages/cli/scripts/check-cli-assets-sync.mjs` | The CLI's copied skills are stale. |
 | `scripts/check-docs.mjs` | A tool, setting, env var, command or CLI flag is undocumented, or a docs link is broken. |
 
-Every failure message names the command that fixes it, usually `npm run sync-content`. Don't hand-edit generated output: `prompts/featured/`, `prompts/local/`, `packages/claude-plugin/skills/` (except `skills/feima-design/`) and `.agents/skills/`.
+Every failure message names the command that fixes it, usually `npm run sync-content`. Don't hand-edit generated output: `prompts/featured/`, `prompts/local/`, `packages/claude-plugin/skills/`, `packages/claude-plugin-local/skills/` and `.agents/skills/`. The overview skill's source is `packages/content/local/overview/SKILL.md`.

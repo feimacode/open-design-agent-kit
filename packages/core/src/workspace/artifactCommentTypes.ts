@@ -41,6 +41,55 @@ export interface ArtifactComment {
   externalId?: string;
   author?: string;
   threadUrl?: string;
+  /** Photo books (openspec add-photo-book-steering): where in the book, so the pin survives a re-render. */
+  book?: BookAnchor;
+  /** Set by a photo book verb in the preview: the comment asks for this plan edit. */
+  bookVerb?: BookVerb;
+  /** What the person picked for the verb (a photo, a layout, a chapter or a focus point); absent means the agent chooses. */
+  pick?: BookPick;
+  /** Menus (openspec add-menu-format): the section and item, so the pin survives a re-render. */
+  menu?: MenuAnchor;
+  /** Boards (openspec fix-board-comment-picking): the board element, or a point on a page. */
+  board?: BoardAnchor;
+  /** "ask": written by a board's Ask box rather than Comment mode. */
+  kind?: 'ask';
+}
+
+/** A place on a board: an element by its board.json id (with its type, page and words), or a point on a page in board coordinates. */
+export interface BoardAnchor {
+  elementId?: string;
+  type?: string;
+  page?: string;
+  text?: string;
+  x?: number;
+  y?: number;
+}
+
+/** A place in a menu: the item's and section's ids from menu.json. */
+export interface MenuAnchor {
+  section?: string;
+  item?: string;
+}
+
+/** A place in a photo book: spread (1-based, chapters only) or page, and the slot and photo there. */
+export interface BookAnchor {
+  spread?: number;
+  page?: number;
+  slot?: string;
+  photo?: number;
+  chapter?: string;
+}
+
+export const BOOK_VERBS = ['swap', 'layout', 'move', 'recrop', 'quieter', 'busier'] as const;
+export type BookVerb = (typeof BOOK_VERBS)[number];
+
+export interface BookPick {
+  photo?: number;
+  layout?: string;
+  /** 0-based chapter index. */
+  chapter?: number;
+  /** The point to keep in view, 0..1 across and down the photo. */
+  focus?: [number, number];
 }
 
 /** Unaddressed comments: not yet resolved by the agent. */

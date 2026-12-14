@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiln: logo and usage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter+Tight:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f4ece2;
+  --surface: #ffffff;
+  --fg: #2b211c;
+  --muted: color-mix(in srgb, #2b211c 74%, #f4ece2);
+  --border: color-mix(in srgb, #2b211c 14%, #f4ece2);
+  --accent: #c2552d;
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter Tight", system-ui, sans-serif;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--font-body); }
+main { max-width: 1120px; margin: 0 auto; padding: 56px 32px 72px; }
+header { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; padding-bottom: 40px; border-bottom: 1px solid var(--border); }
+.hero { width: min(520px, 100%); height: auto; display: block; }
+h1 { font: 600 13px/1.2 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin: 0 0 28px; }
+.tag { max-width: 34ch; color: var(--muted); margin: 0; text-align: right; }
+h2 { font: 600 22px/1.2 var(--font-display); margin: 56px 0 20px; }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.tile { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.ground { height: 190px; display: flex; align-items: center; justify-content: center; gap: 28px; padding: 28px; }
+.ground.light { background: #fff; }
+.ground.tint { background: color-mix(in srgb, var(--accent) 16%, #fff); }
+.ground.dark { background: #2b211c; }
+.lockup { width: 78%; height: auto; }
+.stacked { height: 120px; width: auto; }
+.markimg { width: 96px; height: 96px; }
+.sizes { align-items: flex-end; }
+figcaption { display: flex; justify-content: space-between; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--border); font-size: 13px; }
+figcaption span { color: var(--muted); font-family: ui-monospace, monospace; font-size: 12px; }
+.rules { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; }
+.clear { position: relative; display: inline-block; padding: 24px; outline: 1px dashed color-mix(in srgb, var(--accent) 70%, #fff); outline-offset: -1px; background: repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 10%, #fff) 0 6px, #fff 6px 12px); }
+.clear { max-width: 100%; } .clear svg { display: block; width: 300px; max-width: 100%; height: auto; background: #fff; } .panel { min-width: 0; }
+.panel p { margin: 12px 0 0; color: var(--muted); }
+.min { display: flex; align-items: flex-end; gap: 24px; margin-top: 8px; }
+.min svg { height: 24px; width: auto; }
+.min .mk { height: 16px; width: 16px; }
+.swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.sw { border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+.sw i { display: block; height: 72px; }
+.sw div { padding: 10px 12px; font-size: 13px; }
+.sw code { display: block; color: var(--muted); font-size: 12px; }
+.donts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.dont { margin: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.dont .ground { height: 130px; }
+.dont svg { width: 70%; height: auto; }
+.dont figcaption { justify-content: flex-start; }
+.x { color: #b3261e; font-weight: 700; }
+.busy { background: conic-gradient(from 30deg, #f4c96b, #d85f5f, #7a5bd6, #3fa7c9, #f4c96b); }
+footer { margin-top: 56px; color: var(--muted); font-size: 13px; }
+@media (max-width: 820px) { .grid, .donts { grid-template-columns: 1fr 1fr; } .rules { grid-template-columns: 1fr; } header { grid-template-columns: 1fr; } .tag { text-align: left; } }
+@media (max-width: 520px) { .grid, .donts, .swatches { grid-template-columns: 1fr; } main { padding: 32px 18px 48px; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>Kiln · logo and usage</h1><svg class="hero" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#2b211c"/></g></svg>
+</div>
+  <p class="tag">A ceramics studio and open kiln for local potters. The mark is the kiln's arch with a flame inside, set on a firing shelf.</p>
+</header>
+
+<h2>The versions</h2>
+<div class="grid">
+<figure class="tile"><div class="ground light"><svg class="lockup" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#2b211c"/></g></svg>
+</div><figcaption><b>Primary</b><span>logo-kiln.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground light"><svg class="stacked" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 78.2 86.2" width="78.2" height="86.2"><title>Kiln</title><g data-od-id="mark" transform="translate(15.100000000000001 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g><g data-od-id="wordmark" transform="translate(4.0 56) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#2b211c"/></g></svg>
+</div><figcaption><b>Stacked</b><span>logo-kiln-stacked.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground light"><svg class="markimg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><title>Kiln mark</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g></svg>
+</div><figcaption><b>Mark</b><span>logo-kiln-mark.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground tint" style="color:#2b211c"><svg class="lockup" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="currentColor"/><rect x="3" y="43" width="42" height="5" rx="1" fill="currentColor"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="currentColor"/></g></svg>
+</div><figcaption><b>One colour</b><span>logo-kiln-one-colour.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground dark"><svg class="lockup" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#ffffff"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#ffffff"/></g></svg>
+</div><figcaption><b>Reversed</b><span>logo-kiln-reversed.svg</span></figcaption></figure>
+<figure class="tile"><div class="ground light sizes"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48dGl0bGU+S2lsbjwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmNGVjZTIiLz48ZyBkYXRhLW9kLWlkPSJtYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0IDQpIHNjYWxlKDAuODMzMzMzMzMzMzMzMzMzNCkiPjxwYXRoIGQ9Ik05IDQ0VjIyQTE1IDE1IDAgMCAxIDM5IDIyVjQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMyYjIxMWMiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSIvPjxwYXRoIGQ9Ik0yNCA0MEMxOSA0MCAxNi41IDM2LjUgMTggMzIuNUMxOSAyOS41IDIyIDI3IDI0IDIyQzI2IDI3IDI5IDI5LjUgMzAgMzIuNUMzMS41IDM2LjUgMjkgNDAgMjQgNDBaIiBmaWxsPSIjYzI1NTJkIi8+PHJlY3QgeD0iMyIgeT0iNDMiIHdpZHRoPSI0MiIgaGVpZ2h0PSI1IiByeD0iMSIgZmlsbD0iIzJiMjExYyIvPjwvZz48L3N2Zz4K" alt="" width="16" height="16"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48dGl0bGU+S2lsbjwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmNGVjZTIiLz48ZyBkYXRhLW9kLWlkPSJtYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0IDQpIHNjYWxlKDAuODMzMzMzMzMzMzMzMzMzNCkiPjxwYXRoIGQ9Ik05IDQ0VjIyQTE1IDE1IDAgMCAxIDM5IDIyVjQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMyYjIxMWMiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSIvPjxwYXRoIGQ9Ik0yNCA0MEMxOSA0MCAxNi41IDM2LjUgMTggMzIuNUMxOSAyOS41IDIyIDI3IDI0IDIyQzI2IDI3IDI5IDI5LjUgMzAgMzIuNUMzMS41IDM2LjUgMjkgNDAgMjQgNDBaIiBmaWxsPSIjYzI1NTJkIi8+PHJlY3QgeD0iMyIgeT0iNDMiIHdpZHRoPSI0MiIgaGVpZ2h0PSI1IiByeD0iMSIgZmlsbD0iIzJiMjExYyIvPjwvZz48L3N2Zz4K" alt="" width="32" height="32"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0OCA0OCIgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4Ij48dGl0bGU+S2lsbjwvdGl0bGU+PHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iMTAiIGZpbGw9IiNmNGVjZTIiLz48ZyBkYXRhLW9kLWlkPSJtYXJrIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg0IDQpIHNjYWxlKDAuODMzMzMzMzMzMzMzMzMzNCkiPjxwYXRoIGQ9Ik05IDQ0VjIyQTE1IDE1IDAgMCAxIDM5IDIyVjQ0IiBmaWxsPSJub25lIiBzdHJva2U9IiMyYjIxMWMiIHN0cm9rZS13aWR0aD0iNiIgc3Ryb2tlLWxpbmVjYXA9InNxdWFyZSIvPjxwYXRoIGQ9Ik0yNCA0MEMxOSA0MCAxNi41IDM2LjUgMTggMzIuNUMxOSAyOS41IDIyIDI3IDI0IDIyQzI2IDI3IDI5IDI5LjUgMzAgMzIuNUMzMS41IDM2LjUgMjkgNDAgMjQgNDBaIiBmaWxsPSIjYzI1NTJkIi8+PHJlY3QgeD0iMyIgeT0iNDMiIHdpZHRoPSI0MiIgaGVpZ2h0PSI1IiByeD0iMSIgZmlsbD0iIzJiMjExYyIvPjwvZz48L3N2Zz4K" alt="" width="64" height="64"></div><figcaption><b>Favicon</b><span>16, 32 and 64 px</span></figcaption></figure>
+</div>
+
+<h2>Clear space and minimum size</h2>
+<div class="rules">
+  <div class="panel">
+    <span class="clear"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#2b211c"/></g></svg>
+</span>
+    <p>Keep clear space on every side equal to the height of the mark's top shape. Nothing else sits inside it: no text, no edges, no other logos.</p>
+  </div>
+  <div class="panel">
+    <div class="min"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#2b211c"/></g></svg>
+<svg class="mk" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48"><title>Kiln mark</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g></svg>
+</div>
+    <p>The primary logo is never shorter than 24 px on screen (8 mm in print). Below that, use the mark alone, down to 16 px.</p>
+  </div>
+</div>
+
+<h2>Colours</h2>
+<div class="swatches">
+  <div class="sw"><i style="background:#2b211c"></i><div><b>Ink</b><code>#2b211c</code></div></div>
+  <div class="sw"><i style="background:#c2552d"></i><div><b>Accent</b><code>#c2552d</code></div></div>
+  <div class="sw"><i style="background:#f4ece2"></i><div><b>Paper</b><code>#f4ece2</code></div></div>
+</div>
+
+<h2>Don't</h2>
+<div class="donts">
+  <figure class="dont"><div class="ground light"><svg style="transform:scaleX(1.45)" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#2b211c"/></g></svg>
+</div><figcaption><span class="x">✕</span>&nbsp;Stretch or squash it</figcaption></figure>
+  <figure class="dont"><div class="ground light" style="color:#3b82f6"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#3b82f6"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#3b82f6"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#3b82f6"/></g></svg>
+</div><figcaption><span class="x">✕</span>&nbsp;Recolour it</figcaption></figure>
+  <figure class="dont"><div class="ground light"><svg style="filter:drop-shadow(4px 6px 3px rgba(0,0,0,.45))" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#2b211c"/></g></svg>
+</div><figcaption><span class="x">✕</span>&nbsp;Add effects</figcaption></figure>
+  <figure class="dont"><div class="ground busy"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132.2 48" width="132.2" height="48"><title>Kiln</title><g data-od-id="mark" transform="translate(0 0) scale(1)"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#2b211c" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#2b211c"/></g><g data-od-id="wordmark" transform="translate(60 10) scale(0.6)"><path d="M0 0H7V47H0Z M7 21L26 0H35.5L7 31.5Z M13 25.5L18.5 19.5L35.5 47H26ZM44 0H51V47H44ZM60 0H67V40H84V47H60ZM93 0H100V47H93Z M110 0H117V47H110Z M93 0H101.5L117 47H108.5Z" fill="#2b211c"/></g></svg>
+</div><figcaption><span class="x">✕</span>&nbsp;Put it on busy pictures</figcaption></figure>
+</div>
+
+<footer>Kiln is a made-up brand. The logo files are in this example's <code>assets/</code> folder.</footer>
+</main>
+</body>
+</html>

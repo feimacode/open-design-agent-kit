@@ -14,6 +14,10 @@ Design a poster or flyer once, check it, and export it at any size: a PDF a prin
 
 If you don't say whether it's for print or screens, the agent asks first. You don't need to know the final size yet. The agent starts from the size you name, or A3 for print and Instagram portrait for screens, and you can change it later: see [Change the shape](#change-the-shape).
 
+### A poster you already have
+
+Made one with Gemini's Nano Banana, ChatGPT or another image tool, or only have a photo or screenshot of it? Give the agent the picture and it rebuilds it with real, editable text, then refines it: see [Refine a picture of a design](import-a-design-file.md#refine-a-picture-of-a-design).
+
 ## Formats
 
 | For | Format id | Size |
@@ -99,7 +103,22 @@ Every image or page-PDF export checks the design before capturing it, and lists 
 | `overlap` | Text drawn over other text, typically a long value from a spreadsheet running into the next line |
 | `fixed-size` | Fluid posters only: text or images that didn't grow when the poster was rendered 1.5× larger, because they're sized in `px` or `mm` |
 | `broken-asset` | An image, font or stylesheet that failed to load |
+| `hairline` | Print only: lines under 0.25 pt (SVG strokes, or borders a transform scales down), which can vanish or break up in print |
+| `rich-black-text` | Print only: text under 10 pt in near-black, which printers turn into four-colour black that can look fuzzy. Mark an area `data-od-black="k"` once the print house has agreed to print it in black ink only |
+| `printed-transparency` | Print only: a card with no background colour, so unpainted areas print as bare paper |
+| `side-order` | Print only: fronts and backs (`data-od-side`) that aren't in front, back order, or a front without its back |
 | `slop-glow`, `intent` | Taste warnings, on every design: a purple-blue gradient or glow, or a default Tailwind indigo accent; a destructive button not coloured as danger, or a primary action styled like the others. See [Taste and accessibility checks](../reference/tools.md#taste-and-accessibility-checks) |
+
+## Proof before printing
+
+`proof_feima_design_print` is the last step before a print design goes to the printer. It runs the preflight on every card and side, adds proofreading flags, and gives each finding an id, its page or side, and a proposed fix:
+
+- **Proofreading flags** (`proofread`): a weekday that doesn't match its date ("Friday 3 December 2026" is a Thursday), an email on another domain than the site the design names, phone numbers that differ by a digit or two, and a list of every email, phone number, link and handle to confirm. The agent never changes a name, date, number or link on a flag without asking you.
+- **Ignore:** tell the agent which findings to leave as they are. It passes their ids in `ignore`, and the design remembers them (`metadata.proof`), so the next proof doesn't show them again; `unignore` brings them back.
+- **Proof PDF:** with `pdf: true` the proof also writes `<name>-proof.pdf` next to the exports: every page at 100% on A4 or Letter with crop marks at the trim, a PROOF stamp and a label, then a page listing the findings. A page larger than the sheet is tiled over up to four sheets with a 10 mm overlap, or scaled down, with the scale printed on it. Print it at "Actual size" to judge type size and image sharpness.
+- **Approval:** when you say the design is good to go, the agent calls it with `accept: true`, which records the design's revision and the date. A later print PDF export says either that the proof was approved for this version or that the design changed since.
+
+Photo books have their own print check: export the book with `format: "pdf"`.
 
 ## Change the shape
 

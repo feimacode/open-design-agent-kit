@@ -4,9 +4,12 @@ description: Turn a document (a report, spec, spreadsheet, PDF, existing deck, o
 argument_hint: which document(s), and what to make (e.g. "docs/q3-report.docx as a 10-slide board update")
 placeholder: Which document should the deck be built from, and for whom?
 model_trigger: use whenever the user wants slides, a deck, a presentation or a one-pager made from an existing document, spreadsheet, PDF or deck, or from repository files (CHANGELOG, RFCs, architecture decision records, metrics CSVs), even if they don't mention Feima Design
+hosted: partial
 ---
 
 Build a deck (or a one-pager) from existing documents with Feima Design, storyline first, keeping every fact traceable to its source.
+
+To keep an existing deck or PDF as it looks (same slides, same layout) and change it, use `import_feima_design_file` instead: this workflow makes a new deck from a document's content.
 
 Request: {{brief}}
 
@@ -16,7 +19,7 @@ Request: {{brief}}
 
 Identify the workspace files the request is based on. If it names none, ask which documents to use before doing anything else. Repository files count: `CHANGELOG.md` for a release deck, `docs/adr/*.md` for an architecture review, a metrics CSV or spreadsheet for a board update. Use up to 10 files; for a folder, pick the relevant files.
 
-If you're unsure what a document contains, call `read_feima_design_source` with its path. It returns an outline, and you can read the extracted Markdown by line range.
+<!-- local-only -->If you're unsure what a document contains, call `read_feima_design_source` with its path. It returns an outline, and you can read the extracted Markdown by line range. If your Feima Design tools don't include it, read the document with your own tools.<!-- /local-only --><!-- hosted-only -->The hosted server can't open files on the user's computer: ask the user to attach the document, and read it with your own tools.<!-- /hosted-only -->
 
 ## 2. Pick the format
 
@@ -32,7 +35,7 @@ Follow the returned instructions. Read the parts of the extracted text you need,
 
 ## 5. Build and check
 
-Build from the approved outline. Use numbers, names and quotes exactly as in the sources, never invent a statistic, and put the detail you cut from each slide into its speaker notes, ending with a `Source:` line.
+Build from the approved outline. Use numbers, names and quotes exactly as in the sources, never invent a statistic, and put the detail you cut from each slide into its speaker notes (`<aside class="notes">` inside the slide, never on it), ending with a `Source:` line.
 
 Call `register_feima_design_artifact` with the same `sources`. For every number its result says it couldn't find in the sources, check it: fix it, or say in that slide's notes how it was derived. Register again after fixing.
 

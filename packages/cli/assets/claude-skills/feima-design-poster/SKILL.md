@@ -17,6 +17,8 @@ Brief: "$ARGUMENTS" — or, if that is empty, the user's request in this convers
 - Say where a file is the way the user would find it ("in your Open Design folder, under seed-swap-flyer"). Give a raw path only where the user can click it (Claude Code, Claude Desktop's Code tab, VS Code, GitHub Copilot) or asks for it, and never a `file://` link.
 - When a design is ready, and after each export, end with a short **Files** list: the design itself first, then every file you exported. Where paths are clickable, write each as a Markdown link named by its file name (`[seed-swap-poster.html](<.open-design/seed-swap-poster/seed-swap-poster.html>)`; the angle brackets keep a path with spaces working); elsewhere, name the folder as above. Then one line on where to look at it, only if that place lasts: its Claude artifact link if it has one; in Claude Desktop's Code tab, that clicking the design opens it in the Browser pane; in Claude Desktop Chat, the preview above; in VS Code, the Artifact Preview; in a terminal or GitHub Copilot, the live preview's address, saying it works while this session is open.
 - End each reply that finishes a step with one line on what they can do next, with at most two options ("Want it in Instagram sizes too, or is it ready to print?").
+- When a design has just been finished (made, imported or rebuilt, and checked), the first of those options is looking at it to refine it, since that is where the next round starts: offer to open it in the preview, where they can click any part to comment and send the comments to you ("Want to open it in the preview and mark anything to change, or save this as your style?"). If they are already looking at it (the preview above, a preview you opened in this session, VS Code's Artifact Preview, the Browser pane), don't offer it again: say in that line that they can comment on it there. Other offers (more sizes, saving a style, a library, a Claude artifact) come second. On a yes, follow the `feima-design-preview` skill.
+- Libraries (where designs are kept, with their versions): never ask about one before the first design of a request. Make a library offer only when a reply hands you one, only as the closing next step, once, in its words; it replaces the other next-step options except the preview offer on a just-finished design. "Not now" and "always" are answers to record, not to argue with. When a design was added to a library by itself, say so in one line. Where a reply says which library you're working in, say it in one sentence at the start, as a statement.
 
 | Instead of | Say |
 |---|---|
@@ -29,6 +31,9 @@ Brief: "$ARGUMENTS" — or, if that is empty, the user's request in this convers
 | preflight findings, errors | "I checked it and fixed…", "one thing to look at:" |
 | export | save as PDF, save as an image |
 | inline preview, MCP App | the preview above |
+| library, marker, orphan | your library ("where your designs are kept"), designs in no library |
+
+**Refining a poster someone already has** (a picture from Gemini's Nano Banana, ChatGPT, Midjourney or any image tool, made earlier or elsewhere, "make this look less AI", "fix the text on my poster"): don't redesign from scratch. Import it with `import_feima_design_file` and follow its clean-plate steps, so the art stays and every word becomes live text; then offer the refine round the reply describes and continue from step 5.
 
 ## 1. Pick the medium and a default shape
 
@@ -91,6 +96,10 @@ When the user wants other sizes, or before the final export of a print piece, ca
 For a shape that has errors or looks wrong, call `adapt_feima_design_artifact` with the entry path and those format ids. For a fluid poster it returns **tune** instructions: fix that shape inside the same file with its `@container` rule, then check every shape again with a shape sheet. Don't create new files for other sizes.
 
 ## 7. Export
+
+If the user will make this poster again for other events, offer to save it as a brand template (`save_feima_design_template`): the changing parts become slots, the rest is locked, and `fill_feima_design_template` makes the next ones from values or a spreadsheet.
+
+Before the final print export, call `proof_feima_design_print`. Show the findings by page, apply the fixes the user agrees to, and pass `ignore` with the ids they want left as they are; never change a name, date, price, phone or link on a proofreading flag without asking. Offer `pdf: true` for a proof to print at home at 100%. When the user says it is good to go, call it with `accept: true`.
 
 - **One shape:** call `export_feima_design_artifact` with the entry path and `preset` set to the format id. A print format gives a PDF the size of the bleed box, with trim and bleed boxes set and the bleed added automatically; add `cropMarks: true` if the user's printer wants crop marks. A screen format gives a PNG within the platform's size limit.
 - **Several shapes:** pass `presets` with the format ids instead: one file per shape, named `<name>-<format>`.

@@ -54,13 +54,13 @@ export async function printBleedPage(page: Page, g: PrintGeometry): Promise<Buff
 }
 
 /** Sets TrimBox/BleedBox on every page and, with cropMarks, adds a slug with corner marks. */
-export async function finishPrintPdf(pdf: Buffer, g: PrintGeometry, options: { cropMarks?: boolean; title?: string } = {}): Promise<Buffer> {
+export async function finishPrintPdf(pdf: Buffer, g: PrintGeometry, options: { cropMarks?: boolean; title?: string; folds?: { axis: 'x' | 'y'; at: number[][] } } = {}): Promise<Buffer> {
   const doc = await PDFDocument.load(pdf);
   if (options.title) doc.setTitle(options.title);
   const W = bleedWidth(g) * PT_PER_MM;
   const H = bleedHeight(g) * PT_PER_MM;
   const b = g.bleed * PT_PER_MM;
-  for (const page of doc.getPages()) {
+  for (const [pageIndex, page] of doc.getPages().entries()) {
     // Chrome rounds the paper size up slightly and draws from the top-left, so the
     // exact bleed box sits at the top of the page it made: shift every box by the difference.
     const y0 = Math.max(0, page.getSize().height - H);
@@ -86,6 +86,21 @@ export async function finishPrintPdf(pdf: Buffer, g: PrintGeometry, options: { c
     for (const y of [y0 + b, y0 + H - b]) {
       line(-gap, y, -end, y);
       line(W + gap, y, W + end, y);
+    }
+    // Fold marks (openspec add-menu-format): dashed, in the slug, at each fold, measured from the trim edge.
+    const foldsHere = options.folds?.at.length ? options.folds.at[pageIndex % options.folds.at.length] : [];
+    for (const f of foldsHere) {
+      const dash = (x1: number, y1: number, x2: number, y2: number): void =>
+        page.drawLine({ start: { x: x1, y: y1 }, end: { x: x2, y: y2 }, thickness: CROP_LINE_PT, color, dashArray: [2, 2] });
+      if (options.folds!.axis === 'x') {
+        const x = b + f * PT_PER_MM;
+        dash(x, y0 - gap, x, y0 - end);
+        dash(x, y0 + H + gap, x, y0 + H + end);
+      } else {
+        const y = y0 + H - b - f * PT_PER_MM;
+        dash(-gap, y, -end, y);
+        dash(W + gap, y, W + end, y);
+      }
     }
   }
   return Buffer.from(await doc.save());

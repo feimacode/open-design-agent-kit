@@ -8,7 +8,7 @@ import * as cheerio from 'cheerio';
 import type { Finding } from '../poster/preflight';
 import { CHART_SERIES_NAMES, MIN_SERIES_CONTRAST, MIN_SERIES_DISTANCE, deriveChartVocabulary } from '../generation/chartVocabulary';
 import { contrastRatio, deltaE2000, resolveColorValue } from '../generation/colorMix';
-import { parseTokensCss } from '../generation/designSystemTokens';
+import { parseSchemeTokens, parseTokensCss } from '../generation/designSystemTokens';
 
 /** Most lines on one chart, and most parts in a donut. */
 export const MAX_LINES = 6;
@@ -18,10 +18,18 @@ const PERIOD_WORDS = /\b(vs\.?|versus|from|than|since|compared|last|previous|pri
 const CHANGE_TEXT = /(?:^|\s|\()[▲▼↑↓+−-]\s?\d+(?:[.,]\d+)?\s?%/;
 const CODE_NAME = /_|^[a-z]+[A-Z]|^[a-z0-9]+$/;
 
-/** The colours the page's kit charts draw with: declared --chart-N, else derived from the page's own tokens. */
-function pageChartColours($: cheerio.CheerioAPI): { series: string[]; bg: string } | undefined {
+/**
+ * The colours the page's kit charts draw with: declared --chart-N, else derived from the page's own tokens.
+ * With `scheme`, the page's block for that scheme over its `:root` (openspec add-dark-mode-check); undefined when it has none.
+ */
+function pageChartColours($: cheerio.CheerioAPI, scheme?: 'dark' | 'light'): { series: string[]; bg: string } | undefined {
   const css = $('style').map((_, el) => $(el).text()).get().join('\n');
   const declared = parseTokensCss(css);
+  if (scheme) {
+    const block = parseSchemeTokens(css, scheme);
+    if (block.size === 0) return undefined;
+    for (const [name, value] of block) declared.set(name, value);
+  }
   const lookup = (n: string) => declared.get(`--${n}`);
   const literal = (name: string) => {
     const v = declared.get(name);
@@ -57,6 +65,10 @@ export function chartFindings(html: string): Finding[] {
   const note = (check: string, message: string, selector?: string) => findings.push({ check, severity: 'info', message, ...(selector ? { selector } : {}) });
   const charts = $('[data-od-chart]');
   const colours = charts.length > 0 ? pageChartColours($) : undefined;
+  // The page's other scheme, when it declares one: the series are checked against that background too.
+  const lightBg = colours ? colours.bg : undefined;
+  const otherScheme = lightBg && (contrastRatio(lightBg, '#000000') ?? 21) < 5 ? 'light' : 'dark';
+  const other = charts.length > 0 ? pageChartColours($, otherScheme) : undefined;
 
   charts.each((i, el) => {
     const node = $(el);
@@ -91,6 +103,19 @@ export function chartFindings(html: string): Finding[] {
       const close = used.slice(1).filter((c, k) => deltaE2000(c, used[k]) < MIN_SERIES_DISTANCE);
       if (low.length) note('chart-series-contrast', `In ${name}, ${low.join(', ')} ${low.length === 1 ? 'is' : 'are'} under ${MIN_SERIES_CONTRAST}:1 against the background ${colours.bg}. Use the design system's --chart-N colours.`, sel);
       if (close.length) note('chart-series-contrast', `In ${name}, neighbouring series colours are too close to tell apart (${close.join(', ')}). Use the design system's --chart-N colours in order.`, sel);
+    }
+    if (other && count > 0 && type !== 'kpi' && type !== 'sparkline') {
+      const used = other.series.slice(0, Math.min(count, other.series.length));
+      const low = used.filter((c) => (contrastRatio(c, other.bg) ?? 21) < MIN_SERIES_CONTRAST);
+      if (low.length) {
+        findings.push({
+          check: 'chart-series-contrast',
+          severity: 'info',
+          message: `In ${otherScheme} mode: in ${name}, ${low.join(', ')} ${low.length === 1 ? 'is' : 'are'} under ${MIN_SERIES_CONTRAST}:1 against the ${otherScheme} background ${other.bg}. Declare the design system's ${otherScheme} --chart-N colours in the ${otherScheme} block.`,
+          selector: sel,
+          scheme: otherScheme,
+        });
+      }
     }
   });
 

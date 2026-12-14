@@ -1,8 +1,11 @@
 // Builds the browser preview's browser code (openspec add-browser-preview):
 // the shell (shell.js), the in-page bridge (bridge.js) and the MCP App page's
-// script (mcp-app.js, openspec add-mcp-app-preview), into
+// script (mcp-app.js, openspec add-mcp-app-preview) and a shared board's page
+// script (room.js, openspec add-board-sharing), into
 // <outDir>/preview/. Shared by the MCP server's and the CLI's esbuild
 // configs; loadPreviewAssets() reads them back at runtime.
+import { promises as fs } from 'node:fs';
+import { createRequire } from 'node:module';
 import * as path from 'node:path';
 import * as esbuild from 'esbuild';
 
@@ -14,6 +17,7 @@ export async function buildPreviewBundles(outDir: string, options: { minify?: bo
       { in: path.join(SRC, 'shell', 'main.ts'), out: 'shell' },
       { in: path.join(SRC, 'bridge.ts'), out: 'bridge' },
       { in: path.join(SRC, 'mcpApp', 'main.ts'), out: 'mcp-app' },
+      { in: path.join(SRC, 'board', 'roomPage.ts'), out: 'room' },
     ],
     bundle: true,
     platform: 'browser',
@@ -23,4 +27,18 @@ export async function buildPreviewBundles(outDir: string, options: { minify?: bo
     minify: options.minify ?? true,
     logLevel: 'info',
   });
+  await copyPdfjs(path.join(outDir, 'preview', 'pdfjs'));
+}
+
+/**
+ * pdf.js's two module files (Apache-2.0), loaded into the kit's browser to read
+ * PDFs (openspec add-design-file-import); pdfLayout.ts reads them back from
+ * <out>/preview/pdfjs/ in bundled hosts.
+ */
+export async function copyPdfjs(dest: string): Promise<void> {
+  const build = path.join(path.dirname(createRequire(__filename).resolve('pdfjs-dist/package.json')), 'build');
+  await fs.mkdir(dest, { recursive: true });
+  for (const file of ['pdf.min.mjs', 'pdf.worker.min.mjs']) await fs.copyFile(path.join(build, file), path.join(dest, file));
+  const licence = path.join(path.dirname(build), 'LICENSE');
+  await fs.copyFile(licence, path.join(dest, 'LICENSE')).catch(() => undefined);
 }

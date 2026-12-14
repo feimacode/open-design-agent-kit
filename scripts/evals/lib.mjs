@@ -382,3 +382,45 @@ export function summary(scores) {
   if (tokens > 0) lines.push(`- Tokens: ${tokens.toLocaleString('en')}.`);
   return lines.join('\n');
 }
+
+// ---------------------------------------------------------------- quality scorecard (openspec add-quality-scorecard)
+
+/**
+ * Per-rule comparison for a two-arm run: for each check code that fired in
+ * either arm, the share of checked designs it fired on in each, sorted by the
+ * difference (most more common without the kit first).
+ */
+export function ruleComparison(scores) {
+  const arms = ['kit', 'bare'];
+  if (!arms.every((arm) => scores.some((s) => s.arm === arm))) return undefined;
+  const designs = Object.fromEntries(arms.map((arm) => [arm, scores.filter((s) => s.arm === arm).flatMap((s) => s.designs).filter((d) => d.checkOk)]));
+  if (designs.kit.length === 0 || designs.bare.length === 0) return undefined;
+  const fired = (d) => new Set([...Object.keys(d.errors ?? {}), ...Object.keys(d.warnings ?? {})]);
+  const codeSet = new Set(arms.flatMap((arm) => designs[arm].flatMap((d) => [...fired(d)])));
+  const share = (arm, code) => designs[arm].filter((d) => fired(d).has(code)).length / designs[arm].length;
+  const rows = [...codeSet]
+    .map((code) => ({ code, kit: share('kit', code), bare: share('bare', code) }))
+    .sort((a, b) => b.bare - b.kit - (a.bare - a.kit) || a.code.localeCompare(b.code));
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  return [
+    `| Rule | With the kit (${designs.kit.length} designs) | Without the kit (${designs.bare.length}) | Difference |`,
+    '|---|---|---|---|',
+    ...rows.map((r) => `| \`${r.code}\` | ${pct(r.kit)} | ${pct(r.bare)} | ${r.bare - r.kit >= 0 ? '+' : ''}${Math.round((r.bare - r.kit) * 100)} pts |`),
+  ].join('\n');
+}
+
+/** Blind preference counts from the judge: the kit arm's wins, ties and losses. */
+export function preferenceLine(judgements) {
+  if (!judgements || judgements.length === 0) return undefined;
+  const count = (r) => judgements.filter((j) => j.result === r).length;
+  const failed = count('error');
+  return `Blind preference (judge, random order, no labels): the kit's design won ${count('win')}, tied ${count('tie')} and lost ${count('loss')} of ${judgements.length - failed} pairs${failed ? ` (${failed} not judged)` : ''}.`;
+}
+
+/** The critic's verdicts across designs that have one. */
+export function criticLine(scores) {
+  const verdicts = scores.flatMap((s) => s.designs).map((d) => d.critic?.verdict).filter(Boolean);
+  if (verdicts.length === 0) return undefined;
+  const n = (v) => verdicts.filter((x) => x === v).length;
+  return `Critic verdicts: ship ${n('ship')}, polish ${n('polish')}, rework ${n('rework')} (of ${verdicts.length} designs with a critique).`;
+}

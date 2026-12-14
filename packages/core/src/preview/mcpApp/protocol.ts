@@ -4,6 +4,11 @@
 // MCP Apps (Claude Desktop Chat). Kept free of node: and DOM imports.
 // The MCP Apps names below are pinned to @modelcontextprotocol/ext-apps
 // 1.7.5; this is the one place that declares them.
+import type { DesignFacts } from '../views/types';
+import { bookCommentsMessage, isBookComment } from '../../photobook/bookVerbs';
+import { isMenuComment, menuCommentsMessage } from '../../menu/menuComments';
+import { boardCommentsMessage, isBoardComment } from '../../board/boardComments';
+import type { BookPickerData } from '../../photobook/picker';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 
 /** The MCP Apps extension id a client lists under `capabilities.extensions`. */
@@ -20,6 +25,9 @@ export const SHOW_EXAMPLES_TOOL = 'show_feima_design_examples';
 export const SHOW_DESIGN_SYSTEMS_TOOL = 'show_feima_design_design_systems';
 export const SAVE_COMMENT_TOOL = 'save_feima_design_comment';
 export const PREVIEW_STATE_TOOL = 'get_feima_design_preview_state';
+/** The board canvas's app-only tools (openspec add-board-canvas). */
+export const BOARD_EDITS_TOOL = 'apply_feima_design_board_edits';
+export const BOARD_VIEW_TOOL = 'report_feima_design_board_view';
 export const SHOW_QUESTIONS_TOOL = 'show_feima_design_questions';
 
 /** Remote hosts every preview may load from: Google Fonts' stylesheets and font files. */
@@ -113,6 +121,14 @@ export interface PreviewAppArtifactState {
   checkImages: PreviewAppCheckImage[];
   /** Export formats offered as buttons (each sends a chat request). */
   exports: string[];
+  /** A photo book (openspec fix-photo-book-previews): book export labels, and later the spread view. */
+  book?: boolean;
+  /** A photo book's picker data for the book verbs; photos carry no thumbnails here. */
+  bookPicker?: BookPickerData;
+  /** What the design's views need (openspec add-design-views); own mockup photos are left out of the inline view. */
+  facts?: DesignFacts;
+  /** Seconds per slide from the deck's last rehearsal (openspec add-presenter-mode). */
+  rehearsed?: number[];
 }
 
 export interface PreviewAppDirection {
@@ -230,7 +246,10 @@ export type PreviewAppState = PreviewAppArtifactState | PreviewAppExplorationSta
 export const PREVIEW_APP_VIEWS: readonly PreviewAppState['view'][] = ['artifact', 'exploration', 'examples', 'design-systems', 'campaign'];
 
 /** The chat message "Ask Claude to apply" sends. */
-export function applyCommentsMessage(entryPath: string, comments: Pick<ArtifactComment, 'id' | 'note'>[]): string {
+export function applyCommentsMessage(entryPath: string, comments: (Pick<ArtifactComment, 'id' | 'note'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu' | 'board' | 'kind'>>)[], board = false): string {
+  if (board || comments.some(isBoardComment)) return `${boardCommentsMessage(entryPath, comments)} The board I commented on updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
+  if (comments.some(isBookComment)) return `${bookCommentsMessage(entryPath, comments)} The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
+  if (comments.some(isMenuComment)) return `${menuCommentsMessage(entryPath, comments)} The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
   const list = comments.map((c) => `- ${c.id}: ${c.note}`).join('\n');
   return `Apply my ${comments.length === 1 ? 'comment' : `${comments.length} comments`} on the Feima Design artifact "${entryPath}":\n${list}\n\nCall get_feima_design_artifact for it, address each comment, and pass their ids as resolvedCommentIds when you re-register it. The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
 }

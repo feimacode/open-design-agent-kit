@@ -27,6 +27,10 @@ import { composeTileModeSection, extractRootTokens, isStyleTileSkill, missingTil
 import { composeCustomDesignSystemInstructions } from './customDesignSystemInstructions';
 import { resolveExplorationDirections, slugifyExplorationPart, type CustomDirectionInput } from './explorationPlan';
 import { hostOverrideFor } from './hostOverrides';
+import { composeRedesignSection, loadRedesignContext, type RedesignContext } from './contentInventory';
+import { findBaseScreen, prepareBaseScreen } from './baseScreen';
+import { liveSlug } from '../export/livePage';
+import { redesignConceptFindings } from './redesignConcepts';
 
 export interface ExplorationToolContext {
   contentIndex: ContentIndex;
@@ -47,6 +51,8 @@ export interface PrepareExplorationInput {
   directionIds?: string[];
   customDirections?: CustomDirectionInput[];
   designSystemId?: string;
+  /** A redesign of a live site, `{ site, owned }`: concepts with its real content and the pitch range (openspec add-redesign-concepts). */
+  redesign?: unknown;
 }
 
 export const CHOOSE_NEXT_VALUES: readonly ChooseNext[] = ['build-out', 'merge', 'save-design-system'];
@@ -74,7 +80,15 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
   }
   const { designSystemId, designSystem } = resolution;
 
+  let redesign: RedesignContext | undefined;
+  if (input.redesign !== undefined) {
+    const loaded = await loadRedesignContext(ctx.workspaceRoot, ctx.outputDir, input.redesign);
+    if (!loaded.ok) return `Not prepared: ${loaded.error}`;
+    redesign = loaded.context;
+  }
+
   const resolved = resolveExplorationDirections({
+    redesign: redesign !== undefined,
     count: input.count,
     axis: input.axis,
     directionIds: input.directionIds,
@@ -126,9 +140,30 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
     designSystemSetAside: resolved.designSystemSetAside || undefined,
     createdAt: new Date().toISOString(),
     directions,
+    ...(redesign ? { redesign: { site: redesign.site, owned: redesign.owned } } : {}),
   };
   await writeExplorationPlan(ctx.workspaceRoot, ctx.outputDir, plan);
   const compare = await refreshExplorationCompare(ctx.workspaceRoot, ctx.outputDir, explorationId);
+  // Each concept's "before" is the site's home page as extracted, so a before/after page works per concept.
+  const redesignNotes: string[] = [];
+  if (redesign) {
+    const bundle = path.posix.join(ctx.outputDir, '.extract', liveSlug(new URL(redesign.site)));
+    let shot: string | undefined;
+    for (const f of ['desktop.png', 'page-1-desktop.png']) {
+      if (await fs.stat(path.join(ctx.workspaceRoot, bundle, f)).then(() => true, () => false)) {
+        shot = path.posix.join(bundle, f);
+        break;
+      }
+    }
+    if (shot) {
+      for (const d of directions) {
+        if (await findBaseScreen(ctx.workspaceRoot, ctx.outputDir, d.entryPath)) continue;
+        const stored = await prepareBaseScreen({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: d.entryPath, baseScreen: shot });
+        if (!stored.ok) redesignNotes.push(stored.error);
+      }
+    } else redesignNotes.push("The extraction has no desktop screenshot of the home page, so the concepts have no base screen: compare_feima_design_before_after won't work on them until one is stored.");
+  }
+  const redesignSection = redesign ? composeRedesignSection(redesign) : '';
 
   const payload = {
     explorationId,
@@ -143,14 +178,18 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
     howToUse:
       `Generate ${directions.length} directions. For each one, follow sharedInstructions followed by that direction's instructions: write its file at its suggestedEntryPath, then register it with this explorationId and its directionId. ` +
       'If you can delegate to sub-agents, generate the directions in parallel and pass each one sharedInstructions plus its own instructions. ' +
-      'When all are registered, call compare_feima_design_exploration (contactSheet: true), check the directions really differ, then show the user and ask which one to take forward.',
+      'When all are registered, call compare_feima_design_exploration (contactSheet: true), check the directions really differ, then show the user and ask which one to take forward.' +
+      (redesign
+        ? ` These are concepts for a redesign of ${redesign.site}: each direction's instructions carry the redesign section (the site's own content and facts, the copy-edit rule, the audit problems to fix and the concept marking), so every concept registers as a redesign of the site. The comparison reports concepts-too-similar and concept-audit-open. To show the owner which problems each concept fixes, run compare_feima_design_before_after on each concept, then put them on one page with showcase_feima_design (preset client-pitch, explorationId "${explorationId}").`
+        : ''),
+    ...(redesignNotes.length ? { redesignNotes } : {}),
     sharedInstructions: tileSection ? `${sharedInstructions}\n\n${tileSection}` : sharedInstructions,
     directions: directions.map((d, i) => ({
       directionId: d.id,
       label: d.label,
       suggestedEntryPath: d.entryPath,
       suggestedKind: kindForMode(skill.mode),
-      instructions: composeExplorationDirectionInstructions(
+      instructions: (redesignSection ? `${redesignSection}\n\n` : '') + composeExplorationDirectionInstructions(
         {
           explorationId,
           explorationTitle: title,
@@ -220,16 +259,21 @@ export async function compareExplorationWithSheet(
   const present = input.hosted
     ? `Then show the directions side by side with show_feima_design_artifact (explorationId "${input.explorationId}"), and ask which direction to take forward, and whether to build it out, merge in parts of another, or save it as a design system. Don't give the user file paths: the files are on the Feima Design server.`
     : 'Then show the user the comparison page path (it opens in any browser from the file system) and ask which direction to take forward, and whether to build it out, merge in parts of another, or save it as a design system.';
+  const concepts = compare.plan.redesign ? await redesignConceptFindings(ctx.workspaceRoot, ctx.outputDir, compare.plan, compare.artifacts) : undefined;
   const payload = {
     explorationId: input.explorationId,
     title: compare.plan.title,
+    ...(concepts ? { redesign: compare.plan.redesign, findings: concepts.findings, ...(concepts.notes.length ? { conceptNotes: concepts.notes } : {}) } : {}),
     ...(input.hosted ? {} : { comparePath: compare.comparePath, compareFile: path.join(ctx.workspaceRoot, compare.comparePath) }),
     registered: compare.registered,
     missing: compare.missing,
     chosen: compare.plan.chosen?.directionId,
     ...(input.hosted ? { contactSheet: sheet ? 'attached' : undefined } : { contactSheetPath }),
     contactSheetNote,
-    next: compare.missing.length > 0 ? `Directions still missing: ${compare.missing.join(', ')}. Generate and register them before presenting.` : looks + present,
+    next:
+      compare.missing.length > 0
+        ? `Directions still missing: ${compare.missing.join(', ')}. Generate and register them before presenting.`
+        : (concepts?.findings.length ? 'Fix the concept findings first (rebuild a concept that is too similar, fix the open audit errors), then compare again. ' : '') + looks + present,
   };
   return { text: JSON.stringify(payload, null, 2), ...(sheet ? { sheet } : {}) };
 }

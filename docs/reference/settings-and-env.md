@@ -99,6 +99,10 @@ Nothing is ever downloaded. See [Troubleshooting](../troubleshooting.md#no-chrom
 
 All hosts. A running browser's DevTools HTTP endpoint (e.g. `http://browser:9222`) to connect to over Chrome DevTools Protocol instead of launching a local browser. When set, it wins over [`OPEN_DESIGN_BROWSER_PATH`](#open_design_browser_path) and auto-detect, and no local executable is needed at all — the intended setup for containers and CI, where the browser runs as a sidecar. The shared browser is never closed, only disconnected from; launch-only options (such as software-WebGL flags for 3D artifacts) don't apply, so enable those on the browser itself.
 
+### OPEN_DESIGN_ARTIFACT_HOST
+
+All hosts, only with [`OPEN_DESIGN_BROWSER_URL`](#open_design_browser_url). The address a remote browser should use to reach this process, e.g. the Pod IP (`10.42.1.7`) or a headless Service name. Export, check, compare and import load the artifact from a short-lived local server; a remote browser can't reach `127.0.0.1`, so that server binds `0.0.0.0` and advertises this host. Every request still carries a fresh random path token, so binding is not publishing the workspace. When unset, the first routable IPv4 is used and virtual NICs (`tailscale0`, `docker0`, `veth*`, `cni*`, `flannel*`, …) are skipped. The long-lived [browser preview](../guides/browser-preview.md) stays loopback-only either way.
+
 ### OPEN_DESIGN_EVALS
 
 Eval runner only. Set to `1` by `npm run evals` for the server it starts, so `audit_feima_design_site` can load the fixture sites the runner serves on `127.0.0.1` (see `OPEN_DESIGN_ALLOW_HOSTS`). Never set it for real use.
@@ -149,7 +153,15 @@ Hosted gateway. The origin of the read-only viewer, on a different registrable d
 
 ### OPEN_DESIGN_SUPPORT_EMAIL
 
-Hosted gateway. Where the viewer's "Report this page" link writes to. Default `support@feimacode.com`.
+Hosted gateway. Where the viewer's "Report this page" link (and a shared board's "Report this board") writes to. Default `support@feimacode.com`.
+
+### OPEN_DESIGN_ROOM_DAYS
+
+Hosted gateway. Days a [shared board](../guides/boards.md#share-a-board-live) room lasts after its last activity, then it is deleted. Default 7. Rooms need `OPEN_DESIGN_USERCONTENT_URL`: their pages are served on that host only (`/b/<link>/`), and the owner's server talks to `/rooms` on the gateway's own host.
+
+### OPEN_DESIGN_ROOMS_URL
+
+MCP server, CLI and VS Code. The Feima Design server that hosts [shared board](../guides/boards.md#share-a-board-live) rooms and the [phone remote](../guides/present-a-deck.md#phone-remote-and-follow-along-link) for a local install. Default `https://open-design.feimacode.com`. The board leaves the computer only when it is shared; on a network that blocks this address, `share_feima_design_board` says so and the board stays local.
 
 ### OPEN_DESIGN_OPENAI_CHALLENGE
 
@@ -187,6 +199,14 @@ Browsers this process runs at once, across checks, comparisons and exports. Furt
 
 How long a call waits for a free browser under [`OPEN_DESIGN_BROWSER_LIMIT`](#open_design_browser_limit). Default `90`.
 
+### OPEN_DESIGN_SESSION_IDLE_MINUTES
+
+Hosted gateway only. An MCP session unused this long is closed; the client gets a 404 on its next call and initializes again, and its projects are kept. Hosts rarely end their sessions themselves, and one chat can open several. Default `30`.
+
+### OPEN_DESIGN_MAX_SESSIONS
+
+Hosted gateway only. MCP sessions held at once; a new session closes the least recently used one. A session holds only objects in memory (about 45 KB each), no browsers, files or sockets. Default `500`.
+
 ### OPEN_DESIGN_REMOTE_MAX_FILES
 
 Hosted gateway. Files a project may hold before tools that write are refused. Default `500`.
@@ -218,6 +238,10 @@ Hosted gateway. Days a signed-in user's project is kept after its last request. 
 ### OPEN_DESIGN_REMOTE_LINK_HOURS
 
 Hosted gateway. Hours a download link stays valid. Default `24`.
+
+## Library settings
+
+Libraries read `designSystemId`, `keepVersions` (versions kept besides the first and named ones, default `50`) and `commitDesigns` (GitHub follow mode; `false` stops commits) from three layers, each overriding the one before: `~/.config/open-design/settings.json` (you), `settings` in the library's `feima-library.json`, and `.open-design/config.json` at the workspace root (the folder). The per-user list of libraries is `~/.config/open-design/libraries.json`. See [Libraries](../guides/libraries.md#settings).
 
 ## Contributor-only variables
 

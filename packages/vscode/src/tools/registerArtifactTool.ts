@@ -1,7 +1,11 @@
+import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { getOutputDirectory, getWorkspaceRoot, registerArtifact } from '../workspace/artifactWriter';
 import {
+  prepareSvgDesign,
+  SVG_ROLES,
+  svgRoleOf,
   critiqueSummary,
   exportsForKind,
   getFormat,
@@ -21,6 +25,12 @@ import {
   portfolioKindForSkill,
   withPortfolioMetadata,
   withCritique,
+  validateMoments,
+  withMomentsMetadata,
+  withProductMetadata,
+  validateProductInput,
+  momentsRegisterNote,
+  readArtifact,
 } from '@feimacode/open-design-agent-kit-core';
 import { COMPARE_PAGE_NOTE } from './explorationTools';
 
@@ -44,6 +54,17 @@ interface RegisterArtifactInput {
   brief?: unknown;
   critique?: unknown;
   portfolio?: unknown;
+  moments?: unknown;
+  product?: unknown;
+  svgRole?: string;
+}
+
+/** metadata.svg.role on an SVG design (openspec add-logo-and-icon-designs). */
+function withSvgRoleMetadata<T>(metadata: T, role: string | undefined): T {
+  if (!role) return metadata;
+  const m = (metadata ?? {}) as Record<string, unknown>;
+  const svg = m.svg && typeof m.svg === 'object' ? (m.svg as Record<string, unknown>) : {};
+  return { ...m, svg: { ...svg, role } } as T;
 }
 
 const KIND_TO_RENDERER: Record<string, string> = {
@@ -70,7 +91,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
   async invoke(
     options: vscode.LanguageModelToolInvocationOptions<RegisterArtifactInput>,
   ): Promise<vscode.LanguageModelToolResult> {
-    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio } =
+    const { entryPath, kind, title, supportingFiles, sourceSkillId, designSystemId, collectionId, collectionName, screenIndex, screenRole, flow, explorationId, directionId, sources, format, resolvedCommentIds, brief, critique, portfolio, moments, product, svgRole } =
       options.input;
 
     if (format !== undefined && !getFormat(format)) {
@@ -81,8 +102,12 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
     if (!registered.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(registered.error)]);
     const registeredBrief = validateRegisteredBrief(brief);
     if (!registeredBrief.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(registeredBrief.error)]);
+    const registeredMoments = moments === undefined ? undefined : validateMoments(moments, { tasks: registered.record?.plan.tasks });
+    if (registeredMoments && !registeredMoments.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${registeredMoments.error}`)]);
     const portfolioRecord = portfolio === undefined ? undefined : validatePortfolioInput(portfolio, portfolioKindForSkill(sourceSkillId ?? (kind === 'deck' ? 'deck' : undefined)));
     if (portfolioRecord && !portfolioRecord.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${portfolioRecord.error}`)]);
+    const productRecord = product === undefined ? undefined : validateProductInput(product);
+    if (productRecord && !productRecord.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${productRecord.error}`)]);
 
     const renderer = KIND_TO_RENDERER[kind];
     const exportsList = exportsForKind(kind);
@@ -90,6 +115,22 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(`Unsupported kind "${kind}". Allowed: ${Object.keys(KIND_TO_RENDERER).join(', ')}`),
       ]);
+    }
+
+    // SVG designs (openspec add-logo-and-icon-designs): an .svg entry is kind svg, cleaned and given part ids on registration.
+    const svgEntry = /\.svg$/i.test(entryPath);
+    if (svgEntry && kind !== 'svg') return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: an .svg entry registers with kind "svg" (got "${kind}").`)]);
+    if (svgRole !== undefined && !(SVG_ROLES as readonly string[]).includes(svgRole)) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: svgRole must be one of ${SVG_ROLES.join(', ')}.`)]);
+    let svgNote = '';
+    if (svgEntry) {
+      try {
+        const abs = path.join(getWorkspaceRoot(), entryPath);
+        const prepared = prepareSvgDesign(await fs.readFile(abs, 'utf8'));
+        if (prepared.changed) await fs.writeFile(abs, prepared.svg, 'utf8');
+        svgNote = [prepared.removed.length ? `Removed from the SVG for safety: ${prepared.removed.join(', ')}.` : '', prepared.named.length ? `Parts you can point at (data-od-id): ${prepared.named.slice(0, 12).join(', ')}.` : '', ...prepared.notes].filter(Boolean).join(' ');
+      } catch (err) {
+        return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${entryPath} ${err instanceof Error ? err.message : String(err)}.`)]);
+      }
     }
 
     try {
@@ -101,9 +142,18 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       const sourceRegistration = sources?.length
         ? await prepareSourceRegistration({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath, sourcePaths: sources })
         : undefined;
-      const metadata = withPortfolioMetadata(
-        withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record),
-        portfolioRecord?.ok ? portfolioRecord.value : undefined,
+      const previousManifest = (await readArtifact({ workspaceRoot: getWorkspaceRoot(), entryPath }).catch(() => null))?.manifest;
+      const metadata = withProductMetadata(
+        withMomentsMetadata(
+          withPortfolioMetadata(
+            withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record),
+            portfolioRecord?.ok ? portfolioRecord.value : undefined,
+          ),
+          registeredMoments?.ok ? registeredMoments.moments : undefined,
+          previousManifest,
+        ),
+        productRecord?.ok ? productRecord.value : undefined,
+        previousManifest?.metadata,
       );
       const manifest = await registerArtifact({
         entryPath,
@@ -122,13 +172,13 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
           explorationId,
           directionId,
           sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-          metadata: critiqueRecord?.ok ? withCritique(metadata, critiqueRecord.record) : metadata,
+          metadata: withSvgRoleMetadata(critiqueRecord?.ok ? withCritique(metadata, critiqueRecord.record) : metadata, svgEntry ? (svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
         },
       });
       await recordDesignHistory(getWorkspaceRoot(), { entryPath, title, skillId: sourceSkillId, designSystemId, collectionId, explorationId, directionId });
-      const sourceNote = sourceRegistration ? `\n\n${formatSourceRegistration(sourceRegistration)}` : '';
+      const sourceNote = (sourceRegistration ? `\n\n${formatSourceRegistration(sourceRegistration)}` : '') + (svgNote ? `\n\n${svgNote}` : '');
 
-      const isHtml = entryPath.toLowerCase().endsWith('.html');
+      const isHtml = /\.(html|svg)$/i.test(entryPath);
       if (isHtml) {
         const uri = vscode.Uri.file(path.join(getWorkspaceRoot(), entryPath));
         vscode.commands.executeCommand('openDesign.openArtifactPreview', uri).then(undefined, () => {
@@ -165,7 +215,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
 
       return new vscode.LanguageModelToolResult([
         new vscode.LanguageModelTextPart(
-          `Artifact registered at ${entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}${openNote}${flowNote}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}`,
+          `Artifact registered at ${entryPath}.artifact.json\n\n${JSON.stringify(manifest, null, 2)}${openNote}${flowNote}${momentsRegisterNote(manifest)}${commentsNote}${critiqueNote}${explorationNote}${sourceNote}`,
         ),
       ]);
     } catch (err) {

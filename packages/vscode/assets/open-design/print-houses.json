@@ -54,6 +54,206 @@
       ],
       "backs": "shared",
       "notes": "Upload standard US business-card artwork at 1083 x 633 px including bleed; keep text, logos and QR codes inside the 1008 x 558 px safe area."
+    },
+    {
+      "id": "lulu-hardcover",
+      "label": "Lulu (hardcover photo book)",
+      "url": "https://www.lulu.com/",
+      "source": "https://assets.lulu.com/media/guides/en/lulu-book-creation-guide.pdf",
+      "checkedAt": "2026-12-03",
+      "formats": [
+        {
+          "format": "photobook-square-8.5in",
+          "type": "pdf"
+        },
+        {
+          "format": "photobook-landscape-11x8.5",
+          "type": "pdf"
+        },
+        {
+          "format": "photobook-portrait-8.5x11",
+          "type": "pdf"
+        }
+      ],
+      "backs": "none",
+      "notes": "Interior: one PDF of single pages at trim plus 0.125 in bleed, page 1 a right-hand page; cover: one PDF of back, spine and front with 0.125 in bleed. Lulu makes a cover template with the exact spine after the interior is uploaded: compare the spine with it before ordering. Choose Premium Color on 80# coated white for photos.",
+      "book": {
+        "pages": {
+          "min": 24,
+          "max": 800,
+          "step": 2
+        },
+        "papers": [
+          {
+            "id": "hardcover",
+            "label": "Hardcover (Lulu's spine table)",
+            "spine": {
+              "table": [
+                {
+                  "upToPages": 84,
+                  "mm": 6
+                },
+                {
+                  "upToPages": 140,
+                  "mm": 13
+                },
+                {
+                  "upToPages": 168,
+                  "mm": 16
+                },
+                {
+                  "upToPages": 194,
+                  "mm": 17
+                },
+                {
+                  "upToPages": 222,
+                  "mm": 19
+                },
+                {
+                  "upToPages": 250,
+                  "mm": 21
+                },
+                {
+                  "upToPages": 278,
+                  "mm": 22
+                },
+                {
+                  "upToPages": 306,
+                  "mm": 24
+                },
+                {
+                  "upToPages": 334,
+                  "mm": 25
+                },
+                {
+                  "upToPages": 360,
+                  "mm": 27
+                },
+                {
+                  "upToPages": 388,
+                  "mm": 29
+                },
+                {
+                  "upToPages": 416,
+                  "mm": 30
+                },
+                {
+                  "upToPages": 444,
+                  "mm": 32
+                },
+                {
+                  "upToPages": 472,
+                  "mm": 33
+                },
+                {
+                  "upToPages": 500,
+                  "mm": 35
+                },
+                {
+                  "upToPages": 528,
+                  "mm": 37
+                },
+                {
+                  "upToPages": 556,
+                  "mm": 38
+                },
+                {
+                  "upToPages": 582,
+                  "mm": 40
+                },
+                {
+                  "upToPages": 610,
+                  "mm": 41
+                },
+                {
+                  "upToPages": 638,
+                  "mm": 43
+                },
+                {
+                  "upToPages": 666,
+                  "mm": 44
+                },
+                {
+                  "upToPages": 694,
+                  "mm": 46
+                },
+                {
+                  "upToPages": 722,
+                  "mm": 48
+                },
+                {
+                  "upToPages": 750,
+                  "mm": 49
+                },
+                {
+                  "upToPages": 778,
+                  "mm": 51
+                },
+                {
+                  "upToPages": 799,
+                  "mm": 52
+                },
+                {
+                  "upToPages": 800,
+                  "mm": 54
+                }
+              ]
+            }
+          }
+        ],
+        "spineTextMinMm": 13,
+        "coverWrapMm": 0,
+        "colour": "RGB (sRGB IEC61966-2.1) or CMYK accepted; fonts embedded; photos 300 to 600 ppi",
+        "safeMm": 12.7,
+        "gutterMm": 13,
+        "spineNote": "Lulu: no spine text on books of 80 pages or fewer. Hardcover wrap beyond the bleed isn't stated in the guide; use Lulu's cover template to confirm."
+      }
+    },
+    {
+      "id": "lulu-paperback",
+      "label": "Lulu (paperback photo book)",
+      "url": "https://www.lulu.com/",
+      "source": "https://assets.lulu.com/media/guides/en/lulu-book-creation-guide.pdf",
+      "checkedAt": "2026-12-03",
+      "formats": [
+        {
+          "format": "photobook-square-8.5in",
+          "type": "pdf"
+        },
+        {
+          "format": "photobook-landscape-11x8.5",
+          "type": "pdf"
+        },
+        {
+          "format": "photobook-portrait-8.5x11",
+          "type": "pdf"
+        }
+      ],
+      "backs": "none",
+      "notes": "Interior: one PDF of single pages at trim plus 0.125 in bleed; cover: one PDF of back, spine and front with 0.125 in bleed. Spine from Lulu's paperback formula (pages / 444 + 0.06 in); compare with Lulu's cover template before ordering.",
+      "book": {
+        "pages": {
+          "min": 32,
+          "max": 800,
+          "step": 2
+        },
+        "papers": [
+          {
+            "id": "paperback",
+            "label": "Paperback (Lulu's formula)",
+            "spine": {
+              "perPageMm": 0.05721,
+              "extraMm": 1.524
+            }
+          }
+        ],
+        "spineTextMinMm": 6.2,
+        "coverWrapMm": 0,
+        "colour": "RGB (sRGB IEC61966-2.1) or CMYK accepted; fonts embedded; photos 300 to 600 ppi",
+        "safeMm": 12.7,
+        "gutterMm": 13,
+        "spineNote": "Lulu: no spine text on books of 80 pages or fewer."
+      }
     }
   ]
 }

@@ -7,6 +7,7 @@ import { loadIntegrationRegistry, type IntegrationRegistry } from '../integratio
 import { loadPrintHouses, type PrintHouse } from '../poster/printHouses';
 import { DESIGN_SECTIONS_FILE, applyDesignSections } from './designSections';
 import { loadGallerySite, type GallerySite } from './gallerySite';
+import { readExampleSource, type ExampleSource } from './exampleSource';
 import { MIN_FEATURES, distinctiveFeatures, featureCount, styleVector, vectorDistance, vectorScale, type StyleVector, type VectorScale } from './styleVector';
 import { computeDesignSystemFacets, designSystemTokenMap, loadDesignSystemDescriptors, matchesAllWords, rankDesignSystems, type DesignProfile, type DesignSystemDescriptor, type DesignSystemFacets, type MatchCandidate, type RecommendationResult } from './designSystemMatching';
 
@@ -85,6 +86,8 @@ export interface SkillSummary {
   featured: boolean;
   /** Vendored-relative path to a rendered example.html, when this entry is remixable. */
   exampleArtifactPath?: string;
+  /** The example's source file (menu.json, album.json), when it remixes through a render tool (openspec add-source-file-examples). */
+  exampleSource?: ExampleSource;
   /** A catalog stub: its SKILL.md only advertises an upstream skill and the entry ships nothing else. */
   stub?: boolean;
 }
@@ -370,12 +373,16 @@ async function loadExamples(assetsRoot: string, source: SkillSource = 'example')
       entry.name;
 
     let examplePrompt: string | undefined;
+    let exampleSource: ExampleSource | undefined;
     const manifestPath = path.join(dir, entry.name, 'open-design.json');
     if (await pathExists(manifestPath)) {
       try {
         const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
         const query = manifest?.od?.useCase?.query;
         if (typeof query?.en === 'string' && query.en.trim()) examplePrompt = query.en.trim();
+        const read = readExampleSource(entry.name, manifest?.od);
+        if (read.warning) console.warn(`[feima-design] ${read.warning}`);
+        exampleSource = read.source;
       } catch {
         // Malformed manifest: examplePrompt stays undefined, entry still usable.
       }
@@ -392,6 +399,7 @@ async function loadExamples(assetsRoot: string, source: SkillSource = 'example')
       examplePrompt,
       featured: false,
       exampleArtifactPath: path.posix.join('examples', entry.name, 'example.html'),
+      ...(exampleSource ? { exampleSource } : {}),
       body: content.trim(),
       aspectHint: typeof data.aspect_hint === 'string' ? data.aspect_hint : undefined,
       craftRequires: craftRequiresOf(od),
