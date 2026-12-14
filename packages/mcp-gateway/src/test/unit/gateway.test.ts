@@ -407,9 +407,12 @@ describe('hosted gateway over HTTP', function () {
       await client.callTool({ name: 'write_feima_design_file', arguments: { project, path: 'coffee/coffee.html', content: '<!doctype html><body style="margin:0;background:#c19a6b"><h1>Coffee</h1></body>' } });
       await client.callTool({ name: 'register_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', kind: 'html', title: 'Coffee' } });
       const links = (t: string) => [...t.matchAll(/^- \[([^\]]+)\]\((http[^)]+)\)$/gm)].map((m) => ({ name: m[1], url: m[2] }));
-      const shown = text(await client.callTool({ name: 'show_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html' } }));
+      const showResult = await client.callTool({ name: 'show_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html' } });
+      const shown = text(showResult);
       assert.doesNotMatch(shown, /open_feima_design_preview/);
       assert.match(shown, /Viewer link/);
+      // Hosts that pass the model only structuredContent still get the viewer link.
+      assert.match(String((showResult.structuredContent as { viewerLink?: string }).viewerLink), /^http/);
       // A folder export comes as one zip.
       const site = text(await client.callTool({ name: 'export_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', format: 'site' } }));
       assert.deepStrictEqual(links(site).map((l) => l.name), ['site.zip'], site);

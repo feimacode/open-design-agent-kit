@@ -3039,15 +3039,18 @@ export function createSession(remote?: RemoteSession): Server {
           const block = await hostedDownloadBlock(p.root, before, (rel) => p.downloadLink(rel), remote!.limits.linkHours);
           if (block) content.push({ type: 'text', text: block });
         }
+        let viewerLink: string | undefined;
         if (project && name === 'show_feima_design_artifact' && typeof args.entryPath === 'string' && !args.explorationId) {
-          const link = await project.viewLink?.(args.entryPath).catch(() => undefined);
-          if (link) content.push({ type: 'text', text: `Viewer link (opens in any browser, read-only, kept while the project is): ${link}` });
+          viewerLink = await project.viewLink?.(args.entryPath).catch(() => undefined);
+          if (viewerLink) content.push({ type: 'text', text: `Viewer link (opens in any browser, read-only, kept while the project is): ${viewerLink}` });
         }
         if (project) {
           // Hosted: the agent can't open server paths and the user mustn't see them (openspec keep-hosted-extraction-honest).
           for (const item of content) if (item.type === 'text') item.text = hideServerRoot(item.text, project.root);
         }
-        const structured = project && structuredContent && typeof structuredContent === 'object' && 'view' in structuredContent ? { ...structuredContent, project: project.id } : structuredContent;
+        // Some hosts (claude.ai among them) hand the model only structuredContent when a result has it, so the
+        // viewer link rides there too, or the agent never sees it.
+        const structured = project && structuredContent && typeof structuredContent === 'object' && 'view' in structuredContent ? { ...structuredContent, project: project.id, ...(viewerLink ? { viewerLink } : {}) } : structuredContent;
         return { content, ...(structured ? { structuredContent: structured } : {}) };
       } catch (err) {
         return textResult(`Tool "${name}" failed: ${err instanceof Error ? err.message : String(err)}`, true);
