@@ -164,10 +164,19 @@ describe('board canvas in the browser preview (real browser)', function () {
     const f = await frame();
     const before = (await board()).elements.find((e) => e.text === 'Alpha')!;
     const id = before.id;
-    const r = await (await f.$(`[data-od-el="${id}"]`))!.boundingBox();
-    await page.mouse.move(r!.x + 20, r!.y + 20);
+    // Saving the note above re-renders the canvas when its reply lands, which can
+    // be after the note reaches disk (slower CI runners): a handle taken before
+    // that is detached and has no box. Wait for the canvas to show the new note,
+    // then query the element and its box together until both are there.
+    const r = await until(async () => {
+      const fr = await frame();
+      const texts = await fr.$$eval('[data-od-el]', (els) => els.map((e) => e.textContent ?? ''));
+      if (!texts.some((t) => t.includes('Gamma'))) return undefined;
+      return (await (await fr.$(`[data-od-el="${id}"]`))?.boundingBox()) ?? undefined;
+    }, 'the note to drag, laid out');
+    await page.mouse.move(r.x + 20, r.y + 20);
     await page.mouse.down();
-    await page.mouse.move(r!.x + 80, r!.y + 60, { steps: 6 });
+    await page.mouse.move(r.x + 80, r.y + 60, { steps: 6 });
     await page.mouse.up();
     const moved = await until(async () => {
       const e = (await board()).elements.find((x) => x.id === id)!;
