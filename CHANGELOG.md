@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Claude plugin 0.6.0** runs MCP server 0.6.0 (it ran 0.5.0), and the Copilot plugin starts server 0.6.0. The directory and Codex copies move to 0.6.0 with them.
+
 ## [0.6.0] - 2026-12-14
 
 **Claude Desktop extension:** install `open-design-0.6.0.mcpb` from this release to update it. **ChatGPT desktop:** run `npx @feimacode/open-design-agent-kit install chatgpt` again. **Claude plugin:** moves from MCP server 0.5.0 to 0.6.0.
