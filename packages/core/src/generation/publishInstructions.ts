@@ -252,7 +252,7 @@ export function composeArtifactPublishInstructions(input: ComposeArtifactPublish
   );
   const how =
     input.inline === 'page'
-      ? `The file is on the user's machine, where your Artifact tool can't read it, so the whole page follows these instructions as a second text item. Publish exactly that text as the artifact's HTML. If your Artifact tool takes a file, first save the text unchanged as one .html file with your own file tools (for example \`${input.filePath.split(/[\\/]/).pop()}\` in your scratch folder). Don't edit, shorten or reformat it (it is already the finished page).`
+      ? `Your Artifact tool can't read this file where it is, so the whole page follows these instructions as a second text item. Publish exactly that text as the artifact's HTML (in a chat that makes artifacts without a tool, make an HTML artifact of exactly that text). If your Artifact tool takes a file, first save the text unchanged as one .html file with your own file tools (for example \`${input.filePath.split(/[\\/]/).pop()}\` in your scratch folder). Don't edit, shorten or reformat it (it is already the finished page).`
       : `Call your Artifact tool with the file's path, \`${input.filePath}\`. Publish the file as it is: don't read it into the conversation, rewrite it or paste its contents (it is already the finished page).`;
   parts.push(
     `\n\n## Stage 2 — publish\n\n${how}${

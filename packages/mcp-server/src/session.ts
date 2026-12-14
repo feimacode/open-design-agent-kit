@@ -3019,7 +3019,8 @@ export function createSession(remote?: RemoteSession): Server {
     const run = async (): Promise<ToolResult> => {
       try {
         const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
-        if (project && name === 'publish_feima_design_artifact') return await remotePublish(project, args);
+        // A Claude artifact goes through the kit's own publish, which hands the page to the agent as text (openspec offer-artifact-and-link-files).
+        if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact') return await remotePublish(project, args);
         const exporting = project !== undefined && name === 'export_feima_design_artifact';
         if (exporting && !(await project!.countExport())) {
           return textResult(`This project has reached its limit of ${remote!.limits.maxExports} exports. Nothing was exported. Start a new project with start_feima_design_project.`, true);
@@ -3039,15 +3040,18 @@ export function createSession(remote?: RemoteSession): Server {
           const block = await hostedDownloadBlock(p.root, before, (rel) => p.downloadLink(rel), remote!.limits.linkHours);
           if (block) content.push({ type: 'text', text: block });
         }
+        let viewerLink: string | undefined;
         if (project && name === 'show_feima_design_artifact' && typeof args.entryPath === 'string' && !args.explorationId) {
-          const link = await project.viewLink?.(args.entryPath).catch(() => undefined);
-          if (link) content.push({ type: 'text', text: `Viewer link (opens in any browser, read-only, kept while the project is): ${link}` });
+          viewerLink = await project.viewLink?.(args.entryPath).catch(() => undefined);
+          if (viewerLink) content.push({ type: 'text', text: `Viewer link (opens in any browser, read-only, kept while the project is): ${viewerLink}` });
         }
         if (project) {
           // Hosted: the agent can't open server paths and the user mustn't see them (openspec keep-hosted-extraction-honest).
           for (const item of content) if (item.type === 'text') item.text = hideServerRoot(item.text, project.root);
         }
-        const structured = project && structuredContent && typeof structuredContent === 'object' && 'view' in structuredContent ? { ...structuredContent, project: project.id } : structuredContent;
+        // Some hosts (claude.ai among them) hand the model only structuredContent when a result has it, so the
+        // viewer link rides there too, or the agent never sees it.
+        const structured = project && structuredContent && typeof structuredContent === 'object' && 'view' in structuredContent ? { ...structuredContent, project: project.id, ...(viewerLink ? { viewerLink } : {}) } : structuredContent;
         return { content, ...(structured ? { structuredContent: structured } : {}) };
       } catch (err) {
         return textResult(`Tool "${name}" failed: ${err instanceof Error ? err.message : String(err)}`, true);

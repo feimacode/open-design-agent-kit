@@ -10,7 +10,7 @@
 //   handles, signed links and sweeps live in packages/mcp-gateway.
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { browserMeasureLoader, browserMeasureScript, MAX_MEASURED_SOURCES, zipFolder } from '@feimacode/open-design-agent-kit-core';
+import { browserMeasureLoader, browserMeasureScript, MAX_MEASURED_SOURCES, zipFiles, zipFolder } from '@feimacode/open-design-agent-kit-core';
 import { parseCanvaUrl, parseFigmaUrl } from '@feimacode/open-design-agent-kit-core';
 
 export const REMOTE_PROFILE = 'remote';
@@ -346,6 +346,32 @@ export async function zipFolderExport(root: string, folderRel: string): Promise<
   return `${folderRel}.zip`;
 }
 
+/** The all-in-one zip's name for a design folder: `<folder>/<folder>-files.zip`. */
+export function packZipOf(folder: string): string {
+  return `${folder}/${folder}-files.zip`;
+}
+
+/**
+ * One zip of everything a design folder holds for the user (openspec fix-hosted-download-links):
+ * its pages and drawings and every export so far, so a logo pack or a poster with its sizes is one
+ * download. Leaves out manifests, hidden files, folders that have their own zip and earlier packs.
+ * Returns its root-relative path, or undefined when the folder holds fewer than two such files.
+ */
+export async function zipDesignFolder(root: string, folder: string): Promise<string | undefined> {
+  const pack = packZipOf(folder);
+  const files = [...(await snapshotFiles(path.join(root, folder))).keys()].map((rel) => `${folder}/${rel}`);
+  const zipped = new Set(files.filter((rel) => rel.endsWith('.zip')).map((rel) => rel.slice(0, -4)));
+  const keep = files.filter(
+    (rel) =>
+      rel !== pack &&
+      DOWNLOADABLE_EXTENSIONS.has(path.extname(rel).toLowerCase()) &&
+      !rel.split('/').some((_, i, parts) => i > 0 && i < parts.length - 1 && zipped.has(parts.slice(0, i + 1).join('/'))),
+  );
+  if (keep.length < 2) return undefined;
+  await zipFiles(root, keep, path.join(root, ...pack.split('/')));
+  return pack;
+}
+
 /**
  * The download block a hosted export reply ends with (openspec fix-hosted-download-links):
  * one Markdown link per file, named by its file name, so no path reaches the user.
@@ -356,10 +382,20 @@ export async function hostedDownloadBlock(root: string, before: Map<string, numb
   for (const folder of plan.folders) zips.push(await zipFolderExport(root, folder));
   const all = [...plan.files, ...zips];
   if (!all.length) return undefined;
-  const lines = all.map((rel) => `- [${path.posix.basename(rel)}](${link(rel)})`);
+  // One zip per design folder touched, with everything in it so far, listed first.
+  const packs: string[] = [];
+  // Not the boards folder: it holds every board of the project, and a board export is one file anyway.
+  for (const folder of [...new Set(all.filter((rel) => rel.includes('/')).map((rel) => rel.split('/')[0]))].filter((f) => f !== 'boards').sort()) {
+    const pack = await zipDesignFolder(root, folder).catch(() => undefined);
+    if (pack) packs.push(pack);
+  }
+  const lines = [
+    ...packs.map((rel) => `- [${path.posix.basename(rel)}](${link(rel)})`),
+    ...all.map((rel) => `- [${path.posix.basename(rel)}](${link(rel)})`),
+  ];
   const zipped = zips.length ? ` A folder export comes as one .zip: the user unzips it (${zips.map((z) => path.posix.basename(z)).join(', ')}).` : '';
   return [
-    `Download links (each works for ${linkHours} hours; the project's files are kept for a while after its last use, so a new link can be made by exporting again). These files are on the Feima Design server, not the user's computer: give the user every link below as it is, as a Markdown link named by its file name, and never a file or folder path.${zipped}`,
+    `Download links (each works for ${linkHours} hours; the project's files are kept for a while after its last use, so a new link can be made by exporting again). These files are on the Feima Design server, not the user's computer: give the user every link below as it is, as a Markdown link named by its file name, and never a file or folder path.${zipped}${packs.length ? ` The first link is one zip with all of this design's files so far (its pages and every export): put it first in the Files list, as the easy way to keep everything.` : ''}`,
     ...lines,
   ].join('\n');
 }
