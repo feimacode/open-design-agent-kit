@@ -828,9 +828,13 @@ export function isClaudeClient(clientName: string | undefined): boolean {
 
 /** One line suggesting the agent offer a private artifact preview, for Claude clients on a design that has none yet (openspec add-artifact-preview). */
 function artifactPreviewHint(ctx: ToolContext, manifest: JsonRecord): string {
+  if (!isClaudeClient(ctx.clientName) || latestShareFor(readShareRecords(manifest), CLAUDE_ARTIFACT_PROVIDER)) return '';
+  // Hosted (claude.ai and the Claude apps): the files expire with the project, so a Claude artifact is how the user keeps the design. Offered once; each publish resends the page, so later rounds update it only when asked.
+  if (ctx.hosted) {
+    return '\n\nClaude artifact: if you can make Claude artifacts, offer the user once, when this design is ready, to save it to their Claude artifacts, where it stays after this project is deleted. On yes, call publish_feima_design_artifact with provider "claude-artifact" and follow its instructions. Update that artifact later only when the user asks.';
+  }
   // A managed workspace (a chat with no folder) shows designs inline with show_feima_design_artifact; each artifact publish would resend the page.
   if (ctx.managedWorkspace) return '';
-  if (!isClaudeClient(ctx.clientName) || latestShareFor(readShareRecords(manifest), CLAUDE_ARTIFACT_PROVIDER)) return '';
   return '\n\nArtifact preview: if you have an Artifact tool, offer the user once, when this design is ready, to put it on claude.ai as a private Claude artifact. On yes, call publish_feima_design_artifact with provider "claude-artifact" and follow its instructions (later rounds update the same artifact without asking).';
 }
 
@@ -2111,7 +2115,7 @@ export async function publishArtifact(
     return { text: `Not published: provider "claude-design" publishes the export folder by path with your Artifact tool, and this design's files are on ${ctx.hosted ? 'the hosted server' : 'this machine, outside the chat'}, where it can't read them. Use provider "claude-artifact" (one page, handed to you as text) or export with format "claude-design" and publish from Claude Code or a chat with the folder connected.` };
   }
   // A managed workspace's files are on this machine, out of reach of the agent's Artifact tool: hand it the page itself.
-  const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true, claudeHost: isClaudeClient(ctx.clientName) });
+  const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true || ctx.hosted === true, claudeHost: isClaudeClient(ctx.clientName) });
   const versionNote = input.published ? await afterStep(ctx, { entryPath: input.entryPath, step: 'publish', detail: input.published.url }) : '';
   return { text: result.text + versionNote, ...(result.page !== undefined ? { texts: [result.page] } : {}) };
 }

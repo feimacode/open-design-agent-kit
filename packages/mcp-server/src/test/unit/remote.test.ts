@@ -165,6 +165,7 @@ describe('remote profile (add-remote-mcp-server)', () => {
     const block = (await hostedDownloadBlock(root, before, (rel) => `https://gw.example/files/odf_1/${rel}?sig=s`, 24))!;
     const links = [...block.matchAll(/^- \[([^\]]+)\]\((https:[^)]+)\)$/gm)].map((m) => [m[1], m[2]]);
     assert.deepStrictEqual(links, [
+      ['p-files.zip', 'https://gw.example/files/odf_1/p/p-files.zip?sig=s'],
       ['p-A4.pdf', 'https://gw.example/files/odf_1/p/p-A4.pdf?sig=s'],
       ['site.zip', 'https://gw.example/files/odf_1/p/exports/site.zip?sig=s'],
     ]);
@@ -172,5 +173,20 @@ describe('remote profile (add-remote-mcp-server)', () => {
     assert.match(block, /never a file or folder path/);
     const zip = await JSZip.loadAsync(await fs.readFile(path.join(root, 'p', 'exports', 'site.zip')));
     assert.deepStrictEqual(Object.keys(zip.files).filter((f) => !zip.files[f].dir).sort(), ['assets/a.png', 'index.html']);
+    // The design's pack: its page and every export, a folder export only as its zip, no manifests.
+    await fs.writeFile(path.join(root, 'p', 'p.html.artifact.json'), '{}');
+    const again = (await hostedDownloadBlock(root, await snapshotFiles(root), () => 'x', 24));
+    assert.strictEqual(again, undefined, 'nothing new, no block');
+    const pack = await JSZip.loadAsync(await fs.readFile(path.join(root, 'p', 'p-files.zip')));
+    assert.deepStrictEqual(Object.keys(pack.files).filter((f) => !pack.files[f].dir).sort(), ['p/exports/site.zip', 'p/p-A4.pdf', 'p/p.html']);
+  });
+
+  it('makes no pack for a design folder with one file', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-remote-pack-'));
+    await fs.mkdir(path.join(root, 'q'), { recursive: true });
+    const before = await snapshotFiles(root);
+    await fs.writeFile(path.join(root, 'q', 'q.png'), 'png');
+    const block = (await hostedDownloadBlock(root, before, (rel) => `https://gw.example/${rel}`, 24))!;
+    assert.doesNotMatch(block, /files\.zip/);
   });
 });

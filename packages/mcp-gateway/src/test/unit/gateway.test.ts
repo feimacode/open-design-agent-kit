@@ -413,10 +413,16 @@ describe('hosted gateway over HTTP', function () {
       assert.match(shown, /Viewer link/);
       // Hosts that pass the model only structuredContent still get the viewer link.
       assert.match(String((showResult.structuredContent as { viewerLink?: string }).viewerLink), /^http/);
+      // A Claude artifact: the page comes back as text for the agent's own artifact tool, not a viewer link.
+      const artifact = await client.callTool({ name: 'publish_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', provider: 'claude-artifact' } });
+      const items = (artifact.content as Array<{ type: string; text?: string }>).filter((c) => c.type === 'text').map((c) => c.text ?? '');
+      assert.match(items[0], /Claude artifact/, items[0]);
+      assert.ok(items.some((t) => /<h1>Coffee<\/h1>/.test(t) && /^<!doctype/i.test(t.trim())), 'the page as a text item');
+      assert.ok(!items.join('\n').includes('/tmp/'), 'no server paths');
       // A folder export comes as one zip.
       const site = text(await client.callTool({ name: 'export_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', format: 'site' } }));
-      assert.deepStrictEqual(links(site).map((l) => l.name), ['site.zip'], site);
-      const zip = await fetch(links(site)[0].url);
+      assert.deepStrictEqual(links(site).map((l) => l.name), ['coffee-files.zip', 'site.zip'], site);
+      const zip = await fetch(links(site)[1].url);
       assert.strictEqual(zip.status, 200);
       assert.strictEqual(Buffer.from(await zip.arrayBuffer()).subarray(0, 2).toString('latin1'), 'PK');
       // Board exports to other tools get links too.
@@ -428,8 +434,8 @@ describe('hosted gateway over HTTP', function () {
       for (const t of [shown, site, excalidraw]) assert.doesNotMatch(t, new RegExp(dataDir.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
       if (!(await findBrowser()).ok) return this.skip();
       const png = text(await client.callTool({ name: 'export_feima_design_artifact', arguments: { project, entryPath: 'coffee/coffee.html', format: 'png' } }));
-      assert.deepStrictEqual(links(png).map((l) => l.name), ['coffee.png'], png);
-      const got = await fetch(links(png)[0].url);
+      assert.deepStrictEqual(links(png).map((l) => l.name), ['coffee-files.zip', 'coffee.png'], png);
+      const got = await fetch(links(png)[1].url);
       assert.strictEqual(got.status, 200);
       assert.match(got.headers.get('content-disposition') ?? '', /attachment; filename="coffee.png"/);
     } finally {

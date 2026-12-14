@@ -23,3 +23,11 @@ export async function zipFolder(folderAbs: string): Promise<string> {
   await fs.writeFile(zipAbs, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
   return zipAbs;
 }
+
+/** Writes one zip of the given files (paths relative to rootAbs, kept as their names in the zip); returns zipAbs. */
+export async function zipFiles(rootAbs: string, rels: string[], zipAbs: string): Promise<string> {
+  const zip = new JSZip();
+  for (const rel of [...rels].sort()) zip.file(rel, await fs.readFile(path.join(rootAbs, ...rel.split('/'))));
+  await fs.writeFile(zipAbs, await zip.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
+  return zipAbs;
+}

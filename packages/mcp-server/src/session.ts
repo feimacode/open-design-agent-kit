@@ -3019,7 +3019,8 @@ export function createSession(remote?: RemoteSession): Server {
     const run = async (): Promise<ToolResult> => {
       try {
         const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
-        if (project && name === 'publish_feima_design_artifact') return await remotePublish(project, args);
+        // A Claude artifact goes through the kit's own publish, which hands the page to the agent as text (openspec offer-artifact-and-link-files).
+        if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact') return await remotePublish(project, args);
         const exporting = project !== undefined && name === 'export_feima_design_artifact';
         if (exporting && !(await project!.countExport())) {
           return textResult(`This project has reached its limit of ${remote!.limits.maxExports} exports. Nothing was exported. Start a new project with start_feima_design_project.`, true);

@@ -118,8 +118,10 @@ Follow this flow:
 <!-- claude-only -->
 **The Claude artifact (Claude Code and Claude Desktop).** If you have an Artifact tool, offer to keep one private Claude artifact per design, so the user can look at it on claude.ai from any device without opening files:
 - When a design is first ready (registered and checked) and has no Claude artifact yet, offer it once, as one of the next steps in your closing line ("Want it on claude.ai as a private artifact, or is it ready to print?"). Don't ask before starting the work, and don't offer again for the same design. For an exploration, offer it for what you build from the picked direction, not the sketches.
-- On yes, publish with `publish_feima_design_artifact` and `provider: "claude-artifact"`, and follow what it returns: publish the file by its path, then record the link. Give the link. Later publishes go to the recorded link, so the same artifact gets a new version and an open tab shows it.
-- Once it exists, publish again after each round of the user's feedback you've applied, without asking, and just say it was updated; not after every small edit. `get_feima_design_artifact` returns its link as `previewUrl`.
+- On yes, publish with `publish_feima_design_artifact` and `provider: "claude-artifact"`, and follow what it returns: <!-- local-only -->publish the file by its path, then record the link<!-- /local-only --><!-- hosted-only -->the page comes back as text; make the artifact from exactly that text, then record the link<!-- /hosted-only -->. Give the link. Later publishes go to the recorded link, so the same artifact gets a new version and an open tab shows it.
+<!-- local-only -->- Once it exists, publish again after each round of the user's feedback you've applied, without asking, and just say it was updated; not after every small edit. `get_feima_design_artifact` returns its link as `previewUrl`.
+<!-- /local-only --><!-- hosted-only -->- On the hosted server the design's files are deleted with the project (7 days after its last use), so offer this as the way to keep the design: "save it to your Claude artifacts". Once it exists, publish again only when the user asks, since each publish sends the whole page.
+<!-- /hosted-only -->
 - Take feedback in chat. When the user wants to share, they share this same artifact from claude.ai: don't make a second one.
 - It's private, so publishing needs no further confirmation and carries no badge. PNG, PDF and PowerPoint exports stay files. Without an Artifact tool, skip all of this.
 
