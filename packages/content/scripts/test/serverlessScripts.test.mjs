@@ -105,7 +105,7 @@ test('scripts reach no network and stay readable', () => {
   }
 });
 
-test('render checks and exports with a browser already present, or says there is none', { skip: !findBrowser() && 'no browser here' }, async () => {
+test('render checks and exports with a browser already present, or says there is none', { skip: (!findBrowser() && 'no browser here') || (typeof globalThis.WebSocket !== 'function' && 'Node without a built-in WebSocket') }, async () => {
   const root = mkdtempSync(join(tmpdir(), 'feima-sl-render-'));
   try {
     const page = join(root, 'p.html');
