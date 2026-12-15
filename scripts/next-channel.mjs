@@ -10,7 +10,7 @@
 //
 //   node scripts/next-channel.mjs plugins --version <v> --out <dir> [--host <url>]
 //     Writes the feimacode/feima-design-next repository: two marketplaces
-//     (Claude, Copilot) and four plugins built from this checkout's plugin
+//     (Claude, Copilot) and three plugins built from this checkout's plugin
 //     folders, pointed at the dev server (`npx …@<v>`) and the dev host.
 //     Nothing in this repository changes; the hosted plugin here keeps the
 //     prod URL on every branch.
@@ -60,9 +60,9 @@ This build: server \`${MCP_PACKAGE}@${version}\` (npm tag \`next\`), hosted serv
 
 ## Install
 
-**Claude Code:** \`/plugin marketplace add ${NEXT_REPO}\`, then \`/plugin install feima-design-next@feima-design-next\` (runs the server on your computer, needs Node.js) or \`/plugin install feima-design-next-hosted@feima-design-next\` (uses the dev host).
+**Claude Code:** \`/plugin marketplace add ${NEXT_REPO}\`, then \`/plugin install feima-design-next@feima-design-next\` (runs the server on your computer, needs Node.js) or \`/plugin install feima-design-next-hosted@feima-design-next\` (no local server: designs are made by Claude with the bundled scripts; design systems come from the dev host).
 
-**claude.ai and Claude Desktop:** Customize > Plugins > Add marketplace, enter \`${NEXT_REPO}\`, and install **Feima Design next hosted** (designs on the dev host) or **Feima Design next serverless** (designs made in Claude's sandbox and kept in your Claude artifacts; only the read-only catalogue of design systems and examples is on the dev host). Chat runs only these two.
+**claude.ai and Claude Desktop:** Customize > Plugins > Add marketplace, enter \`${NEXT_REPO}\`, and install **Feima Design next hosted**. Chat runs only this one: designs are made in Claude's sandbox and kept in your Claude artifacts, and only the read-only catalogue of design systems and examples is on the dev host.
 
 **Codex and ChatGPT desktop (Codex mode):** \`codex plugin marketplace add ${NEXT_REPO}\`, then install **Feima Design next** from the plugin list and restart. It runs the server on your computer and needs Node.js (\`node\` and \`npx\` on the PATH).
 
@@ -92,22 +92,17 @@ export async function buildNextPlugins({ version, out, host = DEV_HOST }) {
   // Codex and ChatGPT desktop read .codex-plugin/plugin.json.
   await renamePlugin(path.join(local, '.codex-plugin', 'plugin.json'), 'feima-design-next', version);
 
-  // Claude, hosted: the dev host instead of prod.
+  // Claude, hosted: the serverless plugin (openspec add-claude-serverless-plugin),
+  // which the Claude directory listing moves to. Designs are made and checked
+  // in Claude's own sandbox and kept in Claude artifacts; the only connector is
+  // the read-only catalogue on the dev host. The full hosted gateway (/mcp)
+  // stays for ChatGPT.
   const hosted = path.join(out, 'plugins', 'claude-hosted');
-  await copyTree(path.join(repoRoot, 'packages', 'claude-plugin'), hosted, skip);
+  await copyTree(path.join(repoRoot, 'packages', 'claude-plugin-serverless'), hosted, skip);
   const mcp = await readJson(path.join(hosted, '.mcp.json'));
-  for (const server of Object.values(mcp.mcpServers)) if (server.url) server.url = host;
+  for (const server of Object.values(mcp.mcpServers)) if (server.url) server.url = catalogueUrl(host);
   await writeJson(path.join(hosted, '.mcp.json'), mcp);
   await renamePlugin(path.join(hosted, '.claude-plugin', 'plugin.json'), 'feima-design-next-hosted', version);
-
-  // Claude, serverless: skills and scripts in Claude's sandbox, plus the
-  // read-only catalogue on the dev host.
-  const serverless = path.join(out, 'plugins', 'claude-serverless');
-  await copyTree(path.join(repoRoot, 'packages', 'claude-plugin-serverless'), serverless, skip);
-  const catalogueMcp = await readJson(path.join(serverless, '.mcp.json'));
-  for (const server of Object.values(catalogueMcp.mcpServers)) if (server.url) server.url = catalogueUrl(host);
-  await writeJson(path.join(serverless, '.mcp.json'), catalogueMcp);
-  await renamePlugin(path.join(serverless, '.claude-plugin', 'plugin.json'), 'feima-design-next-serverless', version);
 
   // Copilot: its mcp.json runs the pinned server with npx.
   const copilot = path.join(out, 'plugins', 'copilot');
@@ -124,8 +119,7 @@ export async function buildNextPlugins({ version, out, host = DEV_HOST }) {
     owner,
     plugins: [
       { name: 'feima-design-next', displayName: 'Feima Design next (local, needs Node.js)', description: `Preview of Feima Design, server ${version} on your computer.`, source: './plugins/claude-local', license: 'MIT', category: 'productivity' },
-      { name: 'feima-design-next-hosted', displayName: 'Feima Design next hosted', description: `Preview of Feima Design on the dev host (${new URL(host).host}).`, source: './plugins/claude-hosted', license: 'MIT', category: 'productivity' },
-      { name: 'feima-design-next-serverless', displayName: 'Feima Design next serverless', description: `Preview of the serverless Feima Design: designs are made in Claude's sandbox and kept in your Claude artifacts; only the read-only catalogue is on the dev host (${new URL(host).host}).`, source: './plugins/claude-serverless', license: 'MIT', category: 'productivity' },
+      { name: 'feima-design-next-hosted', displayName: 'Feima Design next hosted', description: `Preview of Feima Design for claude.ai: designs are made in Claude's sandbox and kept in your Claude artifacts; the design systems and examples come from the dev host (${new URL(host).host}).`, source: './plugins/claude-hosted', license: 'MIT', category: 'productivity' },
     ],
   });
   await fs.mkdir(path.join(out, '.github', 'plugin'), { recursive: true });
