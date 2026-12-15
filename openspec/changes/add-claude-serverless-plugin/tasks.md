@@ -1,0 +1,30 @@
+## 1. Probes and limits
+
+- [ ] 1.1 Run `scripts/probe-claude-sandbox` in claude.ai (default network): runtimes, browser present, render test; artifact size and read-from-link in a new chat; skill upload limit. Record results in design.md
+- [ ] 1.2 Decide from 1.1: render on or off by default; restore route (artifact read or attached HTML)
+- [ ] 1.3 Size budget: list every file the plugin would carry; confirm ≤512 files and each non-image file <256 KiB; pick the curated design systems
+
+## 2. Skill variant
+
+- [ ] 2.1 `localPrompts.mjs` and curated entries: `serverless` variant, `serverless-only` regions, required `serverless` field; content check and tests
+- [ ] 2.2 Mark every prompt and skill; write the serverless text for brief, render, export, publish and restore steps
+
+## 3. Scripts
+
+- [ ] 3.1 `design-systems.mjs`: list, show, recommend from the bundled index
+- [ ] 3.2 `brief.mjs`: brief from recipe + design system + answers, matching `prepare_feima_design_brief` output
+- [ ] 3.3 `render.mjs`: browser discovery, DevTools client over `WebSocket`, check (load errors, overflow, contrast, tap targets, screenshots), PNG and PDF export; `no-browser` exit
+- [ ] 3.4 `pack.mjs` / `unpack.mjs`: `application/od-sync+json` bundle, budget rule, integrity report; round-trip test with the local `restore_feima_design_artifact`
+- [ ] 3.5 Unit tests for every script under Node 22 with no `node_modules`
+
+## 4. Build and listing
+
+- [ ] 4.1 `scripts/build-serverless-plugin.mjs` → `packages/claude-plugin-serverless`; README listing everything the scripts run and read
+- [ ] 4.2 Size and readability check in CI (file count, 256 KiB, no minified files, no network calls in scripts)
+- [ ] 4.3 `directory-plugin.yml` mirrors the serverless plugin; validate in the developer portal before switching
+
+## 5. Docs and verification
+
+- [ ] 5.1 `docs/getting-started/claude-and-chatgpt-web.md`: serverless Claude, hosted ChatGPT, what each can do
+- [ ] 5.2 ROADMAP area 7 entry; CHANGELOG
+- [ ] 5.3 Live run in claude.ai: poster brief → artifact → new chat restore → one refine round → export (or the no-browser path)
