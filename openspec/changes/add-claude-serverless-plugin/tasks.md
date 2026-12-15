@@ -2,8 +2,8 @@
 
 - [x] 1.1 Run `scripts/probe-claude-sandbox` in claude.ai (default network): runtimes, browser present, render test; artifact size and read-from-link in a new chat; skill upload limit. Record results in design.md (part A done 2026-12-15: Chrome present, render ok, fonts.gstatic blocked; part B done: 10 MB artifact published and read back from its link in a new chat, in parts; part C done: upload limit 30 MB uncompressed)
 - [x] 1.2 Decide from 1.1: render on by default (decided from part A); restore route = artifact read from its link, attached HTML as fallback (decided from part B)
-- [ ] 1.3 Size budget: list every file the plugin would carry; confirm ≤512 files, each non-image file <256 KiB and the whole plugin <10 MB uncompressed (upload limit is 30 MB); pick the curated design systems and remixable examples; build the two indexes
-- [ ] 1.4 Probe in claude.ai: ask Claude to fetch one design system's `DESIGN.md` from `raw.githubusercontent.com` at a release tag and write it into the sandbox; record whether web fetch reaches it by default
+- [ ] 1.3 Size budget: list every file the plugin would carry; confirm ≤512 files, each non-image file <256 KiB and the whole plugin <10 MB uncompressed (upload limit is 30 MB); pick the offline set (about 5 design systems, one example per surface)
+- [ ] 1.4 Catalogue connector: gateway `catalogue` profile exposing only the read-only content tools (no projects, no write or upload tools); add `get_feima_design_design_system_files` and `get_feima_design_example_files`; tests that every other tool is absent in the profile
 
 ## 2. Skill variant
 

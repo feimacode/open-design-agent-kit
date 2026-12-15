@@ -2,7 +2,7 @@
 
 ### Requirement: No Server in the Serverless Plugin
 
-The serverless Claude plugin SHALL contain no MCP server declaration, no `package.json` or lockfile, and no script that downloads code, packages or browsers at run time. It SHALL contain at most 512 files, every non-image file SHALL be under 256 KiB, and no script SHALL be minified.
+The serverless Claude plugin SHALL declare no MCP server other than the read-only catalogue connector, SHALL contain no `package.json` or lockfile, and no script that downloads code, packages or browsers at run time. It SHALL contain at most 512 files, every non-image file SHALL be under 256 KiB, and no script SHALL be minified.
 
 #### Scenario: Build check
 - **WHEN** the serverless plugin is built
@@ -28,18 +28,18 @@ At the end of each round the person accepts, the skills SHALL have Claude publis
 - **WHEN** a serverless design's artifact is restored with the local `restore_feima_design_artifact`
 - **THEN** the files SHALL restore unchanged
 
-### Requirement: Curated Content Bundled, the Rest Fetched on Request
+### Requirement: Content From a Read-Only Catalogue Connector
 
-The serverless plugin SHALL bundle a curated set of design systems and remixable examples, with an index of the full catalogue. When the person picks a design system or example that isn't bundled, the skills SHALL have Claude fetch its files with Claude's own web fetch tool from the kit's public repository at the plugin's release tag, and SHALL NOT have a script download them. If the fetch fails, Claude SHALL say so and offer the closest bundled one.
+The serverless plugin SHALL get design systems, remixable examples, recipes' list and icons from a remote MCP server in a `catalogue` profile that has no projects and no tool that writes, uploads or stores files. The plugin SHALL bundle a small offline set (about 5 design systems and one example per surface) and SHALL use it when the connector is unavailable, saying so.
 
-#### Scenario: A bundled design system
-- **WHEN** the person asks for a poster in a design system in the curated set
-- **THEN** Claude SHALL use the plugin's bundled files without fetching anything
+#### Scenario: A design system from the catalogue
+- **WHEN** the person names a design system that isn't bundled
+- **THEN** Claude SHALL get its files with `get_feima_design_design_system_files` and write them into the sandbox before the brief
 
-#### Scenario: A design system outside the curated set
-- **WHEN** the person names a design system that is in the index but not bundled
-- **THEN** Claude SHALL fetch its `DESIGN.md` and `tokens.css` from the repository at the plugin's release tag and write them into the sandbox before the brief
+#### Scenario: Catalogue profile is read-only
+- **WHEN** the gateway runs in the `catalogue` profile
+- **THEN** it SHALL list only the catalogue tools, and a call to any other tool SHALL fail as unknown
 
-#### Scenario: Fetch unavailable
-- **WHEN** Claude's web fetch is off or the fetch fails
+#### Scenario: Connector unavailable
+- **WHEN** the catalogue connector is off or fails
 - **THEN** Claude SHALL tell the person and offer the closest bundled design system or example
