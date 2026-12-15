@@ -9,7 +9,9 @@ Every skill/template id is namespaced as `od:<mode>:<name>` (e.g. `od:deck:guiza
 
 A small, curated subset of skills/templates also has its own explicit `/feima-design:<id>` skill — if the user's request closely matches one of those, prefer invoking it directly; it pins the exact skillId and often a ready-made example brief, removing any guesswork. Otherwise, follow the flow below yourself.
 
-All Feima Design content (skill/template text, design system tokens, example briefs) is delivered to you as plain text through the MCP tool calls below — never as a file path. You never need to, and should not, browse or search for Feima Design's own files anywhere on disk; `list_feima_design_skills` and `prepare_feima_design_brief` already return everything you need as plain text.
+<!-- hosted-only -->**If a Feima Design tool you need is not in your tool list, search for it by name before deciding it is missing.** The server has about 70 tools, so some hosts (ChatGPT and its Codex runner, Claude with tool search) load only a few up front and keep the rest behind their tool search: search for `start_feima_design_project`, `prepare_feima_design_brief`, `register_feima_design_artifact` and the others this skill names, and call them once found. Never tell the user the plugin is broken or partly loaded because a tool was not listed up front.
+
+<!-- /hosted-only -->All Feima Design content (skill/template text, design system tokens, example briefs) is delivered to you as plain text through the MCP tool calls below — never as a file path. You never need to, and should not, browse or search for Feima Design's own files anywhere on disk; `list_feima_design_skills` and `prepare_feima_design_brief` already return everything you need as plain text.
 
 <!-- voice:start -->
 **How to talk to the user.** Many people using Feima Design don't write code, so:

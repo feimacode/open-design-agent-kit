@@ -186,7 +186,7 @@ jobs:
             echo "- **ChatGPT / Codex desktop:** \`npx @feimacode/open-design-agent-kit@$VERSION install chatgpt\` (or download the zip and add \`--from <file.zip>\`)."
             echo "- **Claude Desktop:** download \`open-design-dev.mcpb\` and open it."
             echo "- **VS Code:** download \`open-design-agent-kit-dev.vsix\`, then Extensions > ... > Install from VSIX."
-            echo "- **ChatGPT plugin directory:** \`open-design-chatgpt-plugin-dev-hosted.zip\` is the hosted variant (no Node.js, names \`https://open-design.feimacode.com/mcp\`) to upload in the OpenAI plugin portal. Not for installing yourself."
+            echo "- **ChatGPT plugin directory:** \`open-design-chatgpt-plugin-dev-hosted.zip\` is the hosted variant (no Node.js, names the dev gateway \`https://design-dev.feimacode.com/mcp\`) for testing dev tools in ChatGPT. Directory submissions take the hosted zip from a release, which names the production gateway."
             echo "- **Claude Code, claude.ai, Copilot CLI:** the [feima-design-next](https://github.com/feimacode/feima-design-next) marketplace."
             echo ""
             echo "Each file has a \`.sha256\` beside it. npm: \`@feimacode/open-design-agent-kit-mcp@$VERSION\` (tag \`next\`)."
