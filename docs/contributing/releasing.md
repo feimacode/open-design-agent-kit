@@ -11,7 +11,7 @@ Two branches, two channels. Work never reaches users before a release promotes i
 | Gets changes from | Pull requests from feature, fix and `claude/*` branches, with **CI** green | `dev` at a release, or a `hotfix/*` branch |
 | npm | A nightly build publishes `X.Y.Z-dev.N` under `next` when `dev` changed, or on demand (**Dev publish** workflow) | A release publishes `X.Y.Z` under `latest` |
 | Gateway image | `:dev`, pulled by the dev host `design-dev.feimacode.com` on a timer | `:X.Y.Z` and `latest`, deployed to prod by hand |
-| Plugins | [feimacode/feima-design-next](https://github.com/feimacode/feima-design-next), rewritten by each dev build: `feima-design-next` and `feima-design-next-hosted` | This repository's marketplace, the Claude directory and awesome-copilot |
+| Plugins | [feimacode/feima-design-next](https://github.com/feimacode/feima-design-next), rewritten by each dev build: `feima-design-next` and `feima-design-next-hosted` (the serverless plugin, with the dev host's read-only catalogue) | This repository's marketplace, the Claude directory and awesome-copilot |
 | App bundles (`.mcpb`, ChatGPT zip, `.vsix`) | The rolling [`dev-build`](https://github.com/feimacode/open-design-agent-kit/releases/tag/dev-build) pre-release, replaced by each dev build | A GitHub Release `vX.Y.Z` per release |
 
 - `main` stays the default branch, because Claude's and Copilot's marketplaces and the Claude directory read the default branch. Open pull requests against `dev`.
