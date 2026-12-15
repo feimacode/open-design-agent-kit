@@ -39,6 +39,15 @@ The hosted server does all three for Claude web users today. In a serverless plu
 - **Artifact size.** Packed files with photos can pass the artifact limit. Keep photos as links where possible, refuse with a clear message otherwise (existing `artifact-sync` budget rule).
 - **The directory scan** may still flag skills that tell Claude to run scripts. The checklist says such scripts aren't followed by the validator, but the security scan reads skill text. Keep every script readable and described in the README.
 
+## Implementation notes (2026-12-15)
+
+- **One dedicated skill instead of a third variant (decision 5 deferred).** The plugin ships one hand-written skill, `packages/content/serverless/skills/feima-design/SKILL.md`, with the scripts, offline content and craft notes inside its folder, so every path is relative to the skill. Rendering every kit skill in a `serverless` variant would mean rewriting each skill's tool steps as script steps; that waits until the single skill has had live runs. Tasks 2.1 and 2.2 stay open for it.
+- **brief.mjs is simpler than `prepare_feima_design_brief`.** It writes the request, size, design system (DESIGN.md and tokens) and the craft notes for the kind of design; no surface questions, recipe text or layout catalog. The catalogue connector could later serve recipe data if the directory scan accepts it.
+- **Offline set:** design systems kami, minimal, editorial, vibrant and corporate; examples magazine-poster, social-carousel, simple-deck, saas-landing, dashboard, mobile-app and exec-briefing-memo. 54 files, about 400 KB.
+- **Catalogue endpoint:** `/catalogue/mcp` on the existing gateway (same deployment), with `RemoteSession.catalogue`. It lists only `CATALOGUE_TOOLS`, adds no project argument and no gateway tools, and answers any other tool as unknown.
+- **Manifest:** `pack.mjs` writes a default `kind: html` manifest (with the html exports list the local kit requires) when the folder has none, so the local `restore_feima_design_artifact` accepts the page.
+- **Directory switch (task 4.3) not done:** `directory-plugin.yml` still mirrors the hosted plugin until the serverless one is validated in the developer portal.
+
 ## Probe results
 
 1.1 part A, run by Iven in claude.ai with the default network, 2026-12-15:

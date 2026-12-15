@@ -13,7 +13,9 @@ On claude.ai, the local **Feima Design** plugin isn't enough: Chat [ignores a pl
 
 **Claude:** find **Feima Design** in the connector directory once it's listed. Until then, add it as a custom connector: in **Settings → Connectors**, choose **Add custom connector** and give the URL above. No sign-in is needed. Custom connectors depend on your plan.
 
-**ChatGPT:** find **Feima Design** in the plugin directory once it's listed. Until then, turn on developer mode (**Settings → Apps → Advanced**) and add an app with the URL above, with no authentication.
+**ChatGPT:** find **Feima Design** in the plugin directory once it's listed. Until then, add it yourself on the web: open **Plugins** (chatgpt.com/plugins), press **Add** and choose **Add custom MCP server**, paste the URL above, set **No authentication**, and press **Create as a plugin**. OpenAI offers custom servers on Business, Enterprise and Edu, and on Pro for read-only tools.
+
+**Claude, serverless (coming to the directory):** a lighter plugin, `packages/claude-plugin-serverless`, where Claude builds the design in its own code sandbox with readable scripts that come with the plugin, checks it in the sandbox's own browser, exports PNG and PDF, and keeps it as your Claude artifact. Nothing you make is sent to us: its only connector is a read-only catalogue of design systems and examples (`https://open-design.feimacode.com/catalogue/mcp`). It needs code execution turned on (**Settings → Capabilities**). To continue a design in another chat, give Claude the artifact's link. It doesn't have boards, live sharing, upload pages or viewer links; use Feima Design Hosted for those.
 
 ## Your first design
 
@@ -40,6 +42,8 @@ The hosted connector can't reach your computer or your accounts, so these aren't
 With the connector alone, the skills that guide each kind of design aren't loaded. The server gives the assistant a short version of the main flow instead, so results can be a little less polished than with a plugin.
 
 The hosted plugins (**Feima Design Hosted**, the Claude directory plugin and the ChatGPT directory app) carry the skills, minus the ones that need your computer: website audits, recurring jobs, the live browser preview and turning a docs folder into pages. Ask for one of those and the assistant says it needs the local version. The skills they keep are written for the hosted server, for example asking you to attach a document instead of reading it from a folder.
+
+In ChatGPT the assistant keeps the design's working files in its own Python sandbox and edits them there, then syncs them to our server before it checks, shows or exports the design (`sync_feima_design_folder`). Only the files that changed travel, as one zip. If ChatGPT resets its sandbox, the next sync brings the files back from the server, which keeps them as long as the project lives.
 
 ## Next
 

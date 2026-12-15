@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@feimacode/open-design-agent-kit-core": "*",
-    "@feimacode/open-design-agent-kit-mcp": "*"
+    "@feimacode/open-design-agent-kit-mcp": "*",
+    "jszip": "^3.10.1"
   }
 }

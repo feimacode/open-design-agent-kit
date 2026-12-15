@@ -32,7 +32,7 @@ import { createSession, type RemoteProject, type RemoteSession } from '@feimacod
 import { challengeHeader, protectedResourceMetadata, TokenVerifier } from './auth';
 import type { GatewayConfig } from './config';
 import { ACCOUNT_TOOLS, gatewayTools, UNKNOWN_PROJECT, type CallContext } from './gatewayTools';
-import { GATEWAY_INSTRUCTIONS } from './guidance';
+import { CATALOGUE_INSTRUCTIONS, GATEWAY_INSTRUCTIONS } from './guidance';
 import { FAVICON_ICO, ICON_PNG_180, ICON_PNG_512, ICON_SVG } from './icons';
 import { ExportJobs } from './jobs';
 import { downloadUrl, verifyDownload } from './links';
@@ -243,7 +243,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     return `${proto}://${req.headers['x-forwarded-host'] ?? req.headers.host ?? 'localhost'}`;
   };
 
-  const handleMcp = async (req: IncomingMessage, res: ServerResponse, origin: string): Promise<void> => {
+  const handleMcp = async (req: IncomingMessage, res: ServerResponse, origin: string, catalogue = false): Promise<void> => {
     if (req.method !== 'POST' && req.method !== 'DELETE') {
       res.writeHead(405, { allow: 'POST, DELETE' });
       res.end();
@@ -280,7 +280,8 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     }
     if (req.method !== 'POST' || !isInitializeRequest(body)) return jsonRpcError(res, 400, 'Start with an initialize request (no Mcp-Session-Id yet).');
     const id = randomUUID();
-    const server = createSession({ ...remote, serverInfo: gatewayServerInfo(origin) });
+    // The catalogue: the same content, read-only, no projects or gateway tools (openspec add-claude-serverless-plugin).
+    const server = createSession(catalogue ? { ...remote, catalogue: true, extraTools: [], instructions: CATALOGUE_INSTRUCTIONS, serverInfo: { ...gatewayServerInfo(origin), title: 'Feima Design catalogue' } } : { ...remote, serverInfo: gatewayServerInfo(origin) });
     const transport = new StreamableHTTPServerTransport({
       sessionIdGenerator: () => id,
       onsessioninitialized: (sid) => {
@@ -554,6 +555,7 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
         if (url.pathname === '/rooms' || url.pathname.startsWith('/rooms/')) return await handleRoomApi(req, url, res);
         if (url.pathname === '/present' || url.pathname.startsWith('/present/')) return await handlePresentApi(req, url, res);
         if (url.pathname === '/mcp') return await handleMcp(req, res, publicOrigin(req));
+        if (url.pathname === '/catalogue/mcp') return await handleMcp(req, res, publicOrigin(req), true);
         return send(res, 404, 'Not found');
       } catch (err) {
         if (!res.headersSent) jsonRpcError(res, 500, err instanceof Error ? err.message : 'Internal error');

@@ -1,0 +1,1391 @@
+{
+ "note": "Every Feima Design design system. bundled: true ones are in this folder; get the others from the catalogue connector.",
+ "systems": [
+  {
+   "id": "agentic",
+   "name": "Agentic",
+   "category": "Themed & Unique",
+   "summary": "Conversational AI-first interface with minimal controls, clear outcomes, and delegated task flows for agentic workflows.",
+   "bundled": false
+  },
+  {
+   "id": "airbnb",
+   "name": "Airbnb",
+   "category": "E-Commerce & Retail",
+   "summary": "Airbnb's 2026 design feels like a travel magazine that happens to be an app — pristine white canvases give way to full-bleed photography, and the interface itself disappears so the",
+   "bundled": false
+  },
+  {
+   "id": "airtable",
+   "name": "Airtable",
+   "category": "Design & Creative",
+   "summary": "Airtable's website is a clean, enterprise-friendly platform that communicates \"sophisticated simplicity\" through a white canvas with deep navy text (#181d26) and Airtable Blue (#1b",
+   "bundled": false
+  },
+  {
+   "id": "ant",
+   "name": "Ant",
+   "category": "Professional & Corporate",
+   "summary": "Structured, enterprise-focused design system emphasizing clarity, consistency, and efficiency for data-dense web applications.",
+   "bundled": false
+  },
+  {
+   "id": "apple",
+   "name": "Apple",
+   "category": "Media & Consumer",
+   "summary": "Apple's web language is a precision editorial system that alternates between gallery-like calm and retail-density information blocks. The visual tone stays restrained: broad neutra",
+   "bundled": false
+  },
+  {
+   "id": "apple-music-ios",
+   "name": "Apple Music (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "application",
+   "name": "Application",
+   "category": "Professional & Corporate",
+   "summary": "App dashboard with purple-themed aesthetic, top-bar navigation, card-based layouts, and developer-first workflows.",
+   "bundled": false
+  },
+  {
+   "id": "arc",
+   "name": "Arc Browser",
+   "category": "Productivity & SaaS",
+   "summary": "Arc Browser dissolves the boundary between the chrome and the page. Where Chrome and Safari treat the browser frame as a container, Arc treats it as scenery — the toolbar fades int",
+   "bundled": false
+  },
+  {
+   "id": "artistic",
+   "name": "Artistic",
+   "category": "Creative & Artistic",
+   "summary": "High-contrast, expressive style with creative typography and bold color choices for visually striking interfaces.",
+   "bundled": false
+  },
+  {
+   "id": "atelier-zero",
+   "name": "Atelier Zero",
+   "category": "Editorial · Studio",
+   "summary": "A small, high-craft studio's annual report rendered as a webpage. The",
+   "bundled": false
+  },
+  {
+   "id": "basic",
+   "name": "Basic",
+   "category": "Editorial & Print",
+   "summary": "A print-inspired editorial system for publications, reports, and long-form",
+   "bundled": false
+  },
+  {
+   "id": "bento",
+   "name": "Bento",
+   "category": "Layout & Structure",
+   "summary": "Modular grid layout with card-like blocks, clear hierarchy, soft spacing, and subtle visual contrast for organized, scannable interfaces.",
+   "bundled": false
+  },
+  {
+   "id": "binance",
+   "name": "Binance.US",
+   "category": "Fintech & Crypto",
+   "summary": "Binance.US radiates the polished urgency of a digital trading floor — a space where money moves and decisions happen in seconds. The design is a two-tone composition that alternate",
+   "bundled": false
+  },
+  {
+   "id": "bluesky-ios",
+   "name": "Bluesky (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "bmw",
+   "name": "BMW",
+   "category": "Automotive",
+   "summary": "BMW's website is automotive engineering made visual — a design system that communicates precision, performance, and German industrial confidence. The page alternates between deep d",
+   "bundled": false
+  },
+  {
+   "id": "bmw-m",
+   "name": "BMW M",
+   "category": "Automotive",
+   "summary": "BMW M's analyzed editorial and marketing pages lean on a near-pure black canvas ({colors.canvas} — #000) holding white BMW Type Next Latin headlines in confident UPPERCASE. The sys",
+   "bundled": false
+  },
+  {
+   "id": "bold",
+   "name": "Bold",
+   "category": "Bold & Expressive",
+   "summary": "Strong visual presence with heavyweight typography, high-contrast colors, and commanding layouts.",
+   "bundled": false
+  },
+  {
+   "id": "booking-ios",
+   "name": "Booking.com (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "brutalism",
+   "name": "Brutalism",
+   "category": "Bold & Expressive",
+   "summary": "Raw, anti-design aesthetic inspired by concrete architecture with unadorned elements, jarring layouts, and functional minimalism.",
+   "bundled": false
+  },
+  {
+   "id": "bugatti",
+   "name": "Bugatti",
+   "category": "Automotive",
+   "summary": "Bugatti.com does not behave like a website — it behaves like a feature-length car film that a visitor happens to be standing inside. The canvas is pure #000000, the only color that",
+   "bundled": false
+  },
+  {
+   "id": "bumble-ios",
+   "name": "Bumble (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "cafe",
+   "name": "Cafe",
+   "category": "Creative & Artistic",
+   "summary": "Cozy cafe-inspired interface with warm tones, soft typography, and clean layouts for a relaxed browsing experience.",
+   "bundled": false
+  },
+  {
+   "id": "cal",
+   "name": "Cal.com",
+   "category": "Productivity & SaaS",
+   "summary": "Cal.com's website is a masterclass in monochromatic restraint — a grayscale world where boldness comes not from color but from the sheer confidence of black text on white space. In",
+   "bundled": false
+  },
+  {
+   "id": "canva",
+   "name": "Canva",
+   "category": "Design & Creative",
+   "summary": "Canva is the friendly face of design tools — the brand makes a point of looking inviting where Adobe looks intimidating. The page is built on a clean white canvas (#ffffff) with a ",
+   "bundled": false
+  },
+  {
+   "id": "cash-app-ios",
+   "name": "Cash App (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "cisco",
+   "name": "Cisco",
+   "category": "Backend & Data",
+   "summary": "Cisco's current public web presence is enterprise infrastructure rendered with cinematic restraint. The canvas is dark but not pure black: layered navy-charcoal surfaces create dep",
+   "bundled": false
+  },
+  {
+   "id": "claude",
+   "name": "Claude (Anthropic)",
+   "category": "AI & LLM",
+   "summary": "Claude's interface is a literary salon reimagined as a product page — warm, unhurried, and quietly intellectual. The entire experience is built on a parchment-toned canvas (#f5f4ed",
+   "bundled": false
+  },
+  {
+   "id": "clay",
+   "name": "Clay",
+   "category": "Design & Creative",
+   "summary": "Clay's website is a warm, playful celebration of color that treats B2B data enrichment like a craft rather than an enterprise chore. The design language is built on a foundation of",
+   "bundled": false
+  },
+  {
+   "id": "claymorphism",
+   "name": "Claymorphism",
+   "category": "Morphism & Effects",
+   "summary": "Soft, rounded 3D-like shapes mimicking malleable clay with playful, puffy elements and colorful surfaces.",
+   "bundled": false
+  },
+  {
+   "id": "clean",
+   "name": "Clean",
+   "category": "Modern & Minimal",
+   "summary": "Simplicity-focused design with ample whitespace, legible typography, and a limited color palette to reduce visual clutter.",
+   "bundled": false
+  },
+  {
+   "id": "clickhouse",
+   "name": "ClickHouse",
+   "category": "Backend & Data",
+   "summary": "ClickHouse's interface is a high-performance cockpit rendered in acid yellow-green on obsidian black — a design that screams \"speed\" before you read a single word. The entire exper",
+   "bundled": false
+  },
+  {
+   "id": "cloudflare-kumo",
+   "name": "Cloudflare Kumo UI",
+   "category": "Developer Tools",
+   "summary": "This is an OpenDesign curated integration of Cloudflare's Kumo UI, not an official Cloudflare-maintained OpenDesign package and not an endorsement or partnership. It is based only ",
+   "bundled": false
+  },
+  {
+   "id": "codex",
+   "name": "Codex",
+   "category": "Modern & Minimal",
+   "summary": "A radically minimal, genuinely monochrome interface: pure white canvas,",
+   "bundled": false
+  },
+  {
+   "id": "cohere",
+   "name": "Cohere",
+   "category": "AI & LLM",
+   "summary": "Cohere's interface is a polished enterprise command deck — confident, clean, and designed to make AI feel like serious infrastructure rather than a consumer toy. The experience liv",
+   "bundled": false
+  },
+  {
+   "id": "coinbase",
+   "name": "Coinbase",
+   "category": "Fintech & Crypto",
+   "summary": "Coinbase's website is a clean, trustworthy crypto platform that communicates financial reliability through a blue-and-white binary palette. The design uses Coinbase Blue (#0052ff) ",
+   "bundled": false
+  },
+  {
+   "id": "colorful",
+   "name": "Colorful",
+   "category": "Bold & Expressive",
+   "summary": "Vibrant, high-contrast palettes and gradients for engaging, memorable, and modern user experiences.",
+   "bundled": false
+  },
+  {
+   "id": "composio",
+   "name": "Composio",
+   "category": "Backend & Data",
+   "summary": "Composio's interface is a nocturnal command center — a dense, developer-focused darkness punctuated by electric cyan and deep cobalt signals. The entire experience is built on an a",
+   "bundled": false
+  },
+  {
+   "id": "contemporary",
+   "name": "Contemporary",
+   "category": "Modern & Minimal",
+   "summary": "Current-era minimalist design with bento grids, dark mode support, and high-performance accessible layouts.",
+   "bundled": false
+  },
+  {
+   "id": "corporate",
+   "name": "Corporate",
+   "category": "Professional & Corporate",
+   "summary": "Professional, brand-aligned design with structured grids, minimalist layouts, and consistent enterprise patterns.",
+   "bundled": true
+  },
+  {
+   "id": "cosmic",
+   "name": "Cosmic",
+   "category": "Creative & Artistic",
+   "summary": "Futuristic sci-fi aesthetic with dark themes, vibrant neon accents, and immersive spatial elements.",
+   "bundled": false
+  },
+  {
+   "id": "creative",
+   "name": "Creative",
+   "category": "Creative & Artistic",
+   "summary": "Playful, character-driven design with expressive typography and bold graphics for landing pages and creative projects.",
+   "bundled": false
+  },
+  {
+   "id": "cursor",
+   "name": "Cursor",
+   "category": "Developer Tools",
+   "summary": "Cursor's website is a study in warm minimalism meets code-editor elegance. The entire experience is built on a warm off-white canvas (#f2f1ed) with dark warm-brown text (#26251e) -",
+   "bundled": false
+  },
+  {
+   "id": "dashboard",
+   "name": "Dashboard",
+   "category": "Professional & Corporate",
+   "summary": "Dark-themed cloud-platform aesthetic with modular grids, glass-like panels, and strong data hierarchy for productivity dashboards.",
+   "bundled": false
+  },
+  {
+   "id": "default",
+   "name": "Neutral Modern",
+   "category": "Starter",
+   "summary": "Calm, functional, quietly confident. No ornament. Content-first, chrome-second.",
+   "bundled": false
+  },
+  {
+   "id": "discord",
+   "name": "Discord",
+   "category": "Productivity & SaaS",
+   "summary": "Discord's product is engineered for evenings, raids, and group voice — so the entire surface is dark-first. The default canvas is the deep Background Primary (#313338 light theme, ",
+   "bundled": false
+  },
+  {
+   "id": "dithered",
+   "name": "Dithered",
+   "category": "Retro & Nostalgic",
+   "summary": "Dot-pattern rendering technique that simulates shades with a limited palette for nostalgic, retro, high-contrast visuals.",
+   "bundled": false
+  },
+  {
+   "id": "doodle",
+   "name": "Doodle",
+   "category": "Creative & Artistic",
+   "summary": "Hand-drawn, sketch-like style with doodles, handwritten fonts, and imperfect lines for a playful, informal feel.",
+   "bundled": false
+  },
+  {
+   "id": "doordash-ios",
+   "name": "DoorDash (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "dramatic",
+   "name": "Dramatic",
+   "category": "Bold & Expressive",
+   "summary": "High-contrast, theatrical design with bold layouts, immersive visuals, and unconventional compositions that command attention.",
+   "bundled": false
+  },
+  {
+   "id": "duolingo",
+   "name": "Duolingo",
+   "category": "Productivity & SaaS",
+   "summary": "Duolingo is gamification rendered as visual language. The interface is unapologetically bright, with owl green (#58cc02) as the brand primary and a chunky 4px bottom-shadow on ever",
+   "bundled": false
+  },
+  {
+   "id": "editorial",
+   "name": "Editorial",
+   "category": "Creative & Artistic",
+   "summary": "Magazine-inspired editorial layout with refined serif typography, structured grids, and elegant reading experiences.",
+   "bundled": true
+  },
+  {
+   "id": "elegant",
+   "name": "Elegant",
+   "category": "Professional & Corporate",
+   "summary": "Graceful, refined aesthetic with delicate typography, minimal palettes, and polished layouts that exude sophistication.",
+   "bundled": false
+  },
+  {
+   "id": "elevenlabs",
+   "name": "ElevenLabs",
+   "category": "AI & LLM",
+   "summary": "ElevenLabs' website is a study in restrained elegance — a near-white canvas (#ffffff, #f5f5f5) where typography and subtle shadows do all the heavy lifting. The design feels like a",
+   "bundled": false
+  },
+  {
+   "id": "energetic",
+   "name": "Energetic",
+   "category": "Bold & Expressive",
+   "summary": "Dynamic, vibrant style with thick borders, geometric shapes, high-contrast colors, and expressive typography conveying motion and vitality.",
+   "bundled": false
+  },
+  {
+   "id": "enterprise",
+   "name": "Enterprise",
+   "category": "Professional & Corporate",
+   "summary": "Clean, high-contrast enterprise design for data-driven workflows with intuitive drag-and-drop patterns and structured layouts.",
+   "bundled": false
+  },
+  {
+   "id": "expo",
+   "name": "Expo",
+   "category": "Developer Tools",
+   "summary": "Expo's interface is a luminous, confidence-radiating developer platform built on the premise that tools for building apps should feel as polished as the apps themselves. The entire",
+   "bundled": false
+  },
+  {
+   "id": "expressive",
+   "name": "Expressive",
+   "category": "Bold & Expressive",
+   "summary": "Vibrant, personality-driven design with bold colors, playful graphics, and dynamic layouts that balance creativity with structure.",
+   "bundled": false
+  },
+  {
+   "id": "fantasy",
+   "name": "Fantasy",
+   "category": "Creative & Artistic",
+   "summary": "Game-inspired fantasy aesthetic with bold, premium visuals, rich color palettes, and immersive thematic elements.",
+   "bundled": false
+  },
+  {
+   "id": "feeld-ios",
+   "name": "Feeld (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "ferrari",
+   "name": "Ferrari",
+   "category": "Automotive",
+   "summary": "Ferrari's website is a digital editorial — a curated magazine where the Prancing Horse brand is presented with the gravitas of an art institution and the precision of Italian coach",
+   "bundled": false
+  },
+  {
+   "id": "fiction",
+   "name": "Fiction",
+   "category": "Bold & Expressive",
+   "summary": "A playful, storybook-inspired interface: warm cream surfaces, chunky black",
+   "bundled": false
+  },
+  {
+   "id": "figma",
+   "name": "Figma",
+   "category": "Design & Creative",
+   "summary": "Figma's interface is the design tool that designed itself — a masterclass in typographic sophistication where a custom variable font (figmaSans) modulates between razor-thin (weigh",
+   "bundled": false
+  },
+  {
+   "id": "flat",
+   "name": "Flat",
+   "category": "Modern & Minimal",
+   "summary": "Two-dimensional minimalist style with vibrant colors, clean typography, and no 3D effects for fast, user-friendly interfaces.",
+   "bundled": false
+  },
+  {
+   "id": "flighty-ios",
+   "name": "Flighty (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "framer",
+   "name": "Framer",
+   "category": "Design & Creative",
+   "summary": "Framer's website is a cinematic, tool-obsessed dark canvas that radiates the confidence of a design tool built by designers who worship craft. The entire experience is drenched in ",
+   "bundled": false
+  },
+  {
+   "id": "friendly",
+   "name": "Friendly",
+   "category": "Creative & Artistic",
+   "summary": "Approachable, intuitive design with rounded elements, ample whitespace, and soft pastel color palettes.",
+   "bundled": false
+  },
+  {
+   "id": "futuristic",
+   "name": "Futuristic",
+   "category": "Themed & Unique",
+   "summary": "Forward-looking design with tech-inspired typography, modern layouts, and a sleek, innovation-driven aesthetic.",
+   "bundled": false
+  },
+  {
+   "id": "geometric",
+   "name": "Geometric",
+   "category": "Modern & Minimal",
+   "summary": "A structured, geometric interface: neutral cool-gray surfaces, precise",
+   "bundled": false
+  },
+  {
+   "id": "github",
+   "name": "GitHub",
+   "category": "Developer Tools",
+   "summary": "GitHub's surface is engineered, not decorated. Every pixel announces a stance: this is a tool for people who care about diffs, builds, and pull requests. The page background is a c",
+   "bundled": false
+  },
+  {
+   "id": "glassmorphism",
+   "name": "Glassmorphism",
+   "category": "Morphism & Effects",
+   "summary": "Frosted glass effect with translucent layers, subtle blur, and luminous borders for depth and modern elegance.",
+   "bundled": false
+  },
+  {
+   "id": "goodreads-ios",
+   "name": "Goodreads (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "gradient",
+   "name": "Gradient",
+   "category": "Morphism & Effects",
+   "summary": "Smooth color transitions and gradient-rich surfaces for modern, playful interfaces with visual depth.",
+   "bundled": false
+  },
+  {
+   "id": "hashicorp",
+   "name": "HashiCorp",
+   "category": "Backend & Data",
+   "summary": "HashiCorp's website is enterprise infrastructure made tangible — a design system that must communicate the complexity of cloud infrastructure management while remaining approachabl",
+   "bundled": false
+  },
+  {
+   "id": "headspace-ios",
+   "name": "Headspace (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "hud",
+   "name": "HUD Design System",
+   "category": "Themed & Unique",
+   "summary": "A combat pilot's glass cockpit — everything readable in a split second, in any light condition, under any G-load. The HUD projects critical flight data directly into the pilot's li",
+   "bundled": false
+  },
+  {
+   "id": "huggingface",
+   "name": "Hugging Face",
+   "category": "AI & LLM",
+   "summary": "Hugging Face is the rare ML brand that refuses to look serious. The hub leans into a sunshine-yellow accent (#ffd21e), a cartoon hugging-face emoji as the logo, and a confident IBM",
+   "bundled": false
+  },
+  {
+   "id": "ibm",
+   "name": "IBM",
+   "category": "Media & Consumer",
+   "summary": "IBM's website is the digital embodiment of enterprise authority built on the Carbon Design System — a design language so methodically structured it reads like an engineering specif",
+   "bundled": false
+  },
+  {
+   "id": "immersive",
+   "name": "Immersive",
+   "category": "Bold & Expressive",
+   "summary": "An exhibit-style interface that blends storytelling and game-like",
+   "bundled": false
+  },
+  {
+   "id": "impeccable",
+   "name": "Impeccable",
+   "category": "Editorial & Print",
+   "summary": "A graphic editorial-poster aesthetic: warm cream surfaces, a confident",
+   "bundled": false
+  },
+  {
+   "id": "intercom",
+   "name": "Intercom",
+   "category": "Productivity & SaaS",
+   "summary": "Intercom's website is a warm, confident customer service platform that communicates \"AI-first helpdesk\" through a clean, editorial design language. The page operates on a warm off-",
+   "bundled": false
+  },
+  {
+   "id": "kami",
+   "name": "kami (紙 / 纸)",
+   "category": "Editorial & Print",
+   "summary": "kami compresses into one sentence: warm parchment canvas, ink-blue accent, serif carries hierarchy, no cool grays, no hard shadows. It is not a UI framework — it is a constraint sy",
+   "bundled": true
+  },
+  {
+   "id": "kraken",
+   "name": "Kraken",
+   "category": "Fintech & Crypto",
+   "summary": "Kraken's website is a clean, trustworthy crypto exchange that uses purple as its commanding brand color. The design operates on white backgrounds with Kraken Purple (#7132f5, #5741",
+   "bundled": false
+  },
+  {
+   "id": "lamborghini",
+   "name": "Lamborghini",
+   "category": "Automotive",
+   "summary": "Lamborghini's website is a cathedral of darkness — a digital stage where jet-black surfaces stretch infinitely and every element emerges from the void like a machine under a spotli",
+   "bundled": false
+  },
+  {
+   "id": "levels",
+   "name": "Levels",
+   "category": "Layout & Structure",
+   "summary": "Conversion-focused design that removes friction and guides users toward action through clarity, trust, and speed.",
+   "bundled": false
+  },
+  {
+   "id": "linear-app",
+   "name": "Linear",
+   "category": "Productivity & SaaS",
+   "summary": "Linear's website is a masterclass in dark-mode-first product design — a near-black canvas (#08090a) where content emerges from darkness like starlight. The overall impression is on",
+   "bundled": false
+  },
+  {
+   "id": "linear-ios",
+   "name": "Linear (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "lingo",
+   "name": "Lingo",
+   "category": "Creative & Artistic",
+   "summary": "Playful, minimal design with bright colors, rounded shapes, tactile 3D borders, and friendly illustrations for approachable interfaces.",
+   "bundled": false
+  },
+  {
+   "id": "loom",
+   "name": "Loom Design System",
+   "category": "Themed & Unique",
+   "summary": "A friendly, fast video-first async communication tool. Loom's design feels like a well-made productivity app — approachable, clean, and professional without being corporate. Purple",
+   "bundled": false
+  },
+  {
+   "id": "lovable",
+   "name": "Lovable",
+   "category": "Developer Tools",
+   "summary": "Lovable's website radiates warmth through restraint. The entire page sits on a creamy, parchment-toned background (#f7f4ed) that immediately separates it from the cold-white conven",
+   "bundled": false
+  },
+  {
+   "id": "luxury",
+   "name": "Luxury",
+   "category": "Professional & Corporate",
+   "summary": "High-end dark aesthetic with bold headings, monochromatic palette, and premium feel for luxury brand experiences.",
+   "bundled": false
+  },
+  {
+   "id": "lyft-ios",
+   "name": "Lyft (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "mastercard",
+   "name": "Mastercard",
+   "category": "Fintech & Crypto",
+   "summary": "Mastercard's experience reads like a warm, editorial magazine built from soft stone and signal orange. The canvas is a muted putty-cream (#F3F0EE) — not white, not gray, but a colo",
+   "bundled": false
+  },
+  {
+   "id": "material",
+   "name": "Material",
+   "category": "Professional & Corporate",
+   "summary": "Google's Material Design with layered surfaces, dynamic theming, built-in motion, and responsive cross-platform patterns.",
+   "bundled": false
+  },
+  {
+   "id": "matrix",
+   "name": "Matrix",
+   "category": "Developer Tools",
+   "summary": "A dark cyber-terminal visual language: mono typography throughout, dense",
+   "bundled": false
+  },
+  {
+   "id": "meta",
+   "name": "Meta (Store)",
+   "category": "E-Commerce & Retail",
+   "summary": "The Meta Store is a product-forward retail experience built to sell hardware — Quest VR headsets, Ray-Ban Meta smart glasses, and accessories. The design walks a tightrope between ",
+   "bundled": false
+  },
+  {
+   "id": "minimal",
+   "name": "Minimal",
+   "category": "Modern & Minimal",
+   "summary": "Stripped-back design emphasizing whitespace, clean typography, and restrained color for maximum clarity and focus.",
+   "bundled": true
+  },
+  {
+   "id": "minimax",
+   "name": "MiniMax",
+   "category": "AI & LLM",
+   "summary": "MiniMax's website is a clean, product-showcase platform for a Chinese AI technology company that bridges consumer-friendly appeal with technical credibility. The design language is",
+   "bundled": false
+  },
+  {
+   "id": "mintlify",
+   "name": "Mintlify",
+   "category": "Productivity & SaaS",
+   "summary": "Mintlify's website is a study in documentation-as-product design — a white, airy, information-rich surface that treats clarity as its highest aesthetic value. The page opens with a",
+   "bundled": false
+  },
+  {
+   "id": "miro",
+   "name": "Miro",
+   "category": "Design & Creative",
+   "summary": "Miro's website is a clean, collaborative-tool-forward platform that communicates \"visual thinking\" through generous whitespace, pastel accent colors, and a confident geometric font",
+   "bundled": false
+  },
+  {
+   "id": "mission-control",
+   "name": "Mission Control Design System",
+   "category": "Developer Tools",
+   "summary": "A deep space command center — dark, information-dense, unambiguous. Every pixel earns its place. The aesthetic draws from NASA mission control rooms, SpaceX launch consoles, and IS",
+   "bundled": false
+  },
+  {
+   "id": "mistral-ai",
+   "name": "Mistral AI",
+   "category": "AI & LLM",
+   "summary": "Mistral AI's interface is a sun-drenched landscape rendered in code — a warm, bold, unapologetically European design that trades the typical blue-screen AI aesthetic for golden amb",
+   "bundled": false
+  },
+  {
+   "id": "modern",
+   "name": "Modern",
+   "category": "Modern & Minimal",
+   "summary": "Contemporary editorial style with serif typography, minimal palettes, and clean layouts for polished digital products.",
+   "bundled": false
+  },
+  {
+   "id": "mongodb",
+   "name": "MongoDB",
+   "category": "Backend & Data",
+   "summary": "MongoDB's website is a deep-forest-meets-terminal experience — a design system rooted in the darkest teal-black (#001e2b) that evokes both the density of a database and the depth o",
+   "bundled": false
+  },
+  {
+   "id": "mono",
+   "name": "Mono",
+   "category": "Modern & Minimal",
+   "summary": "Monospace-driven, matrix-inspired design with high-contrast elements, compact density, and a hacker-chic aesthetic.",
+   "bundled": false
+  },
+  {
+   "id": "monzo-ios",
+   "name": "Monzo (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "neobrutalism",
+   "name": "Neobrutalism",
+   "category": "Bold & Expressive",
+   "summary": "Modern take on brutalism with bold borders, vivid accent colors, and raw, high-contrast layouts on warm surfaces.",
+   "bundled": false
+  },
+  {
+   "id": "neon",
+   "name": "Neon",
+   "category": "Morphism & Effects",
+   "summary": "Electric neon glow effects with high-contrast color pairings for bold, attention-grabbing interfaces.",
+   "bundled": false
+  },
+  {
+   "id": "netflix-ios",
+   "name": "Netflix (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "neumorphism",
+   "name": "Neumorphism",
+   "category": "Morphism & Effects",
+   "summary": "Soft, extruded UI elements with inner and outer shadows on monochromatic surfaces for a tactile, embedded look.",
+   "bundled": false
+  },
+  {
+   "id": "nike",
+   "name": "Nike",
+   "category": "E-Commerce & Retail",
+   "summary": "Nike.com is a kinetic retail cathedral — a site that channels the explosive energy of sport into a digital shopping experience. The design operates on a principle of radical simpli",
+   "bundled": false
+  },
+  {
+   "id": "nike-run-club-ios",
+   "name": "Nike Run Club (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "notion",
+   "name": "Notion",
+   "category": "Productivity & SaaS",
+   "summary": "Notion's website embodies the philosophy of the tool itself: a blank canvas that gets out of your way. The design system is built on warm neutrals rather than cold grays, creating ",
+   "bundled": false
+  },
+  {
+   "id": "nubank-ios",
+   "name": "Nubank (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "nvidia",
+   "name": "NVIDIA",
+   "category": "Media & Consumer",
+   "summary": "NVIDIA's website is a high-contrast, technology-forward experience that communicates raw computational power through design restraint. The page is built on a stark black (#000000) ",
+   "bundled": false
+  },
+  {
+   "id": "ollama",
+   "name": "Ollama",
+   "category": "AI & LLM",
+   "summary": "Ollama's interface is radical minimalism taken to its logical conclusion — a pure-white void where content floats without decoration, shadow, or color. The design philosophy mirror",
+   "bundled": false
+  },
+  {
+   "id": "openai",
+   "name": "OpenAI",
+   "category": "AI & LLM",
+   "summary": "OpenAI's product surface reads like a research lab dressed for the public — clinical, restrained, deliberately quiet. The page background is a true white (#ffffff) layered against ",
+   "bundled": false
+  },
+  {
+   "id": "opencode-ai",
+   "name": "OpenCode",
+   "category": "AI & LLM",
+   "summary": "OpenCode's website embodies a terminal-native, monospace-first aesthetic that reflects its identity as an open source AI coding agent. The entire visual system is built on a stark ",
+   "bundled": false
+  },
+  {
+   "id": "oura-ios",
+   "name": "Oura (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "pacman",
+   "name": "Pacman",
+   "category": "Themed & Unique",
+   "summary": "Retro arcade-inspired design with pixel fonts, dotted borders, playful high-contrast colors, and 8-bit game aesthetics.",
+   "bundled": false
+  },
+  {
+   "id": "paper",
+   "name": "Paper",
+   "category": "Retro & Nostalgic",
+   "summary": "Paper-textured, print-inspired design with minimal colors, clean serif/sans typography, and tactile surface qualities.",
+   "bundled": false
+  },
+  {
+   "id": "perplexity",
+   "name": "Perplexity AI",
+   "category": "AI & LLM",
+   "summary": "Perplexity reads like a research terminal: unhurried, precise, and confident. The dark surface is not decorative — it reduces visual noise so citations, sources, and answers can br",
+   "bundled": false
+  },
+  {
+   "id": "perspective",
+   "name": "Perspective",
+   "category": "Layout & Structure",
+   "summary": "Spatial depth design with isometric views, vanishing points, and layered elements that guide attention through 3D-like realism.",
+   "bundled": false
+  },
+  {
+   "id": "pinterest",
+   "name": "Pinterest",
+   "category": "Media & Consumer",
+   "summary": "Pinterest's website is a warm, inspiration-driven canvas that treats visual discovery like a lifestyle magazine. The design operates on a soft, slightly warm white background with ",
+   "bundled": false
+  },
+  {
+   "id": "playstation",
+   "name": "PlayStation",
+   "category": "Media & Consumer",
+   "summary": "PlayStation.com carries itself like the marketing wing of a premium consumer-electronics brand that happens to sell entertainment. The page is organized as a vertical channel of al",
+   "bundled": false
+  },
+  {
+   "id": "pocket-casts-ios",
+   "name": "Pocket Casts (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "posthog",
+   "name": "PostHog",
+   "category": "Backend & Data",
+   "summary": "PostHog's website feels like a startup's internal wiki that escaped into the wild — warm, irreverent, and deliberately anti-corporate. The background isn't the expected crisp white",
+   "bundled": false
+  },
+  {
+   "id": "power",
+   "name": "Power",
+   "category": "Bold & Expressive",
+   "summary": "A high-end dark aesthetic for premium brand experiences: a deep",
+   "bundled": false
+  },
+  {
+   "id": "premium",
+   "name": "Premium",
+   "category": "Professional & Corporate",
+   "summary": "Apple-inspired premium aesthetic with precise spacing, modern typography, and a refined, polished visual language.",
+   "bundled": false
+  },
+  {
+   "id": "professional",
+   "name": "Professional",
+   "category": "Professional & Corporate",
+   "summary": "Polished, business-ready design with modern typography, structured layouts, and a trustworthy visual identity.",
+   "bundled": false
+  },
+  {
+   "id": "publication",
+   "name": "Publication",
+   "category": "Creative & Artistic",
+   "summary": "Print-inspired visual language for books, magazines, and reports with editorial grids and expressive typography.",
+   "bundled": false
+  },
+  {
+   "id": "pulse",
+   "name": "Pulse",
+   "category": "Bold & Expressive",
+   "summary": "A dynamic, vibrant system built around thick borders and geometric shapes:",
+   "bundled": false
+  },
+  {
+   "id": "raycast",
+   "name": "Raycast",
+   "category": "Developer Tools",
+   "summary": "Raycast's marketing site feels like the dark interior of a precision instrument — a Swiss watch case carved from obsidian. The background isn't just dark, it's an almost-black blue",
+   "bundled": false
+  },
+  {
+   "id": "reddit-ios",
+   "name": "Reddit (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "refined",
+   "name": "Refined",
+   "category": "Modern & Minimal",
+   "summary": "Carefully curated, modern minimal style with elegant serif typography and understated, sophisticated palettes.",
+   "bundled": false
+  },
+  {
+   "id": "renault",
+   "name": "Renault",
+   "category": "Automotive",
+   "summary": "Renault's website is a vibrant digital showroom that balances French automotive elegance with bold, forward-leaning energy — a departure from the monochromatic austerity of German ",
+   "bundled": false
+  },
+  {
+   "id": "replicate",
+   "name": "Replicate",
+   "category": "AI & LLM",
+   "summary": "Replicate's interface is a developer playground crackling with creative energy — a bold, high-contrast design that feels more like a music festival poster than a typical API platfo",
+   "bundled": false
+  },
+  {
+   "id": "resend",
+   "name": "Resend",
+   "category": "Productivity & SaaS",
+   "summary": "Resend's website is a dark, cinematic canvas that treats email infrastructure like a luxury product. The entire page is draped in pure black (#000000) with text that glows in near-",
+   "bundled": false
+  },
+  {
+   "id": "resy-ios",
+   "name": "Resy (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "retro",
+   "name": "Retro",
+   "category": "Retro & Nostalgic",
+   "summary": "Throwback design with vintage-inspired typography, high-contrast retro palettes, and nostalgic visual elements.",
+   "bundled": false
+  },
+  {
+   "id": "revolut",
+   "name": "Revolut",
+   "category": "Fintech & Crypto",
+   "summary": "Revolut's website is fintech confidence distilled into pixels — a design system that communicates \"your money is in capable hands\" through massive typography, generous whitespace, ",
+   "bundled": false
+  },
+  {
+   "id": "riso",
+   "name": "Riso",
+   "category": "Editorial & Print",
+   "summary": "A joyful two-color risograph print aesthetic: every surface sits on a warm",
+   "bundled": false
+  },
+  {
+   "id": "roku",
+   "name": "Roku",
+   "category": "Productivity & SaaS",
+   "summary": "A purple-themed app-dashboard aesthetic: glass-like panels, soft shadows,",
+   "bundled": false
+  },
+  {
+   "id": "runwayml",
+   "name": "Runway",
+   "category": "AI & LLM",
+   "summary": "Runway's interface is a cinematic reel brought to life as a website — a dark, editorial, film-production-grade design where full-bleed photography and video ARE the primary UI elem",
+   "bundled": false
+  },
+  {
+   "id": "sanity",
+   "name": "Sanity",
+   "category": "Backend & Data",
+   "summary": "Sanity's website is a developer-content platform rendered as a nocturnal command center -- dark, precise, and deeply structured. The entire experience sits on a near-black canvas (",
+   "bundled": false
+  },
+  {
+   "id": "sega",
+   "name": "Sega",
+   "category": "Retro & Nostalgic",
+   "summary": "An arcade-inspired game interface: a vivid royal-blue canvas, pixel-mono",
+   "bundled": false
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry",
+   "category": "Backend & Data",
+   "summary": "Sentry's website is a dark-mode-first developer tool interface that speaks the language of code editors and terminal windows. The entire aesthetic is rooted in deep purple-black ba",
+   "bundled": false
+  },
+  {
+   "id": "shadcn",
+   "name": "Shadcn",
+   "category": "Modern & Minimal",
+   "summary": "Shadcn/ui-inspired design with minimal, clean components, monochrome palette, and utility-first patterns.",
+   "bundled": false
+  },
+  {
+   "id": "shopify",
+   "name": "Shopify",
+   "category": "E-Commerce & Retail",
+   "summary": "Shopify.com is a dark-first digital theatre — a website that stages its commerce platform like a cinematic premiere. The entire experience unfolds against an abyss of near-black su",
+   "bundled": false
+  },
+  {
+   "id": "signal-ios",
+   "name": "Signal (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "simple",
+   "name": "Simple",
+   "category": "Modern & Minimal",
+   "summary": "Straightforward, no-frills design with clean typography, neutral colors, and intuitive layouts that stay out of the way.",
+   "bundled": false
+  },
+  {
+   "id": "sketch",
+   "name": "Sketch",
+   "category": "Bold & Expressive",
+   "summary": "A hand-drawn, notebook-page aesthetic: warm cream paper, ink-black",
+   "bundled": false
+  },
+  {
+   "id": "skeumorphism",
+   "name": "Skeumorphism",
+   "category": "Morphism & Effects",
+   "summary": "Real-world mimicry with textured surfaces, 3D effects, and familiar physical metaphors for intuitive digital interfaces.",
+   "bundled": false
+  },
+  {
+   "id": "slack",
+   "name": "Slack",
+   "category": "Productivity & SaaS",
+   "summary": "Slack's identity is built around the idea that work should feel human and even a little fun. The canonical surface is light — white content areas with a deep aubergine (#4A154B) si",
+   "bundled": false
+  },
+  {
+   "id": "sleek",
+   "name": "Sleek",
+   "category": "Modern & Minimal",
+   "summary": "Modern minimalist aesthetic with clean lines, intentional color palette, subtle interactions, and consistent spacing.",
+   "bundled": false
+  },
+  {
+   "id": "snapchat-ios",
+   "name": "Snapchat (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "spacex",
+   "name": "SpaceX",
+   "category": "Media & Consumer",
+   "summary": "SpaceX's website is a full-screen cinematic experience that treats aerospace engineering like a film — every section is a scene, every photograph is a frame, and the interface disa",
+   "bundled": false
+  },
+  {
+   "id": "spacious",
+   "name": "Spacious",
+   "category": "Layout & Structure",
+   "summary": "Generous whitespace, consistent padding, and grid-based layouts for clean, readable, and breathing interfaces.",
+   "bundled": false
+  },
+  {
+   "id": "spotify",
+   "name": "Spotify",
+   "category": "Media & Consumer",
+   "summary": "Spotify's web interface is a dark, immersive music player that wraps listeners in a near-black cocoon (#121212, #181818, #1f1f1f) where album art and content become the primary sou",
+   "bundled": false
+  },
+  {
+   "id": "spotify-ios",
+   "name": "Spotify (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "square",
+   "name": "Square",
+   "category": "Modern & Minimal",
+   "summary": "A graceful, refined aesthetic: a bright white canvas, visible thin",
+   "bundled": false
+  },
+  {
+   "id": "starbucks",
+   "name": "Starbucks",
+   "category": "E-Commerce & Retail",
+   "summary": "Starbucks' design system is a warm, confident retail flagship wearing the green of their storefront apron across every surface. The canvas alternates between a neutral-warm cream (",
+   "bundled": false
+  },
+  {
+   "id": "stitch",
+   "name": "Stitch",
+   "category": "Professional & Corporate",
+   "summary": "A clean, high-contrast enterprise system for data-driven workflows: a",
+   "bundled": false
+  },
+  {
+   "id": "storytelling",
+   "name": "Storytelling",
+   "category": "Creative & Artistic",
+   "summary": "Narrative-driven design using visuals, copy, and interaction to guide users through engaging, emotionally resonant journeys.",
+   "bundled": false
+  },
+  {
+   "id": "strava-ios",
+   "name": "Strava (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "stripe",
+   "name": "Stripe",
+   "category": "Fintech & Crypto",
+   "summary": "Stripe's website is the gold standard of fintech design -- a system that manages to feel simultaneously technical and luxurious, precise and warm. The page opens on a clean white c",
+   "bundled": false
+  },
+  {
+   "id": "supabase",
+   "name": "Supabase",
+   "category": "Backend & Data",
+   "summary": "Supabase's website is a dark-mode-native developer platform that channels the aesthetic of a premium code editor — deep black backgrounds (#0f0f0f, #171717) with emerald green acce",
+   "bundled": false
+  },
+  {
+   "id": "superhuman",
+   "name": "Superhuman",
+   "category": "Developer Tools",
+   "summary": "Superhuman's website feels like opening a luxury envelope — predominantly white, immaculately clean, with a single dramatic gesture of color that commands attention. The hero secti",
+   "bundled": false
+  },
+  {
+   "id": "telegram-ios",
+   "name": "Telegram (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "terracotta",
+   "name": "Terracotta",
+   "category": "Editorial & Print",
+   "summary": "A sun-baked, clay-toned editorial system: warm cream surfaces, a confident",
+   "bundled": false
+  },
+  {
+   "id": "tesla",
+   "name": "Tesla",
+   "category": "Automotive",
+   "summary": "Tesla's website is an exercise in radical subtraction — a digital showroom where the product is everything and the interface is almost nothing. The page opens with a full-viewport ",
+   "bundled": false
+  },
+  {
+   "id": "tetris",
+   "name": "Tetris",
+   "category": "Themed & Unique",
+   "summary": "Classic block-game inspired design with playful colors, bold display fonts, and compact, high-energy layouts.",
+   "bundled": false
+  },
+  {
+   "id": "theverge",
+   "name": "The Verge",
+   "category": "Media & Consumer",
+   "summary": "The Verge's 2024 redesign feels like somebody wired a Condé Nast magazine to a chiptune soundboard. The canvas is almost-black (#131313), the headlines are built from a brutally he",
+   "bundled": false
+  },
+  {
+   "id": "things-3-ios",
+   "name": "Things 3 (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "todoist-ios",
+   "name": "Todoist (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "together-ai",
+   "name": "Together AI",
+   "category": "AI & LLM",
+   "summary": "Together AI's interface is a pastel-gradient dreamscape built for enterprise AI infrastructure — a design that somehow makes GPU clusters and model inference feel light, airy, and ",
+   "bundled": false
+  },
+  {
+   "id": "tom-modern",
+   "name": "Tom Modern Design",
+   "category": "Starter",
+   "summary": "Tom Modern Design is an editorial-technical design family: structured, sharp, restrained, premium, intentional, anti-generic. It reads like a deliberate design — not a mass-generat",
+   "bundled": false
+  },
+  {
+   "id": "totality-festival",
+   "name": "Totality Festival",
+   "category": "Themed & Unique",
+   "summary": "surface-dim: \"#121318\"",
+   "bundled": false
+  },
+  {
+   "id": "trading-terminal",
+   "name": "Trading Terminal Design System",
+   "category": "Themed & Unique",
+   "summary": "A professional-grade financial data terminal. Dense, information-rich layouts designed for traders who need to monitor multiple markets simultaneously. Dark surfaces reduce eye str",
+   "bundled": false
+  },
+  {
+   "id": "twitch-ios",
+   "name": "Twitch (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "uber",
+   "name": "Uber",
+   "category": "Media & Consumer",
+   "summary": "Uber's design language is a masterclass in confident minimalism -- a black-and-white universe where every pixel serves a purpose and nothing decorates without earning its place. Th",
+   "bundled": false
+  },
+  {
+   "id": "uber-eats-ios",
+   "name": "Uber Eats (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "urdu",
+   "name": "Urdu Modern (Indus Script System)",
+   "category": "Editorial / Personal / Publication",
+   "summary": "Urdu-first digital experiences with native RTL support,Nastaliq typography, and bilingual harmony.",
+   "bundled": false
+  },
+  {
+   "id": "vercel",
+   "name": "Vercel",
+   "category": "Developer Tools",
+   "summary": "Vercel's website is the visual thesis of developer infrastructure made invisible — a design system so restrained it borders on philosophical. The page is overwhelmingly white (#fff",
+   "bundled": false
+  },
+  {
+   "id": "vibrant",
+   "name": "Vibrant",
+   "category": "Bold & Expressive",
+   "summary": "Lively, colorful design with bold playful typography, warm accents, and dynamic visual energy.",
+   "bundled": true
+  },
+  {
+   "id": "vintage",
+   "name": "Vintage",
+   "category": "Retro & Nostalgic",
+   "summary": "1950s-1990s nostalgia with skeuomorphic touches, grainy textures, retro color palettes, and pixel-style typography.",
+   "bundled": false
+  },
+  {
+   "id": "vodafone",
+   "name": "Vodafone",
+   "category": "Media & Consumer",
+   "summary": "Vodafone's corporate web system carries the confident, broadcast-scale presence of a global telecom brand — built around a single, fiercely-owned brand red and a restrained, editor",
+   "bundled": false
+  },
+  {
+   "id": "voltagent",
+   "name": "VoltAgent",
+   "category": "AI & LLM",
+   "summary": "VoltAgent's interface is a deep-space command terminal for the AI age — a developer-facing darkness built on near-pure-black surfaces (#050507) where the only interruption is the e",
+   "bundled": false
+  },
+  {
+   "id": "warm-editorial",
+   "name": "Warm Editorial",
+   "category": "Starter",
+   "summary": "Warm, unhurried, magazine-like. Think \"a New Yorker interview column online.\" Generous whitespace, long-form readability, restrained chrome. Playful but never novelty.",
+   "bundled": false
+  },
+  {
+   "id": "warp",
+   "name": "Warp",
+   "category": "Developer Tools",
+   "summary": "Warp's website feels like sitting at a campfire in a deep forest — warm, dark, and alive with quiet confidence. Unlike the cold, blue-tinted blacks favored by most developer tools,",
+   "bundled": false
+  },
+  {
+   "id": "webex",
+   "name": "Webex",
+   "category": "Productivity & SaaS",
+   "summary": "Webex is cleaner, friendlier, and more product-led than Cisco corporate while still living inside the same trust-oriented universe. The brand language combines bright white canvase",
+   "bundled": false
+  },
+  {
+   "id": "webflow",
+   "name": "Webflow",
+   "category": "Design & Creative",
+   "summary": "Webflow's website is a visually rich, tool-forward platform that communicates \"design without code\" through clean white surfaces, the signature Webflow Blue (#146ef5), and a rich s",
+   "bundled": false
+  },
+  {
+   "id": "wechat",
+   "name": "WeChat Design System",
+   "category": "Social & Messaging",
+   "summary": "WeChat's identity is built on simplicity, cleanness, and trust — reflecting its role as a super-app that connects people, services, and businesses.",
+   "bundled": false
+  },
+  {
+   "id": "whatsapp-ios",
+   "name": "WhatsApp (iOS)",
+   "category": "Mobile Apps",
+   "summary": "This is a native mobile app system: screens are phone-sized, sizes are iOS",
+   "bundled": false
+  },
+  {
+   "id": "wired",
+   "name": "WIRED",
+   "category": "Media & Consumer",
+   "summary": "WIRED's homepage feels like a printed broadsheet that someone has plugged into a wall socket. The grid is dense, the rules are thin, the type is loud, and almost every surface is p",
+   "bundled": false
+  },
+  {
+   "id": "wise",
+   "name": "Wise",
+   "category": "Fintech & Crypto",
+   "summary": "Wise's website is a bold, confident fintech platform that communicates \"money without borders\" through massive typography and a distinctive lime-green accent. The design operates o",
+   "bundled": false
+  },
+  {
+   "id": "x-ai",
+   "name": "xAI",
+   "category": "AI & LLM",
+   "summary": "xAI's website is a masterclass in dark-first, monospace-driven brutalist minimalism -- a design system that feels like it was built by engineers who understand that restraint is th",
+   "bundled": false
+  },
+  {
+   "id": "xiaohongshu",
+   "name": "Xiaohongshu",
+   "category": "Media & Consumer",
+   "summary": "Xiaohongshu (小红书 / RED) is the visual opposite of a SaaS console. Open the app and you do not see \"Xiaohongshu\" — you see other people's breakfasts, hotel sofas, the lipstick they ",
+   "bundled": false
+  },
+  {
+   "id": "zapier",
+   "name": "Zapier",
+   "category": "Productivity & SaaS",
+   "summary": "Zapier's website radiates warm, approachable professionalism. It rejects the cold monochrome minimalism of developer tools in favor of a cream-tinted canvas (#fffefb) that feels li",
+   "bundled": false
+  }
+ ]
+}

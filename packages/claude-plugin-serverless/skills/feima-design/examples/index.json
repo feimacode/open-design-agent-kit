@@ -1,0 +1,40 @@
+{
+  "note": "One remixable example per kind of design, carried offline. The catalogue connector has the rest (get_feima_design_example_files).",
+  "examples": [
+    {
+      "surface": "poster",
+      "id": "magazine-poster",
+      "entry": "magazine-poster/example.html"
+    },
+    {
+      "surface": "social-post",
+      "id": "social-carousel",
+      "entry": "social-carousel/example.html"
+    },
+    {
+      "surface": "slides",
+      "id": "simple-deck",
+      "entry": "simple-deck/example.html"
+    },
+    {
+      "surface": "landing-page",
+      "id": "saas-landing",
+      "entry": "saas-landing/example.html"
+    },
+    {
+      "surface": "dashboard",
+      "id": "dashboard",
+      "entry": "dashboard/example.html"
+    },
+    {
+      "surface": "prototype",
+      "id": "mobile-app",
+      "entry": "mobile-app/example.html"
+    },
+    {
+      "surface": "document",
+      "id": "exec-briefing-memo",
+      "entry": "exec-briefing-memo/example.html"
+    }
+  ]
+}

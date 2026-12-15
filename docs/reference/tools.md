@@ -895,6 +895,40 @@ Gives the person a way to hand the kit a picture or design file it can't read fr
 
 Lists files waiting to be imported, newest first, with their workspace paths: the upload page's design sets on the hosted server, the local upload folder, and ChatGPT files saved by [`import_feima_design_file`](#import_feima_design_file). **It takes no arguments and writes nothing.** MCP only.
 
+### get_feima_design_design_system_files
+
+Returns a built-in design system's files as text: `DESIGN.md`, `tokens.css` and, where it has one, `tokens.override.css`. For an agent that builds in its own sandbox (the serverless Claude plugin) and needs the files beside the design. Read-only; also served by the hosted catalogue at `/catalogue/mcp`.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `id` | string | yes | The design system id from [`list_feima_design_design_systems`](#list_feima_design_design_systems). |
+
+**Result:** `{ id, name, summary, files: [{ path, text }] }`.
+
+### get_feima_design_example_files
+
+Returns a remixable example's page and its text assets (HTML, CSS, JS, SVG, data) with its starting brief, so an agent working in its own sandbox can copy and adapt it. Files that aren't text, or past 400 KB in one answer, are listed in `notIncluded`. The example's recipe (`SKILL.md`) is not included. Read-only; also served by the hosted catalogue.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `skillId` | string | yes | An entry with `remixable: true` from [`list_feima_design_skills`](#list_feima_design_skills). |
+
+**Result:** `{ skillId, name, entry, examplePrompt?, files: [{ path, text }], notIncluded? }`.
+
+### sync_feima_design_folder
+
+ChatGPT on the hosted server only: keeps a design folder in ChatGPT's Python sandbox (`/mnt/data/feima/<design>/`) in step with the hosted project, which checks, renders and exports it. Listed to no other client. The agent lists its folder by hash; the server answers with the files it needs, and the agent sends those as one zip (through `openai/fileParams`, fetched in the same call and only from ChatGPT's file host, `*.oaiusercontent.com`) or as inline text. The sandbox wins a conflict, and the server's version comes back marked `conflict` so comments can be merged. `exports/` and `.checks/` are never taken up; new exports come down as download links. [`check_feima_design_artifact`](#check_feima_design_artifact), [`show_feima_design_artifact`](#show_feima_design_artifact) and [`export_feima_design_artifact`](#export_feima_design_artifact) say how long ago the folder was synced. A bundle is at most 40 MB, zipped or unpacked, and must keep the project within its file and size limits.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `design` | string | yes | The design folder name, as [`use_feima_design_managed_workspace`](#use_feima_design_managed_workspace) opened it. |
+| `files` | array | yes | Every file in the sandbox folder: `{ path, sha256, size? }`, paths relative to the design folder. |
+| `bundle` | file | no | A zip of the files the last answer asked for (ChatGPT fills in `download_url` and `file_id`). Entries may sit under a top folder named like the design. Any entry that is absolute or leaves the folder refuses the whole bundle. |
+| `inline` | array | no | Small text files as `{ path, text }` instead of a bundle. |
+| `deleted` | array | no | Paths removed from the sandbox on purpose; the server removes them too. |
+
+**Result:** `need` (paths to send next), `changedHere` (what the server changed since the last sync: text inline up to 200 KB per answer, other files as download links, `conflict: true` for a file changed on both sides), `missingHere` (files the server has and the sandbox doesn't, for example after a sandbox reset), and `written` and `deleted`. The agreed hashes are kept in the design folder's `.feima-sync.json`.
+
 ### import_feima_design_claude_artifact
 
 Imports a page made in Claude as one design, so check, preview, [steering edits](../guides/steer-a-design.md) and exports work on it, and records where it came from. See [Pages from Claude](../guides/showcase-your-designs.md#pages-from-claude). **It never fetches or changes anything on claude.ai.**

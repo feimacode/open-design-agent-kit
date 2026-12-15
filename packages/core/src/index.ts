@@ -49,6 +49,7 @@ export * from './generation/siteExtraction';
 export * from './generation/contentInventory';
 export * from './export/siteAudit';
 export * from './export/zipFolder';
+export * from './sync/folderSync';
 export { hideConsentBanners, readPageSignals, launchLiveBrowser, validateLiveUrls, liveSlug, type LiveBrowser, type PageSignals } from './export/livePage';
 export * from './generation/explorationPlan';
 export * from './generation/tweaks';
