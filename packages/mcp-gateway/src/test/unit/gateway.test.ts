@@ -10,7 +10,8 @@ import * as zlib from 'node:zlib';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/remote';
-import { findBrowser } from '@feimacode/open-design-agent-kit-core';
+import { findBrowser, syncHash } from '@feimacode/open-design-agent-kit-core';
+import JSZip from 'jszip';
 import { TokenVerifier } from '../../auth';
 import { loadConfig } from '../../config';
 import { startGateway, type Gateway } from '../../server';
@@ -440,6 +441,55 @@ describe('hosted gateway over HTTP', function () {
       assert.match(got.headers.get('content-disposition') ?? '', /attachment; filename="coffee.png"/);
     } finally {
       await client.close();
+    }
+  });
+
+  it('syncs a ChatGPT sandbox folder from a zip on ChatGPT\'s file host, for ChatGPT only (add-chatgpt-folder-sync)', async () => {
+    const claude = new Client({ name: 'claude-ai', version: '1.0.0' });
+    await claude.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+    try {
+      assert.ok(!(await claude.listTools()).tools.some((t) => t.name === 'sync_feima_design_folder'), 'hidden from Claude');
+    } finally {
+      await claude.close();
+    }
+    const html = '<!doctype html><body><h1>Sync</h1></body>';
+    const css = 'h1{color:teal}';
+    const zip = new JSZip();
+    zip.file('sync-poster/sync-poster.html', html);
+    zip.file('sync-poster/style.css', css);
+    const zipBytes = await zip.generateAsync({ type: 'nodebuffer' });
+    const realFetch = globalThis.fetch;
+    // ChatGPT's file host, served from memory: the gateway fetches the bundle inside the call.
+    globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
+      const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
+      if (url.hostname.endsWith('.oaiusercontent.com')) return new Response(zipBytes, { headers: { 'content-type': 'application/zip' } });
+      return realFetch(input, init);
+    }) as typeof fetch;
+    const gpt = new Client({ name: 'openai-mcp (Codex)', version: '1.0.0' });
+    await gpt.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+    try {
+      const sync = (await gpt.listTools()).tools.find((t) => t.name === 'sync_feima_design_folder');
+      assert.ok(sync, 'listed for ChatGPT');
+      assert.deepStrictEqual((sync!._meta as Record<string, unknown>)['openai/fileParams'], ['bundle']);
+      const project = ((await gpt.callTool({ name: 'start_feima_design_project', arguments: { title: 'Sync' } })).structuredContent as { project: string }).project;
+      await gpt.callTool({ name: 'use_feima_design_managed_workspace', arguments: { project, name: 'sync poster' } });
+      const files = [{ path: 'sync-poster.html', sha256: syncHash(html) }, { path: 'style.css', sha256: syncHash(css) }];
+      const first = await gpt.callTool({ name: 'sync_feima_design_folder', arguments: { project, design: 'sync-poster', files } });
+      assert.ok(!first.isError, text(first));
+      assert.deepStrictEqual((first.structuredContent as { need: string[] }).need, ['style.css', 'sync-poster.html']);
+      const evil = await gpt.callTool({ name: 'sync_feima_design_folder', arguments: { project, design: 'sync-poster', files, bundle: { download_url: 'https://evil.example/x.zip', file_id: 'f1' } } });
+      assert.strictEqual(evil.isError, true);
+      assert.match(text(evil), /ChatGPT's own file host/);
+      const second = await gpt.callTool({ name: 'sync_feima_design_folder', arguments: { project, design: 'sync-poster', files, bundle: { download_url: 'https://sdmntpraustraliaeast.oaiusercontent.com/files/x/raw', file_id: 'f2', file_name: 'sync-poster.zip' } } });
+      assert.ok(!second.isError, text(second));
+      assert.deepStrictEqual((second.structuredContent as { need: string[]; written: string[] }).need, []);
+      assert.deepStrictEqual((second.structuredContent as { written: string[] }).written, ['style.css', 'sync-poster.html']);
+      assert.strictEqual(await fs.readFile(path.join(dataDir, 'anon', project, 'files', 'sync-poster', 'style.css'), 'utf8'), css);
+      const reg = await gpt.callTool({ name: 'get_feima_design_artifact', arguments: { project, entryPath: 'sync-poster/sync-poster.html' } });
+      assert.ok(!text(reg).includes(dataDir), 'no server paths');
+    } finally {
+      globalThis.fetch = realFetch;
+      await gpt.close();
     }
   });
 

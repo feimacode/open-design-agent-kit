@@ -48,6 +48,7 @@ DNS for feimacode.com is on Cloudflare. Set it up like this:
 - **Records.** Proxied records (orange cloud) for the gateway host and the user-content host. Prefer a Cloudflare Tunnel (`cloudflared` on the VM, pointing at Traefik) so the VM opens no new inbound port. Otherwise use SSL mode **Full (strict)** with a Cloudflare origin certificate on Traefik.
 - **No challenges for machines.** ChatGPT and Claude can't solve JavaScript or bot challenges. Add a WAF custom rule that skips Bot Fight Mode, Super Bot Fight Mode and managed challenges for `/mcp`, `/.well-known/*` and `/files/*` on the gateway host, and for the whole user-content host. Keep the WAF managed rules on.
 - **Rate limit.** A rate-limiting rule on `/mcp`, for example 300 requests a minute per IP, as an outer guard. The gateway has its own per-project and per-network limits.
+- **Outbound.** The gateway fetches ChatGPT's files (imports and folder sync bundles) from `*.oaiusercontent.com`; if the VM or a proxy limits outbound traffic, allow that domain.
 - **Timeouts.** Cloudflare cuts proxied requests that stay idle for about 100 seconds. The gateway answers within [`OPEN_DESIGN_EXPORT_WAIT_SECONDS`](../docs/reference/settings-and-env.md#open_design_export_wait_seconds) (20 s) and hands back a job id for longer exports.
 
 ## Shared board rooms

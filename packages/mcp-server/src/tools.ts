@@ -826,6 +826,11 @@ export function isClaudeClient(clientName: string | undefined): boolean {
   return agent === 'claude-code' || agent === 'claude-desktop';
 }
 
+/** ChatGPT (web, desktop and its Codex runner all name themselves "openai-mcp…"). */
+export function isChatGptClient(clientName: string | undefined): boolean {
+  return (clientName ?? '').toLowerCase().startsWith('openai-mcp');
+}
+
 /** One line suggesting the agent offer a private artifact preview, for Claude clients on a design that has none yet (openspec add-artifact-preview). */
 function artifactPreviewHint(ctx: ToolContext, manifest: JsonRecord): string {
   if (!isClaudeClient(ctx.clientName) || latestShareFor(readShareRecords(manifest), CLAUDE_ARTIFACT_PROVIDER)) return '';

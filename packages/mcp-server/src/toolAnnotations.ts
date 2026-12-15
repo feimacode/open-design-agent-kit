@@ -68,6 +68,8 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   import_feima_design_claude_artifact: WRITES,
   import_feima_design_canva_design: WRITES,
   import_feima_design_file: WRITES,
+  // Replaces design files with the agent's copies and removes the ones it deleted.
+  sync_feima_design_folder: { readOnlyHint: false, destructiveHint: true, openWorldHint: false },
   request_feima_design_upload: WRITES,
   list_feima_design_uploads: READS,
   create_feima_design_board: WRITES,
@@ -168,6 +170,7 @@ export const TOOL_TITLES: Record<string, string> = {
   import_feima_design_claude_artifact: 'Import a Claude artifact or Claude Design export',
   import_feima_design_canva_design: 'Import a Canva design to remix',
   import_feima_design_file: 'Rebuild a PDF, PowerPoint, SVG or picture as a design',
+  sync_feima_design_folder: 'Sync a design folder from ChatGPT',
   request_feima_design_upload: 'Get a place to upload a picture',
   list_feima_design_uploads: 'List uploaded files',
   create_feima_design_board: 'Start a board',

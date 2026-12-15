@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **ChatGPT folder sync (hosted):** in ChatGPT the agent keeps a design's files in its own Python sandbox and edits them there, and a new ChatGPT-only tool, `sync_feima_design_folder`, keeps the hosted project in step. The agent lists its files by hash, sends only the changed ones as one zip through `openai/fileParams` (fetched in the same call, only from ChatGPT's file host), and gets back what to send, what the server changed (exports as download links, comments as text) and what a reset sandbox lost. The sandbox wins a conflict and the server's version comes back to merge; `exports/` and `.checks/` only flow down. Check, show and export say how long ago the folder was synced. The gateway must be able to reach `*.oaiusercontent.com`.
 - **Claude plugin 0.6.0** runs MCP server 0.6.0 (it ran 0.5.0), and the Copilot plugin starts server 0.6.0. The directory and Codex copies move to 0.6.0 with them.
 
 ## [0.6.0] - 2026-12-14

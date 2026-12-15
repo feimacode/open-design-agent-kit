@@ -61,13 +61,14 @@ export function checkDownloadUrl(raw: string): URL {
 }
 
 /**
- * Downloads a ChatGPT file object into <outputDir>/imports/uploads/ and
- * returns its workspace-relative path.
+ * Fetches a ChatGPT file object's bytes (its download_url), refusing local
+ * addresses, anything over maxBytes, and, with allowHost, any other host.
  */
-export async function saveChatGptFile(input: { workspaceRoot: string; outputDir: string; file: ChatGptFile; fetchImpl?: typeof fetch; maxBytes?: number; prefix?: string }): Promise<string> {
-  const url = checkDownloadUrl(input.file.download_url ?? '');
-  const max = input.maxBytes ?? INTAKE_MAX_BYTES;
-  const res = await (input.fetchImpl ?? fetch)(url, { redirect: 'follow' });
+export async function downloadChatGptFile(file: ChatGptFile, opts: { fetchImpl?: typeof fetch; maxBytes: number; allowHost?: (host: string) => boolean }): Promise<{ data: Buffer; contentType: string | undefined }> {
+  const url = checkDownloadUrl(file.download_url ?? '');
+  if (opts.allowHost && !opts.allowHost(url.hostname.toLowerCase())) throw new Error(`files are only taken from ChatGPT's own file host, not ${url.hostname}`);
+  const max = opts.maxBytes;
+  const res = await (opts.fetchImpl ?? fetch)(url, { redirect: 'follow' });
   if (!res.ok) throw new Error(`the file couldn't be downloaded (HTTP ${res.status}); the link may have expired, so ask for the file again`);
   const declared = Number(res.headers.get('content-length'));
   if (Number.isFinite(declared) && declared > max) throw new Error(`the file is ${Math.round(declared / 1048576)} MB; at most ${max / 1048576} MB is taken`);
@@ -90,8 +91,16 @@ export async function saveChatGptFile(input: { workspaceRoot: string; outputDir:
     if (buf.length > max) throw new Error(`the file is over ${max / 1048576} MB, the most that is taken`);
     chunks.push(buf);
   }
-  const data = Buffer.concat(chunks);
-  const type = (input.file.mime_type ?? res.headers.get('content-type') ?? '').split(';')[0]!.trim().toLowerCase();
+  return { data: Buffer.concat(chunks), contentType: res.headers.get('content-type') ?? undefined };
+}
+
+/**
+ * Downloads a ChatGPT file object into <outputDir>/imports/uploads/ and
+ * returns its workspace-relative path.
+ */
+export async function saveChatGptFile(input: { workspaceRoot: string; outputDir: string; file: ChatGptFile; fetchImpl?: typeof fetch; maxBytes?: number; prefix?: string }): Promise<string> {
+  const { data, contentType } = await downloadChatGptFile(input.file, { fetchImpl: input.fetchImpl, maxBytes: input.maxBytes ?? INTAKE_MAX_BYTES });
+  const type = (input.file.mime_type ?? contentType ?? '').split(';')[0]!.trim().toLowerCase();
   let name = safeFileName(input.file.file_name ?? '', `${input.prefix ?? 'file'}-${(input.file.file_id ?? 'upload').replace(/[^a-z0-9]/gi, '').slice(-12) || 'upload'}`);
   if (!path.extname(name) && EXT_FOR_TYPE[type]) name += EXT_FOR_TYPE[type];
   const rel = path.posix.join(input.outputDir.split(path.sep).join('/'), INTAKE_DIR, name);
