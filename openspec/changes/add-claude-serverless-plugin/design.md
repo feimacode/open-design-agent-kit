@@ -60,7 +60,8 @@ What this decides:
 
 - Restore route (task 1.2): read the artifact from its link in a new chat; the attached HTML is the fallback.
 - Pack size is set by restore cost, not by what the artifact holds (decision 6). `unpack.mjs` must accept a bundle reassembled from several part reads.
-- Still open: part C (skill upload limit).
+
+1.1 part C, run by Iven on claude.ai, 2026-12-15: skill zips holding 2 MB and 10 MB uploaded in Settings → Capabilities → Skills; 30 MB failed with "Zip file uncompressed size exceeds 30MB". So the upload limit is 30 MB uncompressed. The directory's 512-file and 256 KiB-per-file rules bind long before it; the plugin's target stays about 1–3 MB, and the build fails above 10 MB uncompressed to keep a wide margin.
 
 ## Open Questions
 

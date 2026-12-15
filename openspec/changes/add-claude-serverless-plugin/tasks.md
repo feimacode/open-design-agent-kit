@@ -1,8 +1,8 @@
 ## 1. Probes and limits
 
-- [ ] 1.1 Run `scripts/probe-claude-sandbox` in claude.ai (default network): runtimes, browser present, render test; artifact size and read-from-link in a new chat; skill upload limit. Record results in design.md (part A done 2026-12-15: Chrome present, render ok, fonts.gstatic blocked; part B done: 10 MB artifact published and read back from its link in a new chat, in parts; part C open)
-- [ ] 1.2 Decide from 1.1: render on by default (decided from part A); restore route = artifact read from its link, attached HTML as fallback (decided from part B)
-- [ ] 1.3 Size budget: list every file the plugin would carry; confirm ≤512 files and each non-image file <256 KiB; pick the curated design systems
+- [x] 1.1 Run `scripts/probe-claude-sandbox` in claude.ai (default network): runtimes, browser present, render test; artifact size and read-from-link in a new chat; skill upload limit. Record results in design.md (part A done 2026-12-15: Chrome present, render ok, fonts.gstatic blocked; part B done: 10 MB artifact published and read back from its link in a new chat, in parts; part C done: upload limit 30 MB uncompressed)
+- [x] 1.2 Decide from 1.1: render on by default (decided from part A); restore route = artifact read from its link, attached HTML as fallback (decided from part B)
+- [ ] 1.3 Size budget: list every file the plugin would carry; confirm ≤512 files, each non-image file <256 KiB and the whole plugin <10 MB uncompressed (upload limit is 30 MB); pick the curated design systems
 
 ## 2. Skill variant
 
