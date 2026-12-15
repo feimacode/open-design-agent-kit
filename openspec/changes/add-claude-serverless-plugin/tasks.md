@@ -1,7 +1,7 @@
 ## 1. Probes and limits
 
-- [ ] 1.1 Run `scripts/probe-claude-sandbox` in claude.ai (default network): runtimes, browser present, render test; artifact size and read-from-link in a new chat; skill upload limit. Record results in design.md
-- [ ] 1.2 Decide from 1.1: render on or off by default; restore route (artifact read or attached HTML)
+- [ ] 1.1 Run `scripts/probe-claude-sandbox` in claude.ai (default network): runtimes, browser present, render test; artifact size and read-from-link in a new chat; skill upload limit. Record results in design.md (part A done 2026-12-15: Chrome present, render ok, fonts.gstatic blocked; parts B and C open)
+- [ ] 1.2 Decide from 1.1: render on by default (decided from part A); restore route (artifact read or attached HTML)
 - [ ] 1.3 Size budget: list every file the plugin would carry; confirm ≤512 files and each non-image file <256 KiB; pick the curated design systems
 
 ## 2. Skill variant
@@ -13,7 +13,7 @@
 
 - [ ] 3.1 `design-systems.mjs`: list, show, recommend from the bundled index
 - [ ] 3.2 `brief.mjs`: brief from recipe + design system + answers, matching `prepare_feima_design_brief` output
-- [ ] 3.3 `render.mjs`: browser discovery, DevTools client over `WebSocket`, check (load errors, overflow, contrast, tap targets, screenshots), PNG and PDF export; `no-browser` exit
+- [ ] 3.3 `render.mjs`: browser discovery, DevTools client over `WebSocket`, check (load errors, fonts that failed to load, overflow, contrast, tap targets, screenshots), PNG and PDF export; `no-browser` exit
 - [ ] 3.4 `pack.mjs` / `unpack.mjs`: `application/od-sync+json` bundle, budget rule, integrity report; round-trip test with the local `restore_feima_design_artifact`
 - [ ] 3.5 Unit tests for every script under Node 22 with no `node_modules`
 
