@@ -15,6 +15,8 @@ On claude.ai, the local **Feima Design** plugin isn't enough: Chat [ignores a pl
 
 **ChatGPT:** find **Feima Design** in the plugin directory once it's listed. Until then, add it yourself on the web: open **Plugins** (chatgpt.com/plugins), press **Add** and choose **Add custom MCP server**, paste the URL above, set **No authentication**, and press **Create as a plugin**. OpenAI offers custom servers on Business, Enterprise and Edu, and on Pro for read-only tools.
 
+**Claude, serverless (coming to the directory):** a lighter plugin, `packages/claude-plugin-serverless`, where Claude builds the design in its own code sandbox with readable scripts that come with the plugin, checks it in the sandbox's own browser, exports PNG and PDF, and keeps it as your Claude artifact. Nothing you make is sent to us: its only connector is a read-only catalogue of design systems and examples (`https://open-design.feimacode.com/catalogue/mcp`). It needs code execution turned on (**Settings → Capabilities**). To continue a design in another chat, give Claude the artifact's link. It doesn't have boards, live sharing, upload pages or viewer links; use Feima Design Hosted for those.
+
 ## Your first design
 
 Try:
