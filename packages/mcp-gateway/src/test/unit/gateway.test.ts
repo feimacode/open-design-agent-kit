@@ -462,7 +462,7 @@ describe('hosted gateway over HTTP', function () {
     // ChatGPT's file host, served from memory: the gateway fetches the bundle inside the call.
     globalThis.fetch = (async (input: string | URL | Request, init?: RequestInit) => {
       const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
-      if (url.hostname.endsWith('.oaiusercontent.com')) return new Response(zipBytes, { headers: { 'content-type': 'application/zip' } });
+      if (url.hostname.endsWith('.oaiusercontent.com')) return new Response(new Uint8Array(zipBytes), { headers: { 'content-type': 'application/zip' } });
       return realFetch(input, init);
     }) as typeof fetch;
     const gpt = new Client({ name: 'openai-mcp (Codex)', version: '1.0.0' });
@@ -490,6 +490,44 @@ describe('hosted gateway over HTTP', function () {
     } finally {
       globalThis.fetch = realFetch;
       await gpt.close();
+    }
+  });
+
+  it('serves the read-only catalogue at /catalogue/mcp: content tools only, no projects (add-claude-serverless-plugin)', async () => {
+    const client = await connect({}, `${base}/catalogue/mcp`);
+    try {
+      const names = (await client.listTools()).tools.map((t) => t.name).sort();
+      assert.deepStrictEqual(names, [
+        'get_feima_design_design_system_files',
+        'get_feima_design_example_files',
+        'get_feima_design_icons',
+        'list_feima_design_design_systems',
+        'list_feima_design_skills',
+        'recommend_feima_design_design_systems',
+      ]);
+      assert.match(client.getInstructions() ?? '', /read-only/);
+      const ds = await client.callTool({ name: 'get_feima_design_design_system_files', arguments: { id: 'airbnb' } });
+      assert.ok(!ds.isError, text(ds));
+      const dsFiles = (ds.structuredContent as { files: Array<{ path: string; text: string }> }).files;
+      assert.deepStrictEqual(dsFiles.map((f) => f.path).filter((p) => p === 'DESIGN.md' || p === 'tokens.css'), ['DESIGN.md', 'tokens.css']);
+      assert.ok(dsFiles.find((f) => f.path === 'tokens.css')!.text.includes('--'));
+      const skills = JSON.parse(text(await client.callTool({ name: 'list_feima_design_skills', arguments: { remixableOnly: true, query: 'poster' } })));
+      const entries = (Array.isArray(skills) ? skills : skills.entries) as Array<{ id: string; remixable?: boolean }>;
+      const example = entries.find((e) => e.remixable)!;
+      assert.ok(example, 'a remixable poster example');
+      const ex = await client.callTool({ name: 'get_feima_design_example_files', arguments: { skillId: example.id } });
+      assert.ok(!ex.isError, text(ex));
+      const exData = ex.structuredContent as { entry: string; files: Array<{ path: string }> };
+      assert.ok(exData.files.some((f) => f.path === exData.entry), 'the example page is included');
+      assert.ok(!exData.files.some((f) => f.path === 'SKILL.md'), 'no recipe instructions');
+      for (const name of ['write_feima_design_file', 'start_feima_design_project', 'export_feima_design_artifact']) {
+        const refused = await client.callTool({ name, arguments: {} });
+        assert.strictEqual(refused.isError, true, name);
+        assert.match(text(refused), /read-only catalogue/);
+      }
+      await assert.rejects(fs.access(path.join(dataDir, 'anon', '.no-project')));
+    } finally {
+      await client.close();
     }
   });
 

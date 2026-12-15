@@ -53,7 +53,7 @@ import {
 import { defaultWorkspaceProblem, getAssetsRoot, getDefaultWorkspace, getFigmaToken, getOutputDirectory, getWorkspaceRootOverride, isDesktopExtension, isFolderlessAppHost, isPluginLaunched, workspaceRootFromArg, workspaceRootFromClientRoots } from './env';
 import { DEFERRED_TO_EXTENSION_MESSAGE, extensionLockPath, holdExtensionLock, readLiveExtensionLock, shouldDeferToExtension, watchExtensionLock } from './extensionLock';
 import { desktopLayout, type WorkspaceLayout } from './layout';
-import { folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
+import { CATALOGUE_TOOLS, folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
 import { getManagedRoot, openManagedWorkspace } from './managedWorkspace';
 import { createFileActiveDesignSystemStore } from './store';
 import { TOOL_ANNOTATIONS, TOOL_TITLES } from './toolAnnotations';
@@ -1304,6 +1304,24 @@ const TOOL_DEFS: ToolDef[] = [
       inputSchema: { type: 'object', properties: {}, required: [] },
     },
     handler: (ctx) => tools.listUploadsTool(ctx),
+  },
+  {
+    catalogOnly: true,
+    tool: {
+      name: 'get_feima_design_design_system_files',
+      description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
+      inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'The design system id, e.g. "kami".' } }, required: ['id'] },
+    },
+    handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown }),
+  },
+  {
+    catalogOnly: true,
+    tool: {
+      name: 'get_feima_design_example_files',
+      description: "Returns a remixable example's page and its text assets (HTML, CSS, JS, SVG, data) as text, with the example's own starting brief (examplePrompt), so an agent working in its own sandbox can copy it and adapt it. Files that aren't text, or past 400 KB, are listed in notIncluded by name and size. Reference data, read-only. list_feima_design_skills with remixableOnly true lists the ids.",
+      inputSchema: { type: 'object', properties: { skillId: { type: 'string', description: 'The example id from list_feima_design_skills.' } }, required: ['skillId'] },
+    },
+    handler: (ctx, args) => tools.getExampleFiles(ctx, args as { skillId?: unknown }),
   },
   {
     chatgptHostedOnly: true,
@@ -2811,6 +2829,8 @@ export interface RemoteProject {
 /** What the hosted gateway gives createSession (openspec add-mcp-gateway). */
 export interface RemoteSession {
   limits: RemoteLimits;
+  /** The read-only catalogue (openspec add-claude-serverless-plugin): only CATALOGUE_TOOLS, no projects, nothing written. */
+  catalogue?: boolean;
   /** Server instructions for hosts that load no plugin skills. */
   instructions?: string;
   /** Gateway-only tools, listed before the kit's own. */
@@ -2982,6 +3002,10 @@ export function createSession(remote?: RemoteSession): Server {
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     await rootsReady;
     if (deferred()) return { tools: [] };
+    if (remote?.catalogue) {
+      const listed = TOOL_DEFS.filter((d) => CATALOGUE_TOOLS.has(d.tool.name) && (!d.appsHostOnly || rendersMcpApps()));
+      return { tools: listed.map((d) => ({ ...d.tool, title: TOOL_TITLES[d.tool.name], annotations: { title: TOOL_TITLES[d.tool.name], ...TOOL_ANNOTATIONS[d.tool.name] } })) };
+    }
     const showFolderless = folderless();
     const kit = TOOL_DEFS.filter(
       (d) =>
@@ -3018,6 +3042,19 @@ export function createSession(remote?: RemoteSession): Server {
     if (deferred()) return textResult(DEFERRED_TO_EXTENSION_MESSAGE, true);
     // The hosted gateway (openspec add-mcp-gateway): its own tools, then the project the call names.
     let project: RemoteProject | undefined;
+    if (remote?.catalogue) {
+      const def = CATALOGUE_TOOLS.has(name) ? TOOL_DEFS.find((d) => d.tool.name === name) : undefined;
+      if (!def) return textResult(`Unknown tool: ${name}. This is Feima Design's read-only catalogue: design systems, examples and icons.`, true);
+      const args = (request.params.arguments as Record<string, unknown>) ?? {};
+      const missing = missingRequiredArgs(def.tool, args);
+      if (missing) return textResult(missing, true);
+      try {
+        const out = await def.handler({ ...ctx, hosted: true, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps() }, args);
+        return { content: tools.toCallToolContent(out), ...(typeof out !== 'string' && out.structuredContent ? { structuredContent: out.structuredContent } : {}) };
+      } catch (err) {
+        return textResult(`Tool "${name}" failed: ${err instanceof Error ? err.message : String(err)}`, true);
+      }
+    }
     if (remote) {
       const extra = remote.extraTools.find((t) => t.tool.name === name);
       if (extra) {
