@@ -201,6 +201,8 @@ export async function run(opts) {
   if (!existsSync(opts.file)) throw new Error(`no such file: ${opts.file}`);
   const browser = findBrowser();
   if (!browser) return { status: 'no-browser', message: 'No Chrome or Chromium in this sandbox, so checks and exports are skipped.' };
+  // The DevTools client uses Node's built-in WebSocket (Node 22 and later).
+  if (typeof globalThis.WebSocket !== 'function') return { status: 'no-browser', message: `Node ${process.versions.node} has no built-in WebSocket (Node 22 or later does), so checks and exports are skipped.` };
   const width = Number(opts.width ?? 1280);
   const height = Number(opts.height ?? 800);
   const { ws, child, profile } = await launch(browser);
