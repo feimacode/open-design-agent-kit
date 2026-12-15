@@ -19,7 +19,12 @@ The hosted server does all three for Claude web users today. In a serverless plu
 1. **Scripts use Node built-ins only.** The directory refuses or holds run-time installs and minified bundles. Node 22 ships `fetch`, `WebSocket` and `zlib`, enough for a ~200-line DevTools client and zip handling. Alternative: bundle Playwright. Rejected: about 5 MB, minified, over the 256 KiB limit.
 2. **Render only with a browser that's already there.** `render.mjs` looks for Chrome or Chromium on the PATH and in known Playwright cache folders. If none is found, it exits with `no-browser`, and the skills skip checks and exports. Probe 1.1 (below) found `/usr/bin/google-chrome` on claude.ai, so render is on by default and `no-browser` is the rare path. Fetching a browser would break decision 1 and the default network setting, and the probe showed it fails anyway.
 3. **Artifact = durable copy, sandbox = working copy.** Publishing resends the whole page, so it happens once per round, not per edit. The packed files reuse `application/od-sync+json`, so the local kit's `restore_feima_design_artifact` can open a serverless design and the other way round.
-4. **Curated design systems.** The full catalogue (198 systems, about 2,100 files) can't fit 512 files. Ship a curated set of about 30, two files each (`DESIGN.md`, `tokens.css`) plus one index, and link the public gallery for the rest without fetching it.
+4. **Curated content in the plugin, the rest fetched on request.** The kit's full content is about 2,000 files (198 design systems, 740 files, 6.3 MB; 199 remixable examples, 679 files, 9.4 MB), over the directory's 512 files. So the plugin carries:
+   - about 30 design systems, two files each (`DESIGN.md`, `tokens.css`), plus one index of all 198 with a line each;
+   - about 20 remixable examples, at least one per surface (poster, social post, deck, landing page, dashboard, prototype, document), as their `example.html` and assets (median 28 KB, largest 139 KB), plus one index of all 199;
+   - the recipes (`skills/`, `prompts/`, `craft/`) the curated set needs.
+
+   When the person names a design system or example that isn't bundled, Claude fetches its files with its own web fetch tool from the public repository at the plugin's release tag (`raw.githubusercontent.com/feimacode/open-design-agent-kit/<tag>/packages/content/assets/open-design/...`) and writes them into the sandbox. That's Claude's tool, not a script, so the plugin still downloads nothing at run time, and the files are text the person asked for. The tag pins them to the plugin's version. If web fetch is off or fails, Claude says so and offers the closest bundled one. The sandbox's own network isn't used (GitHub is download-only there and may change).
 5. **A third skill variant.** `serverless` sits beside `local` and `hosted` in the same region mechanism (`add-hosted-skill-sets`), so one source still renders every plugin.
 6. **Restore budget, not artifact budget.** The artifact holds 10 MB (probe part B), but restore is the limit. `pack.mjs` packs the design's own text files (HTML, CSS, JS, JSON, Markdown, SVG) and small images up to a restore budget of about 300 KB, tuned in the live run (5.3). It never packs `exports/` or `.checks/`, which the sandbox can make again. Photos and fonts over the budget stay out of the pack and are listed by name with their hash, so the person can attach them again, and `unpack.mjs` reports them as `needs-attachment` rather than failed. The 16 MB artifact rule from `artifact-sync` still applies on top.
 
@@ -65,5 +70,6 @@ What this decides:
 
 ## Open Questions
 
-- Which 30 design systems (by gallery traffic, genre spread)?
+- Which 30 design systems and 20 examples (by gallery traffic, genre and surface spread)?
+- Does claude.ai's web fetch reach `raw.githubusercontent.com` with default settings, and does the directory review accept skills that tell Claude to fetch content from the kit's own repository? Probe in task 1.4.
 - Does claude.ai's artifact comment feature reach Claude, so comments can drive the refine loop?

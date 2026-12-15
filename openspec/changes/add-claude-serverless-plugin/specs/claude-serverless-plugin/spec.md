@@ -27,3 +27,19 @@ At the end of each round the person accepts, the skills SHALL have Claude publis
 #### Scenario: Interoperable with the local kit
 - **WHEN** a serverless design's artifact is restored with the local `restore_feima_design_artifact`
 - **THEN** the files SHALL restore unchanged
+
+### Requirement: Curated Content Bundled, the Rest Fetched on Request
+
+The serverless plugin SHALL bundle a curated set of design systems and remixable examples, with an index of the full catalogue. When the person picks a design system or example that isn't bundled, the skills SHALL have Claude fetch its files with Claude's own web fetch tool from the kit's public repository at the plugin's release tag, and SHALL NOT have a script download them. If the fetch fails, Claude SHALL say so and offer the closest bundled one.
+
+#### Scenario: A bundled design system
+- **WHEN** the person asks for a poster in a design system in the curated set
+- **THEN** Claude SHALL use the plugin's bundled files without fetching anything
+
+#### Scenario: A design system outside the curated set
+- **WHEN** the person names a design system that is in the index but not bundled
+- **THEN** Claude SHALL fetch its `DESIGN.md` and `tokens.css` from the repository at the plugin's release tag and write them into the sandbox before the brief
+
+#### Scenario: Fetch unavailable
+- **WHEN** Claude's web fetch is off or the fetch fails
+- **THEN** Claude SHALL tell the person and offer the closest bundled design system or example
