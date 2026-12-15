@@ -1,15 +1,16 @@
 ## 1. Probe
 
-- [ ] 1.1 Run `scripts/probe-chatgpt-file-params` in ChatGPT web (developer mode): zip from sandbox, file from sandbox, upload, generated image; note how long `/mnt/data` survives. Record results in design.md
-- [ ] 1.2 Decide from 1.1: zip route, per-file route or inline only
+- [x] 1.1 Run `scripts/probe-chatgpt-file-params` in ChatGPT web (custom MCP server from the Plugins page): zip from sandbox, file from sandbox, upload, generated image. Recorded in design.md (2026-12-15: all four arrived; links expire in 5 minutes; `/mnt/data` lifetime not measured)
+- [x] 1.2 Decide from 1.1: zip route (inline text kept as fallback)
 
 ## 2. Tool
 
 - [ ] 2.1 `sync_feima_design_folder` schema with `openai/fileParams: ["bundle"]`, `files` list, `inline` files; listed for ChatGPT clients only
-- [ ] 2.2 Fetch and unpack the bundle with path guards and size caps; write into the project; record synced hashes
+- [ ] 2.2 Fetch the bundle inside the call (links expire in 5 minutes), only from `https://*.oaiusercontent.com` (test-only host override); unpack with path guards and size caps; write into the project; record synced hashes
 - [ ] 2.3 Answer `need`, `changedHere` (text inline, exports as links, conflicts marked), `missingHere`
 - [ ] 2.4 Render tools: "not synced since" note
 - [ ] 2.5 Unit tests (remote.test.ts) and a gateway test with a fake ChatGPT client and a local download URL
+- [ ] 2.6 Gateway egress (deploy config / feima-infra): allow `*.oaiusercontent.com`; no state kept in the MCP session (ChatGPT re-initializes before every call)
 
 ## 3. Skills
 
