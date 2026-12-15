@@ -11,7 +11,18 @@ node server.mjs                                  # http://localhost:8788/mcp
 npx cloudflared tunnel --url http://localhost:8788
 ```
 
-In ChatGPT (web, Plus or above), turn on developer mode in Settings (under Apps or Connectors, Advanced). Add a custom app with URL `https://<name>.trycloudflare.com/mcp` and no authentication, the same way the kit's other probes were added. Start a new chat with the app selected.
+If the quick tunnel answers `429 Tunnelstore request failed`, Cloudflare is rate-limiting quick tunnels: wait a few minutes, use `ngrok http 8788`, or run a named tunnel on your own Cloudflare zone (`cloudflared tunnel create`, `route dns`, `run --url http://localhost:8788`).
+
+Add it in ChatGPT on the web (not the desktop or mobile app). There's no developer mode switch any more (as of late 2026):
+
+1. Open **Plugins** in the left bar, or go to chatgpt.com/plugins.
+2. Press **Add** (or **+**) and choose **Add custom MCP server**.
+3. Name it `Feima probe`. Under **Connection**, keep **Server URL** and paste the tunnel URL ending in `/mcp`.
+4. Set **Authentication** to **No authentication**.
+5. Tick **I understand and want to continue**, then **Create as a plugin**. ChatGPT should list one tool, `receive_file`.
+6. Start a new chat with the plugin selected.
+
+Custom servers are offered on Business, Enterprise and Edu, and on Pro for read-only tools (`receive_file` is marked read-only). If your plan has no **Add custom MCP server**, note that, because it limits who could test the hosted listing's sync before it's approved. OpenAI moves these menus often; [help.openai.com article 12584461](https://help.openai.com/en/articles/12584461) has the current steps.
 
 ## The four cases
 
