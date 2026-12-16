@@ -1,6 +1,8 @@
 #!/usr/bin/env node
-// Builds the Claude directory copy of the hosted plugin (packages/claude-plugin)
-// into another folder, for the public repo feimacode/feima-design-plugin.
+// Builds the Claude directory copy of the serverless plugin
+// (packages/claude-plugin-serverless, openspec add-claude-serverless-plugin) into
+// another folder, for the public repo feimacode/feima-design-plugin. The full
+// hosted plugin (packages/claude-plugin) stays in this repository's marketplace.
 //
 // The directory's security scan refuses a plugin whose skills run code or follow
 // steps fetched at run time, or that runs a job on its own. So the copy leaves out:
@@ -19,7 +21,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const source = path.join(repoRoot, 'packages', 'claude-plugin');
+const source = path.join(repoRoot, 'packages', 'claude-plugin-serverless');
 const KEPT = new Set(['.git', 'README.md', 'LICENSE']);
 export const OMITTED_SKILLS = [];
 // A region inside one line drops just that text; a region over several lines drops them.

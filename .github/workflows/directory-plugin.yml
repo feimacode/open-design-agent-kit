@@ -1,7 +1,7 @@
 name: Directory plugin sync
 
-# Builds the Claude directory copy of packages/claude-plugin (the hosted
-# plugin) into the small public repo feimacode/feima-design-plugin, with
+# Builds the Claude directory copy of packages/claude-plugin-serverless (the
+# serverless plugin: skills, scripts and the read-only catalogue connector) into the small public repo feimacode/feima-design-plugin, with
 # scripts/build-directory-plugin.mjs.
 # The directory reads a whole repository archive and refuses one over
 # 10,000 files and folders, which this repository passes, so the listing
@@ -11,7 +11,7 @@ name: Directory plugin sync
 on:
   push:
     branches: [main]
-    paths: ['packages/claude-plugin/**']
+    paths: ['packages/claude-plugin-serverless/**']
   workflow_dispatch:
 
 permissions:
@@ -40,7 +40,7 @@ jobs:
           # The directory copy: no directory-omit regions, no recurring skill.
           node scripts/build-directory-plugin.mjs --out target
           [ -f target/LICENSE ] || cp LICENSE target/LICENSE
-          VERSION=$(node -p "require('./packages/claude-plugin/.claude-plugin/plugin.json').version")
+          VERSION=$(node -p "require('./packages/claude-plugin-serverless/.claude-plugin/plugin.json').version")
           cd target
           git add -A
           if git diff --cached --quiet; then
