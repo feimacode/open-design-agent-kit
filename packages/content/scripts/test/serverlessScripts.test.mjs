@@ -96,12 +96,32 @@ test('design systems and briefs come from the files beside the scripts', () => {
   }
 });
 
+test('tokens carried as Markdown and a skill folder passed with --skill work like tokens.css beside the scripts', () => {
+  const skill = mkdtempSync(join(tmpdir(), 'feima-sl-skill-'));
+  try {
+    mkdirSync(join(skill, 'design-systems', 'kami'), { recursive: true });
+    mkdirSync(join(skill, 'craft'));
+    writeFileSync(join(skill, 'design-systems', 'kami', 'DESIGN.md'), '# Kami\nWarm paper editorial.');
+    writeFileSync(join(skill, 'design-systems', 'kami', 'tokens.md'), '# kami: Tokens\n\n```css\n:root{--paper:#f5efe4}\n```\n');
+    writeFileSync(join(skill, 'craft', 'color.md'), '# Colour craft marker');
+    writeFileSync(join(skill, 'design-systems', 'index.json'), JSON.stringify({ systems: [{ id: 'kami', name: 'Kami', summary: 'Warm', bundled: true }] }));
+    const brief = buildBrief({ skill, surface: 'poster', request: 'Seed swap', 'design-system': 'kami' });
+    assert.match(brief, /--paper:#f5efe4/);
+    assert.match(brief, /Colour craft marker/);
+    const out = JSON.parse(execFileSync(process.execPath, [join(SCRIPTS, 'design-systems.mjs'), 'show', 'kami', '--skill', skill], { encoding: 'utf8' }));
+    assert.equal(out.status, 'ok');
+  } finally {
+    rmSync(skill, { recursive: true, force: true });
+  }
+});
+
 test('scripts reach no network and stay readable', () => {
   for (const name of ['render.mjs', 'pack.mjs', 'unpack.mjs', 'brief.mjs', 'design-systems.mjs']) {
     const text = readFileSync(join(SCRIPTS, name), 'utf8');
     assert.ok(!/\bfetch\(|node:https?\b|node:net\b/.test(text), `${name} reaches the network`);
     assert.ok(text.split('\n').every((l) => l.length <= 1000), `${name} has a minified line`);
     assert.ok(!/from ['"](?!node:|\.)/.test(text), `${name} imports a package`);
+    assert.ok(!/\bprocess\.env\b/.test(text), `${name} reads environment variables`);
   }
 });
 

@@ -1,3 +1,8 @@
+# pack.mjs
+
+Readable Node script for the feima-design skill. It uses Node's built-in modules only and reaches no network. Before first use, SKILL.md's setup step writes the code below to `~/feima/.tools/pack.mjs` and runs it from there.
+
+````js
 #!/usr/bin/env node
 // Feima Design serverless: pack a design folder into its own page, so one
 // Claude artifact is both what the person sees and the saved copy
@@ -119,3 +124,4 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1);
   }
 }
+````

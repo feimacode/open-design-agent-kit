@@ -5,10 +5,16 @@
 // the craft notes and an index of every design system; the only server it
 // declares is the read-only catalogue connector.
 //
-// The build fails when the plugin breaks the directory's limits: more than 512
-// files, a non-image file of 256 KiB or more, more than 10 MB in all (the
-// upload limit is 30 MB), a minified script, or a script that reaches the
-// network.
+// Plugins from orgs the directory hasn't verified may hold only Markdown, text,
+// JSON, YAML and images (plus LICENSE/README), with non-image files at most
+// 500 KiB in all. So the scripts ship as Markdown, one fenced ```js block each
+// (SKILL.md writes them out to ~/feima/.tools before first use), design tokens
+// as tokens.md with a ```css block, and examples come only from the catalogue.
+//
+// The build fails when the plugin breaks the directory's limits: a file type
+// outside that list, a dotfile with no extension, more than 500 KiB of
+// non-image files, more than 512 files, a non-image file of 256 KiB or more,
+// a minified script, or a script that reaches the network.
 //
 //   node scripts/build-serverless-plugin.mjs [--check]
 //   (--check: build into a temp folder, check the limits, and fail if the
@@ -33,7 +39,8 @@ if (CATALOGUE_TOOL_NAMES.length === 0) throw new Error('found no CATALOGUE_TOOLS
 
 /** The offline set: used when the catalogue connector is off (openspec decision 4). */
 export const OFFLINE_DESIGN_SYSTEMS = ['kami', 'minimal', 'editorial', 'vibrant', 'corporate'];
-export const OFFLINE_EXAMPLES = {
+/** The example to start from for each kind of design; its files come from the catalogue. */
+export const STARTER_EXAMPLES = {
   poster: 'magazine-poster',
   'social-post': 'social-carousel',
   slides: 'simple-deck',
@@ -42,11 +49,45 @@ export const OFFLINE_EXAMPLES = {
   prototype: 'mobile-app',
   document: 'exec-briefing-memo',
 };
-const DS_FILES = ['DESIGN.md', 'tokens.css', 'tokens.override.css'];
-const EXAMPLE_SKIP = new Set(['SKILL.md', 'open-design.json', '.od-local-overlay']);
 const IMAGE_EXT = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico']);
+const TEXT_EXT = new Set(['.md', '.txt', '.json', '.yaml', '.yml']);
+const PLAIN_NAMES = new Set(['LICENSE', 'README', 'NOTICE', 'CHANGELOG']);
+/** The fence around each script's code in scripts/<name>.md; SKILL.md's setup command matches it exactly. */
+const FENCE_OPEN = '````js';
+const FENCE_CLOSE = '````';
 
-export const LIMITS = { files: 512, fileBytes: 256 * 1024, totalBytes: 10 * 1024 * 1024, lineChars: 1000 };
+export const LIMITS = { files: 512, fileBytes: 256 * 1024, textBytes: 500 * 1024, totalBytes: 10 * 1024 * 1024, lineChars: 1000 };
+
+/** A script as Markdown: what it is, where SKILL.md writes it, and its code. */
+export function scriptAsMarkdown(name, code) {
+  return [
+    `# ${name}`,
+    '',
+    `Readable Node script for the feima-design skill. It uses Node's built-in modules only and reaches no network. Before first use, SKILL.md's setup step writes the code below to \`~/feima/.tools/${name}\` and runs it from there.`,
+    '',
+    FENCE_OPEN,
+    code.replace(/\n$/, ''),
+    FENCE_CLOSE,
+    '',
+  ].join('\n');
+}
+
+/** What SKILL.md's setup command (awk between the fences) writes out. */
+export function scriptFromMarkdown(text) {
+  const out = [];
+  let on = false;
+  for (const line of text.split('\n')) {
+    if (line === FENCE_OPEN) { on = true; continue; }
+    if (line === FENCE_CLOSE) { on = false; continue; }
+    if (on) out.push(line);
+  }
+  return out.join('\n') + '\n';
+}
+
+/** A CSS file as Markdown, read back by brief.mjs (cssFromMarkdown). */
+function cssAsMarkdown(title, css) {
+  return `# ${title}\n\n\`\`\`css\n${css.trim()}\n\`\`\`\n`;
+}
 
 function summaryOf(designMd) {
   const line = designMd.split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#') && !l.startsWith('---') && !l.startsWith('>') && !/^[a-z_]+:/i.test(l));
@@ -74,8 +115,8 @@ function designSystemIndex() {
 
 function exampleIndex() {
   return {
-    note: 'One remixable example per kind of design, carried offline. The catalogue connector has the rest (get_feima_design_example_files).',
-    examples: Object.entries(OFFLINE_EXAMPLES).map(([surface, id]) => ({ surface, id, entry: `${id}/example.html` })),
+    note: 'A good example to start from for each kind of design. Get its files with the catalogue connector (get_feima_design_example_files); none are carried in this folder.',
+    examples: Object.entries(STARTER_EXAMPLES).map(([surface, id]) => ({ surface, id })),
   };
 }
 
@@ -97,17 +138,23 @@ export function checkPlugin(root) {
   const problems = [];
   const files = listAll(root);
   let total = 0;
+  let text = 0;
   if (files.length > LIMITS.files) problems.push(`${files.length} files (the directory holds plugins with more than ${LIMITS.files} for review)`);
   for (const abs of files) {
     const rel = relative(root, abs);
     const size = statSync(abs).size;
     total += size;
     const ext = extname(abs).toLowerCase();
+    const base = rel.split(/[\\/]/).pop();
+    if (!IMAGE_EXT.has(ext)) text += size;
+    if (!IMAGE_EXT.has(ext) && !TEXT_EXT.has(ext) && !PLAIN_NAMES.has(base)) problems.push(`${rel}: only Markdown, text, JSON, YAML and images may ship`);
+    if (base.startsWith('.') && !ext) problems.push(`${rel}: no dotfiles without an extension`);
     if (!IMAGE_EXT.has(ext) && size >= LIMITS.fileBytes) problems.push(`${rel} is ${Math.round(size / 1024)} KiB (non-image files must be under 256 KiB)`);
-    if (ext === '.mjs' || ext === '.js') {
-      const text = readFileSync(abs, 'utf8');
-      if (text.split('\n').some((l) => l.length > LIMITS.lineChars)) problems.push(`${rel} has a line over ${LIMITS.lineChars} characters (reads as minified)`);
-      if (rel.startsWith(join('skills', 'feima-design', 'scripts')) && /\bfetch\(|node:https?\b|node:net\b|node:dgram\b|\brequire\(\s*['"]https?['"]/.test(text)) problems.push(`${rel} reaches the network`);
+    if (rel.startsWith(join('skills', 'feima-design', 'scripts'))) {
+      const code = scriptFromMarkdown(readFileSync(abs, 'utf8'));
+      if (code.split('\n').some((l) => l.length > LIMITS.lineChars)) problems.push(`${rel} has a line over ${LIMITS.lineChars} characters (reads as minified)`);
+      if (/\bfetch\(|node:https?\b|node:net\b|node:dgram\b|\brequire\(\s*['"]https?['"]/.test(code)) problems.push(`${rel} reaches the network`);
+      if (/\bprocess\.env\b/.test(code)) problems.push(`${rel} reads environment variables`);
     }
     if (['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'].includes(rel.split(/[\\/]/).pop())) problems.push(`${rel}: no package manifests or lockfiles`);
   }
@@ -120,8 +167,9 @@ export function checkPlugin(root) {
       if (!CATALOGUE_TOOL_NAMES.includes(name)) problems.push(`${relative(root, abs)} names ${name}, which the catalogue connector doesn't serve`);
     }
   }
+  if (text > LIMITS.textBytes) problems.push(`${Math.round(text / 1024)} KiB of non-image files (at most ${LIMITS.textBytes / 1024} KiB)`);
   if (total > LIMITS.totalBytes) problems.push(`${Math.round(total / 1048576)} MB in all (keep under ${LIMITS.totalBytes / 1048576} MB)`);
-  return { problems, files: files.length, bytes: total };
+  return { problems, files: files.length, bytes: total, textBytes: text };
 }
 
 export function build(out) {
@@ -146,20 +194,24 @@ export function build(out) {
   cpSync(join(REPO, 'LICENSE'), join(out, 'LICENSE'));
   cpSync(join(SOURCE, 'README.md'), join(out, 'README.md'));
   cpSync(join(SOURCE, 'skills'), join(out, 'skills'), { recursive: true });
-  cpSync(join(SOURCE, 'scripts'), join(skill, 'scripts'), { recursive: true });
+  mkdirSync(join(skill, 'scripts'), { recursive: true });
+  for (const name of readdirSync(join(SOURCE, 'scripts')).filter((n) => n.endsWith('.mjs')).sort()) {
+    const code = readFileSync(join(SOURCE, 'scripts', name), 'utf8');
+    if (code.split('\n').includes(FENCE_OPEN) || code.split('\n').includes(FENCE_CLOSE)) throw new Error(`${name} has a line that is a code fence`);
+    const md = scriptAsMarkdown(name, code);
+    if (scriptFromMarkdown(md) !== code.replace(/\n?$/, '\n')) throw new Error(`${name} doesn't come back out of its Markdown unchanged`);
+    writeFileSync(join(skill, 'scripts', name.replace(/\.mjs$/, '.md')), md);
+  }
   for (const id of OFFLINE_DESIGN_SYSTEMS) {
-    for (const f of DS_FILES) {
-      const src = join(ASSETS, 'design-systems', id, f);
-      if (existsSync(src)) cpSync(src, join(skill, 'design-systems', id, f));
+    const dir = join(ASSETS, 'design-systems', id);
+    mkdirSync(join(skill, 'design-systems', id), { recursive: true });
+    cpSync(join(dir, 'DESIGN.md'), join(skill, 'design-systems', id, 'DESIGN.md'));
+    for (const [css, md, title] of [['tokens.css', 'tokens.md', 'Tokens'], ['tokens.override.css', 'tokens.override.md', 'Token overrides']]) {
+      if (existsSync(join(dir, css))) writeFileSync(join(skill, 'design-systems', id, md), cssAsMarkdown(`${id}: ${title}`, readFileSync(join(dir, css), 'utf8')));
     }
   }
   writeFileSync(join(skill, 'design-systems', 'index.json'), JSON.stringify(designSystemIndex(), null, 1) + '\n');
-  for (const id of Object.values(OFFLINE_EXAMPLES)) {
-    for (const abs of listAll(join(ASSETS, 'examples', id))) {
-      const rel = relative(join(ASSETS, 'examples', id), abs);
-      if (!EXAMPLE_SKIP.has(rel)) cpSync(abs, join(skill, 'examples', id, rel));
-    }
-  }
+  mkdirSync(join(skill, 'examples'), { recursive: true });
   writeFileSync(join(skill, 'examples', 'index.json'), JSON.stringify(exampleIndex(), null, 2) + '\n');
   // Only the craft notes brief.mjs uses: the others are written for the kit's
   // own tools, which this plugin doesn't have.
@@ -187,5 +239,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     console.error(`Serverless plugin breaks the directory limits:\n- ${result.problems.join('\n- ')}`);
     process.exit(1);
   }
-  console.log(`${checkOnly ? 'Checked' : 'Built'} packages/claude-plugin-serverless: ${result.files} files, ${Math.round(result.bytes / 1024)} KB.`);
+  console.log(`${checkOnly ? 'Checked' : 'Built'} packages/claude-plugin-serverless: ${result.files} files, ${Math.round(result.bytes / 1024)} KB (${Math.round(result.textBytes / 1024)} KiB non-image).`);
 }
