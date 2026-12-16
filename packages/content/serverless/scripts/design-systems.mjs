@@ -2,9 +2,10 @@
 // Feima Design serverless: the design systems this plugin carries, and an
 // index of all of them (openspec add-claude-serverless-plugin).
 //
-// Node built-ins only; reads ../design-systems/ beside this script.
+// Node built-ins only; reads design-systems/ in the skill folder (--skill,
+// default: the folder above this script).
 //
-//   node design-systems.mjs list [words]        all 198, bundled ones marked
+//   node design-systems.mjs [--skill <skill folder>] list [words]   all 198, bundled ones marked
 //   node design-systems.mjs recommend <words>   the three that fit the words best
 //   node design-systems.mjs show <id>           where a bundled one's files are
 //
@@ -54,14 +55,17 @@ export function run(args, root = ROOT) {
     if (!s) return { status: 'unknown', message: `No design system "${id}". Run list to see the ids.` };
     if (!s.bundled) return { status: 'not-bundled', id, name: s.name, message: 'Not carried by this plugin: get it with get_feima_design_design_system_files from the Feima Design catalogue connector.' };
     const dir = join(root, id);
-    return { status: 'ok', id, name: s.name, files: ['DESIGN.md', 'tokens.css', 'tokens.override.css'].filter((f) => existsSync(join(dir, f))).map((f) => join(dir, f)) };
+    return { status: 'ok', id, name: s.name, files: ['DESIGN.md', 'tokens.css', 'tokens.md', 'tokens.override.css', 'tokens.override.md'].filter((f) => existsSync(join(dir, f))).map((f) => join(dir, f)) };
   }
   throw new Error('usage: design-systems.mjs list [words] | recommend <words> | show <id>');
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   try {
-    console.log(JSON.stringify(run(process.argv.slice(2)), null, 2));
+    const args = process.argv.slice(2);
+    const at = args.indexOf('--skill');
+    const root = at === -1 ? ROOT : join(args.splice(at, 2)[1], 'design-systems');
+    console.log(JSON.stringify(run(args, root), null, 2));
   } catch (err) {
     console.log(JSON.stringify({ status: 'error', message: err.message }));
     process.exit(1);

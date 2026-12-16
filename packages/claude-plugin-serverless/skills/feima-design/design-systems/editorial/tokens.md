@@ -1,3 +1,6 @@
+# editorial: Tokens
+
+```css
 /* design-systems/editorial/tokens.css
  * Structured token bindings for Editorial.
  * editorial publishing language with warm paper surfaces, serif display type, and composed story cards.
@@ -61,3 +64,4 @@
   --container-gutter-tablet: 24px;
   --container-gutter-phone: 16px;
 }
+```

@@ -3,13 +3,15 @@
 // the design system and the craft notes this plugin carries
 // (openspec add-claude-serverless-plugin).
 //
-// Node built-ins only; reads ../craft/ and ../design-systems/ beside this
-// script, or a design system folder you name (one fetched from the catalogue).
+// Node built-ins only; reads craft/ and design-systems/ in the skill folder
+// (--skill, default: the folder above this script), or a design system folder
+// you name (one fetched from the catalogue).
 //
-//   node brief.mjs --surface poster --request "Seed swap, Sat 10am" \
+//   node brief.mjs --skill <skill folder> --surface poster --request "Seed swap, Sat 10am" \
 //     --design-system kami [--size 1080x1350] [--answers '{"tone":"warm"}'] --out brief.md
 //
-// --design-system takes a bundled id or a folder holding DESIGN.md and tokens.css.
+// --design-system takes a bundled id or a folder holding DESIGN.md and its
+// tokens (tokens.css, or tokens.md with the CSS in a fenced block).
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -27,21 +29,29 @@ export const SURFACES = {
   document: { label: 'Document (A4 pages)', size: '794x1123', craft: ['typography-hierarchy-editorial', 'typography', 'color'] },
 };
 
-function designSystemFiles(ref) {
-  const dir = existsSync(join(ref, 'DESIGN.md')) ? ref : join(HERE, '..', 'design-systems', ref);
+/** The CSS inside a Markdown file's first ```css block (how the plugin carries tokens). */
+export function cssFromMarkdown(text) {
+  return /```css\n([\s\S]*?)```/.exec(text)?.[1].trim() ?? '';
+}
+
+function designSystemFiles(ref, skill) {
+  const dir = existsSync(join(ref, 'DESIGN.md')) ? ref : join(skill, 'design-systems', ref);
   if (!existsSync(join(dir, 'DESIGN.md'))) throw new Error(`no design system "${ref}" here: pass a bundled id or a folder with DESIGN.md (fetch others with get_feima_design_design_system_files)`);
   const read = (f) => (existsSync(join(dir, f)) ? readFileSync(join(dir, f), 'utf8').trim() : '');
-  return { dir, design: read('DESIGN.md'), tokens: [read('tokens.css'), read('tokens.override.css')].filter(Boolean).join('\n\n') };
+  const tokens = read('tokens.css') || cssFromMarkdown(read('tokens.md'));
+  const override = read('tokens.override.css') || cssFromMarkdown(read('tokens.override.md'));
+  return { dir, design: read('DESIGN.md'), tokens: [tokens, override].filter(Boolean).join('\n\n') };
 }
 
 export function buildBrief(opts) {
   const surface = SURFACES[opts.surface];
   if (!surface) throw new Error(`unknown surface "${opts.surface}"; one of ${Object.keys(SURFACES).join(', ')}`);
   if (!opts.request) throw new Error('pass --request: what the person asked for');
-  const ds = designSystemFiles(opts['design-system'] ?? opts.designSystem ?? '');
+  const skill = opts.skill ?? join(HERE, '..');
+  const ds = designSystemFiles(opts['design-system'] ?? opts.designSystem ?? '', skill);
   const answers = opts.answers ? (typeof opts.answers === 'string' ? JSON.parse(opts.answers) : opts.answers) : {};
   const craft = surface.craft
-    .map((name) => join(HERE, '..', 'craft', `${name}.md`))
+    .map((name) => join(skill, 'craft', `${name}.md`))
     .filter((p) => existsSync(p))
     .map((p) => readFileSync(p, 'utf8').trim());
   const size = opts.size ?? surface.size;
@@ -58,7 +68,7 @@ export function buildBrief(opts) {
     '',
     ds.design,
     '',
-    '## Tokens (tokens.css)',
+    '## Tokens',
     '',
     '```css',
     ds.tokens,
