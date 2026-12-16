@@ -22,8 +22,12 @@ LABEL="${4:-$VERSION}"
 MCPB="open-design-${LABEL}.mcpb"
 CHATGPT="open-design-chatgpt-plugin-${LABEL}.zip"
 CHATGPT_HOSTED="open-design-chatgpt-plugin-${LABEL}-hosted.zip"
-# The hosted gateway the directory zip names; HOSTED_MCP_URL overrides it.
-HOSTED_URL="${HOSTED_MCP_URL:-https://open-design.feimacode.com/mcp}"
+# The hosted gateway the hosted zip names; HOSTED_MCP_URL overrides it. Dev
+# builds name the dev gateway (design-dev, which follows the dev branch) so a
+# dev zip tests the dev server's tools; releases name the production gateway,
+# the one directory submissions must use.
+if [ "$LABEL" = "dev" ]; then DEFAULT_HOSTED_URL="https://design-dev.feimacode.com/mcp"; else DEFAULT_HOSTED_URL="https://open-design.feimacode.com/mcp"; fi
+HOSTED_URL="${HOSTED_MCP_URL:-$DEFAULT_HOSTED_URL}"
 VSIX="open-design-agent-kit-${LABEL}.vsix"
 
 # --- Claude Desktop extension (openspec add-desktop-extension-bundle) ---

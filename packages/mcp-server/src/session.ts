@@ -23,6 +23,14 @@ import {
 } from '@modelcontextprotocol/sdk/types.js';
 import {
   CHATGPT_FILE_SCHEMA,
+  downloadChatGptFile,
+  isChatGptFile,
+  readSyncBundle,
+  safeSyncPath,
+  SYNC_BUNDLE_MAX_BYTES,
+  syncAgeNote,
+  syncDesignFolder,
+  type SyncFileEntry,
   appOnlyToolMeta,
   clientSupportsMcpApps,
   ContentIndex,
@@ -45,7 +53,7 @@ import {
 import { defaultWorkspaceProblem, getAssetsRoot, getDefaultWorkspace, getFigmaToken, getOutputDirectory, getWorkspaceRootOverride, isDesktopExtension, isFolderlessAppHost, isPluginLaunched, workspaceRootFromArg, workspaceRootFromClientRoots } from './env';
 import { DEFERRED_TO_EXTENSION_MESSAGE, extensionLockPath, holdExtensionLock, readLiveExtensionLock, shouldDeferToExtension, watchExtensionLock } from './extensionLock';
 import { desktopLayout, type WorkspaceLayout } from './layout';
-import { folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
+import { CATALOGUE_TOOLS, folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
 import { getManagedRoot, openManagedWorkspace } from './managedWorkspace';
 import { createFileActiveDesignSystemStore } from './store';
 import { TOOL_ANNOTATIONS, TOOL_TITLES } from './toolAnnotations';
@@ -75,7 +83,13 @@ interface ToolDef {
   catalogOnly?: boolean | ((args: Record<string, unknown>) => boolean);
   /** A model-visible picker (openspec add-mcp-app-pickers): listed only to clients that render MCP Apps, since elsewhere a list_* tool says the same. */
   appsHostOnly?: boolean;
+  /** Only for ChatGPT on the hosted server (openspec add-chatgpt-folder-sync): listed to no other client. */
+  chatgptHostedOnly?: boolean;
 }
+
+const SYNC_FOLDER_TOOL = 'sync_feima_design_folder';
+/** Render tools that say how old the synced copy is (openspec add-chatgpt-folder-sync). */
+const SYNC_NOTE_TOOLS = new Set(['check_feima_design_artifact', 'show_feima_design_artifact', 'export_feima_design_artifact']);
 
 const SKILL_MODES = ['prototype', 'deck', 'design-system', 'image', 'video', 'template', 'utility', 'audio', 'other'];
 
@@ -1290,6 +1304,53 @@ const TOOL_DEFS: ToolDef[] = [
       inputSchema: { type: 'object', properties: {}, required: [] },
     },
     handler: (ctx) => tools.listUploadsTool(ctx),
+  },
+  {
+    tool: {
+      name: 'get_feima_design_design_system_files',
+      description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
+      inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'The design system id, e.g. "kami".' } }, required: ['id'] },
+    },
+    handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown }),
+    catalogOnly: true,
+  },
+  {
+    tool: {
+      name: 'get_feima_design_example_files',
+      description: "Returns a remixable example's page and its text assets (HTML, CSS, JS, SVG, data) as text, with the example's own starting brief (examplePrompt), so an agent working in its own sandbox can copy it and adapt it. Files that aren't text, or past 400 KB, are listed in notIncluded by name and size. Reference data, read-only. list_feima_design_skills with remixableOnly true lists the ids.",
+      inputSchema: { type: 'object', properties: { skillId: { type: 'string', description: 'The example id from list_feima_design_skills.' } }, required: ['skillId'] },
+    },
+    handler: (ctx, args) => tools.getExampleFiles(ctx, args as { skillId?: unknown }),
+    catalogOnly: true,
+  },
+  {
+    tool: {
+      name: 'sync_feima_design_folder',
+      description:
+        "ChatGPT: keeps a design folder in your Python sandbox (/mnt/data/feima/<design>/) in step with the Feima Design server, which checks, renders and exports it. List every file of the folder with its sha256 (files), and send the files the server asks for: zip them into one bundle (paths relative to the design folder, or zip the folder itself) and pass it as bundle, or for a few small text files pass inline. The answer lists need (files to send next, by path), changedHere (what the server changed: exports as download links, comments and manifests as text; conflict marks a file both sides changed, where your copy was kept and the server's comes back to merge) and missingHere (files the server has and your folder doesn't, for example after the sandbox was reset: write them back). Your folder wins any conflict. Never send exports/ or .checks/ (the server makes them). Pass deleted for files you removed on purpose. Call it with files only first, then again with the bundle when need isn't empty, and always before check, show or export after you edit in the sandbox.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          design: { type: 'string', description: 'The design folder name on the server, as use_feima_design_managed_workspace opened it (e.g. "coffee-poster").' },
+          files: {
+            type: 'array',
+            items: { type: 'object', properties: { path: { type: 'string' }, sha256: { type: 'string' }, size: { type: 'integer' } }, required: ['path', 'sha256'] },
+            description: "Every file in your design folder, relative to it, with its SHA-256 (hex). Leave out exports/ and .checks/.",
+          },
+          bundle: { ...CHATGPT_FILE_SCHEMA, description: 'A zip of the files need asked for, made in your sandbox (ChatGPT fills in the link).' },
+          inline: {
+            type: 'array',
+            items: { type: 'object', properties: { path: { type: 'string' }, text: { type: 'string' } }, required: ['path', 'text'] },
+            description: 'Small text files sent as text instead of in a bundle.',
+          },
+          deleted: { type: 'array', items: { type: 'string' }, description: 'Paths you removed from your folder on purpose; the server removes them too.' },
+        },
+        required: ['design', 'files'],
+      },
+      _meta: { 'openai/fileParams': ['bundle'] },
+    },
+    handler: async () => 'This tool only runs on the hosted Feima Design server, for ChatGPT.',
+    chatgptHostedOnly: true,
   },
   {
     tool: {
@@ -2768,6 +2829,8 @@ export interface RemoteProject {
 /** What the hosted gateway gives createSession (openspec add-mcp-gateway). */
 export interface RemoteSession {
   limits: RemoteLimits;
+  /** The read-only catalogue (openspec add-claude-serverless-plugin): only CATALOGUE_TOOLS, no projects, nothing written. */
+  catalogue?: boolean;
   /** Server instructions for hosts that load no plugin skills. */
   instructions?: string;
   /** Gateway-only tools, listed before the kit's own. */
@@ -2802,6 +2865,49 @@ function withProjectArg(tool: Tool, need: 'required' | 'optional'): Tool {
       ...(need === 'required' ? { required: ['project', ...(schema.required ?? []).filter((r) => r !== 'project')] } : {}),
     },
   };
+}
+
+/** Only ChatGPT's own file host serves sync bundles (openspec add-chatgpt-folder-sync, probe 1.1). */
+export function chatGptFileHost(host: string): boolean {
+  return host === 'oaiusercontent.com' || host.endsWith('.oaiusercontent.com');
+}
+
+/** sync_feima_design_folder on the hosted server: the agent's sandbox folder and the project's design folder in step. */
+async function remoteSyncFolder(project: RemoteProject, args: Record<string, unknown>, limits: RemoteLimits): Promise<ToolResult> {
+  try {
+    const design = typeof args.design === 'string' ? args.design.trim() : '';
+    if (!/^[a-z0-9][a-z0-9._-]{0,80}$/i.test(design)) return textResult('Pass design: the design folder name, as use_feima_design_managed_workspace opened it (letters, digits, dots, dashes).', true);
+    const designDir = path.join(project.root, design);
+    const files = Array.isArray(args.files) ? (args.files as SyncFileEntry[]) : [];
+    const incoming = new Map<string, Buffer>();
+    // Links expire within minutes, so the bundle is fetched now and the link never kept.
+    if (isChatGptFile(args.bundle)) {
+      const { data } = await downloadChatGptFile(args.bundle, { maxBytes: SYNC_BUNDLE_MAX_BYTES, allowHost: chatGptFileHost });
+      for (const [rel, bytes] of await readSyncBundle(data, design)) incoming.set(rel, bytes);
+    }
+    for (const item of Array.isArray(args.inline) ? (args.inline as Array<{ path?: unknown; text?: unknown }>) : []) {
+      if (typeof item?.text !== 'string') return textResult('Each inline file needs path and text.', true);
+      incoming.set(safeSyncPath(String(item.path ?? '')), Buffer.from(item.text, 'utf8'));
+    }
+    const usage = await folderUsage(project.root);
+    const adding = [...incoming.values()].reduce((n, b) => n + b.length, 0);
+    if (usage.bytes + adding > limits.maxBytes || usage.files + incoming.size > limits.maxFiles) {
+      return textResult(`These files would take the project past its limit of ${limits.maxFiles} files or ${Math.round(limits.maxBytes / 1048576)} MB. Nothing was written. Leave large photos out, or start a new project with start_feima_design_project.`, true);
+    }
+    const deleted = Array.isArray(args.deleted) ? args.deleted.map(String) : [];
+    const result = await syncDesignFolder({ designDir, files, incoming, deleted, link: (rel) => project.downloadLink(`${design}/${rel}`) });
+    const summary = [
+      `Synced ${design}: ${result.written.length} file(s) written${result.deleted.length ? `, ${result.deleted.length} removed` : ''}.`,
+      result.need.length ? `Send these next (zip them as bundle, or inline for small text): ${result.need.join(', ')}.` : 'The server has everything your folder has.',
+      result.changedHere.length ? `Write changedHere into your folder${result.changedHere.some((c) => c.conflict) ? ' (conflict: your copy was kept; merge in what the server version adds, such as comments)' : ''}.` : '',
+      result.missingHere.length ? 'Your folder is missing files the server has (missingHere): write them back unless you deleted them on purpose, then pass those as deleted.' : '',
+      result.ignored.length ? `Ignored (the server makes these): ${result.ignored.join(', ')}.` : '',
+    ].filter(Boolean).join('\n');
+    const structured = { design, need: result.need, changedHere: result.changedHere, missingHere: result.missingHere, written: result.written, deleted: result.deleted };
+    return { content: [{ type: 'text', text: `${summary}\n${JSON.stringify(structured)}` }], structuredContent: structured };
+  } catch (err) {
+    return textResult(`Tool "${SYNC_FOLDER_TOOL}" failed: ${err instanceof Error ? err.message : String(err)}. Nothing was written.`, true);
+  }
 }
 
 /** The kit's tool names and titles, for the gateway's checks. */
@@ -2896,9 +3002,17 @@ export function createSession(remote?: RemoteSession): Server {
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     await rootsReady;
     if (deferred()) return { tools: [] };
+    if (remote?.catalogue) {
+      const listed = TOOL_DEFS.filter((d) => CATALOGUE_TOOLS.has(d.tool.name) && (!d.appsHostOnly || rendersMcpApps()));
+      return { tools: listed.map((d) => ({ ...d.tool, title: TOOL_TITLES[d.tool.name], annotations: { title: TOOL_TITLES[d.tool.name], ...TOOL_ANNOTATIONS[d.tool.name] } })) };
+    }
     const showFolderless = folderless();
     const kit = TOOL_DEFS.filter(
-      (d) => (!(d.appOnly || d.appsHostOnly) || rendersMcpApps()) && (showFolderless || !FOLDERLESS_TOOLS.has(d.tool.name)) && (!remote || !(d.tool.name in REMOTE_HIDDEN_TOOLS)),
+      (d) =>
+        (!(d.appOnly || d.appsHostOnly) || rendersMcpApps()) &&
+        (showFolderless || !FOLDERLESS_TOOLS.has(d.tool.name)) &&
+        (!remote || !(d.tool.name in REMOTE_HIDDEN_TOOLS)) &&
+        (!d.chatgptHostedOnly || (remote !== undefined && tools.isChatGptClient(server.getClientVersion()?.name))),
     ).map((d) => {
       const need = remote ? remoteNeedsProject(d) : 'none';
       const tool = need === 'none' ? d.tool : withProjectArg(d.tool, need);
@@ -2928,6 +3042,19 @@ export function createSession(remote?: RemoteSession): Server {
     if (deferred()) return textResult(DEFERRED_TO_EXTENSION_MESSAGE, true);
     // The hosted gateway (openspec add-mcp-gateway): its own tools, then the project the call names.
     let project: RemoteProject | undefined;
+    if (remote?.catalogue) {
+      const def = CATALOGUE_TOOLS.has(name) ? TOOL_DEFS.find((d) => d.tool.name === name) : undefined;
+      if (!def) return textResult(`Unknown tool: ${name}. This is Feima Design's read-only catalogue: design systems, examples and icons.`, true);
+      const args = (request.params.arguments as Record<string, unknown>) ?? {};
+      const missing = missingRequiredArgs(def.tool, args);
+      if (missing) return textResult(missing, true);
+      try {
+        const out = await def.handler({ ...ctx, hosted: true, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps() }, args);
+        return { content: tools.toCallToolContent(out), ...(typeof out !== 'string' && out.structuredContent ? { structuredContent: out.structuredContent } : {}) };
+      } catch (err) {
+        return textResult(`Tool "${name}" failed: ${err instanceof Error ? err.message : String(err)}`, true);
+      }
+    }
     if (remote) {
       const extra = remote.extraTools.find((t) => t.tool.name === name);
       if (extra) {
@@ -2937,6 +3064,7 @@ export function createSession(remote?: RemoteSession): Server {
       if (name in REMOTE_HIDDEN_TOOLS) return textResult(`Tool "${name}" isn't available on the hosted Feima Design server: it needs ${REMOTE_HIDDEN_TOOLS[name]}.`, true);
       const def = TOOL_DEFS.find((d) => d.tool.name === name);
       if (!def) return textResult(`Unknown tool: ${name}`, true);
+      if (def.chatgptHostedOnly && !tools.isChatGptClient(server.getClientVersion()?.name)) return textResult(`Tool "${name}" is only for ChatGPT, whose files live in its own sandbox. Write files with write_feima_design_file instead.`, true);
       if (remote.readOnlyMessage && TOOL_ANNOTATIONS[name]?.readOnlyHint !== true) return textResult(remote.readOnlyMessage, true);
       const callArgs = (request.params.arguments as Record<string, unknown>) ?? {};
       const refusal = remoteArgRefusal(name, callArgs, { measureScriptUrl: remote.measureScriptUrl?.() });
@@ -3021,6 +3149,10 @@ export function createSession(remote?: RemoteSession): Server {
         const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
         // A Claude artifact goes through the kit's own publish, which hands the page to the agent as text (openspec offer-artifact-and-link-files).
         if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact') return await remotePublish(project, args);
+        if (name === SYNC_FOLDER_TOOL) {
+          if (!project) return textResult(`Tool "${name}" only runs on the hosted Feima Design server, for ChatGPT.`, true);
+          return await remoteSyncFolder(project, args, remote!.limits);
+        }
         const exporting = project !== undefined && name === 'export_feima_design_artifact';
         if (exporting && !(await project!.countExport())) {
           return textResult(`This project has reached its limit of ${remote!.limits.maxExports} exports. Nothing was exported. Start a new project with start_feima_design_project.`, true);
@@ -3044,6 +3176,10 @@ export function createSession(remote?: RemoteSession): Server {
         if (project && name === 'show_feima_design_artifact' && typeof args.entryPath === 'string' && !args.explorationId) {
           viewerLink = await project.viewLink?.(args.entryPath).catch(() => undefined);
           if (viewerLink) content.push({ type: 'text', text: `Viewer link (opens in any browser, read-only, kept while the project is): ${viewerLink}` });
+        }
+        if (project && SYNC_NOTE_TOOLS.has(name) && typeof args.entryPath === 'string' && tools.isChatGptClient(callCtx.clientName)) {
+          const note = await syncAgeNote(path.join(project.root, args.entryPath.split('/')[0] ?? ''));
+          if (note) content.push({ type: 'text', text: note });
         }
         if (project) {
           // Hosted: the agent can't open server paths and the user mustn't see them (openspec keep-hosted-extraction-honest).

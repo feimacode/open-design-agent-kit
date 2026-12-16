@@ -9,7 +9,9 @@ Every skill/template id is namespaced as `od:<mode>:<name>` (e.g. `od:deck:guiza
 
 A small, curated subset of skills/templates also has its own explicit `/feima-design:<id>` skill — if the user's request closely matches one of those, prefer invoking it directly; it pins the exact skillId and often a ready-made example brief, removing any guesswork. Otherwise, follow the flow below yourself.
 
-All Feima Design content (skill/template text, design system tokens, example briefs) is delivered to you as plain text through the MCP tool calls below — never as a file path. You never need to, and should not, browse or search for Feima Design's own files anywhere on disk; `list_feima_design_skills` and `prepare_feima_design_brief` already return everything you need as plain text.
+<!-- hosted-only -->**If a Feima Design tool you need is not in your tool list, search for it by name before deciding it is missing.** The server has about 70 tools, so some hosts (ChatGPT and its Codex runner, Claude with tool search) load only a few up front and keep the rest behind their tool search: search for `start_feima_design_project`, `prepare_feima_design_brief`, `register_feima_design_artifact` and the others this skill names, and call them once found. Never tell the user the plugin is broken or partly loaded because a tool was not listed up front.
+
+<!-- /hosted-only -->All Feima Design content (skill/template text, design system tokens, example briefs) is delivered to you as plain text through the MCP tool calls below — never as a file path. You never need to, and should not, browse or search for Feima Design's own files anywhere on disk; `list_feima_design_skills` and `prepare_feima_design_brief` already return everything you need as plain text.
 
 <!-- voice:start -->
 **How to talk to the user.** Many people using Feima Design don't write code, so:
@@ -101,6 +103,10 @@ Follow this flow:
 <!-- /local-only -->
 <!-- hosted-only -->
 8. After the first artifact you register in a session, call `show_feima_design_artifact` with its entry path so the user sees it in the chat. If the host doesn't show it, give the viewer link from its result.
+<!-- /hosted-only -->
+<!-- hosted-only -->
+
+   **ChatGPT: work in your sandbox, sync to the server.** When `sync_feima_design_folder` is in your tools (ChatGPT), keep each design's working files in your Python sandbox at `/mnt/data/feima/<design>/`, where `<design>` is the folder `use_feima_design_managed_workspace` opened. Write and edit them there with Python (change a few lines rather than rewriting the file), not with `write_feima_design_file`. Before every `check_feima_design_artifact`, `show_feima_design_artifact` or `export_feima_design_artifact`, and at the end of each round, sync: hash every file (leave out `exports/` and `.checks/`), call `sync_feima_design_folder` with `design` and `files`, and if `need` isn't empty, zip just those files (paths relative to the design folder) and call it again with the zip as `bundle`. Write `changedHere` text into your folder (for a `conflict`, your copy was kept: merge in what the server's adds, such as comments). If the sandbox was reset and your folder is empty or short, write `missingHere` back before editing: that is the saved design. Exports come back as download links; give those, never sandbox paths. Pass `deleted` only for files you removed on purpose.
 <!-- /hosted-only -->
 
    <!-- local-only -->

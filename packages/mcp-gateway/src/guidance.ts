@@ -28,3 +28,9 @@ Work from Claude: a Claude Design export ZIP the user attaches goes in with writ
 Boards: create_feima_design_board, then update_feima_design_board with the rev you read; place with near, in, layout. Other tools: import_feima_design_board, export_feima_design_board. Live: share_feima_design_board.
 
 Talk to the user in plain words: say "your design", "your style", "save as PDF"; never show tool names, ids or file names unless they used them. Files live on the Feima Design server, not on the user's computer, so give links, not paths. End a finished step with one line on what they can do next.`;
+
+// The read-only catalogue's description of itself (openspec add-claude-serverless-plugin).
+// Data only: says what the tools hold, never tells the agent to run anything.
+export const CATALOGUE_INSTRUCTIONS = `Feima Design's catalogue: read-only reference data for designs built in your own workspace. It holds 198 design systems (saved styles: colours, fonts, spacing, components), remixable example pages, the recipe list and an icon set. It keeps no projects and stores nothing you send.
+
+list_feima_design_design_systems and recommend_feima_design_design_systems find a style; get_feima_design_design_system_files returns its DESIGN.md and tokens.css. list_feima_design_skills lists recipes and examples; get_feima_design_example_files returns an example's page and text assets. get_feima_design_icons returns icons as SVG. Where the host shows them, show_feima_design_design_systems and show_feima_design_examples are visual pickers.`;

@@ -4,7 +4,26 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
-- **Claude plugin 0.6.0** runs MCP server 0.6.0 (it ran 0.5.0), and the Copilot plugin starts server 0.6.0. The directory and Codex copies move to 0.6.0 with them.
+- **Plugins 0.6.1:** the Claude plugin and the Copilot plugin start MCP server 0.6.1 (they ran 0.6.0), and the hosted, serverless (Claude directory) and Codex copies move to 0.6.1 with them.
+
+## [0.6.1] - 2026-12-16
+
+**Claude directory:** the listing moves to the new serverless plugin; it needs the 0.6.1 gateway (its read-only catalogue). **Claude Desktop extension and ChatGPT desktop:** no server change worth updating for; 0.6.0 keeps working.
+
+Feima Design 0.6.1 adds a serverless Claude plugin for the Claude directory and claude.ai, where Claude makes, checks and exports designs in its own sandbox and keeps them in your Claude artifacts, and lets ChatGPT keep a design's files in its own sandbox and sync them with the hosted server.
+
+### Claude
+
+- **Serverless Claude plugin** (`packages/claude-plugin-serverless`, built by `scripts/build-serverless-plugin.mjs`): Claude builds designs in its own code sandbox with readable Node scripts that use built-in modules only (`render.mjs` checks a page and exports PNG and PDF with the Chrome already in the sandbox, over the DevTools protocol; `pack.mjs` and `unpack.mjs` keep a design's files inside its Claude artifact in the `od-sync` format the local kit restores; `brief.mjs` and `design-systems.mjs`), five design systems and one example per kind of design offline, and an index of all 198 systems. Its only connector is the new **read-only catalogue** at `/catalogue/mcp` on the hosted gateway: design systems, examples, the recipe list and icons, no projects, nothing stored, with two new tools `get_feima_design_design_system_files` and `get_feima_design_example_files`. The build fails on the Claude directory's limits (512 files, 256 KiB a file, minified or network-reaching scripts) and keeps the plugin under 10 MB. The Claude directory listing (feimacode/feima-design-plugin) now mirrors this plugin instead of the full hosted one, which stays in this repository's marketplace.
+- **Hosted skill finds deferred tools:** the hosted overview skill tells the agent to search for a Feima Design tool by name before deciding it's missing, since some hosts (ChatGPT's Codex runner, Claude with tool search) load only a few of the hosted server's tools up front.
+
+### ChatGPT
+
+- **ChatGPT folder sync (hosted):** in ChatGPT the agent keeps a design's files in its own Python sandbox and edits them there, and a new ChatGPT-only tool, `sync_feima_design_folder`, keeps the hosted project in step. The agent lists its files by hash, sends only the changed ones as one zip through `openai/fileParams` (fetched in the same call, only from ChatGPT's file host), and gets back what to send, what the server changed (exports as download links, comments as text) and what a reset sandbox lost. The sandbox wins a conflict and the server's version comes back to merge; `exports/` and `.checks/` only flow down. Check, show and export say how long ago the folder was synced. The gateway must be able to reach `*.oaiusercontent.com`.
+
+### Builds
+
+- **Dev builds name the dev gateway:** the dev-build pre-release's hosted ChatGPT zip now points at `design-dev.feimacode.com` so it tests dev tools; release zips keep the production gateway. The `next` channel's Claude hosted plugin is the serverless build.
 
 ## [0.6.0] - 2026-12-14
 

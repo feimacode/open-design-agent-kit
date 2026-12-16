@@ -46,9 +46,11 @@ test('writes both marketplaces and points the plugins at the dev server and host
     assert.ok(!JSON.stringify(codexMcp).includes('${'), 'Codex expands no placeholders in .codex-mcp.json');
     await fs.access(path.join(out, 'plugins', 'claude-local', 'skills', 'feima-design', 'SKILL.md'));
 
+    // Claude hosted is the serverless plugin: only the read-only catalogue on the dev host.
     const hosted = await read('plugins', 'claude-hosted', '.mcp.json');
-    assert.equal(hosted.mcpServers['feima-design'].url, DEV_HOST);
+    assert.deepEqual(Object.values(hosted.mcpServers).map((s) => s.url), ['https://design-dev.feimacode.com/catalogue/mcp']);
     assert.equal((await read('plugins', 'claude-hosted', '.claude-plugin', 'plugin.json')).name, 'feima-design-next-hosted');
+    await fs.access(path.join(out, 'plugins', 'claude-hosted', 'skills', 'feima-design', 'scripts', 'render.mjs'));
 
     const copilotMcp = await read('plugins', 'copilot', 'mcp.json');
     assert.deepEqual(copilotMcp.mcpServers['feima-design'], { type: 'stdio', command: 'npx', args: ['-y', '@feimacode/open-design-agent-kit-mcp@0.5.0-dev.3'] });

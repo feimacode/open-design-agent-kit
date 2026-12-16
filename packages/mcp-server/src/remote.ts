@@ -31,6 +31,9 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'import_feima_design_claude_artifact',
   'import_feima_design_canva_design',
   'import_feima_design_file',
+  'sync_feima_design_folder',
+  'get_feima_design_design_system_files',
+  'get_feima_design_example_files',
   'request_feima_design_upload',
   'list_feima_design_uploads',
   'create_feima_design_board',
@@ -90,6 +93,22 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'proof_feima_design_print',
   'save_feima_design_template',
   'fill_feima_design_template',
+]);
+
+/**
+ * The read-only catalogue (openspec add-claude-serverless-plugin): the only
+ * tools a catalogue session lists. No projects, nothing written, nothing
+ * uploaded; the serverless Claude plugin's connector.
+ */
+export const CATALOGUE_TOOLS = new Set([
+  'list_feima_design_skills',
+  'list_feima_design_design_systems',
+  'recommend_feima_design_design_systems',
+  'show_feima_design_design_systems',
+  'show_feima_design_examples',
+  'get_feima_design_icons',
+  'get_feima_design_design_system_files',
+  'get_feima_design_example_files',
 ]);
 
 /** Tools a remote session hides, with why. */

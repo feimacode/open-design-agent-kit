@@ -826,6 +826,11 @@ export function isClaudeClient(clientName: string | undefined): boolean {
   return agent === 'claude-code' || agent === 'claude-desktop';
 }
 
+/** ChatGPT (web, desktop and its Codex runner all name themselves "openai-mcp…"). */
+export function isChatGptClient(clientName: string | undefined): boolean {
+  return (clientName ?? '').toLowerCase().startsWith('openai-mcp');
+}
+
 /** One line suggesting the agent offer a private artifact preview, for Claude clients on a design that has none yet (openspec add-artifact-preview). */
 function artifactPreviewHint(ctx: ToolContext, manifest: JsonRecord): string {
   if (!isClaudeClient(ctx.clientName) || latestShareFor(readShareRecords(manifest), CLAUDE_ARTIFACT_PROVIDER)) return '';
@@ -2428,4 +2433,63 @@ export async function getIcons(ctx: ToolContext, input: { names?: string[]; sear
   const ownIconsDir = detail?.source === 'user' && ctx.workspaceRoot ? path.join(ctx.workspaceRoot, ctx.outputDir, 'design-systems', detail.id.replace(/^user:/, ''), 'icons') : undefined;
   const result = await getIconsCore({ assetsRoot: ctx.assetsRoot, input, tokensCss, ownIconsDir, designSystemId: detail?.id });
   return formatIconsResult(result);
+}
+
+// The read-only catalogue (openspec add-claude-serverless-plugin): a design
+// system's or an example's own files as text, for an agent that builds in its
+// own sandbox. Data only: no steps for the agent to follow.
+const CATALOGUE_TEXT_EXT = new Set(['.html', '.htm', '.css', '.js', '.mjs', '.json', '.svg', '.md', '.txt', '.csv']);
+const CATALOGUE_MAX_BYTES = 400 * 1024;
+
+async function readCatalogueFolder(dir: string, skip: Set<string>): Promise<{ files: Array<{ path: string; text: string }>; skipped: Array<{ path: string; bytes: number; reason: string }> }> {
+  const files: Array<{ path: string; text: string }> = [];
+  const skipped: Array<{ path: string; bytes: number; reason: string }> = [];
+  let total = 0;
+  const walk = async (d: string, prefix: string): Promise<void> => {
+    const entries = (await fs.readdir(d, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name));
+    for (const e of entries) {
+      if (e.name.startsWith('.')) continue;
+      const rel = prefix ? `${prefix}/${e.name}` : e.name;
+      const abs = path.join(d, e.name);
+      if (e.isDirectory()) {
+        await walk(abs, rel);
+        continue;
+      }
+      if (!e.isFile() || skip.has(rel)) continue;
+      const bytes = (await fs.stat(abs)).size;
+      if (!CATALOGUE_TEXT_EXT.has(path.extname(e.name).toLowerCase())) skipped.push({ path: rel, bytes, reason: 'not text' });
+      else if (total + bytes > CATALOGUE_MAX_BYTES) skipped.push({ path: rel, bytes, reason: 'over the size limit of one answer' });
+      else {
+        total += bytes;
+        files.push({ path: rel, text: await fs.readFile(abs, 'utf8') });
+      }
+    }
+  };
+  await walk(dir, '');
+  return { files, skipped };
+}
+
+/** get_feima_design_design_system_files: a built-in design system's DESIGN.md and tokens as text. */
+export async function getDesignSystemFiles(ctx: ToolContext, input: { id?: unknown }): Promise<string | ToolOutput> {
+  const id = typeof input.id === 'string' ? input.id.trim() : '';
+  const detail = id ? await ctx.contentIndex.getDesignSystem(id) : undefined;
+  if (!detail || detail.source !== 'built-in' || !/^[a-z0-9][a-z0-9._-]*$/i.test(id)) {
+    return `Unknown design system "${id}". list_feima_design_design_systems lists the ids.`;
+  }
+  const { files } = await readCatalogueFolder(path.join(ctx.assetsRoot, 'design-systems', id), new Set(['DESIGN.sections.md', 'manifest.json']));
+  const data = { id, name: detail.name, summary: detail.summary, files };
+  return { text: JSON.stringify(data), structuredContent: data };
+}
+
+/** get_feima_design_example_files: a remixable example's page and its text assets, with its brief. */
+export async function getExampleFiles(ctx: ToolContext, input: { skillId?: unknown }): Promise<string | ToolOutput> {
+  const skillId = typeof input.skillId === 'string' ? input.skillId.trim() : '';
+  const skill = skillId ? await ctx.contentIndex.getSkill(skillId) : undefined;
+  if (!skill?.exampleArtifactPath || skill.exampleSource) {
+    return `"${skillId}" has no remixable example page here. list_feima_design_skills with remixableOnly true lists the ones that do.`;
+  }
+  const dir = path.join(ctx.assetsRoot, path.posix.dirname(skill.exampleArtifactPath));
+  const { files, skipped } = await readCatalogueFolder(dir, new Set(['SKILL.md', 'open-design.json']));
+  const data = { skillId, name: skill.name, entry: path.posix.basename(skill.exampleArtifactPath), ...(skill.examplePrompt ? { examplePrompt: skill.examplePrompt } : {}), files, ...(skipped.length ? { notIncluded: skipped } : {}) };
+  return { text: JSON.stringify(data), structuredContent: data };
 }

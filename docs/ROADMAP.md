@@ -332,6 +332,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - **Redeploy the hosted production gateway on the next release**, so web users get the work merged to `dev` since 0.5.1: libraries, showcase, photo books, Claude artifact import, the preview changes.
+- **Serverless Claude plugin** for the Claude directory: skills plus readable Node scripts in Claude's own sandbox, a read-only catalogue connector for design systems and examples (no file-handling server), the design kept in the person's Claude artifacts (packed with `application/od-sync+json`), checks and exports with the sandbox's Chrome ([add-claude-serverless-plugin](../openspec/changes/add-claude-serverless-plugin/)). Sandbox probes done 2026-12-15; plugin, scripts and catalogue built, directory switch and live run left.
+- **ChatGPT folder sync:** the design folder lives in ChatGPT's Python sandbox and syncs to the hosted project through `openai/fileParams` (one zip of changed files), so edits are cheap and renders stay on the server ([add-chatgpt-folder-sync](../openspec/changes/add-chatgpt-folder-sync/)). Probe passed 2026-12-15; tool built, live run left.
 - **Registry listings:** claim the Glama listing, then awesome-mcp-servers, the GitHub MCP Registry, skills.sh, a `remotes` entry for the gateway in the official MCP registry, and `llms.txt` on the gallery site.
 
 ### Later
