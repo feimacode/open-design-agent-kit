@@ -4,9 +4,22 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-16
+
+**Claude directory:** the catalogue connector (`/catalogue/mcp`) now matches its listing (8 tools, no prompts); it needs the 0.6.2 gateway. The directory plugin 0.6.2 is already synced. **Claude Desktop extension, ChatGPT desktop and VS Code:** no change worth updating for, apart from the BookBaby print profile.
+
+Feima Design 0.6.2 clears the Claude directory's review and scan findings for the serverless plugin and its catalogue connector, and adds a BookBaby photo-book print profile.
+
+### Claude
+
 - **Catalogue declares no prompts:** the read-only catalogue connector (`/catalogue/mcp`, the Claude directory connector) no longer lists the full server's workflow and remixable-example prompts, so what it offers matches its directory listing (8 tools, no prompts). The full gateway (`/mcp`) keeps them.
 - **Claude directory plugin 0.6.2:** after the directory's automatic review asked for changes, the serverless plugin's README says what it does on your behalf (saves each design as a private Claude artifact; the catalogue connector's eight tools are read-only and listed) and that no branding or promotion goes into your designs, only a hidden block with the design's own files. It no longer carries craft notes that name the kit's other tools, its build fails if any file names a tool the catalogue doesn't serve, and packed pages no longer carry a `madeBy` marker. After the plugin scan, it also ships only file types the directory allows from orgs it hasn't verified: the five scripts are Markdown files with one code block each, which the skill copies out to `~/feima/.tools/` in Claude's sandbox before first use; design tokens are `tokens.md`; example pages come from the catalogue connector instead of the plugin; and no script reads environment variables (the browser path is a `--browser` option). The build now fails on any other file type, an extensionless dotfile, or more than 500 KiB of non-image files.
+
+### Photo books
+
 - Added a BookBaby US Letter paperback photo-book print profile with page-count validation and a template-based spine width.
+
+### Builds
 
 - **Plugins 0.6.1:** the Claude plugin and the Copilot plugin start MCP server 0.6.1 (they ran 0.6.0), and the hosted, serverless (Claude directory) and Codex copies move to 0.6.1 with them.
 
