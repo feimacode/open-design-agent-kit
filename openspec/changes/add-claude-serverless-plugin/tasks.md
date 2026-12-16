@@ -22,7 +22,7 @@
 
 - [x] 4.1 `scripts/build-serverless-plugin.mjs` → `packages/claude-plugin-serverless`; README listing everything the scripts run and read
 - [x] 4.2 Size and readability check in CI (`npm run lint` runs `build-serverless-plugin.mjs --check`) (file count, 256 KiB, no minified files, no network calls in scripts)
-- [ ] 4.3 `directory-plugin.yml` mirrors the serverless plugin; validate in the developer portal before switching
+- [x] 4.3 `directory-plugin.yml` mirrors the serverless plugin; validate in the developer portal before switching
 
 ## 5. Docs and verification
 
