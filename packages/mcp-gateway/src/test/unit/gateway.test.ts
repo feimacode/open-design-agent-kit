@@ -506,6 +506,8 @@ describe('hosted gateway over HTTP', function () {
         'recommend_feima_design_design_systems',
       ]);
       assert.match(client.getInstructions() ?? '', /read-only/);
+      assert.strictEqual(client.getServerCapabilities()?.prompts, undefined, 'the catalogue declares no prompts');
+      await assert.rejects(client.listPrompts());
       const ds = await client.callTool({ name: 'get_feima_design_design_system_files', arguments: { id: 'airbnb' } });
       assert.ok(!ds.isError, text(ds));
       const dsFiles = (ds.structuredContent as { files: Array<{ path: string; text: string }> }).files;

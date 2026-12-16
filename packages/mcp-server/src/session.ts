@@ -2955,7 +2955,7 @@ export function createSession(remote?: RemoteSession): Server {
 
   const server = new Server(
     { name: 'feima-design', version: SERVER_VERSION, ...remote?.serverInfo },
-    { capabilities: { tools: { listChanged: true }, prompts: {}, resources: {} }, ...(remote?.instructions ? { instructions: remote.instructions } : {}) },
+    { capabilities: { tools: { listChanged: true }, ...(remote?.catalogue ? {} : { prompts: {} }), resources: {} }, ...(remote?.instructions ? { instructions: remote.instructions } : {}) },
   );
   const rendersMcpApps = (): boolean => clientSupportsMcpApps(server.getClientCapabilities());
   const deferred = (): boolean =>
@@ -3209,46 +3209,50 @@ export function createSession(remote?: RemoteSession): Server {
   // one writes nothing — same non-destructive "just browsing" guarantee.
   // Hand-written workflow prompts (e.g. feima-design-social-post) are listed
   // first, each taking the user's brief as an optional argument.
-  server.setRequestHandler(ListPromptsRequestSchema, async () => {
-    await rootsReady;
-    const localPrompts = await tools.listLocalPrompts(ctx);
-    const prompts = await tools.listRemixablePrompts(ctx);
-    return {
-      prompts: [
-        ...localPrompts.map((p) => ({
-          name: p.name,
-          description: p.description,
-          arguments: [{ name: 'brief', description: p.argumentHint ?? p.placeholder, required: false }],
-        })),
-        ...prompts.map((p) => ({ name: p.name, description: `${p.displayName} (Feima Design remixable example)` })),
-      ],
-    };
-  });
-
-  server.setRequestHandler(GetPromptRequestSchema, async (request) => {
-    await rootsReady;
-    const localPrompt = (await tools.listLocalPrompts(ctx)).find((p) => p.name === request.params.name);
-    if (localPrompt) {
+  // The read-only catalogue declares no prompts: its listing names only its
+  // tools, and these prompts point at tools it doesn't serve.
+  if (!remote?.catalogue) {
+    server.setRequestHandler(ListPromptsRequestSchema, async () => {
+      await rootsReady;
+      const localPrompts = await tools.listLocalPrompts(ctx);
+      const prompts = await tools.listRemixablePrompts(ctx);
       return {
-        description: localPrompt.description,
-        messages: [
-          {
-            role: 'user' as const,
-            content: { type: 'text' as const, text: tools.buildLocalPromptMessage(localPrompt, request.params.arguments?.brief, ctx) },
-          },
+        prompts: [
+          ...localPrompts.map((p) => ({
+            name: p.name,
+            description: p.description,
+            arguments: [{ name: 'brief', description: p.argumentHint ?? p.placeholder, required: false }],
+          })),
+          ...prompts.map((p) => ({ name: p.name, description: `${p.displayName} (Feima Design remixable example)` })),
         ],
       };
-    }
-    const prompts = await tools.listRemixablePrompts(ctx);
-    const prompt = prompts.find((p) => p.name === request.params.name);
-    if (!prompt) {
-      throw new Error(`Unknown prompt: ${request.params.name}`);
-    }
-    return {
-      description: `${prompt.displayName} (Feima Design remixable example)`,
-      messages: [{ role: 'user' as const, content: { type: 'text' as const, text: tools.buildRemixPromptMessage(prompt) } }],
-    };
-  });
+    });
+
+    server.setRequestHandler(GetPromptRequestSchema, async (request) => {
+      await rootsReady;
+      const localPrompt = (await tools.listLocalPrompts(ctx)).find((p) => p.name === request.params.name);
+      if (localPrompt) {
+        return {
+          description: localPrompt.description,
+          messages: [
+            {
+              role: 'user' as const,
+              content: { type: 'text' as const, text: tools.buildLocalPromptMessage(localPrompt, request.params.arguments?.brief, ctx) },
+            },
+          ],
+        };
+      }
+      const prompts = await tools.listRemixablePrompts(ctx);
+      const prompt = prompts.find((p) => p.name === request.params.name);
+      if (!prompt) {
+        throw new Error(`Unknown prompt: ${request.params.name}`);
+      }
+      return {
+        description: `${prompt.displayName} (Feima Design remixable example)`,
+        messages: [{ role: 'user' as const, content: { type: 'text' as const, text: tools.buildRemixPromptMessage(prompt) } }],
+      };
+    });
+  }
 
   return server;
 }
