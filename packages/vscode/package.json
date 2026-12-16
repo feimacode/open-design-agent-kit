@@ -5095,6 +5095,17 @@
             ]
           },
           {
+            "id": "designSystemFromUrl",
+            "title": "Take a design system from a website",
+            "description": "Measure a live website's colours, fonts and spacing and save them as a reusable design system.\n[Design System from Website](command:openDesign.designSystemFromWebsite)",
+            "media": {
+              "markdown": "media/walkthrough/design-system-from-url.md"
+            },
+            "completionEvents": [
+              "onCommand:openDesign.designSystemFromWebsite"
+            ]
+          },
+          {
             "id": "socialPost",
             "title": "Make a social media post",
             "description": "Design a post at the right size for X, Instagram, LinkedIn, Xiaohongshu, Stories or YouTube, and export it ready to upload.\n[Start a social post](command:workbench.action.chat.open?%7B%22query%22%3A%20%22/feima-design-social-post%20%22%2C%20%22isPartialQuery%22%3A%20true%7D)",
