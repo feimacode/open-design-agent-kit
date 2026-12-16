@@ -6,7 +6,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "@feimacode/open-design-agent-kit-mcp@0.6.1"
+        "@feimacode/open-design-agent-kit-mcp@0.6.2"
       ]
     }
   }
