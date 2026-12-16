@@ -1306,25 +1306,24 @@ const TOOL_DEFS: ToolDef[] = [
     handler: (ctx) => tools.listUploadsTool(ctx),
   },
   {
-    catalogOnly: true,
     tool: {
       name: 'get_feima_design_design_system_files',
       description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
       inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'The design system id, e.g. "kami".' } }, required: ['id'] },
     },
     handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown }),
+    catalogOnly: true,
   },
   {
-    catalogOnly: true,
     tool: {
       name: 'get_feima_design_example_files',
       description: "Returns a remixable example's page and its text assets (HTML, CSS, JS, SVG, data) as text, with the example's own starting brief (examplePrompt), so an agent working in its own sandbox can copy it and adapt it. Files that aren't text, or past 400 KB, are listed in notIncluded by name and size. Reference data, read-only. list_feima_design_skills with remixableOnly true lists the ids.",
       inputSchema: { type: 'object', properties: { skillId: { type: 'string', description: 'The example id from list_feima_design_skills.' } }, required: ['skillId'] },
     },
     handler: (ctx, args) => tools.getExampleFiles(ctx, args as { skillId?: unknown }),
+    catalogOnly: true,
   },
   {
-    chatgptHostedOnly: true,
     tool: {
       name: 'sync_feima_design_folder',
       description:
@@ -1351,6 +1350,7 @@ const TOOL_DEFS: ToolDef[] = [
       _meta: { 'openai/fileParams': ['bundle'] },
     },
     handler: async () => 'This tool only runs on the hosted Feima Design server, for ChatGPT.',
+    chatgptHostedOnly: true,
   },
   {
     tool: {

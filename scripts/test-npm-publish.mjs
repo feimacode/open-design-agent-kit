@@ -265,10 +265,11 @@ async function testMcpServerResolution(scratchDir) {
     // folder, no roots); this test starts the server in a scratch project folder.
     const folderlessOnly = ['use_feima_design_managed_workspace', 'write_feima_design_file'];
     // Each TOOL_DEFS entry starts with `{` (maybe a comment) then `tool: {`. Entries marked appOnly or
-    // appsHostOnly are listed only to hosts that render MCP Apps, which this client doesn't.
+    // appsHostOnly are listed only to hosts that render MCP Apps, which this client doesn't;
+    // chatgptHostedOnly ones only on the hosted gateway to ChatGPT.
     const defs = source.split(/\n {2}\{\n(?: {4}\/\/.*\n)* {4}tool: \{\n/).slice(1);
     const expected = defs
-      .filter((def) => !/^ {4}(appOnly|appsHostOnly): true,$/m.test(def.split(/\n {2}\},?\n/)[0]))
+      .filter((def) => !/^ {4}(appOnly|appsHostOnly|chatgptHostedOnly): true,$/m.test(def.split(/\n {2}\},?\n/)[0]))
       .map((def) => /^ {6}name: '([a-z0-9_]+)',$/m.exec(def)?.[1])
       .filter((n) => n && !folderlessOnly.includes(n))
       .sort();
