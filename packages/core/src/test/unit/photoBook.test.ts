@@ -9,7 +9,7 @@ import { importPhotos } from '../../photos/importPhotos';
 import { newPhotoSet, type PhotoRecord, type PhotoSet } from '../../photos/photoSet';
 import { FORMAT_IDS, getFormat } from '../../poster/formats';
 import { loadPrintHouses, parsePrintHouses, spineWidthFor } from '../../poster/printHouses';
-import { checkPhotoBook, renderPhotoBookArtifact, sampleRows } from '../../photobook/book';
+import { checkPhotoBook, printerFor, renderPhotoBookArtifact, sampleRows } from '../../photobook/book';
 import { bookFindings, nearestValidPageCounts } from '../../photobook/checks';
 import { placePhoto, slotRect, visibleRect } from '../../photobook/geometry';
 import { crossesFold, LAYOUTS } from '../../photobook/layouts';
@@ -248,6 +248,23 @@ describe('photo book layout (add-photo-book-layout)', () => {
       const soft = printHouses.find((p) => p.id === 'lulu-paperback')!;
       const p = spineWidthFor(soft.book!, undefined, 100);
       assert.ok(p.ok && Math.abs(p.mm - (100 / 17.48 + 1.524)) < 0.05);
+    });
+    it('checks BookBaby page counts and uses the spine width from the cover template', async () => {
+      const { printHouses, problems } = await loadPrintHouses(path.resolve(__dirname, '../../../../content/local'));
+      assert.deepStrictEqual(problems, []);
+      const profile = printHouses.find((p) => p.id === 'bookbaby-paperback');
+      assert.ok(profile?.book);
+      const set = fakeSet(60);
+      const result = validateAlbumPlan(samplePlan(9, 'photobook-portrait-8.5x11'), set);
+      assert.ok(result.ok, result.ok ? undefined : result.errors.join("\n"));
+      const plan = result.plan;
+      assert.match(printerFor(plan, profile).problems.join(' '), /set spineMm/);
+      const withSpine = { ...plan, pageCount: 26, spineMm: 4 };
+      const printer = printerFor(withSpine, profile);
+      assert.deepStrictEqual(printer.problems, []);
+      assert.strictEqual(printer.spineMm, 4);
+      assert.match(bookFindings(withSpine, set, printer).find((f) => f.id === 'pages')?.message ?? '', /BookBaby.*steps of 4/);
+      assert.ok(!bookFindings({ ...withSpine, pageCount: 28 }, set, printer).some((f) => f.id === 'pages'));
     });
     it('refuses a book format on a card printer and a card format on a book printer', () => {
       const r = parsePrintHouses({
