@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- Added a BookBaby US Letter paperback photo-book print profile with page-count validation and a template-based spine width.
+
 - **Plugins 0.6.1:** the Claude plugin and the Copilot plugin start MCP server 0.6.1 (they ran 0.6.0), and the hosted, serverless (Claude directory) and Codex copies move to 0.6.1 with them.
 
 ## [0.6.1] - 2026-12-16
