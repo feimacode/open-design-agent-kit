@@ -1,7 +1,7 @@
 {
   "name": "feima-design",
   "description": "Make posters, social posts, slides, landing pages and prototypes in your chat. Claude builds them in its own sandbox from ready-made design systems, checks them, exports PNG and PDF, and keeps each design in your Claude artifacts. A read-only catalogue connector serves the full set of design systems and examples; nothing you make is sent to it.",
-  "version": "0.6.0",
+  "version": "0.6.1",
   "author": {
     "name": "feimacode"
   },

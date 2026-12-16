@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Plugins 0.6.1:** the Claude plugin and the Copilot plugin start MCP server 0.6.1 (they ran 0.6.0), and the hosted, serverless (Claude directory) and Codex copies move to 0.6.1 with them.
+
 ## [0.6.1] - 2026-12-16
 
 **Claude directory:** the listing moves to the new serverless plugin; it needs the 0.6.1 gateway (its read-only catalogue). **Claude Desktop extension and ChatGPT desktop:** no server change worth updating for; 0.6.0 keeps working.
