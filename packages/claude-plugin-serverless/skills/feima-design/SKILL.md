@@ -39,7 +39,7 @@ If it prints `"status": "no-browser"`, this sandbox has no browser: skip checks 
 At the end of each round the person accepts:
 
 1. `node <skill>/scripts/pack.mjs ~/feima/<design>` writes `~/feima/<design>/.feima/artifact.html`: the design with its working files packed inside (up to about 300 KB; anything left out is listed under `omitted`).
-2. Publish that file's exact text as an HTML artifact titled with the design's name. The first time, tell the person it's saved in their Claude artifacts and that they can reopen it in any chat by giving you its link. Later rounds update the same artifact.
+2. Read that file and publish its exact text as an HTML artifact titled with the design's name, passing the page as the artifact's content. Don't publish it by file path or copy it into the uploads folder: the artifact tool attaches only files the person gave you, so it refuses a sandbox path such as `~/feima/…`. The first time, tell the person it's saved in their Claude artifacts and that they can reopen it in any chat by giving you its link. Later rounds update the same artifact.
 
 Don't republish after every small edit: once per round.
 
