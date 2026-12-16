@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Plugins 0.6.2:** the Claude plugin and the Copilot plugin start MCP server 0.6.2 (they ran 0.6.1).
+
 ## [0.6.2] - 2026-12-16
 
 **Claude directory:** the catalogue connector (`/catalogue/mcp`) now matches its listing (8 tools, no prompts); it needs the 0.6.2 gateway. The directory plugin 0.6.2 is already synced. **Claude Desktop extension, ChatGPT desktop and VS Code:** no change worth updating for, apart from the BookBaby print profile.
