@@ -38,7 +38,7 @@ export interface BookPaper {
   id: string;
   label: string;
   /** Spine width: perPageMm × pages + extraMm, or the first table row whose upToPages covers the page count. */
-  spine: { perPageMm?: number; extraMm?: number; table?: Array<{ upToPages: number; mm: number }> };
+  spine: 'template' | { perPageMm?: number; extraMm?: number; table?: Array<{ upToPages: number; mm: number }> };
 }
 
 export interface BookPrintSpec {
@@ -64,6 +64,7 @@ export interface BookPrintSpec {
 export function spineWidthFor(spec: BookPrintSpec, paperId: string | undefined, pages: number): { ok: true; mm: number; paper: BookPaper } | { ok: false; error: string } {
   const paper = paperId ? spec.papers.find((p) => p.id === paperId) : spec.papers[0];
   if (!paper) return { ok: false, error: `no paper "${paperId}"; this printer's papers: ${spec.papers.map((p) => p.id).join(', ')}` };
+  if (paper.spine === 'template') return { ok: false, error: 'set spineMm from the printer’s cover template' };
   if (paper.spine.table?.length) {
     const row = [...paper.spine.table].sort((a, b) => a.upToPages - b.upToPages).find((r) => pages <= r.upToPages);
     if (!row) return { ok: false, error: `${pages} pages is more than ${paper.label}'s spine table covers` };
@@ -82,7 +83,7 @@ function bookSpecProblems(raw: unknown): string[] {
   if (!Array.isArray(b.papers) || b.papers.length === 0) out.push('book.papers needs at least one paper');
   for (const p of Array.isArray(b.papers) ? b.papers : []) {
     if (!p || typeof p.id !== 'string' || typeof p.label !== 'string') out.push('a paper needs an id and label');
-    else if (!(typeof p.spine?.perPageMm === 'number' || (Array.isArray(p.spine?.table) && p.spine.table.length))) out.push(`paper ${p.id}: spine needs perPageMm or a table`);
+    else if (p.spine !== 'template' && !(typeof p.spine?.perPageMm === 'number' || (Array.isArray(p.spine?.table) && p.spine.table.length))) out.push(`paper ${p.id}: spine needs perPageMm or a table`);
   }
   if (typeof b.spineTextMinMm !== 'number' || typeof b.coverWrapMm !== 'number') out.push('book needs spineTextMinMm and coverWrapMm (mm)');
   if (typeof b.colour !== 'string' || !b.colour) out.push('book needs a colour note');

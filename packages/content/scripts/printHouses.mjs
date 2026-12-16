@@ -62,7 +62,7 @@ export function checkPrintHouseCatalog(catalog) {
       if (!pg || ![pg.min, pg.max, pg.step].every((n) => Number.isInteger(n) && n > 0) || pg.min > pg.max) problems.push(`${p.id}: book.pages needs whole min, max and step`);
       if (!Array.isArray(b?.papers) || b.papers.length === 0) problems.push(`${p.id}: book.papers needs at least one paper`);
       for (const paper of Array.isArray(b?.papers) ? b.papers : []) {
-        if (!(typeof paper?.spine?.perPageMm === 'number' || (Array.isArray(paper?.spine?.table) && paper.spine.table.length))) problems.push(`${p.id}: paper ${paper?.id}: spine needs perPageMm or a table`);
+        if (paper?.spine !== 'template' && !(typeof paper?.spine?.perPageMm === 'number' || (Array.isArray(paper?.spine?.table) && paper.spine.table.length))) problems.push(`${p.id}: paper ${paper?.id}: spine needs perPageMm or a table`);
       }
       if (typeof b?.spineTextMinMm !== 'number' || typeof b?.coverWrapMm !== 'number') problems.push(`${p.id}: book needs spineTextMinMm and coverWrapMm`);
       if (typeof b?.colour !== 'string' || !b.colour) problems.push(`${p.id}: book needs a colour note`);

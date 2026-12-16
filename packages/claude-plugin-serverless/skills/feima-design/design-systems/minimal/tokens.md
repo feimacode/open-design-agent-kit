@@ -1,3 +1,6 @@
+# minimal: Tokens
+
+```css
 /* design-systems/minimal/tokens.css
  * Structured token bindings for Minimal.
  * minimal product language with white space, black text, hairline borders, and quiet interaction.
@@ -61,3 +64,4 @@
   --container-gutter-tablet: 24px;
   --container-gutter-phone: 16px;
 }
+```

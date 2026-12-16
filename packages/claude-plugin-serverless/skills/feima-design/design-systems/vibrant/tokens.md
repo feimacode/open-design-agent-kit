@@ -1,25 +1,28 @@
-/* design-systems/corporate/tokens.css
- * Structured token bindings for Corporate.
- * corporate communication language with conservative blue, white panels, and trust-first hierarchy.
+# vibrant: Tokens
+
+```css
+/* design-systems/vibrant/tokens.css
+ * Structured token bindings for Vibrant.
+ * vibrant visual system with saturated accents, warm surfaces, and optimistic product energy.
  */
 
 :root {
-  --bg: #f5f8ff;
+  --bg: #fff8d7;
   --surface: #ffffff;
-  --surface-warm: #eaf1ff;
-  --fg: #101828;
-  --fg-2: #344054;
-  --muted: #667085;
-  --meta: #2563eb;
-  --border: #d7e0ef;
-  --border-soft: #edf2f8;
-  --accent: #2563eb;
+  --surface-warm: #ffef9f;
+  --fg: #1d1836;
+  --fg-2: #4c426c;
+  --muted: #796f91;
+  --meta: #ff6b00;
+  --border: #eadfba;
+  --border-soft: #f5eccd;
+  --accent: #ff6b00;
   --accent-on: #ffffff;
   --accent-hover: color-mix(in oklab, var(--accent), black 8%);
   --accent-active: color-mix(in oklab, var(--accent), black 14%);
-  --success: #16a34a;
-  --warn: #f59e0b;
-  --danger: #ef4444;
+  --success: #2e9d57;
+  --warn: #ffb020;
+  --danger: #e5484d;
   --font-display: Inter, system-ui, sans-serif;
   --font-body: Inter, system-ui, sans-serif;
   --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
@@ -51,8 +54,8 @@
   --radius-pill: 9999px;
   --elev-flat: none;
   --elev-ring: 0 0 0 1px var(--border);
-  --elev-raised: 0 20px 52px rgba(16, 24, 40, 0.11);
-  --focus-ring: 0 0 0 4px rgba(37, 99, 235, 0.22);
+  --elev-raised: 0 18px 44px rgba(29, 24, 54, 0.14);
+  --focus-ring: 0 0 0 4px rgba(255, 107, 0, 0.26);
   --motion-fast: 150ms;
   --motion-base: 240ms;
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);
@@ -61,3 +64,4 @@
   --container-gutter-tablet: 24px;
   --container-gutter-phone: 16px;
 }
+```

@@ -1,3 +1,8 @@
+# unpack.mjs
+
+Readable Node script for the feima-design skill. It uses Node's built-in modules only and reaches no network. Before first use, SKILL.md's setup step writes the code below to `~/feima/.tools/unpack.mjs` and runs it from there.
+
+````js
 #!/usr/bin/env node
 // Feima Design serverless: restore a design folder from its Claude artifact
 // page (openspec add-claude-serverless-plugin, artifact-sync).
@@ -109,3 +114,4 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
     process.exit(1);
   }
 }
+````

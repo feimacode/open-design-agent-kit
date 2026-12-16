@@ -6,7 +6,7 @@
 // Node built-ins only. The page gets one
 // <script type="application/od-sync+json" id="od-sync"> block holding the
 // design's working files, in the same format the local Feima Design kit reads
-// (restore_feima_design_artifact), so a design moves between the two.
+// (its restore tool), so a design moves between the two.
 //
 //   node pack.mjs <design-folder> [--entry <name>.html] [--out page.html] [--budget 300000]
 //
@@ -58,7 +58,7 @@ export function encodeBlock(bundle) {
 /** The manifest the local kit expects for an HTML design, when the folder has none. */
 export function defaultManifest(entryHtml, name) {
   const title = (entryHtml.match(/<title>([^<]*)<\/title>/i)?.[1] ?? name).trim() || name;
-  return { kind: 'html', renderer: 'html', title, exports: ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'svg'], metadata: { madeBy: 'feima-design-serverless' } };
+  return { kind: 'html', renderer: 'html', title, exports: ['html', 'standalone', 'site', 'png', 'jpeg', 'pdf', 'svg'] };
 }
 
 /** Packs `dir` and returns { page, bundle, omitted }. The entry is the design's page; its manifest is made if missing. */

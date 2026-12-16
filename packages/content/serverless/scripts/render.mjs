@@ -24,9 +24,9 @@ import { pathToFileURL } from 'node:url';
 const BROWSER_CANDIDATES = ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
 const PLAYWRIGHT_CACHE = '/opt/pw-browsers';
 
-/** The first browser found: OPEN_DESIGN_BROWSER_PATH, known paths, then the newest Playwright Chromium in the image. */
-export function findBrowser(env = process.env) {
-  if (env.OPEN_DESIGN_BROWSER_PATH && existsSync(env.OPEN_DESIGN_BROWSER_PATH)) return env.OPEN_DESIGN_BROWSER_PATH;
+/** The first browser found: the one passed with --browser, known paths, then the newest Playwright Chromium in the image. */
+export function findBrowser(override) {
+  if (override && existsSync(override)) return override;
   for (const p of BROWSER_CANDIDATES) if (existsSync(p)) return p;
   if (existsSync(PLAYWRIGHT_CACHE)) {
     const dirs = readdirSync(PLAYWRIGHT_CACHE).filter((d) => /^chromium-\d+$/.test(d)).sort((a, b) => Number(b.split('-')[1]) - Number(a.split('-')[1]));
@@ -194,12 +194,12 @@ async function screenshot(cdp, sessionId, out, fullPage) {
 
 export async function run(opts) {
   if (opts.command === 'find-browser') {
-    const browser = findBrowser();
+    const browser = findBrowser(opts.browser);
     return browser ? { status: 'ok', browser } : { status: 'no-browser' };
   }
-  if (!['check', 'png', 'pdf'].includes(opts.command) || !opts.file) throw new Error('usage: render.mjs check|png|pdf <page.html> [--out path] [--width n --height n]');
+  if (!['check', 'png', 'pdf'].includes(opts.command) || !opts.file) throw new Error('usage: render.mjs check|png|pdf <page.html> [--out path] [--width n --height n] [--browser path]');
   if (!existsSync(opts.file)) throw new Error(`no such file: ${opts.file}`);
-  const browser = findBrowser();
+  const browser = findBrowser(opts.browser);
   if (!browser) return { status: 'no-browser', message: 'No Chrome or Chromium in this sandbox, so checks and exports are skipped.' };
   // The DevTools client uses Node's built-in WebSocket (Node 22 and later).
   if (typeof globalThis.WebSocket !== 'function') return { status: 'no-browser', message: `Node ${process.versions.node} has no built-in WebSocket (Node 22 or later does), so checks and exports are skipped.` };

@@ -254,6 +254,40 @@
         "gutterMm": 13,
         "spineNote": "Lulu: no spine text on books of 80 pages or fewer."
       }
+    },
+    {
+      "id": "bookbaby-paperback",
+      "label": "BookBaby (US Letter paperback photo book)",
+      "url": "https://www.bookbaby.com/book-printing/book-trim-sizes-and-binding-options",
+      "source": "https://support.bookbaby.com/hc/en-us/articles/360042283214-What-is-a-print-ready-or-press-ready-file",
+      "checkedAt": "2026-12-16",
+      "formats": [
+        {
+          "format": "photobook-portrait-8.5x11",
+          "type": "pdf"
+        }
+      ],
+      "backs": "none",
+      "notes": "Upload single interior pages with 0.125 in bleed on each edge and a separate cover PDF. Use the Project Center templates to confirm margins and set spineMm. Page count rules: https://support.bookbaby.com/hc/en-us/articles/34205456933395-Why-does-my-book-s-page-count-need-to-be-a-multiple-of-4",
+      "book": {
+        "pages": {
+          "min": 24,
+          "max": 840,
+          "step": 4
+        },
+        "papers": [
+          {
+            "id": "template",
+            "label": "Paper selected in BookBaby Project Center",
+            "spine": "template"
+          }
+        ],
+        "spineTextMinMm": 2.54,
+        "coverWrapMm": 0,
+        "colour": "CMYK, embedded fonts or outlines, images at 300 dpi or higher",
+        "colourWarning": true,
+        "spineNote": "Use the cover template for the selected paper and page count. BookBaby recommends leaving spine text off softcovers under 50 pages (typically 0.1 in or thinner): https://support.bookbaby.com/hc/en-us/articles/360001846228-5-Tips-For-Designing-Your-Book-Spine"
+      }
     }
   ]
 }

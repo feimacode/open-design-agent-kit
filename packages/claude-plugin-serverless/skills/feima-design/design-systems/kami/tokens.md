@@ -1,3 +1,6 @@
+# kami: Tokens
+
+```css
 /* ─────────────────────────────────────────────────────────────────────────
  * design-systems/kami/tokens.css
  *
@@ -270,3 +273,4 @@
    * and the standard olive looks anemic against parchment. */
   --muted: #4d4c48;
 }
+```
