@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Claude directory plugin 0.6.2:** after the directory's automatic review asked for changes, the serverless plugin's README says what it does on your behalf (saves each design as a private Claude artifact; the catalogue connector's eight tools are read-only and listed) and that no branding or promotion goes into your designs, only a hidden block with the design's own files. It no longer carries craft notes that name the kit's other tools, its build fails if any file names a tool the catalogue doesn't serve, and packed pages no longer carry a `madeBy` marker.
+
 - **Plugins 0.6.1:** the Claude plugin and the Copilot plugin start MCP server 0.6.1 (they ran 0.6.0), and the hosted, serverless (Claude directory) and Codex copies move to 0.6.1 with them.
 
 ## [0.6.1] - 2026-12-16

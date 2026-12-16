@@ -17,6 +17,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os';
 import { dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { SURFACES } from '../packages/content/serverless/scripts/brief.mjs';
 
 const REPO = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONTENT = join(REPO, 'packages', 'content');
@@ -24,6 +25,11 @@ const ASSETS = join(CONTENT, 'assets', 'open-design');
 const SOURCE = join(CONTENT, 'serverless');
 const HOSTED_PLUGIN = join(REPO, 'packages', 'claude-plugin');
 export const CATALOGUE_URL = 'https://open-design.feimacode.com/catalogue/mcp';
+/** The catalogue connector's tools, read from CATALOGUE_TOOLS in packages/mcp-server/src/remote.ts. */
+export const CATALOGUE_TOOL_NAMES = [
+  ...(/CATALOGUE_TOOLS = new Set\(\[([\s\S]*?)\]\)/.exec(readFileSync(join(REPO, 'packages', 'mcp-server', 'src', 'remote.ts'), 'utf8'))?.[1] ?? '').matchAll(/'([a-z_]+)'/g),
+].map((m) => m[1]);
+if (CATALOGUE_TOOL_NAMES.length === 0) throw new Error('found no CATALOGUE_TOOLS in packages/mcp-server/src/remote.ts');
 
 /** The offline set: used when the catalogue connector is off (openspec decision 4). */
 export const OFFLINE_DESIGN_SYSTEMS = ['kami', 'minimal', 'editorial', 'vibrant', 'corporate'];
@@ -105,6 +111,15 @@ export function checkPlugin(root) {
     }
     if (['package.json', 'package-lock.json', 'pnpm-lock.yaml', 'yarn.lock'].includes(rel.split(/[\\/]/).pop())) problems.push(`${rel}: no package manifests or lockfiles`);
   }
+  // The listing is checked as a small plugin: every tool its files name must be
+  // one the catalogue connector serves, so no file points at tools that send,
+  // publish or delete.
+  for (const abs of files) {
+    if (IMAGE_EXT.has(extname(abs).toLowerCase())) continue;
+    for (const name of readFileSync(abs, 'utf8').match(/\b[a-z]+_feima_design(?:_[a-z_]+)?\b|\bset_active_design_system\b/g) ?? []) {
+      if (!CATALOGUE_TOOL_NAMES.includes(name)) problems.push(`${relative(root, abs)} names ${name}, which the catalogue connector doesn't serve`);
+    }
+  }
   if (total > LIMITS.totalBytes) problems.push(`${Math.round(total / 1048576)} MB in all (keep under ${LIMITS.totalBytes / 1048576} MB)`);
   return { problems, files: files.length, bytes: total };
 }
@@ -117,7 +132,7 @@ export function build(out) {
   const manifest = {
     name: 'feima-design',
     description:
-      'Make posters, social posts, slides, landing pages and prototypes in your chat. Claude builds them in its own sandbox from ready-made design systems, checks them, exports PNG and PDF, and keeps each design in your Claude artifacts. A read-only catalogue connector serves the full set of design systems and examples; nothing you make is sent to it.',
+      'Make posters, social posts, slides, landing pages and prototypes in your chat. Claude builds them in its own sandbox from ready-made design systems, checks them, exports PNG and PDF, and saves each design as a private artifact in your Claude account. A read-only catalogue connector serves design systems and examples; it sends, publishes and deletes nothing, and nothing you make is sent to it. No branding or promotion is added to your designs.',
     version: hosted.version,
     author: hosted.author,
     license: hosted.license,
@@ -146,7 +161,12 @@ export function build(out) {
     }
   }
   writeFileSync(join(skill, 'examples', 'index.json'), JSON.stringify(exampleIndex(), null, 2) + '\n');
-  cpSync(join(ASSETS, 'craft'), join(skill, 'craft'), { recursive: true });
+  // Only the craft notes brief.mjs uses: the others are written for the kit's
+  // own tools, which this plugin doesn't have.
+  mkdirSync(join(skill, 'craft'), { recursive: true });
+  for (const name of new Set(Object.values(SURFACES).flatMap((s) => s.craft))) {
+    cpSync(join(ASSETS, 'craft', `${name}.md`), join(skill, 'craft', `${name}.md`));
+  }
   return checkPlugin(out);
 }
 
