@@ -10,6 +10,7 @@ import * as zlib from 'node:zlib';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/remote';
+import { TOOL_ANNOTATIONS } from '@feimacode/open-design-agent-kit-mcp/src/toolAnnotations';
 import { findBrowser, syncHash } from '@feimacode/open-design-agent-kit-core';
 import JSZip from 'jszip';
 import { TokenVerifier } from '../../auth';
@@ -144,6 +145,48 @@ describe('hosted gateway over HTTP', function () {
       assert.match(client.getInstructions() ?? '', /start_feima_design_project/);
     } finally {
       await client.close();
+    }
+  });
+
+  it('gives every hosted tool explicit hints and names no tool the host lacks (ChatGPT review 6.1, 6.3)', async () => {
+    // ChatGPT (the directory listing) and Claude both see the hosted list.
+    for (const clientName of ['openai-mcp', 'claude-ai']) {
+      const client = new Client({ name: clientName, version: '1.0.0' });
+      await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+      try {
+        const { tools } = await client.listTools();
+        const listed = new Set(tools.map((t) => t.name));
+        const known = new Set([...Object.keys(TOOL_ANNOTATIONS), ...listed]);
+        const dangling: string[] = [];
+        const collect = (v: unknown, out: string[]): void => {
+          if (typeof v === 'string') out.push(v);
+          else if (Array.isArray(v)) for (const x of v) collect(x, out);
+          else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (k === 'description' || typeof x === 'object') collect(x, out);
+        };
+        for (const t of tools) {
+          for (const hint of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) {
+            assert.strictEqual(typeof t.annotations?.[hint], 'boolean', `${clientName}: ${t.name} sets ${hint}`);
+          }
+          assert.ok(t.description?.trim(), `${clientName}: ${t.name} has a description`);
+          const texts: string[] = [t.description ?? ''];
+          collect(t.inputSchema, texts);
+          for (const s of texts) {
+            for (const m of s.matchAll(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g)) {
+              if (known.has(m[0]) && !listed.has(m[0])) dangling.push(`${t.name} -> ${m[0]}`);
+            }
+          }
+          assert.doesNotMatch(t.description ?? '', /Claude Desktop (?:chat )?(?:with NO connected folder )?only/i, `${clientName}: ${t.name} says it is Claude-only`);
+        }
+        assert.deepStrictEqual([...new Set(dangling)], [], `${clientName}: descriptions name tools this host doesn't list`);
+        const byName = new Map(tools.map((t) => [t.name, t.annotations]));
+        // The reviewer's specifics.
+        assert.strictEqual(byName.get('prepare_feima_design_brief')?.readOnlyHint, false);
+        assert.strictEqual(byName.get('check_feima_design_artifact')?.openWorldHint, true);
+        assert.strictEqual(byName.get('export_feima_design_artifact')?.openWorldHint, true);
+        assert.strictEqual(byName.get('save_feima_design_project')?.destructiveHint, true);
+      } finally {
+        await client.close();
+      }
     }
   });
 

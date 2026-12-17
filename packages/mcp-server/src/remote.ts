@@ -136,6 +136,86 @@ export const REMOTE_HIDDEN_TOOLS: Record<string, string> = {
 };
 
 /**
+ * Hosted tool descriptions (ChatGPT directory review, guideline 6.1): a hosted
+ * list must not send the model to a tool it hides. Each edit replaces text in
+ * the tool's description or in a description inside its input schema; a unit
+ * test checks every `from` still matches, and the gateway test checks no
+ * hosted description names a tool the host doesn't list.
+ */
+const NO_REFERENCE_VIDEO = 'Not used on the hosted server, which takes no reference videos.';
+export const HOSTED_DESCRIPTIONS: Record<string, string> = {
+  use_feima_design_managed_workspace:
+    "Creates, or reopens, one design's folder inside a Feima Design project on this hosted server, and makes it where that design's files go. Call it once per design, after start_feima_design_project and before writing any file: pass the project handle and a short name for the design (e.g. \"Coffee poster\"). Passing the same name again, in this chat or a later one, reopens that design with its existing files. The result gives the folder name (e.g. coffee-poster/) that file paths start with; then save every file of the design with write_feima_design_file and register, check, show and export it as usual. The files are kept on the server, not on the user's computer, so never give the user a path: they see the design through the viewer and export links the other tools return. Creates an empty folder at most; never deletes or overwrites anything.",
+  // Hosted publish makes a viewer link (session.ts remotePublish), not a third-party deploy.
+  publish_feima_design_artifact:
+    'Makes a read-only share link for a registered design, served by the hosted Feima Design viewer, so the user can show it to teammates or stakeholders. Use when the user asks to share, publish or "get a link" for a design. Pass entryPath; returns the link to give the user. The link shows the design as it is at that moment (publish again after later edits) and stops working when the project is deleted. For a file to attach or send, use export_feima_design_artifact instead (format "standalone" for one HTML file, or "pdf"). Changes no design files.',
+};
+/** Input schemas the hosted server takes instead of the tool's own (it ignores the other arguments). */
+export const HOSTED_INPUT_SCHEMAS: Record<string, { type: 'object'; properties: Record<string, unknown>; required?: string[] }> = {
+  publish_feima_design_artifact: {
+    type: 'object',
+    properties: { entryPath: { type: 'string', description: "Workspace-relative path to the registered design's entry file." } },
+    required: ['entryPath'],
+  },
+};
+export const HOSTED_TEXT_EDITS: Record<string, Array<[from: string, to: string]>> = {
+  prepare_feima_design_brief: [
+    ["A reference video the user attached, inspected with inspect_feima_design_reference_video: adds", `${NO_REFERENCE_VIDEO} Elsewhere it adds`],
+    [" and the audit_feima_design_site findings if the site was audited,", ''],
+  ],
+  check_feima_design_artifact: [["A reference video inspected with inspect_feima_design_reference_video: also pairs", `${NO_REFERENCE_VIDEO} Elsewhere it also pairs`]],
+  prepare_feima_design_exploration: [[', so compare_feima_design_before_after works on it, and', ', and']],
+  show_feima_design_artifact: [
+    [' in hosts that render MCP Apps (Claude Desktop Chat).', ' in hosts that render MCP Apps.'],
+    ['hosts without MCP Apps are told to use open_feima_design_preview.', 'hosts without MCP Apps get a link to the design on the hosted viewer, to give the user.'],
+    ['In Claude Desktop Chat call it after', 'In a host that renders MCP Apps, call it after'],
+  ],
+  set_active_design_system: [[' Not for setting up a design library (where designs and their versions are kept): that is set_up_feima_design_library.', ' Not for design libraries (where designs and their versions are kept): on the hosted server each project is its own library.']],
+  create_feima_design_design_system: [['not a design library, which set_up_feima_design_library makes', 'not a design library']],
+  save_feima_design_project: [['; a design from another library is copied in first with add_to_feima_design_library', '']],
+  get_feima_design_portfolio: [['to set up, list or search design libraries use set_up_feima_design_library, list_feima_design_libraries and find_feima_design_designs.', 'to list or search design libraries use list_feima_design_libraries and find_feima_design_designs.']],
+  find_feima_design_designs: [['Each result names its library; one from another library comes with the workspace to open (set_feima_design_workspace) before working on it.', 'Each result names its library.']],
+};
+
+/** Applies one edit to every description in a tool (its own and its schema's); returns how many it changed. */
+function editDescriptions(node: unknown, from: string, to: string): number {
+  if (!node || typeof node !== 'object') return 0;
+  let n = 0;
+  const obj = node as Record<string, unknown>;
+  for (const [k, v] of Object.entries(obj)) {
+    if (k === 'description' && typeof v === 'string' && v.includes(from)) {
+      obj[k] = v.split(from).join(to);
+      n++;
+    } else if (v && typeof v === 'object') n += editDescriptions(v, from, to);
+  }
+  return n;
+}
+
+/** A tool as the hosted server lists it: its hosted description, and no mention of tools the hosted server hides. */
+export function hostedTool<T extends { name: string; description?: string }>(tool: T): T {
+  const edits = HOSTED_TEXT_EDITS[tool.name];
+  const replaced = HOSTED_DESCRIPTIONS[tool.name];
+  const schema = HOSTED_INPUT_SCHEMAS[tool.name];
+  if (!edits && replaced === undefined && !schema) return tool;
+  const copy = JSON.parse(JSON.stringify(tool)) as T;
+  if (replaced !== undefined) copy.description = replaced;
+  if (schema) (copy as unknown as { inputSchema: unknown }).inputSchema = JSON.parse(JSON.stringify(schema));
+  for (const [from, to] of edits ?? []) editDescriptions(copy, from, to);
+  return copy;
+}
+
+/** Edits that no longer match their tool's text (for the unit test). */
+export function staleHostedEdits(tools: Array<{ name: string; description?: string }>): string[] {
+  const stale: string[] = [];
+  for (const [name, edits] of Object.entries(HOSTED_TEXT_EDITS)) {
+    const tool = tools.find((t) => t.name === name);
+    for (const [from] of edits) if (!tool || editDescriptions(JSON.parse(JSON.stringify(tool)), from, '') === 0) stale.push(`${name}: ${from}`);
+  }
+  for (const name of [...Object.keys(HOSTED_DESCRIPTIONS), ...Object.keys(HOSTED_INPUT_SCHEMAS)]) if (!tools.some((t) => t.name === name)) stale.push(`${name}: no such tool`);
+  return stale;
+}
+
+/**
  * The hosted refusal of a website (openspec add-browser-measured-source):
  * measure the page in the agent's own browser with the kit's script, or fall
  * back to sources; never estimate.

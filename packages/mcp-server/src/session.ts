@@ -53,7 +53,7 @@ import {
 import { defaultWorkspaceProblem, getAssetsRoot, getDefaultWorkspace, getFigmaToken, getOutputDirectory, getWorkspaceRootOverride, isDesktopExtension, isFolderlessAppHost, isPluginLaunched, workspaceRootFromArg, workspaceRootFromClientRoots } from './env';
 import { DEFERRED_TO_EXTENSION_MESSAGE, extensionLockPath, holdExtensionLock, readLiveExtensionLock, shouldDeferToExtension, watchExtensionLock } from './extensionLock';
 import { desktopLayout, type WorkspaceLayout } from './layout';
-import { CATALOGUE_TOOLS, folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
+import { CATALOGUE_TOOLS, folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, hostedTool, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
 import { getManagedRoot, openManagedWorkspace } from './managedWorkspace';
 import { createFileActiveDesignSystemStore } from './store';
 import { TOOL_ANNOTATIONS, TOOL_TITLES } from './toolAnnotations';
@@ -2699,7 +2699,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'use_feima_design_managed_workspace',
       description:
-        "For a Claude Desktop chat with NO connected folder only, where your own file tools (if any) can't reach this server's files: creates, or reopens, a folder this server keeps for the design (under ~/Open Design/ unless configured otherwise) and makes it the workspace for the rest of the session. Call it once, before other Feima Design tools, then save every design file with write_feima_design_file instead of your own file tools. Tell the user the folder's absolute path from the result, so they can open it. Pass the same name in a later chat to continue the same design. If the chat has a connected folder, call set_feima_design_workspace instead.",
+        "For a chat with no connected folder, where your own file tools (if any) can't reach this server's files (for example Claude Desktop Chat or the ChatGPT desktop app): creates, or reopens, a folder this server keeps for the design (under ~/Open Design/ unless configured otherwise) and makes it the workspace for the rest of the session. Call it once, before other Feima Design tools, then save every design file with write_feima_design_file instead of your own file tools. Tell the user the folder's absolute path from the result, so they can open it. Pass the same name in a later chat to continue the same design. If the chat has a connected folder, call set_feima_design_workspace instead.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2915,6 +2915,11 @@ export function kitToolNames(): string[] {
   return TOOL_DEFS.map((d) => d.tool.name);
 }
 
+/** The kit's tool definitions as listed locally, for the hosted description tests. */
+export function kitTools(): Array<{ name: string; description?: string }> {
+  return TOOL_DEFS.map((d) => d.tool);
+}
+
 /** publish_feima_design_artifact in the gateway: a viewer link instead of third-party hosting (openspec add-hosted-design-viewer). */
 async function remotePublish(project: RemoteProject, args: Record<string, unknown>): Promise<ToolResult> {
   const entryPath = typeof args.entryPath === 'string' ? args.entryPath : undefined;
@@ -3015,7 +3020,8 @@ export function createSession(remote?: RemoteSession): Server {
         (!d.chatgptHostedOnly || (remote !== undefined && tools.isChatGptClient(server.getClientVersion()?.name))),
     ).map((d) => {
       const need = remote ? remoteNeedsProject(d) : 'none';
-      const tool = need === 'none' ? d.tool : withProjectArg(d.tool, need);
+      const shown = remote ? hostedTool(d.tool) : d.tool;
+      const tool = need === 'none' ? shown : withProjectArg(shown, need);
       const title = TOOL_TITLES[d.tool.name];
       return { ...tool, title, annotations: { title, ...TOOL_ANNOTATIONS[d.tool.name] } };
     });
