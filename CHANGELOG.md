@@ -5,6 +5,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 ## [Unreleased]
 
 - **Plugins 0.6.2:** the Claude plugin and the Copilot plugin start MCP server 0.6.2 (they ran 0.6.1).
+- **Print:** added a 3×3 in sticker canvas and a Sticker Mule print-house profile for bleed-ready PNG exports.
 
 ## [0.6.2] - 2026-12-16
 

@@ -59,8 +59,8 @@
       "id": "stickermule",
       "label": "Sticker Mule",
       "url": "https://www.stickermule.com/products/die-cut-stickers",
-      "source": "https://www.stickermule.com/support/artwork-requirements",
-      "checkedAt": "2026-12-16",
+      "source": "https://www.stickermule.com/faqs/stickermule/what-are-your-artwork-requirements-for-stickers-and-labels",
+      "checkedAt": "2026-12-17",
       "formats": [
         {
           "format": "sticker-3x3",
@@ -71,7 +71,7 @@
         }
       ],
       "backs": "none",
-      "notes": "Upload 300 PPI artwork (900 x 900 px for 3 x 3 in, or 938 x 938 px with 0.0625 in full-bleed); keep text at least 6 pt and line weights at least 1 pt."
+      "notes": "This preset exports a 938 x 938 px PNG at 300 PPI, including 1/16 in bleed on each side of the 3 x 3 in trim. Sticker Mule recommends type at least 6 pt and lines at least 1 pt."
     },
     {
       "id": "lulu-hardcover",

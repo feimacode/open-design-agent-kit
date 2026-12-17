@@ -387,7 +387,7 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `mini-card` | print | 1.75×2.5 in, corners cut round (0.125 in) | 0.125 in | 0.125 in | 5 pt | |
 | `photobook-landscape-a4` | print | 297×210 mm | 8 mm | 3 mm | 8 pt | |
 
-Headers, banners, the email header, the display ads, shop images, business cards, game cards and photo books are left out of a shape sheet that names no `presets`, since they need layouts shaped for their own use. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
+Headers, banners, the email header, the display ads, shop images, business cards, game cards, stickers and photo books are left out of a shape sheet that names no `presets`, since they need layouts shaped for their own use. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
 
 ### register_feima_design_artifact
 

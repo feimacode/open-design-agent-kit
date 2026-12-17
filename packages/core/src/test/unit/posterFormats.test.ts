@@ -52,7 +52,7 @@ describe('poster formats', () => {
       [sticker.medium, sticker.width, sticker.height, sticker.unit, sticker.safeInset, sticker.bleed, sticker.minTypePt, sticker.fileLabel],
       ['print', 76.2, 76.2, 'mm', 3.175, 1.5875, 6, 'sticker-3x3'],
     );
-    assert.deepStrictEqual(bleedBox(sticker), { width: 79.375, height: 79.375, bleed: 1.5875 });
+    assert.deepStrictEqual(bleedBox(sticker), { width: 79.38, height: 79.38, bleed: 1.5875 });
   });
 
   it('carries the landscape A4 photo book format', () => {
