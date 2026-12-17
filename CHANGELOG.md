@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Photo books:** portrait 8×10 in joins the book formats as `photobook-portrait-8x10` (203.2×254 mm trim, US bleed).
 - **Plugins 0.6.2:** the Claude plugin and the Copilot plugin start MCP server 0.6.2 (they ran 0.6.1).
 
 ## [0.6.2] - 2026-12-16

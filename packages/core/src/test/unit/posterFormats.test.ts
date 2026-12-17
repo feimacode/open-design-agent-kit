@@ -55,6 +55,15 @@ describe('poster formats', () => {
     assert.deepStrictEqual(bleedBox(book), { width: 303, height: 216, bleed: 3 });
   });
 
+  it('carries the portrait 8x10 in photo book format', () => {
+    const book = getFormat('photobook-portrait-8x10')!;
+    assert.deepStrictEqual(
+      [book.medium, book.width, book.height, book.unit, book.safeInset, book.bleed, book.minTypePt, book.book],
+      ['print', 203.2, 254, 'mm', 8, 3.175, 8, { gutter: 10, pages: { min: 20, max: 100, step: 2 } }],
+    );
+    assert.deepStrictEqual(bleedBox(book), { width: 209.55, height: 260.35, bleed: 3.175 });
+  });
+
   it('has small print, card and shop formats, with rounded corners only on cards', () => {
     for (const id of ['a5', 'a6', 'a7', 'postcard-4x6', 'business-card', 'business-card-us', 'trading-card', 'tarot-card', 'mini-card']) assert.strictEqual(FORMATS[id].medium, 'print', id);
     for (const id of ['shop-product', 'shop-banner', 'shop-collection']) assert.strictEqual(FORMATS[id].medium, 'screen', id);
