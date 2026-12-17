@@ -4,7 +4,6 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
-- **VS Code walkthrough:** added a "Take a design system from a website" step next to "Pick a design system" that launches **Feima Design: Design System from Website** (`openDesign.designSystemFromWebsite`).
 - **Plugins 0.6.2:** the Claude plugin and the Copilot plugin start MCP server 0.6.2 (they ran 0.6.1).
 
 ## [0.6.2] - 2026-12-16

@@ -379,6 +379,7 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `poster-18x24` | print | 18×24 in | 10 mm | 0.125 in | 14 pt | |
 | `poster-24x36` | print | 24×36 in | 12 mm | 0.125 in | 18 pt | |
 | `postcard-4x6` | print | 4×6 in | 4 mm | 0.125 in | 7 pt | |
+| `sticker-3x3` | print | 3×3 in | 0.125 in | 0.0625 in | 6 pt | |
 | `business-card` | print | 85×55 mm | 3 mm | 3 mm | 6 pt | |
 | `business-card-us` | print | 3.5×2 in | 0.125 in | 0.125 in | 6 pt | |
 | `trading-card` | print | 2.5×3.5 in, corners cut round (0.125 in) | 0.125 in | 0.125 in | 6 pt | |

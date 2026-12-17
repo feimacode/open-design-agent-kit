@@ -46,6 +46,15 @@ describe('poster formats', () => {
     for (const id of ['a4', 'a2', 'a1', 'a0', 'tabloid', 'poster-18x24', 'poster-24x36']) assert.strictEqual(FORMATS[id].medium, 'print', id);
   });
 
+  it('defines the Sticker Mule 3×3 inch sticker canvas', () => {
+    const sticker = getFormat('sticker-3x3')!;
+    assert.deepStrictEqual(
+      [sticker.medium, sticker.width, sticker.height, sticker.unit, sticker.safeInset, sticker.bleed, sticker.minTypePt, sticker.fileLabel],
+      ['print', 76.2, 76.2, 'mm', 3.175, 1.5875, 6, 'sticker-3x3'],
+    );
+    assert.deepStrictEqual(bleedBox(sticker), { width: 79.375, height: 79.375, bleed: 1.5875 });
+  });
+
   it('carries the landscape A4 photo book format', () => {
     const book = getFormat('photobook-landscape-a4')!;
     assert.deepStrictEqual(
