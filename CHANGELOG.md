@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Publisher:** the privacy policy, the terms and the ChatGPT plugin name Feng Xu (who publishes as feimacode) as the publisher, matching the verified identity the ChatGPT directory shows.
+
 - **Plugins 0.6.3:** the Claude plugin and the Copilot plugin start MCP server 0.6.3 (they ran 0.6.2).
 
 ## [0.6.3] - 2026-12-18
@@ -25,6 +27,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 ### Builds
 
 - **Plugins 0.6.2:** the Claude plugin and the Copilot plugin start MCP server 0.6.2 (they ran 0.6.1).
+- **Print:** added a 3×3 in sticker canvas and a Sticker Mule print-house profile for bleed-ready PNG exports.
 
 ## [0.6.2] - 2026-12-16
 
