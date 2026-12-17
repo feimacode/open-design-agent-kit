@@ -48,7 +48,7 @@ Call `import_feima_design_photos` with a short `set` name, a `title`, and the so
 - `{ kind: "upload" }` on the hosted server: the reply gives an upload page link. Give it to the user ("open this, drop in your photos or a whole folder, and tell me when it says done"), wait for them, then call again with `{ kind: "upload" }`;
 - `{ kind: "data", data, name }` only for a few attached photos.
 
-Keep `allowPlace` off unless grouping by place matters and the user agrees. HEIC photos come back refused: ask for JPEG exports. A link that needs sign-in comes back refused too: download it through the connector or use the upload page.
+Keep `allowPlace` off unless grouping by place matters and the user agrees. HEIC photos are decoded on import; a link that needs sign-in comes back refused, so ask the user to download it through the connector or use the upload page.
 
 ## 3. Read the photos from contact sheets
 

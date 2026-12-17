@@ -121,3 +121,24 @@ export async function realJpeg(browser: Browser, width: number, height: number, 
     await page.close();
   }
 }
+
+// 400x200 HEVC image with an ISOBMFF `irot` 90° transform (200x400 upright) and an `Exif` item.
+const REAL_HEIC_B64 =
+  'AAAAJGZ0eXBoZWljAAAAAG1pZjFNaVBybWlhZk1pSEJoZWljAAABwm1ldGEAAAAAAAAAIWhkbHIAAAAAAAAAAHBpY3QAAAAAAAAAAAAAAAAAAAAAJGRpbmYAAAAcZHJlZgAAAAAAAAABAAAADHVybCAAAAABAAAADnBpdG0AAAAAAAEAAAA4aWluZgAAAAAAAgAAABVpbmZlAgAAAAABAABodmMxAAAAABVpbmZlAgAAAQACAABFeGlmAAAAABppcmVmAAAAAAAAAA5jZHNjAAIAAQABAAAA5WlwcnAAAADEaXBjbwAAABNjb2xybmNseAACAAIABoAAAAAMY2xsaQDLAEAAAAAUaXNwZQAAAAAAAADIAAABkAAAAAlpcm90AAAAABBwaXhpAAAAAAMICAgAAABwaHZjQwEDcAAAALAAAAAAADzwAPz9+PgAAAsDoAABABdAAQwB//8DcAAAAwCwAAADAAADADxwJKEAAQAiQgEBA3AAAAMAsAAAAwAAAwA8oBogGRy+Ie5FlU3AgIGAIKIAAQAJRAHAYXLIQFMkAAAAGWlwbWEAAAAAAAAAAQABBoECAwWGhAAAACxpbG9jAAAAAEQAAAIAAQAAAAEAAAJEAAAA2AACAAAAAQAAAfYAAABOAAAAAW1kYXQAAAAAAAABNgAAAAZFeGlmAABNTQAqAAAACAABh2kABAAAAAEAAAAaAAAAAAADoAEAAwAAAAEAAQAAoAIABAAAAAEAAAGQoAMABAAAAAEAAADIAAAAAAAAANQoAa+NN4WV2MMMKKKIHEaBfP/85wev99r//1fM+xb9oX+QKk3BHNlNtuhNkQspSSLdzrc6J2je64saCt7PZ3EsoLdPFxTOoyVq8Yo+bcX845lVfz4jpe4isWIj7vuIgewPoAqvXqOsCN8Gg22DETGU8j437aD9dLPnvxna/rZTP+PRXbAlYJ9KqebSYCV7inHziZ9WxnCk3es4dZFWgALh8KTgAYsD0sAAAHvAAAADAAASEAAAAwABBwAAAwALuAAAAwBAwAAAAwGBAAAF/AAAAwAISA==';
+
+/** A small valid HEIC photo (200x400 upright via container `irot`). */
+export function realHeic(): Buffer {
+  return Buffer.from(REAL_HEIC_B64, 'base64');
+}
+
+/** A real HEIC photo with the given EXIF block attached to its ISOBMFF `Exif` item. */
+export function withHeicExif(spec: ExifSpec): Buffer {
+  const base = realHeic();
+  const payload = Buffer.concat([Buffer.from([0, 0, 0, 6]), Buffer.from('Exif\0\0', 'latin1'), tiffBlock(spec)]);
+  const out = Buffer.concat([base, payload]);
+  // Update `iloc` item 2 (`Exif`) offset/length and `mdat` 64-bit size.
+  out.writeUInt32BE(base.length, 478);
+  out.writeUInt32BE(payload.length, 482);
+  out.writeUInt32BE(base.readUInt32BE(498) + payload.length, 498);
+  return out;
+}

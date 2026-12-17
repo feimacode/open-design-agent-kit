@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **HEIC photo intake:** iPhone HEIC/HEIF photos are now decoded on import via `libheif-js` WASM (reading EXIF capture date, camera, orientation, and optional location before stripping metadata from the stored JPEG/PNG copy) without needing manual export first.
 - **Plugins 0.6.2:** the Claude plugin and the Copilot plugin start MCP server 0.6.2 (they ran 0.6.1).
 
 ## [0.6.2] - 2026-12-16

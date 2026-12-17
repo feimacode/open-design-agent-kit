@@ -5,10 +5,11 @@ import type { AddressInfo } from 'node:net';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { findBrowser, openHeadlessBrowser, type HeadlessBrowser } from '../../export/browserDiscovery';
-import { exifDate, isHeic, readExif } from '../../photos/exif';
+import { exifDate, hasHeifTransform, isHeic, readExif } from '../../photos/exif';
 import { formatImportPhotosResult, getPhotoSet, importPhotos, safeRef } from '../../photos/importPhotos';
 import { assignDuplicateGroups, hammingHex, photoFlags, readPhotoSet, type PhotoRecord } from '../../photos/photoSet';
-import { fakeJpeg, realJpeg, withExif } from './photoFixtures';
+import { sniffImage } from '../../portfolio/images';
+import { fakeJpeg, realHeic, realJpeg, withExif, withHeicExif } from './photoFixtures';
 
 describe('photo intake (add-photo-intake)', () => {
   let root: string;
@@ -36,10 +37,18 @@ describe('photo intake (add-photo-intake)', () => {
       assert.deepStrictEqual(readExif(fakeJpeg(10, 10)), {});
       assert.strictEqual(exifDate('0000:00:00 00:00:00'), undefined);
     });
-    it('spots HEIC', () => {
-      const heic = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypheic', 'latin1'), Buffer.alloc(16)]);
+    it('spots HEIC and reads date, orientation, camera and GPS from a HEIC', () => {
+      const heic = withHeicExif({ date: '2026:04:05 14:30:00', orientation: 6, make: 'Apple', gps: { lat: 35.6586, lon: -139.7454 } });
       assert.ok(isHeic(heic));
+      assert.ok(hasHeifTransform(heic));
       assert.ok(!isHeic(fakeJpeg(10, 10)));
+      const facts = readExif(heic);
+      assert.strictEqual(facts.takenAt, '2026-04-05T14:30:00');
+      assert.strictEqual(facts.orientation, 6);
+      assert.strictEqual(facts.camera, 'Apple');
+      assert.ok(facts.gps);
+      assert.ok(Math.abs(facts.gps!.lat - 35.6586) < 0.001);
+      assert.ok(Math.abs(facts.gps!.lon + 139.7454) < 0.001);
     });
   });
 
@@ -103,7 +112,21 @@ describe('photo intake (add-photo-intake)', () => {
       assert.deepStrictEqual([r.added[0].width, r.added[0].height], [3000, 4000]);
     });
 
-    it('refuses big base64 photos, too many base64 photos, HEIC, and folders on the hosted server', async () => {
+    it('imports a HEIC photo without a browser, reads EXIF date, and strips camera and location', async () => {
+      await fs.writeFile(path.join(root, 'iphone.heic'), withHeicExif({ date: '2026:04:05 14:30:00', orientation: 6, make: 'Apple', gps: { lat: 35.6, lon: 139.7 } }));
+      const r = await importPhotos({ workspaceRoot: root, outputDir: out, set: 'heic-no-browser', sources: [{ kind: 'file', path: 'iphone.heic' }], noBrowser: true });
+      assert.ok(r.ok, r.error);
+      assert.strictEqual(r.added.length, 1);
+      assert.deepStrictEqual([r.added[0].width, r.added[0].height], [200, 400]);
+      assert.strictEqual(r.added[0].takenAt, '2026-04-05T14:30:00');
+      assert.strictEqual(r.added[0].camera, 'Apple');
+      assert.strictEqual(r.added[0].place, undefined);
+      const stored = await fs.readFile(path.join(root, out, 'photos', 'heic-no-browser', r.added[0].file));
+      assert.strictEqual(sniffImage(stored), 'image/png');
+      assert.deepStrictEqual(readExif(stored), {}, 'the stored copy has no EXIF');
+    });
+
+    it('refuses big base64 photos, too many base64 photos, corrupt HEIC, and folders on the hosted server', async () => {
       const big = Buffer.alloc(5 * 1024 * 1024, 1).toString('base64');
       const r = await importPhotos({ workspaceRoot: root, outputDir: out, set: 'trip', sources: [{ kind: 'data', data: big, name: 'big' }], noBrowser: true });
       assert.match(r.failed[0].error, /limit for data is 4 MB.*file, a folder, a link or through the upload page/);
@@ -217,6 +240,30 @@ describe('photo intake (add-photo-intake)', () => {
       assert.match(got.text, /5 photos/);
       assert.match(got.text, /#1 · 2026-04-03 10:00 · 1200×1600 portrait/);
       assert.strictEqual(got.images.length, 1);
+    });
+
+    it('imports a HEIC photo end to end with a browser, keeps it upright, makes thumbnails and screen copies, and strips EXIF', async () => {
+      await fs.writeFile(
+        path.join(root, 'iphone.heic'),
+        withHeicExif({ date: '2026:04:05 14:30:00', orientation: 6, make: 'Apple', gps: { lat: 35.6586, lon: -139.7454 } }),
+      );
+      await fs.writeFile(path.join(root, 'duplicate.heic'), realHeic());
+      const r = await importPhotos({ workspaceRoot: root, outputDir: out, set: 'heic-trip', sources: [{ kind: 'file', path: 'iphone.heic' }, { kind: 'file', path: 'duplicate.heic' }] });
+      assert.ok(r.ok, r.error);
+      assert.strictEqual(r.added.length, 1);
+      assert.strictEqual(r.skipped.length, 1);
+      const first = r.added[0];
+      assert.strictEqual(first.name, 'iphone.heic');
+      assert.strictEqual(first.mime, 'image/jpeg');
+      assert.deepStrictEqual([first.width, first.height], [200, 400]);
+      assert.strictEqual(first.takenAt, '2026-04-05T14:30:00');
+      assert.strictEqual(first.camera, 'Apple');
+      assert.strictEqual(first.place, undefined);
+      assert.ok(first.thumb && first.screen && first.hash);
+      assert.ok(r.sheets && r.sheets.length === 1);
+      const stored = await fs.readFile(path.join(root, out, 'photos', 'heic-trip', first.file));
+      assert.strictEqual(sniffImage(stored), 'image/jpeg');
+      assert.deepStrictEqual(readExif(stored), {}, 'the stored JPEG has no EXIF');
     });
   });
 });

@@ -233,6 +233,6 @@ The check says `Text runs within … mm of the fold, where the binding hides it`
 
 The check says `The book has 18 pages; … takes 20 to 100 pages in steps of 2. Nearest valid: 20 pages`, and saving as PDF stops. Each book size and printer profile binds only certain page counts, and a book always has 2 × spreads + 2 pages. Ask the agent to add or remove spreads to reach one of the counts the message names. See [Sizes and printers](guides/photo-albums.md#sizes-and-printers).
 
-### HEIC photos don't import
+### A HEIC photo fails to import
 
-The import lists them under `Failed` with `it is a HEIC photo, which the kit can't read`. iPhones usually save photos as HEIC. Export them as JPEG from Photos and import that folder; see [Before you start](guides/photo-albums.md#before-you-start).
+Valid iPhone HEIC/HEIF photos import directly without converting to JPEG first. If one still appears under `Failed` with `it is a HEIC photo that couldn't be read`, the file may be truncated, corrupted, or use an unsupported codec variant (such as animated HEVC sequences). Re-export that photo as JPEG from Photos and import the JPEG instead; see [Before you start](guides/photo-albums.md#before-you-start).
