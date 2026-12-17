@@ -1,6 +1,6 @@
 import * as esbuild from 'esbuild';
 import { cheerioLoadParsePlugin } from '../core/build/cheerioLoadParsePlugin';
-import { copyFontWasm, copyPdfjs } from '../core/build/previewBundles';
+import { copyFontWasm, copyHeif, copyPdfjs } from '../core/build/previewBundles';
 
 const isWatch = process.argv.includes('--watch');
 const isDev = process.argv.includes('--dev');
@@ -52,6 +52,7 @@ async function main() {
   await copyPdfjs('dist/preview/pdfjs');
   // Skia PathKit for building display fonts (openspec add-display-fonts).
   await copyFontWasm('dist/preview/fontwasm');
+  await copyHeif('dist/preview/heif');
 
   if (isWatch) {
     await Promise.all(contexts.map((ctx) => ctx.watch()));

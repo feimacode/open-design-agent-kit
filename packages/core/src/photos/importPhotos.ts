@@ -12,7 +12,8 @@ import { imageSize, sniffImage, stripImageMetadata } from '../portfolio/images';
 import { analyzePhoto } from './analyze';
 import { SCREEN_DIR, screenCopyPath } from './screenCopies';
 import { writeContactSheets, SHEETS_DIR, type ContactSheet } from './contactSheet';
-import { isHeic, orientationSwapsSides, readExif } from './exif';
+import { hasHeifTransform, isHeic, orientationSwapsSides, readExif } from './exif';
+import { decodeHeicToPng } from './heic';
 import {
   assignDuplicateGroups,
   MAX_PHOTO_BYTES,
@@ -166,7 +167,7 @@ export async function downloadPhoto(url: string, opts: { fetchImpl?: typeof fetc
     if (!valid.ok) return { error: valid.error };
     let res: Response;
     try {
-      res = await doFetch(current, { redirect: 'manual', headers: { accept: 'image/jpeg,image/png,image/webp,image/*;q=0.8' }, signal: AbortSignal.timeout(60_000) });
+      res = await doFetch(current, { redirect: 'manual', headers: { accept: 'image/heic,image/heif,image/jpeg,image/png,image/webp,image/*;q=0.8' }, signal: AbortSignal.timeout(60_000) });
     } catch (err) {
       return { error: `couldn't download it: ${err instanceof Error ? err.message : String(err)}` };
     }
@@ -214,11 +215,12 @@ async function storePhoto(
   seen: Set<string>,
 ): Promise<{ record: Omit<PhotoRecord, 'n' | 'file' | 'thumb' | 'screen'>; stored: Buffer; ext: string; thumb?: Buffer; screen?: Buffer } | { skip: string } | { error: string }> {
   if (raw.data.length > MAX_PHOTO_BYTES) return { error: `it is ${(raw.data.length / 1048576).toFixed(1)} MB; the limit is ${MAX_PHOTO_BYTES / 1048576} MB per photo.` };
-  if (isHeic(raw.data)) return { error: 'it is a HEIC photo, which the kit can\'t read. Export it as JPEG (in Photos: share or export as "Most Compatible" or JPEG) and import that.' };
-  const mime = sniffImage(raw.data);
-  if (!mime || mime === 'image/gif') return { error: 'it is not a JPEG, PNG or WebP photo.' };
+  const heic = isHeic(raw.data);
+  const mime = heic ? 'image/heic' : sniffImage(raw.data);
+  if (!mime || mime === 'image/gif') return { error: 'it is not a JPEG, PNG, WebP or HEIC photo.' };
   const exif = readExif(raw.data);
-  const stripped = stripImageMetadata(raw.data).data;
+  const heifTurned = heic ? hasHeifTransform(raw.data) : false;
+  const stripped = heic ? raw.data : stripImageMetadata(raw.data).data;
   let stored = stripped;
   let storedMime: string = mime;
   let width: number | undefined;
@@ -228,7 +230,7 @@ async function storePhoto(
   const measured: Partial<PhotoRecord> & { clipLow?: number; clipHigh?: number } = {};
   if (browser) {
     try {
-      const px = await analyzePhoto(browser, raw.data, mime, exif.orientation);
+      const px = await analyzePhoto(browser, raw.data, mime, exif.orientation, heifTurned);
       width = px.width;
       height = px.height;
       if (px.upright) {
@@ -239,7 +241,20 @@ async function storePhoto(
       screen = px.screen;
       Object.assign(measured, { hash: px.hash, sharpness: px.sharpness, brightness: px.brightness, clipLow: px.clipLow, clipHigh: px.clipHigh });
     } catch (err) {
-      return { error: `the browser couldn't read it as an image (${err instanceof Error ? err.message.split('\n')[0] : String(err)}).` };
+      const detail = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      return { error: heic ? `it is a HEIC photo that couldn't be read (${detail}).` : `the browser couldn't read it as an image (${detail}).` };
+    }
+  } else if (heic) {
+    try {
+      const decoded = await decodeHeicToPng(raw.data);
+      stored = decoded.png;
+      storedMime = 'image/png';
+      const swap = !heifTurned && orientationSwapsSides(exif.orientation);
+      width = swap ? decoded.height : decoded.width;
+      height = swap ? decoded.width : decoded.height;
+    } catch (err) {
+      const detail = err instanceof Error ? err.message.split('\n')[0] : String(err);
+      return { error: `it is a HEIC photo that couldn't be read (${detail}).` };
     }
   } else {
     const size = imageSize(stripped);

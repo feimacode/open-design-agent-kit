@@ -29,6 +29,7 @@ export async function buildPreviewBundles(outDir: string, options: { minify?: bo
   });
   await copyPdfjs(path.join(outDir, 'preview', 'pdfjs'));
   await copyFontWasm(path.join(outDir, 'preview', 'fontwasm'));
+  await copyHeif(path.join(outDir, 'preview', 'heif'));
 }
 
 /**
@@ -54,4 +55,15 @@ export async function copyFontWasm(dest: string): Promise<void> {
   await fs.mkdir(dest, { recursive: true });
   await fs.copyFile(path.join(bin, 'pathkit.wasm'), path.join(dest, 'pathkit.wasm'));
   await fs.copyFile(path.join(path.dirname(bin), 'LICENSE'), path.join(dest, 'LICENSE')).catch(() => undefined);
+}
+
+/**
+ * libheif-js's WASM decoder (LGPL-3.0), copied to <out>/preview/heif/ in
+ * bundled hosts (matching copyPdfjs) so LGPL assets stay separate from the
+ * MIT bundle and don't depend on node_modules at runtime.
+ */
+export async function copyHeif(dest: string): Promise<void> {
+  const build = path.join(path.dirname(createRequire(__filename).resolve('libheif-js/package.json')), 'libheif-wasm');
+  await fs.mkdir(dest, { recursive: true });
+  for (const file of ['libheif.js', 'libheif.wasm', 'LICENSE']) await fs.copyFile(path.join(build, file), path.join(dest, file));
 }

@@ -5,7 +5,7 @@ Make a printed photo book from your own photos. You say what it's for and where 
 ## Before you start
 
 - An installed Chrome, Edge or Chromium, for thumbnails, checks and PDFs ([why](export-images.md#before-you-start)). The hosted server has its own.
-- Your photos as JPEG, PNG, WebP or GIF. iPhone photos in HEIC need exporting as JPEG first (in Photos, export as JPEG or "Most Compatible").
+- Your photos as JPEG, PNG, WebP or HEIC/HEIF (iPhone HEIC photos are decoded automatically on import without needing to export as JPEG first).
 
 ## Start
 
@@ -26,7 +26,7 @@ The kit never signs in to your photo accounts. The agent brings the photos in wi
 | In a folder on your computer | The agent imports the folder. Best for hundreds of photos. |
 | In Google Drive, Dropbox, OneDrive or Box | The agent finds the album with that service's connector and imports each photo's download link. Connect the service in your app first ([Connect other services](integrations.md)). |
 | In Google Photos | You pick the photos in Google's picker (a connector or tool that offers it); the agent imports the links it returns. |
-| In iCloud Photos | There is no connector: select the photos in Photos, export them as JPEG to a folder, and point the agent at that folder. |
+| In iCloud Photos | There is no connector: select the photos in Photos, export or save them to a folder (HEIC and JPEG both work), and point the agent at that folder. |
 | Anywhere, with the hosted server | The agent gives you an **upload page** link (it works for 30 minutes): open it, drop in your photos or a whole folder, and tell the agent when it says done. |
 | Attached in the chat | Fine for a handful; larger sets should come another way. |
 
