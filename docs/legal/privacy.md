@@ -1,8 +1,8 @@
 # Privacy policy
 
-Last updated: 7 December 2026
+Last updated: 18 December 2026
 
-This policy covers Feima Design (“Feima Design”): the ChatGPT plugin, the Claude plugin and desktop extension, the VS Code extension, the npm packages and the CLI, and the hosted Feima Design server at `open-design.feimacode.com` (used by the Feima Design connector in Claude's directory and the Feima Design plugin in ChatGPT's directory), published by feimacode at [github.com/feimacode/open-design-agent-kit](https://github.com/feimacode/open-design-agent-kit).
+This policy covers Feima Design (“Feima Design”): the ChatGPT plugin, the Claude plugin and desktop extension, the VS Code extension, the npm packages and the CLI, and the hosted Feima Design server at `open-design.feimacode.com` (used by the Feima Design connector in Claude's directory and the Feima Design plugin in ChatGPT's directory), published by Feng Xu, an individual developer who publishes as feimacode, at [github.com/feimacode/open-design-agent-kit](https://github.com/feimacode/open-design-agent-kit). “We” and “us” in this policy mean Feng Xu.
 
 ## The short version
 
@@ -65,4 +65,4 @@ We'll update this page when how Feima Design handles data changes, and change th
 
 ## Contact
 
-Email support@feimacode.com, or open an issue at [github.com/feimacode/open-design-agent-kit/issues](https://github.com/feimacode/open-design-agent-kit/issues).
+Feima Design is run by Feng Xu. Email support@feimacode.com, or open an issue at [github.com/feimacode/open-design-agent-kit/issues](https://github.com/feimacode/open-design-agent-kit/issues).
