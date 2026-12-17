@@ -10,7 +10,7 @@ const READS: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, ope
 const READS_ONLINE: ToolAnnotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: true };
 /** Writes in the workspace (or the session's settings), adding or updating its own files. */
 const WRITES: ToolAnnotations = { readOnlyHint: false, destructiveHint: false, openWorldHint: false };
-/** Writes in the workspace and may replace a file's content. */
+/** Writes in the workspace and may replace or remove a file's content. */
 const OVERWRITES: ToolAnnotations = { readOnlyHint: false, destructiveHint: true, openWorldHint: false };
 /** Writes, and reaches a service outside this machine (a website, a host, Figma, Canva, a shop). */
 const WRITES_ONLINE: ToolAnnotations = { readOnlyHint: false, destructiveHint: false, openWorldHint: true };
@@ -21,7 +21,8 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   get_feima_design_icons: READS,
   recommend_feima_design_design_systems: READS,
   scan_feima_design_app: READS,
-  prepare_feima_design_brief: READS,
+  // Saves the chosen design system as the project's default (ChatGPT review).
+  prepare_feima_design_brief: WRITES,
   create_feima_design_design_system: WRITES,
   port_feima_design_artifact_to_app: READS,
   pull_feima_design_figma_frame: READS,
@@ -37,7 +38,8 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
 
   read_feima_design_source: WRITES,
   prepare_feima_design_exploration: WRITES,
-  compare_feima_design_exploration: WRITES,
+  // Renders each direction in the browser, which loads the URLs the pages reference.
+  compare_feima_design_exploration: WRITES_ONLINE,
   choose_feima_design_direction: WRITES,
   register_feima_design_artifact: WRITES,
   open_feima_design_preview: WRITES,
@@ -47,11 +49,14 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   set_active_design_system: WRITES,
   prepare_feima_design_component_library: WRITES,
   remix_feima_design_example: WRITES,
-  export_feima_design_artifact: WRITES,
+  // Renders the page in the browser (loading the URLs it references; standalone may download its assets).
+  export_feima_design_artifact: WRITES_ONLINE,
   export_feima_design_design_system: WRITES,
   add_feima_design_diagram_runtime: WRITES,
-  check_feima_design_artifact: WRITES,
-  proof_feima_design_print: WRITES,
+  // Renders the page in the browser, which loads the URLs it references.
+  check_feima_design_artifact: WRITES_ONLINE,
+  // Renders the page in the browser, which loads the URLs it references.
+  proof_feima_design_print: WRITES_ONLINE,
   save_feima_design_template: WRITES,
   fill_feima_design_template: WRITES,
   adapt_feima_design_artifact: WRITES,
@@ -82,7 +87,8 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   stop_sharing_feima_design_board: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
   export_feima_design_board: WRITES,
   inspect_feima_design_reference_video: WRITES,
-  save_feima_design_project: WRITES,
+  // Can remove an imported asset, with no restore (ChatGPT review).
+  save_feima_design_project: OVERWRITES,
   save_feima_design_portfolio_target: WRITES,
   get_feima_design_portfolio: READS,
   review_feima_design_workspace: READS,
