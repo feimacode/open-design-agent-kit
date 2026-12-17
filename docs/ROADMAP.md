@@ -74,6 +74,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Gallery in every host.** Turn the public gallery on and link it from the list, recommend and picker tools in every host, so a browsing request gets a link instead of a hand-built page ([link-gallery-in-every-host](../openspec/changes/link-gallery-in-every-host/)). ChatGPT desktop test, 17 December 2026.
+- **Compare in the gallery.** Two to four systems side by side on the same sample pages, picked on the hub or linked by the recommend tool ([add-gallery-compare](../openspec/changes/add-gallery-compare/)).
 - Offer the three transcribed upstream scheme blocks (GitHub, IBM, Xiaohongshu) upstream as one pull request (task 4.2 of [add-stated-dark-values](../openspec/changes/add-stated-dark-values/)).
 
 ### Later
