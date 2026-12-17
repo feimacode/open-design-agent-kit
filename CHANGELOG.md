@@ -4,8 +4,24 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
-- **Photo books:** portrait 8×10 in joins the book formats as `photobook-portrait-8x10` (203.2×254 mm trim, US bleed).
-- **ChatGPT directory review:** every hosted tool's hints match what it does: `prepare_feima_design_brief` is no longer read-only (it saves the project's design system); `check`, `export`, `proof_feima_design_print` and `compare_feima_design_exploration` are open-world (they render pages that load outside URLs); `save_feima_design_project` is destructive (it can remove an imported asset). Hosted tool descriptions no longer name tools the hosted server hides, `use_feima_design_managed_workspace` explains what it does there instead of saying it is for Claude Desktop only, and hosted `publish_feima_design_artifact` describes the viewer share link it actually makes. Tests guard all three. Needs a gateway redeploy.
+## [0.6.3] - 2026-12-18
+
+**ChatGPT directory:** the hosted tools now meet the directory's review findings (tool hints and descriptions); they need the 0.6.3 gateway, and the ChatGPT directory zip should be resubmitted at 0.6.3. **Claude Desktop extension, ChatGPT desktop and VS Code:** no change worth updating for, apart from a portrait photo-book size and a VS Code walkthrough step.
+
+### ChatGPT
+
+- **Directory review fixes:** every hosted tool's hints match what it does: `prepare_feima_design_brief` is no longer read-only (it saves the project's design system); `check`, `export`, `proof_feima_design_print` and `compare_feima_design_exploration` are open-world (they render pages that load outside URLs); `save_feima_design_project` is destructive (it can remove an imported asset). Hosted tool descriptions no longer name tools the hosted server hides, `use_feima_design_managed_workspace` explains what it does there instead of saying it is for Claude Desktop only, and hosted `publish_feima_design_artifact` describes the viewer share link it actually makes. Tests guard all three.
+
+### Photo books
+
+- **Portrait 8×10 in:** joins the book formats as `photobook-portrait-8x10` (203.2×254 mm trim, US bleed).
+
+### VS Code
+
+- **Walkthrough:** a step for making a design system from a website.
+
+### Builds
+
 - **Plugins 0.6.2:** the Claude plugin and the Copilot plugin start MCP server 0.6.2 (they ran 0.6.1).
 
 ## [0.6.2] - 2026-12-16
