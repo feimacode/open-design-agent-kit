@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **VS Code walkthrough:** the Get started walkthrough now includes an explore-directions step, right after the first design, that opens Copilot Chat with `/feima-design-explore` pre-filled and points to the explore-directions guide.
 - **Publisher:** the privacy policy, the terms and the ChatGPT plugin name Feng Xu (who publishes as feimacode) as the publisher, matching the verified identity the ChatGPT directory shows.
 
 - **Plugins 0.6.3:** the Claude plugin and the Copilot plugin start MCP server 0.6.3 (they ran 0.6.2).

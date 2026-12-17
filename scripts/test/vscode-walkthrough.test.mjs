@@ -30,3 +30,21 @@ test('the VS Code get-started walkthrough prefills the photo-book command withou
   assert.match(markdown, /`\.\/Japan`/);
   assert.match(markdown, /\[Read the guide\]\(https:\/\/github\.com\/feimacode\/open-design-agent-kit\/blob\/main\/docs\/guides\/photo-albums\.md\)/);
 });
+test('the VS Code get-started walkthrough prefills the explore command after the first-design step', async () => {
+  const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
+  const walkthrough = manifest.contributes.walkthroughs.find((item) => item.id === 'getStarted');
+  const ids = walkthrough.steps.map((item) => item.id);
+  assert.equal(ids[ids.indexOf('generate') + 1], 'explore', 'explore comes right after generate');
+
+  const step = walkthrough.steps.find((item) => item.id === 'explore');
+  assert.equal(step.title, 'Explore design directions');
+  const command = step.description.match(/\[Explore directions\]\(command:workbench\.action\.chat\.open\?([^)]+)\)/);
+  assert.ok(command, 'step links to Copilot Chat');
+  const args = JSON.parse(decodeURIComponent(command[1]));
+  assert.equal(args.query, '/feima-design-explore ');
+  assert.equal(args.isPartialQuery, true, 'the command is only prefilled');
+
+  const markdown = await fs.readFile(path.join(root, 'packages', 'vscode', step.media.markdown), 'utf8');
+  assert.match(markdown, /^# Explore design directions/m);
+  assert.match(markdown, /docs\/guides\/explore-directions\.md/);
+});
