@@ -1,5 +1,7 @@
 # ChatGPT desktop
 
+Other ways to add Feima Design to ChatGPT, including the web, are compared in [Feima Design in ChatGPT and Codex](chatgpt.md).
+
 Feima Design runs in the ChatGPT desktop app (macOS and Windows) as a **desktop plugin**: the same skills Codex uses, plus the Feima Design MCP server, running on your computer. ChatGPT marks plugins like this "Desktop only". They work in threads that run on your computer, in the **Work** and **Codex** tabs, not in ChatGPT on the web or on your phone.
 
 ## What you need
