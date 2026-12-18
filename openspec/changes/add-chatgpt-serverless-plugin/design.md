@@ -30,7 +30,7 @@ Probe results from ChatGPT on the web, 18 December 2026 (Iven's account, Windows
 
 ### 2. Scripts in Python, written out by the model
 Claude's serverless scripts are Node and are extracted from Markdown by `awk` because claude.ai mounts skill files. ChatGPT doesn't mount them, so every script has to pass through the model: read with the skill reader, then written with the Python tool. That makes size the first constraint (probe 13 failed at 120 KB). Python is used because Playwright for Python is installed and Node's isn't, and because the model is most reliable writing Python files with its Python tool.
-- Each script stays under the per-file budget measured in task 1.1 (assumed 16 KB until then); the build fails above it.
+- Each script stays under the per-file budget measured in task 1.1; the build fails above it. Copy-budget probe (18 Dec 2026, ChatGPT web): 8, 16, 32 and 64 KB files each copied byte-exact three times out of three, in one Python call per try; ChatGPT said the text passed through its tools rather than being retyped. Budget set to 32 KB (half of 64). The 120 KB failure in probe 2 stays the known upper bound.
 - Setup writes one file per call and checks a SHA-256 printed in SKILL.md, so a truncated copy is caught and rewritten, not run.
 - Shared logic stays in the Node sources of the kit; the Python scripts are small ports with tests that compare their output with the Node versions on fixtures (check findings, inlined HTML).
 

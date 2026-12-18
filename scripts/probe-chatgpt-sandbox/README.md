@@ -6,9 +6,9 @@ Skills-only plugins (no MCP server, no app) that answer what Feima Design's Chat
 |---|---|---|
 | `sandbox-probe` | Does a skills-only upload load on the web? Are skill files on disk? Runtimes, fonts, network, browser, download links | 18 Dec 2026: loads on the web; skill files readable only with the skill reader; Python 3.13, Node 22, Chromium 144, Playwright for Python, LibreOffice, ffmpeg, python-pptx, about 2,600 fonts; no network |
 | `render-probe` | Which ways of rendering a page work; can a 120 KB skill file be read and copied | 18 Dec 2026: `page.set_content` to PNG and PDF works; every navigation (`file:`, `data:`, localhost, routes) is blocked; Chromium on the command line times out; PPTX to PDF through LibreOffice works; 120 KB read whole, but copying it into Python failed |
-| `copy-budget-probe` | The largest script ChatGPT copies byte-exact into the sandbox (task 1.1): 8, 16, 32 and 64 KB files, three tries each | Not run yet |
+| `copy-budget-probe` | The largest script ChatGPT copies byte-exact into the sandbox (task 1.1): 8, 16, 32 and 64 KB files, three tries each | 18 Dec 2026: 8, 16, 32 and 64 KB all byte-exact, three tries each, one Python call per try (ChatGPT passed the text through its tools) |
 
-The plugin's build keeps every script under `SCRIPT_BUDGET` in `scripts/build-chatgpt-serverless-plugin.mjs` (16 KB today). Set it to half of the largest size the copy probe passes.
+The plugin's build keeps every script under `SCRIPT_BUDGET` in `scripts/build-chatgpt-serverless-plugin.mjs` (32 KB: half of the largest size the copy probe passed).
 
 ## Build and run
 

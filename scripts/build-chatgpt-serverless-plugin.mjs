@@ -43,8 +43,8 @@ export const STARTER_EXAMPLES = {
   prototype: 'mobile-app',
   document: 'exec-briefing-memo',
 };
-/** Largest script ChatGPT is asked to copy into its sandbox (half of the size that failed is far above this; task 1.1 measures it). */
-export const SCRIPT_BUDGET = 16 * 1024;
+/** Largest script ChatGPT is asked to copy into its sandbox: half of the largest size the copy-budget probe passed (64 KB, three tries each, 18 Dec 2026). */
+export const SCRIPT_BUDGET = 32 * 1024;
 /** Whole plugin, uncompressed; the upload limit is unknown (task 1.2), Claude's is 30 MB. */
 export const TOTAL_BUDGET = 5 * 1024 * 1024;
 const SERVER_FILES = new Set(['mcp.json', '.mcp.json', '.app.json', '.codex-mcp.json']);

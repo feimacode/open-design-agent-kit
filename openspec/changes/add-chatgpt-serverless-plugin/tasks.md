@@ -2,7 +2,7 @@
 
 - [x] 1.1a Probe 1 (feima-sandbox-probe, 18 Dec 2026): skills-only zip loads on ChatGPT web; runtimes, fonts, no network, skill files not mounted (results in design.md)
 - [x] 1.1b Probe 2 (feima-render-probe, 18 Dec 2026): `set_content` PNG/PDF pass, every navigation blocked, PPTX to PDF pass, 120 KB skill-reader read pass, copy into Python fail
-- [ ] 1.1 Copy budget: skill assets of 8, 16, 32 and 64 KB; record the largest the model writes into `/mnt/data` byte-exact three times in a row; set the build's per-file limit to half of it
+- [x] 1.1 Copy budget: skill assets of 8, 16, 32 and 64 KB; record the largest the model writes into `/mnt/data` byte-exact three times in a row; set the build's per-file limit to half of it (18 Dec 2026: 64 KB passed 3/3 at every size; limit 32 KB)
 - [ ] 1.2 Reach: upload the probe on a Plus and (if possible) a Free account; upload a 5, 10 and 20 MB zip; load it in ChatGPT desktop and Codex next to the local plugin
 - [x] 1.3 Size budget: pick the bundled design systems and starter examples within 1.2's limit; list every file (12 systems, 7 starters, 56 files, 505 KB uncompressed, 220 KB zipped; revisit after 1.2)
 - [x] 1.4 Move both probe plugins into `scripts/probe-chatgpt-sandbox/` with a README (plus `copy-budget-probe` for 1.1; `pack.mjs` builds the zips)
