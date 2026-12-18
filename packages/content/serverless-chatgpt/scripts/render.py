@@ -19,6 +19,7 @@ remote file the page asks for (it can't load here: no network).
 import json
 import glob
 import os
+import re
 import shutil
 import sys
 
@@ -44,7 +45,8 @@ def find_browser():
     # Work chats run in a Codex-style sandbox where /usr/bin/chromium can point at an empty /opt/codex/browsers.
     found = BROWSERS + sorted(glob.glob("/opt/codex/browsers/*/chrome*")) + sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium*/chrome-linux*/chrome")))
     for path in found:
-        if os.path.isfile(os.path.realpath(path)) and os.access(os.path.realpath(path), os.X_OK):
+        real = os.path.realpath(path)
+        if os.path.isfile(real) and os.access(real, os.X_OK) and not broken_wrapper(real):
             return path
     for name in ("chromium", "chromium-browser", "google-chrome"):
         if shutil.which(name):
@@ -67,6 +69,19 @@ def launch(p, browser_path):
             except Exception as err:
                 errors.append("%s %s: %s" % (path or "playwright-chromium", " ".join(extra) or "default flags", " ".join(str(err).split())[:300]))
     return None, errors
+
+
+def broken_wrapper(path):
+    """True for a launcher script (Debian's /usr/bin/chromium) whose browser binary isn't installed."""
+    try:
+        with open(path, "rb") as f:
+            head = f.read(8192)
+    except OSError:
+        return True
+    if not head.startswith(b"#!"):
+        return False
+    targets = re.findall(rb"(/usr/lib/[\w.-]+/[\w.-]+)", head)
+    return bool(targets) and not any(os.path.isfile(t.decode()) for t in targets)
 
 
 def page_checks():
@@ -105,7 +120,7 @@ def run(opts):
     with sync_playwright() as p:
         browser, errors = launch(p, browser_path)
         if browser is None:
-            return {"status": "no-browser", "message": "No browser starts in this sandbox, so checks and exports are skipped. Tell the person these errors word for word.", "errors": errors}
+            return {"status": "no-browser", "message": "No browser starts in this sandbox, so checks and exports are skipped. Tell the person these errors word for word.", "errors": errors or ["Chromium isn't installed in this chat's sandbox (no browser binary found)."]}
         try:
             scale = float(opts.get("scale", 2 if command == "png" else 1))
             pg = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=scale)
