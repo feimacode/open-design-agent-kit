@@ -5073,6 +5073,14 @@
             }
           },
           {
+            "id": "explore",
+            "title": "Explore design directions",
+            "description": "Not sure what it should look like yet? Get 2 to 4 different directions side by side, then build out the one you pick.\n[Explore directions](command:workbench.action.chat.open?%7B%22query%22%3A%20%22/feima-design-explore%20%22%2C%20%22isPartialQuery%22%3A%20true%7D)",
+            "media": {
+              "markdown": "media/walkthrough/explore.md"
+            }
+          },
+          {
             "id": "gallery",
             "title": "Start from a real example",
             "description": "Browse 193 rendered examples and remix one instead of starting blank.\n[Open the gallery](command:openDesign.openGalleryGrid)",
