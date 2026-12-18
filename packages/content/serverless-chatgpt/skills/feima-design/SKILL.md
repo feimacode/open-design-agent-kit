@@ -9,6 +9,12 @@ You build the design yourself in your Python sandbox, with the files in this ski
 
 `<skill>` below means this skill's files, which you read with your skill file reader. They are **not** on the sandbox's disk: to run a script, you write it into the sandbox first (step 0).
 
+## Where you are
+
+This version is for ChatGPT's own Python sandbox (Linux, with `/mnt/data`). If you are instead working on the person's computer (ChatGPT desktop Work mode or Codex: a Windows, macOS or Linux shell with the person's own files, no `/mnt/data`), don't run these steps and don't fall back to image generation. Say in one line that on their computer the full Feima Design works better, and give the install line `npx @feimacode/open-design-agent-kit install chatgpt` (needs Node.js) with https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/chatgpt-desktop.md. Then stop unless they ask you to go on without it.
+
+Never make the design with image generation: the design is a page you write, so it can be checked, edited and exported.
+
 ## 0. Set up once per chat
 
 Do this before the first script call, and again if `/mnt/data/.feima/tools/` is missing (a new chat, or the sandbox was reset).
