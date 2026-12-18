@@ -107,6 +107,8 @@ async function main() {
       const mcp = JSON.parse(await fs.readFile(path.join(pluginRoot, 'mcp.json'), 'utf8'));
       const entry = mcp.mcpServers?.['feima-design'];
       assert(entry?.type === 'streamable-http' && entry.url === hostedUrl, `mcp.json must name ${hostedUrl} over streamable-http, not ${JSON.stringify(entry)}`);
+      // The ChatGPT directory refuses an upload whose remote server doesn't declare its auth type.
+      assert(['none', 'oauth', 'mixed'].includes(entry?.extensions?.['com.openai']?.auth?.type), `mcp.json must set extensions["com.openai"].auth.type, not ${JSON.stringify(entry?.extensions)}`);
       assert(!(await fs.stat(path.join(pluginRoot, 'server')).catch(() => null)), 'the hosted zip must not carry server/');
       const review = manifest.extensions['com.openai'].review;
       assert((review?.test_cases?.positive ?? []).length >= 5 && (review?.test_cases?.negative ?? []).length >= 3, 'plugin.json needs review test cases (5 positive, 3 negative)');
