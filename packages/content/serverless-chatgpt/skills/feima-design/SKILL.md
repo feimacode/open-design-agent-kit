@@ -13,7 +13,7 @@ You build the design yourself in your Python sandbox, with the files in this ski
 
 This version is for ChatGPT's own Python sandbox (Linux, with `/mnt/data`). If you are instead working on the person's computer (ChatGPT desktop Work mode or Codex: a Windows, macOS or Linux shell with the person's own files, no `/mnt/data`), don't run these steps and don't fall back to image generation. Say in one line that on their computer the full Feima Design works better, and give the install line `npx @feimacode/open-design-agent-kit install chatgpt` (needs Node.js) with https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/chatgpt-desktop.md. Then stop unless they ask you to go on without it.
 
-Never make the design with image generation: the design is a page you write, so it can be checked, edited and exported.
+Never make the design with image generation: the design is an HTML page you write, so it can be checked, edited and exported. Don't generate pictures for it either, unless the person asks for a generated picture; then save that picture into the design's folder and place it in the page with `<img>`, with all text written in the page, not in the picture.
 
 ## 0. Set up once per chat
 
@@ -61,7 +61,7 @@ For the chosen system, read `<skill>/design-systems/<id>/DESIGN.md` (the rules: 
 1. Make the design's folder: `/mnt/data/<design>/` (a short lowercase name with dashes).
 2. To start from an example, read the starter for the kind in `<skill>/examples/` (listed in `<skill>/examples/index.md`) and follow its structure, written fresh in the chosen system. Don't copy a starter whole into the sandbox.
 3. Write `/mnt/data/<design>/<design>.html` (always an HTML page, never an SVG or an image as the design): one page at the kind's size that links `tokens.css` and uses its variables (`var(--…)`), with the request's real text. Write it in parts if it's long (write the first part, then append), keeping each Python call's text short. Edit in place after that.
-4. Fonts: the sandbox can't download web fonts. Use the design system's font stack; Inter, DejaVu Sans, DejaVu Serif, Cabin, Cantarell, Carlito and other common families are installed. Images: use the person's attached images (copy them into the folder) or CSS shapes and gradients; never link remote images.
+4. Fonts: the sandbox can't download web fonts. Use the design system's font stack; Inter, DejaVu Sans, DejaVu Serif, Cabin, Cantarell, Carlito and other common families are installed. Images: use the person's attached images (copy them into the folder), or draw with CSS shapes, gradients and inline SVG; never link remote images, and don't generate one unless asked (see the top).
 
 ## 4. Check and show
 
@@ -77,6 +77,8 @@ If a script prints `"status": "no-browser"`, this sandbox has no working browser
 - PowerPoint: `render.py png <deck page> --out /mnt/data/<design>/exports/<design>-slides.png --width 1920 --scale 1` (no `--height`: the whole deck), then `python3 /mnt/data/.feima/tools/deck.py --out /mnt/data/<design>/exports/<design>.pptx --width 1920 --height 1080 /mnt/data/<design>/exports/<design>-slides.png`. Tell the person each slide is a picture: exact, but not editable.
 
 Give download links to every file you made.
+
+A finished round always ends with: the preview link, the PNG and PDF (or the `no-browser` reason), and the design's zip (step 6). If any is missing, you skipped a step: go back and run it before you reply.
 
 ## 6. Keep it
 
