@@ -217,6 +217,8 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     extraTools,
     measureScriptUrl: () => `${caller().origin.replace(/\/+$/, '')}${browserMeasurePath(browserMeasureScript().hash)}`,
     ...(config.readOnly ? { readOnlyMessage: READ_ONLY_MESSAGE } : {}),
+    // No user-content domain: no viewer, share links or shared boards, so those tools aren't offered.
+    viewer: Boolean(viewer),
     openProject: async (handle) => {
       const { user, origin } = caller();
       if (handle === undefined || handle === '') {
