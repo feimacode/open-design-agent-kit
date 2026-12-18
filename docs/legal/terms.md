@@ -1,8 +1,8 @@
 # Terms of service
 
-Last updated: 1 November 2026
+Last updated: 18 December 2026
 
-These terms cover your use of Feima Design (“Feima Design”): the ChatGPT plugin, the Claude plugin and desktop extension, the VS Code extension, the npm packages and the CLI, and the hosted Feima Design server used by the Feima Design connector in Claude's directory and the Feima Design plugin in ChatGPT's directory, published by feimacode at [github.com/feimacode/open-design-agent-kit](https://github.com/feimacode/open-design-agent-kit).
+These terms cover your use of Feima Design (“Feima Design”): the ChatGPT plugin, the Claude plugin and desktop extension, the VS Code extension, the npm packages and the CLI, and the hosted Feima Design server used by the Feima Design connector in Claude's directory and the Feima Design plugin in ChatGPT's directory, published by Feng Xu, an individual developer who publishes as feimacode, at [github.com/feimacode/open-design-agent-kit](https://github.com/feimacode/open-design-agent-kit). “We” and “us” in these terms mean Feng Xu.
 
 ## Licence
 
@@ -28,7 +28,7 @@ Feima Design is provided “as is”, without warranty of any kind, as the MIT l
 
 ## Limitation of liability
 
-To the extent the law allows, feimacode is not liable for any damages arising from your use of Feima Design.
+To the extent the law allows, Feng Xu is not liable for any damages arising from your use of Feima Design.
 
 ## Assistants and other services
 
@@ -40,4 +40,4 @@ We may update these terms and will change the date above when we do.
 
 ## Contact
 
-Email support@feimacode.com, or open an issue at [github.com/feimacode/open-design-agent-kit/issues](https://github.com/feimacode/open-design-agent-kit/issues).
+Feima Design is run by Feng Xu. Email support@feimacode.com, or open an issue at [github.com/feimacode/open-design-agent-kit/issues](https://github.com/feimacode/open-design-agent-kit/issues).

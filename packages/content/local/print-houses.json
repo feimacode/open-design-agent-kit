@@ -56,6 +56,24 @@
       "notes": "Upload standard US business-card artwork at 1083 x 633 px including bleed; keep text, logos and QR codes inside the 1008 x 558 px safe area."
     },
     {
+      "id": "stickermule",
+      "label": "Sticker Mule",
+      "url": "https://www.stickermule.com/products/die-cut-stickers",
+      "source": "https://www.stickermule.com/faqs/stickermule/what-are-your-artwork-requirements-for-stickers-and-labels",
+      "checkedAt": "2026-12-17",
+      "formats": [
+        {
+          "format": "sticker-3x3",
+          "width": 938,
+          "height": 938,
+          "type": "png",
+          "dpi": 300
+        }
+      ],
+      "backs": "none",
+      "notes": "This preset exports a 938 x 938 px PNG at 300 PPI, including 1/16 in bleed on each side of the 3 x 3 in trim. Sticker Mule recommends type at least 6 pt and lines at least 1 pt."
+    },
+    {
       "id": "lulu-hardcover",
       "label": "Lulu (hardcover photo book)",
       "url": "https://www.lulu.com/",

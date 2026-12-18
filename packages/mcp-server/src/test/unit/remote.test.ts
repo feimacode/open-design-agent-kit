@@ -5,11 +5,15 @@ import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import JSZip from 'jszip';
+import { kitTools } from '../../session';
 import {
   folderExportOf,
   HOSTED_FILE_TOOLS,
   hostedDesignSystemResult,
   hostedDownloadBlock,
+  hostedTool,
+  HOSTED_DESCRIPTIONS,
+  staleHostedEdits,
   isRemoteProfile,
   MinuteRateLimiter,
   newDownloads,
@@ -31,6 +35,23 @@ describe('remote profile (add-remote-mcp-server)', () => {
     assert.deepStrictEqual(unclassified, [], 'tools with no remote classification');
     assert.deepStrictEqual([...REMOTE_AVAILABLE_TOOLS].filter((n) => n in REMOTE_HIDDEN_TOOLS), []);
     assert.deepStrictEqual([...REMOTE_AVAILABLE_TOOLS, ...Object.keys(REMOTE_HIDDEN_TOOLS)].filter((n) => !names.includes(n)), [], 'classified names that are no tool');
+  });
+
+  it('keeps hosted descriptions free of hidden tools, and every edit still matches (ChatGPT review 6.1)', () => {
+    const tools = kitTools();
+    assert.deepStrictEqual(staleHostedEdits(tools), [], 'hosted description edits that no longer match their tool');
+    const hidden = Object.keys(REMOTE_HIDDEN_TOOLS);
+    const named: string[] = [];
+    for (const tool of tools.filter((t) => REMOTE_AVAILABLE_TOOLS.has(t.name))) {
+      const text = JSON.stringify(hostedTool(tool));
+      for (const h of hidden) if (new RegExp(`\\b${h}\\b`).test(text)) named.push(`${tool.name} -> ${h}`);
+    }
+    assert.deepStrictEqual(named, [], 'hosted tools whose descriptions name a hidden tool');
+    const managed = hostedTool(tools.find((t) => t.name === 'use_feima_design_managed_workspace')!);
+    assert.strictEqual(managed.description, HOSTED_DESCRIPTIONS.use_feima_design_managed_workspace);
+    assert.doesNotMatch(managed.description ?? '', /Claude Desktop/);
+    // The local tool is untouched.
+    assert.match(tools.find((t) => t.name === 'show_feima_design_artifact')!.description ?? '', /open_feima_design_preview/);
   });
 
   it('turns on only for OPEN_DESIGN_PROFILE=remote', () => {
