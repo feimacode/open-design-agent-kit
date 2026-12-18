@@ -53,7 +53,7 @@ import {
 import { defaultWorkspaceProblem, getAssetsRoot, getDefaultWorkspace, getFigmaToken, getOutputDirectory, getWorkspaceRootOverride, isDesktopExtension, isFolderlessAppHost, isPluginLaunched, workspaceRootFromArg, workspaceRootFromClientRoots } from './env';
 import { DEFERRED_TO_EXTENSION_MESSAGE, extensionLockPath, holdExtensionLock, readLiveExtensionLock, shouldDeferToExtension, watchExtensionLock } from './extensionLock';
 import { desktopLayout, type WorkspaceLayout } from './layout';
-import { CATALOGUE_TOOLS, folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, hostedTool, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
+import { CATALOGUE_TOOLS, folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, hostedTool, hostedUnavailable, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
 import { getManagedRoot, openManagedWorkspace } from './managedWorkspace';
 import { createFileActiveDesignSystemStore } from './store';
 import { TOOL_ANNOTATIONS, TOOL_TITLES } from './toolAnnotations';
@@ -2843,6 +2843,8 @@ export interface RemoteSession {
   runExport?(project: RemoteProject, args: Record<string, unknown>, run: () => Promise<ToolResult>): Promise<{ result: ToolResult } | { jobId: string }>;
   /** Where the gateway serves the browser measurement script, for the loader in a refused url (openspec add-browser-measured-source). */
   measureScriptUrl?(): string | undefined;
+  /** False when the gateway has no design viewer (OPEN_DESIGN_USERCONTENT_URL): no share links or shared boards, so those tools aren't offered. */
+  viewer?: boolean;
   /** Extra serverInfo fields (title, icons, websiteUrl) that hosts show for the connector. */
   serverInfo?: { title?: string; websiteUrl?: string; icons?: { src: string; mimeType?: string; sizes?: string[] }[] };
 }
@@ -2925,7 +2927,7 @@ async function remotePublish(project: RemoteProject, args: Record<string, unknow
   const entryPath = typeof args.entryPath === 'string' ? args.entryPath : undefined;
   if (!entryPath) return textResult('Pass entryPath: the registered design to publish.', true);
   const link = project.viewLink ? await project.viewLink(entryPath) : undefined;
-  if (!link) return textResult("This Feima Design server can't make share links. Export the design (for example format \"standalone\") and give the user the download link instead.", true);
+  if (!link) return textResult("This Feima Design server can't make share links. Export the design (for example format \"standalone\") and give the user the download link instead, or, with an Artifact tool, publish it with provider claude-artifact.", true);
   const showcase = /(^|\/)showcase\/[^/]+\/index\.html$/.test(entryPath)
     ? '\nThis is a showcase: the link serves the page and its copied designs together, so every design is live and its moments play. For an attachment, export it with format "pdf" (and clips with format "gif", moments "all"); those come as download links that expire after 24 hours.'
     : '';
@@ -3004,6 +3006,7 @@ export function createSession(remote?: RemoteSession): Server {
   // App-only tools go only to hosts that render MCP Apps: those keep them out of
   // the model's list by their `visibility`; any other host would show them to it.
   // The picker tools likewise: elsewhere list_feima_design_skills and list_feima_design_design_systems cover them.
+  const hostedListing = () => ({ viewer: remote?.viewer !== false, chatgpt: tools.isChatGptClient(server.getClientVersion()?.name) });
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     await rootsReady;
     if (deferred()) return { tools: [] };
@@ -3012,15 +3015,18 @@ export function createSession(remote?: RemoteSession): Server {
       return { tools: listed.map((d) => ({ ...d.tool, title: TOOL_TITLES[d.tool.name], annotations: { title: TOOL_TITLES[d.tool.name], ...TOOL_ANNOTATIONS[d.tool.name] } })) };
     }
     const showFolderless = folderless();
+    const listing = remote ? hostedListing() : undefined;
+    const unavailable = listing ? hostedUnavailable(listing) : undefined;
     const kit = TOOL_DEFS.filter(
       (d) =>
         (!(d.appOnly || d.appsHostOnly) || rendersMcpApps()) &&
         (showFolderless || !FOLDERLESS_TOOLS.has(d.tool.name)) &&
         (!remote || !(d.tool.name in REMOTE_HIDDEN_TOOLS)) &&
+        (!unavailable || !(d.tool.name in unavailable)) &&
         (!d.chatgptHostedOnly || (remote !== undefined && tools.isChatGptClient(server.getClientVersion()?.name))),
     ).map((d) => {
       const need = remote ? remoteNeedsProject(d) : 'none';
-      const shown = remote ? hostedTool(d.tool) : d.tool;
+      const shown = remote ? hostedTool(d.tool, listing!) : d.tool;
       const tool = need === 'none' ? shown : withProjectArg(shown, need);
       const title = TOOL_TITLES[d.tool.name];
       return { ...tool, title, annotations: { title, ...TOOL_ANNOTATIONS[d.tool.name] } };
@@ -3068,6 +3074,8 @@ export function createSession(remote?: RemoteSession): Server {
         return extra.handler((request.params.arguments as Record<string, unknown>) ?? {});
       }
       if (name in REMOTE_HIDDEN_TOOLS) return textResult(`Tool "${name}" isn't available on the hosted Feima Design server: it needs ${REMOTE_HIDDEN_TOOLS[name]}.`, true);
+      const unavailable = hostedUnavailable(hostedListing());
+      if (name in unavailable) return textResult(`Tool "${name}" isn't available on this Feima Design server: it needs ${unavailable[name]}.`, true);
       const def = TOOL_DEFS.find((d) => d.tool.name === name);
       if (!def) return textResult(`Unknown tool: ${name}`, true);
       if (def.chatgptHostedOnly && !tools.isChatGptClient(server.getClientVersion()?.name)) return textResult(`Tool "${name}" is only for ChatGPT, whose files live in its own sandbox. Write files with write_feima_design_file instead.`, true);
@@ -3154,7 +3162,7 @@ export function createSession(remote?: RemoteSession): Server {
       try {
         const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
         // A Claude artifact goes through the kit's own publish, which hands the page to the agent as text (openspec offer-artifact-and-link-files).
-        if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact') return await remotePublish(project, args);
+        if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact' && (args.published as { provider?: unknown } | undefined)?.provider !== 'claude-artifact') return await remotePublish(project, args);
         if (name === SYNC_FOLDER_TOOL) {
           if (!project) return textResult(`Tool "${name}" only runs on the hosted Feima Design server, for ChatGPT.`, true);
           return await remoteSyncFolder(project, args, remote!.limits);
