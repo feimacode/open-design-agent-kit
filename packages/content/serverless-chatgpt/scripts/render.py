@@ -17,6 +17,7 @@ targets (the same in-page checks as Feima Design's Claude plugin), plus any
 remote file the page asks for (it can't load here: no network).
 """
 import json
+import glob
 import os
 import shutil
 import sys
@@ -40,8 +41,10 @@ def parse(argv):
 
 
 def find_browser():
-    for path in BROWSERS:
-        if os.path.exists(path):
+    # Work chats run in a Codex-style sandbox where /usr/bin/chromium can point at an empty /opt/codex/browsers.
+    found = BROWSERS + sorted(glob.glob("/opt/codex/browsers/*/chrome*")) + sorted(glob.glob(os.path.expanduser("~/.cache/ms-playwright/chromium*/chrome-linux*/chrome")))
+    for path in found:
+        if os.path.isfile(os.path.realpath(path)) and os.access(os.path.realpath(path), os.X_OK):
             return path
     for name in ("chromium", "chromium-browser", "google-chrome"):
         if shutil.which(name):

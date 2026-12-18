@@ -62,7 +62,7 @@ For the chosen system, read `<skill>/design-systems/<id>/DESIGN.md` (the rules: 
 1. `python3 /mnt/data/.feima/tools/render.py check /mnt/data/<design>/<design>.html --width <w> --height <h>`. Look at the screenshot it saves (`.checks/check.png`) and fix every finding: load errors, `blocked-offline` (a remote file: embed it or drop it), `font-missing`, overflow, contrast, small tap targets. At most two fix rounds; tell the person about anything left.
 2. `python3 /mnt/data/.feima/tools/render.py preview /mnt/data/<design>/<design>.html` writes `preview.html`, the design with its files inside it. Give the person its link so it opens in the side browser.
 
-If a script prints `"status": "no-browser"`, this sandbox has no working browser: skip checks and pixel exports, still give the preview link, and tell the person once, quoting the first line of `errors` so it can be fixed. Don't work around it with another format (SVG, a hand-drawn image) unless the person asks.
+If a script prints `"status": "no-browser"`, this sandbox has no working browser: skip checks and pixel exports, still give the preview link, and tell the person once, quoting the first line of `errors` so it can be fixed. If the errors say Chromium is missing (exit code 127, or a path under `/opt/codex/browsers`), this is a Work chat's sandbox: say that a plain chat (not Work) has a browser. Don't work around it with another format (SVG, a hand-drawn image) unless the person asks.
 
 ## 5. Export
 
