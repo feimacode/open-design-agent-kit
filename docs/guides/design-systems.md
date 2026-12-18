@@ -69,7 +69,9 @@ The 198 bundled systems fall into these categories:
 
 Some ids you might reach for: `apple`, `stripe`, `linear-app`, `notion`, `vercel`, `airbnb`, `starbucks`, `claude`, `xiaohongshu`, `wechat`, and `default` ("Neutral Modern", a safe starter).
 
-To look through them yourself, open the [online gallery](https://feimacode.github.io/open-design-agent-kit/design-systems/): every system with a preview, its tokens and a prompt to copy. In Claude Desktop Chat you can also ask Claude to show the design systems; a picker appears in the conversation ([Inline preview](inline-preview.md#pick-a-design-system)).
+To look through them yourself, open the [online gallery](https://feimacode.github.io/open-design-agent-kit/design-systems/): every system with a preview, its tokens and a prompt to copy. You can also ask the assistant in any host ("show me the design systems", "what styles suit a language app?"): in Claude Desktop Chat a picker appears in the conversation ([Inline preview](inline-preview.md#pick-a-design-system)); elsewhere you get a short list and the gallery link, and hosts with their own browser (ChatGPT desktop, Claude Desktop's Browser pane) can open it for you.
+
+**Compare a few.** The gallery's compare page shows two to four systems side by side on the same sample product page, with a switch to their Visualize pages: for example [Duolingo, Kami, Notion and Linear](https://feimacode.github.io/open-design-agent-kit/design-systems/compare/#ids=duolingo,kami,notion,linear-app). On the design-systems page, turn on **Compare** and tick up to four, or use **Compare with…** on any system's page. Ask the assistant to compare styles and it gives you this link instead of building a page.
 
 ## Not sure which one?
 

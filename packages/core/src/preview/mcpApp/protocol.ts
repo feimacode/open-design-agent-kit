@@ -204,6 +204,8 @@ export interface PreviewAppDesignSystemsState {
   unknownIds?: string[];
   /** The public gallery's design-systems hub, while it is live (openspec link-public-gallery). */
   galleryUrl?: string;
+  /** For a shortlist (ids) with two or more bundled systems: the gallery's compare page (openspec add-gallery-compare). */
+  compareUrl?: string;
 }
 
 /** A design system's Visualize page: script-free, shown in a view-only frame. */

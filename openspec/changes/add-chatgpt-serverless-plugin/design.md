@@ -30,7 +30,7 @@ Probe results from ChatGPT on the web, 18 December 2026 (Iven's account, Windows
 
 ### 2. Scripts in Python, written out by the model
 Claude's serverless scripts are Node and are extracted from Markdown by `awk` because claude.ai mounts skill files. ChatGPT doesn't mount them, so every script has to pass through the model: read with the skill reader, then written with the Python tool. That makes size the first constraint (probe 13 failed at 120 KB). Python is used because Playwright for Python is installed and Node's isn't, and because the model is most reliable writing Python files with its Python tool.
-- Each script stays under the per-file budget measured in task 1.1 (assumed 16 KB until then); the build fails above it.
+- Each script stays under the per-file budget measured in task 1.1; the build fails above it. Copy-budget probe (18 Dec 2026, ChatGPT web): 8, 16, 32 and 64 KB files each copied byte-exact three times out of three, in one Python call per try; ChatGPT said the text passed through its tools rather than being retyped. Budget set to 32 KB (half of 64). The 120 KB failure in probe 2 stays the known upper bound.
 - Setup writes one file per call and checks a SHA-256 printed in SKILL.md, so a truncated copy is caught and rewritten, not run.
 - Shared logic stays in the Node sources of the kit; the Python scripts are small ports with tests that compare their output with the Node versions on fixtures (check findings, inlined HTML).
 
@@ -61,3 +61,9 @@ A single `feima-design` skill like the Claude serverless plugin, with its own SK
 - Largest file the model copies reliably from the skill reader into Python (task 1.1).
 - Largest plugin zip ChatGPT accepts, and whether Free and Plus accounts can upload one (task 1.2).
 - Whether the same zip also loads in ChatGPT desktop and in Codex alongside the local plugin without clashing names (task 1.2).
+
+## Live runs (18-19 Dec 2026)
+
+- ChatGPT web now runs a Codex runtime sandbox (`/opt/codex/runtimes/codex-primary-runtime`, LibreOffice and Node there, Playwright for Python 1.62). `/usr/lib/chromium` links to `/opt/codex/browsers/chromium`, which was empty on 19 Dec though the 18 Dec probe had Chromium 144. ChatGPT's cloud browser is a separate machine and can't open sandbox files.
+- Decision (Iven, 19 Dec): with no browser, the plugin gives the preview and the zip only, says exports need a browser, and makes no fallback exports (no LibreOffice PDF, no image generation).
+- In ChatGPT desktop Work mode the skill runs on the person's computer (no `/mnt/data`, maybe no Python): it points to the desktop plugin instead.

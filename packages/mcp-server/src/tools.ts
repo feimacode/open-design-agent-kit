@@ -43,6 +43,8 @@ import {
   previewRevision,
   galleryDesignSystemUrl,
   galleryHubUrl,
+  withGalleryHub,
+  withGalleryPages,
   hasGalleryPage,
   type AssetResolution,
   type DesignProfile,
@@ -360,7 +362,7 @@ const KIND_TO_RENDERER: Record<string, string> = {
 };
 
 export async function listSkills(ctx: ToolContext, input: ListSkillsInput): Promise<unknown> {
-  return listSkillsPayload(ctx.contentIndex, input);
+  return withGalleryHub(await listSkillsPayload(ctx.contentIndex, input), await ctx.contentIndex.getLiveGallery(), 'examples', 'skills', input.query);
 }
 
 export interface RemixablePrompt {
@@ -407,7 +409,7 @@ export function buildRemixPromptMessage(prompt: RemixablePrompt): string {
 export async function listDesignSystems(ctx: ToolContext, input: { query?: string; category?: string }): Promise<unknown> {
   const designSystems = await ctx.contentIndex.listDesignSystems(input.query, input.category);
   const activeId = await ctx.store.get();
-  return designSystems.map((ds) => ({
+  const list = designSystems.map((ds) => ({
     id: ds.id,
     name: ds.name,
     summary: ds.summary,
@@ -415,6 +417,7 @@ export async function listDesignSystems(ctx: ToolContext, input: { query?: strin
     source: ds.source,
     active: ds.id === activeId,
   }));
+  return withGalleryHub(list, await ctx.contentIndex.getLiveGallery(), 'design-systems', 'designSystems', input.query);
 }
 
 export async function recommendDesignSystems(ctx: ToolContext, input: DesignProfile & { limit?: number; like?: string }): Promise<unknown> {
@@ -429,7 +432,8 @@ export async function recommendDesignSystems(ctx: ToolContext, input: DesignProf
   }
   const result = await ctx.contentIndex.recommendDesignSystems(profile, limit, likeTokens);
   const activeId = await ctx.store.get();
-  return { ...result, activeDesignSystemId: activeId };
+  const builtIn = new Set((await ctx.contentIndex.listDesignSystems()).filter(hasGalleryPage).map((d) => d.id));
+  return { ...withGalleryPages(result, await ctx.contentIndex.getLiveGallery(), (id) => builtIn.has(id)), activeDesignSystemId: activeId };
 }
 
 /** scan_feima_design_app: the app's tokens, components and screens; with name, the design system files to save. Writes nothing. */
@@ -1069,12 +1073,13 @@ export async function showDesignSystems(ctx: ToolContext, input: ShowDesignSyste
   }
   const state = await buildDesignSystemsState(ctx.contentIndex, await ctx.store.get(), filters);
   const gallery = await galleryField(ctx, 'design-systems', filters.query);
-  if (!ctx.rendersMcpApps) return { text: `${designSystemsFallbackText(state)}${galleryNote(gallery)}` };
+  const compare = state.compareUrl ? `\n\nCompare: ${JSON.stringify({ compareUrl: state.compareUrl })}\nIf the user wants to compare these styles, give compareUrl (or open it in a browser you control); don't build a comparison page yourself.` : '';
+  if (!ctx.rendersMcpApps) return { text: `${designSystemsFallbackText(state)}${galleryNote(gallery)}${compare}` };
   const missing = state.unknownIds?.length ? ` Unknown ids, not shown: ${state.unknownIds.join(', ')}.` : '';
   const title = filters.ids ? 'Shortlisted design systems' : filters.category ? `Design systems: ${filters.category}` : filters.query ? `Design systems: ${filters.query}` : 'Design systems';
   return {
-    text: `Showing ${state.systems.length} design systems inline.${missing} The user opens one to see it and picks with "Use this design system", which posts a message here; then call set_active_design_system with that id.${galleryNote(gallery)}`,
-    structuredContent: { view: 'design-systems', title, ...filters, ...(gallery ? { gallery } : {}) },
+    text: `Showing ${state.systems.length} design systems inline.${missing} The user opens one to see it and picks with "Use this design system", which posts a message here; then call set_active_design_system with that id.${galleryNote(gallery)}${compare}`,
+    structuredContent: { view: 'design-systems', title, ...filters, ...(gallery ? { gallery } : {}), ...(state.compareUrl ? { compareUrl: state.compareUrl } : {}) },
   };
 }
 

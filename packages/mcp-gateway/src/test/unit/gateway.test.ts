@@ -576,6 +576,9 @@ describe('hosted gateway over HTTP', function () {
         'list_feima_design_design_systems',
         'list_feima_design_skills',
         'recommend_feima_design_design_systems',
+        // The pickers are listed in every host (openspec link-gallery-in-every-host), so a client without inline views sees the same eight CATALOGUE_TOOLS as Claude.
+        'show_feima_design_design_systems',
+        'show_feima_design_examples',
       ]);
       assert.match(client.getInstructions() ?? '', /read-only/);
       assert.strictEqual(client.getServerCapabilities()?.prompts, undefined, 'the catalogue declares no prompts');

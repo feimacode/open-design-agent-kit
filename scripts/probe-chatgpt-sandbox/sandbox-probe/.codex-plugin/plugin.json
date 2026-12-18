@@ -1,0 +1,16 @@
+{
+  "name": "feima-sandbox-probe",
+  "version": "0.0.1",
+  "description": "Feima sandbox probe: checks what a skills-only plugin can do in ChatGPT's own sandbox.",
+  "author": { "name": "Feng Xu" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Feima sandbox probe",
+    "shortDescription": "Skills-only probe",
+    "longDescription": "Skills-only probe for Feima Design. No MCP server, no app.",
+    "developerName": "Feng Xu",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": ["Run the Feima sandbox probe"]
+  }
+}

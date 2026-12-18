@@ -27,6 +27,9 @@ Then:
 
 ## Your first design
 
+To see what styles there are, ask "show me the design systems": you get a short list and the gallery link, which ChatGPT can open in its built-in browser. "Compare Duolingo and Kami" gives a side-by-side page.
+
+
 Try: "Make a poster for our café's Saturday jazz night, A3, warm and hand-made." The agent picks a recipe and a design system, writes the page, checks it in a browser and offers to export it.
 
 Designs are saved in **Documents/Open Design** (or **Feima Design** in your home folder), one subfolder per design. To use a project folder instead, say so ("save designs in ~/Projects/menu").
@@ -57,4 +60,4 @@ The install itself also starts the server once and stops with the reason if it d
 
 - **In-chat previews.** Whether ChatGPT shows Feima Design's inline preview, pickers and question cards for a desktop plugin is still being checked. Until then, the agent describes the design and gives you its file path; open it in a browser, or ask for a PNG or PDF export.
 - **Claude-only features** (Claude Design systems, Claude artifacts) aren't offered in ChatGPT.
-- **ChatGPT on the web** uses the hosted connector instead. See [Claude and ChatGPT on the web](claude-and-chatgpt-web.md).
+- **ChatGPT on the web** uses the web zip or the hosted connector instead. See [Claude and ChatGPT on the web](claude-and-chatgpt-web.md).

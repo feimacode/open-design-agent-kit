@@ -38,3 +38,42 @@ export function hasGalleryPage(designSystem: { source: string }): boolean {
 export function galleryDesignSystemUrl(site: GallerySite, id: string): string {
   return `${site.url}design-systems/${encodeURIComponent(id)}/`;
 }
+
+/** At most this many systems side by side on the compare page (openspec add-gallery-compare). */
+export const GALLERY_COMPARE_MAX = 4;
+
+/** The compare page for up to four bundled systems; undefined with fewer than two distinct ids. */
+export function galleryCompareUrl(site: GallerySite, ids: readonly string[]): string | undefined {
+  const unique = [...new Set(ids.map((id) => id.trim()).filter(Boolean))].slice(0, GALLERY_COMPARE_MAX);
+  if (unique.length < 2) return undefined;
+  return `${site.url}design-systems/compare/#ids=${unique.map(encodeURIComponent).join(',')}`;
+}
+
+/**
+ * A list tool's payload with the matching gallery hub (openspec link-gallery-in-every-host).
+ * Without a live gallery the payload is returned unchanged. An array is wrapped as
+ * `{ [key]: array, gallery }`; an object gains `gallery` unless it reports an error.
+ */
+export function withGalleryHub(payload: unknown, site: GallerySite | undefined, hub: 'examples' | 'design-systems', key: string, query?: string): unknown {
+  if (!site) return payload;
+  const gallery = { url: galleryHubUrl(site, hub, query) };
+  if (Array.isArray(payload)) return { [key]: payload, gallery };
+  if (payload && typeof payload === 'object' && !('error' in payload)) return { ...(payload as Record<string, unknown>), gallery };
+  return payload;
+}
+
+/**
+ * A recommendation with each bundled system's gallery page and, for two or more of them,
+ * one compare link (openspec link-gallery-in-every-host, add-gallery-compare).
+ * `isBuiltIn` says which ids have a gallery page.
+ */
+export function withGalleryPages<R extends { recommendations: Array<{ id: string }> }>(
+  result: R,
+  site: GallerySite | undefined,
+  isBuiltIn: (id: string) => boolean,
+): R & { compareUrl?: string } {
+  if (!site) return result;
+  const recommendations = result.recommendations.map((r) => (isBuiltIn(r.id) ? { ...r, galleryUrl: galleryDesignSystemUrl(site, r.id) } : r));
+  const compareUrl = galleryCompareUrl(site, result.recommendations.filter((r) => isBuiltIn(r.id)).map((r) => r.id));
+  return { ...result, recommendations, ...(compareUrl ? { compareUrl } : {}) };
+}
