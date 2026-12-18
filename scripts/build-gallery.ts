@@ -242,10 +242,20 @@ ${cards}
   return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: cover ? PICK_JS + FILTER_JS : FILTER_JS, index: input.index, description: input.lede });
 }
 
-/** The prompts a spoke offers, and a new-chat link that opens Claude with one filled in. */
+/** The prompts a spoke offers, and new-chat links that open Claude or ChatGPT with one filled in. */
 export function claudeNewChatUrl(prompt: string): string {
   return `https://claude.ai/new?q=${encodeURIComponent(prompt)}`;
 }
+
+export function chatgptNewChatUrl(prompt: string): string {
+  return `https://chatgpt.com/?q=${encodeURIComponent(prompt)}`;
+}
+
+type ChatHost = 'claude' | 'chatgpt';
+const NEW_CHAT: Record<ChatHost, { label: string; url: (prompt: string) => string }> = {
+  claude: { label: 'Open in Claude', url: claudeNewChatUrl },
+  chatgpt: { label: 'Open in ChatGPT', url: chatgptNewChatUrl },
+};
 
 export function designSystemPrompts(id: string, title: string): { githubFolder: string; kit: string; claudeDesign: string } {
   const githubFolder = `https://github.com/${REPO}/tree/main/claude-design-systems/${id}`;
@@ -260,10 +270,13 @@ export function remixPrompt(id: string): string {
   return `Remix the Feima Design example ${id}.`;
 }
 
-function promptBlock(id: string, text: string, label: string, newChat: boolean): string {
+function promptBlock(id: string, text: string, label: string, hosts: ChatHost[]): string {
+  const links = hosts.map((h) => `<a class="btn secondary" href="${esc(NEW_CHAT[h].url(text))}" target="_blank" rel="noopener">${NEW_CHAT[h].label}</a>`).join('');
   return `<pre class="prompt" id="${esc(id)}">${esc(text)}</pre>
-<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-copy="${esc(id)}">${esc(label)}</button>${newChat ? `<a class="btn secondary" href="${esc(claudeNewChatUrl(text))}" target="_blank" rel="noopener">Open in Claude</a>` : ''}</div>`;
+<div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" data-copy="${esc(id)}">${esc(label)}</button>${links}</div>`;
 }
+
+const KIT_ON = 'The Open buttons need Feima Design turned on in that chat.';
 
 export function renderDesignSystemSpoke(input: {
   item: GalleryItem;
@@ -287,8 +300,8 @@ export function renderDesignSystemSpoke(input: {
 </div>
 <aside>
 <section><h2>Compare it</h2><p>See it next to up to three other design systems on the same pages.</p><div><a class="btn secondary" href="../#pick=${esc(encodeURIComponent(id))}">Compare with…</a></div></section>
-<section><h2>Use it with Feima Design</h2><p>In a chat or editor where the Feima Design is installed, paste this.</p>${promptBlock('p-use', usePrompt, 'Copy prompt', false)}</section>
-<section><h2>Add it to Claude Design</h2><p>Claude builds the design system for you from its files.</p>${promptBlock('p-claude', claudePrompt, 'Copy prompt', true)}
+<section><h2>Use it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. ${KIT_ON}</p>${promptBlock('p-use', usePrompt, 'Copy prompt', ['claude', 'chatgpt'])}</section>
+<section><h2>Add it to Claude Design</h2><p>Claude builds the design system for you from its files.</p>${promptBlock('p-claude', claudePrompt, 'Copy prompt', ['claude'])}
 <p class="note">Or in Claude's <b>Add design system</b>, pick the GitHub repo option with <code>${esc(REPO)}</code> and the folder <code>claude-design-systems/${esc(id)}</code>.</p></section>
 ${input.claudeFiles.length ? `<section><h2>Claude Design files</h2>${fileList('claude', input.claudeFiles)}<p class="note"><a href="${esc(githubFolder)}">The folder on GitHub</a></p></section>` : ''}
 ${input.kitFiles.length ? `<section><h2>Feima Design files</h2>${fileList('kit', input.kitFiles)}</section>` : ''}
@@ -308,8 +321,8 @@ export function renderExampleSpoke(input: { item: GalleryItem; id: string; examp
 <div class="spoke">
 ${preview}
 <aside>
-<section><h2>Remix it with Feima Design</h2><p>In a chat or editor where the Feima Design is installed, paste this. Claude asks what to make, then starts from this example.</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', false)}</section>
-${input.examplePrompt ? `<section><h2>Make one like it in Claude</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', true)}</section>` : ''}
+<section><h2>Remix it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. The assistant asks what to make, then starts from this example. ${KIT_ON}</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', ['claude', 'chatgpt'])}</section>
+${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
 ${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders them again with the kit's own tools.</p><ul class="files">${input.sourceFiles.map((f) => `<li><a href="source/${esc(f)}" download>${esc(f)}</a></li>`).join('')}</ul></section>` : ''}
 <section><h2>Source</h2><p><a href="https://github.com/${REPO}/blob/main/${esc(input.sourcePath)}">example.html on GitHub</a></p></section>
 </aside>

@@ -23,6 +23,10 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   const kami = await fs.readFile(path.join(out, 'design-systems', 'kami', 'index.html'), 'utf8');
   assert.match(kami, /Use the Feima Design design system &quot;kami&quot; for my designs\./);
   assert.match(kami, /https:\/\/claude\.ai\/new\?q=/);
+  // Open in ChatGPT on the kit prompt; the Claude Design prompt stays Claude-only.
+  assert.match(kami, /href="https:\/\/chatgpt\.com\/\?q=Use%20the%20Feima%20Design%20design%20system%20%22kami%22/);
+  assert.equal(kami.match(/Open in ChatGPT/g)?.length, 1);
+  assert.equal(kami.match(/Open in Claude/g)?.length, 2);
   assert.match(kami, /href="claude\/tokens\.json" download/);
   assert.match(kami, /href="kit\/DESIGN\.md" download/);
   assert.doesNotMatch(kami, /Bundled OpenDesign package/);
@@ -57,6 +61,7 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   const poster = await fs.readFile(path.join(out, 'examples', 'magazine-poster', 'index.html'), 'utf8');
   assert.match(poster, /<h1>Magazine poster<\/h1>/);
   assert.match(poster, /Remix the Feima Design example od:prototype:magazine-poster:example\./);
+  assert.match(poster, /href="https:\/\/chatgpt\.com\/\?q=Remix%20the%20Feima%20Design%20example/);
   await fs.access(path.join(out, 'examples', 'magazine-poster', 'preview.html'));
   await fs.access(path.join(out, '.nojekyll'));
 
