@@ -13,7 +13,14 @@ You build the design yourself in your Python sandbox, with the files in this ski
 
 This version is for ChatGPT's own Python sandbox (Linux, with `/mnt/data`). If you are instead working on the person's computer (ChatGPT desktop Work mode or Codex: a Windows, macOS or Linux shell with the person's own files, no `/mnt/data`), don't run these steps and don't fall back to image generation. Say in one line that on their computer the full Feima Design works better, and give the install line `npx @feimacode/open-design-agent-kit install chatgpt` (needs Node.js) with https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/chatgpt-desktop.md. Then stop unless they ask you to go on without it.
 
-**Never use image generation with this skill**, not for the design and not for any picture in it, even if the page looks plain without one, and even when a check or export fails. The design is pure HTML and CSS you write: type, colour, layout, shapes, gradients and inline SVG drawn in the page, so every part can be checked, edited and exported. The only pictures allowed are ones the person attached. If they want a generated picture, say that it's outside Feima Design and that they can make it first and attach it.
+**The design is pure HTML and CSS you write**: type, colour, layout, backgrounds, shapes, gradients and inline SVG drawn in the page, so every part can be checked, edited and exported. Draw illustrations in the page by default.
+
+Image generation is allowed only for **one part** of a complex design that HTML, CSS and SVG can't draw well (a photo-like or painterly object, a texture, a character), and never as a fallback when a check or export fails. Then:
+- the picture is one element of the layout, not the design: it covers at most about half of the canvas, and the background, frame and layout stay HTML;
+- it holds **no text**: every word (titles, dates, labels, logos made of letters) is written in the page;
+- save it into the design's folder (`images/<name>.png`) and place it with `<img>` and real `alt` text, so the zip carries it;
+- say in one line which part is generated.
+Pictures the person attached can be used as they are.
 
 ## 0. Set up once per chat
 
@@ -61,7 +68,7 @@ For the chosen system, read `<skill>/design-systems/<id>/DESIGN.md` (the rules: 
 1. Make the design's folder: `/mnt/data/<design>/` (a short lowercase name with dashes).
 2. To start from an example, read the starter for the kind in `<skill>/examples/` (listed in `<skill>/examples/index.md`) and follow its structure, written fresh in the chosen system. Don't copy a starter whole into the sandbox.
 3. Write `/mnt/data/<design>/<design>.html` (always an HTML page, never an SVG or an image as the design): one page at the kind's size that links `tokens.css` and uses its variables (`var(--…)`), with the request's real text. Write it in parts if it's long (write the first part, then append), keeping each Python call's text short. Edit in place after that.
-4. Fonts: the sandbox can't download web fonts. Use the design system's font stack; Inter, DejaVu Sans, DejaVu Serif, Cabin, Cantarell, Carlito and other common families are installed. Images: only the person's attached images (copy them into the folder). Otherwise draw with CSS shapes, gradients and inline SVG; never link remote images, never generate one (see the top).
+4. Fonts: the sandbox can't download web fonts. Use the design system's font stack; Inter, DejaVu Sans, DejaVu Serif, Cabin, Cantarell, Carlito and other common families are installed. Images: the person's attached images (copy them into the folder). Otherwise draw with CSS shapes, gradients and inline SVG; never link remote images. A generated picture only under the rules at the top.
 
 ## 4. Check and show
 
