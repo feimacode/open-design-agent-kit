@@ -6,7 +6,7 @@ ChatGPT has several ways to add Feima Design. Which one works depends on where y
 
 - **ChatGPT desktop app, and you can run Node.js:** use the [desktop plugin](chatgpt-desktop.md). Everything works.
 - **Codex (CLI, IDE extension, or the desktop app's Codex mode):** add the [GitHub marketplace](codex.md#install-the-plugin-all-projects). Everything works.
-- **ChatGPT on the web or your phone:** for now, add the [hosted server as a custom MCP server](claude-and-chatgpt-web.md) if your plan allows it. A web zip anyone can upload is coming (see below), and so is the directory listing.
+- **ChatGPT on the web:** upload the [web zip](claude-and-chatgpt-web.md#chatgpt-on-the-web-upload-feima-design) under **Plugins**. ChatGPT makes the design in its own Python sandbox; nothing is installed and nothing is sent to us. Or add the [hosted server as a custom MCP server](claude-and-chatgpt-web.md) if your plan allows it. The directory listing is in review.
 
 ## Every route
 
@@ -18,7 +18,7 @@ ChatGPT has several ways to add Feima Design. Which one works depends on where y
 | Workspace admin imports the GitHub marketplace | ChatGPT desktop for the workspace's members | Business or Enterprise admin; Node.js on each computer | Yes | Each member's computer | [OpenAI: Plugins in ChatGPT](https://help.openai.com/en/articles/20001256) |
 | Custom MCP server (`https://open-design.feimacode.com/mcp`, no authentication) | Web, desktop, phone | A plan that offers **Add custom MCP server** | No | Our hosted server | [Claude and ChatGPT on the web](claude-and-chatgpt-web.md) |
 | ChatGPT directory listing | Web, desktop, phone | Nothing | Yes (hosted set) | Our hosted server | Not listed yet: in review |
-| Web zip (skills only) | Web and desktop | An account that can upload plugins | Yes (web set) | ChatGPT's own sandbox | Coming: [proposal](../../openspec/changes/add-chatgpt-serverless-plugin/) |
+| Web zip (`feima-design-chatgpt-web-<version>.zip` from the release, skills only) | Web, and probably desktop (not yet checked) | An account that can upload plugins | Yes (web set) | ChatGPT's own sandbox | [Upload Feima Design](claude-and-chatgpt-web.md#chatgpt-on-the-web-upload-feima-design) |
 | Project setup (`init --tools codex`) or `codex mcp add` | Codex, one project | Node.js 18+ | `init`: yes; `mcp add`: no | Your computer | [Codex](codex.md) |
 
 Two routes look like they should work on the web and don't:
@@ -28,12 +28,12 @@ Two routes look like they should work on the web and don't:
 
 ## What each kind of route can do
 
-| | Local (desktop plugin, marketplace, local zip) | Hosted (custom MCP server, directory listing) | Web zip (coming) |
+| | Local (desktop plugin, marketplace, local zip) | Hosted (custom MCP server, directory listing) | Web zip |
 |---|---|---|---|
 | Where designs are saved | A folder on your computer | A project on our server, deleted 7 days after you last use it | ChatGPT's chat files, plus a zip you download each round and attach to continue |
-| Checks and exports | PNG, PDF, editable PowerPoint, video, print | PNG, PDF, PowerPoint, as download links valid for 24 hours | PNG, PDF, PowerPoint with one image per slide |
+| Checks and exports | PNG, PDF, editable PowerPoint, video, print | PNG, PDF, PowerPoint, as download links valid for 24 hours | Checks in the sandbox's browser; PNG, PDF, PowerPoint with one picture per slide |
 | Preview | Live browser preview with comments; ChatGPT's built-in browser | In-chat view where ChatGPT shows it, and viewer links | ChatGPT's side browser |
-| Design systems | All 198, plus your own | All 198, plus ones you create there | About 12 included; the rest are linked in the gallery |
+| Design systems | All 198, plus your own | All 198, plus ones you create there | 12 included; the rest are linked in the gallery, and you can attach one's DESIGN.md and tokens.css |
 | Not available | | Your project's files, design systems from a website, Figma, Canva and shop hand-offs, recurring jobs, live preview ([full list](../reference/remote-server.md#what-a-project-can-do)) | Everything that needs a network or our server: website extraction, hand-offs, sharing links, boards, video |
 
 Use one Feima Design at a time. Two copies, for example the desktop plugin and an uploaded zip, give ChatGPT two sets of the same skills.

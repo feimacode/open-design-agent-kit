@@ -17,6 +17,18 @@ On claude.ai, the local **Feima Design** plugin isn't enough: Chat [ignores a pl
 
 **Claude, serverless (coming to the directory):** a lighter plugin, `packages/claude-plugin-serverless`, where Claude builds the design in its own code sandbox with readable scripts that come with the plugin, checks it in the sandbox's own browser, exports PNG and PDF, and keeps it as your Claude artifact. Nothing you make is sent to us: its only connector is a read-only catalogue of design systems and examples (`https://open-design.feimacode.com/catalogue/mcp`). It needs code execution turned on (**Settings → Capabilities**). To continue a design in another chat, give Claude the artifact's link. It doesn't have boards, live sharing, upload pages or viewer links; use Feima Design Hosted for those.
 
+## ChatGPT on the web: upload Feima Design
+
+A lighter Feima Design that ChatGPT on the web accepts as an upload. It has only skills and small Python scripts: ChatGPT builds the design in its own Python sandbox, checks it in the sandbox's browser, shows a preview in the side browser and exports PNG, PDF and PowerPoint. The sandbox has no network and the plugin has no server, so nothing you make is sent to us.
+
+1. Download `feima-design-chatgpt-web-<version>.zip` from the [latest release](https://github.com/feimacode/open-design-agent-kit/releases) (the [dev build](https://github.com/feimacode/open-design-agent-kit/releases/tag/dev-build) has `feima-design-chatgpt-web-dev.zip`).
+2. In ChatGPT on the web, open **Plugins** (chatgpt.com/plugins) and upload the zip. Upload it as it is; don't unzip it.
+3. Start a new chat with **Feima Design** turned on and ask for a design. The first time in each chat, ChatGPT copies the scripts into its sandbox and checks them, which takes a minute.
+
+Chat files don't last. At the end of each round ChatGPT gives you the design as a zip: download it, and attach it in a new chat to carry on. Unzipped, it's an ordinary design folder that the desktop versions can open too.
+
+It carries 12 design systems. For any other, open its page in the [gallery](https://feimacode.github.io/open-design-agent-kit/design-systems/), download its `DESIGN.md` and `tokens.css`, and attach them. It can't take a design system from a website, hand off to Figma, Canva or a shop, share links, make boards or video, or make an editable PowerPoint (each slide is a picture). For those, use [ChatGPT desktop](chatgpt-desktop.md).
+
 ## Your first design
 
 Try:

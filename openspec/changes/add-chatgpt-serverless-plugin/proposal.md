@@ -15,7 +15,7 @@ The Claude serverless plugin (`add-claude-serverless-plugin`) already does the s
 
 ## What Changes
 
-- **A new build, the ChatGPT serverless plugin** (`packages/chatgpt-plugin-serverless`, released as `feima-design-chatgpt-web.zip` on every release and dev build): `.codex-plugin/plugin.json` naming `./skills/`, one `feima-design` skill, small readable Python scripts, a bundled set of design systems and starter examples, the craft notes, an index of every design system with gallery links, README and licence. No MCP server, no app, nothing fetched at run time.
+- **A new build, the ChatGPT serverless plugin** (built on demand, not kept in git; released as `feima-design-chatgpt-web-<version>.zip` on every release and dev build): `.codex-plugin/plugin.json` naming `./skills/`, one `feima-design` skill, small readable Python scripts, a bundled set of design systems and starter examples, the craft notes, an index of every design system with gallery links, README and licence. No MCP server, no app, nothing fetched at run time.
 - **Setup by the model, in small pieces.** The skill's first step has ChatGPT read each script with the skill reader and write it to `/mnt/data/.feima/tools/`, one file per Python call, each file under a tested size budget (task 1.1). Design-system files are read for the brief and written only when the page links them (`tokens.css`).
 - **`render.py`**: Playwright for Python with the sandbox's Chromium, never navigating. It inlines the page's local CSS, images and fonts into one HTML string, calls `set_content`, waits for fonts, then runs the kit's in-page checks (load errors, fonts that failed, overflow, contrast, tap targets) and writes PNG and PDF. Without a browser it exits `no-browser` and the skill says checks and exports aren't available instead of guessing.
 - **Preview in ChatGPT's side browser**: every round writes a self-contained `preview.html` (assets inlined) and links it, since the side browser opens files from `/mnt/data`.
@@ -36,7 +36,7 @@ None. The Claude serverless plugin's requirements are unchanged; shared sources 
 
 ## Impact
 
-- New `packages/content/serverless-chatgpt/` (skill text and Python scripts), generated `packages/chatgpt-plugin-serverless/`, `scripts/build-chatgpt-serverless-plugin.mjs` (with `--check` in `npm run lint`).
+- New `packages/content/serverless-chatgpt/` (skill text and Python scripts), `scripts/build-chatgpt-serverless-plugin.mjs` (with `--check` in `npm run lint`).
 - `scripts/build-app-bundles.sh` and the release and dev-build workflows: one more zip.
 - Docs: `docs/getting-started/claude-and-chatgpt-web.md`, `docs/getting-started/chatgpt-desktop.md` (route table), README install section, ROADMAP area 7, CHANGELOG.
 - Probes: `scripts/probe-chatgpt-sandbox/` (the two probe plugins from 18 December, kept for re-runs when ChatGPT's sandbox changes).

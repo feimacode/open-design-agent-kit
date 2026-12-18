@@ -2,7 +2,8 @@
 # Builds and smoke-tests the app bundles a GitHub release carries, then writes a
 # .sha256 beside each: the Claude Desktop extension (.mcpb), the ChatGPT desktop
 # plugin (.zip), its hosted variant for the ChatGPT plugin directory
-# (-hosted.zip) and the VS Code extension (.vsix). Used by release.yml (stable,
+# (-hosted.zip), the skills-only plugin people upload on ChatGPT on the web
+# (feima-design-chatgpt-web-*.zip) and the VS Code extension (.vsix). Used by release.yml (stable,
 # -rc) and dev-publish.yml (the rolling dev-build pre-release), so both ship
 # bundles built and checked the same way.
 #
@@ -29,6 +30,7 @@ CHATGPT_HOSTED="open-design-chatgpt-plugin-${LABEL}-hosted.zip"
 if [ "$LABEL" = "dev" ]; then DEFAULT_HOSTED_URL="https://design-dev.feimacode.com/mcp"; else DEFAULT_HOSTED_URL="https://open-design.feimacode.com/mcp"; fi
 HOSTED_URL="${HOSTED_MCP_URL:-$DEFAULT_HOSTED_URL}"
 VSIX="open-design-agent-kit-${LABEL}.vsix"
+CHATGPT_WEB="feima-design-chatgpt-web-${LABEL}.zip"
 
 # --- Claude Desktop extension (openspec add-desktop-extension-bundle) ---
 # Built from this run's own content tarball and the pinned @anthropic-ai/mcpb
@@ -61,6 +63,23 @@ node scripts/test-codex-plugins.mjs "$OUT/$CHATGPT"
 npm run build --workspace=packages/chatgpt-plugin -- --hosted "$HOSTED_URL" --out "$OUT/$CHATGPT_HOSTED"
 node scripts/test-chatgpt-plugin.mjs "$OUT/$CHATGPT_HOSTED" --version "$VERSION" --hosted "$HOSTED_URL"
 
+# --- ChatGPT web plugin (openspec add-chatgpt-serverless-plugin) ---
+# Skills only (no server, no app), so ChatGPT on the web accepts it as an
+# upload; ChatGPT copies its small Python scripts into its own sandbox. The
+# build fails on a server file, a script over the copy budget or a network
+# call; the check below confirms the zip's layout.
+node scripts/build-chatgpt-serverless-plugin.mjs --out "$OUT/chatgpt-web" --zip "$OUT/$CHATGPT_WEB" --version "$VERSION"
+rm -rf "$OUT/chatgpt-web"
+unzip -l "$OUT/$CHATGPT_WEB" | grep -E " \.codex-plugin/plugin\.json$" >/dev/null && unzip -l "$OUT/$CHATGPT_WEB" | grep -E " skills/feima-design/SKILL\.md$" >/dev/null || {
+  echo "❌ $CHATGPT_WEB is missing .codex-plugin/plugin.json or skills/feima-design/SKILL.md"
+  exit 1
+}
+if unzip -l "$OUT/$CHATGPT_WEB" | grep -E "(mcp|\.app)\.json$" >/dev/null; then
+  echo "❌ $CHATGPT_WEB declares a server: ChatGPT would mark it Desktop only"
+  exit 1
+fi
+echo "✅ ChatGPT web plugin validated"
+
 # --- VS Code extension ---
 # vsce runs this package's own "vscode:prepublish" script first (the esbuild
 # production bundle), then zips packages/vscode per .vscodeignore.
@@ -80,7 +99,7 @@ unzip -l "$OUT/$VSIX" | grep -E "extension.vsixmanifest|extension/package.json" 
 echo "✅ VSIX structure validated"
 
 cd "$OUT"
-for f in "$MCPB" "$CHATGPT" "$CHATGPT_HOSTED" "$VSIX"; do
+for f in "$MCPB" "$CHATGPT" "$CHATGPT_HOSTED" "$CHATGPT_WEB" "$VSIX"; do
   sha256sum "$f" > "$f.sha256"
   echo "$(cat "$f.sha256")"
 done

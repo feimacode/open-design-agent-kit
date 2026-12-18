@@ -1,0 +1,16 @@
+{
+  "name": "feima-copy-budget-probe",
+  "version": "0.0.1",
+  "description": "Feima copy budget probe: measures the largest skill file ChatGPT copies byte-exact into its sandbox.",
+  "author": { "name": "Feng Xu" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Feima copy budget probe",
+    "shortDescription": "Skills-only copy probe",
+    "longDescription": "Skills-only probe for the Feima Design ChatGPT web plugin. No MCP server, no app.",
+    "developerName": "Feng Xu",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": ["Run the Feima copy budget probe"]
+  }
+}

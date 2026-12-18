@@ -1,0 +1,122 @@
+"""Feima Design for ChatGPT: check, preview and export a design in the sandbox.
+
+ChatGPT's sandbox has Chromium and Playwright for Python but refuses every
+navigation, so the page is never opened by URL: inline.py puts its files
+inside it and Playwright's set_content() renders it. Prints one JSON object.
+Without a browser it prints {"status": "no-browser"} and exits 3; never guess
+check results or make exports another way then.
+
+    python3 render.py check   <page.html> [--width 1080 --height 1350]
+    python3 render.py png     <page.html> --out <file.png> [--width --height --scale 2]
+    python3 render.py pdf     <page.html> --out <file.pdf> [--width --height]
+    python3 render.py preview <page.html>     # writes preview.html beside the page
+
+check saves a full-page screenshot to .checks/check.png beside the page and
+reports load errors, fonts that failed, overflow, low contrast and small tap
+targets (the same in-page checks as Feima Design's Claude plugin), plus any
+remote file the page asks for (it can't load here: no network).
+"""
+import json
+import os
+import shutil
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from inline import inline_page  # noqa: E402
+
+BROWSERS = ["/usr/bin/chromium", "/usr/bin/chromium-browser", "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable"]
+ARGS = ["--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage"]
+
+
+def parse(argv):
+    if len(argv) < 2:
+        raise SystemExit(__doc__)
+    opts = {"command": argv[0], "page": argv[1]}
+    rest = argv[2:]
+    for i in range(0, len(rest) - 1, 2):
+        opts[rest[i].lstrip("-")] = rest[i + 1]
+    return opts
+
+
+def find_browser():
+    for path in BROWSERS:
+        if os.path.exists(path):
+            return path
+    for name in ("chromium", "chromium-browser", "google-chrome"):
+        if shutil.which(name):
+            return shutil.which(name)
+    return None
+
+
+def page_checks():
+    path = os.path.join(HERE, "page_checks.js")
+    if not os.path.exists(path):
+        return None
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def write_preview(page):
+    html, remote = inline_page(page)
+    out = os.path.join(os.path.dirname(os.path.abspath(page)), "preview.html")
+    with open(out, "w", encoding="utf-8") as f:
+        f.write(html)
+    return {"status": "ok", "out": out, "remote": remote}
+
+
+def run(opts):
+    command, page = opts["command"], opts["page"]
+    if command not in ("check", "png", "pdf", "preview"):
+        raise SystemExit("usage: render.py check|png|pdf|preview <page.html> [--out path] [--width n --height n] [--scale n]")
+    if not os.path.isfile(page):
+        return {"status": "error", "message": "no such file: %s" % page}
+    if command == "preview":
+        return write_preview(page)
+    try:
+        from playwright.sync_api import sync_playwright
+    except ImportError:
+        return {"status": "no-browser", "message": "Playwright isn't installed in this sandbox, so checks and exports are skipped."}
+    browser_path = find_browser()
+    width = int(opts.get("width", 1280))
+    height = int(opts.get("height", 800))
+    html, remote = inline_page(page)
+    findings = [{"rule": "blocked-offline", "message": "%s can't load here (no network); embed the file or use a local font or image." % url} for url in remote]
+    with sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(executable_path=browser_path, headless=True, args=ARGS) if browser_path else p.chromium.launch(headless=True, args=ARGS)
+        except Exception as err:  # no Chromium Playwright can start
+            return {"status": "no-browser", "message": "No browser starts in this sandbox (%s), so checks and exports are skipped." % str(err).splitlines()[0]}
+        try:
+            scale = float(opts.get("scale", 2 if command == "png" else 1))
+            pg = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=scale)
+            pg.on("pageerror", lambda e: findings.append({"rule": "script-error", "message": str(e).splitlines()[0]}))
+            pg.set_content(html, wait_until="load", timeout=20000)
+            pg.evaluate("document.fonts.ready.then(() => true)")
+            pg.wait_for_timeout(200)
+            if command == "check":
+                checks = page_checks()
+                report = pg.evaluate(checks) if checks else {"findings": [{"rule": "checks-missing", "message": "page_checks.js isn't in the tools folder; run setup again."}]}
+                out = os.path.join(os.path.dirname(os.path.abspath(page)), ".checks", "check.png")
+                os.makedirs(os.path.dirname(out), exist_ok=True)
+                pg.screenshot(path=out, full_page=True)
+                findings.extend(report.get("findings", []))
+                return {"status": "findings" if findings else "ok", "title": report.get("title"), "size": {"width": report.get("width"), "height": report.get("height")}, "screenshot": out, "findings": findings}
+            out = opts.get("out")
+            if not out:
+                return {"status": "error", "message": "pass --out <file>"}
+            os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+            if command == "png":
+                pg.screenshot(path=out, full_page="height" not in opts)
+            else:
+                size = {"width": "%dpx" % width, "height": "%dpx" % height} if "height" in opts else {"prefer_css_page_size": True}
+                pg.pdf(path=out, print_background=True, margin={"top": "0", "right": "0", "bottom": "0", "left": "0"}, **size)
+            return {"status": "ok", "out": out, "bytes": os.path.getsize(out), "findings": findings}
+        finally:
+            browser.close()
+
+
+if __name__ == "__main__":
+    result = run(parse(sys.argv[1:]))
+    print(json.dumps(result, indent=2))
+    sys.exit(3 if result.get("status") == "no-browser" else 1 if result.get("status") == "error" else 0)
