@@ -2,6 +2,8 @@
 
 Pick the host you use. Each page gets you from install to your first design, then points to the [guides](../guides/README.md).
 
+Not sure which install fits? [Feima Design in Claude](claude.md) and [Feima Design in ChatGPT and Codex](chatgpt.md) list every route for each, where it works and what it can't do.
+
 - [VS Code (GitHub Copilot Chat)](vscode.md)
 - [Claude Code](claude-code.md)
 - [Claude Desktop](claude-desktop.md): Code tab, Chat with a folder
