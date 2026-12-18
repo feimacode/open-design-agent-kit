@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **ChatGPT plugin category:** Creativity instead of Productivity, as the directory's validation suggested.
+
 - **ChatGPT directory zip:** the hosted zip's server entry declares `extensions["com.openai"].auth.type` (`none`, as the production gateway runs without sign-in), which the directory upload now requires.
 
 - **Publisher:** the privacy policy, the terms and the ChatGPT plugin name Feng Xu (who publishes as feimacode) as the publisher, matching the verified identity the ChatGPT directory shows.
