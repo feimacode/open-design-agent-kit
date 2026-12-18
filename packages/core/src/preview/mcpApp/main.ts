@@ -148,15 +148,20 @@ function wireFullscreen(): void {
 }
 
 /** The footer link to the public gallery (openspec link-public-gallery): only while it is live and where the host opens links. */
-function galleryLink(url: string | undefined): string {
-  return url && transport.canOpenLinks() ? `<div class="od-more"><a id="od-gallery" class="od-btn" href="${escapeHtml(url)}">See them all in the gallery</a></div>` : '';
+function galleryLink(url: string | undefined, compareUrl?: string): string {
+  if (!transport.canOpenLinks() || (!url && !compareUrl)) return '';
+  const compare = compareUrl ? `<a id="od-gallery-compare" class="od-btn" href="${escapeHtml(compareUrl)}">Compare in the gallery</a>` : '';
+  const all = url ? `<a id="od-gallery" class="od-btn" href="${escapeHtml(url)}">See them all in the gallery</a>` : '';
+  return `<div class="od-more">${compare}${all}</div>`;
 }
 
-function wireGalleryLink(url: string | undefined): void {
-  document.getElementById('od-gallery')?.addEventListener('click', (e) => {
-    e.preventDefault();
-    if (url) transport.openLink(url).catch((err) => toast(`Couldn't open the gallery: ${errorText(err)}`));
-  });
+function wireGalleryLink(url: string | undefined, compareUrl?: string): void {
+  for (const [id, href] of [['od-gallery', url], ['od-gallery-compare', compareUrl]] as const) {
+    document.getElementById(id)?.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (href) transport.openLink(href).catch((err) => toast(`Couldn't open the gallery: ${errorText(err)}`));
+    });
+  }
 }
 
 async function send(text: string, done: string): Promise<boolean> {
@@ -687,12 +692,12 @@ function renderDesignSystems(state: PreviewAppDesignSystemsState, reload: () => 
     <div class="od-scroll">
       ${state.unknownIds?.length ? `<div class="od-message">Not found: ${escapeHtml(state.unknownIds.join(', '))}</div>` : ''}
       ${state.systems.length ? `<div class="od-ds-tiles">${tiles}</div>` : '<div class="od-message">No design systems match.</div>'}
-      ${galleryLink(state.galleryUrl)}
+      ${galleryLink(state.galleryUrl, state.compareUrl)}
     </div>
     <div id="od-ds-detail" class="od-ds-detail" hidden></div>
   </div>`;
   wireFullscreen();
-  wireGalleryLink(state.galleryUrl);
+  wireGalleryLink(state.galleryUrl, state.compareUrl);
   document.getElementById('od-refresh')!.addEventListener('click', reload);
   const detail = document.getElementById('od-ds-detail')!;
   root.querySelectorAll<HTMLButtonElement>('[data-ds]').forEach((btn) =>

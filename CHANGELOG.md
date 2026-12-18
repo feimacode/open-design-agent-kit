@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Design system pickers in every host:** `show_feima_design_design_systems` and `show_feima_design_examples` are listed in hosts without inline views too (ChatGPT desktop, Codex, Claude Code, VS Code), where they answer with a short list and the gallery link. While the gallery is live, `list_feima_design_design_systems` and `list_feima_design_skills` return its hub link, and `recommend_feima_design_design_systems` links each bundled system's page and one compare page. The overview skill tells the agent to link the gallery instead of building its own catalogue or comparison page.
+- **Gallery compare page:** `design-systems/compare/#ids=a,b,c` shows two to four design systems side by side on a sample product page (Showcase) or their Visualize page. Pick them on the design-systems page with **Compare**, or with **Compare with…** on a system's page. Each system's page also gets a **Showcase** view.
 - **Hosted server without a viewer:** when the gateway has no user-content domain (`OPEN_DESIGN_USERCONTENT_URL`), ChatGPT isn't offered `publish_feima_design_artifact` and no client is offered live board sharing, and no description promises a share link. In Claude, hosted publish offers its Claude-artifact route again (0.6.3's hosted description had dropped `provider`), and recording a published artifact no longer makes a viewer link instead.
 - **ChatGPT plugin category:** Creativity instead of Productivity, as the directory's validation suggested.
 

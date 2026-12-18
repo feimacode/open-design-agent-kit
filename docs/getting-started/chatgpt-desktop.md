@@ -27,6 +27,9 @@ Then:
 
 ## Your first design
 
+To see what styles there are, ask "show me the design systems": you get a short list and the gallery link, which ChatGPT can open in its built-in browser. "Compare Duolingo and Kami" gives a side-by-side page.
+
+
 Try: "Make a poster for our café's Saturday jazz night, A3, warm and hand-made." The agent picks a recipe and a design system, writes the page, checks it in a browser and offers to export it.
 
 Designs are saved in **Documents/Open Design** (or **Feima Design** in your home folder), one subfolder per design. To use a project folder instead, say so ("save designs in ~/Projects/menu").

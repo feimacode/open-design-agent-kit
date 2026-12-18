@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import type { ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import { withGalleryHub, type ContentIndex } from '@feimacode/open-design-agent-kit-core';
 import { getActiveDesignSystemId } from '../workspace/activeDesignSystem';
 
 interface ListDesignSystemsInput {
@@ -23,6 +23,7 @@ export class ListDesignSystemsTool implements vscode.LanguageModelTool<ListDesig
       source: ds.source,
       active: ds.id === activeId,
     }));
-    return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(JSON.stringify(payload, null, 2))]);
+    const result = withGalleryHub(payload, await this.contentIndex.getLiveGallery(), 'design-systems', 'designSystems', options.input.query);
+    return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(JSON.stringify(result, null, 2))]);
   }
 }

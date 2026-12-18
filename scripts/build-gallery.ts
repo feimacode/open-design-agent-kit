@@ -28,7 +28,8 @@ import sharp from 'sharp';
 import { ContentIndex, type DesignSystemDetail, type SkillSummary } from '../packages/core/src/content/contentIndex';
 import { buildDesignSystemPreview, buildExamplePreview, designSystemTile } from '../packages/core/src/preview/server/mcpAppPickers';
 import { findBrowser } from '../packages/core/src/export/browserDiscovery';
-import { hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
+import { GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
+import { renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
 
 const REPO = 'feimacode/open-design-agent-kit';
 const ROOT = path.resolve(__dirname, '..');
@@ -81,6 +82,9 @@ function parseArgs(argv: string[]): Options {
 }
 
 // ── Page chrome ───────────────────────────────────────────────────────────
+
+/** The compare page's folder under design-systems/; no bundled system may use it as its id. */
+export const COMPARE_SLUG = 'compare';
 
 export function esc(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -141,6 +145,20 @@ ul.files{margin:0;padding-left:18px;font-size:14px}
 .big a{display:grid;gap:6px;padding:22px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--panel)}
 .big strong{font-size:20px;color:var(--strong)}
 footer{margin-top:48px;font-size:13px;color:var(--muted)}
+.pick{display:none;position:absolute;top:8px;left:8px;z-index:1;font:600 13px/1 var(--font);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--strong);cursor:pointer}
+.picking .pick{display:inline-flex}
+.card{position:relative}
+.pick[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pickbar{position:sticky;bottom:12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:20px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.pickbar[hidden]{display:none}
+.compare-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:16px}
+.compare{display:grid;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr));gap:16px}
+@media (max-width:900px){.compare{grid-template-columns:minmax(0,1fr)}}
+.col{display:grid;gap:10px;align-content:start}
+.col header{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.col h2{margin:0;font-size:17px}
+.col .swatches{height:10px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
+.col .frame iframe{height:min(72vh,760px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `;
 
@@ -157,6 +175,17 @@ function mark(){chips.forEach(function(o){o.setAttribute('aria-pressed',String(o
 function apply(){var s=q.value.trim().toLowerCase(),n=0;cards.forEach(function(c){var ok=(!tag||c.dataset.tags.split('|').indexOf(tag)>=0)&&(!s||c.dataset.search.indexOf(s)>=0);c.hidden=!ok;if(ok)n++});empty.hidden=n>0;var h=new URLSearchParams();if(tag)h.set('tag',tag);if(q.value.trim())h.set('q',q.value.trim());var t=h.toString();history.replaceState(null,'',t?'#'+t:location.pathname)}
 function read(){var h=new URLSearchParams(location.hash.slice(1)),t=h.get('tag')||'';tag=chips.some(function(c){return c.dataset.tag===t})?t:'';q.value=h.get('q')||'';mark();apply()}
 q.addEventListener('input',apply);chips.forEach(function(ch){ch.addEventListener('click',function(){tag=ch.getAttribute('aria-pressed')==='true'?'':ch.dataset.tag;mark();apply()})});window.addEventListener('hashchange',read);if(location.hash.length>1)read()})();`;
+
+// Compare mode on the design-systems hub (openspec add-gallery-compare): tick up to four, open compare/#ids=…; #pick=<id> starts with one ticked.
+const PICK_JS = `(function(){var max=${GALLERY_COMPARE_MAX},grid=document.getElementById('grid'),mode=document.getElementById('compare-mode'),bar=document.getElementById('pickbar'),label=document.getElementById('picked'),open=document.getElementById('open-compare'),clear=document.getElementById('clear-picks'),picks=[];if(!grid||!mode)return;
+function title(id){var c=grid.querySelector('[data-id="'+CSS.escape(id)+'"]');return c?c.dataset.title:id}
+function render(){[].forEach.call(grid.querySelectorAll('.pick'),function(b){b.setAttribute('aria-pressed',String(picks.indexOf(b.dataset.pick)>=0));b.textContent=picks.indexOf(b.dataset.pick)>=0?'Picked':'Compare'});var on=mode.getAttribute('aria-pressed')==='true';grid.classList.toggle('picking',on);bar.hidden=!on;label.textContent=picks.length?picks.map(title).join(', ')+(picks.length<2?': pick at least one more':picks.length>=max?' (that is the most)':''):'Pick two to '+max+' design systems to compare.';var ok=picks.length>=2;open.setAttribute('aria-disabled',String(!ok));open.href=ok?'compare/#ids='+picks.map(encodeURIComponent).join(','):'compare/'}
+function setMode(on){mode.setAttribute('aria-pressed',String(on));render()}
+mode.addEventListener('click',function(){setMode(mode.getAttribute('aria-pressed')!=='true')});
+grid.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.pick');if(!b)return;e.preventDefault();var id=b.dataset.pick,i=picks.indexOf(id);if(i>=0)picks.splice(i,1);else if(picks.length<max)picks.push(id);render()});
+open.addEventListener('click',function(e){if(picks.length<2)e.preventDefault()});
+clear.addEventListener('click',function(){picks=[];render()});
+var h=new URLSearchParams(location.hash.slice(1)),p=h.get('pick');if(p&&grid.querySelector('[data-id="'+CSS.escape(p)+'"]')){picks=[p];setMode(true);history.replaceState(null,'',location.pathname)}})();`;
 
 function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'examples'; script?: string; index: boolean; description: string }): string {
   const up = '../'.repeat(input.depth);
@@ -195,17 +224,22 @@ export function renderHub(input: { kind: 'design-systems' | 'examples'; title: s
         ? `<img class="thumb" src="thumbs/${esc(item.thumb)}" alt="" loading="lazy" width="${size.out}" height="${Math.round(size.out * (size.height / size.width))}">${cover ? `<span class="bar" aria-hidden="true">${bars}</span>` : ''}`
         : `<span class="thumb swatches" aria-hidden="true">${bars}</span>`;
       const search = `${item.title} ${item.summary} ${item.tags.join(' ')}`.toLowerCase();
-      return `<li class="card${cover ? ' cover' : ''}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(search)}"><a href="${esc(item.slug)}/">${visual}<span class="title">${esc(item.title)}</span></a><ul class="tags">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></li>`;
+      const pick = cover ? `<button type="button" class="pick" data-pick="${esc(item.slug)}" aria-pressed="false" aria-label="Compare ${esc(item.title)}">Compare</button>` : '';
+      return `<li class="card${cover ? ' cover' : ''}" data-id="${esc(item.slug)}" data-title="${esc(item.title)}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(search)}">${pick}<a href="${esc(item.slug)}/">${visual}<span class="title">${esc(item.title)}</span></a><ul class="tags">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></li>`;
     })
     .join('\n');
   const body = `<h1>${esc(input.title)}</h1>
 <p class="lede">${esc(input.lede)}</p>
-<div class="filters" role="search"><input id="q" type="search" placeholder="Search" aria-label="Search ${esc(input.title.toLowerCase())}">${allTags.map((t) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
-<ul class="grid${cover ? ' covers' : ''}">
+<div class="filters" role="search"><input id="q" type="search" placeholder="Search" aria-label="Search ${esc(input.title.toLowerCase())}">${cover ? '<button type="button" id="compare-mode" class="chip" aria-pressed="false">Compare</button>' : ''}${allTags.map((t) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
+<ul class="grid${cover ? ' covers' : ''}" id="grid">
 ${cards}
 </ul>
-<p id="empty" class="empty" hidden>Nothing matches. Clear the search or the tag.</p>`;
-  return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: FILTER_JS, index: input.index, description: input.lede });
+<p id="empty" class="empty" hidden>Nothing matches. Clear the search or the tag.</p>${
+    cover
+      ? `\n<div class="pickbar" id="pickbar" hidden><span id="picked">Pick two to ${GALLERY_COMPARE_MAX} design systems to compare.</span><a class="btn" id="open-compare" href="compare/" aria-disabled="true">Open compare</a><button type="button" class="btn secondary" id="clear-picks">Clear</button></div>`
+      : ''
+  }`;
+  return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: cover ? PICK_JS + FILTER_JS : FILTER_JS, index: input.index, description: input.lede });
 }
 
 /** The prompts a spoke offers, and a new-chat link that opens Claude with one filled in. */
@@ -248,10 +282,11 @@ export function renderDesignSystemSpoke(input: {
 <ul class="tags" style="margin-bottom:20px">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
 <div class="spoke">
 <div>
-${input.claudeView ? `<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Feima Design</button><button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button></div>` : ''}
+<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Feima Design</button><button type="button" role="tab" class="tab" data-src="showcase.html" data-hash="showcase" aria-selected="false">Showcase</button>${input.claudeView ? `<button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button>` : ''}</div>
 <div class="frame"><iframe id="view" src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>
 </div>
 <aside>
+<section><h2>Compare it</h2><p>See it next to up to three other design systems on the same pages.</p><div><a class="btn secondary" href="../#pick=${esc(encodeURIComponent(id))}">Compare with…</a></div></section>
 <section><h2>Use it with Feima Design</h2><p>In a chat or editor where the Feima Design is installed, paste this.</p>${promptBlock('p-use', usePrompt, 'Copy prompt', false)}</section>
 <section><h2>Add it to Claude Design</h2><p>Claude builds the design system for you from its files.</p>${promptBlock('p-claude', claudePrompt, 'Copy prompt', true)}
 <p class="note">Or in Claude's <b>Add design system</b>, pick the GitHub repo option with <code>${esc(REPO)}</code> and the folder <code>claude-design-systems/${esc(id)}</code>.</p></section>
@@ -293,6 +328,40 @@ function renderLanding(counts: { designSystems: number; examples: number }, inde
   return page({ title: 'Feima Design gallery', body, depth: 0, index, description: 'Design systems and remixable examples for the Feima Design and Claude Design.' });
 }
 
+/** One bundled system as the compare page needs it: name, colours, and whether it has a showcase page. */
+export interface CompareEntry {
+  id: string;
+  title: string;
+  swatches: string[];
+}
+
+/**
+ * design-systems/compare/: two to four systems side by side (openspec add-gallery-compare).
+ * One static page for every combination: the ids are in the hash (#ids=a,b,c), unknown ones
+ * are dropped with a note, more than four are cut, and #…&view=visualize switches every
+ * column from the Showcase page to the Visualize page.
+ */
+export function renderComparePage(input: { entries: CompareEntry[]; index: boolean }): string {
+  const data = JSON.stringify(Object.fromEntries(input.entries.map((e) => [e.id, { t: e.title, s: e.swatches.slice(0, 6) }]))).replace(/</g, '\\u003c');
+  const body = `<h1>Compare design systems</h1>
+<p class="lede">The same sample pages in up to ${GALLERY_COMPARE_MAX} design systems, side by side. Pick them on the <a href="../">design systems page</a> with <b>Compare</b>, or change the list in the address.</p>
+<div class="compare-bar"><div class="tabs" role="tablist" aria-label="Which page"><button type="button" role="tab" class="tab" data-view="showcase" aria-selected="true">Showcase</button><button type="button" role="tab" class="tab" data-view="visualize" aria-selected="false">Visualize</button></div><span id="note" class="note"></span></div>
+<div id="cols" class="compare"></div>
+<p id="none" class="empty" hidden>Pick two to ${GALLERY_COMPARE_MAX} design systems on the <a href="../">design systems page</a> to compare them.</p>`;
+  const script = `(function(){var DS=${data},max=${GALLERY_COMPARE_MAX},cols=document.getElementById('cols'),note=document.getElementById('note'),none=document.getElementById('none'),tabs=[].slice.call(document.querySelectorAll('.tab'));
+function esc(v){return String(v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function state(){var h=new URLSearchParams(location.hash.slice(1)),raw=(h.get('ids')||'').split(',').map(function(s){return s.trim()}).filter(Boolean),seen={},ids=[],unknown=[];raw.forEach(function(id){if(seen[id])return;seen[id]=1;if(DS[id])ids.push(id);else unknown.push(id)});var cut=ids.length>max?ids.slice(max):[];return{ids:ids.slice(0,max),unknown:unknown,cut:cut,view:h.get('view')==='visualize'?'visualize':'showcase'}}
+function hash(st){return '#ids='+st.ids.map(encodeURIComponent).join(',')+(st.view==='visualize'?'&view=visualize':'')}
+function render(){var st=state(),msg=[];if(st.unknown.length)msg.push('Not in the gallery: '+st.unknown.join(', ')+'.');if(st.cut.length)msg.push('Showing the first '+max+'; left out: '+st.cut.join(', ')+'.');note.textContent=msg.join(' ');tabs.forEach(function(t){t.setAttribute('aria-selected',String(t.dataset.view===st.view))});
+none.hidden=st.ids.length>=2;if(st.ids.length<2){cols.innerHTML='';return}cols.style.setProperty('--cols',st.ids.length);var file=st.view==='visualize'?'preview.html':'showcase.html';
+cols.innerHTML=st.ids.map(function(id,i){var d=DS[id],sw=d.s.map(function(c){return '<span style="background:'+esc(c)+'"></span>'}).join(''),prompt='Use the Feima Design design system "'+id+'" for my designs.';return '<section class="col"><header><h2><a href="../'+encodeURIComponent(id)+'/">'+esc(d.t)+'</a></h2><button type="button" class="btn secondary" data-prompt="'+esc(prompt)+'">Copy prompt</button></header>'+(sw?'<div class="swatches" aria-hidden="true">'+sw+'</div>':'')+'<div class="frame"><iframe src="../'+encodeURIComponent(id)+'/'+file+'" title="'+esc(d.t)+' '+st.view+'" sandbox="allow-scripts" loading="'+(i<2?'eager':'lazy')+'"></iframe></div></section>'}).join('');
+document.title='Compare '+st.ids.map(function(id){return DS[id].t}).join(', ')+' · Feima Design gallery'}
+tabs.forEach(function(t){t.addEventListener('click',function(){var st=state();st.view=t.dataset.view;history.replaceState(null,'',hash(st));render()})});
+cols.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-prompt]');if(!b||!navigator.clipboard)return;navigator.clipboard.writeText(b.dataset.prompt).then(function(){var l=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=l},1500)},function(){})});
+window.addEventListener('hashchange',render);render()})();`;
+  return page({ title: 'Compare design systems · Feima Design gallery', body, depth: 2, current: 'design-systems', script, index: input.index, description: 'Two to four Feima Design design systems side by side on the same sample pages.' });
+}
+
 // ── gallery.json ──────────────────────────────────────────────────────────
 
 export interface DesignSystemRecord {
@@ -328,7 +397,11 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
     site: base ?? null,
     repository: `https://github.com/${REPO}`,
     hubs: {
-      designSystems: { url: url('design-systems/'), tags: tagsOf(input.designSystems.map((d) => d.item)) },
+      designSystems: {
+        url: url('design-systems/'),
+        tags: tagsOf(input.designSystems.map((d) => d.item)),
+        compare: { url: url('design-systems/compare/'), pattern: `${url('design-systems/compare/')}#ids=<id>,<id>[,<id>,<id>][&view=visualize]`, min: 2, max: GALLERY_COMPARE_MAX, note: 'Bundled design system ids; unknown ids are dropped with a note. Shows the Showcase page by default.' },
+      },
       examples: { url: url('examples/'), tags: tagsOf(input.examples.map((e) => e.item)) },
       filter: 'Append #tag=<tag>, #q=<words> or both (#tag=poster&q=cafe) to a hub URL to open it filtered.',
     },
@@ -674,6 +747,7 @@ async function main(): Promise<void> {
     const dsItems: GalleryItem[] = [];
     const dsRecords: DesignSystemRecord[] = [];
     for (const id of dsIds) {
+      if (id === COMPARE_SLUG) throw new Error(`A bundled design system can't be called "${COMPARE_SLUG}": the gallery's compare page lives at design-systems/${COMPARE_SLUG}/.`);
       const detail = await index.getDesignSystem(id);
       if (!detail) throw new Error(`No bundled design system "${id}".`);
       const tile = designSystemTile(detail, undefined);
@@ -683,6 +757,7 @@ async function main(): Promise<void> {
       const preview = await buildDesignSystemPreview(index, id);
       if (!preview.ok) throw new Error(preview.message);
       await fs.writeFile(path.join(dir, 'preview.html'), preview.preview.html);
+      await fs.writeFile(path.join(dir, 'showcase.html'), renderDesignSystemPreviewTab(detail, 'showcase'));
       const claudeFrom = path.join(CLAUDE_DS, id, 'project');
       const claudeFiles = await listFiles(claudeFrom);
       await copyFiles(claudeFrom, path.join(dir, 'claude'), claudeFiles);
@@ -708,7 +783,9 @@ async function main(): Promise<void> {
       path.join(opts.out, 'design-systems', 'index.html'),
       renderHub({ kind: 'design-systems', title: 'Design systems', lede: 'Each one sets colors, type and spacing as tokens. Open one to see it, then use it with Feima Design or add it to Claude Design.', items: dsItems, index: opts.index }),
     );
-    log(`Design systems: ${dsItems.length} (${dsItems.filter((i) => i.thumb).length} thumbnails)`);
+    await fs.mkdir(path.join(opts.out, 'design-systems', COMPARE_SLUG), { recursive: true });
+    await fs.writeFile(path.join(opts.out, 'design-systems', COMPARE_SLUG, 'index.html'), renderComparePage({ entries: dsItems.map((i) => ({ id: i.slug, title: i.title, swatches: i.swatches })), index: opts.index }));
+    log(`Design systems: ${dsItems.length} (${dsItems.filter((i) => i.thumb).length} thumbnails), plus the compare page`);
 
     // Examples
     const exItems: GalleryItem[] = [];

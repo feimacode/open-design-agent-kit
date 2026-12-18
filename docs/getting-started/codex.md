@@ -66,6 +66,9 @@ To run a curated recipe directly, pick its skill (for example `guizang-ppt` for 
 
 ## Pick a design system
 
+Ask "show me the design systems" for a short list and the gallery link, or "compare Duolingo and Kami" for a side-by-side page in the gallery.
+
+
 Designs follow the workspace's **active design system**. Set it once:
 
 > Use the Stripe design system from now on.

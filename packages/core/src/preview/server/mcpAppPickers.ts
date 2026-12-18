@@ -5,7 +5,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { ContentIndex, DesignSystemDetail, SkillSummary } from '../../content/contentIndex';
-import { galleryHubUrl } from '../../content/gallerySite';
+import { galleryCompareUrl, galleryHubUrl, hasGalleryPage } from '../../content/gallerySite';
 import { readCampaignSheetSidecar, campaignSheetPaths } from '../../export/campaignSheet';
 import { normalizeWorkspacePath, workspaceAssetReader } from '../../export/workspaceAssets';
 import { isSafeCssValue, resolveTokenValue } from '../../generation/designSystemTokens';
@@ -200,7 +200,11 @@ export async function buildDesignSystemsState(index: ContentIndex, activeId: str
   const state: PreviewAppDesignSystemsState = { view: 'design-systems', title: input.title ?? 'Design systems', filters, systems: details.map((d) => designSystemTile(d, activeId)) };
   if (unknownIds.length) state.unknownIds = unknownIds;
   const gallery = await index.getLiveGallery();
-  if (gallery) state.galleryUrl = galleryHubUrl(gallery, 'design-systems', filters.query);
+  if (gallery) {
+    state.galleryUrl = galleryHubUrl(gallery, 'design-systems', filters.query);
+    const compareUrl = filters.ids ? galleryCompareUrl(gallery, details.filter(hasGalleryPage).map((d) => d.id)) : undefined;
+    if (compareUrl) state.compareUrl = compareUrl;
+  }
   return state;
 }
 

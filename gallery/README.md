@@ -5,9 +5,11 @@ A static site of the bundled design systems and remixable examples, built by `sc
 It is hub and spoke:
 
 - **Hubs** (`design-systems/`, `examples/`): a grid of thumbnails, titles and tags, with a search box and tag filters.
-- **Spokes** (`<hub>/<id>/`): the item full size (a design system has two views: **Feima Design**, the kit's own page, and **Claude Design**, its cover, tokens by family and README from the Claude-format files; `#claude` links to the second), its files to download, and buttons that hand the next step to the visitor's agent. A design system spoke offers a prompt for the Feima Design kit ("Use the Feima Design design system …") and one for Claude Design, with an **Open in Claude** link that starts a new chat with it. An example spoke offers the kit's remix prompt and the example's brief.
+- **Spokes** (`<hub>/<id>/`): the item full size (a design system has three views: **Feima Design**, the kit's own Visualize page; **Showcase**, a sample product page in its tokens (`#showcase`); and **Claude Design**, its cover, tokens by family and README from the Claude-format files; `#claude` links to the second), its files to download, and buttons that hand the next step to the visitor's agent. A design system spoke offers a prompt for the Feima Design kit ("Use the Feima Design design system …") and one for Claude Design, with an **Open in Claude** link that starts a new chat with it. An example spoke offers the kit's remix prompt and the example's brief.
 
 A hub's filter lives in its hash, so a link can open it filtered: `examples/#tag=poster`, `design-systems/#q=warm`, or both (`#tag=poster&q=cafe`).
+
+**Compare** (`design-systems/compare/#ids=a,b,c`): two to four design systems side by side on their Showcase pages, with a switch to their Visualize pages (`&view=visualize`). Unknown ids are dropped with a note and more than four are cut. It's one static page for every combination: each column frames the system's own `showcase.html` or `preview.html`. On the design-systems hub, **Compare** turns on pick mode (tick up to four, then **Open compare**), and each system's page has **Compare with…**, which opens the hub with that system picked (`#pick=<id>`). `compare` is reserved: the build fails if a bundled design system takes that id.
 
 **`gallery.json`** at the site root lists every item for agents: id, title, summary, tags, page and thumbnail URLs, file links, and the same prompts the spokes show, plus each hub's URL and tags. Its links are absolute: the workflow passes the Pages address (`--base-url`), and a build without it uses the address in `packages/content/local/gallery-site.json`.
 
@@ -29,7 +31,8 @@ Every page carries `noindex` until the site is built with `--index`.
 
 `packages/content/local/gallery-site.json` holds the site's address and a `live` switch, `false` until the site is public. While it's `false`, nothing in the kit links the gallery. With `live: true`:
 
-- `show_feima_design_examples` and `show_feima_design_design_systems` return `gallery.url` (the hub, filtered with `#q=` when the call had a query), and their inline views show **See them all in the gallery**.
+- `show_feima_design_examples`, `show_feima_design_design_systems`, `list_feima_design_skills` and `list_feima_design_design_systems` return `gallery.url` (the hub, filtered with `#q=` when the call had a query), in every host; the inline views show **See them all in the gallery**.
+- `recommend_feima_design_design_systems` returns `galleryUrl` on each bundled system and one `compareUrl` for them; `show_feima_design_design_systems` with `ids` returns `compareUrl` too, and its inline view shows **Compare in the gallery**.
 - `register_feima_design_artifact` returns `designSystem.galleryUrl` for a bundled design system.
 - The overview skill tells the agent to link the gallery on browsing requests and to name the design system with its page when a design is ready, once each per conversation.
 - This build always builds every design system and example, whatever `--all` says, so every link has a page.

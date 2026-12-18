@@ -36,6 +36,22 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   assert.match(view, /src="cover\.html"/);
   assert.match(await fs.readFile(path.join(out, 'design-systems', 'kami', 'claude', 'cover.html'), 'utf8'), /--bg:/);
 
+  // Compare (openspec add-gallery-compare): a showcase page per system, Compare with… on the spoke, pick mode on the hub, one compare page.
+  await fs.access(path.join(out, 'design-systems', 'kami', 'showcase.html'));
+  assert.match(kami, /data-src="showcase\.html"/);
+  assert.match(kami, /href="\.\.\/#pick=kami"/);
+  assert.match(dsHub, /id="compare-mode"/);
+  assert.match(dsHub, /data-pick="kami"/);
+  assert.match(dsHub, /id="open-compare"/);
+  const compare = await fs.readFile(path.join(out, 'design-systems', 'compare', 'index.html'), 'utf8');
+  assert.match(compare, /<h1>Compare design systems<\/h1>/);
+  assert.match(compare, /"kami":\{"t":/);
+  assert.match(compare, /showcase\.html/);
+  assert.match(compare, /view=visualize/);
+  const index = JSON.parse(await fs.readFile(path.join(out, 'gallery.json'), 'utf8'));
+  assert.equal(index.hubs.designSystems.compare.max, 4);
+  assert.match(index.hubs.designSystems.compare.pattern, /design-systems\/compare\/#ids=/);
+
   const exHub = await fs.readFile(path.join(out, 'examples', 'index.html'), 'utf8');
   if (!site.live) assert.equal(exHub.match(/<li class="card/g)?.length, pilot.examples.length);
   const poster = await fs.readFile(path.join(out, 'examples', 'magazine-poster', 'index.html'), 'utf8');

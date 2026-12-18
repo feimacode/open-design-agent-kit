@@ -695,7 +695,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'show_feima_design_examples',
       description:
-        "Shows the remixable Feima Design examples to the user inline as a gallery of live previews, in hosts that render MCP Apps (Claude Desktop Chat), so they can pick a starting point by eye. \"Remix this\" posts a message here naming the example's skillId; then call remix_feima_design_example with it (ask what to make first if the user hasn't said). The page copies nothing itself. Filter with query, mode or surface (a surface id, as list_feima_design_skills takes). Only listed to hosts that render MCP Apps; elsewhere use list_feima_design_skills with remixableOnly: true.",
+        "Shows the remixable Feima Design examples to the user so they can pick a starting point by eye: inline as a gallery of live previews in hosts that render MCP Apps (Claude Desktop Chat), elsewhere as a short text list plus a link to the public gallery. Use it when the user wants to browse or see the examples; never write your own gallery page. \"Remix this\" posts a message here naming the example's skillId; then call remix_feima_design_example with it (ask what to make first if the user hasn't said). The page copies nothing itself. Filter with query, mode or surface (a surface id, as list_feima_design_skills takes).",
       inputSchema: {
         type: 'object',
         properties: {
@@ -707,14 +707,13 @@ const TOOL_DEFS: ToolDef[] = [
       _meta: previewAppToolMeta(RENDER_TOOL_STATUS['show_feima_design_examples']),
     },
     handler: (ctx, args) => tools.showExamples(ctx, args as tools.ShowExamplesInput),
-    appsHostOnly: true,
-    catalogOnly: true,
+        catalogOnly: true,
   },
   {
     tool: {
       name: 'show_feima_design_design_systems',
       description:
-        "Shows Feima Design design systems to the user inline as tiles (palette swatches, fonts, active mark), in hosts that render MCP Apps (Claude Desktop Chat); opening a tile shows its Visualize page. \"Use this design system\" posts a message here naming the id; then call set_active_design_system with it. Pass ids for a shortlist (shown in that order), or query and category to filter. Only listed to hosts that render MCP Apps; elsewhere use list_feima_design_design_systems.",
+        "Shows Feima Design design systems to the user: inline as tiles (palette swatches, fonts, active mark) in hosts that render MCP Apps (Claude Desktop Chat), where opening a tile shows its Visualize page; elsewhere as a short text list plus a link to the public gallery. Use it when the user wants to browse or see the design systems; with ids it also returns compareUrl, the gallery's side-by-side page. Never write your own catalogue or comparison page. \"Use this design system\" posts a message here naming the id; then call set_active_design_system with it. Pass ids for a shortlist (shown in that order), or query and category to filter.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -726,8 +725,7 @@ const TOOL_DEFS: ToolDef[] = [
       _meta: previewAppToolMeta(RENDER_TOOL_STATUS['show_feima_design_design_systems']),
     },
     handler: (ctx, args) => tools.showDesignSystems(ctx, args as tools.ShowDesignSystemsInput),
-    appsHostOnly: true,
-    catalogOnly: true,
+        catalogOnly: true,
   },
   {
     tool: {
