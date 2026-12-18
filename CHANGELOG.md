@@ -4,12 +4,25 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
-- **Hosted server without a viewer:** when the gateway has no user-content domain (`OPEN_DESIGN_USERCONTENT_URL`), ChatGPT isn't offered `publish_feima_design_artifact` and no client is offered live board sharing, and no description promises a share link. In Claude, hosted publish offers its Claude-artifact route again (0.6.3's hosted description had dropped `provider`), and recording a published artifact no longer makes a viewer link instead.
-- **ChatGPT plugin category:** Creativity instead of Productivity, as the directory's validation suggested.
+## [0.6.4] - 2026-12-18
 
-- **ChatGPT directory zip:** the hosted zip's server entry declares `extensions["com.openai"].auth.type` (`none`, as the production gateway runs without sign-in), which the directory upload now requires.
+**ChatGPT directory:** the resubmission release. The hosted tools match what the production gateway can do, the directory zip declares its auth type and Creativity category, and the publisher is Feng Xu; it needs the 0.6.4 gateway. **Claude (hosted):** saving a design as a Claude artifact works again. **Claude Desktop extension, ChatGPT desktop and VS Code:** no change worth updating for, apart from the Sticker Mule printer.
 
+### ChatGPT
+
+- **Hosted server without a viewer:** when the gateway has no user-content domain (`OPEN_DESIGN_USERCONTENT_URL`), ChatGPT isn't offered `publish_feima_design_artifact` and no client is offered live board sharing, and no description promises a share link.
+- **Directory zip:** the hosted zip's server entry declares `extensions["com.openai"].auth.type` (`none`, as the production gateway runs without sign-in), which the directory upload now requires, and the plugin's category is Creativity instead of Productivity.
 - **Publisher:** the privacy policy, the terms and the ChatGPT plugin name Feng Xu (who publishes as feimacode) as the publisher, matching the verified identity the ChatGPT directory shows.
+
+### Claude
+
+- **Hosted publish:** offers its Claude-artifact route again (0.6.3's hosted description had dropped `provider`), and recording a published artifact no longer makes a viewer link instead.
+
+### Print
+
+- **Sticker Mule:** a sticker printer profile and the `sticker-3x3` format (rounded 3×3 in).
+
+### Builds
 
 - **Plugins 0.6.3:** the Claude plugin and the Copilot plugin start MCP server 0.6.3 (they ran 0.6.2).
 
