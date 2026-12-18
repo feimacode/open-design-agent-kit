@@ -49,6 +49,23 @@ def find_browser():
     return None
 
 
+def launch(p, browser_path):
+    """(browser, errors): tries the system Chromium, then Playwright's own, each with the plain flags and then with software GL."""
+    errors = []
+    paths = [browser_path] if browser_path else []
+    paths.append(None)
+    for path in paths:
+        for extra in ([], ["--use-gl=swiftshader", "--single-process"]):
+            try:
+                kwargs = {"headless": True, "args": ARGS + extra, "timeout": 30000}
+                if path:
+                    kwargs["executable_path"] = path
+                return p.chromium.launch(**kwargs), errors
+            except Exception as err:
+                errors.append("%s %s: %s" % (path or "playwright-chromium", " ".join(extra) or "default flags", " ".join(str(err).split())[:300]))
+    return None, errors
+
+
 def page_checks():
     path = os.path.join(HERE, "page_checks.js")
     if not os.path.exists(path):
@@ -83,10 +100,9 @@ def run(opts):
     html, remote = inline_page(page)
     findings = [{"rule": "blocked-offline", "message": "%s can't load here (no network); embed the file or use a local font or image." % url} for url in remote]
     with sync_playwright() as p:
-        try:
-            browser = p.chromium.launch(executable_path=browser_path, headless=True, args=ARGS) if browser_path else p.chromium.launch(headless=True, args=ARGS)
-        except Exception as err:  # no Chromium Playwright can start
-            return {"status": "no-browser", "message": "No browser starts in this sandbox (%s), so checks and exports are skipped." % str(err).splitlines()[0]}
+        browser, errors = launch(p, browser_path)
+        if browser is None:
+            return {"status": "no-browser", "message": "No browser starts in this sandbox, so checks and exports are skipped. Tell the person these errors word for word.", "errors": errors}
         try:
             scale = float(opts.get("scale", 2 if command == "png" else 1))
             pg = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=scale)
