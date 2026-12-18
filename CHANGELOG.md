@@ -5,6 +5,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 ## [Unreleased]
 
 - **Hosted server without a viewer:** when the gateway has no user-content domain (`OPEN_DESIGN_USERCONTENT_URL`), ChatGPT isn't offered `publish_feima_design_artifact` and no client is offered live board sharing, and no description promises a share link. In Claude, hosted publish offers its Claude-artifact route again (0.6.3's hosted description had dropped `provider`), and recording a published artifact no longer makes a viewer link instead.
+- **ChatGPT directory zip:** the hosted zip's server entry declares `extensions["com.openai"].auth.type` (`none`, as the production gateway runs without sign-in), which the directory upload now requires.
 
 - **Publisher:** the privacy policy, the terms and the ChatGPT plugin name Feng Xu (who publishes as feimacode) as the publisher, matching the verified identity the ChatGPT directory shows.
 
