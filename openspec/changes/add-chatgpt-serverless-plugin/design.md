@@ -61,3 +61,9 @@ A single `feima-design` skill like the Claude serverless plugin, with its own SK
 - Largest file the model copies reliably from the skill reader into Python (task 1.1).
 - Largest plugin zip ChatGPT accepts, and whether Free and Plus accounts can upload one (task 1.2).
 - Whether the same zip also loads in ChatGPT desktop and in Codex alongside the local plugin without clashing names (task 1.2).
+
+## Live runs (18-19 Dec 2026)
+
+- ChatGPT web now runs a Codex runtime sandbox (`/opt/codex/runtimes/codex-primary-runtime`, LibreOffice and Node there, Playwright for Python 1.62). `/usr/lib/chromium` links to `/opt/codex/browsers/chromium`, which was empty on 19 Dec though the 18 Dec probe had Chromium 144. ChatGPT's cloud browser is a separate machine and can't open sandbox files.
+- Decision (Iven, 19 Dec): with no browser, the plugin gives the preview and the zip only, says exports need a browser, and makes no fallback exports (no LibreOffice PDF, no image generation).
+- In ChatGPT desktop Work mode the skill runs on the person's computer (no `/mnt/data`, maybe no Python): it points to the desktop plugin instead.
