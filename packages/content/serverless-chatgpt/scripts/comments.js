@@ -17,6 +17,11 @@
   var css = [
     '.feima-ui,.feima-ui *{all:revert;box-sizing:border-box;font:13px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:#1d1a16;letter-spacing:normal;text-transform:none}',
     '.feima-commenting,.feima-commenting *{cursor:crosshair!important}',
+    // Crosshair only on the design: the layer's own controls keep normal cursors.
+    '.feima-commenting .feima-ui,.feima-commenting .feima-ui *{cursor:default!important}',
+    '.feima-ui button,.feima-commenting .feima-ui button,.feima-commenting .feima-pin{cursor:pointer!important}',
+    '.feima-ui textarea,.feima-commenting .feima-ui textarea{cursor:text!important}',
+    '.feima-ui button:disabled,.feima-commenting .feima-ui button:disabled{cursor:default!important}',
     '.feima-hover{outline:2px dashed ' + ACCENT + '!important;outline-offset:2px!important}',
     '.feima-picked{outline:2px solid ' + ACCENT + '!important;outline-offset:2px!important}',
     '#feima-tip{position:fixed;z-index:2147483646;pointer-events:none;padding:2px 8px;border-radius:6px;background:' + ACCENT + ';color:#fff;font-size:12px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}',
