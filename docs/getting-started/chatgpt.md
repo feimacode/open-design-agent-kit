@@ -4,7 +4,7 @@ ChatGPT has several ways to add Feima Design. Which one works depends on where y
 
 **Short version:**
 
-- **ChatGPT desktop app, and you can run Node.js:** use the [desktop plugin](chatgpt-desktop.md). Everything works.
+- **ChatGPT desktop app, and you can install Node.js:** add the [desktop plugin](chatgpt-desktop.md#install) by uploading its zip in **Plugins** or from our GitHub marketplace (no terminal), or with one terminal command. Everything works.
 - **Codex (CLI, IDE extension, or the desktop app's Codex mode):** add the [GitHub marketplace](codex.md#install-the-plugin-all-projects). Everything works.
 - **ChatGPT on the web:** upload the [web zip](claude-and-chatgpt-web.md#chatgpt-on-the-web-upload-feima-design) under **Plugins**. ChatGPT makes the design in its own Python sandbox; nothing is installed and nothing is sent to us. Or add the [hosted server as a custom MCP server](claude-and-chatgpt-web.md) if your plan allows it. The directory listing is in review.
 
@@ -14,8 +14,8 @@ ChatGPT has several ways to add Feima Design. Which one works depends on where y
 |---|---|---|---|---|---|
 | `install chatgpt` (desktop plugin) | ChatGPT desktop: Work and Codex tabs | Node.js 18+, a terminal once | Yes | Your computer | [ChatGPT desktop](chatgpt-desktop.md) |
 | GitHub marketplace (`codex plugin marketplace add feimacode/open-design-agent-kit`) | Codex CLI, Codex IDE extension, ChatGPT desktop's Codex mode | Node.js 18+ | Yes | Your computer | [Codex](codex.md#install-the-plugin-all-projects) |
-| Local zip uploaded in **Plugins** (`open-design-chatgpt-plugin-<version>.zip` from the release) | ChatGPT desktop only | Node.js 18+ | Yes | Your computer | [ChatGPT desktop](chatgpt-desktop.md#if-the-tools-dont-appear) |
-| Workspace admin imports the GitHub marketplace | ChatGPT desktop for the workspace's members | Business or Enterprise admin; Node.js on each computer | Yes | Each member's computer | [OpenAI: Plugins in ChatGPT](https://help.openai.com/en/articles/20001256) |
+| Local zip uploaded in **Plugins** (`open-design-chatgpt-plugin-<version>.zip` from the release) | ChatGPT desktop only | Node.js 18+, no terminal | Yes | Your computer | [Upload the zip](chatgpt-desktop.md#upload-the-zip) |
+| Workspace admin imports the GitHub marketplace | ChatGPT desktop for the workspace's members | Business or Enterprise admin; Node.js on each computer | Yes | Each member's computer | [Add the marketplace](chatgpt-desktop.md#add-the-marketplace) |
 | Custom MCP server (`https://open-design.feimacode.com/mcp`, no authentication) | Web, desktop, phone | A plan that offers **Add custom MCP server** | No | Our hosted server | [Claude and ChatGPT on the web](claude-and-chatgpt-web.md) |
 | ChatGPT directory listing | Web, desktop, phone | Nothing | Yes (hosted set) | Our hosted server | Not listed yet: in review |
 | Web zip (`feima-design-chatgpt-web-<version>.zip` from the release, skills only) | Web, and probably desktop (not yet checked) | An account that can upload plugins | Yes (web set) | ChatGPT's own sandbox | [Upload Feima Design](claude-and-chatgpt-web.md#chatgpt-on-the-web-upload-feima-design) |
