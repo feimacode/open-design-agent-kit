@@ -8,8 +8,8 @@
 // the agent should call, or the answers in a fixed form.
 // The design renders in a nested, sandboxed frame from its standalone export
 // with the preview bridge injected; Comment mode reuses the browser preview's
-// comment controller over the MCP Apps transport. Exports and "Ask Claude to
-// apply" post chat messages: the host refuses downloads. Bundled by the MCP
+// comment controller over the MCP Apps transport. Exports and "Send to chat"
+// post chat messages: the host refuses downloads. Bundled by the MCP
 // server's build as mcp-app.js and inlined into the `ui://` resource.
 import { localLinkTarget } from '../localLink';
 import { App } from '@modelcontextprotocol/ext-apps';
@@ -164,14 +164,42 @@ function wireGalleryLink(url: string | undefined, compareUrl?: string): void {
   }
 }
 
+// Labels name no host: the view runs in Claude, ChatGPT and other MCP Apps hosts. When the host
+// refuses the message, the same text is copied for the person to paste (openspec add-comments-on-every-route).
 async function send(text: string, done: string): Promise<boolean> {
   try {
     await transport.sendToChat(text);
     toast(done);
     return true;
   } catch (err) {
+    if (await copyForChat(text)) {
+      toast('Copied. Paste it into the chat.');
+      return true;
+    }
     toast(`Couldn't send it to the chat: ${errorText(err)}`);
     return false;
+  }
+}
+
+async function copyForChat(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0';
+    document.body.appendChild(area);
+    area.select();
+    let ok = false;
+    try {
+      ok = document.execCommand('copy');
+    } catch {
+      ok = false;
+    }
+    area.remove();
+    return ok;
   }
 }
 
@@ -184,7 +212,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
   const views = facts ? availableViews(facts) : [];
   let currentView = facts ? defaultView(facts) : 'plain';
   const exportButtons = state.exports
-    .map((f) => `<button class="od-btn" data-export="${escapeHtml(f)}" title="Ask Claude to export it as ${escapeHtml(labels[f] ?? f)}">${icon('export')}<span class="od-label">${escapeHtml(labels[f] ?? f)}</span></button>`)
+    .map((f) => `<button class="od-btn" data-export="${escapeHtml(f)}" title="Ask in the chat to export it as ${escapeHtml(labels[f] ?? f)}">${icon('export')}<span class="od-label">${escapeHtml(labels[f] ?? f)}</span></button>`)
     .join('');
   root.innerHTML = `
   <div class="od-toolbar" role="toolbar" aria-label="Preview">
@@ -197,7 +225,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     ${state.html && views.length > 1 ? `<select id="od-view" class="od-select" aria-label="View" title="How the design is shown. The design itself never changes.">${views.map((v) => `<option value="${escapeHtml(v.id)}"${v.id === currentView ? ' selected' : ''}>${escapeHtml(v.label)}</option>`).join('')}</select>` : ''}
     ${state.html && facts?.channel === 'deck' ? `<button id="od-present" class="od-btn" title="Present this deck">${icon('monitor')}<span class="od-label">Present</span></button>` : ''}
     <span class="od-toolbar-spacer"></span>
-    <button id="od-apply" class="od-btn od-btn-primary" title="Send the open comments to Claude" hidden>${icon('send')}<span class="od-label">Ask Claude to apply</span><span id="od-apply-count" class="od-count"></span></button>
+    <button id="od-apply" class="od-btn od-btn-primary" title="Send the open comments to the chat" hidden>${icon('send')}<span class="od-label">Send to chat</span><span id="od-apply-count" class="od-count"></span></button>
     ${exportButtons ? `<div class="od-export-group">${exportButtons}</div>` : ''}
     <button id="od-refresh" class="od-icon-btn" title="Reload the design" aria-label="Reload the design">${icon('refresh')}</button>
     ${fullscreenButton()}
@@ -213,7 +241,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
         : `<div class="od-fallback"><p>${escapeHtml(state.fallback ?? '')}</p>${
             state.checkImages.length
               ? state.checkImages.map((img) => `<figure><img src="${img.src}" alt="${escapeHtml(img.label)}"><figcaption>${escapeHtml(img.label)}</figcaption></figure>`).join('')
-              : '<p>No check screenshot yet. Ask Claude to run check_feima_design_artifact.</p>'
+              : '<p>No check screenshot yet. Ask in the chat for a check.</p>'
           }</div>`
     }
     <div id="od-pins" class="od-pins"></div>
@@ -224,10 +252,10 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
   wireFullscreen();
   document.getElementById('od-refresh')!.addEventListener('click', reload);
   root.querySelectorAll<HTMLButtonElement>('[data-feedback]').forEach((btn) =>
-    btn.addEventListener('click', () => void send(feedbackChipMessage(entryPath, btn.dataset.feedback as FeedbackChipId), 'Sent to Claude.')),
+    btn.addEventListener('click', () => void send(feedbackChipMessage(entryPath, btn.dataset.feedback as FeedbackChipId), 'Sent to the chat.')),
   );
   root.querySelectorAll<HTMLButtonElement>('[data-export]').forEach((btn) =>
-    btn.addEventListener('click', () => void send(exportRequestMessage(entryPath, btn.dataset.export!), 'Asked Claude to export it.')),
+    btn.addEventListener('click', () => void send(exportRequestMessage(entryPath, btn.dataset.export!), 'Asked the chat to export it.')),
   );
 
   const applyBtn = document.getElementById('od-apply') as HTMLButtonElement;
@@ -249,7 +277,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
     },
     // A verb button asks Claude for a steering edit on that part right away (openspec add-steering-edits).
     sendVerb: (comment) => {
-      void send(steerCommentMessage(entryPath, comment), 'Sent to Claude.').then((sent) => {
+      void send(steerCommentMessage(entryPath, comment), 'Sent to the chat.').then((sent) => {
         if (sent) comments.patch(comment.id, { status: 'sent' });
       });
     },
@@ -271,7 +299,7 @@ function renderArtifact(state: PreviewAppArtifactState, reload: () => void): voi
   applyBtn.addEventListener('click', async () => {
     const open = comments.open();
     if (open.length === 0) return;
-    if (await send(applyCommentsMessage(entryPath, open, boardCanvasActive), 'Sent to Claude.')) comments.markOpenSent();
+    if (await send(applyCommentsMessage(entryPath, open, boardCanvasActive), 'Sent to the chat.')) comments.markOpenSent();
   });
 
   comments.setComments(state.comments);
@@ -523,13 +551,13 @@ function renderExploration(state: PreviewAppExplorationState, reload: () => void
   root.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const direction = state.directions.find((d) => d.id === btn.dataset.pick);
-      if (direction) void send(pickDirectionMessage(state.explorationId, direction), `Sent "${direction.label}" to Claude.`);
+      if (direction) void send(pickDirectionMessage(state.explorationId, direction), `Sent "${direction.label}" to the chat.`);
     }),
   );
   root.querySelectorAll<HTMLButtonElement>('[data-save-tile]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const direction = state.directions.find((d) => d.id === btn.dataset.saveTile);
-      if (direction) void send(saveTileMessage(state.explorationId, direction), `Asked Claude to save "${direction.label}" as a design system.`);
+      if (direction) void send(saveTileMessage(state.explorationId, direction), `Asked the chat to save "${direction.label}" as a design system.`);
     }),
   );
 }
@@ -589,7 +617,7 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
   </div>
   <div class="od-stage od-scroll">
     ${state.modes.length > 1 ? `<div class="od-chips" role="group" aria-label="Filter by mode">${chips}</div>` : ''}
-    ${state.examples.length ? '<div id="od-cards" class="od-cards"></div>' : '<div class="od-message">No remixable examples match. Ask Claude for a broader search.</div>'}
+    ${state.examples.length ? '<div id="od-cards" class="od-cards"></div>' : '<div class="od-message">No remixable examples match. Ask in the chat for a broader search.</div>'}
     <div class="od-more"><button id="od-more" class="od-btn" hidden>Show more</button></div>
     ${galleryLink(state.galleryUrl)}
   </div>`;
@@ -644,7 +672,7 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
         </div>`;
       cards.appendChild(card);
       observer.observe(card.querySelector('.od-card-frame')!);
-      card.querySelector('[data-remix]')!.addEventListener('click', () => void send(remixExampleMessage(ex), `Sent "${ex.name}" to Claude.`));
+      card.querySelector('[data-remix]')!.addEventListener('click', () => void send(remixExampleMessage(ex), `Sent "${ex.name}" to the chat.`));
     }
   };
   let cursor = state.nextCursor;
@@ -717,7 +745,7 @@ function renderDesignSystems(state: PreviewAppDesignSystemsState, reload: () => 
         detail.hidden = true;
         detail.innerHTML = '';
       });
-      detail.querySelector('[data-use]')?.addEventListener('click', () => void send(useDesignSystemMessage(system), `Asked Claude to use ${system.name}.`));
+      detail.querySelector('[data-use]')?.addEventListener('click', () => void send(useDesignSystemMessage(system), `Asked the chat to use ${system.name}.`));
       const holder = detail.querySelector<HTMLElement>('.od-ds-frame')!;
       try {
         const preview = await transport.loadDesignSystemPreview(system.id);
@@ -778,7 +806,7 @@ function renderCampaign(state: PreviewAppCampaignState, reload: () => void): voi
   root.querySelectorAll<HTMLButtonElement>('[data-fix]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const tile = state.tiles[Number(btn.dataset.fix)];
-      if (tile) void send(fixCampaignPieceMessage(state.entryPath, tile), `Asked Claude to fix ${tile.label}.`);
+      if (tile) void send(fixCampaignPieceMessage(state.entryPath, tile), `Asked the chat to fix ${tile.label}.`);
     }),
   );
 }
@@ -887,7 +915,7 @@ function renderAsk(state: AskTarget): void {
     if (sendBtn.disabled) return;
     const message = askAnswersMessage(schema, answers);
     sendBtn.disabled = true;
-    if (await send(message, 'Sent your answers to Claude.')) {
+    if (await send(message, 'Sent your answers to the chat.')) {
       form.classList.add('sent');
       form.querySelectorAll<HTMLButtonElement | HTMLInputElement>('button, input').forEach((el) => (el.disabled = true));
       status.textContent = 'Sent.';

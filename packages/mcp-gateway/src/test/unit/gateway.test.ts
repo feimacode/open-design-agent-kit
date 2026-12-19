@@ -390,6 +390,9 @@ describe('hosted gateway over HTTP', function () {
       const page = await hostRequest(`${base}/v/${link[1]}/`, 'localhost');
       assert.strictEqual(page.status, 200);
       assert.match(page.body, /<h1>Flyer<\/h1>[\s\S]*data-od-report/);
+      // The comment layer rides on the entry page only (openspec add-comments-on-every-route).
+      assert.match(page.body, /<html data-feima-page="flyer\.html">/);
+      assert.match(page.body, /feima-bar/);
       assert.match(String(page.headers['x-robots-tag'] ?? ''), /noindex/);
       assert.strictEqual(page.headers['set-cookie'], undefined);
       const onGatewayHost = await fetch(`${base}/v/${link[1]}/`);

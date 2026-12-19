@@ -264,7 +264,7 @@ export async function prepareShow(input: { workspaceRoot: string; outputDir: str
   if (open.length) {
     lines.push(`Open comments (${open.length}):`, ...open.map((c) => `- ${c.id} [${c.status}] on ${c.text ? `"${c.text}"` : c.selector}: ${c.note}`));
   } else lines.push('No open comments.');
-  if (input.hostRendersApp) lines.push('The user can comment on elements inline; "Ask Claude to apply" sends them here.');
+  if (input.hostRendersApp) lines.push('The user can comment on elements inline; "Send to chat" sends them here.');
   return { ok: true, target: { view: 'artifact', entryPath: input.entryPath, title }, text: lines.join('\n') + hint };
 }
 

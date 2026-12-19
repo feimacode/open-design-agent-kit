@@ -247,7 +247,7 @@ export type PreviewAppState = PreviewAppArtifactState | PreviewAppExplorationSta
 
 export const PREVIEW_APP_VIEWS: readonly PreviewAppState['view'][] = ['artifact', 'exploration', 'examples', 'design-systems', 'campaign'];
 
-/** The chat message "Ask Claude to apply" sends. */
+/** The chat message "Send to chat" sends. */
 export function applyCommentsMessage(entryPath: string, comments: (Pick<ArtifactComment, 'id' | 'note'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu' | 'board' | 'kind'>>)[], board = false): string {
   if (board || comments.some(isBoardComment)) return `${boardCommentsMessage(entryPath, comments)} The board I commented on updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
   if (comments.some(isBookComment)) return `${bookCommentsMessage(entryPath, comments)} The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;

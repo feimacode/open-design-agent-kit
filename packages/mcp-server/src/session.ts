@@ -678,7 +678,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'show_feima_design_artifact',
       description:
-        "Shows a registered Feima Design artifact, or an exploration's directions side by side, or a fluid master's campaign sheet, to the user inline in the conversation, in hosts that render MCP Apps (Claude Desktop Chat). There the user can switch to Comment mode, click an element and leave a comment, then click \"Ask Claude to apply\", which posts a message here naming the comment ids; export buttons post a request for export_feima_design_artifact (the page never downloads). For an exploration, \"Take this one\" posts the user's pick; confirm the next step with them before calling choose_feima_design_direction. A style-tile exploration also offers \"Use as design system\", which asks directly for next: \"save-design-system\". With campaign: true (after export_feima_design_artifact with campaignSheet: true) it shows every tile of the master's campaign sheet with its errors; \"Fix this piece\" posts the tile and its errors here. Every host also gets a text result (title, path, open comments, or the campaign tiles); hosts without MCP Apps are told to use open_feima_design_preview. In Claude Desktop Chat call it after the first register_feima_design_artifact of a design: the copy shown then follows later edits and comments by itself, so call it again only for another design or when the user asks to see it again. Pass entryPath, or explorationId for an exploration.",
+        "Shows a registered Feima Design artifact, or an exploration's directions side by side, or a fluid master's campaign sheet, to the user inline in the conversation, in hosts that render MCP Apps (Claude Desktop Chat). There the user can switch to Comment mode, click an element and leave a comment, then click \"Send to chat\", which posts a message here naming the comment ids; export buttons post a request for export_feima_design_artifact (the page never downloads). For an exploration, \"Take this one\" posts the user's pick; confirm the next step with them before calling choose_feima_design_direction. A style-tile exploration also offers \"Use as design system\", which asks directly for next: \"save-design-system\". With campaign: true (after export_feima_design_artifact with campaignSheet: true) it shows every tile of the master's campaign sheet with its errors; \"Fix this piece\" posts the tile and its errors here. Every host also gets a text result (title, path, open comments, or the campaign tiles); hosts without MCP Apps are told to use open_feima_design_preview. In Claude Desktop Chat call it after the first register_feima_design_artifact of a design: the copy shown then follows later edits and comments by itself, so call it again only for another design or when the user asks to see it again. Pass entryPath, or explorationId for an exploration.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -3191,6 +3191,11 @@ export function createSession(remote?: RemoteSession): Server {
         }
         if (project && SYNC_NOTE_TOOLS.has(name) && typeof args.entryPath === 'string' && tools.isChatGptClient(callCtx.clientName)) {
           const note = await syncAgeNote(path.join(project.root, args.entryPath.split('/')[0] ?? ''));
+          if (note) content.push({ type: 'text', text: note });
+        }
+        if (!project && tools.COMMENTABLE_COPY_TOOLS.has(name) && typeof args.entryPath === 'string' && !args.explorationId && !(typeof out === 'string' && /^(Failed|No artifact|Unsupported)/.test(out))) {
+          // Local designs keep a commentable copy for side browsers that open files (openspec add-comments-on-every-route).
+          const note = await tools.commentablePreviewNote(callCtx, args.entryPath);
           if (note) content.push({ type: 'text', text: note });
         }
         if (project) {
