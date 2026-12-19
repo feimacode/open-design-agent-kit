@@ -48,6 +48,7 @@ const work = mkdtempSync(join(tmpdir(), 'probe-chatgpt-sandbox-'));
 const plugins = {
   'sandbox-probe': () => {},
   'render-probe': (dir) => writeFileSync(join(dir, 'skills', 'feima-render-probe', 'assets', 'big.md'), bigMd()),
+  'comment-probe': () => {},
   'copy-budget-probe': (dir) => {
     const assets = join(dir, 'skills', 'feima-copy-budget-probe', 'assets');
     mkdirSync(assets, { recursive: true });

@@ -92,12 +92,27 @@ def page_checks():
         return f.read()
 
 
+def with_comments(html, page):
+    """The preview with the comment layer (comments.js) added; the design file itself is never changed."""
+    path = os.path.join(HERE, "comments.js")
+    if not os.path.exists(path):
+        return html, False
+    with open(path, encoding="utf-8") as f:
+        script = f.read().replace("</script", "<\\/script")
+    name = os.path.basename(page).replace('"', "")
+    html = re.sub(r"<html\b", '<html data-feima-page="%s"' % name, html, count=1, flags=re.I) if re.search(r"<html\b", html, re.I) else '<html data-feima-page="%s">' % name + html
+    tag = "<script>\n%s\n</script>\n" % script
+    m = list(re.finditer(r"</body\s*>", html, re.I))
+    return (html[: m[-1].start()] + tag + html[m[-1].start():] if m else html + tag), True
+
+
 def write_preview(page):
     html, remote = inline_page(page)
+    html, comments = with_comments(html, page)
     out = os.path.join(os.path.dirname(os.path.abspath(page)), "preview.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)
-    return {"status": "ok", "out": out, "remote": remote}
+    return {"status": "ok", "out": out, "remote": remote, "comments": comments}
 
 
 def run(opts):

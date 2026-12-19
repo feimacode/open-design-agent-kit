@@ -148,11 +148,11 @@ export function build(out, version) {
 
   // Scripts: the Python sources plus the shared in-page checks.
   const scripts = {};
-  for (const name of readdirSync(join(SOURCE, 'scripts')).filter((n) => n.endsWith('.py')).sort()) scripts[name] = readFileSync(join(SOURCE, 'scripts', name), 'utf8');
+  for (const name of readdirSync(join(SOURCE, 'scripts')).filter((n) => n.endsWith('.py') || n.endsWith('.js')).sort()) scripts[name] = readFileSync(join(SOURCE, 'scripts', name), 'utf8');
   scripts['page_checks.js'] = pageChecks();
   for (const [name, text] of Object.entries(scripts)) writeFileSync(join(skill, 'scripts', name), text);
   const hashes = Object.fromEntries(Object.entries(scripts).map(([name, text]) => [name, scriptHash(text)]));
-  const purpose = { 'inline.py': 'puts a page\'s own files inside it (used by render.py)', 'render.py': 'check, preview, PNG and PDF', 'deck.py': 'PowerPoint from slide pictures', 'bundle.py': 'pack the design as a zip, unpack it in a new chat', 'page_checks.js': 'the in-page checks render.py runs' };
+  const purpose = { 'inline.py': 'puts a page\'s own files inside it (used by render.py)', 'render.py': 'check, preview, PNG and PDF', 'deck.py': 'PowerPoint from slide pictures', 'bundle.py': 'pack the design as a zip, unpack it in a new chat', 'page_checks.js': 'the in-page checks render.py runs', 'comments.js': 'the comment layer render.py adds to preview.html' };
   const scriptsTable = ['| File | What it does |', '|---|---|', ...Object.keys(scripts).map((n) => `| \`${n}\` | ${purpose[n] ?? ''} |`)].join('\n');
   const surfacesTable = ['| Kind | What | Size (px) | Craft notes |', '|---|---|---|---|', ...Object.entries(SURFACES).map(([id, s]) => `| \`${id}\` | ${s.label} | ${s.size} | ${s.craft.map((c) => `\`${c}\``).join(', ')} |`)].join('\n');
   const skillMd = readFileSync(join(SOURCE, 'skills', 'feima-design', 'SKILL.md'), 'utf8')

@@ -24,7 +24,10 @@ CSS_URL = re.compile(r"url\(\s*(['\"]?)([^'\")]+)\1\s*\)", re.I)
 CSS_IMPORT = re.compile(r"@import\s+(?:url\(\s*)?(['\"])([^'\"]+)\1\s*\)?\s*;", re.I)
 LINK_TAG = re.compile(r"<link\b[^>]*>", re.I)
 SCRIPT_SRC = re.compile(r"<script\b([^>]*)\bsrc\s*=\s*(['\"])([^'\"]+)\2([^>]*)>\s*</script>", re.I)
-SRC_ATTR = re.compile(r"\b(src|poster|href|xlink:href)\s*=\s*(['\"])([^'\"]+)\2", re.I)
+SRC_ATTR = re.compile(r"\b(src|poster|xlink:href)\s*=\s*(['\"])([^'\"]+)\2", re.I)
+# href is a file only on SVG <image>, <use> and <feImage>; on <a> it's a link and stays as it is.
+SVG_HREF_TAG = re.compile(r"<(?:image|use|feImage)\b[^>]*>", re.I)
+HREF_ATTR = re.compile(r"\b(href)\s*=\s*(['\"])([^'\"]+)\2", re.I)
 SRCSET_ATTR = re.compile(r"\bsrcset\s*=\s*(['\"])([^'\"]+)\1", re.I)
 STYLE_BLOCK = re.compile(r"(<style\b[^>]*>)(.*?)(</style>)", re.I | re.S)
 STYLE_ATTR = re.compile(r"\bstyle\s*=\s*(['\"])(.*?)\1", re.I | re.S)
@@ -114,6 +117,7 @@ class Inliner:
         text = STYLE_ATTR.sub(lambda m: "style=%s%s%s" % (m.group(1), self.css_text(m.group(2), base_dir), m.group(1)), text)
         text = SRCSET_ATTR.sub(srcset, text)
         text = SRC_ATTR.sub(attr, text)
+        text = SVG_HREF_TAG.sub(lambda m: HREF_ATTR.sub(attr, m.group(0)), text)
         return re.sub(r"<base\b[^>]*>", "", text, flags=re.I)
 
 

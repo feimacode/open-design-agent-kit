@@ -27,6 +27,8 @@ A lighter Feima Design that ChatGPT on the web accepts as an upload. It has only
 
 PNG, PDF and PowerPoint need a browser in ChatGPT's sandbox, which ChatGPT doesn't always provide. When a chat has none, you still get the preview and the design's zip; attach the zip in a new chat later for exports, or use [ChatGPT desktop](chatgpt-desktop.md).
 
+To ask for changes, press **Comment** in the preview (or C), click the part you mean, type what should change and press Enter. Numbered pins mark your notes; click one to edit or delete it. Then press **Copy feedback** and paste it into the chat. ChatGPT finds each part and changes only that.
+
 Chat files don't last. At the end of each round ChatGPT gives you the design as a zip: download it, and attach it in a new chat to carry on. Unzipped, it's an ordinary design folder that the desktop versions can open too.
 
 It carries 12 design systems. For any other, open its page in the [gallery](https://feimacode.github.io/open-design-agent-kit/design-systems/), download its `DESIGN.md` and `tokens.css`, and attach them. It can't take a design system from a website, hand off to Figma, Canva or a shop, share links, make boards or video, or make an editable PowerPoint (each slide is a picture). For those, use [ChatGPT desktop](chatgpt-desktop.md).
