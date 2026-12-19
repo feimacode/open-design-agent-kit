@@ -65,7 +65,7 @@ async function designFolder() {
   await fs.writeFile(path.join(design, 'img', 'dot.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
   await fs.writeFile(
     path.join(design, 'poster.html'),
-    '<!doctype html><html><head><link rel="stylesheet" href="tokens.css"><style>body{margin:0;background:var(--bg);color:var(--fg);font:48px Inter,sans-serif}</style></head><body><h1>Jazz night</h1><img src="img/dot.png" alt=""><img src="https://remote.invalid/x.png" alt="remote"></body></html>',
+    '<!doctype html><html><head><link rel="stylesheet" href="tokens.css"><style>body{margin:0;background:var(--bg);color:var(--fg);font:48px Inter,sans-serif}</style></head><body><h1>Jazz night</h1><img src="img/dot.png" alt=""><img src="https://remote.invalid/x.png" alt="remote"><a href="https://shop.invalid/">Shop</a></body></html>',
   );
   return { dir, design };
 }
@@ -76,7 +76,7 @@ test('inline.py puts the page\'s own files inside it and lists remote ones', { s
   const res = JSON.parse(execFileSync('python3', ['-I', '-c', code], { encoding: 'utf8' }));
   assert.match(res.html, /--bg: #fff8ee/);
   assert.match(res.html, /src="data:image\/png;base64,/);
-  assert.deepEqual(res.remote, ['https://remote.invalid/x.png']);
+  assert.deepEqual(res.remote, ['https://remote.invalid/x.png'], 'a link is not a file to load');
 });
 
 test('bundle.py packs a design and unpacks it with a hash check', { skip: !python && 'no python3' }, async () => {
@@ -114,6 +114,11 @@ test('render.py checks, previews and exports offline', { skip: !playwright && 'n
   const pdf = run('pdf', page, '--out', path.join(design, 'exports', 'poster.pdf'), '--width', '600', '--height', '800');
   assert.equal(pdf.status, 'ok');
   assert.equal((await fs.readFile(path.join(design, 'exports', 'poster.pdf'))).subarray(0, 4).toString(), '%PDF');
-  run('preview', page);
-  assert.doesNotMatch(await fs.readFile(path.join(design, 'preview.html'), 'utf8'), /href="tokens\.css"/);
+  const preview = run('preview', page);
+  assert.equal(preview.comments, true);
+  const previewHtml = await fs.readFile(path.join(design, 'preview.html'), 'utf8');
+  assert.doesNotMatch(previewHtml, /href="tokens\.css"/);
+  assert.match(previewHtml, /<html data-feima-page="poster\.html"/);
+  assert.match(previewHtml, /feima-toggle/, 'comment layer in the preview');
+  assert.doesNotMatch(await fs.readFile(page, 'utf8'), /feima-toggle/, 'never in the design itself');
 });

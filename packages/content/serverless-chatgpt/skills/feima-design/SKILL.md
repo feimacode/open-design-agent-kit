@@ -67,13 +67,13 @@ For the chosen system, read `<skill>/design-systems/<id>/DESIGN.md` (the rules: 
 
 1. Make the design's folder: `/mnt/data/<design>/` (a short lowercase name with dashes).
 2. To start from an example, read the starter for the kind in `<skill>/examples/` (listed in `<skill>/examples/index.md`) and follow its structure, written fresh in the chosen system. Don't copy a starter whole into the sandbox.
-3. Write `/mnt/data/<design>/<design>.html` (always an HTML page, never an SVG or an image as the design): one page at the kind's size that links `tokens.css` and uses its variables (`var(--…)`), with the request's real text. Write it in parts if it's long (write the first part, then append), keeping each Python call's text short. Edit in place after that.
+3. Write `/mnt/data/<design>/<design>.html` (always an HTML page, never an SVG or an image as the design): one page at the kind's size that links `tokens.css` and uses its variables (`var(--…)`), with the request's real text. Give each part someone might comment on a short `data-od-id` (`headline`, `date`, `badge`, `hero-art`, `cta`), so feedback from the preview points at it. Write it in parts if it's long (write the first part, then append), keeping each Python call's text short. Edit in place after that.
 4. Fonts: the sandbox can't download web fonts. Use the design system's font stack; Inter, DejaVu Sans, DejaVu Serif, Cabin, Cantarell, Carlito and other common families are installed. Images: the person's attached images (copy them into the folder). Otherwise draw with CSS shapes, gradients and inline SVG; never link remote images. A generated picture only under the rules at the top.
 
 ## 4. Check and show
 
 1. `python3 /mnt/data/.feima/tools/render.py check /mnt/data/<design>/<design>.html --width <w> --height <h>`. Look at the screenshot it saves (`.checks/check.png`) and fix every finding: load errors, `blocked-offline` (a remote file: embed it or drop it), `font-missing`, overflow, contrast, small tap targets. At most two fix rounds; tell the person about anything left.
-2. `python3 /mnt/data/.feima/tools/render.py preview /mnt/data/<design>/<design>.html` writes `preview.html`, the design with its files inside it. Give the person its link so it opens in the side browser.
+2. `python3 /mnt/data/.feima/tools/render.py preview /mnt/data/<design>/<design>.html` writes `preview.html`, the design with its files inside it plus a **Comment** button (only in the preview, never in the design or exports). Give the person its link so it opens in the side browser. The first time, say in one line: press Comment, click any part, type what should change, then Copy feedback and paste it here.
 
 If a script prints `"status": "no-browser"`, this chat's sandbox has no browser (ChatGPT doesn't always provide one): skip checks, PNG, PDF and PowerPoint, and still give the preview link and the zip. Tell the person once, in plain words: "This chat has no browser for exports today. Here's the preview and the design's zip; for PNG or PDF, attach the zip in a new chat later, or use Feima Design on ChatGPT desktop." Add the first line of `errors` in small print. Don't make exports another way (LibreOffice, SVG, image generation, a screenshot from your web browser).
 
@@ -90,6 +90,10 @@ A finished round always ends with: the preview link, the PNG and PDF (or the no-
 ## 6. Keep it
 
 At the end of each round the person accepts, run `python3 /mnt/data/.feima/tools/bundle.py pack /mnt/data/<design>` and give the link to `/mnt/data/<design>.zip`. The first time, say that chat files don't last: to continue in a new chat they attach this zip. Unzipped, it is an ordinary design folder, which Feima Design on ChatGPT desktop, Claude or VS Code can open too. Don't pack after every small edit: once per round.
+
+## Feedback from the preview
+
+A message starting `Feedback on <page>:` comes from the preview's Comment button. Each line is `<n>. <reference> "<words>": <note>`. The reference is `[data-od-id="…"]`, `#id`, or a CSS path from the nearest one; the words are the part's visible text, to confirm you found the right element. For each note: find that element in `<design>.html`, make the change, and keep everything else as it was. Then check (step 4), write the preview again, and reply with one line per note saying what you changed, or why you couldn't.
 
 ## 7. Continue a design
 
