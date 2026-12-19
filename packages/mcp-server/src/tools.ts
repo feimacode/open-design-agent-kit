@@ -1220,7 +1220,8 @@ export async function commentablePreviewNote(ctx: ToolContext, entryPath: string
   } catch {
     return undefined;
   }
-  if (!copy || !isOpenAiDesktopClient(ctx.clientName)) return undefined;
+  // Where the host shows the in-chat view (Codex threads do), that view is the preview; the copy stays as the fallback.
+  if (!copy || !isOpenAiDesktopClient(ctx.clientName) || ctx.rendersMcpApps) return undefined;
   const session = previewSessions.get(ctx.workspaceRoot);
   let live: string | undefined;
   if (session?.isRunning()) live = await session.ensureServer().then((s) => s.urlFor(entryPath)).catch(() => undefined);

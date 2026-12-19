@@ -139,7 +139,7 @@ export function examplesFallbackText(examples: SkillSummary[], limit = 12): stri
   if (examples.length === 0) return 'No remixable examples match. Call list_feima_design_skills with remixableOnly: true to browse them all.';
   const lines = examples.slice(0, limit).map((s) => `- ${s.id}: ${s.name}`);
   const more = examples.length > limit ? `\n…and ${examples.length - limit} more.` : '';
-  return `This host doesn't show MCP Apps inline. ${examples.length} remixable examples match:\n${lines.join('\n')}${more}\n\nCall list_feima_design_skills with remixableOnly: true (and the same query or surface) for details, then remix_feima_design_example with the chosen skillId.`;
+  return `This host doesn't show MCP Apps inline. ${examples.length} remixable examples match:\n${lines.join('\n')}${more}\n\nCall list_feima_design_skills with remixableOnly: true (and the same query or surface) for details, then remix_feima_design_example with the chosen skillId. The user sees no picker, cards or buttons: name a few in your reply and ask which one they want; don't tell them to click anything.`;
 }
 
 // ── Design systems ────────────────────────────────────────────────────────
@@ -221,7 +221,7 @@ export function designSystemsFallbackText(state: PreviewAppDesignSystemsState, l
   if (state.systems.length === 0) return `No design systems match.${missing} Call list_feima_design_design_systems to browse them.`;
   const lines = state.systems.slice(0, limit).map((s) => `- ${s.id}: ${s.name}${s.category ? ` (${s.category})` : ''}${s.active ? ' [active]' : ''}`);
   const more = state.systems.length > limit ? `\n…and ${state.systems.length - limit} more.` : '';
-  return `This host doesn't show MCP Apps inline. ${state.systems.length} design systems match:\n${lines.join('\n')}${more}${missing}\n\nCall list_feima_design_design_systems for summaries, then set_active_design_system with the chosen id.`;
+  return `This host doesn't show MCP Apps inline. ${state.systems.length} design systems match:\n${lines.join('\n')}${more}${missing}\n\nCall list_feima_design_design_systems for summaries, then set_active_design_system with the chosen id. The user sees no picker, cards or buttons: name a few in your reply and ask which one they want; don't tell them to click anything.`;
 }
 
 // ── Campaign ──────────────────────────────────────────────────────────────
