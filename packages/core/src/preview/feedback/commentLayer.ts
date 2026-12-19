@@ -1,8 +1,16 @@
-// Feima Design comment layer for preview.html in ChatGPT's side browser.
-// render.py preview adds it to the preview only, never to the design or its
-// exports. Turn on Comment, click a part of the design, type a note in the box
-// beside it, and copy every note back into the chat as "Feedback on <page>".
-// Probed 18-19 Dec 2026: the side browser runs scripts in a frame, lets
+// The comment layer's source (openspec add-comments-on-every-route). The ChatGPT
+// web plugin build copies the text between the backticks byte for byte into its
+// comments.js, so keep it plain browser JavaScript with no backticks.
+import { promises as fs } from 'node:fs';
+import * as path from 'node:path';
+
+export const COMMENT_LAYER_JS = String.raw`// Feima Design comment layer: the one copy every route uses (openspec
+// add-comments-on-every-route). It is added to preview pages only (the ChatGPT
+// web plugin's preview.html, the local .preview/ copy beside each design, the
+// hosted viewer's pages), never to a design file or its exports. Turn on
+// Comment, click a part of the design, type a note in the box beside it, and
+// copy every note back into the chat as "Feedback on <page>".
+// Probed 18-19 Dec 2026: ChatGPT's side browser runs scripts in a frame, lets
 // clicks and typing through, refuses navigator.clipboard but allows
 // document.execCommand('copy'); a select-the-text box is the last resort.
 (function () {
@@ -256,3 +264,37 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(placePins);
   refresh();
 })();
+`;
+
+/** Folder, inside the design's own folder, that holds the commentable copies. */
+export const COMMENTABLE_DIR = '.preview';
+
+/** `html` with the comment layer before its last `</body>` and the page's file name on `<html>`. */
+export function withCommentLayer(html: string, page: string): string {
+  const name = path.basename(page).replace(/"/g, '');
+  const tagged = /<html\b/i.test(html) ? html.replace(/<html\b/i, `<html data-feima-page="${name}"`) : `<html data-feima-page="${name}">${html}`;
+  const script = `<script>\n${COMMENT_LAYER_JS.replace(/<\/script/gi, '<\\/script')}\n</script>\n`;
+  const ends = [...tagged.matchAll(/<\/body\s*>/gi)];
+  const last = ends[ends.length - 1];
+  return last?.index !== undefined ? tagged.slice(0, last.index) + script + tagged.slice(last.index) : tagged + script;
+}
+
+/** The commentable copy of a design page: the layer plus `<base href="../">`, so it loads the design's files from one folder up. */
+export function commentableCopy(html: string, page: string): string {
+  let out = html;
+  if (!/<base\b/i.test(out)) {
+    const base = '<base href="../">';
+    out = /<head\b[^>]*>/i.test(out) ? out.replace(/<head\b[^>]*>/i, (m) => `${m}${base}`) : `${base}${out}`;
+  }
+  return withCommentLayer(out, page);
+}
+
+/** Writes `<design folder>/.preview/<entry file>` for an HTML entry and returns its absolute path; undefined for other entries. */
+export async function writeCommentableCopy(absEntry: string): Promise<string | undefined> {
+  if (!/\.html?$/i.test(absEntry)) return undefined;
+  const html = await fs.readFile(absEntry, 'utf8');
+  const out = path.join(path.dirname(absEntry), COMMENTABLE_DIR, path.basename(absEntry));
+  await fs.mkdir(path.dirname(out), { recursive: true });
+  await fs.writeFile(out, commentableCopy(html, absEntry), 'utf8');
+  return out;
+}

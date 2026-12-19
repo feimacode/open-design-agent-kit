@@ -55,6 +55,15 @@ export function scriptHash(text) {
 }
 
 /** The in-page checks, taken from the Claude serverless plugin's render.mjs so both plugins check the same things. */
+// The comment layer's one source (openspec add-comments-on-every-route), shared with the local and hosted previews.
+const COMMENT_LAYER = join(REPO, 'packages', 'core', 'src', 'preview', 'feedback', 'commentLayer.ts');
+
+export function commentLayer() {
+  const m = /export const COMMENT_LAYER_JS = String\.raw`([\s\S]*?)`;/.exec(readFileSync(COMMENT_LAYER, 'utf8'));
+  if (!m) throw new Error('found no COMMENT_LAYER_JS in packages/core/src/preview/feedback/commentLayer.ts');
+  return m[1];
+}
+
 export function pageChecks() {
   const m = /const PAGE_CHECKS = String\.raw`([\s\S]*?)`;/.exec(readFileSync(CLAUDE_RENDER, 'utf8'));
   if (!m) throw new Error('found no PAGE_CHECKS in packages/content/serverless/scripts/render.mjs');
@@ -150,6 +159,7 @@ export function build(out, version) {
   const scripts = {};
   for (const name of readdirSync(join(SOURCE, 'scripts')).filter((n) => n.endsWith('.py') || n.endsWith('.js')).sort()) scripts[name] = readFileSync(join(SOURCE, 'scripts', name), 'utf8');
   scripts['page_checks.js'] = pageChecks();
+  scripts['comments.js'] = commentLayer();
   for (const [name, text] of Object.entries(scripts)) writeFileSync(join(skill, 'scripts', name), text);
   const hashes = Object.fromEntries(Object.entries(scripts).map(([name, text]) => [name, scriptHash(text)]));
   const purpose = { 'inline.py': 'puts a page\'s own files inside it (used by render.py)', 'render.py': 'check, preview, PNG and PDF', 'deck.py': 'PowerPoint from slide pictures', 'bundle.py': 'pack the design as a zip, unpack it in a new chat', 'page_checks.js': 'the in-page checks render.py runs', 'comments.js': 'the comment layer render.py adds to preview.html' };

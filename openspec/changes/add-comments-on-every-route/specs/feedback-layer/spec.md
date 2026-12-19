@@ -40,7 +40,7 @@ The hosted viewer SHALL add the comment layer to every `.html` entry response it
 - **THEN** the response SHALL contain the comment bar, and the design's stylesheet and images SHALL be served unchanged
 
 ### Requirement: Host-Neutral In-Chat View
-The in-chat view's labels and messages SHALL name no host. When sending to the chat is refused or not offered, the view SHALL copy the feedback text and tell the person to paste it; after a send it SHALL still offer Copy feedback.
+The in-chat view's labels and messages SHALL name no host. When sending to the chat is refused, the view SHALL copy the same text and tell the person to paste it.
 
 #### Scenario: Send refused
 - **WHEN** the host rejects the view's send call

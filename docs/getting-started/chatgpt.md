@@ -32,9 +32,11 @@ Two routes look like they should work on the web and don't:
 |---|---|---|---|
 | Where designs are saved | A folder on your computer | A project on our server, deleted 7 days after you last use it | ChatGPT's chat files, plus a zip you download each round and attach to continue |
 | Checks and exports | PNG, PDF, editable PowerPoint, video, print | PNG, PDF, PowerPoint, as download links valid for 24 hours | Checks in the sandbox's browser; PNG, PDF, PowerPoint with one picture per slide |
-| Preview | Live browser preview with comments; ChatGPT's built-in browser | In-chat view where ChatGPT shows it, and viewer links | ChatGPT's side browser |
+| Preview | Live browser preview with comments; ChatGPT's built-in browser, opened on a commentable copy of the design | In-chat view where ChatGPT shows it, and viewer links, both with comments | ChatGPT's side browser, with comments |
 | Design systems | All 198, plus your own | All 198, plus ones you create there | 12 included; the rest are linked in the gallery, and you can attach one's DESIGN.md and tokens.css |
 | Not available | | Your project's files, design systems from a website, Figma, Canva and shop hand-offs, recurring jobs, live preview ([full list](../reference/remote-server.md#what-a-project-can-do)) | Everything that needs a network or our server: website extraction, hand-offs, sharing links, boards, video |
+
+**Comments on every route.** Whichever page ChatGPT opens, the preview, a viewer link or the side browser, has a **Comment** button: click any part of the design, write a note, then press **Copy feedback** and paste it into the chat. The notes start with `Feedback on <page>:` and name each part, so ChatGPT changes only what you pointed at. On the desktop plugin, the Files list starts with **Preview (click to comment)**: a copy of the design kept in a hidden `.preview` folder beside it, which never changes the design or its exports.
 
 Use one Feima Design at a time. Two copies, for example the desktop plugin and an uploaded zip, give ChatGPT two sets of the same skills.
 

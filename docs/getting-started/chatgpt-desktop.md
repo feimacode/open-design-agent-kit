@@ -58,6 +58,6 @@ The install itself also starts the server once and stops with the reason if it d
 
 ## Good to know
 
-- **In-chat previews.** Whether ChatGPT shows Feima Design's inline preview, pickers and question cards for a desktop plugin is still being checked. Until then, the agent describes the design and gives you its file path; open it in a browser, or ask for a PNG or PDF export.
+- **In-chat previews.** Whether ChatGPT shows Feima Design's inline preview, pickers and question cards for a desktop plugin is still being checked. Until then, the Files list starts with **Preview (click to comment)**, which opens in ChatGPT's built-in browser: click **Comment**, then any part, write a note, press **Copy feedback** and paste it into the chat.
 - **Claude-only features** (Claude Design systems, Claude artifacts) aren't offered in ChatGPT.
 - **ChatGPT on the web** uses the web zip or the hosted connector instead. See [Claude and ChatGPT on the web](claude-and-chatgpt-web.md).

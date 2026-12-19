@@ -170,6 +170,7 @@ import {
   readUnaddressedComments,
   resolveArtifactComments,
   PreviewSession,
+  writeCommentableCopy,
   formatPreviewOutcome,
   loadPreviewAssets,
   buildArtifactPreviewState,
@@ -1195,6 +1196,40 @@ export async function boardCanvasRequest(ctx: ToolContext, input: { entryPath?: 
   const request = input.view !== undefined ? { kind: 'view', view: input.view } : input.request;
   const reply = await handleBoardRequest({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, request, host: 'mcp-app', rooms: ctx.rooms });
   return { text: reply.ok ? `Board version ${reply.version}.` : `Not applied: ${reply.errors.join(' ')}`, structuredContent: reply as unknown as Record<string, unknown> };
+}
+
+// ── Comment layer on every route (openspec add-comments-on-every-route) ─────
+/** Tools that refresh the commentable copy beside a local design. */
+export const COMMENTABLE_COPY_TOOLS = new Set(['register_feima_design_artifact', 'check_feima_design_artifact', 'export_feima_design_artifact', 'open_feima_design_preview', 'show_feima_design_artifact']);
+
+/** ChatGPT (hosted connector) and Codex-family clients, ChatGPT desktop's local plugin among them. */
+export function isOpenAiDesktopClient(clientName: string | undefined): boolean {
+  const name = (clientName ?? '').toLowerCase();
+  return name.startsWith('codex') || name.startsWith('openai');
+}
+
+/**
+ * Refreshes `<design folder>/.preview/<entry>` (the design with the comment layer, for a side browser that opens files)
+ * and, for ChatGPT and Codex clients, returns the line that puts a commentable preview first in the Files list.
+ */
+export async function commentablePreviewNote(ctx: ToolContext, entryPath: string): Promise<string | undefined> {
+  const abs = path.resolve(ctx.workspaceRoot, entryPath);
+  let copy: string | undefined;
+  try {
+    copy = await writeCommentableCopy(abs);
+  } catch {
+    return undefined;
+  }
+  if (!copy || !isOpenAiDesktopClient(ctx.clientName)) return undefined;
+  const session = previewSessions.get(ctx.workspaceRoot);
+  let live: string | undefined;
+  if (session?.isRunning()) live = await session.ensureServer().then((s) => s.urlFor(entryPath)).catch(() => undefined);
+  const rel = path.relative(ctx.workspaceRoot, copy).split(path.sep).join('/');
+  return [
+    `Commentable preview: ${live ?? rel}${live ? ` (live; the same page as a file, for when this session ends: ${rel})` : ''}.`,
+    'Open it in the built-in browser rather than the design file, and put it first in the Files list as "Preview (click to comment)", then the design and its exports.',
+    'There the person clicks Comment, then any part, writes a note, and pastes Copy feedback into the chat ("Feedback on <page>:" lines): apply each note to the part it names, check, and refresh.',
+  ].join(' ');
 }
 
 async function previewNoteAfterRegister(ctx: ToolContext, entryPath: string): Promise<string> {
