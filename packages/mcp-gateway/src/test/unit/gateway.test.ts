@@ -600,6 +600,13 @@ describe('hosted gateway over HTTP', function () {
       const exData = ex.structuredContent as { entry: string; files: Array<{ path: string }> };
       assert.ok(exData.files.some((f) => f.path === exData.entry), 'the example page is included');
       assert.ok(!exData.files.some((f) => f.path === 'SKILL.md'), 'no recipe instructions');
+      // The pickers' in-chat view loads its pages through the unlisted state tool, for catalogue views only.
+      const page = await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'examples' } });
+      assert.ok(!page.isError, text(page));
+      assert.ok(page.structuredContent, 'a page of examples');
+      const design = await client.callTool({ name: 'get_feima_design_preview_state', arguments: { entryPath: 'a/a.html' } });
+      assert.strictEqual(design.isError, true);
+      assert.match(text(design), /read-only catalogue/);
       for (const name of ['write_feima_design_file', 'start_feima_design_project', 'export_feima_design_artifact']) {
         const refused = await client.callTool({ name, arguments: {} });
         assert.strictEqual(refused.isError, true, name);
