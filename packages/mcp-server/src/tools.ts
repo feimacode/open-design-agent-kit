@@ -1053,7 +1053,7 @@ export async function showExamples(ctx: ToolContext, input: ShowExamplesInput): 
   if (!ctx.rendersMcpApps) return { text: `${examplesFallbackText(examples)}${galleryNote(gallery)}` };
   const title = filters.surface ? `Examples: ${filters.surface}` : filters.query ? `Examples: ${filters.query}` : 'Examples to remix';
   return {
-    text: `Showing ${examples.length} remixable examples inline. The user picks one with "Remix this", which posts a message here naming its skillId; then call remix_feima_design_example (ask what to make first if they haven't said).${galleryNote(gallery)}`,
+    text: `Showing ${examples.length} remixable examples inline. The user picks one with "Remix this", which posts a message here naming its skillId; then call remix_feima_design_example (ask what to make first if they haven't said). The view shows only where you call this tool directly: if you called it from a script or code cell, the user sees nothing, so name a few in your reply and ask which one they want instead of pointing at buttons.${galleryNote(gallery)}`,
     structuredContent: { view: 'examples', title, ...filters, ...(gallery ? { gallery } : {}) },
   };
 }
@@ -1079,7 +1079,7 @@ export async function showDesignSystems(ctx: ToolContext, input: ShowDesignSyste
   const missing = state.unknownIds?.length ? ` Unknown ids, not shown: ${state.unknownIds.join(', ')}.` : '';
   const title = filters.ids ? 'Shortlisted design systems' : filters.category ? `Design systems: ${filters.category}` : filters.query ? `Design systems: ${filters.query}` : 'Design systems';
   return {
-    text: `Showing ${state.systems.length} design systems inline.${missing} The user opens one to see it and picks with "Use this design system", which posts a message here; then call set_active_design_system with that id.${galleryNote(gallery)}${compare}`,
+    text: `Showing ${state.systems.length} design systems inline.${missing} The user opens one to see it and picks with "Use this design system", which posts a message here; then call set_active_design_system with that id. The view shows only where you call this tool directly: if you called it from a script or code cell, the user sees nothing, so name a few in your reply and ask which one they want instead of pointing at buttons.${galleryNote(gallery)}${compare}`,
     structuredContent: { view: 'design-systems', title, ...filters, ...(gallery ? { gallery } : {}), ...(state.compareUrl ? { compareUrl: state.compareUrl } : {}) },
   };
 }
