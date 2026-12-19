@@ -3053,9 +3053,13 @@ export function createSession(remote?: RemoteSession): Server {
     // The hosted gateway (openspec add-mcp-gateway): its own tools, then the project the call names.
     let project: RemoteProject | undefined;
     if (remote?.catalogue) {
-      const def = CATALOGUE_TOOLS.has(name) ? TOOL_DEFS.find((d) => d.tool.name === name) : undefined;
-      if (!def) return textResult(`Unknown tool: ${name}. This is Feima Design's read-only catalogue: design systems, examples and icons.`, true);
       const args = (request.params.arguments as Record<string, unknown>) ?? {};
+      // The pickers' in-chat view loads its pages through the app-only state tool: callable here for catalogue
+      // views only (examples, design systems and their previews), and never listed.
+      const found = TOOL_DEFS.find((d) => d.tool.name === name);
+      const appCatalogue = found?.appOnly === true && typeof found.catalogOnly === 'function' && found.catalogOnly(args);
+      const def = CATALOGUE_TOOLS.has(name) || appCatalogue ? found : undefined;
+      if (!def) return textResult(`Unknown tool: ${name}. This is Feima Design's read-only catalogue: design systems, examples and icons.`, true);
       const missing = missingRequiredArgs(def.tool, args);
       if (missing) return textResult(missing, true);
       try {
