@@ -119,6 +119,6 @@ test('render.py checks, previews and exports offline', { skip: !playwright && 'n
   const previewHtml = await fs.readFile(path.join(design, 'preview.html'), 'utf8');
   assert.doesNotMatch(previewHtml, /href="tokens\.css"/);
   assert.match(previewHtml, /<html data-feima-page="poster\.html"/);
-  assert.match(previewHtml, /feima-toggle/, 'comment layer in the preview');
-  assert.doesNotMatch(await fs.readFile(page, 'utf8'), /feima-toggle/, 'never in the design itself');
+  assert.match(previewHtml, /feima-bar/, 'comment layer in the preview');
+  assert.doesNotMatch(await fs.readFile(page, 'utf8'), /feima-bar/, 'never in the design itself');
 });
