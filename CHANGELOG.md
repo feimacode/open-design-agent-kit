@@ -21,6 +21,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 - **Plugins 0.6.3:** the Claude plugin and the Copilot plugin start MCP server 0.6.3 (they ran 0.6.2).
 
+- **VS Code walkthrough:** a step for auditing a website, after the website design-system step.
+
 ## [0.6.3] - 2026-12-18
 
 **ChatGPT directory:** the hosted tools now meet the directory's review findings (tool hints and descriptions); they need the 0.6.3 gateway, and the ChatGPT directory zip should be resubmitted at 0.6.3. **Claude Desktop extension, ChatGPT desktop and VS Code:** no change worth updating for, apart from a portrait photo-book size and a VS Code walkthrough step.
