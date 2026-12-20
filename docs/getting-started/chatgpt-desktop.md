@@ -16,7 +16,7 @@ Pick one of three ways. The first two need no terminal.
 | Way | Best for | You do |
 |---|---|---|
 | [Upload the zip](#upload-the-zip) | Most people | Download one file, upload it in **Plugins** |
-| [Add the marketplace](#add-the-marketplace) | Workspaces, and staying up to date | Add our GitHub marketplace once, then install from it |
+| [Add the marketplace](#add-the-marketplace) | Staying up to date, and workspaces | **Plugins → Add → Add a marketplace** once, then install from it |
 | [Install from a terminal](#install-from-a-terminal) | People comfortable with a terminal, or when the others don't start the tools | Run one command |
 
 Install only one of them. Two copies of Feima Design give ChatGPT two sets of the same skills.
@@ -33,15 +33,18 @@ To update, download the newer zip and upload it the same way (**Upload new versi
 
 Feima Design's GitHub repository is also a plugin marketplace: `https://github.com/feimacode/open-design-agent-kit`. Install **Feima Design** (`feima-design`) from it, not **Feima Design Hosted**, which is for Claude.
 
+- **Your own account:** in the ChatGPT desktop app, open **Plugins**, press **Add** and choose **Add a marketplace**. Enter `https://github.com/feimacode/open-design-agent-kit`, then install **Feima Design** from it and turn it on.
 - **Workspace admins (Business, Enterprise, Edu):** in the **Admin console**, open the workspace's **Plugins**, choose **Add**, then **Import marketplace**. In **Source**, enter `https://github.com/feimacode/open-design-agent-kit`, leave **Path** and **Branch, tag, or commit** empty, and choose **Import marketplace**. Then make **Feima Design** available to members. Daily sync keeps it up to date. Each member still needs Node.js. See OpenAI's [Importing and syncing plugin marketplaces from GitHub](https://help.openai.com/articles/20001504).
-- **On your own computer**, in the desktop app's **Codex** mode or the Codex CLI:
+- **With the Codex CLI instead:**
 
   ```bash
   codex plugin marketplace add feimacode/open-design-agent-kit
   codex plugin add feima-design@open-design-agent-kit
   ```
 
-  Then quit and reopen ChatGPT. Preview builds come from the `feimacode/feima-design-next` marketplace (`feima-design-next@feima-design-next`).
+  Then quit and reopen ChatGPT.
+
+Preview builds come from the `feimacode/feima-design-next` marketplace (`feima-design-next@feima-design-next`).
 
 ### Install from a terminal
 

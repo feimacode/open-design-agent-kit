@@ -13,7 +13,7 @@ ChatGPT has several ways to add Feima Design. Which one works depends on where y
 | Route | Where it works | Needs | Skills | Tools run on | Steps |
 |---|---|---|---|---|---|
 | `install chatgpt` (desktop plugin) | ChatGPT desktop: Work and Codex tabs | Node.js 18+, a terminal once | Yes | Your computer | [ChatGPT desktop](chatgpt-desktop.md) |
-| GitHub marketplace (`codex plugin marketplace add feimacode/open-design-agent-kit`) | Codex CLI, Codex IDE extension, ChatGPT desktop's Codex mode | Node.js 18+ | Yes | Your computer | [Codex](codex.md#install-the-plugin-all-projects) |
+| GitHub marketplace (**Plugins → Add → Add a marketplace** in ChatGPT desktop, or `codex plugin marketplace add feimacode/open-design-agent-kit`) | ChatGPT desktop, Codex CLI, Codex IDE extension | Node.js 18+, no terminal in the app | Yes | Your computer | [Add the marketplace](chatgpt-desktop.md#add-the-marketplace), [Codex](codex.md#install-the-plugin-all-projects) |
 | Local zip uploaded in **Plugins** (`open-design-chatgpt-plugin-<version>.zip` from the release) | ChatGPT desktop only | Node.js 18+, no terminal | Yes | Your computer | [Upload the zip](chatgpt-desktop.md#upload-the-zip) |
 | Workspace admin imports the GitHub marketplace | ChatGPT desktop for the workspace's members | Business or Enterprise admin; Node.js on each computer | Yes | Each member's computer | [Add the marketplace](chatgpt-desktop.md#add-the-marketplace) |
 | Custom MCP server (`https://open-design.feimacode.com/mcp`, no authentication) | Web, desktop, phone | A plan that offers **Add custom MCP server** | No | Our hosted server | [Claude and ChatGPT on the web](claude-and-chatgpt-web.md) |
