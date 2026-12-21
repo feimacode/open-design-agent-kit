@@ -195,6 +195,28 @@ The check or export reports `webgl`:
 
 A transparent export that warns *no pixel is transparent* means the page or the scene still paints a background: set the scene's `TRANSPARENT` switch (no `scene.background`, renderer `alpha: true`) and keep `html` and `body` transparent. See [3D objects](guides/3d-objects.md).
 
+## Website tools
+
+These entries cover [Design systems](guides/design-systems.md#take-one-from-a-website), [Site audit](guides/site-audit.md) and website redesigns when the kit can't read a live page.
+
+### A site blocks automated reading or shows a bot check
+
+The tool reports `the page shows a bot check or access wall` or `the page rendered an empty body` under `blocked` (often alongside `Nothing could be measured` or `Nothing could be audited`). The site served a challenge or stripped the page for automated browsers, and Feima Design reports bot checks rather than trying to solve them.
+
+Ask the agent to try another public page on the site, or paste the page's CSS, HTML or a screenshot into the chat instead. Don't ask it to retry with different browser settings.
+
+### `robots.txt` disallows the page
+
+`blocked` lists `robots.txt disallows it`, or sub-pages from the navigation aren't visited. When copying page content for a redesign or picking navigation pages, the kit checks the site's `/robots.txt` (`User-agent: *`) and skips any disallowed path.
+
+Point the agent at an allowed public path on the site, or paste that page's copy and HTML into the chat instead.
+
+### The page needs a login or uses a local address
+
+You see `the page redirected to a login (…)` (when a URL redirects to `/login`, `/signin`, `/auth` or `/sso`), or `local and private addresses can't be loaded.` / `resolves to a local or private address.`. Website tools never use cookies, logins or form posts, and refuse `localhost` and private network addresses.
+
+Use a public `http` or `https` URL that doesn't require signing in. For a page behind a login or running locally, save or paste its rendered HTML and CSS in your workspace and ask the agent to read those files instead.
+
 ## Video
 
 ### FFmpeg is missing
