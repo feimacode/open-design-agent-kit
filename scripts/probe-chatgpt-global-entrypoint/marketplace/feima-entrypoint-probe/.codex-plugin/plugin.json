@@ -1,0 +1,24 @@
+{
+  "name": "feima-entrypoint-probe",
+  "version": "0.2.0",
+  "description": "Test tool: checks whether a local plugin can add a page to the sidebar (Feima Design).",
+  "author": {
+    "name": "Feng Xu",
+    "url": "https://github.com/feimacode"
+  },
+  "mcpServers": "./.codex-mcp.json",
+  "interface": {
+    "displayName": "Feima Probe",
+    "shortDescription": "Sidebar page test",
+    "developerName": "Feng Xu",
+    "category": "Developer tools",
+    "brandColor": "#FF5A1F",
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "longDescription": "A Feima Design test tool. It checks whether a plugin installed on this computer can add its own page to the sidebar, open it in a thread tab, and send prompts from that page.",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ]
+  }
+}

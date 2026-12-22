@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "feima-entrypoint-probe": {
+      "command": "node",
+      "args": [
+        "./server.js"
+      ],
+      "cwd": ".",
+      "env": {
+        "OPEN_DESIGN_LAUNCHER": "chatgpt-plugin"
+      }
+    }
+  }
+}
