@@ -156,6 +156,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Review an import against the original:** keep each imported element's source values, show the original as a preview overlay (side by side, onion skin, swipe, heatmap), list measured drifts (font stand-in, size, letter-spacing, line height, alignment, offset, colour), and let the person accept, snap, fix or supply the real font; a strict profile holds print exports until every difference is decided ([add-import-diff-review](../openspec/changes/add-import-diff-review/)). From a designer's Reddit reply, 22 December 2026.
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
