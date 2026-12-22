@@ -37,3 +37,18 @@ node scripts/probe-chatgpt-global-entrypoint/pack.mjs
    entrypoint). In a Codex thread and a ChatGPT thread, ask "show the Feima
    probe" (control).
 5. Send the copied report(s) or `probe-log.jsonl`.
+
+## Hosted route (custom MCP server)
+
+Codex Desktop builds the sidebar from `app/installed` (its `codex_apps`
+server), and an uploaded local plugin reports `has_apps: false`. So the
+sidebar may list only apps registered with ChatGPT, which includes a custom MCP
+server added with **Create as a plugin**. To test that:
+
+```sh
+node server.js --http 8789                       # from the unzipped probe
+npx cloudflared tunnel --url http://localhost:8789
+```
+
+Then Plugins → Add → Add custom MCP server, URL `https://<name>.trycloudflare.com/mcp`,
+No authentication, **Create as a plugin**, restart the desktop app and look under More.

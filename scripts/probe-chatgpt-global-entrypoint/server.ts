@@ -11,6 +11,8 @@ import { appendFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { createServer } from 'node:http';
 import { CallToolRequestSchema, ListResourcesRequestSchema, ListToolsRequestSchema, ReadResourceRequestSchema } from '@modelcontextprotocol/sdk/types.js';
 
 declare const VIEW_HTML: string;
@@ -30,6 +32,7 @@ function log(event: string, data: unknown): void {
 
 const icons = [{ src: ICON_DATA_URI, mimeType: 'image/svg+xml' }];
 
+function makeServer(): Server {
 const server = new Server(
   { name: 'feima-entrypoint-probe', title: 'Feima Probe', version: '0.1.0', icons } as never,
   { capabilities: { tools: {}, resources: {}, extensions: { 'io.modelcontextprotocol/ui': {} } } as never },
@@ -111,5 +114,36 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
   return { content: [{ type: 'text', text: `Unknown tool ${name}` }], isError: true };
 });
 
-log('start', { pid: process.pid, cwd: process.cwd(), node: process.version, dir: __dirname });
-server.connect(new StdioServerTransport()).catch((err) => log('error', String(err)));
+return server;
+}
+
+// Default: stdio (local plugin). With --http [port]: a streamable HTTP server at
+// /mcp, to add as a custom MCP server through a tunnel (the hosted route).
+const httpAt = process.argv.indexOf('--http');
+log('start', { pid: process.pid, cwd: process.cwd(), node: process.version, dir: __dirname, http: httpAt >= 0 });
+if (httpAt < 0) {
+  makeServer().connect(new StdioServerTransport()).catch((err) => log('error', String(err)));
+} else {
+  const port = Number(process.argv[httpAt + 1]) || 8789;
+  createServer(async (req, res) => {
+    if (!req.url?.startsWith('/mcp')) {
+      res.writeHead(404).end('Feima Probe: use /mcp');
+      return;
+    }
+    let body = '';
+    for await (const chunk of req) body += chunk;
+    const server = makeServer();
+    const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
+    res.on('close', () => {
+      void transport.close();
+      void server.close();
+    });
+    try {
+      await server.connect(transport);
+      await transport.handleRequest(req, res, body ? JSON.parse(body) : undefined);
+    } catch (err) {
+      log('error', String(err));
+      if (!res.headersSent) res.writeHead(500).end(String(err));
+    }
+  }).listen(port, () => console.log(`Feima Probe on http://localhost:${port}/mcp, log ${LOG}`));
+}
