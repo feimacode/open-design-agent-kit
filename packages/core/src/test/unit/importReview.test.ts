@@ -10,6 +10,9 @@ import * as PptxGenJSModule from 'pptxgenjs';
 import { resolvePptxConstructor } from '../../export/deck/assemble';
 import { findBrowser, openHeadlessBrowser } from '../../export/browserDiscovery';
 import { importDesignFile } from '../../import/designFile';
+import { exportArtifact } from '../../export/exportArtifact';
+import { readDesignFacts } from '../../preview/views/facts';
+import { availableViews } from '../../preview/views/registry';
 import {
   acceptedDifferencesLine,
   compareImportPage,
@@ -253,6 +256,17 @@ describe('Import review in a browser (add-import-diff-review)', function () {
     assert.strictEqual(review.profile, 'loose');
     assert.ok(!review.differences.some((d) => d.property === 'font'), 'loose leaves stand-ins out');
     assert.ok(review.pictures[0]);
+    // The Original overlay is a view of the design: offered, and drawn without touching it.
+    const facts = (await readDesignFacts(root, r.pages[0]!.entryPath))!;
+    assert.ok(facts.original && facts.original.heatmap);
+    assert.deepStrictEqual(availableViews(facts).filter((v) => v.id.startsWith('original:')).map((v) => v.id), ['original:side', 'original:onion', 'original:swipe', 'original:heatmap']);
+    const before = await fs.readFile(path.join(root, r.pages[0]!.entryPath), 'utf8');
+    for (const view of ['original:side', 'original:heatmap']) {
+      const shot = await exportArtifact({ workspaceRoot: root, entryPath: r.pages[0]!.entryPath, format: 'png', view });
+      assert.ok(shot.ok, JSON.stringify(shot));
+      if (process.env.OD_REVIEW_KEEP) await fs.cp(path.join(root, shot.files[0]!.path), path.join(process.env.OD_REVIEW_KEEP, `${view.replace(':', '-')}.png`));
+    }
+    assert.strictEqual(await fs.readFile(path.join(root, r.pages[0]!.entryPath), 'utf8'), before);
   });
 
   it('refuses a design that was not imported', async () => {

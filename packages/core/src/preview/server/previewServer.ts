@@ -485,6 +485,8 @@ export async function startPreviewServer(options: PreviewServerOptions): Promise
         rehearsed: readRehearsal((manifest as { metadata?: unknown }).metadata)?.seconds,
         facts: await readDesignFacts(workspaceRoot, entryPath)
           .then((f) => (f?.ownMockups ? { ...f, ownMockups: f.ownMockups.map((m) => ({ ...m, image: urlForPath(design.baseUrl, m.image) })) } : f))
+          // The Original overlay's pictures load from the design server too (openspec add-import-diff-review).
+          .then((f) => (f?.original ? { ...f, original: { ...f.original, image: urlForPath(design.baseUrl, f.original.image), ...(f.original.heatmap ? { heatmap: urlForPath(design.baseUrl, f.original.heatmap) } : {}) } } : f))
           .catch(() => undefined),
       });
       return;

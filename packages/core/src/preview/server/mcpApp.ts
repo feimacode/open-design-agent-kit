@@ -4,10 +4,11 @@
 // check screenshots), comment writes from the page, and the text every host
 // gets from show_feima_design_artifact.
 import { renderSvgStage } from '../svgStage';
-import { designFacts } from '../views/facts';
+import { designFacts, readOriginalOverlay } from '../views/facts';
 import { readRehearsal } from '../present/report';
 import type { JsonRecord } from '../../vendored/artifactManifest';
 import * as path from 'node:path';
+import { promises as fs } from 'node:fs';
 import { readArtifact } from '../../vendored/artifactCreate';
 import { hasIncludes, resolveIncludes } from '../../export/flowIncludes';
 import { bundleStandaloneHtml } from '../../vendored/standaloneHtml';
@@ -152,6 +153,19 @@ export async function buildArtifactPreviewState(input: { workspaceRoot: string; 
   // Design views (openspec add-design-views): own mockup photos would weigh too much inline, so they stay out.
   const facts = designFacts({ manifest: manifest as Record<string, unknown>, html: entryContent });
   if (!book) state.facts = facts;
+  // The Original overlay (openspec add-import-diff-review): inlined, so only when the pictures are small.
+  if (!book) {
+    const original = await readOriginalOverlay(input.workspaceRoot, input.entryPath, manifest as Record<string, unknown>).catch(() => undefined);
+    if (original) {
+      const read = (rel: string) => fs.readFile(path.join(input.workspaceRoot, rel)).catch(() => undefined);
+      const image = await read(original.image);
+      const heat = original.heatmap ? await read(original.heatmap) : undefined;
+      if (image && image.length + (heat?.length ?? 0) <= ORIGINAL_INLINE_MAX) {
+        facts.original = { ...original, image: `data:image/png;base64,${image.toString('base64')}`, ...(heat ? { heatmap: `data:image/png;base64,${heat.toString('base64')}` } : {}) };
+        if (!heat) delete facts.original.heatmap;
+      }
+    }
+  }
   const rehearsed = readRehearsal((manifest as { metadata?: unknown }).metadata)?.seconds;
   if (rehearsed) state.rehearsed = rehearsed;
   if (book) {
@@ -173,6 +187,9 @@ async function checkRegistered(
   if (!artifact.manifest) return { ok: false, code: 'not-registered', message: `${entryPath} isn't registered yet. Call register_feima_design_artifact first.` };
   return { ok: true, manifest: artifact.manifest, entryContent: artifact.entryContent };
 }
+
+/** The most the Original overlay's pictures may weigh inline in the MCP App. */
+const ORIGINAL_INLINE_MAX = 1_500_000;
 
 export type ExplorationPreviewResult = { ok: true; state: PreviewAppExplorationState; externalDependencies: string[] } | { ok: false; message: string };
 

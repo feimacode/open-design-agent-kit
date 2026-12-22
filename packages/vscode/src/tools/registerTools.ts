@@ -22,6 +22,7 @@ import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from 
 import { EditPhotoBookTool, GetPhotoSetTool, ImportPhotosTool, RenderPhotoBookTool } from './photoTools';
 import { EditMenuTool, RenderMenuTool, SyncMenuTool } from './menuTools';
 import { ProofPrintTool } from './proofPrintTool';
+import { ReviewImportTool } from './reviewImportTool';
 import { FillTemplateTool, SaveTemplateTool } from './templateTools';
 import { PrepareEditTool } from './prepareEditTool';
 import { ExtractDesignSystemTool } from './extractDesignSystemTool';
@@ -97,6 +98,7 @@ export function registerTools(
     ['edit_feima_design_menu', new EditMenuTool(contentIndex)],
     ['sync_feima_design_menu', new SyncMenuTool(contentIndex)],
     ['proof_feima_design_print', new ProofPrintTool()],
+    ['review_feima_design_import', new ReviewImportTool()],
     ['save_feima_design_template', new SaveTemplateTool()],
     ['fill_feima_design_template', new FillTemplateTool()],
     ['prepare_feima_design_edit', new PrepareEditTool(contentIndex)],
