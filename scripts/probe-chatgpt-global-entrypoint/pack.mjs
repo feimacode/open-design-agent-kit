@@ -39,7 +39,10 @@ const manifest = {
 const json = (v) => `${JSON.stringify(v, null, 2)}\n`;
 writeFileSync(join(root, 'plugin.json'), json(manifest));
 writeFileSync(join(root, 'mcp.json'), json({ mcpServers: { [NAME]: { type: 'stdio', command: 'node', args: ['${PLUGIN_ROOT}/server.js'], env: { OPEN_DESIGN_LAUNCHER: 'chatgpt-plugin' } } } }));
-writeFileSync(join(root, '.codex-plugin', 'plugin.json'), json({ ...manifest, mcpServers: './.codex-mcp.json' }));
+// Codex wants the listing as a top-level `interface` with all six fields.
+const iface = { ...manifest.extensions['com.openai'].interface, longDescription: 'A Feima Design test tool. It checks whether a plugin installed on this computer can add its own page to the sidebar, open it in a thread tab, and send prompts from that page.', capabilities: ['Read'] };
+const { extensions: _ext, ...codexBase } = manifest;
+writeFileSync(join(root, '.codex-plugin', 'plugin.json'), json({ ...codexBase, mcpServers: './.codex-mcp.json', interface: iface }));
 writeFileSync(join(root, '.codex-mcp.json'), json({ mcpServers: { [NAME]: { command: 'node', args: ['./server.js'], cwd: '.', env: { OPEN_DESIGN_LAUNCHER: 'chatgpt-plugin' } } } }));
 
 const zip = join(OUT, `${NAME}.zip`);
