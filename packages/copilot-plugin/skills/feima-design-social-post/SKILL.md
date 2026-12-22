@@ -51,9 +51,10 @@ If the brief names a platform or format, use it. Otherwise ask the user to pick 
 | Story / Reels / TikTok cover | 1080×1920 | `od:prototype:poster-hero` | `preset: "story"` |
 | Xiaohongshu cards | 1080×1440 per card | `od:prototype:card-xiaohongshu` | `preset: "xhs-card"` |
 | YouTube thumbnail | 1280×720 | `od:prototype:social-youtube-thumbnail` | `preset: "yt-thumbnail"` |
+| YouTube channel banner | 2560×1440 | `od:prototype:poster-hero` | `preset: "yt-banner"` |
 | YouTube video | 1920×1080 MP4 | `od:video:hyperframes` | MP4 via the HyperFrames CLI (see step 4) |
 
-A preset fills in the canvas size, `selector: "[data-od-card]"` and the platform's upload limit (X 5 MB, Instagram 8 MB, YouTube thumbnail 2 MB).
+A preset fills in the canvas size, `selector: "[data-od-card]"` and the platform's upload limit (X 5 MB, Instagram 8 MB, YouTube thumbnail 2 MB, YouTube channel banner 6 MB).
 
 For several platforms at once, run steps 2–4 once per format and keep each one as its own artifact.
 
@@ -64,7 +65,7 @@ Call `prepare_feima_design_brief` with the row's `skillId`, the brief, and `form
 Author the files yourself with your own file-editing tools, following the returned instructions, and add these rules for social posts:
 
 - Each card or canvas is a fixed-size element at exactly the table's size with `overflow: hidden`, and carries a `data-od-card` attribute. For multi-card formats, stack the cards vertically in one HTML file, one `data-od-card` element per card.
-- Use real copy from the brief, with no lorem ipsum. Keep text inside a 48px safe margin, and make the hook readable at thumbnail size.
+- Use real copy from the brief, with no lorem ipsum. Follow the safe inset in the Canvas instructions, and make the hook readable at thumbnail size. For `yt-banner`, keep text and logos in the centered 1542×422 px safe area (509 px inset); backgrounds fill the canvas.
 - No external image URLs unless the user supplied them.
 - No emoji as key visuals. They render from the exporting machine's fonts and can come out as empty boxes. Draw icons and subjects as inline SVG.
 

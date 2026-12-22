@@ -4,6 +4,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **YouTube channel banner:** new `yt-banner` canvas at 2560×1440 px with a crop-safe text and logo area and a 6 MB upload budget.
+
 - **Design system pickers in every host:** `show_feima_design_design_systems` and `show_feima_design_examples` are listed in hosts without inline views too (ChatGPT desktop, Codex, Claude Code, VS Code), where they answer with a short list and the gallery link. While the gallery is live, `list_feima_design_design_systems` and `list_feima_design_skills` return its hub link, and `recommend_feima_design_design_systems` links each bundled system's page and one compare page. The overview skill tells the agent to link the gallery instead of building its own catalogue or comparison page.
 - **Catalogue pickers load:** on the read-only catalogue (`/catalogue/mcp`), the examples and design-systems views no longer fail with "Unknown tool: get_feima_design_preview_state": that app-only tool is callable there for catalogue views (examples, design systems, their previews), still unlisted, so the catalogue's eight listed tools don't change.
 - **Pickers without inline views:** the text answer of `show_feima_design_examples` and `show_feima_design_design_systems` tells the agent the person sees no cards or buttons, so it names a few and asks instead of saying "choose Remix this" (seen in ChatGPT desktop's ChatGPT mode, 19 Dec, where the agent calls tools from a script so no view shows). The inline answer says the same for a call made from a script or code cell. The commentable-preview Files line is left out where the host shows the in-chat view (Codex threads in ChatGPT desktop).
