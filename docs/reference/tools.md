@@ -1437,6 +1437,23 @@ Proofs a print design (a poster, flyer, card set, menu or any design with a prin
 | `sheet` | `"a4"` \| `"letter"` | no | The proof PDF's paper; default A4, Letter for US sizes. |
 
 **Result:** the findings by page, each `[id] page · severity · check: message Fix: …`, how many are ignored, the approval state, and the proof PDF's path. Refuses photo books (their print check is the book's PDF export) and designs with no print format. A print PDF export of an approved design adds a line saying whether it changed since the approval.
+### review_feima_design_import
+
+Reviews an imported design (from `import_feima_design_file` or `import_feima_design_canva_design`) against the original: renders it, measures each part in the browser and compares it with the source values in `import-source.json` and the original's picture. See [Review an import against the original](../guides/import-a-design-file.md#review-an-import-against-the-original).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The imported design's entry HTML file. |
+| `profile` | `"loose"` \| `"strict"` | no | How close the rebuild must be. Default strict for print formats and brand work (`metadata.brand`), loose otherwise. A profile passed here is kept for later reviews. |
+| `decisions` | object[] | no | `{ fingerprint, action, note?, fontFile? }` per difference, from the last review. `action`: `snap` (back to the source value: position, size, font-size, letter-spacing, line-height, alignment, colour), `fix` (the agent changes it; `note` says how), `use-font` (`fontFile`: the person's `.ttf`, `.otf`, `.woff` or `.woff2` in the design's folder), `accept`, `reopen`. |
+
+| Profile | Offset | Size | Font size | Letter-spacing | Line height | Colour (RGB distance) | Font stand-in |
+|---|---|---|---|---|---|---|---|
+| loose | 4 px | 4 px | 1 px | 0.5 px | 0.1 | 24 | not listed |
+| strict | 1 px | 1 px | 0.5 px | 0.1 px | 0.02 | 6 | listed |
+
+**Result:** every difference above the thresholds as `#n [fingerprint] page · part · property: original …, rebuilt … (drift) · state · choices`, font stand-ins first, values from a picture marked as estimates, and the side-by-side picture per page (`.checks/<name>-import-review-p<page>.png`; a download link on the hosted connector). Decisions and the differences are kept in `metadata.importReview` by fingerprint; a fingerprint holds the rebuilt value, so a decision reopens when the part changes. Under strict, `export_feima_design_artifact` for print (a print preset, `printHouse`, `cropMarks`, or a PDF of a print-format design), `proof_feima_design_print` with `pdf` and `publish_feima_design_artifact_to_shop` wait until nothing is open and this version was reviewed. Refuses designs that weren't imported, and imports made before source values were kept (import again first).
+
 ### save_feima_design_template
 
 Turns a registered design into a [brand template](../guides/brand-templates.md). Slots are the elements marked `data-od-field` (text, `img`, `a`) or `data-od-qr-field`; everything else is locked. Without `confirm` it only proposes the slots.

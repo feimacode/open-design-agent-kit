@@ -153,10 +153,10 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Kit designs to Claude Design: built ([add-claude-design-canvas-export](../openspec/changes/add-claude-design-canvas-export/)); left: a live publish and round trip from Claude Desktop, and the canvas format added to the import's tested releases.
 - SVG export: open the files in PowerPoint, Figma and Canva by hand and record what each keeps (task 5.3 of [add-svg-export](../openspec/changes/add-svg-export/)).
 - Refine AI-generated posters (built, December 2026; live checks left): images people already have from ChatGPT or Gemini come in from any host ([add-image-intake](../openspec/changes/add-image-intake/)), are rebuilt on a text-free clean plate with measured text blocks ([add-clean-plate-rebuild](../openspec/changes/add-clean-plate-rebuild/)), then refined in the design system with contrast over the art checked ([add-ai-image-refine](../openspec/changes/add-ai-image-refine/), also area 5). Left: the probe on 5 real image pairs, live runs in ChatGPT and the hosted connector.
+- Import review (built, December 2026; live runs left): every import keeps its source values, `review_feima_design_import` lists measured differences from the original to snap, fix, accept or replace with the real font, the preview's Original views (side by side, onion skin, swipe, differences) show them, and the strict profile holds print exports until nothing is open ([add-import-diff-review](../openspec/changes/add-import-diff-review/)). Left: a live run on a real Canva poster and a real PDF flyer (task 6.2).
 
 ### Next
 
-- **Review an import against the original:** keep each imported element's source values, show the original as a preview overlay (side by side, onion skin, swipe, heatmap), list measured drifts (font stand-in, size, letter-spacing, line height, alignment, offset, colour), and let the person accept, snap, fix or supply the real font; a strict profile holds print exports until every difference is decided ([add-import-diff-review](../openspec/changes/add-import-diff-review/)). From a designer's Reddit reply, 22 December 2026.
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later

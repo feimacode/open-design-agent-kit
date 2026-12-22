@@ -12,6 +12,10 @@ import { chooseFont, splitTypeface } from './importFonts';
 
 export const IMPORT_SOURCE_FILE = 'import-source.json';
 
+/** The import reply's review line (openspec add-import-diff-review). */
+export const REVIEW_OFFER =
+  'This is a reconstruction of the original, not the original file: say so in those words. Offer the import review (review_feima_design_import) before the structure pass: it measures every part against the original, lists each difference (font stand-in, size, letter-spacing, line height, alignment, offset, colour) and draws the original beside the rebuild; the person snaps, fixes, accepts each one or supplies the real font. Print and brand work use its strict profile, where print exports wait until nothing is open. Never accept a difference for the person.';
+
 export interface SourceTextStyle {
   /** The family the source asked for. */
   family?: string;

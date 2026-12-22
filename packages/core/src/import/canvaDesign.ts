@@ -15,7 +15,7 @@ import * as path from 'node:path';
 import JSZip from 'jszip';
 import type { Finding } from '../poster/preflight';
 import type { JsonRecord } from '../vendored/artifactManifest';
-import { canvaSourceElements } from './importSource';
+import { canvaSourceElements, REVIEW_OFFER } from './importSource';
 import { groupFlattened, pageDocument, stableJson, writeImportedDesigns, type ImportedPage, type PageToWrite } from './layoutWriter';
 import { chooseFont, splitTypeface, type FontChoice } from './importFonts';
 import { DEFAULT_CANVA_EXPORT_HOSTS, fetchExportFile, isAllowedExportUrl, parseCanvaUrl, type CanvaLinkRef } from '../generation/canvaLink';
@@ -744,17 +744,19 @@ export function formatCanvaImportResult(result: CanvaImportResult, fidelity: Fin
   if (!result.ok) return `Canva design not imported: ${result.error}`;
   const counts = (s: CanvaImportedPage['status']) => result.pages.filter((p) => p.status === s).length;
   const lines = [
+    // Font stand-ins come first (openspec add-import-diff-review).
+    ...(result.substitutions.length ? [`Fonts (tell the person these first): Canva doesn't hand over font files, so these stand in (Google Fonts): ${result.substitutions.map((s) => `${s.original} → ${s.standIn}`).join(', ')}. If the person owns a font, save its file in the design's folder and pass it to review_feima_design_import (use-font).`] : []),
     result.deck
       ? `Imported "${result.title}" as one deck (${result.pages.length} slides) at ${result.pages[0]!.entryPath} (${counts('new')} new, ${counts('changed')} changed, ${counts('unchanged')} unchanged slides).`
       : `Imported "${result.title}": ${result.pages.length} page${result.pages.length === 1 ? '' : 's'} under ${result.dir} (${counts('new')} new, ${counts('changed')} changed, ${counts('unchanged')} unchanged)${result.collectionId ? `, one collection "${result.collectionId}"` : ''}.`,
     ...(result.deck ? [] : result.pages.map((p) => `- Page ${p.page}: ${p.entryPath}, ${Math.round(p.width)}×${Math.round(p.height)} px, ${p.status}`)),
   ];
-  if (result.substitutions.length) lines.push(`Fonts: Canva doesn't hand over font files, so these stand in (Google Fonts): ${result.substitutions.map((s) => `${s.original} → ${s.standIn}`).join(', ')}. If the person owns a font, put its files in the design's assets/ and add an @font-face.`);
   if (result.stockMedia.length) lines.push(`Licence: ${result.stockMedia.length} picture${result.stockMedia.length === 1 ? ' is' : 's are'} Canva stock media. Keep this design as the person's own work: it can't become a template, a remixable example or a gallery design, and publishing it publicly or selling it gets a licence note.`);
   for (const f of [...result.findings, ...fidelity]) lines.push(`${f.severity.toUpperCase()} [${f.check}] ${f.message}`);
+  lines.push('', REVIEW_OFFER);
   lines.push(
     '',
-    'Next: the structure pass, so the design can be remixed. The rebuild places every element at Canva\'s box, which looks right but resists resizing and steering. For each page: group the elements into named regions (headline, meta, hero picture, footer…) with flex or grid inside the same fixed page, keep sizes, colours and positions, mark text and pictures that vary with data-od-field, and give each region a data-od-id. Keep the replica as the first version (the library keeps it), then run compare_feima_design_before_after or check_feima_design_artifact to show nothing visible changed. After that, steering edits (feima-design-edit), explorations, other sizes (adapt_feima_design_artifact), campaigns and one design per spreadsheet row work as on any kit design.',
+    'Next: the structure pass, so the design can be remixed. The rebuild places every element at Canva\'s box, which looks right but resists resizing and steering. For each page: group the elements into named regions (headline, meta, hero picture, footer…) with flex or grid inside the same fixed page, keep sizes, colours and positions, mark text and pictures that vary with data-od-field, and give each region a data-od-id, keeping each element\'s data-canva-id so the import review still finds it. Keep the replica as the first version (the library keeps it), then run compare_feima_design_before_after or check_feima_design_artifact to show nothing visible changed. After that, steering edits (feima-design-edit), explorations, other sizes (adapt_feima_design_artifact), campaigns and one design per spreadsheet row work as on any kit design.',
     'To put it in Claude Design, export it with format "claude-design" (a canvas of artboards) or "claude-slides" (a deck) and publish with provider "claude-design".',
   );
   return lines.join('\n');

@@ -23,6 +23,34 @@ Fonts the kit can't link to get a close Google Fonts stand-in, and the reply lis
 
 Next, the agent sorts each page into named parts (headline, details, picture, footer) without changing how it looks, so steering and resizing work.
 
+## Review an import against the original
+
+An import is a reconstruction, not the original file. Small drifts like a font stand-in, a little letter-spacing, an off-centre caption or a near-right colour don't matter on a social post, but they do on brand or print work. Ask for a review:
+
+> Review this import against the original before we print it.
+
+The agent calls `review_feima_design_import`. It measures every part of the rebuild in the browser and compares it with what the file said (kept in `import-source.json` beside the design) and with the original's picture. Each difference comes back with its number, the part, what changed, the original value and the rebuilt value, for example *#3 "Summer Market" · letter-spacing: original 0.12em, rebuilt 0.08em*. Font stand-ins are listed first.
+
+You see the differences two ways:
+
+- **A side-by-side picture** for each page in the design's `.checks/` folder: the original, the rebuild, and the differences with numbered marks. On the hosted connector it comes as a download link.
+- **The Original view** in the preview's View menu: side by side, onion skin (a slider fades the original over the rebuild), swipe (a line you drag between them) and differences (the heatmap, numbered marks and a list). None of them change the design.
+
+For each difference, tell the agent what you want:
+
+| Choice | What happens |
+|---|---|
+| Snap | The part goes back to the original's position, size, font size, letter-spacing, line height, alignment or colour. |
+| Fix | The agent changes it another way you describe, then reviews again. |
+| Use the real font | Save your own font file (`.ttf`, `.otf`, `.woff` or `.woff2`) in the design's folder. The design loads it and the stand-in goes. |
+| Accept | Keep it as it is. The agent never accepts a difference for you. |
+
+Decisions are kept on the design (`metadata.importReview`). If you accept a 2 px offset on a logo and the logo is moved later, the next review shows it again.
+
+**Loose and strict.** Print formats and designs marked as brand work use the strict profile: font stand-ins count, and so do 1 px drifts. Under strict, print exports (print presets, the proof PDF and the shop hand-off) wait until every difference is snapped, fixed or accepted, and say which ones are open. Everything else uses the loose profile, which leaves out small drifts such as a 3 px offset. You can ask for either. A print PDF export and the design's history list the differences you accepted, so the print shop knows what you signed off.
+
+For a picture import, the original values are estimates read off the picture. For exact work, start from the original file (PDF, PowerPoint, SVG or the Canva design) if you have it.
+
 ## Refine a picture of a design
 
 Have a design only as a picture? A poster you made with Gemini (Nano Banana), ChatGPT, Midjourney or another image model, maybe months ago; a screenshot; a photo of a printed flyer; a PNG someone exported. Bring it to whichever agent you use now, Claude, ChatGPT, Codex, Copilot or VS Code, to fix the words, try your brand, or get it ready to print:
