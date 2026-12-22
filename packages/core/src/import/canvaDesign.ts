@@ -15,6 +15,7 @@ import * as path from 'node:path';
 import JSZip from 'jszip';
 import type { Finding } from '../poster/preflight';
 import type { JsonRecord } from '../vendored/artifactManifest';
+import { canvaSourceElements } from './importSource';
 import { groupFlattened, pageDocument, stableJson, writeImportedDesigns, type ImportedPage, type PageToWrite } from './layoutWriter';
 import { chooseFont, splitTypeface, type FontChoice } from './importFonts';
 import { DEFAULT_CANVA_EXPORT_HOSTS, fetchExportFile, isAllowedExportUrl, parseCanvaUrl, type CanvaLinkRef } from '../generation/canvaLink';
@@ -691,7 +692,7 @@ export async function importCanvaDesign(input: CanvaImportInput): Promise<CanvaI
     const rebuilt = rebuildCanvaPage(page, ctx, { title: pageTitle, alts });
     const hash = createHash('sha256').update(stableJson(raw)).digest('hex').slice(0, 16);
     const boxes = flattenElements(page.elements).map((e) => ({ id: e.id, top: e.top, left: e.left, width: e.width, height: e.height }));
-    toWrite.push({ number, width: page.dimensions.width, height: page.dimensions.height, title: pageTitle, html: rebuilt.html, body: rebuilt.body, families: rebuilt.families, hash, boxes, referencePng });
+    toWrite.push({ number, width: page.dimensions.width, height: page.dimensions.height, title: pageTitle, html: rebuilt.html, body: rebuilt.body, families: rebuilt.families, hash, boxes, referencePng, source: canvaSourceElements(page.elements, fonts) });
   }
   const pagesOut = await writeImportedDesigns({
     workspaceRoot: input.workspaceRoot,
@@ -700,6 +701,7 @@ export async function importCanvaDesign(input: CanvaImportInput): Promise<CanvaI
     deck,
     collectionId,
     source: 'canva',
+    route: 'canva',
     pageClass: 'od-canva-page',
     pages: toWrite,
     fonts: [...new Set([...fonts.values()].filter((f) => f.original && f.original !== f.family).map((f) => f.original!))],

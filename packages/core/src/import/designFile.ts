@@ -17,6 +17,7 @@ import type { JsonRecord } from '../vendored/artifactManifest';
 import { DEFAULT_CANVA_EXPORT_HOSTS, fetchExportFile, isAllowedExportUrl, parseCanvaUrl } from '../generation/canvaLink';
 import type { FidelityLabels } from './importFidelity';
 import { pictureToPng, svgToPng } from './importBrowser';
+import { layoutSourceElements, pictureSourceElements } from './importSource';
 import { layoutBoxes, renderLayoutPage, type LayoutPage, type LayoutRenderContext } from './layoutModel';
 import { groupFlattened, pageDocument, slugifyPart, stableJson, statusCounts, writeImportedDesigns, type ImportedPage, type PageToWrite } from './layoutWriter';
 import { MAX_PDF_PAGES, readPdfLayout } from './pdfLayout';
@@ -379,11 +380,11 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
     const body = renderLayoutPage(layout, ctx);
     const pageTitle = many ? `${title} (page ${layout.number})` : title;
     const html = pageDocument({ title: pageTitle, width: layout.width, height: layout.height, families: ctx.usedFamilies, source: 'file', pageClass: 'od-import-page', body });
-    toWrite.push({ number: layout.number, width: layout.width, height: layout.height, title: pageTitle, html, body, families: [...ctx.usedFamilies], hash: createHash('sha256').update(stableJson(layout)).digest('hex').slice(0, 16), boxes: layoutBoxes(layout.elements), referencePng });
+    toWrite.push({ number: layout.number, width: layout.width, height: layout.height, title: pageTitle, html, body, families: [...ctx.usedFamilies], hash: createHash('sha256').update(stableJson(layout)).digest('hex').slice(0, 16), boxes: layoutBoxes(layout.elements), referencePng, source: layoutSourceElements(layout.elements) });
   }
   for (const r of rebuiltPages) {
     const pageTitle = many ? `${title} (page ${r.number})` : title;
-    toWrite.push({ number: r.number, width: r.width, height: r.height, title: pageTitle, html: r.html, body: r.body, families: r.families, hash: createHash('sha256').update(r.html).digest('hex').slice(0, 16), boxes: [], referencePng: r.reference });
+    toWrite.push({ number: r.number, width: r.width, height: r.height, title: pageTitle, html: r.html, body: r.body, families: r.families, hash: createHash('sha256').update(r.html).digest('hex').slice(0, 16), boxes: [], referencePng: r.reference, source: pictureSourceElements(r.html), estimate: true });
   }
   toWrite.sort((a, b) => a.number - b.number);
   findings.push(...groupFlattened(renderFindings));
@@ -406,6 +407,7 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
       deck,
       collectionId,
       source: 'file',
+      route: fmt,
       pageClass: 'od-import-page',
       pages: toWrite,
       fonts: [...substitutions.keys()],

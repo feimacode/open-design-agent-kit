@@ -183,6 +183,8 @@ export * from './import/claudeDesignCanvas';
 export * from './import/canvaDesign';
 export * from './import/canvaFidelity';
 export * from './import/designFile';
+export * from './import/importSource';
+export * from './import/importReview';
 export * from './import/layoutModel';
 export * from './import/layoutWriter';
 export * from './import/pptxLayout';
