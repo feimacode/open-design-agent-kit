@@ -23,14 +23,18 @@ async function workspace(): Promise<{ root: string; home: string }> {
   return { root, home };
 }
 
-async function connect(root: string, home: string, withApps: boolean, name = withApps ? 'reference-host' : 'plain-host'): Promise<Client> {
+const withoutWorkspace = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(env).filter(([k]) => k !== 'OPEN_DESIGN_WORKSPACE_ROOT'));
+
+/** root undefined: started in the home folder with no workspace set, as ChatGPT starts the server. */
+async function connect(root: string | undefined, home: string, withApps: boolean, name = withApps ? 'reference-host' : 'plain-host'): Promise<Client> {
   const capabilities = withApps ? { extensions: { [MCP_APPS_EXTENSION_ID]: { mimeTypes: [MCP_APP_MIME_TYPE] } } } : {};
   const client = new Client({ name, version: '1.0.0' }, { capabilities });
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,
-      args: ['--require', 'tsx/cjs', path.join(__dirname, '..', '..', 'index.ts')],
-      env: { ...process.env, OPEN_DESIGN_WORKSPACE_ROOT: root, OPEN_DESIGN_PREVIEW: 'off', OPEN_DESIGN_CONFIG_DIR: home, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config') } as Record<string, string>,
+      args: ['--require', require.resolve('tsx/cjs'), path.join(__dirname, '..', '..', 'index.ts')],
+      cwd: root ?? home,
+      env: { ...withoutWorkspace(process.env), ...(root ? { OPEN_DESIGN_WORKSPACE_ROOT: root } : {}), OPEN_DESIGN_PREVIEW: 'off', OPEN_DESIGN_CONFIG_DIR: home, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config') } as Record<string, string>,
       stderr: 'ignore',
     }),
   );
@@ -112,9 +116,9 @@ describe('sidebar home page over MCP', function () {
   });
 
   it('previews a recent design in another library by its path, and nothing outside the libraries', async () => {
-    // A second folder with its own library, as when ChatGPT starts the server away from the person's designs.
+    // Started in the home folder with no workspace, as ChatGPT starts it: the folder guard must not refuse.
     const other = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-home-other-'));
-    const elsewhere = await connect(other, home, true);
+    const elsewhere = await connect(undefined, home, true);
     try {
       const state = ((await elsewhere.callTool({ name: HOME_TOOL, arguments: {} })) as CallToolResult).structuredContent as { recent?: Array<{ title: string; entryPath?: string; path: string }> };
       const jazz = state.recent?.find((r) => r.title === 'Jazz night');

@@ -814,6 +814,8 @@ const TOOL_DEFS: ToolDef[] = [
       args.view === 'design-systems' ||
       typeof args.exampleId === 'string' ||
       typeof args.designSystemId === 'string' ||
+      // A recent design on the home page: read from the person's libraries, so no workspace needed (refused when hosted).
+      typeof args.designPath === 'string' ||
       (typeof args.imageRef === 'string' && /^(designSystem|example):/.test(args.imageRef)),
   },
   // The sidebar home page (openspec add-sidebar-home-page): opened by the person, never by the model.
