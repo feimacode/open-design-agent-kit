@@ -174,6 +174,7 @@ const CRITIQUE_INPUT_SCHEMA = {
       description: 'At most five, ordered by impact.',
     },
     checkRunId: { type: 'string', description: 'The check run the critic judged.' },
+    appeal: { type: 'integer', minimum: 1, maximum: 5, description: 'Gallery candidates only (critique input asked with gallery: true): visual appeal from 1 to 5. Below 4 the verdict is at least polish.' },
     at: { type: 'string', description: 'ISO time of the critique.' },
   },
   required: ['verdict', 'findings'],
@@ -652,11 +653,12 @@ const TOOL_DEFS: ToolDef[] = [
         properties: {
           entryPath: { type: 'string', description: "Workspace-relative path to the artifact's entry file." },
           critique: { type: 'boolean', description: 'Return the critique input instead of the entry content and comments. Default false.' },
+          gallery: { type: 'boolean', description: "With critique: judge the design as a gallery candidate (an example for the gallery): the input carries gallery: true and the reference board for its kind, and the critic returns appeal, 1 to 5. Default false." },
         },
         required: ['entryPath'],
       },
     },
-    handler: (ctx, args) => tools.getArtifact(ctx, args as { entryPath: string; critique?: boolean }),
+    handler: (ctx, args) => tools.getArtifact(ctx, args as { entryPath: string; critique?: boolean; gallery?: boolean }),
   },
   {
     tool: {

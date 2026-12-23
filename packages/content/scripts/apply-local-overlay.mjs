@@ -35,6 +35,8 @@ export const GALLERY_SITE_FILE = 'gallery-site.json';
 export const EXAMPLE_TIERS_FILE = 'example-tiers.json';
 /** Third-party licence notices for ported content (openspec add-mobile-design-systems): local/notices/*, copied to the assets' notices/. */
 export const NOTICES_DIR = 'notices';
+/** Reference boards the critic reads when it scores a gallery candidate's appeal (openspec add-gallery-grade-bar). */
+export const EXAMPLE_REFERENCES_DIR = 'example-references';
 /** Bundled icon sets (openspec add-logo-and-icon-designs): local/icons/<set>.json, copied to the assets' icons/. */
 export const ICONS_DIR = 'icons';
 /** Kit-owned craft docs (openspec add-states-and-microcopy-craft): local/craft/<id>.md, copied beside upstream's craft/ docs, never over one. */
@@ -115,6 +117,7 @@ export async function listOverlayFiles(localRoot = LOCAL_ROOT) {
   for (const id of await listDirs(path.join(localRoot, 'examples'))) await walk(path.join('examples', id));
   for (const name of await listFiles(path.join(localRoot, 'prompts'))) files.push(path.join('prompts', name));
   for (const name of await listFiles(path.join(localRoot, NOTICES_DIR))) files.push(path.join(NOTICES_DIR, name));
+  for (const name of await listFiles(path.join(localRoot, EXAMPLE_REFERENCES_DIR))) files.push(path.join(EXAMPLE_REFERENCES_DIR, name));
   for (const name of await listFiles(path.join(localRoot, ICONS_DIR))) files.push(path.join(ICONS_DIR, name));
   for (const name of await listLocalCraft(localRoot)) files.push(path.join(CRAFT_DIR, name));
   if (await pathExists(path.join(localRoot, CRAFT_REQUIRES_FILE))) files.push(CRAFT_REQUIRES_FILE);
@@ -286,6 +289,15 @@ export async function applyLocalOverlay(targetRoot, localRoot = LOCAL_ROOT) {
   if (noticeNames.length > 0) {
     await fs.mkdir(noticesDst, { recursive: true });
     for (const name of noticeNames) await fs.copyFile(path.join(localRoot, NOTICES_DIR, name), path.join(noticesDst, name));
+  }
+
+  // example-references/ is overlay-owned the same way.
+  const referencesDst = path.join(targetRoot, EXAMPLE_REFERENCES_DIR);
+  await fs.rm(referencesDst, { recursive: true, force: true });
+  const referenceNames = await listFiles(path.join(localRoot, EXAMPLE_REFERENCES_DIR));
+  if (referenceNames.length > 0) {
+    await fs.mkdir(referencesDst, { recursive: true });
+    for (const name of referenceNames) await fs.copyFile(path.join(localRoot, EXAMPLE_REFERENCES_DIR, name), path.join(referencesDst, name));
   }
 
   // Craft docs sit beside upstream's: drop our previous copies, then copy and record the current set.

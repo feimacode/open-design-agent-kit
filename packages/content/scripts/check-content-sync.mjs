@@ -6,7 +6,7 @@
 // `npm run sync-content` and committing the refreshed content — the two
 // would otherwise silently drift apart with nothing to notice it. Wired
 // into `npm run lint`, which this project already runs every round.
-import { promises as fs } from 'node:fs';
+import { promises as fs, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_OPEN_DESIGN_REF } from './sync-open-design-content.mjs';
@@ -19,7 +19,9 @@ import { checkCraftRequires, checkSupersededQuotes } from './craftRequires.mjs';
 import { checkAppShellBlocks } from './appShell.mjs';
 import { checkDescriptors } from './designSystemDescriptors.mjs';
 import { checkGallerySite } from './gallerySite.mjs';
-import { EXAMPLE_SCORECARD_FILE, checkExampleTiers } from './exampleTiers.mjs';
+import { EXAMPLE_SCORECARD_FILE, checkExampleTiers, loadExampleTiers } from './exampleTiers.mjs';
+import { checkGalleryGrade } from './galleryGrade.mjs';
+import matter from 'gray-matter';
 import { SCAFFOLD_MARKERS, findUnreviewedScaffolds } from './scaffoldGuard.mjs';
 import { checkConsistency } from './audit-design-system-consistency.mjs';
 import { checkSchemes } from './designSystemSchemes.mjs';
@@ -177,6 +179,27 @@ async function checkExampleTierConfig() {
   }
 }
 
+// The gallery-grade bar (openspec add-gallery-grade-bar): records, images and content lint
+// for new overlay examples; featured examples without a record are listed.
+async function checkGalleryGradeExamples() {
+  const modeOf = (id) => {
+    for (const root of [path.join(LOCAL_ROOT, 'examples'), path.join(assetsRoot, 'examples')]) {
+      try {
+        return String(matter(readFileSync(path.join(root, id, 'SKILL.md'), 'utf8')).data?.od?.mode ?? '').toLowerCase();
+      } catch {
+        // Try the next root.
+      }
+    }
+    return '';
+  };
+  const { problems, notes } = await checkGalleryGrade({ localRoot: LOCAL_ROOT, assetsRoot, tiers: await loadExampleTiers(assetsRoot), modeOf });
+  for (const n of notes) console.warn(`Gallery grade: ${n}`);
+  if (problems.length > 0) {
+    console.error(`Gallery-grade problems (packages/content/local/examples/, docs/contributing/examples.md):\n- ${problems.join('\n- ')}`);
+    process.exit(1);
+  }
+}
+
 async function checkUnreviewedScaffolds() {
   const found = await findUnreviewedScaffolds(LOCAL_ROOT);
   if (found.length > 0) {
@@ -230,6 +253,7 @@ async function main() {
   await checkDesignSystemDescriptors();
   await checkGallerySiteConfig();
   await checkExampleTierConfig();
+  await checkGalleryGradeExamples();
   await checkPortProvenance();
   await checkLocalCraft();
   await checkRedundantOverrides();

@@ -46,3 +46,8 @@ The audit's visual findings: almost no imagery; dim, low-range colour; thin page
 - **Thresholds may misfire** on good designs (a moody night poster, a monochrome deck) → constants are tuned on the taste calibration corpus before release, and the checks are warnings with `data-od-allow`.
 - **A single reviewer** (Iven) is a bottleneck and one taste → the record keeps the panel field open for more reviewers later; the blind pairing against the reference board is kept as an option for the panel.
 - **AI images can look generic** → the critic's visual-appeal area names "stock-looking or generated-looking image" as a finding, and the panel decides.
+
+## Built notes
+
+- **Featured without a record is a note for now.** Today's eight featured examples are upstream work with no panel score, so failing the sync on them would block every content PR until wave 1 lands. The sync notes each one and fails only new overlay examples (those not in `local/gallery-grade-baseline.json`) without a passing record. Turn the note into a failure when wave 1 replaces the featured row.
+- **Tuning, first pass.** `value-range` uses the 2nd and 98th lightness percentiles with a span of at least 45 L*: 76 of 199 examples fire, against 118 at the 5th and 95th (which also flagged the Biennale deck). On 15 sampled examples `missing-imagery` fires on 6 (poster-hero, card-twitter, social-carousel, saas-landing, magazine-poster, web-prototype) and `palette-harmony` on none, because those examples define their own tokens. The appeal checks stay out of `TASTE_CHECKS`, which needs a bad page per code in the rule corpora.

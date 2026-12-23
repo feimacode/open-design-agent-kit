@@ -371,6 +371,8 @@ export function formatPreflight(findings: Finding[], recheck = 're-check with ch
 export const RHYTHM_CHECKS: ReadonlySet<string> = new Set(['line-length', 'leading', 'spacing-scale', 'accent-count']);
 /** The taste tells added by add-rhythm-and-slop-checks. */
 export const MORE_TELLS: readonly string[] = ['gradient-text', 'nested-cards', 'icon-tile-stack', 'hero-eyebrow-chip', 'kicker-above-heading', 'gray-on-color', 'hard-offset-shadow', 'italic-serif-display', 'overused-font', 'cream-palette', 'em-dash-overuse', 'marketing-buzzword', 'monotonous-spacing'];
+/** The visual appeal checks (openspec add-gallery-grade-bar); kept here, not imported, so the page scripts stay free of Node modules. */
+export const APPEAL_CHECK_CODES: readonly string[] = ['value-range', 'palette-harmony', 'missing-imagery'];
 /** The taste check codes (openspec add-taste-checks, add-rhythm-and-slop-checks): judgement calls, always warnings. */
 export const TASTE_CHECKS: ReadonlySet<string> = new Set(['slop-glow', 'card-row', 'uniform-surface', 'type-scale', 'intent', ...MORE_TELLS]);
 
