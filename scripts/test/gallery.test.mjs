@@ -97,3 +97,15 @@ test('--index drops the noindex tag', async () => {
   execFileSync(tsx, [path.join(root, 'scripts', 'build-gallery.ts'), '--out', out, '--no-thumbs', '--index'], { cwd: root, stdio: 'pipe' });
   assert.doesNotMatch(await fs.readFile(path.join(out, 'index.html'), 'utf8'), /noindex/);
 });
+
+test('the examples hub labels featured examples and lists hidden ones with their reasons', () => {
+  const out = execFileSync(
+    tsx,
+    ['-e', `import { renderHub } from './scripts/build-gallery.ts'; process.stdout.write(renderHub({ kind: 'examples', title: 'Examples', lede: 'x', index: false, items: [{ slug: 'a', title: 'A', summary: '', tags: [], swatches: [], featured: true }], hidden: [{ id: 'od:prototype:old', title: 'Old', reason: 'Replaced by a.' }] }));`],
+    { cwd: root, encoding: 'utf8' },
+  );
+  assert.match(out, /class="card featured"/);
+  assert.match(out, /<span class="badge">Featured<\/span>/);
+  assert.match(out, /1 example is hidden from this list\. Show it/);
+  assert.match(out, /<code>od:prototype:old<\/code>: Replaced by a\./);
+});

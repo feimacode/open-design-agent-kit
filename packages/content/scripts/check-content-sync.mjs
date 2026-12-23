@@ -19,6 +19,7 @@ import { checkCraftRequires, checkSupersededQuotes } from './craftRequires.mjs';
 import { checkAppShellBlocks } from './appShell.mjs';
 import { checkDescriptors } from './designSystemDescriptors.mjs';
 import { checkGallerySite } from './gallerySite.mjs';
+import { EXAMPLE_SCORECARD_FILE, checkExampleTiers } from './exampleTiers.mjs';
 import { SCAFFOLD_MARKERS, findUnreviewedScaffolds } from './scaffoldGuard.mjs';
 import { checkConsistency } from './audit-design-system-consistency.mjs';
 import { checkSchemes } from './designSystemSchemes.mjs';
@@ -166,6 +167,16 @@ async function checkGallerySiteConfig() {
   }
 }
 
+// Gallery tiers name real examples, and featured ones are free of check
+// errors in the committed scorecard (openspec add-example-gallery-tiers).
+async function checkExampleTierConfig() {
+  const problems = await checkExampleTiers(assetsRoot, path.join(LOCAL_ROOT, EXAMPLE_SCORECARD_FILE));
+  if (problems.length > 0) {
+    console.error(`Example tier problems (packages/content/local/example-tiers.json, example-scorecard.json):\n- ${problems.join('\n- ')}`);
+    process.exit(1);
+  }
+}
+
 async function checkUnreviewedScaffolds() {
   const found = await findUnreviewedScaffolds(LOCAL_ROOT);
   if (found.length > 0) {
@@ -218,6 +229,7 @@ async function main() {
   await checkIntegrationRegistry();
   await checkDesignSystemDescriptors();
   await checkGallerySiteConfig();
+  await checkExampleTierConfig();
   await checkPortProvenance();
   await checkLocalCraft();
   await checkRedundantOverrides();

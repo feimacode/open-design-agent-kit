@@ -583,3 +583,54 @@ describe('ContentIndex against the real vendored assets', () => {
     assert.deepStrictEqual((await index.getSkill('no-mode-skill'))?.craftRequires, []);
   });
 });
+
+describe('ContentIndex example gallery tiers', () => {
+  async function addExample(root: string, id: string, name: string): Promise<void> {
+    await fs.mkdir(path.join(root, 'examples', id), { recursive: true });
+    await fs.writeFile(path.join(root, 'examples', id, 'SKILL.md'), `---\nname: ${name}\nod:\n  mode: prototype\n---\n\n# ${name}\n`);
+    await fs.writeFile(path.join(root, 'examples', id, 'example.html'), `<!doctype html><h1>${name}</h1>`);
+  }
+
+  async function tieredFixture(tiers: unknown): Promise<string> {
+    const root = await makeFixture();
+    await addExample(root, 'alpha-page', 'Alpha page');
+    await addExample(root, 'beta-page', 'Beta page');
+    await addExample(root, 'zeta-page', 'Zeta page');
+    await addExample(root, 'old-page', 'Old page');
+    await fs.writeFile(path.join(root, 'example-tiers.json'), JSON.stringify(tiers));
+    return root;
+  }
+
+  it('leaves hidden examples out of listings and puts featured first in file order', async () => {
+    const root = await tieredFixture({
+      $comment: 'ignored',
+      'zeta-page': { tier: 'featured' },
+      'beta-page': { tier: 'featured' },
+      'holo-hero': { tier: 'hidden', reason: 'Broken layout.' },
+    });
+    const index = new ContentIndex(root);
+    const remixable = await index.listSkills(undefined, undefined, undefined, true);
+    const ids = remixable.map((s) => s.id);
+    assert.deepStrictEqual(ids.slice(0, 2), ['od:prototype:zeta-page', 'od:prototype:beta-page']);
+    assert.ok(!ids.some((id) => id.includes('holo-hero')));
+    assert.strictEqual(remixable[0].galleryTier, 'featured');
+    assert.strictEqual(remixable[0].featured, true);
+    assert.ok(!(await index.listSkills()).some((s) => s.id.includes('holo-hero')));
+    const hidden = await index.listHiddenExamples();
+    assert.deepStrictEqual(hidden.map((s) => [s.id.split(':').pop(), s.galleryTierReason]), [['holo-hero', 'Broken layout.']]);
+    // Hidden is out of lists, not out of reach.
+    assert.ok((await index.getSkill(hidden[0].id))?.exampleArtifactPath);
+  });
+
+  it('hides a replaced example until its replacement is hidden; an explicit tier wins', async () => {
+    const replaced = new ContentIndex(await tieredFixture({ 'alpha-page': { replaces: ['old-page'] } }));
+    const hidden = await replaced.listHiddenExamples();
+    assert.deepStrictEqual(hidden.map((s) => [s.id, s.galleryTierReason]), [['od:prototype:old-page', 'Replaced by alpha-page.']]);
+
+    const back = new ContentIndex(await tieredFixture({ 'alpha-page': { tier: 'hidden', replaces: ['old-page'] } }));
+    assert.ok((await back.listSkills(undefined, undefined, undefined, true)).some((s) => s.id === 'od:prototype:old-page'));
+
+    const explicit = new ContentIndex(await tieredFixture({ 'alpha-page': { tier: 'featured', replaces: ['old-page'] }, 'old-page': { tier: 'listed' } }));
+    assert.ok((await explicit.listSkills(undefined, undefined, undefined, true)).some((s) => s.id === 'od:prototype:old-page'));
+  });
+});

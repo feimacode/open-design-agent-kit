@@ -59,6 +59,15 @@ export interface GalleryItem {
   thumb?: string;
   /** Up to five CSS colors, for a card without a thumbnail. */
   swatches: string[];
+  /** A featured example (openspec add-example-gallery-tiers): shown first, with a label. */
+  featured?: boolean;
+}
+
+/** An example left out of the hub (example-tiers.json), listed under "show hidden" with its reason. It still remixes by id. */
+export interface HiddenExample {
+  id: string;
+  title: string;
+  reason: string;
 }
 
 interface Descriptor {
@@ -138,6 +147,8 @@ h2{font-size:20px;color:var(--strong);margin:32px 0 12px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .tags li{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--muted)}
 .empty{color:var(--muted)}
+.badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:600;vertical-align:middle}
+.hidden-examples{margin-top:32px;color:var(--muted)}.hidden-examples summary{cursor:pointer}.hidden-examples li{margin:4px 0}
 .spoke{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
 @media (max-width:860px){.spoke{grid-template-columns:minmax(0,1fr)}}
 .tabs{display:flex;gap:4px;margin-bottom:8px}
@@ -228,7 +239,7 @@ ${input.script ? `<script>${input.script}</script>` : ''}
 `;
 }
 
-export function renderHub(input: { kind: 'design-systems' | 'examples'; title: string; lede: string; items: GalleryItem[]; index: boolean }): string {
+export function renderHub(input: { kind: 'design-systems' | 'examples'; title: string; lede: string; items: GalleryItem[]; index: boolean; hidden?: HiddenExample[] }): string {
   const allTags = [...new Set(input.items.flatMap((i) => i.tags))].sort();
   const cover = input.kind === 'design-systems';
   const cards = input.items
@@ -240,7 +251,8 @@ export function renderHub(input: { kind: 'design-systems' | 'examples'; title: s
         : `<span class="thumb swatches" aria-hidden="true">${bars}</span>`;
       const search = `${item.title} ${item.summary} ${item.tags.join(' ')}`.toLowerCase();
       const pick = cover ? `<button type="button" class="pick" data-pick="${esc(item.slug)}" aria-pressed="false" aria-label="Compare ${esc(item.title)}">Compare</button>` : '';
-      return `<li class="card${cover ? ' cover' : ''}" data-id="${esc(item.slug)}" data-title="${esc(item.title)}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(search)}">${pick}<a href="${esc(item.slug)}/">${visual}<span class="title">${esc(item.title)}</span></a><ul class="tags">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></li>`;
+      const badge = item.featured ? '<span class="badge">Featured</span>' : '';
+      return `<li class="card${cover ? ' cover' : ''}${item.featured ? ' featured' : ''}" data-id="${esc(item.slug)}" data-title="${esc(item.title)}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(search)}">${pick}<a href="${esc(item.slug)}/">${visual}<span class="title">${esc(item.title)}${badge}</span></a><ul class="tags">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></li>`;
     })
     .join('\n');
   const body = `<h1 class="hero">${esc(input.title)}</h1>
@@ -249,12 +261,20 @@ export function renderHub(input: { kind: 'design-systems' | 'examples'; title: s
 <ul class="grid${cover ? ' covers' : ''}" id="grid">
 ${cards}
 </ul>
-<p id="empty" class="empty" hidden>Nothing matches. Clear the search or the tag.</p>${
+<p id="empty" class="empty" hidden>Nothing matches. Clear the search or the tag.</p>${hiddenList(input.hidden)}${
     cover
       ? `\n<div class="pickbar" id="pickbar" hidden><span id="picked">Pick two to ${GALLERY_COMPARE_MAX} design systems to compare.</span><a class="btn" id="open-compare" href="compare/" aria-disabled="true">Open compare</a><button type="button" class="btn secondary" id="clear-picks">Clear</button></div>`
       : ''
   }`;
   return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: cover ? PICK_JS + FILTER_JS : FILTER_JS, index: input.index, description: input.lede });
+}
+
+/** "N examples are hidden" with each one's reason; hidden examples still remix by id. */
+export function hiddenList(hidden: HiddenExample[] | undefined): string {
+  if (!hidden?.length) return '';
+  const n = hidden.length;
+  const items = hidden.map((h) => `<li><strong>${esc(h.title)}</strong> <code>${esc(h.id)}</code>: ${esc(h.reason)}</li>`).join('');
+  return `\n<details class="hidden-examples"><summary>${n} ${n === 1 ? 'example is' : 'examples are'} hidden from this list. Show ${n === 1 ? 'it' : 'them'}</summary><p>They didn't meet the gallery bar or were replaced by a better one. You can still remix one by its id.</p><ul>${items}</ul></details>`;
 }
 
 /** The prompts a spoke offers, and new-chat links that open Claude or ChatGPT with one filled in. */
@@ -461,6 +481,7 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
         title: e.item.title,
         summary: e.item.summary,
         tags: e.item.tags,
+        ...(e.item.featured ? { featured: true } : {}),
         url: url(dir),
         preview: e.hasPreview ? url(`${dir}preview.html`) : null,
         thumbnail: e.item.thumb ? url(`examples/thumbs/${e.item.thumb}`) : null,
@@ -821,7 +842,7 @@ async function main(): Promise<void> {
     for (const s of examples) {
       const rel = s.exampleArtifactPath!;
       const slug = exampleSlug(rel);
-      const item: GalleryItem = { slug, title: exampleTitle(s.name, slug), summary: oneLine(s.description), tags: exampleTags(s), swatches: [] };
+      const item: GalleryItem = { slug, title: exampleTitle(s.name, slug), summary: oneLine(s.description), tags: exampleTags(s), swatches: [], ...(s.galleryTier === 'featured' ? { featured: true } : {}) };
       const dir = path.join(opts.out, 'examples', slug);
       await fs.mkdir(dir, { recursive: true });
       const built = await buildExamplePreview(index, ASSETS, s.id);
@@ -838,7 +859,14 @@ async function main(): Promise<void> {
     }
     await fs.writeFile(
       path.join(opts.out, 'examples', 'index.html'),
-      renderHub({ kind: 'examples', title: 'Examples', lede: 'Finished designs made with Feima Design. Open one to see it full size, then remix it with the kit or take its brief into Claude.', items: exItems, index: opts.index }),
+      renderHub({
+        kind: 'examples',
+        title: 'Examples',
+        lede: 'Finished designs made with Feima Design. Open one to see it full size, then remix it with the kit or take its brief into Claude.',
+        items: exItems,
+        index: opts.index,
+        hidden: (await index.listHiddenExamples()).map((h) => ({ id: h.id, title: exampleTitle(h.name, exampleSlug(h.exampleArtifactPath ?? h.id)), reason: h.galleryTierReason ?? 'Hidden.' })),
+      }),
     );
     log(`Examples: ${exItems.length} (${exItems.filter((i) => i.thumb).length} thumbnails)`);
 

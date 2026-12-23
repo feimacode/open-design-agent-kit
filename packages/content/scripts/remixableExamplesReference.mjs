@@ -5,6 +5,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
+import { loadExampleTiers } from './exampleTiers.mjs';
 
 // Mirrors packages/core/src/content/contentIndex.ts's SKILL_MODES/normalizeMode
 // (duplicated deliberately, same as curatedEntries.mjs — this script has no
@@ -51,7 +52,7 @@ async function collectDirNames(assetsRoot, subdir) {
   return new Set(entries.filter((e) => e.isDirectory()).map((e) => e.name));
 }
 
-async function collectRemixableExamples(assetsRoot) {
+async function collectRemixableExamples(assetsRoot, tiers) {
   const dir = path.join(assetsRoot, 'examples');
   const [skillIds, templateIds] = await Promise.all([
     collectDirNames(assetsRoot, 'skills'),
@@ -66,6 +67,9 @@ async function collectRemixableExamples(assetsRoot) {
     const skillMdPath = path.join(dir, entry.name, 'SKILL.md');
     const exampleHtmlPath = path.join(dir, entry.name, 'example.html');
     if (!(await pathExists(skillMdPath)) || !(await pathExists(exampleHtmlPath))) continue;
+    // Hidden examples stay remixable by id but are left out of every listing (openspec add-example-gallery-tiers).
+    const tier = tiers.get(entry.name);
+    if (tier?.tier === 'hidden') continue;
 
     const { data } = matter(await fs.readFile(skillMdPath, 'utf8'));
     const od = data.od;
@@ -75,7 +79,7 @@ async function collectRemixableExamples(assetsRoot) {
     const collides = skillIds.has(entry.name) || templateIds.has(entry.name);
     const id = collides ? `od:${mode}:${entry.name}:example` : `od:${mode}:${entry.name}`;
 
-    results.push({ id, mode, displayName, description });
+    results.push({ id, mode, displayName, description, featuredOrder: tier?.tier === 'featured' ? tier.order : undefined });
   }
 
   return results;
@@ -83,8 +87,9 @@ async function collectRemixableExamples(assetsRoot) {
 
 /** Renders the full remixable-examples reference, grouped by mode. */
 export async function buildRemixableExamplesReference(assetsRoot) {
-  const examples = await collectRemixableExamples(assetsRoot);
+  const examples = await collectRemixableExamples(assetsRoot, await loadExampleTiers(assetsRoot));
   examples.sort((a, b) => a.displayName.localeCompare(b.displayName));
+  const featured = examples.filter((ex) => ex.featuredOrder !== undefined).sort((a, b) => a.featuredOrder - b.featuredOrder);
 
   const byMode = new Map();
   for (const ex of examples) {
@@ -98,6 +103,12 @@ export async function buildRemixableExamplesReference(assetsRoot) {
     `${examples.length} vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via \`remix_feima_design_example\` with the \`id\` shown below as \`skillId\`, instead of generating from scratch with \`prepare_feima_design_brief\`.`,
     '',
   ];
+
+  if (featured.length > 0) {
+    lines.push('## Featured', '', 'Start with these when one fits: they meet the gallery bar.', '');
+    for (const ex of featured) lines.push(`- **${ex.id}** — ${ex.displayName}${ex.description ? `: ${ex.description}` : ''}`);
+    lines.push('');
+  }
 
   for (const mode of MODE_ORDER) {
     const entries = byMode.get(mode);

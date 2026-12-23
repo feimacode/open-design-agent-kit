@@ -10,6 +10,12 @@ The agent finds remixable entries with [`list_feima_design_skills`](../reference
 
 > **In Claude Code / Codex:** the overview skill ships `references/remixable-examples.md`, a list of every example grouped by mode, which the agent can read without a tool call. Each example is also an MCP prompt named `od-<mode>-<id>` (in Claude Code, `/mcp__feima-design__od-…`). Selecting one prefills a remix request for you to edit and send.
 
+## Featured and hidden examples
+
+Some examples are **featured**: they meet the gallery bar (no check errors), and every list shows them first, in the online gallery, the inline picker, VS Code's gallery, `list_feima_design_skills` and `remixable-examples.md`. Some are **hidden**, because they're broken, duplicate another example or were replaced by a better one of the same kind. Hidden examples are left out of every list, but `remix_feima_design_example` and `get_feima_design_example_files` still take their ids, so an old link or prompt keeps working. The online gallery lists the hidden ones, each with its reason, under the examples grid.
+
+Which examples are featured or hidden is set in [`packages/content/local/example-tiers.json`](../../packages/content/local/README.md), and each example's check result is in `example-scorecard.json` beside it.
+
 ## Menus and photo books remix from their source
 
 A restaurant menu or a photo book is made from a source file (`menu.json`, or `album.json` with its photos), and the HTML is only its render. Remixing one of these examples copies the source (and the menu's spreadsheet, or the book's photos as a new photo set), renders it with the menu or photo book tool and registers it as a real menu or book. The agent then changes it with `edit_feima_design_menu` or `edit_feima_design_photo_book`, never by editing the HTML, so its checks, outputs and edit history all work. The examples:

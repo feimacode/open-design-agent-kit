@@ -1,3 +1,4 @@
+import { loadExampleTiers, type GalleryTier, type ResolvedExampleTier } from './exampleTiers';
 import { BRAND_FILE, parseBrandRecord, type BrandRecord } from '../generation/brandKit';
 import { promises as fs } from 'node:fs';
 import { APP_COMPONENTS_FILE, parseAppComponentsFile, type AppComponentsFile } from '../generation/appDesignSystem';
@@ -90,6 +91,10 @@ export interface SkillSummary {
   exampleSource?: ExampleSource;
   /** A catalog stub: its SKILL.md only advertises an upstream skill and the entry ships nothing else. */
   stub?: boolean;
+  /** A built-in example's gallery tier (openspec add-example-gallery-tiers); unset means listed. Hidden examples are left out of every listing. */
+  galleryTier?: GalleryTier;
+  /** Why the example is hidden or featured, from example-tiers.json. */
+  galleryTierReason?: string;
 }
 
 export interface SkillDetail extends SkillSummary {
@@ -151,6 +156,8 @@ interface LoadedContent {
   surfaces: Surface[];
   goals: Goal[];
   descriptors: Map<string, DesignSystemDescriptor>;
+  /** Featured examples' positions in example-tiers.json, by directory id. */
+  featuredOrder: Map<string, number>;
 }
 
 /** A kind of thing to make (openspec add-surface-picker): the extension-owned surfaces.json at the assets root. */
@@ -594,6 +601,27 @@ async function loadCraftRequiresMap(assetsRoot: string): Promise<Map<string, str
   return result;
 }
 
+function tierFields(skill: SkillDetail): Pick<SkillSummary, 'galleryTier' | 'galleryTierReason'> {
+  return { ...(skill.galleryTier ? { galleryTier: skill.galleryTier } : {}), ...(skill.galleryTierReason ? { galleryTierReason: skill.galleryTierReason } : {}) };
+}
+
+/** Stamps each built-in example with its gallery tier; featured examples are also `featured`. */
+function applyExampleTiers(examples: Map<string, SkillDetail>, tiers: Map<string, ResolvedExampleTier>): Map<string, SkillDetail> {
+  if (tiers.size === 0) return examples;
+  const out = new Map<string, SkillDetail>();
+  for (const [id, skill] of examples) {
+    const t = tiers.get(skill.id);
+    out.set(id, t ? { ...skill, galleryTier: t.tier, ...(t.reason ? { galleryTierReason: t.reason } : {}), featured: skill.featured || t.tier === 'featured' } : skill);
+  }
+  return out;
+}
+
+/** Featured examples first, in example-tiers.json order; everything else keeps its place. Stable. */
+export function featuredFirst<T extends { galleryTier?: GalleryTier; id: string }>(items: T[], orderOf: (item: T) => number | undefined): T[] {
+  const featured = items.filter((i) => i.galleryTier === 'featured').sort((a, b) => (orderOf(a) ?? 0) - (orderOf(b) ?? 0));
+  return [...featured, ...items.filter((i) => i.galleryTier !== 'featured')];
+}
+
 /** Adds each mapped entry's extra craft docs after its own `od.craft.requires`, without duplicates. */
 function applyCraftRequiresMap(skills: Map<string, SkillDetail>, map: Map<string, string[]>): Map<string, SkillDetail> {
   if (map.size === 0) return skills;
@@ -714,8 +742,10 @@ export class ContentIndex {
         loadGoals(this.assetsRoot),
         loadDesignSystemDescriptors(this.assetsRoot),
         loadCraftRequiresMap(this.assetsRoot),
-      ]).then(([skills, templates, examples, designSystems, craft, surfaces, goals, descriptors, craftRequiresMap]) => ({
-        skills: applyCraftRequiresMap(mergeSkillPools(skills, templates, examples), craftRequiresMap),
+        loadExampleTiers(this.assetsRoot),
+      ]).then(([skills, templates, examples, designSystems, craft, surfaces, goals, descriptors, craftRequiresMap, tiers]) => ({
+        skills: applyCraftRequiresMap(mergeSkillPools(skills, templates, applyExampleTiers(examples, tiers)), craftRequiresMap),
+        featuredOrder: new Map([...tiers].filter(([, t]) => t.order !== undefined).map(([id, t]) => [id, t.order as number])),
         designSystems,
         craft,
         surfaces,
@@ -752,6 +782,7 @@ export class ContentIndex {
       if (wantedMode && skill.mode !== wantedMode) continue;
       if (wantedSource && skill.source !== wantedSource) continue;
       if (remixableOnly && !skill.exampleArtifactPath) continue;
+      if (skill.galleryTier === 'hidden') continue;
       if (query && !matchesQuery([skill.id, skill.name, skill.description, ...skill.triggers], query)) continue;
       results.push({
         id: publicId,
@@ -765,10 +796,29 @@ export class ContentIndex {
         featured: skill.featured,
         exampleArtifactPath: skill.exampleArtifactPath,
         stub: skill.stub,
+        ...tierFields(skill),
       });
     }
     results.sort((a, b) => a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name));
-    return results;
+    return this.featuredFirst(results, skills);
+  }
+
+  /** Featured examples first, in example-tiers.json order (openspec add-example-gallery-tiers). */
+  private async featuredFirst(results: SkillSummary[], skills: Map<string, SkillDetail>): Promise<SkillSummary[]> {
+    const { featuredOrder } = await this.ensureLoaded();
+    if (featuredOrder.size === 0) return results;
+    return featuredFirst(results, (r) => featuredOrder.get(skills.get(r.id)?.id ?? r.id));
+  }
+
+  /** Hidden built-in examples with their reasons, for a gallery's "show hidden" list. They still remix by id. */
+  async listHiddenExamples(): Promise<SkillSummary[]> {
+    const skills = await this.loadedSkills();
+    const out: SkillSummary[] = [];
+    for (const [publicId, skill] of skills) {
+      if (skill.galleryTier !== 'hidden') continue;
+      out.push({ id: publicId, name: skill.name, description: skill.description, triggers: skill.triggers, category: skill.category, mode: skill.mode, source: skill.source, examplePrompt: skill.examplePrompt, featured: skill.featured, exampleArtifactPath: skill.exampleArtifactPath, ...tierFields(skill) });
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   /** Ready surfaces, in catalog order, each with how many entries it resolves to. */
@@ -823,6 +873,7 @@ export class ContentIndex {
         .filter(([, s]) => s.id === dirId && !s.stub)
         .sort(([, a], [, b]) => SKILL_SOURCES.indexOf(a.source) - SKILL_SOURCES.indexOf(b.source));
       for (const [publicId, skill] of matches) {
+        if (skill.galleryTier === 'hidden') continue;
         out.push({
           id: publicId,
           name: skill.name,
@@ -834,6 +885,7 @@ export class ContentIndex {
           examplePrompt: skill.examplePrompt,
           featured: skill.featured,
           exampleArtifactPath: skill.exampleArtifactPath,
+          ...tierFields(skill),
         });
       }
     }
