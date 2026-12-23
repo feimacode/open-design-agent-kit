@@ -7,7 +7,7 @@ import type { App } from '@modelcontextprotocol/ext-apps';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import type { BoardReply, BoardRequest } from '../board/protocol';
-import { BOARD_EDITS_TOOL, BOARD_VIEW_TOOL, PREVIEW_APP_VIEWS, PREVIEW_STATE_TOOL, SAVE_COMMENT_TOOL, type PreviewAppAskImage, type PreviewAppDesignSystemPreview, type PreviewAppExamplePreview, type PreviewAppState, type ShowTarget } from './protocol';
+import { BOARD_EDITS_TOOL, BOARD_VIEW_TOOL, PREVIEW_APP_VIEWS, PREVIEW_STATE_TOOL, SAVE_COMMENT_TOOL, type PreviewAppAskImage, type PreviewAppDesignSystemPreview, type PreviewAppExamplePreview, type PreviewAppHomeRecent, type PreviewAppState, type ShowTarget } from './protocol';
 
 export interface MessageOptions {
   target?: 'active' | 'new';
@@ -23,6 +23,8 @@ export interface McpAppTransport {
   loadExamplePreview(exampleId: string): Promise<PreviewAppExamplePreview>;
   /** A recent design's page, by its path (the home page). */
   loadDesignPreview(designPath: string): Promise<{ html?: string; fallback?: string }>;
+  /** The home page's recent designs, fetched again. */
+  loadHomeRecent(): Promise<PreviewAppHomeRecent[]>;
   /** One design system's Visualize page. */
   loadDesignSystemPreview(designSystemId: string): Promise<PreviewAppDesignSystemPreview>;
   /** One question option's picture, by its imageRef. */
@@ -105,6 +107,10 @@ export function createMcpAppTransport(app: App): McpAppTransport {
     },
     async loadDesignPreview(designPath) {
       return structured<{ html?: string; fallback?: string }>(app, { designPath });
+    },
+    async loadHomeRecent() {
+      const r = await structured<{ recent?: PreviewAppHomeRecent[] }>(app, { homeRecent: true });
+      return Array.isArray(r?.recent) ? r.recent : [];
     },
     async loadDesignSystemPreview(designSystemId) {
       return structured<PreviewAppDesignSystemPreview>(app, { designSystemId });

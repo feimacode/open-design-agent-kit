@@ -800,6 +800,7 @@ const TOOL_DEFS: ToolDef[] = [
           exampleId: { type: 'string' },
           designSystemId: { type: 'string' },
           designPath: { type: 'string' },
+          homeRecent: { type: 'boolean' },
           imageRef: { type: 'string' },
           revisionOnly: { type: 'boolean', description: "Only the shown design's revision, to tell whether it changed." },
         },
@@ -816,6 +817,7 @@ const TOOL_DEFS: ToolDef[] = [
       typeof args.designSystemId === 'string' ||
       // A recent design on the home page: read from the person's libraries, so no workspace needed (refused when hosted).
       typeof args.designPath === 'string' ||
+      args.homeRecent === true ||
       (typeof args.imageRef === 'string' && /^(designSystem|example):/.test(args.imageRef)),
   },
   // The sidebar home page (openspec add-sidebar-home-page): opened by the person, never by the model.

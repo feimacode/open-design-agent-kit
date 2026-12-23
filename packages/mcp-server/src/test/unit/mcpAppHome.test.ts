@@ -117,6 +117,31 @@ describe('sidebar home page over MCP', function () {
     }
   });
 
+  it('lists a design registered in a folder with no library, and previews it', async () => {
+    const loose = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-home-loose-'));
+    const entry = 'designs/flyer/index.html';
+    await fs.mkdir(path.join(loose, path.dirname(entry)), { recursive: true });
+    await fs.writeFile(path.join(loose, entry), '<!doctype html><html><body><h1>Loose flyer</h1></body></html>');
+    const maker = await connect(loose, home, true);
+    try {
+      await maker.callTool({ name: 'register_feima_design_artifact', arguments: { entryPath: entry, kind: 'html', title: 'Loose flyer' } });
+    } finally {
+      await maker.close();
+    }
+    const elsewhere = await connect(undefined, home, true);
+    try {
+      const state = ((await elsewhere.callTool({ name: HOME_TOOL, arguments: {} })) as CallToolResult).structuredContent as { recent?: Array<{ title: string; path: string }> };
+      const flyer = state.recent?.find((r) => r.title === 'Loose flyer');
+      assert.ok(flyer, JSON.stringify(state.recent));
+      const preview = ((await elsewhere.callTool({ name: 'get_feima_design_preview_state', arguments: { designPath: flyer!.path } })) as CallToolResult).structuredContent as { html?: string };
+      assert.ok(preview.html?.includes('Loose flyer'));
+      const again = ((await elsewhere.callTool({ name: 'get_feima_design_preview_state', arguments: { homeRecent: true } })) as CallToolResult).structuredContent as { recent: Array<{ title: string }> };
+      assert.ok(again.recent.some((r) => r.title === 'Loose flyer'), 'the page reloads the same list');
+    } finally {
+      await elsewhere.close();
+    }
+  });
+
   it('previews a recent design in another library by its path, and nothing outside the libraries', async () => {
     // Started in the home folder with no workspace, as ChatGPT starts it: the folder guard must not refuse.
     const other = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-home-other-'));
@@ -241,6 +266,13 @@ describe('sidebar home page over MCP', function () {
       assert.deepStrictEqual(remix.meta?.['openai/message'], { target: 'new' });
       await app.click('#od-back');
       await until(async () => !!(await app.$('[data-starter]')), 'back on the home page');
+      // A design made while the page is open shows once the page is back in view.
+      const next = 'designs/encore/index.html';
+      await fs.mkdir(path.join(root, path.dirname(next)), { recursive: true });
+      await fs.writeFile(path.join(root, next), '<!doctype html><html><body><h1>Encore</h1></body></html>');
+      await client.callTool({ name: 'register_feima_design_artifact', arguments: { entryPath: next, kind: 'html', title: 'Encore' } });
+      await app.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await until(async () => ((await app.$eval('.od-home-recent', (e) => e.textContent ?? '').catch(() => '')) as string).includes('Encore'), 'the new design on the open page');
     });
 
     it('recent designs: Continue names the design, and Open chat opens the chat that made it', async () => {

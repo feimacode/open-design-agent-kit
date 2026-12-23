@@ -783,7 +783,36 @@ const STARTER_LOOK: Record<string, { icon: Parameters<typeof icon>[0]; color: st
 
 const HOME_DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 
+/**
+ * Reloads the home page's recent designs when the page comes back into view, and every 20 s while
+ * it shows (Iven, 23 Dec 2026: a design made in a chat didn't appear on the open page).
+ */
+let homeRefreshArmed = false;
+function armHomeRefresh(): void {
+  if (homeRefreshArmed) return;
+  homeRefreshArmed = true;
+  const refresh = async (): Promise<void> => {
+    const home = target;
+    if (!home || home.view !== 'home' || document.hidden || document.querySelector('.od-lightbox')) return;
+    const fresh = await transport.loadHomeRecent().catch(() => undefined);
+    if (!fresh || target !== home) return;
+    const recent = fresh.filter((r) => r && typeof r.title === 'string' && typeof r.path === 'string');
+    if (JSON.stringify(recent) === JSON.stringify(home.recent ?? [])) return;
+    const scroller = document.querySelector<HTMLElement>('.od-home');
+    const top = scroller?.scrollTop ?? 0;
+    const pageTop = window.scrollY;
+    target = { ...home, recent };
+    renderHome(target);
+    document.querySelector<HTMLElement>('.od-home')?.scrollTo(0, top);
+    window.scrollTo(0, pageTop);
+  };
+  document.addEventListener('visibilitychange', () => void refresh());
+  window.addEventListener('focus', () => void refresh());
+  window.setInterval(() => void refresh(), 20_000);
+}
+
 function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
+  armHomeRefresh();
   const { newChat, draft } = transport.messageOptions();
   const fromSidebar = home.entry === 'global';
   const starterNote = draft ? (fromSidebar ? 'Opens a draft in a new chat for you to finish.' : 'Puts a draft in this chat for you to finish.') : 'Copies a prompt for you to paste and finish.';

@@ -1116,7 +1116,7 @@ export const HOME_ISSUES_URL = 'https://github.com/feimacode/open-design-agent-k
  * ChatGPT / Codex sidebar or a thread tab): the home page's whole state in the result.
  */
 export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Promise<ToolOutput> {
-  const recent = ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
+  const recent = await homeRecent(ctx);
   const site = await ctx.contentIndex.getLiveGallery();
   const featured: PreviewAppHome['featured'] = [];
   // The typical four by kind; a hidden one is left out (openspec add-example-gallery-tiers).
@@ -1181,10 +1181,17 @@ export interface PreviewStateInput {
   cursor?: string;
   exampleId?: string;
   designSystemId?: string;
+  /** Only the home page's recent designs, which the page reloads when it comes back into view. */
+  homeRecent?: boolean;
   /** A recent design's file (the home page's thumbnails), by its absolute path from openHome. */
   designPath?: string;
   /** Only the shown design's revision, which the inline views poll (openspec inline-preview-in-place). */
   revisionOnly?: boolean;
+}
+
+/** The home page's recent designs, without their library roots (local server only). */
+async function homeRecent(ctx: ToolContext): Promise<PreviewAppHome['recent']> {
+  return ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
 }
 
 /** get_feima_design_preview_state (app only): the data behind each view, one page or one preview per call. */
@@ -1198,6 +1205,10 @@ export async function previewAppState(ctx: ToolContext, input: PreviewStateInput
   if (input.imageRef) {
     const image = await askImage(ctx, input.imageRef);
     return { text: `Picture for ${input.imageRef}${image.fallback ? `: ${image.fallback}` : ''}.`, structuredContent: { ...image } };
+  }
+  if (input.homeRecent) {
+    const recent = (await homeRecent(ctx)) ?? [];
+    return { text: `${recent.length} recent design(s).`, structuredContent: { recent } };
   }
   if (input.designPath) {
     // A recent design on the home page, possibly in another library: only a design the libraries list.

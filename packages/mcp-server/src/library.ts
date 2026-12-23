@@ -437,6 +437,32 @@ export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<
       });
     }
   }
+  // Designs made in folders with no library (Iven, 23 Dec 2026: a new design didn't show): the folders the
+  // person registered designs in lately, newest first, outside the libraries above.
+  if (configDir) {
+    const seen = await readSeenFile(configDir).catch(() => undefined);
+    const roots = libraries.map((l) => path.resolve(l.root));
+    const inLibrary = (p: string): boolean => roots.some((r) => p === r || p.startsWith(r + path.sep));
+    const folders = (seen?.folders ?? [])
+      .filter((f) => f.designs.length > 0 && !inLibrary(path.resolve(f.path)))
+      .sort((a, b) => (b.lastSeenAt ?? '').localeCompare(a.lastSeenAt ?? ''))
+      .slice(0, 8);
+    for (const folder of folders) {
+      const root = path.resolve(folder.path);
+      for (const r of await readDesignRecords(root).catch(() => [])) {
+        out.push({
+          title: r.title,
+          kind: r.designKind,
+          entryPath: root === path.resolve(ctx.workspaceRoot) ? r.path : undefined,
+          path: path.join(root, r.path),
+          updatedAt: r.updatedAt,
+          library: path.basename(root),
+          root,
+          rel: r.path,
+        });
+      }
+    }
+  }
   const time = (d: { updatedAt?: string }) => (d.updatedAt ? Date.parse(d.updatedAt) || 0 : 0);
   const newest = out.sort((a, b) => time(b) - time(a)).slice(0, limit);
   // The chat each was made in (metadata.chat), read from the shown designs' manifests only.
