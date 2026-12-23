@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feima Probe</title>
+<link rel="icon" href="__ICON__">
+<style>
+  :root { color-scheme: light dark; --accent: #ff5a1f; }
+  body { font: 14px/1.5 system-ui, sans-serif; margin: 0; padding: 48px 24px; }
+  main { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 40px; line-height: 1.1; margin: 0 0 8px; letter-spacing: -0.02em; }
+  h1 span { color: var(--accent); }
+  .sub { opacity: .7; margin: 0 0 24px; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  button { font: inherit; padding: 8px 14px; border-radius: 999px; border: 1px solid #8884; background: transparent; color: inherit; cursor: pointer; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .card { border: 1px solid #8884; border-radius: 12px; padding: 16px; margin: 0 0 16px; }
+  pre { white-space: pre-wrap; font-size: 12px; max-height: 320px; overflow: auto; background: #8881; padding: 12px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>What will you <span>design</span> today?</h1>
+  <p class="sub">Feima Probe, a test page. Opened from: <strong id="how">waiting for the host…</strong></p>
+  <div class="card"><strong>Recent designs (from the server):</strong> <span id="recent">loading…</span></div>
+  <div class="row">
+    <button class="primary" id="send-active">1. Send to this thread</button>
+    <button id="send-new">2. Start a new chat</button>
+    <button id="draft-new">3. New chat, draft only</button>
+  </div>
+  <div class="row">
+    <button id="context">4. Update model context</button>
+    <button id="link">5. Open gallery link</button>
+    <button id="copy">Copy report</button>
+  </div>
+  <pre id="log"></pre>
+</main>
+<script>__SCRIPT__</script>
+</body>
+</html>
