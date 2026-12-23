@@ -48,7 +48,7 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   assert.match(dsHub, /data-pick="kami"/);
   assert.match(dsHub, /id="open-compare"/);
   const compare = await fs.readFile(path.join(out, 'design-systems', 'compare', 'index.html'), 'utf8');
-  assert.match(compare, /<h1>Compare design systems<\/h1>/);
+  assert.match(compare, /<h1 class="hero">Compare design systems<\/h1>/);
   assert.match(compare, /"kami":\{"t":/);
   assert.match(compare, /showcase\.html/);
   assert.match(compare, /view=visualize/);
