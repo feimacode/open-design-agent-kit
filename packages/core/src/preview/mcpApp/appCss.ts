@@ -143,6 +143,11 @@ export const MCP_APP_CSS = `
   .od-home-card:hover, .od-home-card:focus-visible { border-color: var(--od-accent-fill); }
   .od-home-card strong { font-size: 15px; color: var(--od-text-strong); }
   .od-home-card span { font-size: 12px; }
+  .od-home-featured { margin: 0 0 24px; }
+  .od-home-featured .od-cards { padding: 0; }
+  .od-home-section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; }
+  .od-home-section-head h2 { margin: 0; font-size: 13px; color: var(--od-text-strong); }
+  .od-link-btn { padding: 0; border: 0; background: none; color: var(--od-text-muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
   .od-home-recent h2 { margin: 0 0 8px; font-size: 13px; color: var(--od-text-strong); }
   .od-home-recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 0 0 24px; }
   .od-home-recent-card { display: flex; flex-direction: column; border: 1px solid var(--od-border-soft); border-radius: var(--od-radius-md); overflow: hidden; background: var(--od-bg); }

@@ -10,7 +10,7 @@ import * as path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { findBrowser, HOME_STARTERS, HOME_TAB_TOOL, HOME_TOOL, MCP_APP_MIME_TYPE, MCP_APPS_EXTENSION_ID, PREVIEW_APP_URI, writeArtifactManifest } from '@feimacode/open-design-agent-kit-core';
+import { findBrowser, HOME_FEATURED_EXAMPLES, HOME_STARTERS, HOME_TAB_TOOL, HOME_TOOL, MCP_APP_MIME_TYPE, MCP_APPS_EXTENSION_ID, PREVIEW_APP_URI, writeArtifactManifest } from '@feimacode/open-design-agent-kit-core';
 
 const POSTER = '.open-design/jazz-night/index.html';
 
@@ -94,6 +94,8 @@ describe('sidebar home page over MCP', function () {
       assert.strictEqual(state.starters.length, HOME_STARTERS.length);
       assert.ok(state.docsUrl.startsWith('https://') && state.issuesUrl.startsWith('https://'));
       assert.strictEqual(state.recent, undefined, 'no library yet');
+      const featured = (before.structuredContent as { featured?: Array<{ id: string }> }).featured ?? [];
+      assert.deepStrictEqual(featured.map((f) => f.id), HOME_FEATURED_EXAMPLES.map((f) => f.id), 'every featured example exists');
 
       await client.callTool({ name: 'set_up_feima_design_library', arguments: {} });
       const after = (await client.callTool({ name: HOME_TAB_TOOL, arguments: {} })) as CallToolResult;
@@ -191,9 +193,14 @@ describe('sidebar home page over MCP', function () {
       assert.ok(draft.text.includes('poster'), draft.text);
       assert.deepStrictEqual(draft.meta?.['openai/message'], { target: 'new', send: false });
 
+      // A few typical examples right on the page, each with a larger view and Remix this.
+      await until(async () => !!(await app.$('[data-featured] iframe')), 'a featured example preview');
+      assert.strictEqual((await app.$$('[data-featured]')).length, HOME_FEATURED_EXAMPLES.length);
+      await app.click('[data-featured]');
+      await until(async () => !!(await app.$('.od-lightbox iframe')), 'the featured example larger');
+      await app.click('.od-lightbox [data-close]');
       await app.click('[data-browse="examples"]');
-      await until(async () => !!(await app.$('[data-remix]')), 'the examples view');
-      assert.ok(await app.$('#od-back'), 'a back button to the home page');
+      await until(async () => !!(await app.$('#od-back')) && !!(await app.$('[data-remix]')), 'the examples view, with a back button to the home page');
       // A larger view of an example, with Remix this.
       await app.click('[data-enlarge]');
       await until(async () => !!(await app.$('.od-lightbox iframe')), 'the larger view');

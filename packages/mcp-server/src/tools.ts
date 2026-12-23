@@ -299,6 +299,7 @@ import {
   getFormat as getCanvasFormat,
   saveTemplate as saveTemplateCore,
   fillTemplate as fillTemplateCore,
+  HOME_FEATURED_EXAMPLES,
   HOME_STARTERS,
   type PreviewAppHome,
 } from '@feimacode/open-design-agent-kit-core';
@@ -1101,9 +1102,15 @@ export const HOME_ISSUES_URL = 'https://github.com/feimacode/open-design-agent-k
 export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Promise<ToolOutput> {
   const recent = ctx.hosted ? undefined : await recentDesigns(ctx).catch(() => []);
   const site = await ctx.contentIndex.getLiveGallery();
+  const featured: PreviewAppHome['featured'] = [];
+  for (const { id, label } of HOME_FEATURED_EXAMPLES) {
+    const skill = await ctx.contentIndex.getSkill(id).catch(() => undefined);
+    if (skill?.exampleArtifactPath && !skill.stub) featured.push({ id, name: label, mode: skill.mode, summary: skill.description.replace(/\s+/g, ' ').trim().slice(0, 160) });
+  }
   const home: PreviewAppHome = {
     entry,
     starters: [...HOME_STARTERS],
+    ...(featured.length ? { featured } : {}),
     ...(recent?.length ? { recent } : {}),
     ...(site ? { galleryUrl: site.url } : {}),
     docsUrl: HOME_DOCS_URL,

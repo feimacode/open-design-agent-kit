@@ -778,6 +778,7 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
   const fromSidebar = home.entry === 'global';
   const starterNote = draft ? (fromSidebar ? 'Opens a draft in a new chat for you to finish.' : 'Puts a draft in this chat for you to finish.') : 'Copies a prompt for you to paste and finish.';
   const recent = home.recent ?? [];
+  const featured = home.featured ?? [];
   const links = transport.canOpenLinks()
     ? `<div class="od-home-links">${home.galleryUrl ? `<a class="od-btn" data-link="${escapeHtml(home.galleryUrl)}" href="${escapeHtml(home.galleryUrl)}">${icon('grid')}<span class="od-label">Gallery</span></a>` : ''}
         <a class="od-btn" data-link="${escapeHtml(home.docsUrl)}" href="${escapeHtml(home.docsUrl)}">${icon('file')}<span class="od-label">How it works</span></a>
@@ -797,6 +798,19 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
       <button class="od-home-card" data-browse="examples">${icon('layers', 22)}<strong>Remixable examples</strong><span>Posters, decks, pages and posts to start from.</span></button>
       <button class="od-home-card" data-browse="design-systems">${icon('palette', 22)}<strong>Design systems</strong><span>Colours, fonts and spacing in one style.</span></button>
     </section>
+    ${
+      featured.length
+        ? `<section class="od-home-featured" aria-label="Examples to remix"><div class="od-home-section-head"><h2>Start from an example</h2><button class="od-link-btn" data-browse="examples">See all</button></div><div class="od-cards">${featured
+            .map(
+              (ex) => `<article class="od-card">
+              <div class="od-card-frame" data-featured="${escapeHtml(ex.id)}"><div class="od-message">Loading the preview…</div>
+                <button class="od-card-enlarge" title="View larger" aria-label="View ${escapeHtml(ex.name)} larger">${icon('expand')}</button></div>
+              <div class="od-card-body"><h2>${escapeHtml(ex.name)}</h2>
+              <button class="od-btn od-btn-primary" data-remix="${escapeHtml(ex.id)}">${icon('layers')}<span class="od-label">Remix this</span></button></div></article>`,
+            )
+            .join('')}</div></section>`
+        : ''
+    }
     ${
       recent.length
         ? `<section class="od-home-recent" aria-label="Recent designs"><h2>Recent designs</h2><div class="od-home-recent-grid">${recent
@@ -832,9 +846,27 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
       navigate(btn.dataset.browse === 'examples' ? { view: 'examples', title: 'Examples to remix' } : { view: 'design-systems', title: 'Design systems' }),
     ),
   );
+  const enqueue = loadQueue(2);
+  // A few typical examples to remix (Iven, 23 Dec 2026), each with a larger view.
+  for (const ex of featured) {
+    const frame = root.querySelector<HTMLElement>(`[data-featured="${CSS.escape(ex.id)}"]`);
+    const card = frame?.closest('.od-card');
+    if (!frame || !card) continue;
+    const remix = (): void => void send(remixExampleMessage(ex), `Sent "${ex.name}" to the chat.`);
+    card.querySelector('[data-remix]')!.addEventListener('click', remix);
+    frame.addEventListener('click', () => openLightbox(ex.name, () => transport.loadExamplePreview(ex.id), { label: 'Remix this', icon: 'layers', run: remix }));
+    enqueue(async () => {
+      try {
+        const preview = await transport.loadExamplePreview(ex.id);
+        if (preview.html) scaledFrame(frame, preview.html, ex.name);
+        else frame.querySelector('.od-message')!.textContent = preview.fallback ?? 'No preview.';
+      } catch {
+        frame.querySelector('.od-message')!.textContent = 'No preview.';
+      }
+    });
+  }
   // Thumbnails of the designs in this library (Iven, 23 Dec 2026), loaded two at a time;
   // a click opens the design here, with comments, and Back returns home.
-  const enqueue = loadQueue(2);
   root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) => {
     const design = recent[Number(btn.dataset.open)];
     if (!design?.entryPath) return;
@@ -1243,6 +1275,7 @@ function targetFrom(value: unknown): ShowTarget | undefined {
         entry: v.entry === 'thread' ? 'thread' : 'global',
         starters: (v.starters as PreviewAppHome['starters']).filter((x) => x && typeof x.id === 'string' && typeof x.label === 'string' && typeof x.prompt === 'string'),
         recent: Array.isArray(v.recent) ? (v.recent as PreviewAppHomeRecent[]).filter((r) => r && typeof r.title === 'string' && typeof r.path === 'string') : undefined,
+        featured: Array.isArray(v.featured) ? (v.featured as PreviewAppExample[]).filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string') : undefined,
         galleryUrl: str(v.galleryUrl),
         docsUrl: v.docsUrl,
         issuesUrl: v.issuesUrl,
