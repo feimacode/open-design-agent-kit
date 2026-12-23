@@ -1104,9 +1104,10 @@ export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Pr
   const recent = ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
   const site = await ctx.contentIndex.getLiveGallery();
   const featured: PreviewAppHome['featured'] = [];
+  // The typical four by kind; a hidden one is left out (openspec add-example-gallery-tiers).
   for (const { id, label } of HOME_FEATURED_EXAMPLES) {
     const skill = await ctx.contentIndex.getSkill(id).catch(() => undefined);
-    if (skill?.exampleArtifactPath && !skill.stub) featured.push({ id, name: label, mode: skill.mode, summary: skill.description.replace(/\s+/g, ' ').trim().slice(0, 160) });
+    if (skill?.exampleArtifactPath && !skill.stub && skill.galleryTier !== 'hidden') featured.push({ id, name: label, mode: skill.mode, summary: skill.description.replace(/\s+/g, ' ').trim().slice(0, 160) });
   }
   const home: PreviewAppHome = {
     entry,

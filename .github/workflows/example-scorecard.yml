@@ -1,0 +1,65 @@
+name: Example scorecard
+
+# Weekly check of every remixable example on dev (openspec
+# add-example-gallery-tiers). Opens an issue when a featured example has a
+# check error, or when the committed scorecard was made before the current
+# upstream sync. Run it by hand after an upstream sync too.
+
+on:
+  schedule:
+    - cron: '0 19 * * 0' # Mondays, 6 AM in Sydney
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  scorecard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - run: npm ci
+
+      - name: Check every example
+        id: check
+        run: |
+          set +e
+          npm run check:examples -- --jobs 4 --format github
+          echo "code=$?" >> "$GITHUB_OUTPUT"
+          cat .tmp/example-scorecard/scorecard.md >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: example-scorecard
+          path: .tmp/example-scorecard/
+
+      - name: Report featured errors or a stale scorecard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          committed=$(node -p "require('./packages/content/local/example-scorecard.json').pin || ''")
+          current=$(node -p "require('./packages/content/assets/open-design/MANIFEST.json').sourceRef || ''")
+          problems=""
+          if [ "$CODE" != "0" ]; then problems="A featured example has a check error or its check failed. "; fi
+          if [ "$committed" != "$current" ]; then problems="${problems}The committed scorecard is for upstream $committed, but dev is synced to $current: run npm run check:examples -- --write and commit it. "; fi
+          if [ -z "$problems" ]; then
+            echo "Featured examples pass and the scorecard is current."
+            exit 0
+          fi
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "Example scorecard: action needed ($(date -u +%Y-%m-%d))" \
+            --body "${problems}
+
+          Details and the full scorecard: $RUN_URL"

@@ -1,0 +1,20 @@
+{
+  "$comment": "Gallery tiers for remixable examples: featured (shown first, in this order; must be check-clean in example-scorecard.json), listed (the default) or hidden (left out of listings, still remixable by id; needs a reason). replaces hides the named upstream examples while this one is listed or featured. See README.md.",
+  "html-ppt-zhangzara-biennale-yellow": { "tier": "featured", "reason": "Editorial deck with a strong colour and type system; no check errors." },
+  "webgl-liquid-iridescence": { "tier": "featured", "reason": "Live WebGL surface with a reduced-motion path; no check errors." },
+  "logo-pack-kiln": { "tier": "featured", "reason": "A whole logo pack (lockups, one-colour, reversed, favicon) for a made-up client; no check errors." },
+  "3d-object-glb": { "tier": "featured", "reason": "A product render from a real 3D model; no check errors." },
+  "html-ppt-zhangzara-vellum": { "tier": "featured", "reason": "Calm serif deck on deep blue; no check errors." },
+  "style-tile": { "tier": "featured", "reason": "Style tile with palette, type and components for a made-up brand; no check errors." },
+  "email-campaign": { "tier": "featured", "reason": "Product update email for a made-up client; no check errors." },
+  "trading-analysis-dashboard-template": { "tier": "featured", "reason": "Dense dark dashboard with charts; no check errors." },
+
+  "exec-briefing-memo-board-memo": { "tier": "hidden", "reason": "Same page as exec-briefing-memo." },
+  "experiment-readout-product-readout": { "tier": "hidden", "reason": "Same page as experiment-readout." },
+  "competitive-teardown-war-room-grid": { "tier": "hidden", "reason": "Same page as competitive-teardown." },
+  "data-report": { "tier": "hidden", "reason": "Throws script errors on load and has low-contrast text." },
+  "info-funnel": { "tier": "hidden", "reason": "Text overlaps and some of it is too low in contrast to read." },
+  "image-poster": { "tier": "hidden", "reason": "Its picture is a grey placeholder, and text overflows at phone size." },
+  "velar-luxury-real-estate": { "tier": "hidden", "reason": "Text overflows its boxes and some is too low in contrast to read (5 check errors)." },
+  "html-ppt-taste-brutalist": { "tier": "hidden", "reason": "Text overflows and overlaps on most slides (24 check errors)." }
+}

@@ -17,3 +17,4 @@ evals/taste-calibration/cache/
 
 # Python bytecode from the ChatGPT web plugin scripts and their tests
 __pycache__/
+.tmp/

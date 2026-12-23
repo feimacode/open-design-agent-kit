@@ -22,7 +22,8 @@
     "bench:evidence": "tsx evals/extraction/evidence.ts",
     "bench:extraction": "tsx evals/extraction/run.ts",
     "calibrate:taste": "tsx evals/taste-calibration/run.ts",
-    "version": "node scripts/bump-version.mjs"
+    "version": "node scripts/bump-version.mjs",
+    "check:examples": "tsx scripts/check-examples.ts"
   },
   "devDependencies": {
     "@types/mocha": "^10.0.7",

@@ -31,6 +31,8 @@ export const INTEGRATIONS_FILE = 'integrations.json';
 export const DESCRIPTORS_FILE = 'design-system-descriptors.json';
 /** The public gallery's address and switch (openspec link-public-gallery): local/gallery-site.json, copied to the assets root. */
 export const GALLERY_SITE_FILE = 'gallery-site.json';
+/** Gallery tiers for remixable examples (openspec add-example-gallery-tiers): local/example-tiers.json, copied to the assets root. */
+export const EXAMPLE_TIERS_FILE = 'example-tiers.json';
 /** Third-party licence notices for ported content (openspec add-mobile-design-systems): local/notices/*, copied to the assets' notices/. */
 export const NOTICES_DIR = 'notices';
 /** Bundled icon sets (openspec add-logo-and-icon-designs): local/icons/<set>.json, copied to the assets' icons/. */
@@ -122,6 +124,7 @@ export async function listOverlayFiles(localRoot = LOCAL_ROOT) {
   if (await pathExists(path.join(localRoot, INTEGRATIONS_FILE))) files.push(INTEGRATIONS_FILE);
   if (await pathExists(path.join(localRoot, DESCRIPTORS_FILE))) files.push(DESCRIPTORS_FILE);
   if (await pathExists(path.join(localRoot, GALLERY_SITE_FILE))) files.push(GALLERY_SITE_FILE);
+  if (await pathExists(path.join(localRoot, EXAMPLE_TIERS_FILE))) files.push(EXAMPLE_TIERS_FILE);
   for (const id of await listDirs(path.join(localRoot, 'design-systems'))) {
     const names = new Set(await listFiles(path.join(localRoot, 'design-systems', id)));
     if (isOverrideShape(names)) {
@@ -332,6 +335,10 @@ export async function applyLocalOverlay(targetRoot, localRoot = LOCAL_ROOT) {
   // gallery-site.json likewise has no upstream counterpart.
   if (await pathExists(path.join(localRoot, GALLERY_SITE_FILE))) await fs.copyFile(path.join(localRoot, GALLERY_SITE_FILE), path.join(targetRoot, GALLERY_SITE_FILE));
   else await fs.rm(path.join(targetRoot, GALLERY_SITE_FILE), { force: true });
+
+  // example-tiers.json likewise has no upstream counterpart.
+  if (await pathExists(path.join(localRoot, EXAMPLE_TIERS_FILE))) await fs.copyFile(path.join(localRoot, EXAMPLE_TIERS_FILE), path.join(targetRoot, EXAMPLE_TIERS_FILE));
+  else await fs.rm(path.join(targetRoot, EXAMPLE_TIERS_FILE), { force: true });
 
   // Drop overrides from a previous run that local/ no longer has, so a
   // standalone re-apply after deleting one doesn't leave it in effect.
