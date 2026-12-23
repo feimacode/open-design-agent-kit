@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calla · Scheduling for clinic front desks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #f2f6f4; --surface: #ffffff; --fg: #0d2b2a; --muted: #4c6461; --line: #d5e1dd; --field: #7f9692;
+  --ink: #0b2726; --ink-2: #123836; --on-ink: #eaf4f1; --on-ink-muted: #a9c3be;
+  --accent: #ff6b4a; --accent-ink: #b83a1e; --on-accent: #1b0b06;
+  --mint: #5fd6b4; --sky: #8ab8ff; --sun: #ffc85a; --rose: #ff9db0;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif; --font-body: "Manrope", system-ui, sans-serif;
+  --space-0: 4px; --space-1: 8px; --space-1h: 12px; --space-2: 16px; --space-2h: 20px; --space-3: 24px; --space-4: 32px; --space-5: 48px; --space-6: 72px; --space-7: 112px;
+  --radius: 16px; --radius-lg: 28px;
+  --shadow: 0 1px 2px rgb(13 43 42 / 0.06), 0 24px 48px -24px rgb(13 43 42 / 0.35);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.12), 0 40px 80px -30px rgb(0 0 0 / 0.55);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+.wrap { width: min(1200px, 100% - 2 * clamp(20px, 5vw, 56px)); margin-inline: auto; }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 4.6vw, 60px); line-height: 1.02; letter-spacing: -0.03em; text-wrap: balance; }
+.lead { font-size: 19px; color: var(--muted); max-width: 52ch; margin-top: var(--space-3); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 48px; padding: var(--space-1h) var(--space-3); border-radius: 12px; font-weight: 700; font-size: 16px; text-decoration: none; border: 2px solid transparent; transition: transform 160ms, background 160ms; }
+.btn-accent { background: var(--accent); color: var(--on-accent); }
+.btn-accent:hover { background: #ff8467; transform: translateY(-1px); }
+.btn-line { border-color: currentColor; }
+.btn-line:hover { background: rgb(255 255 255 / 0.08); }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+.hero a:focus-visible, .end a:focus-visible, .plan.best a:focus-visible { outline-color: var(--accent); }
+
+/* hero */
+.hero { background: radial-gradient(1200px 600px at 80% 10%, #1d5a55 0%, transparent 60%), radial-gradient(900px 500px at 0% 100%, #173f5c 0%, transparent 60%), var(--ink); color: var(--on-ink); padding-bottom: var(--space-7); overflow: hidden; }
+.nav { display: flex; align-items: center; justify-content: space-between; min-height: 80px; gap: var(--space-3); }
+.logo { display: flex; align-items: center; gap: var(--space-1h); font-family: var(--font-display); font-weight: 800; font-size: 24px; text-decoration: none; letter-spacing: -0.02em; }
+.logo svg { width: 32px; height: 32px; }
+.nav ul { display: flex; gap: var(--space-4); list-style: none; padding: 0; margin: 0; font-weight: 600; color: var(--on-ink-muted); }
+.nav ul a { text-decoration: none; display: inline-block; padding: var(--space-1h) 0; }
+.nav ul a:hover { color: var(--on-ink); }
+.nav .side { display: flex; gap: var(--space-2); align-items: center; }
+.nav .side .signin { font-weight: 600; text-decoration: none; padding: var(--space-1h) 0; }
+.hero-copy { text-align: center; padding-top: var(--space-6); }
+.pill { display: inline-flex; gap: var(--space-1); align-items: center; padding: var(--space-1) var(--space-2); border-radius: 999px; background: rgb(255 255 255 / 0.08); border: 1px solid rgb(255 255 255 / 0.16); font-size: 15px; font-weight: 600; }
+.pill b { color: var(--mint); }
+.hero h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(48px, 7.6vw, 104px); line-height: 0.95; letter-spacing: -0.045em; margin: var(--space-3) auto 0; max-width: 12ch; }
+.hero h1 span { color: var(--accent); }
+.hero .lead { color: var(--on-ink-muted); margin-inline: auto; font-size: 20px; }
+.hero .ctas { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap; }
+.hero .fine { margin-top: var(--space-2); font-size: 15px; color: var(--on-ink-muted); }
+
+/* product */
+.product { position: relative; margin-top: var(--space-6); }
+.app { background: var(--surface); color: var(--fg); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); overflow: hidden; display: grid; grid-template-columns: 220px 1fr; min-height: 520px; border: 1px solid rgb(255 255 255 / 0.3); }
+.side-nav { background: #f5f9f7; border-right: 1px solid var(--line); padding: var(--space-3) var(--space-2); display: grid; align-content: start; gap: var(--space-0); font-size: 15px; font-weight: 600; color: var(--muted); }
+.side-nav .clinic { font-family: var(--font-display); font-size: 17px; color: var(--fg); padding: 0 var(--space-1h) var(--space-2); }
+.side-nav span { padding: var(--space-1) var(--space-1h); border-radius: 10px; display: flex; justify-content: space-between; }
+.side-nav .on { background: var(--fg); color: var(--on-ink); }
+.side-nav em { font-style: normal; background: var(--accent); color: var(--on-accent); border-radius: 999px; padding: 0 var(--space-1); font-size: 13px; }
+.cal { display: grid; grid-template-rows: auto 1fr; }
+.cal-top { display: flex; align-items: center; justify-content: space-between; padding: var(--space-2) var(--space-3); border-bottom: 1px solid var(--line); }
+.cal-top b { font-family: var(--font-display); font-size: 20px; }
+.cal-top .chips { display: flex; gap: var(--space-1); font-size: 14px; font-weight: 600; }
+.cal-top .chips span { padding: var(--space-0) var(--space-1h); border-radius: 999px; background: var(--bg); }
+.cal-top .chips .on { background: var(--fg); color: var(--on-ink); }
+.grid { display: grid; grid-template-columns: 64px repeat(3, 1fr); position: relative; }
+.col-h { padding: var(--space-1h) var(--space-2); border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); font-weight: 700; font-size: 15px; display: flex; gap: var(--space-1); align-items: center; }
+.av { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 800; color: var(--fg); }
+.times { display: grid; grid-template-rows: repeat(6, 64px); font-size: 13px; color: var(--muted); text-align: right; padding-right: var(--space-1); }
+.col { position: relative; border-left: 1px solid var(--line); background: repeating-linear-gradient(to bottom, transparent 0 63px, var(--line) 63px 64px); height: 384px; }
+.appt { position: absolute; left: 6px; right: 6px; border-radius: 10px; padding: var(--space-1) var(--space-1h); font-size: 13px; line-height: 1.35; color: var(--fg); border-left: 4px solid rgb(0 0 0 / 0.25); }
+.appt b { display: block; font-size: 14px; }
+.appt.mint { background: #d6f5ec; border-left-color: #1f9e7c; }
+.appt.sky { background: #dfeaff; border-left-color: #3d74d6; }
+.appt.sun { background: #fff0cc; border-left-color: #c48a10; }
+.appt.rose { background: #ffe2e8; border-left-color: #c9476a; }
+.appt.new { background: var(--accent); color: var(--on-accent); border-left-color: #8a2a12; box-shadow: 0 10px 24px -10px rgb(255 107 74 / 0.8); }
+.now { position: absolute; left: 64px; right: 0; top: 214px; height: 2px; background: var(--accent); z-index: 1; }
+.appt { z-index: 2; }
+.now::before { content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+.float { position: absolute; background: var(--surface); color: var(--fg); border-radius: var(--radius); box-shadow: var(--shadow-lg); padding: var(--space-2); font-size: 14px; line-height: 1.4; display: flex; gap: var(--space-1h); align-items: center; }
+.float .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.float b { display: block; font-size: 15px; }
+.f1 { right: -28px; bottom: -36px; width: 280px; }
+.f1 .ic { background: #d6f5ec; }
+.f2 { left: -72px; bottom: -40px; width: 300px; z-index: 3; }
+.f2 .ic { background: #ffe3dc; }
+
+/* proof */
+.proof { padding: var(--space-5) 0; border-bottom: 1px solid var(--line); }
+.proof .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3) var(--space-5); }
+.proof p { font-weight: 600; color: var(--muted); }
+.proof ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; margin: 0; padding: 0; font-family: var(--font-display); font-weight: 700; font-size: 22px; color: #3c5653; letter-spacing: -0.01em; }
+
+/* numbers */
+.numbers { padding: var(--space-7) 0 var(--space-6); }
+.numbers .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-5); }
+.stat { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow); }
+.stat b { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 6vw, 84px); line-height: 1; letter-spacing: -0.04em; display: block; }
+.stat:nth-child(1) b { color: var(--accent-ink); }
+.stat p { margin-top: var(--space-1h); color: var(--muted); }
+
+/* features */
+.features { padding: var(--space-6) 0 var(--space-7); }
+.feat { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: center; margin-top: var(--space-6); }
+.feat:nth-child(even) .viz { order: -1; }
+.feat h3 { font-family: var(--font-display); font-weight: 800; font-size: clamp(28px, 3vw, 40px); line-height: 1.05; letter-spacing: -0.025em; }
+.feat p { color: var(--muted); margin-top: var(--space-2); max-width: 46ch; }
+.feat ul { margin: var(--space-3) 0 0; padding: 0; list-style: none; display: grid; gap: var(--space-1); font-weight: 600; }
+.feat li { display: flex; gap: var(--space-1h); }
+.feat li::before { content: "✓"; color: #1f9e7c; font-weight: 800; flex: none; }
+.viz { border-radius: var(--radius-lg); padding: var(--space-5); min-height: 360px; display: grid; place-items: center; position: relative; overflow: hidden; }
+.viz.v1 { background: linear-gradient(160deg, #d6f5ec, #bfe6ff); }
+.viz.v2 { background: linear-gradient(160deg, #ffe3dc, #ffd6a8); }
+.viz.v3 { background: linear-gradient(160deg, #e6ecff, #d6f5ec); }
+.phone { width: 260px; background: var(--ink); border-radius: 36px; padding: var(--space-1h); box-shadow: var(--shadow-lg); }
+.screen { background: #f4f7f6; border-radius: 26px; padding: var(--space-2); display: grid; gap: var(--space-1h); min-height: 300px; align-content: start; }
+.screen .who { font-size: 13px; color: var(--muted); text-align: center; font-weight: 600; }
+.bubble { background: #e3ebe8; border-radius: 18px 18px 18px 6px; padding: var(--space-1h) var(--space-2); font-size: 14px; line-height: 1.4; }
+.bubble.me { background: #1f5fd1; color: #fff; border-radius: 18px 18px 6px 18px; justify-self: end; font-weight: 700; }
+.bubble.ok { background: #e3ebe8; }
+.wait { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--space-3); width: min(100%, 380px); display: grid; gap: var(--space-1h); }
+.wait h4 { margin: 0; font-family: var(--font-display); font-size: 18px; }
+.wait .slot { display: flex; justify-content: space-between; align-items: center; padding: var(--space-1h); border-radius: 12px; background: var(--bg); font-size: 15px; font-weight: 600; }
+.wait .slot.hit { background: #ffe3dc; outline: 2px solid var(--accent); }
+.wait .slot span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.wait .slot.hit span { color: var(--accent-ink); }
+.book { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--space-3); width: min(100%, 400px); }
+.book h4 { margin: 0 0 var(--space-1h); font-family: var(--font-display); font-size: 18px; }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-1); }
+.days span { text-align: center; padding: var(--space-1) 0; border-radius: 10px; background: var(--bg); font-size: 13px; font-weight: 700; line-height: 1.3; }
+.days span.on { background: var(--fg); color: var(--on-ink); }
+.slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); margin-top: var(--space-1h); }
+.slots span { text-align: center; padding: var(--space-1) 0; border-radius: 10px; border: 2px solid var(--line); font-size: 14px; font-weight: 700; }
+.slots span.on { border-color: var(--accent); background: #ffe3dc; }
+.slots span.off { color: #5f7471; text-decoration: line-through; }
+
+/* quote */
+.quote { background: var(--accent); color: var(--on-accent); padding: var(--space-7) 0; }
+.quote .wrap { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-6); align-items: center; }
+.result { background: var(--surface); color: var(--fg); border-radius: var(--radius-lg); padding: var(--space-4); box-shadow: var(--shadow-lg); transform: rotate(1.5deg); }
+.result p { font-weight: 700; }
+.result .bars { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
+.result .bar { display: grid; grid-template-columns: 96px 1fr auto; gap: var(--space-1h); align-items: center; font-size: 15px; font-weight: 600; }
+.result .bar i { display: block; height: 16px; border-radius: 999px; background: var(--line); }
+.result .bar i.a { width: 100%; background: #c3d3cf; }
+.result .bar i.b { width: 36%; background: var(--accent); }
+.result small { display: block; margin-top: var(--space-2); color: var(--muted); font-size: 14px; }
+.quote blockquote { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.08; letter-spacing: -0.03em; max-width: 22ch; text-wrap: balance; }
+.quote figcaption { margin-top: var(--space-4); display: flex; gap: var(--space-2); align-items: center; font-weight: 600; }
+.quote .av { width: 52px; height: 52px; font-size: 18px; background: var(--on-accent); color: #ffd1c4; }
+
+/* pricing */
+.pricing { padding: var(--space-7) 0; }
+.plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-5); align-items: stretch; }
+.plan { background: var(--surface); border-radius: var(--radius-lg); padding: var(--space-4); border: 1px solid var(--line); display: flex; flex-direction: column; gap: var(--space-2); }
+.plan .btn { margin-top: auto; }
+.plan .min { font-size: 15px; color: var(--on-ink-muted); margin-top: calc(-1 * var(--space-1)); }
+.plan h3 { font-family: var(--font-display); font-size: 24px; }
+.plan .price { font-family: var(--font-display); font-weight: 800; font-size: 52px; letter-spacing: -0.04em; line-height: 1; }
+.plan .price small { font-family: var(--font-body); font-size: 16px; font-weight: 600; letter-spacing: 0; color: var(--muted); }
+.plan ul { padding: 0; margin: 0; list-style: none; display: grid; gap: var(--space-1); color: var(--muted); }
+.plan li { display: flex; gap: var(--space-1h); }
+.plan li::before { content: "✓"; color: #1f9e7c; font-weight: 800; flex: none; }
+
+.plan.best { background: var(--ink); color: var(--on-ink); border-color: var(--ink); box-shadow: var(--shadow-lg); transform: translateY(-12px); }
+.plan.best ul, .plan.best .price small { color: var(--on-ink-muted); }
+.plan.best li::before { color: var(--mint); }
+.badge { justify-self: start; font-size: 13px; font-weight: 800; padding: var(--space-0) var(--space-1h); border-radius: 999px; background: var(--mint); color: var(--ink); }
+.plan:not(.best) .btn { border-color: var(--fg); }
+.plan:not(.best) .btn:hover { background: var(--fg); color: var(--on-ink); }
+
+/* end */
+.end { background: var(--ink); color: var(--on-ink); padding: var(--space-7) 0 var(--space-5); }
+.end .cta { text-align: center; }
+.end h2 { font-size: clamp(40px, 6vw, 80px); max-width: 14ch; margin-inline: auto; }
+.end .ctas { display: flex; justify-content: center; gap: var(--space-2); margin-top: var(--space-4); flex-wrap: wrap; }
+.end footer { margin-top: var(--space-7); padding-top: var(--space-4); border-top: 1px solid rgb(255 255 255 / 0.14); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-2); color: var(--on-ink-muted); font-size: 15px; }
+.end footer a { text-decoration: none; display: inline-block; padding: var(--space-1h) 0; margin-left: var(--space-3); }
+.end footer a:hover { color: var(--on-ink); }
+
+@media (max-width: 960px) {
+  .nav ul, .nav .side .signin { display: none; }
+  .app { grid-template-columns: 1fr; }
+  .side-nav { display: none; }
+  .f1 { right: var(--space-2); top: auto; bottom: -40px; }
+  .f2 { display: none; }
+  .numbers .row, .plans, .quote .wrap { grid-template-columns: 1fr; }
+  .result { transform: none; }
+  .plan.best { transform: none; }
+  .feat { grid-template-columns: 1fr; gap: var(--space-4); }
+  .feat:nth-child(even) .viz { order: 0; }
+}
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  .hero-copy { text-align: left; padding-top: var(--space-4); }
+  .hero h1 { margin-left: 0; }
+  .hero .ctas { justify-content: flex-start; }
+  .grid { grid-template-columns: 48px repeat(2, 1fr); }
+  .grid > .c3 { display: none; }
+  .now { left: 48px; }
+  .cal-top .chips { display: none; }
+  .appt span { display: none; }
+  .f1 { left: var(--space-2); right: var(--space-2); width: auto; }
+  .viz { padding: var(--space-3); min-height: 0; }
+  .end footer a { margin-left: 0; margin-right: var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<section class="hero">
+  <div class="wrap">
+    <header class="nav">
+      <a class="logo" href="#top" aria-label="Calla, home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#ff6b4a"/><path d="M21.5 11.2a7 7 0 1 0 0 9.6" fill="none" stroke="#1b0b06" stroke-width="3.2" stroke-linecap="round"/><circle cx="22" cy="16" r="2" fill="#1b0b06"/></svg>Calla</a>
+      <nav aria-label="Main"><ul><li><a href="#features">Product</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#stories">Clinics</a></li></ul></nav>
+      <div class="side"><a class="signin" href="#top">Sign in</a><a class="btn btn-accent" href="#demo">Book a demo</a></div>
+    </header>
+    <div class="hero-copy" id="top">
+      <p class="pill"><b>New</b> Waitlist auto-fill is live for every clinic</p>
+      <h1>The front desk, <span>finally</span> caught up.</h1>
+      <p class="lead">Calla books, reminds and rebooks for physio, dental and GP clinics, so your receptionists can look up from the screen.</p>
+      <div class="ctas"><a class="btn btn-accent" href="#demo">Book a 20-minute demo</a><a class="btn btn-line" href="#pricing">See pricing</a></div>
+      <p class="fine">Free for 30 days. Moves your bookings over from Cliniko or Nookal.</p>
+    </div>
+    <div class="product" role="img" aria-label="Calla's day view: three practitioners' appointments for Tuesday 16 March, a new booking that filled a cancelled slot, and a note that reminders were sent">
+      <div class="app" aria-hidden="true">
+        <div class="side-nav">
+          <p class="clinic">Fitzroy Physio</p>
+          <span class="on">Today</span><span>Week</span><span>Waitlist <em>4</em></span><span>Patients</span><span>Reminders</span><span>Reports</span>
+        </div>
+        <div class="cal">
+          <div class="cal-top"><b>Tuesday 16 March</b><div class="chips"><span class="on">Day</span><span>Week</span><span>Rooms</span></div></div>
+          <div class="grid">
+            <div></div>
+            <div class="col-h"><span class="av" style="background:var(--mint)">AL</span>Dr Amy Lau</div>
+            <div class="col-h"><span class="av" style="background:var(--sky)">RK</span>Raj Kumar</div>
+            <div class="col-h c3"><span class="av" style="background:var(--sun)">JM</span>Jo Mendes</div>
+            <div class="times"><span>9:00</span><span>10:00</span><span>11:00</span><span>12:00</span><span>1:00</span><span>2:00</span></div>
+            <div class="col">
+              <div class="appt mint" style="top:4px;height:56px"><b>Sam Ortiz</b><span>Knee rehab · 45 min</span></div>
+              <div class="appt sky" style="top:72px;height:88px"><b>Lena Brooks</b><span>Initial assessment · 60 min</span></div>
+              <div class="appt new" style="top:168px;height:56px"><b>Tom Hale</b><span>From waitlist · 45 min</span></div>
+              <div class="appt mint" style="top:260px;height:56px"><b>Ivy Chen</b><span>Shoulder · 45 min</span></div>
+            </div>
+            <div class="col">
+              <div class="appt rose" style="top:36px;height:56px"><b>Marco Ricci</b><span>Back pain · 45 min</span></div>
+              <div class="appt sun" style="top:132px;height:88px"><b>Priya Shah</b><span>Pilates 1:1 · 60 min</span></div>
+              <div class="appt sky" style="top:292px;height:56px"><b>Dan Walsh</b><span>Review · 30 min</span></div>
+            </div>
+            <div class="col c3">
+              <div class="appt sun" style="top:4px;height:88px"><b>Group class</b><span>Pilates · 6 of 8</span></div>
+              <div class="appt mint" style="top:196px;height:56px"><b>Nora Kelly</b><span>Ankle · 45 min</span></div>
+              <div class="appt rose" style="top:260px;height:88px"><b>Ben Ito</b><span>Sports massage · 60 min</span></div>
+            </div>
+            <div class="now"></div>
+          </div>
+        </div>
+      </div>
+      <div class="float f1" aria-hidden="true"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1f9e7c" stroke-width="2.4" stroke-linecap="round"><path d="M4 12l5 5L20 6"/></svg></span><div><b>14 of 15 confirmed</b>Reminders went out at 8:00</div></div>
+      <div class="float f2" aria-hidden="true"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#b83a1e" stroke-width="2.2" stroke-linecap="round"><path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="9"/></svg></span><div><b>11:30 slot filled</b>Tom Hale took it from the waitlist in 4 minutes</div></div>
+    </div>
+  </div>
+</section>
+
+<main>
+  <section class="proof" id="stories">
+    <div class="wrap">
+      <p>Running the front desk at 420 clinics in Australia and New Zealand</p>
+      <ul><li>Fitzroy Physio</li><li>Harbourside Dental</li><li>Kauri Health</li><li>Northcote GP</li></ul>
+    </div>
+  </section>
+
+  <section class="numbers">
+    <div class="wrap">
+      <h2>Fewer empty chairs. Calmer mornings.</h2>
+      <div class="row">
+        <div class="stat"><b>−38%</b><p>no-shows in the first three months, across 120 clinics that switched in 2026</p></div>
+        <div class="stat"><b>6 hrs</b><p>a week back for each receptionist, from calls and texts Calla now handles</p></div>
+        <div class="stat"><b>4 min</b><p>median time to fill a cancelled slot from the waitlist</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features" id="features">
+    <div class="wrap">
+      <h2>Three jobs off the front desk.</h2>
+      <div class="feat">
+        <div>
+          <h3>Reminders patients answer.</h3>
+          <p>A text the day before with one-tap confirm or move. Replies land straight in the diary, not in someone's inbox.</p>
+          <ul><li>Two-way SMS and email</li><li>Moves within the practitioner's free times</li><li>Your clinic's name and number, not ours</li></ul>
+        </div>
+        <div class="viz v1">
+          <div class="phone" role="img" aria-label="A reminder text and the patient replying Yes to confirm"><div class="screen">
+            <p class="who">Fitzroy Physio</p>
+            <p class="bubble">Hi Sam, you're booked with Dr Amy Lau tomorrow at 9:00. Reply YES to confirm or MOVE to pick another time.</p>
+            <p class="bubble me">YES</p>
+            <p class="bubble ok">Thanks Sam, see you at 9. Parking is on Kerr St.</p>
+          </div></div>
+        </div>
+      </div>
+      <div class="feat">
+        <div>
+          <h3>A waitlist that fills itself.</h3>
+          <p>When someone cancels, Calla offers the time to the right people on the waitlist, in order, and books the first yes.</p>
+          <ul><li>Matches practitioner, length and room</li><li>Stops offering the moment it's taken</li><li>Every offer logged for the team</li></ul>
+        </div>
+        <div class="viz v2">
+          <div class="wait" role="img" aria-label="The waitlist: the 11:30 slot is matched to Tom Hale">
+            <h4>Waitlist · Dr Amy Lau</h4>
+            <div class="slot hit">Tom Hale <span>Took 11:30</span></div>
+            <div class="slot">Grace Pham <span>Offered</span></div>
+            <div class="slot">Owen Price <span>Next</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="feat">
+        <div>
+          <h3>Online booking on your site.</h3>
+          <p>Patients book the times you choose to show, with the forms and deposits each service needs. No more phone tag.</p>
+          <ul><li>Embeds on any website in one line</li><li>Intake forms and deposits per service</li><li>Medicare and health fund numbers kept safe</li></ul>
+        </div>
+        <div class="viz v3">
+          <div class="book" role="img" aria-label="The booking widget: Wednesday selected, 10:15 chosen">
+            <h4>Book with Raj Kumar</h4>
+            <div class="days"><span>Mon<br>15</span><span>Tue<br>16</span><span class="on">Wed<br>17</span><span>Thu<br>18</span><span>Fri<br>19</span></div>
+            <div class="slots"><span class="off">8:30</span><span>9:15</span><span class="on">10:15</span><span>11:00</span><span class="off">1:30</span><span>3:45</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="quote">
+    <div class="wrap">
+      <figure style="margin:0">
+        <blockquote>“Mondays used to be an hour of voicemail. Now the waitlist fills the gaps before we've had a coffee.”</blockquote>
+        <figcaption><span class="av" aria-hidden="true">MR</span><span>Mel Rowe, practice manager, Fitzroy Physio</span></figcaption>
+      </figure>
+      <div class="result" role="img" aria-label="Fitzroy Physio no-show rate: 11 percent before Calla, 4 percent after">
+        <p>Fitzroy Physio, no-show rate</p>
+        <div class="bars">
+          <div class="bar"><span>Before</span><i class="a"></i><b>11%</b></div>
+          <div class="bar"><span>With Calla</span><i class="b"></i><b>4%</b></div>
+        </div>
+        <small>March to May, 2025 against 2026</small>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <div class="wrap">
+      <h2>Priced per practitioner, not per booking.</h2>
+      <p class="lead">Every plan includes reminders, the waitlist and online booking. Prices in AUD, excluding GST.</p>
+      <div class="plans">
+        <div class="plan"><h3>Solo</h3><p class="price">$39<small> / month</small></p><ul><li>1 practitioner</li><li>500 texts a month</li><li>Email support</li></ul><a class="btn" href="#demo">Start free</a></div>
+        <div class="plan best"><span class="badge">Most clinics</span><h3>Clinic</h3><p class="price">$29<small> / practitioner / month</small></p><p class="min">Minimum 2 practitioners, so from $58 a month</p><ul><li>2 to 20 practitioners</li><li>Unlimited texts</li><li>Rooms and group classes</li><li>Phone support, 7 am to 7 pm</li></ul><a class="btn btn-accent" href="#demo">Start free</a></div>
+        <div class="plan"><h3>Group</h3><p class="price">Let's talk</p><ul><li>Several locations</li><li>Shared waitlists across sites</li><li>Single sign-on and audit log</li></ul><a class="btn" href="#demo">Talk to us</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="end" id="demo">
+  <div class="wrap">
+    <div class="cta">
+      <h2>Give the front desk its mornings back.</h2>
+      <div class="ctas"><a class="btn btn-accent" href="#demo">Book a 20-minute demo</a><a class="btn btn-line" href="#demo">Talk to us</a></div>
+    </div>
+    <footer>
+      <span>© 2027 Calla Health Pty Ltd · Melbourne</span>
+      <span><a href="#top">Privacy</a><a href="#top">Security</a><a href="#top">Status</a><a href="#top">Contact</a></span>
+    </footer>
+  </div>
+</section>
+</body>
+</html>
