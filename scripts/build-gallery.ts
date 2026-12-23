@@ -90,38 +90,51 @@ export function esc(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+const svgIcon = (d: string): string => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+/** Lucide "layers" and "palette", as on the kit's home page. */
+const LAYERS_ICON = svgIcon('<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>');
+const PALETTE_ICON = svgIcon('<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2"/>');
+
 const CSS = `
 :root{--bg:#ffffff;--panel:#fafafa;--line:#e3e3e3;--text:#494949;--strong:#202020;--muted:#6b6b6b;--chip:#ededed;--accent:#202020;--accent-ink:#fafafa;--brand:#007106;
+--lime:#87ea5c;--coral:#ff6b4a;--violet:#8b5cf6;--sky:#38bdf8;
 --font:'Albert Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 @media (prefers-color-scheme:dark){:root{--bg:#1c1c1c;--panel:#262626;--line:#3a3a3a;--text:#e3e3e3;--strong:#fafafa;--muted:#a8a8a8;--chip:#333333;--accent:#fafafa;--accent-ink:#202020;--brand:#87ea5c;color-scheme:dark}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 var(--font)}
+/* The colourful band behind the header and title, as on the kit's home page (Iven, 23 Dec 2026: borrow Canva's colour). */
+body{margin:0;color:var(--text);font:16px/1.55 var(--font);overflow-x:clip;background-color:var(--bg);background-repeat:no-repeat;background-size:100% 440px;
+background-image:radial-gradient(60% 120% at 10% 0%,color-mix(in srgb,var(--lime) 22%,transparent),transparent 70%),radial-gradient(50% 120% at 90% 10%,color-mix(in srgb,var(--violet) 18%,transparent),transparent 70%),radial-gradient(55% 45% at 50% 60%,color-mix(in srgb,var(--sky) 14%,transparent),transparent 100%)}
 a{color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.wrap{max-width:1180px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left)) 64px}
+.wrap{max-width:1240px;margin:0 auto;padding:28px max(clamp(16px,4vw,48px),env(safe-area-inset-left)) 64px}
 header.site{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-bottom:28px}
-header.site .home{font-weight:700;color:var(--strong);text-decoration:none}
+header.site .home{font-weight:700;text-decoration:none;background:linear-gradient(90deg,#4caf2a,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
 header.site nav{display:flex;gap:16px}
 header.site nav a{color:var(--muted);text-decoration:none}
 header.site nav a[aria-current]{color:var(--strong);font-weight:600}
-h1{font-size:clamp(28px,4vw,40px);line-height:1.15;color:var(--strong);margin:0 0 8px;text-wrap:balance}
+h1{font-size:clamp(30px,4.5vw,48px);line-height:1.1;letter-spacing:-.02em;color:var(--strong);margin:8px 0 10px;text-wrap:balance}
+h1.hero{background:linear-gradient(90deg,#2f9e44,#0ea5e9 45%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content;max-width:100%}
 h2{font-size:20px;color:var(--strong);margin:32px 0 12px}
 .lede{color:var(--muted);max-width:68ch;margin:0 0 24px}
 .filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:20px}
 .filters input{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--text);min-width:220px;flex:1 1 220px;max-width:360px}
 .chip{font:13px/1 var(--font);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer}
-.chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip:hover{border-color:color-mix(in srgb,var(--violet) 45%,var(--line))}
+.chip[aria-pressed="true"]{background:var(--violet);color:#fff;border-color:var(--violet)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;list-style:none;padding:0;margin:0}
 .card a{display:grid;gap:10px;text-decoration:none}
-.thumb{aspect-ratio:16/10;height:auto;border-radius:10px;border:1px solid var(--line);overflow:hidden;background:var(--panel);display:block;width:100%;object-fit:cover;object-position:top}
-.cover .thumb{aspect-ratio:10/3;border-radius:10px 10px 0 0}
-.cover .bar{display:flex;height:10px;border:1px solid var(--line);border-top:0;border-radius:0 0 10px 10px;overflow:hidden;margin-top:-10px}
+.thumb{aspect-ratio:16/10;height:auto;border-radius:14px;transition:transform .15s,box-shadow .15s;border:1px solid var(--line);overflow:hidden;background:var(--panel);display:block;width:100%;object-fit:cover;object-position:top}
+.cover .thumb{aspect-ratio:10/3;border-radius:14px 14px 0 0}
+.cover .bar{display:flex;height:10px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden;margin-top:-10px}
 .cover .bar span{flex:1}
+.cover a:hover .thumb{transform:none;box-shadow:none}
+.cover a{transition:transform .15s}.cover a:hover{transform:translateY(-2px)}
 .grid.covers{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 .swatches{display:flex}
 .swatches span{flex:1}
 .card .title{font-weight:600;color:var(--strong);line-height:1.3}
 .card a:hover .title{text-decoration:underline}
+.card a:hover .thumb{transform:translateY(-2px);box-shadow:0 10px 28px rgba(0,0,0,.12)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .tags li{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--muted)}
 .empty{color:var(--muted)}
@@ -142,7 +155,9 @@ aside p{margin:0;font-size:14px}
 ul.files{margin:0;padding-left:18px;font-size:14px}
 .note{font-size:13px;color:var(--muted)}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:24px}
-.big a{display:grid;gap:6px;padding:22px;border:1px solid var(--line);border-radius:12px;text-decoration:none;background:var(--panel)}
+.big a{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding:24px;border:0;border-radius:16px;text-decoration:none;background:color-mix(in srgb,var(--card) 16%,var(--bg));transition:transform .15s,box-shadow .15s}
+.big a:hover{transform:translateY(-2px);box-shadow:0 10px 28px color-mix(in srgb,var(--card) 25%,transparent)}
+.big .icon{grid-row:span 2;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--card);color:#fff}
 .big strong{font-size:20px;color:var(--strong)}
 footer{margin-top:48px;font-size:13px;color:var(--muted)}
 .pick{display:none;position:absolute;top:8px;left:8px;z-index:1;font:600 13px/1 var(--font);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--strong);cursor:pointer}
@@ -228,7 +243,7 @@ export function renderHub(input: { kind: 'design-systems' | 'examples'; title: s
       return `<li class="card${cover ? ' cover' : ''}" data-id="${esc(item.slug)}" data-title="${esc(item.title)}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(search)}">${pick}<a href="${esc(item.slug)}/">${visual}<span class="title">${esc(item.title)}</span></a><ul class="tags">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></li>`;
     })
     .join('\n');
-  const body = `<h1>${esc(input.title)}</h1>
+  const body = `<h1 class="hero">${esc(input.title)}</h1>
 <p class="lede">${esc(input.lede)}</p>
 <div class="filters" role="search"><input id="q" type="search" placeholder="Search" aria-label="Search ${esc(input.title.toLowerCase())}">${cover ? '<button type="button" id="compare-mode" class="chip" aria-pressed="false">Compare</button>' : ''}${allTags.map((t) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
 <ul class="grid${cover ? ' covers' : ''}" id="grid">
@@ -331,11 +346,11 @@ ${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this exampl
 }
 
 function renderLanding(counts: { designSystems: number; examples: number }, index: boolean): string {
-  const body = `<h1>Feima Design gallery</h1>
+  const body = `<h1 class="hero">Feima Design gallery</h1>
 <p class="lede">Design systems and finished examples you can use with the Feima Design, or take into Claude Design. Open one to see it full size, copy a prompt, or download its files.</p>
 <div class="big">
-<a href="design-systems/"><strong>Design systems</strong><span>${counts.designSystems} systems: colors, type and spacing as tokens, ready for Feima Design or Claude Design.</span></a>
-<a href="examples/"><strong>Examples</strong><span>${counts.examples} finished designs to remix: posters, landing pages, decks and more.</span></a>
+<a href="design-systems/" style="--card:var(--violet)"><span class="icon" aria-hidden="true">${PALETTE_ICON}</span><strong>Design systems</strong><span>${counts.designSystems} systems: colors, type and spacing as tokens, ready for Feima Design or Claude Design.</span></a>
+<a href="examples/" style="--card:var(--coral)"><span class="icon" aria-hidden="true">${LAYERS_ICON}</span><strong>Examples</strong><span>${counts.examples} finished designs to remix: posters, landing pages, decks and more.</span></a>
 </div>
 <p class="note" style="margin-top:24px">For agents: <a href="gallery.json">gallery.json</a> lists every item with its links, tags and prompts.</p>`;
   return page({ title: 'Feima Design gallery', body, depth: 0, index, description: 'Design systems and remixable examples for the Feima Design and Claude Design.' });
@@ -356,7 +371,7 @@ export interface CompareEntry {
  */
 export function renderComparePage(input: { entries: CompareEntry[]; index: boolean }): string {
   const data = JSON.stringify(Object.fromEntries(input.entries.map((e) => [e.id, { t: e.title, s: e.swatches.slice(0, 6) }]))).replace(/</g, '\\u003c');
-  const body = `<h1>Compare design systems</h1>
+  const body = `<h1 class="hero">Compare design systems</h1>
 <p class="lede">The same sample pages in up to ${GALLERY_COMPARE_MAX} design systems, side by side. Pick them on the <a href="../">design systems page</a> with <b>Compare</b>, or change the list in the address.</p>
 <div class="compare-bar"><div class="tabs" role="tablist" aria-label="Which page"><button type="button" role="tab" class="tab" data-view="showcase" aria-selected="true">Showcase</button><button type="button" role="tab" class="tab" data-view="visualize" aria-selected="false">Visualize</button></div><span id="note" class="note"></span></div>
 <div id="cols" class="compare"></div>
