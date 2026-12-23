@@ -771,6 +771,16 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
 }
 
 // ── The sidebar home page (openspec add-sidebar-home-page) ───────────────
+/** Each starter's icon and colour on the home page. */
+const STARTER_LOOK: Record<string, { icon: Parameters<typeof icon>[0]; color: string }> = {
+  poster: { icon: 'image', color: 'var(--od-home-coral)' },
+  social: { icon: 'phone', color: '#ec4899' },
+  slides: { icon: 'monitor', color: '#f59e0b' },
+  landing: { icon: 'grid', color: 'var(--od-home-sky)' },
+  dashboard: { icon: 'sliders', color: '#22c55e' },
+  logo: { icon: 'pencil', color: 'var(--od-home-violet)' },
+};
+
 const HOME_DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 
 function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
@@ -790,13 +800,13 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
       <p class="od-home-brand">Feima Design</p>
       <h1>What will you <span>design</span> today?</h1>
       <div class="od-chips od-home-starters" role="group" aria-label="Start a design">
-        ${home.starters.map((st) => `<button class="od-chip" data-starter="${escapeHtml(st.id)}">${escapeHtml(st.label)}</button>`).join('')}
+        ${home.starters.map((st) => `<button class="od-chip" data-starter="${escapeHtml(st.id)}" style="--chip-color: ${STARTER_LOOK[st.id]?.color ?? 'var(--od-home-violet)'}">${icon(STARTER_LOOK[st.id]?.icon ?? 'pencil', 14)}${escapeHtml(st.label)}</button>`).join('')}
       </div>
       <p class="od-home-note">${escapeHtml(starterNote)}</p>
     </header>
     <section class="od-home-browse" aria-label="Browse">
-      <button class="od-home-card" data-browse="examples">${icon('layers', 22)}<strong>Remixable examples</strong><span>Posters, decks, pages and posts to start from.</span></button>
-      <button class="od-home-card" data-browse="design-systems">${icon('palette', 22)}<strong>Design systems</strong><span>Colours, fonts and spacing in one style.</span></button>
+      <button class="od-home-card" data-browse="examples" style="--card-color: var(--od-home-coral)"><span class="od-home-card-icon">${icon('layers', 24)}</span><span class="od-home-card-text"><strong>Remixable examples</strong><span>Posters, decks, pages and posts to start from.</span></span></button>
+      <button class="od-home-card" data-browse="design-systems" style="--card-color: var(--od-home-violet)"><span class="od-home-card-icon">${icon('palette', 24)}</span><span class="od-home-card-text"><strong>Design systems</strong><span>Colours, fonts and spacing in one style.</span></span></button>
     </section>
     ${
       featured.length
@@ -816,11 +826,7 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
         ? `<section class="od-home-recent" aria-label="Recent designs"><h2>Recent designs</h2><div class="od-home-recent-grid">${recent
             .map(
               (r, i) => `<article class="od-home-recent-card">
-              ${
-                r.entryPath
-                  ? `<button class="od-home-thumb" data-open="${i}" title="Open ${escapeHtml(r.title)}" aria-label="Open ${escapeHtml(r.title)}"><div class="od-message">Loading…</div></button>`
-                  : `<div class="od-home-thumb od-home-thumb-empty">${icon('file', 22)}</div>`
-              }
+              <button class="od-home-thumb" data-open="${i}" title="Open ${escapeHtml(r.title)}" aria-label="Open ${escapeHtml(r.title)}"><div class="od-message">Loading…</div></button>
               <div class="od-home-recent-body"><span class="od-home-recent-title">${escapeHtml(r.title)}</span>
               <span class="od-card-meta">${escapeHtml([r.kind, r.updatedAt ? HOME_DATE.format(new Date(r.updatedAt)) : '', r.entryPath ? '' : r.library].filter(Boolean).join(' · '))}</span></div>
               <button class="od-btn" data-continue="${i}">Continue</button></article>`,
@@ -869,16 +875,20 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
   // a click opens the design here, with comments, and Back returns home.
   root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) => {
     const design = recent[Number(btn.dataset.open)];
-    if (!design?.entryPath) return;
-    const entryPath = design.entryPath;
-    btn.addEventListener('click', () => navigate({ view: 'artifact', entryPath, title: design.title }));
+    if (!design) return;
+    const continueIt = (): void => void send(continueDesignMessage(design), `Asked the chat to open "${design.title}".`);
+    const load = (): Promise<{ html?: string; fallback?: string }> => transport.loadDesignPreview(design.path);
+    // A design in this folder's library opens here with comments; one in another library opens larger, view only.
+    btn.addEventListener('click', () =>
+      design.entryPath ? navigate({ view: 'artifact', entryPath: design.entryPath, title: design.title }) : openLightbox(design.title, load, { label: 'Continue', icon: 'send', run: continueIt }),
+    );
     enqueue(async () => {
       try {
-        const state = await transport.loadState({ view: 'artifact', entryPath, title: design.title });
-        if (state.view === 'artifact' && state.html) scaledFrame(btn, state.html, design.title);
-        else btn.innerHTML = `<div class="od-message">No preview</div>`;
+        const preview = await load();
+        if (preview.html) scaledFrame(btn, preview.html, design.title);
+        else btn.replaceChildren(Object.assign(document.createElement('div'), { className: 'od-message', textContent: preview.fallback ?? 'No preview' }));
       } catch {
-        btn.innerHTML = `<div class="od-message">No preview</div>`;
+        btn.replaceChildren(Object.assign(document.createElement('div'), { className: 'od-message', textContent: 'No preview' }));
       }
     });
   });

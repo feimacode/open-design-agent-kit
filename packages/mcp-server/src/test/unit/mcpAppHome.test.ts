@@ -111,6 +111,23 @@ describe('sidebar home page over MCP', function () {
     }
   });
 
+  it('previews a recent design in another library by its path, and nothing outside the libraries', async () => {
+    // A second folder with its own library, as when ChatGPT starts the server away from the person's designs.
+    const other = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-home-other-'));
+    const elsewhere = await connect(other, home, true);
+    try {
+      const state = ((await elsewhere.callTool({ name: HOME_TOOL, arguments: {} })) as CallToolResult).structuredContent as { recent?: Array<{ title: string; entryPath?: string; path: string }> };
+      const jazz = state.recent?.find((r) => r.title === 'Jazz night');
+      assert.ok(jazz && !jazz.entryPath, `listed from the other library without an entryPath: ${JSON.stringify(state.recent)}`);
+      const preview = ((await elsewhere.callTool({ name: 'get_feima_design_preview_state', arguments: { designPath: jazz!.path } })) as CallToolResult).structuredContent as { html?: string };
+      assert.ok(preview.html?.includes('Jazz night'), 'the page, inlined');
+      const outside = (await elsewhere.callTool({ name: 'get_feima_design_preview_state', arguments: { designPath: path.join(other, 'secret.html') } })) as CallToolResult;
+      assert.ok(outside.isError, 'a file outside the libraries is refused');
+    } finally {
+      await elsewhere.close();
+    }
+  });
+
   describe('in a reference host page (real browser)', () => {
     let client: Client;
     let browser: import('puppeteer-core').Browser | undefined;

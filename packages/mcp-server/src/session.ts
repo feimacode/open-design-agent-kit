@@ -799,6 +799,7 @@ const TOOL_DEFS: ToolDef[] = [
           cursor: { type: 'string' },
           exampleId: { type: 'string' },
           designSystemId: { type: 'string' },
+          designPath: { type: 'string' },
           imageRef: { type: 'string' },
           revisionOnly: { type: 'boolean', description: "Only the shown design's revision, to tell whether it changed." },
         },
