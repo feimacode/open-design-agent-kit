@@ -10,7 +10,9 @@ export const CRITIQUE_VERDICTS = ['ship', 'polish', 'rework'] as const;
 export type CritiqueVerdict = (typeof CRITIQUE_VERDICTS)[number];
 
 /** The rubric's areas, in the order the critique skill lists them. */
-export const CRITIQUE_AREAS = ['purpose-hierarchy', 'typography', 'colour-contrast', 'layout-rhythm', 'copy', 'states', 'task', 'fit'] as const;
+export const CRITIQUE_AREAS = ['purpose-hierarchy', 'typography', 'colour-contrast', 'layout-rhythm', 'copy', 'states', 'task', 'fit', 'visual-appeal'] as const;
+/** A gallery candidate's appeal score (openspec add-gallery-grade-bar): below this the verdict can't be ship. */
+export const GALLERY_APPEAL_MIN = 4;
 export type CritiqueArea = (typeof CRITIQUE_AREAS)[number];
 
 /**
@@ -62,6 +64,8 @@ export interface CritiqueRecord {
   findings: CritiqueFinding[];
   /** The check run the critic judged (a folder under .checks/<entry>/). */
   checkRunId?: string;
+  /** Gallery candidates only (critiqueInput.gallery): how appealing the design is, 1 to 5 (openspec add-gallery-grade-bar). */
+  appeal?: number;
   /** ISO time the critique was recorded. */
   at: string;
 }
@@ -108,6 +112,11 @@ export function validateCritique(input: unknown, defaults: { now?: Date; checkRu
       return finding;
     });
     const record: CritiqueRecord = { verdict: input.verdict as CritiqueVerdict, findings, at: optionalString(input.at, 'at') ?? (defaults.now ?? new Date()).toISOString() };
+    if (input.appeal !== undefined) {
+      if (typeof input.appeal !== 'number' || !Number.isInteger(input.appeal) || input.appeal < 1 || input.appeal > 5) throw new Error('critique.appeal must be a whole number from 1 to 5');
+      if (input.appeal < GALLERY_APPEAL_MIN && record.verdict === 'ship') throw new Error(`critique.appeal is ${input.appeal}: below ${GALLERY_APPEAL_MIN} the verdict is at least polish, with a visual-appeal finding that says what would lift it`);
+      record.appeal = input.appeal;
+    }
     const checkRunId = optionalString(input.checkRunId, 'checkRunId') ?? defaults.checkRunId;
     if (checkRunId) record.checkRunId = checkRunId;
     const bytes = new TextEncoder().encode(JSON.stringify(record)).length;

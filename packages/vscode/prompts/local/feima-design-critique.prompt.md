@@ -39,7 +39,7 @@ Use the artifact the request names; if it names none, use the one you made or ch
 
 ## 2. Gather what the critic sees
 
-Call `get_feima_design_artifact` with its `entryPath` and `critique: true`. The result's `critiqueInput` holds the recorded brief (or, when there is none, the title and skill id), the design system's `DESIGN.md`, the latest saved check run's findings (including any taste and state findings) and its screenshot paths, and the last critique. The run's screenshots are attached.
+Call `get_feima_design_artifact` with its `entryPath` and `critique: true` (and `gallery: true` when the design is a candidate for the examples gallery). The result's `critiqueInput` holds the recorded brief (or, when there is none, the title and skill id), the design system's `DESIGN.md`, the latest saved check run's findings (including any taste and state findings) and its screenshot paths, and the last critique. The run's screenshots are attached.
 
 If it says there is no saved check run, call `check_feima_design_artifact` for the artifact first, fix any **error** it reports, then ask for the critique input again.
 
@@ -64,6 +64,7 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 | `states` | Empty, loading and error states present where the design shows data. When a screenshot is labelled `states: …` (the states board), judge every frame on it: each says why it is in that state and offers a next action, and none is a blank panel or a near-copy of the default. | Visibility of system status (current page, selection, progress); help users recognise and recover from errors (what went wrong and what to do next) |
 | `task` | When `critiqueInput.tasks` lists tasks: each can be finished on these screens (see the walkthrough below). | User control and freedom (a way back or cancel on every step); error prevention (confirmation or undo for destructive actions); Fitts's law (the main action big enough and within thumb reach on a phone) |
 | `fit` | Matches the design system's `DESIGN.md` and the brief, not a generic look. | Consistency and standards (one style per kind of action; platform conventions on app screens) |
+| `visual-appeal` | Would a designer stop on it? **Picture**: a photo or illustration that carries the design, well cropped, not stock- or generated-looking. **Light**: a clear light and a clear dark, no muddy mid-tones, text readable over images. **Palette**: one lead colour, a support and a small accent, tints of the same hues. **Depth**: image, shape and type layered, not everything flat side by side. **Finish**: edges aligned, spacing even, type details (quotes, dashes, figures) right. The check's `value-range`, `palette-harmony` and `missing-imagery` warnings point here. | |
 
 **Walk each task.** For every task in `critiqueInput.tasks`, go through its `path` screen by screen on the screenshots (for a single screen, find the action that completes it). On each screen ask: is the control for the next step (its `triggers` label) visible on the first screen, is it the most prominent action there rather than a secondary link under a bigger button, does its label say where it leads, and is there a way back? Report what fails under `task`, naming the task and the screen in `where`. A task marked `unreachable`, or one you can't walk on the screenshots, makes the verdict at least `polish`.
 
@@ -75,6 +76,8 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 
 **Judge SVG designs at their small sizes too.** When the screenshot is labelled `stage` (a logo, mark, favicon or icon on light and dark grounds with 16, 32 and 128 px copies), judge the small copies as hard as the large one: a mark that turns to a smudge at 16 px, a reversed version that fades on the dark ground, or a detail that only works large is a `fit` finding, with the size in `where`.
 
+**Score a gallery candidate's appeal.** When `critiqueInput.gallery` is true the design is a candidate for the examples gallery, held to a higher bar. Read `critiqueInput.referenceBoard` (the traits of strong work of this kind) and judge the screenshots against it. Add `appeal`, a whole number: 5 stands beside the board's references, 4 is good enough to show designers, 3 is competent but plain, 2 is weak, 1 is broken. Below 4 the verdict is at least `polish`, with a `visual-appeal` finding that says what would lift it most. Without `gallery`, give no `appeal` and judge `visual-appeal` like any other area.
+
 **The brief wins.** When the brief or the design system asks for the look a finding objects to (all caps, one colour, a dense layout), drop the finding. Don't flag what the check already reported as an error unless it is still visible in the screenshots.
 
 **Verdict:** one of
@@ -84,7 +87,7 @@ The critic judges only what is in `critiqueInput` and the screenshots, never wha
 
 **Findings:** at most five, most important first, each with `area`, `where` (the section, element, slide or viewport), `problem` (what is wrong, in one sentence) and `fix` (the change to make, specific enough to do without asking). Fewer is better than padding: a `ship` verdict usually has none. When a finding breaks one of the heuristics in the table, add `heuristic` with its name as written there (for example `"user control and freedom"`); leave it out otherwise. When it is about a check finding, add `rule` with that finding's check code (for example `"contrast"`).
 
-**Output:** only this JSON, nothing before or after it:
+**Output:** only this JSON, nothing before or after it (with `"appeal": 4` beside the verdict for a gallery candidate):
 
 ```json
 { "verdict": "polish", "findings": [{ "area": "copy", "where": "hero button", "problem": "\"Learn more\" doesn't say what happens.", "fix": "Say \"Start your free trial\"." }, { "area": "task", "where": "checkout, confirm screen", "problem": "No way back to change the order.", "fix": "Add a \"Back to cart\" link beside the Pay button.", "heuristic": "user control and freedom" }] }

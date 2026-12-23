@@ -10,6 +10,7 @@ import { composeRecentDesignsSection, type RecentDesignsContext } from '../works
 import { composeScreenSpecSection } from './screenDecisions';
 import { composeFlowSection, type FlowPlan } from './flowPlan';
 import { composeBaseScreenSection } from './baseScreen';
+import { parseTokensCss } from './designSystemTokens';
 import { composeRedesignSection, type RedesignContext } from './contentInventory';
 
 const CRAFT_SLUG = /^[a-z0-9][a-z0-9-]*$/;
@@ -161,6 +162,8 @@ export interface ComposeInstructionsInput {
   skillBody: string;
   designSystemTitle?: string;
   designSystemBody?: string;
+  /** The active design system's tokens.css (and any local override after it), for its image treatment (openspec add-gallery-grade-bar). */
+  designSystemTokensCss?: string;
   craftSections?: CraftSection[];
   brief: string;
   suggestedEntryPath: string;
@@ -236,6 +239,24 @@ export function checkedInThisKitNote(craftIds: readonly string[]): string | unde
   return lines.length > 0 ? `### Checked in this kit\n\n${lines.join('\n')}` : undefined;
 }
 
+/**
+ * The design system's photo treatment (openspec add-gallery-grade-bar): `--image-treatment`, a CSS
+ * filter, or the duotone pair `--image-duotone-dark` / `--image-duotone-light`. Undefined when it has neither.
+ */
+export function composeImageTreatmentSection(tokensCss: string | undefined): string | undefined {
+  if (!tokensCss) return undefined;
+  const tokens = parseTokensCss(tokensCss);
+  const filter = tokens.get('--image-treatment');
+  const dark = tokens.get('--image-duotone-dark');
+  const light = tokens.get('--image-duotone-light');
+  if (!filter && !(dark && light)) return undefined;
+  const lines = ['## Image treatment', '', 'The design system gives every photo one treatment, so pictures from different sources read as one set. Apply it to every photo and illustration in the design, through the token, never by editing the image:'];
+  if (filter) lines.push('', `- \`filter: var(--image-treatment)\` on each \`img\` (and on any element with a background photo). It is \`${filter}\`.`);
+  if (dark && light) lines.push('', `- Duotone: map the photo's shadows to \`var(--image-duotone-dark)\` (${dark}) and its highlights to \`var(--image-duotone-light)\` (${light}), for example a grayscale photo under a \`mix-blend-mode: multiply\` layer of the light colour on a ground of the dark one, or an SVG \`feComponentTransfer\` filter built from the two.`);
+  lines.push('', 'A photo the user swaps in later then takes the same treatment with no further edits.');
+  return lines.join('\n');
+}
+
 export function composeInstructions(input: ComposeInstructionsInput): string {
   const parts: string[] = [];
 
@@ -267,6 +288,9 @@ export function composeInstructions(input: ComposeInstructionsInput): string {
       `\n\n## Active design system${input.designSystemTitle ? ` — ${input.designSystemTitle}` : ''}\n\nTreat the following as authoritative for color, typography, spacing, and component rules. Do not invent tokens outside this palette.\n\n${input.designSystemBody.trim()}`,
     );
   }
+
+  const treatment = composeImageTreatmentSection(input.designSystemTokensCss);
+  if (treatment) parts.push(`\n\n${treatment}`);
 
   if (input.motionSection) parts.push(`\n\n${input.motionSection.trim()}`);
 

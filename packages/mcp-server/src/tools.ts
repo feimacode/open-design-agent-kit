@@ -251,6 +251,7 @@ import {
   loadRecentDesigns,
   recordDesignHistory,
   buildCritiqueInput,
+  referenceBoardKind,
   critiqueSummary,
   prepareCritiqueRecord,
   readCheckRunImage,
@@ -593,6 +594,7 @@ async function prepareBriefText(
     skillBody: skill.body,
     designSystemTitle: designSystem?.name,
     designSystemBody: designSystem?.body,
+    designSystemTokensCss: [designSystem?.tokensCss, designSystem?.tokensOverrideCss].filter(Boolean).join('\n') || undefined,
     craftSections,
     brief: input.brief,
     suggestedEntryPath,
@@ -872,12 +874,12 @@ async function designViewsNote(workspaceRoot: string, entryPath: string): Promis
   };
 }
 
-export async function getArtifact(ctx: ToolContext, input: { entryPath: string; critique?: boolean }): Promise<ToolOutput> {
+export async function getArtifact(ctx: ToolContext, input: { entryPath: string; critique?: boolean; gallery?: boolean }): Promise<ToolOutput> {
   const result = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath });
   if (!result) {
     return { text: `No artifact found at ${input.entryPath}. It may not have been written yet.` };
   }
-  if (input.critique) return critiqueInputOutput(ctx, input.entryPath, result.manifest);
+  if (input.critique) return critiqueInputOutput(ctx, input.entryPath, result.manifest, input.gallery === true);
   const { comments: openComments, crops } = await readUnaddressedComments(ctx.workspaceRoot, input.entryPath);
   const recorded = recordedSources(result.manifest);
   const payload = {
@@ -899,8 +901,19 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
 
+/** The reference board for a gallery candidate's kind (openspec add-gallery-grade-bar): `<assets>/example-references/<kind>.md`. */
+async function readReferenceBoard(assetsRoot: string, manifest: JsonRecord | null): Promise<{ kind: string; text: string } | undefined> {
+  const kind = referenceBoardKind(typeof manifest?.kind === 'string' ? manifest.kind : undefined, typeof manifest?.sourceSkillId === 'string' ? manifest.sourceSkillId : undefined);
+  if (!kind) return undefined;
+  try {
+    return { kind, text: await fs.readFile(path.join(assetsRoot, 'example-references', `${kind}.md`), 'utf8') };
+  } catch {
+    return undefined;
+  }
+}
+
 /** get_feima_design_artifact with critique: what the design critic judges, with the latest check run's screenshots attached (openspec add-design-critic). */
-async function critiqueInputOutput(ctx: ToolContext, entryPath: string, manifest: JsonRecord | null): Promise<ToolOutput> {
+async function critiqueInputOutput(ctx: ToolContext, entryPath: string, manifest: JsonRecord | null, gallery = false): Promise<ToolOutput> {
   const designSystemId = typeof manifest?.designSystemId === 'string' ? manifest.designSystemId : undefined;
   const ds = designSystemId ? await ctx.contentIndex.getDesignSystem(designSystemId) : undefined;
   const critiqueInput = await buildCritiqueInput({
@@ -909,6 +922,7 @@ async function critiqueInputOutput(ctx: ToolContext, entryPath: string, manifest
     entryPath,
     manifest,
     designSystem: designSystemId ? { id: designSystemId, name: ds?.name, designMd: ds?.body } : undefined,
+    gallery: gallery ? { referenceBoard: await readReferenceBoard(ctx.assetsRoot, manifest) } : undefined,
   });
   const run = critiqueInput.checkRun;
   const images: Array<{ data: Buffer; mime: string }> = [];

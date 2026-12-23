@@ -39,6 +39,8 @@ Each bundled design system is a folder with:
 - **`manifest.json`**: the id, display name, category and summary, plus a `craft` block: `applies` (craft docs added to every brief made with this system), `exemptions` (docs removed) and `suggested` (informational only).
 - **`tokens.css`**: the system's tokens (`--bg`, `--fg`, `--accent`, `--font-display`, spacing, radius…) as one `:root { … }` block, following upstream Open Design's token contract. It's what the [preview](#preview-a-design-system) renders from. The agent still generates from `DESIGN.md`.
 
+  A system can also give its photos one look with `--image-treatment` (a CSS `filter` value such as `saturate(0.9) contrast(1.05) sepia(0.08)`) or a duotone pair, `--image-duotone-dark` and `--image-duotone-light`. When the active system has one, every brief tells the agent to apply it to each photo through the token, so a photo you swap in later takes the same look.
+
 When a design system is active, [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief) puts its `DESIGN.md` into the instructions under **Active design system**, marked as **authoritative** for color, typography, spacing and component rules, with the instruction not to invent tokens outside its palette. The craft rules come from the recipe's own `od.craft.requires`, plus the system's `craft.applies`, minus its `craft.exemptions`, as in upstream Open Design.
 
 ## Find a design system
