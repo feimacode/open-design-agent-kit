@@ -168,6 +168,19 @@ describe('install chatgpt --check (add-chatgpt-install-check)', () => {
     assert.strictEqual(byId(items, 'account-copy')?.status, 'info');
   });
 
+  it('warns when ~/.codex/config.toml registers its own feima-design server, which ChatGPT runs instead of the plugin\'s', async () => {
+    const home = await tempHome();
+    const paths = chatGptPaths(home);
+    const config = path.join(home, '.codex', 'config.toml');
+    await fs.mkdir(path.dirname(config), { recursive: true });
+    await fs.writeFile(config, '[mcp_servers.askrighto]\ncommand = "npx"\n');
+    assert.strictEqual(byId(await runChatGptChecks(paths, quiet), 'codex-config'), undefined, 'another server is fine');
+    await fs.writeFile(config, '[mcp_servers.feima-design]\ncommand = "npx"\nargs = ["-y", "@feimacode/open-design-agent-kit-mcp@latest"]\n');
+    const item = byId(await runChatGptChecks(paths, quiet), 'codex-config');
+    assert.strictEqual(item?.status, 'warn');
+    assert.ok(item!.fix!.includes(config) && /\[mcp_servers\.feima-design\]/.test(item!.fix!));
+  });
+
   it('warns under WSL when ChatGPT for Windows has its own plugin folder', async () => {
     const paths = chatGptPaths(await tempHome());
     await install(paths);
