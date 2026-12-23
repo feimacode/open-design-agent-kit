@@ -1,0 +1,226 @@
+/// <reference lib="dom" />
+// The sidebar home page end to end (openspec add-sidebar-home-page): the real
+// server over stdio with and without the MCP Apps extension, then the page in a
+// reference host (ext-apps' AppBridge in headless Chromium; skipped without a
+// browser) that offers, or doesn't, OpenAI's message extension.
+import * as assert from 'node:assert';
+import { promises as fs } from 'node:fs';
+import * as os from 'node:os';
+import * as path from 'node:path';
+import { Client } from '@modelcontextprotocol/sdk/client/index.js';
+import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
+import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
+import { findBrowser, HOME_STARTERS, HOME_TAB_TOOL, HOME_TOOL, MCP_APP_MIME_TYPE, MCP_APPS_EXTENSION_ID, PREVIEW_APP_URI, writeArtifactManifest } from '@feimacode/open-design-agent-kit-core';
+
+const POSTER = '.open-design/jazz-night/index.html';
+
+async function workspace(): Promise<{ root: string; home: string }> {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-home-e2e-'));
+  const home = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-home-config-'));
+  await fs.mkdir(path.join(root, path.dirname(POSTER)), { recursive: true });
+  await fs.writeFile(path.join(root, POSTER), '<!doctype html><html><head><title>Jazz night</title></head><body><h1>Jazz night</h1></body></html>');
+  await writeArtifactManifest({ workspaceRoot: root, entryPath: POSTER, artifactManifest: { kind: 'html', renderer: 'html', exports: ['html'], title: 'Jazz night' } });
+  return { root, home };
+}
+
+async function connect(root: string, home: string, withApps: boolean, name = withApps ? 'reference-host' : 'plain-host'): Promise<Client> {
+  const capabilities = withApps ? { extensions: { [MCP_APPS_EXTENSION_ID]: { mimeTypes: [MCP_APP_MIME_TYPE] } } } : {};
+  const client = new Client({ name, version: '1.0.0' }, { capabilities });
+  await client.connect(
+    new StdioClientTransport({
+      command: process.execPath,
+      args: ['--require', 'tsx/cjs', path.join(__dirname, '..', '..', 'index.ts')],
+      env: { ...process.env, OPEN_DESIGN_WORKSPACE_ROOT: root, OPEN_DESIGN_PREVIEW: 'off', OPEN_DESIGN_CONFIG_DIR: home, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config') } as Record<string, string>,
+      stderr: 'ignore',
+    }),
+  );
+  return client;
+}
+
+const until = async (cond: () => boolean | Promise<boolean>, what: string): Promise<void> => {
+  for (let i = 0; i < 100; i++) {
+    if (await cond()) return;
+    await new Promise((r) => setTimeout(r, 100));
+  }
+  throw new Error(`timed out waiting for ${what}`);
+};
+
+describe('sidebar home page over MCP', function () {
+  this.timeout(90000);
+  let root: string;
+  let home: string;
+
+  before(async () => {
+    ({ root, home } = await workspace());
+  });
+
+  it('lists the global and thread entrypoints, app-only, to hosts with MCP Apps and to ChatGPT / Codex', async () => {
+    const apps = await connect(root, home, true);
+    const plain = await connect(root, home, false);
+    try {
+      const byName = new Map((await apps.listTools()).tools.map((t) => [t.name, t]));
+      for (const [name, type] of [[HOME_TOOL, 'global'], [HOME_TAB_TOOL, 'thread']] as const) {
+        const meta = byName.get(name)?._meta as { ui?: { resourceUri?: string; visibility?: string[] }; 'openai/ui'?: { entrypoints?: Array<{ type: string }> } } | undefined;
+        assert.strictEqual(meta?.ui?.resourceUri, PREVIEW_APP_URI, name);
+        assert.deepStrictEqual(meta?.ui?.visibility, ['app'], `${name} is hidden from the model`);
+        assert.deepStrictEqual(meta?.['openai/ui']?.entrypoints, [{ type }], name);
+        assert.strictEqual(byName.get(name)?.title, 'Feima Design');
+      }
+      const plainNames = (await plain.listTools()).tools.map((t) => t.name);
+      assert.ok(!plainNames.includes(HOME_TOOL) && !plainNames.includes(HOME_TAB_TOOL), 'not listed without MCP Apps');
+      // ChatGPT desktop / Codex build the sidebar from tools/list whatever they advertise.
+      const codex = await connect(root, home, false, 'codex-mcp-client');
+      try {
+        const codexNames = (await codex.listTools()).tools.map((t) => t.name);
+        assert.ok(codexNames.includes(HOME_TOOL) && codexNames.includes(HOME_TAB_TOOL), 'listed to Codex');
+        assert.ok(!codexNames.includes('get_feima_design_preview_state'), 'other app-only tools still need MCP Apps');
+        assert.ok((codex.getServerCapabilities() as { extensions?: Record<string, unknown> }).extensions?.[MCP_APPS_EXTENSION_ID], 'declares the MCP Apps extension');
+      } finally {
+        await codex.close();
+      }
+    } finally {
+      await apps.close();
+      await plain.close();
+    }
+  });
+
+  it('returns the whole home state; recent designs come from the library', async () => {
+    const client = await connect(root, home, true);
+    try {
+      const before = (await client.callTool({ name: HOME_TOOL, arguments: {} })) as CallToolResult;
+      const state = before.structuredContent as { view: string; entry: string; starters: unknown[]; recent?: unknown[]; docsUrl: string; issuesUrl: string };
+      assert.strictEqual(state.view, 'home');
+      assert.strictEqual(state.entry, 'global');
+      assert.strictEqual(state.starters.length, HOME_STARTERS.length);
+      assert.ok(state.docsUrl.startsWith('https://') && state.issuesUrl.startsWith('https://'));
+      assert.strictEqual(state.recent, undefined, 'no library yet');
+
+      await client.callTool({ name: 'set_up_feima_design_library', arguments: {} });
+      const after = (await client.callTool({ name: HOME_TAB_TOOL, arguments: {} })) as CallToolResult;
+      const tab = after.structuredContent as { entry: string; recent?: Array<{ title: string; entryPath?: string }> };
+      assert.strictEqual(tab.entry, 'thread');
+      assert.ok(tab.recent?.some((r) => r.title === 'Jazz night' && r.entryPath === POSTER), JSON.stringify(tab.recent));
+    } finally {
+      await client.close();
+    }
+  });
+
+  describe('in a reference host page (real browser)', () => {
+    let client: Client;
+    let browser: import('puppeteer-core').Browser | undefined;
+    let page: import('puppeteer-core').Page;
+    let resource: string;
+    const messages: Array<{ text: string; meta?: Record<string, unknown> }> = [];
+
+    before(async function () {
+      const found = await findBrowser();
+      if (!found.ok) this.skip();
+      client = await connect(root, home, true);
+      const esbuild = await import('esbuild');
+      const hostJs = (
+        await esbuild.build({
+          stdin: {
+            contents: `
+              import { AppBridge, PostMessageTransport } from '@modelcontextprotocol/ext-apps/app-bridge';
+              // Raw ui/message params as the page posted them (the bridge's schema may drop _meta).
+              window.addEventListener('message', (e) => { if (e.data && e.data.method === 'ui/message') window.rawMessage(JSON.stringify(e.data.params)); });
+              window.startHost = async (html, toolResult, opts = {}) => {
+                document.body.innerHTML = '';
+                const frame = document.createElement('iframe');
+                frame.setAttribute('sandbox', 'allow-scripts');
+                frame.style.cssText = 'width:1000px;height:700px;border:0';
+                document.body.appendChild(frame);
+                const caps = { serverTools: {}, message: { text: {} }, openLinks: {} };
+                if (opts.openaiMessage) caps.experimental = { 'openai/message': { draft: {} } };
+                const bridge = new AppBridge(null, { name: 'chatgpt', version: '26.1218' }, caps);
+                bridge.onopenlink = async () => ({});
+                bridge.oncalltool = (params) => window.hostCallTool(JSON.stringify(params)).then(JSON.parse);
+                bridge.onmessage = async () => ({});
+                bridge.setHostContext({ theme: 'light', displayMode: 'fullscreen', availableDisplayModes: ['fullscreen'] });
+                const initialized = new Promise((resolve) => { bridge.oninitialized = resolve; });
+                await bridge.connect(new PostMessageTransport(frame.contentWindow, frame.contentWindow));
+                frame.srcdoc = html;
+                await initialized;
+                await bridge.sendToolInput({ arguments: {} });
+                await bridge.sendToolResult(toolResult);
+              };`,
+            resolveDir: __dirname,
+          },
+          bundle: true,
+          format: 'iife',
+          platform: 'browser',
+          write: false,
+        })
+      ).outputFiles[0].text;
+      const puppeteer = (await import('puppeteer-core')).default;
+      browser = await puppeteer.launch({ executablePath: found.executablePath, headless: true, args: process.getuid?.() === 0 ? ['--no-sandbox'] : [] });
+      page = await browser.newPage();
+      await page.setViewport({ width: 1100, height: 780 });
+      await page.exposeFunction('hostCallTool', async (json: string) => JSON.stringify(await client.callTool(JSON.parse(json))));
+      await page.exposeFunction('rawMessage', async (json: string) => {
+        const params = JSON.parse(json) as { content: Array<{ type: string; text?: string }>; _meta?: Record<string, unknown> };
+        messages.push({ text: params.content.map((c) => c.text ?? '').join(''), meta: params._meta });
+      });
+      await page.setContent(`<!doctype html><html><body><script>${hostJs}</script></body></html>`);
+      resource = ((await client.readResource({ uri: PREVIEW_APP_URI })).contents[0] as { text: string }).text;
+    });
+
+    after(async () => {
+      await browser?.close();
+      await client?.close();
+    });
+
+    const appFrame = () => page.frames().find((f) => f !== page.mainFrame() && f.parentFrame() === page.mainFrame())!;
+    async function open(tool: string, opts: { openaiMessage?: boolean }): Promise<void> {
+      const result = await client.callTool({ name: tool, arguments: {} });
+      await page.evaluate((html, r, o) => (window as unknown as { startHost(...a: unknown[]): Promise<void> }).startHost(html, r, o), resource, result as unknown as Record<string, unknown>, opts);
+      await until(async () => !!(await appFrame()?.$('[data-starter]').catch(() => null)), 'the home page');
+    }
+    async function clickForMessage(selector: string): Promise<{ text: string; meta?: Record<string, unknown> }> {
+      const before = messages.length;
+      await appFrame().click(selector);
+      await until(() => messages.length > before, `a message after ${selector}`);
+      return messages[messages.length - 1];
+    }
+
+    it('sidebar: a starter opens a draft in a new chat; a remix from the examples starts a new chat', async () => {
+      await open(HOME_TOOL, { openaiMessage: true });
+      const app = appFrame();
+      assert.ok((await app.$eval('h1', (el) => el.textContent)).includes('What will you design today?'));
+      const draft = await clickForMessage('[data-starter="poster"]');
+      assert.ok(draft.text.includes('poster'), draft.text);
+      assert.deepStrictEqual(draft.meta?.['openai/message'], { target: 'new', send: false });
+
+      await app.click('[data-browse="examples"]');
+      await until(async () => !!(await app.$('[data-remix]')), 'the examples view');
+      assert.ok(await app.$('#od-back'), 'a back button to the home page');
+      const remix = await clickForMessage('[data-remix]');
+      assert.ok(remix.text.includes('remix_feima_design_example'), remix.text);
+      assert.deepStrictEqual(remix.meta?.['openai/message'], { target: 'new' });
+      await app.click('#od-back');
+      await until(async () => !!(await app.$('[data-starter]')), 'back on the home page');
+    });
+
+    it('recent designs: Continue names the design', async () => {
+      await client.callTool({ name: 'set_up_feima_design_library', arguments: {} });
+      await open(HOME_TOOL, { openaiMessage: true });
+      await until(async () => !!(await appFrame().$('[data-continue]')), 'a recent design');
+      const sent = await clickForMessage('[data-continue]');
+      assert.ok(sent.text.includes(POSTER) && sent.text.includes('get_feima_design_artifact'), sent.text);
+    });
+
+    it('thread tab: a starter drafts in this thread', async () => {
+      await open(HOME_TAB_TOOL, { openaiMessage: true });
+      const draft = await clickForMessage('[data-starter="slides"]');
+      assert.deepStrictEqual(draft.meta?.['openai/message'], { target: 'active', send: false });
+    });
+
+    it('a host without the message extension: starters copy the prompt instead of sending', async () => {
+      await open(HOME_TOOL, { openaiMessage: false });
+      const before = messages.length;
+      await appFrame().click('[data-starter="logo"]');
+      await until(async () => /Copied|Couldn't copy/.test((await appFrame().$eval('.od-toast', (el) => el.textContent).catch(() => '')) ?? ''), 'the copy toast');
+      assert.strictEqual(messages.length, before, 'nothing sent');
+    });
+  });
+});

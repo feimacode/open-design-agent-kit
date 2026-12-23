@@ -100,6 +100,9 @@ async function main() {
     for (const icon of [manifest.extensions['com.openai'].interface?.composerIcon, manifest.extensions['com.openai'].interface?.logo]) {
       if (icon) assert(await fs.stat(path.join(pluginRoot, icon)).catch(() => null), `icon ${icon} is missing`);
     }
+    // ChatGPT/Codex list a plugin's sidebar page (openai/ui global entrypoint) only
+    // with "Interactive" (openspec add-sidebar-home-page, probe 2026-12-23).
+    assert((manifest.extensions['com.openai'].interface?.capabilities ?? []).includes('Interactive'), 'plugin.json interface.capabilities must include "Interactive"');
     log(`plugin.json ${manifest.name}@${manifest.version} OK`);
 
     if (hostedUrl) {
@@ -128,6 +131,7 @@ async function main() {
     const codexEntry = codexMcp.mcpServers?.['feima-design'];
     assert(codexEntry?.command === 'node' && codexEntry.cwd === '.' && codexEntry.args?.[0] === './server/out/index.js', '.codex-mcp.json must run node ./server/out/index.js with cwd "."');
     assert(!JSON.stringify(codexMcp).includes('${'), '.codex-mcp.json must hold no placeholder (Codex expands none there)');
+    assert((codexManifest.interface?.capabilities ?? []).includes('Interactive'), '.codex-plugin/plugin.json interface.capabilities must include "Interactive"');
     log('.codex-plugin layout OK');
 
     const ours = await listFiles(path.join(repoRoot, '.agents', 'skills'));

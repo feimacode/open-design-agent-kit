@@ -9,6 +9,11 @@ import type { ArtifactComment } from '../../workspace/artifactCommentTypes';
 import type { BoardReply, BoardRequest } from '../board/protocol';
 import { BOARD_EDITS_TOOL, BOARD_VIEW_TOOL, PREVIEW_APP_VIEWS, PREVIEW_STATE_TOOL, SAVE_COMMENT_TOOL, type PreviewAppAskImage, type PreviewAppDesignSystemPreview, type PreviewAppExamplePreview, type PreviewAppState, type ShowTarget } from './protocol';
 
+export interface MessageOptions {
+  target?: 'active' | 'new';
+  send?: boolean;
+}
+
 export interface McpAppTransport {
   /** A view's data from get_feima_design_preview_state: the design with its comments, or one page of a picker (`cursor` for the next). */
   loadState(target: ShowTarget, cursor?: string): Promise<PreviewAppState>;
@@ -22,8 +27,13 @@ export interface McpAppTransport {
   loadAskImage(imageRef: string): Promise<PreviewAppAskImage>;
   /** Persists the comment controller's changes: one save_feima_design_comment call per comment. */
   persist(entryPath: string, changed: ArtifactComment[], deletedIds: string[]): Promise<void>;
-  /** Posts a message into the chat as the user. */
-  sendToChat(text: string): Promise<void>;
+  /**
+   * Posts a message into the chat as the user. `target: "new"` starts a new chat and `send: false`
+   * leaves it as a draft, where the host offers OpenAI's message extension (openspec add-sidebar-home-page).
+   */
+  sendToChat(text: string, options?: MessageOptions): Promise<void>;
+  /** Whether the host takes `target: "new"` (OpenAI's message extension), and drafts (`send: false`). */
+  messageOptions(): { newChat: boolean; draft: boolean };
   /** Whether the host opens external links for the app. */
   canOpenLinks(): boolean;
   /** Asks the host to open an external link. */
@@ -101,9 +111,14 @@ export function createMcpAppTransport(app: App): McpAppTransport {
       for (const comment of changed) await callTool(app, SAVE_COMMENT_TOOL, { entryPath, comment });
       for (const deleteId of deletedIds) await callTool(app, SAVE_COMMENT_TOOL, { entryPath, deleteId });
     },
-    async sendToChat(text) {
-      const result = await app.sendMessage({ role: 'user', content: [{ type: 'text', text }] });
+    async sendToChat(text, options) {
+      const meta = options && (options.target || options.send === false) ? { _meta: { 'openai/message': options } } : {};
+      const result = await app.sendMessage({ role: 'user', content: [{ type: 'text', text }], ...meta } as Parameters<App['sendMessage']>[0]);
       if (result.isError) throw new Error('The chat refused the message.');
+    },
+    messageOptions() {
+      const ext = (app.getHostCapabilities()?.experimental as Record<string, unknown> | undefined)?.['openai/message'] as { draft?: unknown } | undefined;
+      return { newChat: !!ext, draft: !!ext?.draft };
     },
     async boardRequest(entryPath, request) {
       const result = await callTool(app, request.kind === 'view' ? BOARD_VIEW_TOOL : BOARD_EDITS_TOOL, request.kind === 'view' ? { entryPath, view: request.view } : { entryPath, request });

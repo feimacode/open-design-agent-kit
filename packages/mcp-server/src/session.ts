@@ -32,6 +32,10 @@ import {
   syncDesignFolder,
   type SyncFileEntry,
   appOnlyToolMeta,
+  entrypointToolMeta,
+  HOME_TAB_TOOL,
+  HOME_TOOL,
+  MCP_APPS_EXTENSION_ID,
   clientSupportsMcpApps,
   ContentIndex,
   CRITIQUE_AREAS,
@@ -173,6 +177,9 @@ const CRITIQUE_INPUT_SCHEMA = {
   },
   required: ['verdict', 'findings'],
 };
+
+/** Pages the person opens from the ChatGPT / Codex sidebar or side panel (openspec add-sidebar-home-page). */
+const ENTRYPOINT_TOOLS = new Set<string>([HOME_TOOL, HOME_TAB_TOOL]);
 
 const TOOL_DEFS: ToolDef[] = [
   {
@@ -806,6 +813,29 @@ const TOOL_DEFS: ToolDef[] = [
       typeof args.exampleId === 'string' ||
       typeof args.designSystemId === 'string' ||
       (typeof args.imageRef === 'string' && /^(designSystem|example):/.test(args.imageRef)),
+  },
+  // The sidebar home page (openspec add-sidebar-home-page): opened by the person, never by the model.
+  {
+    tool: {
+      name: 'open_feima_design_home',
+      description: 'Opens the Feima Design home page fullscreen. The person opens it from the sidebar; the model never calls it.',
+      inputSchema: { type: 'object', properties: {} },
+      _meta: entrypointToolMeta('global'),
+    },
+    handler: (ctx) => tools.openHome(ctx, 'global'),
+    appOnly: true,
+    catalogOnly: true,
+  },
+  {
+    tool: {
+      name: 'open_feima_design_home_tab',
+      description: "Opens the Feima Design home page as a tab in this thread's side panel. The person opens it; the model never calls it.",
+      inputSchema: { type: 'object', properties: {} },
+      _meta: entrypointToolMeta('thread'),
+    },
+    handler: (ctx) => tools.openHome(ctx, 'thread'),
+    appOnly: true,
+    catalogOnly: true,
   },
   {
     tool: {
@@ -2969,9 +2999,18 @@ export function createSession(remote?: RemoteSession): Server {
 
   const server = new Server(
     { name: 'feima-design', version: SERVER_VERSION, ...remote?.serverInfo },
-    { capabilities: { tools: { listChanged: true }, ...(remote?.catalogue ? {} : { prompts: {} }), resources: {} }, ...(remote?.instructions ? { instructions: remote.instructions } : {}) },
+    {
+      // The MCP Apps extension is declared as a server capability too, as the sidebar probe
+      // (scripts/probe-chatgpt-global-entrypoint) did: ChatGPT desktop showed its page under More.
+      capabilities: { tools: { listChanged: true }, ...(remote?.catalogue ? {} : { prompts: {}, extensions: { [MCP_APPS_EXTENSION_ID]: {} } }), resources: {} } as never,
+      ...(remote?.instructions ? { instructions: remote.instructions } : {}),
+    },
   );
   const rendersMcpApps = (): boolean => clientSupportsMcpApps(server.getClientCapabilities());
+  // The sidebar and side-panel pages (openspec add-sidebar-home-page) are listed to ChatGPT and
+  // Codex whatever they advertise: their app server reads the entrypoints from tools/list, and the
+  // probe that showed under More listed its tools to every client.
+  const offersEntrypoints = (): boolean => rendersMcpApps() || tools.isOpenAiDesktopClient(server.getClientVersion()?.name);
   const deferred = (): boolean =>
     shouldDeferToExtension({ pluginLaunched, clientName: server.getClientVersion()?.name, lockIsLive: pluginLaunched && readLiveExtensionLock(lockPath) !== undefined });
   // The managed-workspace tools are for a Claude Desktop chat with no folder (openspec add-folderless-chat-support).
@@ -3026,7 +3065,7 @@ export function createSession(remote?: RemoteSession): Server {
     const unavailable = listing ? hostedUnavailable(listing) : undefined;
     const kit = TOOL_DEFS.filter(
       (d) =>
-        (!(d.appOnly || d.appsHostOnly) || rendersMcpApps()) &&
+        (!(d.appOnly || d.appsHostOnly) || rendersMcpApps() || (ENTRYPOINT_TOOLS.has(d.tool.name) && offersEntrypoints())) &&
         (showFolderless || !FOLDERLESS_TOOLS.has(d.tool.name)) &&
         (!remote || !(d.tool.name in REMOTE_HIDDEN_TOOLS)) &&
         (!unavailable || !(d.tool.name in unavailable)) &&

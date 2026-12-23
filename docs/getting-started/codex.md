@@ -62,6 +62,8 @@ Ask in plain words:
 
 Codex loads the `feima-design` skill, calls `list_feima_design_skills` to pick a recipe, `prepare_feima_design_brief` for instructions, writes the HTML with its own file tools, and calls `register_feima_design_artifact`. The result lands under `.open-design/<name>/`, and Codex opens it in a [browser preview](../guides/browser-preview.md) that reloads as it changes. Click **Comment** there to point at elements and say what should change, then **Send to agent** and paste into Codex. In the Codex app, the Files list starts with **Preview (click to comment)**, which opens in the built-in browser even after the preview server has stopped: a copy of the design in a hidden `.preview` folder beside it, with the same **Comment** button and **Copy feedback**. The preview's **Checks** panel shows Codex's check screenshots, before and after.
 
+In the Codex app (ChatGPT desktop), **Feima Design** also sits in the sidebar under **More**: ready prompts that open as a draft in a new chat, the examples and design systems, and your recent designs. See [Start from the sidebar](chatgpt-desktop.md#start-from-the-sidebar).
+
 To run a curated recipe directly, pick its skill (for example `guizang-ppt` for an editorial slide deck) and add your brief. See [Prompts and commands](../reference/prompts-and-commands.md#codex) for the full list.
 
 ## Pick a design system

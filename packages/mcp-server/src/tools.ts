@@ -299,6 +299,8 @@ import {
   getFormat as getCanvasFormat,
   saveTemplate as saveTemplateCore,
   fillTemplate as fillTemplateCore,
+  HOME_STARTERS,
+  type PreviewAppHome,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
 import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
@@ -306,7 +308,7 @@ import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCor
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
-import { afterRegister, afterStep, designIdFor, libraryRegisterRefusal, routeInstruction, statusForReply } from './library';
+import { afterRegister, afterStep, designIdFor, libraryRegisterRefusal, recentDesigns, routeInstruction, statusForReply } from './library';
 
 export interface ToolContext {
   contentIndex: ContentIndex;
@@ -1085,6 +1087,31 @@ export async function showDesignSystems(ctx: ToolContext, input: ShowDesignSyste
   return {
     text: `Showing ${state.systems.length} design systems inline.${missing} The user opens one to see it and picks with "Use this design system", which posts a message here; then call set_active_design_system with that id. The view shows only where you call this tool directly: if you called it from a script or code cell, the user sees nothing, so name a few in your reply and ask which one they want instead of pointing at buttons.${galleryNote(gallery)}${compare}`,
     structuredContent: { view: 'design-systems', title, ...filters, ...(gallery ? { gallery } : {}), ...(state.compareUrl ? { compareUrl: state.compareUrl } : {}) },
+  };
+}
+
+/** Where the home page's footer links go (openspec add-sidebar-home-page). */
+export const HOME_DOCS_URL = 'https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/chatgpt-desktop.md';
+export const HOME_ISSUES_URL = 'https://github.com/feimacode/open-design-agent-kit/issues/new';
+
+/**
+ * open_feima_design_home and open_feima_design_home_tab (app only, opened by the person from the
+ * ChatGPT / Codex sidebar or a thread tab): the home page's whole state in the result.
+ */
+export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Promise<ToolOutput> {
+  const recent = ctx.hosted ? undefined : await recentDesigns(ctx).catch(() => []);
+  const site = await ctx.contentIndex.getLiveGallery();
+  const home: PreviewAppHome = {
+    entry,
+    starters: [...HOME_STARTERS],
+    ...(recent?.length ? { recent } : {}),
+    ...(site ? { galleryUrl: site.url } : {}),
+    docsUrl: HOME_DOCS_URL,
+    issuesUrl: HOME_ISSUES_URL,
+  };
+  return {
+    text: `The Feima Design home page is open${entry === 'global' ? ' from the sidebar' : ' in a thread tab'}. The person starts from it; nothing to do until they send a message.`,
+    structuredContent: { view: 'home', title: 'Feima Design', ...home },
   };
 }
 

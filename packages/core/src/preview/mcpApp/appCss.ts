@@ -128,4 +128,25 @@ export const MCP_APP_CSS = `
   .od-ask-copy p { margin: 0; font-size: 12px; color: var(--od-text-muted); }
   .od-ask-copy textarea { width: 100%; box-sizing: border-box; font: 12px/1.4 ui-monospace, monospace; }
   .od-ask-copy .od-btn { align-self: flex-start; height: 28px; font-size: 12px; }
+
+  /* The sidebar home page (openspec add-sidebar-home-page). */
+  .od-home { max-width: 880px; margin: 0 auto; padding: 48px 24px 32px; box-sizing: border-box; }
+  .od-home-hero { text-align: center; margin-bottom: 32px; }
+  .od-home-brand { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--od-text-muted); letter-spacing: 0.02em; }
+  .od-home-hero h1 { margin: 0 0 20px; font-size: clamp(28px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; color: var(--od-text-strong); }
+  .od-home-hero h1 span { color: var(--od-accent-fill); }
+  .od-home-starters { justify-content: center; }
+  .od-home-note { margin: 10px 0 0; font-size: 12px; color: var(--od-text-soft); }
+  .od-home-browse { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .od-home-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px; text-align: left; font: inherit; cursor: pointer;
+    border: 1px solid var(--od-border-soft); border-radius: var(--od-radius-md); background: var(--od-bg); color: var(--od-text-muted); }
+  .od-home-card:hover, .od-home-card:focus-visible { border-color: var(--od-accent-fill); }
+  .od-home-card strong { font-size: 15px; color: var(--od-text-strong); }
+  .od-home-card span { font-size: 12px; }
+  .od-home-recent h2 { margin: 0 0 8px; font-size: 13px; color: var(--od-text-strong); }
+  .od-home-recent ul { list-style: none; margin: 0 0 24px; padding: 0; border: 1px solid var(--od-border-soft); border-radius: var(--od-radius-md); }
+  .od-home-recent li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--od-border-soft); }
+  .od-home-recent li:first-child { border-top: 0; }
+  .od-home-recent-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--od-text-strong); }
+  .od-home-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 `;
