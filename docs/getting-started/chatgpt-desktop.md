@@ -60,6 +60,14 @@ Then:
 2. Open **Plugins**, find **Feima Design** under **Personal**, and turn it on.
 3. In a new **Work** thread, type `@` and pick Feima Design, or just ask for a design.
 
+## Start from the sidebar
+
+Once the plugin is on, **Feima Design** appears in the sidebar under **More** (ChatGPT desktop 26.1218 or later). It opens a full page with ready prompts (poster, social post, slide deck, landing page, dashboard, logo), the remixable examples and design systems, and your recent designs with **Continue**. A prompt opens as a draft in a new chat for you to fill in the brackets and send; nothing is sent without you. Inside a chat, the same page is a tab in the side panel, where prompts go into that chat.
+
+The page works in both kinds of thread. That matters in ChatGPT threads, where the agent calls tools from a script and the in-chat views (pickers, previews) don't show.
+
+If it doesn't appear, update ChatGPT desktop and make sure the plugin is turned on under **Plugins**.
+
 ## Your first design
 
 To see what styles there are, ask "show me the design systems": you get a short list and the gallery link, which ChatGPT can open in its built-in browser. "Compare Duolingo and Kami" gives a side-by-side page.

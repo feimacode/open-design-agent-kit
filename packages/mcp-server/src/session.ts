@@ -32,6 +32,7 @@ import {
   syncDesignFolder,
   type SyncFileEntry,
   appOnlyToolMeta,
+  entrypointToolMeta,
   clientSupportsMcpApps,
   ContentIndex,
   CRITIQUE_AREAS,
@@ -806,6 +807,29 @@ const TOOL_DEFS: ToolDef[] = [
       typeof args.exampleId === 'string' ||
       typeof args.designSystemId === 'string' ||
       (typeof args.imageRef === 'string' && /^(designSystem|example):/.test(args.imageRef)),
+  },
+  // The sidebar home page (openspec add-sidebar-home-page): opened by the person, never by the model.
+  {
+    tool: {
+      name: 'open_feima_design_home',
+      description: 'Opens the Feima Design home page fullscreen. The person opens it from the sidebar; the model never calls it.',
+      inputSchema: { type: 'object', properties: {} },
+      _meta: entrypointToolMeta('global'),
+    },
+    handler: (ctx) => tools.openHome(ctx, 'global'),
+    appOnly: true,
+    catalogOnly: true,
+  },
+  {
+    tool: {
+      name: 'open_feima_design_home_tab',
+      description: "Opens the Feima Design home page as a tab in this thread's side panel. The person opens it; the model never calls it.",
+      inputSchema: { type: 'object', properties: {} },
+      _meta: entrypointToolMeta('thread'),
+    },
+    handler: (ctx) => tools.openHome(ctx, 'thread'),
+    appOnly: true,
+    catalogOnly: true,
   },
   {
     tool: {

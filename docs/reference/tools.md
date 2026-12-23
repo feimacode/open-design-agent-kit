@@ -529,6 +529,14 @@ Called only by the inline preview page, never by the model: hosts that render MC
 | `imageRef` | string | no | One [`show_feima_design_questions`](#show_feima_design_questions) option's picture: swatches, a screenshot (at most 1 MiB) or a view-only page. |
 | `revisionOnly` | boolean | no | With `entryPath` or `explorationId`: return only `{ revision }`, a short hash of the files the view shows (entry, manifest, comments, checks, files beside it). The page polls it to follow edits. |
 
+### open_feima_design_home
+
+Opened by the person, never by the model: ChatGPT and the Codex app list it in the sidebar (under **More**) as **Feima Design**, an OpenAI MCP Extensions global entrypoint. It shows the home page fullscreen in the inline preview app: starter prompts per surface (each opens a draft in a new chat where the host offers drafts, otherwise copies the prompt), the remixable examples and design-system pickers (picks start a new chat), up to six recent designs from the person's libraries (local server only) and links to the gallery, the docs and issues. No arguments. Listed only to hosts that render MCP Apps, on the local server and the hosted ChatGPT route, never on the read-only catalogue route.
+
+### open_feima_design_home_tab
+
+The same home page as a tab in a thread's side panel (a thread entrypoint). Picks and starters go to that thread instead of a new chat. No arguments.
+
 ### save_feima_design_comment
 
 Called only by the inline preview page, like `get_feima_design_preview_state`. It creates or edits one comment in `<entry>.comments.json`, merged by id the same way as the [browser preview](../guides/browser-preview.md#comments), or deletes one. `get_feima_design_artifact` lists the result in `openComments`.
