@@ -23,9 +23,9 @@ async function workspace(): Promise<{ root: string; home: string }> {
   return { root, home };
 }
 
-async function connect(root: string, home: string, withApps: boolean): Promise<Client> {
+async function connect(root: string, home: string, withApps: boolean, name = withApps ? 'reference-host' : 'plain-host'): Promise<Client> {
   const capabilities = withApps ? { extensions: { [MCP_APPS_EXTENSION_ID]: { mimeTypes: [MCP_APP_MIME_TYPE] } } } : {};
-  const client = new Client({ name: withApps ? 'reference-host' : 'plain-host', version: '1.0.0' }, { capabilities });
+  const client = new Client({ name, version: '1.0.0' }, { capabilities });
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,
@@ -54,7 +54,7 @@ describe('sidebar home page over MCP', function () {
     ({ root, home } = await workspace());
   });
 
-  it('lists the global and thread entrypoints, app-only, only to hosts with MCP Apps', async () => {
+  it('lists the global and thread entrypoints, app-only, to hosts with MCP Apps and to ChatGPT / Codex', async () => {
     const apps = await connect(root, home, true);
     const plain = await connect(root, home, false);
     try {
@@ -68,6 +68,16 @@ describe('sidebar home page over MCP', function () {
       }
       const plainNames = (await plain.listTools()).tools.map((t) => t.name);
       assert.ok(!plainNames.includes(HOME_TOOL) && !plainNames.includes(HOME_TAB_TOOL), 'not listed without MCP Apps');
+      // ChatGPT desktop / Codex build the sidebar from tools/list whatever they advertise.
+      const codex = await connect(root, home, false, 'codex-mcp-client');
+      try {
+        const codexNames = (await codex.listTools()).tools.map((t) => t.name);
+        assert.ok(codexNames.includes(HOME_TOOL) && codexNames.includes(HOME_TAB_TOOL), 'listed to Codex');
+        assert.ok(!codexNames.includes('get_feima_design_preview_state'), 'other app-only tools still need MCP Apps');
+        assert.ok((codex.getServerCapabilities() as { extensions?: Record<string, unknown> }).extensions?.[MCP_APPS_EXTENSION_ID], 'declares the MCP Apps extension');
+      } finally {
+        await codex.close();
+      }
     } finally {
       await apps.close();
       await plain.close();
