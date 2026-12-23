@@ -3214,7 +3214,7 @@ export function createSession(remote?: RemoteSession): Server {
     }
     const run = async (): Promise<ToolResult> => {
       try {
-        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
+        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), chatThread: remote ? undefined : tools.chatThreadFromMeta(request.params._meta), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
         // A Claude artifact goes through the kit's own publish, which hands the page to the agent as text (openspec offer-artifact-and-link-files).
         if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact' && (args.published as { provider?: unknown } | undefined)?.provider !== 'claude-artifact') return await remotePublish(project, args);
         if (name === SYNC_FOLDER_TOOL) {

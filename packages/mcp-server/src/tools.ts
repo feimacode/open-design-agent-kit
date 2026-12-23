@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
+import { type ChatThread, chatOf, chatThreadFromMeta } from './chatThread';
 import {
   defaultPlacement,
   importPhotos as importPhotosCore,
@@ -312,6 +313,8 @@ import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
 import { afterRegister, afterStep, designIdFor, libraryRegisterRefusal, recentDesigns, routeInstruction, statusForReply } from './library';
 
+export { chatThreadFromMeta };
+
 export interface ToolContext {
   contentIndex: ContentIndex;
   store: ActiveDesignSystemStore;
@@ -336,7 +339,10 @@ export interface ToolContext {
   /** Hosted only: the gateway's own shared-board rooms, and its address (openspec add-board-sharing). Local servers reach the gateway over HTTPS. */
   rooms?: RoomTransport;
   roomServer?: string;
+  /** The chat this call came from, where the host says (ChatGPT desktop and Codex send their thread id in each call's _meta). */
+  chatThread?: ChatThread;
 }
+
 
 function slugify(input: string): string {
   const slug = input
@@ -642,6 +648,12 @@ async function prepareBriefText(
   return JSON.stringify(payload, null, 2);
 }
 
+/** The chat of the latest register: the one to open the design in again. Kept when the host sends none. */
+function withChat<T>(metadata: T, chat: ChatThread | undefined): T {
+  if (!chat) return metadata;
+  return { ...((metadata ?? {}) as object), chat } as T;
+}
+
 export async function registerArtifact(
   ctx: ToolContext,
   input: {
@@ -763,7 +775,10 @@ export async function registerArtifact(
         explorationId: input.explorationId,
         directionId: input.directionId,
         sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-        metadata: withSvgRole(withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined), svgEntry ? (input.svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
+        metadata: withChat(
+          withSvgRole(withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined), svgEntry ? (input.svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
+          ctx.chatThread ?? chatOf(previousManifest?.metadata),
+        ),
       },
     });
     await recordDesignHistory(ctx.workspaceRoot, {

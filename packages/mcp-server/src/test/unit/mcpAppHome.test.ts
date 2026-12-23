@@ -26,6 +26,8 @@ async function workspace(): Promise<{ root: string; home: string }> {
 const withoutWorkspace = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(env).filter(([k]) => k !== 'OPEN_DESIGN_WORKSPACE_ROOT'));
 
 /** root undefined: started in the home folder with no workspace set, as ChatGPT starts the server. */
+const THREAD = '019b4a2e-7c1d-7f00-9a51-3c2b1e0d4f6a';
+
 async function connect(root: string | undefined, home: string, withApps: boolean, name = withApps ? 'reference-host' : 'plain-host'): Promise<Client> {
   const capabilities = withApps ? { extensions: { [MCP_APPS_EXTENSION_ID]: { mimeTypes: [MCP_APP_MIME_TYPE] } } } : {};
   const client = new Client({ name, version: '1.0.0' }, { capabilities });
@@ -160,7 +162,7 @@ describe('sidebar home page over MCP', function () {
                 const caps = { serverTools: {}, message: { text: {} }, openLinks: {} };
                 if (opts.openaiMessage) caps.experimental = { 'openai/message': { draft: {} } };
                 const bridge = new AppBridge(null, { name: 'chatgpt', version: '26.1218' }, caps);
-                bridge.onopenlink = async () => ({});
+                bridge.onopenlink = async (params) => { window.openedLink(JSON.stringify(params)); return {}; };
                 bridge.oncalltool = (params) => window.hostCallTool(JSON.stringify(params)).then(JSON.parse);
                 bridge.onmessage = async () => ({});
                 bridge.setHostContext({ theme: 'light', displayMode: 'fullscreen', availableDisplayModes: ['fullscreen'] });
@@ -184,6 +186,7 @@ describe('sidebar home page over MCP', function () {
       page = await browser.newPage();
       await page.setViewport({ width: 1100, height: 780 });
       await page.exposeFunction('hostCallTool', async (json: string) => JSON.stringify(await client.callTool(JSON.parse(json))));
+      await page.exposeFunction('openedLink', async (json: string) => void links.push((JSON.parse(json) as { url: string }).url));
       await page.exposeFunction('rawMessage', async (json: string) => {
         const params = JSON.parse(json) as { content: Array<{ type: string; text?: string }>; _meta?: Record<string, unknown> };
         messages.push({ text: params.content.map((c) => c.text ?? '').join(''), meta: params._meta });
@@ -197,6 +200,7 @@ describe('sidebar home page over MCP', function () {
       await client?.close();
     });
 
+    const links: string[] = [];
     const appFrame = () => page.frames().find((f) => f !== page.mainFrame() && f.parentFrame() === page.mainFrame())!;
     async function open(tool: string, opts: { openaiMessage?: boolean }): Promise<void> {
       const result = await client.callTool({ name: tool, arguments: {} });
@@ -239,12 +243,20 @@ describe('sidebar home page over MCP', function () {
       await until(async () => !!(await app.$('[data-starter]')), 'back on the home page');
     });
 
-    it('recent designs: Continue names the design', async () => {
+    it('recent designs: Continue names the design, and Open chat opens the chat that made it', async () => {
       await client.callTool({ name: 'set_up_feima_design_library', arguments: {} });
+      // Registered from a ChatGPT desktop or Codex thread, which names itself in each call's _meta.
+      await client.callTool({ name: 'register_feima_design_artifact', arguments: { entryPath: POSTER, kind: 'html', title: 'Jazz night' }, _meta: { 'x-codex-turn-metadata': { session_id: THREAD, turn_id: 't1' } } });
       await open(HOME_TOOL, { openaiMessage: true });
       await until(async () => !!(await appFrame().$('[data-continue]')), 'a recent design');
       const sent = await clickForMessage('[data-continue]');
       assert.ok(sent.text.includes(POSTER) && sent.text.includes('get_feima_design_artifact'), sent.text);
+      await appFrame().click('[data-link^="codex://"]');
+      await until(() => links.includes(`codex://threads/${THREAD}`), 'the chat link opened');
+      // A register from a host that names no chat keeps the recorded one.
+      await client.callTool({ name: 'register_feima_design_artifact', arguments: { entryPath: POSTER, kind: 'html', title: 'Jazz night' } });
+      const again = (await client.callTool({ name: HOME_TOOL, arguments: {} })).structuredContent as { recent?: Array<{ chatUrl?: string }> };
+      assert.strictEqual(again.recent?.[0]?.chatUrl, `codex://threads/${THREAD}`);
       // Its thumbnail, and a click opens the design here with Back to the home page.
       const app = appFrame();
       await until(async () => !!(await app.$('[data-open] iframe')), 'a thumbnail of the design');

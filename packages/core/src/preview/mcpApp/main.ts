@@ -789,6 +789,8 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
   const starterNote = draft ? (fromSidebar ? 'Opens a draft in a new chat for you to finish.' : 'Puts a draft in this chat for you to finish.') : 'Copies a prompt for you to paste and finish.';
   const recent = home.recent ?? [];
   const featured = home.featured ?? [];
+  // The chat each design was made in (Iven, 23 Dec 2026), where the host opens links.
+  const canOpenChat = transport.canOpenLinks();
   const links = transport.canOpenLinks()
     ? `<div class="od-home-links">${home.galleryUrl ? `<a class="od-btn" data-link="${escapeHtml(home.galleryUrl)}" href="${escapeHtml(home.galleryUrl)}">${icon('grid')}<span class="od-label">Gallery</span></a>` : ''}
         <a class="od-btn" data-link="${escapeHtml(home.docsUrl)}" href="${escapeHtml(home.docsUrl)}">${icon('file')}<span class="od-label">How it works</span></a>
@@ -830,7 +832,11 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
               <button class="od-home-thumb" data-open="${i}" title="Open ${escapeHtml(r.title)}" aria-label="Open ${escapeHtml(r.title)}"><div class="od-message">Loading…</div></button>
               <div class="od-home-recent-body"><span class="od-home-recent-title">${escapeHtml(r.title)}</span>
               <span class="od-card-meta">${escapeHtml([r.kind, r.updatedAt ? HOME_DATE.format(new Date(r.updatedAt)) : '', r.entryPath ? '' : r.library].filter(Boolean).join(' · '))}</span></div>
-              <button class="od-btn" data-continue="${i}">Continue</button></article>`,
+              <div class="od-home-recent-actions"><button class="od-btn" data-continue="${i}">Continue</button>${
+                canOpenChat && r.chatUrl && /^codex:\/\/threads\/[A-Za-z0-9-]+$/.test(r.chatUrl)
+                  ? `<a class="od-btn od-btn-quiet" data-link="${escapeHtml(r.chatUrl)}" href="${escapeHtml(r.chatUrl)}" title="Open the chat that made ${escapeHtml(r.title)}">${icon('comment')}<span class="od-label">Open chat</span></a>`
+                  : ''
+              }</div></article>`,
             )
             .join('')}</div></section>`
         : ''
