@@ -255,6 +255,7 @@ import {
   critiqueSummary,
   prepareCritiqueRecord,
   readCheckRunImage,
+  listCheckRuns,
   withCritique,
   latestFlowPlan,
   checkCollection,
@@ -1189,6 +1190,20 @@ export interface PreviewStateInput {
   revisionOnly?: boolean;
 }
 
+/** The first screenshot of a design's newest check run that has one, as a data URL; checks sit under the designs folder, which may be the entry's first folder. */
+export async function latestCheckImage(root: string, rel: string): Promise<string | undefined> {
+  const first = rel.split('/')[0];
+  for (const outputDir of [...new Set(['.', ...(rel.includes('/') ? [first] : []), '.open-design'])]) {
+    for (const run of await listCheckRuns(root, outputDir, rel).catch(() => [])) {
+      const shot = run.images?.[0];
+      if (!shot) continue;
+      const bytes = await readCheckRunImage(root, outputDir, rel, run.id, shot.file);
+      if (bytes) return `data:image/jpeg;base64,${bytes.toString('base64')}`;
+    }
+  }
+  return undefined;
+}
+
 /** The home page's recent designs, without their library roots (local server only). */
 async function homeRecent(ctx: ToolContext): Promise<PreviewAppHome['recent']> {
   return ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
@@ -1217,7 +1232,10 @@ export async function previewAppState(ctx: ToolContext, input: PreviewStateInput
     if (!found) throw new Error('That design is not in your libraries.');
     const preview = await buildDesignFilePreview(found.root, found.rel, found.title);
     notePreviewAppOrigins(preview.externalDependencies);
-    return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, ...(preview.html ? { html: preview.html } : { fallback: preview.fallback }) } };
+    if (preview.html) return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, html: preview.html } };
+    // Too large to inline (big photos): the latest check's screenshot instead (Iven, 23 Dec 2026).
+    const image = await latestCheckImage(found.root, found.rel);
+    return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, ...(image ? { image } : { fallback: preview.fallback }) } };
   }
   if (input.exampleId) {
     const result = await cachedExamplePreview(ctx, input.exampleId);

@@ -177,6 +177,9 @@ export const MCP_APP_CSS = `
   .od-lightbox { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--od-bg, #fff); }
   .od-lightbox-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; }
   .od-lightbox-stage iframe { position: absolute; left: 0; top: 0; width: 1280px; border: 0; transform-origin: 0 0; }
+  .od-lightbox-stage.od-lightbox-scroll { overflow: auto; }
+  .od-lightbox-image { display: block; width: 100%; height: auto; }
+  .od-home-thumb-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .od-lightbox-stage .od-message { padding: 16px; color: #6b6b6b; }
   /* Top right of the hero: ChatGPT's chat box covers the bottom of the fullscreen page (Iven, 23 Dec 2026). */
   .od-home-recent-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 10px 10px; }

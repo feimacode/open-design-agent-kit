@@ -22,7 +22,7 @@ export interface McpAppTransport {
   /** One gallery card's preview. */
   loadExamplePreview(exampleId: string): Promise<PreviewAppExamplePreview>;
   /** A recent design's page, by its path (the home page). */
-  loadDesignPreview(designPath: string): Promise<{ html?: string; fallback?: string }>;
+  loadDesignPreview(designPath: string): Promise<{ html?: string; image?: string; fallback?: string }>;
   /** The home page's recent designs, fetched again. */
   loadHomeRecent(): Promise<PreviewAppHomeRecent[]>;
   /** One design system's Visualize page. */
@@ -106,7 +106,7 @@ export function createMcpAppTransport(app: App): McpAppTransport {
       return structured<PreviewAppExamplePreview>(app, { exampleId });
     },
     async loadDesignPreview(designPath) {
-      return structured<{ html?: string; fallback?: string }>(app, { designPath });
+      return structured<{ html?: string; image?: string; fallback?: string }>(app, { designPath });
     },
     async loadHomeRecent() {
       const r = await structured<{ recent?: PreviewAppHomeRecent[] }>(app, { homeRecent: true });

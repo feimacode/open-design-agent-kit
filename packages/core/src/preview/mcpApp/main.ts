@@ -610,7 +610,7 @@ function loadQueue(limit: number): (job: () => Promise<void>) => void {
  */
 function openLightbox(
   title: string,
-  load: () => Promise<{ html?: string; fallback?: string }>,
+  load: () => Promise<{ html?: string; image?: string; fallback?: string }>,
   action?: { label: string; icon: Parameters<typeof icon>[0]; run: () => void },
 ): void {
   document.querySelector('.od-lightbox')?.remove();
@@ -643,6 +643,13 @@ function openLightbox(
   const stage = box.querySelector<HTMLElement>('.od-lightbox-stage')!;
   load()
     .then((preview) => {
+      if (!preview.html && preview.image?.startsWith('data:image/')) {
+        // A design too large to inline: its latest check screenshot, scrollable.
+        const img = Object.assign(document.createElement('img'), { src: preview.image, alt: title, className: 'od-lightbox-image' });
+        stage.classList.add('od-lightbox-scroll');
+        stage.replaceChildren(img);
+        return;
+      }
       if (!preview.html) {
         stage.innerHTML = `<div class="od-message">${escapeHtml(preview.fallback ?? 'No preview.')}</div>`;
         return;
@@ -912,7 +919,7 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
     const design = recent[Number(btn.dataset.open)];
     if (!design) return;
     const continueIt = (): void => void send(continueDesignMessage(design), `Asked the chat to open "${design.title}".`);
-    const load = (): Promise<{ html?: string; fallback?: string }> => transport.loadDesignPreview(design.path);
+    const load = (): Promise<{ html?: string; image?: string; fallback?: string }> => transport.loadDesignPreview(design.path);
     // A design in this folder's library opens here with comments; one in another library opens larger, view only.
     btn.addEventListener('click', () =>
       design.entryPath ? navigate({ view: 'artifact', entryPath: design.entryPath, title: design.title }) : openLightbox(design.title, load, { label: 'Continue', icon: 'send', run: continueIt }),
@@ -921,6 +928,7 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
       try {
         const preview = await load();
         if (preview.html) scaledFrame(btn, preview.html, design.title);
+        else if (preview.image?.startsWith('data:image/')) btn.replaceChildren(Object.assign(document.createElement('img'), { src: preview.image, alt: '', className: 'od-home-thumb-image' }));
         else btn.replaceChildren(Object.assign(document.createElement('div'), { className: 'od-message', textContent: preview.fallback ?? 'No preview' }));
       } catch {
         btn.replaceChildren(Object.assign(document.createElement('div'), { className: 'od-message', textContent: 'No preview' }));
