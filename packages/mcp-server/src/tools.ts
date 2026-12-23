@@ -185,6 +185,7 @@ import {
   buildCampaignState,
   buildDesignSystemPreview,
   buildDesignSystemsState,
+  buildDesignFilePreview,
   buildExamplePreview,
   buildExamplesState,
   designSystemsFallbackText,
@@ -299,6 +300,7 @@ import {
   getFormat as getCanvasFormat,
   saveTemplate as saveTemplateCore,
   fillTemplate as fillTemplateCore,
+  HOME_FEATURED_EXAMPLES,
   HOME_STARTERS,
   type PreviewAppHome,
 } from '@feimacode/open-design-agent-kit-core';
@@ -1099,11 +1101,17 @@ export const HOME_ISSUES_URL = 'https://github.com/feimacode/open-design-agent-k
  * ChatGPT / Codex sidebar or a thread tab): the home page's whole state in the result.
  */
 export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Promise<ToolOutput> {
-  const recent = ctx.hosted ? undefined : await recentDesigns(ctx).catch(() => []);
+  const recent = ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
   const site = await ctx.contentIndex.getLiveGallery();
+  const featured: PreviewAppHome['featured'] = [];
+  for (const { id, label } of HOME_FEATURED_EXAMPLES) {
+    const skill = await ctx.contentIndex.getSkill(id).catch(() => undefined);
+    if (skill?.exampleArtifactPath && !skill.stub) featured.push({ id, name: label, mode: skill.mode, summary: skill.description.replace(/\s+/g, ' ').trim().slice(0, 160) });
+  }
   const home: PreviewAppHome = {
     entry,
     starters: [...HOME_STARTERS],
+    ...(featured.length ? { featured } : {}),
     ...(recent?.length ? { recent } : {}),
     ...(site ? { galleryUrl: site.url } : {}),
     docsUrl: HOME_DOCS_URL,
@@ -1157,6 +1165,8 @@ export interface PreviewStateInput {
   cursor?: string;
   exampleId?: string;
   designSystemId?: string;
+  /** A recent design's file (the home page's thumbnails), by its absolute path from openHome. */
+  designPath?: string;
   /** Only the shown design's revision, which the inline views poll (openspec inline-preview-in-place). */
   revisionOnly?: boolean;
 }
@@ -1172,6 +1182,15 @@ export async function previewAppState(ctx: ToolContext, input: PreviewStateInput
   if (input.imageRef) {
     const image = await askImage(ctx, input.imageRef);
     return { text: `Picture for ${input.imageRef}${image.fallback ? `: ${image.fallback}` : ''}.`, structuredContent: { ...image } };
+  }
+  if (input.designPath) {
+    // A recent design on the home page, possibly in another library: only a design the libraries list.
+    if (ctx.hosted) throw new Error('No designs on this computer here.');
+    const found = (await recentDesigns(ctx, 1000)).find((d) => d.path === input.designPath);
+    if (!found) throw new Error('That design is not in your libraries.');
+    const preview = await buildDesignFilePreview(found.root, found.rel, found.title);
+    notePreviewAppOrigins(preview.externalDependencies);
+    return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, ...(preview.html ? { html: preview.html } : { fallback: preview.fallback }) } };
   }
   if (input.exampleId) {
     const result = await cachedExamplePreview(ctx, input.exampleId);

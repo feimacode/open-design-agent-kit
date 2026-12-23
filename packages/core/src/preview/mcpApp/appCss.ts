@@ -130,23 +130,56 @@ export const MCP_APP_CSS = `
   .od-ask-copy .od-btn { align-self: flex-start; height: 28px; font-size: 12px; }
 
   /* The sidebar home page (openspec add-sidebar-home-page). */
-  .od-home { max-width: 880px; margin: 0 auto; padding: 48px 24px 32px; box-sizing: border-box; }
-  .od-home-hero { text-align: center; margin-bottom: 32px; }
-  .od-home-brand { margin: 0 0 8px; font-size: 13px; font-weight: 600; color: var(--od-text-muted); letter-spacing: 0.02em; }
-  .od-home-hero h1 { margin: 0 0 20px; font-size: clamp(28px, 5vw, 44px); line-height: 1.1; letter-spacing: -0.02em; color: var(--od-text-strong); }
-  .od-home-hero h1 span { color: var(--od-accent-fill); }
-  .od-home-starters { justify-content: center; }
-  .od-home-note { margin: 10px 0 0; font-size: 12px; color: var(--od-text-soft); }
-  .od-home-browse { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; margin-bottom: 28px; }
-  .od-home-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 18px; text-align: left; font: inherit; cursor: pointer;
-    border: 1px solid var(--od-border-soft); border-radius: var(--od-radius-md); background: var(--od-bg); color: var(--od-text-muted); }
-  .od-home-card:hover, .od-home-card:focus-visible { border-color: var(--od-accent-fill); }
-  .od-home-card strong { font-size: 15px; color: var(--od-text-strong); }
-  .od-home-card span { font-size: 12px; }
-  .od-home-recent h2 { margin: 0 0 8px; font-size: 13px; color: var(--od-text-strong); }
-  .od-home-recent ul { list-style: none; margin: 0 0 24px; padding: 0; border: 1px solid var(--od-border-soft); border-radius: var(--od-radius-md); }
-  .od-home-recent li { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--od-border-soft); }
-  .od-home-recent li:first-child { border-top: 0; }
-  .od-home-recent-title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--od-text-strong); }
-  .od-home-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  /* Home page (Iven, 23 Dec 2026): use the width, and colour in the Feima palette (lime, coral, violet, sky). */
+  .od-home { --od-home-lime: #87ea5c; --od-home-coral: #ff6b4a; --od-home-violet: #8b5cf6; --od-home-sky: #38bdf8;
+    width: 100%; padding: 0 clamp(16px, 4vw, 48px) 160px; box-sizing: border-box; }
+  .od-home > :not(.od-home-hero) { max-width: 1240px; margin-inline: auto; }
+  .od-home-hero { position: relative; text-align: center; margin: 0 calc(-1 * clamp(16px, 4vw, 48px)) 28px; padding: 56px clamp(16px, 4vw, 48px) 36px;
+    background: radial-gradient(60% 120% at 10% 0%, color-mix(in srgb, var(--od-home-lime) 22%, transparent), transparent 70%),
+      radial-gradient(50% 120% at 90% 10%, color-mix(in srgb, var(--od-home-violet) 18%, transparent), transparent 70%),
+      radial-gradient(60% 100% at 50% 100%, color-mix(in srgb, var(--od-home-sky) 14%, transparent), transparent 70%); }
+  .od-home-brand { margin: 0 0 10px; font-size: 14px; font-weight: 700; letter-spacing: 0.02em;
+    background: linear-gradient(90deg, #4caf2a, var(--od-home-violet)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .od-home-hero h1 { margin: 0 0 22px; font-size: clamp(30px, 5vw, 52px); line-height: 1.08; letter-spacing: -0.025em; font-weight: 700;
+    background: linear-gradient(95deg, #2f9e44 0%, #0ea5e9 45%, var(--od-home-violet) 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .od-home-hero h1 span { color: inherit; }
+  .od-home-starters { justify-content: center; gap: 8px; }
+  .od-home-starters .od-chip { display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; font-size: 13px; background: var(--od-bg); box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  .od-home-starters .od-chip:hover, .od-home-starters .od-chip:focus-visible { border-color: var(--od-home-violet); }
+  .od-home-starters .od-chip svg { color: var(--chip-color, var(--od-home-violet)); }
+  .od-home-note { margin: 12px 0 0; font-size: 12px; color: var(--od-text-soft); }
+  .od-home-browse { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 32px; }
+  .od-home-card { position: relative; display: flex; align-items: center; gap: 16px; min-height: 96px; padding: 18px 20px; text-align: left; font: inherit; cursor: pointer; overflow: hidden;
+    border: 0; border-radius: 16px; color: var(--od-text-muted); background: color-mix(in srgb, var(--card-color) 16%, var(--od-bg)); transition: transform .12s ease, box-shadow .12s ease; }
+  .od-home-card:hover, .od-home-card:focus-visible { transform: translateY(-1px); box-shadow: 0 6px 18px color-mix(in srgb, var(--card-color) 30%, transparent); }
+  .od-home-card-icon { flex: 0 0 auto; display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 14px; color: #fff; background: var(--card-color); }
+  .od-home-card-text { display: flex; flex-direction: column; gap: 4px; }
+  .od-home-card strong { font-size: 16px; color: var(--od-text-strong); }
+  .od-home-card-text span { font-size: 13px; }
+  .od-home-featured { margin: 0 0 32px; }
+  .od-home-featured .od-cards { padding: 0; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+  .od-home-featured .od-card, .od-home-recent-card { border-radius: 14px; }
+  .od-home-section-head { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 8px; }
+  .od-home-section-head h2 { margin: 0; font-size: 16px; color: var(--od-text-strong); }
+  .od-link-btn { padding: 0; border: 0; background: none; color: var(--od-text-muted); font: inherit; font-size: 12px; text-decoration: underline; cursor: pointer; }
+  .od-home-recent h2 { margin: 0 0 10px; font-size: 16px; color: var(--od-text-strong); }
+  .od-home-recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; margin: 0 0 32px; }
+  .od-home-recent-card { display: flex; flex-direction: column; border: 1px solid var(--od-border-soft); border-radius: var(--od-radius-md); overflow: hidden; background: var(--od-bg); }
+  .od-home-thumb { position: relative; display: block; width: 100%; height: 140px; padding: 0; border: 0; border-bottom: 1px solid var(--od-border-soft); overflow: hidden; background: #fff; cursor: pointer; text-align: left; }
+  .od-home-thumb iframe { position: absolute; left: 0; top: 0; width: 1280px; height: 1280px; border: 0; transform-origin: 0 0; pointer-events: none; }
+  .od-home-thumb .od-message { padding: 12px; color: #6b6b6b; font-size: 12px; }
+  .od-home-thumb-empty { display: flex; align-items: center; justify-content: center; color: var(--od-text-muted); cursor: default; }
+  .od-home-recent-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 4px; min-width: 0; }
+  .od-home-recent-card > .od-btn { margin: 4px 10px 10px; align-self: flex-start; height: 28px; font-size: 12px; }
+  .od-home-recent-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--od-text-strong); }
+  .od-card-frame { cursor: zoom-in; }
+  .od-card-enlarge { position: absolute; right: 8px; top: 8px; z-index: 1; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--od-border-soft); border-radius: 6px; background: rgba(255,255,255,.92); color: var(--od-text-strong); cursor: zoom-in; }
+  .od-lightbox { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--od-bg, #fff); }
+  .od-lightbox-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; }
+  .od-lightbox-stage iframe { position: absolute; left: 0; top: 0; width: 1280px; border: 0; transform-origin: 0 0; }
+  .od-lightbox-stage .od-message { padding: 16px; color: #6b6b6b; }
+  /* Top right of the hero: ChatGPT's chat box covers the bottom of the fullscreen page (Iven, 23 Dec 2026). */
+  .od-home-links { position: absolute; top: 12px; right: clamp(16px, 4vw, 48px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .od-home-links .od-btn { background: color-mix(in srgb, var(--od-bg, #fff) 70%, transparent); text-decoration: none; }
+  @media (max-width: 720px) { .od-home-links { position: static; justify-content: center; margin: -40px 0 24px; } }
 `;

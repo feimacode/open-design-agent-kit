@@ -407,7 +407,7 @@ export async function findDesignsTool(ctx: ToolContext, input: { query?: string;
 }
 
 /** The newest designs across the person's libraries, this workspace's first on ties (openspec add-sidebar-home-page). */
-export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string }>> {
+export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string; root: string; rel: string }>> {
   const configDir = libraryConfigDir(ctx);
   const current = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
   const libraries: FoundLibrary[] = current ? [current] : [];
@@ -418,7 +418,7 @@ export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<
       if (found) libraries.push(found);
     }
   }
-  const out: Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string }> = [];
+  const out: Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string; root: string; rel: string }> = [];
   for (const library of libraries) {
     const index: LibraryIndex | undefined = await loadLibraryIndex(library, { configDir }).catch(() => undefined);
     for (const r of index?.records ?? []) {
@@ -431,6 +431,8 @@ export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<
         path: abs,
         updatedAt: r.updatedAt,
         library: library.marker.name,
+        root: library.root,
+        rel: r.path,
       });
     }
   }

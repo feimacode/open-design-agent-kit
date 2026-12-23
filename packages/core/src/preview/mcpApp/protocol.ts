@@ -139,10 +139,20 @@ export interface PreviewAppHome {
   starters: PreviewAppHomeStarter[];
   /** Local server only: the newest designs in the person's libraries. */
   recent?: PreviewAppHomeRecent[];
+  /** A few typical remixable examples shown on the page (HOME_FEATURED_EXAMPLES that exist). */
+  featured?: PreviewAppExample[];
   galleryUrl?: string;
   docsUrl: string;
   issuesUrl: string;
 }
+
+/** The examples the home page shows under Browse: one each of a poster, a social carousel, a deck and a landing page. */
+export const HOME_FEATURED_EXAMPLES: readonly { id: string; label: string }[] = [
+  { id: 'od:prototype:poster-hero:example', label: 'Poster' },
+  { id: 'od:prototype:social-carousel:example', label: 'Social carousel' },
+  { id: 'od:deck:html-ppt-product-launch:example', label: 'Slide deck' },
+  { id: 'od:prototype:saas-landing:example', label: 'Landing page' },
+];
 
 export const HOME_STARTERS: readonly PreviewAppHomeStarter[] = [
   { id: 'poster', label: 'Poster or flyer', prompt: 'With Feima Design, make a poster for [what, when, where]. Size: [A4 / A3 / Instagram].' },

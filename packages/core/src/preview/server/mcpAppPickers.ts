@@ -106,6 +106,25 @@ export async function buildExamplePreview(index: ContentIndex, assetsRoot: strin
   }
 }
 
+/**
+ * A view-only preview of one design file outside the workspace (a design in another
+ * library, for the home page's recent designs): the page with its files inlined, or
+ * text when it can't be shown. `entryPath` is relative to `root`.
+ */
+export async function buildDesignFilePreview(root: string, entryPath: string, title: string): Promise<{ html?: string; fallback?: string; externalDependencies: string[] }> {
+  const rel = normalizeWorkspacePath(entryPath);
+  if (!rel) return { fallback: 'No preview.', externalDependencies: [] };
+  try {
+    const html = await fs.readFile(path.join(root, rel), 'utf8');
+    const bundled = await bundleStandaloneHtml({ entryPath: rel, html, readAsset: workspaceAssetReader(root) });
+    if (Buffer.byteLength(bundled.html, 'utf8') > PREVIEW_APP_MAX_HTML_BYTES) return { fallback: `${title} is too large to preview here.`, externalDependencies: [] };
+    return { html: bundled.html, externalDependencies: bundled.externalDependencies };
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    return { fallback: /limit exceeded/i.test(message) ? `${title} is too large to preview here.` : 'No preview.', externalDependencies: [] };
+  }
+}
+
 const LOADED_URL_PATTERNS = [
   /<(?:script|img|link|source|video|audio|iframe|image)\b[^>]*?\s(?:src|href|poster)\s*=\s*["']((?:https?:)?\/\/[^"']+)/gi,
   /url\(\s*["']?((?:https?:)?\/\/[^)"'\s]+)/gi,

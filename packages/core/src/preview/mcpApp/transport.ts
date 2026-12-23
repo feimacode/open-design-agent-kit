@@ -21,6 +21,8 @@ export interface McpAppTransport {
   loadRevision(target: ShowTarget): Promise<string>;
   /** One gallery card's preview. */
   loadExamplePreview(exampleId: string): Promise<PreviewAppExamplePreview>;
+  /** A recent design's page, by its path (the home page). */
+  loadDesignPreview(designPath: string): Promise<{ html?: string; fallback?: string }>;
   /** One design system's Visualize page. */
   loadDesignSystemPreview(designSystemId: string): Promise<PreviewAppDesignSystemPreview>;
   /** One question option's picture, by its imageRef. */
@@ -100,6 +102,9 @@ export function createMcpAppTransport(app: App): McpAppTransport {
     },
     async loadExamplePreview(exampleId) {
       return structured<PreviewAppExamplePreview>(app, { exampleId });
+    },
+    async loadDesignPreview(designPath) {
+      return structured<{ html?: string; fallback?: string }>(app, { designPath });
     },
     async loadDesignSystemPreview(designSystemId) {
       return structured<PreviewAppDesignSystemPreview>(app, { designSystemId });

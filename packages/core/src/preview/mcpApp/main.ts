@@ -575,7 +575,7 @@ function scaledFrame(holder: HTMLElement, html: string, title: string, sandbox =
   frame.title = title;
   frame.setAttribute('sandbox', sandbox);
   frame.srcdoc = html;
-  holder.replaceChildren(frame);
+  holder.replaceChildren(frame, ...Array.from(holder.querySelectorAll('button')));
   const fit = (): void => {
     frame.style.transform = `scale(${holder.clientWidth / 1280})`;
   };
@@ -604,6 +604,68 @@ function loadQueue(limit: number): (job: () => Promise<void>) => void {
 }
 
 // ── The example gallery ───────────────────────────────────────────────────
+/**
+ * A large view of one page over the current view: the page at desktop width,
+ * scaled to fit the width and scrollable, with one action (Remix this, Open).
+ */
+function openLightbox(
+  title: string,
+  load: () => Promise<{ html?: string; fallback?: string }>,
+  action?: { label: string; icon: Parameters<typeof icon>[0]; run: () => void },
+): void {
+  document.querySelector('.od-lightbox')?.remove();
+  const box = document.createElement('div');
+  box.className = 'od-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', title);
+  box.innerHTML = `
+    <div class="od-toolbar">
+      <button class="od-icon-btn" data-close title="Close" aria-label="Close">${icon('arrowLeft')}</button>
+      <span class="od-title">${escapeHtml(title)}</span>
+      <span class="od-toolbar-spacer"></span>
+      ${action ? `<button class="od-btn od-btn-primary" data-action>${icon(action.icon)}<span class="od-label">${escapeHtml(action.label)}</span></button>` : ''}
+    </div>
+    <div class="od-lightbox-stage"><div class="od-message">Loading the preview…</div></div>`;
+  document.body.appendChild(box);
+  const close = (): void => {
+    box.remove();
+    document.removeEventListener('keydown', onKey);
+  };
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') close();
+  };
+  document.addEventListener('keydown', onKey);
+  box.querySelector('[data-close]')!.addEventListener('click', close);
+  box.querySelector('[data-action]')?.addEventListener('click', () => {
+    close();
+    action!.run();
+  });
+  const stage = box.querySelector<HTMLElement>('.od-lightbox-stage')!;
+  load()
+    .then((preview) => {
+      if (!preview.html) {
+        stage.innerHTML = `<div class="od-message">${escapeHtml(preview.fallback ?? 'No preview.')}</div>`;
+        return;
+      }
+      const frame = document.createElement('iframe');
+      frame.title = title;
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.srcdoc = preview.html;
+      stage.replaceChildren(frame);
+      // Desktop width scaled to the stage, as tall as the stage so the page scrolls inside.
+      const fit = (): void => {
+        const scale = Math.min(1, stage.clientWidth / 1280);
+        frame.style.transform = `scale(${scale})`;
+        frame.style.height = `${stage.clientHeight / scale}px`;
+      };
+      fit();
+      new ResizeObserver(fit).observe(stage);
+    })
+    .catch((err) => {
+      stage.innerHTML = `<div class="od-message">No preview: ${escapeHtml(errorText(err))}</div>`;
+    });
+}
+
 function renderExamples(state: PreviewAppExamplesState, reload: () => void): void {
   if (target?.view !== 'examples') return;
   const current = target;
@@ -670,7 +732,8 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
       const card = document.createElement('article');
       card.className = 'od-card';
       card.innerHTML = `
-        <div class="od-card-frame" data-example="${escapeHtml(ex.id)}" data-name="${escapeHtml(ex.name)}"><div class="od-message">Loading the preview…</div></div>
+        <div class="od-card-frame" data-example="${escapeHtml(ex.id)}" data-name="${escapeHtml(ex.name)}"><div class="od-message">Loading the preview…</div>
+          <button class="od-card-enlarge" data-enlarge="${escapeHtml(ex.id)}" title="View larger" aria-label="View ${escapeHtml(ex.name)} larger">${icon('expand')}</button></div>
         <div class="od-card-body">
           <h2>${escapeHtml(ex.name)}</h2>
           <span class="od-card-meta">${escapeHtml(ex.mode)}</span>
@@ -678,8 +741,13 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
           <button class="od-btn od-btn-primary" data-remix="${escapeHtml(ex.id)}">${icon('layers')}<span class="od-label">Remix this</span></button>
         </div>`;
       cards.appendChild(card);
-      observer.observe(card.querySelector('.od-card-frame')!);
-      card.querySelector('[data-remix]')!.addEventListener('click', () => void send(remixExampleMessage(ex), `Sent "${ex.name}" to the chat.`));
+      const frame = card.querySelector<HTMLElement>('.od-card-frame')!;
+      observer.observe(frame);
+      const remix = (): void => void send(remixExampleMessage(ex), `Sent "${ex.name}" to the chat.`);
+      card.querySelector('[data-remix]')!.addEventListener('click', remix);
+      // A larger view of the example (Iven, 23 Dec 2026: the cards were too small to judge).
+      const enlarge = (): void => openLightbox(ex.name, () => transport.loadExamplePreview(ex.id), { label: 'Remix this', icon: 'layers', run: remix });
+      frame.addEventListener('click', enlarge);
     }
   };
   let cursor = state.nextCursor;
@@ -703,6 +771,16 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
 }
 
 // ── The sidebar home page (openspec add-sidebar-home-page) ───────────────
+/** Each starter's icon and colour on the home page. */
+const STARTER_LOOK: Record<string, { icon: Parameters<typeof icon>[0]; color: string }> = {
+  poster: { icon: 'image', color: 'var(--od-home-coral)' },
+  social: { icon: 'phone', color: '#ec4899' },
+  slides: { icon: 'monitor', color: '#f59e0b' },
+  landing: { icon: 'grid', color: 'var(--od-home-sky)' },
+  dashboard: { icon: 'sliders', color: '#22c55e' },
+  logo: { icon: 'pencil', color: 'var(--od-home-violet)' },
+};
+
 const HOME_DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 
 function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
@@ -710,6 +788,7 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
   const fromSidebar = home.entry === 'global';
   const starterNote = draft ? (fromSidebar ? 'Opens a draft in a new chat for you to finish.' : 'Puts a draft in this chat for you to finish.') : 'Copies a prompt for you to paste and finish.';
   const recent = home.recent ?? [];
+  const featured = home.featured ?? [];
   const links = transport.canOpenLinks()
     ? `<div class="od-home-links">${home.galleryUrl ? `<a class="od-btn" data-link="${escapeHtml(home.galleryUrl)}" href="${escapeHtml(home.galleryUrl)}">${icon('grid')}<span class="od-label">Gallery</span></a>` : ''}
         <a class="od-btn" data-link="${escapeHtml(home.docsUrl)}" href="${escapeHtml(home.docsUrl)}">${icon('file')}<span class="od-label">How it works</span></a>
@@ -718,29 +797,44 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
   root.innerHTML = `
   <div class="od-stage od-scroll od-home">
     <header class="od-home-hero">
+      ${links}
       <p class="od-home-brand">Feima Design</p>
       <h1>What will you <span>design</span> today?</h1>
       <div class="od-chips od-home-starters" role="group" aria-label="Start a design">
-        ${home.starters.map((st) => `<button class="od-chip" data-starter="${escapeHtml(st.id)}">${escapeHtml(st.label)}</button>`).join('')}
+        ${home.starters.map((st) => `<button class="od-chip" data-starter="${escapeHtml(st.id)}" style="--chip-color: ${STARTER_LOOK[st.id]?.color ?? 'var(--od-home-violet)'}">${icon(STARTER_LOOK[st.id]?.icon ?? 'pencil', 14)}${escapeHtml(st.label)}</button>`).join('')}
       </div>
       <p class="od-home-note">${escapeHtml(starterNote)}</p>
     </header>
     <section class="od-home-browse" aria-label="Browse">
-      <button class="od-home-card" data-browse="examples">${icon('layers', 22)}<strong>Remixable examples</strong><span>Posters, decks, pages and posts to start from.</span></button>
-      <button class="od-home-card" data-browse="design-systems">${icon('palette', 22)}<strong>Design systems</strong><span>Colours, fonts and spacing in one style.</span></button>
+      <button class="od-home-card" data-browse="examples" style="--card-color: var(--od-home-coral)"><span class="od-home-card-icon">${icon('layers', 24)}</span><span class="od-home-card-text"><strong>Remixable examples</strong><span>Posters, decks, pages and posts to start from.</span></span></button>
+      <button class="od-home-card" data-browse="design-systems" style="--card-color: var(--od-home-violet)"><span class="od-home-card-icon">${icon('palette', 24)}</span><span class="od-home-card-text"><strong>Design systems</strong><span>Colours, fonts and spacing in one style.</span></span></button>
     </section>
     ${
-      recent.length
-        ? `<section class="od-home-recent" aria-label="Recent designs"><h2>Recent designs</h2><ul>${recent
+      featured.length
+        ? `<section class="od-home-featured" aria-label="Examples to remix"><div class="od-home-section-head"><h2>Start from an example</h2><button class="od-link-btn" data-browse="examples">See all</button></div><div class="od-cards">${featured
             .map(
-              (r, i) => `<li><span class="od-home-recent-title">${escapeHtml(r.title)}</span>
-              <span class="od-card-meta">${escapeHtml([r.kind, r.updatedAt ? HOME_DATE.format(new Date(r.updatedAt)) : '', r.entryPath ? '' : r.library].filter(Boolean).join(' · '))}</span>
-              <button class="od-btn" data-continue="${i}">Continue</button></li>`,
+              (ex) => `<article class="od-card">
+              <div class="od-card-frame" data-featured="${escapeHtml(ex.id)}"><div class="od-message">Loading the preview…</div>
+                <button class="od-card-enlarge" title="View larger" aria-label="View ${escapeHtml(ex.name)} larger">${icon('expand')}</button></div>
+              <div class="od-card-body"><h2>${escapeHtml(ex.name)}</h2>
+              <button class="od-btn od-btn-primary" data-remix="${escapeHtml(ex.id)}">${icon('layers')}<span class="od-label">Remix this</span></button></div></article>`,
             )
-            .join('')}</ul></section>`
+            .join('')}</div></section>`
         : ''
     }
-    ${links}
+    ${
+      recent.length
+        ? `<section class="od-home-recent" aria-label="Recent designs"><h2>Recent designs</h2><div class="od-home-recent-grid">${recent
+            .map(
+              (r, i) => `<article class="od-home-recent-card">
+              <button class="od-home-thumb" data-open="${i}" title="Open ${escapeHtml(r.title)}" aria-label="Open ${escapeHtml(r.title)}"><div class="od-message">Loading…</div></button>
+              <div class="od-home-recent-body"><span class="od-home-recent-title">${escapeHtml(r.title)}</span>
+              <span class="od-card-meta">${escapeHtml([r.kind, r.updatedAt ? HOME_DATE.format(new Date(r.updatedAt)) : '', r.entryPath ? '' : r.library].filter(Boolean).join(' · '))}</span></div>
+              <button class="od-btn" data-continue="${i}">Continue</button></article>`,
+            )
+            .join('')}</div></section>`
+        : ''
+    }
   </div>`;
   root.querySelectorAll<HTMLButtonElement>('[data-starter]').forEach((btn) =>
     btn.addEventListener('click', async () => {
@@ -758,6 +852,46 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
       navigate(btn.dataset.browse === 'examples' ? { view: 'examples', title: 'Examples to remix' } : { view: 'design-systems', title: 'Design systems' }),
     ),
   );
+  const enqueue = loadQueue(2);
+  // A few typical examples to remix (Iven, 23 Dec 2026), each with a larger view.
+  for (const ex of featured) {
+    const frame = root.querySelector<HTMLElement>(`[data-featured="${CSS.escape(ex.id)}"]`);
+    const card = frame?.closest('.od-card');
+    if (!frame || !card) continue;
+    const remix = (): void => void send(remixExampleMessage(ex), `Sent "${ex.name}" to the chat.`);
+    card.querySelector('[data-remix]')!.addEventListener('click', remix);
+    frame.addEventListener('click', () => openLightbox(ex.name, () => transport.loadExamplePreview(ex.id), { label: 'Remix this', icon: 'layers', run: remix }));
+    enqueue(async () => {
+      try {
+        const preview = await transport.loadExamplePreview(ex.id);
+        if (preview.html) scaledFrame(frame, preview.html, ex.name);
+        else frame.querySelector('.od-message')!.textContent = preview.fallback ?? 'No preview.';
+      } catch {
+        frame.querySelector('.od-message')!.textContent = 'No preview.';
+      }
+    });
+  }
+  // Thumbnails of the designs in this library (Iven, 23 Dec 2026), loaded two at a time;
+  // a click opens the design here, with comments, and Back returns home.
+  root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) => {
+    const design = recent[Number(btn.dataset.open)];
+    if (!design) return;
+    const continueIt = (): void => void send(continueDesignMessage(design), `Asked the chat to open "${design.title}".`);
+    const load = (): Promise<{ html?: string; fallback?: string }> => transport.loadDesignPreview(design.path);
+    // A design in this folder's library opens here with comments; one in another library opens larger, view only.
+    btn.addEventListener('click', () =>
+      design.entryPath ? navigate({ view: 'artifact', entryPath: design.entryPath, title: design.title }) : openLightbox(design.title, load, { label: 'Continue', icon: 'send', run: continueIt }),
+    );
+    enqueue(async () => {
+      try {
+        const preview = await load();
+        if (preview.html) scaledFrame(btn, preview.html, design.title);
+        else btn.replaceChildren(Object.assign(document.createElement('div'), { className: 'od-message', textContent: preview.fallback ?? 'No preview' }));
+      } catch {
+        btn.replaceChildren(Object.assign(document.createElement('div'), { className: 'od-message', textContent: 'No preview' }));
+      }
+    });
+  });
   root.querySelectorAll<HTMLButtonElement>('[data-continue]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const design = recent[Number(btn.dataset.continue)];
@@ -1151,6 +1285,7 @@ function targetFrom(value: unknown): ShowTarget | undefined {
         entry: v.entry === 'thread' ? 'thread' : 'global',
         starters: (v.starters as PreviewAppHome['starters']).filter((x) => x && typeof x.id === 'string' && typeof x.label === 'string' && typeof x.prompt === 'string'),
         recent: Array.isArray(v.recent) ? (v.recent as PreviewAppHomeRecent[]).filter((r) => r && typeof r.title === 'string' && typeof r.path === 'string') : undefined,
+        featured: Array.isArray(v.featured) ? (v.featured as PreviewAppExample[]).filter((x) => x && typeof x.id === 'string' && typeof x.name === 'string') : undefined,
         galleryUrl: str(v.galleryUrl),
         docsUrl: v.docsUrl,
         issuesUrl: v.issuesUrl,

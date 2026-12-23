@@ -10,7 +10,7 @@ import * as path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
-import { findBrowser, HOME_STARTERS, HOME_TAB_TOOL, HOME_TOOL, MCP_APP_MIME_TYPE, MCP_APPS_EXTENSION_ID, PREVIEW_APP_URI, writeArtifactManifest } from '@feimacode/open-design-agent-kit-core';
+import { findBrowser, HOME_FEATURED_EXAMPLES, HOME_STARTERS, HOME_TAB_TOOL, HOME_TOOL, MCP_APP_MIME_TYPE, MCP_APPS_EXTENSION_ID, PREVIEW_APP_URI, writeArtifactManifest } from '@feimacode/open-design-agent-kit-core';
 
 const POSTER = '.open-design/jazz-night/index.html';
 
@@ -23,14 +23,18 @@ async function workspace(): Promise<{ root: string; home: string }> {
   return { root, home };
 }
 
-async function connect(root: string, home: string, withApps: boolean, name = withApps ? 'reference-host' : 'plain-host'): Promise<Client> {
+const withoutWorkspace = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(env).filter(([k]) => k !== 'OPEN_DESIGN_WORKSPACE_ROOT'));
+
+/** root undefined: started in the home folder with no workspace set, as ChatGPT starts the server. */
+async function connect(root: string | undefined, home: string, withApps: boolean, name = withApps ? 'reference-host' : 'plain-host'): Promise<Client> {
   const capabilities = withApps ? { extensions: { [MCP_APPS_EXTENSION_ID]: { mimeTypes: [MCP_APP_MIME_TYPE] } } } : {};
   const client = new Client({ name, version: '1.0.0' }, { capabilities });
   await client.connect(
     new StdioClientTransport({
       command: process.execPath,
-      args: ['--require', 'tsx/cjs', path.join(__dirname, '..', '..', 'index.ts')],
-      env: { ...process.env, OPEN_DESIGN_WORKSPACE_ROOT: root, OPEN_DESIGN_PREVIEW: 'off', OPEN_DESIGN_CONFIG_DIR: home, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config') } as Record<string, string>,
+      args: ['--require', require.resolve('tsx/cjs'), path.join(__dirname, '..', '..', 'index.ts')],
+      cwd: root ?? home,
+      env: { ...withoutWorkspace(process.env), ...(root ? { OPEN_DESIGN_WORKSPACE_ROOT: root } : {}), OPEN_DESIGN_PREVIEW: 'off', OPEN_DESIGN_CONFIG_DIR: home, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config') } as Record<string, string>,
       stderr: 'ignore',
     }),
   );
@@ -75,6 +79,10 @@ describe('sidebar home page over MCP', function () {
         assert.ok(codexNames.includes(HOME_TOOL) && codexNames.includes(HOME_TAB_TOOL), 'listed to Codex');
         assert.ok(!codexNames.includes('get_feima_design_preview_state'), 'other app-only tools still need MCP Apps');
         assert.ok((codex.getServerCapabilities() as { extensions?: Record<string, unknown> }).extensions?.[MCP_APPS_EXTENSION_ID], 'declares the MCP Apps extension');
+        // The sidebar draws serverInfo.icons beside the page (as for the probe and Canva).
+        const info = codex.getServerVersion() as { title?: string; icons?: Array<{ src: string; mimeType?: string }> };
+        assert.strictEqual(info.title, 'Feima Design');
+        assert.ok(info.icons?.[0]?.src.startsWith('data:image/svg+xml;base64,'), 'a data-URI icon');
       } finally {
         await codex.close();
       }
@@ -94,6 +102,8 @@ describe('sidebar home page over MCP', function () {
       assert.strictEqual(state.starters.length, HOME_STARTERS.length);
       assert.ok(state.docsUrl.startsWith('https://') && state.issuesUrl.startsWith('https://'));
       assert.strictEqual(state.recent, undefined, 'no library yet');
+      const featured = (before.structuredContent as { featured?: Array<{ id: string }> }).featured ?? [];
+      assert.deepStrictEqual(featured.map((f) => f.id), HOME_FEATURED_EXAMPLES.map((f) => f.id), 'every featured example exists');
 
       await client.callTool({ name: 'set_up_feima_design_library', arguments: {} });
       const after = (await client.callTool({ name: HOME_TAB_TOOL, arguments: {} })) as CallToolResult;
@@ -102,6 +112,23 @@ describe('sidebar home page over MCP', function () {
       assert.ok(tab.recent?.some((r) => r.title === 'Jazz night' && r.entryPath === POSTER), JSON.stringify(tab.recent));
     } finally {
       await client.close();
+    }
+  });
+
+  it('previews a recent design in another library by its path, and nothing outside the libraries', async () => {
+    // Started in the home folder with no workspace, as ChatGPT starts it: the folder guard must not refuse.
+    const other = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-home-other-'));
+    const elsewhere = await connect(undefined, home, true);
+    try {
+      const state = ((await elsewhere.callTool({ name: HOME_TOOL, arguments: {} })) as CallToolResult).structuredContent as { recent?: Array<{ title: string; entryPath?: string; path: string }> };
+      const jazz = state.recent?.find((r) => r.title === 'Jazz night');
+      assert.ok(jazz && !jazz.entryPath, `listed from the other library without an entryPath: ${JSON.stringify(state.recent)}`);
+      const preview = ((await elsewhere.callTool({ name: 'get_feima_design_preview_state', arguments: { designPath: jazz!.path } })) as CallToolResult).structuredContent as { html?: string };
+      assert.ok(preview.html?.includes('Jazz night'), 'the page, inlined');
+      const outside = (await elsewhere.callTool({ name: 'get_feima_design_preview_state', arguments: { designPath: path.join(other, 'secret.html') } })) as CallToolResult;
+      assert.ok(outside.isError, 'a file outside the libraries is refused');
+    } finally {
+      await elsewhere.close();
     }
   });
 
@@ -191,9 +218,20 @@ describe('sidebar home page over MCP', function () {
       assert.ok(draft.text.includes('poster'), draft.text);
       assert.deepStrictEqual(draft.meta?.['openai/message'], { target: 'new', send: false });
 
+      // A few typical examples right on the page, each with a larger view and Remix this.
+      await until(async () => !!(await app.$('[data-featured] iframe')), 'a featured example preview');
+      assert.strictEqual((await app.$$('[data-featured]')).length, HOME_FEATURED_EXAMPLES.length);
+      await app.click('[data-featured]');
+      await until(async () => !!(await app.$('.od-lightbox iframe')), 'the featured example larger');
+      await app.click('.od-lightbox [data-close]');
       await app.click('[data-browse="examples"]');
-      await until(async () => !!(await app.$('[data-remix]')), 'the examples view');
-      assert.ok(await app.$('#od-back'), 'a back button to the home page');
+      await until(async () => !!(await app.$('#od-back')) && !!(await app.$('[data-remix]')), 'the examples view, with a back button to the home page');
+      // A larger view of an example, with Remix this.
+      await app.click('[data-enlarge]');
+      await until(async () => !!(await app.$('.od-lightbox iframe')), 'the larger view');
+      assert.ok(await app.$('.od-lightbox [data-action]'), 'Remix this in the larger view');
+      await app.click('.od-lightbox [data-close]');
+      await until(async () => !(await app.$('.od-lightbox')), 'the larger view closed');
       const remix = await clickForMessage('[data-remix]');
       assert.ok(remix.text.includes('remix_feima_design_example'), remix.text);
       assert.deepStrictEqual(remix.meta?.['openai/message'], { target: 'new' });
@@ -207,6 +245,14 @@ describe('sidebar home page over MCP', function () {
       await until(async () => !!(await appFrame().$('[data-continue]')), 'a recent design');
       const sent = await clickForMessage('[data-continue]');
       assert.ok(sent.text.includes(POSTER) && sent.text.includes('get_feima_design_artifact'), sent.text);
+      // Its thumbnail, and a click opens the design here with Back to the home page.
+      const app = appFrame();
+      await until(async () => !!(await app.$('[data-open] iframe')), 'a thumbnail of the design');
+      if (process.env.HOME_SHOT) { await page.setViewport({ width: 1100, height: 900, deviceScaleFactor: 2 }); await page.screenshot({ path: process.env.HOME_SHOT }); }
+      await app.click('[data-open]');
+      await until(async () => !!(await app.$('#od-preview')), 'the design opened');
+      await app.click('#od-back');
+      await until(async () => !!(await app.$('[data-starter]')), 'back on the home page');
     });
 
     it('thread tab: a starter drafts in this thread', async () => {
