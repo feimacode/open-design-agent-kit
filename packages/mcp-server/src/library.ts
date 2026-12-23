@@ -46,6 +46,8 @@ import {
   readDesignVersions,
   readDesignRecords,
   readArtifactComments,
+  readArtifact,
+  acceptedDifferencesLine,
   readLibrariesFile,
   readSeenFile,
   readSettingsLayers,
@@ -404,6 +406,38 @@ export async function findDesignsTool(ctx: ToolContext, input: { query?: string;
   return JSON.stringify({ results: results.slice(0, limit), more: results.length > limit ? results.length - limit : undefined }, null, 2) + note;
 }
 
+/** The newest designs across the person's libraries, this workspace's first on ties (openspec add-sidebar-home-page). */
+export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string }>> {
+  const configDir = libraryConfigDir(ctx);
+  const current = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
+  const libraries: FoundLibrary[] = current ? [current] : [];
+  if (configDir) {
+    for (const l of await listLibraries(configDir).catch(() => [])) {
+      if (!l.found || l.id === current?.marker.id) continue;
+      const found = await findWorkspaceLibrary(l.path).catch(() => undefined);
+      if (found) libraries.push(found);
+    }
+  }
+  const out: Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string }> = [];
+  for (const library of libraries) {
+    const index: LibraryIndex | undefined = await loadLibraryIndex(library, { configDir }).catch(() => undefined);
+    for (const r of index?.records ?? []) {
+      if (r.kind !== 'design') continue;
+      const abs = path.join(library.root, r.path);
+      out.push({
+        title: r.title,
+        kind: r.designKind,
+        entryPath: library === current ? path.relative(ctx.workspaceRoot, abs).split(path.sep).join('/') : undefined,
+        path: abs,
+        updatedAt: r.updatedAt,
+        library: library.marker.name,
+      });
+    }
+  }
+  const time = (d: { updatedAt?: string }) => (d.updatedAt ? Date.parse(d.updatedAt) || 0 : 0);
+  return out.sort((a, b) => time(b) - time(a)).slice(0, limit);
+}
+
 /** find_feima_design_designs with templates: the brand templates here, each with the designs made from it (openspec add-brand-template-slots). */
 async function listTemplatesTool(ctx: ToolContext): Promise<string> {
   const library = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
@@ -540,10 +574,14 @@ export async function historyTool(ctx: ToolContext, input: { entryPath: string; 
   const history = await designHistory(found.library.root, found.designId);
   if (!history.length) return `${input.entryPath} has no saved versions yet; the next register saves the first one.`;
   const limit = Math.max(1, Math.min(input.limit ?? 20, 200));
+  // The person's sign-off on an import's differences (openspec add-import-diff-review).
+  const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+  const importReview = acceptedDifferencesLine((art?.manifest as { metadata?: unknown } | undefined)?.metadata);
   return JSON.stringify(
     {
       design: found.designId,
       library: found.library.marker.name,
+      ...(importReview ? { importReview } : {}),
       versions: history.slice(0, limit).map((v) => ({
         version: v.number,
         id: v.id,

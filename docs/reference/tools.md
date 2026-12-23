@@ -532,6 +532,14 @@ Called only by the inline preview page, never by the model: hosts that render MC
 | `imageRef` | string | no | One [`show_feima_design_questions`](#show_feima_design_questions) option's picture: swatches, a screenshot (at most 1 MiB) or a view-only page. |
 | `revisionOnly` | boolean | no | With `entryPath` or `explorationId`: return only `{ revision }`, a short hash of the files the view shows (entry, manifest, comments, checks, files beside it). The page polls it to follow edits. |
 
+### open_feima_design_home
+
+Opened by the person, never by the model: ChatGPT and the Codex app list it in the sidebar (under **More**) as **Feima Design**, an OpenAI MCP Extensions global entrypoint. It shows the home page fullscreen in the inline preview app: starter prompts per surface (each opens a draft in a new chat where the host offers drafts, otherwise copies the prompt), the remixable examples and design-system pickers (picks start a new chat), up to six recent designs from the person's libraries (local server only) and links to the gallery, the docs and issues. No arguments. Listed only to hosts that render MCP Apps, on the local server and the hosted ChatGPT route, never on the read-only catalogue route.
+
+### open_feima_design_home_tab
+
+The same home page as a tab in a thread's side panel (a thread entrypoint). Picks and starters go to that thread instead of a new chat. No arguments.
+
 ### save_feima_design_comment
 
 Called only by the inline preview page, like `get_feima_design_preview_state`. It creates or edits one comment in `<entry>.comments.json`, merged by id the same way as the [browser preview](../guides/browser-preview.md#comments), or deletes one. `get_feima_design_artifact` lists the result in `openComments`.
@@ -1440,6 +1448,23 @@ Proofs a print design (a poster, flyer, card set, menu or any design with a prin
 | `sheet` | `"a4"` \| `"letter"` | no | The proof PDF's paper; default A4, Letter for US sizes. |
 
 **Result:** the findings by page, each `[id] page · severity · check: message Fix: …`, how many are ignored, the approval state, and the proof PDF's path. Refuses photo books (their print check is the book's PDF export) and designs with no print format. A print PDF export of an approved design adds a line saying whether it changed since the approval.
+### review_feima_design_import
+
+Reviews an imported design (from `import_feima_design_file` or `import_feima_design_canva_design`) against the original: renders it, measures each part in the browser and compares it with the source values in `import-source.json` and the original's picture. See [Review an import against the original](../guides/import-a-design-file.md#review-an-import-against-the-original).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The imported design's entry HTML file. |
+| `profile` | `"loose"` \| `"strict"` | no | How close the rebuild must be. Default strict for print formats and brand work (`metadata.brand`), loose otherwise. A profile passed here is kept for later reviews. |
+| `decisions` | object[] | no | `{ fingerprint, action, note?, fontFile? }` per difference, from the last review. `action`: `snap` (back to the source value: position, size, font-size, letter-spacing, line-height, alignment, colour), `fix` (the agent changes it; `note` says how), `use-font` (`fontFile`: the person's `.ttf`, `.otf`, `.woff` or `.woff2` in the design's folder), `accept`, `reopen`. |
+
+| Profile | Offset | Size | Font size | Letter-spacing | Line height | Colour (RGB distance) | Font stand-in |
+|---|---|---|---|---|---|---|---|
+| loose | 4 px | 4 px | 1 px | 0.5 px | 0.1 | 24 | not listed |
+| strict | 1 px | 1 px | 0.5 px | 0.1 px | 0.02 | 6 | listed |
+
+**Result:** every difference above the thresholds as `#n [fingerprint] page · part · property: original …, rebuilt … (drift) · state · choices`, font stand-ins first, values from a picture marked as estimates, and the side-by-side picture per page (`.checks/<name>-import-review-p<page>.png`; a download link on the hosted connector). Decisions and the differences are kept in `metadata.importReview` by fingerprint; a fingerprint holds the rebuilt value, so a decision reopens when the part changes. Under strict, `export_feima_design_artifact` for print (a print preset, `printHouse`, `cropMarks`, or a PDF of a print-format design), `proof_feima_design_print` with `pdf` and `publish_feima_design_artifact_to_shop` wait until nothing is open and this version was reviewed. Refuses designs that weren't imported, and imports made before source values were kept (import again first).
+
 ### save_feima_design_template
 
 Turns a registered design into a [brand template](../guides/brand-templates.md). Slots are the elements marked `data-od-field` (text, `img`, `a`) or `data-od-qr-field`; everything else is locked. Without `confirm` it only proposes the slots.

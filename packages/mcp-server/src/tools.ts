@@ -293,8 +293,14 @@ import {
   presentingReport,
   proofPrint as proofPrintCore,
   proofStatusLine,
+  reviewImport as reviewImportCore,
+  importReviewGate,
+  acceptedDifferencesLine,
+  getFormat as getCanvasFormat,
   saveTemplate as saveTemplateCore,
   fillTemplate as fillTemplateCore,
+  HOME_STARTERS,
+  type PreviewAppHome,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
 import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
@@ -302,7 +308,7 @@ import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCor
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
-import { afterRegister, afterStep, designIdFor, libraryRegisterRefusal, routeInstruction, statusForReply } from './library';
+import { afterRegister, afterStep, designIdFor, libraryRegisterRefusal, recentDesigns, routeInstruction, statusForReply } from './library';
 
 export interface ToolContext {
   contentIndex: ContentIndex;
@@ -1081,6 +1087,31 @@ export async function showDesignSystems(ctx: ToolContext, input: ShowDesignSyste
   return {
     text: `Showing ${state.systems.length} design systems inline.${missing} The user opens one to see it and picks with "Use this design system", which posts a message here; then call set_active_design_system with that id. The view shows only where you call this tool directly: if you called it from a script or code cell, the user sees nothing, so name a few in your reply and ask which one they want instead of pointing at buttons.${galleryNote(gallery)}${compare}`,
     structuredContent: { view: 'design-systems', title, ...filters, ...(gallery ? { gallery } : {}), ...(state.compareUrl ? { compareUrl: state.compareUrl } : {}) },
+  };
+}
+
+/** Where the home page's footer links go (openspec add-sidebar-home-page). */
+export const HOME_DOCS_URL = 'https://github.com/feimacode/open-design-agent-kit/blob/main/docs/getting-started/chatgpt-desktop.md';
+export const HOME_ISSUES_URL = 'https://github.com/feimacode/open-design-agent-kit/issues/new';
+
+/**
+ * open_feima_design_home and open_feima_design_home_tab (app only, opened by the person from the
+ * ChatGPT / Codex sidebar or a thread tab): the home page's whole state in the result.
+ */
+export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Promise<ToolOutput> {
+  const recent = ctx.hosted ? undefined : await recentDesigns(ctx).catch(() => []);
+  const site = await ctx.contentIndex.getLiveGallery();
+  const home: PreviewAppHome = {
+    entry,
+    starters: [...HOME_STARTERS],
+    ...(recent?.length ? { recent } : {}),
+    ...(site ? { galleryUrl: site.url } : {}),
+    docsUrl: HOME_DOCS_URL,
+    issuesUrl: HOME_ISSUES_URL,
+  };
+  return {
+    text: `The Feima Design home page is open${entry === 'global' ? ' from the sidebar' : ' in a thread tab'}. The person starts from it; nothing to do until they send a message.`,
+    structuredContent: { view: 'home', title: 'Feima Design', ...home },
   };
 }
 
@@ -2032,6 +2063,10 @@ export async function exportArtifact(
     if (!resolved.ok) return resolved.error;
     printHouse = resolved.printHouse;
   }
+  if (!input.checkOnly && (await printBoundExport(ctx, input))) {
+    const wait = await importGateFor(ctx, input.entryPath);
+    if (wait) return `Not exported for print. ${wait}`;
+  }
   const result = await exportArtifactCore({
     ...rest,
     printHouse,
@@ -2048,6 +2083,8 @@ export async function exportArtifact(
     const fmt = typeof meta?.format === 'string' ? getFormat(meta.format) : undefined;
     const line = art && fmt?.medium === 'print' ? proofStatusLine(meta, art.entryContent) : undefined;
     if (line) proofNote = `\n${line}`;
+    const accepted = acceptedDifferencesLine(meta);
+    if (accepted) proofNote += `\n${accepted} List these in the hand-off to the printer.`;
   }
   return formatExportResult(result) + proofNote + versionNote;
 }
@@ -2203,6 +2240,11 @@ export async function publishToCanva(ctx: ToolContext, input: { entryPath: strin
 /** publish_feima_design_artifact_to_shop: Shopify connector instructions, or the upload-ready hand-off folder. Never contacts the shop. */
 export async function publishToShop(ctx: ToolContext, input: { entryPaths: string[]; shop: Shop; data?: string; nameField?: string; folder?: boolean }): Promise<string> {
   // Browser path: OPEN_DESIGN_BROWSER_PATH is read by core's discovery itself.
+  // Strict-profile imports wait for their review (openspec add-import-diff-review).
+  for (const entryPath of input.entryPaths ?? []) {
+    const wait = await importGateFor(ctx, entryPath);
+    if (wait) return `Not handed off: ${entryPath}. ${wait}`;
+  }
   return publishToShopCore({ ...input, workspaceRoot: ctx.workspaceRoot, exportOptions: { outputDir: ctx.outputDir, layout: ctx.layout } });
 }
 
@@ -2351,11 +2393,49 @@ export async function exportPhotoBookTool(ctx: ToolContext, input: { entryPath: 
   return formatExportPhotoBookResult(result);
 }
 
+/** The strict import review's wait for a design, or undefined (openspec add-import-diff-review). */
+async function importGateFor(ctx: ToolContext, entryPath: string): Promise<string | undefined> {
+  const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath }).catch(() => null);
+  if (!art?.manifest) return undefined;
+  return importReviewGate((art.manifest as { metadata?: unknown }).metadata, art.entryContent);
+}
+
+/** An export that goes to print: a print house, crop marks, a print preset, or a PDF of a print-format design. */
+async function printBoundExport(ctx: ToolContext, input: { entryPath?: string; format?: string; preset?: string; presets?: string[]; printHouse?: string; cropMarks?: boolean }): Promise<boolean> {
+  if (input.printHouse !== undefined || input.cropMarks) return true;
+  const isPrint = (id: string | undefined) => (id ? getCanvasFormat(id)?.medium === 'print' : false);
+  if (isPrint(input.preset) || (input.presets ?? []).some(isPrint)) return true;
+  if (!input.entryPath || (input.format !== undefined && input.format !== 'pdf')) return false;
+  const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+  const meta = (art?.manifest as { metadata?: Record<string, unknown> } | undefined)?.metadata;
+  return isPrint(typeof meta?.format === 'string' ? meta.format : undefined);
+}
+
+/** review_feima_design_import: measure an imported design against the original, decisions, record (openspec add-import-diff-review). */
+export async function reviewImportTool(ctx: ToolContext, input: { entryPath?: unknown; profile?: unknown; decisions?: unknown }): Promise<string> {
+  const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
+  if (!entryPath) return 'Pass entryPath: the imported design\'s entry HTML file.';
+  const actions = new Set(['accept', 'snap', 'fix', 'use-font', 'reopen']);
+  const decisions = Array.isArray(input.decisions)
+    ? input.decisions
+        .filter((d): d is Record<string, unknown> => !!d && typeof d === 'object' && typeof (d as Record<string, unknown>).fingerprint === 'string' && actions.has(String((d as Record<string, unknown>).action)))
+        .map((d) => ({ fingerprint: String(d.fingerprint), action: d.action as 'accept' | 'snap' | 'fix' | 'use-font' | 'reopen', ...(typeof d.note === 'string' ? { note: d.note } : {}), ...(typeof d.fontFile === 'string' ? { fontFile: d.fontFile } : {}) }))
+    : undefined;
+  const result = await reviewImportCore({ workspaceRoot: ctx.workspaceRoot, entryPath, profile: input.profile === 'strict' || input.profile === 'loose' ? input.profile : undefined, decisions });
+  if (!result.ok) return result.error;
+  const note = result.applied.length ? await afterStep(ctx, { entryPath, step: 'import', detail: 'import review' }).catch(() => '') : '';
+  return result.text + note;
+}
+
 /** proof_feima_design_print: print preflight + proofreading, Ignore decisions, approval and a proof PDF (openspec add-print-proof). */
 export async function proofPrintTool(ctx: ToolContext, input: { entryPath?: unknown; ignore?: unknown; unignore?: unknown; accept?: unknown; pdf?: unknown; sheet?: unknown }): Promise<string> {
   const entryPath = typeof input.entryPath === 'string' ? input.entryPath.trim() : '';
   if (!entryPath) return 'Pass entryPath: the print design\'s entry HTML file.';
   const ids = (v: unknown) => (Array.isArray(v) ? v.filter((id): id is string => typeof id === 'string') : undefined);
+  if (input.pdf === true) {
+    const wait = await importGateFor(ctx, entryPath);
+    if (wait) return `No proof PDF yet. ${wait}`;
+  }
   const result = await proofPrintCore({
     workspaceRoot: ctx.workspaceRoot,
     entryPath,

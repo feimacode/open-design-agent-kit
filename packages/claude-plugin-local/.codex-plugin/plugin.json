@@ -31,6 +31,7 @@
     "developerName": "feimacode",
     "category": "Productivity",
     "capabilities": [
+      "Interactive",
       "Read",
       "Write"
     ],

@@ -26,6 +26,7 @@ import type { BoardReply } from '../board/protocol';
 import { BRIDGE_TAG, isBridgeMessage, type BridgeRect, type ElementSnapshot, type FromBridge, type ToBridge, type Untagged } from '../protocol';
 import {
   applyCommentsMessage,
+  continueDesignMessage,
   ASK_MAX_TEXT_CHARS,
   ASK_YOU_PICK,
   askAnswersMessage,
@@ -48,9 +49,11 @@ import {
   type PreviewAppExample,
   type PreviewAppExamplesState,
   type PreviewAppExplorationState,
+  type PreviewAppHome,
+  type PreviewAppHomeRecent,
   type ShowTarget,
 } from './protocol';
-import { createMcpAppTransport } from './transport';
+import { createMcpAppTransport, type MessageOptions } from './transport';
 
 type Mode = 'view' | 'comment';
 
@@ -166,10 +169,14 @@ function wireGalleryLink(url: string | undefined, compareUrl?: string): void {
 
 // Labels name no host: the view runs in Claude, ChatGPT and other MCP Apps hosts. When the host
 // refuses the message, the same text is copied for the person to paste (openspec add-comments-on-every-route).
-async function send(text: string, done: string): Promise<boolean> {
+// Opened from the sidebar (openspec add-sidebar-home-page), picks start a new chat where the host can.
+let picksStartNewChat = false;
+
+async function send(text: string, done: string, options?: MessageOptions): Promise<boolean> {
+  const opts = options ?? (picksStartNewChat && transport.messageOptions().newChat ? { target: 'new' as const } : undefined);
   try {
-    await transport.sendToChat(text);
-    toast(done);
+    await transport.sendToChat(text, opts);
+    toast(opts?.target === 'new' && !options ? 'Started a new chat.' : done);
     return true;
   } catch (err) {
     if (await copyForChat(text)) {
@@ -695,6 +702,76 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
   addCards(state.examples);
 }
 
+// ── The sidebar home page (openspec add-sidebar-home-page) ───────────────
+const HOME_DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
+
+function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
+  const { newChat, draft } = transport.messageOptions();
+  const fromSidebar = home.entry === 'global';
+  const starterNote = draft ? (fromSidebar ? 'Opens a draft in a new chat for you to finish.' : 'Puts a draft in this chat for you to finish.') : 'Copies a prompt for you to paste and finish.';
+  const recent = home.recent ?? [];
+  const links = transport.canOpenLinks()
+    ? `<div class="od-home-links">${home.galleryUrl ? `<a class="od-btn" data-link="${escapeHtml(home.galleryUrl)}" href="${escapeHtml(home.galleryUrl)}">${icon('grid')}<span class="od-label">Gallery</span></a>` : ''}
+        <a class="od-btn" data-link="${escapeHtml(home.docsUrl)}" href="${escapeHtml(home.docsUrl)}">${icon('file')}<span class="od-label">How it works</span></a>
+        <a class="od-btn" data-link="${escapeHtml(home.issuesUrl)}" href="${escapeHtml(home.issuesUrl)}">${icon('comment')}<span class="od-label">Tell us what's missing</span></a></div>`
+    : '';
+  root.innerHTML = `
+  <div class="od-stage od-scroll od-home">
+    <header class="od-home-hero">
+      <p class="od-home-brand">Feima Design</p>
+      <h1>What will you <span>design</span> today?</h1>
+      <div class="od-chips od-home-starters" role="group" aria-label="Start a design">
+        ${home.starters.map((st) => `<button class="od-chip" data-starter="${escapeHtml(st.id)}">${escapeHtml(st.label)}</button>`).join('')}
+      </div>
+      <p class="od-home-note">${escapeHtml(starterNote)}</p>
+    </header>
+    <section class="od-home-browse" aria-label="Browse">
+      <button class="od-home-card" data-browse="examples">${icon('layers', 22)}<strong>Remixable examples</strong><span>Posters, decks, pages and posts to start from.</span></button>
+      <button class="od-home-card" data-browse="design-systems">${icon('palette', 22)}<strong>Design systems</strong><span>Colours, fonts and spacing in one style.</span></button>
+    </section>
+    ${
+      recent.length
+        ? `<section class="od-home-recent" aria-label="Recent designs"><h2>Recent designs</h2><ul>${recent
+            .map(
+              (r, i) => `<li><span class="od-home-recent-title">${escapeHtml(r.title)}</span>
+              <span class="od-card-meta">${escapeHtml([r.kind, r.updatedAt ? HOME_DATE.format(new Date(r.updatedAt)) : '', r.entryPath ? '' : r.library].filter(Boolean).join(' · '))}</span>
+              <button class="od-btn" data-continue="${i}">Continue</button></li>`,
+            )
+            .join('')}</ul></section>`
+        : ''
+    }
+    ${links}
+  </div>`;
+  root.querySelectorAll<HTMLButtonElement>('[data-starter]').forEach((btn) =>
+    btn.addEventListener('click', async () => {
+      const starter = home.starters.find((st) => st.id === btn.dataset.starter);
+      if (!starter) return;
+      if (draft || newChat) {
+        const options: MessageOptions = { target: fromSidebar && newChat ? 'new' : 'active', ...(draft ? { send: false } : {}) };
+        await send(starter.prompt, draft ? (fromSidebar ? 'Opened a draft in a new chat.' : 'Added a draft to this chat.') : 'Started a new chat.', options);
+      } else if (await copyForChat(starter.prompt)) toast('Copied. Paste it into a chat and fill in the brackets.');
+      else toast("Couldn't copy the prompt.");
+    }),
+  );
+  root.querySelectorAll<HTMLButtonElement>('[data-browse]').forEach((btn) =>
+    btn.addEventListener('click', () =>
+      navigate(btn.dataset.browse === 'examples' ? { view: 'examples', title: 'Examples to remix' } : { view: 'design-systems', title: 'Design systems' }),
+    ),
+  );
+  root.querySelectorAll<HTMLButtonElement>('[data-continue]').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      const design = recent[Number(btn.dataset.continue)];
+      if (design) void send(continueDesignMessage(design), `Asked the chat to open "${design.title}".`);
+    }),
+  );
+  root.querySelectorAll<HTMLAnchorElement>('[data-link]').forEach((a) =>
+    a.addEventListener('click', (e) => {
+      e.preventDefault();
+      transport.openLink(a.dataset.link!).catch((err) => toast(`Couldn't open it: ${errorText(err)}`));
+    }),
+  );
+}
+
 // ── Design systems ────────────────────────────────────────────────────────
 function renderDesignSystems(state: PreviewAppDesignSystemsState, reload: () => void): void {
   const tiles = state.systems
@@ -1022,6 +1099,7 @@ async function render(): Promise<void> {
   // The questions arrive whole in the show tool's result: nothing to load.
   document.body.classList.toggle('od-ask-view', target.view === 'ask');
   if (target.view === 'ask') return renderAsk(target);
+  if (target.view === 'home') return renderHome(target);
   const reload = (): void => void render();
   try {
     const state = await transport.loadState(target);
@@ -1064,6 +1142,20 @@ function targetFrom(value: unknown): ShowTarget | undefined {
       const parsed = parseAskSchema({ questions: v.questions, ...(title ? { title } : {}) });
       return parsed.ok ? { view: 'ask', title: parsed.schema.title ?? 'A few quick questions', questions: parsed.schema.questions } : undefined;
     }
+    case 'home': {
+      // The home data arrives whole in the tool result, like questions.
+      if (!Array.isArray(v.starters) || typeof v.docsUrl !== 'string' || typeof v.issuesUrl !== 'string') return undefined;
+      return {
+        view: 'home',
+        title: title ?? 'Feima Design',
+        entry: v.entry === 'thread' ? 'thread' : 'global',
+        starters: (v.starters as PreviewAppHome['starters']).filter((x) => x && typeof x.id === 'string' && typeof x.label === 'string' && typeof x.prompt === 'string'),
+        recent: Array.isArray(v.recent) ? (v.recent as PreviewAppHomeRecent[]).filter((r) => r && typeof r.title === 'string' && typeof r.path === 'string') : undefined,
+        galleryUrl: str(v.galleryUrl),
+        docsUrl: v.docsUrl,
+        issuesUrl: v.issuesUrl,
+      };
+    }
     case 'design-systems': {
       const t: ShowTarget = { view: 'design-systems', title: title ?? 'Design systems' };
       if (str(v.query)) t.query = v.query as string;
@@ -1094,6 +1186,7 @@ app.ontoolresult = (result) => {
     return;
   }
   backStack.length = 0;
+  picksStartNewChat = next.view === 'home' && next.entry === 'global';
   target = next;
   void render();
 };

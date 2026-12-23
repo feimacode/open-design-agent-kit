@@ -32,6 +32,10 @@ import {
   syncDesignFolder,
   type SyncFileEntry,
   appOnlyToolMeta,
+  entrypointToolMeta,
+  HOME_TAB_TOOL,
+  HOME_TOOL,
+  MCP_APPS_EXTENSION_ID,
   clientSupportsMcpApps,
   ContentIndex,
   CRITIQUE_AREAS,
@@ -173,6 +177,9 @@ const CRITIQUE_INPUT_SCHEMA = {
   },
   required: ['verdict', 'findings'],
 };
+
+/** Pages the person opens from the ChatGPT / Codex sidebar or side panel (openspec add-sidebar-home-page). */
+const ENTRYPOINT_TOOLS = new Set<string>([HOME_TOOL, HOME_TAB_TOOL]);
 
 const TOOL_DEFS: ToolDef[] = [
   {
@@ -806,6 +813,29 @@ const TOOL_DEFS: ToolDef[] = [
       typeof args.exampleId === 'string' ||
       typeof args.designSystemId === 'string' ||
       (typeof args.imageRef === 'string' && /^(designSystem|example):/.test(args.imageRef)),
+  },
+  // The sidebar home page (openspec add-sidebar-home-page): opened by the person, never by the model.
+  {
+    tool: {
+      name: 'open_feima_design_home',
+      description: 'Opens the Feima Design home page fullscreen. The person opens it from the sidebar; the model never calls it.',
+      inputSchema: { type: 'object', properties: {} },
+      _meta: entrypointToolMeta('global'),
+    },
+    handler: (ctx) => tools.openHome(ctx, 'global'),
+    appOnly: true,
+    catalogOnly: true,
+  },
+  {
+    tool: {
+      name: 'open_feima_design_home_tab',
+      description: "Opens the Feima Design home page as a tab in this thread's side panel. The person opens it; the model never calls it.",
+      inputSchema: { type: 'object', properties: {} },
+      _meta: entrypointToolMeta('thread'),
+    },
+    handler: (ctx) => tools.openHome(ctx, 'thread'),
+    appOnly: true,
+    catalogOnly: true,
   },
   {
     tool: {
@@ -1577,6 +1607,15 @@ const TOOL_DEFS: ToolDef[] = [
       inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The print design's entry HTML file."}, "ignore": {"type": "array", "items": {"type": "string"}, "description": "Finding ids the person chose to leave as they are."}, "unignore": {"type": "array", "items": {"type": "string"}, "description": "Ignored finding ids to show again."}, "accept": {"type": "boolean", "description": "Record the person's approval of this version. Only when they said so."}, "pdf": {"type": "boolean", "description": "Also write a proof PDF to print at home."}, "sheet": {"type": "string", "enum": ["a4", "letter"], "description": "The proof PDF's paper; default A4, Letter for US sizes."}}, "required": ["entryPath"]},
     },
     handler: (ctx, args) => tools.proofPrintTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'review_feima_design_import',
+      description:
+        "Reviews an imported design (from import_feima_design_file or import_feima_design_canva_design) against the original: renders it, measures each rebuilt element in the browser and compares it with the source values the import kept (import-source.json) and the original's picture. Returns every difference above the profile's thresholds as element, property (font, position, size, font-size, letter-spacing, line-height, alignment, colour, pixels, missing), original value, rebuilt value, drift and a fingerprint, numbered like the side-by-side picture it writes per page (original, rebuild, differences with numbered marks). Font stand-ins come first. Values from a picture import are estimates. profile: loose (default) or strict (default for print formats and brand work): strict counts font stand-ins and small drifts, and makes print exports (print presets, the proof PDF, the shop hand-off) wait until every open difference is snapped, fixed or accepted. Show the person the side-by-side picture and ask about each open difference, then call again with decisions: snap (back to the source value: position, size, font-size, letter-spacing, line-height, alignment, colour), fix (you change it yourself, with a note, then review again), use-font (the person's own font file saved in the design's folder, as fontFile: loads it and drops the stand-in), accept (keep it as it is), reopen. Decisions are kept on the design by fingerprint (metadata.importReview) and reopen when the element changes. Never accept a difference for the person.",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The imported design's entry HTML file."}, "profile": {"type": "string", "enum": ["loose", "strict"], "description": "How close the rebuild must be. Default strict for print formats and brand work, loose otherwise; a profile passed here is kept for later reviews."}, "decisions": {"type": "array", "items": {"type": "object", "properties": {"fingerprint": {"type": "string"}, "action": {"type": "string", "enum": ["accept", "snap", "fix", "use-font", "reopen"]}, "note": {"type": "string", "description": "fix: what to change; accept: why it is fine."}, "fontFile": {"type": "string", "description": "use-font: the person's own .ttf, .otf, .woff or .woff2, relative to the design or the workspace."}}, "required": ["fingerprint", "action"]}, "description": "The person's decision per difference, by fingerprint from the last review."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.reviewImportTool(ctx, args),
   },
   {
     tool: {
@@ -2714,7 +2753,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'write_feima_design_file',
       description:
-        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 .zip .pdf .pptx as base64 with encoding \"base64\" (a .zip is a Claude Design export for import_feima_design_claude_artifact; a .pdf or .pptx is a design file for import_feima_design_file); at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
+        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 .ttf .otf .zip .pdf .pptx as base64 with encoding \"base64\" (a .zip is a Claude Design export for import_feima_design_claude_artifact; a .pdf or .pptx is a design file for import_feima_design_file; a .ttf or .otf is a font the person owns, for review_feima_design_import's use-font); at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -2960,9 +2999,18 @@ export function createSession(remote?: RemoteSession): Server {
 
   const server = new Server(
     { name: 'feima-design', version: SERVER_VERSION, ...remote?.serverInfo },
-    { capabilities: { tools: { listChanged: true }, ...(remote?.catalogue ? {} : { prompts: {} }), resources: {} }, ...(remote?.instructions ? { instructions: remote.instructions } : {}) },
+    {
+      // The MCP Apps extension is declared as a server capability too, as the sidebar probe
+      // (scripts/probe-chatgpt-global-entrypoint) did: ChatGPT desktop showed its page under More.
+      capabilities: { tools: { listChanged: true }, ...(remote?.catalogue ? {} : { prompts: {}, extensions: { [MCP_APPS_EXTENSION_ID]: {} } }), resources: {} } as never,
+      ...(remote?.instructions ? { instructions: remote.instructions } : {}),
+    },
   );
   const rendersMcpApps = (): boolean => clientSupportsMcpApps(server.getClientCapabilities());
+  // The sidebar and side-panel pages (openspec add-sidebar-home-page) are listed to ChatGPT and
+  // Codex whatever they advertise: their app server reads the entrypoints from tools/list, and the
+  // probe that showed under More listed its tools to every client.
+  const offersEntrypoints = (): boolean => rendersMcpApps() || tools.isOpenAiDesktopClient(server.getClientVersion()?.name);
   const deferred = (): boolean =>
     shouldDeferToExtension({ pluginLaunched, clientName: server.getClientVersion()?.name, lockIsLive: pluginLaunched && readLiveExtensionLock(lockPath) !== undefined });
   // The managed-workspace tools are for a Claude Desktop chat with no folder (openspec add-folderless-chat-support).
@@ -3017,7 +3065,7 @@ export function createSession(remote?: RemoteSession): Server {
     const unavailable = listing ? hostedUnavailable(listing) : undefined;
     const kit = TOOL_DEFS.filter(
       (d) =>
-        (!(d.appOnly || d.appsHostOnly) || rendersMcpApps()) &&
+        (!(d.appOnly || d.appsHostOnly) || rendersMcpApps() || (ENTRYPOINT_TOOLS.has(d.tool.name) && offersEntrypoints())) &&
         (showFolderless || !FOLDERLESS_TOOLS.has(d.tool.name)) &&
         (!remote || !(d.tool.name in REMOTE_HIDDEN_TOOLS)) &&
         (!unavailable || !(d.tool.name in unavailable)) &&
@@ -3187,6 +3235,12 @@ export function createSession(remote?: RemoteSession): Server {
           const p = project;
           const block = await hostedDownloadBlock(p.root, before, (rel) => p.downloadLink(rel), remote!.limits.linkHours);
           if (block) content.push({ type: 'text', text: block });
+        }
+        if (project && name === 'review_feima_design_import' && typeof out === 'string') {
+          // No preview in most hosted chats: the side-by-side pictures come as links (openspec add-import-diff-review).
+          const p = project;
+          const shots = [...new Set(out.match(/[^\s,()]+\/\.checks\/[^\s,()]+-import-review-p\d+\.png/g) ?? [])];
+          if (shots.length) content.push({ type: 'text', text: [`Side-by-side pictures of the review (each link works for ${remote!.limits.linkHours} hours): give the person each link as a Markdown link, never a path.`, ...shots.map((rel) => `- [${path.posix.basename(rel)}](${p.downloadLink(rel)})`)].join('\n') });
         }
         let viewerLink: string | undefined;
         if (project && name === 'show_feima_design_artifact' && typeof args.entryPath === 'string' && !args.explorationId) {
