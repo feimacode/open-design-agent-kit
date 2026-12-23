@@ -100,6 +100,16 @@ describe('sidebar home page over MCP', function () {
       const names = (await codex.listTools()).tools.map((t) => t.name);
       assert.ok(names.includes('remix_feima_design_example'));
       assert.ok(!names.includes('get_feima_design_example_files'), 'a chat would copy the example by hand');
+      // ChatGPT mode sorts the tools by name and drops all past ~100,000 characters.
+      const listed = (await codex.listTools()).tools.sort((a, b) => (a.name < b.name ? -1 : 1));
+      assert.ok(JSON.stringify(listed).length <= 80_000, `listing is ${JSON.stringify(listed).length} characters`);
+      const remix = listed.find((t) => t.name === 'remix_feima_design_example');
+      assert.ok(Object.keys((remix?.inputSchema as { properties?: object }).properties ?? {}).length > 0, 'remix keeps its arguments');
+      const exportTool = listed.find((t) => t.name === 'export_feima_design_artifact');
+      assert.match(exportTool?.description ?? '', /describe_feima_design_tool/);
+      const described = await codex.callTool({ name: 'describe_feima_design_tool', arguments: { name: 'mcp__feima_design__export_feima_design_artifact' } });
+      const full = JSON.parse((described.content as Array<{ text: string }>)[0].text) as { inputSchema: { properties: Record<string, unknown> } };
+      assert.ok('entryPath' in full.inputSchema.properties || Object.keys(full.inputSchema.properties).length > 3);
     } finally {
       await codex.close();
     }
