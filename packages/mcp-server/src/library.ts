@@ -46,6 +46,8 @@ import {
   readDesignVersions,
   readDesignRecords,
   readArtifactComments,
+  readArtifact,
+  acceptedDifferencesLine,
   readLibrariesFile,
   readSeenFile,
   readSettingsLayers,
@@ -540,10 +542,14 @@ export async function historyTool(ctx: ToolContext, input: { entryPath: string; 
   const history = await designHistory(found.library.root, found.designId);
   if (!history.length) return `${input.entryPath} has no saved versions yet; the next register saves the first one.`;
   const limit = Math.max(1, Math.min(input.limit ?? 20, 200));
+  // The person's sign-off on an import's differences (openspec add-import-diff-review).
+  const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+  const importReview = acceptedDifferencesLine((art?.manifest as { metadata?: unknown } | undefined)?.metadata);
   return JSON.stringify(
     {
       design: found.designId,
       library: found.library.marker.name,
+      ...(importReview ? { importReview } : {}),
       versions: history.slice(0, limit).map((v) => ({
         version: v.number,
         id: v.id,

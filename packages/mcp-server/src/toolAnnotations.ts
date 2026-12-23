@@ -57,6 +57,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   check_feima_design_artifact: WRITES_ONLINE,
   // Renders the page in the browser, which loads the URLs it references.
   proof_feima_design_print: WRITES_ONLINE,
+  review_feima_design_import: WRITES_ONLINE,
   save_feima_design_template: WRITES,
   fill_feima_design_template: WRITES,
   adapt_feima_design_artifact: WRITES,
@@ -159,6 +160,7 @@ export const TOOL_TITLES: Record<string, string> = {
   add_feima_design_diagram_runtime: 'Add the diagram runtime',
   check_feima_design_artifact: 'Check a design',
   proof_feima_design_print: 'Proof a print design',
+  review_feima_design_import: 'Review an import against the original',
   save_feima_design_template: 'Save a brand template',
   fill_feima_design_template: 'Fill a brand template',
   adapt_feima_design_artifact: 'Adapt a design to new sizes',

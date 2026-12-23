@@ -17,6 +17,7 @@ import type { JsonRecord } from '../vendored/artifactManifest';
 import { DEFAULT_CANVA_EXPORT_HOSTS, fetchExportFile, isAllowedExportUrl, parseCanvaUrl } from '../generation/canvaLink';
 import type { FidelityLabels } from './importFidelity';
 import { pictureToPng, svgToPng } from './importBrowser';
+import { layoutSourceElements, pictureSourceElements, REVIEW_OFFER } from './importSource';
 import { layoutBoxes, renderLayoutPage, type LayoutPage, type LayoutRenderContext } from './layoutModel';
 import { groupFlattened, pageDocument, slugifyPart, stableJson, statusCounts, writeImportedDesigns, type ImportedPage, type PageToWrite } from './layoutWriter';
 import { MAX_PDF_PAGES, readPdfLayout } from './pdfLayout';
@@ -379,11 +380,11 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
     const body = renderLayoutPage(layout, ctx);
     const pageTitle = many ? `${title} (page ${layout.number})` : title;
     const html = pageDocument({ title: pageTitle, width: layout.width, height: layout.height, families: ctx.usedFamilies, source: 'file', pageClass: 'od-import-page', body });
-    toWrite.push({ number: layout.number, width: layout.width, height: layout.height, title: pageTitle, html, body, families: [...ctx.usedFamilies], hash: createHash('sha256').update(stableJson(layout)).digest('hex').slice(0, 16), boxes: layoutBoxes(layout.elements), referencePng });
+    toWrite.push({ number: layout.number, width: layout.width, height: layout.height, title: pageTitle, html, body, families: [...ctx.usedFamilies], hash: createHash('sha256').update(stableJson(layout)).digest('hex').slice(0, 16), boxes: layoutBoxes(layout.elements), referencePng, source: layoutSourceElements(layout.elements) });
   }
   for (const r of rebuiltPages) {
     const pageTitle = many ? `${title} (page ${r.number})` : title;
-    toWrite.push({ number: r.number, width: r.width, height: r.height, title: pageTitle, html: r.html, body: r.body, families: r.families, hash: createHash('sha256').update(r.html).digest('hex').slice(0, 16), boxes: [], referencePng: r.reference });
+    toWrite.push({ number: r.number, width: r.width, height: r.height, title: pageTitle, html: r.html, body: r.body, families: r.families, hash: createHash('sha256').update(r.html).digest('hex').slice(0, 16), boxes: [], referencePng: r.reference, source: pictureSourceElements(r.html), estimate: true });
   }
   toWrite.sort((a, b) => a.number - b.number);
   findings.push(...groupFlattened(renderFindings));
@@ -406,6 +407,7 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
       deck,
       collectionId,
       source: 'file',
+      route: fmt,
       pageClass: 'od-import-page',
       pages: toWrite,
       fonts: [...substitutions.keys()],
@@ -563,6 +565,8 @@ export function formatDesignFileImportResult(result: DesignFileImportResult, fid
   if (!result.ok) return `Not imported: ${result.error}`;
   if (result.kind === 'handoff') return `This file is HTML: import it with import_feima_design_claude_artifact (kind "html", path "${result.path}").`;
   const lines: string[] = [];
+  // Font stand-ins come first (openspec add-import-diff-review).
+  if (result.substitutions.length) lines.push(`Fonts (tell the person these first): the file names fonts the kit can't link to, so these stand in (Google Fonts): ${result.substitutions.map((s) => `${s.original} → ${s.standIn}`).join(', ')}. If the person owns a font, save its file in the design's folder and pass it to review_feima_design_import (use-font).`);
   const what = `${result.canvaFile ? 'Canva ' : ''}${FORMAT_NAMES[result.format]} "${result.title}"`;
   if (result.pages.length) {
     const entries = [...new Set(result.pages.map((p) => p.entryPath))];
@@ -575,7 +579,6 @@ export function formatDesignFileImportResult(result: DesignFileImportResult, fid
     if (result.approximatePages.length) lines.push(`Reconstruction: page${result.approximatePages.length === 1 ? '' : 's'} ${result.approximatePages.join(', ')} were rebuilt by eye from a picture (origin.approximate). Tell the person it is a close copy, not the original file.`);
   }
   if (!result.pages.length && !result.pending.length) lines.push('No pages were read: check the pages you asked for.');
-  if (result.substitutions.length) lines.push(`Fonts: the file names fonts the kit can't link to, so these stand in (Google Fonts): ${result.substitutions.map((s) => `${s.original} → ${s.standIn}`).join(', ')}. If the person owns a font, put its files in the design's assets/ and add an @font-face.`);
   for (const f of [...result.findings, ...fidelity]) lines.push(`${f.severity.toUpperCase()} [${f.check}] ${f.message}`);
   if (result.askCanvaPhotos) lines.push(`This is a Canva download. Ask the person once whether it uses photos or graphics from Canva's library (Canva licenses those for their own designs only), then import again with usesCanvaPhotos true or false. With true, it can't become a template and public links and shops get a licence note.`);
   if (result.format === 'picture') {
@@ -587,9 +590,10 @@ export function formatDesignFileImportResult(result: DesignFileImportResult, fid
     lines.push('', `Status: needs-visual-rebuild (${result.pending.length} page${result.pending.length === 1 ? '' : 's'})`, '', composeVisualRebuildSteps({ tool: DESIGN_FILE_IMPORT_TOOL, pending: result.pending, callArgs: options.callArgs ?? 'the same file (path or data)', hosted: options.hosted, canva: options.canva }));
   }
   if (result.pages.length) {
+    lines.push('', `${REVIEW_OFFER}${result.approximatePages.length ? ' For a picture its values are estimates: under strict, say so, and that the original file is a better start for exact work.' : ''}`);
     lines.push(
       '',
-      'Next: the structure pass, so the design can be remixed. The rebuild places every part at its box from the file, which looks right but resists resizing and steering. For each page: group the parts into named regions (headline, details, picture, footer…) with flex or grid inside the same fixed page, keep sizes, colours and positions, mark text and pictures that change from one use to the next with data-od-field, and give each region a data-od-id. Keep the replica as the first version (the library keeps it), then run compare_feima_design_before_after or check_feima_design_artifact to show nothing visible changed. Then steering edits, other sizes (adapt_feima_design_artifact), campaigns and exports work as on any kit design.',
+      'Next: the structure pass, so the design can be remixed. The rebuild places every part at its box from the file, which looks right but resists resizing and steering. For each page: group the parts into named regions (headline, details, picture, footer…) with flex or grid inside the same fixed page, keep sizes, colours and positions, mark text and pictures that change from one use to the next with data-od-field, and give each region a data-od-id, keeping each part\'s data-od-import-id so the import review still finds it. Keep the replica as the first version (the library keeps it), then run compare_feima_design_before_after or check_feima_design_artifact to show nothing visible changed. Then steering edits, other sizes (adapt_feima_design_artifact), campaigns and exports work as on any kit design.',
       'Before a public link, a shop listing or a template, the kit asks whether the person owns the original file.',
     );
     if (result.offerRefine) lines.push('', REFINE_ROUND);

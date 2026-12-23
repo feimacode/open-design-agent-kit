@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { designFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/facts';
+import { designFacts, readOriginalOverlay } from '@feimacode/open-design-agent-kit-core/src/preview/views/facts';
 import { readRehearsal } from '@feimacode/open-design-agent-kit-core/src/preview/present/report';
 import { saveDeckRehearsal } from '@feimacode/open-design-agent-kit-core/src/preview/present/rehearsal';
 import { promises as fs } from 'node:fs';
@@ -334,7 +334,14 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     };
     const viewFacts = async () => {
       const artifact = location ? await readArtifact(location).catch(() => null) : null;
-      return designFacts({ manifest: (artifact?.manifest ?? null) as Record<string, unknown> | null, html: document.getText() });
+      const facts = designFacts({ manifest: (artifact?.manifest ?? null) as Record<string, unknown> | null, html: document.getText() });
+      // The Original overlay for imported designs (openspec add-import-diff-review): pictures as webview URIs.
+      const original = location ? await readOriginalOverlay(location.workspaceRoot, location.entryPath, (artifact?.manifest ?? null) as Record<string, unknown> | null).catch(() => undefined) : undefined;
+      if (original && location) {
+        const uri = (rel: string) => webviewPanel.webview.asWebviewUri(vscode.Uri.joinPath(vscode.Uri.file(location.workspaceRoot), ...rel.split('/'))).toString();
+        facts.original = { ...original, image: uri(original.image), ...(original.heatmap ? { heatmap: uri(original.heatmap) } : {}) };
+      }
+      return facts;
     };
     const changeSub = vscode.workspace.onDidChangeTextDocument(async (e) => {
       if (e.document.uri.toString() === document.uri.toString()) {

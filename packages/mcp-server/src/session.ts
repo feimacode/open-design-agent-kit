@@ -1580,6 +1580,15 @@ const TOOL_DEFS: ToolDef[] = [
   },
   {
     tool: {
+      name: 'review_feima_design_import',
+      description:
+        "Reviews an imported design (from import_feima_design_file or import_feima_design_canva_design) against the original: renders it, measures each rebuilt element in the browser and compares it with the source values the import kept (import-source.json) and the original's picture. Returns every difference above the profile's thresholds as element, property (font, position, size, font-size, letter-spacing, line-height, alignment, colour, pixels, missing), original value, rebuilt value, drift and a fingerprint, numbered like the side-by-side picture it writes per page (original, rebuild, differences with numbered marks). Font stand-ins come first. Values from a picture import are estimates. profile: loose (default) or strict (default for print formats and brand work): strict counts font stand-ins and small drifts, and makes print exports (print presets, the proof PDF, the shop hand-off) wait until every open difference is snapped, fixed or accepted. Show the person the side-by-side picture and ask about each open difference, then call again with decisions: snap (back to the source value: position, size, font-size, letter-spacing, line-height, alignment, colour), fix (you change it yourself, with a note, then review again), use-font (the person's own font file saved in the design's folder, as fontFile: loads it and drops the stand-in), accept (keep it as it is), reopen. Decisions are kept on the design by fingerprint (metadata.importReview) and reopen when the element changes. Never accept a difference for the person.",
+      inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The imported design's entry HTML file."}, "profile": {"type": "string", "enum": ["loose", "strict"], "description": "How close the rebuild must be. Default strict for print formats and brand work, loose otherwise; a profile passed here is kept for later reviews."}, "decisions": {"type": "array", "items": {"type": "object", "properties": {"fingerprint": {"type": "string"}, "action": {"type": "string", "enum": ["accept", "snap", "fix", "use-font", "reopen"]}, "note": {"type": "string", "description": "fix: what to change; accept: why it is fine."}, "fontFile": {"type": "string", "description": "use-font: the person's own .ttf, .otf, .woff or .woff2, relative to the design or the workspace."}}, "required": ["fingerprint", "action"]}, "description": "The person's decision per difference, by fingerprint from the last review."}}, "required": ["entryPath"]},
+    },
+    handler: (ctx, args) => tools.reviewImportTool(ctx, args),
+  },
+  {
+    tool: {
       name: 'save_feima_design_template',
       description:
         "Turns a registered design into a brand template: the parts that change from one use to the next are named slots, and everything else (layout, logo, colours, type and the slots' own styles) is locked. First mark each slot in the HTML with data-od-field=\"<name>\" (text, an img for a photo, an a for a link) or data-od-qr-field=\"<name>\" for a QR code. Without confirm it proposes the slots: type from the element, a label, and for text a length limit from the current words. Show them to the person, adjust labels and limits with slots ({ name: { label?, minLength?, maxLength?, aspect?, focus?, required? } }), and call again with confirm: true once they agree. Saving again after editing the template makes a new version; fill_feima_design_template's refill brings designs made from older versions up to date.",
@@ -2714,7 +2723,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'write_feima_design_file',
       description:
-        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 .zip .pdf .pptx as base64 with encoding \"base64\" (a .zip is a Claude Design export for import_feima_design_claude_artifact; a .pdf or .pptx is a design file for import_feima_design_file); at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
+        "Saves one design file you wrote into the folder use_feima_design_managed_workspace opened, exactly as given, and returns its path, size and SHA-256. Only works in that folder: anywhere else, write files with your own file-editing tools. Pass the whole file each time (to edit, send the full new version). path is workspace-relative and must be under the output directory, e.g. \".open-design/coffee-poster/coffee-poster.html\". Allowed: .html .htm .css .js .mjs .jsx .tsx .json .svg .md .txt .csv as text, and .png .jpg .jpeg .webp .gif .woff .woff2 .ttf .otf .zip .pdf .pptx as base64 with encoding \"base64\" (a .zip is a Claude Design export for import_feima_design_claude_artifact; a .pdf or .pptx is a design file for import_feima_design_file; a .ttf or .otf is a font the person owns, for review_feima_design_import's use-font); at most 5 MiB. Manifests, comments, config.json, exports/ and check screenshots belong to other tools and are refused. Never deletes or moves anything. After writing an entry file, call register_feima_design_artifact as usual.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -3187,6 +3196,12 @@ export function createSession(remote?: RemoteSession): Server {
           const p = project;
           const block = await hostedDownloadBlock(p.root, before, (rel) => p.downloadLink(rel), remote!.limits.linkHours);
           if (block) content.push({ type: 'text', text: block });
+        }
+        if (project && name === 'review_feima_design_import' && typeof out === 'string') {
+          // No preview in most hosted chats: the side-by-side pictures come as links (openspec add-import-diff-review).
+          const p = project;
+          const shots = [...new Set(out.match(/[^\s,()]+\/\.checks\/[^\s,()]+-import-review-p\d+\.png/g) ?? [])];
+          if (shots.length) content.push({ type: 'text', text: [`Side-by-side pictures of the review (each link works for ${remote!.limits.linkHours} hours): give the person each link as a Markdown link, never a path.`, ...shots.map((rel) => `- [${path.posix.basename(rel)}](${p.downloadLink(rel)})`)].join('\n') });
         }
         let viewerLink: string | undefined;
         if (project && name === 'show_feima_design_artifact' && typeof args.entryPath === 'string' && !args.explorationId) {

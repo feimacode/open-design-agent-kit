@@ -75,6 +75,23 @@ export function mountView(doc: Document, iframe: HTMLIFrameElement, mount: ViewM
       '.od-view-scene>iframe{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff}',
       '.od-view-scene>.od-view-fx{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}',
       '.od-view-scene>.od-view-fx>svg{width:100%;height:100%;display:block}',
+      '.od-view-original{display:flex;flex-direction:column;gap:12px;color:#1d1d1f}',
+      '.od-orig-row{display:flex;gap:24px;align-items:flex-start}',
+      '.od-orig-fig{margin:0}',
+      '.od-orig-fig figcaption,.od-orig-bar{font:600 13px/1.4 -apple-system,system-ui,sans-serif;margin-bottom:6px;display:flex;gap:10px;align-items:center}',
+      '.od-orig-sheet{position:relative;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.18),0 10px 30px rgba(0,0,0,.16)}',
+      '.od-orig-sheet>img{position:absolute;left:0;top:0;display:block;pointer-events:none}',
+      '.od-orig-sheet>img.od-orig-base{position:static}',
+      '.od-orig-split{position:absolute;top:0;bottom:0;width:2px;background:#e0245e;pointer-events:none}',
+      '.od-orig-panel{background:#fff;border:1px solid #dcdce0;border-radius:8px;padding:10px 12px;font:13px/1.45 -apple-system,system-ui,sans-serif;max-width:900px}',
+      '.od-orig-panel ol{margin:6px 0 0;padding:0;list-style:none}',
+      '.od-orig-panel li{display:flex;gap:8px;align-items:baseline;padding:5px 0;border-top:1px solid #eee;flex-wrap:wrap}',
+      '.od-orig-n{font-weight:700;color:#fff;background:#e0245e;border-radius:10px;padding:0 7px;font-size:12px}',
+      '.od-orig-n.done{background:#1f9d55}',
+      '.od-orig-panel button{font:12px -apple-system,system-ui,sans-serif;border:1px solid #c9c9d1;background:#f7f7f9;border-radius:6px;padding:2px 8px;cursor:pointer}',
+      '.od-orig-panel button:hover{background:#ececf0}',
+      '.od-orig-acts{margin-left:auto;display:flex;gap:4px}',
+      '.od-orig-status{color:#55555e;margin-top:6px;min-height:1em}',
     ].join('\n');
     doc.head.appendChild(style);
   }
@@ -184,6 +201,109 @@ export function mountView(doc: Document, iframe: HTMLIFrameElement, mount: ViewM
     const ph = (w: number): string => `<span class="od-view-ph" style="display:block;width:${w}px;height:8px;margin-top:8px"></span>`;
     wrap.innerHTML = `<div class="od-view-inbox-bar"><i></i><i></i><i></i></div><div class="od-view-inbox-body"><div class="od-view-inbox-list">${row(true, sender, subject, e.preheader || '')}<div class="od-view-inbox-row">${ph(90)}${ph(200)}${ph(160)}</div><div class="od-view-inbox-row">${ph(70)}${ph(180)}${ph(150)}</div></div><div class="od-view-inbox-pane"><div class="od-view-inbox-head"><div style="font:600 20px/1.3 -apple-system,system-ui,sans-serif">${esc(subject)}</div><div style="font:13px/1.5 -apple-system,system-ui,sans-serif;color:#55555e;margin-top:8px"><b style="color:#1d1d1f;font-weight:600">${esc(sender)}</b> &middot; to me</div>${e.preheader ? `<div style="font:13px/1.5 -apple-system,system-ui,sans-serif;color:#7a7a84;margin-top:2px">${esc(e.preheader)}</div>` : ''}</div><div class="od-view-inbox-msg"></div></div></div>`;
     wrap.querySelector('.od-view-inbox-msg')!.appendChild(sheet(size.width, size.height));
+  } else if (mount.view.startsWith('original:') && facts.original) {
+    // The Original overlay (openspec add-import-diff-review): the original beside, through or over the rebuild. The design is never touched.
+    const o = facts.original;
+    const mode = mount.view.slice('original:'.length);
+    size = { width: o.width, height: o.height };
+    const amount = Math.max(0, Math.min(100, mount.originalAmount ?? 50));
+    const pic = (cls: string, src = o.image, alt = 'The original'): HTMLImageElement => {
+      const img = doc.createElement('img');
+      img.src = src;
+      img.alt = alt;
+      img.className = cls;
+      img.style.width = `${o.width}px`;
+      img.style.height = `${o.height}px`;
+      return img;
+    };
+    if (mode === 'side') {
+      const row = el('div', 'od-orig-row');
+      const left = el('figure', 'od-orig-fig', '<figcaption>Original</figcaption>');
+      const holder = el('div', 'od-orig-sheet');
+      holder.appendChild(pic('od-orig-base'));
+      left.appendChild(holder);
+      const right = el('figure', 'od-orig-fig', '<figcaption>Rebuild</figcaption>');
+      const s = sheet(o.width, o.height);
+      s.classList.add('od-orig-sheet');
+      right.appendChild(s);
+      row.appendChild(left);
+      row.appendChild(right);
+      wrap.appendChild(row);
+    } else {
+      const s = sheet(o.width, o.height);
+      s.classList.add('od-orig-sheet');
+      if (mode === 'onion' || mode === 'swipe') {
+        const over = pic('od-orig-over');
+        const split = el('div', 'od-orig-split');
+        const set = (v: number): void => {
+          if (mode === 'onion') over.style.opacity = String(v / 100);
+          else {
+            over.style.clipPath = `inset(0 ${100 - v}% 0 0)`;
+            split.style.left = `${v}%`;
+          }
+        };
+        set(amount);
+        s.appendChild(over);
+        if (mode === 'swipe') s.appendChild(split);
+        const bar = el('label', 'od-orig-bar', `<span>${mode === 'onion' ? 'Original showing through' : 'Original on the left of the line'}</span>`);
+        const range = doc.createElement('input');
+        range.type = 'range';
+        range.min = '0';
+        range.max = '100';
+        range.value = String(amount);
+        range.setAttribute('aria-label', mode === 'onion' ? 'How much of the original shows' : 'Where the line is');
+        range.addEventListener('input', () => set(Number(range.value)));
+        bar.appendChild(range);
+        wrap.appendChild(bar);
+      } else if (o.heatmap) {
+        s.appendChild(pic('od-orig-heat', o.heatmap, 'Where the rebuild differs from the original'));
+      }
+      wrap.appendChild(s);
+      if (mode === 'heatmap') {
+        // The differences panel: each action copies a decision for review_feima_design_import and tells the host.
+        const panel = el('div', 'od-orig-panel');
+        const open = o.marks.filter((m) => m.open).length;
+        panel.innerHTML = o.marks.length
+          ? `<strong>${o.marks.length} difference${o.marks.length === 1 ? '' : 's'} from the original, ${open} open</strong>`
+          : `<strong>${o.heatmap ? 'No differences above the thresholds.' : 'Not reviewed yet: ask for an import review to see the differences.'}</strong>`;
+        const list = doc.createElement('ol');
+        for (const m of o.marks) {
+          const li = doc.createElement('li');
+          const acts: Array<[string, string]> = [['accept', 'Accept'], ...(m.snap ? ([['snap', 'Snap']] as Array<[string, string]>) : []), ['fix', 'Fix'], ...(m.property === 'font' ? ([['use-font', 'Use real font']] as Array<[string, string]>) : [])];
+          li.innerHTML = `<span class="od-orig-n${m.open ? '' : ' done'}">${m.n}</span><span>${esc(m.label)} · ${esc(m.property)}: ${esc(m.original)} → ${esc(m.rebuilt)}${m.decision === 'accepted' ? ' · accepted' : m.decision === 'fix' ? ' · to fix' : ''}</span><span class="od-orig-acts">${acts.map(([a, label]) => `<button type="button" data-od-decide="${a}" data-fp="${esc(m.fingerprint)}" data-n="${m.n}">${label}</button>`).join('')}</span>`;
+          list.appendChild(li);
+        }
+        panel.appendChild(list);
+        const status = el('div', 'od-orig-status');
+        status.setAttribute('role', 'status');
+        panel.appendChild(status);
+        panel.addEventListener('click', (ev) => {
+          const b = (ev.target as Element | null)?.closest?.('[data-od-decide]') as HTMLElement | null;
+          if (!b) return;
+          const action = b.getAttribute('data-od-decide')!;
+          const fingerprint = b.getAttribute('data-fp')!;
+          const n = b.getAttribute('data-n');
+          const words: Record<string, string> = { accept: 'Accept', snap: 'Snap to the original', fix: 'Fix', 'use-font': 'Use the real font for' };
+          const text = `Import review: ${words[action] ?? action} #${n} (review_feima_design_import decisions: [{ "fingerprint": "${fingerprint}", "action": "${action}"${action === 'fix' ? ', "note": "<what to change>"' : action === 'use-font' ? ', "fontFile": "<the font file in the design folder>"' : ''} }])`;
+          doc.dispatchEvent(new CustomEvent('od-import-decision', { detail: { fingerprint, action, text } }));
+          let copied = false;
+          try {
+            const ta = doc.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            doc.body.appendChild(ta);
+            ta.select();
+            copied = doc.execCommand('copy');
+            ta.remove();
+          } catch {
+            copied = false;
+          }
+          status.textContent = copied ? `Copied for #${n}. Paste it in the chat to apply.` : text;
+        });
+        wrap.appendChild(panel);
+      }
+    }
   } else if (mount.view.startsWith('mockup:') && mount.scene) {
     const sc = mount.scene;
     size = card ? { width: card.width, height: card.height } : facts.device === 'iphone' ? { width: 390, height: 844 } : facts.device === 'android' ? { width: 412, height: 915 } : facts.channel === 'deck' ? { width: 1920, height: 1080 } : { width: 1440, height: 900 };
@@ -214,7 +334,7 @@ export function mountView(doc: Document, iframe: HTMLIFrameElement, mount: ViewM
   // A frame that holds the whole card, and any mockup, never scrolls inside: a design a
   // fraction of a pixel larger than its frame otherwise shows scrollbars at some screen
   // scales. Set on the iframe, so the design's document is left alone.
-  if (mount.view.startsWith('mockup:') || (card && card.count <= 1 && mount.view !== 'inbox')) {
+  if (mount.view.startsWith('mockup:') || mount.view.startsWith('original:') || (card && card.count <= 1 && mount.view !== 'inbox')) {
     if (!iframe.hasAttribute('scrolling')) {
       iframe.setAttribute('scrolling', 'no');
       iframe.setAttribute('data-od-view-noscroll', '');

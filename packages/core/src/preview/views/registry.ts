@@ -44,7 +44,20 @@ export function availableViews(facts: DesignFacts): ViewOption[] {
     { id: 'plain', type: 'plain', label: facts.channel === 'device' ? 'Screen only' : 'Plain' },
     ...FRAME_LAYERS.filter((l) => l.appliesTo(facts)).map((l) => ({ id: l.id, type: 'frame' as const, label: l.label })),
     ...mockupOptions(facts).map((m) => ({ id: m.id, type: 'scene' as const, label: `Mockup: ${m.label}` })),
+    ...originalOptions(facts),
   ];
+}
+
+/** The Original overlay's modes, for imported designs with a reference picture (openspec add-import-diff-review). */
+export const ORIGINAL_VIEWS = [
+  { id: 'original:side', label: 'Original: side by side' },
+  { id: 'original:onion', label: 'Original: onion skin' },
+  { id: 'original:swipe', label: 'Original: swipe' },
+  { id: 'original:heatmap', label: 'Original: differences' },
+] as const;
+
+export function originalOptions(facts: DesignFacts): ViewOption[] {
+  return facts.original ? ORIGINAL_VIEWS.map((v) => ({ id: v.id, type: 'overlay' as const, label: v.label })) : [];
 }
 
 /** True when `view` is one this design offers. */

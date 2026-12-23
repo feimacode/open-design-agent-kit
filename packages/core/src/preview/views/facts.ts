@@ -7,7 +7,7 @@ import { getFormat, mmToPx } from '../../poster/formats';
 import { parseDevice } from '../deviceShell';
 import { cardPx } from './registry';
 import { ownMockupProblem } from './scenes';
-import type { DesignChannel, DesignFacts, OwnMockup } from './types';
+import type { DesignChannel, DesignFacts, OriginalOverlay, OwnMockup } from './types';
 
 type JsonRecord = Record<string, unknown>;
 
@@ -142,6 +142,32 @@ export async function readOwnMockups(workspaceRoot: string, entryPath: string): 
   return { mockups, problems };
 }
 
+/**
+ * The Original overlay for an imported design (openspec add-import-diff-review): its first
+ * page's reference picture and the last review's differences there. Paths are workspace-relative.
+ */
+export async function readOriginalOverlay(workspaceRoot: string, entryPath: string, manifest: JsonRecord | null | undefined): Promise<OriginalOverlay | undefined> {
+  const metadata = (manifest?.metadata && typeof manifest.metadata === 'object' ? manifest.metadata : {}) as JsonRecord;
+  if (!metadata.origin || typeof metadata.origin !== 'object') return undefined;
+  const srcFile = path.join(path.dirname(path.resolve(workspaceRoot, entryPath)), 'import-source.json');
+  const source = JSON.parse(await fs.readFile(srcFile, 'utf8').catch(() => '{}')) as { pages?: Array<{ entryPath?: string; index?: number; page?: number; width?: number; height?: number; reference?: string }> };
+  const page = (source.pages ?? []).filter((p) => p.entryPath === entryPath).sort((a, b) => (a.index ?? 0) - (b.index ?? 0))[0];
+  if (!page?.reference || !page.width || !page.height) return undefined;
+  if (!(await fs.stat(path.resolve(workspaceRoot, page.reference)).then((st) => st.isFile()).catch(() => false))) return undefined;
+  const review = (metadata.importReview && typeof metadata.importReview === 'object' ? metadata.importReview : {}) as { differences?: unknown; pictures?: unknown };
+  const diffs = (Array.isArray(review.differences) ? review.differences : []) as Array<Record<string, unknown>>;
+  const pictures = (Array.isArray(review.pictures) ? review.pictures : []) as Array<{ page?: number; heatmap?: string }>;
+  const heatmap = pictures.find((p) => p.page === page.page)?.heatmap;
+  const marks = diffs
+    .filter((d) => d.page === page.page && (d.index ?? 0) === (page.index ?? 0) && d.box && typeof d.box === 'object')
+    .slice(0, 60)
+    .map((d) => {
+      const b = d.box as { x: number; y: number; w: number; h: number };
+      return { n: Number(d.n), fingerprint: String(d.fingerprint), label: String(d.label ?? ''), property: String(d.property ?? ''), original: String(d.original ?? ''), rebuilt: String(d.rebuilt ?? ''), open: d.open !== false, snap: d.snap === true, ...(typeof d.decision === 'string' ? { decision: d.decision } : {}), x: b.x, y: b.y, w: b.w, h: b.h };
+    });
+  return { image: page.reference, ...(heatmap ? { heatmap } : {}), width: page.width, height: page.height, marks };
+}
+
 /** Facts for a registered design on disk; own mockups keep workspace-relative image paths. */
 export async function readDesignFacts(workspaceRoot: string, entryPath: string): Promise<DesignFacts | undefined> {
   const abs = path.resolve(workspaceRoot, entryPath);
@@ -151,5 +177,7 @@ export async function readDesignFacts(workspaceRoot: string, entryPath: string):
   const facts = designFacts({ manifest, html });
   const own = await readOwnMockups(workspaceRoot, entryPath);
   if (own.mockups.length > 0) facts.ownMockups = own.mockups;
+  const original = await readOriginalOverlay(workspaceRoot, entryPath, manifest).catch(() => undefined);
+  if (original) facts.original = original;
   return facts;
 }

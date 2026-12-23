@@ -91,6 +91,7 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'edit_feima_design_menu',
   'sync_feima_design_menu',
   'proof_feima_design_print',
+  'review_feima_design_import',
   'save_feima_design_template',
   'fill_feima_design_template',
 ]);
