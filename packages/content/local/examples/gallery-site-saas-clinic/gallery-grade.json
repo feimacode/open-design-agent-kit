@@ -1,0 +1,16 @@
+{
+  "brief": "A landing page for Calla, our scheduling software for physio, dental and GP clinic front desks: reminders, a waitlist that fills cancellations, online booking, pricing per practitioner. Show the product, not stock photos.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "format": "web",
+    "note": "missing-imagery: the first screen's picture is the product UI drawn in HTML"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

@@ -112,5 +112,18 @@
     "replaces": [
       "social-reddit-card"
     ]
+  },
+  "gallery-site-saas-clinic": {
+    "tier": "listed",
+    "replaces": [
+      "saas-landing",
+      "pricing-page"
+    ]
+  },
+  "gallery-site-bakery": {
+    "tier": "listed",
+    "replaces": [
+      "web-prototype"
+    ]
   }
 }
