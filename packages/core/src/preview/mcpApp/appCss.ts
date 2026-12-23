@@ -132,7 +132,7 @@ export const MCP_APP_CSS = `
   /* The sidebar home page (openspec add-sidebar-home-page). */
   /* Home page (Iven, 23 Dec 2026): use the width, and colour in the Feima palette (lime, coral, violet, sky). */
   .od-home { --od-home-lime: #87ea5c; --od-home-coral: #ff6b4a; --od-home-violet: #8b5cf6; --od-home-sky: #38bdf8;
-    width: 100%; padding: 0 clamp(16px, 4vw, 48px) 40px; box-sizing: border-box; }
+    width: 100%; padding: 0 clamp(16px, 4vw, 48px) 160px; box-sizing: border-box; }
   .od-home > :not(.od-home-hero) { max-width: 1240px; margin-inline: auto; }
   .od-home-hero { position: relative; text-align: center; margin: 0 calc(-1 * clamp(16px, 4vw, 48px)) 28px; padding: 56px clamp(16px, 4vw, 48px) 36px;
     background: radial-gradient(60% 120% at 10% 0%, color-mix(in srgb, var(--od-home-lime) 22%, transparent), transparent 70%),
@@ -178,5 +178,8 @@ export const MCP_APP_CSS = `
   .od-lightbox-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; }
   .od-lightbox-stage iframe { position: absolute; left: 0; top: 0; width: 1280px; border: 0; transform-origin: 0 0; }
   .od-lightbox-stage .od-message { padding: 16px; color: #6b6b6b; }
-  .od-home-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  /* Top right of the hero: ChatGPT's chat box covers the bottom of the fullscreen page (Iven, 23 Dec 2026). */
+  .od-home-links { position: absolute; top: 12px; right: clamp(16px, 4vw, 48px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+  .od-home-links .od-btn { background: color-mix(in srgb, var(--od-bg, #fff) 70%, transparent); text-decoration: none; }
+  @media (max-width: 720px) { .od-home-links { position: static; justify-content: center; margin: -40px 0 24px; } }
 `;

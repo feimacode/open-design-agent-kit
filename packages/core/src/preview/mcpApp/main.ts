@@ -797,6 +797,7 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
   root.innerHTML = `
   <div class="od-stage od-scroll od-home">
     <header class="od-home-hero">
+      ${links}
       <p class="od-home-brand">Feima Design</p>
       <h1>What will you <span>design</span> today?</h1>
       <div class="od-chips od-home-starters" role="group" aria-label="Start a design">
@@ -834,7 +835,6 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
             .join('')}</div></section>`
         : ''
     }
-    ${links}
   </div>`;
   root.querySelectorAll<HTMLButtonElement>('[data-starter]').forEach((btn) =>
     btn.addEventListener('click', async () => {
