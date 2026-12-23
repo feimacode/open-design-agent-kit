@@ -10,6 +10,8 @@ import * as zlib from 'node:zlib';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/remote';
+import { SERVER_ICON_SVG } from '@feimacode/open-design-agent-kit-mcp/src/serverIcon';
+import { ICON_SVG } from '../../icons';
 import { TOOL_ANNOTATIONS } from '@feimacode/open-design-agent-kit-mcp/src/toolAnnotations';
 import { hostedUnavailable } from '@feimacode/open-design-agent-kit-mcp/src/remote';
 import { findBrowser, syncHash } from '@feimacode/open-design-agent-kit-core';
@@ -642,5 +644,11 @@ describe('read-only gateway', function () {
       await client.close();
       await gw.close();
     }
+  });
+});
+
+describe('server icon', () => {
+  it('the local server sends the same mark the gateway serves', () => {
+    assert.strictEqual(SERVER_ICON_SVG, ICON_SVG);
   });
 });

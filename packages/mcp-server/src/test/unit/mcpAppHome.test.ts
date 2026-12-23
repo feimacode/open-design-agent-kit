@@ -75,6 +75,10 @@ describe('sidebar home page over MCP', function () {
         assert.ok(codexNames.includes(HOME_TOOL) && codexNames.includes(HOME_TAB_TOOL), 'listed to Codex');
         assert.ok(!codexNames.includes('get_feima_design_preview_state'), 'other app-only tools still need MCP Apps');
         assert.ok((codex.getServerCapabilities() as { extensions?: Record<string, unknown> }).extensions?.[MCP_APPS_EXTENSION_ID], 'declares the MCP Apps extension');
+        // The sidebar draws serverInfo.icons beside the page (as for the probe and Canva).
+        const info = codex.getServerVersion() as { title?: string; icons?: Array<{ src: string; mimeType?: string }> };
+        assert.strictEqual(info.title, 'Feima Design');
+        assert.ok(info.icons?.[0]?.src.startsWith('data:image/svg+xml;base64,'), 'a data-URI icon');
       } finally {
         await codex.close();
       }

@@ -8,6 +8,7 @@
 // approach needs slightly more boilerplate (hand-written JSON Schemas,
 // mirrored 1:1 from packages/vscode's languageModelTools contributions for
 // parity) but compiles in well under a second.
+import { LOCAL_SERVER_INFO } from './serverIcon';
 import * as path from 'node:path';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import {
@@ -2998,7 +2999,7 @@ export function createSession(remote?: RemoteSession): Server {
   if (!remote) console.error(`[feima-design] ${SERVER_VERSION} started in ${process.cwd()}; workspace ${initial.root} (${initial.source})${problem ? `; ${problem}` : ''}`);
 
   const server = new Server(
-    { name: 'feima-design', version: SERVER_VERSION, ...remote?.serverInfo },
+    { name: 'feima-design', version: SERVER_VERSION, ...(remote ? remote.serverInfo : LOCAL_SERVER_INFO) } as never,
     {
       // The MCP Apps extension is declared as a server capability too, as the sidebar probe
       // (scripts/probe-chatgpt-global-entrypoint) did: ChatGPT desktop showed its page under More.
