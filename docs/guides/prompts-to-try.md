@@ -80,6 +80,26 @@ A print-ready photo book with a story in chapters, checked for print and exporte
 
 [Photo albums](photo-albums.md)
 
+## Dashboards
+
+Paste one of these, changing the data file to yours:
+
+```
+Make a weekly KPI dashboard for the leadership meeting from data/kpis.csv, as a one-page PDF.
+```
+
+```
+Make a support team dashboard from data/tickets.xlsx for the screen in the team room, with open tickets, first reply time and our targets.
+```
+
+```
+Make a sales dashboard for our analysts from data/orders.csv, comparing this month with last month, with a table beside each chart.
+```
+
+A dashboard shaped for the person who reads it, with KPI cards and charts drawn from your file, checked and ready to send as a PDF or slides.
+
+[Dashboards](dashboards.md)
+
 ## Design systems
 
 ```
