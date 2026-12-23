@@ -56,6 +56,24 @@
       "notes": "Upload standard US business-card artwork at 1083 x 633 px including bleed; keep text, logos and QR codes inside the 1008 x 558 px safe area."
     },
     {
+      "id": "moo",
+      "label": "MOO",
+      "url": "https://www.moo.com/us/business-cards/standard-size",
+      "source": "https://www.moo.com/us/business-cards/design-guidelines",
+      "checkedAt": "2026-12-24",
+      "formats": [
+        {
+          "format": "business-card-us",
+          "width": 1098,
+          "height": 648,
+          "type": "png",
+          "dpi": 300
+        }
+      ],
+      "backs": "shared",
+      "notes": "Standard US business card: 1098 x 648 px (3.66 x 2.16 in bleed at 300 ppi, per https://www.moo.com/blog/inspiration/business-card-size-and-dimension-guide); trim 3.50 x 2.0 in; keep text and logos inside the 3.34 x 1.84 in safe area (1002 x 552 px). PNG, JPEG and vector PDF accepted, max 50 MB, no crop marks. Printfinity also allows different backs per card. MOO size (84 x 55 mm), Square (2.56 x 2.56 in) and MiniCard (2.75 x 1.10 in) are omitted because no matching catalog format exists."
+    },
+    {
       "id": "stickermule",
       "label": "Sticker Mule",
       "url": "https://www.stickermule.com/products/die-cut-stickers",
