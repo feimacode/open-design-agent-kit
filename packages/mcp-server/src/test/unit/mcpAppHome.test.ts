@@ -94,6 +94,17 @@ describe('sidebar home page over MCP', function () {
     }
   });
 
+  it('offers remix, not the sandbox copy tool, on a local server', async () => {
+    const codex = await connect(root, home, false, 'Codex Desktop');
+    try {
+      const names = (await codex.listTools()).tools.map((t) => t.name);
+      assert.ok(names.includes('remix_feima_design_example'));
+      assert.ok(!names.includes('get_feima_design_example_files'), 'a chat would copy the example by hand');
+    } finally {
+      await codex.close();
+    }
+  });
+
   it('returns the whole home state; recent designs come from the library', async () => {
     const client = await connect(root, home, true);
     try {

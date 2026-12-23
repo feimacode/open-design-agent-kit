@@ -2780,6 +2780,11 @@ const TOOL_DEFS: ToolDef[] = [
 const SERVER_VERSION: string = require('../package.json').version;
 
 const FOLDERLESS_TOOLS = new Set([MANAGED_WORKSPACE_TOOL, WRITE_FILE_TOOL]);
+/**
+ * Tools only a sandbox route needs (an agent with no Feima server that saves files): a local server
+ * hides them, so a model there remixes and registers instead of copying an example's files by hand.
+ */
+const SANDBOX_ONLY_TOOLS = new Set(['get_feima_design_example_files']);
 const FOLDER_TOOLS = new Set([SET_WORKSPACE_TOOL, MANAGED_WORKSPACE_TOOL, WRITE_FILE_TOOL]);
 
 function buildContext(workspaceRoot: string, options: { managed?: boolean; layout?: WorkspaceLayout; managedDesignSlug?: string } = {}): ToolContext {
@@ -3074,6 +3079,7 @@ export function createSession(remote?: RemoteSession): Server {
         (!(d.appOnly || d.appsHostOnly) || rendersMcpApps() || (ENTRYPOINT_TOOLS.has(d.tool.name) && offersEntrypoints())) &&
         (showFolderless || !FOLDERLESS_TOOLS.has(d.tool.name)) &&
         (!remote || !(d.tool.name in REMOTE_HIDDEN_TOOLS)) &&
+        (remote !== undefined || !SANDBOX_ONLY_TOOLS.has(d.tool.name)) &&
         (!unavailable || !(d.tool.name in unavailable)) &&
         (!d.chatgptHostedOnly || (remote !== undefined && tools.isChatGptClient(server.getClientVersion()?.name))),
     ).map((d) => {
