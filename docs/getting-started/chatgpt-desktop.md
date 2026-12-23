@@ -66,7 +66,7 @@ Once the plugin is on, **Feima Design** appears in the sidebar under **More** (C
 
 The page works in both kinds of thread. That matters in ChatGPT threads, where the agent calls tools from a script and the in-chat views (pickers, previews) don't show.
 
-If it doesn't appear, update ChatGPT desktop and make sure the plugin is turned on under **Plugins**.
+If it doesn't appear, update ChatGPT desktop, make sure the plugin is turned on under **Plugins**, and run the check in [If the tools don't appear](#if-the-tools-dont-appear): an old Codex setting can run an older Feima Design server in the plugin's place.
 
 ## Your first design
 
@@ -96,6 +96,8 @@ npx @feimacode/open-design-agent-kit install chatgpt --check
 It looks at the plugin folder, its entry in ChatGPT's plugin list, the Node.js the server starts with, copies of the plugin uploaded to your ChatGPT account, WSL and Windows, and starts the server the way ChatGPT does. Each problem comes with its fix. The usual ones:
 
 - **Uploaded zip or marketplace, tools missing:** these start the server with the `node` ChatGPT finds on its own. On Windows that is often none. Install Node.js from nodejs.org and restart ChatGPT, or use the terminal install, which points the server at a Node.js it knows.
+
+- **An older version, or no page in the sidebar:** if you once set Feima Design up by hand for Codex, `~/.codex/config.toml` may still have an `[mcp_servers.feima-design]` section. ChatGPT runs that server instead of the plugin's. Delete the section and restart ChatGPT.
 
 - **Node.js not found:** ChatGPT starts the server with the Node.js that ran the install. Run the install again from a terminal where `node --version` shows 18 or later, also after you move, upgrade or remove that Node.
 - **An uploaded copy:** a zip built before 2026-12-14 and uploaded in ChatGPT's **Plugins** page brings the skills but its server can't start. Remove it and keep the one under **Personal**, or upload a newer zip. Turn on only one Feima Design at a time.

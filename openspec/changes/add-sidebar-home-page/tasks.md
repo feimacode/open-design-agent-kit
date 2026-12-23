@@ -21,6 +21,6 @@
 
 ## 5. Live checks
 
-- [ ] 5.1 ChatGPT desktop (Windows) with a dev zip: home under More; each starter opens a draft in a new chat; remix and use-system send; recent designs list the library; thread tab sends to its thread
+- [ ] 5.1 ChatGPT desktop (Windows) with a dev zip: home under More (seen 23 Dec 2026 with test zip 0.7.0-sidebar.2, after removing an old `[mcp_servers.feima-design]` from config.toml); each starter opens a draft in a new chat; remix and use-system send; recent designs list the library; thread tab sends to its thread
 - [ ] 5.2 Codex thread and ChatGPT thread both; re-run `scripts/probe-chatgpt-global-entrypoint` after the next app update
 - [ ] 5.3 Hosted route after gateway redeploy: home under More once the plugin is connected
