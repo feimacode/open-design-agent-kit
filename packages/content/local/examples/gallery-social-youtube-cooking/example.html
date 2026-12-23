@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire and Rice with Mai: YouTube thumbnail and channel banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@600;800&display=swap">
+<style>
+:root {
+  --bg: #120c09; --fg: #ffffff; --accent: #ffd23f; --hot: #ff5a1f; --paper-desk: #000000;
+  --font-display: "Anton", Impact, sans-serif; --font-body: "Inter", system-ui, sans-serif;
+  --image-treatment: saturate(1.15) contrast(1.12);
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+[data-od-card] { --od-w: 1280px; --od-h: 720px; }
+.od-safe { inset: max(48px, 6cqmin); }
+
+.photo { object-position: 70% 50%; }
+.shade { position: absolute; inset: 0; background: linear-gradient(to right, var(--bg) 0%, var(--bg) 18%, transparent 58%); }
+.od-safe { display: grid; align-content: center; font-family: var(--font-body); right: 45%; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 21cqmin; line-height: 0.88; text-transform: uppercase; color: var(--accent); }
+h1 span { display: block; color: var(--fg); font-size: 0.55em; }
+.sub { margin-top: 3cqmin; font-weight: 800; font-size: max(14px, 5cqmin); color: var(--fg); background: var(--hot); justify-self: start; padding: 0.6cqmin 2cqmin; }
+.channel { font-family: var(--font-body); position: absolute; font-weight: 600; color: var(--fg); display: none; }
+.cname { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; color: var(--accent); line-height: 0.9; }
+@container (aspect-ratio > 3) {
+  .od-safe { display: none; }
+  .shade { background: linear-gradient(to right, var(--bg) 0%, var(--bg) 42%, transparent 70%); }
+  .channel { display: grid; gap: 2cqh; left: 21%; top: 24%; bottom: 24%; align-content: center; font-size: max(14px, 6cqh); }
+  .cname { font-size: 20cqh; }
+}
+
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <img class="photo" src="assets/wok-flame.webp" alt="A carbon steel wok of noodles and greens over a huge burst of orange flame">
+  <div class="shade"></div>
+  <div class="od-safe">
+    <h1>Wok hei<span>at home</span></h1>
+    <p class="sub">No restaurant burner</p>
+  </div>
+  <div class="channel"><p class="cname">Fire &amp; Rice<br>with Mai</p><p>New videos every Thursday</p></div>
+</div>
+</body>
+</html>

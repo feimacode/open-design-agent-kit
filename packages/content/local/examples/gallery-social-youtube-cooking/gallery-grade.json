@@ -1,0 +1,15 @@
+{
+  "brief": "A YouTube thumbnail for my video on getting wok hei at home without a restaurant burner, plus a channel banner for Fire & Rice with Mai. Loud, hungry, readable on a phone.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "format": "yt-thumbnail"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

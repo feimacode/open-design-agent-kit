@@ -81,5 +81,36 @@
     "replaces": [
       "magazine-poster"
     ]
+  },
+  "gallery-social-x-announcement": {
+    "tier": "listed",
+    "replaces": [
+      "card-twitter",
+      "social-x-post-card"
+    ]
+  },
+  "gallery-social-linkedin-hiring": {
+    "tier": "listed",
+    "replaces": [
+      "social-carousel"
+    ]
+  },
+  "gallery-social-xiaohongshu-hiking": {
+    "tier": "listed",
+    "replaces": [
+      "card-xiaohongshu"
+    ]
+  },
+  "gallery-social-product-launch": {
+    "tier": "listed",
+    "replaces": [
+      "social-spotify-card"
+    ]
+  },
+  "gallery-social-restaurant-specials": {
+    "tier": "listed",
+    "replaces": [
+      "social-reddit-card"
+    ]
   }
 }
