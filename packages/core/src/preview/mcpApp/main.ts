@@ -575,7 +575,7 @@ function scaledFrame(holder: HTMLElement, html: string, title: string, sandbox =
   frame.title = title;
   frame.setAttribute('sandbox', sandbox);
   frame.srcdoc = html;
-  holder.replaceChildren(frame);
+  holder.replaceChildren(frame, ...Array.from(holder.querySelectorAll('button')));
   const fit = (): void => {
     frame.style.transform = `scale(${holder.clientWidth / 1280})`;
   };
@@ -604,6 +604,68 @@ function loadQueue(limit: number): (job: () => Promise<void>) => void {
 }
 
 // ── The example gallery ───────────────────────────────────────────────────
+/**
+ * A large view of one page over the current view: the page at desktop width,
+ * scaled to fit the width and scrollable, with one action (Remix this, Open).
+ */
+function openLightbox(
+  title: string,
+  load: () => Promise<{ html?: string; fallback?: string }>,
+  action?: { label: string; icon: Parameters<typeof icon>[0]; run: () => void },
+): void {
+  document.querySelector('.od-lightbox')?.remove();
+  const box = document.createElement('div');
+  box.className = 'od-lightbox';
+  box.setAttribute('role', 'dialog');
+  box.setAttribute('aria-label', title);
+  box.innerHTML = `
+    <div class="od-toolbar">
+      <button class="od-icon-btn" data-close title="Close" aria-label="Close">${icon('arrowLeft')}</button>
+      <span class="od-title">${escapeHtml(title)}</span>
+      <span class="od-toolbar-spacer"></span>
+      ${action ? `<button class="od-btn od-btn-primary" data-action>${icon(action.icon)}<span class="od-label">${escapeHtml(action.label)}</span></button>` : ''}
+    </div>
+    <div class="od-lightbox-stage"><div class="od-message">Loading the preview…</div></div>`;
+  document.body.appendChild(box);
+  const close = (): void => {
+    box.remove();
+    document.removeEventListener('keydown', onKey);
+  };
+  const onKey = (e: KeyboardEvent): void => {
+    if (e.key === 'Escape') close();
+  };
+  document.addEventListener('keydown', onKey);
+  box.querySelector('[data-close]')!.addEventListener('click', close);
+  box.querySelector('[data-action]')?.addEventListener('click', () => {
+    close();
+    action!.run();
+  });
+  const stage = box.querySelector<HTMLElement>('.od-lightbox-stage')!;
+  load()
+    .then((preview) => {
+      if (!preview.html) {
+        stage.innerHTML = `<div class="od-message">${escapeHtml(preview.fallback ?? 'No preview.')}</div>`;
+        return;
+      }
+      const frame = document.createElement('iframe');
+      frame.title = title;
+      frame.setAttribute('sandbox', 'allow-scripts');
+      frame.srcdoc = preview.html;
+      stage.replaceChildren(frame);
+      // Desktop width scaled to the stage, as tall as the stage so the page scrolls inside.
+      const fit = (): void => {
+        const scale = Math.min(1, stage.clientWidth / 1280);
+        frame.style.transform = `scale(${scale})`;
+        frame.style.height = `${stage.clientHeight / scale}px`;
+      };
+      fit();
+      new ResizeObserver(fit).observe(stage);
+    })
+    .catch((err) => {
+      stage.innerHTML = `<div class="od-message">No preview: ${escapeHtml(errorText(err))}</div>`;
+    });
+}
+
 function renderExamples(state: PreviewAppExamplesState, reload: () => void): void {
   if (target?.view !== 'examples') return;
   const current = target;
@@ -670,7 +732,8 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
       const card = document.createElement('article');
       card.className = 'od-card';
       card.innerHTML = `
-        <div class="od-card-frame" data-example="${escapeHtml(ex.id)}" data-name="${escapeHtml(ex.name)}"><div class="od-message">Loading the preview…</div></div>
+        <div class="od-card-frame" data-example="${escapeHtml(ex.id)}" data-name="${escapeHtml(ex.name)}"><div class="od-message">Loading the preview…</div>
+          <button class="od-card-enlarge" data-enlarge="${escapeHtml(ex.id)}" title="View larger" aria-label="View ${escapeHtml(ex.name)} larger">${icon('expand')}</button></div>
         <div class="od-card-body">
           <h2>${escapeHtml(ex.name)}</h2>
           <span class="od-card-meta">${escapeHtml(ex.mode)}</span>
@@ -678,8 +741,13 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
           <button class="od-btn od-btn-primary" data-remix="${escapeHtml(ex.id)}">${icon('layers')}<span class="od-label">Remix this</span></button>
         </div>`;
       cards.appendChild(card);
-      observer.observe(card.querySelector('.od-card-frame')!);
-      card.querySelector('[data-remix]')!.addEventListener('click', () => void send(remixExampleMessage(ex), `Sent "${ex.name}" to the chat.`));
+      const frame = card.querySelector<HTMLElement>('.od-card-frame')!;
+      observer.observe(frame);
+      const remix = (): void => void send(remixExampleMessage(ex), `Sent "${ex.name}" to the chat.`);
+      card.querySelector('[data-remix]')!.addEventListener('click', remix);
+      // A larger view of the example (Iven, 23 Dec 2026: the cards were too small to judge).
+      const enlarge = (): void => openLightbox(ex.name, () => transport.loadExamplePreview(ex.id), { label: 'Remix this', icon: 'layers', run: remix });
+      frame.addEventListener('click', enlarge);
     }
   };
   let cursor = state.nextCursor;
@@ -731,13 +799,19 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
     </section>
     ${
       recent.length
-        ? `<section class="od-home-recent" aria-label="Recent designs"><h2>Recent designs</h2><ul>${recent
+        ? `<section class="od-home-recent" aria-label="Recent designs"><h2>Recent designs</h2><div class="od-home-recent-grid">${recent
             .map(
-              (r, i) => `<li><span class="od-home-recent-title">${escapeHtml(r.title)}</span>
-              <span class="od-card-meta">${escapeHtml([r.kind, r.updatedAt ? HOME_DATE.format(new Date(r.updatedAt)) : '', r.entryPath ? '' : r.library].filter(Boolean).join(' · '))}</span>
-              <button class="od-btn" data-continue="${i}">Continue</button></li>`,
+              (r, i) => `<article class="od-home-recent-card">
+              ${
+                r.entryPath
+                  ? `<button class="od-home-thumb" data-open="${i}" title="Open ${escapeHtml(r.title)}" aria-label="Open ${escapeHtml(r.title)}"><div class="od-message">Loading…</div></button>`
+                  : `<div class="od-home-thumb od-home-thumb-empty">${icon('file', 22)}</div>`
+              }
+              <div class="od-home-recent-body"><span class="od-home-recent-title">${escapeHtml(r.title)}</span>
+              <span class="od-card-meta">${escapeHtml([r.kind, r.updatedAt ? HOME_DATE.format(new Date(r.updatedAt)) : '', r.entryPath ? '' : r.library].filter(Boolean).join(' · '))}</span></div>
+              <button class="od-btn" data-continue="${i}">Continue</button></article>`,
             )
-            .join('')}</ul></section>`
+            .join('')}</div></section>`
         : ''
     }
     ${links}
@@ -758,6 +832,24 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
       navigate(btn.dataset.browse === 'examples' ? { view: 'examples', title: 'Examples to remix' } : { view: 'design-systems', title: 'Design systems' }),
     ),
   );
+  // Thumbnails of the designs in this library (Iven, 23 Dec 2026), loaded two at a time;
+  // a click opens the design here, with comments, and Back returns home.
+  const enqueue = loadQueue(2);
+  root.querySelectorAll<HTMLButtonElement>('[data-open]').forEach((btn) => {
+    const design = recent[Number(btn.dataset.open)];
+    if (!design?.entryPath) return;
+    const entryPath = design.entryPath;
+    btn.addEventListener('click', () => navigate({ view: 'artifact', entryPath, title: design.title }));
+    enqueue(async () => {
+      try {
+        const state = await transport.loadState({ view: 'artifact', entryPath, title: design.title });
+        if (state.view === 'artifact' && state.html) scaledFrame(btn, state.html, design.title);
+        else btn.innerHTML = `<div class="od-message">No preview</div>`;
+      } catch {
+        btn.innerHTML = `<div class="od-message">No preview</div>`;
+      }
+    });
+  });
   root.querySelectorAll<HTMLButtonElement>('[data-continue]').forEach((btn) =>
     btn.addEventListener('click', () => {
       const design = recent[Number(btn.dataset.continue)];

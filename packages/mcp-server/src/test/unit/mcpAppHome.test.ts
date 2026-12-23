@@ -194,6 +194,12 @@ describe('sidebar home page over MCP', function () {
       await app.click('[data-browse="examples"]');
       await until(async () => !!(await app.$('[data-remix]')), 'the examples view');
       assert.ok(await app.$('#od-back'), 'a back button to the home page');
+      // A larger view of an example, with Remix this.
+      await app.click('[data-enlarge]');
+      await until(async () => !!(await app.$('.od-lightbox iframe')), 'the larger view');
+      assert.ok(await app.$('.od-lightbox [data-action]'), 'Remix this in the larger view');
+      await app.click('.od-lightbox [data-close]');
+      await until(async () => !(await app.$('.od-lightbox')), 'the larger view closed');
       const remix = await clickForMessage('[data-remix]');
       assert.ok(remix.text.includes('remix_feima_design_example'), remix.text);
       assert.deepStrictEqual(remix.meta?.['openai/message'], { target: 'new' });
@@ -207,6 +213,14 @@ describe('sidebar home page over MCP', function () {
       await until(async () => !!(await appFrame().$('[data-continue]')), 'a recent design');
       const sent = await clickForMessage('[data-continue]');
       assert.ok(sent.text.includes(POSTER) && sent.text.includes('get_feima_design_artifact'), sent.text);
+      // Its thumbnail, and a click opens the design here with Back to the home page.
+      const app = appFrame();
+      await until(async () => !!(await app.$('[data-open] iframe')), 'a thumbnail of the design');
+      if (process.env.HOME_SHOT) { await page.setViewport({ width: 1100, height: 900, deviceScaleFactor: 2 }); await page.screenshot({ path: process.env.HOME_SHOT }); }
+      await app.click('[data-open]');
+      await until(async () => !!(await app.$('#od-preview')), 'the design opened');
+      await app.click('#od-back');
+      await until(async () => !!(await app.$('[data-starter]')), 'back on the home page');
     });
 
     it('thread tab: a starter drafts in this thread', async () => {
