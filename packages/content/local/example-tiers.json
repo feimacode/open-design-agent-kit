@@ -125,5 +125,17 @@
     "replaces": [
       "web-prototype"
     ]
+  },
+  "gallery-site-physio": {
+    "tier": "listed",
+    "replaces": [
+      "waitlist-page"
+    ]
+  },
+  "gallery-site-summit": {
+    "tier": "listed",
+    "replaces": [
+      "dating-web"
+    ]
   }
 }
