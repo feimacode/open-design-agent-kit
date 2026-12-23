@@ -30,7 +30,7 @@ async function connect(root: string, home: string, withApps: boolean): Promise<C
     new StdioClientTransport({
       command: process.execPath,
       args: ['--require', 'tsx/cjs', path.join(__dirname, '..', '..', 'index.ts')],
-      env: { ...process.env, OPEN_DESIGN_WORKSPACE_ROOT: root, OPEN_DESIGN_PREVIEW: 'off', OPEN_DESIGN_CONFIG_DIR: home, HOME: home, USERPROFILE: home } as Record<string, string>,
+      env: { ...process.env, OPEN_DESIGN_WORKSPACE_ROOT: root, OPEN_DESIGN_PREVIEW: 'off', OPEN_DESIGN_CONFIG_DIR: home, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: path.join(home, '.config') } as Record<string, string>,
       stderr: 'ignore',
     }),
   );
