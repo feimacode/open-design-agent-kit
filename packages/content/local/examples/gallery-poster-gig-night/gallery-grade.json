@@ -1,0 +1,15 @@
+{
+  "brief": "A poster for our jazz trio's Friday residency in March at a 90-seat basement bar, the Cellar. Moody and intimate, one warm spotlight, $25 at the door.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "note": "Fluid poster checked at A4; the one warning is image-ppi (about 120 ppi at A4)."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}

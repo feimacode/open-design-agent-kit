@@ -1,0 +1,15 @@
+{
+  "brief": "A poster for Mara Ellison's photography exhibition Tidelines at Westgate Public Gallery, 14 February to 26 April 2027, free entry. Quiet and considered, gallery-style.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "note": "Fluid poster checked at A4; the one warning is image-ppi (about 120 ppi at A4)."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  }
+}
