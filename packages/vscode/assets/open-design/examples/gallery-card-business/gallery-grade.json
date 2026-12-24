@@ -1,0 +1,22 @@
+{
+  "brief": "A logo and business cards for Kiln & Co, a ceramic studio in Marrickville: cards for Hana Mori, ceramicist and studio lead, with phone, email, studio address and a QR code to the online shop. 85×55 mm, front and back. Black and brass, minimalist.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "business-card"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "note": "missing-imagery warning: a minimalist card carries a drawn mark, not a picture.",
+  "history": "Panel scored 3 on 2026-12-24; reworked.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

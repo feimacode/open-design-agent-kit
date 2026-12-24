@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-collage-tasmania",
+  "title": "A weekend in Tasmania: photo collage",
+  "description": "A minimalist travel collage on warm white: seven film-toned photos of a Tasmanian weekend in a tight grid, each with a small typewriter-style label of the place and time, and a serif title with an italic rust accent; one fluid design for a square post and an A4 print.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A photo collage of a weekend in Tasmania, 14 to 16 March 2027: seven photos (Bay of Fires, Barilla Bay oysters, Dove Lake, Salamanca, Liffey Falls, a lavender farm, a jetty at dusk) with place names and times. 1080×1080 and A4. White with film tones, minimalist."
+      }
+    }
+  }
+}

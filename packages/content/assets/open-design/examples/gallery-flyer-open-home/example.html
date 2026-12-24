@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>14 Wattle Street, Ashgrove: open home flyer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=Archivo+Narrow:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #f5f1ec; --fg: #1f2124; --charcoal: #24272b; --terra: #b8532f; --terra-deep: #96401f; --muted: #5a5d62; --line: #d9d2c9; --on-dark: #f5f1ec;
+  --font-display: "Archivo", system-ui, sans-serif; --font-narrow: "Archivo Narrow", system-ui, sans-serif;
+  --image-treatment: saturate(0.95) contrast(1.04);
+}
+body { margin: 0; background: #cfc9c1; display: grid; justify-content: center; padding: 12mm 0; }
+[data-od-card] {
+  --od-bleed: 3mm;
+  width: calc(210mm + 2 * var(--od-bleed)); height: calc(297mm + 2 * var(--od-bleed));
+  position: relative; overflow: hidden; box-sizing: border-box; background: var(--bg); color: var(--fg); font-family: var(--font-display);
+}
+p, h1, h2 { margin: 0; }
+.photo { display: block; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+.hero { position: absolute; left: -1mm; right: -1mm; top: -1mm; height: calc(var(--od-bleed) + 129mm); }
+.hero .photo { object-position: 50% 60%; }
+.sale { position: absolute; left: calc(var(--od-bleed) + 12mm); top: calc(var(--od-bleed) + 12mm); background: var(--terra-deep); color: #fff; font-weight: 600; font-size: 12pt; padding: 2.5mm 5mm; }
+.body { position: absolute; left: calc(var(--od-bleed) + 12mm); right: calc(var(--od-bleed) + 12mm); top: calc(var(--od-bleed) + 138mm); bottom: calc(var(--od-bleed) + 50mm); display: grid; grid-template-columns: 1.25fr 1fr; gap: 9mm; }
+h1 { font-weight: 800; font-size: 34pt; line-height: 0.98; letter-spacing: -0.01em; }
+.suburb { font-family: var(--font-narrow); font-weight: 600; font-size: 14pt; color: var(--terra-deep); margin-top: 2mm; }
+.lede { font-size: 11pt; line-height: 1.5; color: var(--fg); margin-top: 5mm; }
+.specs { display: flex; gap: 6mm; margin-top: 6mm; padding-top: 4mm; border-top: 0.4mm solid var(--line); }
+.spec { display: grid; grid-template-columns: auto auto; gap: 0 2mm; align-items: center; font-size: 10pt; color: var(--muted); }
+.spec svg { width: 7mm; height: 7mm; grid-row: span 2; color: var(--charcoal); }
+.spec b { font-size: 15pt; color: var(--fg); font-weight: 800; line-height: 1; }
+.right { display: grid; grid-template-rows: 1fr auto; gap: 6mm; }
+.inside { overflow: hidden; }
+.price { margin-top: 7mm; background: var(--charcoal); color: var(--on-dark); padding: 5mm 6mm; }
+.price p:first-child { font-family: var(--font-narrow); font-size: 11pt; color: #c9c3bb; }
+.price p.big { font-weight: 800; font-size: 20pt; white-space: nowrap; margin-top: 1mm; }
+.area { font-size: 10pt; color: #e3ddd5; margin-top: 1.5mm; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--od-bleed) + 42mm); background: var(--terra-deep); color: #fff; }
+.foot .in { position: absolute; inset: 6mm calc(var(--od-bleed) + 12mm) calc(var(--od-bleed) + 7mm); display: grid; grid-template-columns: 1.3fr 1fr 22mm; gap: 8mm; align-items: center; }
+.open p:first-child { font-family: var(--font-narrow); font-weight: 600; font-size: 12pt; color: #ffe2d4; }
+.open p.t { font-weight: 800; font-size: 15pt; line-height: 1.3; }
+.agent p { font-size: 10pt; line-height: 1.45; }
+.agent p.n { font-weight: 800; font-size: 13pt; }
+.qr { background: #fff; padding: 1mm; }
+.scan { font-size: 9pt; text-align: center; margin-top: 1mm; color: #fff; }
+</style>
+</head>
+<body>
+<div data-od-card>
+  <div class="hero"><img class="photo" src="assets/house-front.webp" alt="A single-storey red-brick house with a big front window, a lawn and a flowering jacaranda tree"></div>
+  <p class="sale">For sale</p>
+  <div class="body">
+    <div>
+      <h1>14 Wattle Street</h1>
+      <p class="suburb">Ashgrove, on a quiet tree-lined street</p>
+      <p class="lede">A solid 1960s brick home, renovated inside with timber floors, a new kitchen and an open living room that looks onto a deep, sunny back garden. Five minutes' walk to the primary school, shops and the bus to the city.</p>
+      <div class="specs">
+        <div class="spec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 20v-8h20v8M2 16h20M5 12V7h6v5M13 12V7h6v5"/></svg><b>3</b><span>bedrooms</span></div>
+        <div class="spec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18v3a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5zM6 12V5a2 2 0 0 1 4 0M7 20l-1 2M17 20l1 2"/></svg><b>1</b><span>bathroom</span></div>
+        <div class="spec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 16l2-6a2 2 0 0 1 2-1h10a2 2 0 0 1 2 1l2 6v3H3zM6 19v2M18 19v2M7 15h.01M17 15h.01"/></svg><b>2</b><span>car spaces</span></div>
+      </div>
+      <div class="price">
+        <p>Price guide</p>
+        <p class="big">$1.15M to $1.25M</p>
+        <p class="area">142 m² house on 650 m² of land</p>
+      </div>
+    </div>
+    <div class="inside"><img class="photo" src="assets/living-room.webp" alt="An open living and dining room with timber floors and a big window onto the garden"></div>
+  </div>
+  <div class="foot">
+    <div class="in">
+      <div class="open">
+        <p>Open for inspection</p>
+        <p class="t">Sat 9 Jan, 11 to 11.30 am<br>Wed 13 Jan, 5.30 to 6 pm</p>
+      </div>
+      <div class="agent">
+        <p class="n">Dana Whitlock</p>
+        <p>Hartwell Property<br>0412 555 018</p>
+      </div>
+      <div><div class="qr"><svg data-od-qr="https://hartwellproperty.example/14-wattle-st" role="img" aria-label="QR code" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41 41" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h41v41H0z"/><path stroke="#000000" d="M4 4.5h7m3 0h2m2 0h1m1 0h1m2 0h3m1 0h1m2 0h7M4 5.5h1m5 0h1m3 0h1m1 0h1m2 0h2m1 0h1m1 0h3m3 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h3m3 0h3m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m1 0h3m5 0h1m2 0h1m4 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h3m3 0h2m1 0h1m2 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h2m1 0h1m5 0h3m1 0h2m3 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h1m2 0h2m3 0h1m1 0h7M4 12.5h1m1 0h5m3 0h1m1 0h3m2 0h1m1 0h1m2 0h1m3 0h5M5 13.5h1m2 0h1m7 0h2m2 0h2m1 0h2m2 0h1m2 0h2m1 0h4M7 14.5h1m1 0h2m1 0h2m1 0h7m4 0h1m1 0h2m2 0h1m1 0h1M4 15.5h1m1 0h1m1 0h2m1 0h1m1 0h3m1 0h1m1 0h1m1 0h2m9 0h5M4 16.5h3m2 0h2m1 0h4m2 0h3m3 0h3m2 0h1m2 0h2m1 0h2M4 17.5h1m2 0h1m3 0h1m1 0h1m3 0h1m1 0h1m2 0h1m4 0h1m1 0h2m3 0h3M4 18.5h1m1 0h3m1 0h1m2 0h2m1 0h1m2 0h2m3 0h3m2 0h2m2 0h3M6 19.5h1m1 0h2m1 0h2m1 0h1m1 0h1m2 0h1m2 0h1m2 0h1m3 0h3m2 0h1M5 20.5h1m2 0h4m1 0h1m2 0h4m1 0h1m2 0h1m1 0h2m1 0h1m1 0h3m2 0h1M4 21.5h1m1 0h1m2 0h1m1 0h3m2 0h1m3 0h1m2 0h3m1 0h1m2 0h2m1 0h2m1 0h1M4 22.5h1m3 0h1m1 0h1m2 0h1m1 0h2m1 0h2m2 0h1m1 0h2m2 0h2m1 0h2m1 0h1M4 23.5h1m3 0h2m1 0h6m2 0h1m3 0h6m2 0h5M6 24.5h2m1 0h4m2 0h2m1 0h1m3 0h2m1 0h1m2 0h2m1 0h3m1 0h1M4 25.5h2m3 0h1m4 0h2m1 0h1m1 0h3m2 0h1m1 0h3m1 0h1m2 0h2m1 0h1M4 26.5h1m1 0h2m2 0h1m1 0h6m4 0h2m1 0h2m3 0h1m1 0h1m1 0h2M4 27.5h1m2 0h3m4 0h3m1 0h1m1 0h1m2 0h3m8 0h2M4 28.5h1m5 0h1m3 0h5m1 0h4m2 0h1m1 0h5m2 0h2M12 29.5h1m1 0h5m1 0h5m1 0h3m3 0h1m1 0h1m1 0h1M4 30.5h7m2 0h3m1 0h1m1 0h3m4 0h3m1 0h1m1 0h1m1 0h2M4 31.5h1m5 0h1m1 0h1m1 0h10m3 0h2m3 0h3M4 32.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h2m3 0h3m1 0h6m1 0h2M4 33.5h1m1 0h3m1 0h1m1 0h1m2 0h5m1 0h2m2 0h1m1 0h3m2 0h2m2 0h1M4 34.5h1m1 0h3m1 0h1m1 0h1m1 0h8m2 0h2m2 0h1m1 0h2m1 0h2M4 35.5h1m5 0h1m3 0h1m4 0h1m2 0h1m2 0h1m3 0h2m1 0h3M4 36.5h7m1 0h3m4 0h1m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1m1 0h1"/></svg></div><p class="scan">Floor plan</p></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

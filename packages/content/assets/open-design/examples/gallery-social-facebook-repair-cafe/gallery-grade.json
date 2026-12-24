@@ -1,0 +1,21 @@
+{
+  "brief": "A Facebook post and event cover for Brunswick Repair Café: first Saturday of each month, 10 am to 1 pm, Brunswick Hall, 233 Sydney Road; bring something broken, volunteer fixers, tea and cake. Post 1080×1350 and event cover 1920×1005. Blue and yellow, friendly, with its own mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-24",
+    "kit": "dev 1637ba87",
+    "format": "ig-portrait"
+  },
+  "note": "safe-area warning: the wave between the photo and the panel runs edge to edge by design.",
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-24"
+  }
+}

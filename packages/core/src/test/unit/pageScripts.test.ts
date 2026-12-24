@@ -200,3 +200,41 @@ describe('taste checks in preflight (real browser; skipped when none is installe
     assert.deepStrictEqual(codes(await run(html)), []);
   });
 });
+
+describe('fold checks in preflight (real browser; skipped when none is installed)', function () {
+  this.timeout(60000);
+  let browser: import('puppeteer-core').Browser | undefined;
+  before(async function () {
+    const found = await findBrowser();
+    if (!found.ok) return this.skip();
+    const { default: puppeteer } = await import('puppeteer-core');
+    browser = await puppeteer.launch({ executablePath: found.executablePath, headless: true });
+  });
+  after(async () => browser?.close());
+
+  // A 300×100 px card with no bleed, a 10 px safe inset and one fold at 150 px on side 1, 100 px on side 2.
+  const run = async (body: string): Promise<PageFinding[]> => {
+    const page = await browser!.newPage();
+    try {
+      await page.setViewport({ width: 800, height: 600, deviceScaleFactor: 1 });
+      await page.setContent(`<style>body{margin:0}[data-od-card]{position:relative;width:300px;height:100px;overflow:hidden}p{position:absolute;margin:0;font:16px/1 sans-serif;top:40px;white-space:nowrap}</style>${body}`, { waitUntil: 'load' });
+      return await page.evaluate(posterPageScripts.collectPreflight, { cardSelector: '[data-od-card]', print: true, bleedPx: 0, safeInsetPx: 10, folds: { axis: 'x' as const, atPx: [[150], [100]] } });
+    } finally {
+      await page.close();
+    }
+  };
+  const foldHits = (f: PageFinding[]): PageFinding[] => f.filter((x) => x.check === 'safe-area' && /fold/.test(x.message));
+
+  it('warns when text crosses a fold or sits too close to it, and uses each side\'s own folds', async () => {
+    const crossing = foldHits(await run('<div data-od-card><p style="left:120px">Across the fold</p></div>'));
+    assert.strictEqual(crossing.length, 1);
+    assert.match(crossing[0].message, /crosses the fold/);
+    const close = foldHits(await run('<div data-od-card><p style="left:155px">Near</p></div>'));
+    assert.strictEqual(close.length, 1);
+    assert.match(close[0].message, /too close to the fold/);
+    assert.deepStrictEqual(foldHits(await run('<div data-od-card><p style="left:30px">Panel one</p></div>')), []);
+    // Side 2 folds at 100 px, so text at 160 px is clear there but the same text at 95 px is not.
+    const sides = foldHits(await run('<div data-od-card><p style="left:200px">Ok</p></div><div data-od-card><p style="left:95px">Bad</p></div>'));
+    assert.deepStrictEqual(sides.map((f) => f.card), [2]);
+  });
+});

@@ -1,0 +1,21 @@
+{
+  "brief": "A letterhead for Ashby & Kerr Lawyers in Hobart, with a one-page letter from principal Margaret Kerr to a café owner confirming the next steps of her lease review: three steps with dates, the fixed fee, and a direct phone number. A4. Forest green, elegant, with a real brand mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "note": "missing-imagery warning: a letterhead carries a drawn monogram, not a picture.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

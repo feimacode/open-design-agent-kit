@@ -28,7 +28,7 @@ import { ASSET_RESOLUTIONS, type AssetResolution, type BinaryFetch } from './emb
 import { formatPackageResult, isPackageFormat, packageArtifact, type PackageExportResult, type PackageFormat } from './packageArtifact';
 import { checkDataAgainstFields, loadDataTable, rowFileSuffixes, scanBoundFields, type DataTable } from '../poster/data';
 import { platformLimitFindings } from '../poster/sharePlatforms';
-import { bleedBox, DEFAULT_SHEET_FORMAT_IDS, getFormat, isFluidHtml, unknownFormatError, type CanvasFormat } from '../poster/formats';
+import { bleedBox, DEFAULT_SHEET_FORMAT_IDS, foldLinesMm, getFormat, isFluidHtml, unknownFormatError, type CanvasFormat } from '../poster/formats';
 import { applyShape, bindRow, fitBoundText, showCardForPrint, type ShapeCss } from '../poster/pageScripts';
 import { bleedBoxPx, captureDpiFor, type PrintHouse, type PrintHouseFormat } from '../poster/printHouses';
 import { cropPngCentre, pngToJpeg, setJpegDpi, setPngDpi } from './printImage';
@@ -1060,7 +1060,8 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
         }
 
         if (passMode !== 'image' && pass.exported && !options.checkOnly) {
-          const finish = (pdf: Buffer): Promise<Buffer> => (geometry ? finishPrintPdf(pdf, geometry, { cropMarks: options.cropMarks, title }) : Promise.resolve(pdf));
+          const folds = geometry ? foldLinesMm(p.canvas) : undefined;
+          const finish = (pdf: Buffer): Promise<Buffer> => (geometry ? finishPrintPdf(pdf, geometry, { cropMarks: options.cropMarks ?? Boolean(folds), title, ...(folds ? { folds } : {}) }) : Promise.resolve(pdf));
           const shapePart = multiShape || exportLayout === 'visible' ? shapeName(p.canvas) : undefined;
           const outputs: Array<{ relOut: string; pdf: Buffer }> = [];
           if (table && options.split) {

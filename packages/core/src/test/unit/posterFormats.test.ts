@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 import { resolveExportSize } from '../../export/exportSize';
 import { composeInstructions } from '../../generation/composeInstructions';
 import { checkDataAgainstFields, loadDataTable, parseCsv, rowFileSuffixes, scanBoundFields } from '../../poster/data';
-import { bleedBox, composeCanvasSection, composeFluidCanvasSection, DEFAULT_SHEET_FORMAT_IDS, FORMAT_IDS, FORMATS, getFormat, isFluidHtml, posterRegistrationMetadata, resolveBriefCanvas, unknownFormatError } from '../../poster/formats';
+import { bleedBox, composeCanvasSection, composeFluidCanvasSection, foldLinesMm, DEFAULT_SHEET_FORMAT_IDS, FORMAT_IDS, FORMATS, getFormat, isFluidHtml, posterRegistrationMetadata, resolveBriefCanvas, unknownFormatError } from '../../poster/formats';
 
 describe('poster formats', () => {
   it('keeps the social-post sizes and budgets', () => {
@@ -88,6 +88,30 @@ describe('poster formats', () => {
       ['print', 203.2, 254, 'mm', 8, 3.175, 8, { gutter: 10, pages: { min: 20, max: 100, step: 2 } }],
     );
     assert.deepStrictEqual(bleedBox(book), { width: 209.55, height: 260.35, bleed: 3.175 });
+  });
+
+  it('has landscape sheets and a 5×7 in card for certificates and invitations', () => {
+    const a4l = getFormat('a4-landscape')!;
+    assert.deepStrictEqual([a4l.medium, a4l.width, a4l.height, a4l.bleed, a4l.fileLabel], ['print', 297, 210, 3, 'A4-landscape']);
+    const ll = getFormat('letter-landscape')!;
+    assert.deepStrictEqual([ll.width, ll.height, ll.bleed], [279.4, 215.9, 3.175]);
+    const card = getFormat('card-5x7')!;
+    assert.deepStrictEqual(bleedBox(card), { width: 133.35, height: 184.15, bleed: 3.175 });
+    for (const id of ['a4-landscape', 'letter-landscape', 'card-5x7']) assert.strictEqual(FORMATS[id].inDefaultSheet, false, id);
+  });
+
+  it('has A4 and US Letter tri-fold brochures that fold like the menu tri-folds but are not menus', () => {
+    for (const [id, menuId] of [['brochure-a4-trifold', 'menu-a4-trifold'], ['brochure-letter-trifold', 'menu-letter-trifold']]) {
+      const b = getFormat(id)!;
+      const m = getFormat(menuId)!;
+      assert.strictEqual(b.menu, undefined, id);
+      assert.deepStrictEqual([b.width, b.height, b.bleed, b.fold!.sides, b.fold!.panels], [m.width, m.height, m.bleed, m.menu!.sides, m.menu!.panels], id);
+      assert.deepStrictEqual(foldLinesMm(b), foldLinesMm(m), id);
+      assert.strictEqual(b.inDefaultSheet, false, id);
+    }
+    assert.deepStrictEqual(foldLinesMm(getFormat('brochure-a4-trifold')), { axis: 'x', at: [[97, 197], [100, 200]] });
+    assert.strictEqual(foldLinesMm(getFormat('a4')), undefined);
+    assert.strictEqual(foldLinesMm(getFormat('menu-a4')), undefined);
   });
 
   it('has small print, card and shop formats, with rounded corners only on cards', () => {

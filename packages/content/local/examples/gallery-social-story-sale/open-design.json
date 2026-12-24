@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-story-sale",
+  "title": "Kicks Lab 48-hour sale: three Instagram stories",
+  "description": "A bold three-story Instagram set for a sneaker shop's 48-hour sale in red, hot pink and cream: a tease with a flat-lay of sneakers and a giant 48 HRS, a product story with a floating runner and a 32% off sticker, and a countdown with a dashed promo-code ticket.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Three Instagram stories for Kicks Lab's 48-hour sale: a tease (starts Friday 6 pm, up to 40% off), a product (Racer 88 Coral Rush, $129, was $189) and a countdown (ends Sunday 11.59 pm, code KICKS48). 1080×1920, words clear of the story UI. Pink and red, bold, with the shop's own mark."
+      }
+    }
+  }
+}

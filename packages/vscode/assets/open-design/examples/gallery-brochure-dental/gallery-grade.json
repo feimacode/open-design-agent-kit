@@ -1,0 +1,20 @@
+{
+  "brief": "A tri-fold brochure for Riverside Dental: services with prices, what happens at a first visit, opening hours and a map, the two dentists, free children's check-ups and a QR code to book. A4 tri-fold. Teal and white, clean, with its own mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 1637ba87",
+    "format": "brochure-a4-trifold"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-invoice-illustrator",
+  "title": "Jun Park Illustration: invoice",
+  "description": "A modern A4 invoice for a freelance illustrator in cobalt, cream and peach: a cobalt header with a drawn sunset coast and a JP monogram, four work lines bound from a sample data file, bank details and a peach total-due panel.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An invoice from Jun Park Illustration to Tidewater Magazine, INV-2027-014, for the Autumn 2027 issue: four lines (cover, four spots, social crops, an extra round of changes), GST 10%, bank details, due in 14 days. The lines and totals come from a sample data file. A4. Cobalt and white, modern, warm."
+      }
+    }
+  }
+}
