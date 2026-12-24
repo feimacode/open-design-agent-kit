@@ -376,6 +376,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Examples into Claude artifacts from the gallery.** Each example page gets an artifact-ready copy of the example and a "Put it in Claude" section: a Claude Code or Desktop prompt that publishes the file unchanged, a download, and Open in Claude for small text-only pages ([add-gallery-example-artifacts](../openspec/changes/add-gallery-example-artifacts/)). Iven, 24 December 2026.
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.
 
