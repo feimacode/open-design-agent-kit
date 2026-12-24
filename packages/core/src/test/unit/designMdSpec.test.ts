@@ -2,7 +2,9 @@ import * as assert from 'node:assert';
 import { readFileSync } from 'node:fs';
 import * as path from 'node:path';
 import { designMdBody, hasDesignMdFrontMatter, readDesignMdSpec } from '../../generation/designMdSpec';
-import { resolveDesignSystemTokens, resolveTokenValue } from '../../generation/designSystemTokens';
+import { resolveDesignSystemTokens, resolveTokenValue, specTokensCss, tokensCssWithPairs } from '../../generation/designSystemTokens';
+import { buildDesignSystemTokensCss } from '../../generation/designSystemImport';
+import { toClaudeDesignSystem } from '../../generation/claudeDesignSystem';
 import { componentSectionForBrief } from '../../generation/motionBrief';
 import { designMdFrontMatter } from '../../workspace/projectContext';
 
@@ -182,5 +184,22 @@ describe('componentSectionForBrief', () => {
   it('is empty for a prose-only system', () => {
     const detail = { id: 'kami', name: 'Kami', summary: '', category: undefined, craftSuggested: [], craftApplies: [], craftExemptions: [], source: 'built-in' as const, body: bundled('kami', 'DESIGN.md'), hasTokens: true, tokensCss: bundled('kami', 'tokens.css') };
     assert.strictEqual(componentSectionForBrief(detail), undefined);
+  });
+});
+
+describe('spec DESIGN.md as a custom design system', () => {
+  it('is not marked approximated: its tokens are its own', () => {
+    assert.strictEqual(resolveDesignSystemTokens({ designMd: fixture('stripe') }).approximated, false);
+    assert.strictEqual(resolveDesignSystemTokens({ designMd: '# Acme\n\n- Primary: #0B1F3A\n' }).approximated, true);
+  });
+
+  it('writes its front-matter tokens as tokens.css on import and export', () => {
+    const css = specTokensCss(fixture('stripe'))!;
+    assert.match(css, /--accent: #533afd;/);
+    assert.strictEqual(specTokensCss('# Acme\n\nProse only.\n'), undefined);
+    const imported = buildDesignSystemTokensCss(fixture('stripe'), 'stripe.md')!;
+    assert.match(imported, /^\/\* Imported from stripe\.md: DESIGN\.md front matter/);
+    const exported = toClaudeDesignSystem({ name: 'S', id: 'user:s', designMd: fixture('stripe'), tokensCss: tokensCssWithPairs({ designMd: fixture('stripe'), tokensCss: css }) });
+    assert.match(exported.files['project/tokens.json'], /#533afd/i);
   });
 });

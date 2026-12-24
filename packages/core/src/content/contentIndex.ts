@@ -459,9 +459,17 @@ function designSystemNameAndSummary(id: string, raw: string): { name: string; su
   const spec = readDesignMdSpec(raw);
   const heading = /^\s*#\s+\S/m.test(designMdBody(raw));
   return {
-    name: spec.name?.trim() || (heading ? fallback.name : id),
+    name: readableSpecName(spec.name) || (heading ? fallback.name : id),
     summary: spec.description?.trim() || fallback.summary,
   };
+}
+
+/** A spec `name` written as a slug ("Stripe-Inspired-design-analysis") reads as words. */
+function readableSpecName(name: string | undefined): string | undefined {
+  const n = name?.trim();
+  if (!n || /\s/.test(n) || !/[-_]/.test(n)) return n;
+  const words = n.split(/[-_]+/).filter(Boolean).join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 /** A bundled system's awesome-design-md refresh file (openspec refresh-brands-from-awesome-design-md). */
