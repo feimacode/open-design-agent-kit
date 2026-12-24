@@ -45,6 +45,33 @@ export interface CanvasFormat {
   book?: BookSpec;
   /** A restaurant menu (openspec add-menu-format) or menu board (add-menu-channels). Made with render_feima_design_menu, not by hand. */
   menu?: MenuSpec;
+  /** Print only: a folded sheet that is not a menu, such as a tri-fold brochure (openspec add-flagship-examples-wave-2). Made by hand: one card per side, outside first. */
+  fold?: FoldSpec;
+}
+
+/** A folded print sheet: panel sizes per side along one axis. Card 1 is the outside of the sheet, card 2 the inside. */
+export interface FoldSpec {
+  sides: number;
+  /** Folds run across x (vertical folds, panels side by side) or y (horizontal folds, panels stacked). */
+  axis: 'x' | 'y';
+  /** Panel sizes in mm along the axis, per side, left to right (or top to bottom). */
+  panels: number[][];
+  /** Where the panel sizes come from. */
+  source: string;
+}
+
+/** The fold positions of a folded format (a menu or a brochure) per side, in mm from the trim's left (x) or top (y); undefined when it doesn't fold. */
+export function foldLinesMm(format: CanvasFormat | undefined): { axis: 'x' | 'y'; at: number[][] } | undefined {
+  const spec = format?.fold ?? format?.menu;
+  if (!spec || !spec.panels.some((p) => p.length > 1)) return undefined;
+  const at = Array.from({ length: spec.sides }, (_, s) => {
+    const sizes = spec.panels[Math.min(s, spec.panels.length - 1)];
+    const out: number[] = [];
+    let acc = 0;
+    for (const size of sizes.slice(0, -1)) out.push((acc += size));
+    return out;
+  });
+  return { axis: spec.axis, at };
 }
 
 /** A menu panel: one face a reader sees, on one side of the sheet. */
@@ -155,6 +182,10 @@ const LIST: CanvasFormat[] = [
   { id: 'menu-4x9', label: 'Menu insert, 4×9 in', fileLabel: 'menu-4x9in', medium: 'print', width: 101.6, height: 228.6, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[101.6]], order: [{ side: 0, index: 0, role: 'flow' }] } },
   { id: 'menu-a4-trifold', label: 'Menu, A4 tri-fold (folds to 100×210 mm)', fileLabel: 'menu-A4-trifold', medium: 'print', width: 297, height: 210, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[97, 100, 100], [100, 100, 97]], order: [{ side: 0, index: 2, role: 'cover' }, { side: 0, index: 0, role: 'flow' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 1, index: 2, role: 'flow' }, { side: 0, index: 1, role: 'back' }], source: 'Roll-fold template: panels 100/100/97 mm, the inside flap narrower (common A4 tri-fold printer templates).' } },
   { id: 'menu-letter-trifold', label: 'Menu, US Letter tri-fold (folds to 3.69×8.5 in)', fileLabel: 'menu-letter-trifold', medium: 'print', width: 279.4, height: 215.9, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[92.08, 93.66, 93.66], [93.66, 93.66, 92.08]], order: [{ side: 0, index: 2, role: 'cover' }, { side: 0, index: 0, role: 'flow' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 1, index: 2, role: 'flow' }, { side: 0, index: 1, role: 'back' }], source: 'Roll-fold template: panels 3.6875/3.6875/3.625 in, the inside flap narrower (common US Letter tri-fold printer templates).' } },
+  // Tri-fold brochures (openspec add-flagship-examples-wave-2): the menu tri-fold panels without the menu planning.
+  // Card 1 is the outside (inside flap, back, cover from left to right), card 2 the inside.
+  { id: 'brochure-a4-trifold', label: 'Brochure, A4 tri-fold (folds to 100×210 mm)', fileLabel: 'brochure-A4-trifold', medium: 'print', width: 297, height: 210, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 8, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false, fold: { sides: 2, axis: 'x', panels: [[97, 100, 100], [100, 100, 97]], source: 'Roll-fold template: panels 100/100/97 mm, the inside flap narrower (common A4 tri-fold printer templates).' } },
+  { id: 'brochure-letter-trifold', label: 'Brochure, US Letter tri-fold (folds to 3.69×8.5 in)', fileLabel: 'brochure-letter-trifold', medium: 'print', width: 279.4, height: 215.9, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 8, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false, fold: { sides: 2, axis: 'x', panels: [[92.08, 93.66, 93.66], [93.66, 93.66, 92.08]], source: 'Roll-fold template: panels 3.6875/3.6875/3.625 in, the inside flap narrower (common US Letter tri-fold printer templates).' } },
   { id: 'menu-a3-bifold', label: 'Menu, A3 bi-fold (folds to A4)', fileLabel: 'menu-A3-bifold', medium: 'print', width: 420, height: 297, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[210, 210], [210, 210]], order: [{ side: 0, index: 1, role: 'cover' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'back' }], source: 'Half fold: two equal A4 panels per side.' } },
   { id: 'menu-tabloid-bifold', label: 'Menu, tabloid bi-fold (folds to US Letter)', fileLabel: 'menu-tabloid-bifold', medium: 'print', width: 431.8, height: 279.4, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[215.9, 215.9], [215.9, 215.9]], order: [{ side: 0, index: 1, role: 'cover' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'back' }], source: 'Half fold: two equal Letter panels per side.' } },
   { id: 'menu-a6-tent', label: 'Table tent, A6 faces (folded A5 sheet)', fileLabel: 'table-tent-A6', medium: 'print', width: 105, height: 296, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'y', panels: [[148, 148]], order: [{ side: 0, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'flow', rotated: true }], source: 'Tent fold: one sheet folded across the middle, two A6 faces back to back; the top face prints upside down.' } },

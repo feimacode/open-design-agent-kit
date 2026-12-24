@@ -382,6 +382,8 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `card-5x7` | print | 5×7 in | 5 mm | 0.125 in | 7 pt | |
 | `a4-landscape` | print | 297×210 mm | 8 mm | 3 mm | 9 pt | |
 | `letter-landscape` | print | 11×8.5 in | 8 mm | 0.125 in | 9 pt | |
+| `brochure-a4-trifold` | print | 297×210 mm, folds to 100×210 mm (panels 97/100/100 outside, 100/100/97 inside) | 6 mm, also from each fold | 3 mm | 8 pt | |
+| `brochure-letter-trifold` | print | 11×8.5 in, folds to 3.69×8.5 in | 6 mm, also from each fold | 0.125 in | 8 pt | |
 | `sticker-3x3` | print | 3×3 in | 0.125 in | 0.0625 in | 6 pt | |
 | `business-card` | print | 85×55 mm | 3 mm | 3 mm | 6 pt | |
 | `business-card-us` | print | 3.5×2 in | 0.125 in | 0.125 in | 6 pt | |

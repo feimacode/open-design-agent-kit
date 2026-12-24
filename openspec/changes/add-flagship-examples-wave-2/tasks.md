@@ -1,7 +1,7 @@
 ## 0. Formats
 
 - [x] 0.1 A4 landscape, US Letter landscape and 5×7 in card in `formats.ts`, with tests
-- [ ] 0.2 A4 and US Letter tri-fold brochures reusing the menu tri-fold panels, with tests
+- [x] 0.2 A4 and US Letter tri-fold brochures reusing the menu tri-fold panels, with tests (a `fold` spec beside `menu`; the check keeps text the safe inset away from each fold; PDFs mark the folds)
 
 ## 1. Batch A: print for life events
 
