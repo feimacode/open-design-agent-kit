@@ -393,7 +393,7 @@ describe('mcp-server tools', () => {
     await assert.rejects(fs.access(designMd));
     assert.match(await tools.setActiveDesignSystemTool(ctx, { designSystemId: 'acme', writeProjectDesignMd: true }), /Wrote DESIGN\.md/);
     const first = await fs.readFile(designMd, 'utf8');
-    assert.match(first, /^---\nname: /);
+    assert.match(first, /^---\nversion: alpha\nname: /);
     assert.match(await tools.setActiveDesignSystemTool(ctx, { designSystemId: 'acme', writeProjectDesignMd: true }), /Kept your existing DESIGN\.md/);
     assert.strictEqual(await fs.readFile(designMd, 'utf8'), first);
     assert.match(await tools.setActiveDesignSystemTool({ ...ctx, managedWorkspace: true }, { designSystemId: 'acme', writeProjectDesignMd: true }), /managed designs folder/);
