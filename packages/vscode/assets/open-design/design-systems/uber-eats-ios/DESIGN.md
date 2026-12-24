@@ -1,3 +1,67 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Uber Eats (iOS)"
+description: "Food delivery. Uber Eats Green #06C167, clean white canvas, photo-first restaurant cards, category pills, sticky cart bar, live map order tracking"
+colors:
+  primary: "#06C167"
+  on-primary: "#3c3c3c"
+  background: "#FFFFFF"
+  surface: "#F3F3F3"
+  text: "#000000"
+  muted: "#6B6B6B"
+  border: "#E8E8E8"
+  success: "#34C759"
+  warning: "#FF8A00"
+  danger: "#E11900"
+  dark:
+    on-primary: "#111111"
+    background: "#000000"
+    surface: "#1C1C1E"
+    text: "#FFFFFF"
+    text-secondary: "#cecece"
+    muted: "#7d7d7d"
+    border: "#2C2C2E"
+    success: "#34c759"
+    warning: "#ff8a00"
+    danger: "#e11900"
+typography:
+  display:
+    fontFamily: "Uber Move"
+    fontSize: "39px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Uber Move"
+    fontSize: "28px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Uber Move"
+    fontSize: "20px"
+  body:
+    fontFamily: "Uber Move"
+    fontSize: "15px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Uber Move"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Uber Eats (iOS)
 
 > Category: Mobile Apps

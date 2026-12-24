@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Editorial"
+description: "Magazine-inspired editorial layout with refined serif typography, structured grids, and elegant reading experiences."
+colors:
+  primary: "#9a5a2f"
+  on-primary: "#ffffff"
+  background: "#fbf7f0"
+  surface: "#fffdf8"
+  text: "#1f1a16"
+  text-secondary: "#4b4038"
+  muted: "#7d7168"
+  border: "#ded3c5"
+  success: "#4f8a4f"
+  warning: "#c9822f"
+  danger: "#b33a3a"
+typography:
+  display:
+    fontFamily: "Georgia"
+    fontSize: "92px"
+    lineHeight: "1"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Georgia"
+    fontSize: "44px"
+    lineHeight: "1"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Georgia"
+    fontSize: "30px"
+  body:
+    fontFamily: "Source Serif Pro"
+    fontSize: "18px"
+    lineHeight: "1.65"
+  label:
+    fontFamily: "Source Serif Pro"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Editorial
 
 > Category: Creative & Artistic

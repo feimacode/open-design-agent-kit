@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Linear"
+description: "Project management. Ultra-minimal, precise, purple accent."
+colors:
+  primary: "#5e6ad2"
+  on-primary: "#ffffff"
+  background: "#08090a"
+  surface: "#191a1b"
+  text: "#f7f8f8"
+  text-secondary: "#d0d6e0"
+  muted: "#8a8f98"
+  border: "rgba(255, 255, 255, 0.08)"
+  success: "#27a644"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Inter Variable"
+    fontSize: "72px"
+    lineHeight: "1.00"
+    letterSpacing: "-0.022em"
+  headline:
+    fontFamily: "Inter Variable"
+    fontSize: "32px"
+    lineHeight: "1.00"
+    letterSpacing: "-0.022em"
+  title:
+    fontFamily: "Inter Variable"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter Variable"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter Variable"
+    fontSize: "14px"
+  code:
+    fontFamily: "Berkeley Mono"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Linear
 
 > Category: Productivity & SaaS

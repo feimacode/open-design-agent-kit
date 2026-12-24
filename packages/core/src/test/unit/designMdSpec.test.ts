@@ -112,10 +112,33 @@ describe('readDesignMdSpec', () => {
   });
 
   it('treats a prose-only DESIGN.md as not a spec file', () => {
-    const md = bundled('kami', 'DESIGN.md');
+    const md = designMdBody(bundled('kami', 'DESIGN.md'));
     assert.strictEqual(hasDesignMdFrontMatter(md), false);
     assert.strictEqual(readDesignMdSpec(md).isSpec, false);
     assert.strictEqual(designMdBody(md), md);
+  });
+});
+
+describe('generated catalogue front matter (add-catalogue-design-md-tokens)', () => {
+  it('marks bundled front matter as generated and resolves the same tokens with or without it', () => {
+    for (const id of ['kami', 'stripe', 'github', 'apple-music-ios']) {
+      const md = bundled(id, 'DESIGN.md');
+      const spec = readDesignMdSpec(md);
+      assert.strictEqual(spec.isSpec, true, id);
+      assert.strictEqual(spec.generated, true, id);
+      const tokensCss = bundled(id, 'tokens.css');
+      const withFm = resolveDesignSystemTokens({ designMd: md, tokensCss });
+      const without = resolveDesignSystemTokens({ designMd: designMdBody(md), tokensCss });
+      assert.deepStrictEqual([...withFm.tokens], [...without.tokens], id);
+      assert.deepStrictEqual(withFm.fromSpec, [], id);
+    }
+  });
+
+  it('reads generated front matter when the file travels without its tokens.css', () => {
+    const md = bundled('stripe', 'DESIGN.md');
+    const r = resolveDesignSystemTokens({ designMd: md });
+    assert.strictEqual(resolveTokenValue(r.tokens, '--accent'), resolveTokenValue(resolveDesignSystemTokens({ designMd: md, tokensCss: bundled('stripe', 'tokens.css') }).tokens, '--accent'));
+    assert.ok(r.fromSpec.includes('--accent'));
   });
 });
 

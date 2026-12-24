@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Paper"
+description: "Paper-textured, print-inspired design with minimal colors, clean serif/sans typography, and tactile surface qualities."
+colors:
+  primary: "#8f5d24"
+  on-primary: "#ffffff"
+  background: "#faf3df"
+  surface: "#fffaf0"
+  text: "#211b12"
+  text-secondary: "#504737"
+  muted: "#7c7160"
+  border: "#ddd0b4"
+  success: "#5b8d42"
+  warning: "#c27b22"
+  danger: "#a64036"
+typography:
+  display:
+    fontFamily: "Montserrat"
+    fontSize: "88px"
+    lineHeight: "1"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Montserrat"
+    fontSize: "42px"
+    lineHeight: "1"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Montserrat"
+    fontSize: "28px"
+  body:
+    fontFamily: "Roboto"
+    fontSize: "17px"
+    lineHeight: "1.62"
+  label:
+    fontFamily: "Roboto"
+    fontSize: "14px"
+  code:
+    fontFamily: "PT Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Paper
 
 > Category: Retro & Nostalgic

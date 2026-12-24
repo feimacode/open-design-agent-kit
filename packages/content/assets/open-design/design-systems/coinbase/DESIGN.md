@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Coinbase"
+description: "Crypto exchange. Clean blue identity, trust-focused, institutional feel."
+colors:
+  primary: "#0052ff"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#eef0f3"
+  text: "#0a0b0d"
+  text-secondary: "#0a0b0d"
+  muted: "#5b616e"
+  border: "rgba(91, 97, 110, 0.2)"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "CoinbaseDisplay"
+    fontSize: "80px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "CoinbaseDisplay"
+    fontSize: "36px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "CoinbaseDisplay"
+    fontSize: "32px"
+  body:
+    fontFamily: "CoinbaseText"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "CoinbaseText"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "16px"
+  lg: "32px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Coinbase
 
 > Category: Fintech & Crypto

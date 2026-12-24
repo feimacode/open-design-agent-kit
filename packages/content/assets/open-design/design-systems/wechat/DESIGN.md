@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "WeChat Design System"
+description: "Brand visual language for WeChat Mini Programs, official accounts, and open ecosystem extensions."
+colors:
+  primary: "#07c160"
+  on-primary: "#3c3c3c"
+  background: "#ededed"
+  surface: "#f7f7f7"
+  text: "#1a1a1a"
+  text-secondary: "#1a1a1a"
+  muted: "#888888"
+  border: "#e0e0e0"
+  success: "#07c160"
+  warning: "#fab702"
+  danger: "#fa5151"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "48px"
+    lineHeight: "1.3"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "24px"
+    lineHeight: "1.3"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "18px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "15px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # WeChat Design System
 
 > Category: Social & Messaging

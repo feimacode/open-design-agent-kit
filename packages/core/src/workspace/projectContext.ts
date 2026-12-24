@@ -87,6 +87,8 @@ function yamlString(value: string): string {
   return JSON.stringify(value);
 }
 
+const DIMENSION = /^-?\d+(\.\d+)?(px|rem|em)$/;
+
 function firstFamily(stack: string | undefined): string | undefined {
   const first = stack?.split(',')[0]?.trim().replace(/^["']|["']$/g, '');
   return first || undefined;
@@ -100,7 +102,8 @@ function firstFamily(stack: string | undefined): string | undefined {
  * designMdSpec.ts's tables, so readDesignMdSpec reads it back to the same tokens.
  */
 export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
-  const { tokens } = resolveDesignSystemTokens({ designMd: ds.body, tokensCss: ds.tokensCss, overrideCss: ds.tokensOverrideCss });
+  const resolved = resolveDesignSystemTokens({ designMd: ds.body, tokensCss: ds.tokensCss, overrideCss: ds.tokensOverrideCss });
+  const { tokens } = resolved;
   const value = (name: string) => resolveTokenValue(tokens, name)?.trim();
   const lines = ['---', 'version: alpha', `name: ${yamlString(ds.name)}`];
   if (ds.summary?.trim()) lines.push(`description: ${yamlString(ds.summary.trim())}`);
@@ -122,6 +125,15 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
     const v = value(token);
     return v && PLAIN_COLOR.test(v) ? [`  ${key}: ${yamlString(v)}`] : [];
   });
+  // The other scheme, when the system states one (not when it would be derived): a `dark` or `light` group, as the spec suggests.
+  const other = resolved.otherScheme;
+  const otherLines = other.derived
+    ? []
+    : colors.flatMap(([key, token]) => {
+        const v = resolveTokenValue(other.tokens, token)?.trim();
+        return v && PLAIN_COLOR.test(v) && v !== value(token) ? [`    ${key}: ${yamlString(v)}`] : [];
+      });
+  if (otherLines.length) colorLines.push(`  ${other.mode}:`, ...otherLines);
   if (colorLines.length) lines.push('colors:', ...colorLines);
 
   const type: Array<[string, string, string, string | undefined]> = [
@@ -135,13 +147,14 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
   const typeLines = type.flatMap(([key, family, size, leading]) => {
     const fontFamily = firstFamily(value(family));
     const fontSize = value(size);
-    if (!fontFamily || !fontSize) return [];
+    if (!fontFamily || !fontSize || !DIMENSION.test(fontSize)) return [];
     const out = [`  ${key}:`, `    fontFamily: ${yamlString(fontFamily)}`, `    fontSize: ${yamlString(fontSize)}`];
     const lineHeight = leading ? value(leading) : undefined;
-    if (lineHeight) out.push(`    lineHeight: ${yamlString(lineHeight)}`);
+    if (lineHeight && (/^\d+(\.\d+)?$/.test(lineHeight) || DIMENSION.test(lineHeight))) out.push(`    lineHeight: ${yamlString(lineHeight)}`);
     if (key === 'display' || key === 'headline') {
       const tracking = value('--tracking-display');
-      if (tracking) out.push(`    letterSpacing: ${yamlString(tracking)}`);
+      // The spec's linter wants a unit on every dimension, zero included.
+      if (tracking && (tracking === '0' || DIMENSION.test(tracking))) out.push(`    letterSpacing: ${yamlString(tracking === '0' ? '0px' : tracking)}`);
     }
     return out;
   });
@@ -150,7 +163,8 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
   const scale = (pairs: Array<[string, string]>) =>
     pairs.flatMap(([key, token]) => {
       const v = value(token);
-      return v && /^-?\d+(\.\d+)?(px|rem|em)$/.test(v) ? [`  ${key}: ${yamlString(v)}`] : [];
+      if (v === '0') return [`  ${key}: "0px"`];
+      return v && DIMENSION.test(v) ? [`  ${key}: ${yamlString(v)}`] : [];
     });
   const rounded = scale([
     ['sm', '--radius-sm'],

@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Pocket Casts (iOS)"
+description: "Premium podcast player with per-podcast theming. Pocket Casts Red #F43E37 on near-black #1A1A1A, cover-art theme tint #E0533C, circular transport, and a reorderable Up Next queue."
+colors:
+  primary: "#F43E37"
+  on-primary: "#1b1b1b"
+  background: "#1A1A1A"
+  surface: "#232323"
+  text: "#FFFFFF"
+  muted: "#B8B8B8"
+  border: "#383838"
+  success: "#34C759"
+  warning: "#FFB300"
+  danger: "#F43E37"
+  light:
+    primary: "#f43e37"
+    on-primary: "#111111"
+    background: "#FFFFFF"
+    surface: "#F2F2F4"
+    text: "#1A1A1A"
+    text-secondary: "#050505"
+    muted: "#6B6B6B"
+    border: "#E2E2E4"
+    success: "#32a64d"
+    warning: "#c78600"
+    danger: "#f43e37"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "42px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "32px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "22px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "15px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "15px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "10px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Pocket Casts (iOS)
 
 > Category: Mobile Apps

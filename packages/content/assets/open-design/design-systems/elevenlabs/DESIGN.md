@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "ElevenLabs"
+description: "AI voice platform. Dark cinematic UI, audio-waveform aesthetics."
+colors:
+  primary: "#000000"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f5f5f5"
+  text: "#000000"
+  text-secondary: "#4e4e4e"
+  muted: "#777169"
+  border: "#e5e5e5"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Waldenburg"
+    fontSize: "48px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Waldenburg"
+    fontSize: "32px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Waldenburg"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "13px"
+  code:
+    fontFamily: "Geist Mono"
+    fontSize: "13px"
+rounded:
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by ElevenLabs
 
 > Category: AI & LLM

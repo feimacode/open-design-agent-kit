@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Storytelling"
+description: "Narrative-driven design using visuals, copy, and interaction to guide users through engaging, emotionally resonant journeys."
+colors:
+  primary: "#9b5b32"
+  on-primary: "#ffffff"
+  background: "#fbf6ee"
+  surface: "#fffdf8"
+  text: "#201914"
+  text-secondary: "#4c4037"
+  muted: "#7a6d63"
+  border: "#ded2c3"
+  success: "#4f8a4f"
+  warning: "#c9822f"
+  danger: "#b33a3a"
+typography:
+  display:
+    fontFamily: "Georgia"
+    fontSize: "88px"
+    lineHeight: "1"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Georgia"
+    fontSize: "42px"
+    lineHeight: "1"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Georgia"
+    fontSize: "28px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "17px"
+    lineHeight: "1.62"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Storytelling
 
 > Category: Creative & Artistic

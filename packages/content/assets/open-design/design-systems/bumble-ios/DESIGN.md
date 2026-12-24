@@ -1,3 +1,67 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Bumble (iOS)"
+description: "Women-first dating. Bumble Yellow #FFC629 + pure-black-on-yellow text, hexagon iconography for matches and mode toggles, big confident Brando 500/700/900, 24-hour countdown chip mechanic"
+colors:
+  primary: "#FFC629"
+  on-primary: "#000000"
+  background: "#FFFFFF"
+  surface: "#F5F5F5"
+  text: "#1F1F1F"
+  muted: "#5A5A5A"
+  border: "#E5E5E5"
+  success: "#00A86B"
+  warning: "#FF9500"
+  danger: "#D72638"
+  dark:
+    on-primary: "#111111"
+    background: "#0F0F0F"
+    surface: "#1A1A1A"
+    text: "#F2F2F2"
+    text-secondary: "#8e8e8e"
+    muted: "#9C9C9C"
+    border: "#2F2F2F"
+    success: "#00a86b"
+    warning: "#ff9500"
+    danger: "#d72638"
+typography:
+  display:
+    fontFamily: "Brando"
+    fontSize: "57px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Brando"
+    fontSize: "32px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Brando"
+    fontSize: "24px"
+  body:
+    fontFamily: "Brando"
+    fontSize: "16px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "Brando"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "24px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Bumble (iOS)
 
 > Category: Mobile Apps

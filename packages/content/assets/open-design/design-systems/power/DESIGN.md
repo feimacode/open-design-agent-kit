@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Power"
+description: "A high-end dark aesthetic for premium brand experiences: deep indigo-black canvas, bold headlines, and a single confident orange accent on pill controls."
+colors:
+  primary: "#ff6101"
+  on-primary: "#1a0d02"
+  background: "#201f33"
+  surface: "#2a2942"
+  text: "#fafafa"
+  text-secondary: "#d8d7e6"
+  muted: "#9694b0"
+  border: "#3b3a56"
+  success: "#4ade80"
+  warning: "#fbbf24"
+  danger: "#f87171"
+typography:
+  display:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "76px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "38px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "26px"
+  body:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "18px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Power
 
 > Category: Bold & Expressive

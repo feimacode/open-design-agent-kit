@@ -30,6 +30,16 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const assetsRoot = path.join(__dirname, '..', 'assets', 'open-design');
 const manifestPath = path.join(assetsRoot, 'MANIFEST.json');
 
+// The DESIGN.md spec front matter scripts/build-design-md-front-matter.ts puts on
+// shipped files (openspec add-catalogue-design-md-tokens) is generated after the
+// overlay; the overlay comparison and drift checks read the file without it.
+const GENERATED_FRONT_MATTER_MARK = 'x-generated-by: "Feima Design, from tokens.css';
+export function withoutGeneratedFrontMatter(text) {
+  const m = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
+  if (!m || !m[1].includes(GENERATED_FRONT_MATTER_MARK)) return text;
+  return text.slice(m[0].length).replace(/^\s*\n/, '');
+}
+
 // Every file under local/ must be present, byte-identical, in the assets tree
 // — catches an overlay edit that wasn't followed by `npm run apply-overlay`.
 async function checkLocalOverlay() {
@@ -43,7 +53,7 @@ async function checkLocalOverlay() {
       problems.push(`missing ${rel}`);
       continue;
     }
-    if (!expected.equals(actual)) problems.push(`stale ${rel}`);
+    if (!expected.equals(actual) && !(rel.endsWith('/DESIGN.md') && withoutGeneratedFrontMatter(actual.toString('utf8')) === expected.toString('utf8'))) problems.push(`stale ${rel}`);
   }
   if (problems.length > 0) {
     console.error(

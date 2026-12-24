@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Vodafone"
+description: "Global telecom brand. Monumental uppercase display, Vodafone Red chapter bands."
+colors:
+  primary: "#e60000"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f4f4f4"
+  text: "#1f1f1f"
+  text-secondary: "#4a4d4e"
+  muted: "#6f7375"
+  border: "#d8d8d8"
+  success: "#008a00"
+  warning: "#f5b400"
+  danger: "#bd0000"
+typography:
+  display:
+    fontFamily: "Vodafone"
+    fontSize: "68px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Vodafone"
+    fontSize: "36px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "Vodafone"
+    fontSize: "24px"
+  body:
+    fontFamily: "Vodafone"
+    fontSize: "16px"
+    lineHeight: "1.48"
+  label:
+    fontFamily: "Vodafone"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Vodafone
 
 > Category: Media & Consumer

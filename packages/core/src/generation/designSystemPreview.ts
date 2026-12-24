@@ -3,6 +3,7 @@
 // host (the VS Code panel today) feeds built-in and custom systems through
 // the same pipeline.
 
+import { designMdBody } from './designMdSpec';
 import type { DesignSystemDetail } from '../content/contentIndex';
 import { renderDesignSystemShowcase, type ShowcaseResolvedTokens } from '../vendored/designSystemShowcase';
 import { resolveDesignSystemTokens, resolveTokenValue, type ResolvedDesignSystemTokens } from './designSystemTokens';
@@ -23,7 +24,7 @@ export function designSystemDisplaySummary(detail: DesignSystemDetail): string {
 }
 
 function blockquoteSummary(body: string): string {
-  const lines = body.split(/\r?\n/);
+  const lines = designMdBody(body).split(/\r?\n/);
   let i = lines.findIndex((l) => l.trim().startsWith('#'));
   if (i < 0) return '';
   i++;
@@ -70,7 +71,7 @@ export function renderDesignSystemPreviewTab(
   tab: DesignSystemPreviewTab,
   resolved: ResolvedDesignSystemTokens = resolveDesignSystemDetailTokens(detail),
 ): string {
-  if (tab === 'showcase') return renderDesignSystemShowcase(detail.id, detail.body, showcaseTokens(resolved));
+  if (tab === 'showcase') return renderDesignSystemShowcase(detail.id, designMdBody(detail.body), showcaseTokens(resolved));
   return renderDesignSystemVisualize({
     name: detail.name,
     category: detail.category,

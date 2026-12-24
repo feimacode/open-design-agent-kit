@@ -13,6 +13,7 @@
 // Importing maps arbitrary Claude token names onto the Open Design token
 // contract by name heuristics, keeping the original names as well.
 
+import { designMdBody } from './designMdSpec';
 import { MOTION_CORE_NAMES, MOTION_VOCABULARY_NAMES, withMotionVocabulary } from './motionVocabulary';
 import { CHART_VOCABULARY_NAMES, withChartVocabulary } from './chartVocabulary';
 import { TOKEN_SCHEMA } from '../vendored/designTokenSchema';
@@ -452,7 +453,7 @@ function fitFontStack(stack: string): string | undefined {
 
 /** DESIGN.md as a Claude brand book: no `#` title (the page shows the name) and no provenance lines. */
 function brandBook(designMd: string): string {
-  const lines = designMd.replace(/\r\n/g, '\n').trim().split('\n');
+  const lines = designMdBody(designMd).replace(/\r\n/g, '\n').trim().split('\n');
   const first = lines.findIndex((l) => l.trim() !== '');
   if (first >= 0 && /^#\s/.test(lines[first])) lines.splice(first, 1);
   return lines
@@ -472,7 +473,7 @@ function namespaceOf(name: string): string {
 }
 
 function summaryOf(designMd: string): string {
-  const quote = designMd
+  const quote = designMdBody(designMd)
     .split(/\r?\n/)
     .filter((l) => l.trim().startsWith('>') && !/^>\s*Category:/i.test(l.trim()))
     .map((l) => l.replace(/^\s*>\s?/, ''))

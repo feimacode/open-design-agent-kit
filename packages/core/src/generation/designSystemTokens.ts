@@ -177,7 +177,9 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
   // 3. DESIGN.md spec tokens, for names tokens.css and the overrides didn't set.
   const spec = readDesignMdSpec(input.designMd);
   const fromSpec: string[] = [];
-  for (const [name, value] of spec.tokens) {
+  // Front matter the kit generated from this system's own tokens.css is derived from it, not a second source.
+  const derivedSpec = spec.generated && input.tokensCss !== undefined;
+  for (const [name, value] of derivedSpec ? [] : spec.tokens) {
     if (!tokens.has(name)) {
       tokens.set(name, value);
       fromSpec.push(name);
@@ -235,7 +237,7 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
   const ownCss = [input.tokensCss, input.overrideCss].filter(Boolean).join('\n');
   const own = ownCss ? parseSchemeTokens(ownCss, otherMode) : new Map<string, string>();
   // A spec file's `colors.light` / `colors.dark` group fills what the CSS blocks don't state.
-  const specOther = spec.schemes[otherMode];
+  const specOther = derivedSpec ? undefined : spec.schemes[otherMode];
   if (specOther) for (const [name, value] of specOther) if (!own.has(name)) own.set(name, value);
   let otherTokens: Map<string, string>;
   if (own.size > 0) {

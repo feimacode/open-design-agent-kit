@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Airtable"
+description: "Spreadsheet-database hybrid. Colorful, friendly, structured data aesthetic."
+colors:
+  primary: "#1b61c9"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#181d26"
+  text-secondary: "#333333"
+  muted: "rgba(4, 14, 32, 0.69)"
+  border: "#e0e2e6"
+  success: "#006400"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Haas Groot Disp"
+    fontSize: "48px"
+    lineHeight: "1.2"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Haas Groot Disp"
+    fontSize: "32px"
+    lineHeight: "1.2"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Haas Groot Disp"
+    fontSize: "24px"
+  body:
+    fontFamily: "Haas"
+    fontSize: "16px"
+    lineHeight: "1.35"
+  label:
+    fontFamily: "Haas"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Airtable
 
 > Category: Design & Creative

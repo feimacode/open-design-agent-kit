@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Things 3 (iOS)"
+description: "Serene tasks. Things Blue #4F97FF on pure-white, circular checkbox fill spring, the Magic-Plus, the #FFD60A Today star, generous calm whitespace"
+colors:
+  primary: "#4F97FF"
+  on-primary: "#303030"
+  background: "#FFFFFF"
+  surface: "#F5F6F8"
+  text: "#1D1D1F"
+  muted: "#8A8A8E"
+  border: "#ECECEC"
+  success: "#34C759"
+  warning: "#FF9500"
+  danger: "#FF3B30"
+  dark:
+    primary: "#4f97ff"
+    on-primary: "#111111"
+    background: "#1C1C1E"
+    surface: "#2C2C2E"
+    text: "#F2F2F7"
+    text-secondary: "#909093"
+    muted: "#98989F"
+    border: "#38383A"
+    success: "#34c759"
+    warning: "#ff9500"
+    danger: "#ff3b30"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "36px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "24px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "17px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "15px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "10px"
+  lg: "10px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Things 3 (iOS)
 
 > Category: Mobile Apps
