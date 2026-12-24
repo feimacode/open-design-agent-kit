@@ -100,6 +100,26 @@ A dashboard shaped for the person who reads it, with KPI cards and charts drawn 
 
 [Dashboards](dashboards.md)
 
+## Logos and icons
+
+Paste one of these, changing the made-up business to yours:
+
+```
+Design a logo for Tidewren Kayaks, a small kayak hire on a tidal estuary, for the website and the sign on the boathouse. Calm and outdoorsy, in deep teal. I also need a one-colour version and a reversed version for dark backgrounds.
+```
+
+```
+Make a favicon for Tidewren Kayaks, a small kayak hire, to match its deep teal logo: one simple symbol that reads at 16 px, with PNGs at 16, 32, 180 and 512 px.
+```
+
+```
+Draw 8 icons for the Tidewren Kayaks booking page: kayak, paddle, life jacket, tide times, map pin, calendar, group size and dry bag. Rounded ends, regular line weight, shown at 24 px.
+```
+
+A logo as clean SVG files with one-colour and reversed versions, a favicon and a usage sheet (`/feima-design-logo`), or an icon set in one style with a sprite and a specimen sheet (`/feima-design-icons`), each checked at small sizes.
+
+[SVG files, logos and icons](svg-logos-icons.md)
+
 ## Design systems
 
 ```
