@@ -1,0 +1,451 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OpenAI — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/openai. Every visible
+        value comes from tokens.css. OpenAI's signature moves: true white
+        canvas, Signifier serif for editorial display, Söhne sans for UI,
+        OpenAI Teal accent (#10a37f), generous line-heights, hairline borders."
+    />
+
+    <style>
+      :root {
+        --bg:           #ffffff;
+        --surface:      #f5f5f5;
+        --surface-warm: #fafafa;
+
+        --fg:   #0d0d0d;
+        --fg-2: #1a1a1a;
+        --muted: #6e6e6e;
+        --meta:  #9b9b9b;
+
+        --border:      #e5e5e5;
+        --border-soft: #ededed;
+
+        --accent:        #10a37f;
+        --accent-on:     #ffffff;
+        --accent-hover:  #0a7a5e;
+        --accent-active: color-mix(in oklab, var(--accent), black 14%);
+
+        --success: #10a37f;
+        --warn:    #f5a623;
+        --danger:  #ef4146;
+
+        --font-display: "Signifier", "Source Serif Pro", Georgia, ui-serif, serif;
+        --font-body:    "Söhne", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono:    "Söhne Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+
+        --text-xs:   12px;
+        --text-sm:   13px;
+        --text-base: 16px;
+        --text-lg:   18px;
+        --text-xl:   20px;
+        --text-2xl:  28px;
+        --text-3xl:  40px;
+        --text-4xl:  56px;
+
+        --leading-body:     1.65;
+        --leading-tight:    1.08;
+        --tracking-display: -0.02em;
+
+        --space-1:  4px;
+        --space-2:  8px;
+        --space-3:  12px;
+        --space-4:  16px;
+        --space-5:  20px;
+        --space-6:  24px;
+        --space-8:  32px;
+        --space-12: 48px;
+        --space-16: 64px;
+
+        --section-y-desktop: 96px;
+        --section-y-tablet:  64px;
+        --section-y-phone:   48px;
+
+        --radius-sm:   12px;
+        --radius-md:   16px;
+        --radius-lg:   16px;
+        --radius-pill: 9999px;
+
+        --elev-flat:   none;
+        --elev-ring:   0 0 0 1px var(--border);
+        --elev-raised: 0 4px 16px rgba(13, 13, 13, 0.06);
+
+        --focus-ring: 0 0 0 3px rgba(16, 163, 127, 0.12);
+
+        --motion-fast:   150ms;
+        --motion-base:   220ms;
+        --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+        --container-max:            1200px;
+        --container-gutter-desktop: 48px;
+        --container-gutter-tablet:  24px;
+        --container-gutter-phone:   24px;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--container-gutter-desktop);
+      }
+      section { padding-block: var(--section-y-desktop); }
+      section + section { border-top: 1px solid var(--border); }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography ─────────────────────────── */
+      /* h1 uses Signifier (serif editorial voice). */
+      h1 {
+        font-family: var(--font-display);
+        font-size: var(--text-4xl);
+        font-weight: 400;
+        letter-spacing: var(--tracking-display);
+        line-height: var(--leading-tight);
+        margin: 0;
+        color: var(--fg);
+      }
+      /* h2 and h3 use Söhne (sans UI voice). */
+      h2 {
+        font-family: var(--font-body);
+        font-size: var(--text-2xl);
+        font-weight: 600;
+        /* 28px section heading: line-height 1.20, tracking -0.005em. */
+        line-height: 1.20;
+        letter-spacing: -0.005em;
+        margin: 0;
+        color: var(--fg);
+      }
+      h3 {
+        font-family: var(--font-body);
+        font-size: var(--text-xl);
+        font-weight: 600;
+        /* 20px sub-section: line-height 1.30, normal tracking.
+           Overrides h1 leading-tight. */
+        line-height: 1.30;
+        margin: 0;
+        color: var(--fg);
+      }
+      p { margin: 0; }
+      .lead {
+        font-size: var(--text-lg);
+        line-height: 1.60;
+        color: var(--muted);
+        font-weight: 400;
+      }
+      .body-muted { color: var(--muted); }
+      .body-sm { font-size: var(--text-sm); }
+      .label {
+        font-size: var(--text-xs);
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        font-family: var(--font-body);
+      }
+      code {
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        background: var(--surface);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-sm);
+        padding: 1px 5px;
+      }
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons ─────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 10px 18px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        font-weight: 500;
+        line-height: 1;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background-color var(--motion-fast) var(--ease-standard),
+                    border-color var(--motion-fast) var(--ease-standard);
+        text-decoration: none;
+      }
+      .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .btn-primary {
+        background: var(--fg);
+        color: #ffffff;
+        border-radius: var(--radius-sm);
+      }
+      .btn-primary:hover { background: var(--fg-2); }
+      .btn-secondary {
+        background: var(--bg);
+        color: var(--fg);
+        border-color: var(--border);
+      }
+      .btn-secondary:hover { background: var(--surface-warm); border-color: #d4d4d4; }
+      .btn-teal {
+        background: var(--accent);
+        color: var(--accent-on);
+      }
+      .btn-teal:hover { background: var(--accent-hover); }
+      /* Chip / pill */
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        font-size: var(--text-xs);
+        font-weight: 500;
+        background: var(--surface);
+        color: var(--muted);
+      }
+      .chip-teal { background: #e8f5f0; color: var(--accent); }
+
+      /* ─── Cards ──────────────────────────────── */
+      .card {
+        background: var(--bg);
+        border: 1px solid var(--border-soft);
+        border-radius: var(--radius-md);
+        padding: var(--space-6);
+        transition: box-shadow var(--motion-base) var(--ease-standard);
+      }
+      .card:hover { box-shadow: var(--elev-raised); }
+
+      /* ─── Inputs ─────────────────────────────── */
+      .field { display: flex; flex-direction: column; gap: var(--space-2); }
+      .field label { font-size: var(--text-sm); font-weight: 500; color: var(--fg); }
+      .field input {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        outline: none;
+        transition: border-color var(--motion-fast) var(--ease-standard),
+                    box-shadow var(--motion-fast) var(--ease-standard);
+      }
+      .field input::placeholder { color: var(--meta); }
+      .field input:focus {
+        border-color: var(--accent);
+        box-shadow: var(--focus-ring);
+      }
+
+      /* ─── Layout ─────────────────────────────── */
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: var(--space-12);
+        align-items: center;
+      }
+      @media (max-width: 1023px) { .hero-grid { grid-template-columns: 1fr; } }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-5);
+      }
+      @media (max-width: 1023px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 639px)  { .features-grid { grid-template-columns: 1fr; } }
+      .hero-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-6); flex-wrap: wrap; }
+      .icon { width: 16px; height: 16px; flex-shrink: 0; }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/openai/tokens.css
+ *
+ * Structured token bindings for the "OpenAI" brand — calm, near-monochrome
+ * system anchored in deep teal-black with editorial serif display.
+ *
+ * Brand identity in three sentences:
+ *   1. True white canvas (#ffffff) against deep teal-black ink (#0d0d0d)
+ *      with a subtle cool undertone; chromatic neutrality that puts model
+ *      output front and center rather than the chrome around it.
+ *   2. Söhne / Inter at restrained weights (400/500/600 — never 700+)
+ *      paired with Signifier serif for editorial display moments only;
+ *      generous line-height (1.55–1.65) and near-zero tracking.
+ *   3. Single brand color: OpenAI Teal (#10a37f) — the lone accent in an
+ *      otherwise neutral system; hairline borders (#e5e5e5) used sparingly;
+ *      whitespace as the primary section divider.
+ *
+ * Schema decisions:
+ *   - --bg: #ffffff; --surface: #f5f5f5 (pearl — card surface).
+ *   - --surface-warm: #fafafa (mist — section break bg, footer).
+ *   - --fg: #0d0d0d (ink black); --fg-2: #1a1a1a (soft black).
+ *   - --muted: #6e6e6e (slate — secondary text, captions).
+ *   - --accent: #10a37f (OpenAI Teal); --accent-hover: #0a7a5e.
+ *   - --font-display: Signifier (serif — editorial hero moments only).
+ *   - --font-body: Söhne / Inter (sans — all UI and body text).
+ *   - --tracking-display: -0.02em (display 56px per DESIGN.md).
+ *   - --leading-tight: 1.08 (Signifier display hero rhythm).
+ *   - h2 (28px sans) → 1.20; h3 (20px) → 1.30 per DESIGN.md.
+ *   - --radius-md: 16px (cards); --radius-sm: 12px (buttons, inputs).
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface ──────────────────────────────────────────────────── */
+  --bg:           #ffffff;
+  --surface:      #f5f5f5;             /* pearl — card surface, elevated panel */
+  --surface-warm: #fafafa;             /* mist — section break, footer */
+
+  /* ─── Foreground ───────────────────────────────────────────────── */
+  --fg:   #0d0d0d;                     /* ink black — primary text, brand mark */
+  --fg-2: #1a1a1a;                     /* soft black — alternative headings */
+  --muted: #6e6e6e;                    /* slate — secondary text, captions */
+  --meta:  #9b9b9b;                    /* ash — tertiary, placeholder */
+
+  /* ─── Border ───────────────────────────────────────────────────── */
+  --border:      #e5e5e5;             /* hairline — standard separator */
+  --border-soft: #ededed;             /* card outline on white surface */
+
+  /* ─── Accent ───────────────────────────────────────────────────── */
+  --accent:        #10a37f;           /* OpenAI Teal — links, highlight, CTA */
+  --accent-on:     #ffffff;
+  --accent-hover:  #0a7a5e;           /* teal deep — hover/pressed */
+  --accent-active: color-mix(in oklab, var(--accent), black 14%);
+
+  /* ─── Semantic ─────────────────────────────────────────────────── */
+  --success: #10a37f;                 /* teal — success path */
+  --warn:    #f5a623;                 /* amber — advisory */
+  --danger:  #ef4146;                 /* error — validation, destructive */
+
+  /* ─── Typography ───────────────────────────────────────────────── */
+  /* --font-display binds to Signifier — editorial serif for display only.
+     --font-body binds to Söhne/Inter — all UI and reading text. */
+  --font-display: "Signifier", "Source Serif Pro", Georgia, ui-serif, serif;
+  --font-body:    "Söhne", "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    "Söhne Mono", ui-monospace, "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Type scale — DESIGN.md §Typography Hierarchy.
+   * Signifier at 56px display; Söhne from 40px H1 down to 12px label.
+   * Schema spine maps the key stops. */
+  --text-xs:   12px;                  /* label — eyebrow, uppercase nav */
+  --text-sm:   13px;                  /* caption — metadata, badges */
+  --text-base: 16px;                  /* body — standard reading */
+  --text-lg:   18px;                  /* body large — lede paragraphs */
+  --text-xl:   20px;                  /* h3 — sub-section */
+  --text-2xl:  28px;                  /* h2 — section heading */
+  --text-3xl:  40px;                  /* h1 — page heading */
+  --text-4xl:  56px;                  /* display — Signifier editorial hero */
+
+  /* Leading + tracking.
+   * --leading-tight=1.08: Signifier display compression.
+   * h2 (Söhne 28px) → 1.20; h3 (20px) → 1.30 per DESIGN.md.
+   * --tracking-display: -0.02em (display size negative tracking). */
+  --leading-body:     1.65;
+  --leading-tight:    1.08;
+  --tracking-display: -0.02em;
+
+  /* ─── Spacing ──────────────────────────────────────────────────── */
+  /* 4px base grid; schema spine: --space-N = N×4 px.
+     OpenAI's DESIGN.md §5 scale (4 8 12 16 24 32 48 64 96 128) maps
+     naturally onto the spine — 64px lives in --space-16 (brand ext). */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+
+  /* Brand extension — 64px gap used between major page sections. */
+  --space-16: 64px;
+
+  /* Section rhythm — generous whitespace is the primary divider. */
+  --section-y-desktop: 96px;
+  --section-y-tablet:  64px;
+  --section-y-phone:   48px;
+
+  /* ─── Radius ───────────────────────────────────────────────────── */
+  /* Uniformly soft: 12px buttons/inputs; 16px cards; 9999px chips/pills. */
+  --radius-sm:   12px;
+  --radius-md:   16px;
+  --radius-lg:   16px;
+  --radius-pill: 9999px;
+
+  /* ─── Elevation ────────────────────────────────────────────────── */
+  /* No shadow by default; hover reveals a whisper lift. */
+  --elev-flat:   none;
+  --elev-ring:   0 0 0 1px var(--border);
+  --elev-raised: 0 4px 16px rgba(13, 13, 13, 0.06);
+
+  /* ─── Focus ────────────────────────────────────────────────────── */
+  --focus-ring: 0 0 0 3px rgba(16, 163, 127, 0.12);
+
+  /* ─── Motion ───────────────────────────────────────────────────── */
+  --motion-fast:   150ms;
+  --motion-base:   220ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* ─── Layout ───────────────────────────────────────────────────── */
+  --container-max:            1200px;
+  --container-gutter-desktop: 48px;
+  --container-gutter-tablet:  24px;
+  --container-gutter-phone:   24px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. --accent-on adjusted for contrast; the declared value is kept as <name>-declared. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #111111;
+  --accent-text: #007e5c;
+  --success-text: #007e5c;
+  --warn-text: #a55b00;
+  --danger-text: #ce2d35;
+  --accent-on: #292929;
+  --accent-on-declared: #ffffff;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="form">
+        <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:var(--space-12);align-items:start">
+          <div class="stack-4">
+            <p class="label">Form components</p>
+            <h2>Soft radius, teal focus.</h2>
+            <p class="lead" style="max-width:44ch">
+              12px radius on inputs; border: 1px solid #e5e5e5 at rest.
+              Focus: border <code>#10a37f</code> + 3px rgba ring.
+            </p>
+          </div>
+          <form style="display:flex;flex-direction:column;gap:var(--space-4);max-width:400px">
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" type="email" placeholder="you@example.com" />
+            </div>
+            <div style="display:flex;gap:var(--space-3);margin-top:var(--space-2)">
+              <button type="submit" class="btn btn-teal">Sign in</button>
+              <button type="button" class="btn btn-secondary">Create account</button>
+            </div>
+          </form>
+        </div>
+      </section>
+</body>
+</html>

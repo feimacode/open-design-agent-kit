@@ -12,4 +12,4 @@
 ## 3. Checks and docs
 
 - [x] 3.1 Content test running `@google/design.md` lint (pinned) over all shipped files, errors fail
-- [ ] 3.2 Design systems guide (files are valid DESIGN.md spec files), CHANGELOG, ROADMAP
+- [x] 3.2 Design systems guide (files are valid DESIGN.md spec files), CHANGELOG, ROADMAP

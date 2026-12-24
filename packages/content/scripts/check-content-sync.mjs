@@ -11,6 +11,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_OPEN_DESIGN_REF } from './sync-open-design-content.mjs';
 import { LOCAL_ROOT, findRedundantOverrides, listOverlayFiles } from './apply-local-overlay.mjs';
+import { COMPONENT_SHEET_FILE, prepareComponentSheet } from './component-sheet.mjs';
 import { checkSurfaces, plainQuestionWarnings } from './surfaces.mjs';
 import { checkPrintHouses } from './printHouses.mjs';
 import { checkIntegrations } from './integrations.mjs';
@@ -123,6 +124,33 @@ async function checkDesignSystemTokens(manifest) {
   }
   if (actual !== expected) {
     console.error(`Design-system tokens drift: MANIFEST.json records ${expected} vendored tokens.css files but ${actual} are present. Run \`npm run sync-content\`.`);
+    process.exit(1);
+  }
+}
+
+// Component sheets (openspec vendor-upstream-component-sheets): as many as the
+// sync vendored, and every one still safe to show.
+async function checkComponentSheets(manifest) {
+  const expected = manifest.counts?.componentSheets;
+  if (expected == null) return;
+  const dsRoot = path.join(assetsRoot, 'design-systems');
+  const problems = [];
+  let actual = 0;
+  for (const entry of await fs.readdir(dsRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    let html;
+    try {
+      html = await fs.readFile(path.join(dsRoot, entry.name, COMPONENT_SHEET_FILE), 'utf8');
+    } catch {
+      continue;
+    }
+    actual++;
+    const prepared = prepareComponentSheet(html);
+    if (!('html' in prepared)) problems.push(`${entry.name}: ${prepared.reason}`);
+  }
+  if (actual !== expected) problems.push(`MANIFEST.json records ${expected} component sheets but ${actual} are present; run \`npm run sync-content\``);
+  if (problems.length > 0) {
+    console.error(`Design-system component sheets (${problems.length}):\n  ${problems.join('\n  ')}`);
     process.exit(1);
   }
 }
@@ -281,6 +309,7 @@ async function main() {
   }
 
   await checkDesignSystemTokens(manifest);
+  await checkComponentSheets(manifest);
 
   if (manifest.sourceRef == null) {
     // Synced from a local OPEN_DESIGN_SRC override rather than a real

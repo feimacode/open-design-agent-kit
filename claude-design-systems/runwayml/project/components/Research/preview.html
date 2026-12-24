@@ -1,0 +1,753 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Runway — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/runwayml. Every visible
+        value comes from tokens.css. Runway's signature moves: true black
+        canvas, single typeface (abcNormal), cool-slate neutrals, zero
+        shadows, sharp 4–8px corners, cinema-wide 1600px container."
+    />
+
+    <style>
+      :root {
+        --bg:           #000000;
+        --surface:      #1a1a1a;
+        --surface-warm: #030303;
+
+        --fg:    #ffffff;
+        --fg-2:  #e9ecf2;
+        --muted: #767d88;
+        --meta:  #7d848e;
+
+        --border:      #27272a;
+        --border-soft: #1a1a1a;
+
+        --accent:        #ffffff;
+        --accent-on:     #000000;
+        --accent-hover:  #e9ecf2;
+        --accent-active: #c9ccd1;
+
+        --success: #16a34a;
+        --warn:    #eab308;
+        --danger:  #dc2626;
+
+        --font-display: "abcNormal", "abcNormal Fallback", "Inter", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-body:    "abcNormal", "abcNormal Fallback", "Inter", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --font-mono:    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+        --text-xs:   11px;
+        --text-sm:   13px;
+        --text-base: 16px;
+        --text-lg:   20px;
+        --text-xl:   24px;
+        --text-2xl:  36px;
+        --text-3xl:  40px;
+        --text-4xl:  48px;
+
+        --leading-body:     1.4;
+        --leading-tight:    1.0;
+        --tracking-display: -0.025em;
+
+        --space-1:  4px;
+        --space-2:  8px;
+        --space-3:  12px;
+        --space-4:  16px;
+        --space-5:  20px;
+        --space-6:  24px;
+        --space-8:  32px;
+        --space-12: 48px;
+
+        --section-y-desktop: 78px;
+        --section-y-tablet:  48px;
+        --section-y-phone:   32px;
+
+        --radius-sm:   4px;
+        --radius-md:   8px;
+        --radius-lg:   16px;
+        --radius-pill: 9999px;
+
+        --elev-flat:   none;
+        --elev-ring:   0 0 0 1px var(--border);
+        --elev-raised: none;
+
+        --focus-ring: 0 0 0 2px color-mix(in oklab, var(--accent), transparent 60%);
+
+        --motion-fast:   150ms;
+        --motion-base:   220ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max:            1600px;
+        --container-gutter-desktop: 48px;
+        --container-gutter-tablet:  24px;
+        --container-gutter-phone:   16px;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        letter-spacing: -0.01em;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--container-gutter-desktop);
+      }
+      section { padding-block: var(--section-y-desktop); }
+      section + section { border-top: 1px solid var(--border); }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography ─────────────────────────────
+       * abcNormal handles every role; size + case + tracking carry
+       * hierarchy, not weight. Display sizes use line-height 1.0 and
+       * heavy negative tracking ("film-title" compression). */
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        line-height: var(--leading-tight);
+        margin: 0;
+        font-weight: 400;
+        color: var(--fg);
+      }
+      h1 {
+        font-size: var(--text-4xl);
+        letter-spacing: var(--tracking-display);
+      }
+      h2 {
+        font-size: var(--text-3xl);
+        letter-spacing: -0.022em;
+      }
+      h3 {
+        font-size: var(--text-xl);
+        letter-spacing: -0.005em;
+      }
+      p { margin: 0; }
+      .lead {
+        font-size: var(--text-lg);
+        line-height: 1.35;
+        color: var(--muted);
+        letter-spacing: -0.01em;
+        font-weight: 400;
+      }
+      .body-muted { color: var(--muted); }
+      .body-sm { font-size: var(--text-sm); letter-spacing: -0.01em; }
+
+      /* Eyebrow / navigational labels — uppercase with positive
+         tracking, weight 450 (the "precision detail" called out in
+         DESIGN.md §3 principles). */
+      .label {
+        font-size: var(--text-xs);
+        font-weight: 450;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-family: var(--font-body);
+      }
+      .caption {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+      }
+      code, kbd {
+        font-family: var(--font-mono);
+        font-size: 0.875em;
+        color: var(--fg-2);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 1px 6px;
+      }
+      .stack-2 > * + * { margin-block-start: var(--space-2); }
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+      .stack-8 > * + * { margin-block-start: var(--space-8); }
+
+      /* ─── Buttons ─────────────────────────────────
+       * Restrained per DESIGN.md §4 ("no heavy fills or borders").
+       * Primary = white-on-black CTA pill-free (sharp 4px corners).
+       * Secondary = ghost outline. No drop shadows on any state. */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 12px 18px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-body);
+        font-size: var(--text-sm);
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+        border: 1px solid transparent;
+        text-decoration: none;
+        transition:
+          background-color var(--motion-fast) var(--ease-standard),
+          color var(--motion-fast) var(--ease-standard),
+          border-color var(--motion-fast) var(--ease-standard);
+      }
+      .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-on);
+      }
+      .btn-primary:hover  { background: var(--accent-hover); }
+      .btn-primary:active { background: var(--accent-active); }
+      .btn-secondary {
+        background: transparent;
+        color: var(--fg);
+        border-color: var(--border);
+      }
+      .btn-secondary:hover {
+        border-color: var(--fg-2);
+        color: var(--fg);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--muted);
+        padding: 12px 6px;
+      }
+      .btn-ghost:hover { color: var(--fg); }
+
+      /* ─── Tags / chips ───────────────────────────
+       * Micro labels at 11px uppercase weight 450 (no bg fill — the
+       * surface itself is the container; DESIGN.md is explicit that
+       * the design is NOT pill-shaped). */
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 4px 8px;
+        border-radius: var(--radius-sm);
+        background: transparent;
+        border: 1px solid var(--border);
+        color: var(--muted);
+        font-size: var(--text-xs);
+        font-weight: 450;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .tag-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: var(--radius-pill);
+        background: currentColor;
+      }
+
+      /* ─── Cards ──────────────────────────────────
+       * Cards barely exist as containers — DESIGN.md §4: "the image
+       * IS the card." We keep a hairline ring (--elev-ring) and a
+       * subtle dark surface; no drop shadow ever. Image-first card
+       * uses an 8px image radius and a flat text well below. */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+      .card-media {
+        aspect-ratio: 16 / 10;
+        background: var(--surface-warm);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: flex-end;
+        padding: var(--space-4);
+        color: var(--fg);
+      }
+      .card-media::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          transparent 55%,
+          rgba(0, 0, 0, 0.55) 100%
+        );
+        pointer-events: none;
+      }
+      .card-media-tag {
+        position: relative;
+        z-index: 1;
+        font-size: var(--text-xs);
+        font-weight: 450;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: var(--fg);
+      }
+      .card-body {
+        padding: var(--space-5) var(--space-5) var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+      .card-body h3 { color: var(--fg); }
+
+      /* Synthesized cinematic stills — we have no image asset, so we
+         paint film-grade frames with layered radial gradients. The
+         raw hex values here are LOCAL to a single component (visual
+         content is not part of the brand chrome; DESIGN.md §2:
+         "Visual richness comes entirely from photographic content").
+         Token discipline is honored — every UI surface uses var(--*). */
+      .frame-1 {
+        background:
+          radial-gradient(120% 80% at 20% 30%, #2a2a2e 0%, transparent 55%),
+          radial-gradient(80% 60% at 80% 70%, #4a4d57 0%, transparent 60%),
+          linear-gradient(180deg, #0d0d0f 0%, #1c1c20 100%);
+      }
+      .frame-2 {
+        background:
+          radial-gradient(60% 90% at 70% 40%, #3a3138 0%, transparent 60%),
+          radial-gradient(90% 70% at 20% 80%, #232024 0%, transparent 55%),
+          linear-gradient(135deg, #050507 0%, #1f1c22 100%);
+      }
+      .frame-3 {
+        background:
+          radial-gradient(80% 100% at 50% 0%, #2c2e3a 0%, transparent 65%),
+          radial-gradient(60% 60% at 50% 100%, #14161c 0%, transparent 70%),
+          linear-gradient(180deg, #0a0a10 0%, #15161c 100%);
+      }
+      .frame-hero {
+        background:
+          radial-gradient(70% 60% at 50% 35%, #3a3a40 0%, transparent 60%),
+          radial-gradient(40% 80% at 80% 90%, #1e1e22 0%, transparent 60%),
+          linear-gradient(180deg, #0a0a0c 0%, #1d1d22 100%);
+      }
+
+      /* ─── Inputs ─────────────────────────────────
+       * Flat dark fields, 4px sharp radius, hairline border, white
+       * focus ring (the only chromatic affordance). */
+      .field { display: flex; flex-direction: column; gap: var(--space-2); }
+      .field label {
+        font-size: var(--text-xs);
+        font-weight: 450;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+      .field input {
+        background: var(--surface);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 12px 14px;
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        letter-spacing: -0.01em;
+        outline: none;
+        transition:
+          border-color var(--motion-fast) var(--ease-standard),
+          box-shadow var(--motion-fast) var(--ease-standard);
+      }
+      .field input::placeholder { color: var(--meta); }
+      .field input:focus-visible {
+        border-color: var(--fg-2);
+        box-shadow: var(--focus-ring);
+      }
+      .field-help {
+        font-size: var(--text-xs);
+        color: var(--meta);
+        letter-spacing: 0.01em;
+      }
+
+      /* ─── Layout primitives ──────────────────────
+       * Asymmetric editorial grids per DESIGN.md §5 ("image grids:
+       * asymmetric, magazine-style mixed sizes"). */
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: var(--space-12);
+        align-items: end;
+        min-height: 70vh;
+      }
+      @media (max-width: 1023px) {
+        .hero-grid { grid-template-columns: 1fr; min-height: 0; gap: var(--space-8); }
+      }
+      .hero-actions {
+        display: flex;
+        gap: var(--space-3);
+        margin-block-start: var(--space-6);
+        flex-wrap: wrap;
+      }
+      .hero-meta {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        padding: var(--space-5);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .hero-meta-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+      .hero-meta-row + .hero-meta-row {
+        padding-block-start: var(--space-3);
+        border-block-start: 1px solid var(--border-soft);
+      }
+
+      /* Hero film frame fills the left column with synthetic cinema. */
+      .hero-frame {
+        position: relative;
+        border-radius: var(--radius-md);
+        overflow: hidden;
+        aspect-ratio: 16 / 11;
+        display: flex;
+        align-items: flex-end;
+        padding: var(--space-6);
+      }
+      .hero-frame::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          transparent 0%,
+          transparent 50%,
+          rgba(0, 0, 0, 0.6) 100%
+        );
+        pointer-events: none;
+      }
+      .hero-frame-caption {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+        color: var(--fg);
+      }
+      .hero-frame-caption .label { color: var(--fg-2); }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr;
+        gap: var(--space-5);
+      }
+      @media (max-width: 1023px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 639px)  { .features-grid { grid-template-columns: 1fr; } }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1.2fr 1fr;
+        gap: var(--space-12);
+        align-items: start;
+      }
+      @media (max-width: 1023px) { .form-row { grid-template-columns: 1fr; gap: var(--space-8); } }
+      .form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        max-width: 440px;
+      }
+      .form-actions {
+        display: flex;
+        gap: var(--space-3);
+        margin-block-start: var(--space-2);
+        flex-wrap: wrap;
+      }
+
+      .icon { width: 14px; height: 14px; flex-shrink: 0; }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/runwayml/tokens.css
+ *
+ * Structured token bindings for the "Runway" brand — a cinematic,
+ * editorial-cinema dark canvas where photography (and AI-generated
+ * video) is the design and the chrome is intentionally invisible.
+ *
+ * Brand identity in three sentences:
+ *   1. Pure-black canvas (#000000) under bright pure-white type
+ *      (#ffffff), with cool blue-gray neutrals (#767d88 / #7d848e)
+ *      for the entire supporting text ramp — never warm gray.
+ *   2. Single typeface system: abcNormal at 400 / 450 / 500 / 600
+ *      (no bold) handles everything from 48px display down to 11px
+ *      uppercase tags. Hierarchy comes from size + case + tracking,
+ *      not weight.
+ *   3. Zero shadows, near-invisible borders (#27272a hairline), and
+ *      sharp 4–8px corners — depth comes from photographic content
+ *      and dark-vs-light section alternation, never from CSS blur.
+ *
+ * Schema decisions:
+ *   - --bg: #000000; --surface: #1a1a1a (dark card surface);
+ *     --surface-warm: #030303 (the rarely-used third-tier dark, an
+ *     "even darker" panel surface — this brand does not have a warm
+ *     temperature, so the B-slot reads as a parallel cool tier).
+ *   - --fg: #ffffff; --fg-2: #e9ecf2 (Cool Cloud — alt heading tone);
+ *     --muted: #767d88 (Cool Slate); --meta: #7d848e (Mid Slate).
+ *   - --border: #27272a (Border Dark); --border-soft: #1a1a1a (row
+ *     separator that blends into the dark surface — "barely visible
+ *     containment", per DESIGN.md §4).
+ *   - --accent: #ffffff. Runway has no decorative accent color; the
+ *     highest-signal surface in the system is pure white against
+ *     black. Hover/active states dim toward Cool Cloud / Cool Silver
+ *     rather than mixing in a hue.
+ *   - --font-display / --font-body bind to abcNormal — DESIGN.md §3
+ *     mandates a single typeface; Inter / DM Sans are documented
+ *     external substitutes for the custom face.
+ *   - --tracking-display: -0.025em (-1.2px at 48px hero per
+ *     DESIGN.md §3 hierarchy table).
+ *   - --leading-tight: 1.0 (film-title compression on display sizes);
+ *     --leading-body: 1.4 (mid-range of the documented 1.30–1.50
+ *     band — body text stays editorial-tight, never magazine-loose).
+ *   - --section-y-desktop: 78px ("cinema-grade breathing" — the
+ *     largest discrete step on the documented spacing scale).
+ *   - --radius-sm: 4px (sharp / button); --radius-md: 8px (card,
+ *     image); --radius-lg: 16px (alert containers only — DESIGN.md §4).
+ *   - --elev-raised: none. The brand do/don't is explicit: zero
+ *     shadows. We override the schema's blur fallback so any
+ *     component that reaches for `var(--elev-raised)` produces no
+ *     shadow, preserving the cinematic flat-vs-photographic depth
+ *     model. --elev-ring stays available for the "alert container"
+ *     case where a hairline ring substitutes for a border.
+ *   - --container-max: 1600px (cinema-wide, per DESIGN.md §5 grid).
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface (3 levels) ──────────────────────────────────────────
+   * Dark-dominant. The canvas is true black; cards lift onto Dark
+   * Surface (#1a1a1a) without a shadow or border. --surface-warm is
+   * the schema's B-slot for a tertiary tier; runway has no warm
+   * temperature, so we bind it to Deep Black (#030303) — a parallel
+   * "even darker" panel used for layered dark containers. */
+  --bg:           #000000;             /* Runway Black — primary canvas */
+  --surface:      #1a1a1a;             /* Dark Surface — card / lifted container */
+  --surface-warm: #030303;             /* Deep Black — third-tier layered panel */
+
+  /* ─── Foreground (4 levels) ───────────────────────────────────────
+   * Pure white anchors the ramp; Cool Cloud is a near-imperceptible
+   * alt for headings; the muted / meta tiers are the brand's
+   * signature cool-blue grays (never warm). */
+  --fg:    #ffffff;                    /* Pure White — primary type, brand mark */
+  --fg-2:  #e9ecf2;                    /* Cool Cloud — alt heading tone */
+  --muted: #767d88;                    /* Cool Slate — secondary body text */
+  --meta:  #7d848e;                    /* Mid Slate — tertiary, metadata */
+
+  /* ─── Border (2 levels) ───────────────────────────────────────────
+   * Per DESIGN.md §4: "barely visible containment". --border is the
+   * single dark-mode border value; --border-soft blends almost into
+   * the card surface so row separators do not visually compete. */
+  --border:      #27272a;              /* Border Dark — alert / standard edge */
+  --border-soft: #1a1a1a;              /* matches surface — inner row separator */
+
+  /* ─── Accent ──────────────────────────────────────────────────────
+   * Runway has no decorative color — DESIGN.md §2 is explicit ("None
+   * in the interface. Visual richness comes entirely from
+   * photographic content"). Pure white IS the brand's high-signal
+   * accent, used on CTA fills and the focus ring. Hover/active dim
+   * toward the cool-silver neutrals rather than mixing in any hue. */
+  --accent:        #ffffff;            /* Pure White — sole interface accent */
+  --accent-on:     #000000;            /* black type on white CTA fill */
+  --accent-hover:  #e9ecf2;            /* Cool Cloud — hover dim */
+  --accent-active: #c9ccd1;            /* Cool Silver — pressed dim */
+
+  /* ─── Semantic ────────────────────────────────────────────────────
+   * Runway's UI does not surface state colors in its public surface;
+   * we inherit the schema defaults so any utility/admin chrome the
+   * fixture spawns still resolves. Keep semantic coverage <5% of any
+   * surface — this is not a brand color tier. */
+  --success: #16a34a;
+  --warn:    #eab308;
+  --danger:  #dc2626;
+
+  /* ─── Typography ──────────────────────────────────────────────────
+   * Single typeface commitment. DESIGN.md §3: "abcNormal handles
+   * every text role." We list the documented external substitutes
+   * (Inter, DM Sans) as the next layer of the fallback chain so the
+   * fixture renders predictably on machines without the custom face. */
+  --font-display: "abcNormal", "abcNormal Fallback", "Inter", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-body:    "abcNormal", "abcNormal Fallback", "Inter", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono:    ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Type scale — direct map of DESIGN.md §3 hierarchy table.
+   *   11px micro/tag (uppercase, weight 450) → --text-xs
+   *   13px small description                 → --text-sm
+   *   16px body / button                     → --text-base
+   *   20px feature title                     → --text-lg
+   *   24px card title                        → --text-xl
+   *   36px sub-heading                       → --text-2xl
+   *   40px section heading                   → --text-3xl
+   *   48px display / hero                    → --text-4xl */
+  --text-xs:   11px;
+  --text-sm:   13px;
+  --text-base: 16px;
+  --text-lg:   20px;
+  --text-xl:   24px;
+  --text-2xl:  36px;
+  --text-3xl:  40px;
+  --text-4xl:  48px;
+
+  /* Leading + tracking.
+   *   --leading-tight: 1.0 → film-title compression on display sizes.
+   *   --leading-body: 1.4 → mid-range of DESIGN.md's documented
+   *     1.30–1.50 body band; intentionally editorial-tight.
+   *   --tracking-display: -0.025em → -1.2px at 48px hero per
+   *     DESIGN.md §3 hierarchy table. */
+  --leading-body:     1.4;
+  --leading-tight:    1.0;
+  --tracking-display: -0.025em;
+
+  /* ─── Spacing ─────────────────────────────────────────────────────
+   * 8px base unit per DESIGN.md §5 — the schema's 4px-grid scale
+   * maps cleanly. Runway's documented scale (4/6/8/12/16/20/24/28/
+   * 32/48/64/78) lands on every required step except 6/28/64/78,
+   * which live inline in components (no token name needed). */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+
+  /* Section rhythm — "cinema-grade breathing". 78px on desktop is
+   * the largest discrete step on the documented scale, creating the
+   * scrolling-between-scenes pacing called out in DESIGN.md §5. */
+  --section-y-desktop: 78px;
+  --section-y-tablet:  48px;
+  --section-y-phone:   32px;
+
+  /* ─── Radius ──────────────────────────────────────────────────────
+   * DESIGN.md §5 documents four tiers: 4px sharp (buttons), 6–8px
+   * comfortable (containers/images), 16px generous (alerts). The
+   * pill tier is preserved at the schema default — Runway forbids
+   * pill-shaped UI ("Don't use pill-shaped radius"), so the token
+   * exists purely so cross-brand components resolve cleanly. */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   16px;
+  --radius-pill: 9999px;
+
+  /* ─── Elevation ───────────────────────────────────────────────────
+   * DESIGN.md §6 is explicit: "Runway uses zero shadows." We honor
+   * that by overriding --elev-raised to `none` (depth comes from
+   * dark/light section alternation and photographic depth of field,
+   * never from CSS blur). --elev-ring remains as a hairline ring so
+   * the documented "alert container" case still has a treatment. */
+  --elev-flat:   none;
+  --elev-ring:   0 0 0 1px var(--border);
+  --elev-raised: none;
+
+  /* ─── Focus ───────────────────────────────────────────────────────
+   * White ring on dark canvas — the only chromatic affordance the
+   * brand permits. 60% transparency keeps the ring readable without
+   * looking like a fill. */
+  --focus-ring: 0 0 0 2px color-mix(in oklab, var(--accent), transparent 60%);
+
+  /* ─── Motion ──────────────────────────────────────────────────────
+   * Slightly slower base than the schema default — cinematic pacing
+   * favors deliberate state changes over instant snap. Easing stays
+   * on the standard curve so micro-interactions still feel
+   * mechanical-precise rather than springy. */
+  --motion-fast:   150ms;
+  --motion-base:   220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ──────────────────────────────────────────────────────
+   * Cinema-wide container — DESIGN.md §5: "up to 1600px". Gutters
+   * progressively shrink from 48px desktop → 16px phone so the
+   * full-bleed photography hero can stay edge-to-edge. */
+  --container-max:            1600px;
+  --container-gutter-desktop: 48px;
+  --container-gutter-tablet:  24px;
+  --container-gutter-phone:   16px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #ffffff;
+  --accent-text: #ffffff;
+  --success-text: #16a34a;
+  --warn-text: #eab308;
+  --danger-text: #dd5b51;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="research" id="research">
+        <div class="stack-3" style="margin-bottom: var(--space-8)">
+          <p class="label">Research</p>
+          <h2 style="max-width: 32ch">
+            We are building AI to simulate the world through imagination, art and aesthetics.
+          </h2>
+        </div>
+
+        <div class="features-grid">
+          <article class="card">
+            <div class="card-media frame-1">
+              <span class="card-media-tag">Featured · Gen-X</span>
+            </div>
+            <div class="card-body">
+              <p class="caption">Paper · 2026-03-14</p>
+              <h3>Long-horizon video coherence beyond 60 seconds.</h3>
+              <p class="body-muted body-sm">
+                Gen-X stitches scene-aware latents across shot boundaries — the
+                first time a single model has held character, lighting, and
+                camera continuity past a one-minute cut without re-prompting.
+              </p>
+              <a href="./DESIGN.md" class="body-sm" style="color: var(--fg-2); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--border)">
+                Read the paper →
+              </a>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media frame-2">
+              <span class="card-media-tag">Tools</span>
+            </div>
+            <div class="card-body">
+              <p class="caption">Update · 2026-04-02</p>
+              <h3>Camera control, on every frame.</h3>
+              <p class="body-muted body-sm">
+                Dolly, push, orbit, and tilt — directable per-shot, exported
+                as standard motion-track data.
+              </p>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-media frame-3">
+              <span class="card-media-tag">Film</span>
+            </div>
+            <div class="card-body">
+              <p class="caption">Showcase · 2026-04-19</p>
+              <h3>The Coastal Reels — a 12-minute short.</h3>
+              <p class="body-muted body-sm">
+                Directed by Lina Marès. Every frame rendered with Gen-X,
+                no live photography on set.
+              </p>
+            </div>
+          </article>
+        </div>
+      </section>
+</body>
+</html>

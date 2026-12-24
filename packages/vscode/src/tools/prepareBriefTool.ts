@@ -213,7 +213,7 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
       fluid: canvas.fluid,
       decisions: decisions.decisions,
       recentDesigns,
-      motionSection: [colourSectionForBrief({ designSystem, brief: brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), componentSectionForBrief(designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
+      motionSection: [colourSectionForBrief({ designSystem, brief: brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), componentSectionForBrief(designSystem, brief), referenceSection].filter(Boolean).join('\n\n') || undefined,
     });
     const instructions = portfolio
       ? `${composed}\n\n${portfolio.section}\n\nWhen you register, pass \`portfolio\` (${JSON.stringify(portfolio.record)}) so the portfolio checks run.`

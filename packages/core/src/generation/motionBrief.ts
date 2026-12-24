@@ -90,10 +90,11 @@ const MAX_BRIEF_COMPONENTS = 16;
  * system's DESIGN.md spec front matter (openspec read-design-md-spec), or
  * undefined when it has none.
  */
-export function componentSectionForBrief(designSystem?: DesignSystemDetail): string | undefined {
+export function componentSectionForBrief(designSystem?: DesignSystemDetail, brief?: string): string | undefined {
   if (!designSystem) return undefined;
   const { components } = resolveDesignSystemDetailTokens(designSystem).spec;
-  if (components.length === 0) return undefined;
+  const sheet = componentSheetPointer(designSystem, brief);
+  if (components.length === 0) return sheet ? ['## Component recipes', '', sheet].join('\n') : undefined;
   const shown = components.slice(0, MAX_BRIEF_COMPONENTS);
   const lines = [
     '## Component recipes',
@@ -103,5 +104,19 @@ export function componentSectionForBrief(designSystem?: DesignSystemDetail): str
     ...shown.map((c) => `- \`${c.name}\`: ${Object.entries(c.props).map(([k, v]) => `${k} ${v}`).join(', ')}`),
   ];
   if (components.length > shown.length) lines.push('', `${components.length - shown.length} more in DESIGN.md's \`components\` front matter.`);
+  if (sheet) lines.push('', sheet);
   return lines.join('\n');
+}
+
+/** Parts a brief names that the component sheet shows (hero, metrics, features, pricing, code, form). */
+const SHEET_PARTS = /\b(cards?|pricing|plans?|tiers?|forms?|sign[ -]?up|inputs?|metrics?|stats?|kpis?|numbers|code|snippets?|api|features?)\b/i;
+
+/**
+ * Points at upstream's component sheet (openspec vendor-upstream-component-sheets)
+ * when the system has one and the brief names a part it shows; without a brief, whenever it has one.
+ */
+function componentSheetPointer(designSystem: DesignSystemDetail, brief?: string): string | undefined {
+  if (!designSystem.componentSheetPath) return undefined;
+  if (brief !== undefined && !SHEET_PARTS.test(brief)) return undefined;
+  return `${designSystem.name} has a reference component sheet, components.html (get_feima_design_design_system_files with include ["components"] returns it): its hero, metrics, features, pricing, code and form blocks show how this brand builds them from its tokens. Match its components; don't copy its copy.`;
 }

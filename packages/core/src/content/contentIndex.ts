@@ -138,6 +138,8 @@ export interface DesignSystemDetail extends DesignSystemSummary {
   tokensOverrideCss?: string;
   /** Values taken from awesome-design-md for this bundled system (refresh.json; openspec refresh-brands-from-awesome-design-md). Its tokens are already in tokensOverrideCss. */
   refresh?: DesignSystemRefresh;
+  /** Built-in only: path of upstream's component sheet (components.html), when vendored (openspec vendor-upstream-component-sheets). Read it with readComponentSheet. */
+  componentSheetPath?: string;
 }
 
 async function readOptional(p: string): Promise<string | undefined> {
@@ -464,6 +466,13 @@ function designSystemNameAndSummary(id: string, raw: string): { name: string; su
 
 /** A bundled system's awesome-design-md refresh file (openspec refresh-brands-from-awesome-design-md). */
 export const REFRESH_FILE = 'refresh.json';
+/** Upstream's per-brand component sheet (openspec vendor-upstream-component-sheets). */
+export const COMPONENT_SHEET_FILE = 'components.html';
+
+/** The design system's component sheet, or undefined when it has none. */
+export async function readComponentSheet(detail: Pick<DesignSystemDetail, 'componentSheetPath'>): Promise<string | undefined> {
+  return detail.componentSheetPath ? readOptional(detail.componentSheetPath) : undefined;
+}
 
 export interface DesignSystemRefresh {
   source: string;
@@ -536,7 +545,14 @@ async function loadDesignSystems(assetsRoot: string): Promise<Map<string, Design
     const tokensCss = await readOptional(path.join(dsDir, entry.name, 'tokens.css'));
     const refresh = parseDesignSystemRefresh(await readOptional(path.join(dsDir, entry.name, REFRESH_FILE)));
     const tokensOverrideCss = withRefreshTokens(await readOptional(path.join(dsDir, entry.name, 'tokens.override.css')), refresh);
-    const tokens = { hasTokens: tokensCss !== undefined, tokensCss, tokensOverrideCss, ...(refresh ? { refresh } : {}) };
+    const sheetPath = path.join(dsDir, entry.name, COMPONENT_SHEET_FILE);
+    const tokens = {
+      hasTokens: tokensCss !== undefined,
+      tokensCss,
+      tokensOverrideCss,
+      ...(refresh ? { refresh } : {}),
+      ...((await pathExists(sheetPath)) ? { componentSheetPath: sheetPath } : {}),
+    };
 
     const manifestPath = path.join(dsDir, entry.name, 'manifest.json');
     let manifest: DesignSystemManifest | undefined;

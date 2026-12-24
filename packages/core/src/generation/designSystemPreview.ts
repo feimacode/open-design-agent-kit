@@ -9,7 +9,7 @@ import { renderDesignSystemShowcase, type ShowcaseResolvedTokens } from '../vend
 import { resolveDesignSystemTokens, resolveTokenValue, type ResolvedDesignSystemTokens } from './designSystemTokens';
 import { renderDesignSystemVisualize } from './designSystemVisualize';
 
-export type DesignSystemPreviewTab = 'visualize' | 'showcase';
+export type DesignSystemPreviewTab = 'visualize' | 'showcase' | 'components';
 
 /**
  * The one-line summary to show for a design system. DESIGN.md-only systems
@@ -66,12 +66,28 @@ function showcaseTokens(resolved: ResolvedDesignSystemTokens): ShowcaseResolvedT
   return out;
 }
 
+/**
+ * Upstream's component sheet (openspec vendor-upstream-component-sheets) with the
+ * system's tokens.css and kit override appended to its head, so a reviewed
+ * override or refresh shows in it. The sheet itself pastes tokens.css's :root.
+ */
+export function componentSheetWithTokens(sheet: string, detail: Pick<DesignSystemDetail, 'tokensCss' | 'tokensOverrideCss'>): string {
+  const css = [detail.tokensCss, detail.tokensOverrideCss].filter((c): c is string => !!c && c.trim() !== '').join('\n');
+  if (!css) return sheet;
+  const style = `<style data-feima-tokens>\n${css.replace(/<\/(style)/gi, '<\\/$1')}\n</style>\n`;
+  const at = sheet.search(/<\/head\s*>/i);
+  return at >= 0 ? `${sheet.slice(0, at)}${style}${sheet.slice(at)}` : `${style}${sheet}`;
+}
+
+/** Renders one preview tab. The components tab needs the sheet's text (readComponentSheet); without one it shows the showcase. */
 export function renderDesignSystemPreviewTab(
   detail: DesignSystemDetail,
   tab: DesignSystemPreviewTab,
   resolved: ResolvedDesignSystemTokens = resolveDesignSystemDetailTokens(detail),
+  componentSheet?: string,
 ): string {
-  if (tab === 'showcase') return renderDesignSystemShowcase(detail.id, designMdBody(detail.body), showcaseTokens(resolved));
+  if (tab === 'components' && componentSheet) return componentSheetWithTokens(componentSheet, detail);
+  if (tab === 'showcase' || tab === 'components') return renderDesignSystemShowcase(detail.id, designMdBody(detail.body), showcaseTokens(resolved));
   return renderDesignSystemVisualize({
     name: detail.name,
     category: detail.category,
