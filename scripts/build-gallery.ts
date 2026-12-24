@@ -25,11 +25,11 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { ContentIndex, type DesignSystemDetail, type SkillSummary } from '../packages/core/src/content/contentIndex';
+import { ContentIndex, readComponentSheet, type DesignSystemDetail, type SkillSummary } from '../packages/core/src/content/contentIndex';
 import { buildDesignSystemPreview, buildExamplePreview, designSystemTile } from '../packages/core/src/preview/server/mcpAppPickers';
 import { findBrowser } from '../packages/core/src/export/browserDiscovery';
 import { GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
-import { renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
+import { componentSheetWithTokens, renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
 
 const REPO = 'feimacode/open-design-agent-kit';
 const ROOT = path.resolve(__dirname, '..');
@@ -330,7 +330,7 @@ export function renderDesignSystemSpoke(input: {
 <ul class="tags" style="margin-bottom:20px">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
 <div class="spoke">
 <div>
-<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Feima Design</button><button type="button" role="tab" class="tab" data-src="showcase.html" data-hash="showcase" aria-selected="false">Showcase</button>${input.claudeView ? `<button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button>` : ''}</div>
+<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Feima Design</button><button type="button" role="tab" class="tab" data-src="showcase.html" data-hash="showcase" aria-selected="false">Showcase</button>${input.components ? `<button type="button" role="tab" class="tab" data-src="components.html" data-hash="components" aria-selected="false">Components</button>` : ''}${input.claudeView ? `<button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button>` : ''}</div>
 <div class="frame"><iframe id="view" src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>
 </div>
 <aside>
@@ -418,6 +418,8 @@ export interface DesignSystemRecord {
   claudeFiles: string[];
   kitFiles: string[];
   claudeView: boolean;
+  /** Upstream's component sheet is shown as a Components tab (openspec vendor-upstream-component-sheets). */
+  components?: boolean;
 }
 
 export interface ExampleRecord {
@@ -807,6 +809,8 @@ async function main(): Promise<void> {
       if (!preview.ok) throw new Error(preview.message);
       await fs.writeFile(path.join(dir, 'preview.html'), preview.preview.html);
       await fs.writeFile(path.join(dir, 'showcase.html'), renderDesignSystemPreviewTab(detail, 'showcase'));
+      const sheet = await readComponentSheet(detail);
+      if (sheet) await fs.writeFile(path.join(dir, 'components.html'), componentSheetWithTokens(sheet, detail));
       const claudeFrom = path.join(CLAUDE_DS, id, 'project');
       const claudeFiles = await listFiles(claudeFrom);
       await copyFiles(claudeFrom, path.join(dir, 'claude'), claudeFiles);
@@ -823,7 +827,7 @@ async function main(): Promise<void> {
       const coverHtml = claudeFiles.includes('components/Cover/preview.html') ? await fs.readFile(path.join(claudeFrom, 'components/Cover/preview.html'), 'utf8') : undefined;
       const shot = coverHtml && detail.tokensCss !== undefined ? withTokens(coverHtml, kitTokensCss(detail)!) : undefined;
       if (shooter && shot && (await shooter.shoot(shot, thumbFile, COVER))) item.thumb = `${id}.webp`;
-      const record: DesignSystemRecord = { item, id, claudeFiles, kitFiles, claudeView };
+      const record: DesignSystemRecord = { item, id, claudeFiles, kitFiles, claudeView, components: !!sheet };
       await fs.writeFile(path.join(dir, 'index.html'), renderDesignSystemSpoke({ ...record, index: opts.index }));
       dsItems.push(item);
       dsRecords.push(record);

@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Resy (iOS)"
+description: "Restaurant reservations. A black-first editorial system on a pure-black canvas #000000 where Playfair-style display-serif restaurant names contrast with clean Inter UI, a single disciplined Resy Red #C73E3A (brightened to #E2504B for the active tab on black) drives booking, available reservation slots are red-OUTLINED while the primary slot is SOLID red, sold-out times become dashed amber #D99A2B Notify (waitlist) chips, a muted gold #C9A24B carries the /10 rating + Hit List, and hairline #262626 borders replace shadows"
+colors:
+  primary: "#C73E3A"
+  on-primary: "#FFFFFF"
+  background: "#000000"
+  surface: "#121212"
+  text: "#F5F5F5"
+  muted: "#9E9E9E"
+  border: "#262626"
+  success: "#4FA773"
+  warning: "#D99A2B"
+  danger: "#E2504B"
+  light:
+    primary: "#c73e3a"
+    on-primary: "#ffffff"
+    background: "#FFFFFF"
+    surface: "#F4F4F4"
+    text: "#101010"
+    text-secondary: "#111111"
+    muted: "#6B6B6B"
+    border: "#E2E2E2"
+    success: "#4aa26f"
+    warning: "#c58703"
+    danger: "#e2504b"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "44px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "27px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "15px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "15px"
+rounded:
+  sm: "8px"
+  md: "8px"
+  lg: "10px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Resy (iOS)
 
 > Category: Mobile Apps

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Clean"
+description: "Simplicity-focused design with ample whitespace, legible typography, and a limited color palette to reduce visual clutter."
+colors:
+  primary: "#111111"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f7f7f7"
+  text: "#111111"
+  text-secondary: "#3a3a3a"
+  muted: "#707070"
+  border: "#d9d9d9"
+  success: "#168a46"
+  warning: "#b7791f"
+  danger: "#c53030"
+typography:
+  display:
+    fontFamily: "Poppins"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Poppins"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Poppins"
+    fontSize: "24px"
+  body:
+    fontFamily: "Roboto"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Roboto"
+    fontSize: "14px"
+  code:
+    fontFamily: "Inconsolata"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Clean
 
 > Category: Modern & Minimal

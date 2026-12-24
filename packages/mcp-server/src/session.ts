@@ -1342,10 +1342,17 @@ const TOOL_DEFS: ToolDef[] = [
   {
     tool: {
       name: 'get_feima_design_design_system_files',
-      description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
-      inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'The design system id, e.g. "kami".' } }, required: ['id'] },
+      description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. With include [\"components\"], also components.html where it has one (componentSheet says \"available\"): a page of the brand's own hero, metrics, features, pricing, code and form components built from its tokens, to match, not to copy text from. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'The design system id, e.g. "kami".' },
+          include: { type: 'array', items: { type: 'string', enum: ['components'] }, description: 'Extra files: "components" adds components.html, the brand component sheet.' },
+        },
+        required: ['id'],
+      },
     },
-    handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown }),
+    handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown; include?: unknown }),
     catalogOnly: true,
   },
   {

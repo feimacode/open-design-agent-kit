@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Bluesky (iOS)"
+description: "Custom-feeds social. Bluesky Blue #1185FE, butterfly mark, switchable pinned custom feeds, reply-control chips, three themes (light / dim #1E2936 / dark #0B0F14)"
+colors:
+  primary: "#1185FE"
+  on-primary: "#1e1e1e"
+  background: "#FFFFFF"
+  surface: "#F1F3F5"
+  text: "#0B0F14"
+  muted: "#697787"
+  border: "#E2E8F0"
+  success: "#2DBE85"
+  warning: "#F5A623"
+  danger: "#EC4899"
+  dark:
+    primary: "#1185fe"
+    on-primary: "#111111"
+    background: "#0B0F14"
+    surface: "#161E27"
+    text: "#F1F3F5"
+    text-secondary: "#9da2a8"
+    muted: "#8B98A5"
+    border: "#1E2936"
+    success: "#2dbe85"
+    warning: "#f5a623"
+    danger: "#ec4899"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "36px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "28px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "21px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "15px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "12px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Bluesky (iOS)
 
 > Category: Mobile Apps

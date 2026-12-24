@@ -1,3 +1,56 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Feeld (iOS)"
+description: "Open-minded dating, dark-native. True-black canvas #000000 with one rationed acid-yellow #E8FF63 accent, desire pink #FF5C8A, a full-bleed 28pt Discover card with couple-aware names and a heavy rgba(0,0,0,0.72)→0.92 gradient, plus the three-state Desire chip system."
+colors:
+  primary: "#E8FF63"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#121212"
+  text: "#FFFFFF"
+  muted: "#A8A8A8"
+  border: "#2A2A2A"
+  success: "#66E0A3"
+  warning: "#E8FF63"
+  danger: "#FF6B6B"
+typography:
+  display:
+    fontFamily: "Space Grotesk"
+    fontSize: "42px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Space Grotesk"
+    fontSize: "26px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Space Grotesk"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "15px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "15px"
+rounded:
+  sm: "16px"
+  md: "16px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Feeld (iOS)
 
 > Category: Mobile Apps

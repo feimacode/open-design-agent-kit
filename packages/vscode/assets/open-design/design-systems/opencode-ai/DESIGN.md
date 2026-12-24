@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "OpenCode"
+description: "AI coding platform. Developer-centric dark theme."
+colors:
+  primary: "#007aff"
+  on-primary: "#141414"
+  background: "#201d1d"
+  surface: "#302c2c"
+  text: "#fdfcfc"
+  text-secondary: "#c8c6c4"
+  muted: "#9a9898"
+  border: "#464343"
+  success: "#30d158"
+  warning: "#ff9f0a"
+  danger: "#ff3b30"
+typography:
+  display:
+    fontFamily: "Berkeley Mono"
+    fontSize: "48px"
+    lineHeight: "1.0"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "Berkeley Mono"
+    fontSize: "28px"
+    lineHeight: "1.0"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "Berkeley Mono"
+    fontSize: "22px"
+  body:
+    fontFamily: "Berkeley Mono"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Berkeley Mono"
+    fontSize: "14px"
+  code:
+    fontFamily: "Berkeley Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by OpenCode
 
 > Category: AI & LLM

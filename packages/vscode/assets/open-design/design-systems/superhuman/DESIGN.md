@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Superhuman"
+description: "Fast email client. Premium dark UI, keyboard-first, purple glow."
+colors:
+  primary: "#cbb7fb"
+  on-primary: "#292827"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#292827"
+  text-secondary: "#292827"
+  muted: "#6f6c69"
+  border: "#dcd7d3"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Super Sans VF"
+    fontSize: "64px"
+    lineHeight: "0.96"
+    letterSpacing: "-0.0275em"
+  headline:
+    fontFamily: "Super Sans VF"
+    fontSize: "28px"
+    lineHeight: "0.96"
+    letterSpacing: "-0.0275em"
+  title:
+    fontFamily: "Super Sans VF"
+    fontSize: "22px"
+  body:
+    fontFamily: "Super Sans VF"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Super Sans VF"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Superhuman
 
 > Category: Developer Tools

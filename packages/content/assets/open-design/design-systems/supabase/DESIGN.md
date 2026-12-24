@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Supabase"
+description: "Open-source Firebase alternative. Dark emerald theme, code-first."
+colors:
+  primary: "#3ecf8e"
+  on-primary: "#0f0f0f"
+  background: "#171717"
+  surface: "#1c1c1c"
+  text: "#fafafa"
+  text-secondary: "#b4b4b4"
+  muted: "#898989"
+  border: "#2e2e2e"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Circular"
+    fontSize: "72px"
+    lineHeight: "1.00"
+  headline:
+    fontFamily: "Circular"
+    fontSize: "32px"
+    lineHeight: "1.00"
+  title:
+    fontFamily: "Circular"
+    fontSize: "24px"
+  body:
+    fontFamily: "Circular"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Circular"
+    fontSize: "14px"
+  code:
+    fontFamily: "Source Code Pro"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Supabase
 
 > Category: Backend & Data

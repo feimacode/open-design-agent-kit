@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Apple"
+description: "Consumer electronics. Premium white space, SF Pro, cinematic imagery."
+colors:
+  primary: "#0071e3"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f5f5f7"
+  text: "#1d1d1f"
+  text-secondary: "#424245"
+  muted: "#6e6e73"
+  border: "#d2d2d7"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "SF Pro Display"
+    fontSize: "80px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "SF Pro Display"
+    fontSize: "40px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "SF Pro Display"
+    fontSize: "28px"
+  body:
+    fontFamily: "SF Pro Text"
+    fontSize: "17px"
+    lineHeight: "1.47"
+  label:
+    fontFamily: "SF Pro Text"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "18px"
+  full: "980px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Apple
 
 > Category: Media & Consumer

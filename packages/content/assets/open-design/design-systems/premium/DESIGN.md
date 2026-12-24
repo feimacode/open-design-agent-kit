@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Premium"
+description: "Apple-inspired premium aesthetic with precise spacing, modern typography, and a refined, polished visual language."
+colors:
+  primary: "#a06a3b"
+  on-primary: "#ffffff"
+  background: "#faf8f4"
+  surface: "#ffffff"
+  text: "#1c1b19"
+  text-secondary: "#4b4740"
+  muted: "#746d63"
+  border: "#ded6c9"
+  success: "#3f8f5f"
+  warning: "#c4872c"
+  danger: "#b84a4a"
+typography:
+  display:
+    fontFamily: "Canela"
+    fontSize: "84px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Canela"
+    fontSize: "40px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Canela"
+    fontSize: "26px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.58"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Premium
 
 > Category: Professional & Corporate

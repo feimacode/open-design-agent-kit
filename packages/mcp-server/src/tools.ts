@@ -304,10 +304,13 @@ import {
   HOME_FEATURED_EXAMPLES,
   HOME_STARTERS,
   type PreviewAppHome,
+  COMPONENT_SHEET_FILE,
+  REFRESH_FILE,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
 import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
-import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
+import { readDesignMdSpec } from '@feimacode/open-design-agent-kit-core';
+import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, componentSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
@@ -612,7 +615,7 @@ async function prepareBriefText(
     recentDesigns,
     productContext: ctx.managedWorkspace ? undefined : await readProductContext(ctx.workspaceRoot),
     projectDesignMdPath: ctx.managedWorkspace || designSystem ? undefined : await findProjectDesignMd(ctx.workspaceRoot),
-    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
+    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), componentSectionForBrief(designSystem, input.brief), referenceSection].filter(Boolean).join('\n\n') || undefined,
   });
   const instructions = portfolio
     ? `${composed}\n\n${portfolio.section}\n\nWhen you register, pass \`portfolio\` (${JSON.stringify(portfolio.record)}) so the portfolio checks run.`
@@ -2625,14 +2628,22 @@ async function readCatalogueFolder(dir: string, skip: Set<string>): Promise<{ fi
 }
 
 /** get_feima_design_design_system_files: a built-in design system's DESIGN.md and tokens as text. */
-export async function getDesignSystemFiles(ctx: ToolContext, input: { id?: unknown }): Promise<string | ToolOutput> {
+export async function getDesignSystemFiles(ctx: ToolContext, input: { id?: unknown; include?: unknown }): Promise<string | ToolOutput> {
   const id = typeof input.id === 'string' ? input.id.trim() : '';
   const detail = id ? await ctx.contentIndex.getDesignSystem(id) : undefined;
   if (!detail || detail.source !== 'built-in' || !/^[a-z0-9][a-z0-9._-]*$/i.test(id)) {
     return `Unknown design system "${id}". list_feima_design_design_systems lists the ids.`;
   }
-  const { files } = await readCatalogueFolder(path.join(ctx.assetsRoot, 'design-systems', id), new Set(['DESIGN.sections.md', 'manifest.json']));
-  const data = { id, name: detail.name, summary: detail.summary, files };
+  // The component sheet (about 17 KB) only when asked for (openspec vendor-upstream-component-sheets).
+  const include = Array.isArray(input.include) ? input.include.filter((x): x is string => typeof x === 'string') : [];
+  const skip = new Set(['DESIGN.sections.md', 'manifest.json', REFRESH_FILE]);
+  if (!include.includes('components')) skip.add(COMPONENT_SHEET_FILE);
+  const { files } = await readCatalogueFolder(path.join(ctx.assetsRoot, 'design-systems', id), skip);
+  // Whether DESIGN.md is a DESIGN.md spec file, and what its tokens had wrong (openspec read-design-md-spec).
+  const spec = readDesignMdSpec(detail.body);
+  const format = spec.isSpec ? 'design-md-spec' : 'design-md-prose';
+  const componentSheet = detail.componentSheetPath ? (include.includes('components') ? 'included' : 'available') : undefined;
+  const data = { id, name: detail.name, summary: detail.summary, format, ...(spec.problems.length ? { problems: spec.problems } : {}), ...(componentSheet ? { componentSheet } : {}), files };
   return { text: JSON.stringify(data), structuredContent: data };
 }
 

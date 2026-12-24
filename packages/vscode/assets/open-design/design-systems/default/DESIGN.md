@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Neutral Modern"
+description: "A clean, product-oriented default. Use when the brief doesn't call for a"
+colors:
+  primary: "#2f6feb"
+  on-primary: "#ffffff"
+  background: "#fafafa"
+  surface: "#ffffff"
+  text: "#111111"
+  text-secondary: "#111111"
+  muted: "#6b6b6b"
+  border: "#e5e5e5"
+  success: "#17a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "64px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "32px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Neutral Modern
 
 > Category: Starter

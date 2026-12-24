@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Pinterest"
+description: "Visual discovery. Red accent, masonry grid, image-first."
+colors:
+  primary: "#e60023"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f6f6f3"
+  text: "#211922"
+  text-secondary: "#000000"
+  muted: "#62625b"
+  border: "#c8c8c1"
+  success: "#103c25"
+  warning: "#c47700"
+  danger: "#9e0a0a"
+typography:
+  display:
+    fontFamily: "Pin Sans"
+    fontSize: "70px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Pin Sans"
+    fontSize: "28px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Pin Sans"
+    fontSize: "22px"
+  body:
+    fontFamily: "Pin Sans"
+    fontSize: "16px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "Pin Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "16px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Pinterest
 
 > Category: Media & Consumer

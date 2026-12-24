@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Ant"
+description: "Structured, enterprise-focused design system emphasizing clarity, consistency, and efficiency for data-dense web applications."
+colors:
+  primary: "#d32029"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f7f8fa"
+  text: "#1f1f1f"
+  text-secondary: "#4b5563"
+  muted: "#697386"
+  border: "#d9dce3"
+  success: "#22a06b"
+  warning: "#faad14"
+  danger: "#cf1322"
+typography:
+  display:
+    fontFamily: "Ant Sans"
+    fontSize: "64px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.018em"
+  headline:
+    fontFamily: "Ant Sans"
+    fontSize: "32px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.018em"
+  title:
+    fontFamily: "Ant Sans"
+    fontSize: "22px"
+  body:
+    fontFamily: "Ant Sans"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Ant Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "10px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Ant
 
 > Category: Professional & Corporate

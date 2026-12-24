@@ -1,0 +1,672 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Coinbase — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/coinbase. Coinbase Blue (#0052ff)
+        as the singular functional accent, white canvas with cool-gray panels,
+        56px pill CTAs, ultra-tight 1.00 display leading."
+    />
+
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #eef0f3;
+        --surface-warm: var(--surface);
+
+        --fg: #0a0b0d;
+        --fg-2: var(--fg);
+        --muted: #5b616e;
+        --meta: var(--muted);
+
+        --border: rgba(91, 97, 110, 0.2);
+        --border-soft: var(--border);
+
+        --accent: #0052ff;
+        --accent-on: #ffffff;
+        --accent-hover: #578bfa;
+        --accent-active: #0667d0;
+
+        --success: #16a34a;
+        --warn: #eab308;
+        --danger: #dc2626;
+
+        --font-display:
+          "CoinbaseDisplay", "Coinbase Display",
+          "Inter", ui-sans-serif, system-ui, -apple-system,
+          "Segoe UI", Arial, sans-serif;
+        --font-body:
+          "CoinbaseText", "CoinbaseSans", "Coinbase Sans",
+          "Inter", ui-sans-serif, system-ui, -apple-system,
+          "Segoe UI", Arial, sans-serif;
+        --font-mono:
+          ui-monospace, "SF Mono", "JetBrains Mono",
+          Menlo, Monaco, Consolas, monospace;
+
+        --text-xs: 12px;
+        --text-sm: 14px;
+        --text-base: 16px;
+        --text-lg: 18px;
+        --text-xl: 32px;
+        --text-2xl: 36px;
+        --text-3xl: 52px;
+        --text-4xl: 80px;
+
+        --leading-body: 1.5;
+        --leading-tight: 1.0;
+        --tracking-display: -0.01em;
+
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --space-12: 48px;
+
+        --section-y-desktop: 96px;
+        --section-y-tablet: 64px;
+        --section-y-phone: 40px;
+
+        --radius-sm: 8px;
+        --radius-md: 16px;
+        --radius-lg: 32px;
+        --radius-pill: 9999px;
+
+        --elev-flat: none;
+        --elev-ring: 0 0 0 1px var(--border);
+        --elev-raised: 0 1px 2px color-mix(in oklab, var(--fg), transparent 92%);
+
+        --focus-ring: 0 0 0 2px var(--fg);
+
+        --motion-fast: 150ms;
+        --motion-base: 200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max: 1280px;
+        --container-gutter-desktop: 24px;
+        --container-gutter-tablet: 16px;
+        --container-gutter-phone: 16px;
+      }
+
+      /* ─── Reset ─────────────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* ─── Layout ─────────────────────────────────────────────── */
+      .container { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--container-gutter-desktop); }
+      section { padding-block: var(--section-y-desktop); }
+      section + section { border-top: 1px solid var(--border); }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Section variants — dark/light alternation per DESIGN.md §1 */
+      .section-dark { background: var(--fg); color: #ffffff; }
+      .section-dark h1, .section-dark h2, .section-dark h3 { color: #ffffff; }
+      .section-dark .lead, .section-dark .body-muted { color: color-mix(in oklab, #ffffff, transparent 28%); }
+      .section-dark a { color: var(--accent); }
+      .section-dark + section { border-top: none; }
+
+      /* ─── Typography — display ultra-tight, body regular ────── */
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        font-weight: 400;            /* CoinbaseDisplay carries weight via drawing, not 700 */
+        line-height: var(--leading-tight);
+        margin: 0;
+        color: var(--fg);
+      }
+      h1 { font-size: var(--text-4xl); letter-spacing: var(--tracking-display); }
+      h2 { font-size: var(--text-2xl); }
+      h3 {
+        font-size: var(--text-lg);
+        font-weight: 600;            /* Feature title 18/600 per DESIGN.md §3 */
+        font-family: var(--font-body);
+        line-height: 1.33;
+      }
+      p { margin: 0; }
+      .lead { font-size: var(--text-lg); color: var(--muted); line-height: 1.56; max-width: 56ch; }
+      .body-muted { color: var(--muted); }
+      .body-sm { font-size: var(--text-sm); }
+      .eyebrow {
+        font-size: var(--text-sm);
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0;
+      }
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-5 > * + * { margin-block-start: var(--space-5); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons — 56px pill, blue functional accent ───────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 14px 24px;
+        border-radius: 56px;         /* DESIGN.md §4 — primary CTA pill */
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        font-weight: 600;            /* Button 16/600 per DESIGN.md §3 */
+        line-height: 1.2;
+        letter-spacing: 0.01em;      /* ≈ +0.16px tracking per DESIGN.md §3 */
+        cursor: pointer;
+        border: 1px solid transparent;
+        text-decoration: none;
+        transition:
+          background-color var(--motion-fast) var(--ease-standard),
+          border-color var(--motion-fast) var(--ease-standard),
+          color var(--motion-fast) var(--ease-standard);
+      }
+      .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .btn:active { transform: translateY(0); }
+
+      /* Primary: cool-gray surface with blue text — Coinbase consumer CTA */
+      .btn-primary {
+        background: var(--surface);
+        color: var(--fg);
+        border-color: var(--surface);
+      }
+      .btn-primary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+        color: #ffffff;
+      }
+
+      /* Secondary: dark solid for inverse contexts and product moments */
+      .btn-secondary {
+        background: #282b31;          /* Dark Card per DESIGN.md §2 */
+        color: #ffffff;
+        border-color: #282b31;
+      }
+      .btn-secondary:hover {
+        background: var(--accent-hover);
+        border-color: var(--accent-hover);
+      }
+
+      /* Outline: blue-bordered, transparent — DESIGN.md §4 "Blue Bordered" */
+      .btn-outline {
+        background: transparent;
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+      .btn-outline:hover {
+        background: var(--accent);
+        color: var(--accent-on);
+      }
+
+      .btn-link {
+        background: transparent;
+        color: var(--accent);
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        font-weight: 600;
+      }
+      .btn-link:hover { color: var(--accent-active); text-decoration: underline; text-underline-offset: 3px; }
+
+      /* ─── Inputs ────────────────────────────────────────────── */
+      .field { display: flex; flex-direction: column; gap: var(--space-2); }
+      .field label { font-size: var(--text-sm); font-weight: 600; color: var(--fg); }
+      .field input {
+        padding: 14px 16px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: #ffffff;
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        outline: none;
+        transition:
+          border-color var(--motion-fast) var(--ease-standard),
+          box-shadow var(--motion-fast) var(--ease-standard);
+      }
+      .field input::placeholder { color: var(--muted); }
+      .field input:hover { border-color: color-mix(in oklab, var(--fg), transparent 70%); }
+      .field input:focus-visible {
+        border-color: var(--accent);
+        box-shadow: var(--focus-ring);
+      }
+      .field-help { font-size: var(--text-sm); color: var(--muted); }
+
+      /* ─── Cards ─────────────────────────────────────────────── */
+      .card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+      .card-feature {
+        background: var(--surface);
+        border-color: transparent;
+        border-radius: var(--radius-lg);
+        padding: var(--space-8);
+        gap: var(--space-4);
+      }
+      .card-icon {
+        width: 40px; height: 40px;
+        border-radius: var(--radius-pill);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffffff;
+        color: var(--accent);
+        border: 1px solid var(--border);
+      }
+      .card-feature .card-icon { background: var(--bg); border-color: var(--border); }
+
+      /* ─── Badges ────────────────────────────────────────────── */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 4px 10px;
+        border-radius: var(--radius-pill);
+        font-size: 13px;             /* DESIGN.md §3 Small 13/600 — inlined */
+        font-weight: 600;
+        line-height: 1.23;
+      }
+      .badge-success { color: var(--success); background: color-mix(in oklab, var(--success), transparent 88%); }
+      .badge-muted { color: var(--muted); background: var(--surface); }
+      .badge-accent { color: var(--accent); background: color-mix(in oklab, var(--accent), transparent 92%); }
+      .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+      /* ─── Links ─────────────────────────────────────────────── */
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; text-underline-offset: 3px; }
+      a:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 2px; }
+      kbd {
+        font-family: var(--font-mono); font-size: var(--text-xs);
+        padding: 2px 6px; border-radius: var(--radius-sm);
+        border: 1px solid var(--border); background: #ffffff; color: var(--muted);
+      }
+
+      /* ─── Layout helpers ────────────────────────────────────── */
+      .hero-grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-12); align-items: end; }
+      @media (max-width: 1023px) { .hero-grid { grid-template-columns: 1fr; gap: var(--space-8); } }
+      .hero-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-6); flex-wrap: wrap; }
+      .hero-meta {
+        display: flex; flex-direction: column; gap: var(--space-4);
+        padding: var(--space-6);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: #ffffff;
+      }
+      .price-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+      .price-symbol { display: inline-flex; align-items: center; gap: var(--space-3); }
+      .price-symbol-icon {
+        width: 32px; height: 32px; border-radius: var(--radius-pill);
+        background: var(--surface); color: var(--accent);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-family: var(--font-body); font-weight: 700; font-size: var(--text-sm);
+      }
+      .price-symbol .ticker { font-weight: 600; font-size: var(--text-base); }
+      .price-value { font-family: var(--font-display); font-size: var(--text-lg); font-variant-numeric: tabular-nums; }
+      .price-change-up { color: var(--success); font-size: var(--text-sm); font-weight: 600; }
+      .price-change-dn { color: var(--danger); font-size: var(--text-sm); font-weight: 600; }
+      .row-divider { height: 1px; background: var(--border-soft); }
+
+      .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+      @media (max-width: 1023px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 639px) { .features-grid { grid-template-columns: 1fr; } }
+
+      .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-12); align-items: center; }
+      @media (max-width: 1023px) { .form-row { grid-template-columns: 1fr; } }
+      .form { display: flex; flex-direction: column; gap: var(--space-4); max-width: 440px; }
+      .form-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-2); flex-wrap: wrap; }
+      .icon { width: 16px; height: 16px; flex-shrink: 0; }
+      .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/coinbase/tokens.css
+ *
+ * Structured token bindings for "Inspired by Coinbase" — the consumer
+ * crypto exchange dressed in singular Coinbase Blue, near-black product
+ * surfaces, and the 56px pill CTAs that make the brand instantly
+ * recognisable. Mainstream-friendly fintech polish: white canvas,
+ * one functional accent, restrained type, generous radii.
+ *
+ * Agents generating a Coinbase-flavored artifact should paste the
+ * `:root { … }` block verbatim into the first `<style>` of the artifact,
+ * then reference every value through `var(--name)` — never re-author the
+ * brand blue inline.
+ *
+ * Schema notes (Coinbase binds the shared schema in seven brand-
+ * specific ways — see `#Coinbase N` tags inline for each decision):
+ *
+ *   #Coinbase 1  — `--surface` is the cool-gray `#eef0f3` from
+ *                  DESIGN.md §2 — the secondary button background and
+ *                  panel surface. It carries a barely-perceptible blue
+ *                  tint that ties it to Coinbase Blue without competing.
+ *                  `--surface-warm` aliases `var(--surface)` because the
+ *                  brand has no warm tier at all (cool palette only).
+ *
+ *   #Coinbase 2  — Single foreground tier: Near Black (`#0a0b0d`).
+ *                  DESIGN.md §1 calls out the alternating dark / light
+ *                  section model, but text within either section uses
+ *                  one weight. `--fg-2` aliases `--fg` because Coinbase
+ *                  does not differentiate a "subhead" gray. `--muted`
+ *                  is the muted blue-gray `#5b616e` from DESIGN.md §2,
+ *                  used for captions and secondary copy; `--meta`
+ *                  aliases `--muted`.
+ *
+ *   #Coinbase 3  — `--border` is `rgba(91, 97, 110, 0.2)` — the exact
+ *                  20% Muted Blue value DESIGN.md §2 names. Binding the
+ *                  border to an alpha (not a solid hex) lets the same
+ *                  value paint over white surfaces AND the cool-gray
+ *                  `--surface` without re-tinting per context.
+ *                  `--border-soft` aliases — DESIGN.md describes no
+ *                  separate row-separator weight.
+ *
+ *   #Coinbase 4  — `--accent` is Coinbase Blue (`#0052ff`). Per
+ *                  DESIGN.md §7 Don't list, blue is "functional only,
+ *                  never decorative" — the ≤2-accent-uses-per-screen
+ *                  lint is doubly important on this brand. `--accent-hover`
+ *                  binds to the explicit `#578bfa` (light hover blue
+ *                  from DESIGN.md §4) and `--accent-active` binds to
+ *                  `#0667d0` (the documented Link Blue, repurposed as
+ *                  the deeper pressed state). Coinbase Blue is too
+ *                  saturated for a black-mix formula to produce the
+ *                  same shifts — use the brand's own values.
+ *
+ *   #Coinbase 5  — Type scale tops out at 80px (`--text-4xl`).
+ *                  DESIGN.md §3 puts Display Hero at 80px / weight 400
+ *                  with `line-height: 1.00`. The 64px and 52px display
+ *                  tiers from DESIGN.md slot into `--text-3xl` /
+ *                  intermediate; smaller marketing tiers (Caption 14px,
+ *                  Small 13px) bind to `--text-sm` with the 13px micro-
+ *                  tier inlined per-component where used.
+ *
+ *   #Coinbase 6  — `--leading-tight` is `1.00` — the ultra-tight
+ *                  display rhythm DESIGN.md §1 calls out as a key
+ *                  characteristic. Body reading stays at `1.5`; the
+ *                  18px body / 1.56 ratio from DESIGN.md §3 is
+ *                  expressible as `--leading-body: 1.5` rounded for
+ *                  the schema's single body lh.
+ *
+ *   #Coinbase 7  — `--focus-ring` is a sharp 2px solid ring at
+ *                  `var(--fg)` — DESIGN.md §4 specifies "Focus: 2px
+ *                  solid black outline" on every interactive element.
+ *                  We reproduce that as a `box-shadow` so the ring sits
+ *                  outside the element without affecting layout. This
+ *                  differs from the schema default (3px alpha glow at
+ *                  --accent) because Coinbase's focus is mechanical,
+ *                  not atmospheric.
+ *
+ * Brand-specific extensions (Layer C):
+ *   None. The 56px pill-CTA radius from DESIGN.md §4 is *component-
+ *   specific* (only primary CTAs use it) and lives inline in
+ *   components.html rather than as a new token; promoting it would
+ *   force every other brand to declare a matching slot.
+ *
+ * Source contracts:
+ *   - Standard token names: design-systems/_schema/tokens.schema.ts
+ *   - A2 fallback parity:   design-systems/_schema/defaults.css
+ *   - Lint enforcement:     apps/daemon/src/lint-artifact.ts
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface (3 levels — #Coinbase 1) ────────────────────────────
+   * White canvas, cool-gray panel surface. The `--surface` tint is
+   * the same `#eef0f3` Coinbase uses behind secondary buttons — it
+   * carries just enough blue cast to feel of-a-piece with the brand
+   * accent without competing with it. No warm tier exists; the
+   * alias keeps cross-brand components resolvable. */
+  --bg:           #ffffff;
+  --surface:      #eef0f3;        /* Cool Gray — secondary surface, panels */
+  --surface-warm: var(--surface); /* alias — Coinbase has no warm tier */
+
+  /* ─── Foreground ramp (2 tiers — #Coinbase 2) ────────────────────
+   * Near Black (`#0a0b0d`) carries every heading and body line —
+   * Coinbase's product surfaces invert to this color on dark
+   * sections (DESIGN.md §1). Muted Blue (`#5b616e`) is the caption /
+   * placeholder tier. No third or fourth tier — both B-slots alias. */
+  --fg:    #0a0b0d;               /* Near Black — text, dark section bg */
+  --fg-2:  var(--fg);              /* alias — single text weight throughout */
+  --muted: #5b616e;               /* Muted Blue — captions, secondary copy */
+  --meta:  var(--muted);          /* alias — no separate metadata tier */
+
+  /* ─── Border (1 tier — #Coinbase 3) ──────────────────────────────
+   * DESIGN.md §2 names the border explicitly: 20% Muted Blue.
+   * Binding to an alpha (not a solid hex) lets the same value paint
+   * over white AND the cool-gray surface without re-tinting per
+   * context. `--border-soft` aliases — Coinbase has one border
+   * weight for everything. */
+  --border:      rgba(91, 97, 110, 0.2);  /* Muted Blue @ 20% — DESIGN.md §2 */
+  --border-soft: var(--border);            /* alias — one border weight */
+
+  /* ─── Accent ──────────────────────────────────────────────────────
+   * Coinbase Blue — the singular brand accent. Used for CTA borders,
+   * focus accents, link text. Hard cap of ≤2 visible uses per screen
+   * (lint enforced) is doubly important here because DESIGN.md §7
+   * forbids decorative use: "Don't use the blue decoratively — it's
+   * functional only". */
+  --accent:        #0052ff;       /* Coinbase Blue — brand mark */
+  --accent-on:     #ffffff;       /* white label on saturated blue */
+  --accent-hover:  #578bfa;       /* light hover blue — DESIGN.md §4 */
+  --accent-active: #0667d0;       /* deeper pressed — Link Blue, DESIGN.md §2 */
+
+  /* ─── Semantic ───────────────────────────────────────────────────
+   * Standard semantic colors. DESIGN.md does not redefine success /
+   * warn / danger; Coinbase's product UI uses them at the schema
+   * defaults so the financial-status palette stays distinct from the
+   * brand-blue moment. */
+  --success: #16a34a;
+  --warn:    #eab308;
+  --danger:  #dc2626;
+
+  /* ─── Typography — fonts ─────────────────────────────────────────
+   * Coinbase's four-font proprietary family (Display, Sans, Text,
+   * Icons) reduces to two stacks here: display headlines use
+   * CoinbaseDisplay; everything else uses CoinbaseText / Sans. Both
+   * stacks degrade through Inter (the closest open-source match) to
+   * system sans so artifacts render legibly without the licensed
+   * faces. CoinbaseIcons is an icon font, not a text face, and is
+   * not bound to a schema slot. */
+  --font-display:
+    "CoinbaseDisplay", "Coinbase Display",
+    "Inter", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Arial, sans-serif;
+  --font-body:
+    "CoinbaseText", "CoinbaseSans", "Coinbase Sans",
+    "Inter", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", Arial, sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "JetBrains Mono",
+    Menlo, Monaco, Consolas, monospace;
+
+  /* ─── Typography — type scale (#Coinbase 5) ─────────────────────
+   * Direct mapping of DESIGN.md §3: 12 / 14 / 16 / 18 / 32 / 36 /
+   * 52 / 80. Display Hero hits 80px (the full marketing scale);
+   * Section Heading 36px and Card Title 32px sit a step apart for
+   * visual gear-shifting. The 13px tag size from DESIGN.md is a
+   * one-off micro tier and is inlined per-component. */
+  --text-xs:   12px;              /* extra small — tags, dense labels */
+  --text-sm:   14px;              /* caption, small UI */
+  --text-base: 16px;              /* body small, button, navigation */
+  --text-lg:   18px;              /* feature title, body reading */
+  --text-xl:   32px;              /* card title */
+  --text-2xl:  36px;              /* section heading */
+  --text-3xl:  52px;              /* display third tier */
+  --text-4xl:  80px;              /* display hero — full scale */
+
+  /* ─── Typography — leading & tracking (#Coinbase 6) ─────────────
+   * `--leading-tight` is 1.00 — DESIGN.md §1 lists "1.00 line-height
+   * on display headings — ultra-tight" as a defining characteristic.
+   * `--leading-body` is 1.5 (the body reading rhythm). Tracking
+   * compresses subtly at display sizes; CoinbaseDisplay is already
+   * tightly drawn, so -0.01em is enough — bigger negative tracking
+   * would over-collapse the wordmark. */
+  --leading-body:     1.5;
+  --leading-tight:    1.0;        /* ultra-tight — display headings */
+  --tracking-display: -0.01em;    /* subtle compression at hero scale */
+
+  /* ─── Spacing ────────────────────────────────────────────────────
+   * 8px base unit per DESIGN.md §5. The schema's
+   * 4/8/12/16/20/24/32/48 ladder covers Coinbase's rhythm; the
+   * sub-tier 1/3/5/6/10/15/25 fine-grain values from DESIGN.md are
+   * inlined where they appear (chart axes, button micro-padding). */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+
+  /* ─── Section rhythm ─────────────────────────────────────────────
+   * Generous vertical breathing room desktop-side so the 80px
+   * display hero has air above and below. Tightens to 64px on
+   * tablet, 40px on phone. */
+  --section-y-desktop: 96px;
+  --section-y-tablet:  64px;
+  --section-y-phone:   40px;
+
+  /* ─── Radius ─────────────────────────────────────────────────────
+   * DESIGN.md §5 radius scale: 4–8 (small), 12–16 (standard),
+   * 24–32 (large), 40 (XL), 56 (pill CTAs), 100000 (full). The
+   * schema's four tiers map to: 8 (functional), 16 (cards), 32
+   * (feature containers), 9999 (badges / avatars). The 56px pill-
+   * CTA radius is component-specific (primary buttons only) and
+   * lives inline in components.html rather than as a new token. */
+  --radius-sm:   8px;             /* inputs, chips, small cards */
+  --radius-md:   16px;            /* cards, panels */
+  --radius-lg:   32px;            /* feature containers, hero panels */
+  --radius-pill: 9999px;          /* badges, avatars, full pill */
+
+  /* ─── Elevation (3 levels) ───────────────────────────────────────
+   * DESIGN.md §6: "Minimal shadow system — depth from color contrast
+   * between dark/light sections." The cascade is intentionally quiet:
+   *
+   *   --elev-flat    no shadow (page surface, text blocks)
+   *   --elev-ring    hairline 1px ring (cards on white)
+   *   --elev-raised  the lightest possible drop — used sparingly on
+   *                  floating panels / dropdowns. Depth on Coinbase
+   *                  comes from the dark / light section contrast,
+   *                  not from elevation per element. */
+  --elev-flat:   none;
+  --elev-ring:   0 0 0 1px var(--border);
+  --elev-raised: 0 1px 2px color-mix(in oklab, var(--fg), transparent 92%);
+
+  /* ─── Focus ring (#Coinbase 7) ──────────────────────────────────
+   * DESIGN.md §4 specifies "Focus: 2px solid black outline" on
+   * every interactive element. We reproduce that as a 2px solid
+   * box-shadow at `var(--fg)` so the ring sits outside the element
+   * without shifting layout. This is sharper and more mechanical
+   * than the schema's atmospheric glow — by design. */
+  --focus-ring: 0 0 0 2px var(--fg);
+
+  /* ─── Motion ─────────────────────────────────────────────────────
+   * Standard durations + standard easing. Coinbase's surface motion
+   * is restrained — buttons transition background on hover but
+   * never transform; the brand voice is precision, not bounce. */
+  --motion-fast:   150ms;
+  --motion-base:   200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ─────────────────────────────────────────────────────
+   * 1280px max content width — DESIGN.md §8 breakpoints climb to
+   * 1600px, but the body content centers at 1280 with the marketing
+   * imagery bleeding wider. Gutters: 24 → 16 → 16. */
+  --container-max:            1280px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet:  16px;
+  --container-gutter-phone:   16px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #ffffff;
+  --accent-text: #0052ff;
+  --success-text: #007e25;
+  --warn-text: #935f00;
+  --danger-text: #cc2524;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="features">
+        <div class="stack-4">
+          <p class="eyebrow">Why Coinbase</p>
+          <h2 style="max-width: 24ch">A mainstream-friendly home for digital money.</h2>
+        </div>
+        <div class="features-grid" style="margin-block-start: var(--space-8)">
+          <article class="card card-feature">
+            <span class="card-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6l-8-4z"/>
+              </svg>
+            </span>
+            <h3>Trusted security</h3>
+            <p class="body-muted body-sm">
+              Industry-leading custody, cold storage for the majority of customer
+              assets, and FDIC-insured USD balances up to $250,000.
+            </p>
+            <a href="./tokens.css" class="btn-link body-sm">Learn how →</a>
+          </article>
+          <article class="card card-feature">
+            <span class="card-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+              </svg>
+            </span>
+            <h3>200+ assets</h3>
+            <p class="body-muted body-sm">
+              Buy and trade Bitcoin, Ethereum, and hundreds of other supported
+              cryptocurrencies — all from a single, regulated platform.
+            </p>
+            <a href="./DESIGN.md" class="btn-link body-sm">See all assets →</a>
+          </article>
+          <article class="card card-feature">
+            <span class="card-icon" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12h4l3-8 4 16 3-8h4"/>
+              </svg>
+            </span>
+            <h3>Instant on-ramp</h3>
+            <p class="body-muted body-sm">
+              Link a bank or card, verify your identity, and place your first
+              trade in minutes. Recurring buys keep your portfolio on autopilot.
+            </p>
+            <a href="./tokens.css" class="btn-link body-sm">Start in minutes →</a>
+          </article>
+        </div>
+      </section>
+</body>
+</html>

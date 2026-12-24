@@ -1,3 +1,67 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Flighty (iOS)"
+description: "Flight tracking. Flighty Blue #0A84FF on deep-black #0B0B0F, live great-circle flight arc, on-time stats, Live-Activity status bar, delay timeline"
+colors:
+  primary: "#0A84FF"
+  on-primary: "#1e1e1e"
+  background: "#0B0B0F"
+  surface: "#1A1A1F"
+  text: "#FFFFFF"
+  muted: "#8E8E96"
+  border: "#2E2E36"
+  success: "#34C759"
+  warning: "#FFD60A"
+  danger: "#FF3B30"
+  light:
+    on-primary: "#111111"
+    background: "#FFFFFF"
+    surface: "#e7e7ee"
+    text: "#0B0B0F"
+    text-secondary: "#070707"
+    muted: "#3a3a41"
+    border: "#9c9ca6"
+    success: "#32a64d"
+    warning: "#b18f00"
+    danger: "#ff3b30"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "42px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "24px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "20px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "15px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "10px"
+  md: "14px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Flighty (iOS)
 
 > Category: Mobile Apps

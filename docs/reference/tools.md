@@ -912,8 +912,9 @@ Returns a built-in design system's files as text: `DESIGN.md`, `tokens.css` and,
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `id` | string | yes | The design system id from [`list_feima_design_design_systems`](#list_feima_design_design_systems). |
+| `include` | string[] | no | `["components"]` adds `components.html`, the brand's reference component sheet (about 17 KB), where the system has one. |
 
-**Result:** `{ id, name, summary, files: [{ path, text }] }`.
+**Result:** `{ id, name, summary, format, problems?, componentSheet?, files: [{ path, text }] }`. `format` is `design-md-spec` when `DESIGN.md` has Google DESIGN.md front matter, otherwise `design-md-prose`; `problems` lists what its tokens got wrong; `componentSheet` is `available` or `included` when the system has a sheet.
 
 ### get_feima_design_example_files
 

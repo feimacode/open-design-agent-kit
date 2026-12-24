@@ -260,7 +260,7 @@ test('a new design system package missing a required file fails', async () => {
   await fs.writeFile(path.join(dir, 'DESIGN.md'), '# riso\n');
   await fs.writeFile(path.join(dir, 'tokens.css'), ':root {}\n');
   assert.deepEqual(NEW_DESIGN_SYSTEM_FILES, ['DESIGN.md', 'manifest.json', 'tokens.css']);
-  await assert.rejects(applyLocalOverlay(target, local), /riso \(must contain tokens\.override\.css and\/or DESIGN\.sections\.md, or exactly DESIGN\.md, manifest\.json, tokens\.css/);
+  await assert.rejects(applyLocalOverlay(target, local), /riso \(must contain tokens\.override\.css and\/or DESIGN\.sections\.md and\/or refresh\.json, or exactly DESIGN\.md, manifest\.json, tokens\.css/);
 });
 
 test('re-applying after a new design system package is removed from local/ drops the whole folder from the target', async () => {

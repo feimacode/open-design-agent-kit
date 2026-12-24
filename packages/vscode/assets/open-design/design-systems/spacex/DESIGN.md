@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "SpaceX"
+description: "Space technology. Stark black and white, full-bleed imagery, futuristic."
+colors:
+  primary: "#f0f0fa"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#000000"
+  text: "#f0f0fa"
+  text-secondary: "#f0f0fa"
+  muted: "rgba(240, 240, 250, 0.7)"
+  border: "rgba(240, 240, 250, 0.35)"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "D-DIN-Bold"
+    fontSize: "48px"
+    lineHeight: "1.0"
+    letterSpacing: "0.02em"
+  headline:
+    fontFamily: "D-DIN-Bold"
+    fontSize: "32px"
+    lineHeight: "1.0"
+    letterSpacing: "0.02em"
+  title:
+    fontFamily: "D-DIN-Bold"
+    fontSize: "24px"
+  body:
+    fontFamily: "D-DIN"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "D-DIN"
+    fontSize: "12px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "12px"
+rounded:
+  sm: "4px"
+  md: "4px"
+  lg: "4px"
+  full: "32px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by SpaceX
 
 > Category: Media & Consumer

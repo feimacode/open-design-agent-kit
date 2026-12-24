@@ -7,6 +7,7 @@
 // away is ever lost. Fits the "org already has a real design system, don't
 // let anything invent or reinterpret it" use case.
 
+import { hasDesignMdFrontMatter } from './designMdSpec';
 import { getAllSchemaNames } from '../vendored/designTokenSchema';
 import { parseTokensCss } from './designSystemTokens';
 import { roleForName } from './sourceExtraction';
@@ -19,6 +20,8 @@ const MAX_FONTS = 8;
 // first non-blank line being a `#` heading is what makes a file already
 // "shaped" — same convention every bundled/model-authored DESIGN.md uses.
 export function looksLikeDesignMd(text: string): boolean {
+  // A DESIGN.md spec file (front matter first) is shaped too (openspec read-design-md-spec).
+  if (hasDesignMdFrontMatter(text)) return true;
   const firstNonBlank = text.split(/\r?\n/).find((line) => line.trim().length > 0);
   return !!firstNonBlank && firstNonBlank.trim().startsWith('#');
 }
