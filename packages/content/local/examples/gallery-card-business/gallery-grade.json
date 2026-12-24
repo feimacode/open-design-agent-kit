@@ -13,5 +13,10 @@
     "rounds": 3
   },
   "note": "missing-imagery warning: a minimalist card carries a drawn mark, not a picture.",
-  "history": "Panel scored 3 on 2026-12-24; reworked."
+  "history": "Panel scored 3 on 2026-12-24; reworked.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
 }

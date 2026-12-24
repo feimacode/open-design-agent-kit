@@ -5,13 +5,13 @@
 
 ## 1. Batch A: print for life events
 
-- [ ] 1.1 Wedding invitation set (5×7 in card + A6 RSVP)
-- [ ] 1.2 Kid's birthday invitation (A6)
-- [ ] 1.3 Holiday greeting card (A6, front and inside)
-- [ ] 1.4 Business card set (85×55 mm, front and back)
-- [ ] 1.5 Course certificate (A4 landscape)
-- [ ] 1.6 Open home flyer (A4)
-- [ ] 1.7 Batch A sent to Iven; panel scores recorded
+- [x] 1.1 Wedding invitation set (5×7 in card + A6 RSVP)
+- [x] 1.2 Kid's birthday invitation (A6)
+- [x] 1.3 Holiday greeting card (A6, front and inside)
+- [x] 1.4 Business card set (85×55 mm, front and back)
+- [x] 1.5 Course certificate (A4 landscape)
+- [x] 1.6 Open home flyer (A4)
+- [x] 1.7 Batch A sent to Iven; panel scores recorded
 
 ## 2. Batch B: office and school
 
