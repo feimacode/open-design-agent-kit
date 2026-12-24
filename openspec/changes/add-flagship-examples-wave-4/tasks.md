@@ -1,0 +1,38 @@
+## 0. Formats
+
+- [ ] 0.1 Event ticket (2×5.5 in, stub line as a fold-style line) and bookmark (2×6 in) in `formats.ts`, with tests and docs
+
+## 1. Batch A: small print goods
+
+- [ ] 1.1 Gift voucher (DL, front and back)
+- [ ] 1.2 Event ticket set (ticket format, three tiers)
+- [ ] 1.3 Jar label set (3×3 in stickers, three flavours)
+- [ ] 1.4 Bookmark set (bookmark format, three designs)
+- [ ] 1.5 Travel postcard (4×6 in, front and back)
+- [ ] 1.6 Recipe card (A5)
+- [ ] 1.7 Batch A sent to Iven; panel scores recorded
+
+## 2. Batch B: covers and channel art
+
+- [ ] 2.1 Ebook cover
+- [ ] 2.2 Podcast cover
+- [ ] 2.3 Pinterest pin set (three pins)
+- [ ] 2.4 Creator header set (X header, LinkedIn banner, YouTube banner)
+- [ ] 2.5 Display ad set (300×250, 728×90, 160×600, 320×50)
+- [ ] 2.6 Shop image pack (shop banner and three product images)
+- [ ] 2.7 Batch B sent to Iven; panel scores recorded
+
+## 3. Batch C: documents and planning
+
+- [ ] 3.1 Annual impact report (A4, four pages)
+- [ ] 3.2 Business proposal (A4, four pages)
+- [ ] 3.3 Creator media kit (A4, two pages)
+- [ ] 3.4 Weekly planner (A4 landscape, printable)
+- [ ] 3.5 Project roadmap (A4 landscape)
+- [ ] 3.6 Mobile app screens (three phone screens)
+- [ ] 3.7 Batch C sent to Iven; panel scores recorded
+
+## 4. Listing
+
+- [ ] 4.1 `example-tiers.json` replacements; mirrors regenerated (`npm run sync-content`); lint and CI green
+- [ ] 4.2 CHANGELOG line

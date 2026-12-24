@@ -37,6 +37,7 @@ Made one with Gemini's Nano Banana, ChatGPT or another image tool, or only have 
 | Invitation or greeting card | `card-5x7` | 5×7 in |
 | Certificate, landscape flyer | `a4-landscape`, `letter-landscape` | 297×210 mm, 11×8.5 in |
 | Tri-fold brochure (two cards: the outside, then the inside; the check keeps text off the folds and the PDF marks them) | `brochure-a4-trifold`, `brochure-letter-trifold` | 297×210 mm, 11×8.5 in |
+| Event ticket with a tear-off stub, or a bookmark (sets: one card each) | `ticket`, `bookmark` | 5.5×2 in, 2×6 in |
 | Business card, jewelry display card, swing tag | `business-card`, `business-card-us` | 85×55 mm, 3.5×2 in |
 | Game cards (corners cut round) | `trading-card`, `tarot-card`, `mini-card` | 2.5×3.5, 2.75×4.75, 1.75×2.5 in |
 | Shop product image and banners | `shop-product`, `shop-banner`, `shop-collection` | 2048×2048, 1920×800, 1920×600 px |
