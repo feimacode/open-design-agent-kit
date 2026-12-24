@@ -1,0 +1,15 @@
+{
+  "brief": "Jar labels for Bramble Hill Apiary in Harcourt, Victoria: three raw honeys (yellow box, orange blossom and leatherwood), each with the flavour, a tasting note, net weight, batch and the apiary's mark. Sticker 3×3 in, three labels. Honey and black, vintage.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "sticker-3x3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}

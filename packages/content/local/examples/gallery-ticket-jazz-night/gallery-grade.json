@@ -1,0 +1,15 @@
+{
+  "brief": "Tickets for New Year's Eve at Lantern Room Jazz Club, Melbourne: general, table and VIP, each with a numbered tear-off stub, the date, doors and show times, the venue and a QR code. Event ticket (5.5×2 in), three tickets. Oxblood and gold, art deco, with the club's own mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "ticket"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

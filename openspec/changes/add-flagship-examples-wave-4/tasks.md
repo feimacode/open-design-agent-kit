@@ -1,15 +1,15 @@
 ## 0. Formats
 
-- [ ] 0.1 Event ticket (2×5.5 in, stub line as a fold-style line) and bookmark (2×6 in) in `formats.ts`, with tests and docs
+- [x] 0.1 Event ticket (2×5.5 in, stub line as a fold-style line) bookmark (2×6 in) and DL card (210×99 mm) in `formats.ts`, with tests and docs
 
 ## 1. Batch A: small print goods
 
-- [ ] 1.1 Gift voucher (DL, front and back)
-- [ ] 1.2 Event ticket set (ticket format, three tiers)
-- [ ] 1.3 Jar label set (3×3 in stickers, three flavours)
-- [ ] 1.4 Bookmark set (bookmark format, three designs)
-- [ ] 1.5 Travel postcard (4×6 in, front and back)
-- [ ] 1.6 Recipe card (A5)
+- [x] 1.1 Gift voucher (DL card, front and back)
+- [x] 1.2 Event ticket set (ticket format, three tiers)
+- [x] 1.3 Jar label set (3×3 in stickers, three flavours)
+- [x] 1.4 Bookmark (bookmark format, front and back; one design with a reading tracker instead of three)
+- [x] 1.5 Travel postcard (4×6 in, front and back)
+- [x] 1.6 Recipe card (A5)
 - [ ] 1.7 Batch A sent to Iven; panel scores recorded
 
 ## 2. Batch B: covers and channel art

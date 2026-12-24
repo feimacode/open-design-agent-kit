@@ -100,13 +100,15 @@ describe('poster formats', () => {
     for (const id of ['a4-landscape', 'letter-landscape', 'card-5x7']) assert.strictEqual(FORMATS[id].inDefaultSheet, false, id);
   });
 
-  it('has an event ticket with a stub line and a bookmark', () => {
+  it('has an event ticket with a stub line, a bookmark and a DL card', () => {
     const t = getFormat('ticket')!;
     assert.deepStrictEqual([t.width, t.height, t.medium, t.multiCard, t.inDefaultSheet], [139.7, 50.8, 'print', true, false]);
     assert.deepStrictEqual(foldLinesMm(t), { axis: 'x', at: [[101.6]] });
     const b = getFormat('bookmark')!;
     assert.deepStrictEqual([b.width, b.height, b.multiCard, b.inDefaultSheet], [50.8, 152.4, true, false]);
     assert.strictEqual(foldLinesMm(b), undefined);
+    const d = getFormat('dl-card')!;
+    assert.deepStrictEqual([d.width, d.height, d.bleed, d.multiCard, d.inDefaultSheet], [210, 99, 3, true, false]);
   });
 
   it('has A4 and US Letter tri-fold brochures that fold like the menu tri-folds but are not menus', () => {

@@ -1,0 +1,15 @@
+{
+  "brief": "A recipe card for Nana Lin's pork and cabbage dumplings, from the Lin family's kitchen: a photo of the dumplings, makes 40, times, ingredients for the filling, wrappers and dipping sauce, six steps and a tip from Nana. A5, one page. Butter yellow and tomato red, homely, with a family seal.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "a5"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}
