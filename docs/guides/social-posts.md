@@ -26,7 +26,10 @@ If you don't say which platform, the agent asks before doing anything.
 | Story / Reels / TikTok cover | 1080×1920 | `od:prototype:poster-hero` | PNG, under 8 MB (preset `story`) |
 | Xiaohongshu cards | 1080×1440 per card | `od:prototype:card-xiaohongshu` | one PNG per card (preset `xhs-card`) |
 | YouTube thumbnail | 1280×720 | `od:prototype:social-youtube-thumbnail` | PNG or JPEG, under 2 MB (preset `yt-thumbnail`) |
+| YouTube channel banner | 2560×1440 | `od:prototype:poster-hero` | PNG or JPEG, up to 6 MB (preset `yt-banner`) |
 | YouTube video | 1920×1080 MP4 | `od:video:hyperframes` | [MP4 via HyperFrames](youtube-video.md) |
+
+For a YouTube channel banner, keep text and logos in the centered 1542×422 px safe area; the background extends to the canvas edges. This conservative area follows the [canvas format guidance](../reference/tools.md#canvas-formats).
 
 For several platforms, the agent makes one artifact per format.
 

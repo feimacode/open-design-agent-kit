@@ -6,7 +6,7 @@ import JSZip from 'jszip';
 import { resolveExportSize } from '../../export/exportSize';
 import { composeInstructions } from '../../generation/composeInstructions';
 import { checkDataAgainstFields, loadDataTable, parseCsv, rowFileSuffixes, scanBoundFields } from '../../poster/data';
-import { bleedBox, composeCanvasSection, composeFluidCanvasSection, FORMAT_IDS, FORMATS, getFormat, isFluidHtml, posterRegistrationMetadata, resolveBriefCanvas, unknownFormatError } from '../../poster/formats';
+import { bleedBox, composeCanvasSection, composeFluidCanvasSection, DEFAULT_SHEET_FORMAT_IDS, FORMAT_IDS, FORMATS, getFormat, isFluidHtml, posterRegistrationMetadata, resolveBriefCanvas, unknownFormatError } from '../../poster/formats';
 
 describe('poster formats', () => {
   it('keeps the social-post sizes and budgets', () => {
@@ -19,6 +19,7 @@ describe('poster formats', () => {
       ['story', 1080, 1920, 8_000_000, 'od:prototype:poster-hero'],
       ['xhs-card', 1080, 1440, undefined, 'od:prototype:card-xiaohongshu'],
       ['yt-thumbnail', 1280, 720, 2_000_000, 'od:prototype:social-youtube-thumbnail'],
+      ['yt-banner', 2560, 1440, 6_000_000, 'od:prototype:poster-hero'],
       ['facebook-event-cover', 1920, 1005, 8_000_000, 'od:prototype:poster-hero'],
       ['ebook-cover', 1600, 2560, 50_000_000, 'od:prototype:poster-hero'],
       ['wechat-cover', 900, 383, undefined, 'od:prototype:poster-hero'],
@@ -27,6 +28,22 @@ describe('poster formats', () => {
       const f = FORMATS[id];
       assert.deepStrictEqual([f.medium, f.width, f.height, f.unit, f.maxBytes, f.skillHint], ['screen', w, h, 'px', bytes, skill], id);
     }
+  });
+
+  it('uses a conservative centered safe area for a YouTube channel banner', () => {
+    const banner = getFormat('yt-banner')!;
+    assert.deepStrictEqual([banner.fileLabel, banner.safeInset, banner.inDefaultSheet], ['youtube-banner', 509, false]);
+    assert.ok(!DEFAULT_SHEET_FORMAT_IDS.includes(banner.id));
+    const safeWidth = banner.width - 2 * banner.safeInset;
+    const safeHeight = banner.height - 2 * banner.safeInset;
+    assert.deepStrictEqual([safeWidth, safeHeight], [1542, 422]);
+    // YouTube documents the safe rectangle at the minimum 2048×1152 upload.
+    assert.ok(safeWidth <= 1235 * 2560 / 2048 && safeHeight <= 338 * 1440 / 1152);
+    assert.match(composeCanvasSection(banner), /509px/);
+    assert.match(composeFluidCanvasSection(banner), /1542×422 px/);
+    assert.deepStrictEqual(resolveBriefCanvas(banner.id, undefined), { format: banner, fluid: false });
+    const preset = resolveExportSize({ canvas: { format: banner, source: 'preset' } });
+    assert.deepStrictEqual([preset.source, preset.viewport], ['preset', { width: 2560, height: 1440 }]);
   });
 
   it('keeps a non-empty WeChat cover safe area with a small uniform inset', () => {
