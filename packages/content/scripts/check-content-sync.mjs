@@ -6,11 +6,12 @@
 // `npm run sync-content` and committing the refreshed content — the two
 // would otherwise silently drift apart with nothing to notice it. Wired
 // into `npm run lint`, which this project already runs every round.
-import { promises as fs } from 'node:fs';
+import { promises as fs, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_OPEN_DESIGN_REF } from './sync-open-design-content.mjs';
 import { LOCAL_ROOT, findRedundantOverrides, listOverlayFiles } from './apply-local-overlay.mjs';
+import { COMPONENT_SHEET_FILE, prepareComponentSheet } from './component-sheet.mjs';
 import { checkSurfaces, plainQuestionWarnings } from './surfaces.mjs';
 import { checkPrintHouses } from './printHouses.mjs';
 import { checkIntegrations } from './integrations.mjs';
@@ -19,7 +20,9 @@ import { checkCraftRequires, checkSupersededQuotes } from './craftRequires.mjs';
 import { checkAppShellBlocks } from './appShell.mjs';
 import { checkDescriptors } from './designSystemDescriptors.mjs';
 import { checkGallerySite } from './gallerySite.mjs';
-import { EXAMPLE_SCORECARD_FILE, checkExampleTiers } from './exampleTiers.mjs';
+import { EXAMPLE_SCORECARD_FILE, checkExampleTiers, loadExampleTiers } from './exampleTiers.mjs';
+import { checkGalleryGrade } from './galleryGrade.mjs';
+import matter from 'gray-matter';
 import { SCAFFOLD_MARKERS, findUnreviewedScaffolds } from './scaffoldGuard.mjs';
 import { checkConsistency } from './audit-design-system-consistency.mjs';
 import { checkSchemes } from './designSystemSchemes.mjs';
@@ -27,6 +30,16 @@ import { checkSchemes } from './designSystemSchemes.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const assetsRoot = path.join(__dirname, '..', 'assets', 'open-design');
 const manifestPath = path.join(assetsRoot, 'MANIFEST.json');
+
+// The DESIGN.md spec front matter scripts/build-design-md-front-matter.ts puts on
+// shipped files (openspec add-catalogue-design-md-tokens) is generated after the
+// overlay; the overlay comparison and drift checks read the file without it.
+const GENERATED_FRONT_MATTER_MARK = 'x-generated-by: "Feima Design, from tokens.css';
+export function withoutGeneratedFrontMatter(text) {
+  const m = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(text);
+  if (!m || !m[1].includes(GENERATED_FRONT_MATTER_MARK)) return text;
+  return text.slice(m[0].length).replace(/^\s*\n/, '');
+}
 
 // Every file under local/ must be present, byte-identical, in the assets tree
 // — catches an overlay edit that wasn't followed by `npm run apply-overlay`.
@@ -41,7 +54,7 @@ async function checkLocalOverlay() {
       problems.push(`missing ${rel}`);
       continue;
     }
-    if (!expected.equals(actual)) problems.push(`stale ${rel}`);
+    if (!expected.equals(actual) && !(rel.endsWith('/DESIGN.md') && withoutGeneratedFrontMatter(actual.toString('utf8')) === expected.toString('utf8'))) problems.push(`stale ${rel}`);
   }
   if (problems.length > 0) {
     console.error(
@@ -115,6 +128,33 @@ async function checkDesignSystemTokens(manifest) {
   }
 }
 
+// Component sheets (openspec vendor-upstream-component-sheets): as many as the
+// sync vendored, and every one still safe to show.
+async function checkComponentSheets(manifest) {
+  const expected = manifest.counts?.componentSheets;
+  if (expected == null) return;
+  const dsRoot = path.join(assetsRoot, 'design-systems');
+  const problems = [];
+  let actual = 0;
+  for (const entry of await fs.readdir(dsRoot, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    let html;
+    try {
+      html = await fs.readFile(path.join(dsRoot, entry.name, COMPONENT_SHEET_FILE), 'utf8');
+    } catch {
+      continue;
+    }
+    actual++;
+    const prepared = prepareComponentSheet(html);
+    if (!('html' in prepared)) problems.push(`${entry.name}: ${prepared.reason}`);
+  }
+  if (actual !== expected) problems.push(`MANIFEST.json records ${expected} component sheets but ${actual} are present; run \`npm run sync-content\``);
+  if (problems.length > 0) {
+    console.error(`Design-system component sheets (${problems.length}):\n  ${problems.join('\n  ')}`);
+    process.exit(1);
+  }
+}
+
 // Surfaces must point at real, non-stub entries and existing prompts (openspec add-surface-picker).
 async function checkSurfaceCatalog() {
   const problems = await checkSurfaces(assetsRoot);
@@ -177,6 +217,27 @@ async function checkExampleTierConfig() {
   }
 }
 
+// The gallery-grade bar (openspec add-gallery-grade-bar): records, images and content lint
+// for new overlay examples; featured examples without a record are listed.
+async function checkGalleryGradeExamples() {
+  const modeOf = (id) => {
+    for (const root of [path.join(LOCAL_ROOT, 'examples'), path.join(assetsRoot, 'examples')]) {
+      try {
+        return String(matter(readFileSync(path.join(root, id, 'SKILL.md'), 'utf8')).data?.od?.mode ?? '').toLowerCase();
+      } catch {
+        // Try the next root.
+      }
+    }
+    return '';
+  };
+  const { problems, notes } = await checkGalleryGrade({ localRoot: LOCAL_ROOT, assetsRoot, tiers: await loadExampleTiers(assetsRoot), modeOf });
+  for (const n of notes) console.warn(`Gallery grade: ${n}`);
+  if (problems.length > 0) {
+    console.error(`Gallery-grade problems (packages/content/local/examples/, docs/contributing/examples.md):\n- ${problems.join('\n- ')}`);
+    process.exit(1);
+  }
+}
+
 async function checkUnreviewedScaffolds() {
   const found = await findUnreviewedScaffolds(LOCAL_ROOT);
   if (found.length > 0) {
@@ -230,6 +291,7 @@ async function main() {
   await checkDesignSystemDescriptors();
   await checkGallerySiteConfig();
   await checkExampleTierConfig();
+  await checkGalleryGradeExamples();
   await checkPortProvenance();
   await checkLocalCraft();
   await checkRedundantOverrides();
@@ -247,6 +309,7 @@ async function main() {
   }
 
   await checkDesignSystemTokens(manifest);
+  await checkComponentSheets(manifest);
 
   if (manifest.sourceRef == null) {
     // Synced from a local OPEN_DESIGN_SRC override rather than a real

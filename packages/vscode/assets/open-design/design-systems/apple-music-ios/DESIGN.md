@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Apple Music (iOS)"
+description: "Music + lyrics. Apple Music Red #FA2D48, SF Pro native, time-synced word-by-word lyrics, Dolby Atmos badge, .regularMaterial tab bar"
+colors:
+  primary: "#FA2D48"
+  on-primary: "#1b1b1b"
+  background: "#FFFFFF"
+  surface: "#F2F2F7"
+  text: "#000000"
+  muted: "#8A8A8E"
+  border: "#C6C6C8"
+  success: "#34C759"
+  warning: "#FF9500"
+  danger: "#FF3B30"
+  dark:
+    primary: "#fa2d48"
+    on-primary: "#111111"
+    background: "#000000"
+    surface: "#1a1a1e"
+    text: "#FFFFFF"
+    text-secondary: "#cecece"
+    muted: "#8D8D93"
+    border: "#38383A"
+    success: "#34c759"
+    warning: "#ff9500"
+    danger: "#ff3b30"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "44px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "28px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "22px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "17px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "16px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "16px"
+rounded:
+  sm: "8px"
+  md: "10px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Apple Music (iOS)
 
 > Category: Mobile Apps

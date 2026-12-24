@@ -1,0 +1,20 @@
+{
+  "brief": "An X announcement for Ledgerly 2.0, our invoicing app for freelancers: automatic reminders, tap-to-pay links and next-morning payouts. It should also work as the link preview image.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "format": "x-image"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

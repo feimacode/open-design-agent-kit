@@ -3,6 +3,7 @@
 // artifact tree, ready for Claude Design's GitHub and upload routes:
 //
 //   claude-design-systems/<id>/project/{design-system.json,tokens.json,README.md,components/Cover/preview.html}
+//   + components/<Section>/{preview.html,README.md} cut from upstream's components.html where a system has one
 //   claude-design-systems/README.md   (the catalogue)
 //
 //   npx tsx scripts/build-claude-design-systems.ts           write the tree (run by `npm run sync-content`)
@@ -14,7 +15,7 @@
 // only in those dates is left as it is, so a content sync doesn't churn 198 folders.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { ContentIndex } from '../packages/core/src/content/contentIndex';
+import { ContentIndex, readComponentSheet } from '../packages/core/src/content/contentIndex';
 import { toClaudeDesignSystem } from '../packages/core/src/generation/claudeDesignSystem';
 import { tokensCssWithPairs } from '../packages/core/src/generation/designSystemTokens';
 import { validateClaudeDesignSystem } from '../packages/core/src/generation/claudeDesignSystemFormat';
@@ -58,6 +59,7 @@ async function buildAll(): Promise<{ built: Built[]; catalogue: string }> {
       now: manifest.syncedAt,
       via: `Feima Design · ${ds.id}@${manifest.sourceRef}`,
       note: 'Built by scripts/build-claude-design-systems.ts.',
+      componentSheet: await readComponentSheet(ds),
       meta: { source: 'github', repo: REPO, package: `claude-design-systems/${ds.id}`, upstream: manifest.sourceRef, synced: manifest.syncedAt.slice(0, 10) },
     });
     const { errors, warnings } = validateClaudeDesignSystem(files);

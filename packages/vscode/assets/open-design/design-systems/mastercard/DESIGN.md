@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Mastercard"
+description: "Global payments network. Warm cream canvas, orbital pill shapes, editorial warmth."
+colors:
+  primary: "#cf4500"
+  on-primary: "#ffffff"
+  background: "#f3f0ee"
+  surface: "#fcfbfa"
+  text: "#141413"
+  text-secondary: "#262627"
+  muted: "#696969"
+  border: "#d1cdc7"
+  success: "#2e7d32"
+  warning: "#f79e1b"
+  danger: "#eb001b"
+typography:
+  display:
+    fontFamily: "MarkForMC"
+    fontSize: "64px"
+    lineHeight: "1"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "MarkForMC"
+    fontSize: "36px"
+    lineHeight: "1"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "MarkForMC"
+    fontSize: "24px"
+  body:
+    fontFamily: "MarkForMC"
+    fontSize: "16px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "MarkForMC"
+    fontSize: "14px"
+  code:
+    fontFamily: "MarkOffcForMC"
+    fontSize: "14px"
+rounded:
+  sm: "20px"
+  md: "40px"
+  lg: "64px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Mastercard
 
 > Category: Fintech & Crypto

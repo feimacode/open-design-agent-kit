@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Modern"
+description: "Contemporary editorial style with serif typography, minimal palettes, and clean layouts for polished digital products."
+colors:
+  primary: "#4f46e5"
+  on-primary: "#ffffff"
+  background: "#f7f8fc"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#374151"
+  muted: "#6b7280"
+  border: "#dfe3ed"
+  success: "#10b981"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "IBM Plex Serif"
+    fontSize: "76px"
+    lineHeight: "1.04"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "IBM Plex Serif"
+    fontSize: "36px"
+    lineHeight: "1.04"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "IBM Plex Serif"
+    fontSize: "24px"
+  body:
+    fontFamily: "IBM Plex Serif"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "IBM Plex Serif"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Modern
 
 > Category: Modern & Minimal

@@ -1,3 +1,56 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Twitch (iOS)"
+description: "Live streaming. Twitch Purple #9146FF action + Live Red #EB0400 liveness-only, LIVE pills, docked chat column, theater overlay, emotes"
+colors:
+  primary: "#9146FF"
+  on-primary: "#FFFFFF"
+  background: "#0E0E10"
+  surface: "#18181B"
+  text: "#EFEFF1"
+  muted: "#ADADB8"
+  border: "#2A2A2D"
+  success: "#00C16E"
+  warning: "#FF9500"
+  danger: "#EB0400"
+typography:
+  display:
+    fontFamily: "Roobert"
+    fontSize: "36px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Roobert"
+    fontSize: "22px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Roobert"
+    fontSize: "20px"
+  body:
+    fontFamily: "Roobert"
+    fontSize: "15px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Roobert"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Twitch (iOS)
 
 > Category: Mobile Apps

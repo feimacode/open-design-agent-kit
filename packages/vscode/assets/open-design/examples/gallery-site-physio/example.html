@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fernside Physio · Physiotherapy and clinical Pilates in Northcote</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #f4f1ea; --surface: #fffdf8; --fg: #1d3328; --muted: #50645a; --line: #dcd6c8; --field: #7d8c84;
+  --sage: #dfe8d9; --sage-deep: #2f5a45; --on-deep: #eef4ee; --on-deep-muted: #b9cfc2;
+  --accent: #b24a25; --accent-ink: #9a3d1c; --on-accent: #fff8f2;
+  --font-display: "DM Serif Display", Georgia, serif; --font-body: "Figtree", system-ui, sans-serif;
+  --image-treatment: saturate(0.86) contrast(1.05) sepia(0.08);
+  --image-duotone-dark: #1d3328; --image-duotone-light: #f4e3cf;
+  --space-0: 4px; --space-1: 8px; --space-1h: 12px; --space-2: 16px; --space-2h: 20px; --space-3: 24px; --space-4: 32px; --space-5: 48px; --space-6: 72px; --space-7: 112px;
+  --radius: 20px; --radius-sm: 12px;
+  --shadow: 0 1px 2px rgb(29 51 40 / 0.06), 0 24px 48px -24px rgb(29 51 40 / 0.4);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+h1, h2, h3, h4, p { margin: 0; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { width: min(1200px, 100% - 2 * clamp(20px, 5vw, 56px)); margin-inline: auto; }
+.photo { width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(38px, 5vw, 64px); line-height: 1.02; letter-spacing: -0.01em; text-wrap: balance; }
+h2 em { color: var(--accent-ink); }
+.lead { color: var(--muted); font-size: 19px; max-width: 50ch; margin-top: var(--space-3); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 48px; padding: var(--space-1h) var(--space-3); border-radius: 999px; font-weight: 700; font-size: 16px; text-decoration: none; border: 2px solid var(--fg); background: transparent; color: var(--fg); font-family: inherit; cursor: pointer; transition: background 160ms, color 160ms; }
+.btn-solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-solid:hover { background: var(--accent-ink); border-color: var(--accent-ink); }
+.btn:not(.btn-solid):hover { background: var(--fg); color: var(--bg); }
+a:focus-visible, .btn:focus-visible, button:focus-visible { outline: 3px solid var(--accent-ink); outline-offset: 3px; }
+
+/* nav */
+.nav { border-bottom: 1px solid var(--line); background: var(--bg); position: sticky; top: 0; z-index: 10; }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 76px; gap: var(--space-3); }
+.logo { display: flex; align-items: center; gap: var(--space-1h); text-decoration: none; font-family: var(--font-display); font-size: 26px; }
+.logo svg { width: 34px; height: 34px; }
+.nav ul { display: flex; gap: var(--space-4); list-style: none; padding: 0; margin: 0; font-weight: 600; }
+.nav ul a { text-decoration: none; display: inline-block; padding: var(--space-1h) 0; }
+.nav ul a:hover { color: var(--accent-ink); }
+.nav .right { display: flex; align-items: center; gap: var(--space-3); }
+.nav .tel { font-weight: 600; text-decoration: none; padding: var(--space-1h) 0; }
+
+/* hero */
+.hero { padding: var(--space-6) 0 var(--space-7); }
+.hero .wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: var(--space-6); align-items: center; }
+.hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(52px, 7vw, 96px); line-height: 0.98; letter-spacing: -0.015em; }
+.hero h1 em { color: var(--accent-ink); }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-4); }
+.funds { display: flex; flex-wrap: wrap; gap: var(--space-1h) var(--space-3); margin-top: var(--space-5); color: var(--muted); font-size: 15px; font-weight: 600; }
+.funds span::before { content: "✓"; color: var(--sage-deep); margin-right: var(--space-1); }
+.hero-pic { position: relative; }
+.hero-pic .frame { aspect-ratio: 5 / 4; border-radius: var(--radius) var(--radius) var(--radius) 160px; overflow: hidden; box-shadow: var(--shadow); }
+.hero-pic .photo { object-position: 60% 40%; }
+.next { position: absolute; left: calc(-1 * var(--space-5)); bottom: calc(-1 * var(--space-5)); background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--space-3); width: 300px; }
+.next p { font-size: 15px; color: var(--muted); font-weight: 600; }
+.next b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 30px; line-height: 1.1; margin-top: var(--space-0); }
+.next .who { display: flex; align-items: center; gap: var(--space-1h); margin-top: var(--space-2); font-size: 15px; }
+.av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 15px; flex: none; }
+.next a { margin-top: var(--space-2); width: 100%; }
+
+/* conditions */
+.conditions { background: var(--sage); padding: var(--space-7) 0; }
+.conditions .head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: end; }
+.cards { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--space-2); margin-top: var(--space-5); }
+.cond { background: var(--surface); border-radius: var(--radius); padding: var(--space-3); display: grid; gap: var(--space-1h); align-content: start; min-height: 220px; }
+.cond svg { width: 44px; height: 44px; }
+.cond.big { grid-row: span 2; background: var(--sage-deep); color: var(--on-deep); padding: var(--space-4); align-content: start; gap: var(--space-2); }
+.cond.big h3 { font-size: clamp(32px, 3.4vw, 44px); }
+.cond.big p { color: var(--on-deep-muted); font-size: 18px; }
+.cond.big .share { font-family: var(--font-display); font-size: clamp(72px, 8vw, 120px); line-height: 1; color: #ffb89c; }
+.cond.call { background: transparent; border: 2px dashed var(--sage-deep); }
+.cond.call a { font-weight: 700; display: inline-block; padding: var(--space-1) 0; }
+.cond h3 { font-family: var(--font-display); font-weight: 400; font-size: 26px; line-height: 1.1; }
+.cond p { color: var(--muted); font-size: 16px; }
+
+/* first visit */
+.visit { padding: var(--space-7) 0; }
+.visit .wrap { display: grid; grid-template-columns: 1.05fr 1fr; gap: var(--space-6); align-items: center; }
+.visit .pics { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-2); }
+.visit .pics .frame { border-radius: var(--radius); overflow: hidden; }
+.visit .pics .photo { filter: contrast(1.1) url(#duo-fern); }
+.visit .pics .tall { grid-row: span 2; aspect-ratio: 3 / 4; }
+.visit .pics .tall .photo { object-position: 30% 50%; }
+.visit .pics .sq { aspect-ratio: 1; }
+.visit .pics .note { background: var(--sage-deep); color: var(--on-deep); border-radius: var(--radius); padding: var(--space-3); display: grid; align-content: end; }
+.visit .pics .note b { font-family: var(--font-display); font-weight: 400; font-size: 48px; line-height: 1; }
+.visit .pics .note span { color: var(--on-deep-muted); font-size: 15px; margin-top: var(--space-1); }
+.steps { list-style: none; padding: 0; margin: var(--space-5) 0 0; display: grid; gap: var(--space-3); counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 56px 1fr; gap: var(--space-2); }
+.steps li::before { counter-increment: s; content: counter(s); width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--fg); display: grid; place-items: center; font-family: var(--font-display); font-size: 24px; }
+.steps h3 { font-size: 19px; font-weight: 700; }
+.steps p { color: var(--muted); margin-top: var(--space-0); }
+
+/* team */
+.team { padding: 0 0 var(--space-7); }
+.people { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-3); margin-top: var(--space-5); }
+.person { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); display: grid; gap: var(--space-1h); align-content: start; }
+.person .av { width: 72px; height: 72px; font-family: var(--font-display); font-weight: 400; font-size: 30px; }
+.person h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; line-height: 1.1; margin-top: var(--space-1); }
+.person .role { font-weight: 600; color: var(--accent-ink); font-size: 15px; }
+.person p { color: var(--muted); font-size: 16px; }
+.person .tags { display: flex; flex-wrap: wrap; gap: var(--space-1); margin-top: var(--space-1); }
+.person .tags span { font-size: 14px; font-weight: 600; padding: var(--space-0) var(--space-1h); border-radius: 999px; background: var(--sage); }
+
+/* booking */
+.booking { background: var(--sage-deep); color: var(--on-deep); padding: var(--space-7) 0; position: relative; overflow: hidden; }
+.booking .wrap { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: var(--space-6); align-items: start; }
+.booking h2 em { color: #ffb89c; }
+.booking .lead { color: var(--on-deep-muted); }
+.prices { margin-top: var(--space-5); border-top: 1px solid rgb(238 244 238 / 0.25); }
+.prices div { display: flex; justify-content: space-between; gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid rgb(238 244 238 / 0.25); }
+.prices b { font-family: var(--font-display); font-weight: 400; font-size: 22px; }
+.prices span { color: var(--on-deep-muted); font-size: 15px; display: block; }
+.prices .p { font-family: var(--font-display); font-size: 26px; white-space: nowrap; }
+.fine { color: var(--on-deep-muted); font-size: 15px; margin-top: var(--space-2); }
+.widget { background: var(--surface); color: var(--fg); border-radius: var(--radius); padding: var(--space-4); box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.5); display: grid; gap: var(--space-3); }
+.widget h3 { font-family: var(--font-display); font-weight: 400; font-size: 28px; }
+.widget fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-1); }
+.widget legend { font-weight: 700; font-size: 15px; margin-bottom: var(--space-1); }
+.opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1); }
+.opt { position: relative; }
+.opt input { position: absolute; opacity: 0; inset: 0; }
+.opt label { display: grid; gap: 2px; padding: var(--space-1h); min-height: 64px; border: 2px solid var(--field); border-radius: var(--radius-sm); cursor: pointer; font-weight: 600; font-size: 15px; line-height: 1.3; }
+.opt label small { font-weight: 500; color: var(--muted); font-size: 14px; }
+.opt input:checked + label { border-color: var(--fg); background: var(--sage); box-shadow: inset 0 0 0 1px var(--fg); }
+.opt input:focus-visible + label { outline: 3px solid var(--accent-ink); outline-offset: 2px; }
+.days { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--space-1); }
+.days .opt label { text-align: center; min-height: 64px; place-content: center; }
+.times { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1); }
+.times .opt label { text-align: center; min-height: 48px; place-content: center; }
+.times .opt input:disabled + label { color: #56635d; border-style: dashed; text-decoration: line-through; cursor: not-allowed; }
+.summary { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2); padding-top: var(--space-3); border-top: 1px solid var(--line); flex-wrap: wrap; }
+.summary p { font-size: 15px; color: var(--muted); }
+.summary p b { display: block; color: var(--fg); font-size: 17px; }
+
+/* classes */
+.classes { position: relative; display: grid; grid-template-columns: 1fr 1fr; min-height: 620px; }
+.classes .pic { position: relative; }
+.classes .pic .photo { position: absolute; inset: 0; object-position: 50% 40%; }
+.classes .copy { padding: var(--space-7) clamp(20px, 5vw, var(--space-6)); align-self: center; }
+.tt { width: 100%; border-collapse: collapse; margin-top: var(--space-4); }
+.tt caption { text-align: left; font-weight: 700; padding-bottom: var(--space-1); }
+.tt th, .tt td { text-align: left; padding: var(--space-1h) 0; border-bottom: 1px solid var(--line); font-size: 16px; }
+.tt td:last-child { text-align: right; color: var(--muted); }
+.tt th { font-weight: 600; width: 34%; }
+
+/* find */
+.find { background: var(--fg); color: var(--on-deep); padding: var(--space-6) 0 var(--space-4); }
+.find .grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--space-5); }
+.find h2 { font-size: clamp(36px, 4.5vw, 56px); }
+.find h3 { font-size: 15px; font-weight: 700; margin-bottom: var(--space-1h); color: #ffb89c; }
+.find p, .find a:not(.btn) { color: var(--on-deep-muted); }
+.find a:not(.btn) { display: inline-block; padding: var(--space-1h) 0; }
+.find a:not(.btn):hover { color: var(--on-deep); }
+.find a:focus-visible { outline-color: #ffb89c; }
+.find .ctas { margin-top: var(--space-4); display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.find .btn-solid:focus-visible { outline-color: #ffb89c; }
+.find .base { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid rgb(238 244 238 / 0.18); font-size: 14px; color: var(--on-deep-muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-2); }
+
+@media (max-width: 960px) {
+  .nav ul, .nav .tel { display: none; }
+  .hero { padding: var(--space-4) 0 var(--space-6); }
+  .hero .wrap, .conditions .head, .visit .wrap, .booking .wrap, .find .grid { grid-template-columns: 1fr; gap: var(--space-5); }
+  .next { position: relative; left: auto; bottom: auto; width: auto; margin: calc(-1 * var(--space-4)) var(--space-2) 0; }
+  .hero-pic .frame { aspect-ratio: 4 / 3; border-radius: var(--radius); }
+  .visit .pics { order: 2; }
+  .cards { grid-template-columns: 1fr 1fr; }
+  .cond.big { grid-column: 1 / -1; grid-row: auto; }
+  .people { grid-template-columns: 1fr; }
+  .classes { grid-template-columns: 1fr; }
+  .classes .pic { min-height: 320px; }
+  .classes .copy { padding: var(--space-6) clamp(20px, 5vw, 56px); }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .cards { grid-template-columns: 1fr; }
+  .cond { min-height: 0; }
+  .opts { grid-template-columns: 1fr; }
+  .times { grid-template-columns: repeat(2, 1fr); }
+  .days { grid-template-columns: repeat(3, 1fr); }
+  .widget { padding: var(--space-3); }
+  .visit .pics { grid-template-columns: 1fr 1fr; }
+  .visit .pics .note b { font-size: 36px; }
+  .next b { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo-fern" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.114 0.957"/><feFuncG type="table" tableValues="0.200 0.890"/><feFuncB type="table" tableValues="0.157 0.812"/></feComponentTransfer></filter></svg>
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top" aria-label="Fernside Physio, home"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#2f5a45"/><path d="M17 27V11M17 15c-3-1-5-3-6-6 3 0 5 2 6 4M17 19c3-1 5-3 6-6-3 0-5 2-6 4M17 23c-2.5-.8-4.5-2.5-5.5-5 2.5 0 4.5 1.5 5.5 3.5" fill="none" stroke="#eef4ee" stroke-width="2" stroke-linecap="round"/></svg>Fernside</a>
+    <nav aria-label="Main"><ul><li><a href="#treat">What we treat</a></li><li><a href="#team">Team</a></li><li><a href="#classes">Classes</a></li><li><a href="#book">Prices</a></li></ul></nav>
+    <div class="right"><a class="tel" href="#find">03 9489 2200</a><a class="btn btn-solid" href="#book">Book online</a></div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1>Move well again, <em>one visit</em> at a time.</h1>
+        <p class="lead">Physiotherapy and clinical Pilates in Northcote. Hands-on treatment, a plan you can follow at home, and people who remember your name.</p>
+        <div class="ctas"><a class="btn btn-solid" href="#book">Book your first visit</a><a class="btn" href="#treat">What we treat</a></div>
+        <p class="funds"><span>Health fund rebates on the spot</span><span>WorkCover and TAC</span><span>No referral needed</span></p>
+      </div>
+      <figure class="hero-pic" style="margin:0">
+        <div class="frame"><img class="photo" src="assets/ankle-taping.webp" alt="A physiotherapist taping a patient's ankle on a treatment table"></div>
+        <div class="next">
+          <p>Next available</p>
+          <b>Today, 4:15 pm</b>
+          <div class="who"><span class="av" style="background:var(--sage)">HN</span><span>with Hana Ngata, sports physio</span></div>
+          <a class="btn btn-solid" href="#book">Take this time</a>
+        </div>
+      </figure>
+    </div>
+  </section>
+
+  <section class="conditions" id="treat">
+    <div class="wrap">
+      <div class="head">
+        <h2>Most people come to us with <em>one of these.</em></h2>
+        <p class="lead">If yours isn't here, call us. We see most muscle, joint and nerve problems, and we'll tell you straight if someone else would help you more.</p>
+      </div>
+      <div class="cards">
+        <div class="cond big"><p class="share">4 in 10</p><div><h3>Back and neck pain</h3><p style="margin-top:var(--space-1h)">Our most common visit. Desk stiffness, disc problems and headaches that start in the neck, usually better within four to six sessions.</p></div></div>
+        <div class="cond"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#b24a25"/><path d="M16 10l4 14-6 10M28 10l-4 14 6 10" fill="none" stroke="#fff8f2" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="24" r="3" fill="#fff8f2"/></svg><h3>Knees and ankles</h3><p>Sprains, ACL rehab, runner's knee, getting back to sport.</p></div>
+        <div class="cond"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#2f5a45"/><path d="M12 30c0-8 4-14 10-14s10 6 10 14M22 16v-6" fill="none" stroke="#eef4ee" stroke-width="2.4" stroke-linecap="round"/><circle cx="22" cy="10" r="2.5" fill="#eef4ee"/></svg><h3>Shoulders</h3><p>Rotator cuff, frozen shoulder, after surgery.</p></div>
+        <div class="cond"><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="22" fill="#b24a25"/><path d="M14 28c4-2 6-8 8-14 2 6 4 12 8 14" fill="none" stroke="#fff8f2" stroke-width="2.4" stroke-linecap="round"/><path d="M12 32h20" stroke="#fff8f2" stroke-width="2.4" stroke-linecap="round"/></svg><h3>Pregnancy and after</h3><p>Pelvic pain, return to exercise, women's health physio.</p></div>
+        <div class="cond call"><h3>Something else?</h3><p>Call us and we'll tell you honestly if we can help.</p><a href="#find">03 9489 2200</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit">
+    <div class="wrap">
+      <div class="pics">
+        <div class="frame tall"><img class="photo" src="assets/band-and-weights.webp" alt="A resistance band, light dumbbells and an exercise ball on a yellow mat"></div>
+        <div class="frame sq"><img class="photo" src="assets/dumbbell-rack.webp" alt="Coloured hand weights on a rack"></div>
+        <div class="note"><b>60 min</b><span>for your first visit, so nothing is rushed</span></div>
+      </div>
+      <div>
+        <h2>Your first visit, <em>step by step.</em></h2>
+        <ol class="steps">
+          <li><div><h3>We listen first</h3><p>What happened, what it stops you doing, and what you want to get back to.</p></div></li>
+          <li><div><h3>We assess and treat</h3><p>Movement tests, hands-on treatment, and a clear answer on what's going on.</p></div></li>
+          <li><div><h3>You leave with a plan</h3><p>Three or four exercises in our app, with videos, and how many visits we expect.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="team" id="team">
+    <div class="wrap">
+      <h2>Three physios, <em>one approach.</em></h2>
+      <div class="people">
+        <div class="person"><span class="av" style="background:var(--sage)">HN</span><h3>Hana Ngata</h3><p class="role">Sports physiotherapist</p><p>Ex-netball. Knees, ankles and getting runners back on the road.</p><div class="tags"><span>ACL rehab</span><span>Running</span></div></div>
+        <div class="person"><span class="av" style="background:#f3d9cb">DM</span><h3>David Morales</h3><p class="role">Musculoskeletal physio, director</p><p>Twenty years of backs, necks and shoulders. Calm hands and straight answers.</p><div class="tags"><span>Back pain</span><span>Shoulders</span></div></div>
+        <div class="person"><span class="av" style="background:#cfdcc9">PR</span><h3>Priya Raman</h3><p class="role">Women's health physio</p><p>Pregnancy, postnatal recovery and pelvic health, at your pace.</p><div class="tags"><span>Pelvic health</span><span>Pilates</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="booking" id="book">
+    <div class="wrap">
+      <div>
+        <h2>Book in <em>two minutes.</em></h2>
+        <p class="lead">Pick a time that suits you. We'll text a reminder the day before, and you can move it from the text.</p>
+        <div class="prices">
+          <div><p><b>First visit</b><span>60 minutes</span></p><p class="p">$125</p></div>
+          <div><p><b>Follow-up</b><span>30 minutes</span></p><p class="p">$95</p></div>
+          <div><p><b>Clinical Pilates 1:1</b><span>45 minutes</span></p><p class="p">$100</p></div>
+        </div>
+        <p class="fine">Claim your health fund rebate on the spot with HICAPS. Prices include GST.</p>
+      </div>
+      <form class="widget" aria-label="Book an appointment" onsubmit="return false">
+        <h3>Book an appointment</h3>
+        <fieldset>
+          <legend>Visit</legend>
+          <div class="opts">
+            <div class="opt"><input type="radio" name="v" id="v1" checked><label for="v1">First visit<small>60 min · $125</small></label></div>
+            <div class="opt"><input type="radio" name="v" id="v2"><label for="v2">Follow-up<small>30 min · $95</small></label></div>
+            <div class="opt"><input type="radio" name="v" id="v3"><label for="v3">Pilates 1:1<small>45 min · $100</small></label></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Day</legend>
+          <div class="days opts">
+            <div class="opt"><input type="radio" name="d" id="d1" checked><label for="d1">Mon<small>11 Jan</small></label></div>
+            <div class="opt"><input type="radio" name="d" id="d2"><label for="d2">Tue<small>12 Jan</small></label></div>
+            <div class="opt"><input type="radio" name="d" id="d3"><label for="d3">Wed<small>13 Jan</small></label></div>
+            <div class="opt"><input type="radio" name="d" id="d4"><label for="d4">Thu<small>14 Jan</small></label></div>
+            <div class="opt"><input type="radio" name="d" id="d5"><label for="d5">Fri<small>15 Jan</small></label></div>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Time with Hana Ngata</legend>
+          <div class="times opts">
+            <div class="opt"><input type="radio" name="t" id="t1" disabled><label for="t1">7:30 am</label></div>
+            <div class="opt"><input type="radio" name="t" id="t2"><label for="t2">9:00 am</label></div>
+            <div class="opt"><input type="radio" name="t" id="t3" disabled><label for="t3">11:30 am</label></div>
+            <div class="opt"><input type="radio" name="t" id="t4"><label for="t4">1:15 pm</label></div>
+            <div class="opt"><input type="radio" name="t" id="t5" checked><label for="t5">4:15 pm</label></div>
+            <div class="opt"><input type="radio" name="t" id="t6"><label for="t6">5:00 pm</label></div>
+            <div class="opt"><input type="radio" name="t" id="t7" disabled><label for="t7">6:00 pm</label></div>
+            <div class="opt"><input type="radio" name="t" id="t8"><label for="t8">7:00 pm</label></div>
+          </div>
+        </fieldset>
+        <div class="summary"><p><b>Mon 11 Jan, 4:15 pm</b>First visit with Hana Ngata</p><button class="btn btn-solid" type="submit">Book this time</button></div>
+      </form>
+    </div>
+  </section>
+
+  <section class="classes" id="classes">
+    <div class="pic"><img class="photo" src="assets/studio-class.webp" alt="A small group exercise class with hand weights in a bright studio"></div>
+    <div class="copy">
+      <h2>Small classes, <em>big difference.</em></h2>
+      <p class="lead">Clinical Pilates and strength classes of up to six, run by a physio, so the exercises fit you and not the other way round.</p>
+      <table class="tt">
+        <caption>This week's classes</caption>
+        <tr><th scope="row">Mon 6 pm</th><td>Strength for runners</td><td>2 spots</td></tr>
+        <tr><th scope="row">Wed 7 am</th><td>Clinical Pilates</td><td>Full</td></tr>
+        <tr><th scope="row">Thu 12 pm</th><td>Back care</td><td>4 spots</td></tr>
+        <tr><th scope="row">Sat 9 am</th><td>Pregnancy Pilates</td><td>1 spot</td></tr>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="find" id="find">
+  <div class="wrap">
+    <div class="grid">
+      <div><h2>Find us on High Street.</h2><div class="ctas"><a class="btn btn-solid" href="#book">Book online</a></div></div>
+      <div><h3>Visit</h3><p>412 High Street<br>Northcote VIC 3070<br>Tram 86, stop 27</p></div>
+      <div><h3>Hours</h3><p>Mon–Fri 7 am – 8 pm<br>Sat 8 am – 1 pm</p><a href="#find">03 9489 2200</a></div>
+    </div>
+    <div class="base"><span>© 2027 Fernside Physio</span><span>All our physiotherapists are registered with AHPRA</span></div>
+  </div>
+</footer>
+</body>
+</html>

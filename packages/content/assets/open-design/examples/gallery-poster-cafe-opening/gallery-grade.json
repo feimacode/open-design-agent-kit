@@ -1,0 +1,20 @@
+{
+  "brief": "A poster for our bakery's opening weekend, Saturday 9 and Sunday 10 January from 7 am. Warm and handmade, a photo of our sourdough, free coffee for the first 100.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "note": "Fluid poster checked at A4; the one warning is image-ppi (about 120 ppi at A4)."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-23"
+  }
+}

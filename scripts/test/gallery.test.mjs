@@ -58,11 +58,11 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
 
   const exHub = await fs.readFile(path.join(out, 'examples', 'index.html'), 'utf8');
   if (!site.live) assert.equal(exHub.match(/<li class="card/g)?.length, pilot.examples.length);
-  const poster = await fs.readFile(path.join(out, 'examples', 'magazine-poster', 'index.html'), 'utf8');
-  assert.match(poster, /<h1>Magazine poster<\/h1>/);
-  assert.match(poster, /Remix the Feima Design example od:prototype:magazine-poster:example\./);
+  const poster = await fs.readFile(path.join(out, 'examples', 'gallery-poster-exhibition', 'index.html'), 'utf8');
+  assert.match(poster, /<h1>Tidelines: photography exhibition poster<\/h1>/);
+  assert.match(poster, /Remix the Feima Design example od:prototype:gallery-poster-exhibition\./);
   assert.match(poster, /href="https:\/\/chatgpt\.com\/\?q=Remix%20the%20Feima%20Design%20example/);
-  await fs.access(path.join(out, 'examples', 'magazine-poster', 'preview.html'));
+  await fs.access(path.join(out, 'examples', 'gallery-poster-exhibition', 'preview.html'));
   await fs.access(path.join(out, '.nojekyll'));
 
   const hub = await fs.readFile(path.join(out, 'design-systems', 'index.html'), 'utf8');
@@ -77,9 +77,9 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   assert.equal(kamiEntry.claudeDesignUrl, `${site.url}design-systems/kami/#claude`);
   assert.ok(kamiEntry.files.claudeDesign.includes(`${site.url}design-systems/kami/claude/tokens.json`));
   assert.equal(kamiEntry.prompts.kit, 'Use the Feima Design design system "kami" for my designs.');
-  const posterEntry = json.examples.find((e) => e.slug === 'magazine-poster');
-  assert.equal(posterEntry.id, 'od:prototype:magazine-poster:example');
-  assert.equal(posterEntry.prompts.remix, 'Remix the Feima Design example od:prototype:magazine-poster:example.');
+  const posterEntry = json.examples.find((e) => e.slug === 'gallery-poster-exhibition');
+  assert.equal(posterEntry.id, 'od:prototype:gallery-poster-exhibition');
+  assert.equal(posterEntry.prompts.remix, 'Remix the Feima Design example od:prototype:gallery-poster-exhibition.');
   assert.ok(json.hubs.examples.tags.length > 0);
 });
 

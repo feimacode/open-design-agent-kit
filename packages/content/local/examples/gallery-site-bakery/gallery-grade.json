@@ -1,0 +1,20 @@
+{
+  "brief": "A website for Saltbush Bakehouse, our sourdough bakery opening on Albion Street in Brunswick on 9 January: what we bake with prices, how we bake, hours and address, and pre-ordering a loaf. Warm and handmade, like our opening poster.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

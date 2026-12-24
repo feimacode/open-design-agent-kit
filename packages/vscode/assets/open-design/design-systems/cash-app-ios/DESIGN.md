@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Cash App (iOS)"
+description: "Mobile money. Pure-black canvas + single Cash Green #00D632 accent, Cash Sans / Cash Sans Mono, 96pt $-amount keypad, icon-only tab bar, matte black Cash Card"
+colors:
+  primary: "#00D632"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#0F0F0F"
+  text: "#FFFFFF"
+  muted: "#9E9E9E"
+  border: "#1F1F1F"
+  success: "#00D632"
+  warning: "#FFA300"
+  danger: "#FF453A"
+  light:
+    primary: "#40a545"
+    on-primary: "#111111"
+    background: "#FFFFFF"
+    surface: "#F5F5F5"
+    text: "#000000"
+    text-secondary: "#0b0b0b"
+    muted: "#6E6E6E"
+    border: "#b1b1b1"
+    success: "#40a545"
+    warning: "#cf8100"
+    danger: "#ff453a"
+typography:
+  display:
+    fontFamily: "Cash Sans"
+    fontSize: "125px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Cash Sans"
+    fontSize: "48px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Cash Sans"
+    fontSize: "22px"
+  body:
+    fontFamily: "Cash Sans"
+    fontSize: "15px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "Cash Sans"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "12px"
+  md: "16px"
+  lg: "30px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Cash App (iOS)
 
 > Category: Mobile Apps

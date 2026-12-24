@@ -5,6 +5,7 @@
 // checked at several viewports, card designs at their format size, and decks
 // slide by slide. Host-agnostic: the VS Code tool, the MCP tool and the CLI
 // all call checkArtifact().
+import { appealPass, isVisualKind } from './appealChecks';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { Browser, Page } from 'puppeteer-core';
@@ -534,7 +535,14 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
     if (cardCount > 0) {
       if (options.viewports !== undefined) warnings.push('viewports apply to pages without a [data-od-card]; this design was checked at its card size instead.');
       const aspectHint = sourceSkillId && options.lookupAspectHint ? await options.lookupAspectHint(sourceSkillId) : undefined;
-      return done('cards', await branded('cards', await checkCards(instance, page, artifact.entryContent, manifest, aspectHint, sourceSkillId, maxImages)));
+      const cards = await checkCards(instance, page, artifact.entryContent, manifest, aspectHint, sourceSkillId, maxImages);
+      // Visual appeal (openspec add-gallery-grade-bar): light range, palette and imagery on the first card.
+      try {
+        cards.findings.push(...(await appealPass(page, { cardSelector: CARD_SELECTOR, visual: isVisualKind(kind, sourceSkillId) })));
+      } catch (err) {
+        warnings.push(`The visual appeal checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      return done('cards', await branded('cards', cards));
     }
     // The review sheet goes second, after the first viewport's first screen; other screens fill the rest of the budget.
     const sheetSlot = reviewable && maxImages > 0 ? 1 : 0;
@@ -573,6 +581,15 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       await page.evaluate('window.scrollTo(0, 0)');
       await settle(page);
       result.findings.push(...(await structuralPass(page, viewports[0], result.findings, /\bdata-od-email\b/.test(artifact.entryContent), warnings)));
+      // Visual appeal (openspec add-gallery-grade-bar): light range, palette and imagery on the first screen.
+      try {
+        await page.setViewport({ width: viewports[0].width, height: viewports[0].height, deviceScaleFactor: 1 });
+        await page.evaluate('window.scrollTo(0, 0)');
+        await settle(page);
+        result.findings.push(...(await appealPass(page, { cardSelector: CARD_SELECTOR, visual: isVisualKind(kind, sourceSkillId) })));
+      } catch (err) {
+        warnings.push(`The visual appeal checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
     if (!isDiagram) {
       // The other colour scheme (openspec add-dark-mode-check): only when the page declares one.

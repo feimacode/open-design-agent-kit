@@ -55,6 +55,19 @@ export interface CritiqueInput {
   brand?: CritiqueBrand;
   /** The last steering edits (openspec add-steering-edits), newest last: how the design got here, so fixes don't undo what the user asked for. */
   edits?: Array<{ verb: string; scope: string; at: string; status: string }>;
+  /** A gallery candidate (openspec add-gallery-grade-bar): the critic also returns `appeal`, 1 to 5, judged against the reference board. */
+  gallery?: boolean;
+  /** The reference board for the design's kind (poster, social, landing), when there is one. */
+  referenceBoard?: { kind: string; text: string };
+}
+
+/** Which reference board a design is judged against, from its kind and skill id; undefined when none fits. */
+export function referenceBoardKind(kind: string | undefined, sourceSkillId: string | undefined): string | undefined {
+  const id = `${kind ?? ''} ${(sourceSkillId ?? '').replace(/^od:[a-z-]+:/, '')}`;
+  if (/\b(poster|flyer)\b/i.test(id)) return 'poster';
+  if (/\b(social|carousel|story|thumbnail|instagram|xiaohongshu|youtube|card-twitter|card-xiaohongshu|card-set)\b/i.test(id)) return 'social';
+  if (/\b(landing|homepage|waitlist|saas|web-prototype|website|pricing-page)\b/i.test(id)) return 'landing';
+  return undefined;
 }
 
 export interface CritiqueBrand {
@@ -139,6 +152,8 @@ export async function buildCritiqueInput(options: {
   entryPath: string;
   manifest: JsonRecord | null;
   designSystem?: { id: string; name?: string; designMd?: string };
+  /** A gallery candidate, with the reference board to judge against (openspec add-gallery-grade-bar). */
+  gallery?: { referenceBoard?: { kind: string; text: string } };
 }): Promise<CritiqueInput> {
   const { manifest } = options;
   const metadata = manifest?.metadata && typeof manifest.metadata === 'object' && !Array.isArray(manifest.metadata) ? (manifest.metadata as JsonRecord) : {};
@@ -169,6 +184,7 @@ export async function buildCritiqueInput(options: {
     auditFixes: await redesignAuditFixes(options.workspaceRoot, options.outputDir, options.entryPath),
     brand: await critiqueBrand(options.workspaceRoot, options.outputDir, options.designSystem?.id ?? str(manifest?.designSystemId)),
     edits: steeringEditsOf(manifest),
+    ...(options.gallery ? { gallery: true, ...(options.gallery.referenceBoard ? { referenceBoard: options.gallery.referenceBoard } : {}) } : {}),
   };
 }
 

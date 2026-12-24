@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Vercel"
+description: "Frontend deployment. Black and white precision, Geist font."
+colors:
+  primary: "#0070f3"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#171717"
+  text-secondary: "#4d4d4d"
+  muted: "#666666"
+  border: "rgba(0, 0, 0, 0.08)"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Geist"
+    fontSize: "48px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.05em"
+  headline:
+    fontFamily: "Geist"
+    fontSize: "32px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.05em"
+  title:
+    fontFamily: "Geist"
+    fontSize: "24px"
+  body:
+    fontFamily: "Geist"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Geist"
+    fontSize: "14px"
+  code:
+    fontFamily: "Geist Mono"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Vercel
 
 > Category: Developer Tools

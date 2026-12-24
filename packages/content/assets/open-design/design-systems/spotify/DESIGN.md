@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Spotify"
+description: "Music streaming. Vibrant green on dark, bold type, album-art-driven."
+colors:
+  primary: "#1ed760"
+  on-primary: "#000000"
+  background: "#121212"
+  surface: "#181818"
+  text: "#ffffff"
+  text-secondary: "#fdfdfd"
+  muted: "#b3b3b3"
+  border: "#4d4d4d"
+  success: "#1ed760"
+  warning: "#ffa42b"
+  danger: "#f3727f"
+typography:
+  display:
+    fontFamily: "SpotifyMixUITitle"
+    fontSize: "24px"
+    lineHeight: "1.00"
+  headline:
+    fontFamily: "SpotifyMixUITitle"
+    fontSize: "24px"
+    lineHeight: "1.00"
+  title:
+    fontFamily: "SpotifyMixUITitle"
+    fontSize: "20px"
+  body:
+    fontFamily: "SpotifyMixUI"
+    fontSize: "16px"
+    lineHeight: "1.50"
+  label:
+    fontFamily: "SpotifyMixUI"
+    fontSize: "12px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "12px"
+rounded:
+  sm: "9999px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Spotify
 
 > Category: Media & Consumer

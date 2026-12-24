@@ -174,6 +174,7 @@ const CRITIQUE_INPUT_SCHEMA = {
       description: 'At most five, ordered by impact.',
     },
     checkRunId: { type: 'string', description: 'The check run the critic judged.' },
+    appeal: { type: 'integer', minimum: 1, maximum: 5, description: 'Gallery candidates only (critique input asked with gallery: true): visual appeal from 1 to 5. Below 4 the verdict is at least polish.' },
     at: { type: 'string', description: 'ISO time of the critique.' },
   },
   required: ['verdict', 'findings'],
@@ -652,11 +653,12 @@ const TOOL_DEFS: ToolDef[] = [
         properties: {
           entryPath: { type: 'string', description: "Workspace-relative path to the artifact's entry file." },
           critique: { type: 'boolean', description: 'Return the critique input instead of the entry content and comments. Default false.' },
+          gallery: { type: 'boolean', description: "With critique: judge the design as a gallery candidate (an example for the gallery): the input carries gallery: true and the reference board for its kind, and the critic returns appeal, 1 to 5. Default false." },
         },
         required: ['entryPath'],
       },
     },
-    handler: (ctx, args) => tools.getArtifact(ctx, args as { entryPath: string; critique?: boolean }),
+    handler: (ctx, args) => tools.getArtifact(ctx, args as { entryPath: string; critique?: boolean; gallery?: boolean }),
   },
   {
     tool: {
@@ -1342,10 +1344,17 @@ const TOOL_DEFS: ToolDef[] = [
   {
     tool: {
       name: 'get_feima_design_design_system_files',
-      description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
-      inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'The design system id, e.g. "kami".' } }, required: ['id'] },
+      description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. With include [\"components\"], also components.html where it has one (componentSheet says \"available\"): a page of the brand's own hero, metrics, features, pricing, code and form components built from its tokens, to match, not to copy text from. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'The design system id, e.g. "kami".' },
+          include: { type: 'array', items: { type: 'string', enum: ['components'] }, description: 'Extra files: "components" adds components.html, the brand component sheet.' },
+        },
+        required: ['id'],
+      },
     },
-    handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown }),
+    handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown; include?: unknown }),
     catalogOnly: true,
   },
   {

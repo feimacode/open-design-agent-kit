@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Hugging Face"
+description: "ML community hub. Sunny yellow accent, monospace identity, cheerful and dense."
+colors:
+  primary: "#ffd21e"
+  on-primary: "#0d1117"
+  background: "#fafafa"
+  surface: "#ffffff"
+  text: "#0d1117"
+  text-secondary: "#374151"
+  muted: "#6b7280"
+  border: "#e5e7eb"
+  success: "#16a34a"
+  warning: "#f59e0b"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "48px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "32px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "24px"
+  body:
+    fontFamily: "Source Sans Pro"
+    fontSize: "15px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Source Sans Pro"
+    fontSize: "13px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Hugging Face
 
 > Category: AI & LLM

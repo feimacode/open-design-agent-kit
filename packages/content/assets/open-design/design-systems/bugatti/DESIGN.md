@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Bugatti"
+description: "Hypercar brand. Cinema-black canvas, monochrome austerity, monumental display type."
+colors:
+  primary: "#1b4d8f"
+  on-primary: "#ffffff"
+  background: "#07111f"
+  surface: "#101d2f"
+  text: "#f7fbff"
+  text-secondary: "#d6e0ee"
+  muted: "#8fa1b7"
+  border: "#2c405c"
+  success: "#2fbf71"
+  warning: "#d9b45f"
+  danger: "#c1121f"
+typography:
+  display:
+    fontFamily: "Bugatti Display"
+    fontSize: "88px"
+    lineHeight: "1"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Bugatti Display"
+    fontSize: "42px"
+    lineHeight: "1"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "Bugatti Display"
+    fontSize: "26px"
+  body:
+    fontFamily: "Avenir Next"
+    fontSize: "16px"
+    lineHeight: "1.58"
+  label:
+    fontFamily: "Avenir Next"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "14px"
+  lg: "22px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Bugatti
 
 > Category: Automotive

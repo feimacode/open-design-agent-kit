@@ -39,6 +39,10 @@ Each bundled design system is a folder with:
 - **`manifest.json`**: the id, display name, category and summary, plus a `craft` block: `applies` (craft docs added to every brief made with this system), `exemptions` (docs removed) and `suggested` (informational only).
 - **`tokens.css`**: the system's tokens (`--bg`, `--fg`, `--accent`, `--font-display`, spacing, radius…) as one `:root { … }` block, following upstream Open Design's token contract. It's what the [preview](#preview-a-design-system) renders from. The agent still generates from `DESIGN.md`.
 
+- **`components.html`** (151 of the upstream systems): upstream Open Design's reference component sheet, a static page of the brand's own hero, metrics, features, pricing, code and form blocks, every value a `var(--…)` from `tokens.css`. The preview shows it as **Components**, the brief points to it when your design has cards, pricing, forms, metrics or code, and `get_feima_design_design_system_files` returns it with `include: ["components"]`.
+
+  A system can also give its photos one look with `--image-treatment` (a CSS `filter` value such as `saturate(0.9) contrast(1.05) sepia(0.08)`) or a duotone pair, `--image-duotone-dark` and `--image-duotone-light`. When the active system has one, every brief tells the agent to apply it to each photo through the token, so a photo you swap in later takes the same look.
+
 When a design system is active, [`prepare_feima_design_brief`](../reference/tools.md#prepare_feima_design_brief) puts its `DESIGN.md` into the instructions under **Active design system**, marked as **authoritative** for color, typography, spacing and component rules, with the instruction not to invent tokens outside its palette. The craft rules come from the recipe's own `od.craft.requires`, plus the system's `craft.applies`, minus its `craft.exemptions`, as in upstream Open Design.
 
 ## Find a design system
@@ -145,6 +149,7 @@ See what a design system looks like before you commit to it. Open it from the De
 
 - **Visualize:** identity, typography specimens, palette (each token with its value and role, plus any other colours the `DESIGN.md` names), voice, imagery and layout (radius, spacing, elevation), and the **component kit**, with a Light/Dark switch.
 - **Showcase:** a full product page (navigation, hero, features, pricing, FAQ…) styled with the system. For a `Mobile Apps` system this is still a web page, so judge those by **Visualize**.
+- **Components** (systems that have a `components.html`): the brand's own reference components from upstream Open Design, drawn with the system's `tokens.css` and the kit's fixes on top.
 - **Side panel:** the system's `DESIGN.md` or `tokens.css` source. Collapse it with the thin bar on its left edge.
 - **Set as active** and **Use in chat** buttons in the header.
 
@@ -336,9 +341,15 @@ A custom design system is just Markdown, so you can write it or refine a generat
 - Everything else is read by the agent as-is, so the more specific you are (hex values, sizes, do's and don'ts), the more consistent the output.
 - Changes apply from the next generation on.
 
+### DESIGN.md in Google's spec format
+
+`DESIGN.md` can also be written in [Google's DESIGN.md format](https://github.com/google-labs-code/design.md) (`version: alpha`): YAML front matter (or fenced ` ```yaml ` blocks) with `colors`, `typography`, `rounded`, `spacing` and `components`, then the prose. [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) files are in this format, so you can drop one in as a custom system. The kit reads those tokens onto its own (`primary` → `--accent`, `surface` → `--bg`, `on-surface` → `--fg`, `typography.body-md.fontFamily` → `--font-body`, `rounded.md` → `--radius-md`…), fixes unitless zeros, and lists `components` recipes in the brief. A `tokens.css` next to it still wins.
+
+Every bundled `DESIGN.md` now starts with front matter in that format, written from its resolved `tokens.css` (the block is marked `x-generated-by`; edit `tokens.css` or the overlay, not the block). Google's linter, `npx @google/design.md lint DESIGN.md`, passes on them.
+
 ### Use one in Claude Design
 
-Claude Design keeps design systems as "Design System" artifacts in Claude (Settings > Design systems). Every built-in system is prebuilt in that format in [`claude-design-systems/`](../../claude-design-systems/README.md), one folder per system, with this kit's local fixes applied. Each folder holds a `project/` tree: `design-system.json`, `tokens.json`, `README.md` and a cover. Pick one of four routes:
+Claude Design keeps design systems as "Design System" artifacts in Claude (Settings > Design systems). Every built-in system is prebuilt in that format in [`claude-design-systems/`](../../claude-design-systems/README.md), one folder per system, with this kit's local fixes applied. Each folder holds a `project/` tree: `design-system.json`, `tokens.json`, `README.md`, a cover and, for systems with a component sheet, one component preview per section of it (Hero, Features, Pricing, Form…). Pick one of four routes:
 
 - **From the online gallery.** Open the system in the [gallery](https://feimacode.github.io/open-design-agent-kit/design-systems/) and switch to its **Claude Design** view to see what you'll get: the cover, the tokens by family and the README. Under **Add it to Claude Design**, **Open in Claude** starts a new chat with a prompt that asks Claude to build the Design System artifact from the folder's files (or copy the prompt into a chat yourself).
 - **From a GitHub repo.** In Claude, go to **Settings → Design systems → New design system**, choose **Using Claude**, then **Sync from my GitHub repository**. Give `feimacode/open-design-agent-kit` and pick one system's folder, for example `claude-design-systems/kami`. Claude needs access to your GitHub account for this. The importer copies a `tokens.json` that is already in Claude's format as is. One import makes one design system.

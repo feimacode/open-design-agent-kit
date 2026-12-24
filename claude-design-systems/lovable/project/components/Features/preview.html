@@ -1,0 +1,646 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lovable — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/lovable. Warm parchment canvas
+        (#f7f4ed), opacity-driven gray ramp from charcoal #1c1c1c, Camera Plain
+        Variable display type with -1.5px tracking, borders-not-shadows for cards,
+        the signature inset-shadow on dark CTAs."
+    />
+
+    <style>
+      :root {
+        --bg: #f7f4ed;
+        --surface: #f7f4ed;
+        --surface-warm: var(--surface);
+
+        --fg: #1c1c1c;
+        --fg-2: rgba(28, 28, 28, 0.83);
+        --muted: #5f5f5d;
+        --meta: rgba(28, 28, 28, 0.4);
+
+        --border: #eceae4;
+        --border-soft: var(--border);
+
+        --accent: #ff4d8d;
+        --accent-on: #ffffff;
+        --accent-hover: color-mix(in oklab, var(--accent), black 8%);
+        --accent-active: color-mix(in oklab, var(--accent), black 14%);
+
+        --success: #16a34a;
+        --warn: #eab308;
+        --danger: #dc2626;
+
+        --font-display: "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif;
+        --font-body: "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif;
+        --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+        --text-xs: 12px;
+        --text-sm: 14px;
+        --text-base: 16px;
+        --text-lg: 18px;
+        --text-xl: 20px;
+        --text-2xl: 36px;
+        --text-3xl: 48px;
+        --text-4xl: 60px;
+
+        --leading-body: 1.5;
+        --leading-tight: 1.10;
+        --tracking-display: -0.025em;
+
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --space-12: 48px;
+
+        --section-y-desktop: 128px;
+        --section-y-tablet: 80px;
+        --section-y-phone: 64px;
+
+        --radius-sm: 6px;
+        --radius-md: 12px;
+        --radius-lg: 16px;
+        --radius-pill: 9999px;
+
+        --elev-flat: none;
+        --elev-ring: 0 0 0 1px var(--border);
+        --elev-raised: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+        --focus-ring: 0 0 0 2px rgba(59, 130, 246, 0.5);
+
+        --motion-fast: 150ms;
+        --motion-base: 200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max: 1200px;
+        --container-gutter-desktop: 24px;
+        --container-gutter-tablet: 16px;
+        --container-gutter-phone: 12px;
+      }
+
+      /* ─── Reset ─────────────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ─── Layout ─────────────────────────────────────────────── */
+      .container {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--container-gutter-desktop);
+      }
+      section { padding-block: var(--section-y-desktop); }
+      section + section { border-top: 1px solid var(--border); }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography — Camera Plain Variable carries the personality ─ */
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        line-height: var(--leading-tight);
+        margin: 0;
+      }
+      h1 {
+        font-size: var(--text-4xl);
+        font-weight: 600;
+        letter-spacing: var(--tracking-display);   /* -1.5px @ 60px */
+      }
+      h2 {
+        font-size: var(--text-3xl);
+        font-weight: 600;
+        letter-spacing: -0.02em;                    /* -1.2px @ 48px (DESIGN.md §3) */
+      }
+      h3 {
+        font-size: var(--text-xl);
+        font-weight: 400;                           /* card titles stay 400 */
+        letter-spacing: normal;
+      }
+      p { margin: 0; }
+      .lead {
+        font-size: var(--text-lg);
+        color: var(--muted);
+        line-height: 1.38;                          /* DESIGN.md §3 Body Large */
+      }
+      .body-muted { color: var(--muted); }
+      .body-sm { font-size: var(--text-sm); }
+      .eyebrow {
+        font-size: var(--text-sm);
+        color: var(--muted);
+        font-weight: 400;
+        letter-spacing: normal;                     /* Lovable does NOT track up labels */
+      }
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons — inset-shadow CTA, ghost outline, pill action ─ */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 8px var(--space-4);                /* DESIGN.md §4: 8px 16px */
+        border-radius: var(--radius-sm);            /* 6px — functional radius */
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        font-weight: 400;                           /* DESIGN.md §3: buttons 400 */
+        line-height: 1.5;
+        cursor: pointer;
+        border: 0;
+        text-decoration: none;
+        transition: opacity var(--motion-fast) var(--ease-standard),
+                    box-shadow var(--motion-fast) var(--ease-standard),
+                    background-color var(--motion-fast) var(--ease-standard);
+      }
+      .btn:active { opacity: 0.8; }                 /* DESIGN.md §4 active feedback */
+      .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+      /* Primary Dark — the signature inset-shadow CTA from DESIGN.md §4 */
+      .btn-primary {
+        background: var(--fg);
+        color: #fcfbf8;                             /* off-white per DESIGN.md §2 */
+        box-shadow:
+          inset 0 0.5px 0 rgba(255, 255, 255, 0.2),
+          inset 0 0 0 0.5px rgba(0, 0, 0, 0.2),
+          0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+      .btn-primary:hover {
+        box-shadow:
+          inset 0 0.5px 0 rgba(255, 255, 255, 0.2),
+          inset 0 0 0 0.5px rgba(0, 0, 0, 0.2),
+          0 4px 12px rgba(0, 0, 0, 0.1);            /* the warm focus shadow */
+      }
+
+      /* Ghost / Outline — DESIGN.md §4 secondary actions */
+      .btn-ghost {
+        background: transparent;
+        color: var(--fg);
+        border: 1px solid var(--meta);              /* charcoal-40% interactive border */
+      }
+      .btn-ghost:hover {
+        background: rgba(28, 28, 28, 0.04);         /* charcoal-4% subtle hover */
+      }
+
+      /* ─── Inputs — warm cream surface, soft cream border ─────── */
+      .field { display: flex; flex-direction: column; gap: var(--space-2); }
+      .field label { font-size: var(--text-sm); font-weight: 400; }
+      .field input,
+      .field textarea {
+        padding: var(--space-3) var(--space-4);
+        border-radius: var(--radius-sm);            /* 6px — DESIGN.md §4 inputs */
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        outline: none;
+        transition: box-shadow var(--motion-fast) var(--ease-standard),
+                    border-color var(--motion-fast) var(--ease-standard);
+        resize: vertical;
+      }
+      .field input::placeholder,
+      .field textarea::placeholder { color: var(--muted); }
+      .field input:focus-visible,
+      .field textarea:focus-visible {
+        box-shadow: var(--focus-ring);              /* 2px ring blue, accessibility */
+      }
+      .field-help { font-size: var(--text-sm); color: var(--muted); }
+
+      /* ─── Cards — borders define edges, NOT shadows ──────────── */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);            /* 12px — DESIGN.md §4 cards */
+        padding: var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        box-shadow: var(--elev-flat);               /* explicit: no shadow on cards */
+        transition: border-color var(--motion-base) var(--ease-standard);
+      }
+      .card:hover { border-color: rgba(28, 28, 28, 0.12); }  /* subtle darken on hover */
+
+      /* ─── Pills & badges — action pill (9999px) per §4 ────────── */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 6px var(--space-3);
+        border-radius: var(--radius-pill);
+        background: var(--surface);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        font-size: var(--text-sm);
+        font-weight: 400;
+        line-height: 1;
+      }
+      .pill-dot {
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: var(--accent);                  /* the brand pink, used sparingly */
+      }
+
+      /* ─── Links — underline carries the signal, NOT color ────── */
+      a {
+        color: var(--fg);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+      }
+      a:hover { color: var(--accent); }             /* primary accent per §4 */
+
+      kbd {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        padding: 2px 6px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--muted);
+      }
+
+      /* ─── Layout helpers ────────────────────────────────────── */
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: var(--space-12);
+        align-items: end;
+      }
+      @media (max-width: 1023px) {
+        .hero-grid { grid-template-columns: 1fr; gap: var(--space-8); }
+      }
+      .hero-actions {
+        display: flex;
+        gap: var(--space-3);
+        margin-block-start: var(--space-6);
+        flex-wrap: wrap;
+      }
+      .hero-meta {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        padding: var(--space-4);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+      }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-5);
+      }
+      @media (max-width: 1023px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 639px) { .features-grid { grid-template-columns: 1fr; } }
+      .form-row {
+        display: grid;
+        grid-template-columns: 1.4fr 1fr;
+        gap: var(--space-12);
+        align-items: start;
+      }
+      @media (max-width: 1023px) { .form-row { grid-template-columns: 1fr; } }
+      .form { display: flex; flex-direction: column; gap: var(--space-4); max-width: 460px; }
+      .form-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-2); flex-wrap: wrap; }
+      .icon { width: 16px; height: 16px; flex-shrink: 0; }
+      .row-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/lovable/tokens.css
+ *
+ * Structured token bindings for "Design System Inspired by Lovable".
+ * Warm parchment canvas, opacity-driven gray ramp, humanist Camera Plain
+ * Variable display type, borders-not-shadows for cards, inset-shadow
+ * tactility on dark CTAs.
+ *
+ * This file pre-compiles the values described in `DESIGN.md` into the
+ * shared schema. Agents generating an artifact for Lovable should paste
+ * the `:root` block verbatim into the first `<style>` of the artifact,
+ * then reference everything via `var(--*)`.
+ *
+ * Brand-specific schema decisions (each one bends a schema convention
+ * to match Lovable's voice rather than the cross-brand default):
+ *
+ *   1. `--bg` and `--surface` BOTH bind to `#f7f4ed` (Cream). DESIGN.md
+ *      §4 is explicit: "Cards… background: #f7f4ed (matches page) — for
+ *      seamless integration." Lovable's depth model is borders, not
+ *      surface tinting, so a card and the page are the same color and
+ *      `#eceae4` border carries the containment. `--surface-warm`
+ *      collapses to `var(--surface)` because there is no second warm
+ *      tier in the system.
+ *
+ *   2. `--fg` is `#1c1c1c` (Charcoal), not `#000000`. DESIGN.md §1 names
+ *      the warmth as deliberate: "Not pure black — organic warmth." The
+ *      gray ramp is opacity-driven — every "gray" in the system is the
+ *      same charcoal hue at a different alpha — so `--fg-2` binds to
+ *      `rgba(28, 28, 28, 0.83)` (the documented "strong secondary text"
+ *      tier from §2) and `--meta` binds to `rgba(28, 28, 28, 0.4)`
+ *      (the documented "interactive borders / placeholders" tier).
+ *      `--muted` keeps the named gray `#5f5f5d` for body descriptions
+ *      because that one tier is bound to a hex in DESIGN.md, not to an
+ *      opacity stop.
+ *
+ *   3. `--border` is the warm `#eceae4` (Light Cream) divider line.
+ *      `--border-soft` aliases to `var(--border)` because Lovable does
+ *      not differentiate inner / outer border tiers — DESIGN.md §1 names
+ *      a SECOND interactive border at `rgba(28, 28, 28, 0.4)`, but that
+ *      is the foreground-meta token (already bound above) used as a
+ *      button outline, not a separator-tier border.
+ *
+ *   4. `--accent` is Lovable Pink (`#ff4d8d`), even though primary CTAs
+ *      in Lovable are Charcoal (`var(--fg)`). DESIGN.md §6 calls out a
+ *      "soft, warm multi-color gradient wash (pinks, oranges, blues)
+ *      behind hero" and §4 Links references `hsl(var(--primary))` for
+ *      hover — the brand mark itself is a pink → coral gradient. The
+ *      accent slot is therefore reserved for the chromatic moments
+ *      where the brand pink actually appears (link hover, badge tints,
+ *      focus moments on warm controls). components.html encodes the
+ *      "primary CTA = Charcoal" pattern via `background: var(--fg)`,
+ *      so `--accent` does not get burned on every button.
+ *
+ *   5. `--focus-ring` is the Tailwind ring blue at 50% alpha
+ *      (`rgba(59, 130, 246, 0.5)`), NOT a pink/charcoal-derived ring.
+ *      DESIGN.md §6 names this verbatim as "Ring (Accessibility):
+ *      `rgba(59,130,246,0.5)` 2px ring" — it is the one cool moment in
+ *      an otherwise warm palette, justified by accessibility (the warm
+ *      pink at low alpha would not pass contrast on the cream canvas).
+ *      A 2px sharp ring, not the schema's 3px alpha glow.
+ *
+ *   6. `--elev-raised` is the soft warm focus shadow
+ *      (`0 4px 12px rgba(0, 0, 0, 0.1)`) — the same value DESIGN.md §6
+ *      lists as "Focus (Level 3)". The signature multi-layer inset
+ *      shadow on dark buttons (`rgba(255,255,255,0.2) 0 0.5px 0 inset,
+ *      rgba(0,0,0,0.2) 0 0 0 0.5px inset, rgba(0,0,0,0.05) 0 1px 2px`)
+ *      is component-specific and lives in components.html — it only
+ *      reads on a dark surface, so generalizing it to a token would
+ *      mis-paint cards on the cream canvas.
+ *
+ *   7. The type scale tops out at 60px (`--text-4xl`) per DESIGN.md §3
+ *      "Display Hero, 60px Camera Plain weight 600". `--leading-tight`
+ *      is `1.10` (the documented hero range 1.00–1.10) and
+ *      `--tracking-display` is `-0.025em`, the em-relative form of
+ *      "-1.5px at 60px" so compression scales proportionally with size.
+ *      Body text stays at `normal` tracking — Camera Plain Variable's
+ *      humanist warmth wants comfortable reading at 16px.
+ *
+ *   8. Section rhythm is generous: `128px` desktop, `80px` tablet,
+ *      `64px` phone (`--section-y-*`). DESIGN.md §5 describes
+ *      "lavish at section boundaries (80px–208px)"; we sit in the
+ *      mid-range so the cream canvas feels cozy rather than empty.
+ *      Container caps at `1200px` (DESIGN.md §5 documented max width).
+ *
+ * Source contracts:
+ *   - Standard token names: design-systems/_schema/tokens.schema.ts
+ *   - A2 fallback parity:   design-systems/_schema/defaults.css
+ *   - Lint enforcement:     apps/daemon/src/lint-artifact.ts
+ *
+ * Keep this file additive: never invent token names not also documented
+ * in DESIGN.md or the schema. Camera Plain Variable does not need a CDN
+ * reference here — the font stack lists ui-sans-serif / system-ui
+ * fallbacks so artifacts render acceptably even when Camera Plain is
+ * not loaded, and any host that wants the real face links it externally.
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface ─────────────────────────────────────────────────────
+   * Cream is BOTH page and card background — DESIGN.md §4: "Cards…
+   * background: #f7f4ed (matches page) — for seamless integration".
+   * The warm divider line (#eceae4 border) is what separates a card
+   * from the page, not a different surface color. */
+  --bg: #f7f4ed;                       /* Cream — warm parchment foundation */
+  --surface: #f7f4ed;                  /* Cards reuse the canvas — borders contain */
+  --surface-warm: var(--surface);      /* alias — Lovable has no second warm tier */
+
+  /* ─── Foreground ──────────────────────────────────────────────────
+   * Charcoal #1c1c1c, never pure black. The gray ramp is opacity-driven:
+   * every "gray" in the system is the same charcoal hue at a different
+   * alpha. --fg-2 binds independently to charcoal-83% (the documented
+   * strong-secondary tier). --muted is the named gray #5f5f5d for
+   * body descriptions / captions. --meta drops to charcoal-40% — the
+   * documented "interactive borders / placeholders" alpha. */
+  --fg: #1c1c1c;                       /* Charcoal — primary text, dark CTA bg */
+  --fg-2: rgba(28, 28, 28, 0.83);      /* Charcoal 83% — strong secondary text */
+  --muted: #5f5f5d;                    /* Muted Gray — descriptions, captions */
+  --meta: rgba(28, 28, 28, 0.4);       /* Charcoal 40% — placeholders, faded UI */
+
+  /* ─── Border ──────────────────────────────────────────────────────
+   * Light Cream #eceae4 is the canonical "warm divider line" — DESIGN.md
+   * §1 names it as the passive border used everywhere cards / images /
+   * sections need containment. --border-soft aliases because Lovable
+   * does not differentiate inner / outer separator tiers; depth comes
+   * from the inset-shadow signature on dark buttons (component-level),
+   * not from border weight. */
+  --border: #eceae4;                   /* Light Cream — card / image edge */
+  --border-soft: var(--border);        /* alias — single border tier */
+
+  /* ─── Accent ──────────────────────────────────────────────────────
+   * Lovable Pink — the brand mark color. DESIGN.md §6 calls out a
+   * "soft, warm multi-color gradient wash (pinks, oranges, blues)"
+   * behind hero, and §4 Links references hsl(var(--primary)) for hover.
+   * Primary CTAs are CHARCOAL (var(--fg)), not pink — components.html
+   * encodes that pattern. --accent is reserved for the chromatic
+   * moments where the brand pink actually appears (link hover, badge
+   * tints, brand mark, soft gradient washes). */
+  --accent: #ff4d8d;                   /* Lovable Pink — brand mark / chromatic */
+  --accent-on: #ffffff;                /* white label on saturated pink */
+  --accent-hover: color-mix(in oklab, var(--accent), black 8%);
+  --accent-active: color-mix(in oklab, var(--accent), black 14%);
+
+  /* ─── Semantic ────────────────────────────────────────────────────
+   * Schema defaults — Lovable's marketing surface rarely renders state
+   * and DESIGN.md does not specify warm-shift overrides. Success / warn
+   * / danger remain tonally distinct from the warm-neutral palette so
+   * they read as semantic (not decorative) when they appear. */
+  --success: #16a34a;
+  --warn: #eab308;
+  --danger: #dc2626;
+
+  /* ─── Typography ──────────────────────────────────────────────────
+   * Camera Plain Variable carries the humanist personality — slightly
+   * rounded terminals and organic curves, distinct from the geometric
+   * sans-serifs typical of dev tools. The variable axis enables weight
+   * 480 for special display moments; standard weights are 400 (body /
+   * UI / links / buttons) and 600 (headings / emphasis). The
+   * ui-sans-serif / system-ui fallbacks ensure artifacts render
+   * acceptably even when Camera Plain is not loaded. */
+  --font-display: "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Camera Plain Variable", "Camera Plain", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Type scale (px) — DESIGN.md §3 hierarchy table. Lovable reads BIG
+   * because of -0.025em (≈ -1.5px @ 60px) tracking compression on
+   * display, not because of an extreme px ceiling. The 18 / 20 / 36 /
+   * 48 / 60 ladder mirrors the documented Body Large → Card Title →
+   * Sub-heading → Section Heading → Display Hero progression. */
+  --text-xs: 12px;                     /* tiny metadata */
+  --text-sm: 14px;                     /* caption, link small, button small */
+  --text-base: 16px;                   /* body, button, link */
+  --text-lg: 18px;                     /* body large, introductions */
+  --text-xl: 20px;                     /* card title */
+  --text-2xl: 36px;                    /* sub-heading */
+  --text-3xl: 48px;                    /* section heading */
+  --text-4xl: 60px;                    /* display hero */
+
+  /* `--leading-tight` is 1.10 (the documented hero 1.00–1.10 range);
+   * `--leading-body` is 1.5 (the documented 16px body rhythm).
+   * `--tracking-display` is -0.025em — the em-relative form of
+   * Lovable's "-1.5px at 60px" so the compression scales proportionally
+   * with size. Body stays at normal tracking — Camera Plain's humanist
+   * warmth wants comfortable reading. */
+  --leading-body: 1.5;
+  --leading-tight: 1.10;
+  --tracking-display: -0.025em;
+
+  /* ─── Spacing ─────────────────────────────────────────────────────
+   * 8px base. DESIGN.md §5 names the full scale extending to 208px at
+   * the top end for editorial breathing room — those large tiers are
+   * inlined per-section in components.html (section-y-* below carries
+   * the structural rhythm). The shared schema covers the 4 → 48px
+   * structural ladder. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Section rhythm — DESIGN.md §5: "lavish at section boundaries
+   * (80px–208px)". Sit at 128px desktop (the documented mid-range),
+   * collapse to 80 on tablet and 64 on phone. The cream background
+   * makes these expanses feel cozy rather than empty. */
+  --section-y-desktop: 128px;
+  --section-y-tablet: 80px;
+  --section-y-phone: 64px;
+
+  /* ─── Radius ──────────────────────────────────────────────────────
+   * DESIGN.md §5 radius scale: 4 / 6 / 8 / 12 / 16 / 9999. We bind the
+   * four schema tiers to: 6 (button / input / functional), 12 (card /
+   * image container), 16 (large container / footer), 9999 (action pill,
+   * icon toggle). The 4px and 8px tiers are component-specific and not
+   * part of the shared schema. */
+  --radius-sm: 6px;                    /* buttons, inputs, functional */
+  --radius-md: 12px;                   /* cards, image containers */
+  --radius-lg: 16px;                   /* large containers, footer sections */
+  --radius-pill: 9999px;               /* action pills, icon toggles */
+
+  /* ─── Elevation ───────────────────────────────────────────────────
+   * Lovable's depth is intentionally shallow — DESIGN.md §6: "borders
+   * are the containment mechanism, not shadows". Three levels:
+   *
+   *   --elev-flat    no shadow (page surface, most cards)
+   *   --elev-ring    the warm 1px border-as-ring (cards, images)
+   *   --elev-raised  the soft warm focus shadow (active / focused moments)
+   *
+   * The signature multi-layer inset shadow on dark buttons (white-line
+   * highlight at 0.5px inset + dark ring + soft drop) is component-
+   * specific and lives in components.html — it only reads on a dark
+   * surface, so generalizing it would mis-paint cards on cream. */
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 4px 12px rgba(0, 0, 0, 0.1); /* soft warm focus float */
+
+  /* ─── Focus ring ──────────────────────────────────────────────────
+   * The Tailwind ring blue at 50% — DESIGN.md §6 lists this verbatim
+   * as the keyboard accessibility ring. The one cool moment in an
+   * otherwise warm palette, justified by accessibility (the warm pink
+   * accent at low alpha would not pass contrast on cream). 2px sharp
+   * ring, not the schema's 3px alpha glow. */
+  --focus-ring: 0 0 0 2px rgba(59, 130, 246, 0.5);
+
+  /* ─── Motion ──────────────────────────────────────────────────────
+   * Standard durations — Lovable's tactility is in opacity-on-active
+   * (0.8) and the inset-shadow press, not in timed choreography. */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ──────────────────────────────────────────────────────
+   * 1200px max content width per DESIGN.md §5. */
+  --container-max: 1200px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 12px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. --accent-on adjusted for contrast; the declared value is kept as <name>-declared. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #ffffff;
+  --accent-text: #cb306b;
+  --success-text: #00822a;
+  --warn-text: #986400;
+  --danger-text: #cf312d;
+  --accent-on: #292929;
+  --accent-on-declared: #ffffff;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="features">
+        <div class="stack-3">
+          <p class="eyebrow">What this fixture exercises</p>
+          <h2 style="max-width: 22ch">Warmth as a system, not a coat of paint.</h2>
+        </div>
+        <div class="features-grid" style="margin-block-start: var(--space-8)">
+          <article class="card">
+            <h3>Cream-on-cream depth</h3>
+            <p class="body-muted body-sm">
+              --bg and --surface are the same warm parchment (#f7f4ed). The 1px
+              #eceae4 border carries the containment — Lovable's depth model is
+              borders, never drop-shadows on cards.
+            </p>
+            <a href="./tokens.css" class="body-sm">Inspect tokens →</a>
+          </article>
+          <article class="card">
+            <h3>Camera Plain humanism</h3>
+            <p class="body-muted body-sm">
+              Display type runs at 60px / weight 600 / -1.5px tracking. The
+              variable axis lets weight 480 sit between regular and semibold
+              for editorial moments. Body stays at 400, normal tracking.
+            </p>
+            <a href="./DESIGN.md" class="body-sm">Read the rule →</a>
+          </article>
+          <article class="card">
+            <h3>Inset, not lifted</h3>
+            <p class="body-muted body-sm">
+              Dark CTAs press into the cream with a multi-layer inset shadow:
+              white highlight at 0.5px, dark ring at 0.5px, soft drop at 1px.
+              The button feels pressed-into-paper, not floated above it.
+            </p>
+            <a href="./tokens.css" class="body-sm">Inspect shadow →</a>
+          </article>
+        </div>
+      </section>
+</body>
+</html>

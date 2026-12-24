@@ -150,10 +150,10 @@ export interface PreviewAppHome {
 
 /** The examples the home page shows under Browse: one each of a poster, a social carousel, a deck and a landing page. */
 export const HOME_FEATURED_EXAMPLES: readonly { id: string; label: string }[] = [
-  { id: 'od:prototype:poster-hero:example', label: 'Poster' },
-  { id: 'od:prototype:social-carousel:example', label: 'Social carousel' },
+  { id: 'od:prototype:gallery-poster-gig-night:example', label: 'Poster' },
+  { id: 'od:prototype:gallery-social-product-launch:example', label: 'Social post' },
   { id: 'od:deck:html-ppt-product-launch:example', label: 'Slide deck' },
-  { id: 'od:prototype:saas-landing:example', label: 'Landing page' },
+  { id: 'od:prototype:gallery-site-saas-clinic:example', label: 'Landing page' },
 ];
 
 export const HOME_STARTERS: readonly PreviewAppHomeStarter[] = [

@@ -1,0 +1,20 @@
+{
+  "brief": "This week's specials for our Vietnamese restaurant Bếp Hồng as an Instagram post and story: phở bò tái, bánh xèo and egg coffee with prices.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "format": "ig-portrait"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-24"
+  }
+}

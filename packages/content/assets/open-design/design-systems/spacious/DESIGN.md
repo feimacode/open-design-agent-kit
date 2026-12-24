@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Spacious"
+description: "Generous whitespace, consistent padding, and grid-based layouts for clean, readable, and breathing interfaces."
+colors:
+  primary: "#8f5d24"
+  on-primary: "#ffffff"
+  background: "#faf3df"
+  surface: "#fffaf0"
+  text: "#211b12"
+  text-secondary: "#504737"
+  muted: "#7c7160"
+  border: "#ddd0b4"
+  success: "#5b8d42"
+  warning: "#c27b22"
+  danger: "#a64036"
+typography:
+  display:
+    fontFamily: "Montserrat"
+    fontSize: "88px"
+    lineHeight: "1"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Montserrat"
+    fontSize: "42px"
+    lineHeight: "1"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Montserrat"
+    fontSize: "28px"
+  body:
+    fontFamily: "Open Sans"
+    fontSize: "17px"
+    lineHeight: "1.62"
+  label:
+    fontFamily: "Open Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Spacious
 
 > Category: Layout & Structure

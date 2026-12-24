@@ -1,0 +1,20 @@
+{
+  "brief": "做一组小红书笔记：周末两天的云栖岭环线徒步攻略，18 公里，有路线、每天的时间安排、装备清单和注意事项，适合新手。",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "format": "xhs-card"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

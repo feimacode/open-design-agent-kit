@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltbush Bakehouse opens Saturday 9 January</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f4ead9; --fg: #2b1d14; --accent: #b4532a; --on-accent: #fbf3e6; --muted: #6e5544; --paper-desk: #d9cbb6;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Work Sans", system-ui, sans-serif;
+  --image-treatment: saturate(0.92) contrast(1.04) sepia(0.06);
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+.photo { top: 45%; height: 40%; left: -1%; width: 102%; object-position: 50% 72%; }
+.band { position: absolute; left: 0; right: 0; bottom: 0; height: 16%; background: var(--accent); }
+.od-safe { display: grid; grid-template-rows: 1fr auto; font-family: var(--font-body); }
+.head { color: var(--fg); }
+.name { font-size: max(14pt, 2.6cqmin); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: 17cqmin; line-height: 0.9; letter-spacing: -0.02em; margin-top: 2.5cqmin; font-variation-settings: "opsz" 144; }
+.lede { font-family: var(--font-body); font-weight: 400; font-size: max(14pt, 3cqmin); line-height: 1.35; margin-top: 2cqmin; max-width: 36ch; color: var(--muted); }
+.info { background: var(--accent); margin: 0 calc(-1 * max(48px, 6cqmin)) calc(-1 * max(48px, 6cqmin)); padding: 4cqmin max(48px, 6cqmin) max(48px, 6cqmin); color: var(--on-accent); display: grid; grid-template-columns: 2.4fr 1fr; gap: 4cqmin; align-items: end; }
+.when { font-family: var(--font-display); font-weight: 600; font-size: 5cqmin; line-height: 1.1; }
+.nw { white-space: nowrap; }
+.when, .when em { text-wrap: balance; }
+.when em { display: block; font-style: normal; font-weight: 400; font-size: 0.62em; margin-top: 1cqmin; }
+.where { font-size: max(14pt, 2.4cqmin); line-height: 1.45; }
+.where strong { display: block; font-weight: 600; }
+@container (aspect-ratio > 1.2) {
+  .photo { width: 55%; height: 100%; left: auto; right: 0; object-position: 40% 70%; }
+  .band { width: 45%; height: 34%; }
+  .photo { top: 0; height: 100%; }
+  .od-safe { right: calc(55% + 4cqmin); }
+  .info { grid-template-columns: 1fr; gap: 2cqmin; margin-right: -4cqmin; }
+  h1 { font-size: 15cqmin; }
+  .lede { font-size: max(14pt, 2.6cqmin); }
+}
+@container (aspect-ratio < 0.6) { .photo { top: 36%; height: 50%; } .band { height: 20%; } .info { grid-template-columns: 1fr; gap: 2cqmin; } }
+
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <img class="photo" src="assets/sourdough-bench.webp" alt="Three round sourdough loaves on a floured wooden bench in morning light">
+  <div class="band"></div>
+  <div class="od-safe">
+    <div class="head">
+      <p class="name">Saltbush Bakehouse</p>
+      <h1>Open from Saturday.</h1>
+      <p class="lede">Slow sourdough, morning buns and good coffee on Albion Street.</p>
+    </div>
+    <div class="info">
+      <p class="when">Sat 9 &amp; Sun 10 January, <span class="nw">from 7&nbsp;am</span><em>Free coffee for the first 100 through the&nbsp;door.</em></p>
+      <p class="where">42 Albion Street<br>Brunswick</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

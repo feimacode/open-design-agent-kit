@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Runway"
+description: "AI video generation. Cinematic dark UI, media-rich layout."
+colors:
+  primary: "#ffffff"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#1a1a1a"
+  text: "#ffffff"
+  text-secondary: "#e9ecf2"
+  muted: "#767d88"
+  border: "#27272a"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "abcNormal"
+    fontSize: "48px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "abcNormal"
+    fontSize: "36px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "abcNormal"
+    fontSize: "24px"
+  body:
+    fontFamily: "abcNormal"
+    fontSize: "16px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "abcNormal"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Runway
 
 > Category: AI & LLM

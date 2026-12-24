@@ -4,7 +4,7 @@
 
 Every design-quality rule Feima Design follows, once: what it asks, where it comes from, and who enforces it. **Checked** rules are measured by `check_feima_design_artifact` (and many by `audit_feima_design_site`); the id is the finding's check code. **Critic** rules are judged by the design critic. **Guidance only** rules are in the craft docs the agent reads before building, and nothing measures them yet. See [How Feima Design keeps designs good](../guides/design-quality.md).
 
-98 rules: 90 checked, 6 judged by the critic, 2 guidance only.
+102 rules: 93 checked, 7 judged by the critic, 2 guidance only.
 
 ## Accessibility
 
@@ -96,6 +96,10 @@ Every design-quality rule Feima Design follows, once: what it asks, where it com
 | `marketing-buzzword` No stock buzzwords | English headings and buttons avoid stock marketing words (seamless, unlock, supercharge). | Kit taste rule (Impeccable study) | Checked (warning) | anti-ai-slop: Soft tells (P1 — should fix) |
 | `monotonous-spacing` Varied section rhythm | Sections do not all share one vertical padding. | Kit taste rule (Impeccable study) | Checked (warning) | typography-hierarchy: Spacing as hierarchy |
 | `emoji` No emoji as icons | Icons are drawn, not emoji, which render differently on every machine. | Kit taste rule | Checked (warning) | anti-ai-slop: The seven cardinal sins |
+| `value-range` A clear light and a clear dark | The first screen or card spans at least 45 points of lightness between its 2nd and 98th percentile, so it is neither muddy nor washed out. | Kit taste rule (gallery-grade bar) | Checked (warning) | color: Contrast minimums |
+| `palette-harmony` One palette | Colours covering 2% or more of the design sit within 20° of hue of the design system's colours, or are neutrals. | Kit taste rule (gallery-grade bar) | Checked (warning) | color: Palette structure |
+| `missing-imagery` A picture that carries it | Posters, social posts, landing pages and menus give at least 15% of the first screen or card to a photo or illustration. | Kit taste rule (gallery-grade bar) | Checked (warning) |  |
+| `critic:visual-appeal` Visual appeal | Picture, light, palette, depth and finish make a designer stop on it; gallery candidates score 4 or more of 5. | Kit critic rubric (gallery-grade bar) | Critic |  |
 
 ## States, flows and copy
 

@@ -252,6 +252,7 @@ import {
   loadRecentDesigns,
   recordDesignHistory,
   buildCritiqueInput,
+  referenceBoardKind,
   critiqueSummary,
   prepareCritiqueRecord,
   readCheckRunImage,
@@ -305,10 +306,13 @@ import {
   HOME_FEATURED_EXAMPLES,
   HOME_STARTERS,
   type PreviewAppHome,
+  COMPONENT_SHEET_FILE,
+  REFRESH_FILE,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
 import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
-import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
+import { readDesignMdSpec } from '@feimacode/open-design-agent-kit-core';
+import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, componentSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
@@ -600,6 +604,7 @@ async function prepareBriefText(
     skillBody: skill.body,
     designSystemTitle: designSystem?.name,
     designSystemBody: designSystem?.body,
+    designSystemTokensCss: [designSystem?.tokensCss, designSystem?.tokensOverrideCss].filter(Boolean).join('\n') || undefined,
     craftSections,
     brief: input.brief,
     suggestedEntryPath,
@@ -617,7 +622,7 @@ async function prepareBriefText(
     recentDesigns,
     productContext: ctx.managedWorkspace ? undefined : await readProductContext(ctx.workspaceRoot),
     projectDesignMdPath: ctx.managedWorkspace || designSystem ? undefined : await findProjectDesignMd(ctx.workspaceRoot),
-    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
+    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), componentSectionForBrief(designSystem, input.brief), referenceSection].filter(Boolean).join('\n\n') || undefined,
   });
   const instructions = portfolio
     ? `${composed}\n\n${portfolio.section}\n\nWhen you register, pass \`portfolio\` (${JSON.stringify(portfolio.record)}) so the portfolio checks run.`
@@ -888,12 +893,12 @@ async function designViewsNote(workspaceRoot: string, entryPath: string): Promis
   };
 }
 
-export async function getArtifact(ctx: ToolContext, input: { entryPath: string; critique?: boolean }): Promise<ToolOutput> {
+export async function getArtifact(ctx: ToolContext, input: { entryPath: string; critique?: boolean; gallery?: boolean }): Promise<ToolOutput> {
   const result = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath });
   if (!result) {
     return { text: `No artifact found at ${input.entryPath}. It may not have been written yet.` };
   }
-  if (input.critique) return critiqueInputOutput(ctx, input.entryPath, result.manifest);
+  if (input.critique) return critiqueInputOutput(ctx, input.entryPath, result.manifest, input.gallery === true);
   const { comments: openComments, crops } = await readUnaddressedComments(ctx.workspaceRoot, input.entryPath);
   const recorded = recordedSources(result.manifest);
   const payload = {
@@ -915,8 +920,19 @@ export async function getArtifact(ctx: ToolContext, input: { entryPath: string; 
   return { text: JSON.stringify(payload, null, 2), images: crops.map((c) => ({ data: c.png, mime: 'image/png' })) };
 }
 
+/** The reference board for a gallery candidate's kind (openspec add-gallery-grade-bar): `<assets>/example-references/<kind>.md`. */
+async function readReferenceBoard(assetsRoot: string, manifest: JsonRecord | null): Promise<{ kind: string; text: string } | undefined> {
+  const kind = referenceBoardKind(typeof manifest?.kind === 'string' ? manifest.kind : undefined, typeof manifest?.sourceSkillId === 'string' ? manifest.sourceSkillId : undefined);
+  if (!kind) return undefined;
+  try {
+    return { kind, text: await fs.readFile(path.join(assetsRoot, 'example-references', `${kind}.md`), 'utf8') };
+  } catch {
+    return undefined;
+  }
+}
+
 /** get_feima_design_artifact with critique: what the design critic judges, with the latest check run's screenshots attached (openspec add-design-critic). */
-async function critiqueInputOutput(ctx: ToolContext, entryPath: string, manifest: JsonRecord | null): Promise<ToolOutput> {
+async function critiqueInputOutput(ctx: ToolContext, entryPath: string, manifest: JsonRecord | null, gallery = false): Promise<ToolOutput> {
   const designSystemId = typeof manifest?.designSystemId === 'string' ? manifest.designSystemId : undefined;
   const ds = designSystemId ? await ctx.contentIndex.getDesignSystem(designSystemId) : undefined;
   const critiqueInput = await buildCritiqueInput({
@@ -925,6 +941,7 @@ async function critiqueInputOutput(ctx: ToolContext, entryPath: string, manifest
     entryPath,
     manifest,
     designSystem: designSystemId ? { id: designSystemId, name: ds?.name, designMd: ds?.body } : undefined,
+    gallery: gallery ? { referenceBoard: await readReferenceBoard(ctx.assetsRoot, manifest) } : undefined,
   });
   const run = critiqueInput.checkRun;
   const images: Array<{ data: Buffer; mime: string }> = [];
@@ -2655,14 +2672,22 @@ async function readCatalogueFolder(dir: string, skip: Set<string>): Promise<{ fi
 }
 
 /** get_feima_design_design_system_files: a built-in design system's DESIGN.md and tokens as text. */
-export async function getDesignSystemFiles(ctx: ToolContext, input: { id?: unknown }): Promise<string | ToolOutput> {
+export async function getDesignSystemFiles(ctx: ToolContext, input: { id?: unknown; include?: unknown }): Promise<string | ToolOutput> {
   const id = typeof input.id === 'string' ? input.id.trim() : '';
   const detail = id ? await ctx.contentIndex.getDesignSystem(id) : undefined;
   if (!detail || detail.source !== 'built-in' || !/^[a-z0-9][a-z0-9._-]*$/i.test(id)) {
     return `Unknown design system "${id}". list_feima_design_design_systems lists the ids.`;
   }
-  const { files } = await readCatalogueFolder(path.join(ctx.assetsRoot, 'design-systems', id), new Set(['DESIGN.sections.md', 'manifest.json']));
-  const data = { id, name: detail.name, summary: detail.summary, files };
+  // The component sheet (about 17 KB) only when asked for (openspec vendor-upstream-component-sheets).
+  const include = Array.isArray(input.include) ? input.include.filter((x): x is string => typeof x === 'string') : [];
+  const skip = new Set(['DESIGN.sections.md', 'manifest.json', REFRESH_FILE]);
+  if (!include.includes('components')) skip.add(COMPONENT_SHEET_FILE);
+  const { files } = await readCatalogueFolder(path.join(ctx.assetsRoot, 'design-systems', id), skip);
+  // Whether DESIGN.md is a DESIGN.md spec file, and what its tokens had wrong (openspec read-design-md-spec).
+  const spec = readDesignMdSpec(detail.body);
+  const format = spec.isSpec ? 'design-md-spec' : 'design-md-prose';
+  const componentSheet = detail.componentSheetPath ? (include.includes('components') ? 'included' : 'available') : undefined;
+  const data = { id, name: detail.name, summary: detail.summary, format, ...(spec.problems.length ? { problems: spec.problems } : {}), ...(componentSheet ? { componentSheet } : {}), files };
   return { text: JSON.stringify(data), structuredContent: data };
 }
 
