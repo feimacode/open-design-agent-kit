@@ -1,7 +1,7 @@
 ---
 name: gallery-invite-wedding
 en_name: "Mara and Tom: wedding invitation"
-description: "An elegant 5×7 in wedding invitation in sage and ivory: olive-branch line art and serif names on the front, and a dark green details back with ceremony, travel, accommodation, dress and an RSVP QR code."
+description: "A warm, elegant 5×7 in wedding invitation in terracotta, blush and ivory: an olive branch and serif names on the front, and a deep brown details back with ceremony, travel, accommodation, dress and an RSVP QR code."
 od:
   mode: prototype
   category: poster

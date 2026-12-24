@@ -1,7 +1,7 @@
 ---
 name: gallery-card-business
 en_name: "Kiln & Co: business card"
-description: "A minimalist two-sided business card for a ceramic studio in black and brass: a brass vase mark and wordmark on a black front with faint kiln rings, and a paper back with name, role, contacts and a QR code to the shop."
+description: "A minimalist two-sided business card for a ceramic studio in black and brass, with its own logo: a kiln arch with a vase in negative space and a small-caps serif wordmark on a split brass and black front, and a paper back with the mark, name, contacts and a QR code to the shop."
 od:
   mode: prototype
   category: poster

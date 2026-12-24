@@ -8,10 +8,10 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap">
 <style>
 :root {
-  --bg: #f6f2e8; --fg: #222b21; --muted: #5b6656; --accent: #566b4e; --line: #b7c2ab; --deep: #263225; --on-deep: #f6f2e8;
+  --bg: #faf1e6; --fg: #3a2018; --muted: #6e4d40; --accent: #a4492b; --line: #dfb79f; --deep: #5e2a20; --on-deep: #faf1e6;
   --font-display: "Cormorant Garamond", Georgia, serif; --font-body: "Jost", system-ui, sans-serif;
 }
-body { margin: 0; background: #d9d6cc; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+body { margin: 0; background: #ddd0c2; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
 [data-od-card] {
   --od-bleed: 3.175mm;
   width: calc(127mm + 2 * var(--od-bleed)); height: calc(177.8mm + 2 * var(--od-bleed));
@@ -34,27 +34,27 @@ h1 .amp { display: block; font-style: italic; font-weight: 400; font-size: 24pt;
 .rule { width: 14mm; height: 0.35mm; background: var(--line); margin: 4mm auto; }
 
 .back { background: var(--deep); color: var(--on-deep); }
-.back .frame { border-color: rgb(246 242 232 / 0.35); }
-.back .safe { grid-template-rows: auto auto 1fr auto; text-align: left; }
+.back .frame { border-color: rgb(250 241 230 / 0.35); }
+.back .safe { grid-template-rows: auto auto 1fr auto auto; text-align: left; }
+.close { font-family: var(--font-display); font-style: italic; font-size: 13pt; color: #f2c6a8; border-top: 0.35mm solid rgb(242 198 168 / 0.4); padding-top: 4mm; margin-bottom: 4mm; }
 .back h2 { font-family: var(--font-display); font-weight: 500; font-size: 24pt; line-height: 1.05; text-align: center; }
-.back h2 em { font-weight: 400; color: #c9d5bd; }
-.reply { text-align: center; font-family: var(--font-display); font-style: italic; font-size: 12.5pt; color: #dfe6d6; margin-top: 2.5mm; }
-.details { display: grid; gap: 4.5mm; margin-top: 11mm; align-self: start; font-size: 9pt; line-height: 1.5; color: #e9ede3; align-content: start; }
+.back h2 em { font-weight: 400; color: #f2c6a8; }
+.reply { text-align: center; font-family: var(--font-display); font-style: italic; font-size: 12.5pt; color: #f5dccb; margin-top: 2.5mm; }
+.details { display: grid; gap: 6mm; margin-top: 11mm; align-self: start; font-size: 9pt; line-height: 1.5; color: #f8e8dc; align-content: start; }
 .details b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 12pt; color: #ffffff; margin-bottom: 0.5mm; }
-.foot { display: grid; grid-template-columns: 1fr 20mm; gap: 5mm; align-items: end; font-size: 8.5pt; line-height: 1.45; color: #dfe6d6; }
+.foot { display: grid; grid-template-columns: 1fr 20mm; gap: 5mm; align-items: start; font-size: 8.5pt; line-height: 1.45; color: #f5dccb; }
 .qr { background: var(--on-deep); padding: 1mm; }
 .qr svg path:first-child { fill: var(--on-deep); }
 .qr svg path:last-child { stroke: var(--deep); }
-.sprig { position: absolute; right: -6mm; bottom: -4mm; width: 46mm; color: rgb(201 213 189 / 0.18); }
-.sprig.front-sprig { color: rgb(111 132 102 / 0.16); width: 66mm; right: -10mm; bottom: -8mm; }
-.sprig.front-sprig2 { color: rgb(111 132 102 / 0.12); width: 56mm; left: -12mm; right: auto; bottom: auto; top: 26mm; transform: scaleX(-1) rotate(-30deg); }
+.sprig { position: absolute; right: -6mm; bottom: -4mm; width: 46mm; color: rgb(242 198 168 / 0.16); }
+.sprig.front-sprig { color: rgb(176 83 47 / 0.14); width: 66mm; right: -10mm; bottom: -8mm; }
+.sprig.front-sprig2 { color: rgb(176 83 47 / 0.11); width: 56mm; left: -12mm; right: auto; bottom: auto; top: 26mm; transform: scaleX(-1) rotate(-30deg); }
 </style>
 </head>
 <body>
 <div data-od-card class="front">
   <div class="frame"></div>
   <svg class="sprig front-sprig" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><path d="M20 110 C40 80 70 50 110 20 L112 24 C74 52 46 82 26 112Z"/><path d="M50 78 C44 62 52 48 64 44 C66 58 60 70 50 78Z"/><path d="M58 70 C72 76 86 74 94 66 C82 60 68 62 58 70Z"/><path d="M76 52 C72 38 80 26 92 22 C94 36 88 46 76 52Z"/><path d="M84 46 C96 50 108 46 114 38 C104 34 92 38 84 46Z"/></svg>
-  <svg class="sprig front-sprig2" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><path d="M20 110 C40 80 70 50 110 20 L112 24 C74 52 46 82 26 112Z"/><path d="M50 78 C44 62 52 48 64 44 C66 58 60 70 50 78Z"/><path d="M58 70 C72 76 86 74 94 66 C82 60 68 62 58 70Z"/><path d="M76 52 C72 38 80 26 92 22 C94 36 88 46 76 52Z"/><path d="M84 46 C96 50 108 46 114 38 C104 34 92 38 84 46Z"/></svg>
   <div class="safe">
     <svg class="branch" viewBox="0 0 240 70" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
       <path d="M10 48 C60 40 120 34 230 26"/>
@@ -92,6 +92,7 @@ h1 .amp { display: block; font-style: italic; font-weight: 400; font-size: 24pt;
       <p><b>Staying over</b>Rooms are held at the Wildflower Motel in Mudgee until 31 January. Mention Mara and Tom when you book.</p>
       <p><b>Dress</b>Garden formal. Evenings in March can be cool by the vines.</p>
     </div>
+    <p class="close">We can't wait to celebrate with you.</p>
     <div class="foot">
       <p>Reply online with any dietary needs, or call Mara on <span style="white-space:nowrap">0412 555 207</span>.<br>maraandtom.example/rsvp</p>
       <div class="qr"><svg data-od-qr="https://maraandtom.example/rsvp" role="img" aria-label="QR code" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m3 0h2m2 0h1m2 0h3m2 0h7M4 5.5h1m5 0h1m1 0h1m1 0h1m2 0h1m3 0h4m1 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m3 0h1m4 0h1m4 0h1m1 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h1m4 0h1m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m4 0h2m1 0h4m1 0h1m2 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 11.5h2m1 0h1m2 0h1m1 0h1m1 0h1M4 12.5h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m4 0h2m1 0h1m4 0h1m2 0h1M5 13.5h3m1 0h1m1 0h2m2 0h3m1 0h2m3 0h3m2 0h1m2 0h1M4 14.5h3m3 0h1m3 0h1m3 0h3m5 0h3m1 0h3M4 15.5h1m1 0h3m2 0h2m1 0h1m1 0h3m1 0h2m1 0h2m2 0h1m3 0h1M5 16.5h1m1 0h4m2 0h3m2 0h2m1 0h1m2 0h3m2 0h1m1 0h2M5 17.5h2m2 0h1m2 0h3m3 0h2m1 0h1m2 0h3m2 0h1m2 0h1M5 18.5h2m2 0h3m3 0h1m1 0h1m6 0h2m3 0h1m1 0h2M4 19.5h1m3 0h1m2 0h3m1 0h1m3 0h1m1 0h2m1 0h4m1 0h1m1 0h1M6 20.5h2m2 0h2m2 0h2m4 0h8m1 0h1m1 0h2M9 21.5h1m3 0h5m1 0h2m4 0h2m2 0h2m1 0h1M4 22.5h1m5 0h2m1 0h2m3 0h4m3 0h4m2 0h2M5 23.5h2m2 0h1m1 0h4m1 0h3m1 0h6m1 0h1m1 0h1m1 0h1M4 24.5h1m2 0h1m1 0h3m2 0h1m1 0h1m1 0h4m1 0h6M12 25.5h2m1 0h1m2 0h2m1 0h4m3 0h1m1 0h3M4 26.5h7m6 0h1m2 0h5m1 0h1m1 0h2m1 0h2M4 27.5h1m5 0h1m5 0h1m2 0h1m1 0h1m2 0h1m3 0h2m2 0h1M4 28.5h1m1 0h3m1 0h1m1 0h1m1 0h3m4 0h1m2 0h5m2 0h1M4 29.5h1m1 0h3m1 0h1m3 0h3m3 0h3m1 0h1m2 0h2m1 0h1M4 30.5h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h4m1 0h1m1 0h3m2 0h1M4 31.5h1m5 0h1m4 0h2m1 0h1m1 0h5m6 0h1M4 32.5h7m1 0h1m1 0h4m3 0h1m1 0h2m1 0h2m3 0h2"/></svg></div>
