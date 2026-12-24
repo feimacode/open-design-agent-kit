@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 2
   },
-  "note": "Checked as app screens (mobile-app): reflow, text spacing, stress content and an empty state for the Today list."
+  "note": "Checked as app screens (mobile-app): reflow, text spacing, stress content and an empty state for the Today list.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
 }

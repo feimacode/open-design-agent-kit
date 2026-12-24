@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 2
   },
-  "note": "Image-ppi warning: the full-height dawn photo prints at about 128 ppi (generated at 1536 px tall). Fine for a PDF media kit; swap in a larger photo before printing."
+  "note": "Image-ppi warning: the full-height dawn photo prints at about 128 ppi (generated at 1536 px tall). Fine for a PDF media kit; swap in a larger photo before printing.",
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-25"
+  }
 }

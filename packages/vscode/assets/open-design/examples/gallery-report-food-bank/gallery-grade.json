@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 2
   },
-  "note": "Image-ppi warning: the cover photo prints at about 144 ppi (generated at 1536 px, cropped to fill the top of the cover). Swap in a larger photo before a real print run."
+  "note": "Image-ppi warning: the cover photo prints at about 144 ppi (generated at 1536 px, cropped to fill the top of the cover). Swap in a larger photo before a real print run.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
 }

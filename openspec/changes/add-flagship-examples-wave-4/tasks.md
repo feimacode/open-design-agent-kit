@@ -30,9 +30,9 @@
 - [x] 3.4 Weekly planner (A4 landscape, printable)
 - [x] 3.5 Project roadmap (A4 landscape)
 - [x] 3.6 Mobile app screens (three phone screens)
-- [ ] 3.7 Batch C sent to Iven; panel scores recorded
+- [x] 3.7 Batch C sent to Iven; panel scores recorded
 
 ## 4. Listing
 
-- [ ] 4.1 `example-tiers.json` replacements; mirrors regenerated (`npm run sync-content`); lint and CI green
-- [ ] 4.2 CHANGELOG line
+- [x] 4.1 `example-tiers.json` replacements (none: no upstream example covers the same ground; `mobile-app` stays as its skill's seed); mirrors regenerated (`npm run sync-content`); lint and CI green
+- [x] 4.2 CHANGELOG line
