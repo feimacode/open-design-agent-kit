@@ -1,0 +1,16 @@
+{
+  "brief": "The January newsletter for Paper Lantern Books in Fitzroy: three new books, an author evening with Mara Ellison on Thursday 28 January at 6.30 pm, and a staff pick from Ines. 600 px email that works in Gmail, Outlook and Apple Mail. Plum and cream, editorial.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 1637ba87",
+    "format": "email"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "note": "Images are WebP to meet the gallery image rule; swap them for JPG or PNG before sending, because Outlook for Windows does not show WebP."
+}

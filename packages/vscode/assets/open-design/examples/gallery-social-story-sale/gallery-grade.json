@@ -1,0 +1,16 @@
+{
+  "brief": "Three Instagram stories for Kicks Lab's 48-hour sale: a tease (starts Friday 6 pm, up to 40% off), a product (Racer 88 Coral Rush, $129, was $189) and a countdown (ends Sunday 11.59 pm, code KICKS48). 1080×1920, words clear of the story UI. Pink and red, bold, with the shop's own mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-24",
+    "kit": "dev 1637ba87",
+    "format": "story"
+  },
+  "note": "safe-area warning: the full-bleed product photo runs to the edges by design.",
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 5
+  }
+}

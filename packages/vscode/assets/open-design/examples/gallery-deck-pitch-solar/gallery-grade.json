@@ -1,0 +1,15 @@
+{
+  "brief": "A seed pitch deck for Voltwise, home solar batteries that trade power with neighbours: problem, product, how it works, traction, market, business model, why now, team and the ask ($4 m). 16:9, 10 slides. Indigo and lime, modern, with drawn charts.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 1637ba87",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  }
+}

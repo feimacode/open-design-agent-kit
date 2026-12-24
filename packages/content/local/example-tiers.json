@@ -152,5 +152,11 @@
     "replaces": [
       "invoice"
     ]
+  },
+  "gallery-email-bookshop": {
+    "tier": "listed",
+    "replaces": [
+      "email-marketing"
+    ]
   }
 }

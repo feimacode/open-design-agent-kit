@@ -25,12 +25,12 @@
 
 ## 3. Batch C: social and marketing
 
-- [ ] 3.1 Instagram Story set (three stories)
-- [ ] 3.2 Facebook post and event cover
-- [ ] 3.3 Photo collage (square and A4)
-- [ ] 3.4 Tri-fold brochure (A4 tri-fold)
-- [ ] 3.5 Email newsletter, replaces `email-marketing`
-- [ ] 3.6 Seed pitch deck (16:9, 10 slides)
+- [x] 3.1 Instagram Story set (three stories)
+- [x] 3.2 Facebook post and event cover
+- [x] 3.3 Photo collage (square and A4)
+- [x] 3.4 Tri-fold brochure (A4 tri-fold)
+- [x] 3.5 Email newsletter, replaces `email-marketing`
+- [x] 3.6 Seed pitch deck (16:9, 10 slides)
 - [ ] 3.7 Batch C sent to Iven; panel scores recorded
 
 ## 4. Listing
