@@ -137,5 +137,8 @@
     "replaces": [
       "dating-web"
     ]
+  },
+  "gallery-site-portfolio": {
+    "tier": "listed"
   }
 }

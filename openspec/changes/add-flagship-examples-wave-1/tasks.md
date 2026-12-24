@@ -28,7 +28,7 @@ Each: images sourced and listed, print size with bleed plus social crop, check c
 - [x] 3.1 SaaS product landing page
 - [x] 3.2 Café or restaurant site
 - [x] 3.3 Clinic or studio booking site
-- [ ] 3.4 Photographer or designer portfolio (next: AI photos; CC0 photos under a made-up photographer's name would misattribute their work)
+- [x] 3.4 Photographer portfolio (gallery-site-portfolio; AI photos, because CC0 photos under a made-up photographer's name would misattribute their work)
 - [x] 3.5 Event site with schedule and tickets
 
 ## 4. Listing

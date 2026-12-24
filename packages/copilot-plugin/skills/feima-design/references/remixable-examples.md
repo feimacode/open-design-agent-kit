@@ -2,7 +2,7 @@
 > **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
 # Remixable Feima Design examples
 
-194 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
+195 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
 
 ## Featured
 
@@ -70,6 +70,7 @@ Start with these when one fits: they meet the gallery bar.
 - **od:prototype:resume-modern:example** — Modern Resume: Modern minimal resume, single A4 page, ready for print or PDF export.
 - **od:prototype:gallery-social-product-launch** — Morrow Kettle launch: post, story and banner: A product launch set for a ceramics studio's pour-over kettle: one fluid design as an Instagram post, a story and a wide banner, sage green with a terracotta plinth and a serif headline.
 - **od:prototype:motion-frames:example** — motion-frames: A single-frame motion-design composition with looping CSS animations — rotating type ring, animated globe, ticking timer, parallax labels. Renders as a hero video poster you can hand straight to HyperFrames or any keyframe-based exporter. Use when the brief asks for "motion design", "animated hero", "loop", "video poster", "title card", or pairs Open Claude Design with HyperFrames for a kinetic export.
+- **od:prototype:gallery-site-portfolio** — Noa Ferreira: photographer portfolio: An editorial one-page portfolio for a documentary photographer: a full-bleed dawn hero, three long stories in a staggered grid, a full-bleed quote band, recent unfinished work with notes, a dark about section and a large commission call.
 - **od:prototype:gallery-site-summit** — Northwind Data Summit 2027: event website: An event site for a one-day data conference in Wellington: a full-screen duotone hero, three keynotes, a three-track schedule, the venue on the harbour, last year's numbers and ticket tiers.
 - **od:prototype:gallery-poster-conference** — Northwind Data Summit: conference poster: A one-day data conference poster: a keynote speaker in a navy and cyan duotone, a tight grotesk title with a cyan year, and three keynote speakers.
 - **od:prototype:3d-object-logo** — Northwind mark — 3D logo: The brand's SVG mark extruded and bevelled in brushed gold, turning slowly. The extruded logo variant.
