@@ -1,0 +1,20 @@
+{
+  "brief": "A one-page 2027 product roadmap for Tandem, a shared to-do and shopping list app for households: four quarters, three streams (app, platform, growth), bars for planned work, milestones and a legend for committed versus exploring. A4 landscape. Indigo and tangerine, modern; drawn, with the app's mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

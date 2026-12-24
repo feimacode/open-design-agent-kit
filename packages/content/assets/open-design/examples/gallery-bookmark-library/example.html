@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fairfield Library: summer reading club bookmark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;700;800&display=swap">
+<style>
+:root { --teal: #0f5c58; --teal-deep: #0b4643; --coral: #ff7a59; --sun: #ffc93c; --mint: #7fd6c9; --white: #fffaf2; --ink: #102a29;
+  --font-display: "Baloo 2", "Nunito", sans-serif; --font-body: "Nunito", system-ui, sans-serif; }
+body { margin: 0; background: #d8ece8; display: flex; gap: 10mm; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3.175mm; width: calc(50.8mm + 2 * var(--od-bleed)); height: calc(152.4mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; font-family: var(--font-body); }
+p, h1, h2, ul, ol { margin: 0; padding: 0; list-style: none; }
+.front { background: var(--teal); color: var(--white); }
+.front .waves { position: absolute; left: -1mm; bottom: -1mm; width: calc(100% + 2mm); height: 34mm; }
+.front .in { position: absolute; left: calc(var(--od-bleed) + 5mm); right: calc(var(--od-bleed) + 5mm); top: calc(var(--od-bleed) + 6mm); bottom: calc(var(--od-bleed) + 6mm); display: flex; flex-direction: column; align-items: flex-start; color: var(--white); }
+.lib { display: flex; align-items: center; gap: 1.8mm; font-weight: 800; font-size: 7.5pt; letter-spacing: 0.1em; text-transform: uppercase; line-height: 1.1; color: var(--white); }
+.mk { width: 16mm; height: auto; }
+.front h1 { font-family: var(--font-display); font-weight: 800; font-size: 25pt; line-height: 0.88; margin-top: 7mm; color: var(--white); }
+.front h1 em { font-style: normal; color: var(--sun); display: block; }
+.front .sub { font-weight: 700; font-size: 7.5pt; line-height: 1.3; margin-top: 3mm; color: var(--white); }
+.track { margin-top: 6mm; width: 100%; }
+.track h2 { font-family: var(--font-display); font-weight: 800; font-size: 9pt; color: var(--sun); }
+.track ol { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2.4mm 1.6mm; margin-top: 2mm; align-items: end; }
+.track li { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 24mm; }
+.sp { position: relative; width: var(--w); height: var(--h); border: 0.5mm solid var(--white); border-radius: 1mm; box-sizing: border-box; }
+.sp::after { content: ""; position: absolute; left: 0; right: 0; top: 2mm; border-top: 0.4mm solid var(--white); }
+.sp::before { content: ""; position: absolute; left: 0; right: 0; bottom: 2mm; border-top: 0.4mm solid var(--white); }
+.n { font-weight: 800; font-size: 6.5pt; margin-top: 0.8mm; color: var(--white); }
+.goal { margin-top: 3mm; font-weight: 700; font-size: 7pt; color: var(--white); background: var(--teal-deep); padding: 1.6mm 2.4mm; border-radius: 3mm; }
+.goal b { color: var(--sun); }
+.back { background: var(--white); color: var(--ink); }
+.back .top { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--od-bleed) + 30mm); background: var(--coral); color: var(--ink); }
+.back .tw { position: absolute; left: -1mm; top: 100%; width: calc(100% + 2mm); height: 6mm; margin-top: -0.2mm; }
+.back .bw { position: absolute; left: -1mm; bottom: -1mm; width: calc(100% + 2mm); height: calc(var(--od-bleed) + 5mm); }
+.back .top .t { position: absolute; left: calc(var(--od-bleed) + 5mm); right: calc(var(--od-bleed) + 5mm); bottom: 5mm; color: var(--ink); }
+.back .top h2 { font-family: var(--font-display); font-weight: 800; font-size: 14pt; line-height: 0.95; color: var(--ink); }
+.back .top p { font-weight: 700; font-size: 7pt; margin-top: 1.5mm; color: var(--ink); }
+.back .in { position: absolute; left: calc(var(--od-bleed) + 5mm); right: calc(var(--od-bleed) + 5mm); top: calc(var(--od-bleed) + 38mm); bottom: calc(var(--od-bleed) + 9mm); display: flex; flex-direction: column; }
+.back h3 { font-family: var(--font-display); font-weight: 800; font-size: 9pt; color: var(--teal); margin: 0; }
+.steps li { font-weight: 700; font-size: 7.5pt; line-height: 1.3; margin-top: 1.4mm; padding-left: 4.4mm; position: relative; color: var(--ink); }
+.steps li::before { content: counter(s); counter-increment: s; position: absolute; left: 0; top: 0.2mm; width: 3.2mm; height: 3.2mm; border-radius: 50%; background: var(--teal); color: var(--white); font-size: 5.5pt; text-align: center; line-height: 3.2mm; }
+.steps { counter-reset: s; margin-top: 0.6mm; }
+.hours { margin-top: 4mm; }
+.hours dl { display: grid; grid-template-columns: auto 1fr; gap: 1.2mm 2.4mm; margin: 1.6mm 0 0; font-size: 7.5pt; font-weight: 700; color: var(--ink); }
+.hours dt { color: var(--teal); font-weight: 800; }
+.hours dd { margin: 0; }
+.stk { margin-top: 4mm; }
+.hours { margin-top: 5mm !important; }
+.stk { margin-top: 5mm; }
+.stk ul { display: grid; grid-template-columns: repeat(5, 6.5mm); justify-content: space-between; gap: 2mm 0; margin-top: 1.6mm; align-items: center; justify-items: center; }
+.stk li { width: 6.5mm; height: 6.5mm; border-radius: 50%; border: 0.5mm dashed var(--coral); box-sizing: border-box; }
+.stk li.big { width: 6.5mm; height: 6.5mm; border: 0.5mm dashed var(--coral); font-size: 10pt; line-height: 5.6mm; color: #c98a00; text-align: center; color: var(--ink); }
+.stk p { font-weight: 700; font-size: 6.5pt; margin-top: 1.6mm; color: var(--ink); }
+.foot { margin-top: auto; display: flex; gap: 2.6mm; align-items: flex-end; }
+.qr { width: 17mm; flex: none; }
+.foot p { font-weight: 700; font-size: 6.5pt; line-height: 1.3; color: var(--ink); }
+.foot b { color: var(--teal); font-weight: 800; }
+</style>
+</head>
+<body>
+<div data-od-card class="front">
+  <svg class="waves" viewBox="0 0 60 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12c10-6 20 6 30 0s20 6 30 0v22H0z" fill="var(--coral)"/><path d="M0 20c10-6 20 6 30 0s20 6 30 0v14H0z" fill="var(--sun)"/><path d="M0 27c10-5 20 5 30 0s20 5 30 0v7H0z" fill="var(--mint)"/></svg>
+  <div class="in">
+    <p class="lib"><svg class="mk" viewBox="0 0 48 40" aria-hidden="true"><circle cx="24" cy="13" r="7" fill="var(--sun)"/><g stroke="var(--sun)" stroke-width="2.2" stroke-linecap="round"><path d="M24 1.5v2.5M12 6l-2-2M36 6l2-2M8 15H5M40 15h3"/></g><path d="M4 22c7-3 14-3 20 2c6-5 13-5 20-2v15c-7-3-14-3-20 2c-6-5-13-5-20-2z" fill="var(--white)"/><path d="M24 24v15" stroke="var(--teal)" stroke-width="1.6"/></svg><span>Fairfield<br>Library</span></p>
+    <h1>Summer <em>Reading Club</em></h1>
+    <p class="sub">4 to 31 January 2027<br>Ages 5 to 12</p>
+    <div class="track">
+      <h2>Colour one for every book</h2>
+      <ol><li><span class="sp" style="--h:20mm; --w:5.4mm; background:var(--coral); transform:rotate(0deg)"></span><span class="n">1</span></li><li><span class="sp" style="--h:17mm; --w:4.6mm; background:var(--mint); transform:rotate(0deg)"></span><span class="n">2</span></li><li><span class="sp" style="--h:22mm; --w:6.2mm; background:transparent; transform:rotate(0deg)"></span><span class="n">3</span></li><li><span class="sp" style="--h:18mm; --w:5mm; background:transparent; transform:rotate(-6deg)"></span><span class="n">4</span></li><li><span class="sp" style="--h:21mm; --w:5.8mm; background:transparent; transform:rotate(0deg)"></span><span class="n">5</span></li><li><span class="sp" style="--h:19mm; --w:4.8mm; background:transparent; transform:rotate(0deg)"></span><span class="n">6</span></li><li><span class="sp" style="--h:16mm; --w:6.4mm; background:transparent; transform:rotate(0deg)"></span><span class="n">7</span></li><li><span class="sp" style="--h:22mm; --w:5.2mm; background:transparent; transform:rotate(5deg)"></span><span class="n">8</span></li><li><span class="sp" style="--h:18mm; --w:4.4mm; background:transparent; transform:rotate(0deg)"></span><span class="n">9</span></li><li><span class="sp" style="--h:20mm; --w:6mm; background:transparent; transform:rotate(0deg)"></span><span class="n">10</span></li></ol>
+    </div>
+    <p class="goal">Read <b>10</b>, win a badge!</p>
+  </div>
+</div>
+<div data-od-card data-od-side="back" class="back">
+  <svg class="bw" viewBox="0 0 60 8" preserveAspectRatio="none" aria-hidden="true"><path d="M0 3c10-3 20 3 30 0s20 3 30 0v5H0z" fill="var(--mint)"/><path d="M0 6c10-2 20 2 30 0s20 2 30 0v2H0z" fill="var(--sun)"/></svg>
+  <div class="top"><svg class="tw" viewBox="0 0 60 6" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0h60v2c-10 4-20-4-30 0s-20 4-30 0z" fill="var(--coral)"/></svg><div class="t"><h2>Join in three easy steps</h2><p>Free for every kid with a library card.</p></div></div>
+  <div class="in">
+    <ol class="steps">
+      <li>Ask at the desk for your club pack.</li>
+      <li>Read any book you like, even comics.</li>
+      <li>Bring your bookmark back to collect stickers.</li>
+    </ol>
+    <div class="hours">
+      <h3>Summer hours</h3>
+      <dl><dt>Mon to Thu</dt><dd>9 am to 7 pm</dd><dt>Fri</dt><dd>9 am to 5 pm</dd><dt>Sat</dt><dd>10 am to 4 pm</dd><dt>Sun</dt><dd>Closed</dd></dl>
+    </div>
+    <div class="stk">
+      <h3>Sticker spots</h3>
+      <ul><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li><li class="big">★</li></ul>
+      <p>Fill all 10 to win your badge.</p>
+    </div>
+    <div class="foot">
+      <div class="qr"><svg data-od-qr="https://fairfieldlibrary.example/summer" role="img" aria-label="QR code" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m7 0h1m2 0h1m4 0h7M4 5.5h1m5 0h1m1 0h2m2 0h1m1 0h1m1 0h3m1 0h1m1 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h3m1 0h1m3 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m2 0h1m1 0h2m3 0h2m1 0h2m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m2 0h2m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h5m1 0h1m1 0h1m2 0h1M4 12.5h1m5 0h1m1 0h1m1 0h2m1 0h6m1 0h3m2 0h3M4 13.5h1m1 0h1m2 0h1m1 0h1m4 0h1m2 0h1m1 0h3m3 0h2m1 0h2M5 14.5h1m1 0h1m2 0h1m2 0h1m2 0h2m1 0h3M5 15.5h1m1 0h2m4 0h2m1 0h1m2 0h1m2 0h2m2 0h1m1 0h2M5 16.5h3m2 0h3m1 0h1m1 0h4m3 0h2m1 0h1m5 0h1M5 17.5h3m1 0h1m1 0h4m2 0h1m1 0h2m1 0h3m1 0h3m2 0h2M10 18.5h1m2 0h1m3 0h4m3 0h7M5 19.5h3m1 0h1m2 0h4m1 0h3m4 0h3m3 0h1m1 0h1M4 20.5h1m2 0h5m1 0h2m3 0h1m2 0h1m1 0h1m5 0h2M4 21.5h1m3 0h2m1 0h1m3 0h1m3 0h1m1 0h1m1 0h2m1 0h3m1 0h3M4 22.5h3m2 0h2m5 0h4m1 0h4m1 0h1m1 0h2m2 0h1M4 23.5h1m7 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m2 0h1M4 24.5h1m2 0h1m2 0h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h6m1 0h3M12 25.5h1m1 0h4m1 0h1m2 0h1m1 0h1m3 0h2M4 26.5h7m2 0h1m3 0h3m2 0h3m1 0h1m1 0h3M4 27.5h1m5 0h1m2 0h1m1 0h3m2 0h1m2 0h2m3 0h1m2 0h2M4 28.5h1m1 0h3m1 0h1m2 0h2m1 0h2m2 0h1m2 0h7m2 0h1M4 29.5h1m1 0h3m1 0h1m2 0h1m1 0h2m2 0h4m2 0h1m3 0h2m1 0h1M4 30.5h1m1 0h3m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h7M4 31.5h1m5 0h1m2 0h2m1 0h2m2 0h1m4 0h1m3 0h2m1 0h1M4 32.5h7m1 0h2m2 0h1m1 0h4m1 0h1m1 0h1m1 0h2m1 0h1"/></svg></div>
+      <p><b>Fairfield Library</b><br>1 Station Street<br>Fairfield NSW<br>(02) 5550 1234</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

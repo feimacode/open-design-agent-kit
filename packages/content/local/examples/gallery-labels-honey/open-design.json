@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-labels-honey",
+  "title": "Bramble Hill Apiary: honey jar labels",
+  "description": "A vintage set of three honey jar labels in honey, amber and black: a drawn hill-and-bee mark in a cream roundel over a hexagon comb pattern, with the flavour in a serif, a short tasting note, net weight and batch on each.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Jar labels for Bramble Hill Apiary in Harcourt, Victoria: three raw honeys (yellow box, orange blossom and leatherwood), each with the flavour, a tasting note, net weight, batch and the apiary's mark. Sticker 3×3 in, three labels. Honey and black, vintage."
+      }
+    }
+  }
+}

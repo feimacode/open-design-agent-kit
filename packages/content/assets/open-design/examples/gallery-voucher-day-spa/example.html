@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Saltwater Day Spa: gift voucher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500;600&display=swap">
+<style>
+:root { --clay: #9c5236; --clay-deep: #8a4631; --sand: #f3e7d7; --cream: #fbf5ec; --ink: #3b2a22; --muted: #6e5a4e;
+  --font-display: "Cormorant Garamond", Georgia, serif; --font-body: "Jost", system-ui, sans-serif; }
+body { margin: 0; background: #d9cbbb; display: grid; gap: 10mm; justify-content: center; padding: 14mm 0; }
+[data-od-card] { --od-bleed: 3mm; width: calc(210mm + 2 * var(--od-bleed)); height: calc(99mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; font-family: var(--font-body); color: var(--ink); }
+p, h1, h2 { margin: 0; }
+.front { background: var(--cream); }
+.front .field { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--od-bleed) + 118mm); background: var(--clay); color: var(--cream); }
+.front .waves { position: absolute; left: calc(var(--od-bleed) + 118mm); top: -1mm; width: calc(92mm + var(--od-bleed) + 1mm); height: calc(100% + 2mm); stroke: #dcc0a6; stroke-width: 0.8; fill: none; }
+.front .brand { position: absolute; left: calc(var(--od-bleed) + 12mm); top: calc(var(--od-bleed) + 11mm); right: 8mm; bottom: calc(var(--od-bleed) + 11mm); display: flex; flex-direction: column; color: var(--cream); }
+.shell { width: 20mm; height: auto; color: var(--cream); }
+.name { font-family: var(--font-display); font-weight: 600; font-size: 22pt; line-height: 1; margin-top: 4mm; letter-spacing: 0.01em; }
+.place { font-size: 7.5pt; letter-spacing: 0.22em; text-transform: uppercase; margin-top: 2mm; color: var(--cream); }
+.gift { margin-top: auto; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 16pt; line-height: 1.15; color: var(--cream); }
+.value { position: absolute; right: calc(var(--od-bleed) + 13mm); top: calc(50% - 32mm); width: 64mm; height: 64mm; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: var(--clay-deep); border-radius: 50%; box-shadow: 0 0 0 2mm var(--cream), 0 0 0 2.4mm var(--clay-deep); box-sizing: border-box; }
+.value .k { font-size: 7.5pt; letter-spacing: 0.22em; text-transform: uppercase; color: var(--cream); font-weight: 600; }
+.value b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 46pt; line-height: 1; color: var(--cream); margin: 1.5mm 0; font-variant-numeric: lining-nums tabular-nums; }
+.value .s { font-size: 8pt; color: var(--cream); }
+.back { background: var(--sand); }
+.back .safe { position: absolute; inset: calc(var(--od-bleed) + 11mm) calc(var(--od-bleed) + 12mm); display: grid; grid-template-columns: 1.15fr 1fr; gap: 0 10mm; }
+.back h2 { font-family: var(--font-display); font-weight: 600; font-size: 15pt; color: var(--clay-deep); line-height: 1; }
+.lines { display: grid; gap: 5mm; margin-top: 6mm; }
+.lines p { display: grid; grid-template-columns: 17mm 1fr; align-items: end; font-size: 8pt; color: var(--muted); }
+.lines p span { border-bottom: 0.3mm solid #c9a993; height: 5mm; font-family: var(--font-display); font-style: italic; font-size: 12pt; color: var(--ink); line-height: 5mm; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 1.6mm 4mm; font-size: 8pt; margin-top: auto; margin-bottom: 0; }
+.back .safe > div:first-child { display: flex; flex-direction: column; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 600; }
+.book { border-left: 0.6mm solid var(--clay); padding-left: 5mm; display: flex; flex-direction: column; }
+.book p { font-size: 8.5pt; line-height: 1.45; margin-top: 2.5mm; }
+.book .tel { font-family: var(--font-display); font-weight: 600; font-size: 20pt; color: var(--clay-deep); margin-top: 2mm; line-height: 1.1; font-variant-numeric: lining-nums; }
+.book .fine { margin-top: auto; padding-top: 3mm; border-top: 0.25mm solid #d7b49e; font-size: 7pt; color: var(--muted); line-height: 1.4; }
+.mini { display: flex; align-items: center; gap: 2mm; font-family: var(--font-display); font-weight: 600; font-size: 11pt; color: var(--clay-deep); }
+.mini .shell { width: 9mm; color: var(--clay-deep); stroke-width: 2.6; }
+</style>
+</head>
+<body>
+<div data-od-card class="front">
+  <div class="field"><div class="brand">
+    <svg class="shell" viewBox="0 0 60 56" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M30 50 C14 50 4 38 5 24 C6 12 17 4 30 4 C43 4 54 12 55 24 C56 38 46 50 30 50Z"/><path d="M30 50 L30 6"/><path d="M30 50 C24 36 20 20 21 7"/><path d="M30 50 C36 36 40 20 39 7"/><path d="M30 50 C18 40 11 28 11 14"/><path d="M30 50 C42 40 49 28 49 14"/><path d="M25 50 q5 4 10 0"/></g></svg>
+    <p class="name">Saltwater<br>Day Spa</p>
+    <p class="place">Byron Bay</p>
+    <p class="gift">A gift of slow time,<br>salt air and warm hands</p>
+  </div></div>
+  <svg class="waves" viewBox="0 0 95 105" preserveAspectRatio="none" aria-hidden="true"><path d="M-10 8 C 20 2 45 14 75 8 S 130 2 160 8 S 215 14 245 8" /><path d="M-10 17 C 20 11 45 23 75 17 S 130 11 160 17 S 215 23 245 17" /><path d="M-10 26 C 20 20 45 32 75 26 S 130 20 160 26 S 215 32 245 26" /><path d="M-10 35 C 20 29 45 41 75 35 S 130 29 160 35 S 215 41 245 35" /><path d="M-10 44 C 20 38 45 50 75 44 S 130 38 160 44 S 215 50 245 44" /><path d="M-10 53 C 20 47 45 59 75 53 S 130 47 160 53 S 215 59 245 53" /><path d="M-10 62 C 20 56 45 68 75 62 S 130 56 160 62 S 215 68 245 62" /><path d="M-10 71 C 20 65 45 77 75 71 S 130 65 160 71 S 215 77 245 71" /><path d="M-10 80 C 20 74 45 86 75 80 S 130 74 160 80 S 215 86 245 80" /><path d="M-10 89 C 20 83 45 95 75 89 S 130 83 160 89 S 215 95 245 89" /><path d="M-10 98 C 20 92 45 104 75 98 S 130 92 160 98 S 215 104 245 98" /><path d="M-10 107 C 20 101 45 113 75 107 S 130 101 160 107 S 215 113 245 107" /><path d="M-10 116 C 20 110 45 122 75 116 S 130 110 160 116 S 215 122 245 116" /></svg>
+  <div class="value"><p class="k">Gift voucher</p><b>$150</b><p class="s">towards any treatment</p></div>
+</div>
+<div data-od-card data-od-side="back" class="back">
+  <div class="safe">
+    <div>
+      <h2>For you</h2>
+      <div class="lines"><p>To<span>Ruth</span></p><p>From<span>Sam and the kids</span></p><p>Message<span>Happy 60th. Go slow.</span></p></div>
+      <dl class="facts"><dt>Voucher no.</dt><dd>SDS-27-0418 · $150</dd><dt>Valid until</dt><dd>25 December 2027</dd></dl>
+    </div>
+    <div class="book">
+      <p class="mini"><svg class="shell" viewBox="0 0 60 56" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M30 50 C14 50 4 38 5 24 C6 12 17 4 30 4 C43 4 54 12 55 24 C56 38 46 50 30 50Z"/><path d="M30 50 L30 6"/><path d="M30 50 C24 36 20 20 21 7"/><path d="M30 50 C36 36 40 20 39 7"/><path d="M30 50 C18 40 11 28 11 14"/><path d="M30 50 C42 40 49 28 49 14"/><path d="M25 50 q5 4 10 0"/></g></svg>Saltwater Day Spa</p>
+      <p>Book any treatment and quote your voucher number.</p>
+      <p class="tel">(02) 6685 0912</p>
+      <p>saltwaterdayspa.example/book<br>3 Lawson Street, Byron Bay NSW</p>
+      <p class="fine">Use in one or more visits. Not exchangeable for cash. Please give 24 hours' notice to change a booking.</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

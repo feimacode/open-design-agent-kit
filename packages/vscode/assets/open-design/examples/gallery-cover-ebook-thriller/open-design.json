@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-cover-ebook-thriller",
+  "title": "The Last Ferry: ebook cover",
+  "description": "A cinematic thriller ebook cover in midnight blue and amber: a fogbound ferry with one glowing deck light, a tall condensed amber title that still reads as a thumbnail, a one-line hook and a small drawn lighthouse mark for the publisher.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An ebook cover for \"The Last Ferry\", a coastal thriller by Ellis Marr, published by Harbourlight Press: a ferry in fog, the title and author readable as a thumbnail, and a one-line hook. Ebook cover (1600×2560). Midnight blue and amber, cinematic."
+      }
+    }
+  }
+}
