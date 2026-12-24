@@ -1,7 +1,8 @@
 ## 1. Convert
 
-- [ ] 1.1 Mark the first 20 as `import` and the other 35 as `available` in `local/awesome-design-md.json`
-- [ ] 1.2 Converter writes kit packages for `import` brands: `tokens.css`, `DESIGN.md` with our naming and front matter, `manifest.json`
+- [x] 1.1 Mark the first 20 as `import` and the other 35 as `available` in `local/awesome-design-md.json`
+- [ ] 1.1a 19 of the 20 (all but `mercury`) state the getdesign.md License, not MIT: read that licence before converting them, or pick MIT-licensed brands instead
+- [x] 1.2 Converter writes kit packages for `import` brands: `tokens.css`, `DESIGN.md` with our naming and front matter, `manifest.json`
 - [ ] 1.3 Review table "new" section; Iven decides accent, ink, fonts, background, components
 
 ## 2. Gates

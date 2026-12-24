@@ -57,6 +57,10 @@ export function colourSectionForBrief(input: { designSystem?: DesignSystemDetail
     '',
     `Use these pairs so text always reads on its fill (each at least 4.5:1). Text on the accent: \`--accent-on\` ${v(t, '--accent-on')} on \`--accent\` ${v(t, '--accent')}. On status fills: \`--success-on\` ${v(t, '--success-on')}, \`--warn-on\` ${v(t, '--warn-on')}, \`--danger-on\` ${v(t, '--danger-on')}. As text on the page (links, status words, inline errors): \`--accent-text\` ${v(t, '--accent-text')}, \`--success-text\` ${v(t, '--success-text')}, \`--warn-text\` ${v(t, '--warn-text')}, \`--danger-text\` ${v(t, '--danger-text')}. Declare them in \`:root\` with the other tokens; don't put \`--fg\` or white on a fill without checking.`,
   ];
+  const ink = v(t, '--accent-ink');
+  if (ink && ink.toLowerCase() !== v(t, '--accent').toLowerCase()) {
+    lines.push('', `Filled primary buttons use \`--accent-ink\` ${ink} with \`--accent-ink-on\` ${v(t, '--accent-ink-on')} text, as ${input.designSystem.name} does; keep \`--accent\` for links, focus rings and highlights.`);
+  }
   if (resolved.adjusted.length > 0) {
     lines.push('', `Adjusted for contrast: ${resolved.adjusted.map((n) => `\`${n}\` (declared ${t.get(`${n}-declared`) ?? '?'})`).join(', ')}. The declared value fails 4.5:1, so use the adjusted one.`);
   }

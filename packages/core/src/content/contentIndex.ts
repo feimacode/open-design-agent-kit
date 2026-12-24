@@ -3,7 +3,8 @@ import { BRAND_FILE, parseBrandRecord, type BrandRecord } from '../generation/br
 import { promises as fs } from 'node:fs';
 import { APP_COMPONENTS_FILE, parseAppComponentsFile, type AppComponentsFile } from '../generation/appDesignSystem';
 import * as path from 'node:path';
-import { designMdBody, hasDesignMdFrontMatter, readDesignMdSpec } from '../generation/designMdSpec';
+import { designMdBody, hasDesignMdFrontMatter, readDesignMdSpec, type DesignMdComponentRecipe } from '../generation/designMdSpec';
+import { isSafeCssValue } from '../generation/designSystemTokens';
 import matter from 'gray-matter';
 import { loadIntegrationRegistry, type IntegrationRegistry } from '../integrations/registry';
 import { loadPrintHouses, type PrintHouse } from '../poster/printHouses';
@@ -135,6 +136,8 @@ export interface DesignSystemDetail extends DesignSystemSummary {
   brand?: BrandRecord;
   /** Built-in only: the extension's additive local override (content overlay `tokens.override.css`), applied on top of `tokensCss`. */
   tokensOverrideCss?: string;
+  /** Values taken from awesome-design-md for this bundled system (refresh.json; openspec refresh-brands-from-awesome-design-md). Its tokens are already in tokensOverrideCss. */
+  refresh?: DesignSystemRefresh;
 }
 
 async function readOptional(p: string): Promise<string | undefined> {
@@ -459,6 +462,42 @@ function designSystemNameAndSummary(id: string, raw: string): { name: string; su
   };
 }
 
+/** A bundled system's awesome-design-md refresh file (openspec refresh-brands-from-awesome-design-md). */
+export const REFRESH_FILE = 'refresh.json';
+
+export interface DesignSystemRefresh {
+  source: string;
+  commit: string;
+  /** Contract token → value, applied after tokens.override.css. */
+  tokens: Record<string, string>;
+  /** Component recipes for the generated DESIGN.md front matter and the brief. */
+  components: DesignMdComponentRecipe[];
+}
+
+/** A bundled system's refresh.json, or undefined when absent or malformed (the overlay's check rejects a bad one). */
+export function parseDesignSystemRefresh(raw: string | undefined): DesignSystemRefresh | undefined {
+  if (raw === undefined) return undefined;
+  try {
+    const data = JSON.parse(raw) as Partial<DesignSystemRefresh>;
+    if (typeof data.commit !== 'string' || !data.tokens || typeof data.tokens !== 'object') return undefined;
+    const tokens: Record<string, string> = {};
+    for (const [k, v] of Object.entries(data.tokens)) if (/^--[a-z0-9-]+$/.test(k) && typeof v === 'string' && isSafeCssValue(v)) tokens[k] = v;
+    const components = Array.isArray(data.components)
+      ? data.components.filter((c): c is DesignMdComponentRecipe => !!c && typeof c.name === 'string' && !!c.props && typeof c.props === 'object')
+      : [];
+    return { source: typeof data.source === 'string' ? data.source : 'awesome-design-md', commit: data.commit, tokens, components };
+  } catch {
+    return undefined;
+  }
+}
+
+/** The refresh's tokens as a `:root` block appended to the override, so every reader of tokensOverrideCss sees them. */
+function withRefreshTokens(overrideCss: string | undefined, refresh: DesignSystemRefresh | undefined): string | undefined {
+  if (!refresh || Object.keys(refresh.tokens).length === 0) return overrideCss;
+  const block = `/* from ${refresh.source}@${refresh.commit.slice(0, 7)} (refresh.json) */\n:root {\n${Object.entries(refresh.tokens).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}\n`;
+  return overrideCss ? `${overrideCss.replace(/\s*$/, '\n')}\n${block}` : block;
+}
+
 interface DesignSystemManifest {
   id?: string;
   name?: string;
@@ -495,8 +534,9 @@ async function loadDesignSystems(assetsRoot: string): Promise<Map<string, Design
     const vendoredMd = await fs.readFile(designMdPath, 'utf8');
     const raw = withDesignSections(entry.name, vendoredMd, await readOptional(path.join(dsDir, entry.name, DESIGN_SECTIONS_FILE)));
     const tokensCss = await readOptional(path.join(dsDir, entry.name, 'tokens.css'));
-    const tokensOverrideCss = await readOptional(path.join(dsDir, entry.name, 'tokens.override.css'));
-    const tokens = { hasTokens: tokensCss !== undefined, tokensCss, tokensOverrideCss };
+    const refresh = parseDesignSystemRefresh(await readOptional(path.join(dsDir, entry.name, REFRESH_FILE)));
+    const tokensOverrideCss = withRefreshTokens(await readOptional(path.join(dsDir, entry.name, 'tokens.override.css')), refresh);
+    const tokens = { hasTokens: tokensCss !== undefined, tokensCss, tokensOverrideCss, ...(refresh ? { refresh } : {}) };
 
     const manifestPath = path.join(dsDir, entry.name, 'manifest.json');
     let manifest: DesignSystemManifest | undefined;

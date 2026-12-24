@@ -28,7 +28,11 @@ import { renderDesignSystemShowcase } from '../vendored/designSystemShowcase';
 import { deriveMotionVocabulary } from './motionVocabulary';
 import { deriveChartVocabulary } from './chartVocabulary';
 import { designMdBody, readDesignMdSpec, type DesignMdComponentRecipe, type DesignMdProblem } from './designMdSpec';
-import { completeOtherSchemeTokens, deriveColourPairs, deriveOtherSchemeTokens, schemeOf, type ColourScheme } from './colourPairs';
+import { completeOtherSchemeTokens, deriveColourPairs, deriveOtherSchemeTokens, schemeOf, textOn, type ColourScheme } from './colourPairs';
+
+/** The kit's filled primary button colour and its text, outside the vendored contract. */
+export const ACCENT_INK = '--accent-ink';
+export const ACCENT_INK_ON = '--accent-ink-on';
 
 export interface ResolveDesignSystemTokensInput {
   designMd: string;
@@ -210,6 +214,20 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
       tokens.set(spec.name, spec.aliasTo);
       fromDefaults.push(spec.name);
     }
+  }
+
+  // The kit's filled-button slot (openspec refresh-brands-from-awesome-design-md): many brands fill their
+  // primary button with near-black ink and keep the brand colour for links and highlights. Unset, it is
+  // the accent, so every system without a decision renders as before.
+  if (!tokens.has(ACCENT_INK)) {
+    tokens.set(ACCENT_INK, 'var(--accent)');
+    fromDefaults.push(ACCENT_INK);
+  }
+  if (!tokens.has(ACCENT_INK_ON)) {
+    const ink = resolveTokenValue(tokens, ACCENT_INK);
+    const inkIsAccent = tokens.get(ACCENT_INK) === 'var(--accent)' || ink === resolveTokenValue(tokens, '--accent');
+    tokens.set(ACCENT_INK_ON, inkIsAccent || !ink ? 'var(--accent-on)' : textOn(ink));
+    fromDefaults.push(ACCENT_INK_ON);
   }
 
   // 7. the derived motion vocabulary, after the A2 fallbacks so it derives from the final motion tokens.

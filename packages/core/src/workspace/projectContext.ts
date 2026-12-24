@@ -79,6 +79,8 @@ export interface ProjectDesignSystemSource {
   body: string;
   tokensCss?: string;
   tokensOverrideCss?: string;
+  /** Component recipes to write as the spec's `components` (a bundled system's refresh.json). */
+  components?: ReadonlyArray<{ name: string; props: Record<string, string> }>;
 }
 
 const PLAIN_COLOR = /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\([^()]*\))$/i;
@@ -181,6 +183,12 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
     ['xl', '--space-8'],
   ]);
   if (spacing.length) lines.push('spacing:', ...spacing);
+
+  const componentLines = (ds.components ?? []).flatMap((c) => {
+    const props = Object.entries(c.props).filter(([k, v]) => /^[A-Za-z][A-Za-z0-9-]*$/.test(k) && typeof v === 'string' && v.trim());
+    return /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(c.name) && props.length ? [`  ${c.name}:`, ...props.map(([k, v]) => `    ${k}: ${yamlString(v)}`)] : [];
+  });
+  if (componentLines.length) lines.push('components:', ...componentLines);
 
   lines.push('---');
   return lines.join('\n');

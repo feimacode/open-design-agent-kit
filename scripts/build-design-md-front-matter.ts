@@ -52,7 +52,7 @@ async function main() {
     if (!ds?.tokensCss) continue;
     const file = path.join(ASSETS, 'design-systems', ds.id, 'DESIGN.md');
     const current = await fs.readFile(file, 'utf8');
-    const fm = designMdFrontMatter({ name: ds.name, summary: describe(ds.summary, current), body: ds.body, tokensCss: ds.tokensCss, tokensOverrideCss: ds.tokensOverrideCss });
+    const fm = designMdFrontMatter({ name: ds.name, summary: describe(ds.summary, current), body: ds.body, tokensCss: ds.tokensCss, tokensOverrideCss: ds.tokensOverrideCss, components: ds.refresh?.components });
     const next = withGeneratedFrontMatter(current, fm);
     if (next === undefined) {
       kept++;
