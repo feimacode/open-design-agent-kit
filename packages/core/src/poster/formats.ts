@@ -126,6 +126,10 @@ const LIST: CanvasFormat[] = [
   { id: 'a1', label: 'A1 (594×841 mm)', fileLabel: 'A1', medium: 'print', width: 594, height: 841, unit: 'mm', safeInset: 10, bleed: ISO_BLEED, minTypePt: 18, skillHint: 'od:prototype:poster-hero' },
   { id: 'a0', label: 'A0 (841×1189 mm)', fileLabel: 'A0', medium: 'print', width: 841, height: 1189, unit: 'mm', safeInset: 15, bleed: ISO_BLEED, minTypePt: 24, skillHint: 'od:prototype:poster-hero' },
   // Small print (openspec add-card-and-shop-formats): parcel inserts, postcards, cards. A business card also fits jewelry display cards and swing tags.
+  // Landscape sheets and a 5×7 in card (openspec add-flagship-examples-wave-2): certificates, invitations.
+  { id: 'a4-landscape', label: 'A4 landscape (297×210 mm)', fileLabel: 'A4-landscape', medium: 'print', width: 297, height: 210, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 9, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  { id: 'letter-landscape', label: 'US Letter landscape (11×8.5 in)', fileLabel: 'letter-landscape', medium: 'print', width: 279.4, height: 215.9, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 9, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  { id: 'card-5x7', label: 'Card 5×7 in (invitations, greeting cards)', fileLabel: 'card-5x7in', medium: 'print', width: 127, height: 177.8, unit: 'mm', safeInset: 5, bleed: US_BLEED, minTypePt: 7, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'a5', label: 'A5 (148×210 mm)', fileLabel: 'A5', medium: 'print', width: 148, height: 210, unit: 'mm', safeInset: 5, bleed: ISO_BLEED, minTypePt: 8, skillHint: 'od:prototype:poster-hero' },
   { id: 'a6', label: 'A6 (105×148 mm)', fileLabel: 'A6', medium: 'print', width: 105, height: 148, unit: 'mm', safeInset: 4, bleed: ISO_BLEED, minTypePt: 7, skillHint: 'od:prototype:poster-hero' },
   { id: 'a7', label: 'A7 (74×105 mm)', fileLabel: 'A7', medium: 'print', width: 74, height: 105, unit: 'mm', safeInset: 3, bleed: ISO_BLEED, minTypePt: 6, skillHint: 'od:prototype:poster-hero' },

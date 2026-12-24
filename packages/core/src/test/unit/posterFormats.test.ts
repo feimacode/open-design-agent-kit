@@ -73,6 +73,16 @@ describe('poster formats', () => {
     assert.deepStrictEqual(bleedBox(book), { width: 209.55, height: 260.35, bleed: 3.175 });
   });
 
+  it('has landscape sheets and a 5×7 in card for certificates and invitations', () => {
+    const a4l = getFormat('a4-landscape')!;
+    assert.deepStrictEqual([a4l.medium, a4l.width, a4l.height, a4l.bleed, a4l.fileLabel], ['print', 297, 210, 3, 'A4-landscape']);
+    const ll = getFormat('letter-landscape')!;
+    assert.deepStrictEqual([ll.width, ll.height, ll.bleed], [279.4, 215.9, 3.175]);
+    const card = getFormat('card-5x7')!;
+    assert.deepStrictEqual(bleedBox(card), { width: 133.35, height: 184.15, bleed: 3.175 });
+    for (const id of ['a4-landscape', 'letter-landscape', 'card-5x7']) assert.strictEqual(FORMATS[id].inDefaultSheet, false, id);
+  });
+
   it('has small print, card and shop formats, with rounded corners only on cards', () => {
     for (const id of ['a5', 'a6', 'a7', 'postcard-4x6', 'business-card', 'business-card-us', 'trading-card', 'tarot-card', 'mini-card']) assert.strictEqual(FORMATS[id].medium, 'print', id);
     for (const id of ['shop-product', 'shop-banner', 'shop-collection']) assert.strictEqual(FORMATS[id].medium, 'screen', id);

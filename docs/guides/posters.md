@@ -33,6 +33,8 @@ Made one with Gemini's Nano Banana, ChatGPT or another image tool, or only have 
 | YouTube thumbnail, Xiaohongshu card | `yt-thumbnail`, `xhs-card` | 1280×720, 1080×1440 px |
 | WeChat article cover | `wechat-cover` | 900×383 px (2.35:1) |
 | Insert, care card, postcard, invitation | `a5`, `a6`, `a7`, `postcard-4x6` | 148×210, 105×148, 74×105 mm, 4×6 in |
+| Invitation or greeting card | `card-5x7` | 5×7 in |
+| Certificate, landscape flyer | `a4-landscape`, `letter-landscape` | 297×210 mm, 11×8.5 in |
 | Business card, jewelry display card, swing tag | `business-card`, `business-card-us` | 85×55 mm, 3.5×2 in |
 | Game cards (corners cut round) | `trading-card`, `tarot-card`, `mini-card` | 2.5×3.5, 2.75×4.75, 1.75×2.5 in |
 | Shop product image and banners | `shop-product`, `shop-banner`, `shop-collection` | 2048×2048, 1920×800, 1920×600 px |
