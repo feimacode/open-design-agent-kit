@@ -131,6 +131,8 @@ export interface PreviewAppHomeRecent {
   path: string;
   updatedAt?: string;
   library?: string;
+  /** The chat that made it, as a link the host opens (codex://threads/<id> in ChatGPT desktop and Codex). */
+  chatUrl?: string;
 }
 
 export interface PreviewAppHome {

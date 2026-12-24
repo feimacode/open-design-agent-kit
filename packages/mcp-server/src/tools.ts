@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
+import { type ChatThread, chatOf, chatThreadFromMeta } from './chatThread';
 import {
   defaultPlacement,
   importPhotos as importPhotosCore,
@@ -255,6 +256,7 @@ import {
   critiqueSummary,
   prepareCritiqueRecord,
   readCheckRunImage,
+  listCheckRuns,
   withCritique,
   latestFlowPlan,
   checkCollection,
@@ -316,6 +318,8 @@ import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
 import { afterRegister, afterStep, designIdFor, libraryRegisterRefusal, recentDesigns, routeInstruction, statusForReply } from './library';
 
+export { chatThreadFromMeta };
+
 export interface ToolContext {
   contentIndex: ContentIndex;
   store: ActiveDesignSystemStore;
@@ -340,7 +344,10 @@ export interface ToolContext {
   /** Hosted only: the gateway's own shared-board rooms, and its address (openspec add-board-sharing). Local servers reach the gateway over HTTPS. */
   rooms?: RoomTransport;
   roomServer?: string;
+  /** The chat this call came from, where the host says (ChatGPT desktop and Codex send their thread id in each call's _meta). */
+  chatThread?: ChatThread;
 }
+
 
 function slugify(input: string): string {
   const slug = input
@@ -647,6 +654,12 @@ async function prepareBriefText(
   return JSON.stringify(payload, null, 2);
 }
 
+/** The chat of the latest register: the one to open the design in again. Kept when the host sends none. */
+function withChat<T>(metadata: T, chat: ChatThread | undefined): T {
+  if (!chat) return metadata;
+  return { ...((metadata ?? {}) as object), chat } as T;
+}
+
 export async function registerArtifact(
   ctx: ToolContext,
   input: {
@@ -768,7 +781,10 @@ export async function registerArtifact(
         explorationId: input.explorationId,
         directionId: input.directionId,
         sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-        metadata: withSvgRole(withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined), svgEntry ? (input.svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
+        metadata: withChat(
+          withSvgRole(withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined), svgEntry ? (input.svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
+          ctx.chatThread ?? chatOf(previousManifest?.metadata),
+        ),
       },
     });
     await recordDesignHistory(ctx.workspaceRoot, {
@@ -1118,7 +1134,7 @@ export const HOME_ISSUES_URL = 'https://github.com/feimacode/open-design-agent-k
  * ChatGPT / Codex sidebar or a thread tab): the home page's whole state in the result.
  */
 export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Promise<ToolOutput> {
-  const recent = ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
+  const recent = await homeRecent(ctx);
   const site = await ctx.contentIndex.getLiveGallery();
   const featured: PreviewAppHome['featured'] = [];
   // The typical four by kind; a hidden one is left out (openspec add-example-gallery-tiers).
@@ -1183,10 +1199,31 @@ export interface PreviewStateInput {
   cursor?: string;
   exampleId?: string;
   designSystemId?: string;
+  /** Only the home page's recent designs, which the page reloads when it comes back into view. */
+  homeRecent?: boolean;
   /** A recent design's file (the home page's thumbnails), by its absolute path from openHome. */
   designPath?: string;
   /** Only the shown design's revision, which the inline views poll (openspec inline-preview-in-place). */
   revisionOnly?: boolean;
+}
+
+/** The first screenshot of a design's newest check run that has one, as a data URL; checks sit under the designs folder, which may be the entry's first folder. */
+export async function latestCheckImage(root: string, rel: string): Promise<string | undefined> {
+  const first = rel.split('/')[0];
+  for (const outputDir of [...new Set(['.', ...(rel.includes('/') ? [first] : []), '.open-design'])]) {
+    for (const run of await listCheckRuns(root, outputDir, rel).catch(() => [])) {
+      const shot = run.images?.[0];
+      if (!shot) continue;
+      const bytes = await readCheckRunImage(root, outputDir, rel, run.id, shot.file);
+      if (bytes) return `data:image/jpeg;base64,${bytes.toString('base64')}`;
+    }
+  }
+  return undefined;
+}
+
+/** The home page's recent designs, without their library roots (local server only). */
+async function homeRecent(ctx: ToolContext): Promise<PreviewAppHome['recent']> {
+  return ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
 }
 
 /** get_feima_design_preview_state (app only): the data behind each view, one page or one preview per call. */
@@ -1201,6 +1238,10 @@ export async function previewAppState(ctx: ToolContext, input: PreviewStateInput
     const image = await askImage(ctx, input.imageRef);
     return { text: `Picture for ${input.imageRef}${image.fallback ? `: ${image.fallback}` : ''}.`, structuredContent: { ...image } };
   }
+  if (input.homeRecent) {
+    const recent = (await homeRecent(ctx)) ?? [];
+    return { text: `${recent.length} recent design(s).`, structuredContent: { recent } };
+  }
   if (input.designPath) {
     // A recent design on the home page, possibly in another library: only a design the libraries list.
     if (ctx.hosted) throw new Error('No designs on this computer here.');
@@ -1208,7 +1249,10 @@ export async function previewAppState(ctx: ToolContext, input: PreviewStateInput
     if (!found) throw new Error('That design is not in your libraries.');
     const preview = await buildDesignFilePreview(found.root, found.rel, found.title);
     notePreviewAppOrigins(preview.externalDependencies);
-    return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, ...(preview.html ? { html: preview.html } : { fallback: preview.fallback }) } };
+    if (preview.html) return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, html: preview.html } };
+    // Too large to inline (big photos): the latest check's screenshot instead (Iven, 23 Dec 2026).
+    const image = await latestCheckImage(found.root, found.rel);
+    return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, ...(image ? { image } : { fallback: preview.fallback }) } };
   }
   if (input.exampleId) {
     const result = await cachedExamplePreview(ctx, input.exampleId);

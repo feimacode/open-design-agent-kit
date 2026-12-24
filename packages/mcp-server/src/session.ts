@@ -802,6 +802,7 @@ const TOOL_DEFS: ToolDef[] = [
           exampleId: { type: 'string' },
           designSystemId: { type: 'string' },
           designPath: { type: 'string' },
+          homeRecent: { type: 'boolean' },
           imageRef: { type: 'string' },
           revisionOnly: { type: 'boolean', description: "Only the shown design's revision, to tell whether it changed." },
         },
@@ -818,6 +819,7 @@ const TOOL_DEFS: ToolDef[] = [
       typeof args.designSystemId === 'string' ||
       // A recent design on the home page: read from the person's libraries, so no workspace needed (refused when hosted).
       typeof args.designPath === 'string' ||
+      args.homeRecent === true ||
       (typeof args.imageRef === 'string' && /^(designSystem|example):/.test(args.imageRef)),
   },
   // The sidebar home page (openspec add-sidebar-home-page): opened by the person, never by the model.
@@ -2787,7 +2789,71 @@ const TOOL_DEFS: ToolDef[] = [
 const SERVER_VERSION: string = require('../package.json').version;
 
 const FOLDERLESS_TOOLS = new Set([MANAGED_WORKSPACE_TOOL, WRITE_FILE_TOOL]);
+/**
+ * Tools only a sandbox route needs (an agent with no Feima server that saves files): a local server
+ * hides them, so a model there remixes and registers instead of copying an example's files by hand.
+ */
+const SANDBOX_ONLY_TOOLS = new Set(['get_feima_design_example_files']);
 const FOLDER_TOOLS = new Set([SET_WORKSPACE_TOOL, MANAGED_WORKSPACE_TOOL, WRITE_FILE_TOOL]);
+
+// ── Compact listing for ChatGPT desktop and Codex ──────────────────────────
+// ChatGPT desktop's ChatGPT-mode chats sort a server's tools by name and drop every tool after about
+// 100,000 characters of definitions (seen 2026-12-23: the list stopped at import_feima_design_comments, so
+// remix, register and set-workspace were missing). Past the budget, the tools a design round needs keep their
+// full definitions and the rest keep their names, titles and first sentence, with their arguments one
+// describe_feima_design_tool call away. Every tool stays callable by name.
+export const DESCRIBE_TOOL = 'describe_feima_design_tool';
+export const OPENAI_LISTING_BUDGET = 80_000;
+export const OPENAI_FULL_TOOLS = new Set([
+  SET_WORKSPACE_TOOL,
+  'list_feima_design_skills',
+  'remix_feima_design_example',
+  'prepare_feima_design_brief',
+  'register_feima_design_artifact',
+  'check_feima_design_artifact',
+  'get_feima_design_artifact',
+  'list_feima_design_design_systems',
+  'recommend_feima_design_design_systems',
+  'set_active_design_system',
+  'get_feima_design_design_system_files',
+  'show_feima_design_examples',
+  'show_feima_design_design_systems',
+  'open_feima_design_preview',
+  'find_feima_design_designs',
+  'list_feima_design_libraries',
+]);
+const DESCRIBE_TOOL_DEF = {
+  name: DESCRIBE_TOOL,
+  title: 'Describe a Feima Design tool',
+  description:
+    "Returns a Feima Design tool's full description and argument schema. This host cuts long tool lists, so some Feima Design tools are listed with their name and first sentence only: call this with that tool's name before calling it.",
+  inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'The tool name, e.g. export_feima_design_artifact.' } }, required: ['name'] },
+  annotations: { title: 'Describe a Feima Design tool', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+};
+
+type ListedTool = { name: string; description?: string; inputSchema: unknown; [key: string]: unknown };
+
+function firstSentence(text: string): string {
+  const match = text.match(/^[\s\S]*?[.!?](?=\s|$)/);
+  const sentence = (match ? match[0] : text).trim();
+  return sentence.length <= 120 ? sentence : `${sentence.slice(0, 117).replace(/\s+\S*$/, '')}…`;
+}
+
+/** The listing, compacted past the budget (see above). Returns the full listing unchanged when it fits. */
+export function compactOpenAiListing<T extends ListedTool>(listed: T[], budget = OPENAI_LISTING_BUDGET): T[] {
+  if (JSON.stringify(listed).length <= budget) return listed;
+  const out = listed.map((tool) =>
+    OPENAI_FULL_TOOLS.has(tool.name) || (tool._meta as { ui?: { visibility?: string[] } } | undefined)?.ui?.visibility?.includes('model') === false
+      ? tool
+      : {
+          ...tool,
+          description: `${firstSentence(tool.description ?? '')} Arguments: ${DESCRIBE_TOOL} first.`,
+          inputSchema: { type: 'object' },
+          annotations: { ...(tool.annotations as object), title: undefined },
+        },
+  );
+  return [DESCRIBE_TOOL_DEF as unknown as T, ...out];
+}
 
 function buildContext(workspaceRoot: string, options: { managed?: boolean; layout?: WorkspaceLayout; managedDesignSlug?: string } = {}): ToolContext {
   const { layout, designsDir: outputDir } = options.layout ?? { layout: 'classic' as const, designsDir: getOutputDirectory() };
@@ -3066,6 +3132,8 @@ export function createSession(remote?: RemoteSession): Server {
   // the model's list by their `visibility`; any other host would show them to it.
   // The picker tools likewise: elsewhere list_feima_design_skills and list_feima_design_design_systems cover them.
   const hostedListing = () => ({ viewer: remote?.viewer !== false, chatgpt: tools.isChatGptClient(server.getClientVersion()?.name) });
+  // The last full local listing, for describe_feima_design_tool.
+  let fullListing: ListedTool[] = [];
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     await rootsReady;
     if (deferred()) return { tools: [] };
@@ -3081,6 +3149,7 @@ export function createSession(remote?: RemoteSession): Server {
         (!(d.appOnly || d.appsHostOnly) || rendersMcpApps() || (ENTRYPOINT_TOOLS.has(d.tool.name) && offersEntrypoints())) &&
         (showFolderless || !FOLDERLESS_TOOLS.has(d.tool.name)) &&
         (!remote || !(d.tool.name in REMOTE_HIDDEN_TOOLS)) &&
+        (remote !== undefined || !SANDBOX_ONLY_TOOLS.has(d.tool.name)) &&
         (!unavailable || !(d.tool.name in unavailable)) &&
         (!d.chatgptHostedOnly || (remote !== undefined && tools.isChatGptClient(server.getClientVersion()?.name))),
     ).map((d) => {
@@ -3092,6 +3161,10 @@ export function createSession(remote?: RemoteSession): Server {
     });
     // Folder tools first: a host that keeps only the first tools, or searches them, still offers the one the guard asks for.
     const folderFirst = [...kit.filter((t) => FOLDER_TOOLS.has(t.name)), ...kit.filter((t) => !FOLDER_TOOLS.has(t.name))];
+    if (!remote && tools.isOpenAiDesktopClient(server.getClientVersion()?.name)) {
+      fullListing = folderFirst;
+      return { tools: compactOpenAiListing(folderFirst) };
+    }
     return { tools: [...(remote?.extraTools.map((t) => t.tool) ?? []), ...folderFirst] };
   });
 
@@ -3162,6 +3235,12 @@ export function createSession(remote?: RemoteSession): Server {
         source = 'managed';
       }
     }
+    if (!remote && name === DESCRIBE_TOOL) {
+      const wanted = canonicalToolName(String(request.params.arguments?.name ?? '').trim().replace(/^mcp__[a-z0-9_-]+?__(?=[a-z])/, ''));
+      const found = fullListing.find((t) => t.name === wanted);
+      if (!found) return textResult(`No Feima Design tool is named "${wanted}". Tools: ${fullListing.map((t) => t.name).join(', ')}.`, true);
+      return textResult(JSON.stringify({ name: found.name, description: found.description, inputSchema: found.inputSchema }));
+    }
     if (name === SET_WORKSPACE_TOOL) {
       try {
         const root = workspaceRootFromArg(request.params.arguments?.path);
@@ -3223,7 +3302,7 @@ export function createSession(remote?: RemoteSession): Server {
     }
     const run = async (): Promise<ToolResult> => {
       try {
-        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
+        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), chatThread: remote ? undefined : tools.chatThreadFromMeta(request.params._meta), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
         // A Claude artifact goes through the kit's own publish, which hands the page to the agent as text (openspec offer-artifact-and-link-files).
         if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact' && (args.published as { provider?: unknown } | undefined)?.provider !== 'claude-artifact') return await remotePublish(project, args);
         if (name === SYNC_FOLDER_TOOL) {
