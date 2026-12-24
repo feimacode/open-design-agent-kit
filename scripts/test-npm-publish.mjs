@@ -84,7 +84,11 @@ async function startRegistry(configDir) {
   // max_users must be a real positive number, not -1 — verdaccio 6.x
   // rejects self-registration outright with -1 despite some older docs
   // suggesting -1 means "unlimited". Confirmed by hand before automating.
+  // max_body_size: verdaccio's default (10mb) caps the publish request, which carries the
+  // tarball base64-encoded; the content package (examples, design systems) passed that cap
+  // in Dec 2026. npmjs.org itself allows far more, so lift it well above our packages.
   const config = `storage: ${storageDir}
+max_body_size: 200mb
 auth:
   htpasswd:
     file: ${htpasswdPath}
