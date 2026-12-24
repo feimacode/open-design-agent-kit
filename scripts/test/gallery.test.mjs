@@ -64,6 +64,14 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   assert.match(poster, /href="https:\/\/chatgpt\.com\/\?q=Remix%20the%20Feima%20Design%20example/);
   await fs.access(path.join(out, 'examples', 'gallery-poster-exhibition', 'preview.html'));
   await fs.access(path.join(out, '.nojekyll'));
+  // Put it in Claude (openspec add-gallery-example-artifacts): the poster's photos are inlined, so no claude.ai route.
+  const artifact = await fs.readFile(path.join(out, 'examples', 'gallery-poster-exhibition', 'artifact.html'), 'utf8');
+  assert.match(artifact, /data:image\/webp;base64,/);
+  assert.doesNotMatch(artifact, /src="assets\//);
+  assert.match(poster, /<h2>Put it in Claude<\/h2>/);
+  assert.match(poster, /href="artifact\.html" download/);
+  assert.match(poster, new RegExp(`Download ${site.url.replace(/[.]/g, '\\.')}examples/gallery-poster-exhibition/artifact\\.html and publish that file unchanged`));
+  assert.doesNotMatch(poster, /id="p-artifact-chat"/);
 
   const hub = await fs.readFile(path.join(out, 'design-systems', 'index.html'), 'utf8');
   assert.match(hub, /URLSearchParams\(location\.hash/, 'hub reads its filter from the hash');
@@ -80,6 +88,9 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   const posterEntry = json.examples.find((e) => e.slug === 'gallery-poster-exhibition');
   assert.equal(posterEntry.id, 'od:prototype:gallery-poster-exhibition');
   assert.equal(posterEntry.prompts.remix, 'Remix the Feima Design example od:prototype:gallery-poster-exhibition.');
+  assert.equal(posterEntry.artifact.url, `${site.url}examples/gallery-poster-exhibition/artifact.html`);
+  assert.deepEqual(posterEntry.artifact.routes, ['claude-code', 'download']);
+  assert.equal(posterEntry.artifact.bytes, Buffer.byteLength(artifact, 'utf8'));
   assert.ok(json.hubs.examples.tags.length > 0);
 });
 
@@ -108,4 +119,39 @@ test('the examples hub labels featured examples and lists hidden ones with their
   assert.match(out, /<span class="badge">Featured<\/span>/);
   assert.match(out, /1 example is hidden from this list\. Show it/);
   assert.match(out, /<code>od:prototype:old<\/code>: Replaced by a\./);
+});
+
+test('artifact routes follow the page: chat only for a small page with nothing inlined; none for a blocked host or an oversized page', () => {
+  const out = execFileSync(
+    tsx,
+    [
+      '-e',
+      `import { planExampleArtifact, renderExampleSpoke } from './scripts/build-gallery.ts';
+const small = '<!doctype html><title>x</title><p>' + 'a'.repeat(40_000) + '</p>';
+const photo = '<!doctype html><img src="data:image/webp;base64,' + 'A'.repeat(900_000) + '">';
+const blocked = '<!doctype html><script src="https://evil.example/x.js"></script>';
+const huge = '<!doctype html><p>' + 'a'.repeat(16_500_000) + '</p>';
+const allowed = '<!doctype html><script src="https://cdn.tailwindcss.com"></script><p>hi</p>';
+const plans = [small, photo, blocked, huge, allowed].map((h) => planExampleArtifact(h));
+const item = { slug: 's', title: 'S', summary: '', tags: [], swatches: [] };
+const base = { item, id: 'od:x:s', sourcePath: 'a/example.html', hasPreview: true, index: false };
+const pages = [plans[0], plans[1]].map((p) => renderExampleSpoke({ ...base, artifact: { ...p.artifact, url: 'https://g.example/examples/s/artifact.html' } }));
+process.stdout.write(JSON.stringify({ plans, pages, none: renderExampleSpoke(base) }));`,
+    ],
+    { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+  );
+  const { plans, pages, none } = JSON.parse(out);
+  assert.deepEqual(plans[0].artifact.routes, ['claude-chat', 'claude-code', 'download']);
+  assert.deepEqual(plans[1].artifact.routes, ['claude-code', 'download']);
+  assert.equal(plans[2].ok, false);
+  assert.match(plans[2].reason, /evil\.example/);
+  assert.equal(plans[3].ok, false);
+  assert.match(plans[3].reason, /16\.0 MB/);
+  assert.deepEqual(plans[4].artifact.routes, ['claude-chat', 'claude-code', 'download']);
+  assert.match(pages[0], /id="p-artifact-chat"/);
+  assert.match(pages[0], /href="https:\/\/claude\.ai\/new\?q=Fetch%20https%3A%2F%2Fg\.example/);
+  assert.doesNotMatch(pages[1], /id="p-artifact-chat"/);
+  assert.match(pages[1], /At 900 KB this page is too long/);
+  assert.match(pages[1], /id="p-artifact-code"/);
+  assert.doesNotMatch(none, /Put it in Claude/);
 });
