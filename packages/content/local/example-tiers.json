@@ -140,5 +140,17 @@
   },
   "gallery-site-portfolio": {
     "tier": "listed"
+  },
+  "gallery-resume-designer": {
+    "tier": "listed",
+    "replaces": [
+      "resume-modern"
+    ]
+  },
+  "gallery-invoice-illustrator": {
+    "tier": "listed",
+    "replaces": [
+      "invoice"
+    ]
   }
 }

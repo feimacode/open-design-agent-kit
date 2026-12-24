@@ -1,0 +1,16 @@
+{
+  "brief": "A résumé for Priya Raman, a senior product designer with seven years in fintech and health (Ledgerly, CareBook, Northwind Digital): skills, tools, education, a talk, three roles with measured results and selected work. A4, one page, no photo. Black and white, minimalist, one warm accent. Reading order must survive text extraction.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "note": "missing-imagery warning: a résumé carries no picture by design."
+}
