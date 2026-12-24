@@ -20,7 +20,7 @@
 - [x] 2.4 Creator header set (X header, LinkedIn banner, YouTube banner)
 - [x] 2.5 Display ad set (300×250, 728×90, 160×600, 320×50)
 - [x] 2.6 Shop image pack (three product images; the shop banner was dropped because one example holds one card size)
-- [ ] 2.7 Batch B sent to Iven; panel scores recorded
+- [x] 2.7 Batch B sent to Iven; panel scores recorded
 
 ## 3. Batch C: documents and planning
 

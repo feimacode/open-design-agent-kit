@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 3
   },
-  "note": "One fluid design, checked at all three sizes (x-header, linkedin-banner, yt-banner): 0 errors, 0 warnings each."
+  "note": "One fluid design, checked at all three sizes (x-header, linkedin-banner, yt-banner): 0 errors, 0 warnings each.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
 }

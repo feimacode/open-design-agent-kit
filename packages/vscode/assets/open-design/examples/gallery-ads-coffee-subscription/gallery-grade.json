@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 3
   },
-  "note": "Safe-area warning at 300×250, 728×90 and 160×600: the product photo bleeds to the card edge by design. At 320×50 the photo is dropped (too small to read), which raises a missing-imagery warning there."
+  "note": "Safe-area warning at 300×250, 728×90 and 160×600: the product photo bleeds to the card edge by design. At 320×50 the photo is dropped (too small to read), which raises a missing-imagery warning there.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
 }
