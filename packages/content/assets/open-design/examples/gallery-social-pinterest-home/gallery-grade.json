@@ -1,0 +1,15 @@
+{
+  "brief": "Three Pinterest pins for Slow Home Studio, an interior styling blog, on small-space styling: living corner, galley kitchen and bedroom nook, each with a photo, a numbered list headline and the studio's mark. Pinterest pin (1000×1500), three cards. Terracotta and oat, earthy.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "pinterest-pin"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 1
+  }
+}

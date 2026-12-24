@@ -1,0 +1,15 @@
+{
+  "brief": "An ebook cover for \"The Last Ferry\", a coastal thriller by Ellis Marr, published by Harbourlight Press: a ferry in fog, the title and author readable as a thumbnail, and a one-line hook. Ebook cover (1600×2560). Midnight blue and amber, cinematic.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "ebook-cover"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 1
+  }
+}

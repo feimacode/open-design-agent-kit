@@ -1,0 +1,16 @@
+{
+  "brief": "Display ads for Roast Club, a coffee subscription: first bag free, fresh-roasted beans every two weeks, cancel any time. One design in the four standard sizes: 300×250, 728×90, 160×600 and 320×50. Espresso and cream, modern, with the club's mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "banner-mrec"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "note": "Safe-area warning at 300×250, 728×90 and 160×600: the product photo bleeds to the card edge by design. At 320×50 the photo is dropped (too small to read), which raises a missing-imagery warning there."
+}

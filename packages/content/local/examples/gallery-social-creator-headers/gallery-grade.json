@@ -1,0 +1,16 @@
+{
+  "brief": "Profile headers for Maya Torres, who teaches beginner watercolour online: an X header, a LinkedIn banner and a YouTube channel banner from one design, with her name, what she teaches, when new lessons go up and her handle. Peach and plum, friendly; drawn brush strokes and her own mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "x-header"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "note": "One fluid design, checked at all three sizes (x-header, linkedin-banner, yt-banner): 0 errors, 0 warnings each."
+}

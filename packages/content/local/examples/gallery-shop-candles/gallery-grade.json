@@ -1,0 +1,15 @@
+{
+  "brief": "A shop image pack for Wick & Willow, a small-batch soy candle maker from Daylesford: three square product images for the Fireside candle (hero with price, scent notes, sizes and burn times). Shop product (2048×2048), three cards. Amber and sage, cosy, with the maker's mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "shop-product"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}
