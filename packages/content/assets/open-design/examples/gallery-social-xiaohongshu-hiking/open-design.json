@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-xiaohongshu-hiking",
+  "title": "云栖岭环线：周末两天徒步攻略",
+  "description": "A six-card Xiaohongshu note in Chinese: a weekend hiking loop guide with a photo cover, the route in numbers and a map, two day plans, a packing list and tips.",
+  "od": {
+    "useCase": {
+      "query": {
+        "zh-CN": "做一组小红书笔记：周末两天的云栖岭环线徒步攻略，18 公里，有路线、每天的时间安排、装备清单和注意事项，适合新手。"
+      }
+    }
+  }
+}

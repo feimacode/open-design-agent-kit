@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidelines: photographs of the Bellarine coast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #efebe4; --fg: #1d2226; --accent: #8c6a55; --muted: #5d646a; --paper-desk: #c9c3b8;
+  --font-display: "Instrument Serif", Georgia, serif; --font-body: "Inter", system-ui, sans-serif;
+  --image-treatment: grayscale(0.25) contrast(1.06) brightness(0.98);
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+.od-safe { display: grid; grid-template-rows: 1fr auto; gap: 5cqmin; font-family: var(--font-body); }
+.plate { position: relative; overflow: hidden; margin: calc(-1 * (var(--od-bleed) + max(48px, 6cqmin))) calc(-1 * (var(--od-bleed) + max(48px, 6cqmin))) 0; }
+.plate img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; filter: var(--image-treatment); }
+.caption { display: grid; grid-template-columns: 1fr; gap: 3cqmin; align-items: end; }
+.nw { white-space: nowrap; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 20cqmin; line-height: 0.86; letter-spacing: -0.02em; }
+.by { font-size: max(14pt, 2.6cqmin); line-height: 1.4; margin-top: 2cqmin; color: var(--muted); }
+.facts { font-size: max(14pt, 2.2cqmin); line-height: 1.45; border-top: 1px solid var(--fg); padding-top: 2cqmin; display: grid; grid-template-columns: 1fr; gap: 0.4cqmin; }
+.facts strong { font-weight: 500; }
+@container (aspect-ratio > 1.2) {
+  .od-safe { grid-template-rows: 1fr; grid-template-columns: 1.7fr 1fr; }
+  .plate { margin: calc(-1 * (var(--od-bleed) + max(48px, 6cqmin))) 0 calc(-1 * (var(--od-bleed) + max(48px, 6cqmin))) calc(-1 * (var(--od-bleed) + max(48px, 6cqmin))); }
+  .caption { grid-template-columns: 1fr; align-content: end; align-self: end; padding-left: 4cqmin; }
+  h1 { font-size: 22cqmin; }
+  .facts { grid-template-columns: 1fr; gap: 0.5cqmin; }
+}
+@container (aspect-ratio < 0.6) { .facts { grid-template-columns: 1fr; gap: 0.5cqmin; } }
+
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <div class="od-safe">
+    <div class="plate"><img src="assets/coast-blue-hour.webp" alt="Dark basalt rocks and a misty sea under a pale blue-hour sky"></div>
+    <div class="caption">
+      <div>
+        <h1>Tidelines</h1>
+        <p class="by">Photographs of the Bellarine coast<br>by Mara Ellison</p>
+      </div>
+      <p class="facts"><strong>14 February to 26 April 2027</strong><span>Westgate Public Gallery</span><span>Open Wed to Sun, 10 to 5. Free entry</span></p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

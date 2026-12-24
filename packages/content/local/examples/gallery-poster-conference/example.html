@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northwind Data Summit 2027, Wellington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+:root {
+  --bg: #071226; --fg: #eef4ff; --accent: #5ee1ff; --muted: #b7c6dc; --paper-desk: #111827;
+  --font-display: "Space Grotesk", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --image-duotone-dark: #071226; --image-duotone-light: #5ee1ff;
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+.duo { position: absolute; inset: 0; }
+.duo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; filter: brightness(1.7) contrast(1.35) url(#duo-summit); }
+.shade { position: absolute; inset: 0; background: linear-gradient(to top, var(--bg) 0%, var(--bg) 30%, transparent 62%), linear-gradient(to bottom, var(--bg) 0%, transparent 16%); }
+.od-safe { display: grid; grid-template-rows: auto 1fr auto auto; gap: 3cqmin; font-family: var(--font-display); }
+.top { display: flex; justify-content: space-between; align-items: start; gap: 3cqmin; }
+.date { font-family: var(--font-mono); font-size: max(14pt, 2.6cqmin); color: var(--accent); letter-spacing: 0.04em; }
+.tickets { text-align: right; font-size: max(14pt, 2.4cqmin); line-height: 1.4; }
+h1 { font-weight: 700; font-size: 13.5cqmin; line-height: 0.9; letter-spacing: -0.04em; }
+h1 span { color: var(--accent); }
+.keynotes { border-top: 1px solid var(--accent); padding-top: 2.5cqmin; }
+.label { font-family: var(--font-mono); color: var(--accent); font-size: max(14pt, 2.2cqmin); margin-bottom: 2cqmin; }
+.speakers { display: grid; grid-template-columns: 1.15fr 1.2fr 1fr; gap: 3cqmin; }
+.speakers p { font-size: max(14pt, 2.4cqmin); line-height: 1.35; color: var(--muted); text-wrap: balance; }
+.speakers strong { display: block; color: var(--fg); font-weight: 500; font-size: 1.2em; }
+.nw { white-space: nowrap; }
+@container (aspect-ratio > 1.2) {
+  .duo { left: 40%; -webkit-mask-image: linear-gradient(to right, transparent, var(--fg) 20%); mask-image: linear-gradient(to right, transparent, var(--fg) 20%); }
+  .shade { background: linear-gradient(to right, var(--bg) 0%, var(--bg) 40%, transparent 65%), linear-gradient(to top, var(--bg) 0%, transparent 25%); }
+  .top { flex-direction: column; gap: 1cqmin; }
+  .tickets { text-align: left; }
+  .od-safe { grid-template-columns: 1fr 1fr; }
+  .top, .od-safe > div:nth-child(2) { grid-column: 1 / -1; }
+  h1, .keynotes { grid-column: 1; }
+  .speakers { grid-template-columns: 1fr; gap: 1.5cqmin; }
+  h1 { font-size: 12cqmin; }
+}
+@container (aspect-ratio < 0.6) { .speakers { grid-template-columns: 1fr; gap: 2cqmin; } }
+
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo-summit" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.027 0.369"/><feFuncG type="table" tableValues="0.071 0.882"/><feFuncB type="table" tableValues="0.149 1.000"/></feComponentTransfer></filter></svg>
+  <div class="duo"><img src="assets/keynote-speaker.webp" alt="A speaker mid-sentence on a dark stage in front of a screen showing a data flow diagram"></div>
+  <div class="shade"></div>
+  <div class="od-safe">
+    <div class="top"><p class="date">22 April 2027 · Wellington</p><p class="tickets">Tickets from NZ$290<br>northwindsummit.example</p></div>
+    <div></div>
+    <h1>Northwind<br>Data Summit <span>2027</span></h1>
+    <div class="keynotes">
+      <p class="label">Keynotes</p>
+      <div class="speakers">
+        <p><strong>Priya Natarajan</strong>Streaming at the edge</p>
+        <p><strong>Tomás Okafor</strong>Lakehouses that <span class="nw">stay tidy</span></p>
+        <p><strong>Hine Walker</strong>Data people can trust</p>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

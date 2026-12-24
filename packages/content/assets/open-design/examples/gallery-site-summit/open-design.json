@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-summit",
+  "title": "Northwind Data Summit 2027: event website",
+  "description": "An event site for a one-day data conference in Wellington: a full-screen duotone hero, three keynotes, a three-track schedule, the venue on the harbour, last year's numbers and ticket tiers.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A website for Northwind Data Summit 2027, our one-day data engineering conference on 22 April in Wellington: keynotes, the schedule across three tracks, the venue and tickets from NZ$290. Same look as our poster."
+      }
+    }
+  }
+}

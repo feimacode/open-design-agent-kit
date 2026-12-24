@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltbush Bakehouse · Slow sourdough on Albion Street</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f4ead9; --surface: #fbf4e8; --fg: #2b1d14; --accent: #b4532a; --accent-deep: #8f3e1c; --on-accent: #fbf3e6;
+  --muted: #6b5242; --line: #e0cfb6; --field: #8a6f5a; --ink-soft: #3a281c;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Work Sans", system-ui, sans-serif;
+  --image-treatment: saturate(0.92) contrast(1.04) sepia(0.06);
+  --space-0: 4px; --space-1: 8px; --space-1h: 12px; --space-2h: 20px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-5: 48px; --space-6: 72px; --space-7: 112px;
+  --radius: 18px;
+  --shadow: 0 1px 2px rgb(43 29 20 / 0.08), 0 18px 40px -18px rgb(43 29 20 / 0.35);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+h1, h2, h3, p { margin: 0; }
+.wrap { width: min(1200px, 100% - 2 * clamp(20px, 5vw, 56px)); margin-inline: auto; }
+.photo { width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+.eyebrow { font-size: 14px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--accent-deep); }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 5vw, 64px); line-height: 1; letter-spacing: -0.02em; font-variation-settings: "opsz" 144; text-wrap: balance; }
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: var(--space-1h) 24px; border-radius: 999px; font-weight: 600; font-size: 16px; text-decoration: none; border: 2px solid var(--fg); transition: background 160ms, color 160ms, transform 160ms; }
+.btn-solid { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-solid:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+.btn-ghost:hover { background: var(--fg); color: var(--bg); }
+.btn:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* nav */
+.nav { position: sticky; top: 0; z-index: 10; background: rgb(244 234 217 / 0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); min-height: 72px; }
+.mark { display: flex; align-items: center; gap: var(--space-1h); text-decoration: none; font-family: var(--font-display); font-weight: 800; font-size: 22px; letter-spacing: -0.01em; }
+.mark svg { width: 34px; height: 34px; }
+.nav ul { display: flex; gap: var(--space-4); list-style: none; margin: 0; padding: 0; font-weight: 500; }
+.nav ul a { text-decoration: none; padding: var(--space-1h) 0; }
+.nav ul a:hover { color: var(--accent-deep); }
+.nav .btn { min-height: 44px; padding: 10px var(--space-2h); }
+
+/* hero */
+.hero { padding: var(--space-6) 0 var(--space-7); }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: var(--space-6); align-items: center; }
+.hero h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 8.4vw, 120px); line-height: 0.92; letter-spacing: -0.03em; font-variation-settings: "opsz" 144; margin-top: var(--space-3); }
+.hero h1 em { font-style: italic; font-weight: 400; color: var(--accent); }
+.hero .lede { font-size: 20px; color: var(--muted); max-width: 32ch; margin-top: var(--space-4); }
+.hero .ctas { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-5); }
+.hero-pic { position: relative; }
+.hero-pic .frame { aspect-ratio: 4 / 5; border-radius: 240px 240px var(--radius) var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.stamp { position: absolute; left: -56px; bottom: 40px; width: 168px; height: 168px; border-radius: 50%; background: var(--fg); color: var(--bg); display: grid; place-content: center; text-align: center; padding: var(--space-2h); transform: rotate(-10deg); box-shadow: var(--shadow); }
+.stamp b { display: block; font-family: var(--font-display); font-size: 40px; line-height: 1; font-weight: 800; }
+.stamp span { font-size: 14px; line-height: 1.3; margin-top: 6px; display: block; }
+
+/* ticker */
+.ticker { background: var(--accent); color: var(--on-accent); }
+.ticker .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: 22px 0; font-family: var(--font-display); font-size: 22px; font-weight: 600; }
+.ticker span::before { content: "✺"; margin-right: var(--space-1h); font-size: 16px; vertical-align: 2px; }
+
+/* bake */
+.bake { padding: var(--space-7) 0; }
+.bake .wrap { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: var(--space-6); align-items: stretch; }
+.bake-pic { display: flex; flex-direction: column; }
+.bake-pic .frame { flex: 1; min-height: 480px; border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+.bake-pic .photo { object-position: 30% 50%; }
+.bake-pic figcaption { font-size: 15px; color: var(--muted); margin-top: var(--space-2); }
+.menu h2 { margin-top: var(--space-2); }
+.menu .intro { color: var(--muted); max-width: 44ch; margin-top: var(--space-3); }
+.group { margin-top: var(--space-5); }
+.group h3 { font-family: var(--font-display); font-size: 26px; font-weight: 600; padding-bottom: var(--space-1); border-bottom: 2px solid var(--fg); }
+.item { display: grid; grid-template-columns: 1fr auto; gap: var(--space-0) var(--space-3); padding: 18px 0; border-bottom: 1px solid var(--line); }
+.item b { font-weight: 600; font-size: 18px; }
+.item .price { font-family: var(--font-display); font-weight: 600; font-size: 20px; }
+.item p { grid-column: 1 / -1; color: var(--muted); font-size: 16px; }
+.tag { display: inline-block; margin-left: 10px; font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--on-accent); background: var(--accent-deep); padding: 2px 10px; border-radius: 999px; vertical-align: 2px; }
+
+/* method */
+.method { background: var(--fg); color: var(--bg); padding: var(--space-7) 0; overflow: hidden; }
+.method .eyebrow { color: #f0a77f; }
+.method .head { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: end; }
+.method .head p { color: #d9c7b0; max-width: 46ch; }
+.method .body { display: grid; grid-template-columns: 1fr 1.25fr; gap: var(--space-6); margin-top: var(--space-6); align-items: center; }
+.method .frame { aspect-ratio: 3 / 2; border-radius: var(--radius); overflow: hidden; }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); }
+.steps li { display: grid; grid-template-columns: 88px 1fr; gap: var(--space-3); padding-bottom: var(--space-4); border-bottom: 1px solid #4a3627; }
+.steps li:last-child { border-bottom: 0; padding-bottom: 0; }
+.steps .n { font-family: var(--font-display); font-weight: 800; font-size: 56px; line-height: 0.9; color: #f0a77f; }
+.steps h3 { font-family: var(--font-display); font-size: 28px; font-weight: 600; }
+.steps p { color: #d9c7b0; margin-top: 6px; }
+.steps .when { font-size: 15px; font-weight: 500; color: #f0a77f; }
+
+/* visit */
+.visit { position: relative; min-height: 720px; display: grid; align-items: end; padding: var(--space-7) 0; }
+.visit > .photo { position: absolute; inset: 0; }
+.visit::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to right, rgb(43 29 20 / 0.55), transparent 60%); z-index: 1; }
+.visit .wrap { position: relative; z-index: 2; }
+.card { background: var(--surface); border-radius: var(--radius); padding: var(--space-5); max-width: 480px; box-shadow: var(--shadow); }
+.card h2 { font-size: clamp(36px, 4vw, 52px); margin-top: var(--space-2); }
+.hours { width: 100%; border-collapse: collapse; margin-top: var(--space-4); font-size: 17px; }
+.hours th { text-align: left; font-weight: 500; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.hours td { text-align: right; padding: 10px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+.hours tr.today th, .hours tr.today td { font-weight: 600; color: var(--accent-deep); }
+.address { margin-top: var(--space-4); font-size: 17px; }
+.address a { font-weight: 600; text-underline-offset: 4px; display: inline-block; padding: 10px 0; }
+
+/* order */
+.order { padding: var(--space-7) 0; }
+.order .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: center; }
+.order .intro { color: var(--muted); margin-top: var(--space-3); max-width: 40ch; }
+.order .note { margin-top: var(--space-4); font-size: 15px; color: var(--muted); }
+form { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-5); display: grid; gap: var(--space-3); box-shadow: var(--shadow); }
+.loaves { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-1h); border: 0; padding: 0; margin: 0; }
+.loaves legend { font-weight: 600; margin-bottom: var(--space-1h); }
+.loaf { position: relative; }
+.loaf input { position: absolute; opacity: 0; inset: 0; }
+.loaf label { display: flex; flex-direction: column; height: 100%; gap: 2px; min-height: 96px; padding: 14px; border: 2px solid var(--field); border-radius: 14px; cursor: pointer; background: var(--bg); }
+.loaf label b { font-family: var(--font-display); font-size: 19px; line-height: 1.15; }
+.loaf label span { font-size: 15px; color: var(--muted); margin-top: auto; }
+.loaf input:checked + label { border-color: var(--accent); background: #f8e3d3; }
+.loaf input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 2px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); }
+.field { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
+select, input[type="email"] { font: inherit; font-weight: 400; min-height: 48px; padding: 10px 14px; border: 2px solid var(--field); border-radius: 12px; background: var(--bg); color: var(--fg); }
+form .btn { justify-content: center; width: 100%; }
+
+/* footer */
+footer { background: var(--accent-deep); color: var(--on-accent); padding: var(--space-6) 0 var(--space-4); }
+footer .wrap { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: var(--space-5); }
+footer .big { font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 6vw, 80px); line-height: 0.95; letter-spacing: -0.02em; grid-column: 1 / -1; padding-bottom: var(--space-5); border-bottom: 1px solid rgb(251 243 230 / 0.3); }
+footer h3 { font-size: 14px; letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: var(--space-2); }
+footer p, footer a { font-size: 16px; }
+footer a { display: inline-block; padding: 10px 0; }
+footer a:focus-visible { outline-color: var(--on-accent); }
+footer .small { grid-column: 1 / -1; font-size: 14px; opacity: 0.85; }
+
+@media (max-width: 900px) {
+  .nav ul { display: none; }
+  .hero { padding: var(--space-4) 0 var(--space-6); }
+  .hero .wrap, .bake .wrap, .method .head, .method .body, .order .wrap { grid-template-columns: 1fr; gap: var(--space-5); }
+
+  .stamp { left: 12px; bottom: 16px; width: 116px; height: 116px; padding: var(--space-1h); }
+  .stamp b { font-size: 28px; }
+  .stamp span { font-size: 13px; }
+  .ticker .wrap { flex-direction: column; gap: var(--space-1h); }
+  .bake-pic .frame { flex: none; min-height: 0; aspect-ratio: 3 / 2; }
+  .ticker .wrap { font-size: 19px; }
+  .visit { min-height: 0; padding: 0; display: block; }
+  .visit > .photo { position: static; height: 320px; }
+  .visit::before { display: none; }
+  .visit .wrap { margin-top: -64px; padding-bottom: var(--space-6); }
+  .card { padding: var(--space-4); }
+  footer .wrap { grid-template-columns: 1fr; gap: var(--space-3); }
+}
+@media (max-width: 520px) {
+  body { font-size: 16px; }
+  .loaves { grid-template-columns: 1fr; }
+  .row { grid-template-columns: 1fr; }
+  form { padding: var(--space-3); }
+  .steps li { grid-template-columns: 56px 1fr; }
+  .steps .n { font-size: 40px; }
+  .nav .btn { padding: 10px 16px; }
+  .mark span { font-size: 19px; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="#top" aria-label="Saltbush Bakehouse, home">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#b4532a"/><path d="M9 20c2-7 14-7 16 0" fill="none" stroke="#fbf3e6" stroke-width="2.4" stroke-linecap="round"/><path d="M13 16.5l2 3M17 15.5v3.5M21 16.5l-2 3" stroke="#fbf3e6" stroke-width="2" stroke-linecap="round"/></svg>
+      <span>Saltbush</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#bake">The bake</a></li>
+        <li><a href="#method">How we bake</a></li>
+        <li><a href="#visit">Visit</a></li>
+      </ul>
+    </nav>
+    <a class="btn btn-solid" href="#order">Pre-order</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow">Bakery &amp; coffee · Brunswick</p>
+        <h1>Slow bread for <em>Albion</em> Street.</h1>
+        <p class="lede">Sourdough that rests for two days, morning buns still warm at seven, and good coffee to go with them.</p>
+        <div class="ctas">
+          <a class="btn btn-solid" href="#order">Pre-order a loaf</a>
+          <a class="btn btn-ghost" href="#bake">See today's bake</a>
+        </div>
+      </div>
+      <figure class="hero-pic" style="margin: 0">
+        <div class="frame"><img class="photo" src="assets/sourdough-bench.webp" alt="Three round sourdough loaves on a floured wooden bench in morning light"></div>
+        <p class="stamp"><b>9 Jan</b><span>Opening day. Free coffee for the first 100.</span></p>
+      </figure>
+    </div>
+  </section>
+
+  <div class="ticker" role="note">
+    <div class="wrap">
+      <span>Opens Saturday 9 January</span>
+      <span>From 7 am</span>
+      <span>42 Albion Street</span>
+    </div>
+  </div>
+
+  <section class="bake" id="bake">
+    <div class="wrap">
+      <figure class="bake-pic" style="margin:0">
+        <div class="frame"><img class="photo" src="assets/morning-buns.webp" alt="A tray of glossy cinnamon morning buns and croissants just out of the oven"></div>
+        <figcaption>Morning buns come out at 6:40. They're usually gone by ten.</figcaption>
+      </figure>
+      <div class="menu">
+        <h2>A short list, baked well.</h2>
+        <p class="intro">We bake a few things every morning and stop when they're gone. Flour from Wimmera growers, butter from Gippsland.</p>
+        <div class="group">
+          <h3>Bread</h3>
+          <div class="item"><b>Country sourdough</b><span class="price">$12</span><p>Wheat and a little rye, dark crust, open crumb.</p></div>
+          <div class="item"><b>Saltbush &amp; olive</b><span class="price">$14</span><p>Native saltbush and green olives. Our namesake.</p></div>
+          <div class="item"><b>Seeded rye tin<span class="tag">Fri–Sun</span></b><span class="price">$13</span><p>Dense, sour and keeps for a week.</p></div>
+        </div>
+        <div class="group">
+          <h3>Pastry</h3>
+          <div class="item"><b>Morning bun</b><span class="price">$6.50</span><p>Laminated dough, orange zest, cinnamon sugar.</p></div>
+          <div class="item"><b>Butter croissant</b><span class="price">$6</span><p>Three days from dough to tray.</p></div>
+        </div>
+        <div class="group">
+          <h3>Coffee</h3>
+          <div class="item"><b>Flat white or long black</b><span class="price">$5</span><p>A seasonal blend from Small Batch, roasted down the road.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="method" id="method">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2 style="margin-top: 16px">Forty-eight hours, three steps.</h2>
+        </div>
+        <p>Nothing clever. Good flour, water, salt, a starter we've kept alive since 2019, and enough time for the dough to do the work.</p>
+      </div>
+      <div class="body">
+        <div class="frame"><img class="photo" src="assets/shaping-dough.webp" alt="A baker's floury hands shaping a round of dough on a wooden bench"></div>
+        <ol class="steps">
+          <li><span class="n">01</span><div><p class="when">Thursday night</p><h3>Mix</h3><p>Flour, water and starter, mixed by hand and folded every half hour.</p></div></li>
+          <li><span class="n">02</span><div><p class="when">36 hours</p><h3>Rest</h3><p>Shaped and left in the cool room, where the flavour builds slowly.</p></div></li>
+          <li><span class="n">03</span><div><p class="when">4 am</p><h3>Bake</h3><p>Straight onto the stone deck, steamed, and baked dark.</p></div></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="visit" id="visit">
+    <img class="photo" src="assets/bakehouse-counter.webp" alt="Inside the bakehouse: a timber counter, loaves on racks and a barista at the espresso machine">
+    <div class="wrap">
+      <div class="card">
+        <h2>Come in early.</h2>
+        <table class="hours">
+          <caption class="eyebrow" style="text-align:left;padding-bottom: var(--space-0);color:var(--muted)">Opening hours</caption>
+          <tr><th scope="row">Tuesday to Friday</th><td>7 am – 2 pm</td></tr>
+          <tr class="today"><th scope="row">Saturday · opening day</th><td>7 am – 1 pm</td></tr>
+          <tr><th scope="row">Sunday</th><td>8 am – 1 pm</td></tr>
+          <tr><th scope="row">Monday</th><td>Closed</td></tr>
+        </table>
+        <p class="address">42 Albion Street, Brunswick VIC 3056<br><a href="#visit">Get directions →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="order" id="order">
+    <div class="wrap">
+      <div>
+        <h2 style="margin-top: 16px">Your loaf, kept aside.</h2>
+        <p class="intro">Order by 6 pm and we'll bake it for you the next morning. Pay when you pick it up.</p>
+        <p class="note">Pre-orders are open now for opening day.</p>
+      </div>
+      <form aria-label="Pre-order a loaf" onsubmit="return false">
+        <fieldset class="loaves">
+          <legend>Choose a loaf</legend>
+          <div class="loaf"><input type="radio" name="loaf" id="l1" checked><label for="l1"><b>Country</b><span>$12</span></label></div>
+          <div class="loaf"><input type="radio" name="loaf" id="l2"><label for="l2"><b>Saltbush &amp; olive</b><span>$14</span></label></div>
+          <div class="loaf"><input type="radio" name="loaf" id="l3"><label for="l3"><b>Seeded rye</b><span>$13</span></label></div>
+        </fieldset>
+        <div class="row">
+          <label class="field">How many
+            <select><option>1</option><option>2</option><option>3</option><option>4</option></select>
+          </label>
+          <label class="field">Pick up
+            <select><option>Saturday 9 January</option><option>Sunday 10 January</option><option>Tuesday 12 January</option></select>
+          </label>
+        </div>
+        <label class="field">Email for your reminder
+          <input type="email" placeholder="you@example.com" autocomplete="email">
+        </label>
+        <button class="btn btn-solid" type="submit">Keep it aside</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="big">Saltbush Bakehouse</p>
+    <div><h3>Find us</h3><p>42 Albion Street<br>Brunswick VIC 3056</p></div>
+    <div><h3>Say hello</h3><a href="#top">hello@saltbush.example</a><br><a href="#top">@saltbushbakehouse</a></div>
+    <div><h3>Hours</h3><p>Tue–Sat from 7 am<br>Sun from 8 am</p></div>
+    <p class="small">© 2027 Saltbush Bakehouse. Baked on Wurundjeri country.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-physio",
+  "title": "Fernside Physio: physiotherapy studio website",
+  "description": "A calm studio site for a physiotherapy and clinical Pilates practice: a hero with the next free slot, what we treat, a first-visit guide, the team, a booking widget with prices and a class timetable.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A website for Fernside Physio, our physiotherapy and clinical Pilates studio on High Street in Northcote: what we treat, what a first visit is like, our three physios, prices and online booking, and our small classes. Calm, warm and trustworthy."
+      }
+    }
+  }
+}

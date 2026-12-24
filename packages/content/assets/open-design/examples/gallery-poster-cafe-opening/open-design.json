@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-cafe-opening",
+  "title": "Saltbush Bakehouse: café opening poster",
+  "description": "An opening-weekend poster for a neighbourhood sourdough bakery: warm serif headline, a morning-light bread photo and a terracotta band with the dates and the free-coffee offer.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A poster for our bakery's opening weekend, Saturday 9 and Sunday 10 January from 7 am. Warm and handmade, a photo of our sourdough, free coffee for the first 100."
+      }
+    }
+  }
+}

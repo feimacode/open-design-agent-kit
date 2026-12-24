@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-linkedin-hiring",
+  "title": "Tidewater Energy is hiring: LinkedIn carousel",
+  "description": "A five-card LinkedIn document carousel for a tidal-energy startup hiring three engineers: the team, what they build in numbers, the roles, how they work and an apply card.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A LinkedIn carousel for our tidal energy startup, Tidewater Energy, hiring a controls engineer, a power electronics engineer and a data platform engineer. Human, specific, not corporate."
+      }
+    }
+  }
+}

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerly 2.0 announcement for X and link previews</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Inter:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #1c1f3a; --fg: #fff3ea; --accent: #2fd49a; --on-accent: #1c1f3a; --muted: #c9cbe0; --card: #ffffff; --ink: #1c1f3a; --paper-desk: #2a2a40;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif;
+  --image-treatment: saturate(1.05) contrast(1.03);
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+[data-od-card] { --od-w: 1600px; --od-h: 900px; }
+.od-safe { inset: max(48px, 6cqmin); }
+
+.photo { left: 46%; width: 54%; object-position: 70% 50%; border-radius: 0; }
+.od-safe { right: 56%; display: grid; grid-template-rows: auto 1fr auto; font-family: var(--font-body); }
+.tag { justify-self: start; background: var(--accent); color: var(--on-accent); font-weight: 600; font-size: max(14px, 2.6cqmin); padding: 0.8cqmin 2cqmin; }
+.mid { align-self: center; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: 11cqmin; line-height: 0.95; letter-spacing: -0.02em; font-variation-settings: "opsz" 96; }
+.lede { font-size: max(14px, 3.3cqmin); line-height: 1.4; color: var(--muted); margin-top: 3cqmin; max-width: 28ch; }
+.foot { font-weight: 600; font-size: max(14px, 2.8cqmin); }
+.foot span { color: var(--accent); }
+.toast { position: absolute; left: 50%; bottom: 9cqmin; background: var(--card); color: var(--ink); padding: 2cqmin 2.6cqmin; display: grid; grid-template-columns: auto 1fr; gap: 0.4cqmin 2cqmin; align-items: center; font-family: var(--font-body); box-shadow: 0 2cqmin 5cqmin color-mix(in srgb, var(--ink) 40%, transparent); min-width: 30cqmin; }
+.toast i { grid-row: span 2; width: 6cqmin; height: 6cqmin; border-radius: 50%; background: var(--accent); display: grid; place-items: center; font-style: normal; font-weight: 800; color: var(--ink); font-size: max(14px, 3.4cqmin); }
+.toast b { font-size: max(24px, 2.8cqmin); font-weight: 600; }
+.toast span { font-size: max(22px, 2.4cqmin); color: color-mix(in srgb, var(--ink) 70%, var(--card)); }
+@container (aspect-ratio < 1.6) { h1 { font-size: 10cqmin; } .lede { font-size: max(14px, 3cqmin); } }
+@container (aspect-ratio < 1.2) {
+  .photo { left: 0; width: 100%; top: 52%; height: 48%; }
+  .od-safe { right: max(48px, 6cqmin); bottom: 50%; gap: 2cqmin; }
+  .lede { max-width: none; margin-top: 1.6cqmin; }
+  .toast { left: auto; right: max(48px, 6cqmin); bottom: max(48px, 6cqmin); }
+}
+
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <img class="photo" src="assets/freelancer-cafe.webp" alt="A smiling freelancer at a sunny café window checking her phone beside a laptop and an invoice">
+  <p class="toast"><i>✓</i><b>Invoice #0142 paid, A$1,200</b><span>after 1 automatic reminder</span></p>
+  <div class="od-safe">
+    <p class="tag">Ledgerly 2.0 is here</p>
+    <div class="mid">
+      <h1>Invoices that chase themselves.</h1>
+      <p class="lede">Polite automatic reminders, tap‑to‑pay links and payouts the next morning.</p>
+    </div>
+    <p class="foot">First 10 invoices free <span>→ ledgerly.example</span></p>
+  </div>
+</div>
+</body>
+</html>
