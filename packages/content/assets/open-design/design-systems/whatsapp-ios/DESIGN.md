@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "WhatsApp (iOS)"
+description: "Encrypted chat. WhatsApp Green #25D366, mint-leaf outgoing bubbles #D9FDD3, voice-message waveform, blue double-check read receipts"
+colors:
+  primary: "#25D366"
+  on-primary: "#484848"
+  background: "#FFFFFF"
+  surface: "#F7F8FA"
+  text: "#111B21"
+  muted: "#667781"
+  border: "#E9EDEF"
+  success: "#34C759"
+  warning: "#FF9500"
+  danger: "#F15C6D"
+  dark:
+    primary: "#25d366"
+    on-primary: "#111111"
+    background: "#111B21"
+    surface: "#202C33"
+    text: "#E9EDEF"
+    text-secondary: "#8b969c"
+    muted: "#8696A0"
+    border: "#222D34"
+    success: "#34c759"
+    warning: "#ff9500"
+    danger: "#f15c6d"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "44px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "34px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "34px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "17px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "16px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "16px"
+rounded:
+  sm: "10px"
+  md: "12px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by WhatsApp (iOS)
 
 > Category: Mobile Apps

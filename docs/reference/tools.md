@@ -346,6 +346,7 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `story` | screen | 1080×1920 px | 48 px | | | 8 MB |
 | `xhs-card` | screen | 1080×1440 px per card | 48 px | | | |
 | `yt-thumbnail` | screen | 1280×720 px | 48 px | | | 2 MB |
+| `yt-banner` | screen | 2560×1440 px | 509 px (conservative centered crop) | | | 6 MB |
 | `linkedin-image` | screen | 1200×627 px | 48 px | | | 5 MB |
 | `og-image` | screen | 1200×630 px | 60 px | | | 5 MB |
 | `wechat-cover` | screen | 900×383 px (2.35:1) | 24 px | | | |
@@ -393,7 +394,9 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `photobook-portrait-8x10` | print | 203.2×254 mm | 8 mm | 0.125 in | 8 pt | |
 | `photobook-landscape-a4` | print | 297×210 mm | 8 mm | 3 mm | 8 pt | |
 
-Headers, banners, the email header, the landscape sheets, the 5×7 card, the display ads, shop images, business cards, game cards, stickers and photo books are left out of a shape sheet that names no `presets`, since they need layouts shaped for their own use. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
+For `yt-banner`, [YouTube Help](https://support.google.com/youtube/answer/10456525) specifies a 2048×1152 px minimum, a 1235×338 px text/logo safe area at that size, and recommends 2560×1440 px. Scaling the centered safe rectangle to the recommended canvas gives 1543.75×422.5 px. The catalog uses a uniform 509 px inset, giving a slightly smaller 1542×422 px area. Keep text and logos inside it; backgrounds fill the canvas. The 6 MB byte budget is 6,000,000 bytes. Preflight is a conservative crop check, not a simulation of every device.
+
+Headers, banners, the email header, the landscape sheets, the 5×7 card, the tri-fold brochures, the display ads, shop images, business cards, game cards, stickers and photo books are left out of a shape sheet that names no `presets`, since they need layouts shaped for their own use. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
 
 ### register_feima_design_artifact
 
@@ -917,8 +920,9 @@ Returns a built-in design system's files as text: `DESIGN.md`, `tokens.css` and,
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `id` | string | yes | The design system id from [`list_feima_design_design_systems`](#list_feima_design_design_systems). |
+| `include` | string[] | no | `["components"]` adds `components.html`, the brand's reference component sheet (about 17 KB), where the system has one. |
 
-**Result:** `{ id, name, summary, files: [{ path, text }] }`.
+**Result:** `{ id, name, summary, format, problems?, componentSheet?, files: [{ path, text }] }`. `format` is `design-md-spec` when `DESIGN.md` has Google DESIGN.md front matter, otherwise `design-md-prose`; `problems` lists what its tokens got wrong; `componentSheet` is `available` or `included` when the system has a sheet.
 
 ### get_feima_design_example_files
 

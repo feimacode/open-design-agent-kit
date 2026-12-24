@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Impeccable"
+description: "A graphic editorial-poster aesthetic: warm cream surfaces, a confident amber accent, and a burnt-orange secondary carried in supporting graphics."
+colors:
+  primary: "#cc8800"
+  on-primary: "#1c1712"
+  background: "#f2e9d3"
+  surface: "#fbf6ea"
+  text: "#1c1712"
+  text-secondary: "#332a20"
+  muted: "#7a6e5a"
+  border: "#e4d6b8"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Chakra Petch"
+    fontSize: "68px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Chakra Petch"
+    fontSize: "36px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Chakra Petch"
+    fontSize: "25px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Impeccable
 
 > Category: Editorial & Print

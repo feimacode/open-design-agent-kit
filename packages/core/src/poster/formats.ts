@@ -124,6 +124,10 @@ const LIST: CanvasFormat[] = [
   { id: 'story', label: 'Story / Reels / TikTok cover', fileLabel: 'story', medium: 'screen', width: 1080, height: 1920, unit: 'px', safeInset: 48, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'xhs-card', label: 'Xiaohongshu cards', fileLabel: 'xiaohongshu', medium: 'screen', width: 1080, height: 1440, unit: 'px', safeInset: 48, multiCard: true, skillHint: 'od:prototype:card-xiaohongshu' },
   { id: 'yt-thumbnail', label: 'YouTube thumbnail', fileLabel: 'youtube-thumbnail', medium: 'screen', width: 1280, height: 720, unit: 'px', safeInset: 48, maxBytes: 2_000_000, skillHint: 'od:prototype:social-youtube-thumbnail' },
+  // YouTube Help: https://support.google.com/youtube/answer/10456525
+  // Scale its 1235×338 safe rectangle at 2048×1152 by 1.25, then round the
+  // larger centered inset up (508.75 → 509px): a conservative 1542×422px area.
+  { id: 'yt-banner', label: 'YouTube channel banner', fileLabel: 'youtube-banner', medium: 'screen', width: 2560, height: 1440, unit: 'px', safeInset: 509, maxBytes: 6_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'linkedin-image', label: 'LinkedIn image', fileLabel: 'linkedin', medium: 'screen', width: 1200, height: 627, unit: 'px', safeInset: 48, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'og-image', label: 'Link preview (Open Graph)', fileLabel: 'link-preview', medium: 'screen', width: 1200, height: 630, unit: 'px', safeInset: 60, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero' },
   // A small uniform inset keeps the short canvas checkable; paste-html.md documents WeChat's centered square crop separately.
@@ -328,7 +332,7 @@ body { margin: 0; }
 - **What to drop on small or extreme shapes:** mark secondary elements \`data-od-priority="2"\` (supporting details) or \`"3"\` (decoration) and hide them with \`display: none\` inside the wide or tall rule when space is tight. Never hide the headline, date/time/place, call to action, QR code or logo.
 - **Photos:** \`object-fit: cover\` with an \`object-position\` on the part that matters (e.g. a face at \`50% 25%\`), so wide and tall crops keep it.
 - ${typeRule}
-${print ? '- **Bleed:** build at the trim size. Backgrounds fill the whole card; export grows the card by the bleed and moves `.od-safe` in by the same amount.\n' + cornerRule(format) + '- Raster images need at least 150 ppi at their printed size; prefer SVG and CSS for graphics.\n' : ''}
+${format.id === 'yt-banner' ? '- **YouTube crop:** at the 2560×1440 default size, keep text and logos in the centered 1542×422 px area (509 px from each edge); adapt the layout for this size instead of relying on the generic fluid inset. Backgrounds fill the entire canvas.\n' : ''}${print ? '- **Bleed:** build at the trim size. Backgrounds fill the whole card; export grows the card by the bleed and moves `.od-safe` in by the same amount.\n' + cornerRule(format) + '- Raster images need at least 150 ppi at their printed size; prefer SVG and CSS for graphics.\n' : ''}
 ${SHARED_CANVAS_RULES}`;
 }
 

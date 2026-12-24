@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Expo"
+description: "React Native platform. Dark theme, tight letter-spacing, code-centric."
+colors:
+  primary: "#000020"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f6f7f9"
+  text: "#0b0d12"
+  text-secondary: "#353945"
+  muted: "#6b7280"
+  border: "#dfe3ea"
+  success: "#00a36c"
+  warning: "#f59e0b"
+  danger: "#e5484d"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "68px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "32px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "Geist Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "14px"
+  lg: "22px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Expo
 
 > Category: Developer Tools

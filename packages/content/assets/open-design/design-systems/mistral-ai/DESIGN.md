@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Mistral AI"
+description: "Open-weight LLM provider. French-engineered minimalism, purple-toned."
+colors:
+  primary: "#fa520f"
+  on-primary: "#252525"
+  background: "#fffaeb"
+  surface: "#fff0c2"
+  text: "#1f1f1f"
+  text-secondary: "#1f1f1f"
+  muted: "#3d3d3d"
+  border: "#f0e8c8"
+  success: "#17a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Arial"
+    fontSize: "82px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Arial"
+    fontSize: "48px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Arial"
+    fontSize: "32px"
+  body:
+    fontFamily: "Arial"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Arial"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "2px"
+  md: "2px"
+  lg: "4px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Mistral AI
 
 > Category: AI & LLM

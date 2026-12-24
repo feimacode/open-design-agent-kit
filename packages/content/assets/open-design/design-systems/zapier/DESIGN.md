@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Zapier"
+description: "Automation platform. Warm orange, friendly illustration-driven."
+colors:
+  primary: "#ff4f00"
+  on-primary: "#252525"
+  background: "#fff7ed"
+  surface: "#ffffff"
+  text: "#2d2a26"
+  text-secondary: "#574f45"
+  muted: "#7c6f64"
+  border: "#eadfd3"
+  success: "#15803d"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Degular"
+    fontSize: "72px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Degular"
+    fontSize: "36px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Degular"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "Roboto Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "20px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Zapier
 
 > Category: Productivity & SaaS

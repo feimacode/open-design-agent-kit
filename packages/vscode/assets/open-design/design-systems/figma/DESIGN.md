@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Figma"
+description: "Collaborative design tool. Vibrant multi-color, playful yet professional."
+colors:
+  primary: "#000000"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#000000"
+  text-secondary: "#000000"
+  muted: "rgba(0, 0, 0, 0.55)"
+  border: "rgba(0, 0, 0, 0.12)"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "figmaSans"
+    fontSize: "86px"
+    lineHeight: "1.00"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "figmaSans"
+    fontSize: "26px"
+    lineHeight: "1.00"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "figmaSans"
+    fontSize: "26px"
+  body:
+    fontFamily: "figmaSans"
+    fontSize: "16px"
+    lineHeight: "1.40"
+  label:
+    fontFamily: "figmaSans"
+    fontSize: "16px"
+  code:
+    fontFamily: "figmaMono"
+    fontSize: "16px"
+rounded:
+  sm: "50px"
+  md: "8px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Figma
 
 > Category: Design & Creative

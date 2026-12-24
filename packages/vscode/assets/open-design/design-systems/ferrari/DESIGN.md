@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Ferrari"
+description: "Luxury automotive. Chiaroscuro editorial, Ferrari Red accents, cinematic black."
+colors:
+  primary: "#dc0000"
+  on-primary: "#ffffff"
+  background: "#0b0b0b"
+  surface: "#171717"
+  text: "#fffaf0"
+  text-secondary: "#e8dcc8"
+  muted: "#a89f91"
+  border: "#342a24"
+  success: "#0f9d58"
+  warning: "#ffd200"
+  danger: "#ff3b30"
+typography:
+  display:
+    fontFamily: "Ferrari Sans"
+    fontSize: "88px"
+    lineHeight: "0.98"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Ferrari Sans"
+    fontSize: "40px"
+    lineHeight: "0.98"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Ferrari Sans"
+    fontSize: "26px"
+  body:
+    fontFamily: "Ferrari Sans"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Ferrari Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "14px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Ferrari
 
 > Category: Automotive

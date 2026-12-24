@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Riso"
+description: "A joyful two-color risograph print aesthetic: warm off-white paper, federal-blue heading ink, and a single fluorescent-pink accent reserved for actions."
+colors:
+  primary: "#f0248f"
+  on-primary: "#191814"
+  background: "#f2eee1"
+  surface: "#fbf8ef"
+  text: "#2c3a8c"
+  text-secondary: "#23306f"
+  muted: "#5b5f86"
+  border: "#b9bfdd"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#c0392b"
+typography:
+  display:
+    fontFamily: "Space Grotesk"
+    fontSize: "76px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Space Grotesk"
+    fontSize: "36px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "Space Grotesk"
+    fontSize: "24px"
+  body:
+    fontFamily: "Space Grotesk"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Space Grotesk"
+    fontSize: "14px"
+  code:
+    fontFamily: "Overpass Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Riso
 
 > Category: Editorial & Print

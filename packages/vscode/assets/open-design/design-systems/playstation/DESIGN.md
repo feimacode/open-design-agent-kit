@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "PlayStation"
+description: "Gaming console retail. Three-surface channel layout, quiet-authority display type, cyan hover-scale."
+colors:
+  primary: "#0070cc"
+  on-primary: "#ffffff"
+  background: "#000000"
+  surface: "#ffffff"
+  text: "#ffffff"
+  text-secondary: "#ffffff"
+  muted: "#cccccc"
+  border: "#cccccc"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#c81b3a"
+typography:
+  display:
+    fontFamily: "SST"
+    fontSize: "54px"
+    lineHeight: "1.25"
+    letterSpacing: "-0.1px"
+  headline:
+    fontFamily: "SST"
+    fontSize: "35px"
+    lineHeight: "1.25"
+    letterSpacing: "-0.1px"
+  title:
+    fontFamily: "SST"
+    fontSize: "28px"
+  body:
+    fontFamily: "SST"
+    fontSize: "18px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "SST"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "12px"
+  lg: "24px"
+  full: "999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by PlayStation
 
 > Category: Media & Consumer

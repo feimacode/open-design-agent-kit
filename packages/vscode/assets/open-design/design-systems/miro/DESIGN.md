@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Miro"
+description: "Visual collaboration. Bright yellow accent, infinite canvas aesthetic."
+colors:
+  primary: "#ffd02f"
+  on-primary: "#050038"
+  background: "#fff7c2"
+  surface: "#ffffff"
+  text: "#050038"
+  text-secondary: "#322b6b"
+  muted: "#605a8a"
+  border: "#ded9ff"
+  success: "#1a7f37"
+  warning: "#ff9f1c"
+  danger: "#d92d20"
+typography:
+  display:
+    fontFamily: "Formular"
+    fontSize: "76px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Formular"
+    fontSize: "38px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Formular"
+    fontSize: "24px"
+  body:
+    fontFamily: "Formular"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Formular"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "18px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Miro
 
 > Category: Design & Creative

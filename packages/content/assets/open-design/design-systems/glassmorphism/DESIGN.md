@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Glassmorphism"
+description: "Frosted glass effect with translucent layers, subtle blur, and luminous borders for depth and modern elegance."
+colors:
+  primary: "#4f8cff"
+  on-primary: "#292929"
+  background: "#eef6ff"
+  surface: "rgba(255, 255, 255, 0.74)"
+  text: "#102033"
+  text-secondary: "#34465f"
+  muted: "#60708a"
+  border: "rgba(255, 255, 255, 0.64)"
+  success: "#22c55e"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: "76px"
+    lineHeight: "1.04"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: "36px"
+    lineHeight: "1.04"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: "24px"
+  body:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Plus Jakarta Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "16px"
+  md: "24px"
+  lg: "36px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Glassmorphism
 
 > Category: Morphism & Effects

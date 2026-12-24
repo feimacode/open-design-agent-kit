@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Fiction"
+description: "A playful storybook-inspired interface: warm cream surfaces, chunky black outlines on every card and control, and a confident violet accent."
+colors:
+  primary: "#7c5cfc"
+  on-primary: "#0a0a0a"
+  background: "#fce6c8"
+  surface: "#fff8ec"
+  text: "#1e1b18"
+  text-secondary: "#322c26"
+  muted: "#6b6259"
+  border: "#1e1b18"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Cossette Texte"
+    fontSize: "72px"
+    lineHeight: "1.12"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "Cossette Texte"
+    fontSize: "38px"
+    lineHeight: "1.12"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "Cossette Texte"
+    fontSize: "26px"
+  body:
+    fontFamily: "Nunito"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Nunito"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "20px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Fiction
 
 > Category: Bold & Expressive

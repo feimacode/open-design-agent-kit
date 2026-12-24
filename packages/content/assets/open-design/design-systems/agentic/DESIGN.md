@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Agentic"
+description: "Conversational AI-first interface with minimal controls, clear outcomes, and delegated task flows for agentic workflows."
+colors:
+  primary: "#60a5fa"
+  on-primary: "#06111f"
+  background: "#0b1020"
+  surface: "#131b2f"
+  text: "#f8fafc"
+  text-secondary: "#cbd5e1"
+  muted: "#8ea0b8"
+  border: "#293653"
+  success: "#22c55e"
+  warning: "#fbbf24"
+  danger: "#fb7185"
+typography:
+  display:
+    fontFamily: "Playfair Display"
+    fontSize: "66px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Playfair Display"
+    fontSize: "32px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Playfair Display"
+    fontSize: "22px"
+  body:
+    fontFamily: "Playfair Display"
+    fontSize: "15px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Playfair Display"
+    fontSize: "13px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "13px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "20px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Agentic
 
 > Category: Themed & Unique

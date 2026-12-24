@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "WIRED"
+description: "Tech magazine. Paper-white broadsheet density, custom serif display, mono kickers, ink-blue links."
+colors:
+  primary: "#e10600"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f2f2f2"
+  text: "#000000"
+  text-secondary: "#333333"
+  muted: "#666666"
+  border: "#d0d0d0"
+  success: "#0f8a3b"
+  warning: "#f5a400"
+  danger: "#c40000"
+typography:
+  display:
+    fontFamily: "Druk Wide"
+    fontSize: "96px"
+    lineHeight: "0.92"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Druk Wide"
+    fontSize: "44px"
+    lineHeight: "0.92"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Druk Wide"
+    fontSize: "28px"
+  body:
+    fontFamily: "Exchange"
+    fontSize: "17px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Exchange"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "0px"
+  md: "0px"
+  lg: "0px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by WIRED
 
 > Category: Media & Consumer

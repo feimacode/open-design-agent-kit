@@ -1,3 +1,67 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Signal (iOS)"
+description: "Privacy-first messaging. Single Signal Blue #3A76F0 accent, disappearing-message timer chips, sealed-sender glyphs, zero-vanity minimalism, light + #1B1B1B dark"
+colors:
+  primary: "#3A76F0"
+  on-primary: "#111111"
+  background: "#FFFFFF"
+  surface: "#F5F5F5"
+  text: "#000000"
+  muted: "#6B6B6B"
+  border: "#E5E5E5"
+  success: "#3AB54A"
+  warning: "#FF9500"
+  danger: "#D7263D"
+  dark:
+    primary: "#3a76f0"
+    background: "#1B1B1B"
+    surface: "#2A2A2A"
+    text: "#FFFFFF"
+    text-secondary: "#cecece"
+    muted: "#9A9A9A"
+    border: "#3A3A3A"
+    success: "#3ab54a"
+    warning: "#ff9500"
+    danger: "#d7263d"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "36px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "28px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "28px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "17px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "Inter"
+    fontSize: "16px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "16px"
+rounded:
+  sm: "10px"
+  md: "18px"
+  lg: "18px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Signal (iOS)
 
 > Category: Mobile Apps

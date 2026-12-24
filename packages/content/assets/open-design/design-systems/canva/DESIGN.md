@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Canva"
+description: "Visual creation platform. Vivid purple-blue gradient, generous spacing, friendly geometry."
+colors:
+  primary: "#7d2ae8"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f4f5f7"
+  text: "#0e1318"
+  text-secondary: "#3c4043"
+  muted: "#5f6368"
+  border: "#e1e3e6"
+  success: "#00b894"
+  warning: "#ffb020"
+  danger: "#ff5757"
+typography:
+  display:
+    fontFamily: "Canva Sans"
+    fontSize: "64px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Canva Sans"
+    fontSize: "24px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Canva Sans"
+    fontSize: "18px"
+  body:
+    fontFamily: "Canva Sans"
+    fontSize: "14px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Canva Sans"
+    fontSize: "12px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "12px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Canva
 
 > Category: Design & Creative

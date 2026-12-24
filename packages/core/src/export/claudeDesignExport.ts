@@ -206,8 +206,10 @@ const familiesIn = (value: string): string[] =>
  * uploads), Google families get a link, any other gets a Google stand-in
  * placed right after it in every font-family list.
  */
-function planFonts(cssTexts: string[], declared: Set<string>): { google: Set<string>; standIns: Map<string, string> } {
+function planFonts(cssTexts: string[], declared: Set<string>, linked: ReadonlySet<string> = new Set()): { google: Set<string>; standIns: Map<string, string> } {
   const google = new Set<string>();
+  // A family the page already loads from Google Fonts is on Google Fonts, listed here or not.
+  const linkedKeys = new Map([...linked].map((f) => [f.toLowerCase(), f] as const));
   const standIns = new Map<string, string>();
   for (const css of cssTexts) {
     for (const m of css.matchAll(/font-family\s*:\s*([^;}"']*(?:(["'])[^"']*\2[^;}"']*)*)/gi)) {
@@ -215,6 +217,7 @@ function planFonts(cssTexts: string[], declared: Set<string>): { google: Set<str
         const key = fam.toLowerCase();
         if (GENERIC_OR_SYSTEM.has(key) || declared.has(key)) continue;
         if (GOOGLE_FONT_FAMILIES.has(key)) google.add(fam);
+        else if (linkedKeys.has(key)) google.add(linkedKeys.get(key)!);
         else if (!standIns.has(fam)) {
           const choice = chooseFont(fam);
           if (choice.family.toLowerCase() !== key) {
@@ -374,11 +377,14 @@ async function exportCanvas(options: ClaudeDesignExportOptions, manifest: JsonRe
     // Styles: Google Fonts links stay, local stylesheets are inlined, others dropped.
     const cssTexts: string[] = [];
     const fontFaceFamilies = new Set<string>();
+    // Families named by Google Fonts links: never written into the artboard's CSS (bare
+    // declarations there would swallow the first rule after them).
+    const linkedGoogle = new Set<string>();
     for (const el of $('link[rel~="stylesheet"]').toArray()) {
       const href = $(el).attr('href') ?? '';
       $(el).remove();
       if (/^https:\/\/fonts\.googleapis\.com\//.test(href)) {
-        for (const m of href.matchAll(/family=([^:&]+)/g)) cssTexts.push(`font-family:"${decodeURIComponent(m[1]!.replace(/\+/g, ' '))}"`);
+        for (const m of href.matchAll(/family=([^:&]+)/g)) linkedGoogle.add(decodeURIComponent(m[1]!.replace(/\+/g, ' ')).trim());
         continue;
       }
       if (/^(https?:)?\/\//i.test(href)) {
@@ -396,7 +402,7 @@ async function exportCanvas(options: ClaudeDesignExportOptions, manifest: JsonRe
     }
     for (const css of cssTexts) for (const m of css.matchAll(/@font-face\s*{[^}]*font-family\s*:\s*['"]?([^;'"}]+)/gi)) fontFaceFamilies.add(m[1]!.trim().toLowerCase());
     const inlineStyles = $('[style]').map((_, el) => $(el).attr('style') ?? '').get();
-    const fonts = planFonts([...cssTexts, ...inlineStyles], fontFaceFamilies);
+    const fonts = planFonts([...cssTexts, ...inlineStyles, ...[...linkedGoogle].map((f) => `font-family:"${f}"`)], fontFaceFamilies, linkedGoogle);
     if (fonts.standIns.size) findings.push({ check: 'export-font-substitute', severity: 'info', message: `${board}: fonts that aren't on Google Fonts get a stand-in after them: ${[...fonts.standIns].map(([a, b]) => `${a} → ${b}`).join(', ')}.` });
 
     // Scripts and embedded pages.
