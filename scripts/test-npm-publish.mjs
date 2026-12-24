@@ -264,6 +264,10 @@ async function testMcpServerResolution(scratchDir) {
     // The managed-workspace tools are listed only in a chat with no folder (home
     // folder, no roots); this test starts the server in a scratch project folder.
     const folderlessOnly = ['use_feima_design_managed_workspace', 'write_feima_design_file'];
+    // Sandbox-only tools (SANDBOX_ONLY_TOOLS in session.ts) are hidden by a local server.
+    const sandboxSet = /const SANDBOX_ONLY_TOOLS = new Set\(\[([^\]]*)\]\)/.exec(source);
+    assert(sandboxSet, 'found no SANDBOX_ONLY_TOOLS set in packages/mcp-server/src/session.ts');
+    const sandboxOnly = [...sandboxSet[1].matchAll(/'([a-z0-9_]+)'/g)].map((m) => m[1]);
     // Each TOOL_DEFS entry starts with `{` (maybe a comment) then `tool: {`. Entries marked appOnly or
     // appsHostOnly are listed only to hosts that render MCP Apps, which this client doesn't;
     // chatgptHostedOnly ones only on the hosted gateway to ChatGPT.
@@ -271,7 +275,7 @@ async function testMcpServerResolution(scratchDir) {
     const expected = defs
       .filter((def) => !/^ {4}(appOnly|appsHostOnly|chatgptHostedOnly): true,$/m.test(def.split(/\n {2}\},?\n/)[0]))
       .map((def) => /^ {6}name: '([a-z0-9_]+)',$/m.exec(def)?.[1])
-      .filter((n) => n && !folderlessOnly.includes(n))
+      .filter((n) => n && !folderlessOnly.includes(n) && !sandboxOnly.includes(n))
       .sort();
     const actual = (list?.result?.tools ?? []).map((t) => t.name).sort();
     assert(expected.length > 0, 'found no tool names in packages/mcp-server/src/session.ts');
