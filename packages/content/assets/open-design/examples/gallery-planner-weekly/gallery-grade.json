@@ -1,0 +1,15 @@
+{
+  "brief": "A printable weekly planner from Sprout Paper Co.: one A4 landscape page with the week's dates, top three priorities, a habit tracker, a column for each weekday, a shared weekend box and notes. A4 landscape. Sage and blush, minimalist; drawn sprig mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

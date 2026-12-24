@@ -24,12 +24,12 @@
 
 ## 3. Batch C: documents and planning
 
-- [ ] 3.1 Annual impact report (A4, four pages)
-- [ ] 3.2 Business proposal (A4, four pages)
-- [ ] 3.3 Creator media kit (A4, two pages)
-- [ ] 3.4 Weekly planner (A4 landscape, printable)
-- [ ] 3.5 Project roadmap (A4 landscape)
-- [ ] 3.6 Mobile app screens (three phone screens)
+- [x] 3.1 Annual impact report (A4, four pages)
+- [x] 3.2 Business proposal (A4, four pages)
+- [x] 3.3 Creator media kit (A4, two pages)
+- [x] 3.4 Weekly planner (A4 landscape, printable)
+- [x] 3.5 Project roadmap (A4 landscape)
+- [x] 3.6 Mobile app screens (three phone screens)
 - [ ] 3.7 Batch C sent to Iven; panel scores recorded
 
 ## 4. Listing

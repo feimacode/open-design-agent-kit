@@ -1,0 +1,16 @@
+{
+  "brief": "Three phone screens for Leaf, a plant care app: today's care list, a plant's detail page with its care needs and next watering, and a care calendar for the month. Forest and cream, soft and friendly; real plant photos and the app's leaf mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "mobile-app"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "note": "Checked as app screens (mobile-app): reflow, text spacing, stress content and an empty state for the Today list."
+}

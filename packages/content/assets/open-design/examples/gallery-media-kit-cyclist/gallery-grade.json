@@ -1,0 +1,16 @@
+{
+  "brief": "A media kit for Riding with Jess, a cycling creator: who she is, audience numbers by channel, who her audience is, past brand partners, three sponsorship packages with rates and how to get in touch. A4, two pages. Coral and charcoal, sporty; a photo of a bike on a road at dawn and her own mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "note": "Image-ppi warning: the full-height dawn photo prints at about 128 ppi (generated at 1536 px tall). Fine for a PDF media kit; swap in a larger photo before printing."
+}

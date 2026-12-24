@@ -1,0 +1,15 @@
+{
+  "brief": "A business proposal from Groundwork Landscapes to Wattle Grove Primary School for a kitchen garden: a cover, the scope of work with a site plan, a timeline and a price table with sign-off. A4, four pages. Olive and stone, elegant; a garden photo, a drawn plan and the studio's mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}
