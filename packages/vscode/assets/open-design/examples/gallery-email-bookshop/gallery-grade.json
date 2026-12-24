@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 3
   },
-  "note": "Images are WebP to meet the gallery image rule; swap them for JPG or PNG before sending, because Outlook for Windows does not show WebP."
+  "note": "Images are WebP to meet the gallery image rule; swap them for JPG or PNG before sending, because Outlook for Windows does not show WebP.",
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-24"
+  }
 }

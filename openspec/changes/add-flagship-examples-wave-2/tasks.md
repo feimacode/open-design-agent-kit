@@ -31,9 +31,9 @@
 - [x] 3.4 Tri-fold brochure (A4 tri-fold)
 - [x] 3.5 Email newsletter, replaces `email-marketing`
 - [x] 3.6 Seed pitch deck (16:9, 10 slides)
-- [ ] 3.7 Batch C sent to Iven; panel scores recorded
+- [x] 3.7 Batch C sent to Iven; panel scores recorded
 
 ## 4. Listing
 
-- [ ] 4.1 `example-tiers.json` replacements; mirrors regenerated; lint and CI green
-- [ ] 4.2 CHANGELOG line
+- [x] 4.1 `example-tiers.json` replacements; mirrors regenerated; lint and CI green
+- [x] 4.2 CHANGELOG line

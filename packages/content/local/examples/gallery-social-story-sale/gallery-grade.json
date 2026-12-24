@@ -12,5 +12,10 @@
     "verdict": "ship",
     "appeal": 4,
     "rounds": 5
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-24"
   }
 }
