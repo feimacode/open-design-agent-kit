@@ -1,0 +1,15 @@
+{
+  "brief": "A certificate of completion for Barista Foundations, a 6-week, 24-hour course at Harbour Coffee School in Fremantle, for Ana Kovač, signed by two trainers, with a certificate number. A4 landscape. Navy and gold, elegant.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 1
+  }
+}

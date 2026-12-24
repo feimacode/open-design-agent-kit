@@ -1,0 +1,15 @@
+{
+  "brief": "A wedding invitation for Mara Lindqvist and Tom Achebe, Saturday 13 March 2027 at 3 pm, Glenvale Estate near Mudgee NSW, dinner and dancing after. 5×7 in, front and back: the invite on the front, details and RSVP by 1 February on the back. Sage and ivory, elegant.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "card-5x7"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

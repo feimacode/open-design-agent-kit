@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mara and Tom: wedding invitation, 13 March 2027</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #f6f2e8; --fg: #222b21; --muted: #5b6656; --accent: #566b4e; --line: #b7c2ab; --deep: #263225; --on-deep: #f6f2e8;
+  --font-display: "Cormorant Garamond", Georgia, serif; --font-body: "Jost", system-ui, sans-serif;
+}
+body { margin: 0; background: #d9d6cc; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+[data-od-card] {
+  --od-bleed: 3.175mm;
+  width: calc(127mm + 2 * var(--od-bleed)); height: calc(177.8mm + 2 * var(--od-bleed));
+  position: relative; overflow: hidden; box-sizing: border-box; background: var(--bg); color: var(--fg);
+}
+.safe { position: absolute; inset: calc(var(--od-bleed) + 9mm); display: grid; text-align: center; font-family: var(--font-body); }
+p, h1, h2 { margin: 0; }
+.frame { position: absolute; inset: calc(var(--od-bleed) + 5mm); border: 0.35mm solid var(--line); }
+.front .safe { grid-template-rows: auto auto 1fr auto; }
+.front .names { align-self: center; }
+.branch { width: 74mm; height: auto; margin: 2mm auto 0; display: block; color: var(--accent); }
+.together { font-family: var(--font-body); font-size: 8.5pt; letter-spacing: 0.04em; color: var(--muted); margin-top: 6mm; }
+h1 { font-family: var(--font-display); font-weight: 500; font-size: 40pt; line-height: 0.98; margin-top: 4mm; color: var(--deep); }
+h1 .amp { display: block; font-style: italic; font-weight: 400; font-size: 24pt; color: var(--accent); margin: 1mm 0; }
+.invite { font-family: var(--font-display); font-style: italic; font-size: 13pt; line-height: 1.3; color: var(--fg); margin-top: 5mm; }
+.when { align-self: end; }
+.date { font-family: var(--font-display); font-weight: 600; font-size: 15pt; color: var(--deep); line-height: 1.25; }
+.place { font-size: 9pt; line-height: 1.5; color: var(--muted); margin-top: 2.5mm; }
+.after { font-family: var(--font-display); font-style: italic; font-size: 11.5pt; margin-top: 3.5mm; color: var(--accent); }
+.rule { width: 14mm; height: 0.35mm; background: var(--line); margin: 4mm auto; }
+
+.back { background: var(--deep); color: var(--on-deep); }
+.back .frame { border-color: rgb(246 242 232 / 0.35); }
+.back .safe { grid-template-rows: auto auto 1fr auto; text-align: left; }
+.back h2 { font-family: var(--font-display); font-weight: 500; font-size: 24pt; line-height: 1.05; text-align: center; }
+.back h2 em { font-weight: 400; color: #c9d5bd; }
+.reply { text-align: center; font-family: var(--font-display); font-style: italic; font-size: 12.5pt; color: #dfe6d6; margin-top: 2.5mm; }
+.details { display: grid; gap: 4.5mm; margin-top: 11mm; align-self: start; font-size: 9pt; line-height: 1.5; color: #e9ede3; align-content: start; }
+.details b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 12pt; color: #ffffff; margin-bottom: 0.5mm; }
+.foot { display: grid; grid-template-columns: 1fr 20mm; gap: 5mm; align-items: end; font-size: 8.5pt; line-height: 1.45; color: #dfe6d6; }
+.qr { background: var(--on-deep); padding: 1mm; }
+.qr svg path:first-child { fill: var(--on-deep); }
+.qr svg path:last-child { stroke: var(--deep); }
+.sprig { position: absolute; right: -6mm; bottom: -4mm; width: 46mm; color: rgb(201 213 189 / 0.18); }
+.sprig.front-sprig { color: rgb(111 132 102 / 0.16); width: 66mm; right: -10mm; bottom: -8mm; }
+.sprig.front-sprig2 { color: rgb(111 132 102 / 0.12); width: 56mm; left: -12mm; right: auto; bottom: auto; top: 26mm; transform: scaleX(-1) rotate(-30deg); }
+</style>
+</head>
+<body>
+<div data-od-card class="front">
+  <div class="frame"></div>
+  <svg class="sprig front-sprig" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><path d="M20 110 C40 80 70 50 110 20 L112 24 C74 52 46 82 26 112Z"/><path d="M50 78 C44 62 52 48 64 44 C66 58 60 70 50 78Z"/><path d="M58 70 C72 76 86 74 94 66 C82 60 68 62 58 70Z"/><path d="M76 52 C72 38 80 26 92 22 C94 36 88 46 76 52Z"/><path d="M84 46 C96 50 108 46 114 38 C104 34 92 38 84 46Z"/></svg>
+  <svg class="sprig front-sprig2" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><path d="M20 110 C40 80 70 50 110 20 L112 24 C74 52 46 82 26 112Z"/><path d="M50 78 C44 62 52 48 64 44 C66 58 60 70 50 78Z"/><path d="M58 70 C72 76 86 74 94 66 C82 60 68 62 58 70Z"/><path d="M76 52 C72 38 80 26 92 22 C94 36 88 46 76 52Z"/><path d="M84 46 C96 50 108 46 114 38 C104 34 92 38 84 46Z"/></svg>
+  <div class="safe">
+    <svg class="branch" viewBox="0 0 240 70" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+      <path d="M10 48 C60 40 120 34 230 26"/>
+      <g fill="currentColor" fill-opacity="0.55" stroke="none">
+        <path d="M40 44 C44 30 56 24 66 24 C62 34 52 42 40 44Z"/><path d="M58 42 C66 50 78 54 90 52 C82 44 70 40 58 42Z"/>
+        <path d="M86 38 C90 24 102 16 114 16 C110 28 98 36 86 38Z"/><path d="M104 36 C112 44 126 48 138 45 C130 37 116 33 104 36Z"/>
+        <path d="M132 33 C138 20 150 13 162 14 C156 25 144 32 132 33Z"/><path d="M150 32 C158 40 172 43 184 40 C176 32 162 29 150 32Z"/>
+        <path d="M178 29 C184 18 196 12 206 13 C200 23 190 28 178 29Z"/>
+      </g>
+      <circle cx="74" cy="31" r="3.2" fill="currentColor" fill-opacity="0.5"/><circle cx="146" cy="24" r="3.2" fill="currentColor" fill-opacity="0.5"/><circle cx="196" cy="34" r="2.8" fill="currentColor" fill-opacity="0.5"/>
+    </svg>
+    <p class="together">Together with their families</p>
+    <div class="names">
+      <h1>Mara Lindqvist <span class="amp">and</span> Tom Achebe</h1>
+      <p class="invite">invite you to celebrate their marriage</p>
+    </div>
+    <div class="when">
+      <p class="date">Saturday 13 March 2027<br>at three in the afternoon</p>
+      <div class="rule"></div>
+      <p class="place">Glenvale Estate<br>412 Bylong Valley Way, Mudgee NSW</p>
+      <p class="after">Dinner and dancing to follow</p>
+    </div>
+  </div>
+</div>
+
+<div data-od-card data-od-side="back" class="back">
+  <div class="frame"></div>
+  <svg class="sprig" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><path d="M20 110 C40 80 70 50 110 20 L112 24 C74 52 46 82 26 112Z"/><path d="M50 78 C44 62 52 48 64 44 C66 58 60 70 50 78Z"/><path d="M58 70 C72 76 86 74 94 66 C82 60 68 62 58 70Z"/><path d="M76 52 C72 38 80 26 92 22 C94 36 88 46 76 52Z"/><path d="M84 46 C96 50 108 46 114 38 C104 34 92 38 84 46Z"/></svg>
+  <div class="safe">
+    <h2>The <em>details</em></h2>
+    <p class="reply">Kindly reply by Monday 1 February</p>
+    <div class="details">
+      <p><b>Ceremony</b>3 pm in the olive grove, with drinks on the lawn after. The grove is on grass, so leave the stilettos at home.</p>
+      <p><b>Getting there</b>A shuttle leaves the Mudgee Visitor Centre at 2.15 pm and returns at 11 pm and midnight.</p>
+      <p><b>Staying over</b>Rooms are held at the Wildflower Motel in Mudgee until 31 January. Mention Mara and Tom when you book.</p>
+      <p><b>Dress</b>Garden formal. Evenings in March can be cool by the vines.</p>
+    </div>
+    <div class="foot">
+      <p>Reply online with any dietary needs, or call Mara on <span style="white-space:nowrap">0412 555 207</span>.<br>maraandtom.example/rsvp</p>
+      <div class="qr"><svg data-od-qr="https://maraandtom.example/rsvp" role="img" aria-label="QR code" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m3 0h2m2 0h1m2 0h3m2 0h7M4 5.5h1m5 0h1m1 0h1m1 0h1m2 0h1m3 0h4m1 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m3 0h1m4 0h1m4 0h1m1 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h1m4 0h1m2 0h1m2 0h1m2 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m4 0h2m1 0h4m1 0h1m2 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 11.5h2m1 0h1m2 0h1m1 0h1m1 0h1M4 12.5h1m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m4 0h2m1 0h1m4 0h1m2 0h1M5 13.5h3m1 0h1m1 0h2m2 0h3m1 0h2m3 0h3m2 0h1m2 0h1M4 14.5h3m3 0h1m3 0h1m3 0h3m5 0h3m1 0h3M4 15.5h1m1 0h3m2 0h2m1 0h1m1 0h3m1 0h2m1 0h2m2 0h1m3 0h1M5 16.5h1m1 0h4m2 0h3m2 0h2m1 0h1m2 0h3m2 0h1m1 0h2M5 17.5h2m2 0h1m2 0h3m3 0h2m1 0h1m2 0h3m2 0h1m2 0h1M5 18.5h2m2 0h3m3 0h1m1 0h1m6 0h2m3 0h1m1 0h2M4 19.5h1m3 0h1m2 0h3m1 0h1m3 0h1m1 0h2m1 0h4m1 0h1m1 0h1M6 20.5h2m2 0h2m2 0h2m4 0h8m1 0h1m1 0h2M9 21.5h1m3 0h5m1 0h2m4 0h2m2 0h2m1 0h1M4 22.5h1m5 0h2m1 0h2m3 0h4m3 0h4m2 0h2M5 23.5h2m2 0h1m1 0h4m1 0h3m1 0h6m1 0h1m1 0h1m1 0h1M4 24.5h1m2 0h1m1 0h3m2 0h1m1 0h1m1 0h4m1 0h6M12 25.5h2m1 0h1m2 0h2m1 0h4m3 0h1m1 0h3M4 26.5h7m6 0h1m2 0h5m1 0h1m1 0h2m1 0h2M4 27.5h1m5 0h1m5 0h1m2 0h1m1 0h1m2 0h1m3 0h2m2 0h1M4 28.5h1m1 0h3m1 0h1m1 0h1m1 0h3m4 0h1m2 0h5m2 0h1M4 29.5h1m1 0h3m1 0h1m3 0h3m3 0h3m1 0h1m2 0h2m1 0h1M4 30.5h1m1 0h3m1 0h1m1 0h1m2 0h1m4 0h4m1 0h1m1 0h3m2 0h1M4 31.5h1m5 0h1m4 0h2m1 0h1m1 0h5m6 0h1M4 32.5h7m1 0h1m1 0h4m3 0h1m1 0h2m1 0h2m3 0h2"/></svg></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

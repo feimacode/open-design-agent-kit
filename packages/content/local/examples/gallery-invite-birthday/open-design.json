@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-invite-birthday",
+  "title": "Leo turns 6: dinosaur party invitation",
+  "description": "A playful A6 kid's birthday invitation in orange and teal: a dinosaur drawn from simple shapes under a big sun, a bold rounded headline with the age in a badge, and a soft details panel with when, where, what to bring and RSVP.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An invitation for Leo's 6th birthday: a dinosaur dig party, Saturday 6 February, 2 to 4 pm, Ferndale Park rotunda; bring a hat; RSVP to Sam by 30 January. A6. Orange and teal, playful."
+      }
+    }
+  }
+}

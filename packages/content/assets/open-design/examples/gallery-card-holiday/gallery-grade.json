@@ -1,0 +1,15 @@
+{
+  "brief": "A holiday greeting card from Hartley Lane Bakery to its regulars: Season's greetings on the front with a festive bread photo, a short handwritten-style thank-you inside, and the Christmas opening hours. A6, front and inside. Deep red and cream, vintage.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a6"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

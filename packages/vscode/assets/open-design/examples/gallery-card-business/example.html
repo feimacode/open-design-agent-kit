@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Kiln &amp; Co: Hana Mori business card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+:root {
+  --ink: #141414; --paper: #f2ede4; --brass: #c9a45c; --brass-deep: #7a5e27; --muted: #5d574d;
+  --font-display: "Italiana", Georgia, serif; --font-body: "Inter Tight", system-ui, sans-serif;
+}
+body { margin: 0; background: #cfc8bc; display: grid; gap: 10mm; justify-content: center; padding: 14mm 0; }
+[data-od-card] {
+  --od-bleed: 3mm;
+  width: calc(85mm + 2 * var(--od-bleed)); height: calc(55mm + 2 * var(--od-bleed));
+  position: relative; overflow: hidden; box-sizing: border-box; font-family: var(--font-body);
+}
+p { margin: 0; }
+.front { background: var(--ink); color: var(--paper); }
+.front .safe { position: absolute; inset: calc(var(--od-bleed) + 5mm); display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 5mm; }
+.mark { width: 19mm; height: 19mm; }
+.word { font-family: var(--font-display); font-size: 25pt; line-height: 0.95; letter-spacing: 0.01em; }
+.word span { color: var(--brass); }
+.tag { font-size: 7pt; color: #e8e1d4; margin-top: 1.6mm; letter-spacing: 0.02em; }
+.glaze { position: absolute; right: calc(var(--od-bleed) - 18mm); bottom: calc(var(--od-bleed) - 22mm); width: 44mm; height: 44mm; border-radius: 50%; border: 0.35mm solid rgb(201 164 92 / 0.45); }
+.glaze.two { width: 30mm; height: 30mm; right: calc(var(--od-bleed) - 11mm); bottom: calc(var(--od-bleed) - 15mm); }
+
+.back { background: var(--paper); color: var(--ink); }
+.back .safe { position: absolute; inset: calc(var(--od-bleed) + 5mm); display: grid; grid-template-columns: 1fr 17mm; grid-template-rows: auto 1fr; gap: 0 4mm; }
+.name { font-family: var(--font-display); font-size: 17pt; line-height: 1; }
+.role { font-size: 7pt; color: var(--brass-deep); font-weight: 600; margin-top: 1.4mm; }
+.contact { grid-column: 1; align-self: end; display: grid; gap: 0.9mm; font-size: 7pt; line-height: 1.25; color: var(--ink); }
+.contact .addr { color: var(--muted); margin-top: 0.8mm; }
+.qrbox { grid-column: 2; grid-row: 1 / 3; align-self: end; }
+.qrbox p { font-size: 6pt; color: var(--muted); text-align: center; margin-top: 0.8mm; }
+.qrbox svg path:first-child { fill: var(--paper); }
+.qrbox svg path:last-child { stroke: var(--ink); }
+.bar { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--od-bleed) + 1.6mm); background: var(--brass); }
+</style>
+</head>
+<body>
+<div data-od-card class="front">
+  <div class="glaze"></div><div class="glaze two"></div>
+  <div class="safe">
+    <svg class="mark" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+      <path d="M20 10 h24 l-3 8 c8 5 13 14 13 24 c0 9-9 14-22 14 s-22-5-22-14 c0-10 5-19 13-24 z" fill="#c9a45c"/>
+      <path d="M11 40 c8 4 34 4 42 0" stroke="#141414" stroke-width="2.4" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <p class="word">Kiln <span>&amp;</span> Co</p>
+      <p class="tag">Hand-thrown stoneware, Marrickville</p>
+    </div>
+  </div>
+</div>
+
+<div data-od-card data-od-side="back" class="back">
+  <div class="bar"></div>
+  <div class="safe">
+    <div>
+      <p class="name">Hana Mori</p>
+      <p class="role">Ceramicist and studio lead</p>
+    </div>
+    <div class="contact">
+      <p>0413 555 862</p>
+      <p>hana@kilnandco.example</p>
+      <p class="addr">Studio 4, 21 Sydenham Road, Marrickville NSW</p>
+    </div>
+    <div class="qrbox"><svg data-od-qr="https://kilnandco.example/shop" role="img" aria-label="QR code" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m3 0h2m1 0h3m3 0h2m1 0h7M4 5.5h1m5 0h1m4 0h1m1 0h4m1 0h1m1 0h1m1 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h2m2 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m1 0h1m3 0h2m1 0h1m1 0h1m2 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h3m1 0h1m2 0h6m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h5m7 0h1m1 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h2m1 0h1m2 0h1m1 0h1m1 0h1M4 12.5h1m1 0h5m2 0h4m3 0h2m4 0h5M6 13.5h3m3 0h1m1 0h6m2 0h7m3 0h1M4 14.5h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h4m4 0h1M4 15.5h1m1 0h4m2 0h1m1 0h4m1 0h1m7 0h1m1 0h1m1 0h1M4 16.5h1m1 0h1m1 0h4m1 0h1m1 0h1m2 0h2m1 0h4m4 0h2M6 17.5h3m5 0h2m3 0h10m3 0h1M6 18.5h1m3 0h1m1 0h4m5 0h1m2 0h1m1 0h1m1 0h3M5 19.5h1m1 0h1m8 0h1m1 0h1m1 0h1m3 0h4m3 0h1M5 20.5h1m4 0h1m1 0h1m1 0h1m1 0h1m3 0h2m7 0h2M4 21.5h2m7 0h1m1 0h1m1 0h3m3 0h6m1 0h1m1 0h1M4 22.5h1m1 0h1m1 0h4m1 0h1m1 0h1m1 0h6m4 0h2m1 0h1M4 23.5h1m1 0h2m1 0h1m1 0h1m2 0h4m1 0h1m3 0h3m5 0h1M4 24.5h1m2 0h1m2 0h1m2 0h4m1 0h2m1 0h1m1 0h6m1 0h3M12 25.5h1m3 0h1m2 0h4m1 0h1m3 0h5M4 26.5h7m11 0h3m1 0h1m1 0h3M4 27.5h1m5 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h1m1 0h1m3 0h1m2 0h2M4 28.5h1m1 0h3m1 0h1m1 0h4m5 0h1m2 0h5m1 0h1m1 0h1M4 29.5h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h2m1 0h4m4 0h2M4 30.5h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h9M4 31.5h1m5 0h1m3 0h1m4 0h1m4 0h2m1 0h1m1 0h1m1 0h1M4 32.5h7m1 0h4m1 0h1m1 0h3m1 0h1m2 0h1m3 0h1"/></svg><p>Shop online</p></div>
+  </div>
+</div>
+</body>
+</html>

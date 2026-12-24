@@ -1,0 +1,15 @@
+{
+  "brief": "An invitation for Leo's 6th birthday: a dinosaur dig party, Saturday 6 February, 2 to 4 pm, Ferndale Park rotunda; bring a hat; RSVP to Sam by 30 January. A6. Orange and teal, playful.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a6"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}
