@@ -71,7 +71,7 @@ Upstream's brand systems came from awesome-design-md before it moved to Google's
 2. A person decides in `local/design-system-refresh.json` (`ours`, `theirs` or a literal value), or accepts the suggestions with `--accept <ids|all>`.
 3. `--apply` writes `refresh.json` files and new packages under `local/`; then `npm run apply-overlay` and `npm run sync-content`. `--check` (in `npm run lint`) fails when they don't match the decisions.
 
-Files that state the getdesign.md License in their own front matter, instead of the repository's MIT licence (the 50 added in December 2026), are marked `licence: getdesign.md` and skipped until that licence is checked. The MIT notice ships in `notices/LICENSE-awesome-design-md.txt`.
+Files that state the getdesign.md License in their own front matter, instead of the repository's MIT licence (the 50 added in December 2026), are marked `licence: getdesign.md` and skipped: [that licence](https://getdesign.md/license) allows using a file in your own projects but not republishing it in a public repository or collection, which a bundled catalogue is. The MIT notice ships in `notices/LICENSE-awesome-design-md.txt`.
 
 ## Curation
 

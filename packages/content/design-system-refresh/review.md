@@ -832,6 +832,6 @@ Flags: primary-is-ink.
 | components |  | `32 recipes` | theirs | button, card and input recipes we don't have |
 
 
-## Held for their own licence (25)
+## Left out for their own licence (25)
 
-These files state the getdesign.md License, not the repository's MIT licence, so they aren't converted until that licence is checked: `anthropic`, `arc`, `databricks`, `deepseek`, `docker`, `gemini`, `github`, `gitlab`, `huggingface`, `loom`, `midjourney`, `netlify`, `openai`, `paypal`, `perplexity`, `planetscale`, `prisma`, `ramp`, `retool`, `snowflake`, `storybook`, `svelte`, `tailwindcss`, `threads`, `vite`.
+These files state the getdesign.md License, not the repository's MIT licence. It forbids republishing them in a public repository or collection, so they aren't converted: `anthropic`, `arc`, `databricks`, `deepseek`, `docker`, `gemini`, `github`, `gitlab`, `huggingface`, `loom`, `midjourney`, `netlify`, `openai`, `paypal`, `perplexity`, `planetscale`, `prisma`, `ramp`, `retool`, `snowflake`, `storybook`, `svelte`, `tailwindcss`, `threads`, `vite`.

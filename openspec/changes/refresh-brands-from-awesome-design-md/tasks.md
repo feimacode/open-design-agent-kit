@@ -1,7 +1,7 @@
 ## 1. Source and converter
 
 - [x] 1.1 `local/awesome-design-md.json`: pinned commit and folder-to-id map (77 bundled brands; the bundled `sketch` and `square` turned out to be hand-drawn TypeUI styles, not the Sketch app or Square, so those two are `available` under `sketch-app` and `square-web`)
-- [x] 1.1a Brands whose file states the getdesign.md License instead of the repository's MIT licence (50 files added 2026-12-03, 6 of them bundled brands) are marked `licence: getdesign.md` and skipped until that licence is read
+- [x] 1.1a Brands whose file states the getdesign.md License instead of the repository's MIT licence (50 files added 2026-12-03, 6 of them bundled brands) are marked `licence: getdesign.md` and skipped (that licence forbids republishing in a public repository; read 2026-12-24)
 - [x] 1.2 `scripts/import-awesome-design-md.ts` (+ `core/generation/awesomeDesignMd.ts`): sparse fetch of the pinned commit, spec reader, zero-unit fix, proposals, `primary-is-ink`
 - [x] 1.3 Review table at `design-system-refresh/review.md` with ours, theirs, suggestion and why per row (no live-site links: rows marked **check** name what to look at)
 

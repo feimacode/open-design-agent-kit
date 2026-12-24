@@ -90,7 +90,7 @@ async function propose(config: Config, dir: string): Promise<{ proposals: BrandP
   const heldForLicence: string[] = [];
   for (const [folder, b] of Object.entries(config.brands)) {
     if (b.status === 'available') continue;
-    // A file that states its own licence (the getdesign.md License, not the repo's MIT) waits until that licence is checked.
+    // A file that states its own licence (the getdesign.md License, not the repo's MIT) is left out: that licence forbids republishing it in a public repository or collection.
     if (b.licence && b.licence !== config.licence) { heldForLicence.push(folder); continue; }
     const file = path.join(dir, 'design-md', folder, 'DESIGN.md');
     if (!existsSync(file)) {
@@ -107,7 +107,7 @@ async function propose(config: Config, dir: string): Promise<{ proposals: BrandP
     }
     proposals.push(proposeBrand({ folder, id: b.id, status: b.status, designMd, ours, name: b.name }));
   }
-  if (heldForLicence.length) console.log(`Held for their own licence (not converted): ${heldForLicence.join(', ')}.`);
+  if (heldForLicence.length) console.log(`Left out for their own licence (not converted): ${heldForLicence.join(', ')}.`);
   return { proposals, heldForLicence };
 }
 
@@ -207,7 +207,7 @@ async function main() {
   await fs.mkdir(OUT, { recursive: true });
   await writeJson(PROPOSALS, { commit: config.commit, brands: proposals });
   const held = heldForLicence.length
-    ? `\n## Held for their own licence (${heldForLicence.length})\n\nThese files state the getdesign.md License, not the repository's MIT licence, so they aren't converted until that licence is checked: ${heldForLicence.map((f) => `\`${f}\``).join(', ')}.\n`
+    ? `\n## Left out for their own licence (${heldForLicence.length})\n\nThese files state the getdesign.md License, not the repository's MIT licence. It forbids republishing them in a public repository or collection, so they aren't converted: ${heldForLicence.map((f) => `\`${f}\``).join(', ')}.\n`
     : '';
   await fs.writeFile(REVIEW, `${reviewTable(proposals, config.commit, decisions.brands)}\n${held}`);
   const counts = { refresh: proposals.filter((p) => p.status === 'refresh').length, import: proposals.filter((p) => p.status === 'import').length, unreadable: proposals.filter((p) => !p.readable).length };
