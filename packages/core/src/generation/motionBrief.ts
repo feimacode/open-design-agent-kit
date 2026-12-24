@@ -77,3 +77,27 @@ export function colourSectionForBrief(input: { designSystem?: DesignSystemDetail
   }
   return lines.join('\n');
 }
+
+/** How many component recipes the brief lists before pointing at DESIGN.md for the rest. */
+const MAX_BRIEF_COMPONENTS = 16;
+
+/**
+ * The brief's Component recipes section: the resolved `components` of the active
+ * system's DESIGN.md spec front matter (openspec read-design-md-spec), or
+ * undefined when it has none.
+ */
+export function componentSectionForBrief(designSystem?: DesignSystemDetail): string | undefined {
+  if (!designSystem) return undefined;
+  const { components } = resolveDesignSystemDetailTokens(designSystem).spec;
+  if (components.length === 0) return undefined;
+  const shown = components.slice(0, MAX_BRIEF_COMPONENTS);
+  const lines = [
+    '## Component recipes',
+    '',
+    `From ${designSystem.name}'s DESIGN.md. Build these components with these values, using the matching token where a value equals one:`,
+    '',
+    ...shown.map((c) => `- \`${c.name}\`: ${Object.entries(c.props).map(([k, v]) => `${k} ${v}`).join(', ')}`),
+  ];
+  if (components.length > shown.length) lines.push('', `${components.length - shown.length} more in DESIGN.md's \`components\` front matter.`);
+  return lines.join('\n');
+}

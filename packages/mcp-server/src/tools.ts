@@ -307,7 +307,8 @@ import {
 } from '@feimacode/open-design-agent-kit-core';
 import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
 import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
-import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
+import { readDesignMdSpec } from '@feimacode/open-design-agent-kit-core';
+import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, componentSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
@@ -612,7 +613,7 @@ async function prepareBriefText(
     recentDesigns,
     productContext: ctx.managedWorkspace ? undefined : await readProductContext(ctx.workspaceRoot),
     projectDesignMdPath: ctx.managedWorkspace || designSystem ? undefined : await findProjectDesignMd(ctx.workspaceRoot),
-    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
+    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), componentSectionForBrief(designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
   });
   const instructions = portfolio
     ? `${composed}\n\n${portfolio.section}\n\nWhen you register, pass \`portfolio\` (${JSON.stringify(portfolio.record)}) so the portfolio checks run.`
@@ -2632,7 +2633,10 @@ export async function getDesignSystemFiles(ctx: ToolContext, input: { id?: unkno
     return `Unknown design system "${id}". list_feima_design_design_systems lists the ids.`;
   }
   const { files } = await readCatalogueFolder(path.join(ctx.assetsRoot, 'design-systems', id), new Set(['DESIGN.sections.md', 'manifest.json']));
-  const data = { id, name: detail.name, summary: detail.summary, files };
+  // Whether DESIGN.md is a DESIGN.md spec file, and what its tokens had wrong (openspec read-design-md-spec).
+  const spec = readDesignMdSpec(detail.body);
+  const format = spec.isSpec ? 'design-md-spec' : 'design-md-prose';
+  const data = { id, name: detail.name, summary: detail.summary, format, ...(spec.problems.length ? { problems: spec.problems } : {}), files };
   return { text: JSON.stringify(data), structuredContent: data };
 }
 

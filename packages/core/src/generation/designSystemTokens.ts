@@ -6,15 +6,19 @@
 // Token Resolution"):
 //   1. overrideCss — the content overlay's additive tokens.override.css (built-in only)
 //   2. tokensCss   — the design system's own tokens.css (upstream's canonical source)
-//   3. DESIGN.md   — heuristic, A1-identity colours + fonts only, and only as a
+//   3. DESIGN.md spec tokens — YAML front matter / ```yaml blocks in Google's
+//                    DESIGN.md format, mapped by name (designMdSpec.ts; openspec
+//                    read-design-md-spec). Normative per the spec, so they beat
+//                    the prose heuristic but lose to a checked tokens.css.
+//   4. DESIGN.md   — heuristic, A1-identity colours + fonts only, and only as a
 //                    gap filler: measured against all 152 bundled systems these
 //                    heuristics match the curated tokens.css only ~⅓ of the time
-//   4. the token contract's A2 fallbacks
-//   5. the token contract's B-slot aliases (`var(--sibling)`)
-//   6. the derived motion vocabulary (motionVocabulary.ts), for names still unset
-//   7. readable colour pairs (colourPairs.ts): -on and -text colours derived
+//   5. the token contract's A2 fallbacks
+//   6. the token contract's B-slot aliases (`var(--sibling)`)
+//   7. the derived motion vocabulary (motionVocabulary.ts), for names still unset
+//   8. readable colour pairs (colourPairs.ts): -on and -text colours derived
 //      where unset, replaced where a declared one fails 4.5:1
-//   8. the derived chart colours (chartVocabulary.ts), for names still unset
+//   9. the derived chart colours (chartVocabulary.ts), for names still unset
 //
 // The other colour scheme (dark for a light system, light for a dark one) is
 // the system's own block when it has one, else derived (colourPairs.ts).
@@ -23,6 +27,7 @@ import { TOKEN_SCHEMA } from '../vendored/designTokenSchema';
 import { renderDesignSystemShowcase } from '../vendored/designSystemShowcase';
 import { deriveMotionVocabulary } from './motionVocabulary';
 import { deriveChartVocabulary } from './chartVocabulary';
+import { designMdBody, readDesignMdSpec, type DesignMdComponentRecipe, type DesignMdProblem } from './designMdSpec';
 import { completeOtherSchemeTokens, deriveColourPairs, deriveOtherSchemeTokens, schemeOf, type ColourScheme } from './colourPairs';
 
 export interface ResolveDesignSystemTokensInput {
@@ -38,6 +43,10 @@ export interface ResolvedDesignSystemTokens {
   approximated: boolean;
   /** Names whose value came from DESIGN.md heuristics. */
   fromDesignMd: string[];
+  /** Names whose value came from DESIGN.md spec tokens (YAML front matter or blocks). */
+  fromSpec: string[];
+  /** What the DESIGN.md spec reader found: whether the file is in the spec format, its component recipes, unmapped colour names and problems. */
+  spec: { isSpec: boolean; components: DesignMdComponentRecipe[]; unmapped: string[]; problems: DesignMdProblem[] };
   /** Names whose value came from a contract A2 fallback or B-slot alias. */
   fromDefaults: string[];
   /** Contract names still without a value (A1 tokens have no contract default). */
@@ -149,7 +158,7 @@ const SHOWCASE_TO_CONTRACT: ReadonlyArray<[string, string]> = [
 ];
 
 function designMdIdentityTokens(designMd: string): Map<string, string> {
-  const html = renderDesignSystemShowcase('design-system', designMd);
+  const html = renderDesignSystemShowcase('design-system', designMdBody(designMd));
   const rootBlock = /:root\s*\{([^}]*)\}/.exec(html)?.[1] ?? '';
   const picked = new Map<string, string>();
   for (const match of rootBlock.matchAll(/(--[a-z0-9-]+)\s*:\s*([^;]+);/g)) picked.set(match[1], match[2].trim());
@@ -164,6 +173,16 @@ function designMdIdentityTokens(designMd: string): Map<string, string> {
 export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput): ResolvedDesignSystemTokens {
   const tokens = new Map<string, string>(input.tokensCss ? parseTokensCss(input.tokensCss) : []);
   if (input.overrideCss) for (const [name, value] of parseTokensCss(input.overrideCss)) tokens.set(name, value);
+
+  // 3. DESIGN.md spec tokens, for names tokens.css and the overrides didn't set.
+  const spec = readDesignMdSpec(input.designMd);
+  const fromSpec: string[] = [];
+  for (const [name, value] of spec.tokens) {
+    if (!tokens.has(name)) {
+      tokens.set(name, value);
+      fromSpec.push(name);
+    }
+  }
 
   const fromDesignMd: string[] = [];
   const identityNames = new Set(TOKEN_SCHEMA.filter((t) => t.layer === 'A1-identity').map((t) => t.name));
@@ -191,19 +210,19 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
     }
   }
 
-  // 6. the derived motion vocabulary, after the A2 fallbacks so it derives from the final motion tokens.
+  // 7. the derived motion vocabulary, after the A2 fallbacks so it derives from the final motion tokens.
   const derivedMotion: string[] = [];
   for (const [name, value] of deriveMotionVocabulary(tokens)) {
     tokens.set(name, value);
     derivedMotion.push(name);
   }
 
-  // 7. readable colour pairs, from the final fills and backgrounds; only the system's own names count as declared.
-  const declared = new Set<string>([...(input.tokensCss ? parseTokensCss(input.tokensCss).keys() : []), ...(input.overrideCss ? parseTokensCss(input.overrideCss).keys() : []), ...fromDesignMd]);
+  // 8. readable colour pairs, from the final fills and backgrounds; only the system's own names count as declared.
+  const declared = new Set<string>([...(input.tokensCss ? parseTokensCss(input.tokensCss).keys() : []), ...(input.overrideCss ? parseTokensCss(input.overrideCss).keys() : []), ...fromSpec, ...fromDesignMd]);
   const pairs = deriveColourPairs(tokens, declared);
   for (const [name, value] of pairs.values) tokens.set(name, value);
 
-  // 8. chart colours, last, so they derive from the final accent, background and status colours.
+  // 9. chart colours, last, so they derive from the final accent, background and status colours.
   const derivedChart: string[] = [];
   for (const [name, value] of deriveChartVocabulary(tokens)) {
     tokens.set(name, value);
@@ -215,6 +234,9 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
   const otherMode: ColourScheme = scheme === 'light' ? 'dark' : 'light';
   const ownCss = [input.tokensCss, input.overrideCss].filter(Boolean).join('\n');
   const own = ownCss ? parseSchemeTokens(ownCss, otherMode) : new Map<string, string>();
+  // A spec file's `colors.light` / `colors.dark` group fills what the CSS blocks don't state.
+  const specOther = spec.schemes[otherMode];
+  if (specOther) for (const [name, value] of specOther) if (!own.has(name)) own.set(name, value);
   let otherTokens: Map<string, string>;
   if (own.size > 0) {
     // A block that states only some roles is completed by derivation (openspec add-stated-dark-values).
@@ -235,6 +257,8 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
     otherScheme: { mode: otherMode, tokens: otherTokens, derived: own.size === 0 },
     approximated: input.tokensCss === undefined,
     fromDesignMd,
+    fromSpec,
+    spec: { isSpec: spec.isSpec, components: spec.components, unmapped: spec.unmapped, problems: spec.problems },
     fromDefaults,
     missing: TOKEN_SCHEMA.filter((t) => !tokens.has(t.name)).map((t) => t.name),
   };

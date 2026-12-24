@@ -15,4 +15,4 @@ The kit's token contract (`TOKEN_SCHEMA`, about 56 tokens) is what every design 
 ## Risks
 
 - Interleaved `yaml` code blocks could appear in prose that isn't tokens (an example in a guide). Only blocks whose top-level keys are spec keys are read.
-- `yaml` adds about 100 KB to core. It is pure JavaScript with no dependencies.
+- YAML goes through `gray-matter`'s js-yaml engine (already a core dependency), so no new package. js-yaml 3 is YAML 1.1; spec files are plain maps and strings, which read the same.

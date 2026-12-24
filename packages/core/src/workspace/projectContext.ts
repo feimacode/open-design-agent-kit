@@ -93,14 +93,16 @@ function firstFamily(stack: string | undefined): string | undefined {
 }
 
 /**
- * YAML front matter in the DESIGN.md format Impeccable's detector reads
- * (name, description, colors, typography, rounded, spacing), built from the
- * design system's resolved tokens so it can't disagree with what renders.
+ * YAML front matter in Google's DESIGN.md spec format (version alpha), which
+ * Impeccable's detector also reads (name, description, colors, typography,
+ * rounded, spacing), built from the design system's resolved tokens so it
+ * can't disagree with what renders. Its names are the first of each row in
+ * designMdSpec.ts's tables, so readDesignMdSpec reads it back to the same tokens.
  */
 export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
   const { tokens } = resolveDesignSystemTokens({ designMd: ds.body, tokensCss: ds.tokensCss, overrideCss: ds.tokensOverrideCss });
   const value = (name: string) => resolveTokenValue(tokens, name)?.trim();
-  const lines = ['---', `name: ${yamlString(ds.name)}`];
+  const lines = ['---', 'version: alpha', `name: ${yamlString(ds.name)}`];
   if (ds.summary?.trim()) lines.push(`description: ${yamlString(ds.summary.trim())}`);
 
   const colors: Array<[string, string]> = [

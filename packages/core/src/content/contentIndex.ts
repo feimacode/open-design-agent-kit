@@ -3,6 +3,7 @@ import { BRAND_FILE, parseBrandRecord, type BrandRecord } from '../generation/br
 import { promises as fs } from 'node:fs';
 import { APP_COMPONENTS_FILE, parseAppComponentsFile, type AppComponentsFile } from '../generation/appDesignSystem';
 import * as path from 'node:path';
+import { designMdBody, hasDesignMdFrontMatter, readDesignMdSpec } from '../generation/designMdSpec';
 import matter from 'gray-matter';
 import { loadIntegrationRegistry, type IntegrationRegistry } from '../integrations/registry';
 import { loadPrintHouses, type PrintHouse } from '../poster/printHouses';
@@ -442,6 +443,22 @@ function parseDesignSystemMarkdown(id: string, raw: string): { name: string; sum
   return { name, summary: summaryLines.join(' ').trim() };
 }
 
+/**
+ * Name and summary of a DESIGN.md: a DESIGN.md spec file's front matter `name`
+ * and `description` when it has them (openspec read-design-md-spec), else the
+ * `# Heading` + blockquote convention read from the body after any front matter.
+ */
+function designSystemNameAndSummary(id: string, raw: string): { name: string; summary: string } {
+  const fallback = parseDesignSystemMarkdown(id, designMdBody(raw));
+  if (!hasDesignMdFrontMatter(raw)) return fallback;
+  const spec = readDesignMdSpec(raw);
+  const heading = /^\s*#\s+\S/m.test(designMdBody(raw));
+  return {
+    name: spec.name?.trim() || (heading ? fallback.name : id),
+    summary: spec.description?.trim() || fallback.summary,
+  };
+}
+
 interface DesignSystemManifest {
   id?: string;
   name?: string;
@@ -505,7 +522,7 @@ async function loadDesignSystems(assetsRoot: string): Promise<Map<string, Design
         ...tokens,
       });
     } else {
-      const fallback = parseDesignSystemMarkdown(entry.name, raw);
+      const fallback = designSystemNameAndSummary(entry.name, raw);
       result.set(entry.name, {
         id: entry.name,
         name: fallback.name,
@@ -555,7 +572,7 @@ async function loadUserDesignSystems(dir: string | undefined): Promise<Map<strin
     // (both are otherwise plain directory names), and so it reads
     // unambiguously wherever an id surfaces (tool output, QuickPick).
     const id = `user:${entry.name}`;
-    const fallback = parseDesignSystemMarkdown(id, raw);
+    const fallback = designSystemNameAndSummary(id, raw);
     // Never an override for custom systems: the user owns tokens.css directly.
     const tokensCss = await readOptional(path.join(dir, entry.name, 'tokens.css'));
     const appComponents = parseAppComponentsFile(await readOptional(path.join(dir, entry.name, APP_COMPONENTS_FILE)));
