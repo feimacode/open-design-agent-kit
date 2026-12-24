@@ -10,7 +10,7 @@
 - [x] 1.4 Bookmark (bookmark format, front and back; one design with a reading tracker instead of three)
 - [x] 1.5 Travel postcard (4×6 in, front and back)
 - [x] 1.6 Recipe card (A5)
-- [ ] 1.7 Batch A sent to Iven; panel scores recorded
+- [x] 1.7 Batch A sent to Iven; panel scores recorded
 
 ## 2. Batch B: covers and channel art
 
