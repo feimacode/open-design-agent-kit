@@ -182,4 +182,11 @@ export const MCP_APP_CSS = `
   .od-home-links { position: absolute; top: 12px; right: clamp(16px, 4vw, 48px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   .od-home-links .od-btn { background: color-mix(in srgb, var(--od-bg, #fff) 70%, transparent); text-decoration: none; }
   @media (max-width: 720px) { .od-home-links { position: static; justify-content: center; margin: -40px 0 24px; } }
+  /* Browser side panels are about 400 px wide (openspec add-browser-side-panel): one column, nothing wider than the panel. */
+  @media (max-width: 480px) {
+    .od-directions, .od-cards, .od-campaign-tiles, .od-home-browse, .od-home-featured .od-cards, .od-home-recent-grid { grid-template-columns: minmax(0, 1fr); }
+    .od-ds-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .od-ask-option.has-image { width: calc(50% - 4px); }
+    .od-toolbar { flex-wrap: wrap; }
+  }
 `;
