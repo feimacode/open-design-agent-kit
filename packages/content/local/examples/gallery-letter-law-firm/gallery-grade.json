@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 2
   },
-  "note": "missing-imagery warning: a letterhead carries a drawn monogram, not a picture."
+  "note": "missing-imagery warning: a letterhead carries a drawn monogram, not a picture.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
 }

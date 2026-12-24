@@ -13,12 +13,12 @@ Made-up clients only. Each brief names two colours, one style word (as Canva's t
 
 ## Batch B: office and school
 
-1. **Résumé** (`gallery-resume-designer`), black and white, minimalist. Priya Raman, product designer, 7 years (fintech and health), two pages, reading order that survives text extraction. A4 and US Letter. No photo.
+1. **Résumé** (`gallery-resume-designer`), black and white, minimalist. Priya Raman, product designer, 7 years (fintech and health), one page, reading order that survives text extraction. A4. No photo.
 2. **Letterhead and letter** (`gallery-letter-law-firm`), forest green, elegant. Ashby & Kerr Lawyers, a one-page letter to a client confirming the next steps of a lease review. A4. No photo.
 3. **Invoice** (`gallery-invoice-illustrator`), cobalt and white, modern. Jun Park Illustration, invoice INV-2027-014 to a magazine: four lines, GST, bank details, due in 14 days, lines bound from a sample data file. A4. No photo.
 4. **Kids' worksheet** (`gallery-worksheet-maths`), pastel, cute. Year 2: count the fruit and add, eight questions with answer boxes and a star chart. A4. Drawn fruit icons.
-5. **2027 calendar** (`gallery-calendar-garden`), earth tones, retro. Northcote Community Garden: cover plus 12 months, each with a photo, the month's sowing tip and working-bee dates. A4 portrait. CC0 garden photos.
-6. **Infographic** (`gallery-infographic-waste`), yellow and black, bold. Where a city's household waste goes in a year: tonnes by bin, recovery rates, three things to change. Fluid tall plus A3. Charts drawn, no photo.
+5. **2027 calendar** (`gallery-calendar-garden`), earth tones, retro. Northcote Community Garden: cover plus 12 months, two to a page, each page with a seasonal photo, the month's sowing tip and working-bee dates. A4 portrait. Garden photos (CC0 if reachable, otherwise AI-made).
+6. **Infographic** (`gallery-infographic-waste`), yellow and black, bold. Where a city's household waste goes in a year: tonnes by bin, recovery rates, three things to change. A3 portrait. Charts drawn, no photo.
 
 ## Batch C: social and marketing
 

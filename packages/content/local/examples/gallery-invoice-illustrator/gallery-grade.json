@@ -12,5 +12,10 @@
     "appeal": 5,
     "rounds": 2
   },
-  "note": "Lines, client and totals are bound to example.data.json (data-od-bind); the HTML keeps the same values so the raw file reads right."
+  "note": "Lines, client and totals are bound to example.data.json (data-od-bind); the HTML keeps the same values so the raw file reads right.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
 }

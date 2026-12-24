@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 2
   },
-  "note": "missing-imagery warning: a résumé carries no picture by design."
+  "note": "missing-imagery warning: a résumé carries no picture by design.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
 }

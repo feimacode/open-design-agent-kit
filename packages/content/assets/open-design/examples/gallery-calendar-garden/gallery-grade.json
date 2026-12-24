@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 3
   },
-  "note": "image-ppi warnings (about 100 to 111 ppi): the 400 KB image budget for seven photos keeps them near 900 px wide; replace with larger files for real print."
+  "note": "image-ppi warnings (about 100 to 111 ppi): the 400 KB image budget for seven photos keeps them near 900 px wide; replace with larger files for real print.",
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-24"
+  }
 }

@@ -12,5 +12,10 @@
     "appeal": 5,
     "rounds": 2
   },
-  "note": "missing-imagery warning: the charts and drawn bins carry it; there is no photo by design."
+  "note": "missing-imagery warning: the charts and drawn bins carry it; there is no photo by design.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
 }

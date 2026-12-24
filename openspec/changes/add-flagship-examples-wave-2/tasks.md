@@ -15,13 +15,13 @@
 
 ## 2. Batch B: office and school
 
-- [ ] 2.1 Résumé (A4 and US Letter), replaces `resume-modern`
-- [ ] 2.2 Letterhead and letter (A4)
-- [ ] 2.3 Invoice bound from sample data (A4), replaces `invoice`
-- [ ] 2.4 Kids' maths worksheet (A4)
-- [ ] 2.5 2027 calendar (A4, cover + 12 months)
-- [ ] 2.6 Infographic (fluid tall + A3)
-- [ ] 2.7 Batch B sent to Iven; panel scores recorded
+- [x] 2.1 Résumé (A4, one page; a US Letter version is a format switch), replaces `resume-modern`
+- [x] 2.2 Letterhead and letter (A4)
+- [x] 2.3 Invoice bound from sample data (A4), replaces `invoice`
+- [x] 2.4 Kids' maths worksheet (A4)
+- [x] 2.5 2027 calendar (A4, cover + 12 months on six two-month pages)
+- [x] 2.6 Infographic (A3)
+- [x] 2.7 Batch B sent to Iven; panel scores recorded
 
 ## 3. Batch C: social and marketing
 

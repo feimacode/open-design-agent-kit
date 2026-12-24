@@ -12,5 +12,10 @@
     "appeal": 4,
     "rounds": 2
   },
-  "note": "palette-harmony warning: the pastel card tints are a deliberate set, one per fruit. missing-imagery warning: the fruit are small drawn icons by design."
+  "note": "palette-harmony warning: the pastel card tints are a deliberate set, one per fruit. missing-imagery warning: the fruit are small drawn icons by design.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
 }
