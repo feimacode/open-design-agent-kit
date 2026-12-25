@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-marketing-plan",
+  "title": "Terracotta and Cream Warm Marketing Plan",
+  "description": "An Albion Street bakery’s opening year in eleven slides, from a Saturday pre-order goal to a seasonal calendar and budget split.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Marketing plan, terracotta and cream, warm. Saltbush Bakehouse's 2027 plan (same brand as wave 1's bakery poster and site): goals, audiences, channels, calendar, budget split, measures. 11 slides. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies."
+      }
+    }
+  }
+}

@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Violet and Ink Modern Product Roadmap</title>
+<style>
+:root {--ink:#1b1439;--accent:#7344e3;--paper:#f3efff;--image-treatment:saturate(.55) contrast(1.04)}
+@font-face {font-family:"Bricolage Grotesque";src:url("assets/bricolage-grotesque.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root {--display:"Bricolage Grotesque";--text:"Bricolage Grotesque"}
+* {box-sizing:border-box}
+html,body {margin:0;height:100%;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--ink)}
+body {display:flex;overflow:auto hidden;font-family:var(--text),sans-serif;font-synthesis:none;color:var(--ink)}
+.slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
+.page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
+h1,h2,h3,p,ol,figure,blockquote {margin:0}
+h1,h2,h3 {font-family:var(--display),sans-serif;letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+h1 {font-size:8cqw}
+h2 {font-size:5.2cqw}
+h3 {font-size:2.6cqw}
+p,li {font-size:2cqw;line-height:1.33;text-wrap:pretty}
+p {max-width:42ch}
+ol {padding:0;list-style:none}
+img {object-fit:cover;filter:var(--image-treatment)}
+.photo>img {width:100%;height:100%;position:absolute;inset:0}
+.photo {color:white;background:var(--ink)}
+.photo .page {z-index:1}
+.notes {display:none}
+@media print {@page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact}}
+
+header,footer {position:absolute;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center}
+header {top:5%;font-weight:800;font-size:2.6cqw;letter-spacing:-.055em}
+header span,footer {font-size:1.35cqw;font-weight:550;letter-spacing:.015em}
+footer {bottom:5%}
+progress {width:12cqw;height:.65cqw;appearance:none;border:0}
+progress::-webkit-progress-bar {background:#cbc4e6}
+progress::-webkit-progress-value {background:var(--fill,#7849ec)}
+progress::-moz-progress-bar {background:var(--fill,#7849ec)}
+.recruit progress {--fill:#f3efff}
+main {position:absolute;inset:17% 5% 14%;display:flex;flex-direction:column;justify-content:center;gap:3cqw}
+h2 {font-size:5.25cqw}
+.release,.gantt {background:var(--ink);color:white}
+.release img {position:absolute;right:0;top:0;width:45%;height:100%;border-radius:3cqw}
+.release aside {position:absolute;right:18%;bottom:9%;background:white;color:var(--ink);padding:1.55cqw 2cqw;border-left:.65cqw solid var(--accent);border-radius:1.1cqw;font-size:2.2cqw;box-shadow:0 .5cqw 2cqw #1b14392e}
+.release b {color:#6438cd;margin-left:3cqw}
+.planning li,.risks li {display:flex;align-items:center;border-top:1px solid #aa9bcc;padding:1.65cqw 0;gap:4cqw;font-size:2.5cqw}
+.planning li span,.board li span {background:#e1d6ff;padding:.65cqw 1cqw;text-align:center;font-weight:650;width:14cqw;border-radius:4cqw;font-size:1.8cqw;color:#4a249e}
+.discovery,.flow,.prototype {background:white}
+.discovery figure div {display:grid;grid-template-columns:72fr 28fr;height:12cqw;text-align:center;margin-top:1.2cqw}
+.discovery figure b,.discovery figure span {display:grid;place-items:center;background:#6739d7;color:white;font-size:3.6cqw;border-radius:1.6cqw 0 0 1.6cqw}
+.discovery figure span {background:#e7defe;color:var(--ink);border-radius:0 1.6cqw 1.6cqw 0;font-size:2.55cqw}
+figcaption {font-size:1.85cqw}
+.discovery p {max-width:65ch}
+.flow ol,.board ol,.recruit ol {display:flex;gap:2cqw}
+.flow li,.board li,.recruit li {flex:1}
+.flow small {display:block;font-weight:700;font-size:4.5cqw;letter-spacing:-.06em;line-height:1.5;border-bottom:.38cqw solid #7344e3;color:#6231da}
+.flow b,.board b,.recruit b {display:block;font-size:2.45cqw;margin:1.45cqw 0 .75cqw}
+.desk>img {opacity:.32}
+.desk h2 {font-size:7.4cqw}
+.prototype main {flex-direction:row;align-items:center;gap:5cqw}
+.prototype p {margin-top:2cqw}
+.prototype article {flex:0 0 43cqw;background:var(--paper);padding:2.5cqw;border-radius:2.1cqw;font-size:2.25cqw}
+.prototype ol {margin-top:1.4cqw}
+.prototype li {display:grid;grid-template-columns:6cqw 1fr;font-variant-numeric:tabular-nums;align-items:center;gap:2cqw;padding:.65cqw 0;font-size:1.7cqw}
+.prototype li span {background:white;padding:1cqw;border-radius:.8cqw}
+.prototype li:nth-child(2) span {background:#6534d2;color:white}
+.board li span {display:inline-block;width:auto;padding:.7cqw 2.1cqw}
+.board li div {border-radius:1cqw;background:white;min-height:17cqw;padding:2.1cqw;margin-top:1.6cqw;font-size:1.86cqw}
+.board li:first-child div {background:#6130cb;color:white}
+.board b {margin-top:0}
+.gantt figure div,.gantt ol {display:grid;grid-template-columns:repeat(6,1fr);gap:.7cqw;text-align:center;font-size:1.8cqw}
+.gantt ol {background:repeating-linear-gradient(90deg,#ffffff26 0 1px,transparent 1px 16.8%);margin-top:1.3cqw}
+.gantt li {background:#d4c5ff;color:var(--ink);padding:1.16cqw 0;border-radius:.7cqw;font-size:1.7cqw;font-weight:650}
+.gantt li:first-child {grid-column:1/3}
+.gantt li:nth-child(2) {grid-area:2/3/3/4}
+.gantt li:nth-child(3) {grid-area:3/4/4/6;background:#7140e1;color:white}
+.gantt li:last-child {grid-area:4/6/5/7}
+.risks li {font-size:2cqw}
+.risks b {width:30%;color:#572bbf}
+.recruit {background:#5d31c5;color:white}
+.recruit h2 {font-size:7cqw}
+.recruit li {border-top:1px solid #d2bfff}
+
+</style>
+</head>
+<body>
+<section class="slide release" data-screen-label="01 Product roadmap    /    H1 2027">
+<div class="page">
+<header>Calla<span>Product roadmap    /    H1 2027</span></header><main><img src="assets/clinic-reception.webp" alt="Sunlight falling across the reception desk"><h1>Make room<br>for care.</h1><p>Clinic scheduling · H1 2027</p><aside>10:00 am <b>On hold</b></aside></main><footer><progress value="1" max="10" aria-label="Deck progress"></progress>01 / 10</footer>
+</div>
+</section>
+
+<section class="slide planning" data-screen-label="02 Planning session">
+<div class="page">
+<header>Calla<span>Planning session</span></header><main><h2>Six months. Three decisions.</h2><ol><li><span>Discovery</span>Where do slots go empty?</li>
+<li><span>Delivery</span>What ships first?</li>
+<li><span>Pilot</span>Who can help us test?</li></ol></main><footer><progress value="2" max="10" aria-label="Deck progress"></progress>02 / 10</footer>
+</div>
+</section>
+
+<section class="slide discovery" data-screen-label="03 Discovery    /    Cancelled visits refilled">
+<div class="page">
+<header>Calla<span>Discovery    /    Cancelled visits refilled</span></header><main><h2>72% of same-day cancellations<br>go unfilled.</h2><figure><figcaption>100 cancelled visits at pilot clinics</figcaption><div><b>72 unfilled</b><span>28 rebooked</span></div></figure><p>We’ll test whether a timed offer helps reception fill the gap.</p></main><footer><progress value="3" max="10" aria-label="Deck progress"></progress>03 / 10</footer>
+</div>
+</section>
+
+<section class="slide flow" data-screen-label="04 Product themes">
+<div class="page">
+<header>Calla<span>Product themes</span></header><main><h2>Three ways to save a slot</h2><ol><li><small>01</small><b>Find a match</b>Use the patient’s preferred days and times.</li>
+<li><small>02</small><b>Hold a place</b>Give one person ten minutes to reply.</li>
+<li><small>03</small><b>Show the history</b>Let reception see who received an offer.</li></ol></main><footer><progress value="4" max="10" aria-label="Deck progress"></progress>04 / 10</footer>
+</div>
+</section>
+
+<section class="slide desk photo" data-screen-label="05 At the front desk">
+<img src="assets/clinic-reception.webp" alt="Sunlight falling across the reception desk"><div class="page">
+<header>Calla<span>At the front desk</span></header><main><h2>One cancellation.<br>One clear owner.</h2><p>Reception keeps control of every offer during the pilot.</p></main><footer><progress value="5" max="10" aria-label="Deck progress"></progress>05 / 10</footer>
+</div>
+</section>
+
+<section class="slide prototype" data-screen-label="06 Prototype    /    Tuesday 12 January">
+<div class="page">
+<header>Calla<span>Prototype    /    Tuesday 12 January</span></header><main><div><h2>Hold the 10 am slot.</h2><p>When someone cancels, the desk can offer the slot to the next match. It returns to the queue after ten minutes.</p></div><article><b>Tuesday 12 January</b><ol><li>09:30 <span>Booked</span></li><li>10:00 <span>On hold · 09:58 left</span></li><li>10:30 <span>Available</span></li><li>11:00 <span>Booked</span></li></ol></article></main><footer><progress value="6" max="10" aria-label="Deck progress"></progress>06 / 10</footer>
+</div>
+</section>
+
+<section class="slide board" data-screen-label="07 Release order">
+<div class="page">
+<header>Calla<span>Product roadmap    /    H1 2027</span></header><main><h2>Release order</h2><ol><li><span>Now</span><div><b>Time preferences</b>Let patients save availability.</div></li>
+<li><span>Next</span><div><b>Timed offers</b>Test ten-minute holds at five clinics.</div></li>
+<li><span>Later</span><div><b>Automatic offers</b>Wait for pilot results before committing.</div></li></ol></main><footer><progress value="7" max="10" aria-label="Deck progress"></progress>07 / 10</footer>
+</div>
+</section>
+
+<section class="slide gantt" data-screen-label="08 H1 delivery">
+<div class="page">
+<header>Calla<span>H1 delivery</span></header><main><h2>A June decision on rollout</h2><figure><div><b>Jan</b><b>Feb</b><b>Mar</b><b>Apr</b><b>May</b><b>Jun</b></div><ol><li>Build preferences</li><li>Staff test</li><li>Pilot offers</li><li>Review</li></ol></figure></main><footer><progress value="8" max="10" aria-label="Deck progress"></progress>08 / 10</footer>
+</div>
+</section>
+
+<section class="slide risks" data-screen-label="09 Risk review">
+<div class="page">
+<header>Calla<span>Risk review</span></header><main><h2>What could go wrong?</h2><ol><li><b>Double booking</b><span>Lock the slot until the offer expires.</span></li>
+<li><b>Too many texts</b><span>Limit offers to one per patient each day.</span></li>
+<li><b>Uneven access</b><span>Keep a phone option for patients without SMS.</span></li></ol></main><footer><progress value="9" max="10" aria-label="Deck progress"></progress>09 / 10</footer>
+</div>
+</section>
+
+<section class="slide recruit" data-screen-label="10 Team requests    /    By 22 January">
+<div class="page">
+<header>Calla<span>Team requests    /    By 22 January</span></header><main><h2>Bring five clinics<br>to the pilot.</h2><ol><li><b>Support</b>Recruit five pilot sites.</li><li><b>Engineering</b>Assign a calendar lead.</li><li><b>Research</b>Book two reception visits.</li></ol></main><footer><progress value="10" max="10" aria-label="Deck progress"></progress>10 / 10</footer>
+</div>
+</section>
+<script>
+const slides = document.querySelectorAll('.slide');
+document.addEventListener('keydown', event => {
+  const current = Math.round(-slides[0].getBoundingClientRect().left / innerWidth);
+  const target = {ArrowRight:current+1, ArrowLeft:current-1, PageDown:current+1, PageUp:current-1, Home:0, End:slides.length-1, ' ':current+1}[event.key];
+  if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  slides[target]?.scrollIntoView({inline:'start',block:'nearest'});
+});
+</script>
+</body>
+</html>
