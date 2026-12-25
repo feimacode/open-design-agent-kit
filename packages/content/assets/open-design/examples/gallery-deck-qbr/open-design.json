@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-qbr",
+  "title": "Navy and Coral Corporate Quarterly Business Review",
+  "description": "A board review of freight revenue, service reliability and fuel spending, with three charts and a decision on a depot trial.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Quarterly business review, navy and coral, corporate. Harbourline Freight, Q4 2026 review for the board: revenue $48.2M (+9% on Q3), on-time delivery 94.1%, two new depots, one miss (fuel cost), the Q1 plan. 12 slides, 3 charts. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies."
+      }
+    }
+  }
+}

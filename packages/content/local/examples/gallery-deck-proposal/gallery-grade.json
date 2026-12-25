@@ -1,0 +1,16 @@
+{
+  "brief": "Agency sales proposal, black and tangerine, bold. Studio Ferro pitching a website rebuild to a regional wine co-op: the problem, three concepts, timeline, price options ($38k / $54k / $72k), team, next steps. 10 slides. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 366f685c",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}

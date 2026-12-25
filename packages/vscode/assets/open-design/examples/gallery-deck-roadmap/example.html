@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Violet and Ink Modern Product Roadmap</title>
+<style>
+:root {--ink:#1b1439;--accent:#7344e3;--paper:#f3efff;--image-treatment:saturate(.55) contrast(1.04)}
+* {box-sizing:border-box}
+html,body {margin:0;height:100%;background:var(--ink);scroll-snap-type:x mandatory;scrollbar-width:none}
+body {display:flex;overflow:auto hidden;font:2vw/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
+.page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
+header,footer {position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;font:700 1.2cqw/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.11em;z-index:2}
+header {top:8%;gap:1cqw;justify-content:flex-start}
+header:before {content:"";background:var(--accent);width:2.6cqw;height:.7cqw}
+footer {bottom:7%;font-size:1.03cqw}
+main {position:absolute;inset:18% 6% 16%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+h1,h2,h3,p,figure {margin:0}
+h1,h2,h3,.big,.mark {font-family:var(--display,Arial),sans-serif;line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+h1,h2 {font-size:5cqw;font-weight:var(--w,700)}
+h1 {font-size:7cqw}
+h3 {font-size:3.4cqw;font-weight:var(--w,700)}
+p {font-size:2.05cqw;max-width:39ch;text-wrap:pretty}
+h1+p,h2+p,h3+p {margin-top:2.1cqw}
+.dark {background:var(--ink);color:var(--paper)}
+.bright {background:var(--accent);color:var(--ink)}
+.bright header:before {background:currentColor}
+img {object-fit:cover;filter:var(--image-treatment);position:absolute}
+.cover img,.split img {right:0;top:0;height:100%;width:45%}
+.cover main,.split main {right:49%}
+.cover footer,.split footer {right:50%}
+.cover p {font-size:1.8cqw}
+.mark {font-size:3.2cqw;margin-bottom:1.6cqw;color:var(--accent);font-weight:700}
+.bleed>img {inset:0;width:100%;height:100%}
+.bleed:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,14,.92),rgba(5,12,14,.72) 42%,rgba(0,0,0,.04))}
+.bleed .page {z-index:1}
+.bleed main {right:41%}
+.bleed footer {right:50%}
+.bleed h2,.end h2,.statement h2 {font-size:6.6cqw}
+.agenda main,.splitGrid {display:grid;align-items:center;grid-template-columns:46% 54%}
+.agenda h2 {font-size:5.6cqw}
+ol {padding:0;margin:0;list-style:none;width:100%}
+li {display:flex;align-items:center;gap:2cqw;border-top:1px solid currentColor;padding:2cqw 0;font-size:2cqw}
+li:last-child {border-bottom:1px solid currentColor}
+li b {flex:none;min-width:8cqw;font-size:1.9cqw}
+.rows h2,.chart h2,.timeline h2,.quiz h2 {font-size:4.6cqw;margin-bottom:4cqw}
+.rows li {display:grid;grid-template-columns:16% 30% 1fr;gap:1.2cqw;font-size:1.72cqw;min-height:7.6cqw;padding:1.25cqw 0}
+.rows li b {font-size:2.65cqw;letter-spacing:-.04em}
+.rows li strong {font-size:2.08cqw;letter-spacing:-.025em}
+.big {font-size:14cqw;font-weight:var(--w,700);line-height:1;margin-bottom:1.8cqw}
+.dark .big,.dark .mark {color:var(--accent)}
+.chart figure {width:100%;display:grid;grid-template-columns:44% 51%;gap:5%;align-items:center}
+.chart .big {font-size:10cqw}
+.chart p {font-size:1.84cqw}
+.columns {display:flex;gap:1.2cqw;align-items:flex-end;height:24cqw}
+.bar {flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:1.65cqw;height:100%;gap:.6cqw}
+.bar i {display:block;background:currentColor}
+.bar:last-child i,.hbars .bar:first-child i {background:var(--accent)}
+.hbars .columns {flex-direction:column;justify-content:center;gap:2cqw}
+.hbars .bar {display:grid;grid-template-columns:22% 1fr 18%;align-items:center;flex:none;height:4.4cqw;width:100%;text-align:left}
+.hbars .bar i {height:3.2cqw}
+.hbars .bar:last-child i {background:currentColor}
+.timeline ol {display:flex;align-items:stretch;margin-top:3cqw}
+.timeline li {position:relative;display:block;flex:1;border-top:.26cqw solid currentColor;border-bottom:0;padding:3cqw 1cqw 0 0;font-size:1.9cqw}
+.timeline li:before {content:"";position:absolute;top:-1cqw;left:0;background:var(--accent);width:1.8cqw;height:1.8cqw;border-radius:50%}
+.timeline b {display:block;font-size:2.6cqw;margin-bottom:1cqw}
+.end main,.statement main {right:12%}
+.end p,.statement p {max-width:55ch}
+.notes {display:none}
+@media print { @page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact} }
+
+:root {--display:Georgia;--w:400}
+.cover img {width:43%;height:76%;top:12%;right:5%;border-radius:1.7cqw}
+.cover main {right:47%}
+.mark {font:700 1.6cqw Arial;letter-spacing:.04em;border-radius:5cqw;padding:.6cqw 1.5cqw;background:var(--accent);color:white!important}
+.cover .page:after {content:"10:00    •    On hold";font:600 1.65cqw "Segoe UI";position:absolute;right:22%;bottom:19%;padding:1.7cqw 3cqw;border-left:.65cqw solid var(--accent);border-radius:1cqw;background:var(--paper);color:var(--ink);box-shadow:0 1cqw 3cqw #160a3940}
+.rows b,.chart .big,.agenda b {color:#6034c4}
+.timeline {background:var(--ink);color:var(--paper)}
+.timeline b {color:#c6b1ff}
+.calendar main {right:55%}
+.schedule {position:absolute;right:6%;top:23%;width:40%;background:white;padding:2cqw;border-radius:1.8cqw;box-shadow:0 1cqw 4cqw #210c4615}
+.schedule li {padding:1.4cqw;font-size:1.6cqw;border:0}
+.schedule li:nth-child(2) {background:var(--accent);color:white;border-radius:1cqw}
+.schedule b {font-size:1.55cqw} .bar:first-child i {background:var(--accent)} .bar:last-child i {background:currentColor} .end header:before {background:#d3bdff}
+header:before,.bar i {border-radius:.5cqw}
+.end {background:#5e32be;color:white}
+
+</style>
+</head>
+<body>
+<section class="slide cover dark" data-screen-label="01 Product roadmap    /    H1 2027">
+<div class="page">
+<img src="assets/clinic-reception.webp" alt="Sunlight falling across the reception desk">
+<header>Product roadmap    /    H1 2027</header>
+<main><div class="mark">H1</div><h1>Make room<br>for care.</h1><p>Calla   /   Clinic scheduling</p></main>
+<footer><span>Calla</span><span>01 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide agenda" data-screen-label="02 Planning session">
+<div class="page">
+
+<header>Planning session</header>
+<main><h2>The next<br>six months</h2><ol><li><b>01</b>Where do slots go empty?</li>
+<li><b>02</b>What ships first?</li>
+<li><b>03</b>Who can help us test?</li></ol></main>
+<footer><span>Calla</span><span>02 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide bars chart" data-screen-label="03 Discovery    /    Cancelled visits refilled">
+<div class="page">
+
+<header>Discovery    /    Cancelled visits refilled</header>
+<main><h2>Most same-day cancellations go unfilled.</h2><figure><figcaption><div class="big">28%</div><p>In our pilot clinics, only 28 in 100 same-day cancellations get rebooked.</p></figcaption><div class="columns"><div class="bar"><b>28%</b><i style="height:26.18%"></i>Same-day</div>
+<div class="bar"><b>54%</b><i style="height:50.49%"></i>Tomorrow</div>
+<div class="bar"><b>77%</b><i style="height:72.00%"></i>Later</div></div></figure></main>
+<footer><span>Calla</span><span>03 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide rows" data-screen-label="04 Product themes">
+<div class="page">
+
+<header>Product themes</header>
+<main><h2>Three ways to save a slot</h2><ol><li><b>01</b><strong>Find a match</strong><span>Use the patient’s preferred days and times.</span></li>
+<li><b>02</b><strong>Hold a place</strong><span>Give one person ten minutes to reply.</span></li>
+<li><b>03</b><strong>Show the history</strong><span>Let reception see who received an offer.</span></li></ol></main>
+<footer><span>Calla</span><span>04 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide bleed dark" data-screen-label="05 At the front desk">
+<img src="assets/clinic-reception.webp" alt="Sunlight falling across the reception desk"><div class="page">
+
+<header>At the front desk</header>
+<main><h2>One cancellation.<br>One clear owner.</h2><p>Reception keeps control of every offer during the pilot.</p></main>
+<footer><span>Calla</span><span>05 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide calendar" data-screen-label="06 Prototype    /    Tuesday 12 January">
+<div class="page">
+<ol class="schedule"><li><b>09:30</b>Booked</li><li><b>10:00</b>On hold · 09:58 left</li><li><b>10:30</b>Available</li><li><b>11:00</b>Booked</li></ol>
+<header>Prototype    /    Tuesday 12 January</header>
+<main><h2>Hold the 10 am slot.</h2><p>When someone cancels, the desk can offer the slot to the next match. It returns to the queue after ten minutes.</p></main>
+<footer><span>Calla</span><span>06 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide rows" data-screen-label="07 Release order">
+<div class="page">
+
+<header>Release order</header>
+<main><h2>Now, next, later</h2><ol><li><b>Now</b><strong>Time preferences</strong><span>Let patients save availability.</span></li>
+<li><b>Next</b><strong>Timed offers</strong><span>Test ten-minute holds at five clinics.</span></li>
+<li><b>Later</b><strong>Automatic offers</strong><span>Wait for pilot results before committing.</span></li></ol></main>
+<footer><span>Calla</span><span>07 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide timeline" data-screen-label="08 H1 delivery">
+<div class="page">
+
+<header>H1 delivery</header>
+<main><h2>A June decision on rollout</h2><ol><li><b>Jan–Feb</b>Build preferences</li>
+<li><b>Mar</b>Test with staff</li>
+<li><b>Apr–May</b>Pilot timed offers</li>
+<li><b>Jun</b>Review results</li></ol></main>
+<footer><span>Calla</span><span>08 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide rows" data-screen-label="09 Risk review">
+<div class="page">
+
+<header>Risk review</header>
+<main><h2>What could go wrong?</h2><ol><li><b>01</b><strong>Double booking</strong><span>Lock the slot until the offer expires.</span></li>
+<li><b>02</b><strong>Too many texts</strong><span>Limit offers to one per patient each day.</span></li>
+<li><b>03</b><strong>Uneven access</strong><span>Keep a phone option for patients without SMS.</span></li></ol></main>
+<footer><span>Calla</span><span>09 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide end dark" data-screen-label="10 Team requests    /    By 22 January">
+<div class="page">
+
+<header>Team requests    /    By 22 January</header>
+<main><h2>Bring five clinics<br>to the pilot.</h2><p>Support recruits five sites. Engineering assigns a calendar lead. Research books two reception visits.</p></main>
+<footer><span>Calla</span><span>10 / 10</span></footer>
+</div>
+</section>
+<script>
+const slides = document.querySelectorAll('.slide');
+document.addEventListener('keydown', event => {
+  const current = Math.round(-slides[0].getBoundingClientRect().left / innerWidth);
+  const target = {ArrowRight:current+1, ArrowLeft:current-1, PageDown:current+1, PageUp:current-1, Home:0, End:slides.length-1, ' ':current+1}[event.key];
+  if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  slides[target]?.scrollIntoView({inline:'start',block:'nearest'});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charcoal and Electric Green Minimalist Conference Talk</title>
+<style>
+:root {--ink:#171a19;--accent:#b5ff38;--paper:#f4f6ee;--image-treatment:grayscale(1) contrast(1.1)}
+* {box-sizing:border-box}
+html,body {margin:0;height:100%;background:var(--ink);scroll-snap-type:x mandatory;scrollbar-width:none}
+body {display:flex;overflow:auto hidden;font:2vw/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
+.page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
+header,footer {position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;font:700 1.2cqw/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.11em;z-index:2}
+header {top:8%;gap:1cqw;justify-content:flex-start}
+header:before {content:"";background:var(--accent);width:2.6cqw;height:.7cqw}
+footer {bottom:7%;font-size:1.03cqw}
+main {position:absolute;inset:18% 6% 16%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+h1,h2,h3,p,figure {margin:0}
+h1,h2,h3,.big,.mark {font-family:var(--display,Arial),sans-serif;line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+h1,h2 {font-size:5cqw;font-weight:var(--w,700)}
+h1 {font-size:7cqw}
+h3 {font-size:3.4cqw;font-weight:var(--w,700)}
+p {font-size:2.05cqw;max-width:39ch;text-wrap:pretty}
+h1+p,h2+p,h3+p {margin-top:2.1cqw}
+.dark {background:var(--ink);color:var(--paper)}
+.bright {background:var(--accent);color:var(--ink)}
+.bright header:before {background:currentColor}
+img {object-fit:cover;filter:var(--image-treatment);position:absolute}
+.cover img,.split img {right:0;top:0;height:100%;width:45%}
+.cover main,.split main {right:49%}
+.cover footer,.split footer {right:50%}
+.cover p {font-size:1.8cqw}
+.mark {font-size:3.2cqw;margin-bottom:1.6cqw;color:var(--accent);font-weight:700}
+.bleed>img {inset:0;width:100%;height:100%}
+.bleed:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,14,.92),rgba(5,12,14,.72) 42%,rgba(0,0,0,.04))}
+.bleed .page {z-index:1}
+.bleed main {right:41%}
+.bleed footer {right:50%}
+.bleed h2,.end h2,.statement h2 {font-size:6.6cqw}
+.agenda main,.splitGrid {display:grid;align-items:center;grid-template-columns:46% 54%}
+.agenda h2 {font-size:5.6cqw}
+ol {padding:0;margin:0;list-style:none;width:100%}
+li {display:flex;align-items:center;gap:2cqw;border-top:1px solid currentColor;padding:2cqw 0;font-size:2cqw}
+li:last-child {border-bottom:1px solid currentColor}
+li b {flex:none;min-width:8cqw;font-size:1.9cqw}
+.rows h2,.chart h2,.timeline h2,.quiz h2 {font-size:4.6cqw;margin-bottom:4cqw}
+.rows li {display:grid;grid-template-columns:16% 30% 1fr;gap:1.2cqw;font-size:1.72cqw;min-height:7.6cqw;padding:1.25cqw 0}
+.rows li b {font-size:2.65cqw;letter-spacing:-.04em}
+.rows li strong {font-size:2.08cqw;letter-spacing:-.025em}
+.big {font-size:14cqw;font-weight:var(--w,700);line-height:1;margin-bottom:1.8cqw}
+.dark .big,.dark .mark {color:var(--accent)}
+.chart figure {width:100%;display:grid;grid-template-columns:44% 51%;gap:5%;align-items:center}
+.chart .big {font-size:10cqw}
+.chart p {font-size:1.84cqw}
+.columns {display:flex;gap:1.2cqw;align-items:flex-end;height:24cqw}
+.bar {flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:1.65cqw;height:100%;gap:.6cqw}
+.bar i {display:block;background:currentColor}
+.bar:last-child i,.hbars .bar:first-child i {background:var(--accent)}
+.hbars .columns {flex-direction:column;justify-content:center;gap:2cqw}
+.hbars .bar {display:grid;grid-template-columns:22% 1fr 18%;align-items:center;flex:none;height:4.4cqw;width:100%;text-align:left}
+.hbars .bar i {height:3.2cqw}
+.hbars .bar:last-child i {background:currentColor}
+.timeline ol {display:flex;align-items:stretch;margin-top:3cqw}
+.timeline li {position:relative;display:block;flex:1;border-top:.26cqw solid currentColor;border-bottom:0;padding:3cqw 1cqw 0 0;font-size:1.9cqw}
+.timeline li:before {content:"";position:absolute;top:-1cqw;left:0;background:var(--accent);width:1.8cqw;height:1.8cqw;border-radius:50%}
+.timeline b {display:block;font-size:2.6cqw;margin-bottom:1cqw}
+.end main,.statement main {right:12%}
+.end p,.statement p {max-width:55ch}
+.notes {display:none}
+@media print { @page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact} }
+
+:root {--display:Arial;--w:500}
+header,footer {font-family:Consolas,monospace;font-weight:400}
+header:before {height:1.1cqw;width:1.1cqw;border-radius:50%}
+.cover img {width:100%;height:100%;opacity:.52}
+.cover main {right:10%}
+.cover h1 {font-size:9.7cqw;letter-spacing:-.075em}
+.cover .mark {display:none}
+.cover p {display:none}
+.cover h1,.statement h2 {color:var(--accent)}
+.number main {flex-direction:row;align-items:center;justify-content:flex-start;gap:6cqw}
+.number .big {font-size:18cqw;letter-spacing:-.09em}
+.number h3 {font-size:3.2cqw}
+.number p {max-width:20ch}
+.statement h2 {font-size:9cqw;line-height:.95}
+.bright h2 {color:var(--ink)}
+footer {text-transform:none;letter-spacing:.02em;font-size:1.2cqw}
+
+</style>
+</head>
+<body>
+<section class="slide cover dark" data-screen-label="01 Mira Finn    /    Analytics lead, Narra Ferries">
+<div class="page">
+<img src="assets/ferry-fog.webp" alt="A ferry in evening fog">
+<header>Mira Finn    /    Analytics lead, Narra Ferries</header>
+<main><div class="mark">20′</div><h1>Small data,<br>big decisions</h1><p>Estuary Data Meetup</p></main>
+<footer><span>Estuary Data Meetup</span><span>01 / 12</span></footer>
+</div><aside class="notes">0–2 min. Ask for a show of hands. Who has ever watched the last bus disappear? Introduce the question the operations team brought to me.</aside>
+</section>
+
+<section class="slide agenda dark" data-screen-label="02 Tonight    /    20 minutes">
+<div class="page">
+
+<header>Tonight    /    20 minutes</header>
+<main><h2>One ferry.<br>One choice.</h2><ol><li><b>05 min</b>The empty boat</li>
+<li><b>08 min</b>The missing riders</li>
+<li><b>07 min</b>The Friday test</li></ol></main>
+<footer><span>Estuary Data Meetup</span><span>02 / 12</span></footer>
+</div><aside class="notes">2–3 min. Invite the audience to vote before and after the pier story. Record the first vote after the financial case.</aside>
+</section>
+
+<section class="slide number dark" data-screen-label="03 The last sailing">
+<div class="page">
+
+<header>The last sailing</header>
+<main><div class="big">7</div><div><h3>riders per Friday night.</h3><p>It takes 12 fares to cover the crossing.</p></div></main>
+<footer><span>Estuary Data Meetup</span><span>03 / 12</span></footer>
+</div><aside class="notes">3–5 min. Seven is the Friday average for the four weeks before the test. Ask how many extra fares would keep this crossing running.</aside>
+</section>
+
+<section class="slide bleed dark" data-screen-label="04 The proposal">
+<img src="assets/river-ferry-rain.webp" alt="A small ferry crossing in mist"><div class="page">
+
+<header>The proposal</header>
+<main><h2>Cut the 9 pm boat?</h2><p>The ticket log seemed clear.</p></main>
+<footer><span>Estuary Data Meetup</span><span>04 / 12</span></footer>
+</div><aside class="notes">5–6 min. Take a vote. Ask what a boarding record can say about demand at the gate after departure.</aside>
+</section>
+
+<section class="slide number dark" data-screen-label="05 At the pier">
+<div class="page">
+
+<header>At the pier</header>
+<main><div class="big">9:04</div><div><h3>The shift bus arrived.</h3><p>The ferry had left four minutes earlier.</p></div></main>
+<footer><span>Estuary Data Meetup</span><span>05 / 12</span></footer>
+</div><aside class="notes">6–8 min. Describe waiting under the shelter as the bus turned into the car park. The next crossing was in the morning.</aside>
+</section>
+
+<section class="slide rows dark" data-screen-label="06 The missing riders">
+<div class="page">
+
+<header>The missing riders</header>
+<main><h2>We counted at the gate.</h2><ol><li><b>Fri 1</b><strong>6 late arrivals</strong><span>Bus pulled in at 9:04.</span></li>
+<li><b>Fri 2</b><strong>8 late arrivals</strong><span>Bus pulled in at 9:06.</span></li>
+<li><b>Fri 3</b><strong>7 late arrivals</strong><span>Bus pulled in at 9:05.</span></li></ol></main>
+<footer><span>Estuary Data Meetup</span><span>06 / 12</span></footer>
+</div><aside class="notes">8–10 min. We returned for three Fridays and asked late arrivals whether they wanted the ferry. Six was the smallest count. Compare that with the five extra fares we need.</aside>
+</section>
+
+<section class="slide statement bright" data-screen-label="07 Blind spot">
+<div class="page">
+
+<header>Blind spot</header>
+<main><h2>A ticket log<br>can’t count<br>who missed out.</h2></main>
+<footer><span>Estuary Data Meetup</span><span>07 / 12</span></footer>
+</div><aside class="notes">10–13 min. Ask pairs to name a person who cannot appear in their own data. Allow a minute, take two examples and ask how they could meet those people.</aside>
+</section>
+
+<section class="slide split dark" data-screen-label="08 The test">
+<div class="page">
+<img src="assets/tas-jetty.webp" alt="An empty pier at sunset">
+<header>The test</header>
+<main><h2>Leave at<br>9:10.</h2><p>Four Fridays. Same fare. Same pier. Count boardings and check the crew’s finish time.</p></main>
+<footer><span>Estuary Data Meetup</span><span>08 / 12</span></footer>
+</div><aside class="notes">13–15 min. We agreed to stop if a later trip would extend the shift. The crew checked the roster before changing the timetable.</aside>
+</section>
+
+<section class="slide bars dark chart" data-screen-label="09 Trial    /    Paid fares">
+<div class="page">
+
+<header>Trial    /    Paid fares</header>
+<main><h2>Every Friday cleared 12.</h2><figure><figcaption><div class="big">14</div><p>Average fares per Friday sailing during the trial.</p></figcaption><div class="columns"><div class="bar"><b>13</b><i style="height:62.40%"></i>F1</div>
+<div class="bar"><b>15</b><i style="height:72.00%"></i>F2</div>
+<div class="bar"><b>14</b><i style="height:67.20%"></i>F3</div>
+<div class="bar"><b>14</b><i style="height:67.20%"></i>F4</div></div></figure></main>
+<footer><span>Estuary Data Meetup</span><span>09 / 12</span></footer>
+</div><aside class="notes">15–16 min. Add the counts to get 56. Four Fridays at the old average would have meant 28 fares. Ask whether weather could explain part of the difference.</aside>
+</section>
+
+<section class="slide number dark" data-screen-label="10 Guardrail">
+<div class="page">
+
+<header>Guardrail</header>
+<main><div class="big">0</div><div><h3>overtime minutes.</h3><p>The later sailing fit inside the existing shift.</p></div></main>
+<footer><span>Estuary Data Meetup</span><span>10 / 12</span></footer>
+</div><aside class="notes">16–17 min. The final tie-up still came before the rostered finish. Ask how the decision would change if we had to pay overtime.</aside>
+</section>
+
+<section class="slide statement dark" data-screen-label="11 Decision">
+<div class="page">
+
+<header>Decision</header>
+<main><h2>Keep Fridays.<br>Test Thursdays.</h2><p>Four Fridays tell us very little about a Thursday.</p></main>
+<footer><span>Estuary Data Meetup</span><span>11 / 12</span></footer>
+</div><aside class="notes">17–19 min. Vote again. Thursday shifts end earlier. Ask for one observation to make before testing that night.</aside>
+</section>
+
+<section class="slide end dark" data-screen-label="12 Your turn">
+<div class="page">
+
+<header>Your turn</header>
+<main><h2>Who’s missing<br>from your data?</h2><p>Spend one shift where the numbers start.</p></main>
+<footer><span>Estuary Data Meetup</span><span>12 / 12</span></footer>
+</div><aside class="notes">19–20 min. Give everyone thirty seconds to write down a place and time to observe missing demand. Invite one commitment.</aside>
+</section>
+<script>
+const slides = document.querySelectorAll('.slide');
+document.addEventListener('keydown', event => {
+  const current = Math.round(-slides[0].getBoundingClientRect().left / innerWidth);
+  const target = {ArrowRight:current+1, ArrowLeft:current-1, PageDown:current+1, PageUp:current-1, Home:0, End:slides.length-1, ' ':current+1}[event.key];
+  if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  slides[target]?.scrollIntoView({inline:'start',block:'nearest'});
+});
+</script>
+</body>
+</html>

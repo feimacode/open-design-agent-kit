@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sky Blue and Sunshine Yellow Playful Water Cycle Lesson</title>
+<style>
+:root {--ink:#103655;--accent:#ffdb40;--paper:#b6e8ff;--image-treatment:saturate(1.1)}
+* {box-sizing:border-box}
+html,body {margin:0;height:100%;background:var(--ink);scroll-snap-type:x mandatory;scrollbar-width:none}
+body {display:flex;overflow:auto hidden;font:2vw/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
+.page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
+header,footer {position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;font:700 1.2cqw/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.11em;z-index:2}
+header {top:8%;gap:1cqw;justify-content:flex-start}
+header:before {content:"";background:var(--accent);width:2.6cqw;height:.7cqw}
+footer {bottom:7%;font-size:1.03cqw}
+main {position:absolute;inset:18% 6% 16%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+h1,h2,h3,p,figure {margin:0}
+h1,h2,h3,.big,.mark {font-family:var(--display,Arial),sans-serif;line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+h1,h2 {font-size:5cqw;font-weight:var(--w,700)}
+h1 {font-size:7cqw}
+h3 {font-size:3.4cqw;font-weight:var(--w,700)}
+p {font-size:2.05cqw;max-width:39ch;text-wrap:pretty}
+h1+p,h2+p,h3+p {margin-top:2.1cqw}
+.dark {background:var(--ink);color:var(--paper)}
+.bright {background:var(--accent);color:var(--ink)}
+.bright header:before {background:currentColor}
+img {object-fit:cover;filter:var(--image-treatment);position:absolute}
+.cover img,.split img {right:0;top:0;height:100%;width:45%}
+.cover main,.split main {right:49%}
+.cover footer,.split footer {right:50%}
+.cover p {font-size:1.8cqw}
+.mark {font-size:3.2cqw;margin-bottom:1.6cqw;color:var(--accent);font-weight:700}
+.bleed>img {inset:0;width:100%;height:100%}
+.bleed:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,14,.92),rgba(5,12,14,.72) 42%,rgba(0,0,0,.04))}
+.bleed .page {z-index:1}
+.bleed main {right:41%}
+.bleed footer {right:50%}
+.bleed h2,.end h2,.statement h2 {font-size:6.6cqw}
+.agenda main,.splitGrid {display:grid;align-items:center;grid-template-columns:46% 54%}
+.agenda h2 {font-size:5.6cqw}
+ol {padding:0;margin:0;list-style:none;width:100%}
+li {display:flex;align-items:center;gap:2cqw;border-top:1px solid currentColor;padding:2cqw 0;font-size:2cqw}
+li:last-child {border-bottom:1px solid currentColor}
+li b {flex:none;min-width:8cqw;font-size:1.9cqw}
+.rows h2,.chart h2,.timeline h2,.quiz h2 {font-size:4.6cqw;margin-bottom:4cqw}
+.rows li {display:grid;grid-template-columns:16% 30% 1fr;gap:1.2cqw;font-size:1.72cqw;min-height:7.6cqw;padding:1.25cqw 0}
+.rows li b {font-size:2.65cqw;letter-spacing:-.04em}
+.rows li strong {font-size:2.08cqw;letter-spacing:-.025em}
+.big {font-size:14cqw;font-weight:var(--w,700);line-height:1;margin-bottom:1.8cqw}
+.dark .big,.dark .mark {color:var(--accent)}
+.chart figure {width:100%;display:grid;grid-template-columns:44% 51%;gap:5%;align-items:center}
+.chart .big {font-size:10cqw}
+.chart p {font-size:1.84cqw}
+.columns {display:flex;gap:1.2cqw;align-items:flex-end;height:24cqw}
+.bar {flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:1.65cqw;height:100%;gap:.6cqw}
+.bar i {display:block;background:currentColor}
+.bar:last-child i,.hbars .bar:first-child i {background:var(--accent)}
+.hbars .columns {flex-direction:column;justify-content:center;gap:2cqw}
+.hbars .bar {display:grid;grid-template-columns:22% 1fr 18%;align-items:center;flex:none;height:4.4cqw;width:100%;text-align:left}
+.hbars .bar i {height:3.2cqw}
+.hbars .bar:last-child i {background:currentColor}
+.timeline ol {display:flex;align-items:stretch;margin-top:3cqw}
+.timeline li {position:relative;display:block;flex:1;border-top:.26cqw solid currentColor;border-bottom:0;padding:3cqw 1cqw 0 0;font-size:1.9cqw}
+.timeline li:before {content:"";position:absolute;top:-1cqw;left:0;background:var(--accent);width:1.8cqw;height:1.8cqw;border-radius:50%}
+.timeline b {display:block;font-size:2.6cqw;margin-bottom:1cqw}
+.end main,.statement main {right:12%}
+.end p,.statement p {max-width:55ch}
+.notes {display:none}
+@media print { @page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact} }
+
+:root {--display:"Comic Sans MS","Trebuchet MS"}
+.cover img,.split img {width:41%;height:78%;right:5%;top:11%;border-radius:48% 52% 47% 53% / 58% 44% 56% 42%;border:.7cqw solid white}
+.cover .mark {display:none}
+.cover h1 {font-size:6.8cqw;transform:rotate(-4deg)}
+.cover p {margin-top:3.5cqw;font-size:2.4cqw}
+header:before {width:2.2cqw;height:2.2cqw;border-radius:50%}
+.cover .page:after {content:"";width:10cqw;height:10cqw;background:var(--accent);border-radius:50%;position:absolute;top:7%;right:36%}
+.cycle main {align-items:center;inset:15% 5% 11%}
+.cycle h2 {font-size:4.1cqw}
+svg {width:100%;height:34cqw}
+li {border:0}
+li:last-child {border:0}
+li b {display:grid;place-items:center;background:var(--ink);color:white;border-radius:50%;height:5.4cqw;transform:rotate(-5deg)}
+.rows li {padding:.65cqw}
+.quiz li {padding:.7cqw}
+.bar i {border-radius:2cqw 2cqw 0 0;border:.23cqw solid}
+
+</style>
+</head>
+<body>
+<section class="slide cover" data-screen-label="01 Earth science">
+<div class="page">
+<img src="assets/tas-beach.webp" alt="Waves reaching a sandy beach">
+<header>Earth science</header>
+<main><div class="mark">5</div><h1>The water<br>cycle</h1><p>Where does a puddle go?</p></main>
+<footer><span>Year 5 Science</span><span>01 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide agenda bright" data-screen-label="02 Our lesson">
+<div class="page">
+
+<header>Our lesson</header>
+<main><h2>Follow<br>one drop!</h2><ol><li><b>Look</b>Spot water in the sky.</li>
+<li><b>Draw</b>Connect the four stages.</li>
+<li><b>Try</b>Make drops on a cup.</li></ol></main>
+<footer><span>Year 5 Science</span><span>02 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide cycle" data-screen-label="03 The big picture">
+<div class="page">
+
+<header>The big picture</header>
+<main><h2>Water goes round and round.</h2><svg viewBox="0 0 1080 410" role="img" aria-label="Sunlight warms water. Vapour rises, condenses in clouds and falls as rain. Water collects and the cycle repeats.">
+<g stroke="#103655" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="118" cy="96" r="56" fill="#ffdb40"/>
+<path d="M400 139 Q332 64 437 67 C459 -2 550 -3 569 50 Q652 11 672 83 Q771 85 709 140Z" fill="white"/>
+<path d="M30 328 Q130 295 230 328 T430 328 T630 328 T830 328 T1050 328 L1050 394 H30Z" fill="#59bce9"/>
+<path d="M199 299 Q193 182 338 117 l-32 -3 M338 117 l-18 31 M754 118 Q905 163 910 295 l-22 -24 M910 295 l19 -31 M783 360 H318 l26 -16 M318 360 l26 16" fill="none"/>
+<path d="M458 169l-13 24m67 -24l-13 24m67 -24l-13 24m67 -24l-13 24m67 -24l-13 24" stroke="#247ba4"/>
+</g><g text-anchor="middle" fill="#103655" font-size="30" font-weight="700"><text x="553" y="112">2. Condensation</text><text x="352" y="252">1. Evaporation</text><text x="727" y="252">3. Precipitation</text><text x="550" y="296">4. Collection</text></g></svg></main>
+<footer><span>Year 5 Science</span><span>03 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide split" data-screen-label="04 01   /   Evaporation">
+<div class="page">
+<img src="assets/tas-beach.webp" alt="Waves reaching a sandy beach">
+<header>01   /   Evaporation</header>
+<main><h2>Up into<br>the air</h2><p>The Sun warms a puddle. Some liquid water changes into invisible water vapour.</p></main>
+<footer><span>Year 5 Science</span><span>04 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide bleed dark" data-screen-label="05 02   /   Condensation">
+<img src="assets/tas-mountain.webp" alt="Low clouds over a mountain lake"><div class="page">
+
+<header>02   /   Condensation</header>
+<main><h2>How do clouds form?</h2><p>As moist air cools, water vapour turns into tiny drops. Many drops together make a cloud.</p></main>
+<footer><span>Year 5 Science</span><span>05 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide split" data-screen-label="06 03 + 04   /   Precipitation and collection">
+<div class="page">
+<img src="assets/tas-mountain.webp" alt="Low clouds over a mountain lake">
+<header>03 + 04   /   Precipitation and collection</header>
+<main><h2>Back to Earth</h2><p>Drops grow heavy and fall as rain. Water gathers in rivers, lakes and oceans. Some soaks into the soil.</p></main>
+<footer><span>Year 5 Science</span><span>06 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide rows" data-screen-label="07 Investigate   /   Pairs">
+<div class="page">
+
+<header>Investigate   /   Pairs</header>
+<main><h2>Can you make rain on a cup?</h2><ol><li><b>1</b><strong>Set up</strong><span>Fill two dry plastic cups halfway with water.</span></li>
+<li><b>2</b><strong>Chill one</strong><span>Add ice to one cup. Dry both outsides.</span></li>
+<li><b>3</b><strong>Compare</strong><span>Wait five minutes. Count drops on each side facing you.</span></li></ol></main>
+<footer><span>Year 5 Science</span><span>07 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide bars chart" data-screen-label="08 Sample results   /   Drops after five minutes">
+<div class="page">
+
+<header>Sample results   /   Drops after five minutes</header>
+<main><h2>Which cup had more drops?</h2><figure><figcaption><div class="big">18</div><p>We counted 18 drops on the cold cup. Where did that water come from?</p></figcaption><div class="columns"><div class="bar"><b>2</b><i style="height:8.00%"></i>Room</div>
+<div class="bar"><b>18</b><i style="height:72.00%"></i>Cold</div></div></figure></main>
+<footer><span>Year 5 Science</span><span>08 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide quiz" data-screen-label="09 Quick quiz   /   Vote with your fingers">
+<div class="page">
+
+<header>Quick quiz   /   Vote with your fingers</header>
+<main><h2>What made the drops?</h2><ol><li><b>1</b>Water leaked through the cup.</li>
+<li><b>2</b>Water vapour in the air cooled.</li>
+<li><b>3</b>Ice went through the plastic.</li></ol></main>
+<footer><span>Year 5 Science</span><span>09 / 10</span></footer>
+</div><aside class="notes">Ask everyone to vote before revealing the answer. Have a partner explain why the room-temperature cup collected fewer drops.</aside>
+</section>
+
+<section class="slide end bright" data-screen-label="10 Answer   /   2">
+<div class="page">
+
+<header>Answer   /   2</header>
+<main><h2>The air supplied<br>the water!</h2><p>Water vapour condensed on the cold cup. Draw a drop’s journey and label all four stages.</p></main>
+<footer><span>Year 5 Science</span><span>10 / 10</span></footer>
+</div>
+</section>
+<script>
+const slides = document.querySelectorAll('.slide');
+document.addEventListener('keydown', event => {
+  const current = Math.round(-slides[0].getBoundingClientRect().left / innerWidth);
+  const target = {ArrowRight:current+1, ArrowLeft:current-1, PageDown:current+1, PageUp:current-1, Home:0, End:slides.length-1, ' ':current+1}[event.key];
+  if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  slides[target]?.scrollIntoView({inline:'start',block:'nearest'});
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teal and White Clean Onboarding Workshop</title>
+<style>
+:root {--ink:#004849;--accent:#008178;--paper:#f3fcfa;--image-treatment:saturate(.68) contrast(1.04)}
+* {box-sizing:border-box}
+html,body {margin:0;height:100%;background:var(--ink);scroll-snap-type:x mandatory;scrollbar-width:none}
+body {display:flex;overflow:auto hidden;font:2vw/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+.slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
+.page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
+header,footer {position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;font:700 1.2cqw/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.11em;z-index:2}
+header {top:8%;gap:1cqw;justify-content:flex-start}
+header:before {content:"";background:var(--accent);width:2.6cqw;height:.7cqw}
+footer {bottom:7%;font-size:1.03cqw}
+main {position:absolute;inset:18% 6% 16%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
+h1,h2,h3,p,figure {margin:0}
+h1,h2,h3,.big,.mark {font-family:var(--display,Arial),sans-serif;line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
+h1,h2 {font-size:5cqw;font-weight:var(--w,700)}
+h1 {font-size:7cqw}
+h3 {font-size:3.4cqw;font-weight:var(--w,700)}
+p {font-size:2.05cqw;max-width:39ch;text-wrap:pretty}
+h1+p,h2+p,h3+p {margin-top:2.1cqw}
+.dark {background:var(--ink);color:var(--paper)}
+.bright {background:var(--accent);color:var(--ink)}
+.bright header:before {background:currentColor}
+img {object-fit:cover;filter:var(--image-treatment);position:absolute}
+.cover img,.split img {right:0;top:0;height:100%;width:45%}
+.cover main,.split main {right:49%}
+.cover footer,.split footer {right:50%}
+.cover p {font-size:1.8cqw}
+.mark {font-size:3.2cqw;margin-bottom:1.6cqw;color:var(--accent);font-weight:700}
+.bleed>img {inset:0;width:100%;height:100%}
+.bleed:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,14,.92),rgba(5,12,14,.72) 42%,rgba(0,0,0,.04))}
+.bleed .page {z-index:1}
+.bleed main {right:41%}
+.bleed footer {right:50%}
+.bleed h2,.end h2,.statement h2 {font-size:6.6cqw}
+.agenda main,.splitGrid {display:grid;align-items:center;grid-template-columns:46% 54%}
+.agenda h2 {font-size:5.6cqw}
+ol {padding:0;margin:0;list-style:none;width:100%}
+li {display:flex;align-items:center;gap:2cqw;border-top:1px solid currentColor;padding:2cqw 0;font-size:2cqw}
+li:last-child {border-bottom:1px solid currentColor}
+li b {flex:none;min-width:8cqw;font-size:1.9cqw}
+.rows h2,.chart h2,.timeline h2,.quiz h2 {font-size:4.6cqw;margin-bottom:4cqw}
+.rows li {display:grid;grid-template-columns:16% 30% 1fr;gap:1.2cqw;font-size:1.72cqw;min-height:7.6cqw;padding:1.25cqw 0}
+.rows li b {font-size:2.65cqw;letter-spacing:-.04em}
+.rows li strong {font-size:2.08cqw;letter-spacing:-.025em}
+.big {font-size:14cqw;font-weight:var(--w,700);line-height:1;margin-bottom:1.8cqw}
+.dark .big,.dark .mark {color:var(--accent)}
+.chart figure {width:100%;display:grid;grid-template-columns:44% 51%;gap:5%;align-items:center}
+.chart .big {font-size:10cqw}
+.chart p {font-size:1.84cqw}
+.columns {display:flex;gap:1.2cqw;align-items:flex-end;height:24cqw}
+.bar {flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:1.65cqw;height:100%;gap:.6cqw}
+.bar i {display:block;background:currentColor}
+.bar:last-child i,.hbars .bar:first-child i {background:var(--accent)}
+.hbars .columns {flex-direction:column;justify-content:center;gap:2cqw}
+.hbars .bar {display:grid;grid-template-columns:22% 1fr 18%;align-items:center;flex:none;height:4.4cqw;width:100%;text-align:left}
+.hbars .bar i {height:3.2cqw}
+.hbars .bar:last-child i {background:currentColor}
+.timeline ol {display:flex;align-items:stretch;margin-top:3cqw}
+.timeline li {position:relative;display:block;flex:1;border-top:.26cqw solid currentColor;border-bottom:0;padding:3cqw 1cqw 0 0;font-size:1.9cqw}
+.timeline li:before {content:"";position:absolute;top:-1cqw;left:0;background:var(--accent);width:1.8cqw;height:1.8cqw;border-radius:50%}
+.timeline b {display:block;font-size:2.6cqw;margin-bottom:1cqw}
+.end main,.statement main {right:12%}
+.end p,.statement p {max-width:55ch}
+.notes {display:none}
+@media print { @page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact} }
+
+:root {--display:"Segoe UI";--w:600;--paper:#fff}
+header:before {width:2cqw;height:2cqw;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+.cover img,.split img {width:44%;height:88%;top:6%;right:4%;border-radius:18cqw 2cqw 2cqw 2cqw}
+.cover .mark {display:none}
+.cover h1 {font-size:6.55cqw}
+.agenda b,.rows b,.chart .big {color:var(--accent)}
+.agenda,.rows:nth-of-type(even),.timeline {background:#daf6ee}
+.bar i {border-radius:1cqw 1cqw 0 0}
+.dark header:before {background:#88e6d3}
+.statement h2,.end h2 {color:#91ecdb} .bleed:after {background:linear-gradient(90deg,#001919f5,#001919c2 47%,transparent)}
+
+</style>
+</head>
+<body>
+<section class="slide cover dark" data-screen-label="01 New starter workshop">
+<div class="page">
+<img src="assets/dumbbell-rack.webp" alt="Weights in the exercise studio">
+<header>New starter workshop</header>
+<main><div class="mark">01</div><h1>Welcome to<br>Fernside</h1><p>Your first week in a team of 40</p></main>
+<footer><span>Fernside Physio</span><span>01 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide agenda" data-screen-label="02 Today’s workshop">
+<div class="page">
+
+<header>Today’s workshop</header>
+<main><h2>Let’s get<br>settled.</h2><ol><li><b>01</b>Meet your team.</li>
+<li><b>02</b>Practise a booking.</li>
+<li><b>03</b>Walk the clinic safely.</li></ol></main>
+<footer><span>Fernside Physio</span><span>02 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide bars chart" data-screen-label="03 People    /    Team size by role">
+<div class="page">
+
+<header>People    /    Team size by role</header>
+<main><h2>Who works here?</h2><figure><figcaption><div class="big">40</div><p>Our three teams share one morning huddle.</p></figcaption><div class="columns"><div class="bar"><b>24</b><i style="height:72.00%"></i>Clinicians</div>
+<div class="bar"><b>10</b><i style="height:30.00%"></i>Reception</div>
+<div class="bar"><b>6</b><i style="height:18.00%"></i>Operations</div></div></figure></main>
+<footer><span>Fernside Physio</span><span>03 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide split" data-screen-label="04 Our values">
+<div class="page">
+<img src="assets/ankle-taping.webp" alt="A clinician applying tape">
+<header>Our values</header>
+<main><h2>Ask before<br>you act.</h2><p>Listen to what the patient wants. Ask permission before a demonstration. Leave your colleague a clear handover.</p></main>
+<footer><span>Fernside Physio</span><span>04 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide timeline" data-screen-label="05 First week">
+<div class="page">
+
+<header>First week</header>
+<main><h2>Your first five days</h2><ol><li><b>Mon</b>Meet your buddy</li>
+<li><b>Tue</b>Shadow reception</li>
+<li><b>Wed–Thu</b>Practise bookings</li>
+<li><b>Fri</b>Review together</li></ol></main>
+<footer><span>Fernside Physio</span><span>05 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide rows" data-screen-label="06 Systems   /   Training account">
+<div class="page">
+
+<header>Systems   /   Training account</header>
+<main><h2>Move a practice booking</h2><ol><li><b>01</b><strong>Staff portal</strong><span>Sign in and open the training calendar.</span></li>
+<li><b>02</b><strong>Calendar</strong><span>Move the sample visit from 2 pm to 3 pm.</span></li>
+<li><b>03</b><strong>Handover</strong><span>Check the new time with your buddy. Keep live records closed.</span></li></ol></main>
+<footer><span>Fernside Physio</span><span>06 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide bleed dark" data-screen-label="07 Safety walk    /    In pairs">
+<img src="assets/studio-class.webp" alt="Group exercise class"><div class="page">
+
+<header>Safety walk    /    In pairs</header>
+<main><h2>Walk the studio.</h2><p>Find the nearest exit, the first aid kit and the assembly point with your buddy.</p></main>
+<footer><span>Fernside Physio</span><span>07 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide statement dark" data-screen-label="08 Practice scenario">
+<div class="page">
+
+<header>Practice scenario</header>
+<main><h2>A band has split.<br>What do you do?</h2><p>Pause the class. Set the band aside, tell the lead and log the fault before you leave.</p></main>
+<footer><span>Fernside Physio</span><span>08 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide rows" data-screen-label="09 Support">
+<div class="page">
+
+<header>Support</header>
+<main><h2>Who can help?</h2><ol><li><b>01</b><strong>Hana Ngata</strong><span>Clinical questions and shadow shifts</span></li>
+<li><b>02</b><strong>Eli Parr</strong><span>Roster changes and account access</span></li>
+<li><b>03</b><strong>David Morales</strong><span>Safety issues and incident reports</span></li></ol></main>
+<footer><span>Fernside Physio</span><span>09 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide end dark" data-screen-label="10 Before you leave">
+<div class="page">
+
+<header>Before you leave</header>
+<main><h2>Book your<br>Friday check-in.</h2><p>Choose a time with your buddy. Bring one booking question and one thing you’d like to practise.</p></main>
+<footer><span>Fernside Physio</span><span>10 / 10</span></footer>
+</div>
+</section>
+<script>
+const slides = document.querySelectorAll('.slide');
+document.addEventListener('keydown', event => {
+  const current = Math.round(-slides[0].getBoundingClientRect().left / innerWidth);
+  const target = {ArrowRight:current+1, ArrowLeft:current-1, PageDown:current+1, PageUp:current-1, Home:0, End:slides.length-1, ' ':current+1}[event.key];
+  if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  slides[target]?.scrollIntoView({inline:'start',block:'nearest'});
+});
+</script>
+</body>
+</html>

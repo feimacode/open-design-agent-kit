@@ -1,0 +1,16 @@
+{
+  "brief": "Conference talk, charcoal and electric green, minimalist. \"Small data, big decisions\": a 20-minute talk by a made-up analytics lead at a regional data meetup; few words, big numbers, one story. 12 slides. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 366f685c",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 1
+  },
+  "panel": null
+}
