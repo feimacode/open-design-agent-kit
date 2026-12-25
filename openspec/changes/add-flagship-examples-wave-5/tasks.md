@@ -24,15 +24,15 @@
 
 ## 3. Batch C: web pages
 
-- [ ] 3.1 Restaurant site
-- [ ] 3.2 Festival landing page
-- [ ] 3.3 Architecture studio portfolio
-- [ ] 3.4 Product page
-- [ ] 3.5 Blog article
-- [ ] 3.6 Coming-soon page
-- [ ] 3.7 Batch C sent to Iven; panel scores recorded
+- [x] 3.1 Restaurant site
+- [x] 3.2 Festival landing page
+- [x] 3.3 Architecture studio portfolio
+- [x] 3.4 Product page
+- [x] 3.5 Blog article
+- [x] 3.6 Coming-soon page
+- [x] 3.7 Batch C sent to Iven; panel scores recorded
 
 ## 4. Listing
 
 - [ ] 4.1 `example-tiers.json` replacements; mirrors regenerated (`npm run sync-content`); lint and CI green
-- [ ] 4.2 CHANGELOG line
+- [x] 4.2 CHANGELOG line

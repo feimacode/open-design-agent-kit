@@ -208,7 +208,10 @@
     "tier": "listed"
   },
   "gallery-site-blog-article": {
-    "tier": "listed"
+    "tier": "listed",
+    "replaces": [
+      "blog-post"
+    ]
   },
   "gallery-site-coming-soon": {
     "tier": "listed"

@@ -1,6 +1,6 @@
 # Remixable Feima Design examples
 
-246 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
+245 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
 
 ## Featured
 
@@ -24,7 +24,6 @@ Start with these when one fits: they meet the gallery bar.
 - **od:prototype:gallery-invite-baby-shower** — Baby shower invitation: Ivy: A sweet garden baby-shower invitation in apricot and cream: a drawn arch of ivy, apricot blooms and a little watering can frames the name Ivy in big soft lettering, with the date, place, RSVP and a books-for-baby note below.
 - **od:prototype:menu-wine-list** — Bar Ostrea — wine list and specials table tent: A fictional wine bar's drinks list with glass and bottle prices, oysters and small plates, and tonight's specials on an A6 table tent from a variant.
 - **od:prototype:gallery-social-restaurant-specials** — Bếp Hồng weekly specials: post and story: A Vietnamese kitchen's weekly specials as an Instagram post and story: an overhead phở photo, a red panel with three dishes, prices and small photos of each.
-- **od:prototype:blog-post:example** — blog-post: A long-form article / blog post — masthead, hero image placeholder, article body with figures and pull quotes, author byline, related posts. Use when the brief asks for "blog", "article", "post", "essay", or "case study".
 - **od:prototype:gallery-labels-honey** — Bramble Hill Apiary: honey jar labels: A vintage set of three honey jar labels in honey, amber and black: a drawn hill-and-bee mark in a cream roundel over a hexagon comb pattern, with the flavour in a serif, a short tasting note, net weight and batch on each.
 - **od:prototype:gallery-social-facebook-repair-cafe** — Brunswick Repair Café: Facebook post and event cover: A friendly Facebook post and event cover for a monthly repair café in blue and yellow: a warm workbench photo with an open radio and tools, a wave into a blue panel, a big yellow headline, and yellow date tiles; one fluid design that reflows to the wide event cover.
 - **od:prototype:gallery-site-saas-clinic** — Calla: clinic scheduling landing page: A landing page for a clinic front-desk scheduling app: a dark hero with the product's day view drawn in HTML, proof, three numbers, three features each with its own UI, a testimonial with a result card, pricing and a closing ask.
