@@ -1,0 +1,15 @@
+{
+  "brief": "A flashcard set, “Backyard birds of Australia”, from the made-up Little Field Guides: three birds (rainbow lorikeet, Australian magpie, laughing kookaburra), each a front with a photo, name and size and a back with three facts and the call to listen for. Flashcard 5×3 in, six cards (front, back, front, back...). Eucalyptus and coral, friendly; AI bird photos, a drawn feather mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "flashcard"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

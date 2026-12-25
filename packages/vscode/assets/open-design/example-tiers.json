@@ -158,5 +158,23 @@
     "replaces": [
       "email-marketing"
     ]
+  },
+  "gallery-lesson-plan-bees": {
+    "tier": "listed"
+  },
+  "gallery-timetable-year3": {
+    "tier": "listed"
+  },
+  "gallery-flashcards-birds": {
+    "tier": "listed"
+  },
+  "gallery-name-tags-camp": {
+    "tier": "listed"
+  },
+  "gallery-poster-science-fair": {
+    "tier": "listed"
+  },
+  "gallery-reading-log": {
+    "tier": "listed"
   }
 }
