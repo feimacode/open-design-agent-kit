@@ -1,0 +1,421 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Figma — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/figma. Every visible
+        value comes from tokens.css. Figma's signature moves: strictly
+        black-and-white interface, figmaSans variable weights (320–700),
+        pill (50px) and circular (50%) geometry, dashed focus outlines,
+        figmaMono uppercase labels with positive letter-spacing."
+    />
+
+    <style>
+      :root {
+        --bg:           #ffffff;
+        --surface:      #ffffff;
+        --surface-warm: var(--surface);
+
+        --fg:   #000000;
+        --fg-2: #000000;
+        --muted: rgba(0, 0, 0, 0.55);
+        --meta:  rgba(0, 0, 0, 0.40);
+
+        --border:      rgba(0, 0, 0, 0.12);
+        --border-soft: rgba(0, 0, 0, 0.06);
+
+        --accent:        #000000;
+        --accent-on:     #ffffff;
+        --accent-hover:  rgba(0, 0, 0, 0.85);
+        --accent-active: rgba(0, 0, 0, 0.08);
+
+        --success: #16a34a;
+        --warn:    #eab308;
+        --danger:  #dc2626;
+
+        --font-display: "figmaSans", "figmaSans Fallback", "SF Pro Display", system-ui, Helvetica, sans-serif;
+        --font-body:    "figmaSans", "figmaSans Fallback", "SF Pro Display", system-ui, Helvetica, sans-serif;
+        --font-mono:    "figmaMono", "figmaMono Fallback", "SF Mono", Menlo, ui-monospace, monospace;
+
+        --text-xs:   12px;
+        --text-sm:   16px;
+        --text-base: 16px;
+        --text-lg:   20px;
+        --text-xl:   26px;
+        --text-2xl:  26px;
+        --text-3xl:  64px;
+        --text-4xl:  86px;
+
+        --leading-body:     1.40;
+        --leading-tight:    1.00;
+        --tracking-display: -0.02em;
+
+        --space-1:  4px;
+        --space-2:  8px;
+        --space-3:  12px;
+        --space-4:  16px;
+        --space-5:  20px;
+        --space-6:  24px;
+        --space-8:  32px;
+        --space-12: 48px;
+
+        --section-y-desktop: 96px;
+        --section-y-tablet:  64px;
+        --section-y-phone:   40px;
+
+        --radius-sm:   50px;
+        --radius-md:   8px;
+        --radius-lg:   8px;
+        --radius-pill: 9999px;
+
+        --elev-flat:   none;
+        --elev-ring:   0 0 0 1px var(--border);
+        --elev-raised: 0 4px 16px rgba(0, 0, 0, 0.08);
+
+        --focus-ring: 0 0 0 2px rgba(0, 0, 0, 0.8);
+
+        --motion-fast:   150ms;
+        --motion-base:   200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max:            1920px;
+        --container-gutter-desktop: 40px;
+        --container-gutter-tablet:  24px;
+        --container-gutter-phone:   16px;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        /* OpenType kern on all text — structural, not decorative. */
+        font-feature-settings: "kern";
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--container-gutter-desktop);
+      }
+      section { padding-block: var(--section-y-desktop); }
+      section + section { border-top: 1px solid var(--border); }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography ─────────────────────────── */
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        font-weight: 400;              /* figmaSans light — base display weight */
+        margin: 0;
+        line-height: var(--leading-tight);
+        font-feature-settings: "kern";
+      }
+      h1 {
+        font-size: var(--text-4xl);
+        letter-spacing: var(--tracking-display);
+      }
+      h2 {
+        font-size: var(--text-3xl);
+        /* 64px section: line-height 1.10, tracking -0.96px (-0.015em). */
+        line-height: 1.10;
+        letter-spacing: -0.015em;
+      }
+      h3 {
+        font-size: var(--text-xl);
+        /* 26px sub-heading: line-height 1.35, tracking -0.26px (-0.01em).
+           Overrides the shared 1.00 set above. */
+        line-height: 1.35;
+        letter-spacing: -0.01em;
+        font-weight: 540;
+      }
+      p { margin: 0; }
+      .lead {
+        font-size: var(--text-lg);
+        line-height: 1.40;
+        color: var(--muted);
+        font-weight: 330;
+        letter-spacing: -0.007em;
+      }
+      /* figmaMono uppercase label — section signpost. */
+      .mono-label {
+        font-family: var(--font-mono);
+        font-size: 18px;
+        font-weight: 400;
+        text-transform: uppercase;
+        letter-spacing: 0.54px;
+        color: var(--fg);
+        line-height: 1.30;
+      }
+      .body-muted { color: var(--muted); }
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons ─────────────────────────────── */
+      /* All buttons use pill (50px) or circle (50%) — non-negotiable. */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 10px 20px;
+        border-radius: var(--radius-sm);   /* 50px pill */
+        font-family: var(--font-display);
+        font-size: var(--text-base);
+        font-weight: 400;
+        font-feature-settings: "kern";
+        line-height: 1;
+        cursor: pointer;
+        border: none;
+        transition: background-color var(--motion-fast) var(--ease-standard),
+                    color var(--motion-fast) var(--ease-standard);
+        text-decoration: none;
+      }
+      /* Figma focus: dashed 2px outline — the editor selection handle echo. */
+      .btn:focus-visible { outline: 2px dashed var(--fg); outline-offset: 2px; }
+      .btn-black {
+        background: var(--fg);
+        color: var(--accent-on);
+      }
+      .btn-black:hover { background: rgba(0, 0, 0, 0.85); }
+      .btn-white {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid rgba(0, 0, 0, 0.15);
+      }
+      .btn-white:hover { background: rgba(0, 0, 0, 0.04); }
+
+      /* ─── Product tab bar ─────────────────────── */
+      .tab-bar {
+        display: flex;
+        gap: var(--space-2);
+        flex-wrap: wrap;
+      }
+      .tab {
+        padding: 8px 18px;
+        border-radius: var(--radius-sm);  /* 50px pill */
+        font-size: var(--text-base);
+        font-weight: 480;
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        color: var(--fg);
+        font-feature-settings: "kern";
+        transition: background-color var(--motion-fast) var(--ease-standard);
+      }
+      .tab:hover { background: rgba(0, 0, 0, 0.06); }
+      .tab.active { background: var(--fg); color: var(--accent-on); }
+      .tab:focus-visible { outline: 2px dashed var(--fg); outline-offset: 2px; }
+
+      /* ─── Cards ──────────────────────────────── */
+      .card {
+        background: var(--bg);
+        border-radius: var(--radius-md);
+        padding: var(--space-6);
+        box-shadow: var(--elev-raised);
+      }
+
+      /* ─── Layout ─────────────────────────────── */
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-12);
+        align-items: center;
+      }
+      @media (max-width: 1023px) { .hero-grid { grid-template-columns: 1fr; } }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-5);
+      }
+      @media (max-width: 1023px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 639px)  { .features-grid { grid-template-columns: 1fr; } }
+      .hero-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-6); flex-wrap: wrap; }
+      .icon { width: 16px; height: 16px; flex-shrink: 0; }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/figma/tokens.css
+ *
+ * Structured token bindings for the "Figma" brand — vibrant product
+ * content inside a strictly black-and-white interface shell.
+ *
+ * Brand identity in three sentences:
+ *   1. Monochrome interface absolutely — pure black (#000000) for all
+ *      text, borders, and solid buttons; pure white (#ffffff) for all
+ *      backgrounds; no mid-tones in the chrome layer whatsoever.
+ *   2. figmaSans variable font at unusual weight stops (320, 330, 340,
+ *      450, 480, 540, 700); figmaMono for uppercase section labels with
+ *      positive letter-spacing; OpenType "kern" on all text.
+ *   3. Pill (50px) and circular (50%) geometry on all interactive
+ *      elements; dashed 2px focus outlines echoing editor selection
+ *      handles; negative tracking even on body text (-0.14px).
+ *
+ * Schema decisions:
+ *   - --bg: #ffffff; --surface: #ffffff (gallery wall — no surface tint).
+ *   - --surface-warm aliases --surface (B&W system has no warm tier).
+ *   - --fg: #000000; --muted: rgba(0,0,0,0.55) for secondary text.
+ *   - --accent: #000000 (black IS the accent in a monochrome system).
+ *   - --accent-on: #ffffff; hover and active via glass tint overlays.
+ *   - --tracking-display: -0.02em (-1.72px / 86px normalized).
+ *   - --leading-tight: 1.00 (display hero line-height).
+ *   - --radius-sm: 50px (pill — all interactive elements); pill = pill.
+ *   - Focus: dashed 2px outline — encoded in components.html, not ring.
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface ──────────────────────────────────────────────────── */
+  --bg:           #ffffff;
+  --surface:      #ffffff;              /* gallery wall — no surface tint */
+  --surface-warm: var(--surface);       /* no warm tier in B&W system */
+
+  /* ─── Foreground ───────────────────────────────────────────────── */
+  --fg:   #000000;
+  --fg-2: #000000;                      /* B&W — no secondary ink tier */
+  --muted: rgba(0, 0, 0, 0.55);        /* secondary text on white */
+  --meta:  rgba(0, 0, 0, 0.40);        /* metadata, captions */
+
+  /* ─── Border ───────────────────────────────────────────────────── */
+  --border:      rgba(0, 0, 0, 0.12);  /* minimal — only where structurally needed */
+  --border-soft: rgba(0, 0, 0, 0.06);
+
+  /* ─── Accent ───────────────────────────────────────────────────── */
+  /* In a strictly B&W system, black IS the accent (solid CTA). */
+  --accent:        #000000;
+  --accent-on:     #ffffff;
+  --accent-hover:  rgba(0, 0, 0, 0.85);
+  --accent-active: rgba(0, 0, 0, 0.08); /* glass dark — secondary button bg */
+
+  /* ─── Semantic ─────────────────────────────────────────────────── */
+  --success: #16a34a;
+  --warn:    #eab308;
+  --danger:  #dc2626;
+
+  /* ─── Typography ───────────────────────────────────────────────── */
+  --font-display: "figmaSans", "figmaSans Fallback", "SF Pro Display", system-ui, Helvetica, sans-serif;
+  --font-body:    "figmaSans", "figmaSans Fallback", "SF Pro Display", system-ui, Helvetica, sans-serif;
+  --font-mono:    "figmaMono", "figmaMono Fallback", "SF Mono", Menlo, ui-monospace, monospace;
+
+  /* Type scale — DESIGN.md §Typography Hierarchy.
+   * Figma's display range 86px→12px. The schema spine: 86px hero,
+   * 64px section, 26px sub-heading, 20px body-large, 16px body. */
+  --text-xs:   12px;                   /* mono small — uppercase tiny labels */
+  --text-sm:   16px;                   /* body / button */
+  --text-base: 16px;                   /* body baseline */
+  --text-lg:   20px;                   /* body large — descriptions */
+  --text-xl:   26px;                   /* sub-heading */
+  --text-2xl:  26px;                   /* sub-heading (same tier, weight varies) */
+  --text-3xl:  64px;                   /* section heading */
+  --text-4xl:  86px;                   /* display / hero */
+
+  /* Leading + tracking.
+   * --leading-tight=1.00: 86px hero compression.
+   * --tracking-display: -0.02em = -1.72px / 86px normalized.
+   * Body text: -0.14px inline; mono labels: +0.54px inline. */
+  --leading-body:     1.40;
+  --leading-tight:    1.00;
+  --tracking-display: -0.02em;
+
+  /* ─── Spacing ──────────────────────────────────────────────────── */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+
+  /* Section rhythm — gallery-like pacing between product sections. */
+  --section-y-desktop: 96px;
+  --section-y-tablet:  64px;
+  --section-y-phone:   40px;
+
+  /* ─── Radius ───────────────────────────────────────────────────── */
+  /* Figma uses pill (50px) for all CTAs/tabs; 8px for card containers. */
+  --radius-sm:   50px;                 /* pill — all interactive elements */
+  --radius-md:   8px;                  /* cards, images, dialogs */
+  --radius-lg:   8px;
+  --radius-pill: 9999px;
+
+  /* ─── Elevation ────────────────────────────────────────────────── */
+  /* Depth via background contrast, not shadows. */
+  --elev-flat:   none;
+  --elev-ring:   0 0 0 1px var(--border);
+  --elev-raised: 0 4px 16px rgba(0, 0, 0, 0.08);
+
+  /* ─── Focus ────────────────────────────────────────────────────── */
+  /* Figma's signature: dashed 2px outline encoded at component level.
+     --focus-ring is used as the fallback shadow for keyboard nav. */
+  --focus-ring: 0 0 0 2px rgba(0, 0, 0, 0.8);
+
+  /* ─── Motion ───────────────────────────────────────────────────── */
+  --motion-fast:   150ms;
+  --motion-base:   200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ───────────────────────────────────────────────────── */
+  --container-max:            1920px;
+  --container-gutter-desktop: 40px;
+  --container-gutter-tablet:  24px;
+  --container-gutter-phone:   16px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #ffffff;
+  --accent-text: #000000;
+  --success-text: #00872e;
+  --warn-text: #9c6800;
+  --danger-text: #dc2626;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="features">
+        <p class="mono-label" style="margin-bottom:var(--space-6)">What this fixture exercises</p>
+
+        <div class="features-grid">
+          <article class="card stack-3">
+            <h3>Variable precision</h3>
+            <p class="body-muted" style="font-size:var(--text-base);font-weight:330;letter-spacing:-0.007em">
+              Weight stops 320, 330, 340, 450, 480, 540, 700 — the granular
+              control IS the design. Hierarchy through micro-differences.
+            </p>
+          </article>
+          <article class="card stack-3">
+            <h3 style="font-weight:340">Monochrome chrome</h3>
+            <p class="body-muted" style="font-size:var(--text-base);font-weight:330;letter-spacing:-0.007em">
+              #000000 and #ffffff only. Color lives in product content —
+              gradients, screenshots, and embedded designs — never the shell.
+            </p>
+          </article>
+          <article class="card stack-3">
+            <h3>Dashed focus</h3>
+            <p class="body-muted" style="font-size:var(--text-base);font-weight:330;letter-spacing:-0.007em">
+              2px dashed outline on all interactive elements — echoes selection
+              handles in the Figma editor. The website speaks the product's UI.
+            </p>
+          </article>
+        </div>
+      </section>
+</body>
+</html>

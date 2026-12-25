@@ -22,13 +22,15 @@ import { ELEMENT_LAYOUT_VIEWPORT, isValidDimension, resolveExportSize, type Size
 import { exportInline, formatInlineExportResult, type InlineExportResult, type PasteTarget } from './inlineExport';
 import type { MotionFormat } from './motion/ffmpeg';
 import { exportMotion, formatMotionExportResult, isMotionFormat, type MotionExportResult } from './motion/motionExport';
+import { exportVideoPackage } from './motion/videoPackage';
+import { exportHyperframes, formatHyperframesExportResult, type HyperframesExportResult } from './motion/hyperframes';
 import { exportMomentClips } from './momentReplay';
 import { exportShowcaseClips, exportShowcaseCoverNote, exportShowcasePdf, readShowcase } from './showcase';
 import { ASSET_RESOLUTIONS, type AssetResolution, type BinaryFetch } from './embedAssets';
 import { formatPackageResult, isPackageFormat, packageArtifact, type PackageExportResult, type PackageFormat } from './packageArtifact';
 import { checkDataAgainstFields, loadDataTable, rowFileSuffixes, scanBoundFields, type DataTable } from '../poster/data';
 import { platformLimitFindings } from '../poster/sharePlatforms';
-import { bleedBox, DEFAULT_SHEET_FORMAT_IDS, getFormat, isFluidHtml, unknownFormatError, type CanvasFormat } from '../poster/formats';
+import { bleedBox, DEFAULT_SHEET_FORMAT_IDS, foldLinesMm, getFormat, isFluidHtml, unknownFormatError, type CanvasFormat } from '../poster/formats';
 import { applyShape, bindRow, fitBoundText, showCardForPrint, type ShapeCss } from '../poster/pageScripts';
 import { bleedBoxPx, captureDpiFor, type PrintHouse, type PrintHouseFormat } from '../poster/printHouses';
 import { cropPngCentre, pngToJpeg, setJpegDpi, setPngDpi } from './printImage';
@@ -49,8 +51,8 @@ export type CaptureFormat = ImageFormat | 'pdf' | 'pptx';
 /** Inlined-style HTML for inboxes (`email`) and for pasting into editors (`paste`). */
 export type InlineFormat = 'email' | 'paste';
 /** Every format: captures, the browserless `standalone`/`site` packaging formats, and the inlined `email`/`paste`. */
-export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg';
-const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'svg'];
+export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg' | 'video-package' | 'hyperframes';
+const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'video-package', 'hyperframes', 'svg'];
 
 function isInlineFormat(format: string | undefined): format is InlineFormat {
   return format === 'email' || format === 'paste';
@@ -151,8 +153,14 @@ export interface ExportArtifactOptions {
   layout?: ExportLayout;
   /** mp4/webm/gif: frames per second, 1–60 (default 30, 15 for GIF). */
   fps?: number;
-  /** mp4/webm/gif: seconds, 0.5–60 (default: resolved from the page). */
+  /** mp4/webm/gif/mov: seconds, 0.5 to the film length cap (default: resolved from the page). */
   duration?: number;
+  /** mp4/webm/gif/mov: the film length cap (a host setting such as openDesign.export.maxFilmSeconds), 1–300. */
+  maxFilmSeconds?: number;
+  /** mp4/webm/gif/mov: export one scene, a frame number from 1 or a frame's data-od-id. */
+  scene?: number | string;
+  /** mp4/webm/gif/mov: export [start, end] seconds of the film. */
+  range?: [number, number];
   /** gif: loop forever (default true). */
   loop?: boolean;
   /** mp4/webm: a workspace audio file laid under the whole film (openspec add-video-sound-and-captions). */
@@ -163,6 +171,14 @@ export interface ExportArtifactOptions {
   captions?: string;
   /** mp4/webm/gif: draw captions into the frames (default true); a .vtt sidecar is written either way. */
   burnCaptions?: boolean;
+  /** Films: caption look, plain (default), boxed, lower-third, karaoke, pop or outline (openspec add-caption-styles). */
+  captionStyle?: 'plain' | 'boxed' | 'lower-third' | 'karaoke' | 'pop' | 'outline';
+  /** Films: bottom (default), middle or top. */
+  captionPosition?: 'bottom' | 'middle' | 'top';
+  /** Films: s, m (default) or l. */
+  captionSize?: 's' | 'm' | 'l';
+  /** Films: a language tag to a caption file; one video and .vtt per language. */
+  captionsByLanguage?: Record<string, string>;
   /** mp4/webm/gif: explicit ffmpeg (setting/flag); falls back to discovery. */
   ffmpegPath?: string;
   /** mp4/webm/gif: record one interaction moment (its id) instead of the page's own animation (openspec add-interaction-moments). */
@@ -307,7 +323,20 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
     return 'selector applies to image exports of pages; it can\'t be combined with pdf/pptx or slides.';
   }
   if (o.maxBytes !== undefined && !(Number.isInteger(o.maxBytes) && o.maxBytes > 0)) return 'maxBytes must be a positive integer.';
-  if (o.transparent && o.format !== undefined && o.format !== 'png') return `transparent exports a PNG (the only image format with transparency), not "${o.format}".`;
+  if (o.format === 'hyperframes') {
+    const other = (['fps', 'scene', 'range', 'loop', 'transparent', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'captionStyle', 'captionPosition', 'captionSize', 'captionsByLanguage', 'moment', 'moments', 'quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'preset', 'presets', 'scale', 'shapeSheet', 'campaignSheet', 'target', 'maxBytes'] as const).filter((k) => o[k] !== undefined);
+    if (other.length > 0) return `format "hyperframes" writes a HyperFrames project ZIP; it takes width, height and duration only, not ${other.join(', ')}.`;
+    return undefined;
+  }
+  if (o.format === 'video-package') {
+    if (o.transparent) return 'A video-package always holds an MP4 film; its data-od-layer elements come as clear MOVs inside it. Leave transparent off.';
+    if (o.moment !== undefined || o.moments !== undefined) return 'A video-package packs the whole film (or a scene or range); record moments with mp4, webm, gif or mov.';
+    const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target', 'captionsByLanguage'] as const).filter((k) => o[k] !== undefined);
+    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to a video-package (it takes the film options: fps, duration, scene, range, loop, audio, audioVolume, captions, burnCaptions, caption style, width/height or preset, scale).`;
+    return undefined;
+  }
+  if (o.transparent && (o.format === 'mp4' || o.format === 'gif')) return `A clear background needs mov (ProRes 4444) or webm (VP9 with alpha); ${o.format.toUpperCase()} has no alpha channel.`;
+  if (o.transparent && o.format !== undefined && o.format !== 'png' && o.format !== 'mov' && o.format !== 'webm') return `transparent exports a PNG (the only image format with transparency) or a mov/webm film with a clear background, not "${o.format}".`;
   if (o.selector !== undefined && o.selector.trim() === '') return 'selector must not be empty.';
   if (o.view !== undefined) {
     if (typeof o.view !== 'string' || o.view.trim() === '') return 'view must be a view id, such as "frame" or "mockup:poster-wall".';
@@ -320,20 +349,20 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
   if (isPackageFormat(o.format) && (o.selector !== undefined || o.slides !== undefined || o.maxBytes !== undefined)) {
     return `selector, slides and maxBytes apply to image, PDF and PPTX exports, not "${o.format}".`;
   }
-  if ((o.moment !== undefined || o.moments !== undefined) && !isMotionFormat(o.format)) return 'moment and moments record interaction moments as clips: use them with the mp4, webm or gif format.';
+  if ((o.moment !== undefined || o.moments !== undefined) && !isMotionFormat(o.format)) return 'moment and moments record interaction moments as clips: use them with the mp4, webm, gif or mov format.';
   if (o.moment !== undefined && o.moments !== undefined) return 'Give moment (one id) or moments: "all", not both.';
   if (o.moments !== undefined && o.moments !== 'all') return 'moments takes "all"; to record one moment, pass its id as moment.';
   if (isMotionFormat(o.format) && (o.moment !== undefined || o.moments !== undefined)) {
-    const other = (['fps', 'duration', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'width', 'height', 'preset', 'scale'] as const).filter((k) => o[k] !== undefined);
+    const other = (['fps', 'duration', 'scene', 'range', 'transparent', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'captionStyle', 'captionPosition', 'captionSize', 'captionsByLanguage', 'width', 'height', 'preset', 'scale'] as const).filter((k) => o[k] !== undefined);
     if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to moment clips (they play at the moment's own viewport, in real time; maxBytes and loop still apply).`;
   }
   if (isMotionFormat(o.format)) {
-    const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target', 'transparent'] as const).filter((k) => o[k] !== undefined);
-    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to the "${o.format}" format (it takes fps, duration, loop, audio, audioVolume, captions, burnCaptions, width/height or preset, scale and maxBytes).`;
+    const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target'] as const).filter((k) => o[k] !== undefined);
+    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to the "${o.format}" format (it takes fps, duration, scene, range, transparent, loop, audio, audioVolume, captions, burnCaptions, captionStyle, captionPosition, captionSize, captionsByLanguage, width/height or preset, scale and maxBytes).`;
     return undefined;
   }
-  if (o.fps !== undefined || o.duration !== undefined || o.loop !== undefined) return 'fps, duration and loop apply to the mp4, webm and gif formats only.';
-  if (o.audio !== undefined || o.audioVolume !== undefined || o.captions !== undefined || o.burnCaptions !== undefined) return 'audio, audioVolume, captions and burnCaptions apply to the mp4, webm and gif formats only.';
+  if (o.fps !== undefined || o.duration !== undefined || o.loop !== undefined || o.scene !== undefined || o.range !== undefined) return 'fps, duration, scene, range and loop apply to the mp4, webm, gif and mov formats only.';
+  if (o.audio !== undefined || o.audioVolume !== undefined || o.captions !== undefined || o.burnCaptions !== undefined || o.captionStyle !== undefined || o.captionPosition !== undefined || o.captionSize !== undefined || o.captionsByLanguage !== undefined) return 'audio, audioVolume and the caption options apply to the mp4, webm, gif and mov formats only.';
   if (isInlineFormat(o.format)) {
     const other = (['width', 'height', 'scale', 'quality', 'selector', 'maxBytes', 'deck', 'slides', 'badge', 'preset', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'transparent'] as const).filter((k) => o[k] !== undefined);
     if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to the "${o.format}" format (it takes target and baseUrl).`;
@@ -527,7 +556,7 @@ async function exportShowcase(options: ExportArtifactOptions, sc: NonNullable<Aw
 }
 
 /** A capture result, or a packaging result for the `standalone`/`site` formats. */
-export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult | SvgExportResult;
+export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult | SvgExportResult | HyperframesExportResult;
 
 export function exportArtifact(options: ExportArtifactOptions & { format: PackageFormat }): Promise<PackageExportResult>;
 export function exportArtifact(options: ExportArtifactOptions & { format?: CaptureFormat }): Promise<ExportArtifactResult>;
@@ -562,6 +591,8 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
       ffmpegPath: options.ffmpegPath,
     });
   }
+  if (options.format === 'video-package') return exportVideoPackage({ ...options });
+  if (options.format === 'hyperframes') return exportHyperframes({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath, width: options.width, height: options.height, duration: options.duration, readArtifact: readArtifact as never });
   if (isMotionFormat(options.format)) {
     return exportMotion({ ...options, format: options.format });
   }
@@ -1060,7 +1091,8 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
         }
 
         if (passMode !== 'image' && pass.exported && !options.checkOnly) {
-          const finish = (pdf: Buffer): Promise<Buffer> => (geometry ? finishPrintPdf(pdf, geometry, { cropMarks: options.cropMarks, title }) : Promise.resolve(pdf));
+          const folds = geometry ? foldLinesMm(p.canvas) : undefined;
+          const finish = (pdf: Buffer): Promise<Buffer> => (geometry ? finishPrintPdf(pdf, geometry, { cropMarks: options.cropMarks ?? Boolean(folds), title, ...(folds ? { folds } : {}) }) : Promise.resolve(pdf));
           const shapePart = multiShape || exportLayout === 'visible' ? shapeName(p.canvas) : undefined;
           const outputs: Array<{ relOut: string; pdf: Buffer }> = [];
           if (table && options.split) {
@@ -1305,6 +1337,7 @@ export function formatExportResult(result: AnyExportResult): string {
   if (!result.ok) return `Export failed (${result.code}): ${result.error}`;
   if ('output' in result) return formatPackageResult(result);
   if ('inline' in result) return formatInlineExportResult(result);
+  if ('hyperframes' in result) return formatHyperframesExportResult(result);
   if ('motion' in result) return formatMotionExportResult(result);
   if ('svg' in result) return formatSvgExportResult(result);
   const checked = [result.rows !== undefined ? `${result.rows} data row(s)` : 'the page', result.shapes ? `at ${result.shapes.length} shapes` : result.shapeSheet ? 'at every shape' : ''].filter(Boolean).join(' ');

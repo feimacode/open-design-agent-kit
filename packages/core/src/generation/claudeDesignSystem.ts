@@ -13,6 +13,7 @@
 // Importing maps arbitrary Claude token names onto the Open Design token
 // contract by name heuristics, keeping the original names as well.
 
+import { designMdBody } from './designMdSpec';
 import { MOTION_CORE_NAMES, MOTION_VOCABULARY_NAMES, withMotionVocabulary } from './motionVocabulary';
 import { CHART_VOCABULARY_NAMES, withChartVocabulary } from './chartVocabulary';
 import { TOKEN_SCHEMA } from '../vendored/designTokenSchema';
@@ -186,6 +187,8 @@ export interface ToClaudeDesignSystemInput {
   note?: string;
   /** tokens.json `meta` (a provenance note); defaults to the Open Design id and date. */
   meta?: Record<string, unknown>;
+  /** Upstream's component sheet (components.html), cut into component previews (openspec vendor-upstream-component-sheets). */
+  componentSheet?: string;
 }
 
 export interface ClaudeDesignSystemFiles {
@@ -398,9 +401,14 @@ export function toClaudeDesignSystem(input: ToClaudeDesignSystemInput): ClaudeDe
   if (motion) notes.push('Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.');
   // Chart colours are derived, not the brand's own colour tokens: listed in the README as guidance (openspec add-chart-tokens).
   const charts = base.size > 0 ? chartReadmeSection(base) : '';
+  const sheetPreviews = input.componentSheet ? componentPreviewsFromSheet(input.componentSheet, input.tokensCss) : [];
   const readme = `${brandBook(input.designMd)}${motion}${charts}\n\n## Not synced from Open Design\n\n${
     notes.length ? notes.map((n) => `- ${n}`).join('\n') : '- Everything in tokens.css carried across.'
-  }\n- Fonts are named by family only (hosted faces); no font files were copied.\n- No components or assets: Open Design design systems carry tokens and guidance only.\n`;
+  }\n- Fonts are named by family only (hosted faces); no font files were copied.\n${
+    sheetPreviews.length
+      ? `- Components are cut from Open Design's reference component sheet (${sheetPreviews.map((c) => c.name).join(', ')}); no assets.`
+      : '- No components or assets: Open Design design systems carry tokens and guidance only.'
+  }\n`;
 
   const index = {
     v: 3,
@@ -431,9 +439,44 @@ export function toClaudeDesignSystem(input: ToClaudeDesignSystemInput): ClaudeDe
         hasRadius: (n: string) => radius.some((r) => r.name === n),
       }),
       'project/design-system.json': `${JSON.stringify(index, null, 2)}\n`,
+      ...Object.fromEntries(sheetPreviews.flatMap((c) => [
+        [`project/components/${c.name}/preview.html`, c.html],
+        [`project/components/${c.name}/README.md`, `${c.name} from ${input.name}'s reference component sheet (Open Design \`components.html\`, section \`${c.section}\`). Every value comes from the system's tokens.\n`],
+      ])),
     },
     notes,
   };
+}
+
+/** Most component previews cut from one sheet. */
+const MAX_SHEET_COMPONENTS = 8;
+
+/**
+ * Component previews cut from upstream's component sheet: one per top-level
+ * <section>, named from its data-od-id or first class, each with the sheet's
+ * <head> (its styles) and the system's tokens after them.
+ */
+export function componentPreviewsFromSheet(sheet: string, tokensCss?: string): Array<{ name: string; section: string; html: string }> {
+  const head = /<head\b[^>]*>([\s\S]*?)<\/head\s*>/i.exec(sheet)?.[1];
+  const bodyTag = /<body\b[^>]*>/i.exec(sheet)?.[0] ?? '<body>';
+  if (!head) return [];
+  const tokens = tokensCss ? `<style data-feima-tokens>\n${tokensCss.replace(/<\/(style)/gi, '<\\/$1')}\n</style>\n` : '';
+  const out: Array<{ name: string; section: string; html: string }> = [];
+  const seen = new Set<string>(['Cover']);
+  const re = /<section\b([^>]*)>[\s\S]*?<\/section\s*>/gi;
+  for (let m = re.exec(sheet); m && out.length < MAX_SHEET_COMPONENTS; m = re.exec(sheet)) {
+    // Skip a section that holds another one: the regex can't pair nested tags.
+    if (/<section\b/i.test(m[0].slice(8))) continue;
+    const attrs = m[1];
+    const key = /data-od-id="([^"]+)"/.exec(attrs)?.[1] ?? /class="([^"\s]+)/.exec(attrs)?.[1] ?? `section-${out.length + 1}`;
+    let name = key.replace(/[^a-z0-9]+/gi, ' ').trim().split(/\s+/).map((w) => w[0].toUpperCase() + w.slice(1)).join('');
+    if (!name || !/^[A-Za-z]/.test(name)) name = `Section${out.length + 1}`;
+    while (seen.has(name)) name = `${name}2`;
+    seen.add(name);
+    const html = `<!-- @dsCard height=480 -->\n<!doctype html>\n<html lang="en">\n<head>${head}${tokens}<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>\n</head>\n${bodyTag}\n${m[0]}\n</body>\n</html>\n`;
+    out.push({ name, section: key, html });
+  }
+  return out;
 }
 
 /** A font stack Claude accepts (≤200 characters, no functions): long fallback lists keep their head and generic family. */
@@ -452,7 +495,7 @@ function fitFontStack(stack: string): string | undefined {
 
 /** DESIGN.md as a Claude brand book: no `#` title (the page shows the name) and no provenance lines. */
 function brandBook(designMd: string): string {
-  const lines = designMd.replace(/\r\n/g, '\n').trim().split('\n');
+  const lines = designMdBody(designMd).replace(/\r\n/g, '\n').trim().split('\n');
   const first = lines.findIndex((l) => l.trim() !== '');
   if (first >= 0 && /^#\s/.test(lines[first])) lines.splice(first, 1);
   return lines
@@ -472,7 +515,7 @@ function namespaceOf(name: string): string {
 }
 
 function summaryOf(designMd: string): string {
-  const quote = designMd
+  const quote = designMdBody(designMd)
     .split(/\r?\n/)
     .filter((l) => l.trim().startsWith('>') && !/^>\s*Category:/i.test(l.trim()))
     .map((l) => l.replace(/^\s*>\s?/, ''))

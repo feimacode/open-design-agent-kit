@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow Home Studio: Pinterest pins</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Work+Sans:wght@500;600&display=swap">
+<style>
+:root { --terra: #b4532f; --terra-deep: #8c3b1f; --oat: #f1e6d3; --oat-deep: #e3d2b6; --ink: #2f1d14; --paper-desk: #2a1a12;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Work Sans", system-ui, sans-serif;
+  --image-treatment: saturate(0.92) contrast(1.04) sepia(0.06); }
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] { --od-w: 1000px; --od-h: 1500px; width: var(--od-w); height: var(--od-h); container-type: size; position: relative; overflow: hidden; box-sizing: border-box; background: var(--oat); color: var(--ink); font-family: var(--font-body); }
+[data-od-card] + [data-od-card] { margin-top: 40px; }
+p, h1 { margin: 0; }
+.photo { position: absolute; left: 0; top: 0; width: 100%; height: 62%; object-fit: cover; filter: var(--image-treatment); }
+.panel { position: absolute; left: 0; right: 0; bottom: 0; height: 40%; background: var(--oat); border-radius: 60px 60px 0 0; padding: 70px 72px 64px; box-sizing: border-box; display: flex; flex-direction: column; color: var(--ink); }
+.num { position: absolute; right: 72px; top: -110px; width: 200px; height: 200px; border-radius: 50%; background: var(--terra); color: var(--oat); font-family: var(--font-display); font-weight: 700; font-size: 130px; line-height: 200px; text-align: center; box-shadow: 0 0 0 14px var(--oat); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 124px; line-height: 0.92; letter-spacing: -0.02em; color: var(--ink); max-width: 860px; }
+h1 small { display: block; font-style: italic; font-weight: 500; font-size: 54px; letter-spacing: 0; color: var(--terra-deep); margin-bottom: 12px; }
+.tip { font-size: 34px; line-height: 1.4; margin-top: 30px; color: #5a4436; max-width: 780px; }
+.brand { margin-top: auto; display: flex; align-items: center; gap: 18px; font-weight: 600; font-size: 28px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--terra-deep); border-top: 2px solid var(--oat-deep); padding-top: 28px; }
+.brand em { margin-left: auto; font-style: normal; letter-spacing: 0.02em; text-transform: none; font-weight: 500; color: #5a4436; }
+.mk { width: 48px; height: 58px; color: var(--terra); }
+.p2 .panel { background: var(--terra); color: var(--oat); }
+.p2 h1, .p2 .tip { color: var(--oat); }
+.p2 h1 small { color: var(--oat-deep); }
+.p2 .num { background: var(--oat); color: var(--terra-deep); box-shadow: 0 0 0 14px var(--terra); }
+.p2 .brand { color: var(--oat); border-top-color: #c9714f; }
+.p2 .brand em { color: var(--oat-deep); }
+.p2 .mk { color: var(--oat); }
+.p2 .mk circle { fill: var(--terra); }
+</style>
+</head>
+<body>
+<div data-od-card class="p p1">
+  <img class="photo" src="assets/home-living.webp" alt="A low oak bench under a window, linen curtains and a trailing plant" style="object-position: 50% 58%">
+  <div class="panel">
+    <p class="num">7</p>
+    <h1><small>ways to make a</small>studio feel bigger</h1>
+    <p class="tip">Start low: furniture under the window line keeps the light and the view.</p>
+    <p class="brand"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 46V20a16 16 0 0 1 32 0v26z" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M13 46V24a7 7 0 0 1 14 0v22" fill="currentColor"/><circle cx="23.5" cy="35" r="2.2" fill="var(--oat)"/></svg><span>Slow Home Studio</span><em>@slowhomestudio</em></p>
+  </div>
+</div>
+<div data-od-card class="p p2">
+  <img class="photo" src="assets/home-kitchen.webp" alt="A small galley kitchen with oak open shelves and terracotta tiles" style="object-position: 50% 46%">
+  <div class="panel">
+    <p class="num">5</p>
+    <h1><small>open-shelf rules for a</small>tiny kitchen</h1>
+    <p class="tip">Stack in threes, keep one shelf half empty, and let the tiles do the talking.</p>
+    <p class="brand"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 46V20a16 16 0 0 1 32 0v26z" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M13 46V24a7 7 0 0 1 14 0v22" fill="currentColor"/><circle cx="23.5" cy="35" r="2.2" fill="var(--oat)"/></svg><span>Slow Home Studio</span><em>@slowhomestudio</em></p>
+  </div>
+</div>
+<div data-od-card class="p p3">
+  <img class="photo" src="assets/home-bedroom.webp" alt="A low bed with oat linen and a terracotta throw beside a floating shelf" style="object-position: 50% 52%">
+  <div class="panel">
+    <p class="num">6</p>
+    <h1><small>calm ideas for a</small>bedroom nook</h1>
+    <p class="tip">Swap the bedside table for a floating shelf and free up the floor.</p>
+    <p class="brand"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M4 46V20a16 16 0 0 1 32 0v26z" fill="none" stroke="currentColor" stroke-width="3.6"/><path d="M13 46V24a7 7 0 0 1 14 0v22" fill="currentColor"/><circle cx="23.5" cy="35" r="2.2" fill="var(--oat)"/></svg><span>Slow Home Studio</span><em>@slowhomestudio</em></p>
+  </div>
+</div>
+</body>
+</html>

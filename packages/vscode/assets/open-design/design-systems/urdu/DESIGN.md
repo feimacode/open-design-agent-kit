@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Urdu Modern (Indus Script System)"
+description: "Bundled OpenDesign package for Urdu Modern (Indus Script System), derived from curated DESIGN.md, tokens.css, and components.html fixtures."
+colors:
+  primary: "#1f8f46"
+  on-primary: "#111111"
+  background: "#f3faf4"
+  surface: "#ffffff"
+  text: "#15261a"
+  text-secondary: "#38513e"
+  muted: "#6b7d70"
+  border: "#d4e3d7"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Georgia"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Georgia"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Georgia"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Urdu Modern (Indus Script System)
 
 > Category: Editorial / Personal / Publication

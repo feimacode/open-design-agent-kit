@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-facebook-repair-cafe",
+  "title": "Brunswick Repair Café: Facebook post and event cover",
+  "description": "A friendly Facebook post and event cover for a monthly repair café in blue and yellow: a warm workbench photo with an open radio and tools, a wave into a blue panel, a big yellow headline, and yellow date tiles; one fluid design that reflows to the wide event cover.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A Facebook post and event cover for Brunswick Repair Café: first Saturday of each month, 10 am to 1 pm, Brunswick Hall, 233 Sydney Road; bring something broken, volunteer fixers, tea and cake. Post 1080×1350 and event cover 1920×1005. Blue and yellow, friendly, with its own mark."
+      }
+    }
+  }
+}

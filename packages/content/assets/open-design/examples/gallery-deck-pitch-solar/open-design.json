@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-pitch-solar",
+  "title": "Voltwise: seed pitch deck",
+  "description": "A modern ten-slide seed pitch deck in indigo and lime for a home-battery startup: a photo cover, the problem in three big numbers, the product, a pool diagram, a traction chart, market rings, the model in three cards, why now, the team and the ask with a use-of-funds bar.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A seed pitch deck for Voltwise, home solar batteries that trade power with neighbours: problem, product, how it works, traction, market, business model, why now, team and the ask ($4 m). 16:9, 10 slides. Indigo and lime, modern, with drawn charts."
+      }
+    }
+  }
+}

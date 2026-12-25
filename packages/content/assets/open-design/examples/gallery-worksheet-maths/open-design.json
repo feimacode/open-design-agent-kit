@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-worksheet-maths",
+  "title": "Fruit Count Fun: Year 2 addition worksheet",
+  "description": "A cute pastel A4 maths worksheet for Year 2: eight counting-and-adding questions in tinted rounded cards, each with drawn fruit to count and an answer box, a name and date line, a Year 2 badge and a star chart to colour in.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A Year 2 maths worksheet, Fruit Count Fun: eight questions where children count two groups of fruit and add them (sums within 10), answer boxes, name and date lines and a star chart. A4. Pastel, cute, drawn fruit icons."
+      }
+    }
+  }
+}

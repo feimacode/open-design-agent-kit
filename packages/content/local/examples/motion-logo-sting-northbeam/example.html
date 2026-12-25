@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>Northbeam: logo sting with a clear background</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;800&display=swap">
+<style>
+:root{--bg:transparent;--fg:#0e1b2c;--accent:#2f7df6;--glow:#ffd166;--ease-enter:cubic-bezier(.16,1,.3,1);--motion-slow:550ms;--motion-scene:900ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body,.stage{background:transparent}
+.lockup{position:absolute;left:50%;top:50%;width:74vw;height:22vw;margin:-11vw 0 0 -37vw}
+.mark{position:absolute;left:0;top:0;width:22vw;height:22vw}
+.mark svg{width:100%;height:100%;overflow:visible}
+.word{position:absolute;left:25vw;top:6.2vw;font:800 8.6vw/1 Manrope,sans-serif;letter-spacing:-.04em;color:var(--fg)}
+.beam{position:absolute;left:11vw;top:11vw;width:60vw;height:8vw;margin-top:-4vw;transform-origin:0 50%;background:linear-gradient(90deg,rgba(255,209,102,.85),rgba(255,209,102,0));clip-path:polygon(0 45%,100% 0,100% 100%,0 55%)}
+.sweep{animation:sweep 1200ms cubic-bezier(.3,0,.2,1) calc(var(--at) + 100ms) both}
+@keyframes sweep{0%{transform:rotate(-40deg);opacity:0}30%{opacity:1}100%{transform:rotate(12deg);opacity:0}}
+.stroke{stroke-dasharray:120;stroke-dashoffset:120;animation:draw 600ms var(--ease-enter) calc(var(--at) + var(--d)) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+.wordwrap{position:absolute;left:25vw;top:0;bottom:0;right:0;clip-path:inset(-50% -100% -50% 0)}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Northbeam: logo sting with a clear background">
+<section class="beat poster last " data-duration="4000" style="--at:0ms;--len:4000ms"><div class="lockup">
+<div class="beam sweep"></div>
+<div class="mark"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="46" fill="#0e1b2c" class="a pop" style="--d:500ms;--dur:500ms"/><path class="stroke" style="--d:700ms;stroke-dasharray:250;stroke-dashoffset:250" d="M50 12 A38 38 0 1 1 49.9 12" stroke="#2f7df6" stroke-width="3" fill="none"/><path class="a pop" style="--d:1000ms;transform-origin:50% 50%" d="M50 18 L60 50 L40 50Z" fill="#ffd166"/><path class="a pop" style="--d:1100ms;transform-origin:50% 50%" d="M50 82 L60 50 L40 50Z" fill="#f4f1ea"/></svg></div>
+<div class="wordwrap"><div class="word a slider" style="left:0;--d:1300ms;--dur:700ms">Northbeam</div></div>
+</div></section>
+
+</main>
+<audio-cue data-cue="whoosh" data-start="0.1" data-volume="0.8"></audio-cue>
+</body>
+</html>

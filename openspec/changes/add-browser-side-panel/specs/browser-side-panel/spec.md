@@ -26,14 +26,14 @@ When the open tab is a public Canva template page, the agent SHALL ask once whet
 
 ### Requirement: Full-Size Pictures Without Page Captures
 
-The Canva import SHALL accept the export links (PPTX, PNG) as `exportUrls` and, on the hosted route, download them from the allowed Canva export hosts only. The skills SHALL NOT have the agent capture pictures from the page one by one when an export link exists. Where no route can download the export, the reply SHALL say the pictures are screen size and how to swap in the originals.
+The Canva import SHALL take the export links (PPTX, PNG) the agent passes back and, on the hosted route, download them from the allowed Canva export hosts only. The skills SHALL NOT have the agent capture pictures from the page one by one when an export link exists. Where no route can download the export, the reply SHALL say the pictures are screen size and how to swap in the originals.
 
 #### Scenario: Hosted side panel import
 - **WHEN** the agent passes the Canva PPTX export link on the hosted route
 - **THEN** the gateway downloads it and the rebuilt design uses the full-size pictures
 
 #### Scenario: A link to another host
-- **WHEN** `exportUrls` holds a link outside the allowed Canva export hosts
+- **WHEN** an export link points outside the allowed Canva export hosts
 - **THEN** the tool refuses it and names the allowed hosts
 
 ### Requirement: Results Fit The Panel

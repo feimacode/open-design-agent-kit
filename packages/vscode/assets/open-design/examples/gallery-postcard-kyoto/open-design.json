@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-postcard-kyoto",
+  "title": "Paper Crane Travel: Kyoto postcard",
+  "description": "A retro travel postcard in vermilion and sand: a full-bleed film photo of an old Kyoto lane with a big “Greetings from Kyoto” headline on the front, and a handwritten note, drawn stamp, postmark and address lines on the back, signed with a paper crane mark.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A retro travel postcard for Paper Crane Travel's autumn Kyoto tour: a full-bleed film photo of an old lane on the front with a big \"Greetings from Kyoto\" headline, and a back with a short note, a stamp box, an address block and the travel company's mark. Postcard 4×6 in, front and back. Vermilion and sand, retro."
+      }
+    }
+  }
+}

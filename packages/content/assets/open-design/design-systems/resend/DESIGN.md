@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Resend"
+description: "Email API. Minimal dark theme, monospace accents."
+colors:
+  primary: "#ff801f"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#000000"
+  text: "#f0f0f0"
+  text-secondary: "#a1a4a5"
+  muted: "#5c5c5c"
+  border: "rgba(214, 235, 253, 0.19)"
+  success: "#11ff99"
+  warning: "#ffc53d"
+  danger: "#ff2047"
+typography:
+  display:
+    fontFamily: "ABC Favorit"
+    fontSize: "96px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.05em"
+  headline:
+    fontFamily: "ABC Favorit"
+    fontSize: "36px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.05em"
+  title:
+    fontFamily: "ABC Favorit"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "Commit Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Resend
 
 > Category: Productivity & SaaS

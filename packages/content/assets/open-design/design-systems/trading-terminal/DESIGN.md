@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Trading Terminal Design System"
+description: "Bloomberg-style financial trading terminal. Dark-only, data-dense, cyan/coral buy/sell signals. Everything readable at a glance from two meters away."
+colors:
+  primary: "#38bdf8"
+  on-primary: "#03111a"
+  background: "#070b12"
+  surface: "#101826"
+  text: "#f8fafc"
+  text-secondary: "#cbd5e1"
+  muted: "#8492a6"
+  border: "#263246"
+  success: "#22c55e"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "56px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "28px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "20px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "14px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Inter"
+    fontSize: "12px"
+  code:
+    fontFamily: "Roboto Mono"
+    fontSize: "12px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Trading Terminal Design System
 
 > Category: Themed & Unique

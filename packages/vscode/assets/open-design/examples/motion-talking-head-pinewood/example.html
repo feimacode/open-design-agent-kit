@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="none">
+<title>Pinewood Clinic: talking-head caption layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#0d1f2d;--fg:#ffffff;--accent:#5ec2b7;--warm:#ffd8a8;--ease-enter:cubic-bezier(.2,.8,.2,1);--motion-slow:500ms;--motion-scene:800ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.frame{position:absolute;left:5vw;right:5vw;top:5vh;height:64vh;border-radius:4vw;overflow:hidden;background:linear-gradient(160deg,#28485e,#16303f)}
+.frame .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8fb3c4;font:500 2.2vh "Plus Jakarta Sans"}
+.frame .ph svg{position:absolute;inset:0;width:100%;height:100%}
+.breathe{transform-origin:50% 100%;animation:breathe 4s ease-in-out 0s 3 alternate both}
+@keyframes breathe{to{transform:scale(1.012) translateY(-.3%)}}
+.tag{position:absolute;left:9vw;top:8vh;padding:1vh 2.4vw;border-radius:99px;background:var(--accent);color:#0d1f2d;font:800 2vh "Plus Jakarta Sans";letter-spacing:.06em;text-transform:uppercase}
+.lower{position:absolute;left:9vw;top:56vh;padding:1.6vh 3vw;background:#fff;color:#0d1f2d;border-radius:1.4vh;border-left:1.4vw solid var(--accent)}
+.lower b{display:block;font:800 3.2vh "Plus Jakarta Sans"}
+.lower span{display:block;font:500 2.1vh "Plus Jakarta Sans";color:#3b5566}
+.brand{position:absolute;right:9vw;top:8.4vh;font:800 2.2vh "Plus Jakarta Sans";color:#fff}
+.cap{top:72vh;width:86vw;margin:0;text-align:center;text-wrap:balance;font:800 4.6vh/1.2 "Plus Jakarta Sans";background:#fff;color:#0d1f2d;padding:1.6vh 3vw;border-radius:1.6vh}
+.cap em{font-style:normal;color:#0f7f74}
+.push{animation:push 10s cubic-bezier(.3,0,.3,1) 0s 1 both}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.08) translateY(1.5%)}}
+.bar{position:absolute;left:5vw;right:5vw;top:2.2vh;height:.7vh;border-radius:1vh;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{position:absolute;inset:0;background:var(--accent);transform-origin:0 50%;animation:fillbar 10s linear 0s 1 both}
+@keyframes fillbar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.fact{position:absolute;left:7vw;top:37vh;width:42vw;padding:2vh 3vw;border-radius:2vh;background:rgba(13,31,45,.88);color:#fff;font:800 min(3vh,4.4vw)/1.15 "Plus Jakarta Sans";animation:factin 2.4s var(--ease-enter) 5.2s 1 both}
+.fact b{display:block;font-size:min(5.2vh,7.4vw);white-space:nowrap;color:var(--accent);line-height:1}
+@keyframes factin{0%{opacity:0;transform:translateX(-8vw)}20%,85%{opacity:1;transform:none}100%{opacity:0;transform:translateX(-2vw)}}
+.book{position:absolute;left:9vw;top:56vh;padding:1.6vh 3vw;background:var(--accent);color:#0d1f2d;border-radius:1.4vh;font:800 3vh "Plus Jakarta Sans";animation:ctain 600ms var(--ease-enter) 7.6s 1 both}
+@keyframes ctain{from{opacity:0;transform:translateY(3vh)}}
+.lower{animation:lowerout 400ms ease-in 7.4s 1 both}
+@keyframes lowerout{to{opacity:0;transform:translateX(-6vw)}}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Pinewood Clinic: talking-head caption layout">
+<section class="beat poster last " data-duration="10000" style="--at:0ms;--len:10000ms"><div class="bar"><i></i></div><div class="frame a fade"><div class="push" style="position:absolute;inset:0"><div class="ph"><svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6e1"/><stop offset="1" stop-color="#6fb1b4"/></linearGradient><radialGradient id="glow" cx=".75" cy=".2" r=".7"><stop offset="0" stop-color="#5ec2b7" stop-opacity=".28"/><stop offset="1" stop-color="#5ec2b7" stop-opacity="0"/></radialGradient></defs><rect width="100" height="128" fill="url(#glow)"/><rect x="64" y="14" width="26" height="34" rx="2" fill="url(#lt)" opacity=".55"/><path d="M77 14 V48 M64 31 H90" stroke="#28485e" stroke-width="1.2"/><rect x="6" y="52" width="24" height="1.6" rx=".8" fill="#3d6276"/><path d="M12 52 C10 44 14 40 18 46 C18 38 24 38 23 46 C27 41 30 46 26 52Z" fill="#4f9a78"/><rect x="13" y="49" width="10" height="3.4" rx="1" fill="#c9845e"/><g class="breathe"><path d="M12 128 C14 101 30 92 50 90 C70 92 86 101 88 128Z" fill="#eef3f5"/><path d="M43 91 L50 106 L57 91Z" fill="#5ec2b7"/><path d="M43 91 L50 106 L46 128 L35 128 C37 110 40 99 43 91Z" fill="#d9e3e7"/><path d="M57 91 L50 106 L54 128 L65 128 C63 110 60 99 57 91Z" fill="#d9e3e7"/><rect x="45" y="77" width="10" height="15" rx="4" fill="#b97c58"/><ellipse cx="50" cy="65" rx="12.5" ry="15" fill="#c98d68"/><path d="M37.4 66 C35 47 65 45 62.6 64 C61 56 56 52.5 50 53 C43.5 53 39 57.5 37.4 66Z" fill="#2b1d16"/><circle cx="50" cy="49.5" r="5.5" fill="#2b1d16"/><path d="M41 95 C38 108 44 116 50 116 C56 116 62 108 59 95" stroke="#2f4858" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="50" cy="117.5" r="2.6" fill="#2f4858"/></g></svg></div></div></div>
+<div class="tag a drop" style="--d:300ms">Flu season</div><div class="brand a fade" style="--d:300ms">Pinewood Clinic</div>
+<div class="lower"><div class="a slider" style="--d:700ms"><b>Dr Ana Ruiz</b><span>General practitioner</span></div></div>
+<div class="fact"><b>2 weeks</b>for the shot to protect you</div>
+<div class="book">Book at pinewood.example</div></section>
+<p class="cap" data-od-caption data-start="0.4" data-duration="2.5" style="--cs:0.4;--cd:2.5">Autumn is the best time</p>
+<p class="cap" data-od-caption data-start="2.9" data-duration="2.4" style="--cs:2.9;--cd:2.4">to get your flu shot.</p>
+<p class="cap" data-od-caption data-start="5.3" data-duration="2.4" style="--cs:5.3;--cd:2.4">It takes two weeks</p>
+<p class="cap" data-od-caption data-start="7.7" data-duration="2.2" style="--cs:7.7;--cd:2.2">to protect you.</p>
+</main>
+
+</body>
+</html>

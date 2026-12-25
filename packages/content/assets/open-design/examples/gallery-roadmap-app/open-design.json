@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-roadmap-app",
+  "title": "Tandem 2027 product roadmap",
+  "description": "A modern one-page product roadmap in indigo and tangerine on A4 landscape: an indigo header with a two-ring app mark, four quarter columns, three work streams with rounded bars for committed and exploring work, launch milestones as tangerine diamonds and a clear legend.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A one-page 2027 product roadmap for Tandem, a shared to-do and shopping list app for households: four quarters, three streams (app, platform, growth), bars for planned work, milestones and a legend for committed versus exploring. A4 landscape. Indigo and tangerine, modern; drawn, with the app's mark."
+      }
+    }
+  }
+}

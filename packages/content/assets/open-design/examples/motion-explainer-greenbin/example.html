@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="none">
+<title>Greenbin: how kerbside composting works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&display=swap">
+<style>
+:root{--bg:#eaf4e4;--fg:#1f3b2d;--accent:#2f9e5b;--sun:#f6c445;--card:#ffffff;--ease-enter:cubic-bezier(.34,1.3,.64,1);--motion-slow:600ms;--motion-scene:900ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body{font-family:Nunito,system-ui,sans-serif}
+.step{position:absolute;left:8vw;top:12vh;display:flex;align-items:center;gap:2vw}
+.step .n{width:9vh;height:9vh;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;font:900 5vh Nunito}
+.step h2{margin:0;font:900 7vh/1 Nunito;letter-spacing:-.02em}
+.scene{position:absolute;left:8vw;right:8vw;top:30vh;bottom:16vh;border-radius:3vh;background:var(--card);box-shadow:0 1.4vh 0 #cfe3c6}
+.ico{position:absolute;bottom:8vh}
+.caddy{left:30vw;width:18vw;height:22vh;background:var(--accent);border-radius:1vh 1vh 3vh 3vh}
+.caddy:before{content:"";position:absolute;left:-1vw;right:-1vw;top:-3vh;height:3vh;background:#257d48;border-radius:1vh}
+.scrap{position:absolute;width:4vw;height:4vw;border-radius:50%}
+.bin{left:24vw;width:14vw;height:30vh;background:var(--accent);border-radius:1vh}
+.bin:before{content:"";position:absolute;left:-1vw;right:-1vw;top:-2.6vh;height:2.6vh;background:#257d48;border-radius:1vh}
+.kerb{position:absolute;left:0;right:0;bottom:6vh;height:2vh;background:#cfe3c6}
+.moon{position:absolute;right:12vw;top:6vh;width:8vh;height:8vh;border-radius:50%;box-shadow:-1.6vh .6vh 0 0 var(--sun)}
+.truck{left:6vw;width:36vw;height:22vh}
+.truck .box{position:absolute;left:0;top:0;width:24vw;height:16vh;background:var(--accent);border-radius:1.4vh}
+.truck .cab{position:absolute;left:24.5vw;top:4vh;width:10vw;height:12vh;background:#257d48;border-radius:0 3vh 1vh 1vh}
+.truck .w{position:absolute;bottom:0;width:6vh;height:6vh;border-radius:50%;background:var(--fg)}
+.drive{animation:drive 1960ms cubic-bezier(.45,0,.3,1) calc(var(--at) + 210ms) both}
+@keyframes drive{from{transform:translateX(-40vw)}to{transform:translateX(30vw)}}
+.bag{left:22vw;width:16vw;height:24vh;background:#8a5a3b;border-radius:3vh 3vh 2vh 2vh}
+.bag span{position:absolute;left:0;right:0;top:8vh;text-align:center;font:900 3vh Nunito;color:#f5e6d3}
+.sprout{position:absolute;left:39vw;bottom:8vh;width:8vw;height:18vh}
+.note{position:absolute;right:10vw;top:42%;width:24vw;font:800 min(3.8vh,2.1vw)/1.3 Nunito}
+.cap{bottom:3vh;margin:0;padding:1.2vh 2.4vw;background:var(--fg);color:#fff;border-radius:1.2vh;font:800 min(4vh,2.4vw) Nunito;max-width:80vw;text-align:center}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Greenbin: how kerbside composting works">
+<section class="beat " data-duration="3500" style="--at:0ms;--len:3500ms"><div class="step a rise"><div class="n">1</div><h2>Fill the caddy</h2></div>
+<div class="scene a fade" style="--d:140ms"><div class="ico caddy a rise" style="--d:280ms"></div>
+<div class="scrap a drop" style="left:33vw;top:4vh;background:#e2563b;--d:700ms"></div><div class="scrap a drop" style="left:38vw;top:2vh;background:#f6c445;--d:910ms"></div><div class="scrap a drop" style="left:42vw;top:5vh;background:#8a5a3b;--d:1120ms"></div>
+<p class="note a rise" style="--d:1400ms">No plastic bags: line it with newspaper.</p></div></section>
+<section class="beat " data-duration="3500" style="--at:3500ms;--len:3500ms"><div class="step a rise"><div class="n">2</div><h2>Put it out Monday night</h2></div>
+<div class="scene a fade" style="--d:140ms;background:#20324a"><div class="moon a fade" style="--d:420ms"></div><div class="kerb"></div><div class="ico bin a slidel" style="--d:350ms"></div><p class="note a rise" style="--d:1050ms;color:#fff">Kerbside by 6 am Tuesday, lid closed.</p></div></section>
+<section class="beat " data-duration="3500" style="--at:7000ms;--len:3500ms"><div class="step a rise"><div class="n">3</div><h2>We collect it Tuesday</h2></div>
+<div class="scene a fade" style="--d:140ms"><div class="kerb"></div><div class="ico truck drive"><div class="box"></div><div class="cab"></div><div class="w" style="left:3vw"></div><div class="w" style="left:27vw"></div></div></div></section>
+<section class="beat last " data-duration="3500" style="--at:10500ms;--len:3500ms"><div class="step a rise"><div class="n">4</div><h2>It comes back as compost</h2></div>
+<div class="scene a fade" style="--d:140ms"><div class="ico bag a pop" style="--d:350ms"><span>Free<br>compost</span></div>
+<svg class="sprout a pop" style="--d:700ms" viewBox="0 0 50 90" aria-hidden="true"><path d="M25 90 V40" stroke="#2f9e5b" stroke-width="5"/><path d="M25 50 C10 48 4 34 6 24 C18 24 26 34 25 50Z M25 42 C38 38 46 26 44 14 C32 16 24 28 25 42Z" fill="#2f9e5b"/></svg>
+<p class="note a rise" style="--d:980ms">Collect a bag each spring from the library.</p></div></section>
+<p class="cap" data-od-caption data-start="0.28" data-duration="1.61" style="--cs:0.28;--cd:1.61">Step one: fill your caddy.</p>
+<p class="cap" data-od-caption data-start="1.89" data-duration="1.75" style="--cs:1.89;--cd:1.75">Peelings, leftovers, coffee.</p>
+<p class="cap" data-od-caption data-start="3.78" data-duration="3.22" style="--cs:3.78;--cd:3.22">Put your bin out Monday night.</p>
+<p class="cap" data-od-caption data-start="7.14" data-duration="3.36" style="--cs:7.14;--cd:3.36">We collect it on Tuesday.</p>
+<p class="cap" data-od-caption data-start="10.64" data-duration="1.68" style="--cs:10.64;--cd:1.68">In spring it comes back</p>
+<p class="cap" data-od-caption data-start="12.32" data-duration="1.54" style="--cs:12.32;--cd:1.54">as free compost.</p>
+</main>
+
+</body>
+</html>

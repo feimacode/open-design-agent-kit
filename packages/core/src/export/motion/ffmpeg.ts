@@ -11,13 +11,15 @@ import * as path from 'node:path';
 
 export const FFMPEG_PATH_ENV = 'OPEN_DESIGN_FFMPEG_PATH';
 
-export type MotionFormat = 'mp4' | 'webm' | 'gif';
+export type MotionFormat = 'mp4' | 'webm' | 'gif' | 'mov';
 
 export interface FfmpegCapabilities {
   h264: boolean;
   vp9: boolean;
   vp8: boolean;
   gif: boolean;
+  /** ProRes (openspec add-longer-films-and-cut-exports): MOV, with an alpha channel when the background is clear. */
+  prores?: boolean;
   /** Audio encoders (openspec add-video-sound-and-captions): AAC for MP4, Opus or Vorbis for WebM. */
   aac?: boolean;
   opus?: boolean;
@@ -28,6 +30,7 @@ export interface FfmpegCapabilities {
 export function audioEncoderFor(format: MotionFormat, c: FfmpegCapabilities): 'aac' | 'libopus' | 'libvorbis' | undefined {
   if (format === 'mp4') return c.aac ? 'aac' : undefined;
   if (format === 'webm') return c.opus ? 'libopus' : c.vorbis ? 'libvorbis' : undefined;
+  if (format === 'mov') return c.aac ? 'aac' : undefined;
   return undefined;
 }
 
@@ -83,25 +86,29 @@ export function parseCapabilities(probe: { encoders: string; filters: string }):
     vp9: has(/^\s*V\S*\s+libvpx-vp9\b/m, probe.encoders),
     vp8: has(/^\s*V\S*\s+libvpx\s/m, probe.encoders),
     gif: has(/^\s*V\S*\s+gif\b/m, probe.encoders) && has(/\bpalettegen\b/, probe.filters) && has(/\bpaletteuse\b/, probe.filters),
+    prores: has(/^\s*V\S*\s+prores_ks\b/m, probe.encoders),
     aac: has(/^\s*A\S*\s+aac\b/m, probe.encoders),
     opus: has(/^\s*A\S*\s+libopus\b/m, probe.encoders),
     vorbis: has(/^\s*A\S*\s+libvorbis\b/m, probe.encoders),
   };
 }
 
-function supports(c: FfmpegCapabilities, format: MotionFormat): boolean {
+function supports(c: FfmpegCapabilities, format: MotionFormat, transparent = false): boolean {
+  if (format === 'mov') return c.prores === true;
+  if (format === 'webm' && transparent) return c.vp9;
   return format === 'mp4' ? c.h264 : format === 'webm' ? c.vp9 || c.vp8 : c.gif;
 }
 
 function describeCapabilities(c: FfmpegCapabilities): string {
-  const can = [c.h264 ? 'MP4' : '', c.vp9 || c.vp8 ? `WebM (${c.vp9 ? 'VP9' : 'VP8'})` : '', c.gif ? 'GIF' : ''].filter(Boolean);
-  return can.length > 0 ? `it can make ${can.join(', ')}` : 'it can make none of MP4, WebM or GIF';
+  const can = [c.h264 ? 'MP4' : '', c.vp9 || c.vp8 ? `WebM (${c.vp9 ? 'VP9' : 'VP8'})` : '', c.gif ? 'GIF' : '', c.prores ? 'MOV (ProRes)' : ''].filter(Boolean);
+  return can.length > 0 ? `it can make ${can.join(', ')}` : 'it can make none of MP4, WebM, GIF or MOV';
 }
 
 const NEEDS: Record<MotionFormat, string> = {
   mp4: 'the H.264 encoder (libx264)',
   webm: 'a VP9 or VP8 encoder (libvpx)',
   gif: 'the GIF encoder with the palettegen and paletteuse filters',
+  mov: 'the ProRes encoder (prores_ks)',
 };
 
 /** Candidate ffmpeg paths in priority order (existing files only). */
@@ -133,7 +140,7 @@ export async function ffmpegCandidates(options: FfmpegDiscoveryOptions = {}): Pr
 }
 
 /** The first ffmpeg that can make `format`, or a structured error. */
-export async function findFfmpeg(format: MotionFormat, options: FfmpegDiscoveryOptions = {}): Promise<FfmpegDiscovery> {
+export async function findFfmpeg(format: MotionFormat, options: FfmpegDiscoveryOptions & { transparent?: boolean } = {}): Promise<FfmpegDiscovery> {
   const probe = options.probe ?? defaultProbe;
   const { found, searched } = await ffmpegCandidates(options);
   const seen: Array<{ path: string; capabilities: FfmpegCapabilities }> = [];
@@ -142,7 +149,7 @@ export async function findFfmpeg(format: MotionFormat, options: FfmpegDiscoveryO
     if (!out) continue;
     const capabilities = parseCapabilities(out);
     seen.push({ path: p, capabilities });
-    if (supports(capabilities, format)) return { ok: true, path: p, capabilities, webmCodec: capabilities.vp9 ? 'libvpx-vp9' : 'libvpx' };
+    if (supports(capabilities, format, options.transparent)) return { ok: true, path: p, capabilities, webmCodec: capabilities.vp9 ? 'libvpx-vp9' : 'libvpx' };
   }
   if (seen.length === 0) {
     return {
@@ -155,6 +162,6 @@ export async function findFfmpeg(format: MotionFormat, options: FfmpegDiscoveryO
   return {
     ok: false,
     code: 'ffmpeg-missing-encoder',
-    message: `${format.toUpperCase()} needs ${NEEDS[format]}, which the ffmpeg at ${first.path} doesn't have; ${describeCapabilities(first.capabilities)}. Install a full ffmpeg build (e.g. \`brew install ffmpeg\`, \`sudo apt install ffmpeg\`) or set ${FFMPEG_PATH_ENV} to one.`,
+    message: `${format.toUpperCase()}${options.transparent ? ' with a clear background' : ''} needs ${options.transparent && format === 'webm' ? 'the VP9 encoder (libvpx-vp9)' : NEEDS[format]}, which the ffmpeg at ${first.path} doesn't have; ${describeCapabilities(first.capabilities)}. Install a full ffmpeg build (e.g. \`brew install ffmpeg\`, \`sudo apt install ffmpeg\`) or set ${FFMPEG_PATH_ENV} to one.`,
   };
 }

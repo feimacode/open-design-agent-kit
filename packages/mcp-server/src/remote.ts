@@ -24,6 +24,7 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'list_feima_design_skills',
   'list_feima_design_design_systems',
   'get_feima_design_icons',
+  'build_feima_design_font',
   'recommend_feima_design_design_systems',
   'prepare_feima_design_brief',
   'showcase_feima_design',
@@ -433,7 +434,7 @@ export class MinuteRateLimiter {
 }
 
 /** Export files a remote session hands out links for. */
-export const DOWNLOADABLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.pptx', '.mp4', '.webm', '.zip', '.html', '.svg', '.excalidraw', '.tldr', '.mmd']);
+export const DOWNLOADABLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.pptx', '.mp4', '.webm', '.zip', '.html', '.svg', '.excalidraw', '.tldr', '.mmd', '.otf', '.woff2', '.css']);
 
 /** path → mtimeMs for every file under dir, workspace-relative with / separators. Skips hidden folders such as .open-design. */
 export async function snapshotFiles(dir: string): Promise<Map<string, number>> {
@@ -457,7 +458,7 @@ export async function snapshotFiles(dir: string): Promise<Map<string, number>> {
 }
 
 /** Tools whose new files a hosted session links (openspec fix-hosted-download-links). */
-export const HOSTED_FILE_TOOLS = new Set(['export_feima_design_artifact', 'export_feima_design_board']);
+export const HOSTED_FILE_TOOLS = new Set(['export_feima_design_artifact', 'export_feima_design_board', 'build_feima_design_font']);
 
 /** Folder exports (site, Claude Design, Claude Slides) a hosted session hands out as one zip each (openspec fix-hosted-download-links). */
 export const FOLDER_EXPORTS = new Set(['site', 'claude-design', 'claude-slides']);

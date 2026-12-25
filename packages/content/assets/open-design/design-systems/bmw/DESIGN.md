@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "BMW"
+description: "Luxury automotive. Dark premium surfaces, precise German engineering aesthetic."
+colors:
+  primary: "#1c69d4"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f5f5f5"
+  text: "#262626"
+  text-secondary: "#262626"
+  muted: "#757575"
+  border: "#e0e0e0"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "BMWTypeNextLatin Light"
+    fontSize: "60px"
+    lineHeight: "1.30"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "BMWTypeNextLatin Light"
+    fontSize: "32px"
+    lineHeight: "1.30"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "BMWTypeNextLatin Light"
+    fontSize: "24px"
+  body:
+    fontFamily: "BMWTypeNextLatin"
+    fontSize: "16px"
+    lineHeight: "1.15"
+  label:
+    fontFamily: "BMWTypeNextLatin"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "0px"
+  md: "0px"
+  lg: "0px"
+  full: "0px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by BMW
 
 > Category: Automotive

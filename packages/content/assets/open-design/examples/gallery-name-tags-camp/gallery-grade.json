@@ -1,0 +1,20 @@
+{
+  "brief": "Name tags for Kookaburra Holiday Camp, January 2027: three badges (a camper, a group leader and the first aider), each with a name, role, group and a drawn camp mark, colour-coded by role so kids can spot a leader. Name badge 4×3 in, three cards. Pine and sunset orange, outdoorsy; drawn hills, tent and mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "name-badge"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Arc Browser"
+description: "\"The browser that browses for you.\" Translucent surfaces, gradient warmth, sidebar-first layout."
+colors:
+  primary: "#ff5f5f"
+  on-primary: "#2c2c2c"
+  background: "#fdf3ec"
+  surface: "#ffffff"
+  text: "#1a1a1f"
+  text-secondary: "#54545a"
+  muted: "#8c8c93"
+  border: "#ece5db"
+  success: "#48bb78"
+  warning: "#f6ad55"
+  danger: "#f56565"
+typography:
+  display:
+    fontFamily: "Argent CF"
+    fontSize: "72px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Argent CF"
+    fontSize: "32px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Argent CF"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "15px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Inter"
+    fontSize: "13px"
+  code:
+    fontFamily: "Berkeley Mono"
+    fontSize: "13px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Arc Browser
 
 > Category: Productivity & SaaS

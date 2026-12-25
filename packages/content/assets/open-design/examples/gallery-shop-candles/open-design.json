@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-shop-candles",
+  "title": "Wick & Willow: shop product images",
+  "description": "A cosy shop image pack in amber and sage for a soy candle maker: three square product images (the hero candle with its label and price, drawn scent notes, and three jar sizes with burn times), signed with a willow-leaf-and-flame mark.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A shop image pack for Wick & Willow, a small-batch soy candle maker from Daylesford: three square product images for the Fireside candle (hero with price, scent notes, sizes and burn times). Shop product (2048×2048), three cards. Amber and sage, cosy, with the maker's mark."
+      }
+    }
+  }
+}

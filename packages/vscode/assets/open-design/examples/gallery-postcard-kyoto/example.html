@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Paper Crane Travel: Kyoto postcard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&family=Caveat:wght@500;700&family=Karla:wght@500;700;800&display=swap">
+<style>
+:root { --verm: #d8432a; --verm-deep: #a92e1a; --sand: #f3e3c3; --sand-deep: #e6cfa2; --ink: #2b1a12;
+  --font-display: "Shrikhand", Georgia, serif; --font-hand: "Caveat", cursive; --font-body: "Karla", system-ui, sans-serif; }
+body { margin: 0; background: #ddd2bd; display: flex; gap: 10mm; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3.175mm; width: calc(101.6mm + 2 * var(--od-bleed)); height: calc(152.4mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; font-family: var(--font-body); }
+p, h1, h2 { margin: 0; }
+.front { background: var(--verm); }
+.front img { position: absolute; left: -1mm; top: -1mm; width: calc(100% + 2mm); height: calc(100% + 2mm); object-fit: cover; object-position: 50% 60%; }
+.front .shade { position: absolute; left: -1mm; right: -1mm; top: -1mm; height: 74mm; background: linear-gradient(180deg, rgba(60,16,6,0.72), rgba(60,16,6,0)); }
+.front .head { position: absolute; left: calc(var(--od-bleed) + 6mm); right: calc(var(--od-bleed) + 6mm); top: calc(var(--od-bleed) + 9mm); color: var(--sand); }
+.front .gf { font-family: var(--font-hand); font-weight: 700; font-size: 17pt; line-height: 1; color: var(--sand); transform: rotate(-4deg); transform-origin: left; padding-left: 1.5mm; }
+.front h1 { font-family: var(--font-display); font-weight: 400; font-size: 68pt; line-height: 0.9; color: var(--sand); -webkit-text-stroke: 0.5mm var(--verm-deep); paint-order: stroke fill; text-shadow: 1.6mm 1.6mm 0 var(--verm); margin-top: 3.5mm; letter-spacing: -0.01em; transform: rotate(-4deg); transform-origin: left bottom; }
+.front .grain { position: absolute; left: -1mm; top: -1mm; width: calc(100% + 2mm); height: calc(100% + 2mm); mix-blend-mode: overlay; opacity: 0.35; }
+.front .vig { position: absolute; left: -1mm; top: -1mm; right: -1mm; bottom: -1mm; background: radial-gradient(ellipse at 50% 55%, transparent 55%, rgba(60,16,6,0.4)), rgba(243,227,195,0.05); }
+.front .tag { position: absolute; left: calc(var(--od-bleed) + 6mm); bottom: calc(var(--od-bleed) + 6mm); background: var(--sand); color: var(--ink); padding: 1.6mm 3mm; border-radius: 0; box-shadow: inset 0 0 0 0.3mm var(--verm-deep); font-weight: 800; font-size: 7pt; letter-spacing: 0.14em; text-transform: uppercase; display: flex; align-items: center; gap: 1.6mm; }
+.front .tag .crane { width: 7mm; color: var(--verm); }
+.back { background: var(--sand); color: var(--ink); }
+.back .rule { position: absolute; left: calc(var(--od-bleed) + 6mm); right: calc(var(--od-bleed) + 6mm); top: calc(var(--od-bleed) + 66mm); border-top: 0.4mm solid var(--verm); }
+.back .note { position: absolute; left: calc(var(--od-bleed) + 6mm); right: calc(var(--od-bleed) + 6mm); top: calc(var(--od-bleed) + 7mm); color: var(--ink); }
+.back .note p { font-family: var(--font-hand); font-weight: 500; font-size: 16.5pt; line-height: 1.12; color: var(--ink); }
+.back .note .sig { margin-top: 2mm; color: var(--verm-deep); font-weight: 700; }
+.back .stamp { position: absolute; right: calc(var(--od-bleed) + 6mm); top: calc(var(--od-bleed) + 74mm); width: 22mm; height: 24mm; background: var(--verm-deep); outline: 0.6mm dotted var(--verm-deep); outline-offset: 0.8mm; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--sand); }
+.back .stamp svg { width: 13mm; height: auto; }
+.back .stamp p { font-weight: 800; font-size: 7pt; letter-spacing: 0.1em; margin-top: 1mm; color: var(--sand); }
+.back .pm { position: absolute; right: calc(var(--od-bleed) + 19mm); top: calc(var(--od-bleed) + 77mm); width: 21mm; height: 21mm; z-index: 1; mix-blend-mode: multiply; border: 0.4mm solid var(--verm-deep); border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 800; font-size: 7pt; line-height: 1.15; letter-spacing: 0.08em; color: var(--verm-deep); transform: rotate(-12deg); }
+.back .cancel { position: absolute; right: calc(var(--od-bleed) + 4.5mm); top: calc(var(--od-bleed) + 79mm); width: 16mm; height: 6mm; z-index: 2; mix-blend-mode: multiply; }
+.back .addr { position: absolute; left: calc(var(--od-bleed) + 6mm); right: calc(var(--od-bleed) + 6mm); bottom: calc(var(--od-bleed) + 16mm); }
+.back .addr p { font-family: var(--font-hand); font-weight: 500; font-size: 13pt; line-height: 1; padding: 0 1mm 0.6mm; border-bottom: 0.3mm solid #b48a5c; margin-top: 3.4mm; color: var(--ink); }
+.back .brand { position: absolute; left: calc(var(--od-bleed) + 6mm); right: calc(var(--od-bleed) + 6mm); bottom: calc(var(--od-bleed) + 5mm); display: flex; align-items: center; gap: 1.8mm; font-weight: 800; font-size: 7pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--verm-deep); }
+.back .brand .crane { width: 9mm; color: var(--verm); }
+.back .brand span:last-child { margin-left: auto; font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: var(--ink); }
+</style>
+</head>
+<body>
+<div data-od-card class="front">
+  <img src="assets/kyoto-lane.webp" alt="An old stone lane in Kyoto at golden hour, with wooden houses and a pagoda at the end">
+  <svg class="grain" aria-hidden="true"><filter id="g"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#g)"/></svg>
+  <div class="vig"></div>
+  <div class="shade"></div>
+  <div class="head">
+    <p class="gf">Greetings from</p>
+    <h1>Kyoto</h1>
+  </div>
+  <p class="tag"><svg class="crane" viewBox="0 0 56 40" aria-hidden="true"><path d="M4 26 L18 22 L28 4 L31 22 Z" fill="currentColor"/><path d="M31 22 L28 4 L44 12 Z" fill="currentColor" opacity="0.7"/><path d="M18 22 L31 22 L38 30 L22 34 Z" fill="currentColor"/><path d="M38 30 L46 10 L48 12 L42 30 Z" fill="currentColor"/><path d="M46 10 L54 12 L48 12 Z" fill="currentColor"/><path d="M4 26 L12 30 L22 34 L18 22 Z" fill="currentColor" opacity="0.8"/><path d="M18 22 L28 4 M31 22 L38 30" stroke="var(--sand)" stroke-width="0.9" fill="none"/></svg>Autumn in the old city</p>
+</div>
+<div data-od-card data-od-side="back" class="back">
+  <div class="note">
+    <p>Day four! We walked up this lane at sunset and the whole street went orange. Tea in a tiny wooden house, temples at every turn, far too many sweets. Tom has learnt to bow. Wish you were here.</p>
+    <p class="sig">Love, Mia &amp; Tom</p>
+  </div>
+  <div class="rule"></div>
+  <svg class="cancel" viewBox="0 0 40 12" aria-hidden="true"><g fill="none" stroke="var(--verm-deep)" stroke-width="0.7" opacity="0.8"><path d="M0 2c5-2 10 2 15 0s10 2 15 0 10 2 10 0"/><path d="M0 6c5-2 10 2 15 0s10 2 15 0 10 2 10 0"/><path d="M0 10c5-2 10 2 15 0s10 2 15 0 10 2 10 0"/></g></svg>
+  <div class="pm">KYOTO<br>11 NOV<br>2027</div>
+  <div class="stamp"><svg viewBox="0 0 40 40" aria-hidden="true"><g fill="none" stroke="var(--sand)" stroke-width="1.6"><path d="M6 12h28M9 18h22M12 24h16"/><path d="M8 12l12-8 12 8M10 18l10-5 10 5M13 24l7-4 7 4"/><path d="M15 24v12M25 24v12M10 36h20"/></g><circle cx="20" cy="30" r="2.4" fill="var(--sand)"/></svg><p>JAPAN 120</p></div>
+  <div class="addr">
+    <p>Grandma Ruth Bennett</p>
+    <p>14 Wattle Grove</p>
+    <p>Castlemaine VIC 3450</p>
+    <p>Australia</p>
+  </div>
+  <p class="brand"><svg class="crane" viewBox="0 0 56 40" aria-hidden="true"><path d="M4 26 L18 22 L28 4 L31 22 Z" fill="currentColor"/><path d="M31 22 L28 4 L44 12 Z" fill="currentColor" opacity="0.7"/><path d="M18 22 L31 22 L38 30 L22 34 Z" fill="currentColor"/><path d="M38 30 L46 10 L48 12 L42 30 Z" fill="currentColor"/><path d="M46 10 L54 12 L48 12 Z" fill="currentColor"/><path d="M4 26 L12 30 L22 34 L18 22 Z" fill="currentColor" opacity="0.8"/><path d="M18 22 L28 4 M31 22 L38 30" stroke="var(--sand)" stroke-width="0.9" fill="none"/></svg><span>Paper Crane Travel</span><span>papercrane.example</span></p>
+</div>
+</body>
+</html>

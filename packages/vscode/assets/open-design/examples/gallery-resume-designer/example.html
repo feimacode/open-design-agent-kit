@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Priya Raman: product designer résumé</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root { --paper: #fbfaf7; --ink: #151515; --muted: #55524d; --line: #d9d5ce; --accent: #b4462a;
+  --font-display: "Instrument Serif", Georgia, serif; --font-body: "Inter", system-ui, sans-serif; }
+[data-od-card] { --od-bleed: 3mm; width: calc(210mm + 2 * var(--od-bleed)); height: calc(297mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; }
+body { margin: 0; background: #d6d1c8; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+p, h1, h2, h3, ul, ol, dl, dd, figure { margin: 0; }
+[data-od-card] { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 10pt; line-height: 1.5; }
+.safe { position: absolute; inset: calc(var(--od-bleed) + 16mm) calc(var(--od-bleed) + 18mm); display: grid; grid-template-columns: 52mm 1fr; column-gap: 10mm; align-content: start; }
+header { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; align-items: end; padding-bottom: 7mm; border-bottom: 0.4mm solid var(--ink); margin-bottom: 8mm; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 46pt; line-height: 0.9; letter-spacing: -0.01em; }
+h1 em { color: var(--accent); }
+.title { font-size: 11pt; font-weight: 500; margin-top: 3mm; }
+.contact { text-align: right; font-size: 9pt; line-height: 1.6; color: var(--muted); }
+.contact b { color: var(--ink); font-weight: 500; }
+aside { display: grid; gap: 7mm; align-content: start; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 16pt; line-height: 1.1; margin-bottom: 2.5mm; }
+aside ul { list-style: none; padding: 0; display: grid; gap: 1.2mm; color: var(--ink); }
+aside p { color: var(--muted); }
+main { display: grid; gap: 6mm; align-content: start; }
+.lede { font-family: var(--font-display); font-size: 15pt; line-height: 1.3; color: var(--ink); }
+.job { display: grid; gap: 1.5mm; padding-top: 5mm; border-top: 0.25mm solid var(--line); }
+.job .top { display: flex; justify-content: space-between; gap: 4mm; align-items: baseline; }
+.job h3 { font-size: 10.5pt; font-weight: 600; }
+.job .when { font-size: 9pt; color: var(--muted); white-space: nowrap; }
+.job .org { color: var(--accent); font-weight: 500; }
+.job ul { padding-left: 4mm; display: grid; gap: 1mm; }
+.num { font-weight: 600; }
+.foot { position: absolute; left: calc(var(--od-bleed) + 18mm); right: calc(var(--od-bleed) + 18mm); bottom: calc(var(--od-bleed) + 10mm); display: flex; justify-content: space-between; font-size: 9pt; color: var(--muted); }
+.work { grid-column: 1 / -1; margin-top: 9mm; padding-top: 6mm; border-top: 0.4mm solid var(--ink); }
+.case { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4mm; }
+.case .c { background: #f1ece4; padding: 4mm; display: grid; gap: 1.5mm; align-content: start; }
+.case .big { font-family: var(--font-display); font-size: 30pt; line-height: 1; color: var(--accent); }
+</style>
+</head>
+<body>
+<div data-od-card>
+  <div class="safe">
+    <header>
+      <div><h1>Priya <em>Raman</em></h1><p class="title">Senior product designer, fintech and health</p></div>
+      <p class="contact"><b>priya.raman@mail.example</b><br>0421 555 093<br>Melbourne, open to hybrid<br>priyaraman.example</p>
+    </header>
+    <aside>
+      <div><h2>Skills</h2><ul><li>Product strategy and discovery</li><li>Interaction and visual design</li><li>Design systems</li><li>Prototyping in Figma and code</li><li>Usability research</li><li>Accessibility (WCAG 2.2 AA)</li></ul></div>
+      <div><h2>Tools</h2><p>Figma, FigJam, Framer, Maze, Dovetail, Jira, HTML and CSS</p></div>
+      <div><h2>Education</h2><p><b style="color:var(--ink);font-weight:500">B. Design (Hons)</b><br>RMIT University, 2017</p></div>
+      <div><h2>Speaking</h2><p>"Designing for money anxiety", Web Directions 2025</p></div>
+    </aside>
+    <main>
+      <p class="lede">I design calm products for stressful moments: paying bills, booking care, sorting money out. Seven years across fintech and health, from discovery to shipped design system.</p>
+      <div class="job"><div class="top"><h3>Senior product designer, <span class="org">Ledgerly</span></h3><span class="when">2023 to now</span></div>
+        <ul><li>Led the redesign of bill payments for 1.2 million customers; failed payments fell <span class="num">31%</span> in six months.</li><li>Built the Ledgerly design system with two engineers: 64 components, adopted by all 9 product teams.</li><li>Runs fortnightly research with customers in financial hardship, with the support team.</li></ul></div>
+      <div class="job"><div class="top"><h3>Product designer, <span class="org">CareBook</span></h3><span class="when">2020 to 2023</span></div>
+        <ul><li>Designed online booking for 400 physio and GP clinics; no-shows dropped <span class="num">18%</span> with reminders and easy rescheduling.</li><li>Shipped the first accessible version of the patient app, tested with screen-reader users.</li></ul></div>
+      <div class="job"><div class="top"><h3>UX designer, <span class="org">Northwind Digital</span></h3><span class="when">2017 to 2020</span></div>
+        <ul><li>Designed websites and service flows for councils and not-for-profits, 14 launches in three years.</li></ul></div>
+    </main>
+    <section class="work">
+      <h2>Selected work</h2>
+      <div class="case">
+        <div class="c"><p class="big">01</p><h3>Pay on time, Ledgerly</h3><p>A bill calendar that shows when money leaves and moves a payment before a shortfall.</p></div>
+        <div class="c"><p class="big">02</p><h3>Tide design system</h3><p>Tokens, components and writing rules, with a contribution model run by the teams.</p></div>
+        <div class="c"><p class="big">03</p><h3>Book a physio, CareBook</h3><p>Booking in three taps, a one-tap reschedule and a waitlist for cancelled slots.</p></div>
+        <div class="c"><p class="big">04</p><h3>Patient app for everyone</h3><p>Rebuilt with engineers and tested with screen-reader and switch users.</p></div>
+      </div>
+    </section>
+  </div>
+  <p class="foot"><span>References on request</span><span>ADPList mentor since 2019</span></p>
+</div>
+</body>
+</html>

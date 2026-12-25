@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Osteria Lume · Carlton</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Libre+Franklin:wght@400;500;600&display=swap">
+<style>
+:root { --aubergine: #3a1735; --aubergine-2: #4f2147; --plum-ink: #2a1027; --saffron: #f2a516; --saffron-lt: #ffd27a; --cream: #fbf3e6; --page: #f6ece8; --ink: #2b1a28; --muted: #6a5565;
+  --font-display: "Playfair Display", Georgia, serif; --font-body: "Libre Franklin", system-ui, sans-serif; --image-treatment: saturate(1.05) contrast(1.02); }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--page); color: var(--ink); font: 400 17px/1.6 var(--font-body); }
+img { display: block; max-width: 100%; filter: var(--image-treatment); }
+a { color: inherit; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+.nav { position: sticky; top: 0; z-index: 3; background: var(--plum-ink); display: flex; align-items: center; justify-content: space-between; padding: 14px clamp(20px, 5vw, 64px); color: var(--cream); }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 24px; font-weight: 700; text-decoration: none; }
+.mk { width: 26px; height: 32px; color: var(--saffron-lt); }
+.nav ul { list-style: none; display: flex; gap: 28px; font-size: 15px; font-weight: 500; }
+.nav ul a { text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 26px; border-radius: 999px; background: var(--saffron); color: var(--plum-ink); font-weight: 600; font-size: 16px; text-decoration: none; border: 0; cursor: pointer; font-family: var(--font-body); }
+.btn:hover { background: var(--saffron-lt); }
+.btn:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--aubergine); outline-offset: 3px; }
+.nav a:focus-visible, .hero a:focus-visible, form :focus-visible, form .btn:focus-visible, .room a:focus-visible { outline-color: var(--saffron-lt); }
+.hero { position: relative; min-height: calc(100vh - 76px); min-height: calc(100svh - 76px); display: grid; align-items: end; color: var(--cream); background: var(--plum-ink); overflow: hidden; }
+.hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(42,16,39,.92) 0%, rgba(42,16,39,.7) 38%, rgba(42,16,39,0) 70%), linear-gradient(0deg, rgba(42,16,39,.8), rgba(42,16,39,0) 40%); }
+.hero .in { position: relative; z-index: 2; padding: 0 clamp(20px, 5vw, 64px) clamp(40px, 8vh, 88px); max-width: 860px; }
+.kick { font-size: 14px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: var(--saffron-lt); }
+.hero h1 { font-family: var(--font-display); font-weight: 500; font-size: clamp(44px, 6.4vw, 92px); line-height: .98; margin: 16px 0 20px; text-wrap: balance; }
+.hero h1 em { color: var(--saffron); }
+.hero p.lead { font-size: 19px; max-width: 30em; color: #f3e4ea; }
+.bar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 30px; }
+.bar span { font-size: 15px; color: #f3e4ea; }
+section { padding: clamp(64px, 10vw, 120px) clamp(20px, 5vw, 64px); }
+.menu { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 88px); max-width: 1240px; margin: 0 auto; align-items: start; }
+.menu .side { position: sticky; top: 32px; }
+.menu h2, .room h2, .visit h2 { font-family: var(--font-display); font-weight: 500; font-size: clamp(36px, 4.6vw, 60px); line-height: 1.05; }
+.menu .side p { margin-top: 16px; color: var(--muted); max-width: 26em; }
+.menu .side img { margin-top: 28px; border-radius: 50% 50% 18px 18px; aspect-ratio: 1; object-fit: cover; width: 100%; max-width: 420px; }
+.carte { background: #fff8ec; border: 1px solid #ead9bf; border-radius: 6px; padding: clamp(24px, 4vw, 48px); }
+.carte .note { font-size: 14px; color: var(--muted); margin-bottom: 8px; }
+.course + .course { margin-top: 30px; }
+.course h3 { font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 26px; color: var(--aubergine-2); border-bottom: 2px solid var(--saffron); display: inline-block; padding-bottom: 2px; margin-bottom: 10px; }
+.course ul { list-style: none; }
+.course li { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; }
+.course li i { flex: 1; border-bottom: 1px dotted #c8aebf; transform: translateY(-4px); min-width: 20px; }
+.course li b { font-family: var(--font-display); font-weight: 700; font-size: 19px; color: var(--aubergine); }
+.room { background: var(--aubergine); color: var(--cream); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 72px); align-items: center; }
+.room img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 4px; }
+.room p { margin-top: 18px; color: #ecdbe6; max-width: 30em; }
+.room blockquote { margin: 32px 0 0; padding-left: 20px; border-left: 3px solid var(--saffron); font-family: var(--font-display); font-style: italic; font-size: 24px; line-height: 1.35; color: var(--saffron-lt); }
+.room cite { display: block; font: 500 14px/1.4 var(--font-body); color: #ecdbe6; margin-top: 10px; font-style: normal; }
+.facts { display: flex; gap: 32px; margin-top: 30px; flex-wrap: wrap; }
+.facts b { display: block; font-family: var(--font-display); font-size: 34px; color: var(--saffron); line-height: 1; }
+.facts span { font-size: 14px; color: #ecdbe6; }
+.visit { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(32px, 6vw, 88px); }
+.hours { margin-top: 24px; border-top: 1px solid #e3cfb4; }
+.hours div { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e3cfb4; }
+.hours b { font-weight: 600; }
+.addr { margin-top: 22px; color: var(--muted); }
+form { background: var(--aubergine-2); color: var(--cream); border-radius: 8px; padding: clamp(24px, 4vw, 40px); display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-content: start; }
+form h3 { grid-column: 1 / -1; font-family: var(--font-display); font-weight: 500; font-size: 30px; }
+label { display: grid; gap: 6px; font-size: 14px; font-weight: 500; }
+label.full { grid-column: 1 / -1; }
+input, select { min-height: 48px; border: 1px solid #8a5b80; border-radius: 6px; background: #fff8ec; color: var(--ink); padding: 0 12px; font: 400 16px var(--font-body); width: 100%; }
+form .btn { grid-column: 1 / -1; }
+form small { grid-column: 1 / -1; color: #ecdbe6; font-size: 14px; }
+footer { background: var(--plum-ink); color: #d9c6d4; padding: 32px clamp(20px, 5vw, 64px); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; }
+@media (max-width: 860px) {
+  .nav ul { display: none; }
+  .menu, .room, .visit { grid-template-columns: 1fr; }
+  .menu .side { position: static; }
+  .menu .side img { max-width: 300px; }
+  .hero::after { background: linear-gradient(0deg, rgba(42,16,39,.95) 10%, rgba(42,16,39,.55) 60%, rgba(42,16,39,.25)); }
+}
+@media (max-width: 520px) { .kick { letter-spacing: .12em; } .hero { min-height: 0; display: block; } .hero img { position: static; height: 300px; object-position: 58% 45%; } .hero::after { display: none; } .hero .in { padding-top: 28px; } form { grid-template-columns: 1fr; } .hero p.lead { font-size: 17px; } }
+</style>
+</head>
+<body>
+<header class="nav">
+  <a class="brand" href="#top"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 2v6" stroke="currentColor" stroke-width="2.2"/><path d="M10 12h20l4 6v18c0 5-6 9-14 9S6 41 6 36V18z" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20c4 4 4 10 0 14-4-4-4-10 0-14z" fill="var(--saffron)"/></svg>Osteria Lume</a>
+  <ul><li><a href="#menu">Menu</a></li><li><a href="#room">The room</a></li><li><a href="#visit">Visit</a></li></ul>
+  <a class="btn" href="#book">Book a table</a>
+</header>
+<main id="top">
+  <section class="hero" style="padding:0">
+    <img src="assets/risotto.webp" alt="A bowl of saffron risotto by candlelight with red wine and focaccia">
+    <div class="in">
+      <p class="kick">Lygon Street, Carlton ·&nbsp;since&nbsp;2019</p>
+      <h1>Dinner by <em>lamplight</em>, pasta made this morning.</h1>
+      <p class="lead">A small osteria with twelve tables, a short menu that changes with the market and a wine list that leans north.</p>
+      <div class="bar"><a class="btn" href="#book">Book a table</a><span>Dinner Tuesday to Sunday, lunch Friday to Sunday</span></div>
+    </div>
+  </section>
+  <section id="menu">
+    <div class="menu">
+      <div class="side">
+        
+        <h2>Short menu, long dinners.</h2>
+        <p>Everything is made in our kitchen, from the bread to the gelato. Ask about the market fish and tonight’s pasta.</p>
+        <img src="assets/pappardelle.webp" alt="Pappardelle with beef ragù and shaved pecorino">
+      </div>
+      <div class="carte"><p class="note">Prices in dollars. Vegetarian and gluten-free on request.</p><div class="course"><h3>Antipasti</h3><ul><li><span>Burrata, blood orange, pistachio</span><i></i><b>19</b></li><li><span>Fried zucchini flowers, ricotta, honey</span><i></i><b>18</b></li><li><span>Vitello tonnato, capers</span><i></i><b>21</b></li></ul></div><div class="course"><h3>Primi</h3><ul><li><span>Saffron risotto alla milanese</span><i></i><b>29</b></li><li><span>Pappardelle, eight-hour beef ragù</span><i></i><b>31</b></li><li><span>Cacio e pepe, Pecorino Romano</span><i></i><b>26</b></li></ul></div><div class="course"><h3>Secondi</h3><ul><li><span>Market fish, salsa verde, potatoes</span><i></i><b>39</b></li><li><span>Pork scotch, fennel, apple mostarda</span><i></i><b>37</b></li></ul></div><div class="course"><h3>Dolci</h3><ul><li><span>Tiramisù al cucchiaio</span><i></i><b>15</b></li><li><span>Olive oil cake, mascarpone, figs</span><i></i><b>14</b></li></ul></div></div>
+    </div>
+  </section>
+  <section class="room" id="room">
+    <img src="assets/osteria-room.webp" alt="The dining room at night: aubergine walls, globe lights, marble tables and an open kitchen">
+    <div>
+      
+      <h2>Twelve tables and a kitchen you can see into.</h2>
+      <p>Book the long table for up to fourteen, or sit at the pass and watch the pasta go out.</p>
+      <blockquote>“The kind of place you walk past for years and then never leave.”<cite>The Carlton Weekly</cite></blockquote>
+      <div class="facts"><div><b>12</b><span>tables</span></div><div><b>40</b><span>wines by the glass</span></div><div><b>1</b><span>long table for 14</span></div></div>
+    </div>
+  </section>
+  <section id="visit">
+    <div class="visit">
+      <div>
+        
+        <h2>Come hungry.</h2>
+        <div class="hours"><div><b>Tuesday to Thursday</b><span>5.30 to 10 pm</span></div><div><b>Friday and Saturday</b><span>12 to 3 pm, 5.30 to 11 pm</span></div><div><b>Sunday</b><span>12 to 9 pm</span></div><div><b>Monday</b><span>Closed</span></div></div>
+        <p class="addr">214 Lygon Street, Carlton VIC 3053<br>(03) 9555 0142 · ciao@osterialume.example</p>
+      </div>
+      <form id="book" onsubmit="event.preventDefault(); this.querySelector('small').textContent='Thank you. We’ll text you to confirm within the hour.';">
+        <h3>Book a table</h3>
+        <label>Date<input type="date" required value="2027-01-12"></label>
+        <label>Time<select><option>6.00 pm</option><option>6.30 pm</option><option>7.00 pm</option><option>7.30 pm</option><option>8.30 pm</option></select></label>
+        <label>Guests<select><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></label>
+        <label>Phone<input type="tel" autocomplete="tel" required></label>
+        <label class="full">Name<input type="text" autocomplete="name" required></label>
+        <button class="btn" type="submit">Request booking</button>
+        <small aria-live="polite">Groups over six, please call us.</small>
+      </form>
+    </div>
+  </section>
+</main>
+<footer><span>Osteria Lume · 214 Lygon Street, Carlton</span><span>Cucina, vino, compagnia</span></footer>
+</body>
+</html>

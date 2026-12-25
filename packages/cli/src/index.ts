@@ -14,6 +14,7 @@ import { cliHelpEpilogue } from './docsLinks';
 import { runInstallChatGpt, runUninstallChatGpt } from './chatgptCommand';
 import { runPhotoBookRender, runPhotosImport, runPhotosShow, type PhotoCliOptions } from './photoCommands';
 import { runMenuRender, runMenuSync, type MenuCliOptions } from './menuCommands';
+import { runFontBuild, type FontCliOptions } from './fontCommands';
 
 async function resolveTools(toolsFlag: string | undefined): Promise<ToolId[]> {
   if (toolsFlag !== undefined) return parseToolsArg(toolsFlag);
@@ -110,7 +111,7 @@ program
   .option('--width <px>', 'Viewport width (give with --height); default: the source skill\'s size')
   .option('--height <px>', 'Viewport height (give with --width)')
   .option('--scale <n>', 'Device scale factor, 1-3 (default 2 for deck pdf/pptx, else 1)')
-  .option('--format <png|jpeg|pdf|pptx|standalone|site|email|paste|photo-order>', 'Output format (default png); pptx is for decks, pdf works for decks and pages, standalone is one self-contained .html, site is a deploy-ready folder, email is an inbox-ready HTML email, paste is HTML to paste into another editor (with --target). A photo book takes pdf (the default: print interior, plus the cover when the spine is known) or photo-order (its photos in book order, as a zip)')
+  .option('--format <png|jpeg|pdf|pptx|standalone|site|email|paste|mp4|webm|gif|mov|video-package|hyperframes|photo-order>', 'Output format (default png); pptx is for decks, pdf works for decks and pages, standalone is one self-contained .html, site is a deploy-ready folder, email is an inbox-ready HTML email, paste is HTML to paste into another editor (with --target). A photo book takes pdf (the default: print interior, plus the cover when the spine is known) or photo-order (its photos in book order, as a zip)')
   .option('--target <wechat|notion|newsletter|generic>', 'paste: where it will be pasted')
   .option('--base-url <https-url>', 'site, email, paste: where the files will be hosted, so image and link URLs become absolute')
   .option('--embed-assets', 'standalone: download the remote 3D assets the page declares (HDRIs, textures, models) and embed them, so it works offline and as a Claude artifact')
@@ -123,7 +124,7 @@ program
   .option('--deck', 'Treat the artifact as a slide deck (auto-detected for decks registered as kind "deck")')
   .option('--slides <list>', 'Decks: comma-separated 1-based slide numbers to export, e.g. 1,3')
   .option('--editable', 'Decks with --format pptx: an editable PowerPoint (text boxes, shapes and pictures) written as <name>-editable.pptx, instead of one picture per slide')
-  .option('--preset <format>', 'Canvas format id: screen (x-image, ig-square, ig-portrait, story, xhs-card, yt-thumbnail) fills in size, card selector and byte budget; print (a4, a3, a2, a1, a0, a5, a6, a7, letter, tabloid, poster-18x24, poster-24x36, postcard-4x6, business-card, business-card-us, and cards with rounded corners trading-card, tarot-card, mini-card) makes a print-ready PDF with bleed')
+  .option('--preset <format>', 'Canvas format id: screen (x-image, ig-square, ig-portrait, story, xhs-card, yt-thumbnail, yt-banner) fills in size, card selector and byte budget; print (a4, a3, a2, a1, a0, a5, a6, a7, letter, tabloid, poster-18x24, poster-24x36, postcard-4x6, business-card, business-card-us, and cards with rounded corners trading-card, tarot-card, mini-card) makes a print-ready PDF with bleed')
   .option('--bleed <mm>', 'Print PDFs: bleed in mm on every side (default: the format\'s)')
   .option('--crop-marks', 'Print PDFs: add crop marks in a slug around the page')
   .option('--dpi <150-600>', 'Print images (--format png or jpeg of a print format): resolution, default 300; written into the file')
@@ -134,15 +135,22 @@ program
   .option('--name-field <column>', 'Data column that names each row\'s file')
   .option('--presets <list>', 'Fluid designs: several canvas shapes in one export, comma-separated, e.g. a3,ig-portrait,story')
   .option('--fps <n>', 'mp4/webm/gif: frames per second, 1-60 (default 30, 15 for gif)')
-  .option('--duration <seconds>', 'mp4/webm/gif: length, 0.5-60 (default: from the page)')
+  .option('--duration <seconds>', 'mp4/webm/gif/mov: length, 0.5 to the film length cap (default: from the page)')
+  .option('--scene <n|id>', 'mp4/webm/gif/mov: export one scene (a frame number from 1 or a frame\'s data-od-id)')
+  .option('--range <start,end>', 'mp4/webm/gif/mov: export only these seconds of the film')
+  .option('--max-film-seconds <n>', 'mp4/webm/gif/mov: film length cap, 1-300 (default: OPEN_DESIGN_MAX_FILM_SECONDS, else 300)')
   .option('--loop', 'gif: loop forever (the default)')
   .option('--no-loop', 'gif: play once')
   .option('--audio <file>', 'mp4/webm: an audio file laid under the whole film (a file you may use; never downloaded)')
   .option('--audio-volume <0-1>', 'mp4/webm: volume of --audio (default 1)')
-  .option('--captions <file>', 'mp4/webm/gif: SRT or WebVTT captions, drawn in and written as a .vtt sidecar')
+  .option('--captions <file>', 'mp4/webm/gif/mov: SRT, WebVTT or JSON transcript captions, drawn in and written as a .vtt sidecar')
   .option('--no-burn-captions', 'mp4/webm/gif: write only the .vtt sidecar')
+  .option('--caption-style <style>', 'Films: plain, boxed, lower-third, karaoke, pop or outline (karaoke and pop need word times)')
+  .option('--caption-position <bottom|middle|top>', 'Films: where captions sit (default bottom)')
+  .option('--caption-size <s|m|l>', 'Films: caption size (default m)')
+  .option('--captions-by-language <lang=file,...>', 'Films: one video and .vtt per language, e.g. en=en.vtt,es=es.vtt')
   .option('--ffmpeg <path>', 'ffmpeg executable (default: OPEN_DESIGN_FFMPEG_PATH, then auto-detect)')
-  .option('--transparent', 'png: capture without the page background (cut-outs, e.g. a 3D product shot)')
+  .option('--transparent', 'png, mov, webm: capture without the page background (cut-outs, a logo sting over footage)')
   .option('--campaign-sheet', 'Fluid designs: also write campaign-sheet.png, every shape plus the other pieces in the collection')
   .option('--shape-sheet', 'Fluid designs: also write <name>-shapes.png showing the design at every shape (all formats unless --presets)')
   .option('--split', 'PDF data exports: one PDF per row instead of one multi-page PDF')
@@ -276,6 +284,16 @@ menu
   .option('--workspace <dir>', 'Workspace root (default: the current folder)')
   .action(async (entry: string, options: PhotoCliOptions & { url?: string; fromSource?: boolean; force?: boolean }) => {
     process.exitCode = await runMenuSync(entry, options);
+  });
+
+const font = program.command('font').description('Display fonts: SVG glyphs to an OTF, a WOFF2, font.css and a specimen');
+font
+  .command('build <folder>')
+  .description('Build a font folder (font.json and glyphs/*.svg, one SVG per character), then check it; exits 1 on errors')
+  .option('--install-to <dir>', 'A design system folder (DESIGN.md, tokens.css) to install the font into as --font-display')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (folder: string, options: FontCliOptions) => {
+    process.exitCode = await runFontBuild(folder, options);
   });
 
 program

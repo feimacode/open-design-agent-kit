@@ -384,7 +384,7 @@ const TOOL_DEFS: ToolDef[] = [
           format: {
             type: 'string',
             enum: [...FORMAT_IDS],
-            description: 'Optional canvas format. Adds a Canvas section with the exact size, units, safe area and, for print, bleed and minimum type size, so any skill can produce a post or poster at that size. Screen: x-image (1600×900), ig-square (1080×1080 per card), ig-portrait (1080×1350), pinterest-pin (1000×1500, 20 MB), story (1080×1920), xhs-card (1080×1440 per card), yt-thumbnail (1280×720), linkedin-image (1200×627), og-image (1200×630), x-header (1500×500), linkedin-banner (1584×396), facebook-event-cover (1920×1005), email-header (600×200, captured at 2×), and display ads banner-mrec (300×250), banner-leaderboard (728×90), banner-skyscraper (160×600), banner-mobile (320×50), shop images shop-product (2048×2048), shop-banner (1920×800), shop-collection (1920×600), podcast-cover (3000×3000), wechat-cover (900×383), and ebook-cover (1600×2560). Print (trim sizes, authored in mm with bleed): a4, a3, a2, a1, a0, a5, a6, a7, letter, tabloid, poster-18x24, poster-24x36, postcard-4x6, business-card, business-card-us, and cards with rounded corners trading-card, tarot-card, mini-card. Pass the same id as format to register_feima_design_artifact.',
+            description: 'Optional canvas format. Adds a Canvas section with the exact size, units, safe area and, for print, bleed and minimum type size, so any skill can produce a post or poster at that size. Screen: x-image (1600×900), ig-square (1080×1080 per card), ig-portrait (1080×1350), pinterest-pin (1000×1500, 20 MB), story (1080×1920), xhs-card (1080×1440 per card), yt-thumbnail (1280×720), yt-banner (2560×1440), linkedin-image (1200×627), og-image (1200×630), x-header (1500×500), linkedin-banner (1584×396), facebook-event-cover (1920×1005), email-header (600×200, captured at 2×), and display ads banner-mrec (300×250), banner-leaderboard (728×90), banner-skyscraper (160×600), banner-mobile (320×50), shop images shop-product (2048×2048), shop-banner (1920×800), shop-collection (1920×600), podcast-cover (3000×3000), wechat-cover (900×383), and ebook-cover (1600×2560). Print (trim sizes, authored in mm with bleed): a4, a3, a2, a1, a0, a5, a6, a7, letter, tabloid, poster-18x24, poster-24x36, postcard-4x6, business-card, business-card-us, and cards with rounded corners trading-card, tarot-card, mini-card. Pass the same id as format to register_feima_design_artifact.',
           },
           fluid: {
             type: 'boolean',
@@ -802,6 +802,7 @@ const TOOL_DEFS: ToolDef[] = [
           exampleId: { type: 'string' },
           designSystemId: { type: 'string' },
           designPath: { type: 'string' },
+          homeRecent: { type: 'boolean' },
           imageRef: { type: 'string' },
           revisionOnly: { type: 'boolean', description: "Only the shown design's revision, to tell whether it changed." },
         },
@@ -818,6 +819,7 @@ const TOOL_DEFS: ToolDef[] = [
       typeof args.designSystemId === 'string' ||
       // A recent design on the home page: read from the person's libraries, so no workspace needed (refused when hosted).
       typeof args.designPath === 'string' ||
+      args.homeRecent === true ||
       (typeof args.imageRef === 'string' && /^(designSystem|example):/.test(args.imageRef)),
   },
   // The sidebar home page (openspec add-sidebar-home-page): opened by the person, never by the model.
@@ -1342,10 +1344,17 @@ const TOOL_DEFS: ToolDef[] = [
   {
     tool: {
       name: 'get_feima_design_design_system_files',
-      description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
-      inputSchema: { type: 'object', properties: { id: { type: 'string', description: 'The design system id, e.g. "kami".' } }, required: ['id'] },
+      description: "Returns a built-in design system's files as text: DESIGN.md (its rules for colour, type, spacing and components) and tokens.css (its CSS variables), plus tokens.override.css where it has one. With include [\"components\"], also components.html where it has one (componentSheet says \"available\"): a page of the brand's own hero, metrics, features, pricing, code and form components built from its tokens, to match, not to copy text from. For an agent that builds designs in its own sandbox and needs the files there; save them beside the design. Reference data, read-only. list_feima_design_design_systems lists the ids.",
+      inputSchema: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', description: 'The design system id, e.g. "kami".' },
+          include: { type: 'array', items: { type: 'string', enum: ['components'] }, description: 'Extra files: "components" adds components.html, the brand component sheet.' },
+        },
+        required: ['id'],
+      },
     },
-    handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown }),
+    handler: (ctx, args) => tools.getDesignSystemFiles(ctx, args as { id?: unknown; include?: unknown }),
     catalogOnly: true,
   },
   {
@@ -1577,6 +1586,15 @@ const TOOL_DEFS: ToolDef[] = [
       inputSchema: {"type": "object", "properties": {"entryPath": {"type": "string", "description": "The photo book's HTML file, as render_feima_design_photo_book returned it."}, "edits": {"type": "array", "items": {"type": "object"}, "description": "Plan edits, applied together: swap, layout, move, focus, caption or spreads (see the description)."}, "undo": {"type": "integer", "minimum": 1, "description": "Instead of edits: restore the plan from before the last n edits."}, "resolvedCommentIds": {"type": "array", "items": {"type": "string"}, "description": "Ids of the preview comments these edits address: marked resolved once the book is rendered."}}, "required": ["entryPath"]},
     },
     handler: (ctx, args) => tools.editPhotoBookTool(ctx, args),
+  },
+  {
+    tool: {
+      name: 'build_feima_design_font',
+      description:
+        "Builds a display font (capitals, digits, punctuation for headlines and wordmarks; not a text font) from SVG glyphs and checks it. The font is a folder: font.json ({ family (original name, letters, digits and spaces), style? (Regular), weight? (400), unitsPerEm? (1000), ascender? (800), descender? (-200), capHeight? (700), xHeight? (500), overshoot? (12), characters? (the set it promises, e.g. \"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?&-' \"), owner?, designer?, licence? (\"all-rights-reserved\" default, or \"OFL-1.1\" if the owner chooses), kerning? ({ \"A V\": -60 }), samples? (specimen lines) }) and glyphs/<name>.svg, one per character, named by glyph name (A.svg, a.svg, zero.svg, period.svg, comma.svg, hyphen.svg, ampersand.svg, exclam.svg, question.svg, quotesingle.svg, space.svg optional; uni00E9.svg for others). Each glyph SVG has viewBox=\"0 0 <advance width> <unitsPerEm>\" in font units, y down, baseline at y = ascender (800), cap height at y = ascender - capHeight (100); the viewBox width is the advance, so the empty space left and right of the drawing is the spacing. Draw with filled shapes or with lines (stroke, stroke-width, stroke-linecap, stroke-linejoin): lines are outlined and overlaps merged at build. Elements with data-od-guide are skipped (metric lines). The build writes build/<Family>-<Style>.otf and .woff2, build/font.css (@font-face with unicode-range) and build/specimen.html (registered; preview it), then reports findings: missing glyphs, empty glyphs, a name clash with a known font, letters off the baseline or cap height, uneven stems, uneven side bearings, gaps that close at 16 px, and suggested kerning. Fix the glyph SVGs and build again until no errors or warnings remain. installTo: a design system folder (with DESIGN.md) to copy the font into fonts/, set --font-display and note it in DESIGN.md. Never trace, copy or rename an existing font.",
+      inputSchema: {"type": "object", "properties": {"folder": {"type": "string", "description": "The font folder (with font.json and glyphs/), or its font.json, workspace-relative."}, "installTo": {"type": "string", "description": "Optional: a user design system folder (with DESIGN.md and tokens.css) to install the built font into."}}, "required": ["folder"]},
+    },
+    handler: (ctx, args) => tools.buildFontTool(ctx, args),
   },
   {
     tool: {
@@ -1926,9 +1944,9 @@ const TOOL_DEFS: ToolDef[] = [
           },
           format: {
             type: 'string',
-            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order', 'svg', 'markdown', 'claude-design', 'claude-slides'],
+            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'video-package', 'hyperframes', 'photo-order', 'svg', 'markdown', 'claude-design', 'claude-slides'],
             description:
-              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). svg (openspec add-svg-export): clean vector files of drawings for a target (svgProfile): with part (a data-od-id) or selector, each matching drawing (an <svg>, or an element holding only one <svg>: a chart, QR code, logo, icon) becomes one .svg; a diagram exports whole, as does an SVG design; text blocks and photos are refused (export png or pdf); whole pages are never converted (pdf is their vector copy). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief). claude-design: a Claude Design canvas folder (exports/claude-design/: project/canvas.json, one .dc.html artboard per page or collection screen, uploads.json with the pictures and fonts to upload); scripts, iframes and canvases become pictures. claude-slides: decks only, a Claude Slides deck folder (exports/claude-slides/: project/deck.json, deck.css, one slide file per slide with its notes). Put either in Claude with publish_feima_design_artifact, provider claude-design.',
+              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. video-package (openspec add-video-editor-handoff): one ZIP for a video editor (exports/<name>-package.zip) with the MP4, the captions as .vtt and .srt, each sound track as a WAV stem, a clear-background MOV per data-od-layer element, MOTION.md and a README with specs, a timecoded cue list and import steps for Descript, CapCut, Premiere Pro, DaVinci Resolve and Final Cut Pro; it takes the film options. hyperframes (openspec refresh-hyperframes): a HyperFrames project ZIP (exports/<name>-hyperframes.zip: index.html as a composition, meta.json, hyperframes.json, the design\'s assets, MOTION.md, and the kit page under feima/ so it imports back exactly); takes width, height and duration. A HyperFrames composition page (data-composition-id plus window.__timelines) also exports as mp4/webm/gif/mov here: its timelines are seeked frame by frame on the virtual clock. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). svg (openspec add-svg-export): clean vector files of drawings for a target (svgProfile): with part (a data-od-id) or selector, each matching drawing (an <svg>, or an element holding only one <svg>: a chart, QR code, logo, icon) becomes one .svg; a diagram exports whole, as does an SVG design; text blocks and photos are refused (export png or pdf); whole pages are never converted (pdf is their vector copy). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief). claude-design: a Claude Design canvas folder (exports/claude-design/: project/canvas.json, one .dc.html artboard per page or collection screen, uploads.json with the pictures and fonts to upload); scripts, iframes and canvases become pictures. claude-slides: decks only, a Claude Slides deck folder (exports/claude-slides/: project/deck.json, deck.css, one slide file per slide with its notes). Put either in Claude with publish_feima_design_artifact, provider claude-design.',
           },
           quality: {
             type: 'integer',
@@ -2015,7 +2033,7 @@ const TOOL_DEFS: ToolDef[] = [
           preset: {
             type: 'string',
             enum: [...FORMAT_IDS],
-            description: "A canvas format id instead of hand-copied sizes. Screen formats (x-image (1600×900), ig-square (1080×1080 per card), ig-portrait (1080×1350), pinterest-pin (1000×1500, 20 MB), story (1080×1920), xhs-card (1080×1440 per card), yt-thumbnail (1280×720), linkedin-image (1200×627), og-image (1200×630), x-header (1500×500), linkedin-banner (1584×396), facebook-event-cover (1920×1005), email-header (600×200, captured at 2×), and display ads banner-mrec (300×250), banner-leaderboard (728×90), banner-skyscraper (160×600), banner-mobile (320×50), shop images shop-product (2048×2048), shop-banner (1920×800), shop-collection (1920×600), podcast-cover (3000×3000), wechat-cover (900×383), and ebook-cover (1600×2560)) fill in width/height, selector \"[data-od-card]\" and the platform's byte budget. Print formats (a4, a3, a2, a1, a0, a5, a6, a7, letter, tabloid, poster-18x24, poster-24x36, postcard-4x6, business-card, business-card-us, and cards with rounded corners trading-card, tarot-card, mini-card) produce a print-ready PDF the size of the bleed box, with TrimBox and BleedBox set. Explicit arguments still win. Without preset, the format the artifact was registered with is used.",
+            description: "A canvas format id instead of hand-copied sizes. Screen formats (x-image (1600×900), ig-square (1080×1080 per card), ig-portrait (1080×1350), pinterest-pin (1000×1500, 20 MB), story (1080×1920), xhs-card (1080×1440 per card), yt-thumbnail (1280×720), yt-banner (2560×1440), linkedin-image (1200×627), og-image (1200×630), x-header (1500×500), linkedin-banner (1584×396), facebook-event-cover (1920×1005), email-header (600×200, captured at 2×), and display ads banner-mrec (300×250), banner-leaderboard (728×90), banner-skyscraper (160×600), banner-mobile (320×50), shop images shop-product (2048×2048), shop-banner (1920×800), shop-collection (1920×600), podcast-cover (3000×3000), wechat-cover (900×383), and ebook-cover (1600×2560)) fill in width/height, selector \"[data-od-card]\" and the platform's byte budget. Print formats (a4, a3, a2, a1, a0, a5, a6, a7, letter, tabloid, poster-18x24, poster-24x36, postcard-4x6, business-card, business-card-us, and cards with rounded corners trading-card, tarot-card, mini-card) produce a print-ready PDF the size of the bleed box, with TrimBox and BleedBox set. Explicit arguments still win. Without preset, the format the artifact was registered with is used.",
           },
           bleed: {
             type: 'number',
@@ -2075,14 +2093,27 @@ const TOOL_DEFS: ToolDef[] = [
             minimum: 1,
             maximum: 60,
             description:
-              "mp4/webm/gif only: frames per second. Default 30 (15 for GIF).",
+              "mp4/webm/gif/mov only: frames per second. Default 30 (15 for GIF).",
           },
           duration: {
             type: 'number',
             minimum: 0.5,
-            maximum: 60,
+            maximum: 300,
             description:
-              "mp4/webm/gif only: length in seconds. Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6.",
+              "mp4/webm/gif/mov only: length in seconds, up to the film length cap (300 s locally by default, 60 s on the hosted gateway; set OPEN_DESIGN_MAX_FILM_SECONDS or the VS Code setting openDesign.export.maxFilmSeconds). Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6. Films over 60 s render in 30 s segments.",
+          },
+          scene: {
+            type: ['integer', 'string'],
+            description:
+              "mp4/webm/gif/mov only: export one scene: a frame number from 1 (data-duration frames in page order) or a frame's data-od-id. Writes exports/<name>-scene-<n>.<ext>; sound and captions are trimmed to the scene and start at 0.",
+          },
+          range: {
+            type: 'array',
+            items: { type: 'number', minimum: 0 },
+            minItems: 2,
+            maxItems: 2,
+            description:
+              "mp4/webm/gif/mov only: export [start, end] seconds of the film, with sound and captions trimmed to it. Writes exports/<name>-<start>s-<end>s.<ext>.",
           },
           loop: {
             type: 'boolean',
@@ -2092,7 +2123,7 @@ const TOOL_DEFS: ToolDef[] = [
           audio: {
             type: 'string',
             description:
-              "mp4/webm only: a workspace audio file (WAV, MP3, M4A, OGG\u2026) laid under the whole film, trimmed to its length with a 0.5s fade out. Use only a file the user supplied and may use; the kit never downloads or generates music. Sound placed in the page with <audio src data-start data-duration data-volume> (local files in the design's folder) is mixed too, and the mix is normalised to about -14 LUFS.",
+              "mp4/webm only: a workspace audio file (WAV, MP3, M4A, OGG\u2026) laid under the whole film, trimmed to its length with a 0.5s fade out. Use only a file the user supplied and may use; the kit never downloads music. Sound is the user's choice: their own file, or sound made in code with <audio-cue data-cue data-start data-volume> (cue library: whoosh, tick, pop, hit, riser, soft-bed, pulse-bed; lengths follow the motion tokens) or a <script type=\"text/od-sound\" data-od-sound> block (a function body given ctx, an OfflineAudioContext, out, a gain node to connect to, and film {duration, tokens, random}). Ask the user once which they want and record it in MOTION.md. The result reports sound as made, supplied, both or none. Sound placed in the page with <audio src data-start data-duration data-volume> (local files in the design's folder) is mixed too, and the mix is normalised to about -14 LUFS.",
           },
           audioVolume: {
             type: 'number',
@@ -2104,17 +2135,21 @@ const TOOL_DEFS: ToolDef[] = [
           captions: {
             type: 'string',
             description:
-              "mp4/webm/gif only: a workspace SRT or WebVTT file. Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too.",
+              "mp4/webm/gif/mov only: a workspace SRT, WebVTT or JSON transcript file (Whisper-style segments with start, end, text and optional words, times in seconds). Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too.",
           },
           burnCaptions: {
             type: 'boolean',
             description:
-              "mp4/webm/gif only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
+              "mp4/webm/gif/mov only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
           },
+          captionStyle: {"type": "string", "enum": ["plain", "boxed", "lower-third", "karaoke", "pop", "outline"], "description": "Films only: how captions look. plain (default): a dark band; boxed: a band in the system's surface colour; lower-third: a left-aligned strip with an accent bar; karaoke: the cue with each word turning the accent colour as it is spoken; pop: one or two words at a time, large; outline: outlined text, no band. Colours come from the design system's readable colour pairs. karaoke and pop need word times (WebVTT inline timestamps or a JSON transcript with words); without them captions are drawn plain with a caption-no-word-times warning. The kit never transcribes audio."},
+          captionPosition: {"type": "string", "enum": ["bottom", "middle", "top"], "description": "Films only: where captions sit inside the safe area. Default bottom."},
+          captionSize: {"type": "string", "enum": ["s", "m", "l"], "description": "Films only: caption size. Default m."},
+          captionsByLanguage: {"type": "object", "additionalProperties": {"type": "string"}, "description": "Films only: a map from a language tag to a caption file in the workspace, e.g. {\"en\": \"en.vtt\", \"es\": \"es.vtt\"}. Writes exports/<name>-<lang>.<ext> and <name>-<lang>.vtt per language, with the same picture, sound and timing. Translate the cue text yourself, keeping cue times and speakers; never claim the speech is translated. Not with captions."},
           moment: {
             type: 'string',
             description:
-              "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
+              "mp4/webm/gif/mov only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
           },
           moments: {
             type: 'string',
@@ -2124,7 +2159,7 @@ const TOOL_DEFS: ToolDef[] = [
           transparent: {
             type: 'boolean',
             description:
-              "png only: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages. The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent.",
+              "png, mov and webm: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages, or a logo sting or lower third to lay over footage (mov = ProRes 4444 with alpha, webm = VP9 with alpha; mp4 and gif have no alpha and refuse it). The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent.",
           },
           shell: {
             type: 'boolean',
@@ -2162,11 +2197,17 @@ const TOOL_DEFS: ToolDef[] = [
           guides?: boolean;
           fps?: number;
           duration?: number;
+          scene?: number | string;
+          range?: [number, number];
           loop?: boolean;
           audio?: string;
           audioVolume?: number;
           captions?: string;
           burnCaptions?: boolean;
+          captionStyle?: 'plain' | 'boxed' | 'lower-third' | 'karaoke' | 'pop' | 'outline';
+          captionPosition?: 'bottom' | 'middle' | 'top';
+          captionSize?: 's' | 'm' | 'l';
+          captionsByLanguage?: Record<string, string>;
           moment?: string;
           moments?: 'all';
           quality?: number;
@@ -2434,7 +2475,7 @@ const TOOL_DEFS: ToolDef[] = [
             },
             minItems: 1,
             maxItems: 6,
-            description: '1–6 target canvas formats. Screen: x-image (1600×900), ig-square (1080×1080 per card), ig-portrait (1080×1350), pinterest-pin (1000×1500, 20 MB), story (1080×1920), xhs-card (1080×1440 per card), yt-thumbnail (1280×720), linkedin-image (1200×627), og-image (1200×630), x-header (1500×500), linkedin-banner (1584×396), facebook-event-cover (1920×1005), email-header (600×200, captured at 2×), and display ads banner-mrec (300×250), banner-leaderboard (728×90), banner-skyscraper (160×600), banner-mobile (320×50), shop images shop-product (2048×2048), shop-banner (1920×800), shop-collection (1920×600), podcast-cover (3000×3000), wechat-cover (900×383), and ebook-cover (1600×2560). Print: a4, a3, a2, a1, a0, a5, a6, a7, letter, tabloid, poster-18x24, poster-24x36, postcard-4x6, business-card, business-card-us, and cards with rounded corners trading-card, tarot-card, mini-card.',
+            description: '1–6 target canvas formats. Screen: x-image (1600×900), ig-square (1080×1080 per card), ig-portrait (1080×1350), pinterest-pin (1000×1500, 20 MB), story (1080×1920), xhs-card (1080×1440 per card), yt-thumbnail (1280×720), yt-banner (2560×1440), linkedin-image (1200×627), og-image (1200×630), x-header (1500×500), linkedin-banner (1584×396), facebook-event-cover (1920×1005), email-header (600×200, captured at 2×), and display ads banner-mrec (300×250), banner-leaderboard (728×90), banner-skyscraper (160×600), banner-mobile (320×50), shop images shop-product (2048×2048), shop-banner (1920×800), shop-collection (1920×600), podcast-cover (3000×3000), wechat-cover (900×383), and ebook-cover (1600×2560). Print: a4, a3, a2, a1, a0, a5, a6, a7, letter, tabloid, poster-18x24, poster-24x36, postcard-4x6, business-card, business-card-us, and cards with rounded corners trading-card, tarot-card, mini-card.',
           },
           notes: {
             type: 'string',
@@ -2780,7 +2821,71 @@ const TOOL_DEFS: ToolDef[] = [
 const SERVER_VERSION: string = require('../package.json').version;
 
 const FOLDERLESS_TOOLS = new Set([MANAGED_WORKSPACE_TOOL, WRITE_FILE_TOOL]);
+/**
+ * Tools only a sandbox route needs (an agent with no Feima server that saves files): a local server
+ * hides them, so a model there remixes and registers instead of copying an example's files by hand.
+ */
+const SANDBOX_ONLY_TOOLS = new Set(['get_feima_design_example_files']);
 const FOLDER_TOOLS = new Set([SET_WORKSPACE_TOOL, MANAGED_WORKSPACE_TOOL, WRITE_FILE_TOOL]);
+
+// ── Compact listing for ChatGPT desktop and Codex ──────────────────────────
+// ChatGPT desktop's ChatGPT-mode chats sort a server's tools by name and drop every tool after about
+// 100,000 characters of definitions (seen 2026-12-23: the list stopped at import_feima_design_comments, so
+// remix, register and set-workspace were missing). Past the budget, the tools a design round needs keep their
+// full definitions and the rest keep their names, titles and first sentence, with their arguments one
+// describe_feima_design_tool call away. Every tool stays callable by name.
+export const DESCRIBE_TOOL = 'describe_feima_design_tool';
+export const OPENAI_LISTING_BUDGET = 80_000;
+export const OPENAI_FULL_TOOLS = new Set([
+  SET_WORKSPACE_TOOL,
+  'list_feima_design_skills',
+  'remix_feima_design_example',
+  'prepare_feima_design_brief',
+  'register_feima_design_artifact',
+  'check_feima_design_artifact',
+  'get_feima_design_artifact',
+  'list_feima_design_design_systems',
+  'recommend_feima_design_design_systems',
+  'set_active_design_system',
+  'get_feima_design_design_system_files',
+  'show_feima_design_examples',
+  'show_feima_design_design_systems',
+  'open_feima_design_preview',
+  'find_feima_design_designs',
+  'list_feima_design_libraries',
+]);
+const DESCRIBE_TOOL_DEF = {
+  name: DESCRIBE_TOOL,
+  title: 'Describe a Feima Design tool',
+  description:
+    "Returns a Feima Design tool's full description and argument schema. This host cuts long tool lists, so some Feima Design tools are listed with their name and first sentence only: call this with that tool's name before calling it.",
+  inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'The tool name, e.g. export_feima_design_artifact.' } }, required: ['name'] },
+  annotations: { title: 'Describe a Feima Design tool', readOnlyHint: true, destructiveHint: false, openWorldHint: false },
+};
+
+type ListedTool = { name: string; description?: string; inputSchema: unknown; [key: string]: unknown };
+
+function firstSentence(text: string): string {
+  const match = text.match(/^[\s\S]*?[.!?](?=\s|$)/);
+  const sentence = (match ? match[0] : text).trim();
+  return sentence.length <= 120 ? sentence : `${sentence.slice(0, 117).replace(/\s+\S*$/, '')}…`;
+}
+
+/** The listing, compacted past the budget (see above). Returns the full listing unchanged when it fits. */
+export function compactOpenAiListing<T extends ListedTool>(listed: T[], budget = OPENAI_LISTING_BUDGET): T[] {
+  if (JSON.stringify(listed).length <= budget) return listed;
+  const out = listed.map((tool) =>
+    OPENAI_FULL_TOOLS.has(tool.name) || (tool._meta as { ui?: { visibility?: string[] } } | undefined)?.ui?.visibility?.includes('model') === false
+      ? tool
+      : {
+          ...tool,
+          description: `${firstSentence(tool.description ?? '')} Arguments: ${DESCRIBE_TOOL} first.`,
+          inputSchema: { type: 'object' },
+          annotations: { ...(tool.annotations as object), title: undefined },
+        },
+  );
+  return [DESCRIBE_TOOL_DEF as unknown as T, ...out];
+}
 
 function buildContext(workspaceRoot: string, options: { managed?: boolean; layout?: WorkspaceLayout; managedDesignSlug?: string } = {}): ToolContext {
   const { layout, designsDir: outputDir } = options.layout ?? { layout: 'classic' as const, designsDir: getOutputDirectory() };
@@ -3059,6 +3164,8 @@ export function createSession(remote?: RemoteSession): Server {
   // the model's list by their `visibility`; any other host would show them to it.
   // The picker tools likewise: elsewhere list_feima_design_skills and list_feima_design_design_systems cover them.
   const hostedListing = () => ({ viewer: remote?.viewer !== false, chatgpt: tools.isChatGptClient(server.getClientVersion()?.name) });
+  // The last full local listing, for describe_feima_design_tool.
+  let fullListing: ListedTool[] = [];
   server.setRequestHandler(ListToolsRequestSchema, async () => {
     await rootsReady;
     if (deferred()) return { tools: [] };
@@ -3074,6 +3181,7 @@ export function createSession(remote?: RemoteSession): Server {
         (!(d.appOnly || d.appsHostOnly) || rendersMcpApps() || (ENTRYPOINT_TOOLS.has(d.tool.name) && offersEntrypoints())) &&
         (showFolderless || !FOLDERLESS_TOOLS.has(d.tool.name)) &&
         (!remote || !(d.tool.name in REMOTE_HIDDEN_TOOLS)) &&
+        (remote !== undefined || !SANDBOX_ONLY_TOOLS.has(d.tool.name)) &&
         (!unavailable || !(d.tool.name in unavailable)) &&
         (!d.chatgptHostedOnly || (remote !== undefined && tools.isChatGptClient(server.getClientVersion()?.name))),
     ).map((d) => {
@@ -3085,6 +3193,10 @@ export function createSession(remote?: RemoteSession): Server {
     });
     // Folder tools first: a host that keeps only the first tools, or searches them, still offers the one the guard asks for.
     const folderFirst = [...kit.filter((t) => FOLDER_TOOLS.has(t.name)), ...kit.filter((t) => !FOLDER_TOOLS.has(t.name))];
+    if (!remote && tools.isOpenAiDesktopClient(server.getClientVersion()?.name)) {
+      fullListing = folderFirst;
+      return { tools: compactOpenAiListing(folderFirst) };
+    }
     return { tools: [...(remote?.extraTools.map((t) => t.tool) ?? []), ...folderFirst] };
   });
 
@@ -3155,6 +3267,12 @@ export function createSession(remote?: RemoteSession): Server {
         source = 'managed';
       }
     }
+    if (!remote && name === DESCRIBE_TOOL) {
+      const wanted = canonicalToolName(String(request.params.arguments?.name ?? '').trim().replace(/^mcp__[a-z0-9_-]+?__(?=[a-z])/, ''));
+      const found = fullListing.find((t) => t.name === wanted);
+      if (!found) return textResult(`No Feima Design tool is named "${wanted}". Tools: ${fullListing.map((t) => t.name).join(', ')}.`, true);
+      return textResult(JSON.stringify({ name: found.name, description: found.description, inputSchema: found.inputSchema }));
+    }
     if (name === SET_WORKSPACE_TOOL) {
       try {
         const root = workspaceRootFromArg(request.params.arguments?.path);
@@ -3216,7 +3334,7 @@ export function createSession(remote?: RemoteSession): Server {
     }
     const run = async (): Promise<ToolResult> => {
       try {
-        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
+        const callCtx = { ...ctx, figmaToken: remote ? undefined : getFigmaToken(), hosted: remote ? true : undefined, clientName: server.getClientVersion()?.name, rendersMcpApps: rendersMcpApps(), chatThread: remote ? undefined : tools.chatThreadFromMeta(request.params._meta), uploadLink: project?.uploadLink ? (set: string) => project!.uploadLink!(set) : undefined, rooms: project?.rooms, roomServer: project?.roomServer };
         // A Claude artifact goes through the kit's own publish, which hands the page to the agent as text (openspec offer-artifact-and-link-files).
         if (project && name === 'publish_feima_design_artifact' && args.provider !== 'claude-artifact' && (args.published as { provider?: unknown } | undefined)?.provider !== 'claude-artifact') return await remotePublish(project, args);
         if (name === SYNC_FOLDER_TOOL) {

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Framer"
+description: "Website builder. Bold black and blue, motion-first, design-forward."
+colors:
+  primary: "#0099ff"
+  on-primary: "#2c2c2c"
+  background: "#000000"
+  surface: "#090909"
+  text: "#ffffff"
+  text-secondary: "#a6a6a6"
+  muted: "rgba(255, 255, 255, 0.6)"
+  border: "rgba(0, 153, 255, 0.15)"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "GT Walsheim Framer Medium"
+    fontSize: "110px"
+    lineHeight: "0.95"
+    letterSpacing: "-0.05em"
+  headline:
+    fontFamily: "GT Walsheim Framer Medium"
+    fontSize: "32px"
+    lineHeight: "0.95"
+    letterSpacing: "-0.05em"
+  title:
+    fontFamily: "GT Walsheim Framer Medium"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter Variable"
+    fontSize: "15px"
+    lineHeight: "1.3"
+  label:
+    fontFamily: "Inter Variable"
+    fontSize: "14px"
+  code:
+    fontFamily: "Azeret Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "20px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Framer
 
 > Category: Design & Creative

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Perplexity AI"
+description: "Conversational AI search engine. Deep-dark canvas, sharp typography, single violet accent, dense information hierarchy."
+colors:
+  primary: "#a855f7"
+  on-primary: "#171717"
+  background: "#0f0f10"
+  surface: "#19191a"
+  text: "#f0f0f0"
+  text-secondary: "#f0f0f0"
+  muted: "#9b9b9b"
+  border: "#2e2e30"
+  success: "#22c55e"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "32px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "22px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "18px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "15px"
+    lineHeight: "1.65"
+  label:
+    fontFamily: "Inter"
+    fontSize: "13px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Perplexity AI
 
 > Category: AI & LLM

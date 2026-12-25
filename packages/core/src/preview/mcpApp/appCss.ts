@@ -170,16 +170,28 @@ export const MCP_APP_CSS = `
   .od-home-thumb .od-message { padding: 12px; color: #6b6b6b; font-size: 12px; }
   .od-home-thumb-empty { display: flex; align-items: center; justify-content: center; color: var(--od-text-muted); cursor: default; }
   .od-home-recent-body { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px 4px; min-width: 0; }
-  .od-home-recent-card > .od-btn { margin: 4px 10px 10px; align-self: flex-start; height: 28px; font-size: 12px; }
+  .od-home-recent-actions .od-btn { height: 28px; font-size: 12px; padding: 0 10px; gap: 5px; }
   .od-home-recent-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--od-text-strong); }
   .od-card-frame { cursor: zoom-in; }
   .od-card-enlarge { position: absolute; right: 8px; top: 8px; z-index: 1; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; padding: 0; border: 1px solid var(--od-border-soft); border-radius: 6px; background: rgba(255,255,255,.92); color: var(--od-text-strong); cursor: zoom-in; }
   .od-lightbox { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; background: var(--od-bg, #fff); }
   .od-lightbox-stage { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #fff; }
   .od-lightbox-stage iframe { position: absolute; left: 0; top: 0; width: 1280px; border: 0; transform-origin: 0 0; }
+  .od-lightbox-stage.od-lightbox-scroll { overflow: auto; }
+  .od-lightbox-image { display: block; width: 100%; height: auto; }
+  .od-home-thumb-image { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
   .od-lightbox-stage .od-message { padding: 16px; color: #6b6b6b; }
   /* Top right of the hero: ChatGPT's chat box covers the bottom of the fullscreen page (Iven, 23 Dec 2026). */
+  .od-home-recent-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 10px 10px; }
+  .od-btn-quiet { background: transparent; text-decoration: none; }
   .od-home-links { position: absolute; top: 12px; right: clamp(16px, 4vw, 48px); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
   .od-home-links .od-btn { background: color-mix(in srgb, var(--od-bg, #fff) 70%, transparent); text-decoration: none; }
   @media (max-width: 720px) { .od-home-links { position: static; justify-content: center; margin: -40px 0 24px; } }
+  /* Browser side panels are about 400 px wide (openspec add-browser-side-panel): one column, nothing wider than the panel. */
+  @media (max-width: 480px) {
+    .od-directions, .od-cards, .od-campaign-tiles, .od-home-browse, .od-home-featured .od-cards, .od-home-recent-grid { grid-template-columns: minmax(0, 1fr); }
+    .od-ds-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .od-ask-option.has-image { width: calc(50% - 4px); }
+    .od-toolbar { flex-wrap: wrap; }
+  }
 `;

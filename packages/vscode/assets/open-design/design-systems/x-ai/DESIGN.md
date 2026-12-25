@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "xAI"
+description: "Elon Musk's AI lab. Stark monochrome, futuristic minimalism."
+colors:
+  primary: "#ffffff"
+  on-primary: "#1f2228"
+  background: "#1f2228"
+  surface: "rgba(255, 255, 255, 0.03)"
+  text: "#ffffff"
+  text-secondary: "rgba(255, 255, 255, 0.7)"
+  muted: "rgba(255, 255, 255, 0.5)"
+  border: "rgba(255, 255, 255, 0.1)"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "GeistMono"
+    fontSize: "64px"
+    lineHeight: "1.2"
+  headline:
+    fontFamily: "GeistMono"
+    fontSize: "30px"
+    lineHeight: "1.2"
+  title:
+    fontFamily: "GeistMono"
+    fontSize: "24px"
+  body:
+    fontFamily: "universalSans"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "universalSans"
+    fontSize: "14px"
+  code:
+    fontFamily: "GeistMono"
+    fontSize: "14px"
+rounded:
+  sm: "0px"
+  md: "0px"
+  lg: "4px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by xAI
 
 > Category: AI & LLM

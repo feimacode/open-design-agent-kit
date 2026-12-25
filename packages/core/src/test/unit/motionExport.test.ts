@@ -14,19 +14,21 @@ const FULL = { encoders: ' V....D libx264              libx264 H.264\n V....D li
 const VP8_ONLY = { encoders: ' V....D libvpx               libvpx VP8 (codec vp8)\n', filters: '' };
 
 describe('motion export: pure parts', () => {
-  it('resolves duration from data-duration, then animations, then the default, with a 60s cap', () => {
+  it('resolves duration from data-duration, then animations, then the default, within the film length cap', () => {
+    const cap60 = { seconds: 60, source: 'remote-default' as const };
     assert.deepStrictEqual(resolveDurationMs({ dataDurations: [3000, 3000, 4000], finiteAnimationEnds: [9000], infiniteAnimations: 0 }).ms, 10000);
     assert.strictEqual(resolveDurationMs({ dataDurations: [3000], finiteAnimationEnds: [], infiniteAnimations: 0 }).source, 'data-duration');
     // A 3D camera path (odScene.duration, seconds) comes after data-duration and before animations.
     assert.deepStrictEqual(resolveDurationMs({ dataDurations: [], finiteAnimationEnds: [9000], infiniteAnimations: 0, sceneSeconds: 12 }), { ms: 12000, source: '3d-scene', note: undefined });
     assert.strictEqual(resolveDurationMs({ dataDurations: [4000], finiteAnimationEnds: [], infiniteAnimations: 0, sceneSeconds: 12 }).source, 'data-duration');
     assert.strictEqual(resolveDurationMs({ dataDurations: [], finiteAnimationEnds: [], infiniteAnimations: 0, sceneSeconds: 0 }).source, 'default');
-    assert.strictEqual(resolveDurationMs({ dataDurations: [], finiteAnimationEnds: [], infiniteAnimations: 0, sceneSeconds: 90 }).ms, 60000);
+    assert.strictEqual(resolveDurationMs({ dataDurations: [], finiteAnimationEnds: [], infiniteAnimations: 0, sceneSeconds: 90 }, cap60).ms, 60000);
     assert.deepStrictEqual(resolveDurationMs({ dataDurations: [], finiteAnimationEnds: [1200, 3700], infiniteAnimations: 2 }), { ms: 3700, source: 'animations', note: undefined });
     const looping = resolveDurationMs({ dataDurations: [], finiteAnimationEnds: [], infiniteAnimations: 1 });
     assert.deepStrictEqual([looping.ms, looping.source], [6000, 'default']);
     assert.match(looping.note!, /looping/);
-    assert.strictEqual(resolveDurationMs({ dataDurations: [90000], finiteAnimationEnds: [], infiniteAnimations: 0 }).ms, 60000);
+    assert.strictEqual(resolveDurationMs({ dataDurations: [90000], finiteAnimationEnds: [], infiniteAnimations: 0 }, cap60).ms, 60000);
+    assert.strictEqual(resolveDurationMs({ dataDurations: [90000], finiteAnimationEnds: [], infiniteAnimations: 0 }, { seconds: 300, source: 'default' }).ms, 90000);
   });
 
   it('builds encoder arguments per format', () => {
@@ -44,8 +46,8 @@ describe('motion export: pure parts', () => {
   });
 
   it('reads encoder capabilities from ffmpeg -encoders and -filters', () => {
-    assert.deepStrictEqual(parseCapabilities(FULL), { h264: true, vp9: true, vp8: true, gif: true, aac: true, opus: true, vorbis: true });
-    assert.deepStrictEqual(parseCapabilities(VP8_ONLY), { h264: false, vp9: false, vp8: true, gif: false, aac: false, opus: false, vorbis: false });
+    assert.deepStrictEqual(parseCapabilities(FULL), { h264: true, vp9: true, vp8: true, gif: true, aac: true, opus: true, vorbis: true, prores: false });
+    assert.deepStrictEqual(parseCapabilities(VP8_ONLY), { h264: false, vp9: false, vp8: true, gif: false, aac: false, opus: false, vorbis: false, prores: false });
   });
 
   const fakeFs = (files: Record<string, typeof FULL>) => ({
@@ -180,7 +182,7 @@ describe('motion export (real browser and ffmpeg; skipped when either is missing
 
   it('rejects options that do not apply, without a browser', async () => {
     const root = await workspace(anim);
-    for (const extra of [{ format: 'mp4', fps: 0 }, { format: 'gif', duration: 120 }, { format: 'webm', selector: '.x' }, { format: 'png', fps: 10 }, { format: 'mp4', preset: 'a3' }]) {
+    for (const extra of [{ format: 'mp4', fps: 0 }, { format: 'gif', duration: 400 }, { format: 'mp4', transparent: true }, { format: 'mp4', scene: 1, range: [0, 1] }, { format: 'webm', selector: '.x' }, { format: 'png', fps: 10 }, { format: 'mp4', preset: 'a3' }]) {
       const r = await run(root, extra);
       assert.ok(!r.ok && r.code === 'invalid-args', JSON.stringify([extra, r]));
     }

@@ -1,0 +1,636 @@
+{
+  "$comment": "Second source for bundled brand systems (openspec refresh-brands-from-awesome-design-md, add-awesome-design-md-brands). Pinned commit, never main. status: refresh = an existing bundled system, refreshed field by field through local/design-system-refresh.json; import = a new kit package; available = not imported yet. Run `npx tsx scripts/import-awesome-design-md.ts` to rebuild the review table. licence: a brand whose file states the getdesign.md License (not the repo's MIT) is skipped by the importer: that licence (https://getdesign.md/license, read 2026-12-24) forbids republishing the files in a public repository or collection, so they stay out unless VoltAgent gives permission.",
+  "repo": "https://github.com/VoltAgent/awesome-design-md",
+  "commit": "990a5dcc995de6690a4af28ad65c2cad0b2eb475",
+  "licence": "MIT",
+  "brands": {
+    "1win": {
+      "id": "1win",
+      "status": "available"
+    },
+    "airbnb": {
+      "id": "airbnb",
+      "status": "refresh"
+    },
+    "airtable": {
+      "id": "airtable",
+      "status": "refresh"
+    },
+    "algolia": {
+      "id": "algolia",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "aljazeera": {
+      "id": "aljazeera",
+      "status": "available"
+    },
+    "anthropic": {
+      "id": "anthropic",
+      "status": "import",
+      "name": "Anthropic",
+      "category": "AI & LLM",
+      "licence": "getdesign.md"
+    },
+    "apple": {
+      "id": "apple",
+      "status": "refresh"
+    },
+    "arc": {
+      "id": "arc",
+      "status": "refresh",
+      "licence": "getdesign.md"
+    },
+    "basecamp": {
+      "id": "basecamp",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "binance": {
+      "id": "binance",
+      "status": "refresh"
+    },
+    "bitbucket": {
+      "id": "bitbucket",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "bmw": {
+      "id": "bmw",
+      "status": "refresh"
+    },
+    "bmw-m": {
+      "id": "bmw-m",
+      "status": "refresh"
+    },
+    "bugatti": {
+      "id": "bugatti",
+      "status": "refresh"
+    },
+    "cal": {
+      "id": "cal",
+      "status": "refresh"
+    },
+    "character": {
+      "id": "character",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "chase": {
+      "id": "chase",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "circleci": {
+      "id": "circleci",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "claude": {
+      "id": "claude",
+      "status": "refresh"
+    },
+    "clay": {
+      "id": "clay",
+      "status": "refresh"
+    },
+    "clickhouse": {
+      "id": "clickhouse",
+      "status": "refresh"
+    },
+    "cohere": {
+      "id": "cohere",
+      "status": "refresh"
+    },
+    "coinbase": {
+      "id": "coinbase",
+      "status": "refresh"
+    },
+    "composio": {
+      "id": "composio",
+      "status": "refresh"
+    },
+    "cursor": {
+      "id": "cursor",
+      "status": "refresh"
+    },
+    "databricks": {
+      "id": "databricks",
+      "status": "import",
+      "name": "Databricks",
+      "category": "Backend & Data",
+      "licence": "getdesign.md"
+    },
+    "deepseek": {
+      "id": "deepseek",
+      "status": "import",
+      "name": "DeepSeek",
+      "category": "AI & LLM",
+      "licence": "getdesign.md"
+    },
+    "dell-1996": {
+      "id": "dell-1996",
+      "status": "available"
+    },
+    "deloitte": {
+      "id": "deloitte",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "dji": {
+      "id": "dji",
+      "status": "available"
+    },
+    "docker": {
+      "id": "docker",
+      "status": "import",
+      "name": "Docker",
+      "category": "Developer Tools",
+      "licence": "getdesign.md"
+    },
+    "dribbble": {
+      "id": "dribbble",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "elevenlabs": {
+      "id": "elevenlabs",
+      "status": "refresh"
+    },
+    "expo": {
+      "id": "expo",
+      "status": "refresh"
+    },
+    "ferrari": {
+      "id": "ferrari",
+      "status": "refresh"
+    },
+    "figma": {
+      "id": "figma",
+      "status": "refresh"
+    },
+    "framer": {
+      "id": "framer",
+      "status": "refresh"
+    },
+    "gamma": {
+      "id": "gamma",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "gemini": {
+      "id": "gemini",
+      "status": "import",
+      "name": "Gemini",
+      "category": "AI & LLM",
+      "licence": "getdesign.md"
+    },
+    "ghost": {
+      "id": "ghost",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "gitbook": {
+      "id": "gitbook",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "github": {
+      "id": "github",
+      "status": "refresh",
+      "licence": "getdesign.md"
+    },
+    "gitlab": {
+      "id": "gitlab",
+      "status": "import",
+      "name": "GitLab",
+      "category": "Developer Tools",
+      "licence": "getdesign.md"
+    },
+    "hashicorp": {
+      "id": "hashicorp",
+      "status": "refresh"
+    },
+    "hp": {
+      "id": "hp",
+      "status": "available"
+    },
+    "huggingface": {
+      "id": "huggingface",
+      "status": "refresh",
+      "licence": "getdesign.md"
+    },
+    "ibm": {
+      "id": "ibm",
+      "status": "refresh"
+    },
+    "intercom": {
+      "id": "intercom",
+      "status": "refresh"
+    },
+    "jenkins": {
+      "id": "jenkins",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "jobright": {
+      "id": "jobright",
+      "status": "available"
+    },
+    "kraken": {
+      "id": "kraken",
+      "status": "refresh"
+    },
+    "lamborghini": {
+      "id": "lamborghini",
+      "status": "refresh"
+    },
+    "langchain": {
+      "id": "langchain",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "linear.app": {
+      "id": "linear-app",
+      "status": "refresh"
+    },
+    "loom": {
+      "id": "loom",
+      "status": "refresh",
+      "licence": "getdesign.md"
+    },
+    "lovable": {
+      "id": "lovable",
+      "status": "refresh"
+    },
+    "mastercard": {
+      "id": "mastercard",
+      "status": "refresh"
+    },
+    "mckinsey": {
+      "id": "mckinsey",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "mercury": {
+      "id": "mercury",
+      "status": "import",
+      "name": "Mercury",
+      "category": "Fintech & Crypto"
+    },
+    "meta": {
+      "id": "meta",
+      "status": "refresh"
+    },
+    "midjourney": {
+      "id": "midjourney",
+      "status": "import",
+      "name": "Midjourney",
+      "category": "AI & LLM",
+      "licence": "getdesign.md"
+    },
+    "minimax": {
+      "id": "minimax",
+      "status": "refresh"
+    },
+    "mintlify": {
+      "id": "mintlify",
+      "status": "refresh"
+    },
+    "miro": {
+      "id": "miro",
+      "status": "refresh"
+    },
+    "mistral.ai": {
+      "id": "mistral-ai",
+      "status": "refresh"
+    },
+    "mixpanel": {
+      "id": "mixpanel",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "monday": {
+      "id": "monday",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "mongodb": {
+      "id": "mongodb",
+      "status": "refresh"
+    },
+    "mydealz": {
+      "id": "mydealz",
+      "status": "available"
+    },
+    "nerdwallet": {
+      "id": "nerdwallet",
+      "status": "available"
+    },
+    "netlify": {
+      "id": "netlify",
+      "status": "import",
+      "name": "Netlify",
+      "category": "Developer Tools",
+      "licence": "getdesign.md"
+    },
+    "nike": {
+      "id": "nike",
+      "status": "refresh"
+    },
+    "nintendo-2001": {
+      "id": "nintendo-2001",
+      "status": "available"
+    },
+    "notion": {
+      "id": "notion",
+      "status": "refresh"
+    },
+    "nuxt": {
+      "id": "nuxt",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "nvidia": {
+      "id": "nvidia",
+      "status": "refresh"
+    },
+    "ollama": {
+      "id": "ollama",
+      "status": "refresh"
+    },
+    "openai": {
+      "id": "openai",
+      "status": "refresh",
+      "licence": "getdesign.md"
+    },
+    "opencode.ai": {
+      "id": "opencode-ai",
+      "status": "refresh"
+    },
+    "oracle": {
+      "id": "oracle",
+      "status": "available"
+    },
+    "oura": {
+      "id": "oura-web",
+      "status": "available"
+    },
+    "palantir": {
+      "id": "palantir",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "paypal": {
+      "id": "paypal",
+      "status": "import",
+      "name": "PayPal",
+      "category": "Fintech & Crypto",
+      "licence": "getdesign.md"
+    },
+    "perplexity": {
+      "id": "perplexity",
+      "status": "refresh",
+      "licence": "getdesign.md"
+    },
+    "pinterest": {
+      "id": "pinterest",
+      "status": "refresh"
+    },
+    "planetscale": {
+      "id": "planetscale",
+      "status": "import",
+      "name": "PlanetScale",
+      "category": "Backend & Data",
+      "licence": "getdesign.md"
+    },
+    "playstation": {
+      "id": "playstation",
+      "status": "refresh"
+    },
+    "posthog": {
+      "id": "posthog",
+      "status": "refresh"
+    },
+    "prisma": {
+      "id": "prisma",
+      "status": "import",
+      "name": "Prisma",
+      "category": "Backend & Data",
+      "licence": "getdesign.md"
+    },
+    "ramp": {
+      "id": "ramp",
+      "status": "import",
+      "name": "Ramp",
+      "category": "Fintech & Crypto",
+      "licence": "getdesign.md"
+    },
+    "raycast": {
+      "id": "raycast",
+      "status": "refresh"
+    },
+    "renault": {
+      "id": "renault",
+      "status": "refresh"
+    },
+    "replicate": {
+      "id": "replicate",
+      "status": "refresh"
+    },
+    "replit": {
+      "id": "replit",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "resend": {
+      "id": "resend",
+      "status": "refresh"
+    },
+    "retool": {
+      "id": "retool",
+      "status": "import",
+      "name": "Retool",
+      "category": "Developer Tools",
+      "licence": "getdesign.md"
+    },
+    "revolut": {
+      "id": "revolut",
+      "status": "refresh"
+    },
+    "runwayml": {
+      "id": "runwayml",
+      "status": "refresh"
+    },
+    "sanity": {
+      "id": "sanity",
+      "status": "refresh"
+    },
+    "sap": {
+      "id": "sap",
+      "status": "available"
+    },
+    "sentry": {
+      "id": "sentry",
+      "status": "refresh"
+    },
+    "shopify": {
+      "id": "shopify",
+      "status": "refresh"
+    },
+    "sketch": {
+      "id": "sketch-app",
+      "status": "available",
+      "note": "Bundled `sketch` is a hand-drawn style from awesome-design-skills, not the Sketch app.",
+      "licence": "getdesign.md"
+    },
+    "slack": {
+      "id": "slack",
+      "status": "refresh"
+    },
+    "snowflake": {
+      "id": "snowflake",
+      "status": "import",
+      "name": "Snowflake",
+      "category": "Backend & Data",
+      "licence": "getdesign.md"
+    },
+    "spacex": {
+      "id": "spacex",
+      "status": "refresh"
+    },
+    "spotify": {
+      "id": "spotify",
+      "status": "refresh"
+    },
+    "squareup": {
+      "id": "square-web",
+      "status": "available",
+      "note": "Bundled `square` is a refined style from awesome-design-skills, not Square the company.",
+      "licence": "getdesign.md"
+    },
+    "starbucks": {
+      "id": "starbucks",
+      "status": "refresh"
+    },
+    "storybook": {
+      "id": "storybook",
+      "status": "import",
+      "name": "Storybook",
+      "category": "Developer Tools",
+      "licence": "getdesign.md"
+    },
+    "stripe": {
+      "id": "stripe",
+      "status": "refresh"
+    },
+    "suno": {
+      "id": "suno",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "supabase": {
+      "id": "supabase",
+      "status": "refresh"
+    },
+    "superhuman": {
+      "id": "superhuman",
+      "status": "refresh"
+    },
+    "svelte": {
+      "id": "svelte",
+      "status": "import",
+      "name": "Svelte",
+      "category": "Developer Tools",
+      "licence": "getdesign.md"
+    },
+    "tailwindcss": {
+      "id": "tailwindcss",
+      "status": "import",
+      "name": "Tailwind CSS",
+      "category": "Developer Tools",
+      "licence": "getdesign.md"
+    },
+    "tesla": {
+      "id": "tesla",
+      "status": "refresh"
+    },
+    "theverge": {
+      "id": "theverge",
+      "status": "refresh"
+    },
+    "threads": {
+      "id": "threads",
+      "status": "import",
+      "name": "Threads",
+      "category": "Media & Consumer",
+      "licence": "getdesign.md"
+    },
+    "todoist": {
+      "id": "todoist-web",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "together.ai": {
+      "id": "together-ai",
+      "status": "refresh"
+    },
+    "uber": {
+      "id": "uber",
+      "status": "refresh"
+    },
+    "v0": {
+      "id": "v0",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "vercel": {
+      "id": "vercel",
+      "status": "refresh"
+    },
+    "vite": {
+      "id": "vite",
+      "status": "import",
+      "name": "Vite",
+      "category": "Developer Tools",
+      "licence": "getdesign.md"
+    },
+    "vodafone": {
+      "id": "vodafone",
+      "status": "refresh"
+    },
+    "voltagent": {
+      "id": "voltagent",
+      "status": "refresh"
+    },
+    "warp": {
+      "id": "warp",
+      "status": "refresh"
+    },
+    "webflow": {
+      "id": "webflow",
+      "status": "refresh"
+    },
+    "wired": {
+      "id": "wired",
+      "status": "refresh"
+    },
+    "wise": {
+      "id": "wise",
+      "status": "refresh"
+    },
+    "x.ai": {
+      "id": "x-ai",
+      "status": "refresh"
+    },
+    "ysl": {
+      "id": "ysl",
+      "status": "available",
+      "licence": "getdesign.md"
+    },
+    "zapier": {
+      "id": "zapier",
+      "status": "refresh"
+    }
+  }
+}

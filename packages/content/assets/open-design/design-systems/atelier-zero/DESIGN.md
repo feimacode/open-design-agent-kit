@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Atelier Zero"
+description: "A magazine-grade, collage-driven visual system: warm paper canvas, surreal"
+colors:
+  primary: "#111111"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f7f7f7"
+  text: "#111111"
+  text-secondary: "#3a3a3a"
+  muted: "#707070"
+  border: "#d9d9d9"
+  success: "#168a46"
+  warning: "#b7791f"
+  danger: "#c53030"
+typography:
+  display:
+    fontFamily: "Helvetica Neue"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Helvetica Neue"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Helvetica Neue"
+    fontSize: "24px"
+  body:
+    fontFamily: "Helvetica Neue"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Helvetica Neue"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Atelier Zero
 
 > Category: Editorial · Studio

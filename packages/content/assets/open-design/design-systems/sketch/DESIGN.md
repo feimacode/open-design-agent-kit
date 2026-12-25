@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Sketch"
+description: "A hand-drawn notebook-page aesthetic: warm cream paper, handwritten headlines, dashed strokes for every border, and a single soft-teal accent."
+colors:
+  primary: "#1dad97"
+  on-primary: "#303030"
+  background: "#fbf3e6"
+  surface: "#fffefa"
+  text: "#2a2420"
+  text-secondary: "#443b32"
+  muted: "#7a7268"
+  border: "#3a342c"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Delicious Handrawn"
+    fontSize: "72px"
+    lineHeight: "1.2"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "Delicious Handrawn"
+    fontSize: "36px"
+    lineHeight: "1.2"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "Delicious Handrawn"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "18px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Sketch
 
 > Category: Bold & Expressive

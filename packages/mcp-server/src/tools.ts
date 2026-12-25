@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
+import { type ChatThread, chatOf, chatThreadFromMeta } from './chatThread';
 import {
   defaultPlacement,
   importPhotos as importPhotosCore,
@@ -255,6 +256,7 @@ import {
   critiqueSummary,
   prepareCritiqueRecord,
   readCheckRunImage,
+  listCheckRuns,
   withCritique,
   latestFlowPlan,
   checkCollection,
@@ -304,14 +306,20 @@ import {
   HOME_FEATURED_EXAMPLES,
   HOME_STARTERS,
   type PreviewAppHome,
+  COMPONENT_SHEET_FILE,
+  REFRESH_FILE,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
+import { buildFont, formatFontBuildResult } from '@feimacode/open-design-agent-kit-core';
 import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
-import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
+import { readDesignMdSpec } from '@feimacode/open-design-agent-kit-core';
+import { motionDocSectionFor, formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, componentSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
 import { afterRegister, afterStep, designIdFor, libraryRegisterRefusal, recentDesigns, routeInstruction, statusForReply } from './library';
+
+export { chatThreadFromMeta };
 
 export interface ToolContext {
   contentIndex: ContentIndex;
@@ -337,7 +345,10 @@ export interface ToolContext {
   /** Hosted only: the gateway's own shared-board rooms, and its address (openspec add-board-sharing). Local servers reach the gateway over HTTPS. */
   rooms?: RoomTransport;
   roomServer?: string;
+  /** The chat this call came from, where the host says (ChatGPT desktop and Codex send their thread id in each call's _meta). */
+  chatThread?: ChatThread;
 }
+
 
 function slugify(input: string): string {
   const slug = input
@@ -612,7 +623,7 @@ async function prepareBriefText(
     recentDesigns,
     productContext: ctx.managedWorkspace ? undefined : await readProductContext(ctx.workspaceRoot),
     projectDesignMdPath: ctx.managedWorkspace || designSystem ? undefined : await findProjectDesignMd(ctx.workspaceRoot),
-    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), referenceSection].filter(Boolean).join('\n\n') || undefined,
+    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), componentSectionForBrief(designSystem, input.brief), referenceSection, await motionDocSectionFor(ctx.workspaceRoot, [suggestedEntryPath, ...(input.sources ?? [])])].filter(Boolean).join('\n\n') || undefined,
   });
   const instructions = portfolio
     ? `${composed}\n\n${portfolio.section}\n\nWhen you register, pass \`portfolio\` (${JSON.stringify(portfolio.record)}) so the portfolio checks run.`
@@ -642,6 +653,12 @@ async function prepareBriefText(
     libraryRoute: routeInstruction(library, ctx.workspaceRoot),
   };
   return JSON.stringify(payload, null, 2);
+}
+
+/** The chat of the latest register: the one to open the design in again. Kept when the host sends none. */
+function withChat<T>(metadata: T, chat: ChatThread | undefined): T {
+  if (!chat) return metadata;
+  return { ...((metadata ?? {}) as object), chat } as T;
 }
 
 export async function registerArtifact(
@@ -765,7 +782,10 @@ export async function registerArtifact(
         explorationId: input.explorationId,
         directionId: input.directionId,
         sources: sourceRegistration?.sources.length ? sourceRegistration.sources : undefined,
-        metadata: withSvgRole(withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined), svgEntry ? (input.svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
+        metadata: withChat(
+          withSvgRole(withBoardSource(critique?.ok ? withCritique(metadata, critique.record) : metadata, boardRecord?.ok ? boardRecord.value : undefined), svgEntry ? (input.svgRole ?? svgRoleOf(previousManifest?.metadata)) : undefined),
+          ctx.chatThread ?? chatOf(previousManifest?.metadata),
+        ),
       },
     });
     await recordDesignHistory(ctx.workspaceRoot, {
@@ -1115,7 +1135,7 @@ export const HOME_ISSUES_URL = 'https://github.com/feimacode/open-design-agent-k
  * ChatGPT / Codex sidebar or a thread tab): the home page's whole state in the result.
  */
 export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Promise<ToolOutput> {
-  const recent = ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
+  const recent = await homeRecent(ctx);
   const site = await ctx.contentIndex.getLiveGallery();
   const featured: PreviewAppHome['featured'] = [];
   // The typical four by kind; a hidden one is left out (openspec add-example-gallery-tiers).
@@ -1180,10 +1200,31 @@ export interface PreviewStateInput {
   cursor?: string;
   exampleId?: string;
   designSystemId?: string;
+  /** Only the home page's recent designs, which the page reloads when it comes back into view. */
+  homeRecent?: boolean;
   /** A recent design's file (the home page's thumbnails), by its absolute path from openHome. */
   designPath?: string;
   /** Only the shown design's revision, which the inline views poll (openspec inline-preview-in-place). */
   revisionOnly?: boolean;
+}
+
+/** The first screenshot of a design's newest check run that has one, as a data URL; checks sit under the designs folder, which may be the entry's first folder. */
+export async function latestCheckImage(root: string, rel: string): Promise<string | undefined> {
+  const first = rel.split('/')[0];
+  for (const outputDir of [...new Set(['.', ...(rel.includes('/') ? [first] : []), '.open-design'])]) {
+    for (const run of await listCheckRuns(root, outputDir, rel).catch(() => [])) {
+      const shot = run.images?.[0];
+      if (!shot) continue;
+      const bytes = await readCheckRunImage(root, outputDir, rel, run.id, shot.file);
+      if (bytes) return `data:image/jpeg;base64,${bytes.toString('base64')}`;
+    }
+  }
+  return undefined;
+}
+
+/** The home page's recent designs, without their library roots (local server only). */
+async function homeRecent(ctx: ToolContext): Promise<PreviewAppHome['recent']> {
+  return ctx.hosted ? undefined : (await recentDesigns(ctx).catch(() => [])).map(({ root: _root, rel: _rel, ...r }) => r);
 }
 
 /** get_feima_design_preview_state (app only): the data behind each view, one page or one preview per call. */
@@ -1198,6 +1239,10 @@ export async function previewAppState(ctx: ToolContext, input: PreviewStateInput
     const image = await askImage(ctx, input.imageRef);
     return { text: `Picture for ${input.imageRef}${image.fallback ? `: ${image.fallback}` : ''}.`, structuredContent: { ...image } };
   }
+  if (input.homeRecent) {
+    const recent = (await homeRecent(ctx)) ?? [];
+    return { text: `${recent.length} recent design(s).`, structuredContent: { recent } };
+  }
   if (input.designPath) {
     // A recent design on the home page, possibly in another library: only a design the libraries list.
     if (ctx.hosted) throw new Error('No designs on this computer here.');
@@ -1205,7 +1250,10 @@ export async function previewAppState(ctx: ToolContext, input: PreviewStateInput
     if (!found) throw new Error('That design is not in your libraries.');
     const preview = await buildDesignFilePreview(found.root, found.rel, found.title);
     notePreviewAppOrigins(preview.externalDependencies);
-    return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, ...(preview.html ? { html: preview.html } : { fallback: preview.fallback }) } };
+    if (preview.html) return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, html: preview.html } };
+    // Too large to inline (big photos): the latest check's screenshot instead (Iven, 23 Dec 2026).
+    const image = await latestCheckImage(found.root, found.rel);
+    return { text: `Preview of ${found.title}.`, structuredContent: { designPath: found.path, ...(image ? { image } : { fallback: preview.fallback }) } };
   }
   if (input.exampleId) {
     const result = await cachedExamplePreview(ctx, input.exampleId);
@@ -2006,7 +2054,8 @@ export async function remixExample(ctx: ToolContext, input: { skillId: string })
 
   const brief =
     skill.examplePrompt ?? `Adapt this example ("${skill.name}") to the user's specific request, keeping its overall visual approach.`;
-  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.`;
+  const motionDoc = await motionDocSectionFor(ctx.workspaceRoot, [entryPath]);
+  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.${motionDoc ? `\n\n${motionDoc}` : ''}`;
 
   return JSON.stringify({ entryPath, instructions, manifest }, null, 2);
 }
@@ -2052,11 +2101,17 @@ export async function exportArtifact(
     guides?: boolean;
     fps?: number;
     duration?: number;
+    scene?: number | string;
+    range?: [number, number];
     loop?: boolean;
     audio?: string;
     audioVolume?: number;
     captions?: string;
     burnCaptions?: boolean;
+    captionStyle?: 'plain' | 'boxed' | 'lower-third' | 'karaoke' | 'pop' | 'outline';
+    captionPosition?: 'bottom' | 'middle' | 'top';
+    captionSize?: 's' | 'm' | 'l';
+    captionsByLanguage?: Record<string, string>;
     moment?: string;
     moments?: 'all';
     /** Boards: a page id (svg, markdown). */
@@ -2579,6 +2634,14 @@ export async function syncMenuTool(ctx: ToolContext, input: { entryPath?: unknow
   return formatSyncMenuResult(result);
 }
 
+/** build_feima_design_font (openspec add-display-fonts): a font folder of SVG glyphs to OTF, WOFF2, font.css and a specimen, checked. */
+export async function buildFontTool(ctx: ToolContext, input: { folder?: unknown; installTo?: unknown }): Promise<string> {
+  const folder = optStr(input.folder);
+  if (!folder) return 'Pass folder: the font folder (font.json and glyphs/*.svg), workspace-relative.';
+  const result = await buildFont({ workspaceRoot: ctx.workspaceRoot, folder, installTo: optStr(input.installTo) });
+  return formatFontBuildResult(result);
+}
+
 /** get_feima_design_icons (openspec add-logo-and-icon-designs): icons with the design system's icon settings; its icons/ folder first. */
 export async function getIcons(ctx: ToolContext, input: { names?: string[]; search?: string; size?: number; stroke?: number; designSystem?: string }): Promise<string> {
   const wanted = input.designSystem?.trim() || (await ctx.store.get().catch(() => undefined)) || undefined;
@@ -2625,14 +2688,22 @@ async function readCatalogueFolder(dir: string, skip: Set<string>): Promise<{ fi
 }
 
 /** get_feima_design_design_system_files: a built-in design system's DESIGN.md and tokens as text. */
-export async function getDesignSystemFiles(ctx: ToolContext, input: { id?: unknown }): Promise<string | ToolOutput> {
+export async function getDesignSystemFiles(ctx: ToolContext, input: { id?: unknown; include?: unknown }): Promise<string | ToolOutput> {
   const id = typeof input.id === 'string' ? input.id.trim() : '';
   const detail = id ? await ctx.contentIndex.getDesignSystem(id) : undefined;
   if (!detail || detail.source !== 'built-in' || !/^[a-z0-9][a-z0-9._-]*$/i.test(id)) {
     return `Unknown design system "${id}". list_feima_design_design_systems lists the ids.`;
   }
-  const { files } = await readCatalogueFolder(path.join(ctx.assetsRoot, 'design-systems', id), new Set(['DESIGN.sections.md', 'manifest.json']));
-  const data = { id, name: detail.name, summary: detail.summary, files };
+  // The component sheet (about 17 KB) only when asked for (openspec vendor-upstream-component-sheets).
+  const include = Array.isArray(input.include) ? input.include.filter((x): x is string => typeof x === 'string') : [];
+  const skip = new Set(['DESIGN.sections.md', 'manifest.json', REFRESH_FILE]);
+  if (!include.includes('components')) skip.add(COMPONENT_SHEET_FILE);
+  const { files } = await readCatalogueFolder(path.join(ctx.assetsRoot, 'design-systems', id), skip);
+  // Whether DESIGN.md is a DESIGN.md spec file, and what its tokens had wrong (openspec read-design-md-spec).
+  const spec = readDesignMdSpec(detail.body);
+  const format = spec.isSpec ? 'design-md-spec' : 'design-md-prose';
+  const componentSheet = detail.componentSheetPath ? (include.includes('components') ? 'included' : 'available') : undefined;
+  const data = { id, name: detail.name, summary: detail.summary, format, ...(spec.problems.length ? { problems: spec.problems } : {}), ...(componentSheet ? { componentSheet } : {}), files };
   return { text: JSON.stringify(data), structuredContent: data };
 }
 

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="none">
+<title>Tidewater Film Festival: animated poster loop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#0f2a3a;--fg:#f6e9d2;--accent:#f2a65a;--sea:#1d4e66;--ease-enter:cubic-bezier(.4,0,.2,1);--motion-slow:800ms;--motion-scene:2000ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body{font-family:"Space Grotesk",system-ui,sans-serif}
+.sky{position:absolute;inset:0;background:linear-gradient(#123447 0%,#2c5a6c 46%,#e08e52 62%,#0f2a3a 62.2%)}
+.sun{position:absolute;left:50%;width:40vw;height:40vw;margin-left:-20vw;top:38vh;border-radius:50%;background:var(--accent);animation:sink 8s cubic-bezier(.45,0,.55,1) 0s 1 both}
+@keyframes sink{0%{transform:translateY(0)}50%{transform:translateY(12vh)}100%{transform:translateY(0)}}
+.sea{position:absolute;left:0;right:0;top:62%;bottom:0;background:var(--bg)}
+.band{position:absolute;left:-10vw;right:-10vw;height:1.1vh;background:#f2a65a;opacity:.55;border-radius:1vh;animation:sway 8s ease-in-out 0s 1 both}
+@keyframes sway{0%,100%{transform:translateX(0)}50%{transform:translateX(4vw)}}
+.title{position:absolute;left:7vw;right:7vw;top:6vh;color:var(--fg);font:400 min(10vh,12vw)/0.88 "DM Serif Display",serif;letter-spacing:-.01em}
+.meta{position:absolute;left:7vw;right:7vw;bottom:6vh;display:flex;justify-content:space-between;align-items:flex-end;color:var(--fg);font:700 3.2vh "Space Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.frame-line{position:absolute;inset:2.4vh;border:.3vh solid rgba(246,230,200,.55);pointer-events:none}
+.grain{position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");mix-blend-mode:overlay;opacity:.35;pointer-events:none}
+.meta .dates{font-size:5vh;letter-spacing:0;color:var(--accent)}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Tidewater Film Festival: animated poster loop">
+<section class="beat poster last cut" data-duration="8000" style="--at:0ms;--len:8000ms"><div class="sky"></div><div class="sun"></div><div class="sea"></div>
+<div class="band" style="top:66%;animation-delay:0s"></div><div class="band" style="top:71%;left:-4vw;right:20vw;animation-delay:-2s"></div><div class="band" style="top:77%;left:14vw;right:-6vw;animation-delay:-4s"></div>
+<h1 class="title">Tidewater<br>Film<br>Festival</h1>
+<div class="meta"><div><div class="dates">12–15 June</div>The Pier Cinema</div></div><div class="grain"></div><div class="frame-line"></div></section>
+
+</main>
+
+</body>
+</html>

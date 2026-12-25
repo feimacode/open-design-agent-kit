@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-restaurant",
+  "title": "Osteria Lume: restaurant website",
+  "description": "A lush one-page site for a neighbourhood osteria in saffron and aubergine: a candlelit risotto hero with a booking bar, a priced menu set like a printed carte, the room in a tall photo with a pull quote, and hours and a booking form on deep aubergine.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A website for Osteria Lume, our neighbourhood Italian place on Lygon Street in Carlton: a hero that makes you hungry, menu highlights with prices, the room, hours and bookings. Saffron and aubergine, lush and warm, like eating by candlelight."
+      }
+    }
+  }
+}

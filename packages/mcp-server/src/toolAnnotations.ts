@@ -109,6 +109,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   render_feima_design_photo_book: WRITES,
   edit_feima_design_photo_book: WRITES,
   render_feima_design_menu: WRITES,
+  build_feima_design_font: WRITES,
   edit_feima_design_menu: WRITES,
   sync_feima_design_menu: WRITES,
 
@@ -215,6 +216,7 @@ export const TOOL_TITLES: Record<string, string> = {
   render_feima_design_photo_book: 'Lay out a photo book',
   edit_feima_design_photo_book: 'Edit a photo book',
   render_feima_design_menu: 'Make a restaurant menu',
+  build_feima_design_font: 'Build a font',
   edit_feima_design_menu: 'Edit a restaurant menu',
   sync_feima_design_menu: 'Sync a menu\'s outputs',
   publish_feima_design_artifact: 'Publish a design',

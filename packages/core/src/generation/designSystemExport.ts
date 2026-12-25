@@ -13,7 +13,7 @@ import type { BrandRecord } from './brandKit';
 import { toClaudeDesignSystem } from './claudeDesignSystem';
 import { validateClaudeDesignSystem } from './claudeDesignSystemFormat';
 import { renderDesignSystemPreviewTab } from './designSystemPreview';
-import { tokensCssWithPairs } from './designSystemTokens';
+import { specTokensCss, tokensCssWithPairs } from './designSystemTokens';
 
 export const DESIGN_SYSTEM_EXPORT_DIR = 'claude-design';
 export const BRAND_PAGE_FILE = 'brand.html';
@@ -132,7 +132,8 @@ export async function exportDesignSystemForClaude(input: { workspaceRoot: string
   const { detail } = input;
   const name = exportName(detail);
   const slug = detail.id.replace(/^user:/, '').replace(/[^a-z0-9-]+/gi, '-').toLowerCase();
-  const tokensCss = detail.tokensCss === undefined ? undefined : detail.tokensOverrideCss ? `${detail.tokensCss}\n${detail.tokensOverrideCss}` : detail.tokensCss;
+  // A spec-format DESIGN.md without tokens.css still has real tokens: export those.
+  const tokensCss = detail.tokensCss === undefined ? specTokensCss(detail.body) : detail.tokensOverrideCss ? `${detail.tokensCss}\n${detail.tokensOverrideCss}` : detail.tokensCss;
   const converted = toClaudeDesignSystem({ name, id: detail.id, designMd: detail.body, tokensCss: tokensCssWithPairs({ designMd: detail.body, tokensCss }), by: input.by });
   const notes = [...converted.notes];
   const files = { ...converted.files };
@@ -190,6 +191,10 @@ export async function exportDesignSystemForClaude(input: { workspaceRoot: string
     const icons = (await fs.readdir(path.join(root, 'icons')).catch(() => [] as string[])).filter((n) => /\.svg$/i.test(n)).sort();
     for (const name of icons) await copy(path.join(root, 'icons', name), `icons/${name}`);
     if (icons.length) notes.push(`${icons.length} icon(s) from the design system's icons/ folder are under project/assets/icons/.`);
+    // A kit-built display font (openspec add-display-fonts): WOFF2, OTF and font.css.
+    const fonts = (await fs.readdir(path.join(root, 'fonts')).catch(() => [] as string[])).filter((n) => /\.(woff2|otf|css)$/i.test(n)).sort();
+    for (const name of fonts) await copy(path.join(root, 'fonts', name), `fonts/${name}`);
+    if (fonts.length) notes.push(`The design system's own font files (${fonts.join(', ')}) are under project/assets/fonts/; link fonts/font.css to use them.`);
   }
 
   const brandPage = path.posix.join(dirRel, BRAND_PAGE_FILE);

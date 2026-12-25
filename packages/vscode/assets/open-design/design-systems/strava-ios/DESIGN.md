@@ -1,3 +1,67 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Strava (iOS)"
+description: "Activity tracking + social. Strava Orange #FC4C02 as the single accent, 4pt route polyline with halo, 3-up DISTANCE/TIME/PACE grid, tabular numerals everywhere, center Record button protruding 8pt with orange glow, coal-black dark mode #0F0F0F"
+colors:
+  primary: "#FC4C02"
+  on-primary: "#252525"
+  background: "#FFFFFF"
+  surface: "#F5F4F2"
+  text: "#0E0E0E"
+  muted: "#666666"
+  border: "#E5E5E5"
+  success: "#22C55E"
+  warning: "#F59E0B"
+  danger: "#EF4444"
+  dark:
+    on-primary: "#111111"
+    background: "#0F0F0F"
+    surface: "#1A1A1A"
+    text: "#F2F2F2"
+    text-secondary: "#a2a2a2"
+    muted: "#A0A0A0"
+    border: "#2A2A2A"
+    success: "#22c55e"
+    warning: "#f59e0b"
+    danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "57px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "44px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "28px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "15px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "10px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Strava (iOS)
 
 > Category: Mobile Apps

@@ -26,6 +26,8 @@ async function workspace(): Promise<{ root: string; home: string }> {
 const withoutWorkspace = (env: NodeJS.ProcessEnv): NodeJS.ProcessEnv => Object.fromEntries(Object.entries(env).filter(([k]) => k !== 'OPEN_DESIGN_WORKSPACE_ROOT'));
 
 /** root undefined: started in the home folder with no workspace set, as ChatGPT starts the server. */
+const THREAD = '019b4a2e-7c1d-7f00-9a51-3c2b1e0d4f6a';
+
 async function connect(root: string | undefined, home: string, withApps: boolean, name = withApps ? 'reference-host' : 'plain-host'): Promise<Client> {
   const capabilities = withApps ? { extensions: { [MCP_APPS_EXTENSION_ID]: { mimeTypes: [MCP_APP_MIME_TYPE] } } } : {};
   const client = new Client({ name, version: '1.0.0' }, { capabilities });
@@ -92,6 +94,27 @@ describe('sidebar home page over MCP', function () {
     }
   });
 
+  it('offers remix, not the sandbox copy tool, on a local server', async () => {
+    const codex = await connect(root, home, false, 'Codex Desktop');
+    try {
+      const names = (await codex.listTools()).tools.map((t) => t.name);
+      assert.ok(names.includes('remix_feima_design_example'));
+      assert.ok(!names.includes('get_feima_design_example_files'), 'a chat would copy the example by hand');
+      // ChatGPT mode sorts the tools by name and drops all past ~100,000 characters.
+      const listed = (await codex.listTools()).tools.sort((a, b) => (a.name < b.name ? -1 : 1));
+      assert.ok(JSON.stringify(listed).length <= 80_000, `listing is ${JSON.stringify(listed).length} characters`);
+      const remix = listed.find((t) => t.name === 'remix_feima_design_example');
+      assert.ok(Object.keys((remix?.inputSchema as { properties?: object }).properties ?? {}).length > 0, 'remix keeps its arguments');
+      const exportTool = listed.find((t) => t.name === 'export_feima_design_artifact');
+      assert.match(exportTool?.description ?? '', /describe_feima_design_tool/);
+      const described = await codex.callTool({ name: 'describe_feima_design_tool', arguments: { name: 'mcp__feima_design__export_feima_design_artifact' } });
+      const full = JSON.parse((described.content as Array<{ text: string }>)[0].text) as { inputSchema: { properties: Record<string, unknown> } };
+      assert.ok('entryPath' in full.inputSchema.properties || Object.keys(full.inputSchema.properties).length > 3);
+    } finally {
+      await codex.close();
+    }
+  });
+
   it('returns the whole home state; recent designs come from the library', async () => {
     const client = await connect(root, home, true);
     try {
@@ -112,6 +135,31 @@ describe('sidebar home page over MCP', function () {
       assert.ok(tab.recent?.some((r) => r.title === 'Jazz night' && r.entryPath === POSTER), JSON.stringify(tab.recent));
     } finally {
       await client.close();
+    }
+  });
+
+  it('lists a design registered in a folder with no library, and previews it', async () => {
+    const loose = await fs.mkdtemp(path.join(os.tmpdir(), 'od-mcp-home-loose-'));
+    const entry = 'designs/flyer/index.html';
+    await fs.mkdir(path.join(loose, path.dirname(entry)), { recursive: true });
+    await fs.writeFile(path.join(loose, entry), '<!doctype html><html><body><h1>Loose flyer</h1></body></html>');
+    const maker = await connect(loose, home, true);
+    try {
+      await maker.callTool({ name: 'register_feima_design_artifact', arguments: { entryPath: entry, kind: 'html', title: 'Loose flyer' } });
+    } finally {
+      await maker.close();
+    }
+    const elsewhere = await connect(undefined, home, true);
+    try {
+      const state = ((await elsewhere.callTool({ name: HOME_TOOL, arguments: {} })) as CallToolResult).structuredContent as { recent?: Array<{ title: string; path: string }> };
+      const flyer = state.recent?.find((r) => r.title === 'Loose flyer');
+      assert.ok(flyer, JSON.stringify(state.recent));
+      const preview = ((await elsewhere.callTool({ name: 'get_feima_design_preview_state', arguments: { designPath: flyer!.path } })) as CallToolResult).structuredContent as { html?: string };
+      assert.ok(preview.html?.includes('Loose flyer'));
+      const again = ((await elsewhere.callTool({ name: 'get_feima_design_preview_state', arguments: { homeRecent: true } })) as CallToolResult).structuredContent as { recent: Array<{ title: string }> };
+      assert.ok(again.recent.some((r) => r.title === 'Loose flyer'), 'the page reloads the same list');
+    } finally {
+      await elsewhere.close();
     }
   });
 
@@ -160,7 +208,7 @@ describe('sidebar home page over MCP', function () {
                 const caps = { serverTools: {}, message: { text: {} }, openLinks: {} };
                 if (opts.openaiMessage) caps.experimental = { 'openai/message': { draft: {} } };
                 const bridge = new AppBridge(null, { name: 'chatgpt', version: '26.1218' }, caps);
-                bridge.onopenlink = async () => ({});
+                bridge.onopenlink = async (params) => { window.openedLink(JSON.stringify(params)); return {}; };
                 bridge.oncalltool = (params) => window.hostCallTool(JSON.stringify(params)).then(JSON.parse);
                 bridge.onmessage = async () => ({});
                 bridge.setHostContext({ theme: 'light', displayMode: 'fullscreen', availableDisplayModes: ['fullscreen'] });
@@ -184,6 +232,7 @@ describe('sidebar home page over MCP', function () {
       page = await browser.newPage();
       await page.setViewport({ width: 1100, height: 780 });
       await page.exposeFunction('hostCallTool', async (json: string) => JSON.stringify(await client.callTool(JSON.parse(json))));
+      await page.exposeFunction('openedLink', async (json: string) => void links.push((JSON.parse(json) as { url: string }).url));
       await page.exposeFunction('rawMessage', async (json: string) => {
         const params = JSON.parse(json) as { content: Array<{ type: string; text?: string }>; _meta?: Record<string, unknown> };
         messages.push({ text: params.content.map((c) => c.text ?? '').join(''), meta: params._meta });
@@ -197,6 +246,7 @@ describe('sidebar home page over MCP', function () {
       await client?.close();
     });
 
+    const links: string[] = [];
     const appFrame = () => page.frames().find((f) => f !== page.mainFrame() && f.parentFrame() === page.mainFrame())!;
     async function open(tool: string, opts: { openaiMessage?: boolean }): Promise<void> {
       const result = await client.callTool({ name: tool, arguments: {} });
@@ -237,14 +287,29 @@ describe('sidebar home page over MCP', function () {
       assert.deepStrictEqual(remix.meta?.['openai/message'], { target: 'new' });
       await app.click('#od-back');
       await until(async () => !!(await app.$('[data-starter]')), 'back on the home page');
+      // A design made while the page is open shows once the page is back in view.
+      const next = 'designs/encore/index.html';
+      await fs.mkdir(path.join(root, path.dirname(next)), { recursive: true });
+      await fs.writeFile(path.join(root, next), '<!doctype html><html><body><h1>Encore</h1></body></html>');
+      await client.callTool({ name: 'register_feima_design_artifact', arguments: { entryPath: next, kind: 'html', title: 'Encore' } });
+      await app.evaluate(() => window.dispatchEvent(new Event('focus')));
+      await until(async () => ((await app.$eval('.od-home-recent', (e) => e.textContent ?? '').catch(() => '')) as string).includes('Encore'), 'the new design on the open page');
     });
 
-    it('recent designs: Continue names the design', async () => {
+    it('recent designs: Continue names the design, and Open chat opens the chat that made it', async () => {
       await client.callTool({ name: 'set_up_feima_design_library', arguments: {} });
+      // Registered from a ChatGPT desktop or Codex thread, which names itself in each call's _meta.
+      await client.callTool({ name: 'register_feima_design_artifact', arguments: { entryPath: POSTER, kind: 'html', title: 'Jazz night' }, _meta: { 'x-codex-turn-metadata': { session_id: THREAD, turn_id: 't1' } } });
       await open(HOME_TOOL, { openaiMessage: true });
       await until(async () => !!(await appFrame().$('[data-continue]')), 'a recent design');
       const sent = await clickForMessage('[data-continue]');
       assert.ok(sent.text.includes(POSTER) && sent.text.includes('get_feima_design_artifact'), sent.text);
+      await appFrame().click('[data-link^="codex://"]');
+      await until(() => links.includes(`codex://threads/${THREAD}`), 'the chat link opened');
+      // A register from a host that names no chat keeps the recorded one.
+      await client.callTool({ name: 'register_feima_design_artifact', arguments: { entryPath: POSTER, kind: 'html', title: 'Jazz night' } });
+      const again = (await client.callTool({ name: HOME_TOOL, arguments: {} })).structuredContent as { recent?: Array<{ chatUrl?: string }> };
+      assert.strictEqual(again.recent?.[0]?.chatUrl, `codex://threads/${THREAD}`);
       // Its thumbnail, and a click opens the design here with Back to the home page.
       const app = appFrame();
       await until(async () => !!(await app.$('[data-open] iframe')), 'a thumbnail of the design');

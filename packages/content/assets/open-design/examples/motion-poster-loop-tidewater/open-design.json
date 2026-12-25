@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-poster-loop-tidewater",
+  "title": "Tidewater Film Festival: animated poster loop",
+  "description": "An 8-second seamless 4:5 loop for a small coastal film festival: a sun sinks through horizontal bands of sea while the title holds still, for Instagram and lobby screens.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An animated poster for the Tidewater Film Festival, 12 to 15 June at the Pier Cinema. A seamless loop for Instagram and the lobby screen. Calm, coastal, a little retro."
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "brief": "A weekly class timetable for Room 12, Year 3 at Banksia Hill Primary: five days, sessions with a drawn icon for each subject, recess and lunch bands, and a key to the specialist lessons and their teachers. A4 landscape. Tomato, sky and butter, playful; drawn school mark and icons, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

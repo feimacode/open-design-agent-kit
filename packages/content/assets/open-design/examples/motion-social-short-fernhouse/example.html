@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>Fernhouse: repot-day social short</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@500;700&display=swap">
+<style>
+:root{--bg:#f3ead8;--fg:#21352a;--accent:#c4643a;--leaf:#3d7a4f;--soil:#5b3a29;--ease-enter:cubic-bezier(.2,.8,.2,1);--motion-slow:650ms;--motion-scene:1000ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body{font-family:Inter,system-ui,sans-serif}
+h1,h2{font-family:Fraunces,Georgia,serif;margin:0;letter-spacing:-.02em}
+.kicker{position:absolute;top:9vh;left:8vw;font:700 2.4vh Inter,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
+.big{position:absolute;left:8vw;right:8vw;top:15vh;font-size:7.4vh;line-height:.98;font-weight:800}
+.pot{position:absolute;left:50%;bottom:20vh;width:40vw;height:24vh;margin-left:-20vw}
+.pot .rim{position:absolute;left:-3vw;right:-3vw;top:0;height:5vh;background:#b4552f;border-radius:1vh}
+.pot .body{position:absolute;left:0;right:0;top:4vh;bottom:0;background:var(--accent);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%)}
+.pot .soil{position:absolute;left:1vw;right:1vw;top:1vh;height:4vh;background:var(--soil);border-radius:50%}
+.leaf{position:absolute;bottom:36vh;left:50%;width:30vw;height:30vw;margin-left:-15vw}
+.leaf svg{width:100%;height:100%}
+.chip{display:inline-block;padding:1.2vh 2.6vw;border-radius:99px;background:var(--fg);color:var(--bg);font:700 2.6vh Inter,sans-serif}
+.when{position:absolute;left:8vw;right:8vw;top:16vh}
+.when .day{font-family:Fraunces,Georgia,serif;font-size:9vh;line-height:.95;font-weight:800;color:var(--accent)}
+.when .hours{margin-top:2vh;font:700 5vh Inter,sans-serif}
+.free{position:absolute;right:10vw;top:50vh;width:30vw;height:30vw;border-radius:50%;background:var(--leaf);color:#f3ead8;display:grid;place-items:center;text-align:center;font:800 4.2vh Fraunces,serif;line-height:1}
+.addr{position:absolute;left:8vw;right:8vw;bottom:30vh}
+.addr h2{font-size:8vh;line-height:.95}
+.addr p{font:500 3vh Inter,sans-serif;margin:2vh 0 0}
+.logo{position:absolute;left:8vw;top:9vh;font:800 4vh Fraunces,serif;color:var(--leaf)}
+.cap{bottom:6vh;width:84vw;margin:0;text-align:center;font:700 3.2vh Inter,sans-serif;background:rgba(33,53,42,.92);color:#f3ead8;padding:1.4vh 2vw;border-radius:1.2vh}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Fernhouse: repot-day social short">
+<section class="beat poster " data-duration="3000" style="--at:0ms;--len:3000ms"><div class="kicker a fade">Fernhouse · Saturday</div>
+<h1 class="big a rise" style="--d:150ms">Your plant has outgrown its pot.</h1>
+<div class="pot a rise" style="--d:500ms"><div class="rim"></div><div class="body"></div><div class="soil a wipeup" style="--d:1100ms;--dur:700ms"></div></div>
+<div class="leaf a pop" style="--d:1600ms;--dur:900ms"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 98 C48 70 30 62 18 40 C8 22 22 6 40 12 C48 15 50 26 50 34 C50 26 54 12 66 10 C84 8 94 26 84 44 C74 62 52 70 50 98Z" fill="#3d7a4f"/><path d="M50 96 V36" stroke="#f3ead8" stroke-width="2" fill="none"/><path d="M30 30 l8 6 M28 46 l12 4 M70 28 l-9 7 M74 44 l-12 4" stroke="#f3ead8" stroke-width="2.4" stroke-linecap="round"/></svg></div></section>
+<section class="beat " data-duration="3500" style="--at:3000ms;--len:3500ms"><div class="when"><div class="day a rise">Free repotting</div><div class="hours a rise" style="--d:250ms">This Saturday,<br>10&nbsp;am to 2&nbsp;pm</div></div>
+<div class="free a pop" style="top:58vh;--d:800ms">Bring<br>your<br>plant</div></section>
+<section class="beat " data-duration="2500" style="--at:6500ms;--len:2500ms"><div class="when"><div class="hours a rise">We bring the soil, the pots and the coffee.</div></div>
+<div class="free a pop" style="top:36vh;--d:400ms">Soil<br>on us</div>
+<div class="pot a rise" style="--d:200ms"><div class="rim"></div><div class="body"></div><div class="soil"></div></div></section>
+<section class="beat last " data-duration="3000" style="--at:9000ms;--len:3000ms"><div class="addr"><h2 class="a rise">14 Mercer Lane</h2><p class="a rise" style="--d:200ms">Next to the bakery · fernhouse.example</p></div>
+<div class="leaf a pop" style="--d:300ms;bottom:56vh"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 98 C48 70 30 62 18 40 C8 22 22 6 40 12 C48 15 50 26 50 34 C50 26 54 12 66 10 C84 8 94 26 84 44 C74 62 52 70 50 98Z" fill="#3d7a4f"/><path d="M50 96 V36" stroke="#f3ead8" stroke-width="2" fill="none"/></svg></div>
+<div class="logo a fade" style="--d:600ms">Fernhouse</div></section>
+<p class="cap" data-od-caption data-start="0.3" data-duration="2.9" style="--cs:0.3;--cd:2.9">Has your plant outgrown its pot?</p>
+<p class="cap" data-od-caption data-start="3.2" data-duration="3.4" style="--cs:3.2;--cd:3.4">Free repotting this Saturday, 10 to 2.</p>
+<p class="cap" data-od-caption data-start="6.6" data-duration="2.5" style="--cs:6.6;--cd:2.5">We bring soil, pots and coffee.</p>
+<p class="cap" data-od-caption data-start="9.1" data-duration="2.9" style="--cs:9.1;--cd:2.9">Fernhouse, 14 Mercer Lane.</p>
+</main>
+<audio-cue data-cue="soft-bed" data-start="0" data-duration="12" data-volume="0.5"></audio-cue>
+<audio-cue data-cue="pop" data-start="1.6"></audio-cue>
+<audio-cue data-cue="pop" data-start="4.3"></audio-cue>
+<audio-cue data-cue="whoosh" data-start="9.0"></audio-cue>
+</body>
+</html>

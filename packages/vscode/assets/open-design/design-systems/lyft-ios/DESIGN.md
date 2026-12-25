@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Lyft (iOS)"
+description: "Ride-hailing. Single Lyft Pink #FF00BF accent, map-as-hero with no tab bar, very-rounded springy ride-type selector sheet (Wait & Save / Standard / XL / Lux Black)"
+colors:
+  primary: "#FF00BF"
+  on-primary: "#222222"
+  background: "#FFFFFF"
+  surface: "#F4F4F7"
+  text: "#11111F"
+  muted: "#6B6B7B"
+  border: "#E5E5EA"
+  success: "#00A862"
+  warning: "#F5A623"
+  danger: "#E5484D"
+  dark:
+    primary: "#ff00bf"
+    on-primary: "#111111"
+    background: "#11111F"
+    surface: "#1C1C2B"
+    text: "#FFFFFF"
+    text-secondary: "#9a9aac"
+    muted: "#A0A0B4"
+    border: "#2C2C40"
+    success: "#00a862"
+    warning: "#f5a623"
+    danger: "#e5484d"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "29px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "20px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "18px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "15px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "14px"
+  md: "16px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Lyft (iOS)
 
 > Category: Mobile Apps

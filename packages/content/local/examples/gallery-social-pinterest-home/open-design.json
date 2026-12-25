@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-pinterest-home",
+  "title": "Slow Home Studio: Pinterest pins",
+  "description": "Three earthy Pinterest pins in terracotta and oat for a small-space styling blog: each a warm interior photo under a big list headline in a serif, a short tip line, a drawn arched-door mark and the blog's address.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Three Pinterest pins for Slow Home Studio, an interior styling blog, on small-space styling: living corner, galley kitchen and bedroom nook, each with a photo, a numbered list headline and the studio's mark. Pinterest pin (1000×1500), three cards. Terracotta and oat, earthy."
+      }
+    }
+  }
+}

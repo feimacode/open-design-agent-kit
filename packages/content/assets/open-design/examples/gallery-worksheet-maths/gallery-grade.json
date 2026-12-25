@@ -1,0 +1,21 @@
+{
+  "brief": "A Year 2 maths worksheet, Fruit Count Fun: eight questions where children count two groups of fruit and add them (sums within 10), answer boxes, name and date lines and a star chart. A4. Pastel, cute, drawn fruit icons.",
+  "check": {
+    "errors": 0,
+    "warnings": 2,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "note": "palette-harmony warning: the pastel card tints are a deliberate set, one per fruit. missing-imagery warning: the fruit are small drawn icons by design.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}
