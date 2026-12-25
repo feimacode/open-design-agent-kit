@@ -79,6 +79,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **A motion document per film.** Each motion design keeps a `MOTION.md` in OpenMotion's Motion.md format (shots, holds, transitions, sound, what stays and what can change), checked against the page, drafted from a reference video and read when a film is remixed ([add-film-motion-doc](../openspec/changes/add-film-motion-doc/)). Motion gap study, 25 December 2026, recommendation 1.
 - **Gallery in every host.** Turn the public gallery on and link it from the list, recommend and picker tools in every host, so a browsing request gets a link instead of a hand-built page ([link-gallery-in-every-host](../openspec/changes/link-gallery-in-every-host/)). ChatGPT desktop test, 17 December 2026. Built 18 December 2026; left: redeploy the gallery, then switch `live` on.
 - **Compare in the gallery.** Two to four systems side by side on the same sample pages, picked on the hub or linked by the recommend tool ([add-gallery-compare](../openspec/changes/add-gallery-compare/)). Built 18 December 2026; goes public with the redeploy above.
 - Offer the three transcribed upstream scheme blocks (GitHub, IBM, Xiaohongshu) upstream as one pull request (task 4.2 of [add-stated-dark-values](../openspec/changes/add-stated-dark-values/)).
@@ -162,6 +163,9 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Longer films, scenes and clear backgrounds.** A film length cap you can set (up to 5 minutes locally, 1 minute on the hosted gateway by default), segmented rendering, one-scene export and MOV or WebM with a clear background ([add-longer-films-and-cut-exports](../openspec/changes/add-longer-films-and-cut-exports/)). Motion gap study, 25 December 2026, recommendation 3.
+- **Caption styles and language versions.** Six caption styles from the design system, word-by-word highlighting from word times, readability checks and one video per caption language ([add-caption-styles](../openspec/changes/add-caption-styles/)). Motion gap study, 25 December 2026, recommendation 4.
+- **Sound is the user's choice.** Their own audio file, or sound the agent makes in code from a small cue library, rendered on the virtual clock ([add-film-sound-choice](../openspec/changes/add-film-sound-choice/)). Motion gap study, 25 December 2026, recommendation 6.
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
@@ -294,6 +298,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **HyperFrames refresh.** The recipe on current HyperFrames markup, shader transitions, HyperFrames lint if it fits, and project ZIP import and export so films move between the kit, OpenMotion and HyperFrames tools ([refresh-hyperframes](../openspec/changes/refresh-hyperframes/)). Motion gap study, 25 December 2026, recommendation 5.
+- **Video clips in films.** Supplied screen recordings and clips placed, trimmed and sped up in frames, with device frames, zooms and callouts ([add-video-clips](../openspec/changes/add-video-clips/)). Motion gap study, 25 December 2026, recommendation 8.
 - **Boards in the previews:** commenting on a board picks its notes, sections and arrows (not the toolbar or the whole canvas), with comments anchored to board elements and sent to the agent as board ops ([fix-board-comment-picking](../openspec/changes/fix-board-comment-picking/)); a visible selection, an editor that matches the zoom, a toolbar that fits narrow views, board history and better link cards ([polish-board-canvas](../openspec/changes/polish-board-canvas/)); and notes for guessed field names plus arrows kept clear of section titles ([warn-board-unknown-fields](../openspec/changes/warn-board-unknown-fields/)). Board preview audit, 8 December 2026.
 - **Photo books in the previews:** a book shows and works like a book in every preview. Proposed as three changes, in order: fixes for saved book checks, screen-size photos so the inline preview fits, photos on hosted links and book export buttons ([fix-photo-book-previews](../openspec/changes/fix-photo-book-previews/)); spread view with fit, navigation, a spread strip, an overview and a flip-through, which takes over task 4.2 of add-photo-book-print ([add-photo-book-mode](../openspec/changes/add-photo-book-mode/)); and comments pinned to spreads and photos, book verbs (swap photo, change layout, move, re-crop, quieter or busier chapter) and a plan edit tool with undo ([add-photo-book-steering](../openspec/changes/add-photo-book-steering/)). Photo book preview survey, 7 December 2026.
 - **Official menu and photo book examples:** three menu examples (trattoria tri-fold with web menu and board, café page from a Square CSV, wine list with a specials tent) and one short CC0 travel photo book, remixed through the menu and photo book tools rather than as HTML ([add-source-file-examples](../openspec/changes/add-source-file-examples/proposal.md)).
@@ -304,7 +310,6 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - From the Canva survey (8 December 2026): a deck to one-pager, email or post recipe; hand-off to print-on-demand services (Gelato, Printful) through `print-houses.json`; a tested layout set for posters and social posts, like the photo book's layouts.
 - Ask for flow tasks at plan time, not at the end.
 - App store rules check, a finding for screens that drift from their siblings.
-- Refresh the vendored HyperFrames template to upstream (audio clips, shader transitions, lint), and list video editors as hand-off integrations (motion design study, recommendation 5).
 - Pitch pack, batches of prospects, content migration (web agency research).
 
 ### Parked
@@ -341,6 +346,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Hand-off to video editors.** A package with the MP4, captions, sound stems, clear-background layers and MOTION.md for Descript, CapCut, Premiere, Resolve or Final Cut, and a Canva route if its connector takes a kit MP4 ([add-video-editor-handoff](../openspec/changes/add-video-editor-handoff/)). Motion gap study, 25 December 2026, recommendation 7.
 - **Browser side panels:** in the Claude in Chrome side panel (and the ChatGPT extension side chat, once probed) the kit starts from the open tab: a Canva design imports at once, a Canva template page gets Customize this template clicked with the person's yes, a website becomes a design system, audit or redesign; Canva pictures come in full size from the export links instead of page captures, and results open in a tab ([add-browser-side-panel](../openspec/changes/add-browser-side-panel/)). Proposed 23 December 2026; probes first.
 - **Redeploy the hosted production gateway on the next release**, so web users get the work merged to `dev` since 0.5.1: libraries, showcase, photo books, Claude artifact import, the preview changes.
 - **Serverless Claude plugin** for the Claude directory: skills plus readable Node scripts in Claude's own sandbox, a read-only catalogue connector for design systems and examples (no file-handling server), the design kept in the person's Claude artifacts (packed with `application/od-sync+json`), checks and exports with the sandbox's Chrome ([add-claude-serverless-plugin](../openspec/changes/add-claude-serverless-plugin/)). Sandbox probes done 2026-12-15; plugin, scripts and catalogue built, directory switch and live run left.
@@ -377,13 +383,14 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Motion examples.** Twelve kit-made motion examples, one per common use case, each with its MOTION.md and a preview, and a Motion filter in the gallery ([add-motion-examples](../openspec/changes/add-motion-examples/)). Motion gap study, 25 December 2026, recommendation 2.
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.
 
 ### Later
 
 - A "feature of the week" calendar with a proof kit for each feature.
-- A motion row in the online gallery and a 30-second on-brand reel from one extracted brand (motion design study, recommendation 6).
+- A 30-second on-brand reel from one extracted brand (motion design study, recommendation 6); the motion gallery moved to [add-motion-examples](../openspec/changes/add-motion-examples/).
 - A chat server once there are about 30 active users.
 
 ### Parked
