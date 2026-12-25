@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-brand-film-marrow",
+  "title": "Marrow Coffee Roasters: brand film template",
+  "description": "An 18-second brand film for a small-batch roaster in five beats (origin, roast, cup, people, promise), built as a template: every word, colour and image slot is listed as replaceable in its MOTION.md.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A short brand film for Marrow Coffee Roasters: we roast small batches on Thursdays and deliver by Saturday. Warm and crafted, five beats, ends on our line \"Roasted Thursday. Yours by Saturday.\""
+      }
+    }
+  }
+}

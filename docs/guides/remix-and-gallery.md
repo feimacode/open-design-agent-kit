@@ -28,6 +28,12 @@ A restaurant menu or a photo book is made from a source file (`menu.json`, or `a
 
 The restaurants, dishes and prices are made up. On the online gallery, each one's page also offers its source files.
 
+## Motion examples
+
+Twelve films made with the kit, one per common use: a 9:16 social short with captions, an animated poster loop, a logo sting with a clear background, an animated chart, a product launch, an explainer with a narration slot, a talking-head caption layout, a brand film template, a countdown in three sizes, a slide build, a set of app micro-interactions and an email or web hero loop. Their ids start with `motion-`. Each has its `MOTION.md` (the shot list, what stays and what to replace), and remixing one copies it, so the agent keeps the film's timing when it swaps in your brand. Sound, where a film has it, is the kit's own code-made cues; footage slots (the clinician's camera clip, a screen recording) are marked in `MOTION.md` for your own files.
+
+In the online gallery and in VS Code's gallery, the **motion** tag shows only films. A film's card plays its preview, muted, while you point at it or tab to it, and shows a still frame otherwise; with reduced motion turned on, it never plays.
+
 The photo book example, a 24-page travel book of the Cinque Terre from 20 public-domain photos, isn't built in, because its photos would make every install bigger. It is in the [community catalog](community-designs.md) as `photo-book-travel`, so it can be remixed from VS Code once a catalog release that has it is synced.
 
 ## The online gallery

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="none">
+<title>Pinewood Clinic: talking-head caption layout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#0d1f2d;--fg:#ffffff;--accent:#5ec2b7;--warm:#ffd8a8;--ease-enter:cubic-bezier(.2,.8,.2,1);--motion-slow:500ms;--motion-scene:800ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old{opacity:0!important}
+}
+
+
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+.frame{position:absolute;left:5vw;right:5vw;top:5vh;height:64vh;border-radius:4vw;overflow:hidden;background:linear-gradient(160deg,#28485e,#16303f)}
+.frame .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8fb3c4;font:500 2.2vh "Plus Jakarta Sans"}
+.frame .ph:before{content:"";position:absolute;left:50%;top:36%;width:24vw;height:24vw;margin:-12vw 0 0 -12vw;border-radius:50%;background:#35596f}
+.frame .ph:after{content:"";position:absolute;left:50%;top:62%;width:56vw;height:30vh;margin-left:-28vw;border-radius:28vw 28vw 0 0;background:#35596f}
+.frame .ph span{position:absolute;left:10%;right:10%;top:13vh;z-index:1}
+.tag{position:absolute;left:9vw;top:8vh;padding:1vh 2.4vw;border-radius:99px;background:var(--accent);color:#0d1f2d;font:800 2vh "Plus Jakarta Sans";letter-spacing:.06em;text-transform:uppercase}
+.lower{position:absolute;left:9vw;top:56vh;padding:1.6vh 3vw;background:#fff;color:#0d1f2d;border-radius:1.4vh;border-left:1.4vw solid var(--accent)}
+.lower b{display:block;font:800 3.2vh "Plus Jakarta Sans"}
+.lower span{display:block;font:500 2.1vh "Plus Jakarta Sans";color:#3b5566}
+.brand{position:absolute;right:9vw;top:8.4vh;font:800 2.2vh "Plus Jakarta Sans";color:#fff}
+.cap{top:72vh;width:86vw;margin:0;text-align:center;text-wrap:balance;font:800 4.6vh/1.2 "Plus Jakarta Sans";background:#fff;color:#0d1f2d;padding:1.6vh 3vw;border-radius:1.6vh}
+.cap em{font-style:normal;color:#0f7f74}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Pinewood Clinic: talking-head caption layout">
+<section class="beat poster last " data-duration="10000" style="--at:0ms;--len:10000ms"><div class="frame a fade"><div class="ph"></div></div>
+<div class="tag a drop" style="--d:300ms">Flu season</div><div class="brand a fade" style="--d:300ms">Pinewood Clinic</div>
+<div class="lower a slider" style="--d:700ms"><b>Dr Ana Ruiz</b><span>General practitioner</span></div></section>
+<p class="cap" data-od-caption data-start="0.4" data-duration="2.5" style="--cs:0.4;--cd:2.5">Autumn is the best time</p>
+<p class="cap" data-od-caption data-start="2.9" data-duration="2.4" style="--cs:2.9;--cd:2.4">to get your flu shot.</p>
+<p class="cap" data-od-caption data-start="5.3" data-duration="2.4" style="--cs:5.3;--cd:2.4">It takes two weeks</p>
+<p class="cap" data-od-caption data-start="7.7" data-duration="2.2" style="--cs:7.7;--cd:2.2">to protect you.</p>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>Tally: UI micro-interaction set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap">
+<style>
+:root{--bg:#f2f0ff;--fg:#1d1640;--accent:#6c4cf5;--ok:#22b07d;--flame:#ff8a3d;--card:#ffffff;--ease-enter:cubic-bezier(.2,.9,.3,1.2);--motion-slow:350ms;--motion-scene:600ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old{opacity:0!important}
+}
+
+
+body{font-family:Outfit,system-ui,sans-serif}
+.grid{position:absolute;inset:6vmin;display:grid;grid-template-columns:1fr 1fr;gap:4vmin}
+.card{position:relative;background:var(--card);border-radius:4vmin;box-shadow:0 1vmin 3vmin rgba(29,22,64,.08)}
+.card .t{position:absolute;left:4vmin;bottom:3.6vmin;font:600 2.6vmin Outfit;color:#6f6a8c}
+.card .t b{color:var(--fg)}
+.box{position:absolute;left:50%;top:40%;width:16vmin;height:16vmin;margin:-8vmin 0 0 -8vmin;border-radius:4vmin;border:1vmin solid #d3cdf7;background:#fff}
+.fill{position:absolute;inset:-1vmin;border-radius:4vmin;background:var(--ok);transform:scale(0);animation:pop2 300ms cubic-bezier(.3,1.5,.5,1) calc(var(--at) + var(--d)) both}
+@keyframes pop2{to{transform:scale(1)}}
+.tick{position:absolute;inset:0}
+.tick path{stroke-dasharray:40;stroke-dashoffset:40;animation:draw 250ms ease-out calc(var(--at) + var(--d)) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+.flame{position:absolute;left:50%;top:9%;width:12vmin;margin-left:-6vmin}
+.flame svg{width:12vmin;height:14vmin}
+.count{position:absolute;left:0;right:0;top:50%;text-align:center;font:800 9vmin Outfit;color:var(--fg)}
+.count{display:grid;justify-items:center}
+.count span{display:inline-block;grid-area:1/1}
+.old{animation:out 200ms ease-in calc(var(--at) + var(--d)) both}
+@keyframes out{to{opacity:0;transform:translateY(4vmin)}}
+.switch{position:absolute;left:50%;top:40%;width:24vmin;height:13vmin;margin:-6.5vmin 0 0 -12vmin;border-radius:7vmin;background:#d3cdf7;animation:sw 250ms ease-out calc(var(--at) + var(--d)) both}
+@keyframes sw{to{background:var(--accent)}}
+.knob{position:absolute;left:1.5vmin;top:1.5vmin;width:10vmin;height:10vmin;border-radius:50%;background:#fff;box-shadow:0 .6vmin 1.2vmin rgba(0,0,0,.15);animation:kn 300ms cubic-bezier(.3,1.4,.5,1) calc(var(--at) + var(--d)) both}
+@keyframes kn{to{transform:translateX(11vmin)}}
+.btn{position:absolute;left:50%;top:40%;width:30vmin;height:12vmin;margin:-6vmin 0 0 -15vmin;border-radius:6vmin;background:var(--accent);color:#fff;display:grid;place-items:center;font:800 4.4vmin Outfit;animation:press 360ms ease-in-out calc(var(--at) + var(--d)) both}
+@keyframes press{0%{transform:scale(1)}35%{transform:scale(.92)}100%{transform:scale(1)}}
+.saved{position:absolute;left:0;right:0;top:58%;text-align:center;font:600 3vmin Outfit;color:var(--ok)}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Tally: UI micro-interaction set">
+<section class="beat poster last " data-duration="9000" style="--at:0ms;--len:9000ms"><div class="grid">
+<div class="card a rise"><div class="box"><div class="fill" style="--d:900ms"></div><svg class="tick" viewBox="0 0 40 40" aria-hidden="true"><path style="--d:1150ms" d="M11 21 L18 28 L30 13" stroke="#fff" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="t"><b>Check off</b> · 300 ms pop, 250 ms tick</div></div>
+<div class="card a rise" style="--d:150ms"><div class="flame a pop" style="--d:2600ms"><svg viewBox="0 0 40 50" aria-hidden="true"><path d="M20 2 C26 14 36 18 34 32 C33 43 26 48 20 48 C13 48 6 43 6 33 C6 24 13 20 14 12 C17 16 18 20 20 22 C21 15 21 8 20 2Z" fill="#ff8a3d"/><path d="M20 26 C24 32 27 34 26 40 C25 45 22 46 20 46 C17 46 14 44 14 40 C14 35 18 33 20 26Z" fill="#ffd36e"/></svg></div><div class="count"><span class="old" style="--d:2700ms">12</span><span class="a drop" style="--d:2800ms">13</span></div><div class="t"><b>Streak</b> · 350 ms, overshoot</div></div>
+<div class="card a rise" style="--d:300ms"><div class="switch" style="--d:4600ms"><div class="knob" style="--d:4600ms"></div></div><div class="t"><b>Reminders</b> · 300 ms slide</div></div>
+<div class="card a rise" style="--d:450ms"><div class="btn" style="--d:6400ms">Save</div><div class="saved a rise" style="--d:6800ms">Saved</div><div class="t"><b>Save</b> · 360 ms press</div></div>
+</div></section>
+
+</main>
+<audio-cue data-cue="pop" data-start="0.9" data-volume="0.6"></audio-cue>
+<audio-cue data-cue="tick" data-start="2.6"></audio-cue>
+<audio-cue data-cue="tick" data-start="4.6"></audio-cue>
+<audio-cue data-cue="pop" data-start="6.4" data-volume="0.6"></audio-cue>
+</body>
+</html>

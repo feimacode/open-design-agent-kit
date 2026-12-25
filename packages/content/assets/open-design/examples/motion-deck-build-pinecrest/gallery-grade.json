@@ -1,0 +1,16 @@
+{
+  "brief": "Animate the key slide of Pinecrest Health's Q3 board update for the recorded version: wait times down from 18 to 11 days, 2,140 more patients seen, satisfaction up to 91%. Builds one at a time, calm.",
+  "check": {
+    "errors": 0,
+    "warnings": 8,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "polish",
+    "appeal": 3,
+    "rounds": 3,
+    "note": "Critic still asks for polish; left for the panel to judge."
+  }
+}

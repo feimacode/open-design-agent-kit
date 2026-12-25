@@ -1,0 +1,16 @@
+{
+  "brief": "A 15-second launch film for the Sola kettle: holds water at the exact temperature you set in the app, boils in 3 minutes, quiet. Launches 3 March at $129. Use a slot for our app screen recording.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "polish",
+    "appeal": 3,
+    "rounds": 4,
+    "note": "Critic still asks for polish; left for the panel to judge."
+  }
+}

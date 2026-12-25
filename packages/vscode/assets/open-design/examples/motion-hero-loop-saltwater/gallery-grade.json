@@ -1,0 +1,16 @@
+{
+  "brief": "A hero loop for Saltwater Swim School's summer term: email header and homepage banner. Bookings open 1 December. Bright, splashy but calm, headline readable all the time, small file.",
+  "check": {
+    "errors": 0,
+    "warnings": 3,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "polish",
+    "appeal": 3,
+    "rounds": 3,
+    "note": "Critic still asks for polish; left for the panel to judge."
+  }
+}

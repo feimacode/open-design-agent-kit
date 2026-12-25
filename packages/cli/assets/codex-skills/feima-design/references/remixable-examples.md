@@ -1,6 +1,6 @@
 # Remixable Feima Design examples
 
-228 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
+240 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
 
 ## Featured
 
@@ -237,14 +237,26 @@ Start with these when one fits: they meet the gallery bar.
 
 ## video
 
+- **od:video:motion-social-short-fernhouse** — Fernhouse: repot-day social short: A 12-second 9:16 short for a neighbourhood plant shop's free repotting Saturday: a terracotta pot fills with soil, a monstera unfurls, and captions carry the voice-over.
 - **od:video:frame-glitch-title:example** — Glitch Title Frame: Digital glitch, chromatic offset, and data-corruption title frame for video transitions or cyberpunk heroes.
+- **od:video:motion-explainer-greenbin** — Greenbin: how kerbside composting works: A 20-second explainer for a council composting service in four steps (fill, put out, collect, return as compost), with a narration slot and captions timed to the voice-over.
+- **od:video:motion-chart-harbour-savings** — Harbour Credit Union: savings growth chart: A 10-second animated bar chart for a credit union's members report: five years of member savings grow bar by bar on a correct axis, then the latest figure is called out.
+- **od:video:motion-countdown-night-market** — Harbourside Night Market: countdown in three sizes: A 9-second countdown for a night market that reflows to Story (9:16), square and landscape: the number flips from 3 to 1 day under string lights, then the date and place.
 - **od:video:video-hyperframes:example** — Hyperframes Video: Hyperframes / Remotion-compatible continuous frame animation with autoplay support.
 - **od:video:frame-light-leak-cinema:example** — Light-Leak Cinematic Frame: Film light leaks, grain, 16:9 letterbox, and large serif type for cinematic openings or chapter cards.
 - **od:video:frame-liquid-bg-hero:example** — Liquid Background Hero: WebGL-style fluid displacement background with a quote overlay, suited to video intros, landing heroes, or posters.
 - **od:video:frame-logo-outro:example** — Logo Outro Frame: Segmented logo assembly, glow bloom, and tagline reveal for video outros or brand closing frames.
 - **od:video:frame-macos-notification:example** — macOS Notification Banner: Realistic macOS notification banner with app icon, title, and body, suited to video overlays or product teasers.
+- **od:video:motion-brand-film-marrow** — Marrow Coffee Roasters: brand film template: An 18-second brand film for a small-batch roaster in five beats (origin, roast, cup, people, promise), built as a template: every word, colour and image slot is listed as replaceable in its MOTION.md.
+- **od:video:motion-logo-sting-northbeam** — Northbeam: logo sting with a clear background: A 4-second logo sting for a lighthouse-inspired navigation app: a beam sweeps, a compass ring draws, the north needle snaps in and the wordmark slides out. Exports as a MOV with a clear background.
 - **od:video:frame-data-chart-nyt:example** — NYT-Style Data Chart Frame: NYT-newsroom typography, staggered reveal animation, and editorial-grade charts (line, bar, or range band).
+- **od:video:motion-deck-build-pinecrest** — Pinecrest Health: board update slide build: A 12-second animated build of one board slide for a community health network: the headline, three results building in turn, and a small trend line, for a recorded board update.
+- **od:video:motion-talking-head-pinewood** — Pinewood Clinic: talking-head caption layout: A 10-second 9:16 layout for a clinician's talking-head clip: a framed slot for the camera footage, a name lower third, a topic tag and large boxed captions above the platform's UI zone.
+- **od:video:motion-hero-loop-saltwater** — Saltwater Swim School: email and web hero loop: A 6-second seamless 2:1 hero loop for a swim school's summer term email and homepage: waves roll under the headline and a lane rope drifts, with the headline readable on every frame.
+- **od:video:motion-product-launch-sola** — Sola: smart kettle product launch: A 15-second launch film for a smart kettle: the product shape draws in, its app screen sets 80 °C, and three features land before the price and date. The app screen is a placeholder for a screen recording.
 - **od:video:frame-flowchart-sticky:example** — Sticky Flowchart Frame: SVG curve connectors, sticky-note nodes, and cursor interaction with a whiteboard-brainstorm feel.
+- **od:video:motion-ui-micro-tally** — Tally: UI micro-interaction set: A 9-second square reel of four micro-interactions from a habit-tracking app (a checkbox tick, a streak flame, a toggle and a button press), each on its own card with the timing written beside it.
+- **od:video:motion-poster-loop-tidewater** — Tidewater Film Festival: animated poster loop: An 8-second seamless 4:5 loop for a small coastal film festival: a sun sinks through horizontal bands of sea while the title holds still, for Instagram and lobby screens.
 - **od:video:vfx-text-cursor:example** — VFX Text Cursor: Cursor light trail, chromatic rays, and directional flares for word-by-word quote reveals in video intros.
 - **od:video:video-shortform:example** — video-shortform: Short-form video generation skill — 3-10 second clips for product reveals, motion teasers, ambient loops. Defaults to Seedance 2 but works the same with Kling 3 / 4, Veo 3 or Sora 2. Output is one MP4 saved to the project folder. When the workspace also ships an interactive-video / hyperframes skill, prefer composing several short shots into a single timeline rather than one long monolithic clip.
 

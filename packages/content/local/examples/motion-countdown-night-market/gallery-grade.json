@@ -1,0 +1,16 @@
+{
+  "brief": "A countdown for the Harbourside Night Market, Friday 7 November from 5 pm at Wharf 3. Story, square post and landscape screen versions from one design. Festive, string lights, three days to go.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "polish",
+    "appeal": 3,
+    "rounds": 3,
+    "note": "Critic still asks for polish; left for the panel to judge."
+  }
+}

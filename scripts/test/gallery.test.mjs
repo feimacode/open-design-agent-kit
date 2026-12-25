@@ -121,6 +121,20 @@ test('the examples hub labels featured examples and lists hidden ones with their
   assert.match(out, /<code>od:prototype:old<\/code>: Replaced by a\./);
 });
 
+test('a motion example card plays its film on hover and focus, shows its poster under reduced motion, and films share a Motion tag', () => {
+  const out = execFileSync(
+    tsx,
+    ['-e', `import { renderHub, exampleTags } from './scripts/build-gallery.ts'; process.stdout.write(JSON.stringify({ tags: exampleTags({ mode: 'video', category: 'logo-sting' }), html: renderHub({ kind: 'examples', title: 'Examples', lede: 'x', index: false, items: [{ slug: 'm', title: 'M', summary: '', tags: ['motion'], swatches: [], motion: { video: 'm.mp4', poster: 'm-poster.webp' } }] }) }));`],
+    { cwd: root, encoding: 'utf8' },
+  );
+  const { tags, html } = JSON.parse(out);
+  assert.deepEqual(tags, ['motion', 'logo sting']);
+  assert.match(html, /<video class="thumb motion" src="thumbs\/m\.mp4" poster="thumbs\/m-poster\.webp" muted loop playsinline preload="none"/);
+  assert.match(html, /data-tag="motion"/);
+  assert.match(html, /prefers-reduced-motion: reduce/);
+  assert.match(html, /addEventListener\('focus',on\)/);
+});
+
 test('artifact routes follow the page: chat only for a small page with nothing inlined; none for a blocked host or an oversized page', () => {
   const out = execFileSync(
     tsx,

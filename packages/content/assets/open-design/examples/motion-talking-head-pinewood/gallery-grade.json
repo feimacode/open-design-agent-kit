@@ -1,0 +1,16 @@
+{
+  "brief": "A vertical template for our clinicians' short videos at Pinewood Clinic. Dr Ana Ruiz first, on why a flu shot in autumn matters. Room for her camera clip, her name and role, big readable captions.",
+  "check": {
+    "errors": 0,
+    "warnings": 2,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "polish",
+    "appeal": 3,
+    "rounds": 3,
+    "note": "Critic still asks for polish; left for the panel to judge."
+  }
+}

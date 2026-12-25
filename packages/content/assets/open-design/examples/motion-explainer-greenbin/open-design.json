@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-explainer-greenbin",
+  "title": "Greenbin: how kerbside composting works",
+  "description": "A 20-second explainer for a council composting service in four steps (fill, put out, collect, return as compost), with a narration slot and captions timed to the voice-over.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A 20-second explainer for Greenbin, our council's food scrap collection: fill the caddy, put the bin out Monday night, we collect Tuesday, it comes back as free compost in spring. Leave room for a narrator; captions on."
+      }
+    }
+  }
+}

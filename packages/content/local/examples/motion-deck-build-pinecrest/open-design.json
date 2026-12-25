@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-deck-build-pinecrest",
+  "title": "Pinecrest Health: board update slide build",
+  "description": "A 12-second animated build of one board slide for a community health network: the headline, three results building in turn, and a small trend line, for a recorded board update.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Animate the key slide of Pinecrest Health's Q3 board update for the recorded version: wait times down from 18 to 11 days, 2,140 more patients seen, satisfaction up to 91%. Builds one at a time, calm."
+      }
+    }
+  }
+}

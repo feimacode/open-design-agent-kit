@@ -28,7 +28,7 @@ describe('video hand-off package: pure parts', () => {
   it('writes a README with specs, a timecoded cue list and five editors', () => {
     const r = packageReadme({ title: 'Launch', video: 'launch.mp4', width: 1920, height: 1080, fps: 30, durationMs: 4000, files: ['launch.mp4', 'README.txt'], captions: [{ startMs: 1500, endMs: 2000, text: 'Hi' }], soundCues: [{ cue: 'whoosh', at: 0.5 }] });
     assert.match(r, /1920×1080, 30 fps, 4\.00 s/);
-    assert.match(r, /00:00:00:15  sound    whoosh\n00:00:01:15  caption  Hi/);
+    assert.match(r, /00:00:00:15 {2}sound {4}whoosh\n00:00:01:15 {2}caption {2}Hi/);
     for (const editor of ['Descript', 'CapCut', 'Premiere Pro', 'DaVinci Resolve', 'Final Cut Pro']) assert.ok(r.includes(`- ${editor}:`), editor);
   });
 
@@ -93,8 +93,8 @@ describe('video hand-off package (real browser and ffmpeg; skipped when either i
     assert.deepStrictEqual(names, ['MOTION.md', 'README.txt', 'layers/logo.mov', 'layers/title.mov', 'promo.mp4', 'promo.srt', 'promo.vtt', 'stems/01-bed.wav', 'stems/02-made-sound.wav']);
     assert.match(await zip.file('promo.srt')!.async('string'), /00:00:00,200 --> 00:00:01,000\nHello/);
     const readme = await zip.file('README.txt')!.async('string');
-    assert.match(readme, /00:00:00:01  caption  Hello/);
-    assert.match(readme, /00:00:00:02  sound    pop/);
+    assert.match(readme, /00:00:00:01 {2}caption {2}Hello/);
+    assert.match(readme, /00:00:00:02 {2}sound {4}pop/);
     // The layer is a ProRes 4444 film with alpha, as long as the film.
     const tmp = await fs.mkdtemp(path.join(os.tmpdir(), 'od-package-out-'));
     await fs.writeFile(path.join(tmp, 'logo.mov'), await zip.file('layers/logo.mov')!.async('nodebuffer'));
