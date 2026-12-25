@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-architect",
+  "title": "Field & Frame Architects: studio portfolio",
+  "description": "A minimal architecture-studio portfolio in stone and rust: a quiet wordmark and one big statement over a wide house photo, a four-project grid with years and places, a featured house with a tall interior and a fact table, the studio's approach and a plain contact block.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A portfolio site for Field & Frame Architects, a small studio in Fitzroy: four projects in a grid, one featured house told in a few photos and facts, the studio and its people, and how to get in touch. Stone and rust, minimal; let the buildings do the talking."
+      }
+    }
+  }
+}
