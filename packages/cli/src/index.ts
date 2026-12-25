@@ -110,7 +110,7 @@ program
   .option('--width <px>', 'Viewport width (give with --height); default: the source skill\'s size')
   .option('--height <px>', 'Viewport height (give with --width)')
   .option('--scale <n>', 'Device scale factor, 1-3 (default 2 for deck pdf/pptx, else 1)')
-  .option('--format <png|jpeg|pdf|pptx|standalone|site|email|paste|mp4|webm|gif|mov|video-package|photo-order>', 'Output format (default png); pptx is for decks, pdf works for decks and pages, standalone is one self-contained .html, site is a deploy-ready folder, email is an inbox-ready HTML email, paste is HTML to paste into another editor (with --target). A photo book takes pdf (the default: print interior, plus the cover when the spine is known) or photo-order (its photos in book order, as a zip)')
+  .option('--format <png|jpeg|pdf|pptx|standalone|site|email|paste|mp4|webm|gif|mov|video-package|hyperframes|photo-order>', 'Output format (default png); pptx is for decks, pdf works for decks and pages, standalone is one self-contained .html, site is a deploy-ready folder, email is an inbox-ready HTML email, paste is HTML to paste into another editor (with --target). A photo book takes pdf (the default: print interior, plus the cover when the spine is known) or photo-order (its photos in book order, as a zip)')
   .option('--target <wechat|notion|newsletter|generic>', 'paste: where it will be pasted')
   .option('--base-url <https-url>', 'site, email, paste: where the files will be hosted, so image and link URLs become absolute')
   .option('--embed-assets', 'standalone: download the remote 3D assets the page declares (HDRIs, textures, models) and embed them, so it works offline and as a Claude artifact')

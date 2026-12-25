@@ -185,7 +185,7 @@ Everything lives in [`docs/`](docs/README.md):
 
 ## Provenance
 
-A film's `MOTION.md` follows the Motion.md format of [OpenMotion](https://github.com/nexu-io/openmotion) (Apache-2.0, `docs/motion-md.md` at ce1962a). Some code is adapted from open-design (Apache-2.0): the artifact manifest logic, parts of the preview editor, and deck export. See [Upstream ports](docs/contributing/upstream-ports.md), and [`packages/core/src/vendored/SOURCE.md`](packages/core/src/vendored/SOURCE.md) for the exact record.
+A film's `MOTION.md` follows the Motion.md format of [OpenMotion](https://github.com/nexu-io/openmotion) (Apache-2.0, `docs/motion-md.md` at ce1962a). HyperFrames compositions and project ZIPs follow [HyperFrames](https://github.com/heygen-com/hyperframes) 0.10.70 (Apache-2.0); no HyperFrames code is bundled. Some code is adapted from open-design (Apache-2.0): the artifact manifest logic, parts of the preview editor, and deck export. See [Upstream ports](docs/contributing/upstream-ports.md), and [`packages/core/src/vendored/SOURCE.md`](packages/core/src/vendored/SOURCE.md) for the exact record.
 
 ## License
 

@@ -201,6 +201,14 @@ After the first build of a film with three or more beats, the agent writes `MOTI
 - Remixing an example or an earlier film that has one copies it, and the brief lists its invariants as rules and its replaceable inputs as what to change or ask for.
 - A video export names it in the result.
 
+## HyperFrames
+
+The kit follows [HyperFrames](https://github.com/heygen-com/hyperframes) 0.10.70 markup.
+
+- **Film a composition:** a page with a `data-composition-id` root (its `data-duration` in seconds) and GSAP timelines on `window.__timelines` exports as `mp4`, `webm`, `gif` or `mov` like any film. The kit seeks the timelines to each frame's time and shows only the clips live then, so two exports give the same frames. Give clip starts in seconds. HyperShader shader transitions composite through HyperFrames' own engine, which the kit doesn't run: they may show as plain cuts and the export warns `shader-transition-fallback`; render with `npx hyperframes@0.10.70 render` for the shader look.
+- **Send to HyperFrames or OpenMotion:** `format: "hyperframes"` writes `exports/<name>-hyperframes.zip` with `index.html` as a composition (a kit film's frames become clips one after another), `meta.json`, `hyperframes.json`, the design's files, `MOTION.md` and a README; the kit page rides along under `feima/`. CSS animations in a kit film are not seeked by HyperFrames; the README lists what didn't carry.
+- **Bring one in:** [`import_feima_design_file`](../reference/tools.md#import_feima_design_file) takes a HyperFrames project ZIP (from HyperFrames, OpenMotion or the kit) and makes one motion design under `imports/hyperframes-<name>/`. A ZIP the kit made comes back exactly as it was.
+
 ## Start from a reference video
 
 > Here's a promo I like (`refs/promo.mp4`). Make one like it for our brand.

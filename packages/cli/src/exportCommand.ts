@@ -127,9 +127,9 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
   let format: ExportFormat | undefined;
   if (flags.format !== undefined) {
     const f = flags.format.toLowerCase();
-    if (f === 'png' || f === 'pdf' || f === 'pptx' || f === 'standalone' || f === 'site' || f === 'email' || f === 'paste' || f === 'mp4' || f === 'webm' || f === 'gif' || f === 'mov' || f === 'video-package' || f === 'svg') format = f;
+    if (f === 'png' || f === 'pdf' || f === 'pptx' || f === 'standalone' || f === 'site' || f === 'email' || f === 'paste' || f === 'mp4' || f === 'webm' || f === 'gif' || f === 'mov' || f === 'video-package' || f === 'hyperframes' || f === 'svg') format = f;
     else if (f === 'jpeg' || f === 'jpg') format = 'jpeg';
-    else throw new ExportArgsError(`--format must be png, jpeg, pdf, pptx, standalone, site, email, paste, mp4, webm, gif, mov, video-package or svg (got "${flags.format}").`);
+    else throw new ExportArgsError(`--format must be png, jpeg, pdf, pptx, standalone, site, email, paste, mp4, webm, gif, mov, video-package, hyperframes or svg (got "${flags.format}").`);
   }
   let slides: number[] | undefined;
   if (flags.slides !== undefined) {

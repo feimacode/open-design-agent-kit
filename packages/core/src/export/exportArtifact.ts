@@ -23,6 +23,7 @@ import { exportInline, formatInlineExportResult, type InlineExportResult, type P
 import type { MotionFormat } from './motion/ffmpeg';
 import { exportMotion, formatMotionExportResult, isMotionFormat, type MotionExportResult } from './motion/motionExport';
 import { exportVideoPackage } from './motion/videoPackage';
+import { exportHyperframes, formatHyperframesExportResult, type HyperframesExportResult } from './motion/hyperframes';
 import { exportMomentClips } from './momentReplay';
 import { exportShowcaseClips, exportShowcaseCoverNote, exportShowcasePdf, readShowcase } from './showcase';
 import { ASSET_RESOLUTIONS, type AssetResolution, type BinaryFetch } from './embedAssets';
@@ -50,8 +51,8 @@ export type CaptureFormat = ImageFormat | 'pdf' | 'pptx';
 /** Inlined-style HTML for inboxes (`email`) and for pasting into editors (`paste`). */
 export type InlineFormat = 'email' | 'paste';
 /** Every format: captures, the browserless `standalone`/`site` packaging formats, and the inlined `email`/`paste`. */
-export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg' | 'video-package';
-const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'video-package', 'svg'];
+export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg' | 'video-package' | 'hyperframes';
+const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'video-package', 'hyperframes', 'svg'];
 
 function isInlineFormat(format: string | undefined): format is InlineFormat {
   return format === 'email' || format === 'paste';
@@ -322,6 +323,11 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
     return 'selector applies to image exports of pages; it can\'t be combined with pdf/pptx or slides.';
   }
   if (o.maxBytes !== undefined && !(Number.isInteger(o.maxBytes) && o.maxBytes > 0)) return 'maxBytes must be a positive integer.';
+  if (o.format === 'hyperframes') {
+    const other = (['fps', 'scene', 'range', 'loop', 'transparent', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'captionStyle', 'captionPosition', 'captionSize', 'captionsByLanguage', 'moment', 'moments', 'quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'preset', 'presets', 'scale', 'shapeSheet', 'campaignSheet', 'target', 'maxBytes'] as const).filter((k) => o[k] !== undefined);
+    if (other.length > 0) return `format "hyperframes" writes a HyperFrames project ZIP; it takes width, height and duration only, not ${other.join(', ')}.`;
+    return undefined;
+  }
   if (o.format === 'video-package') {
     if (o.transparent) return 'A video-package always holds an MP4 film; its data-od-layer elements come as clear MOVs inside it. Leave transparent off.';
     if (o.moment !== undefined || o.moments !== undefined) return 'A video-package packs the whole film (or a scene or range); record moments with mp4, webm, gif or mov.';
@@ -550,7 +556,7 @@ async function exportShowcase(options: ExportArtifactOptions, sc: NonNullable<Aw
 }
 
 /** A capture result, or a packaging result for the `standalone`/`site` formats. */
-export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult | SvgExportResult;
+export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult | SvgExportResult | HyperframesExportResult;
 
 export function exportArtifact(options: ExportArtifactOptions & { format: PackageFormat }): Promise<PackageExportResult>;
 export function exportArtifact(options: ExportArtifactOptions & { format?: CaptureFormat }): Promise<ExportArtifactResult>;
@@ -586,6 +592,7 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
     });
   }
   if (options.format === 'video-package') return exportVideoPackage({ ...options });
+  if (options.format === 'hyperframes') return exportHyperframes({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath, width: options.width, height: options.height, duration: options.duration, readArtifact: readArtifact as never });
   if (isMotionFormat(options.format)) {
     return exportMotion({ ...options, format: options.format });
   }
@@ -1330,6 +1337,7 @@ export function formatExportResult(result: AnyExportResult): string {
   if (!result.ok) return `Export failed (${result.code}): ${result.error}`;
   if ('output' in result) return formatPackageResult(result);
   if ('inline' in result) return formatInlineExportResult(result);
+  if ('hyperframes' in result) return formatHyperframesExportResult(result);
   if ('motion' in result) return formatMotionExportResult(result);
   if ('svg' in result) return formatSvgExportResult(result);
   const checked = [result.rows !== undefined ? `${result.rows} data row(s)` : 'the page', result.shapes ? `at ${result.shapes.length} shapes` : result.shapeSheet ? 'at every shape' : ''].filter(Boolean).join(' ');

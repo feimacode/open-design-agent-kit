@@ -24,6 +24,7 @@ import { audioEncoderFor, findFfmpeg, type MotionFormat } from './ffmpeg';
 import { CAPTION_POSITIONS, CAPTION_SIZES, CAPTION_STYLES, COLLECT_CAPTIONS_SCRIPT, MIN_CAPTION_CONTRAST, WORD_TIMED_STYLES, captionSafeArea, captionTimingWarnings, cuesFromPage, installCaptionOverlay, parseCaptionFile, toVtt, type CaptionCue, type CaptionPosition, type CaptionShowResult, type CaptionSize, type CaptionStyle, type RawCaptionCue } from './captions';
 import { contrastRatio } from '../../generation/colorMix';
 import { PNG } from 'pngjs';
+import { HYPERFRAMES_DRIVER_SCRIPT, HYPERFRAMES_PRELOAD_SCRIPT, HYPERFRAMES_RELEASE, isHyperframesComposition, usesShaderTransitions } from './hyperframes';
 import { writeStem, audioFilterGraph, clippedTracks, COLLECT_AUDIO_SCRIPT, muxArgs, probeAudio, probeDurationS, readAudioDecision, resolveAudioTracks, shiftTracks, skippedMessage, type RawAudioTrack } from './soundtrack';
 import { SWIFTSHADER_ARGS } from '../webgl';
 import { VIRTUAL_CLOCK_SCRIPT } from './virtualClock';
@@ -135,7 +136,7 @@ export interface MotionExportOptions {
   isCancelled?: () => boolean;
 }
 
-export type DurationSource = 'explicit' | 'data-duration' | '3d-scene' | 'animations' | 'default' | 'moment' | 'clips';
+export type DurationSource = 'explicit' | 'data-duration' | '3d-scene' | 'animations' | 'default' | 'moment' | 'clips' | 'hyperframes';
 
 export type MotionExportResult =
   | {
@@ -489,6 +490,8 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     session = await openArtifactPage({ workspaceRoot: options.workspaceRoot, relEntry, executablePath: browser.executablePath, extraArgs: SWIFTSHADER_ARGS });
     const { page } = session;
     await page.evaluateOnNewDocument(VIRTUAL_CLOCK_SCRIPT);
+    // HyperFrames shader transitions: no loading overlay while a scene is captured (openspec refresh-hyperframes).
+    if (isHyperframesComposition(artifact.entryContent)) await page.evaluateOnNewDocument(HYPERFRAMES_PRELOAD_SCRIPT);
     await page.setViewport({ width: sized.viewport.width, height: sized.viewport.height, deviceScaleFactor: scale });
     // A turntable keeps turning: the scene's own clock (virtual here) drives it.
     await loadPage(page, session.url, options.readyTimeoutMs ?? 15000, options.settleMs ?? 300, warnings, { still: false });
@@ -499,6 +502,18 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     }
     if (transparent) await page.evaluate(`(() => { const s = document.createElement('style'); s.setAttribute('data-od-export', 'transparent'); s.textContent = 'html, body { background: transparent !important; }'; document.head.appendChild(s); })()`);
     await page.evaluate('window.__odClock.advanceTo(0)');
+    // A HyperFrames composition (openspec refresh-hyperframes): its paused timelines are seeked to each frame's time.
+    const hyperframes = isHyperframesComposition(artifact.entryContent);
+    if (hyperframes) {
+      await page.evaluate(HYPERFRAMES_DRIVER_SCRIPT);
+      await page.evaluate('window.__odHyperframes.seek(0)');
+      const unresolved = (await page.evaluate('window.__odHyperframes.unresolvedStarts()')) as string[];
+      if (unresolved.length) warnings.push(`HyperFrames clips with a start given as a reference play from 0 here: ${unresolved.slice(0, 5).join(', ')}. Give data-start in seconds.`);
+      if (usesShaderTransitions(artifact.entryContent)) {
+        const webgl = Boolean(await page.evaluate('window.__odHyperframes.webgl()'));
+        warnings.push(`shader-transition-fallback: ${webgl ? "HyperShader's transitions composite scenes through HyperFrames' own engine, which the kit doesn't run, so they" : 'this browser has no WebGL, so the shader transitions'} may show as plain cuts here; the frames are still the same on every run. For the shader look, render with npx hyperframes@${HYPERFRAMES_RELEASE} render, or use a cross-fade (a transition without shader).`);
+      }
+    }
     await page.evaluate('window.__odClock.painted()');
 
     // Sound and captions (openspec add-video-sound-and-captions): supplied local files only.
@@ -541,6 +556,11 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     if (options.duration !== undefined) {
       durationMs = Math.round(options.duration * 1000);
       durationSource = 'explicit';
+    } else if (hyperframes && Number(await page.evaluate('window.__odHyperframes.duration()')) > 0) {
+      const s = Number(await page.evaluate('window.__odHyperframes.duration()'));
+      durationMs = Math.min(cap.seconds * 1000, Math.round(s * 1000));
+      durationSource = 'hyperframes';
+      if (s > cap.seconds) warnings.push(`The composition runs ${s.toFixed(1)} s; the film stops at the ${cap.seconds} s cap.`);
     } else {
       const facts = (await page.evaluate(`(() => {
         const dataDurations = Array.prototype.map.call(document.querySelectorAll('[data-duration]:not(audio):not(video):not([data-od-caption])'), (el) => Number(el.getAttribute('data-duration')) || 0);
@@ -628,6 +648,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       if (options.isCancelled?.()) return fail('cancelled', 'Export cancelled.');
       const t = startMs + (i * 1000) / fps;
       await page.evaluate(`window.__odClock.advanceTo(${t})`);
+      if (hyperframes) await page.evaluate(`window.__odHyperframes.seek(${t / 1000})`);
       for (const c of clips) {
         const k = clipFrameAt(c, t, fps);
         if (shownClipFrame.get(c.index) !== k) {
@@ -777,6 +798,7 @@ const s2 = (n: number): string => String(Number(n.toFixed(2)));
 
 const SOURCE_TEXT: Record<DurationSource, string> = {
   explicit: 'the duration you passed',
+  hyperframes: "the HyperFrames composition's data-duration (or its longest timeline)",
   'data-duration': "the frames' data-duration values",
   '3d-scene': "the 3D scene's camera path (odScene.duration)",
   animations: 'the longest CSS/Web animation',
