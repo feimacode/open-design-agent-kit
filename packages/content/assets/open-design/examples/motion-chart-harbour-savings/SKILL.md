@@ -1,7 +1,7 @@
 ---
 name: motion-chart-harbour-savings
 en_name: "Harbour Credit Union: savings growth chart"
-description: "A 10-second animated bar chart for a credit union's members report: five years of member savings grow bar by bar on a correct axis, then the latest figure is called out."
+description: "A 7-second animated bar chart for a credit union's members report: five years of member savings grow bar by bar on a correct axis, then the latest figure is called out."
 aspect_hint: "1920×1080 (16:9)"
 od:
   mode: video

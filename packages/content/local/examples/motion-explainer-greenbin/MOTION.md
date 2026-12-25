@@ -4,7 +4,7 @@
 - Version 1.0, made 2026-12-25 with Feima Design as a gallery example. No reference film: every shot is original (made).
 
 ## Brand Kit
-A 20-second explainer for Greenbin, our council's food scrap collection: fill the caddy, put the bin out Monday night, we collect Tuesday, it comes back as free compost in spring. Leave room for a narrator; captions on.
+A 14-second explainer for Greenbin, our council's food scrap collection: fill the caddy, put the bin out Monday night, we collect Tuesday, it comes back as free compost in spring. Leave room for a narrator; captions on.
 The brand, people and words are made up for this example.
 
 ## Design
@@ -23,21 +23,21 @@ One focal element per hold; the largest type is the one thing to remember in eac
 ## Timing and motion
 | Shot | Start (s) | Length (s) | Transition | Easing | Status |
 | --- | --- | --- | --- | --- | --- |
-| Step 1: caddy fills | 0 | 5 | cut | --ease-enter | made |
-| Step 2: bin out at night | 5 | 5 | dip (120 ms fade) | --ease-enter | made |
-| Step 3: truck collects | 10 | 5 | dip (120 ms fade) | --ease-enter | made |
-| Step 4: compost returns | 15 | 5 | dip (120 ms fade) | --ease-enter | made |
+| Step 1: caddy fills | 0 | 3.5 | cut | --ease-enter | made |
+| Step 2: bin out at night | 3.5 | 3.5 | dip (120 ms fade) | --ease-enter | made |
+| Step 3: truck collects | 7 | 3.5 | dip (120 ms fade) | --ease-enter | made |
+| Step 4: compost returns | 10.5 | 3.5 | dip (120 ms fade) | --ease-enter | made |
 
 ## Materials and sound
 Silent (no sound chosen).
 
 Captions are page cues (`data-od-caption`), drawn by the export and written as a `.vtt`:
-- 0.4 s for 2.3 s: "Step one: fill your caddy."
-- 2.7 s for 2.5 s: "Peelings, leftovers, coffee."
-- 5.4 s for 4.6 s: "Put your bin out Monday night."
-- 10.2 s for 4.8 s: "We collect it on Tuesday."
-- 15.2 s for 2.4 s: "In spring it comes back"
-- 17.6 s for 2.2 s: "as free compost."
+- 0.28 s for 1.61 s: "Step one: fill your caddy."
+- 1.89 s for 1.75 s: "Peelings, leftovers, coffee."
+- 3.78 s for 3.22 s: "Put your bin out Monday night."
+- 7.14 s for 3.36 s: "We collect it on Tuesday."
+- 10.64 s for 1.68 s: "In spring it comes back"
+- 12.32 s for 1.54 s: "as free compost."
 
 ## Invariants
 - One step per 5-second beat

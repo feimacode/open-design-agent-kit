@@ -1,11 +1,11 @@
 {
   "name": "example-motion-chart-harbour-savings",
   "title": "Harbour Credit Union: savings growth chart",
-  "description": "A 10-second animated bar chart for a credit union's members report: five years of member savings grow bar by bar on a correct axis, then the latest figure is called out.",
+  "description": "A 7-second animated bar chart for a credit union's members report: five years of member savings grow bar by bar on a correct axis, then the latest figure is called out.",
   "od": {
     "useCase": {
       "query": {
-        "en": "A 10-second animated chart for Harbour Credit Union's annual members report: member savings from 2022 to 2026 (41, 48, 56, 63 and 72 million dollars). Clear, trustworthy, axis must stay correct."
+        "en": "A 7-second animated chart for Harbour Credit Union's annual members report: member savings from 2022 to 2026 (41, 48, 56, 63 and 72 million dollars). Clear, trustworthy, axis must stay correct."
       }
     }
   }

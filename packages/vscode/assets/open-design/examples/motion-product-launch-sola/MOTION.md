@@ -4,7 +4,7 @@
 - Version 1.0, made 2026-12-25 with Feima Design as a gallery example. No reference film: every shot is original (made).
 
 ## Brand Kit
-A 15-second launch film for the Sola kettle: holds water at the exact temperature you set in the app, boils in 3 minutes, quiet. Launches 3 March at $129. Use a slot for our app screen recording.
+A 10-second launch film for the Sola kettle: holds water at the exact temperature you set in the app, boils in 3 minutes, quiet. Launches 3 March at $129. Use a slot for our app screen recording.
 The brand, people and words are made up for this example.
 
 ## Design
@@ -23,13 +23,13 @@ One focal element per hold; the largest type is the one thing to remember in eac
 ## Timing and motion
 | Shot | Start (s) | Length (s) | Transition | Easing | Status |
 | --- | --- | --- | --- | --- | --- |
-| Line-drawn reveal and name | 0 | 4 | cut | --ease-enter | made |
-| App sets 80° (screen recording slot) | 4 | 4 | dip (120 ms fade) | --ease-enter | made |
-| Three features | 8 | 3.5 | dip (120 ms fade) | --ease-enter | made |
-| Name, date and price | 11.5 | 3.5 | dip (120 ms fade) | --ease-enter | made |
+| Line-drawn reveal and name | 0 | 2.667 | cut | --ease-enter | made |
+| App sets 80° (screen recording slot) | 2.667 | 2.667 | dip (120 ms fade) | --ease-enter | made |
+| Three features | 5.334 | 2.333 | dip (120 ms fade) | --ease-enter | made |
+| Name, date and price | 7.667 | 2.333 | dip (120 ms fade) | --ease-enter | made |
 
 ## Materials and sound
-Sound made in code from the cue library: riser at 0.4 s, hit at 1.7 s, tick at 4.8 s, pop at 8 s, pop at 8.35 s, pop at 8.7 s, whoosh at 11.4 s. No supplied files.
+Sound made in code from the cue library: riser at 0.27 s, hit at 1.13 s, tick at 3.2 s, pop at 5.33 s, pop at 5.57 s, pop at 5.8 s, whoosh at 7.6 s. No supplied files.
 
 ## Invariants
 - One accent colour

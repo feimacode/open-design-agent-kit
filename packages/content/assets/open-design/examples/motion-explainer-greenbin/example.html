@@ -64,36 +64,36 @@ body{font-family:Nunito,system-ui,sans-serif}
 .truck .box{position:absolute;left:0;top:0;width:24vw;height:16vh;background:var(--accent);border-radius:1.4vh}
 .truck .cab{position:absolute;left:24.5vw;top:4vh;width:10vw;height:12vh;background:#257d48;border-radius:0 3vh 1vh 1vh}
 .truck .w{position:absolute;bottom:0;width:6vh;height:6vh;border-radius:50%;background:var(--fg)}
-.drive{animation:drive 2800ms cubic-bezier(.45,0,.3,1) calc(var(--at) + 300ms) both}
+.drive{animation:drive 1960ms cubic-bezier(.45,0,.3,1) calc(var(--at) + 210ms) both}
 @keyframes drive{from{transform:translateX(-40vw)}to{transform:translateX(30vw)}}
 .bag{left:22vw;width:16vw;height:24vh;background:#8a5a3b;border-radius:3vh 3vh 2vh 2vh}
 .bag span{position:absolute;left:0;right:0;top:8vh;text-align:center;font:900 3vh Nunito;color:#f5e6d3}
 .sprout{position:absolute;left:39vw;bottom:8vh;width:8vw;height:18vh}
-.note{position:absolute;right:10vw;top:42%;width:24vw;font:800 3.8vh/1.3 Nunito}
+.note{position:absolute;right:10vw;top:42%;width:24vw;font:800 min(3.8vh,2.1vw)/1.3 Nunito}
 .cap{bottom:3vh;margin:0;padding:1.2vh 2.4vw;background:var(--fg);color:#fff;border-radius:1.2vh;font:800 min(4vh,2.4vw) Nunito;max-width:80vw;text-align:center}
 
 </style>
 </head>
 <body>
 <main class="stage" aria-label="Greenbin: how kerbside composting works">
-<section class="beat " data-duration="5000" style="--at:0ms;--len:5000ms"><div class="step a rise"><div class="n">1</div><h2>Fill the caddy</h2></div>
-<div class="scene a fade" style="--d:200ms"><div class="ico caddy a rise" style="--d:400ms"></div>
-<div class="scrap a drop" style="left:33vw;top:4vh;background:#e2563b;--d:1000ms"></div><div class="scrap a drop" style="left:38vw;top:2vh;background:#f6c445;--d:1300ms"></div><div class="scrap a drop" style="left:42vw;top:5vh;background:#8a5a3b;--d:1600ms"></div>
-<p class="note a rise" style="--d:2000ms">No plastic bags: line it with newspaper.</p></div></section>
-<section class="beat " data-duration="5000" style="--at:5000ms;--len:5000ms"><div class="step a rise"><div class="n">2</div><h2>Put it out Monday night</h2></div>
-<div class="scene a fade" style="--d:200ms;background:#20324a"><div class="moon a fade" style="--d:600ms"></div><div class="kerb"></div><div class="ico bin a slidel" style="--d:500ms"></div><p class="note a rise" style="--d:1500ms;color:#fff">Kerbside by 6 am Tuesday, lid closed.</p></div></section>
-<section class="beat " data-duration="5000" style="--at:10000ms;--len:5000ms"><div class="step a rise"><div class="n">3</div><h2>We collect it Tuesday</h2></div>
-<div class="scene a fade" style="--d:200ms"><div class="kerb"></div><div class="ico truck drive"><div class="box"></div><div class="cab"></div><div class="w" style="left:3vw"></div><div class="w" style="left:27vw"></div></div></div></section>
-<section class="beat last " data-duration="5000" style="--at:15000ms;--len:5000ms"><div class="step a rise"><div class="n">4</div><h2>It comes back as compost</h2></div>
-<div class="scene a fade" style="--d:200ms"><div class="ico bag a pop" style="--d:500ms"><span>Free<br>compost</span></div>
-<svg class="sprout a pop" style="--d:1000ms" viewBox="0 0 50 90" aria-hidden="true"><path d="M25 90 V40" stroke="#2f9e5b" stroke-width="5"/><path d="M25 50 C10 48 4 34 6 24 C18 24 26 34 25 50Z M25 42 C38 38 46 26 44 14 C32 16 24 28 25 42Z" fill="#2f9e5b"/></svg>
-<p class="note a rise" style="--d:1400ms">Collect a bag each spring from the library.</p></div></section>
-<p class="cap" data-od-caption data-start="0.4" data-duration="2.3" style="--cs:0.4;--cd:2.3">Step one: fill your caddy.</p>
-<p class="cap" data-od-caption data-start="2.7" data-duration="2.5" style="--cs:2.7;--cd:2.5">Peelings, leftovers, coffee.</p>
-<p class="cap" data-od-caption data-start="5.4" data-duration="4.6" style="--cs:5.4;--cd:4.6">Put your bin out Monday night.</p>
-<p class="cap" data-od-caption data-start="10.2" data-duration="4.8" style="--cs:10.2;--cd:4.8">We collect it on Tuesday.</p>
-<p class="cap" data-od-caption data-start="15.2" data-duration="2.4" style="--cs:15.2;--cd:2.4">In spring it comes back</p>
-<p class="cap" data-od-caption data-start="17.6" data-duration="2.2" style="--cs:17.6;--cd:2.2">as free compost.</p>
+<section class="beat " data-duration="3500" style="--at:0ms;--len:3500ms"><div class="step a rise"><div class="n">1</div><h2>Fill the caddy</h2></div>
+<div class="scene a fade" style="--d:140ms"><div class="ico caddy a rise" style="--d:280ms"></div>
+<div class="scrap a drop" style="left:33vw;top:4vh;background:#e2563b;--d:700ms"></div><div class="scrap a drop" style="left:38vw;top:2vh;background:#f6c445;--d:910ms"></div><div class="scrap a drop" style="left:42vw;top:5vh;background:#8a5a3b;--d:1120ms"></div>
+<p class="note a rise" style="--d:1400ms">No plastic bags: line it with newspaper.</p></div></section>
+<section class="beat " data-duration="3500" style="--at:3500ms;--len:3500ms"><div class="step a rise"><div class="n">2</div><h2>Put it out Monday night</h2></div>
+<div class="scene a fade" style="--d:140ms;background:#20324a"><div class="moon a fade" style="--d:420ms"></div><div class="kerb"></div><div class="ico bin a slidel" style="--d:350ms"></div><p class="note a rise" style="--d:1050ms;color:#fff">Kerbside by 6 am Tuesday, lid closed.</p></div></section>
+<section class="beat " data-duration="3500" style="--at:7000ms;--len:3500ms"><div class="step a rise"><div class="n">3</div><h2>We collect it Tuesday</h2></div>
+<div class="scene a fade" style="--d:140ms"><div class="kerb"></div><div class="ico truck drive"><div class="box"></div><div class="cab"></div><div class="w" style="left:3vw"></div><div class="w" style="left:27vw"></div></div></div></section>
+<section class="beat last " data-duration="3500" style="--at:10500ms;--len:3500ms"><div class="step a rise"><div class="n">4</div><h2>It comes back as compost</h2></div>
+<div class="scene a fade" style="--d:140ms"><div class="ico bag a pop" style="--d:350ms"><span>Free<br>compost</span></div>
+<svg class="sprout a pop" style="--d:700ms" viewBox="0 0 50 90" aria-hidden="true"><path d="M25 90 V40" stroke="#2f9e5b" stroke-width="5"/><path d="M25 50 C10 48 4 34 6 24 C18 24 26 34 25 50Z M25 42 C38 38 46 26 44 14 C32 16 24 28 25 42Z" fill="#2f9e5b"/></svg>
+<p class="note a rise" style="--d:980ms">Collect a bag each spring from the library.</p></div></section>
+<p class="cap" data-od-caption data-start="0.28" data-duration="1.61" style="--cs:0.28;--cd:1.61">Step one: fill your caddy.</p>
+<p class="cap" data-od-caption data-start="1.89" data-duration="1.75" style="--cs:1.89;--cd:1.75">Peelings, leftovers, coffee.</p>
+<p class="cap" data-od-caption data-start="3.78" data-duration="3.22" style="--cs:3.78;--cd:3.22">Put your bin out Monday night.</p>
+<p class="cap" data-od-caption data-start="7.14" data-duration="3.36" style="--cs:7.14;--cd:3.36">We collect it on Tuesday.</p>
+<p class="cap" data-od-caption data-start="10.64" data-duration="1.68" style="--cs:10.64;--cd:1.68">In spring it comes back</p>
+<p class="cap" data-od-caption data-start="12.32" data-duration="1.54" style="--cs:12.32;--cd:1.54">as free compost.</p>
 </main>
 
 </body>

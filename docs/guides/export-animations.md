@@ -143,7 +143,7 @@ The agent places cues from the kit's cue library in the page:
 | `pop` | A quick falling blip, as long as `--motion-fast` |
 | `hit` | A low thump, as long as `--motion-slow` |
 | `riser` | A rising sweep (`data-duration`, default three scene lengths) |
-| `soft-bed` | A quiet sustained chord (`data-root` in Hz) |
+| `soft-bed` | A quiet chord progression, one chord every 2.4 s (`data-root` in Hz) |
 | `pulse-bed` | A soft chord with a pulse (`data-bpm`, default 100) |
 
 `data-start` and `data-duration` are seconds, `data-volume` is 0 to 1 and `data-pan` is −1 to 1. For anything else, a `<script type="text/od-sound" data-od-sound>` block is the body of a function given `ctx` (an `OfflineAudioContext` as long as the film), `out` (a gain node to connect to) and `film` (`duration`, the motion `tokens` and a seeded `random`).

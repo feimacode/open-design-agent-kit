@@ -20,7 +20,7 @@ One focal element per hold; the largest type is the one thing to remember in eac
 ## Timing and motion
 | Shot | Start (s) | Length (s) | Transition | Easing | Status |
 | --- | --- | --- | --- | --- | --- |
-| Headline, then three result cards build every 2 s, then the trend line draws | 0 | 12 | cut | --ease-enter | made |
+| Headline, then three result cards build every 2 s, then the trend line draws | 0 | 8 | cut | --ease-enter | made |
 
 ## Materials and sound
 Silent (no sound chosen).

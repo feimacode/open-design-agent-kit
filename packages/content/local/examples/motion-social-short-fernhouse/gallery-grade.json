@@ -12,5 +12,10 @@
     "appeal": 3,
     "rounds": 4,
     "note": "Critic still asks for polish; left for the panel to judge."
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 3,
+    "at": "2026-12-25"
   }
 }

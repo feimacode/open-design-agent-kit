@@ -4,7 +4,7 @@
 - Version 1.0, made 2026-12-25 with Feima Design as a gallery example. No reference film: every shot is original (made).
 
 ## Brand Kit
-A 10-second animated chart for Harbour Credit Union's annual members report: member savings from 2022 to 2026 (41, 48, 56, 63 and 72 million dollars). Clear, trustworthy, axis must stay correct.
+A 7-second animated chart for Harbour Credit Union's annual members report: member savings from 2022 to 2026 (41, 48, 56, 63 and 72 million dollars). Clear, trustworthy, axis must stay correct.
 The brand, people and words are made up for this example.
 
 ## Design
@@ -20,10 +20,10 @@ One focal element per hold; the largest type is the one thing to remember in eac
 ## Timing and motion
 | Shot | Start (s) | Length (s) | Transition | Easing | Status |
 | --- | --- | --- | --- | --- | --- |
-| Title, axis, five bars grow in order, values, +76% callout, source | 0 | 10 | cut | --ease-enter | made |
+| Title, axis, five bars grow in order, values, +76% callout, source | 0 | 7 | cut | --ease-enter | made |
 
 ## Materials and sound
-Sound made in code from the cue library: tick at 0.9 s, tick at 1.5 s, tick at 2.1 s, tick at 2.7 s, hit at 3.3 s. No supplied files.
+Sound made in code from the cue library: tick at 0.63 s, tick at 1.05 s, tick at 1.47 s, tick at 1.89 s, hit at 2.31 s. No supplied files.
 
 ## Invariants
 - Axis from $0, labels never move

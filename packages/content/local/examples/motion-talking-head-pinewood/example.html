@@ -50,9 +50,9 @@ body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing
 body{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 .frame{position:absolute;left:5vw;right:5vw;top:5vh;height:64vh;border-radius:4vw;overflow:hidden;background:linear-gradient(160deg,#28485e,#16303f)}
 .frame .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:#8fb3c4;font:500 2.2vh "Plus Jakarta Sans"}
-.frame .ph:before{content:"";position:absolute;left:50%;top:36%;width:24vw;height:24vw;margin:-12vw 0 0 -12vw;border-radius:50%;background:#35596f}
-.frame .ph:after{content:"";position:absolute;left:50%;top:62%;width:56vw;height:30vh;margin-left:-28vw;border-radius:28vw 28vw 0 0;background:#35596f}
-.frame .ph span{position:absolute;left:10%;right:10%;top:13vh;z-index:1}
+.frame .ph svg{position:absolute;inset:0;width:100%;height:100%}
+.breathe{transform-origin:50% 100%;animation:breathe 4s ease-in-out 0s 3 alternate both}
+@keyframes breathe{to{transform:scale(1.012) translateY(-.3%)}}
 .tag{position:absolute;left:9vw;top:8vh;padding:1vh 2.4vw;border-radius:99px;background:var(--accent);color:#0d1f2d;font:800 2vh "Plus Jakarta Sans";letter-spacing:.06em;text-transform:uppercase}
 .lower{position:absolute;left:9vw;top:56vh;padding:1.6vh 3vw;background:#fff;color:#0d1f2d;border-radius:1.4vh;border-left:1.4vw solid var(--accent)}
 .lower b{display:block;font:800 3.2vh "Plus Jakarta Sans"}
@@ -65,7 +65,7 @@ body{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
 </head>
 <body>
 <main class="stage" aria-label="Pinewood Clinic: talking-head caption layout">
-<section class="beat poster last " data-duration="10000" style="--at:0ms;--len:10000ms"><div class="frame a fade"><div class="ph"></div></div>
+<section class="beat poster last " data-duration="10000" style="--at:0ms;--len:10000ms"><div class="frame a fade"><div class="ph"><svg viewBox="0 0 100 128" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="lt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe6e1"/><stop offset="1" stop-color="#6fb1b4"/></linearGradient><radialGradient id="glow" cx=".75" cy=".2" r=".7"><stop offset="0" stop-color="#5ec2b7" stop-opacity=".28"/><stop offset="1" stop-color="#5ec2b7" stop-opacity="0"/></radialGradient></defs><rect width="100" height="128" fill="url(#glow)"/><rect x="64" y="14" width="26" height="34" rx="2" fill="url(#lt)" opacity=".55"/><path d="M77 14 V48 M64 31 H90" stroke="#28485e" stroke-width="1.2"/><rect x="6" y="52" width="24" height="1.6" rx=".8" fill="#3d6276"/><path d="M12 52 C10 44 14 40 18 46 C18 38 24 38 23 46 C27 41 30 46 26 52Z" fill="#4f9a78"/><rect x="13" y="49" width="10" height="3.4" rx="1" fill="#c9845e"/><g class="breathe"><path d="M12 128 C14 101 30 92 50 90 C70 92 86 101 88 128Z" fill="#eef3f5"/><path d="M43 91 L50 106 L57 91Z" fill="#5ec2b7"/><path d="M43 91 L50 106 L46 128 L35 128 C37 110 40 99 43 91Z" fill="#d9e3e7"/><path d="M57 91 L50 106 L54 128 L65 128 C63 110 60 99 57 91Z" fill="#d9e3e7"/><rect x="45" y="77" width="10" height="15" rx="4" fill="#b97c58"/><ellipse cx="50" cy="65" rx="12.5" ry="15" fill="#c98d68"/><path d="M37.4 66 C35 47 65 45 62.6 64 C61 56 56 52.5 50 53 C43.5 53 39 57.5 37.4 66Z" fill="#2b1d16"/><circle cx="50" cy="49.5" r="5.5" fill="#2b1d16"/><path d="M41 95 C38 108 44 116 50 116 C56 116 62 108 59 95" stroke="#2f4858" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="50" cy="117.5" r="2.6" fill="#2f4858"/></g></svg></div></div>
 <div class="tag a drop" style="--d:300ms">Flu season</div><div class="brand a fade" style="--d:300ms">Pinewood Clinic</div>
 <div class="lower a slider" style="--d:700ms"><b>Dr Ana Ruiz</b><span>General practitioner</span></div></section>
 <p class="cap" data-od-caption data-start="0.4" data-duration="2.5" style="--cs:0.4;--cd:2.5">Autumn is the best time</p>

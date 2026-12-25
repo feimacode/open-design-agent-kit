@@ -51,11 +51,11 @@ body{font-family:Sora,system-ui,sans-serif}
 .glow{position:absolute;left:16vw;top:21vh;width:60vh;height:60vh;border-radius:50%;background:radial-gradient(circle,rgba(255,122,69,.35),rgba(255,122,69,0) 70%)}
 .kettle{position:absolute;left:18vw;top:18vh;width:30vw;height:66vh}
 .kettle svg{width:100%;height:100%}
-.line{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1600ms cubic-bezier(.6,0,.2,1) calc(var(--at) + var(--d,0ms)) both}
+.line{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1067ms cubic-bezier(.6,0,.2,1) calc(var(--at) + var(--d,0ms)) both}
 @keyframes draw{to{stroke-dashoffset:0}}
 .hero{position:absolute;left:54vw;top:30vh;width:38vw}
-.hero h1{margin:0;font:800 9vh/1 Sora;letter-spacing:-.03em}
-.hero p{margin:2.4vh 0 0;font:400 3.8vh/1.35 Sora;color:var(--steel)}
+.hero h1{margin:0;font:800 min(9vh,5vw)/1 Sora;letter-spacing:-.03em}
+.hero p{margin:2.4vh 0 0;font:400 min(3.8vh,2.1vw)/1.35 Sora;color:var(--steel)}
 .phone{position:absolute;left:58vw;top:12vh;width:17vw;height:76vh;border-radius:3vw;background:#1c2228;border:.5vw solid #2c343c;overflow:hidden}
 .screen{position:absolute;inset:0;padding:6vh 1.6vw;background:#161b20}
 .screen .lbl{font:600 1.6vh Sora;color:var(--steel);letter-spacing:.1em;text-transform:uppercase}
@@ -77,22 +77,22 @@ body{font-family:Sora,system-ui,sans-serif}
 </head>
 <body>
 <main class="stage" aria-label="Sola: smart kettle product launch">
-<section class="beat poster " data-duration="4000" style="--at:0ms;--len:4000ms"><div class="glow a fade" style="--d:600ms;--dur:1600ms"></div>
-<div class="kettle"><svg viewBox="0 0 200 300" aria-hidden="true"><path class="line" d="M66 84 Q42 250 56 280 H154 Q168 250 144 84 Z M66 84 Q105 58 144 84 M96 66 V56 H114 V66 M148 104 Q198 112 188 196 Q182 226 160 232 M60 124 L20 94 L28 86 L64 106 M62 280 V292 H148 V280" stroke="#f4f1ea" stroke-width="5" fill="none" stroke-linejoin="round"/><rect class="a fade" style="--d:1500ms" x="78" y="150" width="54" height="10" rx="5" fill="#ff7a45"/></svg></div>
-<div class="hero"><h1 class="a rise" style="--d:1700ms">Meet Sola.</h1><p class="a rise" style="--d:1950ms">The kettle that keeps the temperature you choose.</p></div></section>
-<section class="beat " data-duration="4000" style="--at:4000ms;--len:4000ms"><div class="kettle" style="left:14vw"><svg viewBox="0 0 200 300" aria-hidden="true"><path d="M66 84 Q42 250 56 280 H154 Q168 250 144 84 Z M66 84 Q105 58 144 84 M96 66 V56 H114 V66 M148 104 Q198 112 188 196 Q182 226 160 232 M60 124 L20 94 L28 86 L64 106 M62 280 V292 H148 V280" stroke="#f4f1ea" stroke-width="5" fill="none"/><rect x="78" y="150" width="54" height="10" rx="5" fill="#ff7a45"/></svg></div>
-<div class="phone a rise"><div class="screen"><div class="lbl">Hold at</div><div class="dial"><div class="arc a fade" style="--d:600ms"></div><div class="t a pop" style="--d:800ms">80°</div></div><div class="slot a fade" style="--d:1000ms">Keep warm · 60 min</div></div></div>
-<div class="hero" style="left:78vw;width:19vw;top:38vh"><p class="a rise" style="--d:1200ms;color:#f4f1ea">Set it in the app. Sola holds it.</p></div></section>
-<section class="beat " data-duration="3500" style="--at:8000ms;--len:3500ms"><div class="feat"><div class="a rise"><b>80 °C</b><span>Holds the exact temperature for green tea, for an hour.</span></div><div class="a rise" style="--d:350ms"><b>3 min</b><span>From cold to a full boil.</span></div><div class="a rise" style="--d:700ms"><b>38 dB</b><span>Quieter than a conversation.</span></div></div></section>
-<section class="beat last " data-duration="3500" style="--at:11500ms;--len:3500ms"><div class="glow a fade" style="left:auto;right:6vw;top:22vh"></div><div class="end-kettle a rise" style="--d:200ms"><svg viewBox="0 0 200 300" aria-hidden="true"><path d="M66 84 Q42 250 56 280 H154 Q168 250 144 84 Z M66 84 Q105 58 144 84 M96 66 V56 H114 V66 M148 104 Q198 112 188 196 Q182 226 160 232 M60 124 L20 94 L28 86 L64 106 M62 280 V292 H148 V280" stroke="#f4f1ea" stroke-width="5" fill="none" stroke-linejoin="round"/><rect x="78" y="150" width="54" height="10" rx="5" fill="#ff7a45"/></svg></div><div class="end"><h2 class="a rise">Sola</h2><p class="a rise" style="--d:300ms">3 March · $129</p></div></section>
+<section class="beat poster " data-duration="2667" style="--at:0ms;--len:2667ms"><div class="glow a fade" style="--d:400ms;--dur:1067ms"></div>
+<div class="kettle"><svg viewBox="0 0 200 300" aria-hidden="true"><path class="line" d="M66 84 Q42 250 56 280 H154 Q168 250 144 84 Z M66 84 Q105 58 144 84 M96 66 V56 H114 V66 M148 104 Q198 112 188 196 Q182 226 160 232 M60 124 L20 94 L28 86 L64 106 M62 280 V292 H148 V280" stroke="#f4f1ea" stroke-width="5" fill="none" stroke-linejoin="round"/><rect class="a fade" style="--d:1000ms" x="78" y="150" width="54" height="10" rx="5" fill="#ff7a45"/></svg></div>
+<div class="hero"><h1 class="a rise" style="--d:1133ms">Meet Sola.</h1><p class="a rise" style="--d:1300ms">The kettle that keeps the temperature you choose.</p></div></section>
+<section class="beat " data-duration="2667" style="--at:2667ms;--len:2667ms"><div class="kettle" style="left:14vw"><svg viewBox="0 0 200 300" aria-hidden="true"><path d="M66 84 Q42 250 56 280 H154 Q168 250 144 84 Z M66 84 Q105 58 144 84 M96 66 V56 H114 V66 M148 104 Q198 112 188 196 Q182 226 160 232 M60 124 L20 94 L28 86 L64 106 M62 280 V292 H148 V280" stroke="#f4f1ea" stroke-width="5" fill="none"/><rect x="78" y="150" width="54" height="10" rx="5" fill="#ff7a45"/></svg></div>
+<div class="phone a rise"><div class="screen"><div class="lbl">Hold at</div><div class="dial"><div class="arc a fade" style="--d:400ms"></div><div class="t a pop" style="--d:533ms">80°</div></div><div class="slot a fade" style="--d:667ms">Keep warm · 60 min</div></div></div>
+<div class="hero" style="left:78vw;width:19vw;top:38vh"><p class="a rise" style="--d:800ms;color:#f4f1ea">Set it in the app. Sola holds it.</p></div></section>
+<section class="beat " data-duration="2333" style="--at:5334ms;--len:2333ms"><div class="feat"><div class="a rise"><b>80 °C</b><span>Holds the exact temperature for green tea, for an hour.</span></div><div class="a rise" style="--d:233ms"><b>3 min</b><span>From cold to a full boil.</span></div><div class="a rise" style="--d:467ms"><b>38 dB</b><span>Quieter than a conversation.</span></div></div></section>
+<section class="beat last " data-duration="2333" style="--at:7667ms;--len:2333ms"><div class="glow a fade" style="left:auto;right:6vw;top:22vh"></div><div class="end-kettle a rise" style="--d:133ms"><svg viewBox="0 0 200 300" aria-hidden="true"><path d="M66 84 Q42 250 56 280 H154 Q168 250 144 84 Z M66 84 Q105 58 144 84 M96 66 V56 H114 V66 M148 104 Q198 112 188 196 Q182 226 160 232 M60 124 L20 94 L28 86 L64 106 M62 280 V292 H148 V280" stroke="#f4f1ea" stroke-width="5" fill="none" stroke-linejoin="round"/><rect x="78" y="150" width="54" height="10" rx="5" fill="#ff7a45"/></svg></div><div class="end"><h2 class="a rise">Sola</h2><p class="a rise" style="--d:200ms">3 March · $129</p></div></section>
 
 </main>
-<audio-cue data-cue="riser" data-start="0.4" data-duration="1.4"></audio-cue>
-<audio-cue data-cue="hit" data-start="1.7" data-volume="0.7"></audio-cue>
-<audio-cue data-cue="tick" data-start="4.8"></audio-cue>
-<audio-cue data-cue="pop" data-start="8.0"></audio-cue>
-<audio-cue data-cue="pop" data-start="8.35"></audio-cue>
-<audio-cue data-cue="pop" data-start="8.7"></audio-cue>
-<audio-cue data-cue="whoosh" data-start="11.4"></audio-cue>
+<audio-cue data-cue="riser" data-start="0.27" data-duration="0.93"></audio-cue>
+<audio-cue data-cue="hit" data-start="1.13" data-volume="0.7"></audio-cue>
+<audio-cue data-cue="tick" data-start="3.2"></audio-cue>
+<audio-cue data-cue="pop" data-start="5.33"></audio-cue>
+<audio-cue data-cue="pop" data-start="5.57"></audio-cue>
+<audio-cue data-cue="pop" data-start="5.8"></audio-cue>
+<audio-cue data-cue="whoosh" data-start="7.6"></audio-cue>
 </body>
 </html>

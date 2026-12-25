@@ -1,7 +1,7 @@
 ---
 name: motion-deck-build-pinecrest
 en_name: "Pinecrest Health: board update slide build"
-description: "A 12-second animated build of one board slide for a community health network: the headline, three results building in turn, and a small trend line, for a recorded board update."
+description: "An 8-second animated build of one board slide for a community health network: the headline, three results building in turn, and a small trend line, for a recorded board update."
 aspect_hint: "1920×1080 (16:9)"
 od:
   mode: video

@@ -1,7 +1,7 @@
 ---
 name: motion-explainer-greenbin
 en_name: "Greenbin: how kerbside composting works"
-description: "A 20-second explainer for a council composting service in four steps (fill, put out, collect, return as compost), with a narration slot and captions timed to the voice-over."
+description: "A 14-second explainer for a council composting service in four steps (fill, put out, collect, return as compost), with a narration slot and captions timed to the voice-over."
 aspect_hint: "1920×1080 (16:9)"
 od:
   mode: video
