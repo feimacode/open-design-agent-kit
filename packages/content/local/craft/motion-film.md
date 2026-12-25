@@ -129,6 +129,32 @@ as `captions` to the export, or mark cues in the page with
 under 20 characters a second; the export draws them inside the safe area
 and writes a `.vtt` beside the video.
 
+## Screen recordings and footage as clips
+
+Put a recording in a frame as
+`<video data-od-clip src="assets/demo.mp4" data-in="3" data-out="13" data-rate="2">`
+(seconds in the source; `muted` drops its sound). The file must be in the
+design's folder: MP4, MOV or WebM, at most 12 clips and 60 s of each source,
+never a link. Give the frame `data-duration` equal to
+`(data-out − data-in) / data-rate` in ms, or the check warns
+`clip-timing-mismatch`. The export shows the clip frame by frame on the
+virtual clock, so style the `<video>` like an image (size, `object-fit`,
+radius); it is swapped for an image while filming.
+
+Treatments, each timed with motion tokens:
+
+- **Device frame:** wrap the clip in the kit's device shell or a simple
+  bezel (`border-radius`, a dark ring, a soft shadow) sized to the screen.
+- **Zoom to a region:** scale and translate the clip's wrapper to the
+  region over `--motion-slow` with `--ease-standard`, hold while it is read,
+  then zoom out the same way. Animate the wrapper, not the video.
+- **Cursor highlight:** a soft ring (accent at low opacity) that follows a
+  keyframed path on the clip and pulses on each click over `--motion-fast`.
+- **Callouts:** a short label in the system's type, with a line to the
+  point it names, entering with `--ease-enter` after the zoom lands and
+  leaving before the next move. Mark the part viewers must see with
+  `data-od-focus` so captions don't cover it.
+
 ## Write MOTION.md
 
 After the first build of a film with three or more beats, write `MOTION.md`

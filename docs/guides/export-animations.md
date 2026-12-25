@@ -48,6 +48,26 @@ Any animated design works: the motion templates in the gallery's **Animation** t
 
 Capturing takes roughly 8 frames per second on a laptop, so a 30-second, 30 fps MP4 takes a couple of minutes.
 
+## Clips
+
+> Make a 40-second product demo from these two screen recordings.
+
+A frame can hold a screen recording or footage:
+
+```html
+<section data-duration="5000">
+  <video data-od-clip src="assets/demo.mp4" data-in="3" data-out="13" data-rate="2"></video>
+</section>
+```
+
+- `data-in` and `data-out` are seconds in the source, and `data-rate` is the speed (2 plays it twice as fast). The clip starts with its frame, or at its own `data-start` (seconds).
+- The file must be in the design's folder: MP4, MOV or WebM. At most 12 clips and 60 seconds of each source. Links are never fetched.
+- The clip's sound is mixed in, at its speed, unless the element has `muted`.
+- The export cuts the used part into frames with ffmpeg and shows the right one at each moment on the virtual clock, so two exports are identical and MP4 clips work in any browser.
+- The check fails for a missing clip, a link or a file outside the folder, and warns `clip-timing-mismatch` when a frame's `data-duration` and its clip's `(out − in) / rate` differ by more than 0.1 s. Without `data-duration`, the film lasts until the last clip ends.
+
+The motion film craft doc gives the agent device frames, timed zooms, cursor highlights and callouts for recordings, timed with the design system's motion tokens.
+
 ## Film length
 
 A film can run up to 300 seconds (5 minutes) on your own computer. On the hosted gateway the cap is 60 seconds, because render time there is limited. Set the cap with [`OPEN_DESIGN_MAX_FILM_SECONDS`](../reference/settings-and-env.md#open_design_max_film_seconds), the VS Code setting [`openDesign.export.maxFilmSeconds`](../reference/settings-and-env.md#opendesignexportmaxfilmseconds) or the CLI's `--max-film-seconds`. A longer film is cut at the cap, and the result says what the cap is and where it is set.
@@ -181,7 +201,7 @@ The reference's soundtrack goes into your film only when you confirm you own it 
 
 ## Limits
 
-- **Web Workers** keep real time, and `<video>` elements show whatever frame they're on. The export warns when a page has either.
+- **Web Workers** keep real time, and `<video>` elements without `data-od-clip` show whatever frame they're on. The export warns when a page has either.
 - **WebGL** renders in software (SwiftShader) during export, so it works without a GPU, just more slowly.
 - **HyperFrames compositions** built with the HyperFrames framework render with its own CLI; see [YouTube videos](youtube-video.md).
 

@@ -4,6 +4,7 @@
 // kept on disk rather than piped, so a size budget can re-encode without
 // capturing again. Host-agnostic: export_feima_design_artifact routes the
 // mp4/webm/gif formats here.
+import { clipFrameAt, clipsInHtml, prepareClips, showClipFrameScript, SWAP_CLIPS_SCRIPT, type PreparedClip } from './clips';
 import { hasMadeSound, renderMadeSound } from './madeSound';
 import { readMotionDoc } from '../../generation/motionDoc';
 import { execFile } from 'node:child_process';
@@ -126,7 +127,7 @@ export interface MotionExportOptions {
   isCancelled?: () => boolean;
 }
 
-export type DurationSource = 'explicit' | 'data-duration' | '3d-scene' | 'animations' | 'default' | 'moment';
+export type DurationSource = 'explicit' | 'data-duration' | '3d-scene' | 'animations' | 'default' | 'moment' | 'clips';
 
 export type MotionExportResult =
   | {
@@ -539,6 +540,23 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       if (resolved.note) warnings.push(resolved.note);
     }
 
+    // Clips (openspec add-video-clips): cut into frames by ffmpeg and shown frame by frame on the virtual clock.
+    let clips: PreparedClip[] = [];
+    const clipMarkup = clipsInHtml(artifact.entryContent);
+    if (clipMarkup.length > 0) {
+      const prepared = await prepareClips({ ffmpegPath: ff.path, workspaceRoot: options.workspaceRoot, entryDir, clips: clipMarkup, fps, maxWidth: Math.round(sized.viewport.width * scale), dir: framesDir });
+      if ('error' in prepared) return fail(prepared.error.code === 'missing' ? 'not-found' : 'invalid-args', prepared.error.message);
+      clips = prepared.clips;
+      await page.evaluate(SWAP_CLIPS_SCRIPT);
+      if (durationSource === 'default' && options.duration === undefined) {
+        durationMs = Math.min(cap.seconds * 1000, Math.round(Math.max(...clips.map((c) => c.startS + c.playS)) * 1000));
+        durationSource = 'clips';
+      }
+      for (const c of clips) {
+        if (c.track && options.format !== 'gif' && audioEncoder) tracks = [...tracks, c.track];
+      }
+    }
+
     // Sound made in code (openspec add-film-sound-choice): rendered for the whole film, then cut like any track.
     if (madeSound) {
       if (options.format === 'gif') warnings.push('GIF has no sound: the sound made in code was not included. Export mp4, webm or mov for a film with sound.');
@@ -582,10 +600,18 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     const covered = new Map<number, number>();
     for (const w of captionTimingWarnings(partCues, durationMs)) warnings.push(`${w.check}: ${w.message}`);
     const outside = new Set<number>();
+    const shownClipFrame = new Map<number, number>();
     for (let i = 0; i < total; i++) {
       if (options.isCancelled?.()) return fail('cancelled', 'Export cancelled.');
       const t = startMs + (i * 1000) / fps;
       await page.evaluate(`window.__odClock.advanceTo(${t})`);
+      for (const c of clips) {
+        const k = clipFrameAt(c, t, fps);
+        if (shownClipFrame.get(c.index) !== k) {
+          shownClipFrame.set(c.index, k);
+          await page.evaluate(showClipFrameScript(c.index, `data:image/jpeg;base64,${(await fs.readFile(c.frames[k])).toString('base64')}`));
+        }
+      }
       const shown = burn ? ((await page.evaluate(`window.__odCaptions.show(${t})`)) as CaptionShowResult) : undefined;
       if (shown && shown.cue >= 0) {
         if (shown.outside) outside.add(shown.cue);
@@ -607,7 +633,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     for (const i of outside) warnings.push(`caption-outside-safe-area: the caption at ${(cues[i].startMs / 1000).toFixed(2)}s ("${cues[i].text.slice(0, 40)}") doesn't fit inside the safe area; shorten or split it.`);
     const workers = Number(await page.evaluate('window.__odClock.workers()'));
     if (workers > 0) warnings.push('The page starts a Web Worker, whose timers run on real time: anything it animates may not match the frames.');
-    if (await page.$('video')) warnings.push('The page has a <video> element; it shows whatever frame it is on, not one synced to the export.');
+    if (await page.$('video:not([data-od-clip])')) warnings.push('The page has a <video> element; it shows whatever frame it is on, not one synced to the export.');
     await session.close();
     session = undefined;
 
@@ -717,6 +743,7 @@ const SOURCE_TEXT: Record<DurationSource, string> = {
   animations: 'the longest CSS/Web animation',
   default: 'the default',
   moment: 'the time the moment took to play',
+  clips: 'where the last clip ends',
 };
 
 export function formatMotionExportResult(result: MotionExportResult): string {
