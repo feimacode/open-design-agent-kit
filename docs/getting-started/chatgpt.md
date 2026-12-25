@@ -40,6 +40,10 @@ Two routes look like they should work on the web and don't:
 
 Use one Feima Design at a time. Two copies, for example the desktop plugin and an uploaded zip, give ChatGPT two sets of the same skills.
 
+## In a browser side chat
+
+ChatGPT's browser extension (Chrome, Edge, Brave, Vivaldi) has a side chat that reads the open page; ChatGPT Atlas closed on 9 August 2026. OpenAI's docs don't yet say whether plugins run in the side chat, and we haven't checked. When the Feima Design tools are there, the skills behave as in [Claude's Chrome side panel](claude.md#in-the-chrome-side-panel): start from the open tab, click **Customize this template** on a Canva template page only after you say yes, and open results in a tab.
+
 ## Next
 
 - [ChatGPT desktop](chatgpt-desktop.md), [Codex](codex.md), [Claude and ChatGPT on the web](claude-and-chatgpt-web.md)
