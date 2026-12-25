@@ -4,6 +4,7 @@
 // kept on disk rather than piped, so a size budget can re-encode without
 // capturing again. Host-agnostic: export_feima_design_artifact routes the
 // mp4/webm/gif formats here.
+import { hasMadeSound, renderMadeSound } from './madeSound';
 import { readMotionDoc } from '../../generation/motionDoc';
 import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
@@ -151,6 +152,8 @@ export type MotionExportResult =
       cap?: FilmLengthCap;
       /** The film's MOTION.md, workspace-relative, when it has one (openspec add-film-motion-doc). */
       motionDoc?: string;
+      /** Where the film's sound came from (openspec add-film-sound-choice). */
+      sound?: 'made' | 'supplied' | 'both' | 'none';
       /** Caption language versions: each language's video and .vtt. */
       languages?: Array<{ lang: string; video: string; vtt?: string }>;
       /** Interaction moment clips (openspec add-interaction-moments): each recorded one, or why it wasn't. */
@@ -482,7 +485,8 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     const rawTracks = (await page.evaluate(COLLECT_AUDIO_SCRIPT)) as RawAudioTrack[];
     const sound = await resolveAudioTracks({ workspaceRoot: options.workspaceRoot, entryDir, raw: rawTracks, bed: options.audio, bedVolume: options.audioVolume });
     for (const s of sound.skipped) warnings.push(`Sound: ${skippedMessage(s)}`);
-    if (decision === 'required' && sound.tracks.length === 0) {
+    const madeSound = hasMadeSound(artifact.entryContent);
+    if (decision === 'required' && sound.tracks.length === 0 && !madeSound) {
       const named = sound.skipped.map((s) => s.src);
       return fail('no-audio-track', `The page declares od-motion-audio "required" but has no playable sound${named.length ? `: ${named.join(', ')} can't be used` : ''}. Put the sound file in the design's folder and reference it with an <audio> element, or pass audio.`);
     }
@@ -533,6 +537,17 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       durationMs = resolved.ms;
       durationSource = resolved.source;
       if (resolved.note) warnings.push(resolved.note);
+    }
+
+    // Sound made in code (openspec add-film-sound-choice): rendered for the whole film, then cut like any track.
+    if (madeSound) {
+      if (options.format === 'gif') warnings.push('GIF has no sound: the sound made in code was not included. Export mp4, webm or mov for a film with sound.');
+      else if (!audioEncoder) warnings.push(`The ffmpeg at ${ff.path} has no audio encoder for ${options.format.toUpperCase()}, so the sound made in code was left out.`);
+      else {
+        const made = await renderMadeSound(page as unknown as { evaluate: (s: string) => Promise<unknown> }, durationMs / 1000, framesDir);
+        warnings.push(...made.warnings);
+        if (made.track) tracks = [...tracks, made.track];
+      }
     }
 
     // A scene or range (openspec add-longer-films-and-cut-exports): capture only that part of the film.
@@ -619,6 +634,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     );
     if (!encoded.ok) return fail('encode-failed', `ffmpeg (${ff.path}) failed: ${encoded.error}`);
     let audio: { tracks: string[]; lufs: number; peakDb?: number } | undefined;
+    let soundKind: 'made' | 'supplied' | 'both' | 'none' = 'none';
     if (tracks.length > 0 && audioEncoder) {
       const filmS = durationMs / 1000;
       const sources = await Promise.all(tracks.map((t) => probeDurationS(ff.path, t.abs)));
@@ -640,7 +656,10 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
           warnings.push(`The exported sound ${why}; check ${used.map((t) => t.src).join(', ')}.`);
         } else {
           audio = { tracks: used.map((t) => t.src), lufs: probe.lufs, peakDb: probe.peakDb };
-          warnings.push(`Sound: ${used.map((t) => t.src).join(', ')}. Confirm with the user that they may use ${used.length === 1 ? 'this track' : 'these tracks'} wherever the film will be published.`);
+          const supplied = used.filter((t) => t.origin !== 'made');
+          if (supplied.length > 0) warnings.push(`Sound: ${supplied.map((t) => t.src).join(', ')}. Confirm with the user that they may use ${supplied.length === 1 ? 'this track' : 'these tracks'} wherever the film will be published.`);
+          const madeUsed = used.some((t) => t.origin === 'made');
+          soundKind = madeUsed && supplied.length > 0 ? 'both' : madeUsed ? 'made' : 'supplied';
         }
       }
     }
@@ -674,6 +693,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       ffmpegPath: ff.path,
       browserPath: browser.browserURL ?? browser.executablePath,
       ...(audio ? { audio } : {}),
+      sound: soundKind,
       ...(captionsOut ? { captions: captionsOut } : {}),
       ...(cut ? { part: { startMs: part.startMs, endMs: part.endMs, ...(part.scene !== undefined ? { scene: part.scene } : {}) } } : {}),
       ...(encoded.segments && encoded.segments > 1 ? { segments: encoded.segments } : {}),
@@ -724,8 +744,8 @@ export function formatMotionExportResult(result: MotionExportResult): string {
   if (result.part) lines.push(`Part: ${result.part.scene !== undefined ? `scene ${result.part.scene}, ` : ''}${(result.part.startMs / 1000).toFixed(2)}s to ${(result.part.endMs / 1000).toFixed(2)}s of the film; sound and captions start at 0.`);
   if (result.motionDoc) lines.push(`Motion document: ${result.motionDoc} (keep it with the film; it travels in a hand-off package).`);
   if (result.segments) lines.push(`Rendered in ${result.segments} segments and joined without re-encoding.`);
-  if (result.audio) lines.push(`Sound: ${result.audio.tracks.length} track(s) mixed, ${result.audio.lufs.toFixed(1)} LUFS integrated${result.audio.peakDb !== undefined && Number.isFinite(result.audio.peakDb) ? `, peak ${result.audio.peakDb.toFixed(1)} dBFS` : ''}.`);
-  else if (result.motion !== 'gif') lines.push("Sound: none (silent video). For music or sound, the user supplies a file they may use: put it in the design's folder and add an <audio> element, or pass audio.");
+  if (result.audio) lines.push(`Sound (${result.sound === 'both' ? 'supplied and made in code' : result.sound === 'made' ? 'made in code' : 'supplied'}): ${result.audio.tracks.length} track(s) mixed, ${result.audio.lufs.toFixed(1)} LUFS integrated${result.audio.peakDb !== undefined && Number.isFinite(result.audio.peakDb) ? `, peak ${result.audio.peakDb.toFixed(1)} dBFS` : ''}.`);
+  else if (result.motion !== 'gif') lines.push("Sound: none (silent video). Sound is the user's choice: their own file (put it in the design's folder and add an <audio> element, or pass audio), or sound made in code (<audio-cue data-cue=\"whoosh\" data-start=\"4.2\"> from the cue library). Ask once if they haven't said.");
   if (result.languages) {
     lines.push(`Caption languages (${result.languages.length}), the same picture and timing:`);
     for (const l of result.languages) lines.push(`- ${l.lang}: ${l.video}${l.vtt ? ` and ${l.vtt}` : ''}`);

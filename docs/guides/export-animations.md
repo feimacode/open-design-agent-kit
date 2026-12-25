@@ -70,7 +70,9 @@ Films over 60 seconds are captured and encoded in segments of 30 seconds, then j
 
 > Add the music in `assets/theme.wav` under the launch film and a whoosh when the logo lands.
 
-A film can carry music, voice and sound effects. The kit uses only files you supply: it never downloads, generates or bundles music, and after an export with sound it reminds the agent to check that you may use the tracks where the film will be published.
+A film can carry music, voice and sound effects. **Sound is your choice:** your own file, or sound the agent makes in code. When you ask for sound and there's no file, the agent asks you once which you want and writes the answer in the film's `MOTION.md`. The kit never downloads or bundles music, and after an export with a file of yours it reminds the agent to check that you may use it where the film will be published.
+
+### Your own files
 
 Sound is placed in the page with the same markup as upstream Open Design, so its motion templates work unchanged:
 
@@ -86,6 +88,32 @@ Sound is placed in the page with the same markup as upstream Open Design, so its
 - You can also pass `audio` for a music bed under the whole film.
 
 The frames are still captured silently on the virtual clock. ffmpeg then mixes the tracks in one pass, in sync with the frames, and normalises the mix to about −14 LUFS with a −1 dB peak ceiling, the level YouTube, Instagram and TikTok play at. The exporter then probes the file: the result gives the measured loudness, and a film whose sound came out missing or silent fails when sound is `required`. A track cut off mid-sound at the end of the film is reported as `audio-clipped`. GIFs have no sound; the export says so.
+
+### Sound made in code
+
+> Add a whoosh when the logo lands and a soft bed under the whole film.
+
+The agent places cues from the kit's cue library in the page:
+
+```html
+<audio-cue data-cue="soft-bed" data-start="0" data-volume="0.4"></audio-cue>
+<audio-cue data-cue="whoosh" data-start="4.2"></audio-cue>
+<audio-cue data-cue="hit" data-start="4.8" data-volume="0.8"></audio-cue>
+```
+
+| Cue | Sound |
+|---|---|
+| `whoosh` | A filtered noise sweep, as long as `--motion-scene` |
+| `tick` | A short click |
+| `pop` | A quick falling blip, as long as `--motion-fast` |
+| `hit` | A low thump, as long as `--motion-slow` |
+| `riser` | A rising sweep (`data-duration`, default three scene lengths) |
+| `soft-bed` | A quiet sustained chord (`data-root` in Hz) |
+| `pulse-bed` | A soft chord with a pulse (`data-bpm`, default 100) |
+
+`data-start` and `data-duration` are seconds, `data-volume` is 0 to 1 and `data-pan` is −1 to 1. For anything else, a `<script type="text/od-sound" data-od-sound>` block is the body of a function given `ctx` (an `OfflineAudioContext` as long as the film), `out` (a gain node to connect to) and `film` (`duration`, the motion `tokens` and a seeded `random`).
+
+The export renders it in the page, faster than real time, on the film's own timeline, and mixes it with any files before loudness normalisation. Everything is synthesised from oscillators and seeded noise, so two exports give the same audio. The result reports `sound` as `made`, `supplied`, `both` or `none`; the check reports `audio-cue-unknown` for a cue name that isn't in the library.
 
 MP4 uses AAC and WebM uses Opus (or Vorbis). Without those encoders the video is written silent with a warning, or fails when sound is `required`.
 

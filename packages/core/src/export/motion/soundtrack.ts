@@ -6,7 +6,7 @@
 // tracks are mixed by ffmpeg in one pass after capture, so the page's audio
 // clock is never used and the render stays deterministic. Only local files
 // inside the design's folder (or a workspace file passed as `audio`) are used:
-// the kit never downloads, generates or bundles music.
+// the kit never downloads or bundles music; sound made in code lives in madeSound.ts.
 import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';

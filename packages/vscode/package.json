@@ -4147,7 +4147,7 @@
             },
             "audio": {
               "type": "string",
-              "description": "mp4/webm only: a workspace audio file (WAV, MP3, M4A, OGG…) laid under the whole film, trimmed to its length with a 0.5s fade out. Use only a file the user supplied and may use; the kit never downloads or generates music. Sound placed in the page with <audio src data-start data-duration data-volume> (local files in the design's folder) is mixed too, and the mix is normalised to about -14 LUFS."
+              "description": "mp4/webm only: a workspace audio file (WAV, MP3, M4A, OGG…) laid under the whole film, trimmed to its length with a 0.5s fade out. Use only a file the user supplied and may use; the kit never downloads music. Sound is the user's choice: their own file, or sound made in code with <audio-cue data-cue data-start data-volume> (cue library: whoosh, tick, pop, hit, riser, soft-bed, pulse-bed; lengths follow the motion tokens) or a <script type=\"text/od-sound\" data-od-sound> block (a function body given ctx, an OfflineAudioContext, out, a gain node to connect to, and film {duration, tokens, random}). Ask the user once which they want and record it in MOTION.md. The result reports sound as made, supplied, both or none. Sound placed in the page with <audio src data-start data-duration data-volume> (local files in the design's folder) is mixed too, and the mix is normalised to about -14 LUFS."
             },
             "audioVolume": {
               "type": "number",

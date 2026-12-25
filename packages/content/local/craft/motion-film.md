@@ -102,8 +102,20 @@ a time, so a film must survive seeking:
 
 ## Sound
 
-Decide voice, music and effects separately, in the beat map. Use only sound
-files the user supplies or confirms they may use; never invent an asset URL.
+Decide voice, music and effects separately, in the beat map. Sound is the
+user's choice: their own file, or sound you make in code. When the brief asks
+for sound and there is no file, ask once which they want, and write the answer
+under Materials and sound in MOTION.md. Never download music or invent an
+asset URL.
+
+Made sound uses the cue library, placed on beats from the beat map:
+`<audio-cue data-cue="whoosh" data-start="4.2"></audio-cue>` (whoosh, tick,
+pop, hit, riser, soft-bed, pulse-bed; `data-volume`, `data-duration`,
+`data-pan`), or a `<script type="text/od-sound" data-od-sound>` block that
+schedules Web Audio nodes on `ctx` into `out`. Use few cues: one accent per
+key transformation and at most one bed. Silence is better than a bed under a
+film that has speech, and better than a cue on every cut. A supplied file
+must be one the user may use.
 Declare the decision with `<meta name="od-motion-audio" content="required">`
 or `content="none"`, and place each track as
 `<audio src="assets/music.wav" data-start="0" data-duration="15" data-volume="0.3"></audio>`
