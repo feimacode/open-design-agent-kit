@@ -6,188 +6,139 @@
 <title>Black and Tangerine Bold Agency Proposal</title>
 <style>
 :root {--ink:#11100f;--accent:#ff681d;--paper:#fff8ef;--image-treatment:grayscale(1) contrast(1.13)}
+@font-face {font-family:"Anton";src:url("assets/anton.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face {font-family:"Archivo";src:url("assets/archivo.woff2") format("woff2");font-weight:100 900;font-display:swap}
+:root {--display:"Anton";--text:"Archivo"}
 * {box-sizing:border-box}
-html,body {margin:0;height:100%;background:var(--ink);scroll-snap-type:x mandatory;scrollbar-width:none}
-body {display:flex;overflow:auto hidden;font:2vw/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+html,body {margin:0;height:100%;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--ink)}
+body {display:flex;overflow:auto hidden;font-family:var(--text),sans-serif;font-synthesis:none;color:var(--ink)}
 .slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
 .page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
-header,footer {position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;font:700 1.2cqw/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.11em;z-index:2}
-header {top:8%;gap:1cqw;justify-content:flex-start}
-header:before {content:"";background:var(--accent);width:2.6cqw;height:.7cqw}
-footer {bottom:7%;font-size:1.03cqw}
-main {position:absolute;inset:18% 6% 16%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-h1,h2,h3,p,figure {margin:0}
-h1,h2,h3,.big,.mark {font-family:var(--display,Arial),sans-serif;line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
-h1,h2 {font-size:5cqw;font-weight:var(--w,700)}
-h1 {font-size:7cqw}
-h3 {font-size:3.4cqw;font-weight:var(--w,700)}
-p {font-size:2.05cqw;max-width:39ch;text-wrap:pretty}
-h1+p,h2+p,h3+p {margin-top:2.1cqw}
-.dark {background:var(--ink);color:var(--paper)}
-.bright {background:var(--accent);color:var(--ink)}
-.bright header:before {background:currentColor}
-img {object-fit:cover;filter:var(--image-treatment);position:absolute}
-.cover img,.split img {right:0;top:0;height:100%;width:45%}
-.cover main,.split main {right:49%}
-.cover footer,.split footer {right:50%}
-.cover p {font-size:1.8cqw}
-.mark {font-size:3.2cqw;margin-bottom:1.6cqw;color:var(--accent);font-weight:700}
-.bleed>img {inset:0;width:100%;height:100%}
-.bleed:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,14,.92),rgba(5,12,14,.72) 42%,rgba(0,0,0,.04))}
-.bleed .page {z-index:1}
-.bleed main {right:41%}
-.bleed footer {right:50%}
-.bleed h2,.end h2,.statement h2 {font-size:6.6cqw}
-.agenda main,.splitGrid {display:grid;align-items:center;grid-template-columns:46% 54%}
-.agenda h2 {font-size:5.6cqw}
-ol {padding:0;margin:0;list-style:none;width:100%}
-li {display:flex;align-items:center;gap:2cqw;border-top:1px solid currentColor;padding:2cqw 0;font-size:2cqw}
-li:last-child {border-bottom:1px solid currentColor}
-li b {flex:none;min-width:8cqw;font-size:1.9cqw}
-.rows h2,.chart h2,.timeline h2,.quiz h2 {font-size:4.6cqw;margin-bottom:4cqw}
-.rows li {display:grid;grid-template-columns:16% 30% 1fr;gap:1.2cqw;font-size:1.72cqw;min-height:7.6cqw;padding:1.25cqw 0}
-.rows li b {font-size:2.65cqw;letter-spacing:-.04em}
-.rows li strong {font-size:2.08cqw;letter-spacing:-.025em}
-.big {font-size:14cqw;font-weight:var(--w,700);line-height:1;margin-bottom:1.8cqw}
-.dark .big,.dark .mark {color:var(--accent)}
-.chart figure {width:100%;display:grid;grid-template-columns:44% 51%;gap:5%;align-items:center}
-.chart .big {font-size:10cqw}
-.chart p {font-size:1.84cqw}
-.columns {display:flex;gap:1.2cqw;align-items:flex-end;height:24cqw}
-.bar {flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:1.65cqw;height:100%;gap:.6cqw}
-.bar i {display:block;background:currentColor}
-.bar:last-child i,.hbars .bar:first-child i {background:var(--accent)}
-.hbars .columns {flex-direction:column;justify-content:center;gap:2cqw}
-.hbars .bar {display:grid;grid-template-columns:22% 1fr 18%;align-items:center;flex:none;height:4.4cqw;width:100%;text-align:left}
-.hbars .bar i {height:3.2cqw}
-.hbars .bar:last-child i {background:currentColor}
-.timeline ol {display:flex;align-items:stretch;margin-top:3cqw}
-.timeline li {position:relative;display:block;flex:1;border-top:.26cqw solid currentColor;border-bottom:0;padding:3cqw 1cqw 0 0;font-size:1.9cqw}
-.timeline li:before {content:"";position:absolute;top:-1cqw;left:0;background:var(--accent);width:1.8cqw;height:1.8cqw;border-radius:50%}
-.timeline b {display:block;font-size:2.6cqw;margin-bottom:1cqw}
-.end main,.statement main {right:12%}
-.end p,.statement p {max-width:55ch}
+h1,h2,h3,p,ol,figure,blockquote {margin:0}
+h1,h2,h3 {font-family:var(--display),sans-serif;letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+h1 {font-size:8cqw}
+h2 {font-size:5.2cqw}
+h3 {font-size:2.6cqw}
+p,li {font-size:2cqw;line-height:1.33;text-wrap:pretty}
+p {max-width:42ch}
+ol {padding:0;list-style:none}
+img {object-fit:cover;filter:var(--image-treatment)}
+.photo>img {width:100%;height:100%;position:absolute;inset:0}
+.photo {color:white;background:var(--ink)}
+.photo .page {z-index:1}
 .notes {display:none}
-@media print { @page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact} }
+@media print {@page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact}}
 
-:root {--display:Impact,"Arial Narrow"}
-h1,h2,h3,.big {text-transform:uppercase;font-weight:400;letter-spacing:-.02em;line-height:.98}
-.cover img {width:49%;border-radius:50%;height:88%;top:6%;right:3%;mix-blend-mode:multiply}
-.cover h1 {font-size:10.2cqw}
-.cover main {right:47%}
-.cover .mark {display:none}
-.cover p {font-weight:700}
-.agenda h2 {font-size:7.1cqw} .end h2,.bleed h2 {font-size:9cqw}
-header:before {height:1.7cqw;width:1.7cqw;border-radius:50%}
-.rows li {border-top:.22cqw solid}
-.rows li b {font:3.8cqw Impact}
-.concept main {right:54%}
-.hbars .bar {grid-template-columns:28% 1fr 13%} .case,.menu {position:absolute;right:6%;width:39%;top:20%;height:60%;display:grid;grid-template-columns:repeat(3,1fr);gap:1.2cqw;align-content:center}
-.case i {aspect-ratio:1;border-radius:50%;border:.3cqw solid;background:var(--ink);box-shadow:inset 0 0 0 3.6cqw var(--accent)}
-.case i:nth-child(n+5) {background:none}
-.menu {display:flex;align-items:center;justify-content:center;background:var(--accent);color:var(--ink);font:4.5cqw/1 Impact;text-align:center;border-radius:50%;padding:4cqw;transform:rotate(-9deg)}
+.slide {background:var(--ink);color:var(--paper)}
+header {position:absolute;inset:5% 5% auto;display:flex;justify-content:space-between;text-transform:uppercase;font-size:1.45cqw;font-weight:800;border-bottom:.25cqw solid;padding-bottom:1cqw}
+article {position:absolute;inset:17% 5% 7%;display:flex;flex-direction:column;justify-content:center;gap:2.4cqw}
+.poster,.pack,.offer {background:var(--accent);color:var(--ink)}
+.pitch,.supper,.weeks {background:var(--paper);color:var(--ink)}
+h1,h2,li b,aside {font:400 10cqw/1 var(--display);letter-spacing:-.02em;text-transform:uppercase}
+h1 {font-size:12cqw}
+.poster img {position:absolute;right:0;height:100%;width:47%;mix-blend-mode:multiply;border-radius:50%;transform:rotate(8deg)}
+p {font-size:2.15cqw;font-weight:600;max-width:32ch}
+.pitch article,.fees article,.weeks article {justify-content:space-between;padding:1cqw 0}
+.pitch h2 {font-size:8cqw}
+.pitch ol,.fees ol {display:flex;gap:2cqw}
+.pitch li,.fees li {flex:1;border-top:.35cqw solid;padding:2cqw 0;font-weight:650;font-size:2.3cqw}
+li b {display:block;font-size:6.8cqw;margin-bottom:2cqw}
+.pitch li b {color:#c34b06}
+.fees h2,.weeks h2,.crew h2,.conversion h2 {font-size:6.6cqw}
+.fees li {padding:2cqw}
+.fees li:nth-child(2){background:var(--accent);color:var(--ink);border-color:var(--accent)}
+.fees li span {display:block;font-size:1.68cqw;font-weight:450;margin-top:.6cqw}
+.weeks ol {display:grid;grid-template-columns:2fr 2fr 3fr 1.4fr;border:.25cqw solid}
+.weeks li {padding:2cqw 1.5cqw;height:23cqw;font-size:1.9cqw;font-weight:700}
+.weeks li:nth-child(odd){background:var(--ink);color:var(--paper)}
+.weeks li:last-child {background:var(--accent)}
+.weeks b {font-size:4cqw;margin-bottom:5cqw}
+.crew li {display:grid;grid-template-columns:12% 32% 1fr;border-top:1px solid;padding:1.7cqw 0;align-items:center}
+.crew b {font-size:4cqw;margin:0;color:var(--accent)}
+.crew strong {font-size:3.3cqw}
+.grower>img {opacity:.33}
+.pack figure,.supper aside {position:absolute;right:0;width:41cqw;display:grid;grid-template-columns:repeat(3,1fr);gap:1.25cqw}
+.pack i {border-radius:50%;aspect-ratio:1;border:.3cqw solid;box-shadow:inset 0 0 0 3cqw var(--accent);background:var(--ink)}
+.pack i:nth-child(n+5){background:none}
+.supper aside {height:35cqw;border-radius:50%;background:var(--accent);display:grid;grid-template-columns:1fr;place-content:center;text-align:center;font-size:4.6cqw;padding:4cqw;transform:rotate(-9deg)}
+.conversion figure {display:flex;flex-direction:column;gap:.7cqw}
+.conversion figure div {background:var(--paper);color:var(--ink);height:5.6cqw;padding-left:1cqw;display:flex;gap:1cqw;align-items:center;font-size:1.56cqw;font-weight:600}
+.conversion figure div:last-child {background:var(--accent);flex-wrap:nowrap;padding:0 .4cqw;gap:.35cqw;font-size:1.36cqw}
+.conversion b {font-size:2.8cqw;letter-spacing:-.06em}
+.conversion p {max-width:58ch}
+.offer h2 {font-size:12cqw}
+.offer article {flex-direction:row;align-items:flex-end;justify-content:space-between}
+.offer p {max-width:24ch;border-top:.3cqw solid;padding-top:1.6cqw}
 
 </style>
 </head>
 <body>
-<section class="slide cover bright" data-screen-label="01 Low Ridge Wine Co-op">
+<section class="slide poster" data-screen-label="01 Low Ridge Wine Co-op">
 <div class="page">
-<img src="assets/grapes.webp" alt="A bunch of dark grapes">
-<header>Low Ridge Wine Co-op</header>
-<main><div class="mark">01</div><h1>From vine<br>to cart.</h1><p>Website proposal    /    Studio Ferro</p></main>
-<footer><span>Studio Ferro</span><span>01 / 10</span></footer>
+<header>Studio Ferro <span>Low Ridge Wine Co-op</span><span>01/10</span></header><article><img src="assets/grapes.webp" alt="A bunch of dark grapes"><h1>From vine<br>to cart.</h1><p>Website proposal    /    Studio Ferro</p></article>
 </div>
 </section>
 
-<section class="slide agenda" data-screen-label="02 The pitch">
+<section class="slide pitch" data-screen-label="02 The pitch">
 <div class="page">
-
-<header>The pitch</header>
-<main><h2>How we’ll<br>sell a case.</h2><ol><li><b>01</b>Find the snag in checkout.</li>
+<header>Studio Ferro <span>The pitch</span><span>02/10</span></header><article><h2>How we’ll sell a case.</h2><ol><li><b>01</b>Find the snag in checkout.</li>
 <li><b>02</b>Pick a shop concept.</li>
-<li><b>03</b>Agree on cost and launch.</li></ol></main>
-<footer><span>Studio Ferro</span><span>02 / 10</span></footer>
+<li><b>03</b>Agree on cost and launch.</li></ol></article>
 </div>
 </section>
 
-<section class="slide hbars chart" data-screen-label="03 Mobile shop    /    Sample week">
+<section class="slide conversion" data-screen-label="03 Mobile shop    /    Sample week">
 <div class="page">
-
-<header>Mobile shop    /    Sample week</header>
-<main><h2>Only 12 in 100 ordered.</h2><figure><figcaption><div class="big">12</div><p>Shoppers can browse wines on a phone, but they have to email for a mixed case.</p></figcaption><div class="columns"><div class="bar">Visitors<i style="width:100.00%"></i><b>100</b></div>
-<div class="bar">Viewed a wine<i style="width:64.00%"></i><b>64</b></div>
-<div class="bar">Ordered<i style="width:12.00%"></i><b>12</b></div></div></figure></main>
-<footer><span>Studio Ferro</span><span>03 / 10</span></footer>
+<header>Studio Ferro <span>Mobile shop    /    Sample week</span><span>03/10</span></header><article><h2>Only 12 in 100 ordered.</h2><figure><div style="width:100%"><b>100</b>Visitors</div><div style="width:64%"><b>64</b>Viewed a wine</div><div style="width:12%"><b>12</b>Ordered</div></figure><p>Shoppers can browse wines on a phone, but they have to email for a mixed case.</p></article>
 </div>
 </section>
 
-<section class="slide bleed dark" data-screen-label="04 Creative routes    /    01">
-<img src="assets/grapes.webp" alt="A bunch of dark grapes"><div class="page">
-
-<header>Creative routes    /    01</header>
-<main><h2>Meet the<br>grower.</h2><p>Lead with a grower portrait. Shop their three favourite bottles below the story.</p></main>
-<footer><span>Studio Ferro</span><span>04 / 10</span></footer>
+<section class="slide grower photo" data-screen-label="04 Creative routes    /    01">
+<img src="assets/vineyard.webp" alt="Rows of vines on a hillside"><div class="page">
+<header>Studio Ferro <span>Creative routes    /    01</span><span>04/10</span></header><article><h2>Shop by<br>vineyard.</h2><p>Pick a vineyard on the map to see the grower’s three favourite bottles.</p></article>
 </div>
 </section>
 
-<section class="slide concept bright" data-screen-label="05 Creative routes    /    02">
+<section class="slide pack" data-screen-label="05 Creative routes    /    02">
 <div class="page">
-<div class="case" role="img" aria-label="Four bottles in a six-bottle case"><i></i><i></i><i></i><i></i><i></i><i></i></div>
-<header>Creative routes    /    02</header>
-<main><h2>Build a six.</h2><p>Mix six bottles from any vineyard. Each pick fills a space in the case.</p></main>
-<footer><span>Studio Ferro</span><span>05 / 10</span></footer>
+<header>Studio Ferro <span>Creative routes    /    02</span><span>05/10</span></header><article><h2>Build a six.</h2><p>Mix six bottles from any vineyard. Each pick fills a space in the case.</p><figure aria-label="Four of six bottles selected"><i></i><i></i><i></i><i></i><i></i><i></i></figure></article>
 </div>
 </section>
 
-<section class="slide concept" data-screen-label="06 Creative routes    /    03">
+<section class="slide supper" data-screen-label="06 Creative routes    /    03">
 <div class="page">
-<div class="menu">Roast pumpkin + dry white</div>
-<header>Creative routes    /    03</header>
-<main><h2>Start with supper.</h2><p>Pick tonight’s dish to see a pairing and a one-click dinner pack.</p></main>
-<footer><span>Studio Ferro</span><span>06 / 10</span></footer>
+<header>Studio Ferro <span>Creative routes    /    03</span><span>06/10</span></header><article><h2>Start with<br>supper.</h2><p>Pick tonight’s dish to see a pairing and a one-click dinner pack.</p><aside>Roast pumpkin + dry white</aside></article>
 </div>
 </section>
 
-<section class="slide rows" data-screen-label="07 Investment    /    AUD before tax">
+<section class="slide fees" data-screen-label="07 Investment    /    AUD before tax">
 <div class="page">
-
-<header>Investment    /    AUD before tax</header>
-<main><h2>Three ways to launch.</h2><ol><li><b>$38k</b><strong>Grower shop</strong><span>Profiles, catalogue and checkout.</span></li>
+<header>Studio Ferro <span>Investment    /    AUD before tax</span><span>07/10</span></header><article><h2>Three ways to launch.</h2><ol><li><b>$38k</b><strong>Grower shop</strong><span>Profiles, catalogue and checkout.</span></li>
 <li><b>$54k</b><strong>Mixed case</strong><span>Adds the six-pack builder. Our pick.</span></li>
-<li><b>$72k</b><strong>Dinner club</strong><span>Adds pairings and recurring orders.</span></li></ol></main>
-<footer><span>Studio Ferro</span><span>07 / 10</span></footer>
+<li><b>$72k</b><strong>Dinner club</strong><span>Adds pairings and recurring orders.</span></li></ol></article>
 </div>
 </section>
 
-<section class="slide timeline" data-screen-label="08 Delivery    /    Mixed case">
+<section class="slide weeks" data-screen-label="08 Delivery    /    Mixed case">
 <div class="page">
-
-<header>Delivery    /    Mixed case</header>
-<main><h2>Eight weeks to first pour.</h2><ol><li><b>01–02</b>Interview growers</li>
+<header>Studio Ferro <span>Delivery    /    Mixed case</span><span>08/10</span></header><article><h2>Eight weeks to first pour.</h2><ol><li><b>01–02</b>Interview growers</li>
 <li><b>03–04</b>Test the builder</li>
 <li><b>05–07</b>Build and load</li>
-<li><b>08</b>Launch the shop</li></ol></main>
-<footer><span>Studio Ferro</span><span>08 / 10</span></footer>
+<li><b>08</b>Launch the shop</li></ol></article>
 </div>
 </section>
 
-<section class="slide rows" data-screen-label="09 The crew">
+<section class="slide crew" data-screen-label="09 The crew">
 <div class="page">
-
-<header>The crew</header>
-<main><h2>Who’s on the job?</h2><ol><li><b>01</b><strong>Ari Fen</strong><span>Strategy and co-op workshops</span></li>
+<header>Studio Ferro <span>The crew</span><span>09/10</span></header><article><h2>Who’s on the job?</h2><ol><li><b>01</b><strong>Ari Fen</strong><span>Strategy and co-op workshops</span></li>
 <li><b>02</b><strong>Ren Vale</strong><span>Art direction and mobile design</span></li>
-<li><b>03</b><strong>Sol Marr</strong><span>Checkout, testing and training</span></li></ol></main>
-<footer><span>Studio Ferro</span><span>09 / 10</span></footer>
+<li><b>03</b><strong>Sol Marr</strong><span>Checkout, testing and training</span></li></ol></article>
 </div>
 </section>
 
-<section class="slide end bright" data-screen-label="10 Low Ridge    /    Next steps">
+<section class="slide offer" data-screen-label="10 Low Ridge    /    Next steps">
 <div class="page">
-
-<header>Low Ridge    /    Next steps</header>
-<main><h2>Let’s build<br>the six.</h2><p>Approve the $54k option and nominate two growers for our 12 January workshop.</p></main>
-<footer><span>Studio Ferro</span><span>10 / 10</span></footer>
+<header>Studio Ferro <span>Low Ridge    /    Next steps</span><span>10/10</span></header><article><h2>Let’s build<br>the six.</h2><p>Approve the $54k option and nominate two growers for our 12 January workshop.</p></article>
 </div>
 </section>
 <script>

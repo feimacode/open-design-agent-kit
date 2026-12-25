@@ -6,185 +6,136 @@
 <title>Forest Green and Gold Elegant Impact Report</title>
 <style>
 :root {--ink:#103d30;--accent:#e5bc61;--paper:#f9f5e7;--image-treatment:sepia(.13) saturate(.92)}
+@font-face {font-family:"Cormorant Garamond";src:url("assets/cormorant-garamond.woff2") format("woff2");font-weight:300 700;font-display:swap}
+@font-face {font-family:"DM Sans";src:url("assets/dm-sans.woff2") format("woff2");font-weight:100 1000;font-display:swap}
+:root {--display:"Cormorant Garamond";--text:"DM Sans"}
 * {box-sizing:border-box}
-html,body {margin:0;height:100%;background:var(--ink);scroll-snap-type:x mandatory;scrollbar-width:none}
-body {display:flex;overflow:auto hidden;font:2vw/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+html,body {margin:0;height:100%;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--ink)}
+body {display:flex;overflow:auto hidden;font-family:var(--text),sans-serif;font-synthesis:none;color:var(--ink)}
 .slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
 .page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
-header,footer {position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;font:700 1.2cqw/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.11em;z-index:2}
-header {top:8%;gap:1cqw;justify-content:flex-start}
-header:before {content:"";background:var(--accent);width:2.6cqw;height:.7cqw}
-footer {bottom:7%;font-size:1.03cqw}
-main {position:absolute;inset:18% 6% 16%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-h1,h2,h3,p,figure {margin:0}
-h1,h2,h3,.big,.mark {font-family:var(--display,Arial),sans-serif;line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
-h1,h2 {font-size:5cqw;font-weight:var(--w,700)}
-h1 {font-size:7cqw}
-h3 {font-size:3.4cqw;font-weight:var(--w,700)}
-p {font-size:2.05cqw;max-width:39ch;text-wrap:pretty}
-h1+p,h2+p,h3+p {margin-top:2.1cqw}
-.dark {background:var(--ink);color:var(--paper)}
-.bright {background:var(--accent);color:var(--ink)}
-.bright header:before {background:currentColor}
-img {object-fit:cover;filter:var(--image-treatment);position:absolute}
-.cover img,.split img {right:0;top:0;height:100%;width:45%}
-.cover main,.split main {right:49%}
-.cover footer,.split footer {right:50%}
-.cover p {font-size:1.8cqw}
-.mark {font-size:3.2cqw;margin-bottom:1.6cqw;color:var(--accent);font-weight:700}
-.bleed>img {inset:0;width:100%;height:100%}
-.bleed:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,14,.92),rgba(5,12,14,.72) 42%,rgba(0,0,0,.04))}
-.bleed .page {z-index:1}
-.bleed main {right:41%}
-.bleed footer {right:50%}
-.bleed h2,.end h2,.statement h2 {font-size:6.6cqw}
-.agenda main,.splitGrid {display:grid;align-items:center;grid-template-columns:46% 54%}
-.agenda h2 {font-size:5.6cqw}
-ol {padding:0;margin:0;list-style:none;width:100%}
-li {display:flex;align-items:center;gap:2cqw;border-top:1px solid currentColor;padding:2cqw 0;font-size:2cqw}
-li:last-child {border-bottom:1px solid currentColor}
-li b {flex:none;min-width:8cqw;font-size:1.9cqw}
-.rows h2,.chart h2,.timeline h2,.quiz h2 {font-size:4.6cqw;margin-bottom:4cqw}
-.rows li {display:grid;grid-template-columns:16% 30% 1fr;gap:1.2cqw;font-size:1.72cqw;min-height:7.6cqw;padding:1.25cqw 0}
-.rows li b {font-size:2.65cqw;letter-spacing:-.04em}
-.rows li strong {font-size:2.08cqw;letter-spacing:-.025em}
-.big {font-size:14cqw;font-weight:var(--w,700);line-height:1;margin-bottom:1.8cqw}
-.dark .big,.dark .mark {color:var(--accent)}
-.chart figure {width:100%;display:grid;grid-template-columns:44% 51%;gap:5%;align-items:center}
-.chart .big {font-size:10cqw}
-.chart p {font-size:1.84cqw}
-.columns {display:flex;gap:1.2cqw;align-items:flex-end;height:24cqw}
-.bar {flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:1.65cqw;height:100%;gap:.6cqw}
-.bar i {display:block;background:currentColor}
-.bar:last-child i,.hbars .bar:first-child i {background:var(--accent)}
-.hbars .columns {flex-direction:column;justify-content:center;gap:2cqw}
-.hbars .bar {display:grid;grid-template-columns:22% 1fr 18%;align-items:center;flex:none;height:4.4cqw;width:100%;text-align:left}
-.hbars .bar i {height:3.2cqw}
-.hbars .bar:last-child i {background:currentColor}
-.timeline ol {display:flex;align-items:stretch;margin-top:3cqw}
-.timeline li {position:relative;display:block;flex:1;border-top:.26cqw solid currentColor;border-bottom:0;padding:3cqw 1cqw 0 0;font-size:1.9cqw}
-.timeline li:before {content:"";position:absolute;top:-1cqw;left:0;background:var(--accent);width:1.8cqw;height:1.8cqw;border-radius:50%}
-.timeline b {display:block;font-size:2.6cqw;margin-bottom:1cqw}
-.end main,.statement main {right:12%}
-.end p,.statement p {max-width:55ch}
+h1,h2,h3,p,ol,figure,blockquote {margin:0}
+h1,h2,h3 {font-family:var(--display),sans-serif;letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+h1 {font-size:8cqw}
+h2 {font-size:5.2cqw}
+h3 {font-size:2.6cqw}
+p,li {font-size:2cqw;line-height:1.33;text-wrap:pretty}
+p {max-width:42ch}
+ol {padding:0;list-style:none}
+img {object-fit:cover;filter:var(--image-treatment)}
+.photo>img {width:100%;height:100%;position:absolute;inset:0}
+.photo {color:white;background:var(--ink)}
+.photo .page {z-index:1}
 .notes {display:none}
-@media print { @page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact} }
+@media print {@page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact}}
 
-:root {--display:Georgia;--w:400}
-.cover img {width:100%;height:100%;opacity:.49}
-.cover main {right:6%;align-items:center;text-align:center}
-.cover h1 {font-size:8.3cqw;text-shadow:0 1px 2cqw #0d241b}
-.hbars .bar:first-child i {background:currentColor} .hbars .bar:last-child i {background:var(--accent)} .cover .mark {font:italic 3cqw Georgia}
-.cover p {font:italic 2.25cqw Georgia}
-.cover footer {right:6%}
-.cover footer span:first-child {visibility:hidden}
-header,footer {font-family:Georgia;font-weight:400;letter-spacing:.16em}
-header:before {width:1cqw;height:1cqw;transform:rotate(45deg)}
-.agenda li b,.rows li b {font:italic 2.8cqw Georgia}
-.number .big {font-style:italic}
-.statement h2 {font-style:italic;color:var(--accent)}
-.chart h2 {font-size:4.2cqw}
-.chart .big {font-size:8.8cqw}
-.split img {height:84%;width:40%;right:6%;top:8%}
+header,footer {position:absolute;font-weight:550;letter-spacing:.18em;text-transform:uppercase;font-size:1.14cqw}
+header {left:6%;top:7%}
+footer {right:5%;bottom:6%;font:600 2cqw var(--display);border-bottom:1px solid}
+main {position:absolute;inset:15% 7% 13%;display:flex;flex-direction:column;align-items:center;text-align:center;justify-content:center;gap:2.5cqw}
+h1,h2,h3 {font-weight:550;letter-spacing:-.047em;line-height:.95}
+h2 {font-size:6.9cqw}
+p {font-size:2.12cqw}
+.annual>img,.water>img {opacity:.42}
+.annual main {border:1px solid var(--accent);inset:14% 9%}
+.annual h1 {font-size:10.5cqw}
+.annual small {font-size:1.7cqw;text-transform:uppercase;letter-spacing:.21em}
+.annual p {font:600 4cqw var(--display);color:var(--accent)}
+.contents main,.clarity main,.sample main {flex-direction:row;justify-content:space-between;text-align:left;gap:5cqw}
+.contents h2 {font-size:9.1cqw}
+.contents li {display:flex;align-items:center;gap:2cqw;border-top:1px solid;padding:1.3cqw .4cqw;font:600 3.1cqw var(--display)}
+.contents b {font-weight:500;min-width:5cqw;color:#85651e}
+.contents ol {width:51%}
+.reaches,.thanks,.join {background:var(--ink);color:var(--paper)}
+.reaches figure {width:93%;display:flex;align-items:flex-end;justify-content:space-between}
+.reaches figure div {font-size:1.87cqw}
+.reaches b {display:grid;place-items:center;aspect-ratio:1;border-radius:50%;border:.22cqw solid var(--accent);margin-bottom:1.6cqw;font:600 4.2cqw var(--display)}
+.reaches figure div:last-child b {background:var(--accent);color:var(--ink)}
+.volunteer main {gap:1cqw}
+.volunteer h2 {font-size:18cqw;line-height:.98;margin-bottom:3cqw}
+.volunteer h3 {font-size:4.8cqw}
+.volunteer p {margin-top:1.3cqw}
+.water main {text-align:left;align-items:flex-start;justify-content:flex-end}
+.water h2 {font-size:7.7cqw}
+.clarity figure {width:49%;flex:none;text-align:center}
+.clarity svg {width:100%;text-anchor:middle;fill:var(--ink);font-size:29px;font-weight:600}
+.clarity p,.sample p {margin-top:2.6cqw}
+.clarity figcaption {font-size:1.75cqw}
+.sample img {width:40%;height:100%;border-radius:50%}
+.thanks h2,.join h2 {color:var(--accent);font-size:8cqw}
+.thanks main:before,.thanks main:after {content:"";width:11cqw;border-top:.12cqw solid var(--accent)}
+.goals h2 {font-size:5.4cqw}
+.goals ol {width:94%} .goals li {display:grid;grid-template-columns:20% 30% 50%;text-align:left;border-top:1px solid #839d86;align-items:center;padding:1.4cqw 0;font-size:1.8cqw}
+.goals b {font:550 4.6cqw/1 var(--display)}
+.goals strong {font:600 2.94cqw var(--display)}
+.join main {align-items:flex-start;text-align:left;border-left:.18cqw solid var(--accent);padding-left:5cqw}
+.join p {max-width:48ch}
+
 
 </style>
 </head>
 <body>
-<section class="slide cover dark" data-screen-label="01 Annual impact report">
-<div class="page">
-<img src="assets/tas-rainforest.webp" alt="Ferns and tall trees in a damp forest">
-<header>Annual impact report</header>
-<main><div class="mark">2026</div><h1>A year by<br>the river</h1><p>Riverbend Landcare</p></main>
-<footer><span>Riverbend Landcare</span><span>01 / 10</span></footer>
+<section class="slide annual photo" data-screen-label="01 Annual impact report">
+<img src="assets/tas-rainforest.webp" alt="Ferns and tall trees in a damp forest"><div class="page">
+<header>Annual impact report</header><main><small>Riverbend Landcare</small><h1>A year by the river</h1><p>2026</p></main><footer>01</footer>
 </div>
 </section>
 
-<section class="slide agenda" data-screen-label="02 Field notes    /    2026">
+<section class="slide contents" data-screen-label="02 Field notes    /    2026">
 <div class="page">
-
-<header>Field notes    /    2026</header>
-<main><h2>Along the<br>banks</h2><ol><li><b>I</b>Planting the reaches</li>
+<header>Field notes    /    2026</header><main><h2>Along the<br>banks</h2><ol><li><b>I</b>Planting the reaches</li>
 <li><b>II</b>Reading the water</li>
-<li><b>III</b>Caring for young trees</li></ol></main>
-<footer><span>Riverbend Landcare</span><span>02 / 10</span></footer>
+<li><b>III</b>Caring for young trees</li></ol></main><footer>02</footer>
 </div>
 </section>
 
-<section class="slide hbars dark chart" data-screen-label="03 I    /    Trees planted">
+<section class="slide reaches" data-screen-label="03 I    /    Trees planted">
 <div class="page">
-
-<header>I    /    Trees planted</header>
-<main><h2>The lower bend led the planting.</h2><figure><figcaption><div class="big">12,400</div><p>Native seedlings went into the ground across three reaches.</p></figcaption><div class="columns"><div class="bar">Upper<i style="width:61.54%"></i><b>3200</b></div>
-<div class="bar">Middle<i style="width:76.92%"></i><b>4000</b></div>
-<div class="bar">Lower<i style="width:100.00%"></i><b>5200</b></div></div></figure></main>
-<footer><span>Riverbend Landcare</span><span>03 / 10</span></footer>
+<header>I    /    Trees planted</header><main><h2>12,400 native trees</h2><figure><div><b style="width:16.474cqw">3,200</b>Upper reach</div><div><b style="width:18.418cqw">4,000</b>Middle reach</div><div><b style="width:21.000cqw">5,200</b>Lower reach</div></figure></main><footer>03</footer>
 </div>
 </section>
 
-<section class="slide number dark" data-screen-label="04 Working together">
+<section class="slide volunteer" data-screen-label="04 Working together">
 <div class="page">
-
-<header>Working together</header>
-<main><div class="big">38</div><div><h3>volunteer days</h3><p>Crews spent 24 days planting and 14 days watering, weeding and checking tree guards.</p></div></main>
-<footer><span>Riverbend Landcare</span><span>04 / 10</span></footer>
+<header>Working together</header><main><h2>38</h2><h3>volunteer days</h3><p>Crews spent 24 days planting and 14 days watering, weeding and checking tree guards.</p></main><footer>04</footer>
 </div>
 </section>
 
-<section class="slide bleed dark" data-screen-label="05 II    /    Water quality">
+<section class="slide water photo" data-screen-label="05 II    /    Water quality">
 <img src="assets/tas-mountain.webp" alt="Low clouds over a mountain lake"><div class="page">
-
-<header>II    /    Water quality</header>
-<main><h2>A clearer view<br>below the surface</h2><p>Each season, volunteers returned to the same three sampling points.</p></main>
-<footer><span>Riverbend Landcare</span><span>05 / 10</span></footer>
+<header>II    /    Water quality</header><main><h2>A clearer view<br>below the surface</h2><p>Each season, volunteers returned to the same three sampling points.</p></main><footer>05</footer>
 </div>
 </section>
 
-<section class="slide bars dark chart" data-screen-label="06 Water clarity    /    Median turbidity in NTU">
+<section class="slide clarity" data-screen-label="06 Water clarity    /    Median turbidity in NTU">
 <div class="page">
-
-<header>Water clarity    /    Median turbidity in NTU</header>
-<main><h2>The water ran clearer.</h2><figure><figcaption><div class="big">25%</div><p>Median turbidity fell from 16 to 12 NTU. Rainfall also affects the reading.</p></figcaption><div class="columns"><div class="bar"><b>18</b><i style="height:72.00%"></i>2024</div>
-<div class="bar"><b>16</b><i style="height:64.00%"></i>2025</div>
-<div class="bar"><b>12</b><i style="height:48.00%"></i>2026</div></div></figure></main>
-<footer><span>Riverbend Landcare</span><span>06 / 10</span></footer>
+<header>Water clarity    /    Median turbidity in NTU</header><main><div><h2>The water ran clearer.</h2><p>Median turbidity fell from 16 to 12 NTU. Rainfall also affects the reading.</p></div><figure><svg viewBox="0 0 520 390" role="img" aria-label="Median turbidity in NTU. 18 in 2024, 16 in 2025 and 12 in 2026."><path d="M58 80L260 152L462 296" fill="none" stroke="#916c21" stroke-width="5"/><circle cx="58" cy="80" r="12"/><text x="58" y="51">18</text><text x="58" y="363">2024</text><circle cx="260" cy="152" r="12"/><text x="260" y="123">16</text><text x="260" y="363">2025</text><circle cx="462" cy="296" r="12"/><text x="462" y="267">12</text><text x="462" y="363">2026</text></svg><figcaption>Median turbidity fell 25% in a year.</figcaption></figure></main><footer>06</footer>
 </div>
 </section>
 
-<section class="slide split" data-screen-label="07 Survival survey">
+<section class="slide sample" data-screen-label="07 Survival survey">
 <div class="page">
-<img src="assets/tas-rainforest.webp" alt="Ferns and tall trees in a damp forest">
-<header>Survival survey</header>
-<main><h2>What took root?</h2><p>In spring we revisited 500 tagged seedlings. Of those, 445 were alive. Exposed banks needed more mulch.</p></main>
-<footer><span>Riverbend Landcare</span><span>07 / 10</span></footer>
+<header>Survival survey</header><main><img src="assets/tas-rainforest.webp" alt="Ferns and tall trees in a damp forest"><div><h2>What took root?</h2><p>In spring we revisited 500 tagged seedlings. Of those, 445 were alive. Exposed banks needed more mulch.</p></div></main><footer>07</footer>
 </div>
 </section>
 
-<section class="slide statement dark" data-screen-label="08 With gratitude">
+<section class="slide thanks" data-screen-label="08 With gratitude">
 <div class="page">
-
-<header>With gratitude</header>
-<main><h2>To the people who<br>paid for the guards</h2><p>Your gifts protected young trees from grazing. Thank you for giving them a first summer.</p></main>
-<footer><span>Riverbend Landcare</span><span>08 / 10</span></footer>
+<header>With gratitude</header><main><h2>Thank you for the<br>tree guards.</h2><p>Your gifts protected young trees from grazing through their first summer.</p></main><footer>08</footer>
 </div>
 </section>
 
-<section class="slide rows" data-screen-label="09 III    /    Goals for 2027">
+<section class="slide goals" data-screen-label="09 III    /    Goals for 2027">
 <div class="page">
-
-<header>III    /    Goals for 2027</header>
-<main><h2>Care after planting</h2><ol><li><b>90%</b><strong>Survival</strong><span>Track the next cohort through its first summer.</span></li>
+<header>III    /    Goals for 2027</header><main><h2>Care after planting</h2><ol><li><b>90%</b><strong>Survival</strong><span>Track the next cohort through its first summer.</span></li>
 <li><b>40</b><strong>Volunteer days</strong><span>Reserve ten days for watering.</span></li>
-<li><b>12</b><strong>Sampling rounds</strong><span>Visit all three sites every month.</span></li></ol></main>
-<footer><span>Riverbend Landcare</span><span>09 / 10</span></footer>
+<li><b>12</b><strong>Sampling rounds</strong><span>Visit all three sites every month.</span></li></ol></main><footer>09</footer>
 </div>
 </section>
 
-<section class="slide end dark" data-screen-label="10 Autumn working bee">
+<section class="slide join" data-screen-label="10 Autumn working bee">
 <div class="page">
-
-<header>Autumn working bee</header>
-<main><h2>Join us on<br>20 March.</h2><p>Meet at the lower footbridge at 9 am. Reserve a place via crew@riverbend.example.</p></main>
-<footer><span>Riverbend Landcare</span><span>10 / 10</span></footer>
+<header>Autumn working bee</header><main><h2>Join us on<br>20 March.</h2><p>Meet at the lower footbridge at 9 am. Reserve a place via crew@riverbend.example.</p></main><footer>10</footer>
 </div>
 </section>
 <script>

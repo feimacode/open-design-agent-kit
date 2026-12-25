@@ -3,14 +3,14 @@
   "check": {
     "errors": 0,
     "warnings": 0,
-    "at": "2026-12-24",
+    "at": "2026-12-25",
     "kit": "dev 366f685c",
     "format": "deck"
   },
   "critic": {
     "verdict": "ship",
     "appeal": 4,
-    "rounds": 1
+    "rounds": 2
   },
   "panel": null
 }

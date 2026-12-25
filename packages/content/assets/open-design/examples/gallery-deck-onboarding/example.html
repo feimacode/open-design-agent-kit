@@ -6,182 +6,141 @@
 <title>Teal and White Clean Onboarding Workshop</title>
 <style>
 :root {--ink:#004849;--accent:#008178;--paper:#f3fcfa;--image-treatment:saturate(.68) contrast(1.04)}
+@font-face {font-family:"Manrope";src:url("assets/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root {--display:"Manrope";--text:"Manrope"}
 * {box-sizing:border-box}
-html,body {margin:0;height:100%;background:var(--ink);scroll-snap-type:x mandatory;scrollbar-width:none}
-body {display:flex;overflow:auto hidden;font:2vw/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink)}
+html,body {margin:0;height:100%;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--ink)}
+body {display:flex;overflow:auto hidden;font-family:var(--text),sans-serif;font-synthesis:none;color:var(--ink)}
 .slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
 .page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
-header,footer {position:absolute;left:6%;right:6%;display:flex;align-items:center;justify-content:space-between;font:700 1.2cqw/1.2 Arial,sans-serif;text-transform:uppercase;letter-spacing:.11em;z-index:2}
-header {top:8%;gap:1cqw;justify-content:flex-start}
-header:before {content:"";background:var(--accent);width:2.6cqw;height:.7cqw}
-footer {bottom:7%;font-size:1.03cqw}
-main {position:absolute;inset:18% 6% 16%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
-h1,h2,h3,p,figure {margin:0}
-h1,h2,h3,.big,.mark {font-family:var(--display,Arial),sans-serif;line-height:1.02;letter-spacing:-.045em;text-wrap:balance}
-h1,h2 {font-size:5cqw;font-weight:var(--w,700)}
-h1 {font-size:7cqw}
-h3 {font-size:3.4cqw;font-weight:var(--w,700)}
-p {font-size:2.05cqw;max-width:39ch;text-wrap:pretty}
-h1+p,h2+p,h3+p {margin-top:2.1cqw}
-.dark {background:var(--ink);color:var(--paper)}
-.bright {background:var(--accent);color:var(--ink)}
-.bright header:before {background:currentColor}
-img {object-fit:cover;filter:var(--image-treatment);position:absolute}
-.cover img,.split img {right:0;top:0;height:100%;width:45%}
-.cover main,.split main {right:49%}
-.cover footer,.split footer {right:50%}
-.cover p {font-size:1.8cqw}
-.mark {font-size:3.2cqw;margin-bottom:1.6cqw;color:var(--accent);font-weight:700}
-.bleed>img {inset:0;width:100%;height:100%}
-.bleed:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,12,14,.92),rgba(5,12,14,.72) 42%,rgba(0,0,0,.04))}
-.bleed .page {z-index:1}
-.bleed main {right:41%}
-.bleed footer {right:50%}
-.bleed h2,.end h2,.statement h2 {font-size:6.6cqw}
-.agenda main,.splitGrid {display:grid;align-items:center;grid-template-columns:46% 54%}
-.agenda h2 {font-size:5.6cqw}
-ol {padding:0;margin:0;list-style:none;width:100%}
-li {display:flex;align-items:center;gap:2cqw;border-top:1px solid currentColor;padding:2cqw 0;font-size:2cqw}
-li:last-child {border-bottom:1px solid currentColor}
-li b {flex:none;min-width:8cqw;font-size:1.9cqw}
-.rows h2,.chart h2,.timeline h2,.quiz h2 {font-size:4.6cqw;margin-bottom:4cqw}
-.rows li {display:grid;grid-template-columns:16% 30% 1fr;gap:1.2cqw;font-size:1.72cqw;min-height:7.6cqw;padding:1.25cqw 0}
-.rows li b {font-size:2.65cqw;letter-spacing:-.04em}
-.rows li strong {font-size:2.08cqw;letter-spacing:-.025em}
-.big {font-size:14cqw;font-weight:var(--w,700);line-height:1;margin-bottom:1.8cqw}
-.dark .big,.dark .mark {color:var(--accent)}
-.chart figure {width:100%;display:grid;grid-template-columns:44% 51%;gap:5%;align-items:center}
-.chart .big {font-size:10cqw}
-.chart p {font-size:1.84cqw}
-.columns {display:flex;gap:1.2cqw;align-items:flex-end;height:24cqw}
-.bar {flex:1;display:flex;flex-direction:column;justify-content:flex-end;text-align:center;font-size:1.65cqw;height:100%;gap:.6cqw}
-.bar i {display:block;background:currentColor}
-.bar:last-child i,.hbars .bar:first-child i {background:var(--accent)}
-.hbars .columns {flex-direction:column;justify-content:center;gap:2cqw}
-.hbars .bar {display:grid;grid-template-columns:22% 1fr 18%;align-items:center;flex:none;height:4.4cqw;width:100%;text-align:left}
-.hbars .bar i {height:3.2cqw}
-.hbars .bar:last-child i {background:currentColor}
-.timeline ol {display:flex;align-items:stretch;margin-top:3cqw}
-.timeline li {position:relative;display:block;flex:1;border-top:.26cqw solid currentColor;border-bottom:0;padding:3cqw 1cqw 0 0;font-size:1.9cqw}
-.timeline li:before {content:"";position:absolute;top:-1cqw;left:0;background:var(--accent);width:1.8cqw;height:1.8cqw;border-radius:50%}
-.timeline b {display:block;font-size:2.6cqw;margin-bottom:1cqw}
-.end main,.statement main {right:12%}
-.end p,.statement p {max-width:55ch}
+h1,h2,h3,p,ol,figure,blockquote {margin:0}
+h1,h2,h3 {font-family:var(--display),sans-serif;letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+h1 {font-size:8cqw}
+h2 {font-size:5.2cqw}
+h3 {font-size:2.6cqw}
+p,li {font-size:2cqw;line-height:1.33;text-wrap:pretty}
+p {max-width:42ch}
+ol {padding:0;list-style:none}
+img {object-fit:cover;filter:var(--image-treatment)}
+.photo>img {width:100%;height:100%;position:absolute;inset:0}
+.photo {color:white;background:var(--ink)}
+.photo .page {z-index:1}
 .notes {display:none}
-@media print { @page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact} }
+@media print {@page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact}}
 
-:root {--display:"Segoe UI";--w:600;--paper:#fff}
-header:before {width:2cqw;height:2cqw;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
-.cover img,.split img {width:44%;height:88%;top:6%;right:4%;border-radius:18cqw 2cqw 2cqw 2cqw}
-.cover .mark {display:none}
-.cover h1 {font-size:6.55cqw}
-.agenda b,.rows b,.chart .big {color:var(--accent)}
-.agenda,.rows:nth-of-type(even),.timeline {background:#daf6ee}
-.bar i {border-radius:1cqw 1cqw 0 0}
-.dark header:before {background:#88e6d3}
-.statement h2,.end h2 {color:#91ecdb} .bleed:after {background:linear-gradient(90deg,#001919f5,#001919c2 47%,transparent)}
+.slide {background:white}
+header,footer {position:absolute;inset:6% 6% auto;display:flex;align-items:center;gap:1cqw;font-weight:800;font-size:1.85cqw}
+header i {height:2.6cqw;width:2.6cqw;background:currentColor;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+footer {inset:auto 6% 6%;justify-content:space-between;font-size:1.35cqw;font-weight:650}
+main {position:absolute;inset:17% 6% 14%;display:flex;flex-direction:column;gap:3cqw;justify-content:center}
+.welcome,.scenario {background:var(--ink);color:white}
+.welcome main {inset:17% 0 0;justify-content:flex-start;gap:1.1cqw;padding:2cqw 6cqw} .welcome img {position:absolute;bottom:0;left:0;width:100%;height:43%;object-position:50% 67%} .welcome h1 br {display:none} .welcome h1 {font-size:7.7cqw}
+.welcome footer {top:7.5%;bottom:auto;left:61%}
+h1 {font-size:6.8cqw}
+h2 {font-size:4.75cqw}
+.welcome p {max-width:50ch}
+.tasks,.planner,.contacts {background:#def6ef}
+.tasks main,.contacts main {left:13%;right:13%}
+.tasks li {display:flex;align-items:center;gap:2cqw;font-size:2.7cqw;font-weight:600;padding:1.55cqw 0;border-bottom:.12cqw solid #87b7ae}
+.tasks li:before {content:"";border:.28cqw solid var(--accent);width:2.55cqw;height:2.55cqw;border-radius:.55cqw}
+.staff main {align-items:center}
+.staff figure {display:grid;grid-template-columns:repeat(10,1fr);gap:1.15cqw}
+.staff i {width:4.25cqw;height:4.25cqw;border-radius:50%;background:#004849}
+.staff i:nth-child(n+25),.staff b:nth-child(2):before{background:#159987}
+.staff i:nth-child(n+35),.staff b:nth-child(3):before{background:#8dddcf}
+.staff p {display:flex;gap:1cqw;max-width:none;align-items:center}
+.staff b:before {content:"";display:inline-block;background:#004849;border-radius:50%;width:1.4cqw;height:1.4cqw;margin:0 .8cqw 0 1.5cqw}
+.values blockquote {font-size:3.9cqw;font-weight:600;max-width:30ch;background:#def6ef;padding:2.9cqw 4cqw;border-radius:3cqw 3cqw 3cqw 0}
+.values p,.scenario p {max-width:56ch}
+.planner ol {display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw}
+.planner li {display:flex;flex-direction:column;gap:.8cqw;background:white;padding:2.4cqw;border-radius:1.35cqw}
+.planner b {font-size:1.5cqw;color:#086859}
+.planner li:last-child {background:var(--ink);color:white}
+.planner li:last-child b {color:#91ecdb}
+.training article {display:grid;grid-template-columns:54% 42%;gap:4%;align-items:center}
+.training li {display:grid;grid-template-columns:14% 1fr;margin:1.45cqw 0;font-size:1.7cqw}
+.training li b {grid-row:span 2;color:#087467}
+aside {border-radius:1.6cqw;padding:2.3cqw;background:#def6ef;font-size:1.92cqw;font-weight:750}
+.training aside div {margin-top:1.8cqw;background:white;padding:1.8cqw;font-weight:500}
+.training aside div:last-child {background:var(--ink);color:white}
+.walk {background:var(--ink)} .walk>img {opacity:.37}
+.walk main {align-items:center;text-align:center}
+.walk h2 {font-size:8.1cqw}
+.walk p {font-size:2.55cqw}
+.scenario h2 {font-size:6.8cqw;color:#91ecdb}
+.contacts li {display:grid;grid-template-columns:10% 35% 55%;align-items:center;border-top:1px solid #88bbae;padding:1.45cqw 0;font-size:1.86cqw}
+.contacts em {border-radius:50%;display:grid;place-items:center;width:5.2cqw;height:5.2cqw;background:var(--ink);color:white;font-style:normal}
+.checkin aside {display:flex;gap:2cqw;align-items:center;max-width:61cqw;border-left:.62cqw solid var(--accent)}
+.checkin b {margin-left:auto}
+
+
 
 </style>
 </head>
 <body>
-<section class="slide cover dark" data-screen-label="01 New starter workshop">
+<section class="slide welcome" data-screen-label="01 New starter workshop">
 <div class="page">
-<img src="assets/dumbbell-rack.webp" alt="Weights in the exercise studio">
-<header>New starter workshop</header>
-<main><div class="mark">01</div><h1>Welcome to<br>Fernside</h1><p>Your first week in a team of 40</p></main>
-<footer><span>Fernside Physio</span><span>01 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><img src="assets/dumbbell-rack.webp" alt="Weights in the exercise studio"><h1>Welcome to Fernside</h1><p>Your first week in a team of 40</p></main><footer>New starter workshop<span>01 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide agenda" data-screen-label="02 Today’s workshop">
+<section class="slide tasks" data-screen-label="02 Today’s workshop">
 <div class="page">
-
-<header>Today’s workshop</header>
-<main><h2>Let’s get<br>settled.</h2><ol><li><b>01</b>Meet your team.</li>
-<li><b>02</b>Practise a booking.</li>
-<li><b>03</b>Walk the clinic safely.</li></ol></main>
-<footer><span>Fernside Physio</span><span>02 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><h2>Today’s checklist</h2><ol><li>Meet your team.</li>
+<li>Practise a booking.</li>
+<li>Walk the clinic safely.</li></ol></main><footer>Today’s workshop<span>02 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide bars chart" data-screen-label="03 People    /    Team size by role">
+<section class="slide staff" data-screen-label="03 People    /    Team size by role">
 <div class="page">
-
-<header>People    /    Team size by role</header>
-<main><h2>Who works here?</h2><figure><figcaption><div class="big">40</div><p>Our three teams share one morning huddle.</p></figcaption><div class="columns"><div class="bar"><b>24</b><i style="height:72.00%"></i>Clinicians</div>
-<div class="bar"><b>10</b><i style="height:30.00%"></i>Reception</div>
-<div class="bar"><b>6</b><i style="height:18.00%"></i>Operations</div></div></figure></main>
-<footer><span>Fernside Physio</span><span>03 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><h2>Meet our team of 40.</h2><figure aria-label="24 clinicians, 10 reception staff and 6 operations staff"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></figure><p><b>24</b> Clinicians <b>10</b> Reception <b>6</b> Operations</p></main><footer>People    /    Team size by role<span>03 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide split" data-screen-label="04 Our values">
+<section class="slide values" data-screen-label="04 Our values">
 <div class="page">
-<img src="assets/ankle-taping.webp" alt="A clinician applying tape">
-<header>Our values</header>
-<main><h2>Ask before<br>you act.</h2><p>Listen to what the patient wants. Ask permission before a demonstration. Leave your colleague a clear handover.</p></main>
-<footer><span>Fernside Physio</span><span>04 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><h2>Ask before you act.</h2><blockquote>“Would you like me to show you how to use the band?”</blockquote><p>Listen to what the patient wants. Ask permission before a demonstration. Leave your colleague a clear handover.</p></main><footer>Our values<span>04 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide timeline" data-screen-label="05 First week">
+<section class="slide planner" data-screen-label="05 First week">
 <div class="page">
-
-<header>First week</header>
-<main><h2>Your first five days</h2><ol><li><b>Mon</b>Meet your buddy</li>
-<li><b>Tue</b>Shadow reception</li>
-<li><b>Wed–Thu</b>Practise bookings</li>
-<li><b>Fri</b>Review together</li></ol></main>
-<footer><span>Fernside Physio</span><span>05 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><h2>Your first five days</h2><ol><li><b>Monday</b>Meet your buddy</li><li><b>Tuesday</b>Shadow reception</li><li><b>Wednesday & Thursday</b>Practise bookings</li><li><b>Friday</b>Review together</li></ol></main><footer>First week<span>05 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide rows" data-screen-label="06 Systems   /   Training account">
+<section class="slide training" data-screen-label="06 Systems   /   Training account">
 <div class="page">
-
-<header>Systems   /   Training account</header>
-<main><h2>Move a practice booking</h2><ol><li><b>01</b><strong>Staff portal</strong><span>Sign in and open the training calendar.</span></li>
+<header><i></i> Fernside Physio</header><main><h2>Move a practice booking</h2><article><ol><li><b>01</b><strong>Staff portal</strong><span>Sign in and open the training calendar.</span></li>
 <li><b>02</b><strong>Calendar</strong><span>Move the sample visit from 2 pm to 3 pm.</span></li>
-<li><b>03</b><strong>Handover</strong><span>Check the new time with your buddy. Keep live records closed.</span></li></ol></main>
-<footer><span>Fernside Physio</span><span>06 / 10</span></footer>
+<li><b>03</b><strong>Handover</strong><span>Check the new time with your buddy. Keep live records closed.</span></li></ol><aside>Training calendar<div>2:00 pm <s>Sample visit</s></div><div>3:00 pm <b>Sample visit</b></div></aside></article></main><footer>Systems   /   Training account<span>06 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide bleed dark" data-screen-label="07 Safety walk    /    In pairs">
-<img src="assets/studio-class.webp" alt="Group exercise class"><div class="page">
-
-<header>Safety walk    /    In pairs</header>
-<main><h2>Walk the studio.</h2><p>Find the nearest exit, the first aid kit and the assembly point with your buddy.</p></main>
-<footer><span>Fernside Physio</span><span>07 / 10</span></footer>
+<section class="slide walk photo" data-screen-label="07 Safety walk    /    In pairs">
+<img src="assets/band-and-weights.webp" alt="A resistance band and hand weights"><div class="page">
+<header><i></i> Fernside Physio</header><main><h2>Walk the studio.</h2><p>Find the nearest exit, the first aid kit and the assembly point with your buddy.</p></main><footer>Safety walk    /    In pairs<span>07 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide statement dark" data-screen-label="08 Practice scenario">
+<section class="slide scenario" data-screen-label="08 Practice scenario">
 <div class="page">
-
-<header>Practice scenario</header>
-<main><h2>A band has split.<br>What do you do?</h2><p>Pause the class. Set the band aside, tell the lead and log the fault before you leave.</p></main>
-<footer><span>Fernside Physio</span><span>08 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><h2>A band has split.<br>What do you do?</h2><p>Pause the class. Set the band aside, tell the lead and log the fault before you leave.</p></main><footer>Practice scenario<span>08 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide rows" data-screen-label="09 Support">
+<section class="slide contacts" data-screen-label="09 Support">
 <div class="page">
-
-<header>Support</header>
-<main><h2>Who can help?</h2><ol><li><b>01</b><strong>Hana Ngata</strong><span>Clinical questions and shadow shifts</span></li>
-<li><b>02</b><strong>Eli Parr</strong><span>Roster changes and account access</span></li>
-<li><b>03</b><strong>David Morales</strong><span>Safety issues and incident reports</span></li></ol></main>
-<footer><span>Fernside Physio</span><span>09 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><h2>Who can help?</h2><ol><li><em>HN</em><b>Hana Ngata</b>Clinical questions and shadow shifts</li>
+<li><em>EP</em><b>Eli Parr</b>Roster changes and account access</li>
+<li><em>DM</em><b>David Morales</b>Safety issues and incident reports</li></ol></main><footer>Support<span>09 / 10</span></footer>
 </div>
 </section>
 
-<section class="slide end dark" data-screen-label="10 Before you leave">
+<section class="slide checkin" data-screen-label="10 Before you leave">
 <div class="page">
-
-<header>Before you leave</header>
-<main><h2>Book your<br>Friday check-in.</h2><p>Choose a time with your buddy. Bring one booking question and one thing you’d like to practise.</p></main>
-<footer><span>Fernside Physio</span><span>10 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><h2>Book your<br>Friday check-in.</h2><p>Choose a time with your buddy. Bring one booking question and one thing you’d like to practise.</p><aside>Friday <b>15 min</b> Buddy check-in</aside></main><footer>Before you leave<span>10 / 10</span></footer>
 </div>
 </section>
 <script>
