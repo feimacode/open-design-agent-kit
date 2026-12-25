@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-ads-coffee-subscription",
+  "title": "Roast Club: display ad set",
+  "description": "A modern display ad set in espresso and cream for a coffee subscription: a product photo of a kraft coffee bag, a drawn bean-in-a-circle mark, a short first-bag-free headline and a bright crema button; one fluid design laid out for the 300×250, 728×90, 160×600 and 320×50 slots.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Display ads for Roast Club, a coffee subscription: first bag free, fresh-roasted beans every two weeks, cancel any time. One design in the four standard sizes: 300×250, 728×90, 160×600 and 320×50. Espresso and cream, modern, with the club's mark."
+      }
+    }
+  }
+}

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Mintlify"
+description: "Documentation platform. Clean, green-accented, reading-optimized."
+colors:
+  primary: "#18E299"
+  on-primary: "#0d0d0d"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#0d0d0d"
+  text-secondary: "#333333"
+  muted: "#666666"
+  border: "rgba(0, 0, 0, 0.05)"
+  success: "#16a34a"
+  warning: "#c37d0d"
+  danger: "#d45656"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "64px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "24px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "20px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "Geist Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Mintlify
 
 > Category: Productivity & SaaS

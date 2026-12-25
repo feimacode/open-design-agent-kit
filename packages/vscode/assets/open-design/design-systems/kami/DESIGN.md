@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "kami (紙 / 纸)"
+description: "Editorial paper system: warm parchment canvas, ink-blue accent, serif-led hierarchy. Built for resumes, one-pagers, white papers, portfolios, slide decks — anything that should feel like high-quality print rather than UI. Multilingual by design (EN · zh-CN · ja)."
+colors:
+  primary: "#1b365d"
+  on-primary: "#faf9f5"
+  background: "#f5f4ed"
+  surface: "#faf9f5"
+  text: "#141413"
+  text-secondary: "#3d3d3a"
+  muted: "#504e49"
+  border: "#e8e6dc"
+  success: "#4a6b3a"
+  warning: "#8a6b1f"
+  danger: "#8a3a30"
+typography:
+  display:
+    fontFamily: "Charter"
+    fontSize: "96px"
+    lineHeight: "1.25"
+    letterSpacing: "-1.2px"
+  headline:
+    fontFamily: "Charter"
+    fontSize: "32px"
+    lineHeight: "1.25"
+    letterSpacing: "-1.2px"
+  title:
+    fontFamily: "Charter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Charter"
+    fontSize: "14px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Charter"
+    fontSize: "12px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "12px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by kami (紙 / 纸)
 
 > Category: Editorial & Print

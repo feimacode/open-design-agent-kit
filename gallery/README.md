@@ -13,7 +13,9 @@ A hub's filter lives in its hash, so a link can open it filtered: `examples/#tag
 
 **Compare** (`design-systems/compare/#ids=a,b,c`): two to four design systems side by side on their Showcase pages, with a switch to their Visualize pages (`&view=visualize`). Unknown ids are dropped with a note and more than four are cut. It's one static page for every combination: each column frames the system's own `showcase.html` or `preview.html`. On the design-systems hub, **Compare** turns on pick mode (tick up to four, then **Open compare**), and each system's page has **Compare with…**, which opens the hub with that system picked (`#pick=<id>`). `compare` is reserved: the build fails if a bundled design system takes that id.
 
-**`gallery.json`** at the site root lists every item for agents: id, title, summary, tags, page and thumbnail URLs, file links, and the same prompts the spokes show, plus each hub's URL and tags. Its links are absolute: the workflow passes the Pages address (`--base-url`), and a build without it uses the address in `packages/content/local/gallery-site.json`.
+**`gallery.json`** at the site root lists every item for agents: id, title, summary, tags, page and thumbnail URLs, file links, and the same prompts the spokes show, plus each hub's URL and tags. An example with an artifact page carries `artifact: { url, bytes, routes }`, where routes are `claude-chat` (Open in Claude, pages up to 60 KB with nothing base64-inlined), `claude-code` and `download`.
+
+**Artifact pages.** Each example whose standalone page fits a Claude artifact (16 MB at most, loading only from the artifact viewer's allowed hosts, per `artifactPreflight` in core) gets `examples/<slug>/artifact.html` and a **Put it in Claude** section. The build log lists the examples left out and why. Its links are absolute: the workflow passes the Pages address (`--base-url`), and a build without it uses the address in `packages/content/local/gallery-site.json`.
 
 No page acts for the visitor. Claude has no API for adding a design system, and a web page can't reach the kit's MCP server, so every button copies a prompt, opens a new chat, or links to files.
 

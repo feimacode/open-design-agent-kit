@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Reddit (iOS)"
+description: "Communities & discussion. Reddit Orange-Red #FF4500, upvote-orange #FF8717 / downvote #7193FF vote column, flat post cards, 10pt-per-level comment indentation"
+colors:
+  primary: "#FF4500"
+  on-primary: "#222222"
+  background: "#F6F7F8"
+  surface: "#FFFFFF"
+  text: "#1A1A1B"
+  muted: "#7C7C7C"
+  border: "#EDEFF1"
+  success: "#46D160"
+  warning: "#FFB000"
+  danger: "#FF585B"
+  dark:
+    primary: "#FFAA66"
+    on-primary: "#111111"
+    background: "#1A1A1B"
+    surface: "#272729"
+    text: "#D7DADC"
+    text-secondary: "#949495"
+    muted: "#818384"
+    border: "#343536"
+    success: "#46d160"
+    warning: "#ffb000"
+    danger: "#ff585b"
+typography:
+  display:
+    fontFamily: "Reddit Sans"
+    fontSize: "31px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Reddit Sans"
+    fontSize: "24px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Reddit Sans"
+    fontSize: "18px"
+  body:
+    fontFamily: "Reddit Sans"
+    fontSize: "14px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Reddit Sans"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "20px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Reddit (iOS)
 
 > Category: Mobile Apps

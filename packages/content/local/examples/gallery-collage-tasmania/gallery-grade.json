@@ -1,0 +1,21 @@
+{
+  "brief": "A photo collage of a weekend in Tasmania, 14 to 16 March 2027: seven photos (Bay of Fires, Barilla Bay oysters, Dove Lake, Salamanca, Liffey Falls, a lavender farm, a jetty at dusk) with place names and times. 1080×1080 and A4. White with film tones, minimalist.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 1637ba87",
+    "format": "ig-square"
+  },
+  "note": "AI-made impressions, not photos of the places named; see IMAGES.md. On A4 the tiles print at about 106 ppi (image-ppi warnings) because of the 400 KB image budget.",
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

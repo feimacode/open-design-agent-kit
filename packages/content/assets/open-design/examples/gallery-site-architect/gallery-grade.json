@@ -1,0 +1,20 @@
+{
+  "brief": "A portfolio site for Field & Frame Architects, a small studio in Fitzroy: four projects in a grid, one featured house told in a few photos and facts, the studio and its people, and how to get in touch. Stone and rust, minimal; let the buildings do the talking.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

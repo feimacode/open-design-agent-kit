@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "OpenAI"
+description: "Calm, near-monochrome system anchored in deep teal-black with generous white space and editorial typography."
+colors:
+  primary: "#10a37f"
+  on-primary: "#292929"
+  background: "#ffffff"
+  surface: "#f5f5f5"
+  text: "#0d0d0d"
+  text-secondary: "#1a1a1a"
+  muted: "#6e6e6e"
+  border: "#e5e5e5"
+  success: "#10a37f"
+  warning: "#f5a623"
+  danger: "#ef4146"
+typography:
+  display:
+    fontFamily: "Signifier"
+    fontSize: "56px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Signifier"
+    fontSize: "28px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Signifier"
+    fontSize: "20px"
+  body:
+    fontFamily: "Söhne"
+    fontSize: "16px"
+    lineHeight: "1.65"
+  label:
+    fontFamily: "Söhne"
+    fontSize: "13px"
+  code:
+    fontFamily: "Söhne Mono"
+    fontSize: "13px"
+rounded:
+  sm: "12px"
+  md: "16px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by OpenAI
 
 > Category: AI & LLM

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A weekend in Tasmania: photo collage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;1,9..144,400&family=DM+Mono:wght@400;500&display=swap">
+<style>
+:root { --bg: #faf8f4; --fg: #2b2622; --muted: #6e655c; --accent: #a5421d; --paper-desk: #d9d3c9;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "DM Mono", ui-monospace, monospace;
+  --image-treatment: sepia(0.1) saturate(0.85) contrast(0.96); }
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 1080px; --od-h: 1080px; --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed)); height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg); font-family: var(--font-body);
+}
+p, h1, figure { margin: 0; }
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(58px, 5.4cqmin)); display: grid; grid-template-rows: auto 1fr; gap: 3cqmin; }
+header { display: flex; justify-content: space-between; align-items: last baseline; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 6.2cqmin; line-height: 1; letter-spacing: -0.01em; }
+h1 em { color: var(--accent); }
+.dates { font-size: max(14px, 1.9cqmin); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); text-align: right; }
+.grid { display: grid; gap: 1.6cqmin; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr);
+  grid-template-areas: "b c a a" "d d a a" "e f g g"; min-height: 0; }
+.t { position: relative; min-height: 0; overflow: hidden; background: #e8e2d8; }
+.t img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+.t figcaption { position: absolute; left: 1.2cqmin; bottom: 1.2cqmin; background: var(--bg); color: var(--fg); font-size: max(14px, 1.55cqmin); line-height: 1.2; padding: 0.7cqmin 1.1cqmin; white-space: nowrap; max-width: calc(100% - 2.4cqmin); box-sizing: border-box; }
+.t figcaption b { display: block; font-weight: 500; color: var(--accent); }
+.a { grid-area: a; } .b { grid-area: b; } .c { grid-area: c; } .d { grid-area: d; } .e { grid-area: e; } .f { grid-area: f; } .g { grid-area: g; }
+.a img { object-position: 50% 30%; }
+.b img { object-position: 60% 75%; } .f img { object-position: 50% 85%; } .g img { object-position: 50% 70%; }
+.note { display: none; font-size: 2cqw; color: var(--muted); }
+@container (aspect-ratio < 0.85) {
+  .od-safe { grid-template-rows: auto 1fr auto; gap: 3cqh; }
+  header { flex-direction: column; align-items: flex-start; gap: 1.4cqh; }
+  h1 { font-size: 7.6cqw; }
+  .dates { text-align: left; font-size: 2.1cqw; }
+  .grid { gap: 1.6cqw; grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr 1.9fr 1fr 1fr; grid-template-areas: "b c" "a a" "d e" "f g"; }
+  .t figcaption { font-size: 1.9cqw; left: 1.4cqw; bottom: 1.4cqw; padding: 0.8cqw 1.3cqw; }
+  .note { display: block; }
+  .a img { object-position: 50% 52%; }
+}
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <div class="od-safe">
+    <header><h1>A weekend in <em>Tasmania</em></h1><p class="dates">14 to 16 March 2027<br>Around the island</p></header>
+    <div class="grid"><figure class="t b"><img src="assets/tas-oysters.webp" alt="A plate of oysters with lemon on a timber table by a wharf"><figcaption><b>Barilla Bay</b> Fri 1.00 pm</figcaption></figure><figure class="t c"><img src="assets/tas-beach.webp" alt="White sand and granite boulders with orange lichen beside turquoise water"><figcaption><b>Bay of Fires</b> Fri 4.30 pm</figcaption></figure><figure class="t a"><img src="assets/tas-mountain.webp" alt="A dolerite peak reflected in a still alpine lake, golden button grass in front"><figcaption><b>Dove Lake</b> Sat 7.10 am</figcaption></figure><figure class="t d"><img src="assets/tas-rainforest.webp" alt="A track through tree ferns and mossy rainforest towards a small waterfall"><figcaption><b>Liffey Falls</b> Sat 11.20 am</figcaption></figure><figure class="t e"><img src="assets/tas-harbour.webp" alt="Sandstone warehouses and fishing boats on the harbour under a mountain"><figcaption><b>Salamanca</b> Sat 5.40 pm</figcaption></figure><figure class="t f"><img src="assets/tas-lavender.webp" alt="Rows of lavender in bloom with a timber shed and green hills"><figcaption><b>Nabowla</b> Sun 10.00 am</figcaption></figure><figure class="t g"><img src="assets/tas-jetty.webp" alt="A wooden jetty at dusk on a calm bay under a pink and orange sky"><figcaption><b>Dodges Ferry</b> Sun 7.55 pm</figcaption></figure></div>
+    <p class="note">Three days, one hire car and far too many oysters.</p>
+  </div>
+</div>
+</body>
+</html>

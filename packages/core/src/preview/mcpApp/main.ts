@@ -610,7 +610,7 @@ function loadQueue(limit: number): (job: () => Promise<void>) => void {
  */
 function openLightbox(
   title: string,
-  load: () => Promise<{ html?: string; fallback?: string }>,
+  load: () => Promise<{ html?: string; image?: string; fallback?: string }>,
   action?: { label: string; icon: Parameters<typeof icon>[0]; run: () => void },
 ): void {
   document.querySelector('.od-lightbox')?.remove();
@@ -643,6 +643,13 @@ function openLightbox(
   const stage = box.querySelector<HTMLElement>('.od-lightbox-stage')!;
   load()
     .then((preview) => {
+      if (!preview.html && preview.image?.startsWith('data:image/')) {
+        // A design too large to inline: its latest check screenshot, scrollable.
+        const img = Object.assign(document.createElement('img'), { src: preview.image, alt: title, className: 'od-lightbox-image' });
+        stage.classList.add('od-lightbox-scroll');
+        stage.replaceChildren(img);
+        return;
+      }
       if (!preview.html) {
         stage.innerHTML = `<div class="od-message">${escapeHtml(preview.fallback ?? 'No preview.')}</div>`;
         return;
@@ -783,12 +790,43 @@ const STARTER_LOOK: Record<string, { icon: Parameters<typeof icon>[0]; color: st
 
 const HOME_DATE = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' });
 
+/**
+ * Reloads the home page's recent designs when the page comes back into view, and every 20 s while
+ * it shows (Iven, 23 Dec 2026: a design made in a chat didn't appear on the open page).
+ */
+let homeRefreshArmed = false;
+function armHomeRefresh(): void {
+  if (homeRefreshArmed) return;
+  homeRefreshArmed = true;
+  const refresh = async (): Promise<void> => {
+    const home = target;
+    if (!home || home.view !== 'home' || document.hidden || document.querySelector('.od-lightbox')) return;
+    const fresh = await transport.loadHomeRecent().catch(() => undefined);
+    if (!fresh || target !== home) return;
+    const recent = fresh.filter((r) => r && typeof r.title === 'string' && typeof r.path === 'string');
+    if (JSON.stringify(recent) === JSON.stringify(home.recent ?? [])) return;
+    const scroller = document.querySelector<HTMLElement>('.od-home');
+    const top = scroller?.scrollTop ?? 0;
+    const pageTop = window.scrollY;
+    target = { ...home, recent };
+    renderHome(target);
+    document.querySelector<HTMLElement>('.od-home')?.scrollTo(0, top);
+    window.scrollTo(0, pageTop);
+  };
+  document.addEventListener('visibilitychange', () => void refresh());
+  window.addEventListener('focus', () => void refresh());
+  window.setInterval(() => void refresh(), 20_000);
+}
+
 function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
+  armHomeRefresh();
   const { newChat, draft } = transport.messageOptions();
   const fromSidebar = home.entry === 'global';
   const starterNote = draft ? (fromSidebar ? 'Opens a draft in a new chat for you to finish.' : 'Puts a draft in this chat for you to finish.') : 'Copies a prompt for you to paste and finish.';
   const recent = home.recent ?? [];
   const featured = home.featured ?? [];
+  // The chat each design was made in (Iven, 23 Dec 2026), where the host opens links.
+  const canOpenChat = transport.canOpenLinks();
   const links = transport.canOpenLinks()
     ? `<div class="od-home-links">${home.galleryUrl ? `<a class="od-btn" data-link="${escapeHtml(home.galleryUrl)}" href="${escapeHtml(home.galleryUrl)}">${icon('grid')}<span class="od-label">Gallery</span></a>` : ''}
         <a class="od-btn" data-link="${escapeHtml(home.docsUrl)}" href="${escapeHtml(home.docsUrl)}">${icon('file')}<span class="od-label">How it works</span></a>
@@ -830,7 +868,11 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
               <button class="od-home-thumb" data-open="${i}" title="Open ${escapeHtml(r.title)}" aria-label="Open ${escapeHtml(r.title)}"><div class="od-message">Loading…</div></button>
               <div class="od-home-recent-body"><span class="od-home-recent-title">${escapeHtml(r.title)}</span>
               <span class="od-card-meta">${escapeHtml([r.kind, r.updatedAt ? HOME_DATE.format(new Date(r.updatedAt)) : '', r.entryPath ? '' : r.library].filter(Boolean).join(' · '))}</span></div>
-              <button class="od-btn" data-continue="${i}">Continue</button></article>`,
+              <div class="od-home-recent-actions"><button class="od-btn" data-continue="${i}">Continue</button>${
+                canOpenChat && r.chatUrl && /^codex:\/\/threads\/[A-Za-z0-9-]+$/.test(r.chatUrl)
+                  ? `<a class="od-btn od-btn-quiet" data-link="${escapeHtml(r.chatUrl)}" href="${escapeHtml(r.chatUrl)}" title="Open the chat that made ${escapeHtml(r.title)}">${icon('comment')}<span class="od-label">Open chat</span></a>`
+                  : ''
+              }</div></article>`,
             )
             .join('')}</div></section>`
         : ''
@@ -877,7 +919,7 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
     const design = recent[Number(btn.dataset.open)];
     if (!design) return;
     const continueIt = (): void => void send(continueDesignMessage(design), `Asked the chat to open "${design.title}".`);
-    const load = (): Promise<{ html?: string; fallback?: string }> => transport.loadDesignPreview(design.path);
+    const load = (): Promise<{ html?: string; image?: string; fallback?: string }> => transport.loadDesignPreview(design.path);
     // A design in this folder's library opens here with comments; one in another library opens larger, view only.
     btn.addEventListener('click', () =>
       design.entryPath ? navigate({ view: 'artifact', entryPath: design.entryPath, title: design.title }) : openLightbox(design.title, load, { label: 'Continue', icon: 'send', run: continueIt }),
@@ -886,6 +928,7 @@ function renderHome(home: Extract<ShowTarget, { view: 'home' }>): void {
       try {
         const preview = await load();
         if (preview.html) scaledFrame(btn, preview.html, design.title);
+        else if (preview.image?.startsWith('data:image/')) btn.replaceChildren(Object.assign(document.createElement('img'), { src: preview.image, alt: '', className: 'od-home-thumb-image' }));
         else btn.replaceChildren(Object.assign(document.createElement('div'), { className: 'od-message', textContent: preview.fallback ?? 'No preview' }));
       } catch {
         btn.replaceChildren(Object.assign(document.createElement('div'), { className: 'od-message', textContent: 'No preview' }));

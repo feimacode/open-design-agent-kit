@@ -76,6 +76,7 @@ import {
 import { configDirectory, getDefaultWorkspace } from './env';
 import { getManagedRoot } from './managedWorkspace';
 import type { ToolContext } from './tools';
+import { chatUrlFor } from './chatThread';
 
 /** The managed folder's library name (add-library-lifecycle). */
 export const MY_DESIGNS = 'My designs';
@@ -407,7 +408,7 @@ export async function findDesignsTool(ctx: ToolContext, input: { query?: string;
 }
 
 /** The newest designs across the person's libraries, this workspace's first on ties (openspec add-sidebar-home-page). */
-export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string; root: string; rel: string }>> {
+export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string; root: string; rel: string; chatUrl?: string }>> {
   const configDir = libraryConfigDir(ctx);
   const current = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
   const libraries: FoundLibrary[] = current ? [current] : [];
@@ -418,7 +419,7 @@ export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<
       if (found) libraries.push(found);
     }
   }
-  const out: Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string; root: string; rel: string }> = [];
+  const out: Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string; root: string; rel: string; chatUrl?: string }> = [];
   for (const library of libraries) {
     const index: LibraryIndex | undefined = await loadLibraryIndex(library, { configDir }).catch(() => undefined);
     for (const r of index?.records ?? []) {
@@ -436,8 +437,45 @@ export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<
       });
     }
   }
+  // Designs made in folders with no library (Iven, 23 Dec 2026: a new design didn't show): the folders the
+  // person registered designs in lately, newest first, outside the libraries above.
+  if (configDir) {
+    const seen = await readSeenFile(configDir).catch(() => undefined);
+    const roots = libraries.map((l) => path.resolve(l.root));
+    const inLibrary = (p: string): boolean => roots.some((r) => p === r || p.startsWith(r + path.sep));
+    const folders = (seen?.folders ?? [])
+      .filter((f) => f.designs.length > 0 && !inLibrary(path.resolve(f.path)))
+      .sort((a, b) => (b.lastSeenAt ?? '').localeCompare(a.lastSeenAt ?? ''))
+      .slice(0, 8);
+    for (const folder of folders) {
+      const root = path.resolve(folder.path);
+      for (const r of await readDesignRecords(root).catch(() => [])) {
+        out.push({
+          title: r.title,
+          kind: r.designKind,
+          entryPath: root === path.resolve(ctx.workspaceRoot) ? r.path : undefined,
+          path: path.join(root, r.path),
+          updatedAt: r.updatedAt,
+          library: path.basename(root),
+          root,
+          rel: r.path,
+        });
+      }
+    }
+  }
   const time = (d: { updatedAt?: string }) => (d.updatedAt ? Date.parse(d.updatedAt) || 0 : 0);
-  return out.sort((a, b) => time(b) - time(a)).slice(0, limit);
+  const newest = out.sort((a, b) => time(b) - time(a)).slice(0, limit);
+  // The chat each was made in (metadata.chat), read from the shown designs' manifests only.
+  if (limit <= 24) {
+    await Promise.all(
+      newest.map(async (d) => {
+        const manifest = (await readArtifact({ workspaceRoot: d.root, entryPath: d.rel }).catch(() => null))?.manifest;
+        const chatUrl = chatUrlFor((manifest?.metadata as { chat?: unknown } | undefined)?.chat);
+        if (chatUrl) d.chatUrl = chatUrl;
+      }),
+    );
+  }
+  return newest;
 }
 
 /** find_feima_design_designs with templates: the brand templates here, each with the designs made from it (openspec add-brand-template-slots). */

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Airbnb"
+description: "Travel marketplace. Warm coral accent, photography-driven, rounded UI."
+colors:
+  primary: "#ff385c"
+  on-primary: "#222222"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#222222"
+  text-secondary: "#3f3f3f"
+  muted: "#6a6a6a"
+  border: "#dddddd"
+  success: "#008a05"
+  warning: "#c47700"
+  danger: "#c13515"
+typography:
+  display:
+    fontFamily: "Airbnb Cereal VF"
+    fontSize: "56px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Airbnb Cereal VF"
+    fontSize: "28px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Airbnb Cereal VF"
+    fontSize: "22px"
+  body:
+    fontFamily: "Airbnb Cereal VF"
+    fontSize: "16px"
+    lineHeight: "1.43"
+  label:
+    fontFamily: "Airbnb Cereal VF"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "14px"
+  lg: "20px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Airbnb
 
 > Category: E-Commerce & Retail

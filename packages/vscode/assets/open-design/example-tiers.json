@@ -140,5 +140,124 @@
   },
   "gallery-site-portfolio": {
     "tier": "listed"
+  },
+  "gallery-resume-designer": {
+    "tier": "listed",
+    "replaces": [
+      "resume-modern"
+    ]
+  },
+  "gallery-invoice-illustrator": {
+    "tier": "listed",
+    "replaces": [
+      "invoice"
+    ]
+  },
+  "gallery-email-bookshop": {
+    "tier": "listed",
+    "replaces": [
+      "email-marketing"
+    ]
+  },
+  "gallery-lesson-plan-bees": {
+    "tier": "listed"
+  },
+  "gallery-timetable-year3": {
+    "tier": "listed"
+  },
+  "gallery-flashcards-birds": {
+    "tier": "listed"
+  },
+  "gallery-name-tags-camp": {
+    "tier": "listed"
+  },
+  "gallery-poster-science-fair": {
+    "tier": "listed"
+  },
+  "gallery-reading-log": {
+    "tier": "listed"
+  },
+  "gallery-save-the-date": {
+    "tier": "listed"
+  },
+  "gallery-programme-wedding": {
+    "tier": "listed"
+  },
+  "gallery-seating-chart": {
+    "tier": "listed"
+  },
+  "gallery-invite-baby-shower": {
+    "tier": "listed"
+  },
+  "gallery-card-thank-you": {
+    "tier": "listed"
+  },
+  "gallery-agenda-community-day": {
+    "tier": "listed"
+  },
+  "gallery-site-restaurant": {
+    "tier": "listed"
+  },
+  "gallery-site-festival": {
+    "tier": "listed"
+  },
+  "gallery-site-architect": {
+    "tier": "listed"
+  },
+  "gallery-site-product-kettle": {
+    "tier": "listed"
+  },
+  "gallery-site-blog-article": {
+    "tier": "listed",
+    "replaces": [
+      "blog-post"
+    ]
+  },
+  "gallery-site-coming-soon": {
+    "tier": "listed"
+  },
+  "gallery-deck-qbr": {
+    "tier": "listed",
+    "replaces": [
+      "ib-pitch-book",
+      "deck-swiss-international"
+    ]
+  },
+  "gallery-deck-proposal": {
+    "tier": "listed",
+    "replaces": [
+      "fs-creative-voltage"
+    ]
+  },
+  "gallery-deck-lesson-water": {
+    "tier": "listed",
+    "replaces": [
+      "html-ppt-zhangzara-stencil-tablet"
+    ]
+  },
+  "gallery-deck-talk": {
+    "tier": "listed",
+    "replaces": [
+      "huashu-takram-soft-tech",
+      "html-ppt-xhs-white-editorial"
+    ]
+  },
+  "gallery-deck-marketing-plan": {
+    "tier": "listed"
+  },
+  "gallery-deck-onboarding": {
+    "tier": "listed"
+  },
+  "gallery-deck-impact": {
+    "tier": "listed",
+    "replaces": [
+      "fs-editorial-forest"
+    ]
+  },
+  "gallery-deck-roadmap": {
+    "tier": "listed",
+    "replaces": [
+      "open-design-landing-deck"
+    ]
   }
 }

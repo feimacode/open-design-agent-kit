@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Raycast"
+description: "Productivity launcher. Sleek dark chrome, vibrant gradient accents."
+colors:
+  primary: "#FF6363"
+  on-primary: "#303030"
+  background: "#07080a"
+  surface: "#101111"
+  text: "#f9f9f9"
+  text-secondary: "#cecece"
+  muted: "#9c9c9d"
+  border: "rgba(255, 255, 255, 0.06)"
+  success: "hsl(151, 59%, 59%)"
+  warning: "hsl(43, 100%, 60%)"
+  danger: "hsl(0, 100%, 69%)"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "64px"
+    lineHeight: "1.1"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "24px"
+    lineHeight: "1.1"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Inter"
+    fontSize: "20px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "GeistMono"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Raycast
 
 > Category: Developer Tools

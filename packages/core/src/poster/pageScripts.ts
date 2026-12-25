@@ -24,6 +24,8 @@ export interface PagePreflightOptions {
   minTypePx?: number;
   /** Print: the radius the printer cuts the trim corners to, CSS px (0 or absent for square corners). */
   cornerRadiusPx?: number;
+  /** Print: fold lines per side (card 1 = side 1, card 2 = side 2, then repeating), CSS px from the trim's left (x) or top (y). */
+  folds?: { axis: 'x' | 'y'; atPx: number[][] };
 }
 
 export interface PageFinding {
@@ -231,6 +233,8 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
     const box = card.getBoundingClientRect();
     const trim = inset(box, opts.bleedPx);
     const safe = inset(box, opts.bleedPx + opts.safeInsetPx);
+    const foldAxis = opts.folds ? opts.folds.axis : 'x';
+    const foldLines: number[] = opts.print && opts.folds && opts.folds.atPx.length ? opts.folds.atPx[ci % opts.folds.atPx.length].map((at: number) => (foldAxis === 'x' ? trim.left : trim.top) + at) : [];
     // Rounded trim corners (cards): text near a corner is cut by the round, not just the straight edge.
     // The safe area of a rounded trim is itself rounded, with radius cornerRadius − safeInset.
     const cornerRadius = opts.print ? opts.cornerRadiusPx || 0 : 0;
@@ -317,6 +321,15 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
           add({ check: 'corner-clearance', severity: 'warning', message: name + ' sits in the ' + cornerHit(seen) + ' corner, which the printer cuts round (' + Math.round(((opts.cornerRadiusPx || 0) * 25.4) / 9.6) / 10 + ' mm radius); move it further in.', selector: name });
         } else if (outside(seen, safe, 0.5)) {
           add({ check: 'safe-area', severity: 'warning', message: name + ' is outside the safe area (keep text ' + Math.round(opts.safeInsetPx) + 'px' + (opts.bleedPx > 0 ? ' inside the trim' : ' from the edge') + ').', selector: name });
+        } else if (foldLines.length) {
+          // A folded sheet: each panel has its own safe area, so text keeps the same margin from a fold as from the trim.
+          const lo = foldAxis === 'x' ? seen.left : seen.top;
+          const hi = foldAxis === 'x' ? seen.right : seen.bottom;
+          const near = foldLines.find((f: number) => hi > f - opts.safeInsetPx + 0.5 && lo < f + opts.safeInsetPx - 0.5);
+          if (near !== undefined) {
+            const mm = Math.round(((near - (foldAxis === 'x' ? trim.left : trim.top)) * 25.4) / 96);
+            add({ check: 'safe-area', severity: 'warning', message: name + (lo < near && hi > near ? ' crosses the fold at ' + mm + ' mm; keep it on one panel.' : ' is too close to the fold at ' + mm + ' mm (keep text ' + Math.round(opts.safeInsetPx) + 'px from a fold, as from the trim).'), selector: name });
+          }
         }
       }
 

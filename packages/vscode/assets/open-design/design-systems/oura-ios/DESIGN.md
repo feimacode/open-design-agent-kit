@@ -1,3 +1,56 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Oura (iOS)"
+description: "Health ring. Cool-charcoal #0B0B0F instrument panel, tri-domain score rings (Readiness teal #4FD1C5 / Sleep indigo #7C6FF0 / Activity amber #F5A623), contributor bars"
+colors:
+  primary: "#4FD1C5"
+  on-primary: "#0B0B0F"
+  background: "#0B0B0F"
+  surface: "#16161C"
+  text: "#FFFFFF"
+  muted: "#9A9AA5"
+  border: "#2A2A33"
+  success: "#4FD1C5"
+  warning: "#F5A623"
+  danger: "#FF3B30"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "68px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "26px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "20px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "15px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "6px"
+  md: "18px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Oura (iOS)
 
 > Category: Mobile Apps

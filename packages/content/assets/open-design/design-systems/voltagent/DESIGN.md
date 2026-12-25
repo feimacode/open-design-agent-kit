@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "VoltAgent"
+description: "AI agent framework. Void-black canvas, emerald accent, terminal-native."
+colors:
+  primary: "#7cff6b"
+  on-primary: "#07110c"
+  background: "#07110c"
+  surface: "#101c16"
+  text: "#f4fff8"
+  text-secondary: "#c8dfd0"
+  muted: "#8ba493"
+  border: "#254132"
+  success: "#52e875"
+  warning: "#facc15"
+  danger: "#fb7185"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "64px"
+    lineHeight: "1.07"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "32px"
+    lineHeight: "1.07"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "15px"
+    lineHeight: "1.56"
+  label:
+    fontFamily: "Inter"
+    fontSize: "13px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "13px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "18px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by VoltAgent
 
 > Category: AI & LLM

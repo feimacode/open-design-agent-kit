@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Monzo (iOS)"
+description: "Neobank with the iconic Hot Coral card. Coral-and-navy palette (#FF3464 card hero on #14233C navy), round Pot coins with savings goals, and a day-grouped emoji transaction feed with income in green #2FCB8F."
+colors:
+  primary: "#FF3464"
+  on-primary: "#1e1e1e"
+  background: "#F6F7F9"
+  surface: "#FFFFFF"
+  text: "#14233C"
+  muted: "#5C6B82"
+  border: "#E4E7EB"
+  success: "#1FA971"
+  warning: "#D98A1F"
+  danger: "#E0354A"
+  dark:
+    primary: "#ff3464"
+    on-primary: "#111111"
+    background: "#0E1620"
+    surface: "#14233C"
+    text: "#F4F6F9"
+    text-secondary: "#7b8ba6"
+    muted: "#9FB0C6"
+    border: "#243A57"
+    success: "#1fa971"
+    warning: "#d98a1f"
+    danger: "#e0354a"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "42px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "30px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Inter"
+    fontSize: "15px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "15px"
+rounded:
+  sm: "12px"
+  md: "14px"
+  lg: "18px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Monzo (iOS)
 
 > Category: Mobile Apps

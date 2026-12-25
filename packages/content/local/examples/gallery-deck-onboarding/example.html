@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teal and White Clean Onboarding Workshop</title>
+<style>
+:root {--ink:#004849;--accent:#008178;--paper:#f3fcfa;--image-treatment:saturate(.68) contrast(1.04)}
+@font-face {font-family:"Manrope";src:url("assets/manrope.woff2") format("woff2");font-weight:200 800;font-display:swap}
+:root {--display:"Manrope";--text:"Manrope"}
+* {box-sizing:border-box}
+html,body {margin:0;height:100%;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--ink)}
+body {display:flex;overflow:auto hidden;font-family:var(--text),sans-serif;font-synthesis:none;color:var(--ink)}
+.slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
+.page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
+h1,h2,h3,p,ol,figure,blockquote {margin:0}
+h1,h2,h3 {font-family:var(--display),sans-serif;letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+h1 {font-size:8cqw}
+h2 {font-size:5.2cqw}
+h3 {font-size:2.6cqw}
+p,li {font-size:2cqw;line-height:1.33;text-wrap:pretty}
+p {max-width:42ch}
+ol {padding:0;list-style:none}
+img {object-fit:cover;filter:var(--image-treatment)}
+.photo>img {width:100%;height:100%;position:absolute;inset:0}
+.photo {color:white;background:var(--ink)}
+.photo .page {z-index:1}
+.notes {display:none}
+@media print {@page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact}}
+
+.slide {background:white}
+header,footer {position:absolute;inset:6% 6% auto;display:flex;align-items:center;gap:1cqw;font-weight:800;font-size:1.85cqw}
+header i {height:2.6cqw;width:2.6cqw;background:currentColor;clip-path:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%)}
+footer {inset:auto 6% 6%;justify-content:space-between;font-size:1.35cqw;font-weight:650}
+main {position:absolute;inset:17% 6% 14%;display:flex;flex-direction:column;gap:3cqw;justify-content:center}
+.welcome,.scenario {background:var(--ink);color:white}
+.welcome main {inset:17% 0 0;justify-content:flex-start;gap:1.1cqw;padding:2cqw 6cqw} .welcome img {position:absolute;bottom:0;left:0;width:100%;height:43%;object-position:50% 67%} .welcome h1 br {display:none} .welcome h1 {font-size:7.7cqw}
+.welcome footer {top:7.5%;bottom:auto;left:61%}
+h1 {font-size:6.8cqw}
+h2 {font-size:4.75cqw}
+.welcome p {max-width:50ch}
+.tasks,.planner,.contacts {background:#def6ef}
+.tasks main,.contacts main {left:13%;right:13%}
+.tasks li {display:flex;align-items:center;gap:2cqw;font-size:2.7cqw;font-weight:600;padding:1.55cqw 0;border-bottom:.12cqw solid #87b7ae}
+.tasks li:before {content:"";border:.28cqw solid var(--accent);width:2.55cqw;height:2.55cqw;border-radius:.55cqw}
+.staff main {align-items:center}
+.staff figure {display:grid;grid-template-columns:repeat(10,1fr);gap:1.15cqw}
+.staff figure i {width:4.25cqw;height:4.25cqw;border-radius:50%;background:#004849}
+.staff figure i:nth-child(n+25),.staff b:nth-child(2):before{background:#159987}
+.staff figure i:nth-child(n+35),.staff b:nth-child(3):before{background:#8dddcf}
+.staff p {display:flex;gap:1cqw;max-width:none;align-items:center}
+.staff b:before {content:"";display:inline-block;background:#004849;border-radius:50%;width:1.4cqw;height:1.4cqw;margin:0 .8cqw 0 1.5cqw}
+.values blockquote {font-size:3.9cqw;font-weight:600;max-width:30ch;background:#def6ef;padding:2.9cqw 4cqw;border-radius:3cqw 3cqw 3cqw 0}
+.values p,.scenario p {max-width:56ch}
+.planner ol {display:grid;grid-template-columns:1fr 1fr;gap:1.2cqw}
+.planner li {display:flex;flex-direction:column;gap:.8cqw;background:white;padding:2.4cqw;border-radius:1.35cqw}
+.planner b {font-size:1.5cqw;color:#086859}
+.planner li:last-child {background:var(--ink);color:white}
+.planner li:last-child b {color:#91ecdb}
+.training article {display:grid;grid-template-columns:54% 42%;gap:4%;align-items:center}
+.training li {display:grid;grid-template-columns:14% 1fr;margin:1.45cqw 0;font-size:1.7cqw}
+.training li b {grid-row:span 2;color:#087467}
+aside {border-radius:1.6cqw;padding:2.3cqw;background:#def6ef;font-size:1.92cqw;font-weight:750}
+.training aside div {margin-top:1.8cqw;background:white;padding:1.8cqw;font-weight:500}
+.training aside div:last-child {background:var(--ink);color:white}
+.walk {background:var(--ink)} .walk>img {opacity:.37}
+.walk main {align-items:center;text-align:center}
+.walk h2 {font-size:8.1cqw}
+.walk p {font-size:2.55cqw}
+.scenario h2 {font-size:6.8cqw;color:#91ecdb}
+.contacts li {display:grid;grid-template-columns:10% 35% 55%;align-items:center;border-top:1px solid #88bbae;padding:1.45cqw 0;font-size:1.86cqw}
+.contacts em {border-radius:50%;display:grid;place-items:center;width:5.2cqw;height:5.2cqw;background:var(--ink);color:white;font-style:normal}
+.checkin main {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5cqw}
+.checkin p {margin-top:2cqw;max-width:29ch}
+.checkin aside {padding:3.3cqw;border-left:.65cqw solid var(--accent)}
+.checkin b {font-size:1.6cqw;color:#086859}
+.checkin h3 {margin:2.5cqw 0 1.4cqw;font-size:3.1cqw}
+.checkin li {font-size:1.9cqw;font-weight:550;border-top:1px solid #88bbae;padding:1.4cqw 0}
+
+
+
+</style>
+</head>
+<body>
+<section class="slide welcome" data-screen-label="01 New starter workshop">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><img src="assets/dumbbell-rack.webp" alt="Weights in the exercise studio"><h1>Welcome to Fernside</h1><p>Your first week in a team of 40</p></main><footer>New starter workshop<span>01 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide tasks" data-screen-label="02 Today’s workshop">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><h2>Today’s checklist</h2><ol><li>Meet your team.</li>
+<li>Practise a booking.</li>
+<li>Walk the clinic safely.</li></ol></main><footer>Today’s workshop<span>02 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide staff" data-screen-label="03 People    /    Team size by role">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><h2>Meet our team of 40.</h2><figure aria-label="24 clinicians, 10 reception staff and 6 operations staff"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></figure><p><b>24</b> Clinicians <b>10</b> Reception <b>6</b> Operations</p></main><footer>People    /    Team size by role<span>03 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide values" data-screen-label="04 Our values">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><h2>Ask before you act.</h2><blockquote>“Would you like me to show you how to use the band?”</blockquote><p>Listen to what the patient wants. Ask permission before a demonstration. Leave your colleague a clear handover.</p></main><footer>Our values<span>04 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide planner" data-screen-label="05 First week">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><h2>Your first five days</h2><ol><li><b>Monday</b>Meet your buddy</li><li><b>Tuesday</b>Shadow reception</li><li><b>Wednesday & Thursday</b>Practise bookings</li><li><b>Friday</b>Review together</li></ol></main><footer>First week<span>05 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide training" data-screen-label="06 Systems   /   Training account">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><h2>Move a practice booking</h2><article><ol><li><b>01</b><strong>Staff portal</strong><span>Sign in and open the training calendar.</span></li>
+<li><b>02</b><strong>Calendar</strong><span>Move the sample visit from 2 pm to 3 pm.</span></li>
+<li><b>03</b><strong>Handover</strong><span>Check the new time with your buddy. Keep live records closed.</span></li></ol><aside>Training calendar<div>2:00 pm <s>Sample visit</s></div><div>3:00 pm <b>Sample visit</b></div></aside></article></main><footer>Systems   /   Training account<span>06 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide walk photo" data-screen-label="07 Safety walk    /    In pairs">
+<img src="assets/band-and-weights.webp" alt="A resistance band and hand weights"><div class="page">
+<header><i></i> Fernside Physio</header><main><h2>Walk the studio.</h2><p>Find the nearest exit, the first aid kit and the assembly point with your buddy.</p></main><footer>Safety walk    /    In pairs<span>07 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide scenario" data-screen-label="08 Practice scenario">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><h2>A band has split.<br>What do you do?</h2><p>Pause the class. Set the band aside, tell the lead and log the fault before you leave.</p></main><footer>Practice scenario<span>08 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide contacts" data-screen-label="09 Support">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><h2>Who can help?</h2><ol><li><em>HN</em><b>Hana Ngata</b>Clinical questions and shadow shifts</li>
+<li><em>EP</em><b>Eli Parr</b>Roster changes and account access</li>
+<li><em>DM</em><b>David Morales</b>Safety issues and incident reports</li></ol></main><footer>Support<span>09 / 10</span></footer>
+</div>
+</section>
+
+<section class="slide checkin" data-screen-label="10 Before you leave">
+<div class="page">
+<header><i></i> Fernside Physio</header><main><div><h2>Book your<br>Friday check-in.</h2><p>Choose a time with your buddy before you finish today.</p></div><aside><b>Friday · 15 minutes</b><h3>Bring two things</h3><ol><li>One question about bookings</li><li>One skill you’d like to practise</li></ol></aside></main><footer>Before you leave<span>10 / 10</span></footer>
+</div>
+</section>
+<script>
+const slides = document.querySelectorAll('.slide');
+document.addEventListener('keydown', event => {
+  const current = Math.round(-slides[0].getBoundingClientRect().left / innerWidth);
+  const target = {ArrowRight:current+1, ArrowLeft:current-1, PageDown:current+1, PageUp:current-1, Home:0, End:slides.length-1, ' ':current+1}[event.key];
+  if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  slides[target]?.scrollIntoView({inline:'start',block:'nearest'});
+});
+</script>
+</body>
+</html>

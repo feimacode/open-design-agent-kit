@@ -62,9 +62,14 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Earlier foundations.** Active design system per workspace, custom and imported systems, mobile systems, and a preview page (archived changes from September and October 2026).
 - **Brand templates with locked slots.** `save_feima_design_template` turns a design into a template (slots proposed from its `data-od-field` parts, confirmed by the person, everything else locked); `fill_feima_design_template` makes designs from values or one per spreadsheet row, refills outdated ones and detaches; the check compares a filled design with its template outside the slots (`template-lock`) and checks slot values ([add-brand-template-slots](../openspec/changes/add-brand-template-slots/)). Left: slot outlines in the preview, a templates group in the preview list, a job-file `template` key, live check.
 - **Logos and icons.** SVG files are designs: cleaned and given part ids on registration, shown on a light, dark and 16/32/128 px stage in every preview, checked, versioned, and exported as exact-size PNGs. `feima-design-logo` makes directions and a logo pack with a usage sheet; `feima-design-icons` makes sets; `get_feima_design_icons` returns bundled Lucide icons (ISC) in the design system's `--icon-*` stroke and size, its own `icons/` first; site extraction fills the icon tokens and design system exports carry `icons/` and logo files ([add-logo-and-icon-designs](../openspec/changes/add-logo-and-icon-designs/)). SVG survey, 9 December 2026, recommendation 2.
+- **Read the DESIGN.md spec.** A `DESIGN.md` written to Google's DESIGN.md spec (Stitch, awesome-design-md, getdesign.md) is read from its YAML tokens (a custom system can be one) instead of guessed from prose, with a fixed name table, light and dark groups and component recipes ([read-design-md-spec](../openspec/changes/read-design-md-spec/)).
+- **Catalogue files in the spec format.** Every bundled `DESIGN.md` gets spec front matter generated from its tokens, checked by Google's linter ([add-catalogue-design-md-tokens](../openspec/changes/add-catalogue-design-md-tokens/)). Recommendation 2.
+- **Upstream component sheets.** 151 of upstream's per-brand `components.html` sheets vendored after a safety check: a Components tab in the VS Code preview and the gallery, `include: ["components"]` on the files tool, a brief pointer for cards, pricing, forms, metrics and code, and Claude Design component previews cut from them ([vendor-upstream-component-sheets](../openspec/changes/vendor-upstream-component-sheets/)).
 
 ### In progress
 
+- awesome-design-md refresh: the converter, review table (71 bundled brands), `--accent-ink` slot and `refresh.json` overlay are built; waiting on the per-brand decisions (task 3.1 of [refresh-brands-from-awesome-design-md](../openspec/changes/refresh-brands-from-awesome-design-md/)).
+- New awesome-design-md brands: the converter writes kit packages, but 19 of the first 20 files carry the getdesign.md License, which forbids republishing them in a public repository; pick MIT-licensed brands instead (12 left) or ask VoltAgent ([add-awesome-design-md-brands](../openspec/changes/add-awesome-design-md-brands/)).
 - Measured source: probe Claude in Chrome's `javascript_tool` on two strict-CSP sites and pick the default route, loader or inline script (task 3.2 of [add-browser-measured-source](../openspec/changes/archive/2026-12-05-add-browser-measured-source/)). Then redeploy the hosted gateway.
 - Canva: live check with a real design in Claude and through the hosted gateway (task 3.3 of [add-design-system-from-canva](../openspec/changes/archive/2026-12-05-add-design-system-from-canva/)). Needs a machine that can reach Canva's export host.
 - Extraction benchmark: the first baseline, and before/after numbers for accent candidates and coverage voting ([add-extraction-benchmark](../openspec/changes/archive/2026-12-05-add-extraction-benchmark/)). Needs a machine with open network access.
@@ -74,14 +79,11 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Display fonts from SVG lettering.** A brand's capitals, digits and punctuation drawn as SVG glyphs on one grid and built into an OTF and WOFF2 with opentype.js (lines outlined, overlaps merged, listed kerning pairs written), with a specimen, checks for missing glyphs, stem weight, metrics and spacing, and a `fonts/` folder in design systems so headlines use the brand's own letters. Display fonts only, no text fonts ([add-display-fonts](../openspec/changes/add-display-fonts/)). Font question, 25 December 2026.
+- **A motion document per film.** Each motion design keeps a `MOTION.md` in OpenMotion's Motion.md format (shots, holds, transitions, sound, what stays and what can change), checked against the page, drafted from a reference video and read when a film is remixed ([add-film-motion-doc](../openspec/changes/add-film-motion-doc/)). Motion gap study, 25 December 2026, recommendation 1.
 - **Gallery in every host.** Turn the public gallery on and link it from the list, recommend and picker tools in every host, so a browsing request gets a link instead of a hand-built page ([link-gallery-in-every-host](../openspec/changes/link-gallery-in-every-host/)). ChatGPT desktop test, 17 December 2026. Built 18 December 2026; left: redeploy the gallery, then switch `live` on.
 - **Compare in the gallery.** Two to four systems side by side on the same sample pages, picked on the hub or linked by the recommend tool ([add-gallery-compare](../openspec/changes/add-gallery-compare/)). Built 18 December 2026; goes public with the redeploy above.
 - Offer the three transcribed upstream scheme blocks (GitHub, IBM, Xiaohongshu) upstream as one pull request (task 4.2 of [add-stated-dark-values](../openspec/changes/add-stated-dark-values/)).
-- **Read the DESIGN.md spec.** A `DESIGN.md` written to Google's DESIGN.md spec (Stitch, awesome-design-md, getdesign.md) is read from its YAML tokens instead of guessed from prose, with a fixed name table, light and dark groups and component recipes ([read-design-md-spec](../openspec/changes/read-design-md-spec/)). awesome-design-md comparison, 24 December 2026, recommendation 1.
-- **Catalogue files in the spec format.** Every bundled `DESIGN.md` gets spec front matter generated from its tokens, checked by Google's linter ([add-catalogue-design-md-tokens](../openspec/changes/add-catalogue-design-md-tokens/)). Recommendation 2.
-- **Refresh brands from awesome-design-md.** A converter from a pinned awesome-design-md commit and a reviewed decision per brand and field, applied through the overlay, with an `--accent-ink` slot for ink-filled buttons ([refresh-brands-from-awesome-design-md](../openspec/changes/refresh-brands-from-awesome-design-md/)). Recommendation 3.
-- **New brands from awesome-design-md.** A first wave of 20 of the 55 brands we don't have, through the same converter and gates ([add-awesome-design-md-brands](../openspec/changes/add-awesome-design-md-brands/)). Recommendation 4.
-- **Upstream component sheets.** Vendor upstream's per-brand `components.html` for a Components preview tab, the brief and Claude Design component previews ([vendor-upstream-component-sheets](../openspec/changes/vendor-upstream-component-sheets/)). Recommendation 5.
 
 ### Later
 
@@ -135,7 +137,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 - **Decks:** PDF and picture-per-slide PowerPoint ([archive/2026-09-25-deck-pptx-pdf-export](../openspec/changes/archive/2026-09-25-deck-pptx-pdf-export/)), and **editable PowerPoint** with real text boxes and shapes ([archive/2026-11-04-add-editable-pptx-export](../openspec/changes/archive/2026-11-04-add-editable-pptx-export/), [#103] → [#104], archived in [#105]).
 - **Print:** poster formats, bleed, crop marks and preflight; card and shop formats; print-house image presets ([add-card-and-shop-formats](../openspec/changes/archive/2026-12-05-add-card-and-shop-formats/), [add-print-house-images](../openspec/changes/archive/2026-12-05-add-print-house-images/), [#33] → [#34]).
-- **Social, email and paste:** social post export, HTML email, and paste into WeChat, Notion and newsletters (archived changes, October 2026).
+- **Social, email and paste:** social post export, HTML email, and paste into WeChat, Notion and newsletters (archived changes, October 2026); YouTube channel banner preset ([#322](https://github.com/feimacode/open-design-agent-kit/issues/322), [proposal](../openspec/changes/add-youtube-channel-banner/)).
 - **Motion:** MP4 and GIF export (archived change, October 2026).
 - **Code:** promote a design to app code, a component set on MUI or shadcn ([add-component-library-port](../openspec/changes/archive/2026-12-05-add-component-library-port/), [#37] → [#38]), and Expo with NativeWind ([add-expo-nativewind-target](../openspec/changes/archive/2026-12-05-add-expo-nativewind-target/), [#93] → [#97]).
 - **Design tools:** push to and pull frames from Figma, publish to Canva, including a private upload from the server ([canva-upload-from-server](../openspec/changes/archive/2026-12-05-canva-upload-from-server/)).
@@ -162,6 +164,9 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Longer films, scenes and clear backgrounds.** A film length cap you can set (up to 5 minutes locally, 1 minute on the hosted gateway by default), segmented rendering, one-scene export and MOV or WebM with a clear background ([add-longer-films-and-cut-exports](../openspec/changes/add-longer-films-and-cut-exports/)). Motion gap study, 25 December 2026, recommendation 3.
+- **Caption styles and language versions.** Six caption styles from the design system, word-by-word highlighting from word times, readability checks and one video per caption language ([add-caption-styles](../openspec/changes/add-caption-styles/)). Motion gap study, 25 December 2026, recommendation 4.
+- **Sound is the user's choice.** Their own audio file, or sound the agent makes in code from a small cue library, rendered on the virtual clock ([add-film-sound-choice](../openspec/changes/add-film-sound-choice/)). Motion gap study, 25 December 2026, recommendation 6.
 - **Work import:** a folder of images, Figma frames as pictures rather than rebuilt code, and live captures, with WebP, `srcset` and alt text. It arrives with `add-work-library` ([#133]) and also serves comment import.
 
 ### Later
@@ -294,6 +299,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **HyperFrames refresh.** The recipe on current HyperFrames markup, shader transitions, HyperFrames lint if it fits, and project ZIP import and export so films move between the kit, OpenMotion and HyperFrames tools ([refresh-hyperframes](../openspec/changes/refresh-hyperframes/)). Motion gap study, 25 December 2026, recommendation 5.
+- **Video clips in films.** Supplied screen recordings and clips placed, trimmed and sped up in frames, with device frames, zooms and callouts ([add-video-clips](../openspec/changes/add-video-clips/)). Motion gap study, 25 December 2026, recommendation 8.
 - **Boards in the previews:** commenting on a board picks its notes, sections and arrows (not the toolbar or the whole canvas), with comments anchored to board elements and sent to the agent as board ops ([fix-board-comment-picking](../openspec/changes/fix-board-comment-picking/)); a visible selection, an editor that matches the zoom, a toolbar that fits narrow views, board history and better link cards ([polish-board-canvas](../openspec/changes/polish-board-canvas/)); and notes for guessed field names plus arrows kept clear of section titles ([warn-board-unknown-fields](../openspec/changes/warn-board-unknown-fields/)). Board preview audit, 8 December 2026.
 - **Photo books in the previews:** a book shows and works like a book in every preview. Proposed as three changes, in order: fixes for saved book checks, screen-size photos so the inline preview fits, photos on hosted links and book export buttons ([fix-photo-book-previews](../openspec/changes/fix-photo-book-previews/)); spread view with fit, navigation, a spread strip, an overview and a flip-through, which takes over task 4.2 of add-photo-book-print ([add-photo-book-mode](../openspec/changes/add-photo-book-mode/)); and comments pinned to spreads and photos, book verbs (swap photo, change layout, move, re-crop, quieter or busier chapter) and a plan edit tool with undo ([add-photo-book-steering](../openspec/changes/add-photo-book-steering/)). Photo book preview survey, 7 December 2026.
 - **Official menu and photo book examples:** three menu examples (trattoria tri-fold with web menu and board, café page from a Square CSV, wine list with a specials tent) and one short CC0 travel photo book, remixed through the menu and photo book tools rather than as HTML ([add-source-file-examples](../openspec/changes/add-source-file-examples/proposal.md)).
@@ -304,7 +311,6 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - From the Canva survey (8 December 2026): a deck to one-pager, email or post recipe; hand-off to print-on-demand services (Gelato, Printful) through `print-houses.json`; a tested layout set for posters and social posts, like the photo book's layouts.
 - Ask for flow tasks at plan time, not at the end.
 - App store rules check, a finding for screens that drift from their siblings.
-- Refresh the vendored HyperFrames template to upstream (audio clips, shader transitions, lint), and list video editors as hand-off integrations (motion design study, recommendation 5).
 - Pitch pack, batches of prospects, content migration (web agency research).
 
 ### Parked
@@ -342,6 +348,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Hand-off to video editors.** A package with the MP4, captions, sound stems, clear-background layers and MOTION.md for Descript, CapCut, Premiere, Resolve or Final Cut, and a Canva route if its connector takes a kit MP4 ([add-video-editor-handoff](../openspec/changes/add-video-editor-handoff/)). Motion gap study, 25 December 2026, recommendation 7.
 - **Redeploy the hosted production gateway on the next release**, so web users get the work merged to `dev` since 0.5.1: libraries, showcase, photo books, Claude artifact import, the preview changes.
 - **Serverless Claude plugin** for the Claude directory: skills plus readable Node scripts in Claude's own sandbox, a read-only catalogue connector for design systems and examples (no file-handling server), the design kept in the person's Claude artifacts (packed with `application/od-sync+json`), checks and exports with the sandbox's Chrome ([add-claude-serverless-plugin](../openspec/changes/add-claude-serverless-plugin/)). Sandbox probes done 2026-12-15; plugin, scripts and catalogue built, directory switch and live run left.
 - **ChatGPT folder sync:** the design folder lives in ChatGPT's Python sandbox and syncs to the hosted project through `openai/fileParams` (one zip of changed files), so edits are cheap and renders stay on the server ([add-chatgpt-folder-sync](../openspec/changes/add-chatgpt-folder-sync/)). Probe passed 2026-12-15; tool built, live run left.
@@ -373,16 +380,18 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Contributor pull requests under review: [#89], [#119], [#120], [#122], [#124].
 - Daily triage and a weekly digest.
 - Turning on the public gallery links (tasks 7.1 to 7.4 of [link-public-gallery](../openspec/changes/archive/2026-12-05-link-public-gallery/)).
+- **Examples into Claude artifacts from the gallery:** built. 186 of 195 example pages have an `artifact.html` (8.6 MB in all) and a "Put it in Claude" section; 150 are small enough for Open in Claude. Left: live tries in claude.ai and Claude Code, and tuning the 60 KB copy budget ([add-gallery-example-artifacts](../openspec/changes/add-gallery-example-artifacts/)).
 
 ### Next
 
+- **Motion examples.** Twelve kit-made motion examples, one per common use case, each with its MOTION.md and a preview, and a Motion filter in the gallery ([add-motion-examples](../openspec/changes/add-motion-examples/)). Motion gap study, 25 December 2026, recommendation 2.
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.
 
 ### Later
 
 - A "feature of the week" calendar with a proof kit for each feature.
-- A motion row in the online gallery and a 30-second on-brand reel from one extracted brand (motion design study, recommendation 6).
+- A 30-second on-brand reel from one extracted brand (motion design study, recommendation 6); the motion gallery moved to [add-motion-examples](../openspec/changes/add-motion-examples/).
 - A chat server once there are about 30 active users.
 
 ### Parked

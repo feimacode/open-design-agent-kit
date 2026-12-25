@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Webflow"
+description: "Visual web builder. Blue-accented, polished marketing site aesthetic."
+colors:
+  primary: "#146ef5"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#080808"
+  text-secondary: "#363636"
+  muted: "#5a5a5a"
+  border: "#d8d8d8"
+  success: "#00d722"
+  warning: "#ffae13"
+  danger: "#ee1d36"
+typography:
+  display:
+    fontFamily: "WF Visual Sans Variable"
+    fontSize: "80px"
+    lineHeight: "1.04"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "WF Visual Sans Variable"
+    fontSize: "32px"
+    lineHeight: "1.04"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "WF Visual Sans Variable"
+    fontSize: "24px"
+  body:
+    fontFamily: "WF Visual Sans Variable"
+    fontSize: "16px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "WF Visual Sans Variable"
+    fontSize: "14px"
+  code:
+    fontFamily: "Inconsolata"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "4px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Webflow
 
 > Category: Design & Creative

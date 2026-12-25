@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Flashcards: backyard birds of Australia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:ital,wght@0,500;0,700;1,500&display=swap">
+<style>
+:root { --euc: #5e8c7b; --euc-deep: #24453b; --euc-soft: #e3eee8; --coral: #f0735a; --coral-deep: #a53a24; --paper: #fbf6ee; --ink: #1d2b27; --muted: #4d5c57;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif; --font-body: "Figtree", system-ui, sans-serif; }
+body { margin: 0; background: #dfe6e1; display: grid; grid-template-columns: repeat(2, max-content); gap: 8mm; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3.175mm; width: calc(127mm + 2 * var(--od-bleed)); height: calc(76.2mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; font-family: var(--font-body); }
+p, h2, h3, ol { margin: 0; padding: 0; }
+.front { background: var(--euc-deep); color: var(--paper); }
+.front img { position: absolute; left: -1mm; top: -1mm; width: calc(var(--od-bleed) + 76mm); height: calc(100% + 2mm); object-fit: cover; }
+.front .panel { position: absolute; left: calc(var(--od-bleed) + 75mm); right: 0; top: 0; bottom: 0; padding: calc(var(--od-bleed) + 5mm) calc(var(--od-bleed) + 5mm) calc(var(--od-bleed) + 5mm) 6mm; background: var(--euc-deep); display: flex; flex-direction: column; justify-content: flex-start; color: var(--paper); border-radius: 6mm 0 0 6mm; }
+.series em { font-style: normal; font-weight: 500; letter-spacing: 0.04em; text-transform: none; color: #cfe0d8; }
+.series { display: flex; align-items: center; gap: 1.6mm; font-weight: 700; font-size: 7pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper); }
+.mk { width: 6.5mm; height: 6.5mm; flex: none; }
+.num { font-family: var(--font-display); font-weight: 800; font-size: 9pt; color: #ffa18c; }
+.num span { color: #b9cfc6; font-weight: 600; }
+.front h2 { font-family: var(--font-display); font-weight: 800; font-size: 21pt; line-height: 0.95; margin-top: 1.2mm; color: var(--paper); letter-spacing: -0.01em; }
+.sci { font-style: italic; font-size: 8pt; margin-top: 1.6mm; color: #cfe0d8; }
+.front .panel > div { margin-top: auto; }
+.size { margin-top: 3mm; font-size: 8pt; color: var(--paper); border-top: 0.3mm solid #4f7468; padding-top: 1.6mm; }
+.size b { font-family: var(--font-display); font-weight: 800; font-size: 12pt; color: #ffa18c; margin-right: 1mm; }
+.back { background: var(--paper); color: var(--ink); }
+
+.back .in { position: absolute; inset: calc(var(--od-bleed) + 5mm) calc(var(--od-bleed) + 6mm) calc(var(--od-bleed) + 5mm); display: flex; flex-direction: column; }
+.hd { display: flex; gap: 3mm; align-items: center; }
+.hd .num { width: 9mm; height: 9mm; border-radius: 50%; background: var(--coral); color: var(--ink); display: grid; place-items: center; font-size: 10pt; flex: none; }
+.back h3 { font-family: var(--font-display); font-weight: 800; font-size: 13pt; line-height: 1; color: var(--euc-deep); }
+.where { font-size: 7.5pt; color: var(--muted); margin-top: 0.6mm; }
+.back ol { list-style: none; counter-reset: f; margin-top: 3.6mm; display: grid; gap: 2mm; position: relative; }
+.back li { counter-increment: f; font-size: 9.5pt; line-height: 1.25; padding-left: 6mm; position: relative; color: var(--ink); }
+.back li::before { content: counter(f); position: absolute; left: 0; top: 0; font-family: var(--font-display); font-weight: 800; font-size: 9pt; color: var(--coral-deep); }
+.ruler { margin-top: 3mm; margin-bottom: 2.6mm; width: 72mm; }
+.call { margin-top: auto !important; }
+.ruler svg { width: 100%; height: auto; display: block; }
+.ruler p { position: relative; height: 3.4mm; font-size: 7pt; color: var(--muted); margin-top: 0.4mm; }
+.ruler p span { position: absolute; top: 0; transform: translateX(-50%); }
+.ruler p.rl { height: auto; font-size: 7.5pt; color: var(--ink); margin-top: 0.6mm; }
+.call { display: flex; align-items: center; gap: 3mm; background: var(--euc-deep); color: var(--paper); border-radius: 3mm; padding: 2mm 3mm; }
+.call svg { width: 26mm; height: 7.5mm; flex: none; }
+.call p { font-family: var(--font-display); font-weight: 600; font-size: 9pt; color: var(--paper); line-height: 1.1; }
+.call span { display: block; font-family: var(--font-body); font-weight: 700; font-size: 7pt; letter-spacing: 0.12em; text-transform: uppercase; color: #f6b3a5; margin-bottom: 0.4mm; }
+.brand { display: flex; align-items: center; gap: 1.4mm; position: absolute; right: calc(var(--od-bleed) + 6mm); top: calc(var(--od-bleed) + 5mm); font-weight: 700; font-size: 7pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--euc-deep); }
+</style>
+</head>
+<body>
+<div data-od-card class="front">
+  <img src="assets/lorikeet.webp" alt="A rainbow lorikeet" style="object-position:96% 50%">
+  <div class="panel">
+    <p class="series"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--coral)"/><path d="M10 25C10 15 15 8 23 6c1 8-3 15-11 17" fill="var(--paper)"/><path d="M9 27l11-16" stroke="var(--euc-deep)" stroke-width="1.6" stroke-linecap="round"/></svg><span>Little Field Guides<br><em>Backyard birds of Australia</em></span></p>
+    <div><p class="num">01 <span>/ 03</span></p><h2>Rainbow lorikeet</h2><p class="sci">Trichoglossus moluccanus</p></div>
+    <p class="size"><b>30 cm</b> beak to tail</p>
+  </div>
+</div>
+<div data-od-card data-od-side="back" class="back">
+  <div class="in">
+    <div class="hd"><p class="num">01</p><div><h3>Rainbow lorikeet</h3><p class="where">Look in: Flowering gums and grevilleas</p></div></div>
+    <ol><li>Licks nectar and pollen with a brush-tipped tongue.</li><li>Flies in loud flocks at dawn and at dusk.</li><li>Pairs often stay together for life.</li></ol>
+    <div class="ruler"><svg viewBox="0 0 200 22" aria-hidden="true"><rect x="0" y="6" width="200" height="6" rx="3" fill="var(--euc-soft)"/><rect x="0" y="6" width="120" height="6" rx="3" fill="var(--coral)"/><path d="M0 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M40 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M80 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M120 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M160 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M200 14v4" stroke="var(--muted)" stroke-width="1"/></svg><p><span style="left:0%">0</span><span style="left:20%">10</span><span style="left:40%">20</span><span style="left:60%">30</span><span style="left:80%">40</span><span style="left:100%">50</span></p><p class="rl">Size, beak to tail: <b>30 cm</b></p></div>
+    <div class="call"><svg viewBox="0 0 98 28" aria-hidden="true"><g fill="var(--coral)"><rect x="0" y="11" width="4" height="6" rx="2"/><rect x="7" y="7" width="4" height="14" rx="2"/><rect x="14" y="4" width="4" height="20" rx="2"/><rect x="21" y="8" width="4" height="12" rx="2"/><rect x="28" y="5" width="4" height="18" rx="2"/><rect x="35" y="2" width="4" height="24" rx="2"/><rect x="42" y="6" width="4" height="16" rx="2"/><rect x="49" y="9" width="4" height="10" rx="2"/><rect x="56" y="4" width="4" height="20" rx="2"/><rect x="63" y="7" width="4" height="14" rx="2"/><rect x="70" y="11" width="4" height="6" rx="2"/><rect x="77" y="8" width="4" height="12" rx="2"/><rect x="84" y="5" width="4" height="18" rx="2"/><rect x="91" y="10" width="4" height="8" rx="2"/></g></svg><p><span>Listen for</span>A shrill, rolling screech</p></div>
+  </div>
+  <p class="brand"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--coral)"/><path d="M10 25C10 15 15 8 23 6c1 8-3 15-11 17" fill="var(--paper)"/><path d="M9 27l11-16" stroke="var(--euc-deep)" stroke-width="1.6" stroke-linecap="round"/></svg><span>Little Field Guides</span></p>
+</div>
+<div data-od-card class="front">
+  <img src="assets/magpie.webp" alt="A australian magpie" style="object-position:70% 50%">
+  <div class="panel">
+    <p class="series"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--coral)"/><path d="M10 25C10 15 15 8 23 6c1 8-3 15-11 17" fill="var(--paper)"/><path d="M9 27l11-16" stroke="var(--euc-deep)" stroke-width="1.6" stroke-linecap="round"/></svg><span>Little Field Guides<br><em>Backyard birds of Australia</em></span></p>
+    <div><p class="num">02 <span>/ 03</span></p><h2>Australian magpie</h2><p class="sci">Gymnorhina tibicen</p></div>
+    <p class="size"><b>40 cm</b> beak to tail</p>
+  </div>
+</div>
+<div data-od-card data-od-side="back" class="back">
+  <div class="in">
+    <div class="hd"><p class="num">02</p><div><h3>Australian magpie</h3><p class="where">Look in: Lawns, parks and playing fields</p></div></div>
+    <ol><li>Remembers the faces of people for years.</li><li>Families sing a warbling carol together.</li><li>Some swoop in spring to guard their nests.</li></ol>
+    <div class="ruler"><svg viewBox="0 0 200 22" aria-hidden="true"><rect x="0" y="6" width="200" height="6" rx="3" fill="var(--euc-soft)"/><rect x="0" y="6" width="160" height="6" rx="3" fill="var(--coral)"/><path d="M0 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M40 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M80 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M120 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M160 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M200 14v4" stroke="var(--muted)" stroke-width="1"/></svg><p><span style="left:0%">0</span><span style="left:20%">10</span><span style="left:40%">20</span><span style="left:60%">30</span><span style="left:80%">40</span><span style="left:100%">50</span></p><p class="rl">Size, beak to tail: <b>40 cm</b></p></div>
+    <div class="call"><svg viewBox="0 0 98 28" aria-hidden="true"><g fill="var(--coral)"><rect x="0" y="10" width="4" height="8" rx="2"/><rect x="7" y="8" width="4" height="12" rx="2"/><rect x="14" y="5" width="4" height="18" rx="2"/><rect x="21" y="7" width="4" height="14" rx="2"/><rect x="28" y="9" width="4" height="10" rx="2"/><rect x="35" y="6" width="4" height="16" rx="2"/><rect x="42" y="3" width="4" height="22" rx="2"/><rect x="49" y="5" width="4" height="18" rx="2"/><rect x="56" y="8" width="4" height="12" rx="2"/><rect x="63" y="10" width="4" height="8" rx="2"/><rect x="70" y="7" width="4" height="14" rx="2"/><rect x="77" y="4" width="4" height="20" rx="2"/><rect x="84" y="6" width="4" height="16" rx="2"/><rect x="91" y="9" width="4" height="10" rx="2"/></g></svg><p><span>Listen for</span>A flute-like, bubbling carol</p></div>
+  </div>
+  <p class="brand"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--coral)"/><path d="M10 25C10 15 15 8 23 6c1 8-3 15-11 17" fill="var(--paper)"/><path d="M9 27l11-16" stroke="var(--euc-deep)" stroke-width="1.6" stroke-linecap="round"/></svg><span>Little Field Guides</span></p>
+</div>
+<div data-od-card class="front">
+  <img src="assets/kookaburra.webp" alt="A laughing kookaburra" style="object-position:76% 50%">
+  <div class="panel">
+    <p class="series"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--coral)"/><path d="M10 25C10 15 15 8 23 6c1 8-3 15-11 17" fill="var(--paper)"/><path d="M9 27l11-16" stroke="var(--euc-deep)" stroke-width="1.6" stroke-linecap="round"/></svg><span>Little Field Guides<br><em>Backyard birds of Australia</em></span></p>
+    <div><p class="num">03 <span>/ 03</span></p><h2>Laughing kookaburra</h2><p class="sci">Dacelo novaeguineae</p></div>
+    <p class="size"><b>42 cm</b> beak to tail</p>
+  </div>
+</div>
+<div data-od-card data-od-side="back" class="back">
+  <div class="in">
+    <div class="hd"><p class="num">03</p><div><h3>Laughing kookaburra</h3><p class="where">Look in: Tall gums and fence posts</p></div></div>
+    <ol><li>One of the largest kingfishers in the world.</li><li>Families laugh together to claim their patch.</li><li>Hunts lizards, insects and small snakes.</li></ol>
+    <div class="ruler"><svg viewBox="0 0 200 22" aria-hidden="true"><rect x="0" y="6" width="200" height="6" rx="3" fill="var(--euc-soft)"/><rect x="0" y="6" width="168" height="6" rx="3" fill="var(--coral)"/><path d="M0 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M40 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M80 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M120 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M160 14v4" stroke="var(--muted)" stroke-width="1"/><path d="M200 14v4" stroke="var(--muted)" stroke-width="1"/></svg><p><span style="left:0%">0</span><span style="left:20%">10</span><span style="left:40%">20</span><span style="left:60%">30</span><span style="left:80%">40</span><span style="left:100%">50</span></p><p class="rl">Size, beak to tail: <b>42 cm</b></p></div>
+    <div class="call"><svg viewBox="0 0 98 28" aria-hidden="true"><g fill="var(--coral)"><rect x="0" y="12" width="4" height="4" rx="2"/><rect x="7" y="10" width="4" height="8" rx="2"/><rect x="14" y="8" width="4" height="12" rx="2"/><rect x="21" y="5" width="4" height="18" rx="2"/><rect x="28" y="2" width="4" height="24" rx="2"/><rect x="35" y="2" width="4" height="24" rx="2"/><rect x="42" y="4" width="4" height="20" rx="2"/><rect x="49" y="6" width="4" height="16" rx="2"/><rect x="56" y="4" width="4" height="20" rx="2"/><rect x="63" y="2" width="4" height="24" rx="2"/><rect x="70" y="5" width="4" height="18" rx="2"/><rect x="77" y="8" width="4" height="12" rx="2"/><rect x="84" y="10" width="4" height="8" rx="2"/><rect x="91" y="12" width="4" height="4" rx="2"/></g></svg><p><span>Listen for</span>Kook-kook-kook, ka-ka-ka!</p></div>
+  </div>
+  <p class="brand"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--coral)"/><path d="M10 25C10 15 15 8 23 6c1 8-3 15-11 17" fill="var(--paper)"/><path d="M9 27l11-16" stroke="var(--euc-deep)" stroke-width="1.6" stroke-linecap="round"/></svg><span>Little Field Guides</span></p>
+</div>
+</body>
+</html>

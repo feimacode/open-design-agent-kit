@@ -39,6 +39,7 @@ export * from './generation/designSystemSource';
 export * from './generation/designSystemTokens';
 export * from './generation/motionVocabulary';
 export * from './generation/motionBrief';
+export * from './generation/designMdSpec';
 export * from './generation/chartVocabulary';
 export * from './generation/colourPairs';
 export * from './media/referenceVideo';

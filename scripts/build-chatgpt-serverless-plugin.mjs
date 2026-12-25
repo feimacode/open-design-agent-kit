@@ -71,7 +71,9 @@ export function pageChecks() {
 }
 
 function summaryOf(designMd) {
-  const line = designMd.split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#') && !l.startsWith('---') && !l.startsWith('>') && !/^[a-z_]+:/i.test(l));
+  // Past the DESIGN.md spec front matter, which shipped files carry (openspec add-catalogue-design-md-tokens).
+  const body = designMd.replace(/^---[ \t]*\r?\n[\s\S]*?\r?\n---[ \t]*\r?\n/, '');
+  const line = body.split('\n').map((l) => l.trim()).find((l) => l && !l.startsWith('#') && !l.startsWith('---') && !l.startsWith('>') && !/^[a-z_]+:/i.test(l));
   return (line ?? '').replace(/[*_`|]/g, '').slice(0, 140);
 }
 

@@ -25,11 +25,12 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
-import { ContentIndex, type DesignSystemDetail, type SkillSummary } from '../packages/core/src/content/contentIndex';
+import { ContentIndex, readComponentSheet, type DesignSystemDetail, type SkillSummary } from '../packages/core/src/content/contentIndex';
 import { buildDesignSystemPreview, buildExamplePreview, designSystemTile } from '../packages/core/src/preview/server/mcpAppPickers';
 import { findBrowser } from '../packages/core/src/export/browserDiscovery';
+import { artifactPreflight } from '../packages/core/src/export/artifactPreflight';
 import { GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
-import { renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
+import { componentSheetWithTokens, renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
 
 const REPO = 'feimacode/open-design-agent-kit';
 const ROOT = path.resolve(__dirname, '..');
@@ -305,6 +306,62 @@ export function remixPrompt(id: string): string {
   return `Remix the Feima Design example ${id}.`;
 }
 
+// ── Claude artifacts (openspec add-gallery-example-artifacts) ─────────────
+
+/** Largest artifact page a claude.ai chat is asked to copy out: the model writes the artifact itself, token by token. */
+export const ARTIFACT_COPY_BUDGET_BYTES = 60_000;
+
+/** The routes into Claude an example's artifact page offers: claude.ai chat, Claude Code or Desktop (publish the file), download. */
+export type ArtifactRoute = 'claude-chat' | 'claude-code' | 'download';
+
+export interface ExampleArtifact {
+  bytes: number;
+  routes: ArtifactRoute[];
+}
+
+export type ExampleArtifactPlan = { ok: true; artifact: ExampleArtifact } | { ok: false; reason: string };
+
+/** Base64 data URLs (pictures, fonts) a chat model can't write out. */
+const BASE64_DATA_URL = /data:[a-z0-9.+/-]*(?:;[a-z0-9.=+-]+)*;base64,/i;
+
+/**
+ * Whether an example's standalone page fits a Claude artifact, and which routes it
+ * gets: none when the page is too large or loads from a host the artifact viewer
+ * blocks; the chat route only within the copy budget and with nothing base64-inlined.
+ */
+export function planExampleArtifact(html: string, externalDependencies: string[] = [], copyBudget = ARTIFACT_COPY_BUDGET_BYTES): ExampleArtifactPlan {
+  const pre = artifactPreflight({ html, externalDependencies });
+  if (pre.blocking) return { ok: false, reason: pre.findings.find((f) => f.code === 'artifact-too-large')?.message ?? 'Too large for a Claude artifact.' };
+  const blocked = [...new Set(pre.findings.filter((f) => f.code === 'artifact-blocked-host' && f.url).map((f) => new URL(f.url!).hostname))];
+  if (blocked.length) return { ok: false, reason: `loads from ${blocked.join(', ')}, which the Claude artifact viewer blocks` };
+  const routes: ArtifactRoute[] = [];
+  if (pre.bytes <= copyBudget && !BASE64_DATA_URL.test(html)) routes.push('claude-chat');
+  routes.push('claude-code', 'download');
+  return { ok: true, artifact: { bytes: pre.bytes, routes } };
+}
+
+export function artifactChatPrompt(url: string, title: string): string {
+  return `Fetch ${url} and make an HTML artifact titled "${title}" of exactly that page. Copy it as it is: don't redesign, shorten or reformat it.`;
+}
+
+export function artifactCodePrompt(url: string, title: string): string {
+  return `Download ${url} and publish that file unchanged as a private Claude artifact titled "${title}". Don't rewrite or reformat the page.`;
+}
+
+function kb(bytes: number): string {
+  return bytes < 1_000_000 ? `${Math.max(1, Math.round(bytes / 1000))} KB` : `${(bytes / 1_000_000).toFixed(1)} MB`;
+}
+
+function artifactSection(title: string, artifact: ExampleArtifact & { url: string }): string {
+  const chat = artifact.routes.includes('claude-chat')
+    ? `<p><strong>In claude.ai.</strong> Claude fetches the page and makes the artifact.</p>${promptBlock('p-artifact-chat', artifactChatPrompt(artifact.url, title), 'Copy prompt', ['claude'])}`
+    : `<p class="note">${artifact.bytes > ARTIFACT_COPY_BUDGET_BYTES ? `At ${kb(artifact.bytes)} this page is too long` : 'This page carries its pictures or fonts inside it, which is too much'} for Claude to copy out in a claude.ai chat. Use Claude Code or Claude Desktop, or upload the file.</p>`;
+  return `<section><h2>Put it in Claude</h2><p>Make this example a Claude artifact of your own, to keep, share or change there. Nothing to install.</p>
+${chat}
+<p><strong>In Claude Code or Claude Desktop.</strong> Claude publishes the file as it is, pictures and all.</p>${promptBlock('p-artifact-code', artifactCodePrompt(artifact.url, title), 'Copy prompt', [])}
+<p style="margin-top:10px"><a class="btn secondary" href="artifact.html" download>Download artifact.html</a> <span class="note">${kb(artifact.bytes)}, one self-contained page</span></p></section>`;
+}
+
 function promptBlock(id: string, text: string, label: string, hosts: ChatHost[]): string {
   const links = hosts.map((h) => `<a class="btn secondary" href="${esc(NEW_CHAT[h].url(text))}" target="_blank" rel="noopener">${NEW_CHAT[h].label}</a>`).join('');
   return `<pre class="prompt" id="${esc(id)}">${esc(text)}</pre>
@@ -320,6 +377,8 @@ export function renderDesignSystemSpoke(input: {
   kitFiles: string[];
   /** Whether claude/view.html was written: the system as Claude Design shows it. */
   claudeView: boolean;
+  /** Whether components.html was written: upstream's component sheet. */
+  components?: boolean;
   index: boolean;
 }): string {
   const { item, id } = input;
@@ -330,7 +389,7 @@ export function renderDesignSystemSpoke(input: {
 <ul class="tags" style="margin-bottom:20px">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
 <div class="spoke">
 <div>
-<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Feima Design</button><button type="button" role="tab" class="tab" data-src="showcase.html" data-hash="showcase" aria-selected="false">Showcase</button>${input.claudeView ? `<button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button>` : ''}</div>
+<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Feima Design</button><button type="button" role="tab" class="tab" data-src="showcase.html" data-hash="showcase" aria-selected="false">Showcase</button>${input.components ? `<button type="button" role="tab" class="tab" data-src="components.html" data-hash="components" aria-selected="false">Components</button>` : ''}${input.claudeView ? `<button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button>` : ''}</div>
 <div class="frame"><iframe id="view" src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>
 </div>
 <aside>
@@ -345,7 +404,7 @@ ${input.kitFiles.length ? `<section><h2>Feima Design files</h2>${fileList('kit',
   return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'design-systems', script: COPY_JS + TABS_JS, index: input.index, description: item.summary });
 }
 
-export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[] }): string {
+export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string } }): string {
   const { item, id } = input;
   const preview = input.hasPreview
     ? `<div class="frame"><iframe src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>`
@@ -357,6 +416,7 @@ export function renderExampleSpoke(input: { item: GalleryItem; id: string; examp
 ${preview}
 <aside>
 <section><h2>Remix it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. The assistant asks what to make, then starts from this example. ${KIT_ON}</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', ['claude', 'chatgpt'])}</section>
+${input.artifact ? artifactSection(item.title, input.artifact) : ''}
 ${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
 ${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders them again with the kit's own tools.</p><ul class="files">${input.sourceFiles.map((f) => `<li><a href="source/${esc(f)}" download>${esc(f)}</a></li>`).join('')}</ul></section>` : ''}
 <section><h2>Source</h2><p><a href="https://github.com/${REPO}/blob/main/${esc(input.sourcePath)}">example.html on GitHub</a></p></section>
@@ -418,6 +478,8 @@ export interface DesignSystemRecord {
   claudeFiles: string[];
   kitFiles: string[];
   claudeView: boolean;
+  /** Upstream's component sheet is shown as a Components tab (openspec vendor-upstream-component-sheets). */
+  components?: boolean;
 }
 
 export interface ExampleRecord {
@@ -428,6 +490,8 @@ export interface ExampleRecord {
   hasPreview: boolean;
   /** A source-file example's own files (menu.json and its data file, album.json, NOTICES.md, photos), offered for download (openspec add-source-file-examples). */
   sourceFiles?: string[];
+  /** The example's artifact page, when its standalone page fits a Claude artifact (openspec add-gallery-example-artifacts). */
+  artifact?: ExampleArtifact;
 }
 
 /**
@@ -487,6 +551,7 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
         thumbnail: e.item.thumb ? url(`examples/thumbs/${e.item.thumb}`) : null,
         source: `https://github.com/${REPO}/blob/main/${e.sourcePath}`,
         prompts: { remix: remixPrompt(e.id), ...(e.examplePrompt ? { brief: e.examplePrompt } : {}) },
+        ...(e.artifact ? { artifact: { url: url(`${dir}artifact.html`), bytes: e.artifact.bytes, routes: e.artifact.routes } } : {}),
       };
     }),
   };
@@ -807,6 +872,8 @@ async function main(): Promise<void> {
       if (!preview.ok) throw new Error(preview.message);
       await fs.writeFile(path.join(dir, 'preview.html'), preview.preview.html);
       await fs.writeFile(path.join(dir, 'showcase.html'), renderDesignSystemPreviewTab(detail, 'showcase'));
+      const sheet = await readComponentSheet(detail);
+      if (sheet) await fs.writeFile(path.join(dir, 'components.html'), componentSheetWithTokens(sheet, detail));
       const claudeFrom = path.join(CLAUDE_DS, id, 'project');
       const claudeFiles = await listFiles(claudeFrom);
       await copyFiles(claudeFrom, path.join(dir, 'claude'), claudeFiles);
@@ -823,7 +890,7 @@ async function main(): Promise<void> {
       const coverHtml = claudeFiles.includes('components/Cover/preview.html') ? await fs.readFile(path.join(claudeFrom, 'components/Cover/preview.html'), 'utf8') : undefined;
       const shot = coverHtml && detail.tokensCss !== undefined ? withTokens(coverHtml, kitTokensCss(detail)!) : undefined;
       if (shooter && shot && (await shooter.shoot(shot, thumbFile, COVER))) item.thumb = `${id}.webp`;
-      const record: DesignSystemRecord = { item, id, claudeFiles, kitFiles, claudeView };
+      const record: DesignSystemRecord = { item, id, claudeFiles, kitFiles, claudeView, components: !!sheet };
       await fs.writeFile(path.join(dir, 'index.html'), renderDesignSystemSpoke({ ...record, index: opts.index }));
       dsItems.push(item);
       dsRecords.push(record);
@@ -839,6 +906,7 @@ async function main(): Promise<void> {
     // Examples
     const exItems: GalleryItem[] = [];
     const exRecords: ExampleRecord[] = [];
+    const leftOut: string[] = [];
     for (const s of examples) {
       const rel = s.exampleArtifactPath!;
       const slug = exampleSlug(rel);
@@ -852,8 +920,12 @@ async function main(): Promise<void> {
       const sourcePath = path.relative(ROOT, path.join(ASSETS, rel)).split(path.sep).join('/');
       const sourceFiles = await exampleSourceFiles(index, s.id);
       if (sourceFiles.length) await copyFiles(path.join(ASSETS, path.dirname(rel)), path.join(dir, 'source'), sourceFiles);
-      const record: ExampleRecord = { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}) };
-      await fs.writeFile(path.join(dir, 'index.html'), renderExampleSpoke({ ...record, index: opts.index }));
+      const plan: ExampleArtifactPlan = html && built.ok ? planExampleArtifact(html, built.externalDependencies) : { ok: false, reason: (built.ok ? built.preview.fallback : built.message) ?? 'no standalone page' };
+      if (plan.ok) await fs.writeFile(path.join(dir, 'artifact.html'), html!);
+      else leftOut.push(`${s.id}: ${plan.reason}`);
+      const record: ExampleRecord = { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}) };
+      const artifactUrl = opts.baseUrl ? new URL(`examples/${slug}/artifact.html`, opts.baseUrl.endsWith('/') ? opts.baseUrl : `${opts.baseUrl}/`).href : `examples/${slug}/artifact.html`;
+      await fs.writeFile(path.join(dir, 'index.html'), renderExampleSpoke({ ...record, index: opts.index, artifact: plan.ok ? { ...plan.artifact, url: artifactUrl } : undefined }));
       exItems.push(item);
       exRecords.push(record);
     }
@@ -869,6 +941,10 @@ async function main(): Promise<void> {
       }),
     );
     log(`Examples: ${exItems.length} (${exItems.filter((i) => i.thumb).length} thumbnails)`);
+    const withArtifact = exRecords.filter((r) => r.artifact);
+    const artifactBytes = withArtifact.reduce((n, r) => n + r.artifact!.bytes, 0);
+    log(`Artifact pages: ${withArtifact.length} (${(artifactBytes / 1_000_000).toFixed(1)} MB), ${withArtifact.filter((r) => r.artifact!.routes.includes('claude-chat')).length} small enough for a claude.ai chat`);
+    if (leftOut.length) log(`Left out of Claude artifacts:\n${leftOut.map((l) => `  ${l}`).join('\n')}`);
 
     await fs.writeFile(path.join(opts.out, 'gallery.json'), `${JSON.stringify(buildGalleryIndex({ baseUrl: opts.baseUrl, designSystems: dsRecords, examples: exRecords }), null, 2)}\n`);
     await fs.writeFile(path.join(opts.out, 'index.html'), renderLanding({ designSystems: dsItems.length, examples: exItems.length }, opts.index));

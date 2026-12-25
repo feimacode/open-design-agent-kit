@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riding with Jess media kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,100,500;0,100,700;0,125,800;0,125,900;1,125,800&family=Libre+Baskerville:ital@1&display=swap">
+<style>
+:root { --coral: #ff5a4e; --coral-deep: #c9372c; --coral-soft: #ffe3df; --char: #23262b; --char-2: #33373e; --paper: #fbfaf8; --ink: #1e2024; --muted: #5a5e66; --mist: #c7cbd2;
+  --font-display: "Archivo", system-ui, sans-serif; --font-body: "Archivo", system-ui, sans-serif; --font-serif: "Libre Baskerville", Georgia, serif; }
+body { margin: 0; background: #d6d6d6; display: flex; flex-direction: column; align-items: center; gap: 12mm; padding: 14mm; }
+[data-od-card] { --od-bleed: 3mm; --m: calc(var(--od-bleed) + 14mm); width: calc(210mm + 2 * var(--od-bleed)); height: calc(297mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 10pt; line-height: 1.45; font-stretch: 100%; }
+p, h1, h2, h3, ul { margin: 0; padding: 0; }
+.mk { width: 12mm; height: 12mm; flex: none; }
+h2 { font-weight: 900; font-stretch: 125%; font-size: 13pt; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink); }
+h2 i { color: var(--coral-deep); font-style: normal; }
+/* page 1 */
+.p1 { background: var(--char); color: var(--paper); }
+.p1 .photo { position: absolute; left: -1mm; top: -1mm; bottom: -1mm; width: calc(var(--od-bleed) + 92mm); height: calc(100% + 2mm); object-fit: cover; object-position: 30% 50%; }
+.p1 .photo + .fade { position: absolute; left: calc(var(--od-bleed) + 60mm); top: 0; bottom: 0; width: 32mm; background: linear-gradient(90deg, rgba(35,38,43,0), var(--char)); }
+.p1 .name { position: absolute; left: var(--m); bottom: calc(var(--od-bleed) + 14mm); width: 80mm; }
+.p1 .name .brand { display: flex; align-items: center; gap: 2.4mm; font-weight: 800; font-stretch: 125%; font-size: 10pt; letter-spacing: 0.14em; text-transform: uppercase; }
+.p1 h1 { font-weight: 900; font-stretch: 125%; font-size: 46pt; line-height: 0.86; letter-spacing: -0.02em; text-transform: uppercase; margin-top: 4mm; text-shadow: 0 0.5mm 4mm rgba(0,0,0,0.45); }
+.p1 h1 em { display: block; color: var(--coral); font-style: italic; }
+.p1 .right { position: absolute; left: calc(var(--od-bleed) + 100mm); right: var(--m); top: calc(var(--od-bleed) + 14mm); bottom: calc(var(--od-bleed) + 14mm); display: flex; flex-direction: column; }
+.p1 .kick { font-weight: 800; font-stretch: 125%; font-size: 9pt; letter-spacing: 0.2em; text-transform: uppercase; color: var(--coral); }
+.p1 .bio { font-family: var(--font-serif); font-style: italic; font-size: 13pt; line-height: 1.4; margin-top: 3mm; color: #eef0f3; }
+.p1 .facts { display: flex; gap: 6mm; margin-top: 4mm; font-size: 9pt; color: var(--mist); }
+.p1 .facts b { display: block; color: var(--paper); font-size: 10pt; }
+.chs { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: 7mm; }
+.ch { background: var(--char-2); border-radius: 2mm; padding: 4mm; border-top: 1.2mm solid var(--coral); }
+.ch span { display: block; font-weight: 800; font-stretch: 125%; font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--mist); }
+.ch b { display: block; font-weight: 900; font-stretch: 125%; font-size: 32pt; line-height: 1; margin-top: 1.5mm; letter-spacing: -0.02em; }
+.ch small { display: block; font-size: 9pt; color: var(--mist); }
+.ch em { display: block; font-style: normal; font-weight: 700; font-size: 9pt; color: #ff8c83; margin-top: 2mm; }
+.aud { margin-top: 7mm; display: grid; gap: 5mm; }
+.aud h3 { font-weight: 800; font-stretch: 125%; font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral); }
+.aud ul { list-style: none; margin-top: 2mm; }
+.aud li { display: grid; grid-template-columns: 26mm 1fr 10mm; gap: 2.5mm; align-items: center; font-size: 9pt; padding: 0.9mm 0; }
+.aud li div { height: 3.4mm; background: var(--char-2); border-radius: 2mm; overflow: hidden; }
+.aud li i { display: block; height: 100%; background: var(--coral); border-radius: 2mm; }
+.aud li b { text-align: right; }
+.top { margin-top: 6mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.top h3 { grid-column: 1 / -1; font-weight: 800; font-stretch: 125%; font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral); }
+.top p { font-size: 9pt; color: var(--mist); }
+.top p b { display: block; font-weight: 900; font-stretch: 125%; font-size: 20pt; color: var(--paper); line-height: 1; }
+.split { margin-top: auto; display: flex; gap: 4mm; align-items: center; background: var(--coral); color: var(--char); border-radius: 2mm; padding: 3.5mm 4mm; font-weight: 700; font-size: 10pt; }
+.split b { white-space: nowrap; font-weight: 900; font-stretch: 125%; font-size: 22pt; line-height: 1; }
+/* page 2 */
+.p2 .head { position: absolute; left: -1mm; right: -1mm; top: -1mm; height: calc(var(--od-bleed) + 30mm); background: var(--char); color: var(--paper); }
+.p2 .head div { position: absolute; left: calc(var(--m) + 1mm); right: calc(var(--m) + 1mm); bottom: 8mm; display: flex; align-items: center; gap: 3mm; }
+.p2 .head p { font-weight: 900; font-stretch: 125%; font-size: 16pt; text-transform: uppercase; letter-spacing: 0.02em; }
+.p2 .head span { margin-left: auto; font-size: 9pt; color: var(--mist); letter-spacing: 0.06em; }
+.p2 .body { position: absolute; left: var(--m); right: var(--m); top: calc(var(--od-bleed) + 40mm); bottom: calc(var(--od-bleed) + 14mm); display: flex; flex-direction: column; }
+.logos { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3mm; margin-top: 4mm; }
+.logos p { height: 16mm; border: 0.3mm solid #dcdde0; border-radius: 2mm; display: grid; place-items: center; font-size: 11.5pt; color: var(--char); }
+.logos p b span { color: var(--coral-deep); }
+.case { margin-top: 7mm; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 4mm; background: var(--coral-soft); border-radius: 2mm; padding: 5mm; }
+.case h3 { grid-column: 1 / -1; font-weight: 800; font-size: 11pt; }
+.case p { font-size: 9pt; color: var(--muted); }
+.case p b { display: block; font-weight: 900; font-stretch: 125%; font-size: 22pt; color: var(--char); line-height: 1.05; }
+.pks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4mm; margin-top: 4mm; }
+.pk { border: 0.4mm solid #dcdde0; border-radius: 2.5mm; padding: 5mm; position: relative; display: flex; flex-direction: column; }
+.pk.hot { background: var(--char); color: var(--paper); border-color: var(--char); }
+.pk .tag { position: absolute; top: -3mm; left: 5mm; background: var(--coral); color: var(--char); font-weight: 800; font-size: 9pt; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.8mm 2.4mm; border-radius: 1mm; }
+.pk h3 { white-space: nowrap; font-weight: 900; font-stretch: 125%; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.02em; }
+.pk > b { font-weight: 900; font-stretch: 125%; font-size: 26pt; line-height: 1; margin-top: 2mm; color: var(--coral-deep); }
+.pk.hot > b { color: #ff8c83; }
+.pk .d { font-size: 9pt; margin-top: 2mm; color: var(--muted); line-height: 1.35; }
+.pk.hot .d { color: var(--mist); }
+.pk ul { list-style: none; margin-top: 3mm; border-top: 0.3mm solid #dcdde0; padding-top: 2mm; }
+.pk.hot ul { border-color: #4a4f57; }
+.pk li { font-size: 9pt; line-height: 1.3; padding: 1.1mm 0 1.1mm 4.5mm; position: relative; }
+.pk li::before { content: ""; position: absolute; left: 0; top: 2.2mm; width: 2.2mm; height: 1.1mm; border-left: 0.5mm solid var(--coral-deep); border-bottom: 0.5mm solid var(--coral-deep); transform: rotate(-45deg); }
+.pk.hot li::before { border-color: #ff8c83; }
+.fit { display: flex; flex-wrap: wrap; gap: 2.4mm; margin-top: 4mm; }
+.fit p { background: var(--char); color: var(--paper); font-weight: 700; font-size: 9.5pt; padding: 1.8mm 3.6mm; border-radius: 6mm; }
+.terms { font-size: 9pt; color: var(--muted); margin-top: 5mm; margin-bottom: 6mm; max-width: 150mm; }
+.contact { margin-top: auto; display: flex; align-items: center; gap: 5mm; background: var(--coral); color: var(--char); border-radius: 2.5mm; padding: 5mm 6mm; }
+.contact h3 { font-weight: 900; font-stretch: 125%; font-size: 17pt; text-transform: uppercase; line-height: 1; }
+.contact p { margin-left: auto; text-align: right; font-weight: 700; font-size: 10pt; line-height: 1.4; }
+.sec { margin-top: 8mm; }
+</style>
+</head>
+<body>
+<div data-od-card class="p1">
+  <img class="photo" src="assets/bike-dawn.webp" alt="A coral road bike leaning on a guard rail on an empty coastal road at dawn"><div class="fade"></div>
+  <div class="name"><p class="brand"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--coral)" stroke-width="4"/><g stroke="var(--coral)" stroke-width="1.6" opacity="0.7"><path d="M24 24 L43.0 24.0"/><path d="M24 24 L40.5 33.5"/><path d="M24 24 L33.5 40.5"/><path d="M24 24 L24.0 43.0"/><path d="M24 24 L14.5 40.5"/><path d="M24 24 L7.5 33.5"/><path d="M24 24 L5.0 24.0"/><path d="M24 24 L7.5 14.5"/><path d="M24 24 L14.5 7.5"/><path d="M24 24 L24.0 5.0"/><path d="M24 24 L33.5 7.5"/><path d="M24 24 L40.5 14.5"/></g><path d="M29 11 V28 C29 34 25 37 20.5 37 C 17 37 14.5 35 13.5 32" fill="none" stroke="var(--paper)" stroke-width="5.5" stroke-linecap="round"/></svg>Media kit 2027</p><h1>Riding<em>with Jess</em></h1></div>
+  <div class="right">
+    <p class="kick">Who I am</p>
+    <p class="bio">I film long rides on quiet roads, honest gear tests and the small wins of getting fitter after forty.</p>
+    <div class="facts"><p><b>Based in</b>Geelong, Victoria</p><p><b>Posting</b>Weekly since 2021</p><p><b>Rides</b>Road and gravel</p></div>
+    <div class="chs"><div class="ch"><span>YouTube</span><b>184k</b><small>subscribers</small><em>2.1m views a month</em></div><div class="ch"><span>Instagram</span><b>96k</b><small>followers</small><em>6.8% engagement</em></div><div class="ch"><span>Strava club</span><b>12k</b><small>members</small><em>Weekly group challenges</em></div><div class="ch"><span>Newsletter</span><b>28k</b><small>readers</small><em>52% open rate</em></div></div>
+    <div class="aud"><div><h3>Audience age</h3><ul><li><span>18–24</span><div><i style="width:37%"></i></div><b>14%</b></li><li><span>25–34</span><div><i style="width:100%"></i></div><b>38%</b></li><li><span>35–44</span><div><i style="width:76%"></i></div><b>29%</b></li><li><span>45–54</span><div><i style="width:34%"></i></div><b>13%</b></li><li><span>55+</span><div><i style="width:16%"></i></div><b>6%</b></li></ul></div><div><h3>Where they ride</h3><ul><li><span>Australia</span><div><i style="width:100%"></i></div><b>46%</b></li><li><span>United Kingdom</span><div><i style="width:39%"></i></div><b>18%</b></li><li><span>United States</span><div><i style="width:35%"></i></div><b>16%</b></li><li><span>New Zealand</span><div><i style="width:17%"></i></div><b>8%</b></li><li><span>Other</span><div><i style="width:26%"></i></div><b>12%</b></li></ul></div></div>
+    <div class="top"><h3>What they watch</h3><p><b>41%</b>gear tests</p><p><b>33%</b>long rides</p><p><b>26%</b>training tips</p></div>
+    <p class="split"><b>42%</b>of my audience are women, up 9 points in 2026</p>
+  </div>
+</div>
+<div data-od-card class="p2">
+  <div class="head"><div><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--coral)" stroke-width="4"/><g stroke="var(--coral)" stroke-width="1.6" opacity="0.7"><path d="M24 24 L43.0 24.0"/><path d="M24 24 L40.5 33.5"/><path d="M24 24 L33.5 40.5"/><path d="M24 24 L24.0 43.0"/><path d="M24 24 L14.5 40.5"/><path d="M24 24 L7.5 33.5"/><path d="M24 24 L5.0 24.0"/><path d="M24 24 L7.5 14.5"/><path d="M24 24 L14.5 7.5"/><path d="M24 24 L24.0 5.0"/><path d="M24 24 L33.5 7.5"/><path d="M24 24 L40.5 14.5"/></g><path d="M29 11 V28 C29 34 25 37 20.5 37 C 17 37 14.5 35 13.5 32" fill="none" stroke="var(--paper)" stroke-width="5.5" stroke-linecap="round"/></svg><p>Riding with Jess</p><span>Media kit 2027 · Page 2</span></div></div>
+  <div class="body">
+    <h2>Brands I’ve <i>ridden with</i></h2>
+    <div class="logos"><p><b style="font-weight:800;letter-spacing:-0.02em">velo<span>kit</span></b></p><p><b style="font-family:var(--font-serif);font-style:italic">Ridgeline</b></p><p><b style="letter-spacing:0.3em;font-weight:700">TRAILMIX</b></p><p><b style="font-weight:800">Spoke&amp;Co</b></p><p><b style="font-weight:500;letter-spacing:0.08em">NORTHWIND</b></p><p><b style="font-weight:800;font-style:italic">fuelbar</b></p></div>
+    <div class="case"><h3>Last season with Velokit: lights and saddle bags</h3><p><b>412k</b>views across two videos</p><p><b>3,900</b>code uses in 60 days</p><p><b>11.2%</b>click-through from the newsletter</p></div>
+    <h2 class="sec">Packages <i>and rates</i></h2>
+    <div class="pks"><div class="pk"><h3>Spotlight</h3><b>$2,400</b><p class="d">One 60-second integrated segment in a YouTube video</p><ul><li>Product shown on the ride</li><li>Link and code in description</li><li>Usage report after 30 days</li></ul></div><div class="pk hot"><p class=tag>Most booked</p><h3>Ride Along</h3><b>$6,800</b><p class="d">A full video built around your product, plus social</p><ul><li>Dedicated 10–12 minute video</li><li>3 Instagram stories and 1 reel</li><li>Newsletter feature</li><li>Usage report after 30 days</li></ul></div><div class="pk"><h3>Season Partner</h3><b>$18,000</b><p class="d">Three months as the channel’s presenting partner</p><ul><li>Logo on kit in every video</li><li>2 dedicated videos</li><li>Strava club challenge in your name</li><li>Monthly report and a call</li></ul></div></div>
+    <h2 class="sec">A good fit <i>for</i></h2>
+    <div class="fit"><p>Bikes and parts</p><p>Lights</p><p>Nutrition</p><p>Apparel</p><p>Wearables</p><p>Travel</p></div>
+    <p class="terms">Rates are in Australian dollars, exclude GST and include one round of changes. I only take on products I ride with for at least two weeks first.</p>
+    <div class="contact"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="none" stroke="var(--char)" stroke-width="4"/><g stroke="var(--char)" stroke-width="1.6" opacity="0.7"><path d="M24 24 L43.0 24.0"/><path d="M24 24 L40.5 33.5"/><path d="M24 24 L33.5 40.5"/><path d="M24 24 L24.0 43.0"/><path d="M24 24 L14.5 40.5"/><path d="M24 24 L7.5 33.5"/><path d="M24 24 L5.0 24.0"/><path d="M24 24 L7.5 14.5"/><path d="M24 24 L14.5 7.5"/><path d="M24 24 L24.0 5.0"/><path d="M24 24 L33.5 7.5"/><path d="M24 24 L40.5 14.5"/></g><path d="M29 11 V28 C29 34 25 37 20.5 37 C 17 37 14.5 35 13.5 32" fill="none" stroke="var(--char)" stroke-width="5.5" stroke-linecap="round"/></svg><h3>Let’s ride<br>together</h3><p>jess@ridingwithjess.example<br>Bookings open for March to June</p></div>
+  </div>
+</div>
+</body>
+</html>

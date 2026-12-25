@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Luxury"
+description: "High-end dark aesthetic with bold headings, monochromatic palette, and premium feel for luxury brand experiences."
+colors:
+  primary: "#c6a15b"
+  on-primary: "#080706"
+  background: "#080706"
+  surface: "#151310"
+  text: "#fff8ea"
+  text-secondary: "#d8cdb7"
+  muted: "#9f927c"
+  border: "#3a3020"
+  success: "#5fa36a"
+  warning: "#d8a94f"
+  danger: "#d85a52"
+typography:
+  display:
+    fontFamily: "Didot"
+    fontSize: "96px"
+    lineHeight: "0.98"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Didot"
+    fontSize: "44px"
+    lineHeight: "0.98"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "Didot"
+    fontSize: "28px"
+  body:
+    fontFamily: "Avenir Next"
+    fontSize: "16px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "Avenir Next"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "14px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Luxury
 
 > Category: Professional & Corporate

@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "DoorDash (iOS)"
+description: "On-demand delivery. DoorDash Red #EB1700 for every checkout, photo-first 16:10 merchant cards, floating pill CTA, TT Norms Pro bold hierarchy"
+colors:
+  primary: "#EB1700"
+  on-primary: "#FFFFFF"
+  background: "#FFFFFF"
+  surface: "#F7F7F7"
+  text: "#191919"
+  muted: "#757575"
+  border: "#E5E5E5"
+  success: "#34C759"
+  warning: "#F5B800"
+  danger: "#D1350F"
+  dark:
+    primary: "#eb1700"
+    on-primary: "#ffffff"
+    background: "#191919"
+    surface: "#262626"
+    text: "#b9b9b9"
+    text-secondary: "#949494"
+    muted: "#818181"
+    border: "#3A3A3A"
+    success: "#34c759"
+    warning: "#f5b800"
+    danger: "#d1350f"
+typography:
+  display:
+    fontFamily: "TT Norms Pro"
+    fontSize: "44px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "TT Norms Pro"
+    fontSize: "22px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "TT Norms Pro"
+    fontSize: "18px"
+  body:
+    fontFamily: "TT Norms Pro"
+    fontSize: "15px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "TT Norms Pro"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "16px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by DoorDash (iOS)
 
 > Category: Mobile Apps

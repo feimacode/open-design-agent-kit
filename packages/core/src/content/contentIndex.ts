@@ -3,6 +3,8 @@ import { BRAND_FILE, parseBrandRecord, type BrandRecord } from '../generation/br
 import { promises as fs } from 'node:fs';
 import { APP_COMPONENTS_FILE, parseAppComponentsFile, type AppComponentsFile } from '../generation/appDesignSystem';
 import * as path from 'node:path';
+import { designMdBody, hasDesignMdFrontMatter, readDesignMdSpec, type DesignMdComponentRecipe } from '../generation/designMdSpec';
+import { isSafeCssValue } from '../generation/designSystemTokens';
 import matter from 'gray-matter';
 import { loadIntegrationRegistry, type IntegrationRegistry } from '../integrations/registry';
 import { loadPrintHouses, type PrintHouse } from '../poster/printHouses';
@@ -134,6 +136,10 @@ export interface DesignSystemDetail extends DesignSystemSummary {
   brand?: BrandRecord;
   /** Built-in only: the extension's additive local override (content overlay `tokens.override.css`), applied on top of `tokensCss`. */
   tokensOverrideCss?: string;
+  /** Values taken from awesome-design-md for this bundled system (refresh.json; openspec refresh-brands-from-awesome-design-md). Its tokens are already in tokensOverrideCss. */
+  refresh?: DesignSystemRefresh;
+  /** Built-in only: path of upstream's component sheet (components.html), when vendored (openspec vendor-upstream-component-sheets). Read it with readComponentSheet. */
+  componentSheetPath?: string;
 }
 
 async function readOptional(p: string): Promise<string | undefined> {
@@ -442,6 +448,73 @@ function parseDesignSystemMarkdown(id: string, raw: string): { name: string; sum
   return { name, summary: summaryLines.join(' ').trim() };
 }
 
+/**
+ * Name and summary of a DESIGN.md: a DESIGN.md spec file's front matter `name`
+ * and `description` when it has them (openspec read-design-md-spec), else the
+ * `# Heading` + blockquote convention read from the body after any front matter.
+ */
+function designSystemNameAndSummary(id: string, raw: string): { name: string; summary: string } {
+  const fallback = parseDesignSystemMarkdown(id, designMdBody(raw));
+  if (!hasDesignMdFrontMatter(raw)) return fallback;
+  const spec = readDesignMdSpec(raw);
+  const heading = /^\s*#\s+\S/m.test(designMdBody(raw));
+  return {
+    name: readableSpecName(spec.name) || (heading ? fallback.name : id),
+    summary: spec.description?.trim() || fallback.summary,
+  };
+}
+
+/** A spec `name` written as a slug ("Stripe-Inspired-design-analysis") reads as words. */
+function readableSpecName(name: string | undefined): string | undefined {
+  const n = name?.trim();
+  if (!n || /\s/.test(n) || !/[-_]/.test(n)) return n;
+  const words = n.split(/[-_]+/).filter(Boolean).join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** A bundled system's awesome-design-md refresh file (openspec refresh-brands-from-awesome-design-md). */
+export const REFRESH_FILE = 'refresh.json';
+/** Upstream's per-brand component sheet (openspec vendor-upstream-component-sheets). */
+export const COMPONENT_SHEET_FILE = 'components.html';
+
+/** The design system's component sheet, or undefined when it has none. */
+export async function readComponentSheet(detail: Pick<DesignSystemDetail, 'componentSheetPath'>): Promise<string | undefined> {
+  return detail.componentSheetPath ? readOptional(detail.componentSheetPath) : undefined;
+}
+
+export interface DesignSystemRefresh {
+  source: string;
+  commit: string;
+  /** Contract token → value, applied after tokens.override.css. */
+  tokens: Record<string, string>;
+  /** Component recipes for the generated DESIGN.md front matter and the brief. */
+  components: DesignMdComponentRecipe[];
+}
+
+/** A bundled system's refresh.json, or undefined when absent or malformed (the overlay's check rejects a bad one). */
+export function parseDesignSystemRefresh(raw: string | undefined): DesignSystemRefresh | undefined {
+  if (raw === undefined) return undefined;
+  try {
+    const data = JSON.parse(raw) as Partial<DesignSystemRefresh>;
+    if (typeof data.commit !== 'string' || !data.tokens || typeof data.tokens !== 'object') return undefined;
+    const tokens: Record<string, string> = {};
+    for (const [k, v] of Object.entries(data.tokens)) if (/^--[a-z0-9-]+$/.test(k) && typeof v === 'string' && isSafeCssValue(v)) tokens[k] = v;
+    const components = Array.isArray(data.components)
+      ? data.components.filter((c): c is DesignMdComponentRecipe => !!c && typeof c.name === 'string' && !!c.props && typeof c.props === 'object')
+      : [];
+    return { source: typeof data.source === 'string' ? data.source : 'awesome-design-md', commit: data.commit, tokens, components };
+  } catch {
+    return undefined;
+  }
+}
+
+/** The refresh's tokens as a `:root` block appended to the override, so every reader of tokensOverrideCss sees them. */
+function withRefreshTokens(overrideCss: string | undefined, refresh: DesignSystemRefresh | undefined): string | undefined {
+  if (!refresh || Object.keys(refresh.tokens).length === 0) return overrideCss;
+  const block = `/* from ${refresh.source}@${refresh.commit.slice(0, 7)} (refresh.json) */\n:root {\n${Object.entries(refresh.tokens).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}\n`;
+  return overrideCss ? `${overrideCss.replace(/\s*$/, '\n')}\n${block}` : block;
+}
+
 interface DesignSystemManifest {
   id?: string;
   name?: string;
@@ -478,8 +551,16 @@ async function loadDesignSystems(assetsRoot: string): Promise<Map<string, Design
     const vendoredMd = await fs.readFile(designMdPath, 'utf8');
     const raw = withDesignSections(entry.name, vendoredMd, await readOptional(path.join(dsDir, entry.name, DESIGN_SECTIONS_FILE)));
     const tokensCss = await readOptional(path.join(dsDir, entry.name, 'tokens.css'));
-    const tokensOverrideCss = await readOptional(path.join(dsDir, entry.name, 'tokens.override.css'));
-    const tokens = { hasTokens: tokensCss !== undefined, tokensCss, tokensOverrideCss };
+    const refresh = parseDesignSystemRefresh(await readOptional(path.join(dsDir, entry.name, REFRESH_FILE)));
+    const tokensOverrideCss = withRefreshTokens(await readOptional(path.join(dsDir, entry.name, 'tokens.override.css')), refresh);
+    const sheetPath = path.join(dsDir, entry.name, COMPONENT_SHEET_FILE);
+    const tokens = {
+      hasTokens: tokensCss !== undefined,
+      tokensCss,
+      tokensOverrideCss,
+      ...(refresh ? { refresh } : {}),
+      ...((await pathExists(sheetPath)) ? { componentSheetPath: sheetPath } : {}),
+    };
 
     const manifestPath = path.join(dsDir, entry.name, 'manifest.json');
     let manifest: DesignSystemManifest | undefined;
@@ -505,7 +586,7 @@ async function loadDesignSystems(assetsRoot: string): Promise<Map<string, Design
         ...tokens,
       });
     } else {
-      const fallback = parseDesignSystemMarkdown(entry.name, raw);
+      const fallback = designSystemNameAndSummary(entry.name, raw);
       result.set(entry.name, {
         id: entry.name,
         name: fallback.name,
@@ -555,7 +636,7 @@ async function loadUserDesignSystems(dir: string | undefined): Promise<Map<strin
     // (both are otherwise plain directory names), and so it reads
     // unambiguously wherever an id surfaces (tool output, QuickPick).
     const id = `user:${entry.name}`;
-    const fallback = parseDesignSystemMarkdown(id, raw);
+    const fallback = designSystemNameAndSummary(id, raw);
     // Never an override for custom systems: the user owns tokens.css directly.
     const tokensCss = await readOptional(path.join(dir, entry.name, 'tokens.css'));
     const appComponents = parseAppComponentsFile(await readOptional(path.join(dir, entry.name, APP_COMPONENTS_FILE)));

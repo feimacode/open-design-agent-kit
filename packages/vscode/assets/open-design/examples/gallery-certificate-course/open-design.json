@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-certificate-course",
+  "title": "Harbour Coffee School: course certificate",
+  "description": "An elegant A4 landscape certificate of completion in navy and gold: a double gold frame on cream inside a navy border, a script name, the course details, two signatures and a gold seal with a coffee cup.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A certificate of completion for Barista Foundations, a 6-week, 24-hour course at Harbour Coffee School in Fremantle, for Ana Kovač, signed by two trainers, with a certificate number. A4 landscape. Navy and gold, elegant."
+      }
+    }
+  }
+}

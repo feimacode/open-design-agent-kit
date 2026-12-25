@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Snapchat (iOS)"
+description: "Camera-first social. Snap Yellow #FFFC00, 5-screen swipe nav, 82pt yellow capture button, color-coded snap types, Avenir Next"
+colors:
+  primary: "#FFFC00"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#1A1A1A"
+  text: "#FFFFFF"
+  muted: "#8A8A8F"
+  border: "#333333"
+  success: "#00D873"
+  warning: "#FF9500"
+  danger: "#FF3B30"
+  light:
+    primary: "#9b9900"
+    on-primary: "#111111"
+    background: "#FFFFFF"
+    surface: "#F2F2F2"
+    text: "#000000"
+    text-secondary: "#0b0b0b"
+    muted: "#3e3e42"
+    border: "#989898"
+    success: "#03a758"
+    warning: "#d67e13"
+    danger: "#ff3b30"
+typography:
+  display:
+    fontFamily: "Avenir Next"
+    fontSize: "62px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Avenir Next"
+    fontSize: "24px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Avenir Next"
+    fontSize: "20px"
+  body:
+    fontFamily: "Avenir Next"
+    fontSize: "16px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "Avenir Next"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "20px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Snapchat (iOS)
 
 > Category: Mobile Apps

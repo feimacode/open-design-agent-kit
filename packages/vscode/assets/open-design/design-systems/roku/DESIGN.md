@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Roku"
+description: "A purple-themed app-dashboard aesthetic: glass-like panels, soft shadows, and rounded components on a light canvas, for developer-first product dashboards."
+colors:
+  primary: "#9333ea"
+  on-primary: "#ffffff"
+  background: "#f7f5fc"
+  surface: "#ffffff"
+  text: "#09090b"
+  text-secondary: "#26212e"
+  muted: "#6b6478"
+  border: "#e7e2f2"
+  success: "#10b981"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "64px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "34px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "20px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Roku
 
 > Category: Productivity & SaaS

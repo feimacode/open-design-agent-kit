@@ -1,0 +1,412 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Mistral AI — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/mistral-ai. Golden amber universe,
+        billboard typography (82px), sharp architectural corners, weight 400 only."
+    />
+
+    <style>
+      :root {
+        --bg: #fffaeb;
+        --surface: #fff0c2;
+        --surface-warm: var(--surface);
+
+        --fg: #1f1f1f;
+        --fg-2: var(--fg);
+        --muted: #3d3d3d;
+        --meta: var(--muted);
+
+        --border: #f0e8c8;
+        --border-soft: var(--border);
+
+        --accent: #fa520f;
+        --accent-on: #ffffff;
+        --accent-hover: #fb6424;
+        --accent-active: color-mix(in oklab, var(--accent), black 12%);
+
+        --success: #17a34a;
+        --warn: #eab308;
+        --danger: #dc2626;
+
+        --font-display: Arial, ui-sans-serif, system-ui, sans-serif;
+        --font-body: Arial, ui-sans-serif, system-ui, sans-serif;
+        --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+        --text-xs: 12px;
+        --text-sm: 14px;
+        --text-base: 16px;
+        --text-lg: 24px;
+        --text-xl: 32px;
+        --text-2xl: 48px;
+        --text-3xl: 56px;
+        --text-4xl: 82px;
+
+        --leading-body: 1.5;
+        --leading-tight: 1.0;
+        --tracking-display: -0.025em;
+
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --space-12: 48px;
+
+        --section-y-desktop: 80px;
+        --section-y-tablet: 48px;
+        --section-y-phone: 32px;
+
+        --radius-sm: 2px;
+        --radius-md: 2px;
+        --radius-lg: 4px;
+        --radius-pill: 9999px;
+
+        --elev-flat: none;
+        --elev-ring: 0 0 0 1px var(--border);
+        --elev-raised: -8px 16px 39px rgba(127, 99, 21, 0.12);
+
+        --focus-ring: 0 0 0 3px color-mix(in oklab, var(--accent), transparent 70%);
+
+        --motion-fast: 150ms;
+        --motion-base: 200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max: 1280px;
+        --container-gutter-desktop: 24px;
+        --container-gutter-tablet: 16px;
+        --container-gutter-phone: 12px;
+      }
+
+      /* ─── Reset ─────────────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ─── Layout ─────────────────────────────────────────────── */
+      .container { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--container-gutter-desktop); }
+      section { padding-block: var(--section-y-desktop); }
+      section + section { border-top: 1px solid var(--border); }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography — weight 400 ONLY; size carries hierarchy ─ */
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        font-weight: 400;              /* Single weight throughout — no exception */
+        line-height: var(--leading-tight);
+        margin: 0;
+      }
+      h1 { font-size: var(--text-4xl); letter-spacing: var(--tracking-display); }
+      h2 { font-size: var(--text-3xl); letter-spacing: -0.01em; }
+      h3 { font-size: var(--text-xl); }
+      p { margin: 0; }
+      .lead { font-size: var(--text-base); color: var(--muted); line-height: var(--leading-body); }
+      .body-muted { color: var(--muted); }
+      .body-sm { font-size: var(--text-sm); }
+      /* Uppercase on section labels — European signage quality */
+      .eyebrow {
+        font-size: var(--text-xs);
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-weight: 400;
+      }
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons — sharp corners, warm palette ─────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 12px 16px;
+        border-radius: var(--radius-sm); /* Near-zero — sharp corners */
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        font-weight: 400;              /* Single weight — no bold anywhere */
+        line-height: 1;
+        cursor: pointer;
+        border: none;
+        text-transform: uppercase;     /* European formality on CTAs */
+        letter-spacing: 0.04em;
+        transition: background-color var(--motion-fast) var(--ease-standard);
+        text-decoration: none;
+      }
+      .btn:active { opacity: 0.9; }
+      .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      /* Primary: dark solid (#1f1f1f) — dark on warm background */
+      .btn-primary {
+        background: var(--fg);
+        color: #ffffff;
+      }
+      .btn-primary:hover { background: #333333; }
+      /* Secondary: Cream surface — warm, inviting */
+      .btn-secondary {
+        background: var(--surface);
+        color: var(--fg);
+      }
+      .btn-secondary:hover { background: color-mix(in oklab, var(--surface), black 6%); }
+
+      /* ─── Inputs — warm borders ─────────────────────────────── */
+      .field { display: flex; flex-direction: column; gap: var(--space-2); }
+      .field label { font-size: var(--text-sm); font-weight: 400; }
+      .field input {
+        padding: 12px;
+        border-radius: var(--radius-sm);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-sm);
+        outline: none;
+        transition: border-color var(--motion-fast) var(--ease-standard),
+                    box-shadow var(--motion-fast) var(--ease-standard);
+      }
+      .field input:focus-visible {
+        border-color: var(--accent);
+        box-shadow: var(--focus-ring);
+      }
+      .field input::placeholder { color: var(--muted); }
+      .field-help { font-size: var(--text-xs); color: var(--muted); }
+
+      /* ─── Cards — background-defined, golden shadow ─────────── */
+      .card {
+        background: var(--surface);
+        border-radius: var(--radius-sm); /* Sharp corners */
+        padding: var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        box-shadow: var(--elev-raised);  /* Golden float shadow */
+      }
+
+      /* ─── Badges ────────────────────────────────────────────── */
+      .badge {
+        display: inline-flex; align-items: center; gap: var(--space-2);
+        padding: 3px var(--space-2);
+        border-radius: var(--radius-pill);
+        font-size: var(--text-xs); font-weight: 400; line-height: 1.6;
+      }
+      .badge-success { color: var(--success); background: color-mix(in oklab, var(--success), transparent 90%); }
+      .badge-muted { color: var(--muted); background: color-mix(in oklab, var(--muted), transparent 88%); }
+      .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+      /* ─── Links ─────────────────────────────────────────────── */
+      a { color: var(--accent); text-decoration: none; }
+      a:hover { text-decoration: underline; text-underline-offset: 3px; }
+      kbd {
+        font-family: var(--font-mono); font-size: var(--text-xs);
+        padding: 2px 6px; border-radius: var(--radius-sm);
+        border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+      }
+
+      /* ─── Layout helpers ────────────────────────────────────── */
+      .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-12); align-items: end; }
+      @media (max-width: 1023px) { .hero-grid { grid-template-columns: 1fr; gap: var(--space-8); } }
+      .hero-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-6); flex-wrap: wrap; }
+      .hero-meta {
+        display: flex; flex-direction: column; gap: var(--space-3);
+        padding: var(--space-4); border: 1px solid var(--border);
+        border-radius: var(--radius-sm); background: var(--surface);
+      }
+      .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+      @media (max-width: 1023px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 639px) { .features-grid { grid-template-columns: 1fr; } }
+      .form-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-12); align-items: start; }
+      @media (max-width: 1023px) { .form-row { grid-template-columns: 1fr; } }
+      .form { display: flex; flex-direction: column; gap: var(--space-4); max-width: 420px; }
+      .form-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-2); }
+      .icon { width: 16px; height: 16px; flex-shrink: 0; }
+      .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/mistral-ai/tokens.css
+ *
+ * Structured token bindings for "Design System Inspired by Mistral AI".
+ * Sun-drenched French engineering: golden amber universe, billboard typography,
+ * sharp architectural geometry, warm golden shadows.
+ *
+ * Key brand decisions encoded here:
+ *   - Warm Ivory (#fffaeb) as the lightest canvas — never pure white
+ *   - Mistral Orange (#fa520f) — vivid brand signal, declarative
+ *   - Weight 400 throughout — even at 82px; size alone carries authority
+ *   - Near-zero border-radius — sharp, architectural European geometry
+ *   - Golden amber shadows (rgba(127,99,21,...)) instead of gray
+ *   - Ultra-tight line-heights (1.0 at display) — billboard-like text blocks
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface ─────────────────────────────────────────────────────
+   * Warm void: empty space feels warm because backgrounds are tinted.
+   * Ivory → Cream → never pure white. */
+  --bg: #fffaeb;             /* Warm Ivory — the foundation canvas, barely warm */
+  --surface: #fff0c2;        /* Cream — primary warm surface, secondary button bg */
+  --surface-warm: var(--surface); /* alias — surface already is the warm tier */
+
+  /* ─── Foreground ──────────────────────────────────────────────────
+   * Mistral Black is a near-black warmer than #000. Even neutrals
+   * carry warmth — no cool grays anywhere. */
+  --fg: #1f1f1f;             /* Mistral Black — primary text */
+  --fg-2: var(--fg);         /* alias — single text weight throughout */
+  --muted: #3d3d3d;          /* Warm dark gray — secondary text */
+  --meta: var(--muted);      /* alias — same warm gray for metadata */
+
+  /* ─── Border ──────────────────────────────────────────────────────
+   * Containers are primarily defined by background color, not borders.
+   * When borders appear, they're warm-tinted. */
+  --border: #f0e8c8;         /* Warm parchment border */
+  --border-soft: var(--border); /* alias — no inner separator distinction */
+
+  /* ─── Accent ──────────────────────────────────────────────────────
+   * Mistral Orange — burns through the page like a signal fire.
+   * Used exclusively for primary CTAs and highest-signal brand moments. */
+  --accent: #fa520f;
+  --accent-on: #ffffff;
+  --accent-hover: #fb6424;   /* Mistral Flame — slightly warmer lighter variant */
+  --accent-active: color-mix(in oklab, var(--accent), black 12%);
+
+  /* ─── Semantic ────────────────────────────────────────────────────
+   * Standard semantic colors — they must remain distinguishable from the
+   * warm amber palette. No warm-tinted semantic overrides needed. */
+  --success: #17a34a;
+  --warn: #eab308;
+  --danger: #dc2626;
+
+  /* ─── Typography ──────────────────────────────────────────────────
+   * Arial (custom font uses Arial as fallback) at a single weight (400).
+   * Single weight, maximum impact — size alone carries hierarchy.
+   * No bold anywhere — the billboard scale speaks for itself. */
+  --font-display: Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-body: Arial, ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+
+  /* Type scale — DESIGN.md §3. 82px display, 56px section, 48px sub.
+   * Ultra-tight at scale (lh 0.95-1.0) — ascenders nearly touch descenders. */
+  --text-xs: 12px;
+  --text-sm: 14px;           /* Caption / Link */
+  --text-base: 16px;         /* Body / Button */
+  --text-lg: 24px;           /* Feature Title */
+  --text-xl: 32px;           /* Card / Sub-heading */
+  --text-2xl: 48px;          /* Sub-heading Large */
+  --text-3xl: 56px;          /* Section Heading */
+  --text-4xl: 82px;          /* Display Hero — billboard scale */
+
+  --leading-body: 1.5;
+  --leading-tight: 1.0;      /* Ultra-tight — text blocks feel like billboards */
+  --tracking-display: -0.025em; /* ≈ -2.05px at 82px — monolithic block */
+
+  /* ─── Spacing ─────────────────────────────────────────────────────
+   * 8px base unit. Section vertical spacing 80–100px. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --section-y-desktop: 80px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 32px;
+
+  /* ─── Radius ──────────────────────────────────────────────────────
+   * Near-zero: the dominant radius. Sharp, architectural corners on
+   * everything. The sharpness contrasts with the softness of the colors,
+   * creating tension between warm color and hard geometry. */
+  --radius-sm: 2px;          /* Near-zero — all standard elements */
+  --radius-md: 2px;          /* Same — no rounding variation */
+  --radius-lg: 4px;          /* Slight variation for larger containers */
+  --radius-pill: 9999px;     /* Pill reserved for chips/badges only */
+
+  /* ─── Elevation ───────────────────────────────────────────────────
+   * Golden hour shadows — amber-tinted, warm, multi-layered.
+   * Primary layer of the cascade (subsequent layers in components). */
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: -8px 16px 39px rgba(127, 99, 21, 0.12); /* Golden float */
+
+  /* ─── Focus ring ──────────────────────────────────────────────────
+   * Orange-tinted focus ring consistent with the warm brand. */
+  --focus-ring: 0 0 0 3px color-mix(in oklab, var(--accent), transparent 70%);
+
+  /* ─── Motion ──────────────────────────────────────────────────────
+   * Standard durations — Mistral's boldness is in type and color,
+   * not in animation. */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ──────────────────────────────────────────────────────
+   * 1280px container — wide-format layouts for dramatic imagery. */
+  --container-max: 1280px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 12px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. --accent-on adjusted for contrast; the declared value is kept as <name>-declared. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #ffffff;
+  --accent-text: #ca2c00;
+  --success-text: #007e25;
+  --warn-text: #935f00;
+  --danger-text: #cc2524;
+  --accent-on: #252525;
+  --accent-on-declared: #ffffff;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="form">
+        <div class="form-row">
+          <div class="stack-4">
+            <p class="eyebrow">Form components</p>
+            <h2>Inputs in the warm ivory context.</h2>
+            <p class="body-muted" style="max-width: 48ch">
+              Even form borders use the warm palette. The focus ring is orange-tinted
+              (--accent). No cool grays permitted in the Mistral universe.
+            </p>
+          </div>
+          <form class="form">
+            <div class="field">
+              <label for="email">Work email</label>
+              <input id="email" type="email" placeholder="you@mistral.ai" autocomplete="email" required />
+              <p class="field-help">We'll send API access and nothing else.</p>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Get access</button>
+              <button type="button" class="btn btn-secondary">Learn more</button>
+            </div>
+          </form>
+        </div>
+      </section>
+</body>
+</html>

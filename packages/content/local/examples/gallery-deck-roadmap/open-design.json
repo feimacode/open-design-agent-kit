@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-roadmap",
+  "title": "Violet and Ink Modern Product Roadmap",
+  "description": "A half-year clinic scheduling roadmap with a calendar mock-up, a pilot timeline and team requests.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Product roadmap, violet and ink, modern. Calla (the clinic scheduling product from wave 1) H1 2027 roadmap: themes, a now/next/later slide, a timeline, risks, asks of other teams. 10 slides. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies."
+      }
+    }
+  }
+}

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Starbucks"
+description: "Global coffee retail brand. Four-tier green system, warm cream canvas, full-pill buttons."
+colors:
+  primary: "#00754A"
+  on-primary: "#ffffff"
+  background: "#f2f0eb"
+  surface: "#ffffff"
+  text: "rgba(0, 0, 0, 0.87)"
+  text-secondary: "#33433d"
+  muted: "rgba(0, 0, 0, 0.58)"
+  border: "#d6dbde"
+  success: "#16a34a"
+  warning: "#fbbc05"
+  danger: "#c82014"
+typography:
+  display:
+    fontFamily: "SoDoSans"
+    fontSize: "58px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "SoDoSans"
+    fontSize: "32px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "SoDoSans"
+    fontSize: "24px"
+  body:
+    fontFamily: "SoDoSans"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "SoDoSans"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Starbucks
 
 > Category: E-Commerce & Retail

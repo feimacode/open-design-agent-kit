@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Dashboard"
+description: "Dark-themed cloud-platform aesthetic with modular grids, glass-like panels, and strong data hierarchy for productivity dashboards."
+colors:
+  primary: "#0ea5e9"
+  on-primary: "#04131d"
+  background: "#f4f7fb"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#334155"
+  muted: "#64748b"
+  border: "#d8e2ee"
+  success: "#10b981"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "56px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "30px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "22px"
+  body:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "15px"
+    lineHeight: "1.48"
+  label:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "13px"
+  code:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "13px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "18px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Dashboard
 
 > Category: Professional & Corporate
