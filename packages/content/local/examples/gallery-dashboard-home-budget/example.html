@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Bell household — Household budget</title>
+<style>
+@font-face{font-family:"Nunito";src:url("assets/nunito.woff2") format("woff2");font-display:swap;font-weight:200 1000}
+:root{--heading:"Nunito",sans-serif;--body:"Nunito",sans-serif}
+*{box-sizing:border-box;min-width:0}body{overflow-wrap:anywhere}
+body,h1,h2,h3,p,figure,ol,ul,dl,dt,dd{margin:0}
+body{font:16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--heading);line-height:1.08}
+svg,img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+:root{--bg:#e3efdc;--chart-1:#215a49;--chart-2:#ee8366;--chart-3:#99bf7e}
+body{color:#173c34;background:#f9faf2;width:min(1180px,92%);margin:auto;font-weight:600}
+header,header div,footer,.bills>div{display:flex;align-items:center;justify-content:space-between}
+header{padding:22px 0}
+header div{font-size:23px;font-weight:900;letter-spacing:-1px;gap:11px}
+header time{font-weight:750}
+.month{background:var(--bg);border-radius:52px;padding:24px 6% 28px;text-align:center}
+.month>p{font-size:21px;font-weight:850;letter-spacing:-.6px}
+.summary{display:grid;grid-template-columns:1fr min(35%,348px) 1fr;align-items:center;gap:3%;margin-top:9px}
+.wheel{grid-area:1/2;display:grid;align-items:center}
+.wheel>*{grid-area:1/1}
+h1{font-size:clamp(30px,3.6vw,54px);font-weight:900;letter-spacing:-.055em}
+h1 span{display:block;font-size:18px;letter-spacing:-.4px;margin-top:4px}
+.used h2,.reserved h2{font-size:19px}
+.used h2:before,.reserved h2:before{display:inline-block;content:"";width:15px;height:15px;border-radius:50%;background:var(--chart-1);margin-right:9px;vertical-align:-1px}
+.reserved h2:before{background:var(--chart-2)}
+.summary strong{font-size:clamp(32px,3.5vw,52px);font-weight:850;letter-spacing:-.05em}
+.plans{display:grid;grid-template-columns:44% 1fr;gap:5%;margin:28px 0}
+.plans h2{font-size:30px;letter-spacing:-1.2px;font-weight:850}
+.bills{padding:18px 0 0}
+.bills>div{min-height:65px;gap:18px;border-bottom:1px solid #c5d3be}
+.bills h2{margin-bottom:10px}
+.bills time{width:60px;color:#33594b;font-size:15px}
+.bills span{flex:1;font-size:17px;font-weight:750}
+.bills b{font-weight:850;font-size:19px}
+.bills small{background:#ffd9c7;border-radius:12px;padding:3px 8px;font-size:12px;margin-left:6px;color:#7a301c}
+.trip{display:grid;grid-template-columns:52% 48%;border-radius:36px;background:#cee5c5;align-items:end;overflow:hidden}
+.trip>div{align-self:center;padding:28px 0 28px 30px}
+.trip svg{width:100%}
+.trip p{font-size:15px}
+.trip h2{margin:4px 0 17px}
+.trip strong{font-weight:900;font-size:31px;letter-spacing:-1px}
+.trip small{font-size:18px;letter-spacing:0}
+[role=meter]{border-radius:8px;background:#f9fff0;margin:6px 0 10px;width:92%}
+[role=meter]:after{content:"";display:block;width:75%;height:12px;border-radius:8px;background:#245744}
+footer{font-size:14px;color:#42634d;padding-bottom:20px}
+@media(max-width:1000px){.trip>div{padding:22px 0 22px 20px}.plans{gap:3%;grid-template-columns:45% 1fr}.bills>div{gap:8px}.plans h2{font-size:25px}.month{padding-inline:3%}}
+@media(max-width:800px){body{width:min(92%,510px)}header{padding:17px 0;align-items:start;gap:8px;flex-direction:column}header div{font-size:21px}header svg{width:35px}header time{font-size:14px}.summary{grid-template-columns:1fr 1fr;gap:14px 3px}.wheel{grid-area:1/1/2/3;width:min(90%,268px);justify-self:center}.month{border-radius:30px;padding:20px 7px}.month>p{font-size:18px}h1{font-size:36px}h1 span{font-size:15px}.used h2,.reserved h2{font-size:15px}.used h2:before,.reserved h2:before{width:11px;height:11px;margin-right:6px}.summary p{font-size:13px}.summary strong{font-size:27px}.plans{display:block;margin:6px 0 20px}.bills{margin-bottom:24px}.bills span,.bills b{font-size:15px}.bills small{display:table;margin:2px 0}.trip{grid-template-columns:53% 47%;border-radius:24px}.trip p{font-size:14px}.trip strong{font-size:23px}.trip small{font-size:14px}.trip h2{font-size:22px}.trip>div{padding:20px 0 20px 15px}footer{display:block;font-size:13px}footer span{display:block}}
+</style>
+</head>
+<body>
+<header><div><svg width="45" viewBox="0 0 44 44" aria-hidden="true"><path d="M3 17L22 2l19 15v20q0 5-5 5H8q-5 0-5-5Z" fill="#184238"/><path d="M22 33C2 22 17 13 22 21c5-8 20 1 0 12" fill="#ff997a"/></svg>The Bell household</div><time>18 March 2027</time></header>
+<main>
+<section class="month"><p>March budget &nbsp;·&nbsp; $5,600</p>
+<div class="summary">
+<div class="wheel"><svg class="od-chart-svg" role="img" aria-labelledby="od-month-t od-month-d" viewBox="10 10 200 200" width="100%" style="display:block;height:auto;overflow:visible;font-size:12px;" xmlns="http://www.w3.org/2000/svg"><title id="od-month-t">How the March household budget is split</title><desc id="od-month-d">Spent: AUD 3630. Bills: AUD 520. Free: AUD 1450</desc><path d="M110.00,14.00A96,96 0 1 1 32.97,167.30L61.86,145.81A60,60 0 1 0 110.00,50.00Z" fill="var(--chart-1, var(--accent, #2f6feb))" stroke="var(--bg, #fff)" stroke-width="2" data-od-series="Spent"><title>Spent: $3,630</title></path><path d="M32.97,167.30A96,96 0 0 1 14.15,115.38L50.09,113.36A60,60 0 0 0 61.86,145.81Z" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))" stroke="var(--bg, #fff)" stroke-width="2" data-od-series="Bills"><title>Bills: $520</title></path><path d="M14.15,115.38A96,96 0 0 1 110.00,14.00L110.00,50.00A60,60 0 0 0 50.09,113.36Z" fill="var(--chart-3, oklch(from var(--accent, #2f6feb) l c calc(h + 75)))" stroke="var(--bg, #fff)" stroke-width="2" data-od-series="Free"><title>Free: $1,450</title></path></svg><h1>$1,450<span>free to spend</span></h1></div>
+<div class="used"><h2>Spent so far</h2><strong>$3,630</strong><p>65% of our budget</p></div>
+<div class="reserved"><h2>Held for bills</h2><strong>$520</strong><p>Already set aside</p></div>
+</div></section>
+<div class="plans"><section class="bills"><h2>Bills coming up</h2>
+<div><time>19 Mar</time><span>Electricity <small>Tomorrow</small></span><b>$215</b></div>
+<div><time>23 Mar</time><span>Car insurance</span><b>$210</b></div>
+<div><time>28 Mar</time><span>Internet</span><b>$95</b></div></section>
+<section class="trip"><div><p>Family savings</p><h2>Lake Eildon trip</h2>
+<strong>$900 <small>of $1,200</small></strong>
+<div role="meter" aria-label="Camping fund, dollars" aria-valuemin="0" aria-valuenow="900" aria-valuemax="1200"></div>
+<p>Three more $100 deposits to go.</p></div>
+<svg viewBox="0 0 340 316" role="img" aria-label="A coral tent pitched among trees on the shore of Lake Eildon">
+<defs><g id="pine"><rect x="-3" width="6" y="-25" height="30" fill="#492e26"/><path d="M0-124L-21-75H-14L-31-46H-21L-39-13Q0-2 39-13L21-46H31L14-75H21Z"/><path d="M0-124V-8Q23-7 39-13L21-46H31L14-75H21Z" fill="#143b37" opacity=".5"/></g></defs>
+<circle cx="205" cy="85" r="49" fill="#ffc966"/><path fill="#ffffe8" d="M50 67h78Q119 56 109 59C102 34 73 38 70 56Q55 56 50 67M252 39h77q-6-11-18-9c-8-25-29-20-36-1q-17-3-23 10"/>
+<path fill="#7fac91" d="M-20 193L89 92Q98 85 110 98L143 120 183 103 293 175 360 124V245H-20Z"/>
+<path fill="#477f68" d="M-20 155l52-38 111 52L272 90 360 165v72H-20Z"/>
+<path fill="#96d7ce" d="M-10 184q100-12 175-5t190-2v149H-10Z"/>
+<path d="M155 195h74m-54 8h90M48 192h38m144 22h35M8 220h38" stroke="#fffee2" stroke-width="4" stroke-linecap="round"/>
+<path d="M-10 274Q165 215 350 195V330H-10Z" fill="#7fa36a"/>
+<use href="#pine" transform="translate(297 234) scale(1.3)" fill="#245e47"/><use href="#pine" transform="translate(339 239) scale(.93)" fill="#578549"/>
+<use href="#pine" transform="translate(85 251) scale(.8)" fill="#295b42"/><use href="#pine" transform="translate(41 272) scale(1.17)" fill="#396e4a"/>
+<path d="M-10 284Q120 240 350 235V340H-10Z" fill="#366646"/>
+<ellipse cx="193" cy="276" rx="99" ry="14" fill="#1c4539"/>
+<path d="M97 276l61-99 75-10 56 96-108 13Z" fill="#df5037"/><path d="M97 276l61-99 60 99Z" fill="#ff9370"/>
+<path d="M127 276l31-81 35 81Z" fill="#432a2b"/><path d="M158 195l9 63 26 18Z" fill="#ffca61"/>
+<path d="M75 288l83-111 75-10 77 110M158 177l61 100" stroke="#fff1c4" stroke-width="3" fill="none"/>
+<path d="M0 268Q44 250 99 298Q219 312 350 265V327H0Z" fill="#184436"/>
+<g fill="#ffc065"><circle cx="0" cy="297" r="2"/><circle cx="77" cy="305" r="2"/><circle cx="154" cy="313" r="2"/><circle cx="231" cy="297" r="2"/><circle cx="308" cy="305" r="2"/><circle cx="45" cy="313" r="2"/><circle cx="122" cy="297" r="2"/><circle cx="199" cy="305" r="2"/><circle cx="276" cy="313" r="2"/><circle cx="13" cy="297" r="2"/><circle cx="90" cy="305" r="2"/><circle cx="167" cy="313" r="2"/><circle cx="244" cy="297" r="2"/><circle cx="321" cy="305" r="2"/></g>
+</svg></section></div></main>
+<footer>Sample data · All amounts in AUD <span>Savings tracked separately</span></footer>
+
+</body>
+</html>

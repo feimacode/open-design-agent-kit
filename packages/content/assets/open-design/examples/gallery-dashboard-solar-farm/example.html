@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sundial Plains — Solar farm operations</title>
+<style>
+@font-face{font-family:"IBM Plex Sans";src:url("assets/ibm-plex-sans.woff2") format("woff2");font-display:swap;font-weight:100 700}
+@font-face{font-family:"JetBrains Mono";src:url("assets/jetbrains-mono.woff2") format("woff2");font-display:swap;font-weight:100 800}
+:root{--heading:"IBM Plex Sans",sans-serif;--body:"IBM Plex Sans",sans-serif}
+*{box-sizing:border-box;min-width:0}body{overflow-wrap:anywhere}
+body,h1,h2,h3,p,figure,ol,ul,dl,dt,dd{margin:0}
+body{font:16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--heading);line-height:1.08}
+svg,img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+:root{--ink:#0b141d;--wire:#314353;--muted:#b3c8d9;--sun:#ffbb48;--hot:#ff8571;--chart-1:var(--sun);--chart-2:#adcfed;--chart-grid:#526679;--chart-axis:#c6d7e5}
+body{background:var(--ink);color:#f3f7fa;width:min(1330px,93%);margin:auto}
+header,header div,footer,figcaption,.legend,.keys,h2{display:flex;align-items:center;gap:16px}
+header{padding:22px 0;border-bottom:1px solid var(--wire);gap:30px}
+header div{font-size:23px;font-weight:600;letter-spacing:-.6px}
+header span,figcaption span,h2 span,footer,.trace p,output{font-size:15px;color:var(--muted);font-weight:400}
+header time,footer span,figcaption span,h2 span{margin-left:auto}
+main{display:grid;grid-template-columns:36% 1fr;grid-template-areas:"power map" "trace map" "trace queue";column-gap:4%;align-items:start}
+.power{grid-area:power;padding:35px 0 31px;border-bottom:1px solid var(--wire)}
+.eyebrow,footer,output{font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.eyebrow{color:var(--muted);font-weight:600}
+h1{font-size:clamp(92px,10vw,148px);font-weight:450;letter-spacing:-.07em;line-height:1.14}
+small{margin-left:.32em;font-size:.38em;font-weight:350;letter-spacing:-.05em;color:#d5e6f4}
+.gap{font-size:24px;color:var(--sun);letter-spacing:-.03em}
+.trace{grid-area:trace;padding:30px 0}
+figcaption,h2{font-size:21px;font-weight:550}
+.keys,.legend{margin:18px 0;font-size:15px;gap:25px}
+.keys b{font-weight:450}
+.keys b:before,.legend span:before{display:inline-block;content:"";width:22px;border-top:3px solid var(--sun);vertical-align:middle;margin-right:8px}
+.keys b+b:before{border-top:3px dashed #adcfed}
+.trace svg text{font-size:20px}
+.trace svg path[data-od-series]{stroke-width:5}
+.trace svg path[data-od-series="forecast"]{stroke-dasharray:12 9;stroke-width:3}
+.trace p{margin:24px 0 0;max-width:40ch}
+.map{grid-area:map;margin-top:30px;padding:20px 4%;border:1px solid var(--wire);background-color:#101f2a;background-image:none}
+.map svg{width:min(100%,630px);margin:7px auto}
+.B5{color:var(--hot)}.C2{color:var(--sun)}
+.issue .cell{fill:currentColor;stroke:currentColor}
+.located .cell{stroke:white;stroke-width:8}
+.legend{margin:0;justify-content:center}
+.legend span:before{width:11px;height:11px;border:none;background:#6793ad}
+.legend span:nth-child(2):before{background:var(--hot)}
+.legend span:last-child:before{background:var(--sun)}
+.queue{grid-area:queue;margin:22px 0 18px}
+h2{margin-bottom:13px}
+button{display:grid;align-items:center;grid-template-columns:52px 1fr 50px;gap:17px;border:none;border-top:1px solid var(--wire);background:none;padding:13px 0;text-align:left;width:100%}
+button:is(:hover,[aria-pressed=true]){background:#1b3042}
+button strong{font-size:23px;text-align:center;color:var(--hot);border:1px solid;padding:5px}
+button+button strong{color:var(--sun)}
+button span,button time{font-size:15px;color:var(--muted)}
+button b{display:block;color:white;font-size:17px;font-weight:550}
+output{display:block;margin:6px 0}
+footer{border-top:1px solid var(--wire);padding:18px 0}
+h1,.gap,.keys b,.trace svg text,.issue text,button strong,time{font-family:"JetBrains Mono",monospace}
+.gap{font-size:clamp(18px,1.65vw,24px)}
+@media(max-width:1060px){main{grid-template-columns:40% 1fr;column-gap:3%}.trace svg text{font-size:26px}.keys{gap:14px}header span{display:none}.gap{font-size:18px}.keys{font-size:13px}}
+@media(max-width:800px){body{width:min(92%,540px)}main{display:flex;flex-direction:column}main>*{width:100%}header{flex-direction:column;align-items:start;gap:7px;padding:15px 0}header time{margin:0;font-size:14px}.power{padding:18px 0;border:0}h1{font-size:78px}.map{padding:16px 10px;margin:0}.queue{order:3}.trace{order:4;border-top:1px solid var(--wire);padding:18px 0 25px}figcaption,h2{font-size:18px;gap:6px}figcaption span,h2 span,.keys,.legend{font-size:13px}.legend{gap:12px}.map svg{margin:14px auto}.issue text{font-size:35px}.issue>rect{transform-box:fill-box;transform-origin:center;transform:scale(1.12)}.trace svg text{font-size:28px}.trace p{margin:14px 0 0}button{grid-template-columns:42px 1fr 46px;gap:10px}button strong{font-size:18px}button time,button span{font-size:14px}footer,output{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div><svg width="46" viewBox="0 0 44 38" aria-hidden="true"><path fill="#ffbb48" d="M6 18a16 16 0 0 1 32 0ZM6 21h15l-2 7H3Zm18 0h16l-3 7H22ZM2 31h16l-2 6H0Zm19 0h15l-2 6H19Z"/></svg>Sundial Plains</div><span>Solar farm &nbsp; / &nbsp; Kerang, VIC</span><time>12 Jan 2027 &nbsp; · &nbsp; 14:00 AEDT</time></header>
+<main>
+<section class="power"><p class="eyebrow">Grid export</p><h1>42<small>MW</small></h1><p class="gap">6 MW below forecast</p></section>
+<figure class="map"><figcaption>Panel blocks <span>22 normal &nbsp; / &nbsp; 2 faults</span></figcaption>
+<svg viewBox="0 0 740 390" role="img" aria-label="Four rows of six blocks. B5 offline in the north-east, C2 stalled in the south-west.">
+<defs><linearGradient id="pv" x2=".4" y2="1"><stop stop-color="#6793ad"/><stop offset=".35" stop-color="#386387"/><stop offset="1" stop-color="#193956"/></linearGradient></defs>
+<g stroke="#3f6276" stroke-width="1.5" fill="none" stroke-dasharray="8 6"><path d="M76 26H735L627 374H2L106 26M52 195H690M400 26L294 374"/></g>
+<g transform="translate(96,44)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(197,44)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(298,44)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(420,44)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(521,44)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(622,44)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(73,120)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(174,120)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(275,120)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(397,120)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(498,120)" class="issue B5" id="B5">
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+<rect x="6" y="11" width="60" height="38" rx="5" fill="#101820"/><text x="36" y="41" fill="currentColor" font-weight="700" font-size="32" text-anchor="middle">B5</text></g>
+<g transform="translate(599,120)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(50,211)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(151,211)" class="issue C2" id="C2">
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+<rect x="6" y="11" width="60" height="38" rx="5" fill="#101820"/><text x="36" y="41" fill="currentColor" font-weight="700" font-size="32" text-anchor="middle">C2</text></g>
+<g transform="translate(252,211)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(374,211)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(475,211)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(576,211)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(27,287)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(128,287)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(229,287)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(351,287)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(452,287)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+<g transform="translate(553,287)" >
+<g transform="skewX(-17)"><rect width="89" height="60" rx="3" fill="#122430" y="6"/>
+<rect class="cell" width="89" height="60" rx="3" fill="url(#pv)" stroke="#8eb9d3"/>
+<path d="M0 20H89M0 40H89M15 0V60M30 0V60M45 0V60M60 0V60M75 0V60" stroke="#0b1e31" stroke-width="2"/></g>
+</g>
+
+<path d="M701 290l-12 38 12-10 12 10z" fill="#d1e5ea"/><path d="M691 362V336L711 362V336" stroke="#d1e5ea" stroke-width="5" fill="none"/></svg>
+<div class="legend"><span>Normal</span><span>Offline</span><span>Stalled</span></div></figure>
+<figure class="trace"><figcaption>Output today <span>MW · AEDT</span></figcaption>
+<div class="keys"><b>Export 42</b><b>Forecast 48</b></div>
+<svg class="od-chart-svg" role="img" aria-labelledby="od-power-t od-power-d" viewBox="0 0 640 320" width="100%" style="display:block;height:auto;overflow:visible;font-size:12px;" xmlns="http://www.w3.org/2000/svg"><title id="od-power-t">Hourly grid export and forecast in MW</title><desc id="od-power-d">6: Export 0, Forecast 0. 7: Export 3, Forecast 4. 8: Export 12, Forecast 14. 9: Export 25, Forecast 24. 10: Export 34, Forecast 36. 11: Export 39, Forecast 44. 12: Export 45, Forecast 48. 13: Export 40, Forecast 50. 14: Export 42, Forecast 48</desc><line x1="56" y1="284.0" x2="624" y2="284.0" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="288.0" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">0</text><line x1="56" y1="234.4" x2="624" y2="234.4" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="238.4" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">10</text><line x1="56" y1="184.8" x2="624" y2="184.8" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="188.8" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">20</text><line x1="56" y1="135.2" x2="624" y2="135.2" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="139.2" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">30</text><line x1="56" y1="85.6" x2="624" y2="85.6" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="89.6" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">40</text><line x1="56" y1="36.0" x2="624" y2="36.0" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="40.0" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">50</text><text x="87.6" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">6</text><text x="150.7" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">7</text><text x="213.8" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">8</text><text x="276.9" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">9</text><text x="340.0" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">10</text><text x="403.1" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">11</text><text x="466.2" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">12</text><text x="529.3" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">13</text><text x="592.4" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">14</text><path d="M87.6,284.0L150.7,269.1L213.8,224.5L276.9,160.0L340.0,115.4L403.1,90.6L466.2,60.8L529.3,85.6L592.4,75.7" fill="none" stroke="var(--chart-1, var(--accent, #2f6feb))" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" data-od-series="output"/><circle cx="87.6" cy="284.0" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>6, Export: 0</title></circle><circle cx="150.7" cy="269.1" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>7, Export: 3</title></circle><circle cx="213.8" cy="224.5" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>8, Export: 12</title></circle><circle cx="276.9" cy="160.0" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>9, Export: 25</title></circle><circle cx="340.0" cy="115.4" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>10, Export: 34</title></circle><circle cx="403.1" cy="90.6" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>11, Export: 39</title></circle><circle cx="466.2" cy="60.8" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>12, Export: 45</title></circle><circle cx="529.3" cy="85.6" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>13, Export: 40</title></circle><circle cx="592.4" cy="75.7" r="3" fill="var(--chart-1, var(--accent, #2f6feb))"><title>14, Export: 42</title></circle><path d="M87.6,284.0L150.7,264.2L213.8,214.6L276.9,165.0L340.0,105.4L403.1,65.8L466.2,45.9L529.3,36.0L592.4,45.9" fill="none" stroke="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" data-od-series="forecast"/><circle cx="87.6" cy="284.0" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>6, Forecast: 0</title></circle><circle cx="150.7" cy="264.2" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>7, Forecast: 4</title></circle><circle cx="213.8" cy="214.6" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>8, Forecast: 14</title></circle><circle cx="276.9" cy="165.0" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>9, Forecast: 24</title></circle><circle cx="340.0" cy="105.4" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>10, Forecast: 36</title></circle><circle cx="403.1" cy="65.8" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>11, Forecast: 44</title></circle><circle cx="466.2" cy="45.9" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>12, Forecast: 48</title></circle><circle cx="529.3" cy="36.0" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>13, Forecast: 50</title></circle><circle cx="592.4" cy="45.9" r="3" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))"><title>14, Forecast: 48</title></circle></svg>
+<p>Export dipped by 5 MW between noon and 13:00. The forecast rose by 2 MW.</p></figure>
+<section class="queue"><h2>Open faults <span>Locate a block</span></h2>
+<button aria-controls="B5" aria-pressed="false"><strong>B5</strong><span><b>Inverter offline</b>Electrical crew assigned to inverter 05.</span><time>12:46</time></button>
+<button aria-controls="C2" aria-pressed="false"><strong>C2</strong><span><b>Tracker stalled</b>West row awaiting mechanical inspection.</span><time>13:18</time></button>
+<output aria-live="polite">All 24 blocks in view</output></section>
+</main><footer>Sample data <span>Operations log &nbsp; / &nbsp; SP–01</span></footer>
+<script>
+const map = document.querySelector('.map')
+const controls = [...document.querySelectorAll('button')]
+for (const button of controls) button.onclick = () => {
+ const active = button.getAttribute('aria-pressed') === 'false'
+ const block = document.getElementById(button.getAttribute('aria-controls'))
+ controls.forEach(b => b.setAttribute('aria-pressed', String(active && b === button)))
+ map.querySelectorAll('.issue').forEach(g => g.classList.toggle('located', active && g === block))
+ document.querySelector('output').textContent = active ? 'Located ' + block.id + (block.id === 'B5' ? ' · north-east' : ' · south-west') : 'All 24 blocks in view'
+ if (active && map.getBoundingClientRect().top < 0) map.scrollIntoView({block:'center'})
+}
+</script>
+</body>
+</html>

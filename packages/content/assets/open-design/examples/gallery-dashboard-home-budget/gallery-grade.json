@@ -1,0 +1,16 @@
+{
+  "brief": "The Bell household — Household budget. For 18 March 2027 put the amount left in a segmented spending wheel. Wrap the budget breakdown around the wheel and separate the next bills from a camping savings scene below it. Distinguish amounts committed from free spending. Use a centred wheel with a vertical bill list on mobile. Sage #C5D9B6, coral #E98068 and pine #173C34. Use Nunito. House mark and original illustrated lakeside campsite with tent, trees and sun. No photos. Responsive HTML with labelled sample data, local fonts and no network dependencies.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-25",
+    "kit": "dev cb4eaf66",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 1
+  },
+  "panel": null
+}

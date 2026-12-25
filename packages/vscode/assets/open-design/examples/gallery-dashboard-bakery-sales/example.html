@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Saltbush Bakehouse — Bakery sales day</title>
+<style>
+@font-face{font-family:"Fraunces";src:url("assets/fraunces.woff2") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:"DM Sans";src:url("assets/dm-sans.woff2") format("woff2");font-display:swap;font-weight:100 1000}
+:root{--heading:"Fraunces",sans-serif;--body:"DM Sans",sans-serif}
+*{box-sizing:border-box;min-width:0}body{overflow-wrap:anywhere}
+body,h1,h2,h3,p,figure,ol,ul,dl,dt,dd{margin:0}
+body{font:16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--heading);line-height:1.08}
+svg,img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+:root{--ink:#392013;--rust:#963b12;--image-treatment:saturate(.88) sepia(.08);--chart-1:#ffbb70;--chart-grid:#896653;--chart-axis:#fff1d5}
+body{background:#fffaf1;color:var(--ink)}
+main:has([data-od-state="empty"]:not([hidden])) :is(.amount h1,.amount p:last-child,figure,table,.note){display:none}
+main:has([data-od-state="empty"]:not([hidden])) .amount:after{display:block;content:"$0";font:550 80px var(--heading)}
+[data-od-state]{margin-top:14px}
+main{width:min(1256px,92%);margin:auto}
+header,.brand,.below,.hero,figcaption,.tail,.caption,footer,label{display:flex;align-items:center}
+header{padding:25px 0;gap:22px;font-size:15px}
+.brand{font:650 26px var(--heading);letter-spacing:-1.1px;gap:11px}
+.brand svg{width:42px}
+header p{border-left:1px solid #cbb49c;padding-left:22px}
+time{margin-left:auto;font-weight:650}
+.hero{position:relative;isolation:isolate;background:#411d0d;color:#fff7df;border-radius:23px;overflow:hidden;min-height:265px;padding:30px 4%;gap:5%}
+.hero img,.hero:after{position:absolute;right:0;top:0;width:43%;height:100%;z-index:-2;object-fit:cover;filter:var(--image-treatment)}
+.hero:after{content:"";z-index:-1;background:linear-gradient(90deg,#411d0d 0%,#411d0dca 18%,transparent 70%)}
+.amount{flex:0 1 auto}
+.amount p:first-child,.caption,thead th,footer{font-size:13px;font-weight:750;text-transform:uppercase;letter-spacing:.085em}
+.amount h1{font:500 clamp(72px,7.1vw,104px)/1.16 var(--heading);letter-spacing:-.065em;margin:7px 0 14px}
+.amount b{color:#411d0d;background:#ffbd76;border-radius:16px;padding:4px 10px;margin-right:5px}
+figure{width:33%;max-width:380px;margin-top:8px}
+figcaption,.tail,.caption,footer{justify-content:space-between}
+figcaption{font-size:15px;font-weight:700;margin-bottom:14px}
+figcaption span{font-size:14px;font-weight:450}
+figure svg text{font-size:23px}
+.below{align-items:flex-start;gap:6%;margin-top:34px}
+.docket{flex:1}
+h2{font-size:36px;font-weight:550;letter-spacing:-1.2px}
+.note{margin:10px 0 18px;color:#7a4a32}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px 0;text-align:right;border-bottom:1px solid #dfccb3}
+th:first-child{text-align:left;width:43%}
+thead th{color:#744428;border-bottom:2px solid var(--ink)}
+tbody th{font-weight:580}
+tbody td:nth-child(3){font-weight:750}
+tbody tr:first-child td:last-child{color:var(--rust);font-weight:800}
+.slip{width:37%;background:#f6dfb7;padding:28px 32px 18px;position:relative;border-radius:4px}
+.slip:after{content:"";background:radial-gradient(circle at bottom,#fffaf1 6px,transparent 6.5px) repeat-x;background-size:18px 9px;position:absolute;inset:auto 0 0;height:9px}
+.caption{color:#723a18;margin-bottom:12px}
+form{margin-top:15px}
+label{min-height:45px;border-bottom:1px dashed #ba9460;gap:12px;cursor:pointer;font-weight:550}
+label b{margin-left:auto}
+label:has(:checked){text-decoration:line-through;color:#754321}
+input{width:20px;height:20px;accent-color:var(--rust);margin:0}
+.tail{margin-top:6px;font-size:14px}
+button{color:#972616;border:0;background:none;text-decoration:underline;font-weight:650;min-height:44px;padding:6px}
+footer{margin:24px 0;color:#77513b;font-size:12px}
+@media(max-width:960px){header p{display:none}.below{gap:3%}.slip{width:40%;padding:23px 18px}.hero{gap:3%}figure{width:39%}.hero img,.hero:after{width:36%}.caption{font-size:11px}}
+@media(max-width:760px){main:has([data-od-state="empty"]:not([hidden])) :is(.amount h1,.amount p:last-child,figure,table,.note){display:none}
+main:has([data-od-state="empty"]:not([hidden])) .amount:after{display:block;content:"$0";font:550 80px var(--heading)}
+[data-od-state]{margin-top:14px}
+main{width:min(92%,520px)}header{align-items:flex-start;flex-direction:column;padding:19px 0;gap:9px}time{margin:0;font-size:14px}.brand{font-size:22px}.brand svg{width:34px}.hero,.below{display:block}.hero{padding:24px 18px 18px;border-radius:16px}.hero img,.hero:after{width:100%;height:55%}.hero:after{background:linear-gradient(0deg,#411d0d,transparent 47%),linear-gradient(90deg,#411d0dfc,#411d0da6 52%,transparent)}.amount h1{font-size:60px}.amount p{font-size:14px}.amount p:first-child{font-size:12px}figure{margin:37px auto 0;width:100%}figure svg text{font-size:29px}figcaption,figcaption span{font-size:13px}.below{margin-top:26px}h2{font-size:29px}.note{font-size:15px}th,td{font-size:14px;padding:12px 2px}thead th{font-size:11px;letter-spacing:.03em}td:last-child{width:23%}.slip{width:100%;margin-top:27px}footer{font-size:10px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><svg viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="16" fill="#b4532a"/><path d="M9 20c2-7 14-7 16 0" fill="none" stroke="#fbf3e6" stroke-width="2.4" stroke-linecap="round"/><path d="M13 16.5l2 3M17 15.5v3.5M21 16.5l-2 3" stroke="#fbf3e6" stroke-width="2" stroke-linecap="round"/></svg>Saltbush Bakehouse</div><p>42 Albion Street, Brunswick</p><time datetime="2027-01-16">Saturday, 16 January 2027</time></header>
+<section class="hero">
+<img src="assets/morning-buns.webp" alt="Golden morning buns fresh from the oven">
+<div class="amount"><p>Today’s takings · AUD</p><h1>$2,844</h1>
+<p><b>+13%</b> vs last Saturday’s $2,520</p></div>
+<figure><figcaption>Sales by hour <span>7 am – 1 pm · AUD</span></figcaption><svg class="od-chart-svg" role="img" aria-labelledby="od-hourly-t od-hourly-d" viewBox="0 0 640 320" width="100%" style="display:block;height:auto;overflow:visible;font-size:12px;" xmlns="http://www.w3.org/2000/svg"><title id="od-hourly-t">Sales by hour in AUD starting at 7 am</title><desc id="od-hourly-d">7: Sales 312. 8: Sales 608. 9: Sales 724. 10: Sales 564. 11: Sales 398. 12: Sales 238</desc><line x1="56" y1="284.0" x2="624" y2="284.0" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="288.0" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">0</text><line x1="56" y1="193.3" x2="624" y2="193.3" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="197.3" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">250</text><line x1="56" y1="102.7" x2="624" y2="102.7" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="106.7" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">500</text><line x1="56" y1="12.0" x2="624" y2="12.0" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="16.0" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">750</text><text x="103.3" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">7</text><text x="198.0" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">8</text><text x="292.7" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">9</text><text x="387.3" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">10</text><text x="482.0" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">11</text><text x="576.7" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">12</text><rect x="69.3" y="170.8" width="66.2" height="113.2" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="sales"><title>7, Sales: 312</title></rect><rect x="163.9" y="63.5" width="66.2" height="220.5" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="sales"><title>8, Sales: 608</title></rect><rect x="258.6" y="21.4" width="66.2" height="262.6" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="sales"><title>9, Sales: 724</title></rect><rect x="353.3" y="79.5" width="66.2" height="204.5" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="sales"><title>10, Sales: 564</title></rect><rect x="447.9" y="139.7" width="66.2" height="144.3" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="sales"><title>11, Sales: 398</title></rect><rect x="542.6" y="197.7" width="66.2" height="86.3" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="sales"><title>12, Sales: 238</title></rect></svg></figure>
+</section>
+<div class="below">
+<section class="docket"><h2>Best sellers</h2><p class="note">Morning buns sold out first. Bake 16 more on Sunday.</p>
+<table><thead><tr><th>Item</th><th>Sold</th><th>Sales</th><th>Sold out</th></tr></thead><tbody>
+<tr><th>Morning bun</th><td>96</td><td>$624</td><td>9:45 am</td></tr>
+<tr><th>Country sourdough</th><td>50</td><td>$600</td><td>12:20 pm</td></tr>
+<tr><th>Coffee</th><td>112</td><td>$560</td><td>—</td></tr>
+<tr><th>Butter croissant</th><td>68</td><td>$408</td><td>11:35 am</td></tr>
+<tr><th>Saltbush & olive</th><td>28</td><td>$392</td><td>12:45 pm</td></tr>
+<tr><th>Seeded rye tin</th><td>20</td><td>$260</td><td>—</td></tr>
+</tbody></table><section hidden data-od-state="empty">No counter sales yet. Ring up the first order to see today’s totals.</section></section>
+<section class="slip"><div class="caption">Sunday, 17 January <span>288 pieces</span></div><h2>Tomorrow’s bake</h2>
+<form><label><input type="checkbox">Morning bun<b>112</b></label>
+<label><input type="checkbox">Country sourdough<b>54</b></label>
+<label><input type="checkbox">Butter croissant<b>72</b></label>
+<label><input type="checkbox">Saltbush & olive<b>30</b></label>
+<label><input type="checkbox">Seeded rye tin<b>20</b></label></form><section hidden data-od-state="error">Batch changes could not be saved. Keep your ticks here and copy the quantities to the bake sheet.</section>
+<div class="tail"><output>0 of 5 batches ready</output><button type="button">Reset</button></div></section></div>
+<footer>Sample data <span>Closed at 1 pm AEDT</span></footer>
+</main>
+<script>
+const batch = document.querySelector('form')
+function tally() {
+ document.querySelector('output').textContent = batch.querySelectorAll(':checked').length + ' of ' + batch.elements.length + ' batches ready'
+}
+batch.addEventListener('change',tally)
+document.querySelector('button').onclick = () => { batch.reset(); tally() }
+tally()
+</script>
+</body>
+</html>

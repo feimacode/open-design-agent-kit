@@ -1,0 +1,16 @@
+{
+  "brief": "Tenon & Vale — Quarterly finance report. A furniture maker’s March quarter 2027 report for its directors. Open with a revenue finding in a ruled masthead, lead into a three-month revenue comparison and an annotated furniture drawing. Set the profit and loss ledger in a separate newspaper column. Include margin, cash and prior quarter figures. On mobile read down the columns with a compact ledger. Navy #102942, brass #B7914A and ivory #F9F6EC. Use Cormorant Garamond and Archivo. Original joinery monogram and an elevation drawing of a timber chair with brass dimension lines. No photos. Responsive HTML with labelled sample data, local fonts and no network dependencies.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-25",
+    "kit": "dev cb4eaf66",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 1
+  },
+  "panel": null
+}

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenon & Vale — Quarterly finance report</title>
+<style>
+@font-face{font-family:"Cormorant Garamond";src:url("assets/cormorant-garamond.woff2") format("woff2");font-display:swap;font-weight:300 700}
+@font-face{font-family:"Archivo";src:url("assets/archivo.woff2") format("woff2");font-display:swap;font-weight:100 900}
+:root{--heading:"Cormorant Garamond",sans-serif;--body:"Archivo",sans-serif}
+*{box-sizing:border-box;min-width:0}body{overflow-wrap:anywhere}
+body,h1,h2,h3,p,figure,ol,ul,dl,dt,dd{margin:0}
+body{font:16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--heading);line-height:1.08}
+svg,img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+:root{--navy:#102942;--brass:#89652e;--chart-1:#bc9550;--chart-2:#102942;--chart-axis:#102942;--chart-grid:#babbba}
+body{color:var(--navy);background:#faf9f4}
+main{width:min(1240px,92%);margin:23px auto;border-top:5px solid}
+header,header div,figcaption,.cash,footer{display:flex;align-items:center;justify-content:space-between}
+header{padding:15px 0;border-bottom:3px double;gap:24px}
+header div{font:700 35px var(--heading);letter-spacing:-1.4px;gap:15px}
+header span,time,footer,.lead p:first-child,.key,small{font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:600}
+.lead{padding:24px 0 29px;border-bottom:1px solid}
+.lead p:first-child{color:var(--brass)}
+h1{font-size:clamp(43px,5vw,75px);font-weight:600;letter-spacing:-.042em;margin:6px 0 12px}
+em{color:var(--brass);font-style:normal}
+.lead p:last-child{font-size:19px;line-height:1.45}
+.columns{display:grid;grid-template-columns:52% 48%;margin:26px 0}
+.columns>div{padding-right:7%;border-right:1px solid #a1a8aa}
+h2,figcaption{font:700 34px/1 var(--heading);letter-spacing:-.035em}
+small{font-family:var(--body)}
+.key{margin-top:18px;font-size:12px}
+.key:before,.key span:before{content:"";display:inline-block;width:13px;height:13px;background:var(--chart-1);vertical-align:-2px;margin-right:7px}
+.key span:before{background:var(--navy);margin-left:20px}
+.od-chart-svg text{font-size:18px}
+.cash{border-top:1px solid;margin-top:14px;padding-top:12px}
+.cash>div{width:48%}
+.cash b{display:block;font:700 clamp(36px,3.5vw,53px) var(--heading);letter-spacing:-.04em;color:var(--brass);margin:4px 0}
+.cash figure{width:47%}
+.cash figcaption{display:block;text-align:center;font:550 13px var(--body);letter-spacing:.035em}
+.ledger{padding-left:8%}
+table{border-collapse:collapse;width:100%;margin-top:14px}
+th,td{text-align:right;padding:11px 0;border-bottom:1px solid #bcc3c6;font-size:17px;font-weight:430}
+th:first-child{text-align:left;width:50%}
+thead th{border-color:var(--navy);font-size:14px}
+.total>*{font-weight:700}
+tr:last-child>*{border-bottom:3px double}
+.footnote{font-size:14px;padding:15px 0;color:#445364}
+.finding{border-left:4px solid #bc9550;padding-left:18px;font:650 25px/1.42 var(--heading);margin-top:10px}
+footer{border-top:1px solid;padding:17px 0 6px}
+.ledger:has([data-od-state]:not([hidden])) :is(table,.footnote,.finding){display:none}
+[data-od-state]{margin-top:15px}
+@media(max-width:1020px){header span{display:none}.od-chart-svg text{font-size:24px}.cash{display:block}.cash>div,.cash figure{width:100%}.cash svg{max-width:230px;margin:auto}}
+@media(max-width:760px){main{max-width:530px;margin:14px auto}header{align-items:start;flex-direction:column;gap:10px;padding:11px 0}header div{font-size:28px}header svg{width:38px}time,footer,.lead p:first-child,.key,small{font-size:11px;letter-spacing:.04em}.lead{padding:17px 0}h1{font-size:41px;line-height:.99}.lead p:last-child{font-size:16px}.columns{display:block;margin:18px 0}.columns>div{border:0;padding:0}h2,figcaption{font-size:26px}.od-chart-svg text{font-size:26px}.cash{display:flex;padding:18px 0;border-bottom:1px solid;margin-bottom:20px}.cash>div,.cash figure{width:49%}.cash svg text{font-size:21px}.cash p{font-size:14px}.cash b{font-size:31px}.cash figcaption{font-size:11px}.ledger{padding:0}th,td{font-size:15px;padding:9px 0}thead th{font-size:13px}.finding{font-size:22px}footer{gap:10px;flex-wrap:wrap}footer span{text-align:right}}
+</style>
+</head>
+<body>
+<main><header><div><svg width="52" viewBox="0 0 54 54" aria-hidden="true"><path fill="#112942" d="M0 0h54v54H0Z"/><path stroke="#f3d69d" stroke-width="3" fill="none" d="M10 17V11H44V17M27 11V36M10 21L27 44 44 21"/></svg>Tenon &amp; Vale</div><span>Furniture makers &nbsp; / &nbsp; Castlemaine</span><time>Quarter ended 31 March 2027</time></header>
+<section class="lead"><p>Directors’ report &nbsp; · &nbsp; 01</p><h1>Quarterly revenue rose <em>15%</em> to $1.38m</h1>
+<p>Gross margin reached 40%, up two percentage points from the December quarter.</p></section>
+<div class="columns"><div>
+<figure><figcaption>Monthly revenue <small>AUD ’000</small></figcaption>
+<div class="key">Dec quarter <span>Mar quarter</span></div>
+<svg class="od-chart-svg" role="img" aria-labelledby="od-sales-t od-sales-d" viewBox="0 0 640 320" width="100%" style="display:block;height:auto;overflow:visible;font-size:12px;" xmlns="http://www.w3.org/2000/svg"><title id="od-sales-t">Monthly revenue, December and March quarters, AUD thousands</title><desc id="od-sales-d">Oct / Jan: Dec 390, Mar 420. Nov / Feb: Dec 410, Mar 450. Dec / Mar: Dec 400, Mar 510</desc><line x1="56" y1="284.0" x2="624" y2="284.0" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="288.0" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">0</text><line x1="56" y1="201.3" x2="624" y2="201.3" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="205.3" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">250</text><line x1="56" y1="118.7" x2="624" y2="118.7" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="122.7" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">500</text><line x1="56" y1="36.0" x2="624" y2="36.0" stroke="var(--chart-grid, var(--border-soft, #e5e7eb))" stroke-width="1"/><text x="48" y="40.0" text-anchor="end" fill="var(--chart-axis, var(--muted, #6b7280))">750</text><text x="150.7" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">Oct / Jan</text><text x="340.0" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">Nov / Feb</text><text x="529.3" y="308" text-anchor="middle" fill="var(--chart-axis, var(--muted, #6b7280))">Dec / Mar</text><rect x="82.5" y="155.0" width="66.2" height="129.0" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="decemberQuarter"><title>Oct / Jan, Dec: 390</title></rect><rect x="271.8" y="148.4" width="66.2" height="135.6" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="decemberQuarter"><title>Nov / Feb, Dec: 410</title></rect><rect x="461.2" y="151.7" width="66.2" height="132.3" rx="2" fill="var(--chart-1, var(--accent, #2f6feb))" data-od-series="decemberQuarter"><title>Dec / Mar, Dec: 400</title></rect><rect x="150.7" y="145.1" width="66.2" height="138.9" rx="2" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))" data-od-series="marchQuarter"><title>Oct / Jan, Mar: 420</title></rect><rect x="340.0" y="135.2" width="66.2" height="148.8" rx="2" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))" data-od-series="marchQuarter"><title>Nov / Feb, Mar: 450</title></rect><rect x="529.3" y="115.4" width="66.2" height="168.6" rx="2" fill="var(--chart-2, oklch(from var(--accent, #2f6feb) l c calc(h + 150)))" data-od-series="marchQuarter"><title>Dec / Mar, Mar: 510</title></rect></svg></figure>
+<section class="cash"><div><h2>Cash at bank</h2><b>$412,000</b><p>Up $92,000 from $320,000 at 31 December.</p></div>
+<figure><svg viewBox="0 0 270 200" role="img" aria-label="Side elevation of the Harcourt dining chair">
+<g stroke="#a78040" stroke-width="1.4" fill="none"><path d="M27 12H103M27 184H242M35 7V190M216 86H242M236 80V190M31 16l8-8M31 188l8-8M232 90l8-8M232 188l8-8"/><path stroke-dasharray="3 4" d="M87 12v175m110-115v115"/></g>
+<g fill="#102942" font-family="var(--body)" font-size="15"><text transform="translate(25 135)rotate(-90)">810 mm</text><text transform="translate(259 172)rotate(-90)">460 mm</text></g>
+<g fill="#eee1c6" stroke="#142d43" stroke-width="2.1" stroke-linejoin="round"><path d="M80 12h11q12 44 15 82l-17 90h-8l13-89Q91 55 80 12Z"/><path d="M182 93h13l12 91h-8Z"/><path d="M104 96h79l2 13h-83Z"/><path d="M93 86q53-5 103 0q12 1 5 10H94Z"/><path d="M81 12q11-4 16 4l7 27q-1 7-12 7Z"/><path d="M92 142L191 137v7l-100 6Z"/></g>
+<path d="M88 16l8 29m-7 130 9-70m5-15h91m-88 12h73m11 0 10 73" stroke="#9c7437" fill="none"/></svg><figcaption>Harcourt chair &nbsp; / &nbsp; No. 07</figcaption></figure></section></div>
+<section class="ledger"><h2>Profit &amp; loss</h2>
+<table><thead><tr><th>AUD ’000</th><th>Dec ’26</th><th>Mar ’27</th></tr></thead><tbody>
+<tr class="total"><th>Revenue</th><td>1,200</td><td>1,380</td></tr>
+<tr class="cost"><th>Cost of goods</th><td>(744)</td><td>(828)</td></tr>
+<tr class="total"><th>Gross profit</th><td>456</td><td>552</td></tr>
+<tr class="cost"><th>Operating costs</th><td>(276)</td><td>(324)</td></tr>
+<tr class="total"><th>Operating profit</th><td>180</td><td>228</td></tr>
+<tr class="cost"><th>Interest</th><td>(10)</td><td>(8)</td></tr>
+<tr class="cost"><th>Tax</th><td>(43)</td><td>(55)</td></tr>
+<tr class="total"><th>Net profit</th><td>127</td><td>165</td></tr></tbody></table>
+<section hidden data-od-state="empty">Ledger pending. Import the quarterly accounts to view the statement.</section>
+<p class="footnote">Figures in brackets are deductions.</p>
+<p class="finding">For every dollar of sales, the workshop kept 12 cents in net profit, up from 11 cents last quarter.</p></section></div>
+<footer>Tenon &amp; Vale &nbsp; / &nbsp; Finance office <span>Sample data · AUD</span></footer></main>
+
+</body>
+</html>

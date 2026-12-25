@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- Wave 6 adds six responsive dashboards covering bakery sales, solar operations, a household budget, quarterly finances, creator analytics and library goals. The finance and goals examples replace `finance-report` and `team-okrs`.
 - **Browser side panels:** in Claude in Chrome's side panel (and a ChatGPT browser side chat, once checked) the skills start from the open tab: a Canva design imports without a pasted link, a Canva template page gets **Customize this template** clicked only after the person says yes, other websites go to a design system, audit or redesign; pictures never get copied off the page one by one, and results open in a tab. The Canva template reply now links the template and says what to send back. In-chat views go to one column below 480 px.
 - **Gallery-grade flagship examples, wave 5:** 18 more remixable examples to the gallery-grade bar: education (a lesson plan on bees, a Year 3 timetable, bird flashcards, camp name tags, a science fair poster and a reading log), events (a save-the-date, a wedding programme, a seating chart, a baby shower invitation, a thank-you card and a community day agenda) and web pages (a restaurant site, a lantern festival landing page, an architecture studio portfolio, a kettle product page, a blog article and a coming-soon page with a live countdown). The blog article replaces and hides `blog-post`.
 - **Classroom and event print formats:** `flashcard` (5×3 in) and `name-badge` (4×3 in).

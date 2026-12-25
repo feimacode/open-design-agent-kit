@@ -1,0 +1,16 @@
+{
+  "brief": "Sundial Plains — Solar farm operations. Give the operator the gap to forecast at 14:00 AEDT on 12 January 2027. Use a narrow telemetry rail facing a large, gridded block map with two fault locations. Draw measured and forecast power on the same time scale and link each issue to its block. Put the gap and diagram first on mobile. Ink #0B141D, amber #FFBB48 and pale steel #C6D7E5. Use IBM Plex Sans and JetBrains Mono. Sun and panel monogram, original vector array map, forecast trace. No photos. Responsive HTML with labelled sample data, local fonts and no network dependencies.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev cb4eaf66",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": null
+}
