@@ -34,7 +34,9 @@ header span,footer {font-size:1.35cqw;font-weight:550;letter-spacing:.015em}
 footer {bottom:5%}
 progress {width:12cqw;height:.65cqw;appearance:none;border:0}
 progress::-webkit-progress-bar {background:#cbc4e6}
-progress::-webkit-progress-value {background:#7849ec}
+progress::-webkit-progress-value {background:var(--fill,#7849ec)}
+progress::-moz-progress-bar {background:var(--fill,#7849ec)}
+.recruit progress {--fill:#f3efff}
 main {position:absolute;inset:17% 5% 14%;display:flex;flex-direction:column;justify-content:center;gap:3cqw}
 h2 {font-size:5.25cqw}
 .release,.gantt {background:var(--ink);color:white}
@@ -42,7 +44,7 @@ h2 {font-size:5.25cqw}
 .release aside {position:absolute;right:18%;bottom:9%;background:white;color:var(--ink);padding:1.55cqw 2cqw;border-left:.65cqw solid var(--accent);border-radius:1.1cqw;font-size:2.2cqw;box-shadow:0 .5cqw 2cqw #1b14392e}
 .release b {color:#6438cd;margin-left:3cqw}
 .planning li,.risks li {display:flex;align-items:center;border-top:1px solid #aa9bcc;padding:1.65cqw 0;gap:4cqw;font-size:2.5cqw}
-.planning li span,.board span {background:#e1d6ff;padding:.65cqw 1cqw;text-align:center;font-weight:650;width:14cqw;border-radius:4cqw;font-size:1.8cqw;color:#4a249e}
+.planning li span,.board li span {background:#e1d6ff;padding:.65cqw 1cqw;text-align:center;font-weight:650;width:14cqw;border-radius:4cqw;font-size:1.8cqw;color:#4a249e}
 .discovery,.flow,.prototype {background:white}
 .discovery figure div {display:grid;grid-template-columns:72fr 28fr;height:12cqw;text-align:center;margin-top:1.2cqw}
 .discovery figure b,.discovery figure span {display:grid;place-items:center;background:#6739d7;color:white;font-size:3.6cqw;border-radius:1.6cqw 0 0 1.6cqw}
@@ -59,10 +61,10 @@ figcaption {font-size:1.85cqw}
 .prototype p {margin-top:2cqw}
 .prototype article {flex:0 0 43cqw;background:var(--paper);padding:2.5cqw;border-radius:2.1cqw;font-size:2.25cqw}
 .prototype ol {margin-top:1.4cqw}
-.prototype li {display:flex;align-items:center;gap:2cqw;padding:.65cqw 0;font-size:1.7cqw}
-.prototype span {background:white;padding:1cqw;flex:1;border-radius:.8cqw}
+.prototype li {display:grid;grid-template-columns:6cqw 1fr;font-variant-numeric:tabular-nums;align-items:center;gap:2cqw;padding:.65cqw 0;font-size:1.7cqw}
+.prototype li span {background:white;padding:1cqw;border-radius:.8cqw}
 .prototype li:nth-child(2) span {background:#6534d2;color:white}
-.board span {display:inline-block;width:auto;padding:.7cqw 2.1cqw}
+.board li span {display:inline-block;width:auto;padding:.7cqw 2.1cqw}
 .board li div {border-radius:1cqw;background:white;min-height:17cqw;padding:2.1cqw;margin-top:1.6cqw;font-size:1.86cqw}
 .board li:first-child div {background:#6130cb;color:white}
 .board b {margin-top:0}
@@ -124,7 +126,7 @@ figcaption {font-size:1.85cqw}
 
 <section class="slide board" data-screen-label="07 Release order">
 <div class="page">
-<header>Calla<span>Release order</span></header><main><h2>Release order</h2><ol><li><span>Now</span><div><b>Time preferences</b>Let patients save availability.</div></li>
+<header>Calla<span>Product roadmap    /    H1 2027</span></header><main><h2>Release order</h2><ol><li><span>Now</span><div><b>Time preferences</b>Let patients save availability.</div></li>
 <li><span>Next</span><div><b>Timed offers</b>Test ten-minute holds at five clinics.</div></li>
 <li><span>Later</span><div><b>Automatic offers</b>Wait for pilot results before committing.</div></li></ol></main><footer><progress value="7" max="10" aria-label="Deck progress"></progress>07 / 10</footer>
 </div>

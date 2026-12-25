@@ -45,9 +45,9 @@ h2 {font-size:4.75cqw}
 .tasks li:before {content:"";border:.28cqw solid var(--accent);width:2.55cqw;height:2.55cqw;border-radius:.55cqw}
 .staff main {align-items:center}
 .staff figure {display:grid;grid-template-columns:repeat(10,1fr);gap:1.15cqw}
-.staff i {width:4.25cqw;height:4.25cqw;border-radius:50%;background:#004849}
-.staff i:nth-child(n+25),.staff b:nth-child(2):before{background:#159987}
-.staff i:nth-child(n+35),.staff b:nth-child(3):before{background:#8dddcf}
+.staff figure i {width:4.25cqw;height:4.25cqw;border-radius:50%;background:#004849}
+.staff figure i:nth-child(n+25),.staff b:nth-child(2):before{background:#159987}
+.staff figure i:nth-child(n+35),.staff b:nth-child(3):before{background:#8dddcf}
 .staff p {display:flex;gap:1cqw;max-width:none;align-items:center}
 .staff b:before {content:"";display:inline-block;background:#004849;border-radius:50%;width:1.4cqw;height:1.4cqw;margin:0 .8cqw 0 1.5cqw}
 .values blockquote {font-size:3.9cqw;font-weight:600;max-width:30ch;background:#def6ef;padding:2.9cqw 4cqw;border-radius:3cqw 3cqw 3cqw 0}
@@ -70,8 +70,12 @@ aside {border-radius:1.6cqw;padding:2.3cqw;background:#def6ef;font-size:1.92cqw;
 .scenario h2 {font-size:6.8cqw;color:#91ecdb}
 .contacts li {display:grid;grid-template-columns:10% 35% 55%;align-items:center;border-top:1px solid #88bbae;padding:1.45cqw 0;font-size:1.86cqw}
 .contacts em {border-radius:50%;display:grid;place-items:center;width:5.2cqw;height:5.2cqw;background:var(--ink);color:white;font-style:normal}
-.checkin aside {display:flex;gap:2cqw;align-items:center;max-width:61cqw;border-left:.62cqw solid var(--accent)}
-.checkin b {margin-left:auto}
+.checkin main {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5cqw}
+.checkin p {margin-top:2cqw;max-width:29ch}
+.checkin aside {padding:3.3cqw;border-left:.65cqw solid var(--accent)}
+.checkin b {font-size:1.6cqw;color:#086859}
+.checkin h3 {margin:2.5cqw 0 1.4cqw;font-size:3.1cqw}
+.checkin li {font-size:1.9cqw;font-weight:550;border-top:1px solid #88bbae;padding:1.4cqw 0}
 
 
 
@@ -140,7 +144,7 @@ aside {border-radius:1.6cqw;padding:2.3cqw;background:#def6ef;font-size:1.92cqw;
 
 <section class="slide checkin" data-screen-label="10 Before you leave">
 <div class="page">
-<header><i></i> Fernside Physio</header><main><h2>Book your<br>Friday check-in.</h2><p>Choose a time with your buddy. Bring one booking question and one thing you’d like to practise.</p><aside>Friday <b>15 min</b> Buddy check-in</aside></main><footer>Before you leave<span>10 / 10</span></footer>
+<header><i></i> Fernside Physio</header><main><div><h2>Book your<br>Friday check-in.</h2><p>Choose a time with your buddy before you finish today.</p></div><aside><b>Friday · 15 minutes</b><h3>Bring two things</h3><ol><li>One question about bookings</li><li>One skill you’d like to practise</li></ol></aside></main><footer>Before you leave<span>10 / 10</span></footer>
 </div>
 </section>
 <script>

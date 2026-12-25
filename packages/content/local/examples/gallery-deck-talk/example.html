@@ -47,13 +47,15 @@ strong {font-size:28cqw;color:var(--accent)}
 .fare p,.shift p {max-width:25ch}
 .late main,.question main {text-align:center;align-items:center}
 .late strong {font-size:21cqw}
-.cut>img {opacity:.47}
+.cut>img {opacity:.62}
+.cut:before {content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#101414e0,transparent 65%,#10141499)}
 .cut main {justify-content:flex-start}
 .cut h2 {font-size:7.6cqw}
 .gate ol,.result figure {width:100%}
-.gate li,.result figure div {display:flex;align-items:center;gap:4cqw;padding:1.55cqw 0;font-size:2.45cqw}
+.gate li,.result figure div {display:grid;grid-template-columns:18cqw 47cqw 10cqw;align-items:center;gap:4cqw;padding:1.55cqw 0;font-size:2.45cqw;font-variant-numeric:tabular-nums}
 .gate li div,.result figure span {display:flex;gap:1.15cqw;width:47cqw}
 .gate i {width:4cqw;height:4cqw;border-radius:100%;background:var(--accent)}
+.result figure div {grid-template-columns:8cqw 61cqw 6cqw}
 .result figure span {width:61cqw}
 .result i,.result b {height:3.6cqw;width:2.9cqw;background:#969d99}
 .result b {background:var(--accent)}
@@ -87,7 +89,7 @@ strong {font-size:28cqw;color:var(--accent)}
 </section>
 
 <section class="slide cut photo" data-screen-label="04 The proposal">
-<img src="assets/river-ferry-rain.webp" alt="A small ferry crossing in mist"><div class="page">
+<img src="assets/passenger-ferry.webp" alt="Two passenger ferries on the water"><div class="page">
 <main><h2>Cut the 9 pm boat?</h2><p>The ticket log seemed clear.</p></main><footer>The proposal<span>04 — 12</span></footer>
 </div><aside class="notes">5–6 min. Take a vote. Ask what a boarding record can say about demand at the gate after departure.</aside>
 </section>
