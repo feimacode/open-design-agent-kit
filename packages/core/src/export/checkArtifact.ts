@@ -76,6 +76,7 @@ import {
 } from './editGuard';
 import { templateFindings } from '../templates/template';
 import { checkSvgDesign } from './svgRenderChecks';
+import { FONT_FALLBACK_SCRIPT, fontFallbackFindings } from './fontChecks';
 import { svgRoleOf } from './svgChecks';
 
 export interface CheckViewport {
@@ -544,6 +545,7 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       } catch (err) {
         warnings.push(`The visual appeal checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
       }
+      cards.findings.push(...(await fontFallbackPass(page, warnings)));
       return done('cards', await branded('cards', cards));
     }
     // The review sheet goes second, after the first viewport's first screen; other screens fill the rest of the budget.
@@ -592,6 +594,7 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       } catch (err) {
         warnings.push(`The visual appeal checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
       }
+      result.findings.push(...(await fontFallbackPass(page, warnings)));
     }
     if (!isDiagram) {
       // The other colour scheme (openspec add-dark-mode-check): only when the page declares one.
@@ -1149,6 +1152,16 @@ async function statesPass(page: Page, viewport: CheckViewport, shoot: (label: st
     await page.evaluate('window.scrollTo(0, 0)');
   }
   return findings;
+}
+
+/** Text in a kit-built display font that uses characters the font lacks (openspec add-display-fonts). */
+async function fontFallbackPass(page: Page, warnings: string[]): Promise<Finding[]> {
+  try {
+    return fontFallbackFindings((await page.evaluate(FONT_FALLBACK_SCRIPT)) as Array<{ family: string; chars: string; selector: string; text: string }>);
+  } catch (err) {
+    warnings.push(`The display font check didn't run: ${err instanceof Error ? err.message : String(err)}`);
+    return [];
+  }
 }
 
 /**

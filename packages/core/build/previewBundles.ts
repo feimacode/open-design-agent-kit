@@ -28,6 +28,7 @@ export async function buildPreviewBundles(outDir: string, options: { minify?: bo
     logLevel: 'info',
   });
   await copyPdfjs(path.join(outDir, 'preview', 'pdfjs'));
+  await copyFontWasm(path.join(outDir, 'preview', 'fontwasm'));
 }
 
 /**
@@ -41,4 +42,16 @@ export async function copyPdfjs(dest: string): Promise<void> {
   for (const file of ['pdf.min.mjs', 'pdf.worker.min.mjs']) await fs.copyFile(path.join(build, file), path.join(dest, file));
   const licence = path.join(path.dirname(build), 'LICENSE');
   await fs.copyFile(licence, path.join(dest, 'LICENSE')).catch(() => undefined);
+}
+
+/**
+ * Skia PathKit's WebAssembly (BSD-3-Clause), which outlines strokes and merges
+ * overlaps when a display font is built (openspec add-display-fonts);
+ * fontOutline.ts reads it back from <out>/preview/fontwasm/ in bundled hosts.
+ */
+export async function copyFontWasm(dest: string): Promise<void> {
+  const bin = path.join(path.dirname(createRequire(__filename).resolve('pathkit-wasm/package.json')), 'bin');
+  await fs.mkdir(dest, { recursive: true });
+  await fs.copyFile(path.join(bin, 'pathkit.wasm'), path.join(dest, 'pathkit.wasm'));
+  await fs.copyFile(path.join(path.dirname(bin), 'LICENSE'), path.join(dest, 'LICENSE')).catch(() => undefined);
 }

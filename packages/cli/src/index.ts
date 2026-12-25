@@ -14,6 +14,7 @@ import { cliHelpEpilogue } from './docsLinks';
 import { runInstallChatGpt, runUninstallChatGpt } from './chatgptCommand';
 import { runPhotoBookRender, runPhotosImport, runPhotosShow, type PhotoCliOptions } from './photoCommands';
 import { runMenuRender, runMenuSync, type MenuCliOptions } from './menuCommands';
+import { runFontBuild, type FontCliOptions } from './fontCommands';
 
 async function resolveTools(toolsFlag: string | undefined): Promise<ToolId[]> {
   if (toolsFlag !== undefined) return parseToolsArg(toolsFlag);
@@ -283,6 +284,16 @@ menu
   .option('--workspace <dir>', 'Workspace root (default: the current folder)')
   .action(async (entry: string, options: PhotoCliOptions & { url?: string; fromSource?: boolean; force?: boolean }) => {
     process.exitCode = await runMenuSync(entry, options);
+  });
+
+const font = program.command('font').description('Display fonts: SVG glyphs to an OTF, a WOFF2, font.css and a specimen');
+font
+  .command('build <folder>')
+  .description('Build a font folder (font.json and glyphs/*.svg, one SVG per character), then check it; exits 1 on errors')
+  .option('--install-to <dir>', 'A design system folder (DESIGN.md, tokens.css) to install the font into as --font-display')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (folder: string, options: FontCliOptions) => {
+    process.exitCode = await runFontBuild(folder, options);
   });
 
 program

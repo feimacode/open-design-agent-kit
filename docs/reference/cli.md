@@ -335,6 +335,23 @@ Renders every output of a menu again and checks they agree, the same as [`sync_f
 | `--output-dir <dir>` | Designs folder relative to the workspace. |
 | `--workspace <dir>` | Workspace root. Default: the current directory. |
 
+### font
+
+Display fonts: a font folder of SVG glyphs to an OTF, a WOFF2, `font.css` and a specimen. One subcommand, `build`. See [Display fonts](../guides/svg-logos-icons.md#display-fonts).
+
+### build
+
+```bash
+npx @feimacode/open-design-agent-kit font build <folder> [options]
+```
+
+Builds and checks the font folder (`font.json` and `glyphs/*.svg`), the same as [`build_feima_design_font`](tools.md#build_feima_design_font). Exits `1` when a finding is an error.
+
+| Option | Meaning |
+|---|---|
+| `--install-to <dir>` | A design system folder to install the font into (`fonts/`, `--font-display`, a `DESIGN.md` line). |
+| `--workspace <dir>` | Workspace root. Default: the current folder. |
+
 ### render-video
 
 Renders a HyperFrames composition to MP4 by running `npx hyperframes render`. It prints the exact command before running it.

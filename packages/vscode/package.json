@@ -2962,6 +2962,31 @@
         }
       },
       {
+        "name": "build_feima_design_font",
+        "displayName": "Build Display Font",
+        "modelDescription": "Builds a display font (capitals, digits, punctuation for headlines and wordmarks; not a text font) from SVG glyphs and checks it. The font is a folder: font.json ({ family (original name, letters, digits and spaces), style? (Regular), weight? (400), unitsPerEm? (1000), ascender? (800), descender? (-200), capHeight? (700), xHeight? (500), overshoot? (12), characters? (the set it promises, e.g. \"ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?&-' \"), owner?, designer?, licence? (\"all-rights-reserved\" default, or \"OFL-1.1\" if the owner chooses), kerning? ({ \"A V\": -60 }), samples? (specimen lines) }) and glyphs/<name>.svg, one per character, named by glyph name (A.svg, a.svg, zero.svg, period.svg, comma.svg, hyphen.svg, ampersand.svg, exclam.svg, question.svg, quotesingle.svg, space.svg optional; uni00E9.svg for others). Each glyph SVG has viewBox=\"0 0 <advance width> <unitsPerEm>\" in font units, y down, baseline at y = ascender (800), cap height at y = ascender - capHeight (100); the viewBox width is the advance, so the empty space left and right of the drawing is the spacing. Draw with filled shapes or with lines (stroke, stroke-width, stroke-linecap, stroke-linejoin): lines are outlined and overlaps merged at build. Elements with data-od-guide are skipped (metric lines). The build writes build/<Family>-<Style>.otf and .woff2, build/font.css (@font-face with unicode-range) and build/specimen.html (registered; preview it), then reports findings: missing glyphs, empty glyphs, a name clash with a known font, letters off the baseline or cap height, uneven stems, uneven side bearings, gaps that close at 16 px, and suggested kerning. Fix the glyph SVGs and build again until no errors or warnings remain. installTo: a design system folder (with DESIGN.md) to copy the font into fonts/, set --font-display and note it in DESIGN.md. Never trace, copy or rename an existing font.",
+        "userDescription": "Build a display font (OTF, WOFF2, CSS, specimen) from SVG glyphs and check it",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-font-build",
+        "icon": "$(text-size)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "folder": {
+              "type": "string",
+              "description": "The font folder (with font.json and glyphs/), or its font.json, workspace-relative."
+            },
+            "installTo": {
+              "type": "string",
+              "description": "Optional: a user design system folder (with DESIGN.md and tokens.css) to install the built font into."
+            }
+          },
+          "required": [
+            "folder"
+          ]
+        }
+      },
+      {
         "name": "render_feima_design_menu",
         "displayName": "Make Restaurant Menu",
         "modelDescription": "Makes a restaurant menu from one menu file (menu.json) and registers it: a printed menu (single page, tri-fold, bi-fold, insert or table tent), a phone web menu and a menu board for a screen, all from the same file. You write the menu: { format, restaurant, tagline?, currency (AUD, USD, EUR...), priceStyle? (plain 24 / 16.5, decimal 24.00, symbol $24), layout? (single-column, two-column, three-column, photo-grid, featured, drinks), pricePlacement? (leaders, right, inline), designSystem?, languages?, pages? (1-4, single-page formats), bodyPt? (9-16, default 10.5), qr? (a link to print as a QR code), info?: { hours, address, phone, website }, footer?: { allergens (default asks guests to tell staff; false for none), kcal, note }, sections: [{ title, note?, layout?, priceHeads? (Glass, Bottle), hidden?, items: [{ name, description?, price (or prices, or marketPrice: true), marks? (v, vg, gf, df, halal, kosher, spicy, or the 14 allergens: celery, gluten, crustaceans, eggs, fish, lupin, milk, molluscs, mustard, nuts, peanuts, sesame, soya, sulphites), signature?, new?, soldOut?, kcal?, image?, photo?, translations? }] }], variants?: [{ name, sections?, prices?, items?, language?, format? }] }. Or pass data: a CSV, XLSX or JSON with one row per item (a Square item library export works; variations become several prices), and the column map is guessed and kept so a refresh reads it the same way. Only print marks and calories the restaurant gave you; never guess them. Errors name the section and item. The kit pours the sections into the panels in reading order, keeps each heading with two items, never splits an item, keeps a key of the marks used on each panel and steps the type down to 9 pt (boards: a size readable from 3 m) before it reports what doesn't fit. Formats: menu-a4, menu-letter, menu-a3, menu-tabloid, menu-dl, menu-4x9, menu-a4-trifold, menu-letter-trifold, menu-a3-bifold, menu-tabloid-bifold, menu-a6-tent, menu-4x6-tent, menu-board-1080p, menu-board-1080p-portrait, menu-board-4k, menu-board-4k-portrait. Then check_feima_design_artifact and export_feima_design_artifact with format \"pdf\" (print-ready, crop and fold marks on folded formats). Show the restaurant every price you read from a photo, PDF or website before it goes to print.",
@@ -4698,6 +4723,9 @@
       },
       {
         "path": "./prompts/local/feima-design-explore.prompt.md"
+      },
+      {
+        "path": "./prompts/local/feima-design-font.prompt.md"
       },
       {
         "path": "./prompts/local/feima-design-icons.prompt.md"

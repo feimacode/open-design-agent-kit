@@ -310,6 +310,7 @@ import {
   REFRESH_FILE,
 } from '@feimacode/open-design-agent-kit-core';
 import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-design-agent-kit-core';
+import { buildFont, formatFontBuildResult } from '@feimacode/open-design-agent-kit-core';
 import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
 import { readDesignMdSpec } from '@feimacode/open-design-agent-kit-core';
 import { motionDocSectionFor, formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, componentSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
@@ -2631,6 +2632,14 @@ export async function syncMenuTool(ctx: ToolContext, input: { entryPath?: unknow
     designSystem: (id) => menuDesignSystem(ctx, id),
   });
   return formatSyncMenuResult(result);
+}
+
+/** build_feima_design_font (openspec add-display-fonts): a font folder of SVG glyphs to OTF, WOFF2, font.css and a specimen, checked. */
+export async function buildFontTool(ctx: ToolContext, input: { folder?: unknown; installTo?: unknown }): Promise<string> {
+  const folder = optStr(input.folder);
+  if (!folder) return 'Pass folder: the font folder (font.json and glyphs/*.svg), workspace-relative.';
+  const result = await buildFont({ workspaceRoot: ctx.workspaceRoot, folder, installTo: optStr(input.installTo) });
+  return formatFontBuildResult(result);
 }
 
 /** get_feima_design_icons (openspec add-logo-and-icon-designs): icons with the design system's icon settings; its icons/ folder first. */

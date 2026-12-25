@@ -33,7 +33,8 @@ Fonts hold filled outlines only. A glyph drawn with strokes is outlined at build
 ### Files written
 
 - OTF (CFF outlines) with opentype.js: `cmap`, `head`, `hhea`, `maxp`, `name`, `OS/2` (with `sCapHeight`, `sxHeight` and the weight class), `post`.
-- `kern` table: opentype.js writes no kerning (checked: `kerningPairs` is dropped on write). The builder appends a format 0 `kern` table for pairs listed in `font.json`; browsers that find no `GPOS` use it. GPOS classes are out of scope.
+- Kerning in `GPOS`: opentype.js writes no kerning (checked: `kerningPairs` is dropped on write). The builder appends its own `GPOS` table: one PairPos format 1 lookup (XAdvance) under a `kern` feature for the DFLT and latn scripts, with the pairs listed in `font.json`. Changed during the build: the first plan was a format 0 `kern` table, but Chrome ignores `kern` in CFF fonts (measured: "AV" set no tighter), while the `GPOS` pair applies in Chrome from both the OTF and the WOFF2. GPOS classes stay out of scope.
+- Contour direction: PathKit's simplify leaves contour directions as they fall, and fonts fill by the non-zero rule, so the builder sets each contour's direction by nesting (outer counter-clockwise, holes clockwise). Found on the Kiln sample, where D, P and Q filled in.
 - WOFF2 with `wawoff2` (Google's encoder as WebAssembly).
 - `font.css`: `@font-face` with the WOFF2 first and the OTF second, `font-display: swap`. The OTF stays beside the WOFF2, because SVG export outlines text with opentype.js, which can't read WOFF2.
 - `specimen.html`: the full set, a waterfall from 12 to 160 px, sample headlines from the brief, the character set with missing characters marked, and the metrics. It is registered as an HTML design, so preview, comments and checks work on it.
