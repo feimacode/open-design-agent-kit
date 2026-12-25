@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-name-tags-camp",
+  "title": "Name tags: Kookaburra Holiday Camp",
+  "description": "Three outdoorsy camp name badges in pine green and sunset orange: a drawn kookaburra-and-tent camp mark over layered hills, a big first name, role and group, colour-coded for camper, leader and first aider, with the camp phone on every badge.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Name tags for Kookaburra Holiday Camp, January 2027: three badges (a camper, a group leader and the first aider), each with a name, role, group and a drawn camp mark, colour-coded by role so kids can spot a leader. Name badge 4×3 in, three cards. Pine and sunset orange, outdoorsy; drawn hills, tent and mark, no photo."
+      }
+    }
+  }
+}

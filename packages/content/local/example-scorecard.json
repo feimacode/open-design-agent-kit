@@ -746,6 +746,70 @@
         "contrast": 1
       }
     },
+    "gallery-deck-impact": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-lesson-water": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-marketing-plan": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-onboarding": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-proposal": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-qbr": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-roadmap": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-talk": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gamified-app": {
       "mode": "prototype",
       "tier": "listed",

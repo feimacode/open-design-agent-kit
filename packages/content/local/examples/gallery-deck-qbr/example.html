@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Navy and Coral Corporate Quarterly Business Review</title>
+<style>
+:root {--ink:#0c2241;--accent:#ff7968;--paper:#f5f7fa;--image-treatment:saturate(.8) contrast(1.08)}
+@font-face {font-family:"IBM Plex Sans";src:url("assets/ibm-plex-sans.woff2") format("woff2");font-weight:100 700;font-display:swap}
+:root {--display:"IBM Plex Sans";--text:"IBM Plex Sans"}
+* {box-sizing:border-box}
+html,body {margin:0;height:100%;scroll-snap-type:x mandatory;scrollbar-width:none;background:var(--ink)}
+body {display:flex;overflow:auto hidden;font-family:var(--text),sans-serif;font-synthesis:none;color:var(--ink)}
+.slide {position:relative;flex:none;width:100vw;height:100vh;scroll-snap-align:start;background:var(--paper);overflow:hidden}
+.page {width:min(100vw,177.7778vh);height:min(56.25vw,100vh);position:absolute;inset:0;margin:auto;container-type:size}
+h1,h2,h3,p,ol,figure,blockquote {margin:0}
+h1,h2,h3 {font-family:var(--display),sans-serif;letter-spacing:-.04em;line-height:1.04;text-wrap:balance}
+h1 {font-size:8cqw}
+h2 {font-size:5.2cqw}
+h3 {font-size:2.6cqw}
+p,li {font-size:2cqw;line-height:1.33;text-wrap:pretty}
+p {max-width:42ch}
+ol {padding:0;list-style:none}
+img {object-fit:cover;filter:var(--image-treatment)}
+.photo>img {width:100%;height:100%;position:absolute;inset:0}
+.photo {color:white;background:var(--ink)}
+.photo .page {z-index:1}
+.notes {display:none}
+@media print {@page {size:16in 9in;margin:0} html,body {display:block;overflow:visible;height:auto} .slide {break-after:page;print-color-adjust:exact}}
+
+header,footer {position:absolute;left:6%;right:6%;display:flex;justify-content:space-between;font-size:1.28cqw;font-weight:600;text-transform:uppercase;letter-spacing:.08em;z-index:2}
+header {top:6%;border-top:.32cqw solid var(--accent);padding-top:1cqw}
+footer {bottom:6%;font-size:1.12cqw}
+main {position:absolute;inset:17% 6% 13%;display:flex;flex-direction:column;justify-content:center;gap:2.4cqw}
+.manifest,.miss,.actions,.vote {background:var(--ink);color:white}
+.manifest img,.threshold img {position:absolute;width:49%;right:0;height:100%;clip-path:polygon(23% 0,100% 0,100% 100%,0 100%)}
+.manifest header,.manifest footer,.threshold header,.threshold footer {right:51%}
+.manifest b,.miss b {font-size:11cqw;letter-spacing:-.07em;line-height:.8;color:var(--accent)}
+h1 {font-size:6.45cqw}
+.briefing ol,.bridge ol {display:grid;grid-template-columns:repeat(3,1fr);gap:3cqw;margin-top:4cqw}
+.briefing li,.bridge li {border-top:.25cqw solid;padding-top:1cqw}
+li b,li strong {display:block;font-size:2.6cqw;margin-bottom:1cqw}
+.bridge li b {font-size:4.4cqw;letter-spacing:-.05em;color:#ab3726}
+.bridge li span,.actions li span {font-size:1.77cqw}
+.actions li {display:grid;grid-template-columns:14% 23% 1fr;align-items:center;border-top:1px solid #8594ae;padding:1.8cqw 0}
+.actions li b {color:var(--accent)}
+.actions li>* {margin:0}
+.quarter figure {display:grid;grid-template-columns:40% 60%;align-items:center}
+.quarter b {font-size:8cqw;letter-spacing:-.07em}
+.quarter p {max-width:25ch}
+svg {width:100%;fill:var(--ink);font-size:24px;text-anchor:middle;font-weight:600}
+.network svg {width:84%;align-self:center}
+.network p,.allocation p {max-width:68ch}
+.allocation figure {display:grid;grid-template-columns:50% 31.25% 18.75%;height:14cqw}
+.allocation figure div {display:grid;place-content:center;background:var(--accent);font-size:1.9cqw}
+.allocation figure div:nth-child(2){background:var(--ink);color:white}
+.allocation figure div:last-child{background:#ccd7e4}
+.allocation b {font-size:4cqw}
+.docks>img {opacity:.38}
+.docks h2,.vote h2 {font-size:7.5cqw}
+.vote main {border-left:1.3cqw solid var(--accent);padding-left:4cqw}
+.threshold main {right:51%}
+.miss p,.vote p {max-width:54ch}
+
+</style>
+</head>
+<body>
+<section class="slide manifest" data-screen-label="01 Board review    /    2026">
+<div class="page">
+<header>Harbourline Freight<span>Board review    /    2026</span></header><img src="assets/port.webp" alt="Container terminal seen from above"><main><b>Q4</b><h1>Quarterly<br>review</h1><p>Revenue, service & the cost of fuel</p></main><footer>Q4 2026 <span>01 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide briefing" data-screen-label="02 Today’s decisions">
+<div class="page">
+<header>Harbourline Freight<span>Today’s decisions</span></header><main><h2>The quarter in brief</h2><ol><li><b>Results</b>What drove revenue growth?</li>
+<li><b>Operations</b>Did the new depots deliver?</li>
+<li><b>Q1 plan</b>Can we contain fuel costs?</li></ol></main><footer>Q4 2026 <span>02 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide quarter" data-screen-label="03 01    /    Revenue in $M">
+<div class="page">
+<header>Harbourline Freight<span>01    /    Revenue in $M</span></header><main><h2>Revenue rose 9% on Q3.</h2><figure><figcaption><b>$48.2M</b><p>Depot transfers brought in $2.6M of the $4M increase.</p></figcaption><svg viewBox="0 0 680 360" aria-label="Q1:40.6 Q2:42.1 Q3:44.2 Q4:48.2" role="img">
+<path d="M20 80H660" stroke="#cad4df"/><path d="M20 150H660" stroke="#cad4df"/><path d="M20 220H660" stroke="#cad4df"/><path d="M20 290H660" stroke="#cad4df"/>
+
+<polyline points="60,252 244,218 428,171 612,80" fill="none" stroke="#0c2241" stroke-width="6"/>
+<circle cx="60" cy="252" r="12" fill="#0c2241"/><text x="60" y="228">40.6</text><text x="60" y="337">Q1</text><circle cx="244" cy="218" r="12" fill="#0c2241"/><text x="244" y="194">42.1</text><text x="244" y="337">Q2</text><circle cx="428" cy="171" r="12" fill="#0c2241"/><text x="428" y="147">44.2</text><text x="428" y="337">Q3</text><circle cx="612" cy="80" r="12" fill="#ff7968"/><text x="612" y="56">48.2</text><text x="612" y="337">Q4</text></svg></figure></main><footer>Q4 2026 <span>03 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide bridge" data-screen-label="04 Revenue bridge">
+<div class="page">
+<header>Harbourline Freight<span>Revenue bridge</span></header><main><h2>Where the extra $4M came from</h2><ol><li><b>+$2.6M</b><strong>New transfers</strong><span>Two depots took on overnight freight.</span></li>
+<li><b>+$1.9M</b><strong>Existing routes</strong><span>Retailers added weekend deliveries.</span></li>
+<li><b>−$0.5M</b><strong>Discounts</strong><span>Volume rates took effect in November.</span></li></ol></main><footer>Q4 2026 <span>04 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide docks photo" data-screen-label="05 02    /    Operations">
+<img src="assets/wellington-harbour.webp" alt="Harbour lights after dusk"><div class="page">
+<header>Harbourline Freight<span>02    /    Operations</span></header><main><h2>Two new depots.<br>One night run.</h2><p>North Quay and Millbank now share a linehaul service.</p></main><footer>Q4 2026 <span>05 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide network" data-screen-label="06 Network design">
+<div class="page">
+<header>Harbourline Freight<span>Network design</span></header><main><h2>One less stop before dawn.</h2><svg viewBox="0 0 1040 260" role="img" aria-label="North Quay to Millbank now bypasses Central"><path d="M130 170L510 48L910 170" stroke="#74849d" stroke-width="5" stroke-dasharray="10 7" fill="none"/><path d="M130 170H910" stroke="#ff7968" stroke-width="12"/><circle cx="130" cy="170" r="18"/><circle cx="910" cy="170" r="18"/><text x="510" y="33">Central</text><text x="130" y="224">North Quay</text><text x="910" y="224">Millbank</text></svg><p>The old route sent both loads through Central. A direct run now connects the two depots before the 5 am sort.</p></main><footer>Q4 2026 <span>06 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide quarter" data-screen-label="07 Service    /    On-time deliveries (%)">
+<div class="page">
+<header>Harbourline Freight<span>Service    /    On-time deliveries (%)</span></header><main><h2>We cleared the 94% target.</h2><figure><figcaption><b>94.1%</b><p>Q4 finished 0.9 percentage points ahead of Q3.</p></figcaption><svg viewBox="0 0 680 360" aria-label="Q1:91.4 Q2:92.6 Q3:93.2 Q4:94.1" role="img">
+<path d="M20 80H660" stroke="#cad4df"/><path d="M20 150H660" stroke="#cad4df"/><path d="M20 220H660" stroke="#cad4df"/><path d="M20 290H660" stroke="#cad4df"/>
+<path d="M20 66H660" stroke="#90412d" stroke-width="2" stroke-dasharray="8 5"/><text x="200" y="48">94% target</text>
+<polyline points="60,273 244,185 428,125 612,59" fill="none" stroke="#0c2241" stroke-width="6"/>
+<circle cx="60" cy="273" r="12" fill="#0c2241"/><text x="60" y="249">91.4%</text><text x="60" y="337">Q1</text><circle cx="244" cy="185" r="12" fill="#0c2241"/><text x="244" y="161">92.6%</text><text x="244" y="337">Q2</text><circle cx="428" cy="125" r="12" fill="#0c2241"/><text x="428" y="101">93.2%</text><text x="428" y="337">Q3</text><circle cx="612" cy="59" r="12" fill="#ff7968"/><text x="612" y="35">94.1%</text><text x="612" y="337">Q4</text></svg></figure></main><footer>Q4 2026 <span>07 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide miss" data-screen-label="08 The miss    /    Fuel">
+<div class="page">
+<header>Harbourline Freight<span>The miss    /    Fuel</span></header><main><b>+$320k</b><h2>Fuel ran 8% over budget.</h2><p>Empty return trips accounted for half the overrun.</p></main><footer>Q4 2026 <span>08 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide allocation" data-screen-label="09 Cost control    /    Fuel overrun ($k)">
+<div class="page">
+<header>Harbourline Freight<span>Cost control    /    Fuel overrun ($k)</span></header><main><h2>Empty trips cost the most.</h2><figure><div>Empty trips<b>$160k</b></div><div>Price<b>$100k</b></div><div>Idling<b>$60k</b></div></figure><p>We can change the return route while pump prices remain outside our control.</p></main><footer>Q4 2026 <span>09 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide actions" data-screen-label="10 03    /    Q1 plan">
+<div class="page">
+<header>Harbourline Freight<span>03    /    Q1 plan</span></header><main><h2>Fill the return leg first.</h2><ol><li><b>Jan</b><strong>Dispatch</strong><span>Match return loads on the night run.</span></li>
+<li><b>Feb</b><strong>Fleet</strong><span>Coach drivers on idle time at both docks.</span></li>
+<li><b>Mar</b><strong>Finance</strong><span>Compare fuel per tonne with Q4.</span></li></ol></main><footer>Q4 2026 <span>10 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide threshold" data-screen-label="11 Trial conditions">
+<div class="page">
+<header>Harbourline Freight<span>Trial conditions</span></header><img src="assets/wellington-harbour.webp" alt="Harbour lights after dusk"><main><h2>Keep service<br>above 94%.</h2><p>Pause the trial if weekly on-time delivery falls below target. Aim to save $80k in fuel over the quarter.</p></main><footer>Q4 2026 <span>11 / 12</span></footer>
+</div>
+</section>
+
+<section class="slide vote" data-screen-label="12 Board decision    /    Q1 2027">
+<div class="page">
+<header>Harbourline Freight<span>Board decision    /    Q1 2027</span></header><main><h2>Approve the<br>return-load trial.</h2><p>Release $25k for dispatch cover. The fleet lead will report net savings on 31 March.</p></main><footer>Q4 2026 <span>12 / 12</span></footer>
+</div>
+</section>
+<script>
+const slides = document.querySelectorAll('.slide');
+document.addEventListener('keydown', event => {
+  const current = Math.round(-slides[0].getBoundingClientRect().left / innerWidth);
+  const target = {ArrowRight:current+1, ArrowLeft:current-1, PageDown:current+1, PageUp:current-1, Home:0, End:slides.length-1, ' ':current+1}[event.key];
+  if (target === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+  event.preventDefault();
+  slides[target]?.scrollIntoView({inline:'start',block:'nearest'});
+});
+</script>
+</body>
+</html>

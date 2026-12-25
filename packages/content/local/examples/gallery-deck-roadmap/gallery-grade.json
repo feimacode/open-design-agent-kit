@@ -1,0 +1,20 @@
+{
+  "brief": "Product roadmap, violet and ink, modern. Calla (the clinic scheduling product from wave 1) H1 2027 roadmap: themes, a now/next/later slide, a timeline, risks, asks of other teams. 10 slides. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}
