@@ -1,4 +1,4 @@
-<!-- Kit craft doc (openspec add-motion-vocabulary). Adapted from upstream open-design's `skills/motion-design/SKILL.md` (nexu-io/open-design @ 0701042f3d2957fe485bb8508652e40ec6dae832, Apache-2.0), with the parts about upstream's own app, player and export route replaced by this kit's tools. Attached to video and motion skills through craft-requires.json. -->
+<!-- Kit craft doc (openspec add-motion-vocabulary). The MOTION.md section follows the Motion.md format of OpenMotion (nexu-io/openmotion, docs/motion-md.md @ ce1962a, Apache-2.0; openspec add-film-motion-doc). Adapted from upstream open-design's `skills/motion-design/SKILL.md` (nexu-io/open-design @ 0701042f3d2957fe485bb8508652e40ec6dae832, Apache-2.0), with the parts about upstream's own app, player and export route replaced by this kit's tools. Attached to video and motion skills through craft-requires.json. -->
 # Motion film craft
 
 A short film (a launch reel, an explainer, a showreel, an animated post) is
@@ -116,6 +116,58 @@ as `captions` to the export, or mark cues in the page with
 `data-od-caption data-start data-duration` (seconds). Keep each cue at or
 under 20 characters a second; the export draws them inside the safe area
 and writes a `.vtt` beside the video.
+
+## Write MOTION.md
+
+After the first build of a film with three or more beats, write `MOTION.md`
+in its folder. It records how this film is built so the next one like it
+keeps its structure, in OpenMotion's Motion.md sections (OpenMotion can read
+it, and the kit reads theirs). Mark what was observed in a reference, what
+you inferred and what you changed on purpose. Name the design system and its
+motion tokens; never copy hex values, fonts or raw curves into it.
+
+```markdown
+# <Film name> — MOTION.md
+
+## Identity and provenance
+- Version 0.1, made <date> with Feima Design. Reference: <file or none> (observed / inferred).
+
+## Brand Kit
+Product facts and approved assets the user gave. Colours, type and logo: see the design system.
+
+## Design
+Design system: <name> (its DESIGN.md and tokens.css). Motion tokens from the brief's Motion section.
+
+## Narrative grammar
+Audience, hook, reveal order, proof and closing beat, one line per shot.
+
+## Visual hierarchy
+The focal point of each hold; type scale and negative space.
+
+## Timing and motion
+| Shot | Start (s) | Length (s) | Transition | Easing | Status |
+| --- | --- | --- | --- | --- | --- |
+| Hook | 0 | 3 | cut | --ease-enter | inferred |
+| Proof | 3 | 5 | match cut on the card | --ease-standard | inferred |
+
+## Materials and sound
+Supplied files, sound made in code, or silent (the user's choice); sync points.
+
+## Invariants
+- What must survive a content change (the rhythm, the final 2 second logo hold…).
+
+## Replaceable inputs
+- Copy, product, logo, screenshots, aspect; what happens when copy runs long.
+
+## Review
+The moments checked (`at`), what still differs, the export used.
+```
+
+One row per `data-duration` frame, in page order. The check reports
+`motion-doc-drift` when a row's start or length is more than 0.25 s off the
+page, so update the table whenever you retime a beat. A reference video's
+`MOTION.draft.md` (from `inspect_feima_design_reference_video`) is a first
+draft of this file: finish it and save it as `MOTION.md`.
 
 ## Check the key moments
 

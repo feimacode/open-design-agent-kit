@@ -4,6 +4,7 @@
 // kept on disk rather than piped, so a size budget can re-encode without
 // capturing again. Host-agnostic: export_feima_design_artifact routes the
 // mp4/webm/gif formats here.
+import { readMotionDoc } from '../../generation/motionDoc';
 import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
@@ -138,6 +139,8 @@ export type MotionExportResult =
       segments?: number;
       /** The film length cap that applied. */
       cap?: FilmLengthCap;
+      /** The film's MOTION.md, workspace-relative, when it has one (openspec add-film-motion-doc). */
+      motionDoc?: string;
       /** Interaction moment clips (openspec add-interaction-moments): each recorded one, or why it wasn't. */
       moments?: Array<{ id: string; title: string; clip?: string; keyFrame?: string; durationMs?: number; skipped?: string }>;
     }
@@ -562,6 +565,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       captionsOut = { path: relVtt, cues: partCues.length, burned: burn };
     }
     const bytes = await size(absOut);
+    const motionDoc = await readMotionDoc(options.workspaceRoot, relEntry);
     for (const f of platformLimitFindings(canvas?.id, { path: relOut, kind: 'video', bytes, width })) warnings.push(`${f.severity === 'error' ? 'Over a platform limit' : 'Platform note'}: ${f.message}`);
     try {
       await writeArtifactManifest({
@@ -588,6 +592,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       ...(cut ? { part: { startMs: part.startMs, endMs: part.endMs, ...(part.scene !== undefined ? { scene: part.scene } : {}) } } : {}),
       ...(encoded.segments && encoded.segments > 1 ? { segments: encoded.segments } : {}),
       cap,
+      ...(motionDoc ? { motionDoc: motionDoc.path } : {}),
     };
   } catch (err) {
     return fail('capture-failed', `Motion export failed using ${browser.browserURL ?? browser.executablePath}: ${err instanceof Error ? err.message : String(err)}`);
@@ -631,6 +636,7 @@ export function formatMotionExportResult(result: MotionExportResult): string {
     `${(result.durationMs / 1000).toFixed(2)}s at ${result.fps} fps (${result.frames} frames); duration from ${SOURCE_TEXT[result.durationSource]}.`,
   ];
   if (result.part) lines.push(`Part: ${result.part.scene !== undefined ? `scene ${result.part.scene}, ` : ''}${(result.part.startMs / 1000).toFixed(2)}s to ${(result.part.endMs / 1000).toFixed(2)}s of the film; sound and captions start at 0.`);
+  if (result.motionDoc) lines.push(`Motion document: ${result.motionDoc} (keep it with the film; it travels in a hand-off package).`);
   if (result.segments) lines.push(`Rendered in ${result.segments} segments and joined without re-encoding.`);
   if (result.audio) lines.push(`Sound: ${result.audio.tracks.length} track(s) mixed, ${result.audio.lufs.toFixed(1)} LUFS integrated${result.audio.peakDb !== undefined && Number.isFinite(result.audio.peakDb) ? `, peak ${result.audio.peakDb.toFixed(1)} dBFS` : ''}.`);
   else if (result.motion !== 'gif') lines.push("Sound: none (silent video). For music or sound, the user supplies a file they may use: put it in the design's folder and add an <audio> element, or pass audio.");

@@ -16,6 +16,7 @@ import { checkMoments } from './momentReplay';
 import { VIRTUAL_CLOCK_SCRIPT } from './motion/virtualClock';
 import { COLLECT_CAPTIONS_SCRIPT, captionSafeArea, cuesFromPage, installCaptionOverlay, type RawCaptionCue } from './motion/captions';
 import { filmSoundFindings } from './motion/filmChecks';
+import { motionDocFindings, readMotionDoc } from '../generation/motionDoc';
 import { filmstripBeats, hasMotionSource, isFilm, motionFindings, playMotionInventory, type MotionInventory } from './motionAudit';
 import { readReferenceFacts, referenceBeats, timingDrift, type ReferenceFacts } from '../media/referenceVideo';
 import { extractRootTokens, isStyleTileSkill, missingTileTokens } from '../generation/styleTiles';
@@ -634,6 +635,8 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
     }
     // A film's sound and captions (openspec add-video-sound-and-captions).
     result.findings.push(...(await filmSoundFindings(options.workspaceRoot, options.entryPath, artifact.entryContent)));
+    // The film's MOTION.md against its frames (openspec add-film-motion-doc).
+    result.findings.push(...motionDocFindings(artifact.entryContent, (await readMotionDoc(options.workspaceRoot, options.entryPath))?.text));
     // Designs on a design system saved from an app: token findings (openspec add-design-from-app).
     result.findings.push(...(await appTokenFindings(options.workspaceRoot, options.outputDir ?? '.open-design', manifest, artifact.entryContent)));
     // A redesign's base screen, beside the new design, second (openspec add-design-from-app).
