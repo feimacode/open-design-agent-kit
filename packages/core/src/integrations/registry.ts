@@ -54,13 +54,37 @@ export interface IntegrationEntry {
   exportHosts?: string[];
 }
 
+/** An app that takes exported files, with no connector (openspec add-video-editor-handoff). */
+export interface FileHandoffEntry {
+  id: string;
+  displayName: string;
+  /** Export formats to hand it, e.g. video-package. */
+  formats: string[];
+  /** How to bring the files in. */
+  howTo: string;
+}
+
 export interface IntegrationRegistry {
   /** Capability key → what it means. */
   capabilities: Record<string, string>;
   integrations: IntegrationEntry[];
+  /** Apps reached by exporting a file, not by a connector. */
+  fileHandoffs?: FileHandoffEntry[];
 }
 
 export const EMPTY_INTEGRATION_REGISTRY: IntegrationRegistry = { capabilities: {}, integrations: [] };
+
+function parseFileHandoffs(raw: unknown, errors: string[]): FileHandoffEntry[] {
+  const out: FileHandoffEntry[] = [];
+  for (const item of Array.isArray(raw) ? raw : []) {
+    if (!isRecord(item) || typeof item.id !== 'string' || typeof item.displayName !== 'string' || typeof item.howTo !== 'string') {
+      errors.push('a file hand-off needs id, displayName and howTo');
+      continue;
+    }
+    out.push({ id: item.id, displayName: item.displayName, formats: strings(item.formats), howTo: item.howTo });
+  }
+  return out;
+}
 
 function isRecord(v: unknown): v is Record<string, unknown> {
   return !!v && typeof v === 'object' && !Array.isArray(v);
@@ -141,7 +165,8 @@ export function parseIntegrationRegistry(raw: unknown): { registry: IntegrationR
       exportHosts: Array.isArray(item.exportHosts) ? strings(item.exportHosts).map((h) => h.toLowerCase()) : undefined,
     });
   }
-  return { registry: { capabilities, integrations }, errors };
+  const fileHandoffs = parseFileHandoffs(raw.fileHandoffs, errors);
+  return { registry: { capabilities, integrations, ...(fileHandoffs.length ? { fileHandoffs } : {}) }, errors };
 }
 
 function entryProblem(e: Record<string, unknown>, vocabulary: Record<string, string>): string | undefined {

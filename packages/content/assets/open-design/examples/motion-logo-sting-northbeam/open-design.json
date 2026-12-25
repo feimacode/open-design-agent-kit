@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-logo-sting-northbeam",
+  "title": "Northbeam: logo sting with a clear background",
+  "description": "A 4-second logo sting for a lighthouse-inspired navigation app: a beam sweeps, a compass ring draws, the north needle snaps in and the wordmark slides out. Exports as a MOV with a clear background.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A 4-second logo sting for Northbeam, our navigation app, to put over video intros. Clear background, crisp, one swoosh sound."
+      }
+    }
+  }
+}

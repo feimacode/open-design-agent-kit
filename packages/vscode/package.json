@@ -3897,10 +3897,13 @@
                 "mp4",
                 "webm",
                 "gif",
+                "mov",
+                "video-package",
+                "hyperframes",
                 "photo-order",
                 "svg"
               ],
-              "description": "Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html (to attach or send); site: a deploy-ready folder. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact's assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book's own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt)."
+              "description": "Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html (to attach or send); site: a deploy-ready folder. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact's assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. video-package: one ZIP for a video editor (exports/<name>-package.zip) with the MP4, .vtt and .srt captions, a WAV stem per sound track, a clear MOV per data-od-layer element, MOTION.md and a README with a timecoded cue list and import steps for five editors. hyperframes: a HyperFrames project ZIP (composition, meta.json, hyperframes.json, assets, MOTION.md; the kit page under feima/ so it imports back). A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book's own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt)."
             },
             "quality": {
               "type": "integer",
@@ -4140,13 +4143,30 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 60,
-              "description": "mp4/webm/gif only: frames per second. Default 30 (15 for GIF)."
+              "description": "mp4/webm/gif/mov only: frames per second. Default 30 (15 for GIF)."
             },
             "duration": {
               "type": "number",
               "minimum": 0.5,
-              "maximum": 60,
-              "description": "mp4/webm/gif only: length in seconds. Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6."
+              "maximum": 300,
+              "description": "mp4/webm/gif/mov only: length in seconds, up to the film length cap (300 s locally by default, 60 s on the hosted gateway; set OPEN_DESIGN_MAX_FILM_SECONDS or the setting openDesign.export.maxFilmSeconds). Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6. Films over 60 s render in 30 s segments."
+            },
+            "scene": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "mp4/webm/gif/mov only: export one scene: a frame number from 1 (data-duration frames in page order) or a frame's data-od-id. Writes exports/<name>-scene-<n>.<ext>; sound and captions are trimmed to the scene and start at 0."
+            },
+            "range": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "mp4/webm/gif/mov only: export [start, end] seconds of the film, with sound and captions trimmed to it. Writes exports/<name>-<start>s-<end>s.<ext>."
             },
             "loop": {
               "type": "boolean",
@@ -4154,7 +4174,7 @@
             },
             "audio": {
               "type": "string",
-              "description": "mp4/webm only: a workspace audio file (WAV, MP3, M4A, OGG…) laid under the whole film, trimmed to its length with a 0.5s fade out. Use only a file the user supplied and may use; the kit never downloads or generates music. Sound placed in the page with <audio src data-start data-duration data-volume> (local files in the design's folder) is mixed too, and the mix is normalised to about -14 LUFS."
+              "description": "mp4/webm only: a workspace audio file (WAV, MP3, M4A, OGG…) laid under the whole film, trimmed to its length with a 0.5s fade out. Use only a file the user supplied and may use; the kit never downloads music. Sound is the user's choice: their own file, or sound made in code with <audio-cue data-cue data-start data-volume> (cue library: whoosh, tick, pop, hit, riser, soft-bed, pulse-bed; lengths follow the motion tokens) or a <script type=\"text/od-sound\" data-od-sound> block (a function body given ctx, an OfflineAudioContext, out, a gain node to connect to, and film {duration, tokens, random}). Ask the user once which they want and record it in MOTION.md. The result reports sound as made, supplied, both or none. Sound placed in the page with <audio src data-start data-duration data-volume> (local files in the design's folder) is mixed too, and the mix is normalised to about -14 LUFS."
             },
             "audioVolume": {
               "type": "number",
@@ -4164,26 +4184,63 @@
             },
             "captions": {
               "type": "string",
-              "description": "mp4/webm/gif only: a workspace SRT or WebVTT file. Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too."
+              "description": "mp4/webm/gif/mov only: a workspace SRT, WebVTT or JSON transcript file (Whisper-style segments with start, end, text and optional words, times in seconds). Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too."
             },
             "burnCaptions": {
               "type": "boolean",
-              "description": "mp4/webm/gif only: false writes only the .vtt sidecar without drawing captions into the frames. Default true."
+              "description": "mp4/webm/gif/mov only: false writes only the .vtt sidecar without drawing captions into the frames. Default true."
+            },
+            "captionStyle": {
+              "type": "string",
+              "enum": [
+                "plain",
+                "boxed",
+                "lower-third",
+                "karaoke",
+                "pop",
+                "outline"
+              ],
+              "description": "Films only: how captions look. plain (default): a dark band; boxed: a band in the system's surface colour; lower-third: a left-aligned strip with an accent bar; karaoke: the cue with each word turning the accent colour as it is spoken; pop: one or two words at a time, large; outline: outlined text, no band. Colours come from the design system's readable colour pairs. karaoke and pop need word times (WebVTT inline timestamps or a JSON transcript with words); without them captions are drawn plain with a caption-no-word-times warning. The kit never transcribes audio."
+            },
+            "captionPosition": {
+              "type": "string",
+              "enum": [
+                "bottom",
+                "middle",
+                "top"
+              ],
+              "description": "Films only: where captions sit inside the safe area. Default bottom."
+            },
+            "captionSize": {
+              "type": "string",
+              "enum": [
+                "s",
+                "m",
+                "l"
+              ],
+              "description": "Films only: caption size. Default m."
+            },
+            "captionsByLanguage": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Films only: a map from a language tag to a caption file in the workspace, e.g. {\"en\": \"en.vtt\", \"es\": \"es.vtt\"}. Writes exports/<name>-<lang>.<ext> and <name>-<lang>.vtt per language, with the same picture, sound and timing. Translate the cue text yourself, keeping cue times and speakers; never claim the speech is translated. Not with captions."
             },
             "transparent": {
               "type": "boolean",
-              "description": "png only: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages. The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent."
+              "description": "png, mov and webm: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages, or a logo sting or lower third to lay over footage (mov = ProRes 4444 with alpha, webm = VP9 with alpha; mp4 and gif have no alpha and refuse it). The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent."
             },
             "moment": {
               "type": "string",
-              "description": "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why."
+              "description": "mp4/webm/gif/mov only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why."
             },
             "moments": {
               "type": "string",
               "enum": [
                 "all"
               ],
-              "description": "mp4/webm/gif only: \"all\" records every moment of the design, one clip and key frame each. GIFs are kept under 8 MB unless maxBytes says otherwise."
+              "description": "mp4/webm/gif/mov only: \"all\" records every moment of the design, one clip and key frame each. GIFs are kept under 8 MB unless maxBytes says otherwise."
             }
           },
           "required": []
@@ -5141,6 +5198,13 @@
           "type": "string",
           "default": "",
           "markdownDescription": "Absolute path to an `ffmpeg` executable used to export animations as MP4, WebM or GIF. Leave empty to auto-detect an installed one (or set the `OPEN_DESIGN_FFMPEG_PATH` environment variable). ffmpeg is never downloaded."
+        },
+        "openDesign.export.maxFilmSeconds": {
+          "type": "integer",
+          "default": 300,
+          "minimum": 1,
+          "maximum": 300,
+          "markdownDescription": "The longest film (MP4, WebM, GIF or MOV) an export may make, in seconds, from 1 to 300. Longer films are capped at this length and the result says so. The `OPEN_DESIGN_MAX_FILM_SECONDS` environment variable sets the same cap for the MCP server and CLI."
         },
         "openDesign.experimental.servedPreview": {
           "type": "boolean",

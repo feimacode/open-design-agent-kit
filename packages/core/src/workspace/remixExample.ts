@@ -49,6 +49,8 @@ export async function copyExampleArtifact(options: {
 
   await fs.mkdir(destDir, { recursive: true });
   await fs.copyFile(sourceHtmlAbs, destHtmlAbs);
+  // The example's MOTION.md (openspec add-film-motion-doc) goes with it, so the remix keeps its structure.
+  await fs.copyFile(path.join(sourceDir, 'MOTION.md'), path.join(destDir, 'MOTION.md')).catch(() => undefined);
 
   const sourceAssetsDir = path.join(sourceDir, 'assets');
   let supportingFiles: string[] = [];

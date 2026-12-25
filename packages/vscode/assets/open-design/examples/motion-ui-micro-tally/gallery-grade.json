@@ -1,0 +1,20 @@
+{
+  "brief": "Show the four signature micro-interactions of Tally, our habit app, for the design case study: checking off a habit, the streak counter, the reminders toggle, the save button. Square, clean, show the timing.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

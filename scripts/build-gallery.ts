@@ -62,6 +62,8 @@ export interface GalleryItem {
   swatches: string[];
   /** A featured example (openspec add-example-gallery-tiers): shown first, with a label. */
   featured?: boolean;
+  /** A motion example's muted preview film and its poster (openspec add-motion-examples), under thumbs/. */
+  motion?: { video: string; poster: string };
 }
 
 /** An example left out of the hub (example-tiers.json), listed under "show hidden" with its reason. It still remixes by id. */
@@ -133,6 +135,7 @@ h2{font-size:20px;color:var(--strong);margin:32px 0 12px}
 .chip[aria-pressed="true"]{background:var(--violet);color:#fff;border-color:var(--violet)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;list-style:none;padding:0;margin:0}
 .card a{display:grid;gap:10px;text-decoration:none}
+video.thumb{object-position:center;background:#111}
 .thumb{aspect-ratio:16/10;height:auto;border-radius:14px;transition:transform .15s,box-shadow .15s;border:1px solid var(--line);overflow:hidden;background:var(--panel);display:block;width:100%;object-fit:cover;object-position:top}
 .cover .thumb{aspect-ratio:10/3;border-radius:14px 14px 0 0}
 .cover .bar{display:flex;height:10px;border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;overflow:hidden;margin-top:-10px}
@@ -240,6 +243,24 @@ ${input.script ? `<script>${input.script}</script>` : ''}
 `;
 }
 
+/**
+ * A motion example's card plays its own rendered film (preview.mp4, muted) on hover or focus and shows its poster
+ * (poster.webp) otherwise, and always under reduced motion (openspec add-motion-examples).
+ */
+export const MOTION_JS = `(function(){var still=matchMedia('(prefers-reduced-motion: reduce)');document.querySelectorAll('.card video.motion').forEach(function(v){var a=v.closest('a');function on(){if(still.matches)return;var p=v.play();if(p&&p.catch)p.catch(function(){})}function off(){v.pause();v.currentTime=0}a.addEventListener('mouseenter',on);a.addEventListener('focus',on);a.addEventListener('mouseleave',off);a.addEventListener('blur',off)})})();`;
+
+/** Copies an example's preview.mp4 and poster.webp next to the thumbnails, when it has both. */
+export async function copyMotionPreview(exampleDir: string, thumbsDir: string, slug: string): Promise<{ video: string; poster: string } | undefined> {
+  const video = path.join(exampleDir, 'preview.mp4');
+  const poster = path.join(exampleDir, 'poster.webp');
+  const has = async (f: string): Promise<boolean> => fs.stat(f).then((st) => st.isFile(), () => false);
+  if (!(await has(video)) || !(await has(poster))) return undefined;
+  await fs.mkdir(thumbsDir, { recursive: true });
+  await fs.copyFile(video, path.join(thumbsDir, `${slug}.mp4`));
+  await fs.copyFile(poster, path.join(thumbsDir, `${slug}-poster.webp`));
+  return { video: `${slug}.mp4`, poster: `${slug}-poster.webp` };
+}
+
 export function renderHub(input: { kind: 'design-systems' | 'examples'; title: string; lede: string; items: GalleryItem[]; index: boolean; hidden?: HiddenExample[] }): string {
   const allTags = [...new Set(input.items.flatMap((i) => i.tags))].sort();
   const cover = input.kind === 'design-systems';
@@ -247,7 +268,9 @@ export function renderHub(input: { kind: 'design-systems' | 'examples'; title: s
     .map((item) => {
       const size = cover ? COVER : THUMB;
       const bars = (item.swatches.length ? item.swatches : ['var(--chip)']).map((c) => `<span style="background:${esc(c)}"></span>`).join('');
-      const visual = item.thumb
+      const visual = item.motion
+        ? `<video class="thumb motion" src="thumbs/${esc(item.motion.video)}" poster="thumbs/${esc(item.motion.poster)}" muted loop playsinline preload="none" aria-hidden="true"></video>`
+        : item.thumb
         ? `<img class="thumb" src="thumbs/${esc(item.thumb)}" alt="" loading="lazy" width="${size.out}" height="${Math.round(size.out * (size.height / size.width))}">${cover ? `<span class="bar" aria-hidden="true">${bars}</span>` : ''}`
         : `<span class="thumb swatches" aria-hidden="true">${bars}</span>`;
       const search = `${item.title} ${item.summary} ${item.tags.join(' ')}`.toLowerCase();
@@ -267,7 +290,7 @@ ${cards}
       ? `\n<div class="pickbar" id="pickbar" hidden><span id="picked">Pick two to ${GALLERY_COMPARE_MAX} design systems to compare.</span><a class="btn" id="open-compare" href="compare/" aria-disabled="true">Open compare</a><button type="button" class="btn secondary" id="clear-picks">Clear</button></div>`
       : ''
   }`;
-  return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: cover ? PICK_JS + FILTER_JS : FILTER_JS, index: input.index, description: input.lede });
+  return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: cover ? PICK_JS + FILTER_JS : FILTER_JS + MOTION_JS, index: input.index, description: input.lede });
 }
 
 /** "N examples are hidden" with each one's reason; hidden examples still remix by id. */
@@ -718,7 +741,8 @@ export function exampleSlug(exampleArtifactPath: string): string {
 
 /** Readable tags for an example: its mode, and its category with dashes as spaces. */
 export function exampleTags(s: Pick<SkillSummary, 'mode' | 'category'>): string[] {
-  const tags = [s.mode === 'prototype' ? 'page' : s.mode];
+  // Films (mode video) share one Motion filter chip (openspec add-motion-examples).
+  const tags = [s.mode === 'prototype' ? 'page' : s.mode === 'video' ? 'motion' : s.mode];
   if (s.category && s.category !== s.mode) tags.push(s.category.replace(/-/g, ' '));
   return [...new Set(tags)];
 }
@@ -916,7 +940,8 @@ async function main(): Promise<void> {
       const built = await buildExamplePreview(index, ASSETS, s.id);
       const html = built.ok ? built.preview.html : undefined;
       if (html) await fs.writeFile(path.join(dir, 'preview.html'), html);
-      if (html && shooter && (await shooter.shoot(html, path.join(opts.out, 'examples', 'thumbs', `${slug}.webp`)))) item.thumb = `${slug}.webp`;
+      item.motion = await copyMotionPreview(path.join(ASSETS, path.dirname(rel)), path.join(opts.out, 'examples', 'thumbs'), slug);
+      if (!item.motion && html && shooter && (await shooter.shoot(html, path.join(opts.out, 'examples', 'thumbs', `${slug}.webp`)))) item.thumb = `${slug}.webp`;
       const sourcePath = path.relative(ROOT, path.join(ASSETS, rel)).split(path.sep).join('/');
       const sourceFiles = await exampleSourceFiles(index, s.id);
       if (sourceFiles.length) await copyFiles(path.join(ASSETS, path.dirname(rel)), path.join(dir, 'source'), sourceFiles);

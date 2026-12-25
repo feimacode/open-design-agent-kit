@@ -313,7 +313,7 @@ import { formatIconsResult, getIcons as getIconsCore } from '@feimacode/open-des
 import { buildFont, formatFontBuildResult } from '@feimacode/open-design-agent-kit-core';
 import { INTAKE_DIR, intakeGuidance, isChatGptFile, listUploads, saveChatGptFile, slugifyPart } from '@feimacode/open-design-agent-kit-core';
 import { readDesignMdSpec } from '@feimacode/open-design-agent-kit-core';
-import { formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, componentSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
+import { motionDocSectionFor, formatReferenceFacts, inspectReferenceVideo as inspectReferenceVideoCore, motionSectionForBrief, chartSectionForBrief, colourSectionForBrief, componentSectionForBrief, skillCharts, readReferenceFacts, referenceBriefSection } from '@feimacode/open-design-agent-kit-core';
 import { figmaTokenFilePath } from './env';
 import type { DesignLayout } from './layout';
 import { holdsRegisteredArtifact, writeManagedFile } from './managedWorkspace';
@@ -623,7 +623,7 @@ async function prepareBriefText(
     recentDesigns,
     productContext: ctx.managedWorkspace ? undefined : await readProductContext(ctx.workspaceRoot),
     projectDesignMdPath: ctx.managedWorkspace || designSystem ? undefined : await findProjectDesignMd(ctx.workspaceRoot),
-    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), componentSectionForBrief(designSystem, input.brief), referenceSection].filter(Boolean).join('\n\n') || undefined,
+    motionSection: [colourSectionForBrief({ designSystem, brief: input.brief, charts: skillCharts(skill) }), motionSectionForBrief(skill, designSystem), chartSectionForBrief(skill, designSystem), componentSectionForBrief(designSystem, input.brief), referenceSection, await motionDocSectionFor(ctx.workspaceRoot, [suggestedEntryPath, ...(input.sources ?? [])])].filter(Boolean).join('\n\n') || undefined,
   });
   const instructions = portfolio
     ? `${composed}\n\n${portfolio.section}\n\nWhen you register, pass \`portfolio\` (${JSON.stringify(portfolio.record)}) so the portfolio checks run.`
@@ -2054,7 +2054,8 @@ export async function remixExample(ctx: ToolContext, input: { skillId: string })
 
   const brief =
     skill.examplePrompt ?? `Adapt this example ("${skill.name}") to the user's specific request, keeping its overall visual approach.`;
-  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.`;
+  const motionDoc = await motionDocSectionFor(ctx.workspaceRoot, [entryPath]);
+  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.${motionDoc ? `\n\n${motionDoc}` : ''}`;
 
   return JSON.stringify({ entryPath, instructions, manifest }, null, 2);
 }
@@ -2100,11 +2101,17 @@ export async function exportArtifact(
     guides?: boolean;
     fps?: number;
     duration?: number;
+    scene?: number | string;
+    range?: [number, number];
     loop?: boolean;
     audio?: string;
     audioVolume?: number;
     captions?: string;
     burnCaptions?: boolean;
+    captionStyle?: 'plain' | 'boxed' | 'lower-third' | 'karaoke' | 'pop' | 'outline';
+    captionPosition?: 'bottom' | 'middle' | 'top';
+    captionSize?: 's' | 'm' | 'l';
+    captionsByLanguage?: Record<string, string>;
     moment?: string;
     moments?: 'all';
     /** Boards: a page id (svg, markdown). */
