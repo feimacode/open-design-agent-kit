@@ -105,10 +105,13 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 | `--name-field <column>` | The data column that names each row's file. Default: row numbers. |
 | `--split` | PDF data exports: one PDF per row instead of one multi-page PDF. |
 | `--presets <list>` | Fluid designs: several shapes in one export, comma-separated, e.g. `a3,ig-portrait,story`. |
-| `--fps <n>` | `mp4`/`webm`/`gif`: frames per second, 1–60. Default 30 (15 for GIF). |
-| `--duration <seconds>` | `mp4`/`webm`/`gif`: length, 0.5–60. Default: from the page. |
+| `--fps <n>` | `mp4`/`webm`/`gif`/`mov`: frames per second, 1–60. Default 30 (15 for GIF). |
+| `--duration <seconds>` | `mp4`/`webm`/`gif`/`mov`: length, 0.5 to the film length cap. Default: from the page. |
+| `--scene <n\|id>` | Films: export one scene, a frame number from 1 or a frame's `data-od-id`. |
+| `--range <start,end>` | Films: export only these seconds. |
+| `--max-film-seconds <n>` | Films: the film length cap, 1–300. Default: [`OPEN_DESIGN_MAX_FILM_SECONDS`](settings-and-env.md#open_design_max_film_seconds), else 300. |
 | `--loop`, `--no-loop` | `gif`: loop forever (the default) or play once. |
-| `--transparent` | `png`: capture without the page background, for cut-outs such as a [3D product shot](../guides/3d-objects.md). |
+| `--transparent` | `png`, `mov`, `webm`: capture without the page background, for cut-outs such as a [3D product shot](../guides/3d-objects.md) or a logo sting over footage. |
 | `--audio <file>` | `mp4`/`webm`: a sound file laid under the whole film, trimmed to it with a short fade out. Use a file you may use; nothing is downloaded. `<audio>` tracks in the page are mixed too. See [Sound](../guides/export-animations.md#sound). |
 | `--audio-volume <0-1>` | Volume of `--audio`. Default 1. |
 | `--captions <file>` | `mp4`/`webm`/`gif`: an SRT or WebVTT file, drawn into the frames inside the safe area and written as `exports/<name>.vtt`. See [Captions](../guides/export-animations.md#captions). |

@@ -30,6 +30,10 @@ Default: empty (auto-detect). The Chrome, Edge or Chromium executable used by [`
 
 Default: empty (auto-detect). The `ffmpeg` executable used to [export animations](../guides/export-animations.md) as MP4, WebM or GIF. It takes precedence over [`OPEN_DESIGN_FFMPEG_PATH`](#open_design_ffmpeg_path).
 
+### openDesign.export.maxFilmSeconds
+
+Default: `300`. The longest film (MP4, WebM, GIF or MOV) an export may make, from 1 to 300 seconds. A longer film is capped at this length and the result says so. It takes precedence over [`OPEN_DESIGN_MAX_FILM_SECONDS`](#open_design_max_film_seconds).
+
 ### openDesign.experimental.servedPreview
 
 Default: `false`. Experimental. In the preview's View mode, load the design from a local server (bound to `127.0.0.1`, behind a random path that changes with each preview) instead of embedding its text. The design then behaves exactly as it would in a browser: tab switches and other inline click handlers, relative stylesheets, images, scripts and `fetch()` all work. Comment, Edit and Tweaks still show the embedded copy. In a remote window (WSL, SSH, Codespaces) VS Code forwards the port.
@@ -83,6 +87,10 @@ All hosts. `1`/`true` or `0`/`false`. Overrides the default for the footer badge
 ### OPEN_DESIGN_FFMPEG_PATH
 
 All hosts. The `ffmpeg` executable used to [export animations](../guides/export-animations.md). When unset, the exporter tries `ffmpeg` on `PATH`, then the usual install locations (Homebrew, `/usr/bin`, `/usr/local/bin`, `~/.local/bin`, WinGet), then Playwright's cache. Playwright's bundled ffmpeg only makes WebM (VP8), so a full build is needed for MP4 and GIF. Each one found is checked for the encoder the format needs, and the first that has it is used. ffmpeg is never downloaded.
+
+### OPEN_DESIGN_MAX_FILM_SECONDS
+
+All hosts. The film length cap in seconds, 1 to 300. When unset, films may run up to 300 seconds, or 60 seconds under the remote profile (the hosted gateway), where render time is limited. A capped or refused duration names the cap and where it is set.
 
 ### OPEN_DESIGN_BROWSER_PATH
 

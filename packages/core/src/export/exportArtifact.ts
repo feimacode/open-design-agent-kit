@@ -50,7 +50,7 @@ export type CaptureFormat = ImageFormat | 'pdf' | 'pptx';
 export type InlineFormat = 'email' | 'paste';
 /** Every format: captures, the browserless `standalone`/`site` packaging formats, and the inlined `email`/`paste`. */
 export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg';
-const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'svg'];
+const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'svg'];
 
 function isInlineFormat(format: string | undefined): format is InlineFormat {
   return format === 'email' || format === 'paste';
@@ -151,8 +151,14 @@ export interface ExportArtifactOptions {
   layout?: ExportLayout;
   /** mp4/webm/gif: frames per second, 1–60 (default 30, 15 for GIF). */
   fps?: number;
-  /** mp4/webm/gif: seconds, 0.5–60 (default: resolved from the page). */
+  /** mp4/webm/gif/mov: seconds, 0.5 to the film length cap (default: resolved from the page). */
   duration?: number;
+  /** mp4/webm/gif/mov: the film length cap (a host setting such as openDesign.export.maxFilmSeconds), 1–300. */
+  maxFilmSeconds?: number;
+  /** mp4/webm/gif/mov: export one scene, a frame number from 1 or a frame's data-od-id. */
+  scene?: number | string;
+  /** mp4/webm/gif/mov: export [start, end] seconds of the film. */
+  range?: [number, number];
   /** gif: loop forever (default true). */
   loop?: boolean;
   /** mp4/webm: a workspace audio file laid under the whole film (openspec add-video-sound-and-captions). */
@@ -307,7 +313,8 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
     return 'selector applies to image exports of pages; it can\'t be combined with pdf/pptx or slides.';
   }
   if (o.maxBytes !== undefined && !(Number.isInteger(o.maxBytes) && o.maxBytes > 0)) return 'maxBytes must be a positive integer.';
-  if (o.transparent && o.format !== undefined && o.format !== 'png') return `transparent exports a PNG (the only image format with transparency), not "${o.format}".`;
+  if (o.transparent && (o.format === 'mp4' || o.format === 'gif')) return `A clear background needs mov (ProRes 4444) or webm (VP9 with alpha); ${o.format.toUpperCase()} has no alpha channel.`;
+  if (o.transparent && o.format !== undefined && o.format !== 'png' && o.format !== 'mov' && o.format !== 'webm') return `transparent exports a PNG (the only image format with transparency) or a mov/webm film with a clear background, not "${o.format}".`;
   if (o.selector !== undefined && o.selector.trim() === '') return 'selector must not be empty.';
   if (o.view !== undefined) {
     if (typeof o.view !== 'string' || o.view.trim() === '') return 'view must be a view id, such as "frame" or "mockup:poster-wall".';
@@ -320,19 +327,19 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
   if (isPackageFormat(o.format) && (o.selector !== undefined || o.slides !== undefined || o.maxBytes !== undefined)) {
     return `selector, slides and maxBytes apply to image, PDF and PPTX exports, not "${o.format}".`;
   }
-  if ((o.moment !== undefined || o.moments !== undefined) && !isMotionFormat(o.format)) return 'moment and moments record interaction moments as clips: use them with the mp4, webm or gif format.';
+  if ((o.moment !== undefined || o.moments !== undefined) && !isMotionFormat(o.format)) return 'moment and moments record interaction moments as clips: use them with the mp4, webm, gif or mov format.';
   if (o.moment !== undefined && o.moments !== undefined) return 'Give moment (one id) or moments: "all", not both.';
   if (o.moments !== undefined && o.moments !== 'all') return 'moments takes "all"; to record one moment, pass its id as moment.';
   if (isMotionFormat(o.format) && (o.moment !== undefined || o.moments !== undefined)) {
-    const other = (['fps', 'duration', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'width', 'height', 'preset', 'scale'] as const).filter((k) => o[k] !== undefined);
+    const other = (['fps', 'duration', 'scene', 'range', 'transparent', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'width', 'height', 'preset', 'scale'] as const).filter((k) => o[k] !== undefined);
     if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to moment clips (they play at the moment's own viewport, in real time; maxBytes and loop still apply).`;
   }
   if (isMotionFormat(o.format)) {
-    const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target', 'transparent'] as const).filter((k) => o[k] !== undefined);
-    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to the "${o.format}" format (it takes fps, duration, loop, audio, audioVolume, captions, burnCaptions, width/height or preset, scale and maxBytes).`;
+    const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target'] as const).filter((k) => o[k] !== undefined);
+    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to the "${o.format}" format (it takes fps, duration, scene, range, transparent, loop, audio, audioVolume, captions, burnCaptions, width/height or preset, scale and maxBytes).`;
     return undefined;
   }
-  if (o.fps !== undefined || o.duration !== undefined || o.loop !== undefined) return 'fps, duration and loop apply to the mp4, webm and gif formats only.';
+  if (o.fps !== undefined || o.duration !== undefined || o.loop !== undefined || o.scene !== undefined || o.range !== undefined) return 'fps, duration, scene, range and loop apply to the mp4, webm, gif and mov formats only.';
   if (o.audio !== undefined || o.audioVolume !== undefined || o.captions !== undefined || o.burnCaptions !== undefined) return 'audio, audioVolume, captions and burnCaptions apply to the mp4, webm and gif formats only.';
   if (isInlineFormat(o.format)) {
     const other = (['width', 'height', 'scale', 'quality', 'selector', 'maxBytes', 'deck', 'slides', 'badge', 'preset', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'transparent'] as const).filter((k) => o[k] !== undefined);

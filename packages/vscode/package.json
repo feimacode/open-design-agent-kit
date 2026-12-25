@@ -3872,6 +3872,7 @@
                 "mp4",
                 "webm",
                 "gif",
+                "mov",
                 "photo-order",
                 "svg"
               ],
@@ -4115,13 +4116,30 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 60,
-              "description": "mp4/webm/gif only: frames per second. Default 30 (15 for GIF)."
+              "description": "mp4/webm/gif/mov only: frames per second. Default 30 (15 for GIF)."
             },
             "duration": {
               "type": "number",
               "minimum": 0.5,
-              "maximum": 60,
-              "description": "mp4/webm/gif only: length in seconds. Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6."
+              "maximum": 300,
+              "description": "mp4/webm/gif/mov only: length in seconds, up to the film length cap (300 s locally by default, 60 s on the hosted gateway; set OPEN_DESIGN_MAX_FILM_SECONDS or the setting openDesign.export.maxFilmSeconds). Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6. Films over 60 s render in 30 s segments."
+            },
+            "scene": {
+              "type": [
+                "integer",
+                "string"
+              ],
+              "description": "mp4/webm/gif/mov only: export one scene: a frame number from 1 (data-duration frames in page order) or a frame's data-od-id. Writes exports/<name>-scene-<n>.<ext>; sound and captions are trimmed to the scene and start at 0."
+            },
+            "range": {
+              "type": "array",
+              "items": {
+                "type": "number",
+                "minimum": 0
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "mp4/webm/gif/mov only: export [start, end] seconds of the film, with sound and captions trimmed to it. Writes exports/<name>-<start>s-<end>s.<ext>."
             },
             "loop": {
               "type": "boolean",
@@ -4139,26 +4157,26 @@
             },
             "captions": {
               "type": "string",
-              "description": "mp4/webm/gif only: a workspace SRT or WebVTT file. Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too."
+              "description": "mp4/webm/gif/mov only: a workspace SRT or WebVTT file. Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too."
             },
             "burnCaptions": {
               "type": "boolean",
-              "description": "mp4/webm/gif only: false writes only the .vtt sidecar without drawing captions into the frames. Default true."
+              "description": "mp4/webm/gif/mov only: false writes only the .vtt sidecar without drawing captions into the frames. Default true."
             },
             "transparent": {
               "type": "boolean",
-              "description": "png only: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages. The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent."
+              "description": "png, mov and webm: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages, or a logo sting or lower third to lay over footage (mov = ProRes 4444 with alpha, webm = VP9 with alpha; mp4 and gif have no alpha and refuse it). The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent."
             },
             "moment": {
               "type": "string",
-              "description": "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why."
+              "description": "mp4/webm/gif/mov only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why."
             },
             "moments": {
               "type": "string",
               "enum": [
                 "all"
               ],
-              "description": "mp4/webm/gif only: \"all\" records every moment of the design, one clip and key frame each. GIFs are kept under 8 MB unless maxBytes says otherwise."
+              "description": "mp4/webm/gif/mov only: \"all\" records every moment of the design, one clip and key frame each. GIFs are kept under 8 MB unless maxBytes says otherwise."
             }
           },
           "required": []
@@ -5113,6 +5131,13 @@
           "type": "string",
           "default": "",
           "markdownDescription": "Absolute path to an `ffmpeg` executable used to export animations as MP4, WebM or GIF. Leave empty to auto-detect an installed one (or set the `OPEN_DESIGN_FFMPEG_PATH` environment variable). ffmpeg is never downloaded."
+        },
+        "openDesign.export.maxFilmSeconds": {
+          "type": "integer",
+          "default": 300,
+          "minimum": 1,
+          "maximum": 300,
+          "markdownDescription": "The longest film (MP4, WebM, GIF or MOV) an export may make, in seconds, from 1 to 300. Longer films are capped at this length and the result says so. The `OPEN_DESIGN_MAX_FILM_SECONDS` environment variable sets the same cap for the MCP server and CLI."
         },
         "openDesign.experimental.servedPreview": {
           "type": "boolean",

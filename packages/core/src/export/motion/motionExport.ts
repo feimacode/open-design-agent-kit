@@ -19,17 +19,54 @@ import { loadPage, mergeExportRecords } from '../exportArtifact';
 import { isValidDimension, resolveExportSize } from '../exportSize';
 import { audioEncoderFor, findFfmpeg, type MotionFormat } from './ffmpeg';
 import { COLLECT_CAPTIONS_SCRIPT, captionSafeArea, captionTimingWarnings, cuesFromPage, installCaptionOverlay, parseCaptions, toVtt, type CaptionCue, type RawCaptionCue } from './captions';
-import { audioFilterGraph, clippedTracks, COLLECT_AUDIO_SCRIPT, muxArgs, probeAudio, probeDurationS, readAudioDecision, resolveAudioTracks, skippedMessage, type RawAudioTrack } from './soundtrack';
+import { audioFilterGraph, clippedTracks, COLLECT_AUDIO_SCRIPT, muxArgs, probeAudio, probeDurationS, readAudioDecision, resolveAudioTracks, shiftTracks, skippedMessage, type RawAudioTrack } from './soundtrack';
 import { SWIFTSHADER_ARGS } from '../webgl';
 import { VIRTUAL_CLOCK_SCRIPT } from './virtualClock';
 
-export const MOTION_FORMATS: readonly MotionFormat[] = ['mp4', 'webm', 'gif'];
-export const MAX_MOTION_SECONDS = 60;
+export const MOTION_FORMATS: readonly MotionFormat[] = ['mp4', 'webm', 'gif', 'mov'];
+/** The longest film any setting allows (openspec add-longer-films-and-cut-exports). */
+export const MAX_FILM_SECONDS = 300;
+/** The default cap under the remote profile (the hosted gateway), where render time is limited. */
+export const REMOTE_FILM_SECONDS = 60;
+/** @deprecated The cap is a setting now; see filmLengthCap. Kept for callers that read the old constant. */
+export const MAX_MOTION_SECONDS = MAX_FILM_SECONDS;
+export const FILM_LENGTH_ENV = 'OPEN_DESIGN_MAX_FILM_SECONDS';
+/** Films longer than this are captured and encoded in segments of SEGMENT_SECONDS. */
+const SEGMENT_AFTER_SECONDS = 60;
+const SEGMENT_SECONDS = 30;
 const DEFAULT_SECONDS = 6;
 const CARD_SELECTOR = '[data-od-card]';
 
 export function isMotionFormat(format: string | undefined): format is MotionFormat {
-  return format === 'mp4' || format === 'webm' || format === 'gif';
+  return format === 'mp4' || format === 'webm' || format === 'gif' || format === 'mov';
+}
+
+export interface FilmLengthCap {
+  seconds: number;
+  /** Where the cap came from, for messages. */
+  source: 'setting' | 'env' | 'remote-default' | 'default';
+}
+
+/**
+ * The film length cap (openspec add-longer-films-and-cut-exports, "Film Length Cap"): an explicit setting
+ * (the VS Code setting or a caller's option), else OPEN_DESIGN_MAX_FILM_SECONDS, else 60 s under the remote
+ * profile (the hosted gateway) or 300 s elsewhere. Values are clamped to 1–300.
+ */
+export function filmLengthCap(input: { setting?: number; env?: NodeJS.ProcessEnv } = {}): FilmLengthCap {
+  const env = input.env ?? process.env;
+  const clamp = (n: number): number => Math.min(MAX_FILM_SECONDS, Math.max(1, Math.round(n)));
+  if (typeof input.setting === 'number' && Number.isFinite(input.setting) && input.setting > 0) return { seconds: clamp(input.setting), source: 'setting' };
+  const fromEnv = Number(env[FILM_LENGTH_ENV]);
+  if (env[FILM_LENGTH_ENV] && Number.isFinite(fromEnv) && fromEnv > 0) return { seconds: clamp(fromEnv), source: 'env' };
+  if (env.OPEN_DESIGN_PROFILE?.trim() === 'remote') return { seconds: REMOTE_FILM_SECONDS, source: 'remote-default' };
+  return { seconds: MAX_FILM_SECONDS, source: 'default' };
+}
+
+export function describeFilmLengthCap(cap: FilmLengthCap): string {
+  if (cap.source === 'remote-default') return `The hosted cap is ${cap.seconds}s; a local run allows up to ${MAX_FILM_SECONDS}s (set ${FILM_LENGTH_ENV} or the VS Code setting openDesign.export.maxFilmSeconds).`;
+  if (cap.source === 'setting') return `The film length cap is ${cap.seconds}s, from the export setting (openDesign.export.maxFilmSeconds); up to ${MAX_FILM_SECONDS}s is allowed.`;
+  if (cap.source === 'env') return `The film length cap is ${cap.seconds}s, from ${FILM_LENGTH_ENV}; up to ${MAX_FILM_SECONDS}s is allowed.`;
+  return `The film length cap is ${cap.seconds}s.`;
 }
 
 export interface MotionExportOptions {
@@ -38,8 +75,18 @@ export interface MotionExportOptions {
   format: MotionFormat;
   /** Frames per second, 1–60. Default 30 (15 for GIF). */
   fps?: number;
-  /** Seconds, 0.5–60. Default: resolved from the page. */
+  /** Seconds, 0.5 to the film length cap. Default: resolved from the page. */
   duration?: number;
+  /** The film length cap in seconds (a host setting); else OPEN_DESIGN_MAX_FILM_SECONDS, else 60 hosted or 300 local. */
+  maxFilmSeconds?: number;
+  /** Export one scene only: a frame number from 1 (in page order) or a frame's data-od-id. */
+  scene?: number | string;
+  /** Export only [start, end] seconds of the film. */
+  range?: [number, number];
+  /** mov/webm: drop the page background and keep an alpha channel (ProRes 4444 or VP9 with alpha). */
+  transparent?: boolean;
+  /** Names the output <name><suffix>.<ext> (used for caption language versions). */
+  outputSuffix?: string;
   /** GIF: loop forever (default true). */
   loop?: boolean;
   width?: number;
@@ -85,6 +132,12 @@ export type MotionExportResult =
       audio?: { tracks: string[]; lufs: number; peakDb?: number };
       /** The .vtt sidecar, when the film has captions. */
       captions?: { path: string; cues: number; burned: boolean };
+      /** The part of the film exported, when scene or range was given (seconds into the film). */
+      part?: { startMs: number; endMs: number; scene?: number };
+      /** How many segments the film was rendered in (films over 60 s). */
+      segments?: number;
+      /** The film length cap that applied. */
+      cap?: FilmLengthCap;
       /** Interaction moment clips (openspec add-interaction-moments): each recorded one, or why it wasn't. */
       moments?: Array<{ id: string; title: string; clip?: string; keyFrame?: string; durationMs?: number; skipped?: string }>;
     }
@@ -96,10 +149,14 @@ function fail(code: Extract<MotionExportResult, { ok: false }>['code'], error: s
   return { ok: false, code, error };
 }
 
-export function validateMotionOptions(o: Pick<MotionExportOptions, 'fps' | 'duration' | 'width' | 'height' | 'scale' | 'maxBytes' | 'preset' | 'audioVolume'>): string | undefined {
+export function validateMotionOptions(o: Pick<MotionExportOptions, 'fps' | 'duration' | 'width' | 'height' | 'scale' | 'maxBytes' | 'preset' | 'audioVolume' | 'scene' | 'range' | 'transparent' | 'maxFilmSeconds'> & { format?: MotionFormat }, cap: FilmLengthCap = filmLengthCap({ setting: o.maxFilmSeconds })): string | undefined {
   if (o.audioVolume !== undefined && !(typeof o.audioVolume === 'number' && o.audioVolume >= 0 && o.audioVolume <= 1)) return 'audioVolume must be between 0 and 1.';
   if (o.fps !== undefined && !(Number.isInteger(o.fps) && o.fps >= 1 && o.fps <= 60)) return 'fps must be an integer between 1 and 60.';
-  if (o.duration !== undefined && !(typeof o.duration === 'number' && o.duration >= 0.5 && o.duration <= MAX_MOTION_SECONDS)) return `duration must be between 0.5 and ${MAX_MOTION_SECONDS} seconds.`;
+  if (o.duration !== undefined && !(typeof o.duration === 'number' && o.duration >= 0.5 && o.duration <= cap.seconds)) return `duration must be between 0.5 and ${cap.seconds} seconds. ${describeFilmLengthCap(cap)}`;
+  if (o.scene !== undefined && o.range !== undefined) return 'Give scene or range, not both.';
+  if (o.scene !== undefined && !((typeof o.scene === 'number' && Number.isInteger(o.scene) && o.scene >= 1) || (typeof o.scene === 'string' && o.scene.trim() !== ''))) return 'scene is a frame number from 1, or a frame\'s data-od-id.';
+  if (o.range !== undefined && !(Array.isArray(o.range) && o.range.length === 2 && o.range.every((n) => typeof n === 'number' && Number.isFinite(n)) && o.range[0] >= 0 && o.range[1] - o.range[0] >= 0.1)) return 'range is [start, end] in seconds, with end at least 0.1 s after start.';
+  if (o.transparent && o.format !== undefined && o.format !== 'mov' && o.format !== 'webm') return `A clear background needs mov (ProRes 4444) or webm (VP9 with alpha); ${o.format.toUpperCase()} has no alpha channel.`;
   if ((o.width === undefined) !== (o.height === undefined)) return 'width and height must be given together.';
   if (o.width !== undefined && (!isValidDimension(o.width) || !isValidDimension(o.height!))) return 'width and height must be integers between 16 and 8192.';
   if (o.scale !== undefined && !(o.scale >= 1 && o.scale <= 3)) return 'scale must be between 1 and 3.';
@@ -113,19 +170,64 @@ export function validateMotionOptions(o: Pick<MotionExportOptions, 'fps' | 'dura
  * Duration resolution order (openspec "Duration Resolution"): data-duration sum, else a 3D scene's
  * `window.odScene.duration` in seconds (a camera path; add-3d-scene), else the longest finite animation, else the default.
  */
-export function resolveDurationMs(page: { dataDurations: number[]; finiteAnimationEnds: number[]; infiniteAnimations: number; sceneSeconds?: number }): { ms: number; source: DurationSource; note?: string } {
-  const capMs = MAX_MOTION_SECONDS * 1000;
+export function resolveDurationMs(page: { dataDurations: number[]; finiteAnimationEnds: number[]; infiniteAnimations: number; sceneSeconds?: number }, cap: FilmLengthCap = filmLengthCap()): { ms: number; source: DurationSource; note?: string } {
+  const capMs = cap.seconds * 1000;
+  const capped = (what: string, ms: number): string | undefined => (ms > capMs ? `${what} ${ms / 1000}s; capped at ${cap.seconds}s. ${describeFilmLengthCap(cap)}` : undefined);
   const total = page.dataDurations.filter((d) => d > 0).reduce((a, b) => a + b, 0);
-  if (total > 0) return { ms: Math.min(total, capMs), source: 'data-duration', note: total > capMs ? `data-duration adds up to ${total / 1000}s; capped at ${MAX_MOTION_SECONDS}s.` : undefined };
+  if (total > 0) return { ms: Math.min(total, capMs), source: 'data-duration', note: capped('data-duration adds up to', total) };
   const scene = typeof page.sceneSeconds === 'number' && Number.isFinite(page.sceneSeconds) && page.sceneSeconds > 0 ? Math.round(page.sceneSeconds * 1000) : 0;
-  if (scene > 0) return { ms: Math.min(scene, capMs), source: '3d-scene', note: scene > capMs ? `The 3D scene's camera path runs ${scene / 1000}s; capped at ${MAX_MOTION_SECONDS}s.` : undefined };
+  if (scene > 0) return { ms: Math.min(scene, capMs), source: '3d-scene', note: capped("The 3D scene's camera path runs", scene) };
   const longest = Math.max(0, ...page.finiteAnimationEnds);
-  if (longest > 0) return { ms: Math.min(longest, capMs), source: 'animations', note: longest > capMs ? `The longest animation runs ${longest / 1000}s; capped at ${MAX_MOTION_SECONDS}s.` : undefined };
+  if (longest > 0) return { ms: Math.min(longest, capMs), source: 'animations', note: capped('The longest animation runs', longest) };
   return {
     ms: DEFAULT_SECONDS * 1000,
     source: 'default',
     note: page.infiniteAnimations > 0 ? `Only looping animations were found, so ${DEFAULT_SECONDS}s was used; pass duration to change it.` : `No duration was declared (data-duration or a finite CSS animation), so ${DEFAULT_SECONDS}s was used; pass duration to change it.`,
   };
+}
+
+/** One frame of a storyboard: where it starts in the film and how long it lasts (ms). */
+export interface FilmFrame {
+  index: number;
+  id?: string;
+  startMs: number;
+  durationMs: number;
+}
+
+/** Frames in page order: each `data-duration` frame starts where the previous one ended. */
+export function filmFrames(raw: Array<{ duration: number; id?: string | null }>): FilmFrame[] {
+  const out: FilmFrame[] = [];
+  let at = 0;
+  raw.forEach((f, i) => {
+    if (!(f.duration > 0)) return;
+    out.push({ index: i + 1, id: f.id ?? undefined, startMs: at, durationMs: f.duration });
+    at += f.duration;
+  });
+  return out.map((f, i) => ({ ...f, index: i + 1 }));
+}
+
+/** The part of the film a scene or range names, or an error message. */
+export function resolveFilmPart(input: { scene?: number | string; range?: [number, number]; frames: FilmFrame[]; filmMs: number }): { startMs: number; endMs: number; scene?: number } | { error: string } {
+  if (input.range) {
+    const startMs = Math.round(input.range[0] * 1000);
+    const endMs = Math.min(input.filmMs, Math.round(input.range[1] * 1000));
+    if (startMs >= input.filmMs) return { error: `range starts at ${input.range[0]}s, after the film ends (${(input.filmMs / 1000).toFixed(2)}s).` };
+    return { startMs, endMs };
+  }
+  if (input.scene === undefined) return { startMs: 0, endMs: input.filmMs };
+  if (input.frames.length === 0) return { error: 'scene needs a storyboard of data-duration frames; this page has none. Use range instead.' };
+  const f = typeof input.scene === 'number' ? input.frames[input.scene - 1] : input.frames.find((x) => x.id === input.scene);
+  if (!f) return { error: `No scene ${typeof input.scene === 'number' ? input.scene : `"${input.scene}"`}: the film has ${input.frames.length} frame(s)${input.frames.some((x) => x.id) ? ` (ids: ${input.frames.filter((x) => x.id).map((x) => x.id).join(', ')})` : ''}.` };
+  return { startMs: f.startMs, endMs: Math.min(input.filmMs, f.startMs + f.durationMs), scene: f.index };
+}
+
+/** Frame index ranges [first, count] of each encode segment (1-based frame numbers on disk). */
+export function segmentPlan(totalFrames: number, fps: number, durationMs: number): Array<{ first: number; count: number }> {
+  if (durationMs <= SEGMENT_AFTER_SECONDS * 1000) return [{ first: 1, count: totalFrames }];
+  const per = Math.max(1, Math.round(SEGMENT_SECONDS * fps));
+  const out: Array<{ first: number; count: number }> = [];
+  for (let first = 1; first <= totalFrames; first += per) out.push({ first, count: Math.min(per, totalFrames - first + 1) });
+  return out;
 }
 
 export function ffmpeg(ffmpegPath: string, args: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
@@ -151,10 +253,15 @@ export interface EncodeInput {
   /** GIF: output frame rate and width. */
   gifFps?: number;
   gifWidth?: number;
+  /** mov/webm: keep the frames' alpha channel. */
+  transparent?: boolean;
+  /** Encode only frames first..first+count-1 (a segment). */
+  startNumber?: number;
+  frameCount?: number;
 }
 
 export function encodeArgs(e: EncodeInput): string[] {
-  const input = ['-framerate', String(e.fps), '-i', path.join(e.framesDir, `frame-%05d.${e.frameExt}`)];
+  const input = ['-framerate', String(e.fps), ...(e.startNumber && e.startNumber > 1 ? ['-start_number', String(e.startNumber)] : []), '-i', path.join(e.framesDir, `frame-%05d.${e.frameExt}`), ...(e.frameCount ? ['-frames:v', String(e.frameCount)] : [])];
   if (e.format === 'gif') {
     const w = e.gifWidth ?? e.width;
     const filter = `fps=${e.gifFps ?? e.fps},scale=${w}:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=sierra2_4a`;
@@ -162,10 +269,17 @@ export function encodeArgs(e: EncodeInput): string[] {
   }
   const even = 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
   const rate = e.kbps ? ['-b:v', `${e.kbps}k`, '-maxrate', `${e.kbps}k`, '-bufsize', `${e.kbps * 2}k`] : [];
+  if (e.format === 'mov') {
+    // ProRes 4444 with alpha for a clear background, else ProRes 422 HQ.
+    return e.transparent
+      ? [...input, '-c:v', 'prores_ks', '-profile:v', '4', '-pix_fmt', 'yuva444p10le', '-alpha_bits', '16', '-vendor', 'apl0', e.out]
+      : [...input, '-vf', even, '-c:v', 'prores_ks', '-profile:v', '3', '-pix_fmt', 'yuv422p10le', '-vendor', 'apl0', e.out];
+  }
   if (e.format === 'mp4') {
     return [...input, '-vf', even, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-preset', 'medium', ...(e.kbps ? rate : ['-crf', '20']), '-movflags', '+faststart', e.out];
   }
   const quality = e.webmCodec === 'libvpx-vp9' ? (e.kbps ? rate : ['-b:v', '0', '-crf', '32']) : e.kbps ? rate : ['-b:v', '2M', '-crf', '10'];
+  if (e.transparent) return [...input, '-vf', even, '-c:v', 'libvpx-vp9', '-row-mt', '1', '-pix_fmt', 'yuva420p', '-auto-alt-ref', '0', ...(e.kbps ? rate : ['-b:v', '0', '-crf', '32']), e.out];
   return [...input, '-vf', even, '-c:v', e.webmCodec, ...(e.webmCodec === 'libvpx-vp9' ? ['-row-mt', '1'] : []), '-pix_fmt', 'yuv420p', ...quality, e.out];
 }
 
@@ -173,9 +287,39 @@ async function size(p: string): Promise<number> {
   return (await fs.stat(p)).size;
 }
 
+/**
+ * Encodes a long film in segments (openspec "Segmented Rendering") and joins them without re-encoding the
+ * picture; each failed segment is retried once on its own. GIF is always one pass.
+ */
+export async function encodeSegmented(base: EncodeInput, plan: Array<{ first: number; count: number }>): Promise<{ ok: true; segments: number } | { ok: false; error: string }> {
+  if (plan.length <= 1 || base.format === 'gif') {
+    const r = await ffmpeg(base.ffmpegPath, encodeArgs(base));
+    return r.ok ? { ok: true, segments: 1 } : r;
+  }
+  const ext = path.extname(base.out);
+  const parts: string[] = [];
+  try {
+    for (let i = 0; i < plan.length; i++) {
+      const out = `${base.out}.part${String(i + 1).padStart(3, '0')}${ext}`;
+      const input = { ...base, out, startNumber: plan[i].first, frameCount: plan[i].count };
+      let r = await ffmpeg(base.ffmpegPath, encodeArgs(input));
+      if (!r.ok) r = await ffmpeg(base.ffmpegPath, encodeArgs(input));
+      if (!r.ok) return { ok: false, error: `segment ${i + 1} of ${plan.length}: ${r.error}` };
+      parts.push(out);
+    }
+    const list = `${base.out}.parts.txt`;
+    await fs.writeFile(list, parts.map((p) => `file '${p.replace(/'/g, "'\\''")}'`).join('\n'), 'utf8');
+    const joined = await ffmpeg(base.ffmpegPath, ['-f', 'concat', '-safe', '0', '-i', list, '-c', 'copy', ...(base.format === 'mp4' ? ['-movflags', '+faststart'] : []), base.out]);
+    await fs.rm(list, { force: true });
+    return joined.ok ? { ok: true, segments: plan.length } : { ok: false, error: `joining ${plan.length} segments: ${joined.error}` };
+  } finally {
+    for (const p of parts) await fs.rm(p, { force: true });
+  }
+}
+
 /** Encodes once, then (with maxBytes) re-encodes smaller until it fits: lower bitrate for video, fewer frames then a narrower image for GIF. */
-export async function encodeWithinBudget(base: EncodeInput, maxBytes: number | undefined, durationMs: number, warnings: string[]): Promise<{ ok: true } | { ok: false; error: string }> {
-  const first = await ffmpeg(base.ffmpegPath, encodeArgs(base));
+export async function encodeWithinBudget(base: EncodeInput, maxBytes: number | undefined, durationMs: number, warnings: string[], plan?: Array<{ first: number; count: number }>): Promise<{ ok: true; segments?: number } | { ok: false; error: string }> {
+  const first = plan ? await encodeSegmented(base, plan) : await ffmpeg(base.ffmpegPath, encodeArgs(base));
   if (!first.ok) return first;
   if (maxBytes === undefined || (await size(base.out)) <= maxBytes) return first;
   const attempts: EncodeInput[] = [];
@@ -211,8 +355,10 @@ export async function encodeWithinBudget(base: EncodeInput, maxBytes: number | u
 }
 
 export async function exportMotion(options: MotionExportOptions): Promise<MotionExportResult> {
-  const invalid = validateMotionOptions(options);
+  const cap = filmLengthCap({ setting: options.maxFilmSeconds });
+  const invalid = validateMotionOptions(options, cap);
   if (invalid) return fail('invalid-args', invalid);
+  const transparent = options.transparent === true;
   let artifact;
   try {
     artifact = await readArtifact({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath });
@@ -227,7 +373,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     return fail('unsupported-kind', `Artifacts rendered as "${renderer}" can't be exported as video. Decks: export slides as images or PDF; HyperFrames compositions render with the HyperFrames CLI.`);
   }
 
-  const ff = await findFfmpeg(options.format, { explicitPath: options.ffmpegPath });
+  const ff = await findFfmpeg(options.format, { explicitPath: options.ffmpegPath, transparent });
   if (!ff.ok) return fail(ff.code, ff.message);
   const browser = await findBrowser({ explicitPath: options.browserPath });
   if (!browser.ok) return fail('no-browser', browser.message);
@@ -255,6 +401,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     // A turntable keeps turning: the scene's own clock (virtual here) drives it.
     await loadPage(page, session.url, options.readyTimeoutMs ?? 15000, options.settleMs ?? 300, warnings, { still: false });
     if (fluid && canvas) await page.evaluate(applyShape, CARD_SELECTOR, { widthCss: `${canvas.width}px`, heightCss: `${canvas.height}px`, bleedCss: '0mm' });
+    if (transparent) await page.evaluate(`(() => { const s = document.createElement('style'); s.setAttribute('data-od-export', 'transparent'); s.textContent = 'html, body { background: transparent !important; }'; document.head.appendChild(s); })()`);
     await page.evaluate('window.__odClock.advanceTo(0)');
     await page.evaluate('window.__odClock.painted()');
 
@@ -293,6 +440,7 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
 
     let durationMs: number;
     let durationSource: DurationSource;
+    const frameFacts = (await page.evaluate(`Array.prototype.map.call(document.querySelectorAll('[data-duration]:not(audio):not(video):not([data-od-caption])'), (el) => ({ duration: Number(el.getAttribute('data-duration')) || 0, id: el.getAttribute('data-od-id') || el.id || null }))`)) as Array<{ duration: number; id?: string | null }>;
     if (options.duration !== undefined) {
       durationMs = Math.round(options.duration * 1000);
       durationSource = 'explicit';
@@ -309,32 +457,46 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
         const sceneSeconds = window.odScene && typeof window.odScene.duration === 'number' ? window.odScene.duration : undefined;
         return { dataDurations, finiteAnimationEnds, infiniteAnimations, sceneSeconds };
       })()`)) as { dataDurations: number[]; finiteAnimationEnds: number[]; infiniteAnimations: number; sceneSeconds?: number };
-      const resolved = resolveDurationMs(facts);
+      const resolved = resolveDurationMs(facts, cap);
       durationMs = resolved.ms;
       durationSource = resolved.source;
       if (resolved.note) warnings.push(resolved.note);
     }
 
+    // A scene or range (openspec add-longer-films-and-cut-exports): capture only that part of the film.
+    const filmMs = durationMs;
+    const part = resolveFilmPart({ scene: options.scene, range: options.range, frames: filmFrames(frameFacts), filmMs });
+    if ('error' in part) return fail('invalid-args', part.error);
+    const cut = part.startMs > 0 || part.endMs < filmMs;
+    const startMs = part.startMs;
+    durationMs = part.endMs - part.startMs;
+    if (cut) {
+      tracks = shiftTracks(tracks, startMs / 1000);
+    }
+    const partCues: CaptionCue[] = cut
+      ? cues.filter((c) => c.endMs > part.startMs && c.startMs < part.endMs).map((c) => ({ ...c, startMs: Math.max(0, c.startMs - startMs), endMs: Math.min(durationMs, c.endMs - startMs) }))
+      : cues;
+
     // Capture region: the design's card when it has one, else the viewport.
     const card = await page.$(CARD_SELECTOR);
     const box = card ? await card.boundingBox() : null;
     const clip = box && box.width >= 1 && box.height >= 1 ? { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) } : { x: 0, y: 0, width: sized.viewport.width, height: sized.viewport.height };
-    const frameExt: 'jpg' | 'png' = options.format === 'gif' ? 'png' : 'jpg';
+    const frameExt: 'jpg' | 'png' = options.format === 'gif' || transparent ? 'png' : 'jpg';
     const total = Math.max(1, Math.round((durationMs / 1000) * fps));
-    const burn = cues.length > 0 && options.burnCaptions !== false;
+    const burn = partCues.length > 0 && options.burnCaptions !== false;
     if (burn) await page.evaluate(installCaptionOverlay, { cues, clip, safe: captionSafeArea(clip.width, clip.height, canvas?.safeInset), hideSource: true });
-    for (const w of captionTimingWarnings(cues, durationMs)) warnings.push(`${w.check}: ${w.message}`);
+    for (const w of captionTimingWarnings(partCues, durationMs)) warnings.push(`${w.check}: ${w.message}`);
     const outside = new Set<number>();
     for (let i = 0; i < total; i++) {
       if (options.isCancelled?.()) return fail('cancelled', 'Export cancelled.');
-      const t = (i * 1000) / fps;
+      const t = startMs + (i * 1000) / fps;
       await page.evaluate(`window.__odClock.advanceTo(${t})`);
       if (burn && (await page.evaluate(`window.__odCaptions.show(${t})`)) === true) {
         const cue = cues.findIndex((c) => t >= c.startMs && t < c.endMs);
         if (cue >= 0) outside.add(cue);
       }
       await page.evaluate('window.__odClock.painted()');
-      const shot = await page.screenshot(frameExt === 'png' ? { type: 'png', clip } : { type: 'jpeg', quality: 92, clip });
+      const shot = await page.screenshot(frameExt === 'png' ? { type: 'png', clip, omitBackground: transparent } : { type: 'jpeg', quality: 92, clip });
       await fs.writeFile(path.join(framesDir, `frame-${String(i + 1).padStart(5, '0')}.${frameExt}`), shot);
       options.onProgress?.(i + 1, total);
     }
@@ -347,7 +509,9 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
 
     const width = Math.round(clip.width * scale);
     const height = Math.round(clip.height * scale);
-    const relOut = path.posix.join(entryDir, 'exports', `${base}.${options.format}`);
+    const partName = part.scene !== undefined ? `-scene-${part.scene}` : cut ? `-${s2(startMs / 1000)}s-${s2(part.endMs / 1000)}s` : '';
+    const outName = `${base}${partName}${options.outputSuffix ?? ''}`;
+    const relOut = path.posix.join(entryDir, 'exports', `${outName}.${options.format}`);
     const absOut = path.join(options.workspaceRoot, relOut);
     await fs.mkdir(path.dirname(absOut), { recursive: true });
     // A share format's platform video limit is the byte budget when none is given (Dribbble: 20 MB).
@@ -356,11 +520,13 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     // Leave room for the sound in a byte budget (192 kbit/s AAC, 160 kbit/s Opus).
     const audioBytes = tracks.length > 0 ? Math.ceil(((audioEncoder === 'aac' ? 192 : 160) * 1000 * (durationMs / 1000)) / 8) : 0;
     const budget = fullBudget === undefined ? undefined : Math.max(Math.floor(fullBudget * 0.1), fullBudget - audioBytes);
+    const plan = segmentPlan(total, fps, durationMs);
     const encoded = await encodeWithinBudget(
-      { ffmpegPath: ff.path, format: options.format, webmCodec: ff.webmCodec, framesDir, frameExt, fps, width, loop: options.loop ?? true, out: absOut },
+      { ffmpegPath: ff.path, format: options.format, webmCodec: ff.webmCodec, framesDir, frameExt, fps, width, loop: options.loop ?? true, out: absOut, transparent },
       budget,
       durationMs,
       warnings,
+      plan,
     );
     if (!encoded.ok) return fail('encode-failed', `ffmpeg (${ff.path}) failed: ${encoded.error}`);
     let audio: { tracks: string[]; lufs: number; peakDb?: number } | undefined;
@@ -390,10 +556,10 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       }
     }
     let captionsOut: { path: string; cues: number; burned: boolean } | undefined;
-    if (cues.length > 0) {
-      const relVtt = path.posix.join(entryDir, 'exports', `${base}.vtt`);
-      await fs.writeFile(path.join(options.workspaceRoot, relVtt), toVtt(cues), 'utf8');
-      captionsOut = { path: relVtt, cues: cues.length, burned: burn };
+    if (partCues.length > 0) {
+      const relVtt = path.posix.join(entryDir, 'exports', `${outName}.vtt`);
+      await fs.writeFile(path.join(options.workspaceRoot, relVtt), toVtt(partCues), 'utf8');
+      captionsOut = { path: relVtt, cues: partCues.length, burned: burn };
     }
     const bytes = await size(absOut);
     for (const f of platformLimitFindings(canvas?.id, { path: relOut, kind: 'video', bytes, width })) warnings.push(`${f.severity === 'error' ? 'Over a platform limit' : 'Platform note'}: ${f.message}`);
@@ -419,6 +585,9 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       browserPath: browser.browserURL ?? browser.executablePath,
       ...(audio ? { audio } : {}),
       ...(captionsOut ? { captions: captionsOut } : {}),
+      ...(cut ? { part: { startMs: part.startMs, endMs: part.endMs, ...(part.scene !== undefined ? { scene: part.scene } : {}) } } : {}),
+      ...(encoded.segments && encoded.segments > 1 ? { segments: encoded.segments } : {}),
+      cap,
     };
   } catch (err) {
     return fail('capture-failed', `Motion export failed using ${browser.browserURL ?? browser.executablePath}: ${err instanceof Error ? err.message : String(err)}`);
@@ -427,6 +596,8 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     await fs.rm(framesDir, { recursive: true, force: true }).catch(() => undefined);
   }
 }
+
+const s2 = (n: number): string => String(Number(n.toFixed(2)));
 
 const SOURCE_TEXT: Record<DurationSource, string> = {
   explicit: 'the duration you passed',
@@ -459,6 +630,8 @@ export function formatMotionExportResult(result: MotionExportResult): string {
     `- ${f.path} — ${f.width}×${f.height}px, ${(f.bytes / 1024).toFixed(0)} KB`,
     `${(result.durationMs / 1000).toFixed(2)}s at ${result.fps} fps (${result.frames} frames); duration from ${SOURCE_TEXT[result.durationSource]}.`,
   ];
+  if (result.part) lines.push(`Part: ${result.part.scene !== undefined ? `scene ${result.part.scene}, ` : ''}${(result.part.startMs / 1000).toFixed(2)}s to ${(result.part.endMs / 1000).toFixed(2)}s of the film; sound and captions start at 0.`);
+  if (result.segments) lines.push(`Rendered in ${result.segments} segments and joined without re-encoding.`);
   if (result.audio) lines.push(`Sound: ${result.audio.tracks.length} track(s) mixed, ${result.audio.lufs.toFixed(1)} LUFS integrated${result.audio.peakDb !== undefined && Number.isFinite(result.audio.peakDb) ? `, peak ${result.audio.peakDb.toFixed(1)} dBFS` : ''}.`);
   else if (result.motion !== 'gif') lines.push("Sound: none (silent video). For music or sound, the user supplies a file they may use: put it in the design's folder and add an <audio> element, or pass audio.");
   if (result.captions) lines.push(`Captions: ${result.captions.cues} cue(s)${result.captions.burned ? ' burned in' : ''}; sidecar ${result.captions.path}.`);

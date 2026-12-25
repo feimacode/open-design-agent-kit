@@ -2099,6 +2099,8 @@ export async function exportArtifact(
     guides?: boolean;
     fps?: number;
     duration?: number;
+    scene?: number | string;
+    range?: [number, number];
     loop?: boolean;
     audio?: string;
     audioVolume?: number;

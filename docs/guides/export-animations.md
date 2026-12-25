@@ -1,6 +1,6 @@
 # Export animations
 
-Turn an animated design (a title card, a logo reveal, an animated chart, a sprite or WebGL animation, a storyboard of timed frames) into an MP4, a WebM or a GIF, frame-exact and the same on every run.
+Turn an animated design (a title card, a logo reveal, an animated chart, a sprite or WebGL animation, a storyboard of timed frames) into an MP4, a WebM, a GIF or a MOV, frame-exact and the same on every run.
 
 ## Before you start
 
@@ -26,22 +26,43 @@ Any animated design works: the motion templates in the gallery's **Animation** t
    - the longest CSS or Web animation;
    - 6 seconds, for designs that only loop.
 
-   The maximum is 60 seconds. The result says which rule was used.
-4. **Frames are encoded with ffmpeg** to `exports/<name>.mp4` (H.264), `.webm` (VP9, or VP8) or `.gif` (two-pass palette, looping by default). The size comes from `width`/`height`, a canvas `preset` such as `story` or `ig-square`, or the design's own size.
+   The maximum is the [film length cap](#film-length). The result says which rule was used.
+4. **Frames are encoded with ffmpeg** to `exports/<name>.mp4` (H.264), `.webm` (VP9, or VP8), `.gif` (two-pass palette, looping by default) or `.mov` (ProRes, for video editors). The size comes from `width`/`height`, a canvas `preset` such as `story` or `ig-square`, or the design's own size.
 
 | Option | Meaning |
 |---|---|
-| `format` | `mp4`, `webm` or `gif` |
+| `format` | `mp4`, `webm`, `gif` or `mov` |
 | `fps` | 1–60. Default 30 (15 for GIF) |
-| `duration` | Seconds, 0.5–60 |
+| `duration` | Seconds, 0.5 to the film length cap |
+| `scene` | One scene: a frame number from 1 or a frame's `data-od-id` |
+| `range` | `[start, end]` seconds of the film |
+| `transparent` | `mov` and `webm`: keep a clear background |
 | `loop` | GIF only. Default true |
 | `maxBytes` | Re-encode smaller to fit a platform limit: lower bitrate for video; fewer frames, then a narrower image, for GIF |
-| `audio` | MP4 and WebM: a sound file in your workspace laid under the whole film, trimmed to it with a 0.5 s fade out |
+| `audio` | MP4, WebM and MOV: a sound file in your workspace laid under the whole film, trimmed to it with a 0.5 s fade out |
 | `audioVolume` | Volume of `audio`, 0 to 1. Default 1 |
 | `captions` | An SRT or WebVTT file in your workspace |
 | `burnCaptions` | `false` writes only the `.vtt` file, without drawing captions into the frames. Default true |
 
 Capturing takes roughly 8 frames per second on a laptop, so a 30-second, 30 fps MP4 takes a couple of minutes.
+
+## Film length
+
+A film can run up to 300 seconds (5 minutes) on your own computer. On the hosted gateway the cap is 60 seconds, because render time there is limited. Set the cap with [`OPEN_DESIGN_MAX_FILM_SECONDS`](../reference/settings-and-env.md#open_design_max_film_seconds), the VS Code setting [`openDesign.export.maxFilmSeconds`](../reference/settings-and-env.md#opendesignexportmaxfilmseconds) or the CLI's `--max-film-seconds`. A longer film is cut at the cap, and the result says what the cap is and where it is set.
+
+Films over 60 seconds are captured and encoded in segments of 30 seconds, then joined without encoding the picture again. A segment that fails is tried once more on its own. The frames are the same as in one pass.
+
+## One scene or part of a film
+
+> Export just the third scene of the launch film.
+
+`scene` exports one `data-duration` frame, by its number from 1 or its `data-od-id`, as `exports/<name>-scene-<n>.<ext>`. `range: [12, 18]` exports seconds 12 to 18 as `exports/<name>-12s-18s.<ext>`. Sound and captions are trimmed to the part and start at 0, so a track that was already playing picks up mid-way.
+
+## Clear background
+
+> Export the logo sting as a MOV with a clear background for Premiere.
+
+`transparent: true` drops the page background, as for a [transparent PNG](export-images.md), and keeps an alpha channel: `mov` is ProRes 4444 and `webm` is VP9 with alpha. Lay it over footage in Premiere Pro, Final Cut, DaVinci Resolve or CapCut. MP4 and GIF have no alpha channel and refuse it. The ffmpeg must have `prores_ks` (MOV) or `libvpx-vp9` (WebM); otherwise the export fails with `ffmpeg-missing-encoder`.
 
 ## Sound
 

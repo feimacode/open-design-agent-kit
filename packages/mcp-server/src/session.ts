@@ -1935,7 +1935,7 @@ const TOOL_DEFS: ToolDef[] = [
           },
           format: {
             type: 'string',
-            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order', 'svg', 'markdown', 'claude-design', 'claude-slides'],
+            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'photo-order', 'svg', 'markdown', 'claude-design', 'claude-slides'],
             description:
               'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). svg (openspec add-svg-export): clean vector files of drawings for a target (svgProfile): with part (a data-od-id) or selector, each matching drawing (an <svg>, or an element holding only one <svg>: a chart, QR code, logo, icon) becomes one .svg; a diagram exports whole, as does an SVG design; text blocks and photos are refused (export png or pdf); whole pages are never converted (pdf is their vector copy). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief). claude-design: a Claude Design canvas folder (exports/claude-design/: project/canvas.json, one .dc.html artboard per page or collection screen, uploads.json with the pictures and fonts to upload); scripts, iframes and canvases become pictures. claude-slides: decks only, a Claude Slides deck folder (exports/claude-slides/: project/deck.json, deck.css, one slide file per slide with its notes). Put either in Claude with publish_feima_design_artifact, provider claude-design.',
           },
@@ -2084,14 +2084,27 @@ const TOOL_DEFS: ToolDef[] = [
             minimum: 1,
             maximum: 60,
             description:
-              "mp4/webm/gif only: frames per second. Default 30 (15 for GIF).",
+              "mp4/webm/gif/mov only: frames per second. Default 30 (15 for GIF).",
           },
           duration: {
             type: 'number',
             minimum: 0.5,
-            maximum: 60,
+            maximum: 300,
             description:
-              "mp4/webm/gif only: length in seconds. Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6.",
+              "mp4/webm/gif/mov only: length in seconds, up to the film length cap (300 s locally by default, 60 s on the hosted gateway; set OPEN_DESIGN_MAX_FILM_SECONDS or the VS Code setting openDesign.export.maxFilmSeconds). Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6. Films over 60 s render in 30 s segments.",
+          },
+          scene: {
+            type: ['integer', 'string'],
+            description:
+              "mp4/webm/gif/mov only: export one scene: a frame number from 1 (data-duration frames in page order) or a frame's data-od-id. Writes exports/<name>-scene-<n>.<ext>; sound and captions are trimmed to the scene and start at 0.",
+          },
+          range: {
+            type: 'array',
+            items: { type: 'number', minimum: 0 },
+            minItems: 2,
+            maxItems: 2,
+            description:
+              "mp4/webm/gif/mov only: export [start, end] seconds of the film, with sound and captions trimmed to it. Writes exports/<name>-<start>s-<end>s.<ext>.",
           },
           loop: {
             type: 'boolean',
@@ -2113,17 +2126,17 @@ const TOOL_DEFS: ToolDef[] = [
           captions: {
             type: 'string',
             description:
-              "mp4/webm/gif only: a workspace SRT or WebVTT file. Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too.",
+              "mp4/webm/gif/mov only: a workspace SRT or WebVTT file. Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too.",
           },
           burnCaptions: {
             type: 'boolean',
             description:
-              "mp4/webm/gif only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
+              "mp4/webm/gif/mov only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
           },
           moment: {
             type: 'string',
             description:
-              "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
+              "mp4/webm/gif/mov only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
           },
           moments: {
             type: 'string',
@@ -2133,7 +2146,7 @@ const TOOL_DEFS: ToolDef[] = [
           transparent: {
             type: 'boolean',
             description:
-              "png only: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages. The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent.",
+              "png, mov and webm: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages, or a logo sting or lower third to lay over footage (mov = ProRes 4444 with alpha, webm = VP9 with alpha; mp4 and gif have no alpha and refuse it). The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent.",
           },
           shell: {
             type: 'boolean',
@@ -2171,6 +2184,8 @@ const TOOL_DEFS: ToolDef[] = [
           guides?: boolean;
           fps?: number;
           duration?: number;
+          scene?: number | string;
+          range?: [number, number];
           loop?: boolean;
           audio?: string;
           audioVolume?: number;

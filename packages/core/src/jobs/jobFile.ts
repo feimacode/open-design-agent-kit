@@ -51,9 +51,9 @@ export interface JobFieldError {
 export type ParseJobResult = { ok: true; job: JobDefinition } | { ok: false; errors: JobFieldError[] };
 
 /** Every format export_feima_design_artifact takes, plus `html` (the entry itself). */
-export const JOB_OUTPUT_FORMATS = ['html', 'standalone', 'site', 'email', 'paste', 'png', 'jpeg', 'pdf', 'pptx', 'mp4', 'webm', 'gif'] as const;
+export const JOB_OUTPUT_FORMATS = ['html', 'standalone', 'site', 'email', 'paste', 'png', 'jpeg', 'pdf', 'pptx', 'mp4', 'webm', 'gif', 'mov'] as const;
 /** Formats that need a browser: without one they're recorded as skipped. */
-export const CAPTURE_OUTPUT_FORMATS: ReadonlySet<string> = new Set(['png', 'jpeg', 'pdf', 'pptx', 'mp4', 'webm', 'gif']);
+export const CAPTURE_OUTPUT_FORMATS: ReadonlySet<string> = new Set(['png', 'jpeg', 'pdf', 'pptx', 'mp4', 'webm', 'gif', 'mov']);
 
 const KNOWN_FIELDS = new Set([
   'id',

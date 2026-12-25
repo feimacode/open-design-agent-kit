@@ -54,6 +54,12 @@ export interface ExportCliOptions {
   transparent?: boolean;
   fps?: string;
   duration?: string;
+  /** A frame number from 1 or a frame's data-od-id. */
+  scene?: string;
+  /** "start,end" in seconds. */
+  range?: string;
+  /** Film length cap in seconds (also OPEN_DESIGN_MAX_FILM_SECONDS). */
+  maxFilmSeconds?: string;
   /** --loop / --no-loop (gif). */
   loop?: boolean;
   ffmpeg?: string;
@@ -65,6 +71,13 @@ export interface ExportCliOptions {
 }
 
 export class ExportArgsError extends Error {}
+
+function parseRange(value: string | undefined): [number, number] | undefined {
+  if (value === undefined) return undefined;
+  const parts = value.split(',').map((s) => Number(s.trim()));
+  if (parts.length !== 2 || parts.some((n) => !Number.isFinite(n))) throw new ExportArgsError(`--range takes "start,end" in seconds, e.g. 12,18; got "${value}".`);
+  return [parts[0], parts[1]];
+}
 
 function parseIntFlag(name: string, value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
@@ -144,6 +157,9 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
     transparent: flags.transparent,
     fps: parseIntFlag('fps', flags.fps),
     duration: parseNumberFlag('duration', flags.duration),
+    scene: flags.scene === undefined ? undefined : /^\d+$/.test(flags.scene.trim()) ? Number(flags.scene.trim()) : flags.scene.trim(),
+    range: parseRange(flags.range),
+    maxFilmSeconds: parseNumberFlag('max-film-seconds', flags.maxFilmSeconds),
     loop: flags.loop,
     ffmpegPath: flags.ffmpeg,
     audio: flags.audio,
