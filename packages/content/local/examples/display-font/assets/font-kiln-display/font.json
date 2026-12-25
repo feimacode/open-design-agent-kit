@@ -9,7 +9,7 @@
   "capHeight": 700,
   "xHeight": 500,
   "overshoot": 12,
-  "characters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?-'\" ",
+  "characters": "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,:;!?-'\"+/$# ",
   "designer": "Feima Design sample",
   "owner": "Kiln (a made-up ceramics studio)",
   "licence": "OFL-1.1",

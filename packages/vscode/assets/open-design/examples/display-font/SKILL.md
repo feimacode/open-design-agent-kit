@@ -1,7 +1,7 @@
 ---
 name: display-font
 en_name: "Display font: Kiln Display"
-description: "Kiln Display, an original headline font grown from the Kiln wordmark: 45 glyphs (A to Z, 0 to 9, punctuation) drawn as SVG on a 1000-unit grid, built into OTF and WOFF2 with font.css and kerning, shown on a specimen with the font in use."
+description: "Kiln Display, an original headline font grown from the Kiln wordmark: 49 glyphs (A to Z, 0 to 9, punctuation, + / $ #) drawn as SVG on a 1000-unit grid with squared, brick-like curves, built into OTF and WOFF2 with font.css and kerning, shown on a specimen with the font in use."
 od:
   mode: design-system
   category: design-system

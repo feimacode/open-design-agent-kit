@@ -111,7 +111,7 @@ Kerning pairs in `font.json` are written as a GPOS `kern` feature, which browser
 
 The agent draws original letters only: it won't trace, copy or rename an existing font. `font.json` names the owner and the licence (`all-rights-reserved`, or `OFL-1.1` to share it under the SIL Open Font License), and both go into the font file.
 
-The `display-font` sample is Kiln Display, 45 glyphs grown from the Kiln logo's wordmark, with its glyph SVGs, built files and a specimen to remix.
+The `display-font` sample is Kiln Display, 49 glyphs grown from the Kiln logo's wordmark, with its glyph SVGs, built files and a specimen to remix.
 
 ## Checks
 

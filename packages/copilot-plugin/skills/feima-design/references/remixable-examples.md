@@ -249,7 +249,7 @@ Start with these when one fits: they meet the gallery bar.
 
 ## design-system
 
-- **od:design-system:display-font:example** — Display font: Kiln Display: Kiln Display, an original headline font grown from the Kiln wordmark: 45 glyphs (A to Z, 0 to 9, punctuation) drawn as SVG on a 1000-unit grid, built into OTF and WOFF2 with font.css and kerning, shown on a specimen with the font in use.
+- **od:design-system:display-font:example** — Display font: Kiln Display: Kiln Display, an original headline font grown from the Kiln wordmark: 49 glyphs (A to Z, 0 to 9, punctuation, + / $ #) drawn as SVG on a 1000-unit grid with squared, brick-like curves, built into OTF and WOFF2 with font.css and kerning, shown on a specimen with the font in use.
 - **od:design-system:icon-set:example** — Icon set: Ledgerly: Fourteen icons for Ledgerly, a made-up banking app: one 1.5 line weight with rounded ends on a 24-pixel grid, each as an SVG file plus a sprite, with a specimen sheet at 16, 24 and 48 px on light and dark and the icons in an app screen.
 - **od:design-system:logo-pack-kiln** — Logo pack: Kiln: A logo pack for Kiln, a made-up ceramics studio: an arch-and-flame mark with a geometric wordmark, every version as SVG, with a usage sheet. The craft-studio variant.
 - **od:design-system:logo-pack:example** — Logo pack: Luma: A logo pack for Luma, a made-up lighting studio: primary lockup, stacked version, mark, one-colour and reversed versions and a favicon as SVG files, with a usage sheet.

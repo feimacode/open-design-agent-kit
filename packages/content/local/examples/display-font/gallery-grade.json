@@ -5,11 +5,17 @@
     "warnings": 0,
     "at": "2026-12-25",
     "kit": "dev 9b54c877 + add-display-fonts",
-    "note": "The first run caught \"+\" and \"$\" missing from the font (font-fallback-text); the copy now uses only characters the font has. The font build itself reports no errors or warnings."
+    "note": "Version 2 (after Iven's panel score of 3 on version 1): squared brick-like curves, + / $ # added (49 glyphs), a kiln illustration in the hero and pots on the shelf label. The design check and the font build report no errors or warnings."
   },
   "critic": {
     "verdict": "ship",
     "appeal": 4,
-    "rounds": 2
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 3,
+    "at": "2026-12-25",
+    "note": "Score for version 1; version 2 waits for a new score."
   }
 }

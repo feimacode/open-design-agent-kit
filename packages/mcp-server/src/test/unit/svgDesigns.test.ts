@@ -98,7 +98,7 @@ describe('build_feima_design_font', function () {
     await fs.cp(path.join(src, 'font.json'), path.join(dest, 'font.json'));
     await fs.cp(path.join(src, 'glyphs'), path.join(dest, 'glyphs'), { recursive: true });
     const out = await tools.buildFontTool(ctx, { folder: 'font-kiln' });
-    assert.match(out, /Built Kiln Display Regular: 46 glyphs/);
+    assert.match(out, /Built Kiln Display Regular: 50 glyphs/);
     assert.match(out, /font-kiln\/build\/KilnDisplay-Regular\.woff2/);
     assert.match(out, /No errors or warnings/);
     await fs.access(path.join(dest, 'build', 'specimen.html.artifact.json'));

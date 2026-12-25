@@ -27,7 +27,9 @@ body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(-
 .hero .wrap { padding-top: 56px; padding-bottom: 64px; }
 .hero .top { display: flex; justify-content: space-between; align-items: center; gap: 24px; font-size: 14px; color: #d9c9b8; }
 .hero .top svg { width: 40px; height: 40px; display: block; }
-.hero h1 { font: 400 clamp(88px, 15vw, 210px)/0.92 var(--font-display); margin: 56px 0 0; letter-spacing: 0.01em; }
+.hero .lead { display: grid; grid-template-columns: 1.25fr 1fr; gap: 40px; align-items: end; margin-top: 40px; }
+.hero h1 { font: 400 clamp(80px, 13vw, 190px)/0.92 var(--font-display); margin: 0; letter-spacing: 0.01em; }
+.hero .art { width: 100%; height: auto; display: block; }
 .hero h1 span { color: var(--accent); }
 .hero .sub { display: grid; grid-template-columns: 1.4fr 1fr; gap: 32px; margin-top: 36px; align-items: end; }
 .hero .sub p { margin: 0; font-size: 19px; line-height: 1.5; color: #eadccd; max-width: 40ch; }
@@ -40,6 +42,8 @@ h2 { font: 600 13px/1.2 var(--font-body); letter-spacing: .14em; text-transform:
 .poster { background: #a9471f; color: var(--accent-ink); }
 .poster .big { font: 400 clamp(60px, 8vw, 92px)/0.9 var(--font-display); margin: 0; }
 .poster .row { display: flex; justify-content: space-between; font: 400 26px/1 var(--font-display); }
+.poster { position: relative; overflow: hidden; }
+.poster > * { position: relative; }
 .sign { background: var(--surface); border: 1px solid var(--border); }
 .sign .big { font: 400 clamp(48px, 6vw, 64px)/0.95 var(--font-display); margin: 0; }
 .sign .hours { font: 400 30px/1.25 var(--font-display); color: var(--accent); margin: 0; }
@@ -48,6 +52,7 @@ h2 { font: 600 13px/1.2 var(--font-body); letter-spacing: .14em; text-transform:
 .label .tag p { margin: 0; }
 .label .no { font: 400 20px/1 var(--font-display); color: var(--muted); }
 .label .name { font: 400 54px/1 var(--font-display); margin-top: 10px !important; }
+.label .pots { width: 100%; height: auto; display: block; margin: 18px 0 12px; }
 .label .price { font: 400 40px/1 var(--font-display); color: var(--accent); margin-top: 18px !important; }
 .card small { font-size: 13px; }
 .glyphs { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
@@ -68,7 +73,7 @@ h2 { font: 600 13px/1.2 var(--font-body); letter-spacing: .14em; text-transform:
 .water span { width: 44px; flex: none; font-size: 13px; color: var(--muted); }
 .water p { margin: 0; font-family: var(--font-display); min-width: 0; overflow-wrap: anywhere; }
 footer { margin: 72px 0 0; padding: 28px 0 56px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-@media (max-width: 860px) { .use, .grid, .hero .sub { grid-template-columns: 1fr; } .facts { justify-content: flex-start; } }
+@media (max-width: 860px) { .use, .grid, .hero .sub, .hero .lead { grid-template-columns: 1fr; } .facts { justify-content: flex-start; } }
 @media (max-width: 600px) { .metrics { padding: 40px 16px 32px 16px; } .specimen { font-size: 72px; height: 72px; } .specimen i { left: -16px; } .specimen i em { display: none; } .cap { top: 7px; } .xh { top: 22px; } .base { top: 58px; } }
 </style>
 </head>
@@ -79,11 +84,28 @@ footer { margin: 72px 0 0; padding: 28px 0 56px; border-top: 1px solid var(--bor
       <svg viewBox="0 0 48 48" aria-label="Kiln mark" role="img"><path d="M9 44V22A15 15 0 0 1 39 22V44" fill="none" stroke="#f4ece2" stroke-width="6" stroke-linecap="square"/><path d="M24 40C19 40 16.5 36.5 18 32.5C19 29.5 22 27 24 22C26 27 29 29.5 30 32.5C31.5 36.5 29 40 24 40Z" fill="#c2552d"/><rect x="3" y="43" width="42" height="5" rx="1" fill="#f4ece2"/></svg>
       <span>Kiln ceramics studio · display font specimen</span>
     </div>
+    <div class="lead">
     <h1>KILN<br><span>DISPLAY</span></h1>
+    <svg class="art" viewBox="0 0 420 420" role="img" aria-label="Pots on a shelf inside the kiln's arch">
+      <defs><radialGradient id="glow" cx="50%" cy="78%" r="65%"><stop offset="0" stop-color="#e9874f"/><stop offset=".55" stop-color="#a9471f"/><stop offset="1" stop-color="#3a2a22"/></radialGradient></defs>
+      <path d="M70 410V190A140 140 0 0 1 350 190V410Z" fill="url(#glow)"/>
+      <path d="M70 410V190A140 140 0 0 1 350 190V410" fill="none" stroke="#f4ece2" stroke-width="22" stroke-linecap="square"/>
+      <rect x="40" y="398" width="340" height="22" rx="3" fill="#f4ece2"/>
+      <rect x="92" y="262" width="236" height="10" fill="#3a2a22"/>
+      <path d="M122 262C114 246 112 224 120 206C126 194 132 184 130 174H160C158 184 164 194 170 206C178 224 176 246 168 262Z" fill="#f4ece2"/>
+      <path d="M190 262C184 250 182 236 186 224H234C238 236 236 250 230 262Z" fill="#d9c9b8"/>
+      <path d="M252 262C246 238 250 214 262 200C268 192 270 184 268 176H292C290 184 292 192 298 200C310 214 314 238 306 262Z" fill="#f4ece2"/>
+      <rect x="92" y="352" width="236" height="10" fill="#3a2a22"/>
+      <path d="M118 352C110 336 112 316 126 304H170C184 316 186 336 178 352Z" fill="#d9c9b8"/>
+      <path d="M206 352C200 330 204 306 214 292C218 286 218 280 216 274H240C238 280 238 286 242 292C252 306 256 330 250 352Z" fill="#f4ece2"/>
+      <path d="M272 352C268 342 268 330 272 322H304C308 330 308 342 304 352Z" fill="#d9c9b8"/>
+      <path d="M210 120C200 120 195 113 198 105C200 99 206 94 210 84C214 94 220 99 222 105C225 113 220 120 210 120Z" fill="#f6b27a"/>
+    </svg>
+    </div>
     <div class="sub">
       <p>A headline font grown from the Kiln wordmark: the same 104-unit stem, square ends and narrow, upright letters, drawn as SVG and built into OTF and WOFF2.</p>
       <div class="facts">
-        <div><b>46</b>glyphs</div>
+        <div><b>50</b>glyphs</div>
         <div><b>24</b>kerning pairs</div>
         <div><b>OFL</b>open licence</div>
       </div>
@@ -103,7 +125,7 @@ footer { margin: 72px 0 0; padding: 28px 0 56px; border-top: 1px solid var(--bor
     <article class="card sign">
       <p class="big">WHEEL,<br>GLAZE,<br>FIRE!</p>
       <div>
-        <p class="hours">CLASSES TUE, THU</p>
+        <p class="hours">CLASSES TUE + THU</p>
         <small>Shop sign at 64 px</small>
       </div>
     </article>
@@ -111,15 +133,16 @@ footer { margin: 72px 0 0; padding: 28px 0 56px; border-top: 1px solid var(--bor
       <div class="tag">
         <p class="no">GLAZE NO. 7</p>
         <p class="name">ASH SAGE</p>
-        <p class="price">48.00</p>
+        <p class="price">$48</p>
       </div>
+      <svg class="pots" viewBox="0 0 300 90" aria-hidden="true"><rect x="0" y="84" width="300" height="6" rx="2" fill="#2b211c"/><path d="M30 84C22 70 21 52 30 40C35 33 38 27 37 20H63C62 27 65 33 70 40C79 52 78 70 70 84Z" fill="#8f9e86"/><path d="M110 84C104 74 103 62 107 54H153C157 62 156 74 150 84Z" fill="#a9471f"/><path d="M196 84C190 64 194 44 204 32C208 27 209 22 208 16H228C227 22 228 27 232 32C242 44 246 64 240 84Z" fill="#8f9e86"/><path d="M262 84C259 78 259 70 262 66H288C291 70 291 78 288 84Z" fill="#d9c9b8"/></svg>
       <small>Shelf label at 54 px</small>
     </article>
   </section>
 
   <h2>Every glyph</h2>
   <section class="glyphs" aria-label="Every glyph in the font">
-    <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>.</span><span>,</span><span>:</span><span>;</span><span>!</span><span>?</span><span>-</span><span>'</span><span>"</span>
+    <span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span><span>J</span><span>K</span><span>L</span><span>M</span><span>N</span><span>O</span><span>P</span><span>Q</span><span>R</span><span>S</span><span>T</span><span>U</span><span>V</span><span>W</span><span>X</span><span>Y</span><span>Z</span><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>.</span><span>,</span><span>:</span><span>;</span><span>!</span><span>?</span><span>-</span><span>'</span><span>"</span><span>+</span><span>/</span><span>$</span><span>#</span>
   </section>
 
   <h2>The grid</h2>
@@ -131,9 +154,9 @@ footer { margin: 72px 0 0; padding: 28px 0 56px; border-top: 1px solid var(--bor
       <dl>
         <dt>Grid</dt><dd>1000 units to the em</dd>
         <dt>Stem</dt><dd>104 units, from the wordmark</dd>
-        <dt>Overshoot</dt><dd>12 units on round letters</dd>
-        <dt>Set</dt><dd>A to Z, 0 to 9 and . , : ; ! ? - ' "</dd>
-        <dt>Files</dt><dd>OTF, WOFF2, font.css and 45 glyph SVGs</dd>
+        <dt>Rounds</dt><dd>Squared curves, like fired brick, 12 units overshoot</dd>
+        <dt>Set</dt><dd>A to Z, 0 to 9 and . , : ; ! ? - ' " + / $ #</dd>
+        <dt>Files</dt><dd>OTF, WOFF2, font.css and 49 glyph SVGs</dd>
         <dt>Licence</dt><dd>SIL Open Font License 1.1</dd>
       </dl>
     </div>
@@ -144,7 +167,7 @@ footer { margin: 72px 0 0; padding: 28px 0 56px; border-top: 1px solid var(--bor
     <div><span>120</span><p style="font-size:clamp(56px, 10vw, 120px);line-height:1">KILN OPEN</p></div>
     <div><span>72</span><p style="font-size:clamp(40px, 6vw, 72px);line-height:1.05">FIRED SATURDAY 10-4</p></div>
     <div><span>40</span><p style="font-size:40px;line-height:1.1">WHEEL, GLAZE, FIRE! LATE TAPAS? YES.</p></div>
-    <div><span>24</span><p style="font-size:24px;line-height:1.2">A HEADLINE FONT: SET IT LARGE, KEEP BODY TEXT IN A TEXT FONT.</p></div>
+    <div><span>24</span><p style="font-size:24px;line-height:1.2">MUGS $24 / BOWLS $36 / GLAZE CLASS #3 + #4: SET IT LARGE, KEEP BODY TEXT IN A TEXT FONT.</p></div>
   </section>
 
   <footer>
