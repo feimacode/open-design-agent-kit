@@ -111,6 +111,14 @@ describe('poster formats', () => {
     assert.deepStrictEqual([d.width, d.height, d.bleed, d.multiCard, d.inDefaultSheet], [210, 99, 3, true, false]);
   });
 
+  it('has a flashcard and a name badge for sets', () => {
+    const f = getFormat('flashcard')!;
+    assert.deepStrictEqual([f.width, f.height, f.medium, f.multiCard, f.inDefaultSheet], [127, 76.2, 'print', true, false]);
+    const n = getFormat('name-badge')!;
+    assert.deepStrictEqual([n.width, n.height, n.multiCard, n.inDefaultSheet], [101.6, 76.2, true, false]);
+    assert.deepStrictEqual(bleedBox(f), { width: 133.35, height: 82.55, bleed: 3.175 });
+  });
+
   it('has A4 and US Letter tri-fold brochures that fold like the menu tri-folds but are not menus', () => {
     for (const [id, menuId] of [['brochure-a4-trifold', 'menu-a4-trifold'], ['brochure-letter-trifold', 'menu-letter-trifold']]) {
       const b = getFormat(id)!;
