@@ -194,5 +194,23 @@
   },
   "gallery-agenda-community-day": {
     "tier": "listed"
+  },
+  "gallery-site-restaurant": {
+    "tier": "listed"
+  },
+  "gallery-site-festival": {
+    "tier": "listed"
+  },
+  "gallery-site-architect": {
+    "tier": "listed"
+  },
+  "gallery-site-product-kettle": {
+    "tier": "listed"
+  },
+  "gallery-site-blog-article": {
+    "tier": "listed"
+  },
+  "gallery-site-coming-soon": {
+    "tier": "listed"
   }
 }

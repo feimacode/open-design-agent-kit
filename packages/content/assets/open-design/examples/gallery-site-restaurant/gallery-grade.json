@@ -1,0 +1,15 @@
+{
+  "brief": "A website for Osteria Lume, our neighbourhood Italian place on Lygon Street in Carlton: a hero that makes you hungry, menu highlights with prices, the room, hours and bookings. Saffron and aubergine, lush and warm, like eating by candlelight.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  }
+}

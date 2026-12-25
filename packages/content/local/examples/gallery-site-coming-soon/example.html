@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Little Ember · wood-fired bakery · opening 6 March</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600,100;9..144,800,100&family=Figtree:wght@400;500;700&display=swap">
+<style>
+:root { --espresso: #2b1a12; --espresso-2: #3d261b; --peach: #ffbf94; --peach-lt: #ffe3cf; --ember: #ff7a3d; --ink: #2b1a12; --cream: #fff4ea;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Figtree", system-ui, sans-serif; --image-treatment: saturate(1.05); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--espresso); color: var(--cream); font: 400 17px/1.6 var(--font-body); }
+img { display: block; max-width: 100%; filter: var(--image-treatment); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--peach); outline-offset: 3px; }
+.hero { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); }
+.copy { padding: clamp(28px, 5vw, 64px) clamp(20px, 5vw, 72px); display: flex; flex-direction: column; gap: 28px; }
+.brand { display: flex; align-items: center; gap: 14px; font-family: var(--font-display); font-weight: 800; font-size: 26px; font-variation-settings: "SOFT" 100; }
+.mk { width: 64px; height: 64px; flex: none; }
+h1 { font-family: var(--font-display); font-weight: 800; font-variation-settings: "SOFT" 100; font-size: clamp(52px, 7.6vw, 116px); line-height: .92; letter-spacing: -.02em; margin-top: auto; }
+h1 em { font-style: normal; color: var(--peach); }
+.lead { font-size: 20px; max-width: 30em; color: #f1ddcf; }
+.count { display: flex; gap: 10px; flex-wrap: wrap; }
+.count div { background: var(--espresso-2); border: 1px solid #5a3a2a; border-radius: 16px; padding: 12px 14px 8px; min-width: 88px; text-align: center; }
+.count b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 44px; line-height: 1; color: var(--peach); font-variant-numeric: tabular-nums; }
+.count span { font-size: 14px; color: #e8cbb8; }
+form { display: flex; gap: 10px; flex-wrap: wrap; max-width: 520px; }
+form label { flex: 1 1 240px; display: grid; gap: 6px; font-size: 14px; font-weight: 500; color: #f1ddcf; }
+input { min-height: 52px; border-radius: 999px; border: 1px solid #6b4836; background: var(--cream); color: var(--ink); padding: 0 20px; font: 400 16px var(--font-body); width: 100%; }
+input:focus-visible { outline-color: var(--peach); }
+button { align-self: end; min-height: 52px; padding: 0 26px; border-radius: 999px; border: 0; background: var(--peach); color: var(--espresso); font: 700 16px var(--font-body); cursor: pointer; }
+button:hover { background: var(--peach-lt); }
+.done { background: var(--peach); color: var(--espresso); font-weight: 700; padding: 16px 22px; border-radius: 999px; max-width: 520px; }
+form small { flex-basis: 100%; font-size: 14px; color: #e8cbb8; }
+.pic { position: relative; overflow: hidden; }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; }
+.ticket { position: absolute; left: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); right: clamp(16px, 3vw, 32px); max-width: 380px; background: var(--peach); color: var(--espresso); border-radius: 18px; padding: 20px 24px; transform: rotate(-2deg); box-shadow: 0 14px 30px rgba(0,0,0,.35); }
+.ticket { -webkit-mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; mask: radial-gradient(circle 11px at 0 50%, transparent 98%, #000) left / 51% 100% no-repeat, radial-gradient(circle 11px at 100% 50%, transparent 98%, #000) right / 51% 100% no-repeat; }
+.ticket b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 30px; line-height: 1.05; font-variation-settings: "SOFT" 100; }
+.ticket p { font-size: 15px; margin-top: 6px; }
+.bake { background: var(--peach-lt); color: var(--ink); padding: clamp(56px, 8vw, 96px) clamp(20px, 5vw, 72px); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 72px); }
+.bake h2 { font-family: var(--font-display); font-weight: 800; font-variation-settings: "SOFT" 100; font-size: clamp(34px, 4.4vw, 56px); line-height: 1; }
+.bake ul { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 40px; }
+.bake li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px dashed #c9926e; font-size: 18px; }
+.bake small { display: block; font-size: 14px; color: #7a4a2c; }
+.bake .sub { margin-top: 14px; color: #5a3a2a; }
+.find { padding: clamp(48px, 7vw, 88px) clamp(20px, 5vw, 72px); display: grid; grid-template-columns: auto 1fr auto; gap: 28px; align-items: center; border-bottom: 1px solid #4a2f22; }
+.find svg { width: 72px; height: 72px; }
+.find h2 { font-family: var(--font-display); font-weight: 800; font-variation-settings: "SOFT" 100; font-size: clamp(30px, 4vw, 52px); line-height: 1; color: var(--peach); }
+.find p { color: #f1ddcf; margin-top: 8px; }
+.find dl { margin: 0; display: grid; grid-template-columns: auto auto; gap: 4px 18px; font-size: 15px; }
+.find dt { color: #e8cbb8; } .find dd { margin: 0; font-weight: 700; }
+@media (max-width: 760px) { .find { grid-template-columns: 1fr; } }
+.bake li span { color: #7a4a2c; font-weight: 500; }
+.bake :focus-visible { outline-color: var(--espresso); }
+footer { padding: 28px clamp(20px, 5vw, 72px); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: #e8cbb8; }
+@media (max-width: 880px) {
+  .hero { grid-template-columns: 1fr; min-height: 0; }
+  .pic { min-height: 0; aspect-ratio: 4 / 5; }
+  .pic img { object-position: 62% 70%; }
+  h1 { margin-top: 8px; }
+  .bake { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .bake ul { grid-template-columns: 1fr; } .count div { min-width: 0; flex: 1; padding: 10px 6px 6px; } .count b { font-size: 34px; } }
+</style>
+</head>
+<body>
+<main>
+  <section class="hero">
+    <div class="copy">
+      <p class="brand"><svg class="mk" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="var(--peach)"/><path d="M22 78c0-20 17-32 38-32s38 12 38 32z" fill="var(--espresso)"/><path d="M40 60c4-4 8-4 12 0M56 56c4-4 8-4 12 0M72 60c4-4 8-4 12 0" stroke="var(--peach)" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M60 14c8 10 10 18 4 26-2-6-6-8-8-6 0 6-6 8-8 4 0-10 6-16 12-24z" fill="var(--ember)"/><path d="M22 84h76" stroke="var(--espresso)" stroke-width="4" stroke-linecap="round"/></svg>Little Ember</p>
+      <h1>Bread from a <em>real fire</em>, coming to High Street.</h1>
+      <p class="lead">A wood-fired bakery in Northcote. Sourdough, morning buns and pizza bianca, baked in a brick oven we built ourselves. Doors open Saturday 6 March at 7 am.</p>
+      <div class="count" id="count" aria-label="Time until opening"><div><b data-u="d">00</b><span>days</span></div><div><b data-u="h">00</b><span>hours</span></div><div><b data-u="m">00</b><span>minutes</span></div><div><b data-u="s">00</b><span>seconds</span></div></div>
+      <form onsubmit="event.preventDefault(); this.outerHTML='<p class=&quot;done&quot; role=&quot;status&quot;>You’re on the list. See you at the oven.</p>';">
+        <label>Email for opening news<input type="email" autocomplete="email" required placeholder="you@example.com"></label>
+        <button type="submit">Tell me first</button>
+        <small aria-live="polite">One email when we open, one when the menu’s ready. That’s it.</small>
+      </form>
+    </div>
+    <div class="pic"><img src="assets/wood-oven.webp" alt="Round sourdough loaves on a wooden peel in front of a glowing wood-fired oven">
+      <div class="ticket"><b>A free loaf for the first 100</b><p>Through the door on opening day, Saturday 6 March, from 7 am.</p></div></div>
+  </section>
+  <section class="bake"><div><h2>What we’ll bake</h2><p class="sub">Baked every morning from 5 am, until it’s gone.</p></div><ul>
+    <li><div>Country sourdough<small>36-hour ferment, dark crust</small></div><span>$12</span></li><li><div>Morning buns<small>Cardamom, orange, burnt sugar</small></div><span>$6</span></li>
+    <li><div>Seeded rye<small>Sunflower, linseed, a little honey</small></div><span>$13</span></li><li><div>Pizza bianca, by the slice<small>Olive oil, rosemary, sea salt</small></div><span>$7</span></li>
+    <li><div>Fire-baked focaccia<small>Charred tomato and oregano</small></div><span>$9</span></li><li><div>Ember cookies<small>Smoked salt and dark chocolate</small></div><span>$4</span></li>
+  </ul></section>
+  <section class="find"><svg viewBox="0 0 72 72" aria-hidden="true"><path d="M36 6c-12 0-22 10-22 22 0 16 22 38 22 38s22-22 22-38C58 16 48 6 36 6z" fill="var(--peach)"/><circle cx="36" cy="28" r="9" fill="var(--espresso)"/></svg><div><h2>301 High Street, Northcote</h2><p>Opening Saturday 6 March, 7 am until sold out. Two doors up from the station.</p></div><dl><dt>Wed to Fri</dt><dd>7 am to 2 pm</dd><dt>Sat and Sun</dt><dd>7 am to 3 pm</dd><dt>Mon and Tue</dt><dd>Closed</dd></dl></section>
+</main>
+<footer><span>Little Ember · 301 High Street, Northcote</span><span>A made-up bakery for a Feima Design example</span></footer>
+<script>
+const open=new Date('2027-03-06T07:00:00+11:00').getTime();
+function tick(){let s=Math.max(0,Math.floor((open-Date.now())/1000));const v={d:Math.floor(s/86400),h:Math.floor(s/3600)%24,m:Math.floor(s/60)%60,s:s%60};document.querySelectorAll('#count b').forEach(b=>b.textContent=String(v[b.dataset.u]).padStart(2,'0'));}
+tick();setInterval(tick,1000);
+</script>
+</body>
+</html>

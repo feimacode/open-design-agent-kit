@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to keep basil alive past July · Windowsill</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root { --forest: #1f4a32; --forest-dk: #163626; --sage: #9db89a; --paper: #f7f3ea; --paper-2: #ebe4d4; --ink: #1d2620; --muted: #56615a;
+  --font-display: "Newsreader", Georgia, serif; --font-body: "Public Sans", system-ui, sans-serif; --image-treatment: saturate(.95); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/1.7 var(--font-display); }
+img { display: block; max-width: 100%; filter: var(--image-treatment); }
+h1, h2, h3, p, ul, ol, table { margin: 0; padding: 0; }
+a { color: var(--forest); }
+:focus-visible { outline: 3px solid var(--forest); outline-offset: 3px; }
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 18px clamp(20px, 4vw, 48px); border-bottom: 1px solid var(--paper-2); font-family: var(--font-body); }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 600; font-size: 24px; text-decoration: none; color: var(--forest-dk); }
+.mk { width: 28px; height: 28px; }
+.nav ul { list-style: none; display: flex; gap: 24px; font-size: 15px; }
+.nav ul a { text-decoration: none; color: var(--ink); }
+.sub { font: 600 15px var(--font-body); text-decoration: none; background: var(--forest); color: var(--paper); padding: 10px 18px; border-radius: 999px; }
+.sub:hover { background: var(--forest-dk); }
+header.art { max-width: 980px; margin: 0 auto; padding: clamp(40px, 7vw, 88px) clamp(20px, 4vw, 48px) 32px; text-align: center; }
+.cat { font: 600 14px var(--font-body); color: var(--forest); text-decoration: none; border-bottom: 2px solid var(--sage); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(44px, 6.4vw, 88px); line-height: 1.02; letter-spacing: -.02em; margin: 18px 0; color: var(--forest-dk); }
+h1 em { font-style: italic; }
+.dek { font-size: 22px; color: var(--muted); max-width: 32em; margin: 0 auto; }
+.by { font: 400 15px var(--font-body); color: var(--muted); margin-top: 22px; }
+.by b { color: var(--ink); font-weight: 600; }
+figure.lead { margin: 0 auto; max-width: 1280px; padding: 0 clamp(0px, 3vw, 48px); }
+figure.lead img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+figure.lead figcaption { font: 400 14px var(--font-body); color: var(--muted); padding: 10px clamp(20px, 0vw, 0px); text-align: right; }
+.body { max-width: 1080px; margin: 0 auto; padding: clamp(32px, 5vw, 64px) clamp(20px, 4vw, 48px) 0; padding-right: calc(clamp(20px, 4vw, 48px) + 296px); }
+.prose > p + p { margin-top: 1.1em; }
+.prose > p:first-of-type::first-letter { float: left; font-size: 5.2em; line-height: .82; padding: 6px 12px 0 0; color: var(--forest); font-weight: 600; }
+.prose h2 { font-weight: 600; font-size: 32px; line-height: 1.15; color: var(--forest-dk); margin: 48px 0 20px; }
+ol.steps { list-style: none; counter-reset: s; display: grid; gap: 26px; }
+ol.steps li { display: grid; grid-template-columns: 56px 1fr; gap: 18px; counter-increment: s; position: relative; }
+ol.steps svg { width: 56px; height: 56px; padding: 12px; border-radius: 50%; background: var(--forest); fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+ol.steps h3 { font-family: var(--font-body); font-weight: 600; font-size: 18px; line-height: 1.35; }
+ol.steps h3::before { content: counter(s) ". "; color: var(--forest); }
+ol.steps p { font-size: 18px; color: var(--ink); margin-top: 4px; }
+aside.pull { float: right; width: 240px; margin: 8px -296px 24px 0; border-top: 3px solid var(--forest); padding-top: 18px; }
+aside.pull p { font-style: italic; font-size: 28px; line-height: 1.3; color: var(--forest-dk); }
+aside.pull span { display: block; font: 400 14px var(--font-body); color: var(--muted); margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font: 400 16px var(--font-body); margin-top: 8px; }
+caption { text-align: left; font: 600 15px var(--font-body); color: var(--muted); padding-bottom: 8px; }
+th, td { text-align: left; padding: 12px 10px; border-bottom: 1px solid var(--paper-2); vertical-align: top; }
+th { font-weight: 600; width: 34%; color: var(--forest-dk); }
+tr:nth-child(odd) td, tr:nth-child(odd) th { background: #f0eadc; }
+.author { display: grid; grid-template-columns: 72px 1fr; gap: 18px; align-items: center; margin-top: 56px; padding: 24px; background: var(--forest); color: var(--paper); border-radius: 16px; }
+.face { width: 72px; height: 72px; }
+.author b { font-size: 20px; font-weight: 600; display: block; }
+.author p { font: 400 15px/1.55 var(--font-body); color: #dfe9dd; }
+.author a { color: var(--paper); }
+.author :focus-visible { outline-color: var(--paper); }
+.more { max-width: 1080px; margin: 72px auto 0; padding: 32px clamp(20px, 4vw, 48px) 0; border-top: 1px solid var(--paper-2); font-family: var(--font-body); }
+.more h2 { font: 600 15px var(--font-body); color: var(--muted); margin-bottom: 14px; }
+.more ul { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.more a { font-family: var(--font-display); font-size: 22px; line-height: 1.25; color: var(--forest-dk); text-decoration: none; }
+.more a:hover { text-decoration: underline; }
+.more span { display: block; font-size: 14px; color: var(--muted); margin-top: 6px; }
+footer { margin-top: 72px; padding: 28px clamp(20px, 4vw, 48px); background: var(--forest-dk); color: #cfdccb; font: 400 14px var(--font-body); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+@media (max-width: 860px) {
+  .nav ul { display: none; }
+  .body { padding-right: clamp(20px, 4vw, 48px); }
+  aside.pull { float: none; width: auto; margin: 36px 0 0; }
+  .more ul { grid-template-columns: 1fr; }
+  figure.lead img { aspect-ratio: 4 / 3; }
+  figure.lead figcaption { padding: 10px 20px; }
+}
+@media (max-width: 480px) { body { font-size: 17px; } .dek { font-size: 19px; } ol.steps li { grid-template-columns: 44px 1fr; gap: 14px; } ol.steps svg { width: 44px; height: 44px; padding: 9px; } }
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Main"><a class="brand" href="#top"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26C6 12 14 5 27 5c0 13-7 21-21 21z" fill="var(--forest)"/><path d="M6 26L20 12" stroke="var(--paper)" stroke-width="2"/></svg>Windowsill</a><ul><li><a href="#top">Herbs</a></li><li><a href="#top">Houseplants</a></li><li><a href="#top">Small spaces</a></li></ul><a class="sub" href="#top">Subscribe</a></nav>
+<main id="top">
+  <article>
+    <header class="art"><a class="cat" href="#top">Herbs</a><h1>How to keep basil alive past <em>July</em></h1><p class="dek">Supermarket basil is meant to last a week. Treat it like a plant instead and it will feed you all winter.</p><p class="by">By <b>Juniper Hale</b> · 2 May 2027 · 6 minute read</p></header>
+    <figure class="lead"><img src="assets/basil-window.webp" alt="A full pot of basil on a sunny winter windowsill with cuttings rooting in a jar beside it"><figcaption>One supermarket pot, four months on.</figcaption></figure>
+    <div class="body">
+      <div class="prose">
+        <p>Every summer I buy a pot of basil, and every winter I used to watch it fold. The leaves go black at the edges, the stems go woody, and by the end of July there is a sad stick in a pot. It turns out basil is not dying of cold. It is dying of three small habits we can all fix.</p>
+        <p>A supermarket pot is really fifteen seedlings crammed into one cup of soil. Split it into three pots on day one and give each a fighting chance. Then follow the five steps below.</p>
+        <aside class="pull" aria-label="Pull quote"><p>“Each cut makes two new stems. Be brave with the snips.”</p><span>From step 3</span></aside>
+        <h2>Five steps, one windowsill</h2>
+        <ol class="steps"><li><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="6"/><path d="M16 3v4M16 25v4M3 16h4M25 16h4M7 7l3 3M22 22l3 3M7 25l3-3M22 10l3-3"/></svg><div><h3>Give it the brightest window you have</h3><p>Basil wants six hours of light. In winter that means a north-facing sill in Australia, right against the glass, or a cheap grow light for the evenings.</p></div></li><li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 4c-5 7-8 11-8 15a8 8 0 0 0 16 0c0-4-3-8-8-15z"/><path d="M12 20a4 4 0 0 0 4 4"/></svg><div><h3>Water the soil, not the leaves</h3><p>Let the top two centimetres dry out, then water until it runs from the bottom. Empty the saucer so roots never sit in water.</p></div></li><li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28V12"/><path d="M16 14c-6 0-9-4-9-8 5 0 9 3 9 8zM16 14c6 0 9-4 9-8-5 0-9 3-9 8z"/><path d="M11 22h10"/></svg><div><h3>Pinch the tips every week</h3><p>Cut just above a pair of leaves. Each cut makes two new stems, and it stops the plant flowering, which is what finishes it off.</p></div></li><li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 10h12v16a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2z"/><path d="M10 15h12"/><path d="M16 22V6M16 8c-3 0-5-2-5-4 3 0 5 2 5 4z"/></svg><div><h3>Root cuttings as a back-up</h3><p>Pop a few 10 cm tips in a jar of water. In two weeks they have roots, and you have new plants if the old one sulks.</p></div></li><li><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M14 5a2 2 0 0 1 4 0v14a5 5 0 1 1-4 0z"/><path d="M16 12v10"/></svg><div><h3>Keep it warm at night</h3><p>Basil hates anything under 10°C. Pull it off the sill on frosty nights; the glass gets colder than the room.</p></div></li></ol>
+        <h2>Care at a glance</h2>
+        <table><caption>What basil wants in winter</caption><tbody>
+          <tr><th scope="row">Light</th><td>6 hours or more; a grow light after 4 pm helps</td></tr>
+          <tr><th scope="row">Water</th><td>When the top 2 cm is dry; never a wet saucer</td></tr>
+          <tr><th scope="row">Warmth</th><td>Above 10°C at night</td></tr>
+          <tr><th scope="row">Feed</th><td>Half-strength liquid feed once a month</td></tr>
+          <tr><th scope="row">Harvest</th><td>Pinch tips weekly, never more than a third</td></tr>
+        </tbody></table>
+        <div class="author"><svg class="face" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="32" fill="var(--paper)"/><text x="32" y="41" text-anchor="middle" font-family="Newsreader, serif" font-style="italic" font-size="26" fill="var(--forest)">JH</text></svg><div><b>Juniper Hale</b><p>Juniper grows forty herbs on two windowsills and a fire escape in Collingwood. She writes Windowsill every second Sunday. <a href="#top">More from Juniper</a></p></div></div>
+      </div>
+    </div>
+  </article>
+  <section class="more" aria-labelledby="more"><h2 id="more">Keep reading</h2><ul>
+    <li><a href="#top">Mint in a pot: why it always wins</a><span>4 minute read</span></li>
+    <li><a href="#top">The best grow lights under $40</a><span>7 minute read</span></li>
+    <li><a href="#top">Coriander that doesn’t bolt in a week</a><span>5 minute read</span></li>
+  </ul></section>
+</main>
+<footer><span>Windowsill · a small gardening blog</span><span>A made-up blog for a Feima Design example</span></footer>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pour-over kettle · Hearth</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Manrope:wght@400;500;600;700&display=swap">
+<style>
+:root { --cobalt: #1f3fbf; --cobalt-dk: #142a85; --cobalt-lt: #dfe5fb; --cream: #f4ede0; --cream-2: #e9dfcc; --white: #fffdf8; --ink: #141a33; --muted: #4f566e;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif; --font-body: "Manrope", system-ui, sans-serif; --image-treatment: none; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--white); color: var(--ink); font: 400 16px/1.6 var(--font-body); }
+img { display: block; max-width: 100%; filter: var(--image-treatment); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+.top { background: var(--cobalt); color: var(--white); text-align: center; font-size: 14px; font-weight: 600; padding: 8px 16px; }
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 700; font-size: 24px; text-decoration: none; color: var(--cobalt-dk); }
+.mk { width: 30px; height: 30px; }
+.nav ul { list-style: none; display: flex; gap: 26px; font-weight: 500; font-size: 15px; }
+.nav ul a { text-decoration: none; }
+.cart { font-weight: 600; font-size: 15px; text-decoration: none; padding: 10px 16px; border-radius: 999px; background: var(--cream); }
+.crumbs { font-size: 14px; color: var(--muted); padding: 8px 0 20px; }
+.crumbs a { text-decoration: none; }
+.pdp { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.gal { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 14px; position: sticky; top: 20px; }
+.thumbs { display: grid; gap: 10px; align-content: start; }
+.thumbs button { padding: 0; border: 2px solid transparent; border-radius: 12px; overflow: hidden; background: var(--cream); cursor: pointer; aspect-ratio: 1; }
+.thumbs button[aria-pressed=true] { border-color: var(--cobalt); }
+.thumbs img { width: 100%; height: 100%; object-fit: cover; }
+.main { background: var(--cream); border-radius: 24px; overflow: hidden; aspect-ratio: 1; }
+.main img { width: 100%; height: 100%; object-fit: cover; }
+.buy { display: flex; flex-direction: column; gap: 18px; }
+.rate { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+.st { display: inline-flex; gap: 2px; color: var(--cobalt); }
+.st svg { width: 16px; height: 16px; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(36px, 4.4vw, 56px); line-height: 1; letter-spacing: -.02em; }
+.price { font-family: var(--font-display); font-weight: 500; font-size: 30px; color: var(--cobalt-dk); }
+.price small { font-family: var(--font-body); font-size: 14px; color: var(--muted); margin-left: 8px; }
+.buy p.d { color: var(--muted); }
+fieldset { border: 0; padding: 0; margin: 0; }
+legend { font-weight: 600; font-size: 15px; margin-bottom: 10px; }
+legend span { font-weight: 400; color: var(--muted); }
+.sw { display: flex; gap: 12px; }
+.sw label { position: relative; width: 48px; height: 48px; border-radius: 50%; cursor: pointer; display: block; }
+.sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.sw i { position: absolute; inset: 4px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(20,26,51,.2); }
+.sw label:has(input:checked) { box-shadow: 0 0 0 2px var(--ink); }
+.sw label:has(input:focus-visible) { outline: 3px solid var(--cobalt); outline-offset: 3px; }
+.qty { display: flex; gap: 12px; }
+.step { display: flex; align-items: center; border: 1px solid var(--cream-2); border-radius: 999px; }
+.step button { width: 48px; height: 52px; border: 0; background: none; font-size: 20px; cursor: pointer; color: var(--ink); }
+.step output { min-width: 24px; text-align: center; font-weight: 600; }
+.add { flex: 1; min-height: 52px; border: 0; border-radius: 999px; background: var(--cobalt); color: var(--white); font: 700 16px var(--font-body); cursor: pointer; }
+.add:hover { background: var(--cobalt-dk); }
+.sw label::after { content: attr(title); position: absolute; top: 54px; left: 50%; transform: translateX(-50%); font-size: 13px; color: var(--muted); white-space: nowrap; }
+.sw { padding-bottom: 22px; gap: 20px; }
+.perks { list-style: none; display: grid; gap: 10px; border-top: 1px solid var(--cream-2); padding-top: 18px; font-size: 15px; }
+.perks li { display: flex; gap: 10px; align-items: center; }
+.perks svg { width: 22px; height: 22px; flex: none; color: var(--cobalt); }
+section { padding: clamp(64px, 9vw, 112px) 0 0; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(30px, 3.6vw, 46px); line-height: 1.05; letter-spacing: -.02em; }
+.details { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 64px); align-items: start; }
+.details > div { padding-top: 40px; }
+.details img { border-radius: 24px; aspect-ratio: 1; object-fit: cover; width: 100%; }
+.details ol { list-style: none; display: grid; gap: 22px; margin-top: 28px; counter-reset: d; }
+.details li { display: grid; grid-template-columns: 52px 1fr; gap: 16px; counter-increment: d; }
+.details li::before { content: "0" counter(d); font-family: var(--font-display); font-weight: 700; font-size: 22px; color: var(--cobalt); border-top: 3px solid var(--cobalt); padding-top: 6px; }
+.details b { display: block; font-size: 18px; }
+.details li p { color: var(--muted); }
+.wide { margin: clamp(48px, 7vw, 88px) 0 0; border-radius: 28px; overflow: hidden; position: relative; }
+.wide figcaption { position: absolute; left: 24px; bottom: 24px; background: var(--white); color: var(--cobalt-dk); font-family: var(--font-display); font-weight: 700; font-size: clamp(18px, 2vw, 26px); padding: 12px 18px; border-radius: 14px; }
+.wide img { width: 100%; aspect-ratio: 21 / 9; object-fit: cover; }
+.revs { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 64px); }
+.score { background: var(--cobalt); color: var(--white); border-radius: 24px; padding: 28px; align-self: start; }
+.score b { font-family: var(--font-display); font-size: 72px; line-height: 1; display: block; }
+.score .st { color: var(--white); }
+.score p { font-size: 15px; margin-top: 6px; color: #e6eafc; }
+.bars { display: grid; gap: 8px; margin-top: 20px; font-size: 14px; }
+.bars div { display: grid; grid-template-columns: 54px 1fr 40px; gap: 10px; align-items: center; }
+.bars i { height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); position: relative; overflow: hidden; }
+.bars i::after { content: ""; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--white); }
+.quotes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.big { grid-column: 1 / -1; margin: 0; border-left: 4px solid var(--cobalt); padding: 4px 0 4px 24px; }
+.big blockquote { background: none; padding: 0; }
+.big p { font-family: var(--font-display); font-size: clamp(22px, 2.4vw, 30px); line-height: 1.4; font-weight: 500; color: var(--cobalt-dk); }
+.big figcaption { font-size: 14px; color: var(--muted); margin-top: 10px; }
+blockquote { margin: 0; background: var(--cream); border-radius: 20px; padding: 22px; display: flex; flex-direction: column; gap: 8px; }
+blockquote h3 { font-size: 17px; }
+blockquote p { font-size: 15px; color: var(--ink); }
+blockquote cite { font-style: normal; font-size: 14px; color: var(--muted); margin-top: auto; }
+.score :focus-visible { outline-color: var(--white); }
+.rels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+.rel { text-decoration: none; display: grid; gap: 4px; }
+.rel img { border-radius: 20px; background: var(--cream); aspect-ratio: 1; object-fit: cover; width: 100%; margin-bottom: 8px; }
+.rel b { font-size: 17px; }
+.rel span { color: var(--muted); }
+.rel:hover b { color: var(--cobalt); }
+footer { margin-top: clamp(64px, 9vw, 112px); background: var(--cream); padding: 36px 0; font-size: 14px; color: var(--muted); }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .nav ul { display: none; }
+  .pdp, .details, .revs { grid-template-columns: 1fr; }
+  .gal { position: static; grid-template-columns: 1fr; }
+  .thumbs { grid-template-columns: repeat(3, 72px); order: 2; }
+  .quotes { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) { .rels { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rel b { min-height: 2.6em; } .wide img { aspect-ratio: 4 / 3; } }
+</style>
+</head>
+<body>
+<p class="top">Free delivery on orders over $100 · Two-year warranty on every kettle</p>
+<div class="wrap">
+  <header class="nav"><a class="brand" href="#top"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 28V14L16 4l12 10v14z" fill="var(--cobalt)"/><path d="M16 12c4 4 4 9 0 12-4-3-4-8 0-12z" fill="var(--cream)"/></svg>Hearth</a><ul><li><a href="#top">Kettles</a></li><li><a href="#related">Brewing</a></li><li><a href="#reviews">Reviews</a></li></ul><a class="cart" href="#top">Cart (0)</a></header>
+  <p class="crumbs"><a href="#top">Shop</a> / <a href="#top">Kettles</a> / Pour-over kettle</p>
+  <main id="top">
+    <div class="pdp">
+      <div class="gal">
+        <div class="thumbs" role="group" aria-label="Photos">
+          <button type="button" aria-pressed="true" data-src="assets/kettle.webp" data-alt="The pour-over kettle in cobalt on a cream background"><img src="assets/kettle.webp" alt="Photo 1: the kettle"></button>
+          <button type="button" aria-pressed="false" data-src="assets/kettle-bench.webp" data-alt="The kettle on a stone bench beside a dripper and carafe"><img src="assets/kettle-bench.webp" alt="Photo 2: on the bench"></button>
+          <button type="button" aria-pressed="false" data-src="assets/kettle-spout.webp" data-alt="Close-up of the gooseneck spout pouring a fine stream"><img src="assets/kettle-spout.webp" alt="Photo 3: the spout pouring"></button>
+        </div>
+        <div class="main"><img id="hero" src="assets/kettle.webp" alt="The pour-over kettle in cobalt on a cream background"></div>
+      </div>
+      <div class="buy">
+        <p class="rate"><span class="st" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg></span>4.9 from 1,284 reviews</p>
+        <h1>Pour-over kettle</h1>
+        <p class="price">$149<small>or 4 payments of $37.25</small></p>
+        <p class="d">A 1-litre enamel kettle with a slow, steady gooseneck pour, an ash handle that stays cool and a base that works on every stove, induction included.</p>
+        <fieldset><legend>Colour: <span id="cn">Cobalt</span></legend><div class="sw">
+          <label title="Cobalt"><input type="radio" name="c" value="Cobalt" checked aria-label="Cobalt"><i style="background:#1f3fbf"></i></label>
+          <label title="Cream"><input type="radio" name="c" value="Cream" aria-label="Cream"><i style="background:#efe4cf"></i></label>
+          <label title="Charcoal"><input type="radio" name="c" value="Charcoal" aria-label="Charcoal"><i style="background:#2c2f36"></i></label>
+        </div></fieldset>
+        <div class="qty"><div class="step"><button type="button" aria-label="One fewer" data-d="-1">−</button><output id="q" aria-live="polite">1</output><button type="button" aria-label="One more" data-d="1">+</button></div><button class="add" type="button">Add to cart · $149</button></div>
+        <ul class="perks">
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h12v10H3zM15 10h4l2 3v4h-6" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="7" cy="18" r="2" fill="currentColor"/><circle cx="18" cy="18" r="2" fill="currentColor"/></svg>Ships tomorrow from Melbourne</li>
+          <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 12l3 3 5-6" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Two-year warranty, free returns for 30 days</li>
+        </ul>
+      </div>
+    </div>
+    <section class="details"><img src="assets/kettle-spout.webp" alt="The gooseneck spout pouring a thin, steady stream of water">
+      <div><h2>Made for the slow pour.</h2><ol>
+        <li><div><b>A spout that pours like a pen</b><p>A 7 mm gooseneck lets water out in a thin, even stream, so you control every bloom.</p></div></li>
+        <li><div><b>One litre, no more</b><p>Enough for two big cups without the weight of a full kettle in your wrist.</p></div></li>
+        <li><div><b>Every stove, induction too</b><p>A flat steel base heats evenly on gas, electric and induction tops.</p></div></li>
+      </ol></div>
+    </section>
+    <figure class="wide"><img src="assets/kettle-bench.webp" alt="The kettle on a stone bench at morning with a dripper, carafe and coffee beans" loading="lazy"><figcaption>Two cups, four minutes, one steady pour.</figcaption></figure>
+    <section id="reviews"><div class="revs">
+      <div class="score"><b>4.9</b><span class="st" aria-hidden="true"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg></span><p>1,284 reviews</p>
+        <div class="bars"><div><span>5 stars</span><i style="--w:91%"></i><span>91%</span></div><div><span>4 stars</span><i style="--w:7%"></i><span>7%</span></div><div><span>3 stars</span><i style="--w:1%"></i><span>1%</span></div><div><span>1–2</span><i style="--w:1%"></i><span>1%</span></div></div></div>
+      <div><h2 style="margin-bottom:24px">What people say</h2><div class="quotes"><figure class="big"><blockquote><p>“The pour is so slow and steady that my coffee finally tastes like the café’s. And it looks lovely on the stove.”</p></blockquote><figcaption>Mia R., verified buyer</figcaption></figure><blockquote><p class="st" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg></p><h3>Worth it</h3><p>Heats fast on induction, the handle stays cool, and the lid doesn’t rattle. I use it every morning.</p><cite>Daniel K. · verified buyer</cite></blockquote><blockquote><p class="st" role="img" aria-label="5 out of 5 stars"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5l2.6 5.6 6.1.7-4.5 4.2 1.2 6L10 15l-5.4 3 1.2-6L1.3 7.8l6.1-.7z" fill="currentColor"/></svg></p><h3>Gift that got used</h3><p>Bought it for my partner. Now I use it more than they do. The cream one is beautiful.</p><cite>Priya S. · verified buyer</cite></blockquote></div></div>
+    </div></section>
+    <section id="related"><h2>Brew it all the way</h2><div class="rels"><a class="rel" href="#top"><img src="assets/dripper.webp" alt="Ceramic dripper" loading="lazy"><b>Ceramic dripper</b><span>$39</span></a><a class="rel" href="#top"><img src="assets/scale.webp" alt="Pour scale" loading="lazy"><b>Pour scale</b><span>$69</span></a><a class="rel" href="#top"><img src="assets/mug.webp" alt="Enamel mug" loading="lazy"><b>Enamel mug</b><span>$24</span></a></div></section>
+  </main>
+</div>
+<footer><div class="wrap"><span>Hearth · Kitchen things that last</span><span>A made-up shop for a Feima Design example</span></div></footer>
+<script>
+const hero=document.getElementById('hero');
+document.querySelectorAll('.thumbs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.thumbs button').forEach(x=>x.setAttribute('aria-pressed',x===b));hero.src=b.dataset.src;hero.alt=b.dataset.alt;}));
+document.querySelectorAll('.sw input').forEach(r=>r.addEventListener('change',()=>document.getElementById('cn').textContent=r.value));
+const q=document.getElementById('q');document.querySelectorAll('.step button').forEach(b=>b.addEventListener('click',()=>{const n=Math.max(1,+q.textContent+ +b.dataset.d);q.textContent=n;document.querySelector('.add').textContent='Add to cart · $'+(149*n);}));
+document.querySelector('.add').addEventListener('click',e=>{e.target.textContent='Added · view cart';document.querySelector('.cart').textContent='Cart ('+q.textContent+')';});
+</script>
+</body>
+</html>

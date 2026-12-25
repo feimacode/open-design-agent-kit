@@ -1,0 +1,15 @@
+{
+  "brief": "A product page for Hearth's pour-over kettle, $149: a photo gallery, the price, three colour options, what makes it good (spout, capacity, base), reviews and related products. Cream and cobalt, crisp and calm, like a good kitchen shop.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  }
+}

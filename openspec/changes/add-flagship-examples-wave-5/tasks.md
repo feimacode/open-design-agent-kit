@@ -4,23 +4,23 @@
 
 ## 1. Batch A: education
 
-- [ ] 1.1 Lesson plan (A4)
-- [ ] 1.2 Class timetable (A4 landscape)
-- [ ] 1.3 Flashcard set (three birds, fronts and backs)
-- [ ] 1.4 Name tag set (three badges)
-- [ ] 1.5 Science fair poster (A3)
-- [ ] 1.6 Reading log (A4)
-- [ ] 1.7 Batch A sent to Iven; panel scores recorded
+- [x] 1.1 Lesson plan (A4)
+- [x] 1.2 Class timetable (A4 landscape)
+- [x] 1.3 Flashcard set (three birds, fronts and backs)
+- [x] 1.4 Name tag set (three badges)
+- [x] 1.5 Science fair poster (A3)
+- [x] 1.6 Reading log (A4)
+- [x] 1.7 Batch A sent to Iven; panel scores recorded
 
 ## 2. Batch B: events
 
-- [ ] 2.1 Save-the-date (5×7, front and back)
-- [ ] 2.2 Wedding programme (A5, front and inside)
-- [ ] 2.3 Seating chart (18×24 in)
-- [ ] 2.4 Baby shower invitation (A6)
-- [ ] 2.5 Thank-you card (A6, front and inside)
-- [ ] 2.6 Community day agenda (A4)
-- [ ] 2.7 Batch B sent to Iven; panel scores recorded
+- [x] 2.1 Save-the-date (5×7, front and back)
+- [x] 2.2 Wedding programme (A5, front and inside)
+- [x] 2.3 Seating chart (18×24 in)
+- [x] 2.4 Baby shower invitation (A6)
+- [x] 2.5 Thank-you card (A6, front and inside)
+- [x] 2.6 Community day agenda (A4)
+- [x] 2.7 Batch B sent to Iven; panel scores recorded
 
 ## 3. Batch C: web pages
 

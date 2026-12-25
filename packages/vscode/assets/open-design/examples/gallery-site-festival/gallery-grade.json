@@ -1,0 +1,15 @@
+{
+  "brief": "A landing page for Night Garden, a three-night lantern festival in the botanic gardens, 19 to 21 March 2027: the dates, the program for each night, tickets in three tiers, a map of the trail and FAQs. Hot pink and deep green, loud and magical.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}
