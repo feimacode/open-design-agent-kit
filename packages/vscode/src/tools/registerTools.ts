@@ -21,6 +21,7 @@ import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
 import { EditPhotoBookTool, GetPhotoSetTool, ImportPhotosTool, RenderPhotoBookTool } from './photoTools';
 import { EditMenuTool, RenderMenuTool, SyncMenuTool } from './menuTools';
+import { BuildFontTool } from './buildFontTool';
 import { ProofPrintTool } from './proofPrintTool';
 import { ReviewImportTool } from './reviewImportTool';
 import { FillTemplateTool, SaveTemplateTool } from './templateTools';
@@ -94,6 +95,7 @@ export function registerTools(
     ['get_feima_design_photo_set', new GetPhotoSetTool()],
     ['render_feima_design_photo_book', new RenderPhotoBookTool(contentIndex)],
     ['edit_feima_design_photo_book', new EditPhotoBookTool(contentIndex)],
+    ['build_feima_design_font', new BuildFontTool()],
     ['render_feima_design_menu', new RenderMenuTool(contentIndex)],
     ['edit_feima_design_menu', new EditMenuTool(contentIndex)],
     ['sync_feima_design_menu', new SyncMenuTool(contentIndex)],

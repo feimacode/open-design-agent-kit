@@ -191,6 +191,10 @@ export async function exportDesignSystemForClaude(input: { workspaceRoot: string
     const icons = (await fs.readdir(path.join(root, 'icons')).catch(() => [] as string[])).filter((n) => /\.svg$/i.test(n)).sort();
     for (const name of icons) await copy(path.join(root, 'icons', name), `icons/${name}`);
     if (icons.length) notes.push(`${icons.length} icon(s) from the design system's icons/ folder are under project/assets/icons/.`);
+    // A kit-built display font (openspec add-display-fonts): WOFF2, OTF and font.css.
+    const fonts = (await fs.readdir(path.join(root, 'fonts')).catch(() => [] as string[])).filter((n) => /\.(woff2|otf|css)$/i.test(n)).sort();
+    for (const name of fonts) await copy(path.join(root, 'fonts', name), `fonts/${name}`);
+    if (fonts.length) notes.push(`The design system's own font files (${fonts.join(', ')}) are under project/assets/fonts/; link fonts/font.css to use them.`);
   }
 
   const brandPage = path.posix.join(dirRel, BRAND_PAGE_FILE);

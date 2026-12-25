@@ -2,7 +2,7 @@
 > **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
 # Remixable Feima Design examples
 
-245 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
+246 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
 
 ## Featured
 
@@ -249,6 +249,7 @@ Start with these when one fits: they meet the gallery bar.
 
 ## design-system
 
+- **od:design-system:display-font:example** — Display font: Kiln Display: Kiln Display, an original headline font grown from the Kiln wordmark: 49 glyphs (A to Z, 0 to 9, punctuation, + / $ #) drawn as SVG on a 1000-unit grid with squared, brick-like curves, built into OTF and WOFF2 with font.css and kerning, shown on a specimen with the font in use.
 - **od:design-system:icon-set:example** — Icon set: Ledgerly: Fourteen icons for Ledgerly, a made-up banking app: one 1.5 line weight with rounded ends on a 24-pixel grid, each as an SVG file plus a sprite, with a specimen sheet at 16, 24 and 48 px on light and dark and the icons in an app screen.
 - **od:design-system:logo-pack-kiln** — Logo pack: Kiln: A logo pack for Kiln, a made-up ceramics studio: an arch-and-flame mark with a geometric wordmark, every version as SVG, with a usage sheet. The craft-studio variant.
 - **od:design-system:logo-pack:example** — Logo pack: Luma: A logo pack for Luma, a made-up lighting studio: primary lockup, stacked version, mark, one-colour and reversed versions and a favicon as SVG files, with a usage sheet.

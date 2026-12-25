@@ -87,3 +87,21 @@ describe('get_feima_design_icons', () => {
     await assert.rejects(tools.getIcons(ctx, { names: Array.from({ length: 41 }, (_, i) => `i${i}`) }), /at most 40/);
   });
 });
+
+describe('build_feima_design_font', function () {
+  this.timeout(60000);
+  it('builds the example Kiln Display folder and lists the files and findings', async () => {
+    const ctx = await makeContext();
+    const src = path.resolve(__dirname, '..', '..', '..', '..', 'content', 'local', 'examples', 'display-font', 'assets', 'font-kiln-display');
+    const dest = path.join(ctx.workspaceRoot, 'font-kiln');
+    await fs.mkdir(dest, { recursive: true });
+    await fs.cp(path.join(src, 'font.json'), path.join(dest, 'font.json'));
+    await fs.cp(path.join(src, 'glyphs'), path.join(dest, 'glyphs'), { recursive: true });
+    const out = await tools.buildFontTool(ctx, { folder: 'font-kiln' });
+    assert.match(out, /Built Kiln Display Regular: 50 glyphs/);
+    assert.match(out, /font-kiln\/build\/KilnDisplay-Regular\.woff2/);
+    assert.match(out, /No errors or warnings/);
+    await fs.access(path.join(dest, 'build', 'specimen.html.artifact.json'));
+    assert.match(await tools.buildFontTool(ctx, {}), /Pass folder/);
+  });
+});
