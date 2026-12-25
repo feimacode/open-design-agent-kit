@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Name tags: Kookaburra Holiday Camp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chango&family=Rubik:wght@500;600;700&display=swap">
+<style>
+:root { --pine: #1f4d3a; --sunset: #f07a1a; --sunset-deep: #a84a00; --sun: #ffc845; --cream: #fff4e3; --ink: #1c2420; --muted: #4e5a54;
+  --font-display: "Chango", "Rubik", sans-serif; --font-body: "Rubik", system-ui, sans-serif; }
+body { margin: 0; background: #e2ddd2; display: flex; flex-wrap: wrap; gap: 8mm; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3.175mm; width: calc(101.6mm + 2 * var(--od-bleed)); height: calc(76.2mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; font-family: var(--font-body); background: var(--bg); color: var(--ink); }
+p, h2 { margin: 0; }
+.band { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--od-bleed) + 25mm); background: var(--band); }
+.sun { position: absolute; right: calc(var(--od-bleed) + 12mm); top: calc(var(--od-bleed) + 3mm); width: 11mm; height: 11mm; border-radius: 50%; background: var(--sun); }
+.hills { position: absolute; left: -1mm; bottom: -2mm; width: calc(100% + 2mm); height: calc(100% + 2.6mm); }
+.top { background: var(--band); padding: 0 1.6mm 0 0; border-radius: 0 2mm 2mm 0; position: absolute; left: calc(var(--od-bleed) + 5mm); top: calc(var(--od-bleed) + 3.6mm); display: flex; align-items: center; gap: 2mm; color: var(--cream); }
+.top p em { display: block; font-style: normal; font-weight: 500; letter-spacing: 0.04em; text-transform: none; font-size: 7.5pt; margin-top: 0.4mm; }
+.top p { font-weight: 700; font-size: 8pt; line-height: 1.05; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cream); }
+.mk { width: 14mm; height: 14mm; }
+.body { position: absolute; left: calc(var(--od-bleed) + 5mm); right: calc(var(--od-bleed) + 5mm); top: calc(var(--od-bleed) + 26mm); }
+.hi { font-weight: 600; font-size: 8pt; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 48pt; line-height: 1; margin-top: 1.4mm; color: var(--ink); white-space: nowrap; }
+.role { display: flex; align-items: center; gap: 2.4mm; margin-top: 2.4mm; }
+.chip { display: inline-flex; align-items: center; gap: 1.4mm; background: var(--acc); color: var(--acct); font-weight: 700; font-size: 10pt; padding: 1.2mm 2.8mm 1.2mm 2mm; border-radius: 4mm; }
+.chip svg { width: 4.4mm; height: 4.4mm; color: var(--acct); }
+.grp { font-weight: 600; font-size: 10pt; color: var(--ink); }
+.grp::before { content: "Group · "; color: var(--muted); font-weight: 500; }
+.foot { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--od-bleed) + 10.5mm); padding: 0 calc(var(--od-bleed) + 5mm) var(--od-bleed); box-sizing: border-box; background: var(--band); display: flex; align-items: center; justify-content: space-between; font-weight: 600; font-size: 8pt; color: var(--cream); }
+</style>
+</head>
+<body>
+<div data-od-card style="--bg:#fff4e3;--band:var(--pine);--hill2:#3e7a5e;--acc:var(--pine);--acct:#fff4e3">
+  <div class="band"><svg class="hills" viewBox="0 0 120 30" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="94" cy="9" r="5.5" fill="var(--sun)"/><path d="M0 24C18 17 30 19 46 23S80 15 120 20V30H0z" fill="var(--hill2)"/><g transform="translate(70 12.5)"><path d="M0 8L5 0l5 8z" fill="var(--cream)"/><path d="M5 0l-1.6 8h3.2z" fill="var(--band)"/></g><path d="M0 27C22 21 44 25 64 26S100 21 120 24V30H0z" fill="var(--bg)"/></svg></div>
+  <div class="top"><svg class="mk" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="var(--cream)"/><path d="M8 46L30 14l22 32z" fill="var(--pine)"/><path d="M30 14l-6 32h12z" fill="var(--sunset)"/><path d="M27 46l3-9l3 9z" fill="var(--cream)"/><g transform="translate(30 2) scale(1.25)"><ellipse cx="9" cy="10" rx="8" ry="6" fill="#8a5a2b"/><circle cx="15" cy="6" r="4.5" fill="#f3e5cf"/><path d="M18 6l7 1.5l-7 1.5z" fill="#3a2a1a"/><circle cx="15.5" cy="5.2" r="1" fill="#1b1b1b"/><path d="M2 12l-4 6" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/></g></svg><p>Kookaburra<br>Holiday Camp<em>January 2027</em></p></div>
+  <div class="body">
+    <p class="hi">Hello, my name is</p>
+    <h2>Mia</h2>
+    <p class="role"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7 14c2 3 8 3 10 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="9" cy="9.5" r="1.3" fill="currentColor"/><circle cx="15" cy="9.5" r="1.3" fill="currentColor"/></svg>Camper</span><span class="grp">Wombats</span></p>
+  </div>
+  <p class="foot"><span>Cabin 4 · Allergies: none</span><span>Camp phone 03 5555 0187</span></p>
+</div>
+<div data-od-card style="--bg:#fff4e3;--band:#ad4c04;--hill2:var(--sunset);--acc:var(--sunset-deep);--acct:#fff4e3">
+  <div class="band"><svg class="hills" viewBox="0 0 120 30" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="94" cy="9" r="5.5" fill="var(--sun)"/><path d="M0 24C18 17 30 19 46 23S80 15 120 20V30H0z" fill="var(--hill2)"/><g transform="translate(70 12.5)"><path d="M0 8L5 0l5 8z" fill="var(--cream)"/><path d="M5 0l-1.6 8h3.2z" fill="var(--band)"/></g><path d="M0 27C22 21 44 25 64 26S100 21 120 24V30H0z" fill="var(--bg)"/></svg></div>
+  <div class="top"><svg class="mk" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="var(--cream)"/><path d="M8 46L30 14l22 32z" fill="var(--pine)"/><path d="M30 14l-6 32h12z" fill="var(--sunset)"/><path d="M27 46l3-9l3 9z" fill="var(--cream)"/><g transform="translate(30 2) scale(1.25)"><ellipse cx="9" cy="10" rx="8" ry="6" fill="#8a5a2b"/><circle cx="15" cy="6" r="4.5" fill="#f3e5cf"/><path d="M18 6l7 1.5l-7 1.5z" fill="#3a2a1a"/><circle cx="15.5" cy="5.2" r="1" fill="#1b1b1b"/><path d="M2 12l-4 6" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/></g></svg><p>Kookaburra<br>Holiday Camp<em>January 2027</em></p></div>
+  <div class="body">
+    <p class="hi">Hello, my name is</p>
+    <h2>Josh</h2>
+    <p class="role"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.9 6.2l6.8.8l-5 4.6l1.3 6.7L12 17l-6 3.3l1.3-6.7l-5-4.6l6.8-.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Group leader</span><span class="grp">Wombats</span></p>
+  </div>
+  <p class="foot"><span>Ask me anything!</span><span>Camp phone 03 5555 0187</span></p>
+</div>
+<div data-od-card style="--bg:#ffffff;--band:#c2362b;--hill2:#e0594c;--acc:#a32a20;--acct:#ffffff">
+  <div class="band"><svg class="hills" viewBox="0 0 120 30" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="94" cy="9" r="5.5" fill="var(--sun)"/><path d="M0 24C18 17 30 19 46 23S80 15 120 20V30H0z" fill="var(--hill2)"/><g transform="translate(70 12.5)"><path d="M0 8L5 0l5 8z" fill="var(--cream)"/><path d="M5 0l-1.6 8h3.2z" fill="var(--band)"/></g><path d="M0 27C22 21 44 25 64 26S100 21 120 24V30H0z" fill="var(--bg)"/></svg></div>
+  <div class="top"><svg class="mk" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="29" fill="var(--cream)"/><path d="M8 46L30 14l22 32z" fill="var(--pine)"/><path d="M30 14l-6 32h12z" fill="var(--sunset)"/><path d="M27 46l3-9l3 9z" fill="var(--cream)"/><g transform="translate(30 2) scale(1.25)"><ellipse cx="9" cy="10" rx="8" ry="6" fill="#8a5a2b"/><circle cx="15" cy="6" r="4.5" fill="#f3e5cf"/><path d="M18 6l7 1.5l-7 1.5z" fill="#3a2a1a"/><circle cx="15.5" cy="5.2" r="1" fill="#1b1b1b"/><path d="M2 12l-4 6" stroke="#8a5a2b" stroke-width="3" stroke-linecap="round"/></g></svg><p>Kookaburra<br>Holiday Camp<em>January 2027</em></p></div>
+  <div class="body">
+    <p class="hi">Hello, my name is</p>
+    <h2>Dr Sam</h2>
+    <p class="role"><span class="chip"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>First aid</span><span class="grp">All groups</span></p>
+  </div>
+  <p class="foot"><span>Find me at the hall</span><span>Camp phone 03 5555 0187</span></p>
+</div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-blog-article",
+  "title": "Windowsill: blog article on basil",
+  "description": "An editorial gardening article in forest green and paper: a big serif headline over a wide windowsill photo, a drop-cap intro, five steps with small drawn icons, a pull quote set in the margin, a care-at-a-glance table and an author card.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A blog post on Windowsill, a small gardening blog: “How to keep basil alive past July”, with a lead photo, a short intro, a pull quote, five numbered steps, a care table and an author note. Forest and paper, editorial and calm, easy to read on a phone."
+      }
+    }
+  }
+}

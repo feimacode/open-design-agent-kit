@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-product-kettle",
+  "title": "Hearth pour-over kettle: product page",
+  "description": "A crisp product page in cream and cobalt: a sticky gallery with thumbnails beside the price, colour swatches and an add-to-cart, three numbered details with a pouring close-up, a review summary with bars and quotes, and three related products.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A product page for Hearth's pour-over kettle, $149: a photo gallery, the price, three colour options, what makes it good (spout, capacity, base), reviews and related products. Cream and cobalt, crisp and calm, like a good kitchen shop."
+      }
+    }
+  }
+}

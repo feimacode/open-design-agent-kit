@@ -158,5 +158,62 @@
     "replaces": [
       "email-marketing"
     ]
+  },
+  "gallery-lesson-plan-bees": {
+    "tier": "listed"
+  },
+  "gallery-timetable-year3": {
+    "tier": "listed"
+  },
+  "gallery-flashcards-birds": {
+    "tier": "listed"
+  },
+  "gallery-name-tags-camp": {
+    "tier": "listed"
+  },
+  "gallery-poster-science-fair": {
+    "tier": "listed"
+  },
+  "gallery-reading-log": {
+    "tier": "listed"
+  },
+  "gallery-save-the-date": {
+    "tier": "listed"
+  },
+  "gallery-programme-wedding": {
+    "tier": "listed"
+  },
+  "gallery-seating-chart": {
+    "tier": "listed"
+  },
+  "gallery-invite-baby-shower": {
+    "tier": "listed"
+  },
+  "gallery-card-thank-you": {
+    "tier": "listed"
+  },
+  "gallery-agenda-community-day": {
+    "tier": "listed"
+  },
+  "gallery-site-restaurant": {
+    "tier": "listed"
+  },
+  "gallery-site-festival": {
+    "tier": "listed"
+  },
+  "gallery-site-architect": {
+    "tier": "listed"
+  },
+  "gallery-site-product-kettle": {
+    "tier": "listed"
+  },
+  "gallery-site-blog-article": {
+    "tier": "listed",
+    "replaces": [
+      "blog-post"
+    ]
+  },
+  "gallery-site-coming-soon": {
+    "tier": "listed"
   }
 }
