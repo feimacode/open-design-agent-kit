@@ -41,7 +41,9 @@ Any animated design works: the motion templates in the gallery's **Animation** t
 | `maxBytes` | Re-encode smaller to fit a platform limit: lower bitrate for video; fewer frames, then a narrower image, for GIF |
 | `audio` | MP4, WebM and MOV: a sound file in your workspace laid under the whole film, trimmed to it with a 0.5 s fade out |
 | `audioVolume` | Volume of `audio`, 0 to 1. Default 1 |
-| `captions` | An SRT or WebVTT file in your workspace |
+| `captions` | An SRT, WebVTT or JSON transcript file in your workspace |
+| `captionStyle`, `captionPosition`, `captionSize` | How captions look and where they sit; see [Captions](#captions) |
+| `captionsByLanguage` | One video and `.vtt` per language |
 | `burnCaptions` | `false` writes only the `.vtt` file, without drawing captions into the frames. Default true |
 
 Capturing takes roughly 8 frames per second on a laptop, so a 30-second, 30 fps MP4 takes a couple of minutes.
@@ -91,7 +93,7 @@ MP4 uses AAC and WebM uses Opus (or Vorbis). Without those encoders the video is
 
 > Export the reel with the captions in `captions.srt`.
 
-Pass `captions` with an SRT or WebVTT file, or mark cues in the page:
+Pass `captions` with an SRT, WebVTT or JSON transcript file, or mark cues in the page:
 
 ```html
 <p data-od-caption data-start="1.5" data-duration="2.5">Launching Tuesday</p>
@@ -99,7 +101,32 @@ Pass `captions` with an SRT or WebVTT file, or mark cues in the page:
 
 Captions are drawn into the frames in the design system's body font and colours, centred inside the safe area. In a 9:16 frame they sit above the bottom fifth, where Reels, Shorts and TikTok put their buttons. `exports/<name>.vtt` is written beside the video either way, for players and platforms that take a captions file; `burnCaptions: false` writes only that file.
 
-The check reports `caption-too-fast` for a cue over 20 characters a second, and the export reports `caption-outside-safe-area` for one too long to fit. Captions marked in the page appear in the check's timed screenshots (`at`), as they will in the film.
+### Caption styles
+
+> Export the explainer with lower-third captions. Make the reel's captions pop, word by word.
+
+| `captionStyle` | Looks like |
+|---|---|
+| `plain` (default) | Text on a dark band |
+| `boxed` | Text on a band in the system's surface colour |
+| `lower-third` | A left-aligned strip with an accent bar |
+| `karaoke` | The whole cue, each word turning the accent colour as it is spoken |
+| `pop` | One or two words at a time, large and centred |
+| `outline` | Outlined text, no band |
+
+`captionPosition` is `bottom` (default), `middle` or `top`, and `captionSize` is `s`, `m` (default) or `l`. Every colour comes from the design system's readable colour pairs.
+
+`karaoke` and `pop` need **word times**: WebVTT inline timestamps (`Launching <00:00:01.600>next <00:00:02.100>Tuesday`) or a JSON transcript with words, such as Whisper's output. The kit never transcribes audio: word times come from a transcript you or your tools made. Without them, captions are drawn `plain` and the export warns `caption-no-word-times`.
+
+### Captions in several languages
+
+> Make English and Spanish versions of the reel.
+
+The agent translates the cue text itself, keeping every cue time and speaker, and passes `captionsByLanguage: {"en": "en.vtt", "es": "es.vtt"}`. The export writes `exports/<name>-en.mp4`, `<name>-es.mp4` and a `.vtt` for each, with the same picture, sound and timing. The speech isn't translated, and the result doesn't claim it is.
+
+### Caption checks
+
+The check reports `caption-too-fast` for a cue over 20 characters a second, and the export reports `caption-outside-safe-area` for one too long to fit, `caption-low-contrast` for one under 4.5:1 against the frame under it, and `caption-covers-focus` for one over an element marked `data-od-focus` (a product, a face, a chart's key number). Captions marked in the page appear in the check's timed screenshots (`at`), as they will in the film.
 
 ## The film's MOTION.md
 

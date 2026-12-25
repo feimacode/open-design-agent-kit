@@ -114,8 +114,12 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 | `--transparent` | `png`, `mov`, `webm`: capture without the page background, for cut-outs such as a [3D product shot](../guides/3d-objects.md) or a logo sting over footage. |
 | `--audio <file>` | `mp4`/`webm`: a sound file laid under the whole film, trimmed to it with a short fade out. Use a file you may use; nothing is downloaded. `<audio>` tracks in the page are mixed too. See [Sound](../guides/export-animations.md#sound). |
 | `--audio-volume <0-1>` | Volume of `--audio`. Default 1. |
-| `--captions <file>` | `mp4`/`webm`/`gif`: an SRT or WebVTT file, drawn into the frames inside the safe area and written as `exports/<name>.vtt`. See [Captions](../guides/export-animations.md#captions). |
+| `--captions <file>` | `mp4`/`webm`/`gif`/`mov`: an SRT, WebVTT or JSON transcript file, drawn into the frames inside the safe area and written as `exports/<name>.vtt`. See [Captions](../guides/export-animations.md#captions). |
 | `--no-burn-captions` | Write only the `.vtt` file, without drawing captions into the frames. |
+| `--caption-style <style>` | Films: `plain`, `boxed`, `lower-third`, `karaoke`, `pop` or `outline`. |
+| `--caption-position <bottom\|middle\|top>` | Films: where captions sit. Default `bottom`. |
+| `--caption-size <s\|m\|l>` | Films: caption size. Default `m`. |
+| `--captions-by-language <lang=file,...>` | Films: one video and `.vtt` per language, e.g. `en=en.vtt,es=es.vtt`. |
 | `--ffmpeg <path>` | ffmpeg executable. Default: [`OPEN_DESIGN_FFMPEG_PATH`](settings-and-env.md#open_design_ffmpeg_path), then auto-detect. |
 | `--campaign-sheet` | Fluid designs: also write `campaign-sheet.png`, every shape plus the other pieces in the master's collection. See [Run a campaign](../guides/campaigns.md). |
 | `--shape-sheet` | Fluid designs: also write `<name>-shapes.png`, the design at every shape (all formats unless `--presets`). |

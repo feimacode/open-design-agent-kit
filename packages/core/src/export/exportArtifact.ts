@@ -169,6 +169,14 @@ export interface ExportArtifactOptions {
   captions?: string;
   /** mp4/webm/gif: draw captions into the frames (default true); a .vtt sidecar is written either way. */
   burnCaptions?: boolean;
+  /** Films: caption look, plain (default), boxed, lower-third, karaoke, pop or outline (openspec add-caption-styles). */
+  captionStyle?: 'plain' | 'boxed' | 'lower-third' | 'karaoke' | 'pop' | 'outline';
+  /** Films: bottom (default), middle or top. */
+  captionPosition?: 'bottom' | 'middle' | 'top';
+  /** Films: s, m (default) or l. */
+  captionSize?: 's' | 'm' | 'l';
+  /** Films: a language tag to a caption file; one video and .vtt per language. */
+  captionsByLanguage?: Record<string, string>;
   /** mp4/webm/gif: explicit ffmpeg (setting/flag); falls back to discovery. */
   ffmpegPath?: string;
   /** mp4/webm/gif: record one interaction moment (its id) instead of the page's own animation (openspec add-interaction-moments). */
@@ -331,16 +339,16 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
   if (o.moment !== undefined && o.moments !== undefined) return 'Give moment (one id) or moments: "all", not both.';
   if (o.moments !== undefined && o.moments !== 'all') return 'moments takes "all"; to record one moment, pass its id as moment.';
   if (isMotionFormat(o.format) && (o.moment !== undefined || o.moments !== undefined)) {
-    const other = (['fps', 'duration', 'scene', 'range', 'transparent', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'width', 'height', 'preset', 'scale'] as const).filter((k) => o[k] !== undefined);
+    const other = (['fps', 'duration', 'scene', 'range', 'transparent', 'audio', 'audioVolume', 'captions', 'burnCaptions', 'captionStyle', 'captionPosition', 'captionSize', 'captionsByLanguage', 'width', 'height', 'preset', 'scale'] as const).filter((k) => o[k] !== undefined);
     if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to moment clips (they play at the moment's own viewport, in real time; maxBytes and loop still apply).`;
   }
   if (isMotionFormat(o.format)) {
     const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target'] as const).filter((k) => o[k] !== undefined);
-    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to the "${o.format}" format (it takes fps, duration, scene, range, transparent, loop, audio, audioVolume, captions, burnCaptions, width/height or preset, scale and maxBytes).`;
+    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to the "${o.format}" format (it takes fps, duration, scene, range, transparent, loop, audio, audioVolume, captions, burnCaptions, captionStyle, captionPosition, captionSize, captionsByLanguage, width/height or preset, scale and maxBytes).`;
     return undefined;
   }
   if (o.fps !== undefined || o.duration !== undefined || o.loop !== undefined || o.scene !== undefined || o.range !== undefined) return 'fps, duration, scene, range and loop apply to the mp4, webm, gif and mov formats only.';
-  if (o.audio !== undefined || o.audioVolume !== undefined || o.captions !== undefined || o.burnCaptions !== undefined) return 'audio, audioVolume, captions and burnCaptions apply to the mp4, webm and gif formats only.';
+  if (o.audio !== undefined || o.audioVolume !== undefined || o.captions !== undefined || o.burnCaptions !== undefined || o.captionStyle !== undefined || o.captionPosition !== undefined || o.captionSize !== undefined || o.captionsByLanguage !== undefined) return 'audio, audioVolume and the caption options apply to the mp4, webm, gif and mov formats only.';
   if (isInlineFormat(o.format)) {
     const other = (['width', 'height', 'scale', 'quality', 'selector', 'maxBytes', 'deck', 'slides', 'badge', 'preset', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'transparent'] as const).filter((k) => o[k] !== undefined);
     if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to the "${o.format}" format (it takes target and baseUrl).`;

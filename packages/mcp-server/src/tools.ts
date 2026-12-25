@@ -2107,6 +2107,10 @@ export async function exportArtifact(
     audioVolume?: number;
     captions?: string;
     burnCaptions?: boolean;
+    captionStyle?: 'plain' | 'boxed' | 'lower-third' | 'karaoke' | 'pop' | 'outline';
+    captionPosition?: 'bottom' | 'middle' | 'top';
+    captionSize?: 's' | 'm' | 'l';
+    captionsByLanguage?: Record<string, string>;
     moment?: string;
     moments?: 'all';
     /** Boards: a page id (svg, markdown). */

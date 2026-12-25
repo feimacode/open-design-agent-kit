@@ -68,9 +68,25 @@ export interface ExportCliOptions {
   captions?: string;
   /** --no-burn-captions sets false. */
   burnCaptions?: boolean;
+  captionStyle?: string;
+  captionPosition?: string;
+  captionSize?: string;
+  /** "en=en.vtt,es=es.vtt" */
+  captionsByLanguage?: string;
 }
 
 export class ExportArgsError extends Error {}
+
+function parseLanguageMap(value: string | undefined): Record<string, string> | undefined {
+  if (value === undefined) return undefined;
+  const out: Record<string, string> = {};
+  for (const pair of value.split(',').map((s) => s.trim()).filter(Boolean)) {
+    const at = pair.indexOf('=');
+    if (at <= 0) throw new ExportArgsError(`--captions-by-language takes lang=file pairs, e.g. en=en.vtt,es=es.vtt; got "${pair}".`);
+    out[pair.slice(0, at).trim()] = pair.slice(at + 1).trim();
+  }
+  return out;
+}
 
 function parseRange(value: string | undefined): [number, number] | undefined {
   if (value === undefined) return undefined;
@@ -166,6 +182,10 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
     audioVolume: parseNumberFlag('audio-volume', flags.audioVolume),
     captions: flags.captions,
     burnCaptions: flags.burnCaptions === false ? false : undefined,
+    captionStyle: flags.captionStyle as ExportArtifactOptions['captionStyle'],
+    captionPosition: flags.captionPosition as ExportArtifactOptions['captionPosition'],
+    captionSize: flags.captionSize as ExportArtifactOptions['captionSize'],
+    captionsByLanguage: parseLanguageMap(flags.captionsByLanguage),
   };
 }
 

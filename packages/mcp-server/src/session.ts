@@ -2126,13 +2126,17 @@ const TOOL_DEFS: ToolDef[] = [
           captions: {
             type: 'string',
             description:
-              "mp4/webm/gif/mov only: a workspace SRT or WebVTT file. Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too.",
+              "mp4/webm/gif/mov only: a workspace SRT, WebVTT or JSON transcript file (Whisper-style segments with start, end, text and optional words, times in seconds). Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too.",
           },
           burnCaptions: {
             type: 'boolean',
             description:
               "mp4/webm/gif/mov only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
           },
+          captionStyle: {"type": "string", "enum": ["plain", "boxed", "lower-third", "karaoke", "pop", "outline"], "description": "Films only: how captions look. plain (default): a dark band; boxed: a band in the system's surface colour; lower-third: a left-aligned strip with an accent bar; karaoke: the cue with each word turning the accent colour as it is spoken; pop: one or two words at a time, large; outline: outlined text, no band. Colours come from the design system's readable colour pairs. karaoke and pop need word times (WebVTT inline timestamps or a JSON transcript with words); without them captions are drawn plain with a caption-no-word-times warning. The kit never transcribes audio."},
+          captionPosition: {"type": "string", "enum": ["bottom", "middle", "top"], "description": "Films only: where captions sit inside the safe area. Default bottom."},
+          captionSize: {"type": "string", "enum": ["s", "m", "l"], "description": "Films only: caption size. Default m."},
+          captionsByLanguage: {"type": "object", "additionalProperties": {"type": "string"}, "description": "Films only: a map from a language tag to a caption file in the workspace, e.g. {\"en\": \"en.vtt\", \"es\": \"es.vtt\"}. Writes exports/<name>-<lang>.<ext> and <name>-<lang>.vtt per language, with the same picture, sound and timing. Translate the cue text yourself, keeping cue times and speakers; never claim the speech is translated. Not with captions."},
           moment: {
             type: 'string',
             description:
@@ -2191,6 +2195,10 @@ const TOOL_DEFS: ToolDef[] = [
           audioVolume?: number;
           captions?: string;
           burnCaptions?: boolean;
+          captionStyle?: 'plain' | 'boxed' | 'lower-third' | 'karaoke' | 'pop' | 'outline';
+          captionPosition?: 'bottom' | 'middle' | 'top';
+          captionSize?: 's' | 'm' | 'l';
+          captionsByLanguage?: Record<string, string>;
           moment?: string;
           moments?: 'all';
           quality?: number;

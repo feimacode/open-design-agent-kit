@@ -19,7 +19,9 @@ import { findBrowser } from '../browserDiscovery';
 import { loadPage, mergeExportRecords } from '../exportArtifact';
 import { isValidDimension, resolveExportSize } from '../exportSize';
 import { audioEncoderFor, findFfmpeg, type MotionFormat } from './ffmpeg';
-import { COLLECT_CAPTIONS_SCRIPT, captionSafeArea, captionTimingWarnings, cuesFromPage, installCaptionOverlay, parseCaptions, toVtt, type CaptionCue, type RawCaptionCue } from './captions';
+import { CAPTION_POSITIONS, CAPTION_SIZES, CAPTION_STYLES, COLLECT_CAPTIONS_SCRIPT, MIN_CAPTION_CONTRAST, WORD_TIMED_STYLES, captionSafeArea, captionTimingWarnings, cuesFromPage, installCaptionOverlay, parseCaptionFile, toVtt, type CaptionCue, type CaptionPosition, type CaptionShowResult, type CaptionSize, type CaptionStyle, type RawCaptionCue } from './captions';
+import { contrastRatio } from '../../generation/colorMix';
+import { PNG } from 'pngjs';
 import { audioFilterGraph, clippedTracks, COLLECT_AUDIO_SCRIPT, muxArgs, probeAudio, probeDurationS, readAudioDecision, resolveAudioTracks, shiftTracks, skippedMessage, type RawAudioTrack } from './soundtrack';
 import { SWIFTSHADER_ARGS } from '../webgl';
 import { VIRTUAL_CLOCK_SCRIPT } from './virtualClock';
@@ -88,6 +90,14 @@ export interface MotionExportOptions {
   transparent?: boolean;
   /** Names the output <name><suffix>.<ext> (used for caption language versions). */
   outputSuffix?: string;
+  /** Caption look (openspec add-caption-styles). Default plain. */
+  captionStyle?: CaptionStyle;
+  /** Where captions sit. Default bottom. */
+  captionPosition?: CaptionPosition;
+  /** Caption size. Default m. */
+  captionSize?: CaptionSize;
+  /** One video and .vtt per language: a language tag to a caption file, written as <name>-<lang>.<ext>. */
+  captionsByLanguage?: Record<string, string>;
   /** GIF: loop forever (default true). */
   loop?: boolean;
   width?: number;
@@ -141,6 +151,8 @@ export type MotionExportResult =
       cap?: FilmLengthCap;
       /** The film's MOTION.md, workspace-relative, when it has one (openspec add-film-motion-doc). */
       motionDoc?: string;
+      /** Caption language versions: each language's video and .vtt. */
+      languages?: Array<{ lang: string; video: string; vtt?: string }>;
       /** Interaction moment clips (openspec add-interaction-moments): each recorded one, or why it wasn't. */
       moments?: Array<{ id: string; title: string; clip?: string; keyFrame?: string; durationMs?: number; skipped?: string }>;
     }
@@ -152,13 +164,23 @@ function fail(code: Extract<MotionExportResult, { ok: false }>['code'], error: s
   return { ok: false, code, error };
 }
 
-export function validateMotionOptions(o: Pick<MotionExportOptions, 'fps' | 'duration' | 'width' | 'height' | 'scale' | 'maxBytes' | 'preset' | 'audioVolume' | 'scene' | 'range' | 'transparent' | 'maxFilmSeconds'> & { format?: MotionFormat }, cap: FilmLengthCap = filmLengthCap({ setting: o.maxFilmSeconds })): string | undefined {
+export function validateMotionOptions(o: Pick<MotionExportOptions, 'fps' | 'duration' | 'width' | 'height' | 'scale' | 'maxBytes' | 'preset' | 'audioVolume' | 'scene' | 'range' | 'transparent' | 'maxFilmSeconds' | 'captionStyle' | 'captionPosition' | 'captionSize' | 'captionsByLanguage' | 'captions'> & { format?: MotionFormat }, cap: FilmLengthCap = filmLengthCap({ setting: o.maxFilmSeconds })): string | undefined {
   if (o.audioVolume !== undefined && !(typeof o.audioVolume === 'number' && o.audioVolume >= 0 && o.audioVolume <= 1)) return 'audioVolume must be between 0 and 1.';
   if (o.fps !== undefined && !(Number.isInteger(o.fps) && o.fps >= 1 && o.fps <= 60)) return 'fps must be an integer between 1 and 60.';
   if (o.duration !== undefined && !(typeof o.duration === 'number' && o.duration >= 0.5 && o.duration <= cap.seconds)) return `duration must be between 0.5 and ${cap.seconds} seconds. ${describeFilmLengthCap(cap)}`;
   if (o.scene !== undefined && o.range !== undefined) return 'Give scene or range, not both.';
   if (o.scene !== undefined && !((typeof o.scene === 'number' && Number.isInteger(o.scene) && o.scene >= 1) || (typeof o.scene === 'string' && o.scene.trim() !== ''))) return 'scene is a frame number from 1, or a frame\'s data-od-id.';
   if (o.range !== undefined && !(Array.isArray(o.range) && o.range.length === 2 && o.range.every((n) => typeof n === 'number' && Number.isFinite(n)) && o.range[0] >= 0 && o.range[1] - o.range[0] >= 0.1)) return 'range is [start, end] in seconds, with end at least 0.1 s after start.';
+  if (o.captionStyle !== undefined && !CAPTION_STYLES.includes(o.captionStyle)) return `captionStyle is one of ${CAPTION_STYLES.join(', ')}.`;
+  if (o.captionPosition !== undefined && !CAPTION_POSITIONS.includes(o.captionPosition)) return `captionPosition is one of ${CAPTION_POSITIONS.join(', ')}.`;
+  if (o.captionSize !== undefined && !CAPTION_SIZES.includes(o.captionSize)) return `captionSize is one of ${CAPTION_SIZES.join(', ')}.`;
+  if (o.captionsByLanguage !== undefined) {
+    const entries = typeof o.captionsByLanguage === 'object' && o.captionsByLanguage !== null ? Object.entries(o.captionsByLanguage) : [];
+    if (entries.length === 0 || entries.length > 12) return 'captionsByLanguage maps 1 to 12 language tags to caption files, e.g. {"en": "en.vtt", "es": "es.vtt"}.';
+    const bad = entries.find(([lang, file]) => !/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(lang) || typeof file !== 'string' || file.trim() === '');
+    if (bad) return `captionsByLanguage: "${bad[0]}" needs a language tag such as en, es or pt-BR, and a caption file.`;
+    if (o.captions !== undefined) return 'Give captions or captionsByLanguage, not both.';
+  }
   if (o.transparent && o.format !== undefined && o.format !== 'mov' && o.format !== 'webm') return `A clear background needs mov (ProRes 4444) or webm (VP9 with alpha); ${o.format.toUpperCase()} has no alpha channel.`;
   if ((o.width === undefined) !== (o.height === undefined)) return 'width and height must be given together.';
   if (o.width !== undefined && (!isValidDimension(o.width) || !isValidDimension(o.height!))) return 'width and height must be integers between 16 and 8192.';
@@ -187,6 +209,37 @@ export function resolveDurationMs(page: { dataDurations: number[]; finiteAnimati
     source: 'default',
     note: page.infiniteAnimations > 0 ? `Only looping animations were found, so ${DEFAULT_SECONDS}s was used; pass duration to change it.` : `No duration was declared (data-duration or a finite CSS animation), so ${DEFAULT_SECONDS}s was used; pass duration to change it.`,
   };
+}
+
+/**
+ * The shown caption's contrast against what is under it: against its band when the style has an opaque one,
+ * else against the mean colour of the frame under the text, sampled with the caption layer hidden.
+ */
+async function captionContrast(page: ArtifactPageSession['page'], clip: { x: number; y: number; width: number; height: number }): Promise<number | undefined> {
+  const probe = (await page.evaluate('window.__odCaptions.probe()')) as { text: string; band?: string; rect: { x: number; y: number; width: number; height: number } };
+  if (probe.band) return contrastRatio(probe.text, probe.band);
+  const x = Math.max(clip.x, Math.floor(probe.rect.x));
+  const y = Math.max(clip.y, Math.floor(probe.rect.y));
+  const width = Math.min(clip.x + clip.width, Math.ceil(probe.rect.x + probe.rect.width)) - x;
+  const height = Math.min(clip.y + clip.height, Math.ceil(probe.rect.y + probe.rect.height)) - y;
+  if (width < 2 || height < 2) return undefined;
+  await page.evaluate('window.__odCaptions.hide(true)');
+  try {
+    const png = PNG.sync.read(Buffer.from(await page.screenshot({ type: 'png', clip: { x, y, width, height } })));
+    let r = 0;
+    let g = 0;
+    let b = 0;
+    const n = png.width * png.height;
+    for (let i = 0; i < n; i++) {
+      r += png.data[i * 4];
+      g += png.data[i * 4 + 1];
+      b += png.data[i * 4 + 2];
+    }
+    const hex = (v: number) => Math.round(v / n).toString(16).padStart(2, '0');
+    return contrastRatio(probe.text, `#${hex(r)}${hex(g)}${hex(b)}`);
+  } finally {
+    await page.evaluate('window.__odCaptions.hide(false)');
+  }
 }
 
 /** One frame of a storyboard: where it starts in the film and how long it lasts (ms). */
@@ -358,6 +411,22 @@ export async function encodeWithinBudget(base: EncodeInput, maxBytes: number | u
 }
 
 export async function exportMotion(options: MotionExportOptions): Promise<MotionExportResult> {
+  if (options.captionsByLanguage) {
+    const invalid = validateMotionOptions(options);
+    if (invalid) return fail('invalid-args', invalid);
+    // One video and .vtt per language (openspec add-caption-styles): the same picture, sound and timing.
+    let first: Extract<MotionExportResult, { ok: true }> | undefined;
+    const files: Array<{ path: string; bytes: number; width: number; height: number }> = [];
+    const languages: Array<{ lang: string; video: string; vtt?: string }> = [];
+    for (const [lang, file] of Object.entries(options.captionsByLanguage)) {
+      const one = await exportMotion({ ...options, captionsByLanguage: undefined, captions: file, outputSuffix: `${options.outputSuffix ?? ''}-${lang}` });
+      if (!one.ok) return { ...one, error: `${lang}: ${one.error}` };
+      first ??= one;
+      files.push(...one.files);
+      languages.push({ lang, video: one.files[0].path, vtt: one.captions?.path });
+    }
+    return { ...first!, files, languages, warnings: [...new Set(first!.warnings)] };
+  }
   const cap = filmLengthCap({ setting: options.maxFilmSeconds });
   const invalid = validateMotionOptions(options, cap);
   if (invalid) return fail('invalid-args', invalid);
@@ -435,8 +504,8 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       if (!capAbs.startsWith(rootAbs + path.sep)) return fail('invalid-args', `captions must be a file inside the workspace: ${options.captions}.`);
       const text = await fs.readFile(capAbs, 'utf8').catch(() => undefined);
       if (text === undefined) return fail('invalid-args', `No captions file at ${options.captions}.`);
-      const parsed = parseCaptions(text);
-      if (parsed.length === 0) return fail('invalid-args', `${options.captions} has no cues SRT or WebVTT can read (expected "00:00:01,000 --> 00:00:03,000" lines).`);
+      const parsed = parseCaptionFile(options.captions, text);
+      if (parsed.length === 0) return fail('invalid-args', `${options.captions} has no cues SRT, WebVTT or a JSON transcript can give (expected "00:00:01,000 --> 00:00:03,000" lines, or segments with start, end and text in seconds).`);
       cues = [...cues, ...parsed].sort((a, b) => a.startMs - b.startMs);
     }
     if (pageCueEls.length > 0) await page.evaluate(`for (const el of document.querySelectorAll('[data-od-caption]')) el.style.display = 'none'`);
@@ -487,22 +556,39 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     const frameExt: 'jpg' | 'png' = options.format === 'gif' || transparent ? 'png' : 'jpg';
     const total = Math.max(1, Math.round((durationMs / 1000) * fps));
     const burn = partCues.length > 0 && options.burnCaptions !== false;
-    if (burn) await page.evaluate(installCaptionOverlay, { cues, clip, safe: captionSafeArea(clip.width, clip.height, canvas?.safeInset), hideSource: true });
+    let captionStyle: CaptionStyle = options.captionStyle ?? 'plain';
+    if (burn && WORD_TIMED_STYLES.has(captionStyle) && !cues.some((c) => c.words && c.words.length > 0)) {
+      warnings.push(`caption-no-word-times: ${captionStyle} needs word times (WebVTT inline timestamps such as "<00:00:01.200>", or a JSON transcript with words); the captions have none, so they were drawn plain. The kit doesn't transcribe audio.`);
+      captionStyle = 'plain';
+    }
+    if (burn) await page.evaluate(installCaptionOverlay, { cues, clip, safe: captionSafeArea(clip.width, clip.height, canvas?.safeInset), hideSource: true, style: captionStyle, position: options.captionPosition, size: options.captionSize });
+    const probed = new Set<number>();
+    const lowContrast = new Map<number, number>();
+    const covered = new Map<number, number>();
     for (const w of captionTimingWarnings(partCues, durationMs)) warnings.push(`${w.check}: ${w.message}`);
     const outside = new Set<number>();
     for (let i = 0; i < total; i++) {
       if (options.isCancelled?.()) return fail('cancelled', 'Export cancelled.');
       const t = startMs + (i * 1000) / fps;
       await page.evaluate(`window.__odClock.advanceTo(${t})`);
-      if (burn && (await page.evaluate(`window.__odCaptions.show(${t})`)) === true) {
-        const cue = cues.findIndex((c) => t >= c.startMs && t < c.endMs);
-        if (cue >= 0) outside.add(cue);
+      const shown = burn ? ((await page.evaluate(`window.__odCaptions.show(${t})`)) as CaptionShowResult) : undefined;
+      if (shown && shown.cue >= 0) {
+        if (shown.outside) outside.add(shown.cue);
+        if (shown.covers && !covered.has(shown.cue)) covered.set(shown.cue, t);
       }
       await page.evaluate('window.__odClock.painted()');
+      // Contrast of each cue against what is under it, once per cue (openspec add-caption-styles).
+      if (shown && shown.cue >= 0 && !probed.has(shown.cue)) {
+        probed.add(shown.cue);
+        const ratio = await captionContrast(page, clip);
+        if (ratio !== undefined && ratio < MIN_CAPTION_CONTRAST) lowContrast.set(shown.cue, ratio);
+      }
       const shot = await page.screenshot(frameExt === 'png' ? { type: 'png', clip, omitBackground: transparent } : { type: 'jpeg', quality: 92, clip });
       await fs.writeFile(path.join(framesDir, `frame-${String(i + 1).padStart(5, '0')}.${frameExt}`), shot);
       options.onProgress?.(i + 1, total);
     }
+    for (const [i, ratio] of lowContrast) warnings.push(`caption-low-contrast: the caption at ${(cues[i].startMs / 1000).toFixed(2)}s ("${cues[i].text.slice(0, 40)}") is ${ratio.toFixed(1)}:1 against the frame under it; it needs ${MIN_CAPTION_CONTRAST}:1. Use captionStyle "boxed" or "lower-third", or move it with captionPosition.`);
+    for (const [i, at] of covered) warnings.push(`caption-covers-focus: the caption at ${(at / 1000).toFixed(2)}s ("${cues[i].text.slice(0, 40)}") sits over an element marked data-od-focus; move it with captionPosition or shorten it.`);
     for (const i of outside) warnings.push(`caption-outside-safe-area: the caption at ${(cues[i].startMs / 1000).toFixed(2)}s ("${cues[i].text.slice(0, 40)}") doesn't fit inside the safe area; shorten or split it.`);
     const workers = Number(await page.evaluate('window.__odClock.workers()'));
     if (workers > 0) warnings.push('The page starts a Web Worker, whose timers run on real time: anything it animates may not match the frames.');
@@ -640,7 +726,10 @@ export function formatMotionExportResult(result: MotionExportResult): string {
   if (result.segments) lines.push(`Rendered in ${result.segments} segments and joined without re-encoding.`);
   if (result.audio) lines.push(`Sound: ${result.audio.tracks.length} track(s) mixed, ${result.audio.lufs.toFixed(1)} LUFS integrated${result.audio.peakDb !== undefined && Number.isFinite(result.audio.peakDb) ? `, peak ${result.audio.peakDb.toFixed(1)} dBFS` : ''}.`);
   else if (result.motion !== 'gif') lines.push("Sound: none (silent video). For music or sound, the user supplies a file they may use: put it in the design's folder and add an <audio> element, or pass audio.");
-  if (result.captions) lines.push(`Captions: ${result.captions.cues} cue(s)${result.captions.burned ? ' burned in' : ''}; sidecar ${result.captions.path}.`);
+  if (result.languages) {
+    lines.push(`Caption languages (${result.languages.length}), the same picture and timing:`);
+    for (const l of result.languages) lines.push(`- ${l.lang}: ${l.video}${l.vtt ? ` and ${l.vtt}` : ''}`);
+  } else if (result.captions) lines.push(`Captions: ${result.captions.cues} cue(s)${result.captions.burned ? ' burned in' : ''}; sidecar ${result.captions.path}.`);
   if (result.warnings.length > 0) lines.push('Warnings:', ...result.warnings.map((w) => `- ${w}`));
   return lines.join('\n');
 }
