@@ -34,4 +34,4 @@ Not in this change: hosting full-length renders, a template marketplace, importi
 ## Deviations
 
 - The films are written in the kit's own film markup (beats as `<section data-duration>`, CSS animations on the virtual clock), not HyperFrames markup: the kit's motion checks, captions, cues and exports read that markup directly, and refresh-hyperframes converts a kit film into a HyperFrames project on export (`format: "hyperframes"`).
-- Gallery records hold the critic's honest verdict: three films are at **ship**, nine at **polish** after three or four rounds; the panel score decides.
+- Gallery records hold the critic's honest verdict: all twelve are at **ship** after two to six rounds; the last round was judged after the panel had scored each film.

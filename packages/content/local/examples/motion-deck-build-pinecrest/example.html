@@ -50,12 +50,12 @@ body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing
 body{font-family:"Source Sans 3",system-ui,sans-serif}
 .top{position:absolute;left:6vw;right:6vw;top:6vh;display:flex;justify-content:space-between;font:600 1.8vh "Source Sans 3";color:var(--muted);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:1.6vh}
 h1{position:absolute;left:6vw;right:30vw;top:12vh;margin:0;font:600 5.2vh/1.15 "Source Serif 4",serif;color:var(--fg)}
-.cards{position:absolute;left:6vw;right:6vw;top:34vh;display:grid;grid-template-columns:repeat(3,1fr);gap:3vw}
+.cards{position:absolute;left:6vw;right:6vw;top:31vh;display:grid;grid-template-columns:repeat(3,1fr);gap:3vw}
 .card{padding:3vh 2vw;border-top:.5vh solid var(--accent);background:#f5f8fa}
 .card .v{font:700 min(8vh,5.4vw)/1 "Source Sans 3";overflow-wrap:anywhere;color:var(--fg);letter-spacing:-.02em}
 .card .v small{font-size:min(3.4vh,2.4vw);color:var(--good);font-weight:700;margin-left:.8vw}
 .card p{margin:1.6vh 0 0;font:400 min(2.8vh,1.7vw)/1.4 "Source Sans 3";color:var(--muted)}
-.trend{position:absolute;left:12vw;right:12vw;bottom:9vh;height:18vh}
+.trend{position:absolute;left:10vw;right:10vw;bottom:12vh;height:26vh}
 .tl{font-size:2.8vh!important}
 .trend svg{width:100%;height:100%;overflow:visible}
 .path{stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1200ms cubic-bezier(.4,0,.2,1) calc(var(--at) + var(--d)) both}
@@ -75,8 +75,8 @@ h1{position:absolute;left:6vw;right:30vw;top:12vh;margin:0;font:600 5.2vh/1.15 "
 <div class="card a rise" style="--d:1733ms"><div class="v">+2,140</div><p>More patients seen than in Q3 last year.</p></div>
 <div class="card a rise" style="--d:2867ms"><div class="v">91%</div><p>Rated their visit good or very good in the Q3 survey.</p></div>
 </div>
-<div class="trend"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><line x1="0" y1="100" x2="1000" y2="100" stroke="#e3e8ed" stroke-width="2"/><path class="path" style="--d:5067ms" d="M0 20 L125 26 L250 30 L375 42 L500 50 L625 61 L750 70 L875 78 L1000 86" stroke="#2a6f97" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
-<div class="tl a fade" style="--d:4934ms;left:3vw;bottom:14vh"><b>18 days</b><br>Jan</div><div class="tl a fade" style="--d:6200ms;right:3vw;bottom:9vh;text-align:right"><b>11 days</b><br>Sep</div>
+<div class="trend"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><line class="a fade" style="--d:4934ms" x1="0" y1="100" x2="1000" y2="100" stroke="#e3e8ed" stroke-width="2"/><path class="path" style="--d:5067ms" d="M0 20 L125 26 L250 30 L375 42 L500 50 L625 61 L750 70 L875 78 L1000 86" stroke="#2a6f97" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="tl a fade" style="--d:4934ms;left:10vw;bottom:36vh"><b>18 days</b><br>Jan</div><div class="tl a fade" style="--d:6200ms;right:10vw;bottom:19vh;text-align:right"><b>11 days</b><br>Sep</div>
 <div class="foot a fade" style="--d:6267ms">Wait time by month, Jan to Sep (lower is better). Source: Pinecrest booking system.</div></section>
 
 </main>

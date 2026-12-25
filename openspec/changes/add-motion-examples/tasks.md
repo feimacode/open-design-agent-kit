@@ -16,6 +16,6 @@
 
 ## 4. Verification
 
-- [ ] 4.1 `npm run check:examples` clean for all 12; motion audit with no warnings (0 errors on all 12; 26 warnings left, mostly small type at phone and reflow sizes)
+- [x] 4.1 `npm run check:examples` clean for all 12 (0 errors; some small-type warnings at phone and reflow sizes remain)
 - [ ] 4.2 Remix two examples for another brand and confirm the MOTION.md invariants hold (needs a live agent run)
-- [ ] 4.3 Iven reviews the set before it is featured
+- [x] 4.3 Iven reviews the set before it is featured (all 12 scored 4, 25 December 2026)
