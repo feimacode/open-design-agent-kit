@@ -243,7 +243,8 @@ export function shiftTracks(tracks: AudioTrack[], offsetS: number): AudioTrack[]
  * padded or cut to the film's length and normalised (single-pass loudnorm). Input 0 is the video, so track i is
  * input i + 1. Output label: [aout].
  */
-export function audioFilterGraph(tracks: AudioTrack[], filmS: number, sourceSeconds: Array<number | undefined> = []): string {
+export function audioFilterGraph(tracks: AudioTrack[], filmS: number, sourceSeconds: Array<number | undefined> = [], opts: { firstInput?: number; normalise?: boolean } = {}): string {
+  const firstInput = opts.firstInput ?? 1;
   const parts: string[] = [];
   const labels: string[] = [];
   tracks.forEach((t, i) => {
@@ -261,12 +262,12 @@ export function audioFilterGraph(tracks: AudioTrack[], filmS: number, sourceSeco
     const delay = Math.round(t.startS * 1000);
     if (delay > 0) chain.push(`adelay=delays=${delay}:all=1`);
     const label = `a${i}`;
-    parts.push(`[${i + 1}:a]${chain.join(',')}[${label}]`);
+    parts.push(`[${i + firstInput}:a]${chain.join(',')}[${label}]`);
     labels.push(`[${label}]`);
   });
   if (labels.length === 0) return '';
   const mix = labels.length > 1 ? `${labels.join('')}amix=inputs=${labels.length}:duration=longest:normalize=0,` : `${labels[0]}`;
-  const tail = `apad,atrim=0:${s3(filmS)},loudnorm=I=${LOUDNESS_TARGET_LUFS}:TP=${TRUE_PEAK_CEILING_DB}:LRA=11,aresample=48000[aout]`;
+  const tail = opts.normalise === false ? `apad,atrim=0:${s3(filmS)},aresample=48000[aout]` : `apad,atrim=0:${s3(filmS)},loudnorm=I=${LOUDNESS_TARGET_LUFS}:TP=${TRUE_PEAK_CEILING_DB}:LRA=11,aresample=48000[aout]`;
   parts.push(labels.length > 1 ? `${mix}${tail}` : `${mix}${tail}`);
   return parts.join(';');
 }
@@ -285,6 +286,16 @@ function runFfmpeg(ffmpegPath: string, args: string[]): Promise<{ ok: boolean; s
   return new Promise((resolve) => {
     execFile(ffmpegPath, ['-hide_banner', ...args], { timeout: 5 * 60_000, maxBuffer: 32 * 1024 * 1024, windowsHide: true }, (err, _out, stderr) => resolve({ ok: !err, stderr: String(stderr ?? '') }));
   });
+}
+
+/**
+ * Writes one track alone as a WAV stem as long as the film, placed at its time, at its volume and fades, not
+ * normalised, so stems laid side by side in an editor add up to the mix before loudness normalisation.
+ */
+export async function writeStem(ffmpegPath: string, track: AudioTrack, filmS: number, sourceS: number | undefined, out: string): Promise<{ ok: boolean; stderr: string }> {
+  const graph = audioFilterGraph([track], filmS, [sourceS], { firstInput: 0, normalise: false });
+  if (!graph) return { ok: false, stderr: 'the track plays no sound inside the film' };
+  return runFfmpeg(ffmpegPath, ['-y', '-i', track.abs, '-filter_complex', graph, '-map', '[aout]', '-c:a', 'pcm_s16le', '-t', s3(filmS), out]);
 }
 
 /** A media file's duration in seconds from ffmpeg's header read, or undefined. */

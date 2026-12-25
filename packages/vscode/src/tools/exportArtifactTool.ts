@@ -94,7 +94,7 @@ export class ExportArtifactTool implements vscode.LanguageModelTool<ExportArtifa
       workspaceRoot: getWorkspaceRoot(),
       outputDir: getOutputDirectory(),
       browserPath,
-      ...(['mp4', 'webm', 'gif', 'mov'].includes(options.input.format ?? '') ? { ffmpegPath, maxFilmSeconds: config.get<number>('export.maxFilmSeconds', 300), isCancelled: () => token.isCancellationRequested } : {}),
+      ...(['mp4', 'webm', 'gif', 'mov', 'video-package'].includes(options.input.format ?? '') ? { ffmpegPath, maxFilmSeconds: config.get<number>('export.maxFilmSeconds', 300), isCancelled: () => token.isCancellationRequested } : {}),
       badgeSetting: packaging ? config.get<boolean>('share.badge', true) : undefined,
       lookupAspectHint: async (id) => (await this.contentIndex.getSkill(id))?.aspectHint,
     });

@@ -155,6 +155,17 @@ Treatments, each timed with motion tokens:
   leaving before the next move. Mark the part viewers must see with
   `data-od-focus` so captions don't cover it.
 
+## Hand off to a video editor
+
+When the user will finish the film in an editor (Descript, CapCut, Premiere
+Pro, DaVinci Resolve, Final Cut Pro), mark the parts they may want on their
+own track with `data-od-layer="logo"`, `data-od-layer="lower-third"` and
+so on, and export `format: "video-package"`. The ZIP holds the MP4, the
+captions as `.vtt` and `.srt`, one WAV stem per sound track, one clear MOV
+per layer, MOTION.md and a README with a timecoded cue list and import
+steps. Tell the user which file to open first; don't offer to send it to
+Canva.
+
 ## Write MOTION.md
 
 After the first build of a film with three or more beats, write `MOTION.md`

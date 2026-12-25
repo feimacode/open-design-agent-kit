@@ -12,7 +12,7 @@ import type { ToolResult } from '@feimacode/open-design-agent-kit-mcp/src/sessio
 export const JOB_ID = /^odj_[0-9a-f]{16}$/;
 
 /** Formats that take long enough to always run as a job. */
-const SLOW_FORMATS = new Set(['pptx', 'mp4', 'webm', 'gif', 'mov']);
+const SLOW_FORMATS = new Set(['pptx', 'mp4', 'webm', 'gif', 'mov', 'video-package']);
 
 export function alwaysAJob(args: Record<string, unknown>): boolean {
   return (typeof args.format === 'string' && SLOW_FORMATS.has(args.format)) || args.data !== undefined || Array.isArray(args.presets);

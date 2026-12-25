@@ -86,6 +86,21 @@ Films over 60 seconds are captured and encoded in segments of 30 seconds, then j
 
 `transparent: true` drops the page background, as for a [transparent PNG](export-images.md), and keeps an alpha channel: `mov` is ProRes 4444 and `webm` is VP9 with alpha. Lay it over footage in Premiere Pro, Final Cut, DaVinci Resolve or CapCut. MP4 and GIF have no alpha channel and refuse it. The ffmpeg must have `prores_ks` (MOV) or `libvpx-vp9` (WebM); otherwise the export fails with `ffmpeg-missing-encoder`.
 
+## Hand off to a video editor
+
+> Package the launch film for our editor in Premiere.
+
+`format: "video-package"` writes one ZIP, `exports/<name>-package.zip`, that a video editor can open:
+
+- the film as MP4;
+- its captions as `.vtt` and `.srt`, when it has captions;
+- each sound track alone as a WAV stem (your files, clip sound and sound made in code), as long as the film and placed at its time, before loudness normalisation;
+- a clear-background MOV (ProRes 4444) for each element marked `data-od-layer="name"`, such as a logo or a lower third, with everything else hidden;
+- the film's `MOTION.md`, when there is one;
+- `README.txt` with the size, frame rate and length, a cue list in `HH:MM:SS:FF` timecode, and import steps for Descript, CapCut, Premiere Pro, DaVinci Resolve and Final Cut Pro.
+
+It takes the same film options as `mp4` (scene, range, captions, sound, size), but not `transparent`. On the hosted gateway the ZIP comes back as a download link. [`list_feima_design_integrations`](../reference/tools.md#list_feima_design_integrations) lists the five editors as file hand-offs: nothing to connect. Sending a film to Canva through its connector is not offered yet; download the MP4 and upload it in Canva.
+
 ## Sound
 
 > Add the music in `assets/theme.wav` under the launch film and a whoosh when the logo lands.

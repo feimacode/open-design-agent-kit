@@ -24,7 +24,7 @@ import { audioEncoderFor, findFfmpeg, type MotionFormat } from './ffmpeg';
 import { CAPTION_POSITIONS, CAPTION_SIZES, CAPTION_STYLES, COLLECT_CAPTIONS_SCRIPT, MIN_CAPTION_CONTRAST, WORD_TIMED_STYLES, captionSafeArea, captionTimingWarnings, cuesFromPage, installCaptionOverlay, parseCaptionFile, toVtt, type CaptionCue, type CaptionPosition, type CaptionShowResult, type CaptionSize, type CaptionStyle, type RawCaptionCue } from './captions';
 import { contrastRatio } from '../../generation/colorMix';
 import { PNG } from 'pngjs';
-import { audioFilterGraph, clippedTracks, COLLECT_AUDIO_SCRIPT, muxArgs, probeAudio, probeDurationS, readAudioDecision, resolveAudioTracks, shiftTracks, skippedMessage, type RawAudioTrack } from './soundtrack';
+import { writeStem, audioFilterGraph, clippedTracks, COLLECT_AUDIO_SCRIPT, muxArgs, probeAudio, probeDurationS, readAudioDecision, resolveAudioTracks, shiftTracks, skippedMessage, type RawAudioTrack } from './soundtrack';
 import { SWIFTSHADER_ARGS } from '../webgl';
 import { VIRTUAL_CLOCK_SCRIPT } from './virtualClock';
 
@@ -100,6 +100,14 @@ export interface MotionExportOptions {
   captionSize?: CaptionSize;
   /** One video and .vtt per language: a language tag to a caption file, written as <name>-<lang>.<ext>. */
   captionsByLanguage?: Record<string, string>;
+  /** Hand-off (openspec add-video-editor-handoff): also write each sound track alone as a WAV here. */
+  stemsDir?: string;
+  /** Hand-off: film only the element whose data-od-layer is this name (everything else hidden). */
+  isolateLayer?: string;
+  /** Hand-off: write no sound. */
+  silent?: boolean;
+  /** Record the export in the manifest (default true). */
+  recordExport?: boolean;
   /** GIF: loop forever (default true). */
   loop?: boolean;
   width?: number;
@@ -155,6 +163,14 @@ export type MotionExportResult =
       motionDoc?: string;
       /** Where the film's sound came from (openspec add-film-sound-choice). */
       sound?: 'made' | 'supplied' | 'both' | 'none';
+      /** Hand-off package: the ZIP and what it holds (format video-package). */
+      package?: { path: string; contents: string[] };
+      /** Stems written to stemsDir: file name and the track it came from. */
+      stems?: Array<{ file: string; src: string; origin: 'supplied' | 'made' | 'clip' }>;
+      /** The cues drawn or written, film time (for a hand-off cue list). */
+      cueList?: Array<{ startMs: number; endMs: number; text: string }>;
+      /** Sound cues placed in the page (seconds), for a hand-off cue list. */
+      soundCues?: Array<{ cue: string; at: number }>;
       /** Caption language versions: each language's video and .vtt. */
       languages?: Array<{ lang: string; video: string; vtt?: string }>;
       /** Interaction moment clips (openspec add-interaction-moments): each recorded one, or why it wasn't. */
@@ -477,6 +493,10 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     // A turntable keeps turning: the scene's own clock (virtual here) drives it.
     await loadPage(page, session.url, options.readyTimeoutMs ?? 15000, options.settleMs ?? 300, warnings, { still: false });
     if (fluid && canvas) await page.evaluate(applyShape, CARD_SELECTOR, { widthCss: `${canvas.width}px`, heightCss: `${canvas.height}px`, bleedCss: '0mm' });
+    if (options.isolateLayer !== undefined) {
+      const name = JSON.stringify(options.isolateLayer);
+      await page.evaluate(`(() => { const s = document.createElement('style'); s.setAttribute('data-od-export', 'layer'); const n = CSS.escape(${name}); s.textContent = 'body * { visibility: hidden !important; } [data-od-layer="' + n + '"], [data-od-layer="' + n + '"] * { visibility: visible !important; }'; document.head.appendChild(s); })()`);
+    }
     if (transparent) await page.evaluate(`(() => { const s = document.createElement('style'); s.setAttribute('data-od-export', 'transparent'); s.textContent = 'html, body { background: transparent !important; }'; document.head.appendChild(s); })()`);
     await page.evaluate('window.__odClock.advanceTo(0)');
     await page.evaluate('window.__odClock.painted()');
@@ -553,17 +573,20 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
         durationSource = 'clips';
       }
       for (const c of clips) {
-        if (c.track && options.format !== 'gif' && audioEncoder) tracks = [...tracks, c.track];
+        if (c.track && options.format !== 'gif' && audioEncoder && !options.silent) tracks = [...tracks, c.track];
       }
     }
 
     // Sound made in code (openspec add-film-sound-choice): rendered for the whole film, then cut like any track.
-    if (madeSound) {
+    let soundCues: Array<{ cue: string; at: number }> | undefined;
+    if (options.silent) tracks = [];
+    if (madeSound && !options.silent) {
       if (options.format === 'gif') warnings.push('GIF has no sound: the sound made in code was not included. Export mp4, webm or mov for a film with sound.');
       else if (!audioEncoder) warnings.push(`The ffmpeg at ${ff.path} has no audio encoder for ${options.format.toUpperCase()}, so the sound made in code was left out.`);
       else {
         const made = await renderMadeSound(page as unknown as { evaluate: (s: string) => Promise<unknown> }, durationMs / 1000, framesDir);
         warnings.push(...made.warnings);
+        soundCues = made.cues;
         if (made.track) tracks = [...tracks, made.track];
       }
     }
@@ -660,11 +683,22 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     );
     if (!encoded.ok) return fail('encode-failed', `ffmpeg (${ff.path}) failed: ${encoded.error}`);
     let audio: { tracks: string[]; lufs: number; peakDb?: number } | undefined;
+    let stems: Array<{ file: string; src: string; origin: 'supplied' | 'made' | 'clip' }> | undefined;
     let soundKind: 'made' | 'supplied' | 'both' | 'none' = 'none';
     if (tracks.length > 0 && audioEncoder) {
       const filmS = durationMs / 1000;
       const sources = await Promise.all(tracks.map((t) => probeDurationS(ff.path, t.abs)));
       for (const c of clippedTracks(tracks, filmS, sources)) warnings.push(`audio-clipped: ${c}`);
+      if (options.stemsDir) {
+        stems = [];
+        await fs.mkdir(options.stemsDir, { recursive: true });
+        for (const [i, tr] of tracks.entries()) {
+          const name = `${String(i + 1).padStart(2, '0')}-${tr.origin === 'made' ? 'made-sound' : path.basename(tr.src).replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '-')}.wav`;
+          const w = await writeStem(ff.path, tr, filmS, sources[i], path.join(options.stemsDir, name));
+          if (w.ok) stems.push({ file: name, src: tr.src, origin: tr.origin ?? 'supplied' });
+          else warnings.push(`Stem for ${tr.src} not written: ${w.stderr.trim().split('\n').pop()}`);
+        }
+      }
       const graph = audioFilterGraph(tracks, filmS, sources);
       if (graph) {
         const used = tracks.filter((t, i) => t.startS < filmS && (sources[i] ?? 1) > 0);
@@ -698,14 +732,16 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
     const bytes = await size(absOut);
     const motionDoc = await readMotionDoc(options.workspaceRoot, relEntry);
     for (const f of platformLimitFindings(canvas?.id, { path: relOut, kind: 'video', bytes, width })) warnings.push(`${f.severity === 'error' ? 'Over a platform limit' : 'Platform note'}: ${f.message}`);
-    try {
-      await writeArtifactManifest({
-        workspaceRoot: options.workspaceRoot,
-        entryPath: options.entryPath,
-        artifactManifest: { ...manifest, metadata: mergeExportRecords(manifest.metadata, [{ path: relOut, width, height, scale, format: options.format, exportedAt: new Date().toISOString() }]) },
-      });
-    } catch (err) {
-      warnings.push(`Exported, but couldn't record the export in the manifest: ${err instanceof Error ? err.message : String(err)}`);
+    if (options.recordExport !== false) {
+      try {
+        await writeArtifactManifest({
+          workspaceRoot: options.workspaceRoot,
+          entryPath: options.entryPath,
+          artifactManifest: { ...manifest, metadata: mergeExportRecords(manifest.metadata, [{ path: relOut, width, height, scale, format: options.format, exportedAt: new Date().toISOString() }]) },
+        });
+      } catch (err) {
+        warnings.push(`Exported, but couldn't record the export in the manifest: ${err instanceof Error ? err.message : String(err)}`);
+      }
     }
     return {
       ok: true,
@@ -720,6 +756,9 @@ export async function exportMotion(options: MotionExportOptions): Promise<Motion
       browserPath: browser.browserURL ?? browser.executablePath,
       ...(audio ? { audio } : {}),
       sound: soundKind,
+      ...(stems ? { stems } : {}),
+      ...(partCues.length ? { cueList: partCues.map((c) => ({ startMs: c.startMs, endMs: c.endMs, text: c.text })) } : {}),
+      ...(soundCues && soundCues.length ? { soundCues } : {}),
       ...(captionsOut ? { captions: captionsOut } : {}),
       ...(cut ? { part: { startMs: part.startMs, endMs: part.endMs, ...(part.scene !== undefined ? { scene: part.scene } : {}) } } : {}),
       ...(encoded.segments && encoded.segments > 1 ? { segments: encoded.segments } : {}),
@@ -748,6 +787,10 @@ const SOURCE_TEXT: Record<DurationSource, string> = {
 
 export function formatMotionExportResult(result: MotionExportResult): string {
   if (!result.ok) return `Export failed (${result.code}): ${result.error}`;
+  if (result.package) {
+    const inner = formatMotionExportResult({ ...result, package: undefined, files: result.files.slice(1) });
+    return [`Video hand-off package: ${result.package.path} (${(result.files[0].bytes / 1024 / 1024).toFixed(1)} MB) with ${result.package.contents.join(', ')}. Its README.txt has the specs, a timecoded cue list and import steps for Descript, CapCut, Premiere Pro, DaVinci Resolve and Final Cut Pro. The film inside:`, inner].join('\n');
+  }
   if (result.moments) {
     const lines = [`Recorded ${result.files.length} moment clip(s) as ${result.motion.toUpperCase()}:`];
     for (const m of result.moments) {

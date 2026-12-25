@@ -22,6 +22,7 @@ import { ELEMENT_LAYOUT_VIEWPORT, isValidDimension, resolveExportSize, type Size
 import { exportInline, formatInlineExportResult, type InlineExportResult, type PasteTarget } from './inlineExport';
 import type { MotionFormat } from './motion/ffmpeg';
 import { exportMotion, formatMotionExportResult, isMotionFormat, type MotionExportResult } from './motion/motionExport';
+import { exportVideoPackage } from './motion/videoPackage';
 import { exportMomentClips } from './momentReplay';
 import { exportShowcaseClips, exportShowcaseCoverNote, exportShowcasePdf, readShowcase } from './showcase';
 import { ASSET_RESOLUTIONS, type AssetResolution, type BinaryFetch } from './embedAssets';
@@ -49,8 +50,8 @@ export type CaptureFormat = ImageFormat | 'pdf' | 'pptx';
 /** Inlined-style HTML for inboxes (`email`) and for pasting into editors (`paste`). */
 export type InlineFormat = 'email' | 'paste';
 /** Every format: captures, the browserless `standalone`/`site` packaging formats, and the inlined `email`/`paste`. */
-export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg';
-const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'svg'];
+export type ExportFormat = CaptureFormat | PackageFormat | InlineFormat | MotionFormat | 'svg' | 'video-package';
+const EXPORT_FORMATS: readonly ExportFormat[] = ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'video-package', 'svg'];
 
 function isInlineFormat(format: string | undefined): format is InlineFormat {
   return format === 'email' || format === 'paste';
@@ -321,6 +322,13 @@ function validateOptions(o: ExportArtifactOptions): string | undefined {
     return 'selector applies to image exports of pages; it can\'t be combined with pdf/pptx or slides.';
   }
   if (o.maxBytes !== undefined && !(Number.isInteger(o.maxBytes) && o.maxBytes > 0)) return 'maxBytes must be a positive integer.';
+  if (o.format === 'video-package') {
+    if (o.transparent) return 'A video-package always holds an MP4 film; its data-od-layer elements come as clear MOVs inside it. Leave transparent off.';
+    if (o.moment !== undefined || o.moments !== undefined) return 'A video-package packs the whole film (or a scene or range); record moments with mp4, webm, gif or mov.';
+    const other = (['quality', 'selector', 'deck', 'slides', 'badge', 'baseUrl', 'bleed', 'cropMarks', 'dpi', 'printHouse', 'checkOnly', 'data', 'presets', 'shapeSheet', 'campaignSheet', 'target', 'captionsByLanguage'] as const).filter((k) => o[k] !== undefined);
+    if (other.length > 0) return `${other.join(', ')} ${other.length === 1 ? "doesn't" : "don't"} apply to a video-package (it takes the film options: fps, duration, scene, range, loop, audio, audioVolume, captions, burnCaptions, caption style, width/height or preset, scale).`;
+    return undefined;
+  }
   if (o.transparent && (o.format === 'mp4' || o.format === 'gif')) return `A clear background needs mov (ProRes 4444) or webm (VP9 with alpha); ${o.format.toUpperCase()} has no alpha channel.`;
   if (o.transparent && o.format !== undefined && o.format !== 'png' && o.format !== 'mov' && o.format !== 'webm') return `transparent exports a PNG (the only image format with transparency) or a mov/webm film with a clear background, not "${o.format}".`;
   if (o.selector !== undefined && o.selector.trim() === '') return 'selector must not be empty.';
@@ -577,6 +585,7 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
       ffmpegPath: options.ffmpegPath,
     });
   }
+  if (options.format === 'video-package') return exportVideoPackage({ ...options });
   if (isMotionFormat(options.format)) {
     return exportMotion({ ...options, format: options.format });
   }

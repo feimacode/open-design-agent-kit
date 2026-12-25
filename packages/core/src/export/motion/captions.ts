@@ -156,6 +156,12 @@ function vttTime(ms: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(r).padStart(3, '0')}`;
 }
 
+/** The cues as an SRT file (for editors that take SRT; word times are dropped). */
+export function toSrt(cues: CaptionCue[]): string {
+  const time = (ms: number) => vttTime(ms).replace('.', ',');
+  return cues.map((c, i) => `${i + 1}\n${time(c.startMs)} --> ${time(c.endMs)}\n${c.text}\n`).join('\n');
+}
+
 /** The cues as a WebVTT file, for the sidecar. */
 export function toVtt(cues: CaptionCue[]): string {
   const body = (c: CaptionCue) => (c.words && c.words.length ? c.words.map((w, i) => (i === 0 || w.startMs === c.words![i - 1].startMs ? w.text : `<${vttTime(w.startMs)}>${w.text}`)).join(' ') : c.text);
