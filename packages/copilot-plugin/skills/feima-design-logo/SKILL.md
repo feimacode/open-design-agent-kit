@@ -89,4 +89,6 @@ Run `check_feima_design_artifact` on each file and fix every error and warning: 
 
 Offer once to keep the logo with their style: copy `logo-<name>.svg` to `logo.svg`, the reversed one to `logo-on-dark.svg` and the mark to `mark.svg` beside the design system's DESIGN.md (`create_feima_design_design_system` for a new one). Designs made with that style then place the logo by file instead of redrawing it.
 
+When the logo has a wordmark, offer once to turn its lettering into a display font the brand can type headlines with (the `feima-design-font` skill, starting from the wordmark's letters and stem).
+
 Finish with the Files list, and one line saying the logo is original and that a trademark search is the owner's step before they rely on it.

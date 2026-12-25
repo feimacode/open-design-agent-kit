@@ -1,0 +1,15 @@
+{
+  "brief": "Turn the Kiln wordmark into a headline font we can type with: capitals, figures and basic punctuation, the same stem and square ends. Build it and show me a specimen.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 9b54c877 + add-display-fonts",
+    "note": "The first run caught \"+\" and \"$\" missing from the font (font-fallback-text); the copy now uses only characters the font has. The font build itself reports no errors or warnings."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

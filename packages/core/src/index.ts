@@ -219,3 +219,7 @@ export { saveDeckRehearsal } from './preview/present/rehearsal';
 export * from './export/claudeDesignExport';
 export * from './generation/publishClaudeDesign';
 export * from './content/icons';
+export * from './generation/fontGlyphs';
+export * from './generation/fontOutline';
+export * from './generation/fontBuild';
+export * from './export/fontChecks';

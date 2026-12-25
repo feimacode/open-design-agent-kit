@@ -246,6 +246,17 @@ Gets icons as inline SVG, by name or by search words, in the active design syste
 
 **Result (text):** the settings used (size, stroke, caps, which design system), the matches for a search, close names for any name not found, then each icon's markup. Every icon has `stroke="currentColor"`, the stroke width, `stroke-linecap` and `stroke-linejoin` from `--icon-stroke`, `--icon-cap` and `--icon-join`, corners from `--icon-radius`, `aria-hidden="true"` and `data-icon="<set>:<name>"`; label the button or link that holds it.
 
+### build_feima_design_font
+
+Builds a display font from a font folder: `font.json` (family, style, weight, metrics on a 1000-unit grid, the characters it promises, owner, licence, kerning) and one SVG per glyph in `glyphs/` (`A.svg`, `zero.svg`, `period.svg`; viewBox `0 0 <advance> 1000`, baseline at y = 800). Strokes are outlined and overlaps merged, then it writes an OTF, a WOFF2, `font.css` and a registered `specimen.html` to `build/`, and checks the font. See [Display fonts](../guides/svg-logos-icons.md#display-fonts).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `folder` | string | yes | The font folder, or its `font.json`, workspace-relative. |
+| `installTo` | string | no | A design system folder (with `DESIGN.md` and `tokens.css`): copies the font into its `fonts/`, puts the family first in `--font-display` and adds a line to `DESIGN.md`. |
+
+**Result (text):** the glyph count and set, the four files, how many kerning pairs were written, characters declared but not drawn, the findings to fix (`font-missing-glyph`, `font-open-contour`, `font-glyph-file`, `font-name-clash`, `font-off-metrics`, `font-stem-mismatch`, `font-spacing`), notes (`font-small-size`, `font-kerning-pair`) and suggested kerning as `font.json` entries. On the hosted server the new files come with download links.
+
 ### recommend_feima_design_design_systems
 
 Recommends 3 to 5 design systems for a design, from a short profile the agent fills in from the conversation. The ranking is a plain function of the profile and the catalog, so every host gives the same answer. It never changes the active design system: the agent passes the chosen id to [`prepare_feima_design_brief`](#prepare_feima_design_brief). See [Not sure which one?](../guides/design-systems.md#not-sure-which-one).
