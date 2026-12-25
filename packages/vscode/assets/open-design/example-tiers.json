@@ -176,5 +176,23 @@
   },
   "gallery-reading-log": {
     "tier": "listed"
+  },
+  "gallery-save-the-date": {
+    "tier": "listed"
+  },
+  "gallery-programme-wedding": {
+    "tier": "listed"
+  },
+  "gallery-seating-chart": {
+    "tier": "listed"
+  },
+  "gallery-invite-baby-shower": {
+    "tier": "listed"
+  },
+  "gallery-card-thank-you": {
+    "tier": "listed"
+  },
+  "gallery-agenda-community-day": {
+    "tier": "listed"
   }
 }

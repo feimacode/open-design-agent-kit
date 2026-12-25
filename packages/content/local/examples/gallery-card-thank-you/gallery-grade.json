@@ -1,0 +1,15 @@
+{
+  "brief": "Fernwood Florist's thank-you card that goes in every order: a front with big hand-feel lettering and the shop's drawn flower mark; inside, a short note from the florist, care tips for the flowers and a reorder code (FERN10, 10% off the next order) with the shop's address. A6, front and inside. Marigold and plum, warm; drawn flower mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "a6"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}

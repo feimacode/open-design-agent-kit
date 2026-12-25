@@ -1,0 +1,15 @@
+{
+  "brief": "A seating chart for Hana and Tomás's wedding dinner at Coldstream: a welcome line, the couple's monogram and eight round tables, each with its name and eight guests, shown as a drawn floor plan with the dance floor. 18×24 in poster. Sage and gold, elegant; drawn.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "poster-18x24"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}

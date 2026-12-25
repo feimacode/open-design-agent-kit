@@ -1,0 +1,15 @@
+{
+  "brief": "A ceremony programme for Hana and Tomás's wedding, Sunday 14 November 2027 at Coldstream in the Yarra Valley: a cover with their monogram, the date and place; inside, the order of service, the two readings, the wedding party and a thank-you. A5, front and inside. Terracotta and ivory, classic; drawn monogram and sprig.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "a5"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

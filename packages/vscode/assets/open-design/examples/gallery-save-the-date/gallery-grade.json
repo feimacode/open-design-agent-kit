@@ -1,0 +1,15 @@
+{
+  "brief": "A save-the-date card for Hana and Tomás, Sunday 14 November 2027, at a winery in the Yarra Valley: front with a photo and the date, back with travel notes, where to stay, the website and a QR, and a note that the invitation will follow. 5×7 card, front and back. Olive and blush, romantic; AI vineyard photo, drawn monogram.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "card-5x7"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}

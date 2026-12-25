@@ -1,0 +1,15 @@
+{
+  "brief": "An invitation to a garden baby shower for baby Ivy, hosted by Nadia for Priya Shah: Saturday 6 March 2027, 11 am to 2 pm, in Nadia's garden at 14 Fern Street, Northcote; RSVP by 20 February, and a gift note (books instead of cards). A6. Apricot and cream, sweet; drawn botanical illustration.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "a6"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}
