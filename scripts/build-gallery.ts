@@ -1,14 +1,16 @@
 #!/usr/bin/env -S npx tsx
 // Builds the public gallery of design systems and remixable examples as a
-// static site (hub and spoke): two hub pages of thumbnails, titles and tags,
-// and one spoke page per item with its preview, downloads and hand-off buttons.
+// static site: the home page is the grid of designs itself, with search and
+// types; every design and design system has a page with a large preview,
+// hand-off buttons and downloads (openspec redesign-gallery-pages).
 //
-//   dist/gallery/index.html                         the landing page
+//   dist/gallery/index.html                         the designs, then a row of design systems
 //   dist/gallery/design-systems/index.html          hub
 //   dist/gallery/design-systems/<id>/index.html     spoke: preview.html, kit/, claude/
-//   dist/gallery/examples/index.html                hub
+//   dist/gallery/examples/index.html                every design in one grid (the address links filter)
 //   dist/gallery/examples/<slug>/index.html         spoke: preview.html
 //   dist/gallery/<hub>/thumbs/<slug>.webp           thumbnails (needs Chrome, Edge or Chromium)
+//   dist/gallery/examples/<slug>/pages/<n>.webp     each card or printed side, for the viewer
 //   dist/gallery/<hub>/og/<slug>.jpg                link-preview pictures (same browser)
 //   dist/gallery/gallery.json                       every item, its links and prompts, for agents
 //
@@ -32,6 +34,7 @@ import { buildDesignSystemPreview, buildExamplePreview, designSystemTile } from 
 import { findBrowser } from '../packages/core/src/export/browserDiscovery';
 import { artifactPreflight } from '../packages/core/src/export/artifactPreflight';
 import { exampleTitle, GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
+import { DESIGN_TYPES, designType, measureDesign, moreLikeThis, orderDesigns, PAGE_VIEW, SLIDE_VIEW, type DesignShape, type DesignType } from './galleryDesigns';
 import { firstReleases, noindexFrame, ogFromCover, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
 import { componentSheetWithTokens, renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
 
@@ -43,8 +46,7 @@ const ASSETS = path.join(ROOT, 'packages/content/assets/open-design');
 const CLAUDE_DS = path.join(ROOT, 'claude-design-systems');
 const DESCRIPTORS = path.join(ROOT, 'packages/content/local/design-system-descriptors.json');
 const PILOT = path.join(ROOT, 'gallery/pilot.json');
-/** Screenshot size and the width it's saved at: examples at 16:10, design-system covers at their own 960×288. */
-const THUMB = { width: 1280, height: 800, out: 640 };
+/** A design system's cover: screenshot size and the width it's saved at. */
 const COVER = { width: 960, height: 288, out: 640 };
 
 interface Options {
@@ -53,6 +55,12 @@ interface Options {
   thumbs: boolean;
   index: boolean;
   baseUrl?: string;
+}
+
+/** A picture of one card or printed side, for the viewer; `file` is under the design's pages/. */
+export interface DesignPage {
+  file: string;
+  aspect: number;
 }
 
 /** A hub card and its spoke: everything the pages need, already resolved. */
@@ -71,6 +79,14 @@ export interface GalleryItem {
   featured?: boolean;
   /** A motion example's muted preview film and its poster (openspec add-motion-examples), under thumbs/. */
   motion?: { video: string; poster: string };
+  /** What a person browses it under; examples only. */
+  type?: DesignType;
+  /** Width divided by height of its picture, so the grid shows it whole. */
+  aspect?: number;
+  /** Its cards or printed sides, when it is made of them and there was a browser to picture them. */
+  pages?: DesignPage[];
+  /** The panel's score, which only sets the order. */
+  score?: number;
 }
 
 /** An example left out of the hub (example-tiers.json), listed under "show hidden" with its reason. It still remixes by id. */
@@ -109,11 +125,7 @@ export function esc(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-const svgIcon = (d: string): string => `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-/** Lucide "layers" and "palette", as on the kit's home page. */
-const LAYERS_ICON = svgIcon('<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>');
-const PALETTE_ICON = svgIcon('<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2"/>');
-
+const svgIcon = (d: string, size = 22): string => `<svg width="${size}" height="${size}" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const CSS = `
 :root{--bg:#ffffff;--panel:#fafafa;--line:#e3e3e3;--text:#494949;--strong:#202020;--muted:#6b6b6b;--chip:#ededed;--accent:#202020;--accent-ink:#fafafa;--brand:#007106;
 --lime:#87ea5c;--coral:#ff6b4a;--violet:#8b5cf6;--sky:#38bdf8;
@@ -125,12 +137,14 @@ body{margin:0;color:var(--text);font:16px/1.55 var(--font);overflow-x:clip;backg
 background-image:radial-gradient(60% 120% at 10% 0%,color-mix(in srgb,var(--lime) 22%,transparent),transparent 70%),radial-gradient(50% 120% at 90% 10%,color-mix(in srgb,var(--violet) 18%,transparent),transparent 70%),radial-gradient(55% 45% at 50% 60%,color-mix(in srgb,var(--sky) 14%,transparent),transparent 100%)}
 a{color:inherit}
 a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
-.wrap{max-width:1240px;margin:0 auto;padding:28px max(clamp(16px,4vw,48px),env(safe-area-inset-left)) 64px}
-header.site{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;margin-bottom:28px}
-header.site .home{font-weight:700;text-decoration:none;background:linear-gradient(90deg,#4caf2a,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
-header.site nav{display:flex;gap:16px}
-header.site nav a{color:var(--muted);text-decoration:none}
+.wrap{max-width:1520px;margin:0 auto;padding:18px max(clamp(16px,4vw,48px),env(safe-area-inset-left)) 64px}
+header.site{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;margin-bottom:22px}
+header.site .home{font-weight:700;font-size:18px;text-decoration:none;background:linear-gradient(90deg,#2b7a12,#6d3fe0);-webkit-background-clip:text;background-clip:text;color:transparent}
+header.site nav{display:flex;gap:4px;margin-left:-10px}
+header.site nav a{color:var(--text);text-decoration:none;padding:6px 10px;border-radius:8px}
+header.site nav a:hover{background:color-mix(in srgb,var(--strong) 7%,transparent)}
 header.site nav a[aria-current]{color:var(--strong);font-weight:600}
+@media (prefers-color-scheme:dark){header.site .home{background-image:linear-gradient(90deg,var(--lime),#b69cff)}}
 h1{font-size:clamp(30px,4.5vw,48px);line-height:1.1;letter-spacing:-.02em;color:var(--strong);margin:8px 0 10px;text-wrap:balance}
 h1.hero{background:linear-gradient(90deg,#2f9e44,#0ea5e9 45%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content;max-width:100%}
 h2{font-size:20px;color:var(--strong);margin:32px 0 12px}
@@ -158,29 +172,99 @@ video.thumb{object-position:center;background:#111}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
 .tags li{font-size:12px;padding:3px 8px;border-radius:999px;background:var(--chip);color:var(--muted)}
 .empty{color:var(--muted)}
-.badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:600;vertical-align:middle}
+.badge{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:600;vertical-align:middle}
 .hidden-examples{margin-top:32px;color:var(--muted)}.hidden-examples summary{cursor:pointer}.hidden-examples li{margin:4px 0}
-.spoke{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
-@media (max-width:860px){.spoke{grid-template-columns:minmax(0,1fr)}}
-.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}
 .tab{font:600 14px/1 var(--font);padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
 .tab[aria-selected="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .frame{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
-.frame iframe{display:block;width:100%;height:min(78vh,820px);border:0}
-aside{display:grid;gap:18px}
-aside section{border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:10px;background:var(--panel)}
-aside h2{margin:0;font-size:15px}
-aside p{margin:0;font-size:14px}
+.frame iframe{display:block;width:100%;border:0}
 .btn{display:inline-flex;justify-content:center;gap:8px;font:600 14px/1 var(--font);padding:10px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer;text-decoration:none}
 .btn.secondary{background:transparent;color:var(--strong);border-color:var(--line)}
 .prompt{font:13px/1.45 var(--mono);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;white-space:pre-wrap;word-break:break-word;margin:0}
+/* The home page: search and types over the designs themselves. */
+.intro{display:grid;justify-items:center;text-align:center;gap:18px;padding:22px 0 26px}
+.intro h1{margin:0;font-size:clamp(30px,4.6vw,54px)}
+.search{position:relative;width:min(680px,100%)}
+.search svg{position:absolute;left:18px;top:50%;translate:0 -50%;color:var(--muted);pointer-events:none}
+.search input{width:100%;font:17px/1.3 var(--font);padding:16px 20px 16px 52px;border:1px solid color-mix(in srgb,var(--violet) 35%,var(--line));border-radius:999px;background:var(--bg);color:var(--strong);box-shadow:0 8px 30px color-mix(in srgb,var(--violet) 14%,transparent)}
+.types{display:flex;justify-content:safe center;gap:4px;max-width:100%;overflow-x:auto;padding:4px;scrollbar-width:none}
+.types::-webkit-scrollbar{display:none}
+.type{flex:0 0 96px;display:grid;justify-items:center;align-content:start;gap:8px;padding:10px 4px;border:0;border-radius:14px;background:none;font:600 13px/1.25 var(--font);color:var(--text);cursor:pointer}
+.type .dot{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--type);color:#fff;transition:transform .15s,box-shadow .15s}
+.type:hover .dot{transform:translateY(-2px);box-shadow:0 8px 18px color-mix(in srgb,var(--type) 40%,transparent)}
+.type[aria-pressed="true"]{background:color-mix(in srgb,var(--type) 14%,var(--bg));color:var(--strong)}
+.found{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin:0 0 14px;color:var(--muted);font-size:14px}
+.found:empty{display:none}
+/* Whole designs in rows of one height: a card grows with its own shape, so nothing is cropped and the order stays. */
+.designs{--h:260px;display:flex;flex-wrap:wrap;gap:22px 16px;list-style:none;padding:0;margin:0}
+.designs::after{content:"";flex:1000 1 0}
+.designs .card{flex:var(--a) 1 calc(var(--a)*var(--h));min-width:0}
+.designs .card[hidden]{display:none}
+.designs .card a{gap:8px}
+.designs .shot{position:relative;display:block;aspect-ratio:var(--a);border-radius:10px;overflow:hidden;background:var(--panel);box-shadow:0 0 0 1px var(--line);transition:transform .18s,box-shadow .18s}
+.designs .thumb{width:100%;height:100%;aspect-ratio:auto;border:0;border-radius:0;object-fit:contain;transition:none}
+.designs .card a:hover .thumb{transform:none;box-shadow:none}
+.designs .card a:hover .shot,.designs .card a:focus-visible .shot{transform:translateY(-3px);box-shadow:0 0 0 1px var(--line),0 16px 34px rgba(0,0,0,.2)}
+.designs .title{font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.designs .badge{position:absolute;left:8px;top:8px;margin:0;background:#202020;color:#fff}
+.count{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:999px;background:rgba(20,20,20,.78);color:#fff;font-size:12px;font-weight:600}
+.showall{display:flex;justify-content:center;margin:28px 0 0}
+.showall[hidden]{display:none}
+.row-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin:52px 0 14px}
+.row-head h2{margin:0}
+.row-head p{margin:0;flex-basis:100%;color:var(--muted);font-size:15px}
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;list-style:none;padding:0;margin:0}
+.strip .cover:nth-child(n+7){display:none}
+.strip .title{font-size:14px}
+/* A design's page: title and actions in one bar, then the design across the whole width. */
+.back{display:inline-block;color:var(--muted);font-size:14px;text-decoration:none;padding:4px 0}
+.back:hover{text-decoration:underline}
+.topbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.topbar h1{font-size:clamp(22px,2.4vw,30px);line-height:1.2;margin:0}
+.topbar .what{min-width:0;flex:1 1 380px}
+.actions{display:flex;flex-wrap:wrap;gap:8px}
+.actions .btn{padding:12px 16px}
+.btn.main{background:#6d3fe0;border-color:#6d3fe0;color:#fff}
+.btn.main:hover{background:#5b2fc9}
+.btn.secondary{background:var(--bg)}
+.btn.secondary:hover{background:var(--panel)}
+.stage{--room:max(420px,calc(100svh - 215px));position:relative;isolation:isolate;border-radius:18px;overflow:hidden;background:var(--panel)}
+.stage.ambient{padding:clamp(14px,2.4vw,28px) 0}
+.stage.ambient::before{content:"";position:absolute;inset:-60px;z-index:-1;background:var(--glow) center/cover;filter:blur(48px) saturate(1.3);opacity:.55}
+.stage iframe{display:block;border:0;background:#fff}
+.stage .whole{width:100%;height:max(520px,calc(100svh - 160px))}
+.stage .fit{position:relative;overflow:hidden;margin:0 auto;aspect-ratio:var(--a);width:min(100% - 2*clamp(12px,2.4vw,28px),calc(var(--room)*var(--a)));border-radius:8px;box-shadow:0 14px 44px rgba(0,0,0,.25)}
+.stage .fit iframe{position:absolute;left:0;top:0;transform-origin:0 0}
+.under{margin:10px 0 0;text-align:center}
+.stage.framed{border:1px solid var(--line)}
+.sheets{display:flex;gap:20px;align-items:center;overflow-x:auto;scroll-snap-type:x proximity;padding:28px clamp(12px,2.4vw,28px) 44px;margin:-28px 0 -28px;list-style:none}
+.sheets li{flex:none;scroll-snap-align:center;width:min(100%,calc(var(--room)*var(--a)))}
+.stage:has(.many){--room:max(380px,calc(100svh - 275px))}
+.sheets.many li{width:min(88%,calc(var(--room)*var(--a)))}
+.sheets li:first-child{margin-left:auto}.sheets li:last-child{margin-right:auto}
+.sheets img{display:block;width:100%;height:auto;aspect-ratio:var(--a);border-radius:6px;box-shadow:0 12px 36px rgba(0,0,0,.25)}
+.turn{display:flex;justify-content:center;align-items:center;gap:10px;font-size:14px;font-weight:600;color:var(--strong)}
+.turn[hidden]{display:none}
+.turn span{padding:7px 12px;border-radius:999px;background:var(--bg)}
+.turn button{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--strong);cursor:pointer}
+.about{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:28px 40px;margin-top:28px}
+.about section{display:grid;gap:10px;align-content:start}
+.about h2{margin:0;font-size:17px}
+.about p{margin:0;font-size:15px;max-width:70ch}
+.about .tags a{text-decoration:none}.about .tags a:hover{text-decoration:underline}
+/* What a button in the bar opens. */
+.sheet{width:min(560px,calc(100vw - 24px));max-height:min(86vh,760px);overflow:auto;border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--bg);color:var(--text);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.sheet::backdrop{background:rgba(20,16,32,.45)}
+.sheet section{display:grid;gap:12px}
+.sheet h2{margin:0;padding-right:48px;font-size:20px}
+.sheet p{margin:0;font-size:15px}
+.sheet .close{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--strong);cursor:pointer;display:grid;place-items:center}
+.sheet .close:hover{background:var(--chip)}
+.sheet hr{border:0;border-top:1px solid var(--line);margin:18px 0;width:100%}
+@media (max-width:640px){.designs{--h:190px;gap:18px 12px}.intro{padding-top:8px}.types{justify-content:flex-start}.type{flex-basis:80px}.actions{flex:1 1 100%}.actions .btn{flex:1 1 auto}.actions .btn.main{flex-basis:100%}.stage,.stage:has(.many){--room:62svh}.stage .whole{height:74svh}.sheet{margin:auto auto 12px}}
 ul.files{margin:0;padding-left:18px;font-size:14px}
 .note{font-size:13px;color:var(--muted)}
-.big{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:20px;margin-top:24px}
-.big a{display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center;padding:24px;border:0;border-radius:16px;text-decoration:none;background:color-mix(in srgb,var(--card) 16%,var(--bg));transition:transform .15s,box-shadow .15s}
-.big a:hover{transform:translateY(-2px);box-shadow:0 10px 28px color-mix(in srgb,var(--card) 25%,transparent)}
-.big .icon{grid-row:span 2;display:grid;place-items:center;width:52px;height:52px;border-radius:14px;background:var(--card);color:#fff}
-.big strong{font-size:20px;color:var(--strong)}
 footer{margin-top:48px;font-size:13px;color:var(--muted)}
 .pick{display:none;position:absolute;top:8px;left:8px;z-index:1;font:600 13px/1 var(--font);padding:7px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--strong);cursor:pointer}
 .picking .pick{display:inline-flex}
@@ -206,12 +290,26 @@ const TABS_JS = `(function(){var tabs=[].slice.call(document.querySelectorAll('.
 function show(t){tabs.forEach(function(o){o.setAttribute('aria-selected',String(o===t))});if(f.getAttribute('src')!==t.dataset.src)f.setAttribute('src',t.dataset.src);history.replaceState(null,'',t.dataset.hash?'#'+t.dataset.hash:location.pathname)}
 tabs.forEach(function(t){t.addEventListener('click',function(){show(t)})});var h=location.hash.slice(1);tabs.forEach(function(t){if(h&&t.dataset.hash===h)show(t)})})();`;
 
-// Filters the hub's cards. The filter lives in the hash (#tag=poster&q=cafe), so a link can open the hub already filtered.
-const FILTER_JS = `(function(){var q=document.getElementById('q'),chips=[].slice.call(document.querySelectorAll('.chip')),cards=[].slice.call(document.querySelectorAll('.card')),empty=document.getElementById('empty'),tag='';
-function mark(){chips.forEach(function(o){o.setAttribute('aria-pressed',String(o.dataset.tag===tag))})}
-function apply(){var s=q.value.trim().toLowerCase(),n=0;cards.forEach(function(c){var ok=(!tag||c.dataset.tags.split('|').indexOf(tag)>=0)&&(!s||c.dataset.search.indexOf(s)>=0);c.hidden=!ok;if(ok)n++});empty.hidden=n>0;var h=new URLSearchParams();if(tag)h.set('tag',tag);if(q.value.trim())h.set('q',q.value.trim());var t=h.toString();history.replaceState(null,'',t?'#'+t:location.pathname)}
-function read(){var h=new URLSearchParams(location.hash.slice(1)),t=h.get('tag')||'';tag=chips.some(function(c){return c.dataset.tag===t})?t:'';q.value=h.get('q')||'';mark();apply()}
-q.addEventListener('input',apply);chips.forEach(function(ch){ch.addEventListener('click',function(){tag=ch.getAttribute('aria-pressed')==='true'?'':ch.dataset.tag;mark();apply()})});window.addEventListener('hashchange',read);if(location.hash.length>1)read()})();`;
+// Filters the cards of the home page and both hubs. The filter lives in the hash (#type=poster, #tag=calm&q=cafe), so a link can
+// open the page already filtered; a tag without a button of its own shows as one to take off. The home page starts with the first cards only.
+const FILTER_JS = `(function(){var q=document.getElementById('q'),grid=document.getElementById('grid'),buttons=[].slice.call(document.querySelectorAll('[data-type-button],.chip[data-tag]')),cards=[].slice.call(grid.querySelectorAll('.card')),empty=document.getElementById('empty'),found=document.getElementById('found'),more=document.getElementById('showall'),first=Number(grid.dataset.first)||0,all=!first,tag='',type='';
+function mark(){buttons.forEach(function(o){o.setAttribute('aria-pressed',String('typeButton' in o.dataset?o.dataset.typeButton===type:o.dataset.tag===tag))})}
+function apply(){var s=q.value.trim().toLowerCase(),words=s.split(/\\s+/).filter(Boolean),on=!!(tag||type||s),n=0;cards.forEach(function(c,i){var ok=(!type||c.dataset.type===type)&&(!tag||c.dataset.tags.split('|').indexOf(tag)>=0)&&words.every(function(w){return c.dataset.search.indexOf(w)>=0});if(ok)n++;c.hidden=!ok||(!on&&!all&&i>=first)});grid.classList.add('ready');empty.hidden=n>0;if(more)more.hidden=on||all;
+if(found){found.textContent=on?n+(n===1?' design':' designs'):'';if(tag){var b=document.createElement('button');b.type='button';b.className='chip';b.setAttribute('aria-pressed','true');b.textContent=tag+' ×';b.setAttribute('aria-label','Remove the tag '+tag);b.onclick=function(){tag='';mark();apply();q.focus()};found.append(b)}}
+var h=new URLSearchParams();if(type)h.set('type',type);if(tag)h.set('tag',tag);if(q.value.trim())h.set('q',q.value.trim());var t=h.toString();history.replaceState(null,'',t?'#'+t:location.pathname)}
+function read(){var h=new URLSearchParams(location.hash.slice(1)),t=h.get('tag')||'',y=h.get('type')||'';tag=cards.some(function(c){return c.dataset.tags.split('|').indexOf(t)>=0})?t:'';type=buttons.some(function(b){return b.dataset.typeButton===y})?y:'';q.value=h.get('q')||'';mark();apply()}
+q.addEventListener('input',apply);buttons.forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-pressed')==='true';if('typeButton' in b.dataset){type=on?'':b.dataset.typeButton;tag=''}else tag=on?'':b.dataset.tag;mark();apply()})});
+if(more)more.addEventListener('click',function(){all=true;apply();var c=cards[first];if(c)c.querySelector('a').focus({preventScroll:true})});
+window.addEventListener('hashchange',read);if(location.hash.length>1)read()})();`;
+
+// A design's page: a slide or film keeps its own size and is scaled to the stage; a set of cards turns one at a time.
+const VIEWER_JS = `(function(){document.querySelectorAll('.fit').forEach(function(b){var f=b.querySelector('iframe'),w=Number(b.dataset.w);function fit(){f.style.transform='scale('+b.clientWidth/w+')'}fit();new ResizeObserver(fit).observe(b)});
+var row=document.querySelector('.sheets.many'),turn=document.querySelector('.turn');if(!row||!turn)return;var li=[].slice.call(row.children),label=turn.querySelector('span'),still=matchMedia('(prefers-reduced-motion: reduce)');
+function at(){var m=row.scrollLeft+row.clientWidth/2,best=0,d=Infinity;li.forEach(function(x,i){var e=Math.abs(x.offsetLeft-row.offsetLeft+x.offsetWidth/2-m);if(e<d){d=e;best=i}});return row.scrollLeft<4?0:row.scrollLeft+row.clientWidth>row.scrollWidth-4?li.length-1:best}
+var now=0;function show(){label.textContent=now+1+' of '+li.length}function room(){turn.hidden=row.scrollWidth<=row.clientWidth+4}
+function go(n){now=Math.max(0,Math.min(li.length-1,n));var x=li[now];row.scrollTo({left:x.offsetLeft-row.offsetLeft-(row.clientWidth-x.offsetWidth)/2,behavior:still.matches?'auto':'smooth'});show()}
+turn.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){go(now+Number(b.dataset.by))})});var t;row.addEventListener('scroll',function(){clearTimeout(t);t=setTimeout(function(){now=at();show()},120)},{passive:true});
+new ResizeObserver(room).observe(row);room();show()})();`;
 
 // Compare mode on the design-systems hub (openspec add-gallery-compare): tick up to four, open compare/#ids=…; #pick=<id> starts with one ticked.
 const PICK_JS = `(function(){var max=${GALLERY_COMPARE_MAX},grid=document.getElementById('grid'),mode=document.getElementById('compare-mode'),bar=document.getElementById('pickbar'),label=document.getElementById('picked'),open=document.getElementById('open-compare'),clear=document.getElementById('clear-picks'),picks=[];if(!grid||!mode)return;
@@ -224,10 +322,10 @@ open.addEventListener('click',function(e){if(picks.length<2)e.preventDefault()})
 clear.addEventListener('click',function(){picks=[];render()});
 var h=new URLSearchParams(location.hash.slice(1)),p=h.get('pick');if(p&&grid.querySelector('[data-id="'+CSS.escape(p)+'"]')){picks=[p];setMode(true);history.replaceState(null,'',location.pathname)}})();`;
 
-function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'examples'; script?: string; index: boolean; description: string; share?: PageShare }): string {
+function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'designs'; script?: string; index: boolean; description: string; share?: PageShare }): string {
   const up = '../'.repeat(input.depth);
-  const nav = (id: 'design-systems' | 'examples', label: string): string =>
-    `<a href="${up}${id}/"${input.current === id ? ' aria-current="page"' : ''}>${label}</a>`;
+  const nav = (id: 'design-systems' | 'designs', href: string, label: string): string =>
+    `<a href="${href}"${input.current === id ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -240,9 +338,9 @@ ${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.descript
 </head>
 <body>
 <div class="wrap">
-<header class="site"><a class="home" href="${up}">Feima Design gallery</a><nav>${nav('design-systems', 'Design systems')}${nav('examples', 'Examples')}</nav></header>
+<header class="site"><a class="home" href="${up || './'}">Feima Design gallery</a><nav aria-label="Gallery">${nav('designs', up || './', 'Designs')}${nav('design-systems', `${up}design-systems/`, 'Design systems')}</nav></header>
 ${input.body}
-<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>.</footer>
+<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
 </div>
 ${input.script ? `<script>${input.script}</script>` : ''}
 </body>
@@ -268,36 +366,69 @@ export async function copyMotionPreview(exampleDir: string, thumbsDir: string, s
   return { video: `${slug}.mp4`, poster: `${slug}-poster.webp` };
 }
 
+/** The type buttons over the grid, only for the types it holds. */
+function typeButtons(items: GalleryItem[]): string {
+  const has = new Set(items.map((i) => i.type));
+  return `<div class="types" role="group" aria-label="Types of design">${DESIGN_TYPES.filter((t) => has.has(t.id))
+    .map((t) => `<button type="button" class="type" data-type-button="${t.id}" aria-pressed="false" style="--type:${t.color}"><span class="dot">${svgIcon(t.icon)}</span>${esc(t.label)}</button>`)
+    .join('')}</div>`;
+}
+
+const searchText = (item: GalleryItem): string => `${item.title} ${item.summary} ${item.tags.join(' ')} ${item.type ? DESIGN_TYPES.find((t) => t.id === item.type)!.label : ''}`.toLowerCase();
+const swatchBars = (item: GalleryItem): string => (item.swatches.length ? item.swatches : ['var(--chip)']).map((c) => `<span style="background:${esc(c)}"></span>`).join('');
+
+/** A design in a grid, whole and at its own shape. `base` leads to examples/; the first `eager` pictures load at once. */
+function designCard(item: GalleryItem, base: string, eager: boolean): string {
+  // The shape sets the card's width in its row, so the extremes are held back and shown with room around them.
+  const a = Math.min(Math.max(item.aspect ?? 1.6, 0.5), 2.4).toFixed(3);
+  const picture = item.motion
+    ? `<video class="thumb motion" src="${base}thumbs/${esc(item.motion.video)}" poster="${base}thumbs/${esc(item.motion.poster)}" muted loop playsinline preload="none" aria-hidden="true"></video>`
+    : item.thumb
+      ? `<img class="thumb" src="${base}thumbs/${esc(item.thumb)}" alt=""${eager ? '' : ' loading="lazy"'} decoding="async">`
+      : `<span class="thumb swatches" aria-hidden="true">${swatchBars(item)}</span>`;
+  const badge = item.featured ? '<span class="badge">Featured</span>' : '';
+  const count = item.pages && item.pages.length > 1 ? `<span class="count">1 of ${item.pages.length}</span>` : '';
+  return `<li class="card${item.featured ? ' featured' : ''}" style="--a:${a}" data-id="${esc(item.slug)}" data-type="${item.type ?? ''}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(searchText(item))}"><a href="${base}${esc(item.slug)}/"><span class="shot">${picture}${badge}${count}</span><span class="title">${esc(item.title)}</span></a></li>`;
+}
+
+/** The search box, the types and the grid: the home page and examples/ are both this. `first` hides the rest until asked for. */
+function designGrid(input: { heading: string; items: GalleryItem[]; base: string; first?: number }): string {
+  const rest = input.first !== undefined && input.items.length > input.first ? input.first : undefined;
+  return `<div class="intro"><h1 class="hero">${esc(input.heading)}</h1>
+<div class="search" role="search">${svgIcon('<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>')}<input id="q" type="search" placeholder="Search ${input.items.length} designs" aria-label="Search designs" autocomplete="off"></div>
+${typeButtons(input.items)}</div>
+<div id="found" class="found" role="status"></div>
+${rest ? `<style>#grid:not(.ready) .card:nth-child(n+${rest + 1}){display:none}</style><noscript><style>#grid:not(.ready) .card:nth-child(n){display:block}#showall{display:none}</style></noscript>\n` : ''}<ul class="designs" id="grid"${rest ? ` data-first="${rest}"` : ''}>
+${input.items.map((item, i) => designCard(item, input.base, i < 8)).join('\n')}
+</ul>
+<p id="empty" class="empty" hidden>Nothing matches. Try another word, or clear the type.</p>${rest ? `\n<p class="showall" id="showall"><button type="button" class="btn secondary">Show all ${input.items.length} designs</button></p>` : ''}`;
+}
+
+function coverCard(item: GalleryItem, base: string, pick: boolean): string {
+  const visual = item.thumb
+    ? `<img class="thumb" src="${base}thumbs/${esc(item.thumb)}" alt="" loading="lazy" width="${COVER.out}" height="${Math.round(COVER.out * (COVER.height / COVER.width))}"><span class="bar" aria-hidden="true">${swatchBars(item)}</span>`
+    : `<span class="thumb swatches" aria-hidden="true">${swatchBars(item)}</span>`;
+  const button = pick ? `<button type="button" class="pick" data-pick="${esc(item.slug)}" aria-pressed="false" aria-label="Compare ${esc(item.title)}">Compare</button>` : '';
+  const tags = pick ? `<ul class="tags">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>` : '';
+  return `<li class="card cover" data-id="${esc(item.slug)}" data-title="${esc(item.title)}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(searchText(item))}">${button}<a href="${base}${esc(item.slug)}/">${visual}<span class="title">${esc(item.title)}</span></a>${tags}</li>`;
+}
+
 export function renderHub(input: { kind: 'design-systems' | 'examples'; title: string; lede: string; items: GalleryItem[]; index: boolean; hidden?: HiddenExample[]; share?: PageShare }): string {
+  const common = { title: `${input.title} · Feima Design gallery`, depth: 1, index: input.index, description: input.lede, share: input.share };
+  if (input.kind === 'examples') {
+    const body = designGrid({ heading: input.title, items: input.items, base: '' }) + hiddenList(input.hidden);
+    return page({ ...common, body, current: 'designs', script: FILTER_JS + MOTION_JS });
+  }
   const allTags = [...new Set(input.items.flatMap((i) => i.tags))].sort();
-  const cover = input.kind === 'design-systems';
-  const cards = input.items
-    .map((item) => {
-      const size = cover ? COVER : THUMB;
-      const bars = (item.swatches.length ? item.swatches : ['var(--chip)']).map((c) => `<span style="background:${esc(c)}"></span>`).join('');
-      const visual = item.motion
-        ? `<video class="thumb motion" src="thumbs/${esc(item.motion.video)}" poster="thumbs/${esc(item.motion.poster)}" muted loop playsinline preload="none" aria-hidden="true"></video>`
-        : item.thumb
-        ? `<img class="thumb" src="thumbs/${esc(item.thumb)}" alt="" loading="lazy" width="${size.out}" height="${Math.round(size.out * (size.height / size.width))}">${cover ? `<span class="bar" aria-hidden="true">${bars}</span>` : ''}`
-        : `<span class="thumb swatches" aria-hidden="true">${bars}</span>`;
-      const search = `${item.title} ${item.summary} ${item.tags.join(' ')}`.toLowerCase();
-      const pick = cover ? `<button type="button" class="pick" data-pick="${esc(item.slug)}" aria-pressed="false" aria-label="Compare ${esc(item.title)}">Compare</button>` : '';
-      const badge = item.featured ? '<span class="badge">Featured</span>' : '';
-      return `<li class="card${cover ? ' cover' : ''}${item.featured ? ' featured' : ''}" data-id="${esc(item.slug)}" data-title="${esc(item.title)}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(search)}">${pick}<a href="${esc(item.slug)}/">${visual}<span class="title">${esc(item.title)}${badge}</span></a><ul class="tags">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></li>`;
-    })
-    .join('\n');
   const body = `<h1 class="hero">${esc(input.title)}</h1>
 <p class="lede">${esc(input.lede)}</p>
-<div class="filters" role="search"><input id="q" type="search" placeholder="Search" aria-label="Search ${esc(input.title.toLowerCase())}">${cover ? '<button type="button" id="compare-mode" class="chip" aria-pressed="false">Compare</button>' : ''}${allTags.map((t) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
-<ul class="grid${cover ? ' covers' : ''}" id="grid">
-${cards}
+<div class="filters" role="search"><input id="q" type="search" placeholder="Search" aria-label="Search ${esc(input.title.toLowerCase())}"><button type="button" id="compare-mode" class="chip" aria-pressed="false">Compare</button>${allTags.map((t) => `<button type="button" class="chip" data-tag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
+<ul class="grid covers" id="grid">
+${input.items.map((item) => coverCard(item, '', true)).join('\n')}
 </ul>
-<p id="empty" class="empty" hidden>Nothing matches. Clear the search or the tag.</p>${hiddenList(input.hidden)}${
-    cover
-      ? `\n<div class="pickbar" id="pickbar" hidden><span id="picked">Pick two to ${GALLERY_COMPARE_MAX} design systems to compare.</span><a class="btn" id="open-compare" href="compare/" aria-disabled="true">Open compare</a><button type="button" class="btn secondary" id="clear-picks">Clear</button></div>`
-      : ''
-  }`;
-  return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: cover ? PICK_JS + FILTER_JS : FILTER_JS + MOTION_JS, index: input.index, description: input.lede, share: input.share });
+<p id="empty" class="empty" hidden>Nothing matches. Clear the search or the tag.</p>
+<div class="pickbar" id="pickbar" hidden><span id="picked">Pick two to ${GALLERY_COMPARE_MAX} design systems to compare.</span><a class="btn" id="open-compare" href="compare/" aria-disabled="true">Open compare</a><button type="button" class="btn secondary" id="clear-picks">Clear</button></div>`;
+  return page({ ...common, body, current: 'design-systems', script: PICK_JS + FILTER_JS });
 }
 
 /** "N examples are hidden" with each one's reason; hidden examples still remix by id. */
@@ -401,13 +532,22 @@ function promptBlock(id: string, text: string, label: string, hosts: ChatHost[])
 const KIT_ON = 'The Open buttons need Feima Design turned on in that chat.';
 
 /** The design's first release, and a way to report a problem with it. */
-function aboutSection(first: FirstRelease, share: PageShare | undefined): string {
+function aboutLines(first: FirstRelease, share: PageShare | undefined): string {
   const note = releaseNote(first);
   const url = share?.baseUrl ? new URL(share.path, share.baseUrl).href : undefined;
-  if (!note && !url) return '';
   const report = url ? `<p class="note"><a href="${esc(reportUrl(REPO, url))}">Report this design</a> for a rights, safety or quality problem. No GitHub account? Email support@feimacode.com.</p>` : '';
-  return `<section><h2>About this page</h2>${note ? `<p>${esc(note)}</p>` : ''}${report}</section>\n`;
+  return `${note ? `<p class="note">${esc(note)}</p>` : ''}${report}`;
 }
+
+/** A button in a page's top bar and the panel it opens. The browser's own popover closes on Escape or a click outside and gives focus back. */
+function panelButton(id: string, label: string, main = false): string {
+  return `<button type="button" class="btn ${main ? 'main' : 'secondary'}" popovertarget="${id}">${esc(label)}</button>`;
+}
+function panel(id: string, label: string, content: string): string {
+  return `<div class="sheet" id="${id}" popover role="dialog" aria-label="${esc(label)}">${content}<button type="button" class="close" popovertarget="${id}" popovertargetaction="hide" aria-label="Close">${svgIcon('<path d="M18 6 6 18M6 6l12 12"/>')}</button></div>`;
+}
+
+const fileList = (dir: string, files: string[]): string => `<ul class="files">${files.map((f) => `<li><a href="${dir}/${esc(f)}" download>${esc(f)}</a></li>`).join('')}</ul>`;
 
 export function renderDesignSystemSpoke(input: {
   item: GalleryItem;
@@ -421,61 +561,80 @@ export function renderDesignSystemSpoke(input: {
   firstRelease?: FirstRelease;
   share?: PageShare;
   index: boolean;
+  /** Other systems with a similar feel. */
+  more?: GalleryItem[];
 }): string {
   const { item, id } = input;
   const { githubFolder, kit: usePrompt, claudeDesign: claudePrompt } = designSystemPrompts(id, item.title, sourceBranch(input.firstRelease));
-  const fileList = (dir: string, files: string[]): string => `<ul class="files">${files.map((f) => `<li><a href="${dir}/${esc(f)}" download>${esc(f)}</a></li>`).join('')}</ul>`;
-  const body = `<h1>${esc(item.title)}</h1>
-<p class="lede">${esc(item.summary)}</p>
-<ul class="tags" style="margin-bottom:20px">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-<div class="spoke">
-<div>
-<div class="tabs" role="tablist" aria-label="Which view"><button type="button" role="tab" class="tab" data-src="preview.html" data-hash="" aria-selected="true">Feima Design</button><button type="button" role="tab" class="tab" data-src="showcase.html" data-hash="showcase" aria-selected="false">Showcase</button>${input.components ? `<button type="button" role="tab" class="tab" data-src="components.html" data-hash="components" aria-selected="false">Components</button>` : ''}${input.claudeView ? `<button type="button" role="tab" class="tab" data-src="claude/view.html" data-hash="claude" aria-selected="false">Claude Design</button>` : ''}</div>
-<div class="frame"><iframe id="view" src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>
-</div>
-<aside>
-<section><h2>Compare it</h2><p>See it next to up to three other design systems on the same pages.</p><div><a class="btn secondary" href="../#pick=${esc(encodeURIComponent(id))}">Compare with…</a></div></section>
-<section><h2>Use it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. ${KIT_ON}</p>${promptBlock('p-use', usePrompt, 'Copy prompt', ['claude', 'chatgpt'])}</section>
-<section><h2>Add it to Claude Design</h2><p>Claude builds the design system for you from its files.</p>${promptBlock('p-claude', claudePrompt, 'Copy prompt', ['claude'])}
-<p class="note">Or in Claude's <b>Add design system</b>, pick the GitHub repo option with <code>${esc(REPO)}</code> and the folder <code>claude-design-systems/${esc(id)}</code>.</p></section>
-${input.claudeFiles.length ? `<section><h2>Claude Design files</h2>${fileList('claude', input.claudeFiles)}<p class="note"><a href="${esc(githubFolder)}">The folder on GitHub</a></p></section>` : ''}
+  const tab = (src: string, hash: string, label: string): string => `<button type="button" role="tab" class="tab" data-src="${src}" data-hash="${hash}" aria-selected="${hash === ''}">${label}</button>`;
+  const body = `<a class="back" href="../">← All design systems</a>
+<div class="topbar"><div class="what"><h1>${esc(item.title)}</h1></div>
+<div class="actions">${panelButton('use', 'Use this design system', true)}${panelButton('claude', 'Add to Claude Design')}<a class="btn secondary" href="../#pick=${esc(encodeURIComponent(id))}">Compare with…</a></div></div>
+<div class="tabs" role="tablist" aria-label="Which view">${tab('preview.html', '', 'Feima Design')}${tab('showcase.html', 'showcase', 'Showcase')}${input.components ? tab('components.html', 'components', 'Components') : ''}${input.claudeView ? tab('claude/view.html', 'claude', 'Claude Design') : ''}</div>
+<div class="stage framed"><iframe class="whole" id="view" src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts"></iframe></div>
+<div class="about">
+<section><h2>About this design system</h2><p>${esc(item.summary)}</p><ul class="tags">${item.tags.map((t) => `<li><a href="../#tag=${esc(encodeURIComponent(t))}">${esc(t)}</a></li>`).join('')}</ul>${aboutLines(input.firstRelease, input.share)}</section>
 ${input.kitFiles.length ? `<section><h2>Feima Design files</h2>${fileList('kit', input.kitFiles)}</section>` : ''}
-${aboutSection(input.firstRelease, input.share)}</aside>
-</div>`;
+${input.claudeFiles.length ? `<section><h2>Claude Design files</h2>${input.claudeFiles.length > 6 ? `<details><summary>${input.claudeFiles.length} files</summary>${fileList('claude', input.claudeFiles)}</details>` : fileList('claude', input.claudeFiles)}<p class="note"><a href="${esc(githubFolder)}">The folder on GitHub</a></p></section>` : ''}
+</div>
+${input.more?.length ? `<div class="row-head"><h2>Similar design systems</h2></div>\n<ul class="strip">${input.more.map((m) => coverCard(m, '../', false)).join('\n')}</ul>` : ''}
+${panel('use', 'Use this design system', `<section><h2>Use it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. ${KIT_ON}</p>${promptBlock('p-use', usePrompt, 'Copy prompt', ['claude', 'chatgpt'])}</section>`)}
+${panel('claude', 'Add to Claude Design', `<section><h2>Add it to Claude Design</h2><p>Claude builds the design system for you from its files.</p>${promptBlock('p-claude', claudePrompt, 'Copy prompt', ['claude'])}
+<p class="note">Or in Claude's <b>Add design system</b>, pick the GitHub repo option with <code>${esc(REPO)}</code> and the folder <code>claude-design-systems/${esc(id)}</code>.</p></section>`)}`;
   return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'design-systems', script: COPY_JS + TABS_JS, index: input.index, description: item.summary, share: input.share });
 }
 
-export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare }): string {
-  const { item, id } = input;
-  const sourceUrl = `https://github.com/${REPO}/blob/${sourceBranch(input.firstRelease)}/${input.sourcePath}`;
-  const preview = input.hasPreview
-    ? `<div class="frame"><iframe src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>`
-    : `<div class="frame"><p class="empty" style="padding:24px">This example is too large to preview here. <a href="${esc(sourceUrl)}">See its source</a>.</p></div>`;
-  const body = `<h1>${esc(item.title)}</h1>
-<p class="lede">${esc(item.summary)}</p>
-<ul class="tags" style="margin-bottom:20px">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
-<div class="spoke">
-${preview}
-<aside>
-<section><h2>Remix it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. The assistant asks what to make, then starts from this example. ${KIT_ON}</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', ['claude', 'chatgpt'])}</section>
-${input.artifact ? artifactSection(item.title, input.artifact) : ''}
-${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
-${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders them again with the kit's own tools.</p><ul class="files">${input.sourceFiles.map((f) => `<li><a href="source/${esc(f)}" download>${esc(f)}</a></li>`).join('')}</ul></section>` : ''}
-<section><h2>Source</h2><p><a href="${esc(sourceUrl)}">example.html on GitHub</a></p></section>
-${aboutSection(input.firstRelease, input.share)}</aside>
-</div>`;
-  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'examples', script: COPY_JS, index: input.index, description: item.summary, share: input.share });
+/** The design as large as the window allows: its cards as pictures, a slide or film scaled whole, or a web page across the full width. */
+function designStage(item: GalleryItem, hasPreview: boolean, sourceUrl: string): string {
+  const glow = item.thumb ?? item.motion?.poster;
+  const ambient = glow ? ` style="--glow:url('../thumbs/${esc(encodeURIComponent(glow))}')"` : '';
+  if (item.pages?.length) {
+    const n = item.pages.length;
+    const sheets = item.pages.map((p, i) => `<li style="--a:${p.aspect.toFixed(3)}"><img src="pages/${esc(p.file)}" alt="${esc(item.title)}${n > 1 ? `, ${i + 1} of ${n}` : ''}"${i > 2 ? ' loading="lazy"' : ''}></li>`).join('');
+    const arrow = (by: number, label: string, d: string): string => `<button type="button" data-by="${by}" aria-label="${label}">${svgIcon(d)}</button>`;
+    return `<div class="stage ambient"${ambient}><ul class="sheets${n > 1 ? ' many" tabindex="0" aria-label="Every card, scrolls sideways' : ''}">${sheets}</ul>${n > 1 ? `<div class="turn" hidden>${arrow(-1, 'Previous', '<path d="m15 18-6-6 6-6"/>')}<span role="status">1 of ${n}</span>${arrow(1, 'Next', '<path d="m9 18 6-6-6-6"/>')}</div>` : ''}</div>`;
+  }
+  if (!hasPreview) return `<div class="stage framed"><p class="empty" style="padding:24px">This example is too large to preview here. <a href="${esc(sourceUrl)}">See its source</a>.</p></div>`;
+  const frame = (attrs: string): string => `<iframe${attrs} src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts"></iframe>`;
+  if (item.type !== 'slides' && !item.motion) return `<div class="stage framed">${frame(' class="whole"')}</div>`;
+  const a = item.motion ? (item.aspect ?? SLIDE_VIEW.width / SLIDE_VIEW.height) : SLIDE_VIEW.width / SLIDE_VIEW.height;
+  const w = a >= 1 ? SLIDE_VIEW.width : SLIDE_VIEW.height;
+  return `<div class="stage ambient"${ambient}><div class="fit" data-w="${w}" style="--a:${a.toFixed(4)}">${frame(` style="width:${w}px;height:${Math.round(w / a)}px"`)}</div></div>${item.type === 'slides' ? '\n<p class="note under">Click the slides, then use the arrow keys or scroll to go through them.</p>' : ''}`;
 }
 
-function renderLanding(counts: { designSystems: number; examples: number }, index: boolean, share?: PageShare): string {
-  const body = `<h1 class="hero">Feima Design gallery</h1>
-<p class="lede">Design systems and finished examples you can use with Feima Design, or take into Claude Design. Open one to see it full size, copy a prompt, or download its files.</p>
-<div class="big">
-<a href="design-systems/" style="--card:var(--violet)"><span class="icon" aria-hidden="true">${PALETTE_ICON}</span><strong>Design systems</strong><span>${counts.designSystems} systems: colors, type and spacing as tokens, ready for Feima Design or Claude Design.</span></a>
-<a href="examples/" style="--card:var(--coral)"><span class="icon" aria-hidden="true">${LAYERS_ICON}</span><strong>Examples</strong><span>${counts.examples} finished designs to remix: posters, landing pages, decks and more.</span></a>
+/** Tags that say no more than the type does. */
+const PLAIN_TAGS = new Set(['page', 'other', 'deck', 'slides', 'template', 'design-system']);
+
+export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[] }): string {
+  const { item, id } = input;
+  const sourceUrl = `https://github.com/${REPO}/blob/${sourceBranch(input.firstRelease)}/${input.sourcePath}`;
+  const source = `<a href="${esc(sourceUrl)}">See its source on GitHub</a>`;
+  const kind = item.type ? DESIGN_TYPES.find((t) => t.id === item.type)! : undefined;
+  const chips = [...(kind ? [`<li><a href="../../#type=${kind.id}">${esc(kind.label)}</a></li>`] : []), ...item.tags.filter((t) => !PLAIN_TAGS.has(t) && t !== kind?.id).map((t) => `<li><a href="../../#tag=${esc(encodeURIComponent(t))}">${esc(t)}</a></li>`)];
+  const body = `<a class="back" href="../../">← All designs</a>
+<div class="topbar"><div class="what"><h1>${esc(item.title)}</h1></div>
+<div class="actions">${panelButton('remix', 'Remix this design', true)}${input.artifact ? panelButton('claude', 'Put it in Claude') : ''}${input.hasPreview ? '<a class="btn secondary" href="preview.html" target="_blank" rel="noopener">Full size</a>' : ''}</div></div>
+${designStage(item, input.hasPreview, sourceUrl)}
+<div class="about">
+<section><h2>About this design</h2><p>${esc(item.summary)}</p><ul class="tags">${chips.join('')}</ul>${input.sourceFiles?.length ? '' : `<p>${source}</p>`}${aboutLines(input.firstRelease, input.share)}</section>
+${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
+${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders these again with the kit's own tools.</p>${fileList('source', input.sourceFiles)}<p>${source}</p></section>` : ''}
 </div>
-<p class="note" style="margin-top:24px">For agents: <a href="gallery.json">gallery.json</a> lists every item with its links, tags and prompts.</p>`;
-  return page({ title: 'Feima Design gallery', body, depth: 0, index, share, description: 'Design systems and finished designs to remix with Feima Design or take into Claude Design.' });
+${input.more?.length ? `<div class="row-head"><h2>More like this</h2>${kind ? `<a href="../../#type=${kind.id}">All ${esc(kind.label.toLowerCase())}</a>` : ''}</div>\n<ul class="designs">${input.more.map((m) => designCard(m, '../', false)).join('\n')}</ul>` : ''}
+${panel('remix', 'Remix this design', `<section><h2>Remix it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. The assistant asks what to make, then starts from this example. ${KIT_ON}</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', ['claude', 'chatgpt'])}<p class="note">New here? <a href="https://github.com/${REPO}#readme">Install Feima Design</a>, free.</p></section>`)}
+${input.artifact ? panel('claude', 'Put it in Claude', artifactSection(item.title, input.artifact)) : ''}`;
+  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'designs', script: COPY_JS + VIEWER_JS + MOTION_JS, index: input.index, description: item.summary, share: input.share });
+}
+
+/** How many designs the home page shows before "Show all". */
+const HOME_FIRST = 48;
+
+/** The home page: the designs themselves, then a row of design systems. */
+export function renderHome(input: { examples: GalleryItem[]; designSystems: GalleryItem[]; systemCount: number; index: boolean; share?: PageShare }): string {
+  const body = `${designGrid({ heading: 'Find a design to make your own', items: input.examples, base: 'examples/', first: HOME_FIRST })}
+<div class="row-head"><h2>Design systems</h2><a href="design-systems/">See all ${input.systemCount}</a><p>Colors, type and spacing to use in any design.</p></div>
+<ul class="strip">${input.designSystems.slice(0, 6).map((d) => coverCard(d, 'design-systems/', false)).join('\n')}</ul>`;
+  return page({ title: 'Feima Design gallery', body, depth: 0, current: 'designs', script: FILTER_JS + MOTION_JS, index: input.index, share: input.share, description: 'Finished designs to remix with Feima Design or take into Claude: presentations, posters, social posts, websites and more, with design systems to restyle them.' });
 }
 
 /** One bundled system as the compare page needs it: name, colours, and whether it has a showcase page. */
@@ -560,8 +719,8 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
         tags: tagsOf(input.designSystems.map((d) => d.item)),
         compare: { url: url('design-systems/compare/'), pattern: `${url('design-systems/compare/')}#ids=<id>,<id>[,<id>,<id>][&view=visualize]`, min: 2, max: GALLERY_COMPARE_MAX, note: 'Bundled design system ids; unknown ids are dropped with a note. Shows the Showcase page by default.' },
       },
-      examples: { url: url('examples/'), tags: tagsOf(input.examples.map((e) => e.item)) },
-      filter: 'Append #tag=<tag>, #q=<words> or both (#tag=poster&q=cafe) to a hub URL to open it filtered.',
+      examples: { url: url('examples/'), tags: tagsOf(input.examples.map((e) => e.item)), types: DESIGN_TYPES.map((t) => t.id).filter((t) => input.examples.some((e) => e.item.type === t)) },
+      filter: 'Append #tag=<tag>, #q=<words> or both (#tag=poster&q=cafe) to a hub URL to open it filtered; the examples hub also takes #type=<type>.',
     },
     designSystems: input.designSystems.map((d) => {
       const dir = `design-systems/${d.id}/`;
@@ -592,6 +751,7 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
         title: e.item.title,
         summary: e.item.summary,
         tags: e.item.tags,
+        ...(e.item.type ? { type: e.item.type } : {}),
         ...(e.item.featured ? { featured: true } : {}),
         ...(e.firstRelease !== undefined ? { since: e.firstRelease } : {}),
         url: url(dir),
@@ -840,8 +1000,18 @@ async function copyFiles(from: string, to: string, files: string[]): Promise<voi
 
 // ── Thumbnails ────────────────────────────────────────────────────────────
 
-/** `shoot` saves the thumbnail and returns the full-size screenshot, for the link preview. */
-type Shooter = { shoot(html: string, file: string, size?: { width: number; height: number; out: number }): Promise<Buffer | undefined>; close(): Promise<void> };
+/** `cover` saves a design system's cover and `design` a design's pictures; both return the first screenshot, for the link preview. */
+type Shooter = {
+  cover(html: string, file: string): Promise<Buffer | undefined>;
+  design(html: string, thumb: string, pagesDir: string, slides: boolean): Promise<{ shot: Buffer; aspect: number; pages: DesignPage[] } | undefined>;
+  close(): Promise<void>;
+};
+
+/** The longest side of a card's picture in the viewer, and the height of a picture in the grid (twice its row, for sharp screens). */
+const PAGE_OUT = 1600;
+/** How many items are built, and pictured, at once. */
+const LANES = 4;
+const CARD_OUT = { height: 560, maxWidth: 1000 };
 
 async function startShooter(log: (m: string) => void): Promise<Shooter | undefined> {
   const found = await findBrowser();
@@ -850,30 +1020,93 @@ async function startShooter(log: (m: string) => void): Promise<Shooter | undefin
     return undefined;
   }
   const puppeteer = await import('puppeteer-core');
-  const browser = await puppeteer.launch({ executablePath: found.executablePath, headless: true, args: ['--hide-scrollbars'] });
-  return {
-    async shoot(html, file, size = THUMB) {
-      const tab = await browser.newPage();
-      try {
-        await tab.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
-        // 'load' waits for fonts and images in the page; a stalled remote asset only delays the shot.
-        await tab.setContent(html, { waitUntil: 'load', timeout: 20_000 }).catch(() => undefined);
-        await tab.evaluate(() => document.fonts.ready).catch(() => undefined);
-        await new Promise((r) => setTimeout(r, 400));
-        // A fixed clip, so the shot is exactly the viewport whatever the browser's window does.
-        const png = await tab.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size.width, height: size.height } });
-        await fs.mkdir(path.dirname(file), { recursive: true });
-        await sharp(png).resize(size.out, Math.round(size.out * (size.height / size.width)), { fit: 'cover', position: 'top' }).webp({ quality: 78 }).toFile(file);
-        return Buffer.from(png);
-      } catch (err) {
-        log(`Thumbnail failed for ${path.basename(file)}: ${err instanceof Error ? err.message : String(err)}`);
-        return undefined;
-      } finally {
-        await tab.close().catch(() => undefined);
+  // One browser per lane: a browser only draws its front tab, so shots from two tabs of one browser wait for each other until they time out.
+  const launch = () => puppeteer.launch({ executablePath: found.executablePath, headless: true, args: ['--hide-scrollbars'] });
+  const free = await Promise.all(Array.from({ length: LANES }, launch));
+  type Tab = Awaited<ReturnType<(typeof free)[number]['newPage']>>;
+  const withTab = async <T>(html: string, size: { width: number; height: number }, name: string, use: (tab: Tab) => Promise<T>, again = true): Promise<T | undefined> => {
+    let browser = free.pop()!;
+    let tab: Tab | undefined;
+    try {
+      // A heavy 3D page can take its browser down; the next design gets a new one.
+      if (!browser.connected) browser = await launch();
+      tab = await browser.newPage();
+      await tab.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
+      // 'load' waits for fonts and images in the page; a stalled remote asset only delays the shot.
+      await tab.setContent(html, { waitUntil: 'load', timeout: 20_000 }).catch(() => undefined);
+      await tab.evaluate(() => document.fonts.ready).catch(() => undefined);
+      await new Promise((r) => setTimeout(r, 400));
+      return await use(tab);
+    } catch (err) {
+      if (again && !browser.connected) {
+        free.push(browser);
+        return await withTab(html, size, name, use, false);
       }
-    },
-    close: () => browser.close(),
+      log(`Pictures failed for ${name}: ${err instanceof Error ? err.message : String(err)}`);
+      return undefined;
+    } finally {
+      await tab?.close().catch(() => undefined);
+      if (!free.includes(browser)) free.push(browser);
+    }
   };
+  const clip = async (tab: Tab, box: DesignShape['first']): Promise<Buffer> => Buffer.from(await tab.screenshot({ type: 'png', clip: box }));
+  return {
+    cover: (html, file) =>
+      withTab(html, COVER, path.basename(file), async (tab) => {
+        // A fixed clip, so the shot is exactly the viewport whatever the browser's window does.
+        const png = await clip(tab, { x: 0, y: 0, width: COVER.width, height: COVER.height });
+        await fs.mkdir(path.dirname(file), { recursive: true });
+        await sharp(png).resize(COVER.out).webp({ quality: 78 }).toFile(file);
+        return png;
+      }),
+    design: (html, thumb, pagesDir, slides) =>
+      withTab(html, slides ? SLIDE_VIEW : PAGE_VIEW, path.basename(thumb), async (tab) => {
+        const shape = await measureDesign(tab, slides);
+        const view = tab.viewport()!;
+        if (shape.pages.length) {
+          // Small cards are drawn larger and large ones smaller, so each picture is about PAGE_OUT on its longest side.
+          const longest = Math.max(...shape.pages.map((b) => Math.max(b.width, b.height)));
+          await tab.setViewport({ ...view, deviceScaleFactor: Math.min(3, Math.max(0.5, PAGE_OUT / longest)) });
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        const pages: DesignPage[] = [];
+        let shot: Buffer | undefined;
+        for (const [i, box] of shape.pages.entries()) {
+          const png = await clip(tab, box);
+          shot ??= png;
+          await fs.mkdir(pagesDir, { recursive: true });
+          await sharp(png).resize(PAGE_OUT, PAGE_OUT, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(pagesDir, `${i + 1}.webp`));
+          pages.push({ file: `${i + 1}.webp`, aspect: box.width / box.height });
+        }
+        shot ??= await clip(tab, shape.first);
+        await fs.mkdir(path.dirname(thumb), { recursive: true });
+        await sharp(shot).resize(CARD_OUT.maxWidth, CARD_OUT.height, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(thumb);
+        return { shot, aspect: shape.first.width / shape.first.height, pages };
+      }),
+    close: async () => void (await Promise.all(free.map((b) => b.close().catch(() => undefined)))),
+  };
+}
+
+/** Runs `make` on every item, a few at a time, and keeps their order. */
+async function inParallel<T, R>(items: readonly T[], make: (item: T) => Promise<R>, lanes = LANES): Promise<R[]> {
+  const out = new Array<R>(items.length);
+  let next = 0;
+  await Promise.all(
+    Array.from({ length: Math.min(lanes, items.length) }, async () => {
+      while (next < items.length) {
+        const i = next++;
+        out[i] = await make(items[i]);
+      }
+    }),
+  );
+  return out;
+}
+
+/** The panel's score in the example's gallery-grade.json, which older examples don't have. */
+async function panelScore(exampleDir: string): Promise<number | undefined> {
+  const text = await fs.readFile(path.join(exampleDir, 'gallery-grade.json'), 'utf8').catch(() => undefined);
+  const score = text ? (JSON.parse(text) as { panel?: { score?: unknown } }).panel?.score : undefined;
+  return typeof score === 'number' ? score : undefined;
 }
 
 /** A hub's link-preview picture, a mosaic of its first nine designs; its path from the site root. */
@@ -908,9 +1141,7 @@ async function main(): Promise<void> {
   const shooter = opts.thumbs ? await startShooter(log) : undefined;
   try {
     // Design systems
-    const dsItems: GalleryItem[] = [];
-    const dsRecords: DesignSystemRecord[] = [];
-    for (const id of dsIds) {
+    const dsRecords = await inParallel(dsIds, async (id): Promise<DesignSystemRecord> => {
       if (id === COMPARE_SLUG) throw new Error(`A bundled design system can't be called "${COMPARE_SLUG}": the gallery's compare page lives at design-systems/${COMPARE_SLUG}/.`);
       const detail = await index.getDesignSystem(id);
       if (!detail) throw new Error(`No bundled design system "${id}".`);
@@ -939,16 +1170,24 @@ async function main(): Promise<void> {
       const thumbFile = path.join(opts.out, 'design-systems', 'thumbs', `${id}.webp`);
       const coverHtml = claudeFiles.includes('components/Cover/preview.html') ? await fs.readFile(path.join(claudeFrom, 'components/Cover/preview.html'), 'utf8') : undefined;
       const shot = coverHtml && detail.tokensCss !== undefined ? withTokens(coverHtml, kitTokensCss(detail)!) : undefined;
-      const cover = shooter && shot ? await shooter.shoot(shot, thumbFile, COVER) : undefined;
+      const cover = shooter && shot ? await shooter.cover(shot, thumbFile) : undefined;
       if (cover) {
         item.thumb = `${id}.webp`;
         item.og = `${id}.jpg`;
         await ogFromCover(cover, item.swatches, path.join(opts.out, 'design-systems', 'og', item.og));
       }
-      const record: DesignSystemRecord = { item, id, claudeFiles, kitFiles, claudeView, components: !!sheet, firstRelease: firstRelease(`${assetsRel}/design-systems/${id}/DESIGN.md`) };
-      await fs.writeFile(path.join(dir, 'index.html'), renderDesignSystemSpoke({ ...record, index: opts.index, share: share(`design-systems/${id}/`, item.og && `design-systems/og/${item.og}`) }));
-      dsItems.push(item);
-      dsRecords.push(record);
+      return { item, id, claudeFiles, kitFiles, claudeView, components: !!sheet, firstRelease: firstRelease(`${assetsRel}/design-systems/${id}/DESIGN.md`) };
+    });
+    const dsItems = dsRecords.map((r) => r.item);
+    for (const r of dsRecords) {
+      const more = dsItems
+        .filter((o) => o !== r.item)
+        .map((o) => ({ o, shared: o.tags.filter((t) => r.item.tags.includes(t)).length }))
+        .filter((x) => x.shared)
+        .sort((a, b) => b.shared - a.shared)
+        .slice(0, 6)
+        .map((x) => x.o);
+      await fs.writeFile(path.join(opts.out, 'design-systems', r.id, 'index.html'), renderDesignSystemSpoke({ ...r, more, index: opts.index, share: share(`design-systems/${r.id}/`, r.item.og && `design-systems/og/${r.item.og}`) }));
     }
     const dsShare = await hubPicture(opts.out, 'design-systems', dsItems);
     await fs.writeFile(
@@ -960,22 +1199,25 @@ async function main(): Promise<void> {
     log(`Design systems: ${dsItems.length} (${dsItems.filter((i) => i.thumb).length} thumbnails), plus the compare page`);
 
     // Examples
-    const exItems: GalleryItem[] = [];
-    const exRecords: ExampleRecord[] = [];
     const leftOut: string[] = [];
-    for (const s of examples) {
+    const exBuilt = await inParallel(examples, async (s): Promise<ExampleRecord> => {
       const rel = s.exampleArtifactPath!;
       const slug = exampleSlug(rel);
-      const item: GalleryItem = { slug, title: exampleTitle(s.name, slug), summary: oneLine(s.description), tags: exampleTags(s), swatches: [], ...(s.galleryTier === 'featured' ? { featured: true } : {}) };
+      const item: GalleryItem = { slug, title: exampleTitle(s.name, slug), summary: oneLine(s.description), tags: exampleTags(s), swatches: [], type: designType(slug, s.mode, s.category), score: await panelScore(path.join(ASSETS, path.dirname(rel))), ...(s.galleryTier === 'featured' ? { featured: true } : {}) };
       const dir = path.join(opts.out, 'examples', slug);
       await fs.mkdir(dir, { recursive: true });
       const built = await buildExamplePreview(index, ASSETS, s.id);
       const html = built.ok ? built.preview.html : undefined;
       if (html) await fs.writeFile(path.join(dir, 'preview.html'), noindexFrame(html));
       item.motion = await copyMotionPreview(path.join(ASSETS, path.dirname(rel)), path.join(opts.out, 'examples', 'thumbs'), slug);
-      const shot = !item.motion && html && shooter ? await shooter.shoot(html, path.join(opts.out, 'examples', 'thumbs', `${slug}.webp`)) : undefined;
-      if (shot) item.thumb = `${slug}.webp`;
-      const picture = shot ?? (item.motion && opts.thumbs ? path.join(opts.out, 'examples', 'thumbs', item.motion.poster) : undefined);
+      const posterFile = item.motion && path.join(opts.out, 'examples', 'thumbs', item.motion.poster);
+      if (posterFile) {
+        const { width, height } = await sharp(posterFile).metadata();
+        if (width && height) item.aspect = width / height;
+      }
+      const made = !item.motion && html && shooter ? await shooter.design(html, path.join(opts.out, 'examples', 'thumbs', `${slug}.webp`), path.join(dir, 'pages'), s.mode === 'deck') : undefined;
+      if (made) Object.assign(item, { thumb: `${slug}.webp`, aspect: made.aspect, ...(made.pages.length ? { pages: made.pages } : {}) });
+      const picture = made?.shot ?? (opts.thumbs ? posterFile : undefined);
       if (picture) {
         item.og = `${slug}.jpg`;
         await ogFromPicture(picture, path.join(opts.out, 'examples', 'og', item.og));
@@ -986,19 +1228,22 @@ async function main(): Promise<void> {
       const plan: ExampleArtifactPlan = html && built.ok ? planExampleArtifact(html, built.externalDependencies) : { ok: false, reason: (built.ok ? built.preview.fallback : built.message) ?? 'no standalone page' };
       if (plan.ok) await fs.writeFile(path.join(dir, 'artifact.html'), html!);
       else leftOut.push(`${s.id}: ${plan.reason}`);
-      const record: ExampleRecord = { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}), firstRelease: firstRelease(sourcePath) };
-      const artifactUrl = opts.baseUrl ? new URL(`examples/${slug}/artifact.html`, opts.baseUrl).href : `examples/${slug}/artifact.html`;
-      await fs.writeFile(path.join(dir, 'index.html'), renderExampleSpoke({ ...record, index: opts.index, share: share(`examples/${slug}/`, item.og && `examples/og/${item.og}`), artifact: plan.ok ? { ...plan.artifact, url: artifactUrl } : undefined }));
-      exItems.push(item);
-      exRecords.push(record);
+      return { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}), firstRelease: firstRelease(sourcePath) };
+    });
+    const exItems = orderDesigns(exBuilt.map((r) => r.item));
+    const exRecords = exItems.map((item) => exBuilt.find((r) => r.item === item)!);
+    for (const r of exRecords) {
+      const at = `examples/${r.item.slug}/`;
+      const artifact = r.artifact && { ...r.artifact, url: opts.baseUrl ? new URL(`${at}artifact.html`, opts.baseUrl).href : `${at}artifact.html` };
+      await fs.writeFile(path.join(opts.out, at, 'index.html'), renderExampleSpoke({ ...r, more: moreLikeThis(r.item, exItems), index: opts.index, share: share(at, r.item.og && `examples/og/${r.item.og}`), artifact }));
     }
     const exShare = await hubPicture(opts.out, 'examples', exItems);
     await fs.writeFile(
       path.join(opts.out, 'examples', 'index.html'),
       renderHub({
         kind: 'examples',
-        title: 'Examples',
-        lede: 'Finished designs made with Feima Design. Open one to see it full size, then remix it with the kit or take its brief into Claude.',
+        title: 'All designs',
+        lede: 'Finished designs made with Feima Design. Open one to see it large, then remix it with the kit or put it in Claude.',
         items: exItems,
         share: share('examples/', exShare),
         index: opts.index,
@@ -1012,7 +1257,9 @@ async function main(): Promise<void> {
     if (leftOut.length) log(`Left out of Claude artifacts:\n${leftOut.map((l) => `  ${l}`).join('\n')}`);
 
     await fs.writeFile(path.join(opts.out, 'gallery.json'), `${JSON.stringify(buildGalleryIndex({ baseUrl: opts.baseUrl, designSystems: dsRecords, examples: exRecords }), null, 2)}\n`);
-    await fs.writeFile(path.join(opts.out, 'index.html'), renderLanding({ designSystems: dsItems.length, examples: exItems.length }, opts.index, share('', exShare ?? dsShare)));
+    // The home page's row of design systems is the pilot's hand-picked genre ones, which name no brand.
+    const shown = pilot.designSystems.flatMap((id) => dsItems.find((d) => d.slug === id) ?? []);
+    await fs.writeFile(path.join(opts.out, 'index.html'), renderHome({ examples: exItems, designSystems: shown.length ? shown : dsItems, systemCount: dsItems.length, index: opts.index, share: share('', exShare ?? dsShare) }));
     // Only while open to search engines: the hubs and design pages. The compare page is empty without its #ids.
     if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `examples/${i.slug}/`)]));
     // GitHub Pages: serve files as they are, no Jekyll.
