@@ -12,5 +12,9 @@
     "appeal": 4,
     "rounds": 1
   },
-  "panel": null
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-26"
+  }
 }
