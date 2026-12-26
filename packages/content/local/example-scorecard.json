@@ -746,6 +746,62 @@
         "contrast": 1
       }
     },
+    "gallery-dashboard-bakery-sales": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 1,
+      "codes": {
+        "cream-palette": 1
+      }
+    },
+    "gallery-dashboard-creator": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 1,
+      "codes": {
+        "screen-economy": 1
+      }
+    },
+    "gallery-dashboard-finance-quarter": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 1,
+      "codes": {
+        "screen-economy": 1
+      }
+    },
+    "gallery-dashboard-home-budget": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-dashboard-solar-farm": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-dashboard-team-goals": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 1,
+      "codes": {
+        "cream-palette": 1
+      }
+    },
     "gallery-deck-impact": {
       "mode": "deck",
       "tier": "listed",
