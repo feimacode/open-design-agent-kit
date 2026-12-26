@@ -198,6 +198,7 @@ video.thumb{object-position:center;background:#111}
 .found:empty{display:none}
 /* Whole designs in rows of one height: a card grows with its own shape, so nothing is cropped and the order stays. */
 .designs{--h:260px;display:flex;flex-wrap:wrap;gap:22px 16px;list-style:none;padding:0;margin:0}
+.designs.next{--h:190px}
 .designs::after{content:"";flex:1000 1 0}
 .designs .card{flex:var(--a) 1 calc(var(--a)*var(--h));min-width:0}
 .designs .card[hidden]{display:none}
@@ -231,7 +232,7 @@ video.thumb{object-position:center;background:#111}
 .btn.secondary:hover{background:var(--panel)}
 .stage{--room:max(420px,calc(100svh - 215px));position:relative;isolation:isolate;border-radius:18px;overflow:hidden;background:var(--panel)}
 .stage.ambient{padding:clamp(14px,2.4vw,28px) 0}
-.stage.ambient::before{content:"";position:absolute;inset:-60px;z-index:-1;background:var(--glow) center/cover;filter:blur(48px) saturate(1.3);opacity:.55}
+.stage.ambient::before{content:"";position:absolute;inset:-60px;z-index:-1;background:var(--glow) center/cover;filter:blur(48px) saturate(1.3);opacity:.85}
 .stage iframe{display:block;border:0;background:#fff}
 .stage .whole{width:100%;height:max(520px,calc(100svh - 160px))}
 .stage .fit{position:relative;overflow:hidden;margin:0 auto;aspect-ratio:var(--a);width:min(100% - 2*clamp(12px,2.4vw,28px),calc(var(--room)*var(--a)));border-radius:8px;box-shadow:0 14px 44px rgba(0,0,0,.25)}
@@ -262,7 +263,7 @@ video.thumb{object-position:center;background:#111}
 .sheet .close{position:absolute;right:12px;top:12px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--strong);cursor:pointer;display:grid;place-items:center}
 .sheet .close:hover{background:var(--chip)}
 .sheet hr{border:0;border-top:1px solid var(--line);margin:18px 0;width:100%}
-@media (max-width:640px){.designs{--h:190px;gap:18px 12px}.intro{padding-top:8px}.types{justify-content:flex-start}.type{flex-basis:80px}.actions{flex:1 1 100%}.actions .btn{flex:1 1 auto}.actions .btn.main{flex-basis:100%}.stage,.stage:has(.many){--room:62svh}.stage .whole{height:74svh}.sheet{margin:auto auto 12px}}
+@media (max-width:640px){.designs,.designs.next{--h:180px;gap:18px 12px}.intro{padding-top:8px}.types{justify-content:flex-start}.type{flex-basis:80px}.actions{flex:1 1 100%}.actions .btn{flex:1 1 auto}.actions .btn.main{flex-basis:100%}.stage,.stage:has(.many){--room:62svh}.stage .whole{height:74svh}.sheet{margin:auto auto 12px}}
 ul.files{margin:0;padding-left:18px;font-size:14px}
 .note{font-size:13px;color:var(--muted)}
 footer{margin-top:48px;font-size:13px;color:var(--muted)}
@@ -620,7 +621,7 @@ ${designStage(item, input.hasPreview, sourceUrl)}
 ${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
 ${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders these again with the kit's own tools.</p>${fileList('source', input.sourceFiles)}<p>${source}</p></section>` : ''}
 </div>
-${input.more?.length ? `<div class="row-head"><h2>More like this</h2>${kind ? `<a href="../../#type=${kind.id}">All ${esc(kind.label.toLowerCase())}</a>` : ''}</div>\n<ul class="designs">${input.more.map((m) => designCard(m, '../', false)).join('\n')}</ul>` : ''}
+${input.more?.length ? `<div class="row-head"><h2>More like this</h2>${kind ? `<a href="../../#type=${kind.id}">All ${esc(kind.label.toLowerCase())}</a>` : ''}</div>\n<ul class="designs next">${input.more.map((m) => designCard(m, '../', false)).join('\n')}</ul>` : ''}
 ${panel('remix', 'Remix this design', `<section><h2>Remix it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. The assistant asks what to make, then starts from this example. ${KIT_ON}</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', ['claude', 'chatgpt'])}<p class="note">New here? <a href="https://github.com/${REPO}#readme">Install Feima Design</a>, free.</p></section>`)}
 ${input.artifact ? panel('claude', 'Put it in Claude', artifactSection(item.title, input.artifact)) : ''}`;
   return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'designs', script: COPY_JS + VIEWER_JS + MOTION_JS, index: input.index, description: item.summary, share: input.share });
