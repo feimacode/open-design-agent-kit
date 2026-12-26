@@ -1,23 +1,34 @@
 name: Gallery
 
 # Builds the design-system and example gallery (scripts/build-gallery.ts) and
-# deploys it to GitHub Pages. Run by hand only while it's a pilot: the site is
-# public once deployed, so nothing goes live on a push. Needs Pages enabled with
-# "GitHub Actions" as the source (Settings > Pages).
+# deploys it to GitHub Pages. `live` in packages/content/local/gallery-site.json
+# is the one switch for public (openspec open-public-gallery):
 #
-# Inputs: `all` builds every bundled design system and example instead of the
-# pilot in gallery/pilot.json; `index` lets search engines index the site.
+#   live: false  runs by hand only, builds the pilot (or everything with `all`)
+#                and keeps the noindex tag on every page.
+#   live: true   also runs after a merge into dev that changes the gallery,
+#                always builds everything, and lets search engines in.
+#
+# Needs Pages enabled with "GitHub Actions" as the source (Settings > Pages) and
+# `dev` allowed in the github-pages environment (Settings > Environments).
 
 on:
+  push:
+    branches: [dev]
+    paths:
+      - 'packages/content/**'
+      - 'claude-design-systems/**'
+      - 'gallery/**'
+      - 'scripts/build-gallery.ts'
+      - 'scripts/galleryPublic.ts'
+      - 'packages/core/src/content/**'
+      - 'packages/core/src/preview/**'
+      - 'packages/core/src/generation/designSystemPreview.ts'
+      - '.github/workflows/gallery.yml'
   workflow_dispatch:
     inputs:
       all:
-        description: 'Build every design system and example, not just the pilot'
-        required: false
-        type: boolean
-        default: false
-      index:
-        description: 'Let search engines index the site (drops the noindex tag)'
+        description: 'Build every design system and example, not just the pilot (always on while live)'
         required: false
         type: boolean
         default: false
@@ -32,11 +43,35 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  # A merge deploys only while the gallery is live; a run by hand always does.
+  switch:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.live.outputs.deploy }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Is the gallery live?
+        id: live
+        run: |
+          live=$(jq -r '.live' packages/content/local/gallery-site.json)
+          if [ "$live" = "true" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then deploy=true; else deploy=false; fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          echo "live: $live, deploy: $deploy" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: switch
+    if: needs.switch.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      # The release tags say which version first has each design; file contents
+      # of older commits aren't needed.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -57,7 +92,6 @@ jobs:
         run: |
           ARGS="--out dist/gallery --base-url ${{ steps.pages.outputs.base_url }}"
           if [ "${{ inputs.all }}" == "true" ]; then ARGS="$ARGS --all"; fi
-          if [ "${{ inputs.index }}" == "true" ]; then ARGS="$ARGS --index"; fi
           npx tsx scripts/build-gallery.ts $ARGS
 
       - name: Upload the site

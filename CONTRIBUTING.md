@@ -4,7 +4,7 @@ Thanks for helping. You don't need to write code to make a difference here: a de
 
 ## Ways to help
 
-- **Show what you made.** Post it in [Show and tell](https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell) with the prompt you used, or add it to the community gallery, [awesome-open-design](https://github.com/feimacode/awesome-open-design), so others can remix it.
+- **Show what you made.** Post it in [Show and tell](https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell) with the prompt you used, or add it to the community gallery, [awesome-open-design](https://github.com/feimacode/awesome-open-design), so others can remix it. [Create for the gallery](docs/guides/create-for-the-gallery.md) says what makes a good one and what sharing means.
 - **Report a bug.** Open a [bug report](https://github.com/feimacode/open-design-agent-kit/issues/new?template=bug.yml). Say which agent you used (VS Code, Claude Code, Claude Desktop, Codex, Cursor) and attach the design if you can.
 - **Ask for a design kind or a design system.** Use the [design request](https://github.com/feimacode/open-design-agent-kit/issues/new?template=design-request.yml) or [design system request](https://github.com/feimacode/open-design-agent-kit/issues/new?template=design-system-request.yml) forms.
 - **Ask a question.** Use [Q&A](https://github.com/feimacode/open-design-agent-kit/discussions/categories/q-a). If the answer should have been in the docs, say so, and we'll fix the docs too.
