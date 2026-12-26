@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-diagram-vet-visit",
+  "title": "Process flow: your pet's surgery day",
+  "description": "A calm A4 landscape process flow in lilac and pine: three lanes for you, your pet and the clinic team run across seven stages of surgery day, from no food after 10 pm to stitches out on day 10, with times, drawn icons, a highlighted surgery stage, one blood-test decision and a drawn dog in a cone.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A process flow for pet owners at Pinegrove Vets, a made-up vet clinic: what happens when your pet has surgery, from the night before to the stitches coming out, in three lanes (you, your pet, our team) across seven stages with times, one decision (is the blood test OK?) and when to call the clinic. A4 landscape. Lilac and pine, calm and kind; drawn pet, icons and mark, no photo."
+      }
+    }
+  }
+}
