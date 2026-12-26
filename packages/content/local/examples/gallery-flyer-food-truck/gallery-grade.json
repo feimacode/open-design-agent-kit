@@ -1,0 +1,16 @@
+{
+  "brief": "A flyer for Loco Sol, a made-up taco truck in Melbourne’s inner west: this week’s six stops from Tuesday 12 to Sunday 17 January on a drawn map with numbered pins, three tacos and sides with prices, a photo of the tacos and a QR code for the live location. A5. Marigold and chilli, loud; Bowlby One with Archivo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "a5"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": null
+}

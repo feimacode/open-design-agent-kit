@@ -1,0 +1,16 @@
+{
+  "brief": "A table tent for Pista Gelato Bar, a made-up gelateria on Bay Road, Sandringham: one face lists the week’s eight summer flavours with drawn scoop swatches and vegan marks, the other shows cup and cone sizes with prices beside a big drawn two-scoop cone, plus affogato and take-home tubs. Table tent, A6 faces. Pistachio and raspberry, playful; Shrikhand with Nunito.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "menu-a6-tent"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": null
+}

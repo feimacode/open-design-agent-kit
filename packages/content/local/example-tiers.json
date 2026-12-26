@@ -259,5 +259,23 @@
     "replaces": [
       "open-design-landing-deck"
     ]
+  },
+  "gallery-menu-bistro": {
+    "tier": "listed"
+  },
+  "gallery-menu-cafe-trifold": {
+    "tier": "listed"
+  },
+  "gallery-menu-board-ramen": {
+    "tier": "listed"
+  },
+  "gallery-tent-gelato": {
+    "tier": "listed"
+  },
+  "gallery-card-loyalty-coffee": {
+    "tier": "listed"
+  },
+  "gallery-flyer-food-truck": {
+    "tier": "listed"
   }
 }

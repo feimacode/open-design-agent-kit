@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Loco Sol taco truck: weekly flyer</title>
+<style>
+@font-face { font-family: "Bowlby One"; src: url("assets/bowlby-one.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Archivo"; src: url("assets/archivo.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: swap; }
+:root { --marigold: #f7b416; --marigold-soft: #ffd970; --chilli: #d4231b; --chilli-deep: #8a120c; --ink: #2a1206; --cream: #fff4dc; --lime: #3f7a22; --chilli-2: #a8160f;
+  --font-display: "Bowlby One", Impact, sans-serif; --font-body: "Archivo", system-ui, sans-serif; --image-treatment: saturate(1.1) contrast(1.05); }
+body { margin: 0; background: #e3cfa0; display: flex; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3mm; width: calc(148mm + 2 * var(--od-bleed)); height: calc(210mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; font-family: var(--font-body); background: var(--marigold); color: var(--ink); }
+h1, h2, p, ul { margin: 0; padding: 0; }
+.mk { position: absolute; left: calc(var(--od-bleed) + 8mm); top: calc(var(--od-bleed) + 8mm); width: 20mm; height: 20mm; }
+h1 { position: absolute; left: calc(var(--od-bleed) + 8mm); top: calc(var(--od-bleed) + 30mm); font-family: var(--font-display); font-weight: 400; font-size: 52pt; line-height: 0.84; color: var(--chilli-2); text-transform: uppercase; letter-spacing: -0.01em; }
+.tag { position: absolute; left: calc(var(--od-bleed) + 30mm); top: calc(var(--od-bleed) + 11mm); font-weight: 800; font-size: 10pt; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
+.tag span { display: block; font-family: var(--font-display); font-size: 15pt; letter-spacing: 0; color: var(--chilli-deep); }
+.photo { position: absolute; right: -10mm; top: -12mm; width: 78mm; height: 78mm; border-radius: 50%; overflow: hidden; border: 1.8mm solid var(--chilli); box-shadow: 2mm 2mm 0 var(--ink); }
+.photo img { width: 100%; height: 100%; object-fit: cover; object-position: 40% 50%; display: block; filter: var(--image-treatment); }
+.burst { position: absolute; right: calc(var(--od-bleed) + 50mm); top: calc(var(--od-bleed) + 50mm); width: 22mm; height: 22mm; border-radius: 50%; background: var(--ink); color: var(--marigold); display: grid; place-items: center; text-align: center; font-family: var(--font-display); font-size: 10pt; line-height: 1; transform: rotate(-10deg); }
+.week { position: absolute; left: calc(var(--od-bleed) + 8mm); right: calc(var(--od-bleed) + 8mm); top: calc(var(--od-bleed) + 70mm); display: grid; grid-template-columns: 72mm 1fr; gap: 3mm 4mm; }
+.wk-h { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 0.6mm solid var(--ink); padding-bottom: 1.4mm; }
+.wk-h h2 { font-family: var(--font-display); font-weight: 400; font-size: 12pt; color: var(--ink); text-transform: uppercase; }
+.wk-h p { font-weight: 800; font-size: 9pt; color: var(--chilli-deep); text-transform: uppercase; letter-spacing: 0.08em; }
+.mapbox { position: relative; width: 72mm; height: 75.9mm; }
+.map { width: 100%; height: 100%; display: block; }
+.pin { position: absolute; width: 6.4mm; height: 6.4mm; margin: -3.2mm 0 0 -3.2mm; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--chilli); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-size: 9pt; box-shadow: 0.6mm 0.6mm 0 var(--ink); }
+.pin i { font-style: normal; transform: rotate(45deg); line-height: 1; }
+.lb { position: absolute; font-size: 8pt; font-weight: 700; color: #573a0e; white-space: nowrap; }
+.lb.chip { background: #fff4dc; padding: 0 1mm; border-radius: 1mm; }
+.lb.water { color: #124658; font-style: italic; font-weight: 600; }
+.days { list-style: none; display: grid; gap: 2.4mm; align-content: start; }
+.days li { display: grid; grid-template-columns: 6.4mm 1fr; gap: 2.4mm; align-items: start; }
+.days .n { width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--chilli); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-size: 9pt; line-height: 1; }
+.days p { font-size: 9.5pt; font-weight: 600; line-height: 1.25; color: var(--ink); }
+.days b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 9pt; color: var(--chilli-deep); text-transform: uppercase; }
+.days em { font-style: normal; font-family: var(--font-body); font-weight: 800; text-transform: none; color: var(--ink); margin-left: 1mm; }
+.off { font-size: 9pt; font-weight: 600; color: var(--ink); margin-top: 1mm; padding-top: 2mm; border-top: 0.4mm dashed var(--chilli-deep); }
+.menu { position: absolute; left: 0; right: 0; bottom: 0; height: calc(var(--od-bleed) + 44mm); background: var(--chilli-2); color: #fff; padding: 5mm calc(var(--od-bleed) + 8mm) calc(var(--od-bleed) + 5mm); box-sizing: border-box; display: grid; grid-template-columns: 1fr 27mm; gap: 6mm; align-items: start; }
+.menu h2 { font-family: var(--font-display); font-weight: 400; font-size: 15pt; color: var(--marigold-soft); text-transform: uppercase; line-height: 1; display: flex; justify-content: space-between; align-items: baseline; }
+.menu h2 span { font-family: var(--font-body); font-weight: 800; font-size: 9pt; letter-spacing: 0.06em; color: #fff; }
+.tacos { list-style: none; margin-top: 2.4mm; display: grid; grid-template-columns: repeat(3, 1fr); gap: 3mm; }
+.tacos li { border-top: 0.6mm solid var(--marigold-soft); padding-top: 1.6mm; }
+.tacos b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 12pt; line-height: 1.05; color: #fff; }
+.tacos span { display: block; font-size: 9pt; line-height: 1.25; margin-top: 0.8mm; color: #fff; }
+.sides { margin-top: 2.6mm; font-size: 10pt; font-weight: 700; color: #fff; }
+.sides b { color: var(--marigold-soft); }
+.qr { background: #fff; border-radius: 2mm; padding: 1.4mm; align-self: start; width: 27mm; box-sizing: border-box; }
+.qrc { font-size: 8pt; font-weight: 800; text-align: center; color: #fff; margin-top: 1.4mm; line-height: 1.2; text-transform: uppercase; letter-spacing: 0.04em; }
+</style>
+</head>
+<body>
+<main data-od-card>
+  <svg class="mk" viewBox="0 0 60 60" aria-hidden="true"><g fill="var(--chilli)"><path d="M30 2l3.4 9h-6.8z" transform="rotate(0 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(30 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(60 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(90 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(120 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(150 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(180 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(210 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(240 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(270 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(300 30 30)"/><path d="M30 2l3.4 9h-6.8z" transform="rotate(330 30 30)"/></g><circle cx="30" cy="30" r="17" fill="var(--chilli)"/>
+<path d="M21 34c4 6 14 7 19-3 2-4 1-9-1-11 0 6-4 11-10 12-3 .5-6 1-8 2z" fill="var(--marigold)"/><path d="M38 20c1-3 3-4 6-4" stroke="#3f7a22" stroke-width="2.6" stroke-linecap="round" fill="none"/></svg>
+  <p class="tag">Taco truck<span>This week</span></p>
+  <h1>Loco<br>Sol</h1>
+  <div class="photo"><img src="assets/tacos.webp" alt="Three tacos with chicken, pork and pineapple, and mushroom and corn, with lime and salsa"></div>
+  <p class="burst">3 for<br>$19</p>
+  <section class="week">
+    <div class="wk-h"><h2>Where to find us</h2><p>12 – 17 January</p></div>
+    <div class="mapbox"><svg class="map" viewBox="0 0 74 78" aria-hidden="true"><rect width="74" height="78" rx="3" fill="#fff4dc"/>
+<path d="M0 62C14 58 24 64 34 60s22-8 40-4V78H0z" fill="#9fd2e0"/>
+<path d="M50 0c-4 8 6 14 2 22s-12 8-10 16 10 10 14 22" fill="none" stroke="#9fd2e0" stroke-width="4.4" stroke-linecap="round"/>
+<g stroke="#f2cf7d" stroke-width="2" fill="none" stroke-linecap="round"><path d="M0 24H74"/><path d="M0 40C20 38 40 42 74 36"/><path d="M22 0V60"/><path d="M64 0L68 56"/><path d="M8 0L14 64"/></g>
+</svg><span class="lb" style="left:27.8%;top:19.5%">Footscray</span><span class="lb chip" style="left:76.2%;top:39.0%">Market</span><span class="lb" style="left:48.6%;top:67.4%">Yarraville</span><span class="lb" style="left:62.2%;top:1.0%">Kensington</span><span class="lb" style="left:4.1%;top:42.7%">Seddon</span><span class="lb chip" style="left:5.4%;top:82%">Williamstown</span><span class="lb water" style="left:70.3%;top:83.3%">The bay</span><span class="pin" style="left:54.1%;top:21.8%"><i>1</i></span><span class="pin" style="left:43.2%;top:60.3%"><i>2</i></span><span class="pin" style="left:81.1%;top:11.5%"><i>3</i></span><span class="pin" style="left:23.0%;top:38.5%"><i>4</i></span><span class="pin" style="left:21.6%;top:73.1%"><i>5</i></span><span class="pin" style="left:70.3%;top:37.2%"><i>6</i></span></div>
+    <div><ul class="days"><li><span class="n">1</span><p><b>Tue 12 Jan <em>11 am – 2 pm</em></b>Footscray Park</p></li><li><span class="n">2</span><p><b>Wed 13 Jan <em>5 – 9 pm</em></b>Yarraville Village</p></li><li><span class="n">3</span><p><b>Thu 14 Jan <em>11 am – 2 pm</em></b>Kensington Station</p></li><li><span class="n">4</span><p><b>Fri 15 Jan <em>5 – 10 pm</em></b>Seddon Brewing Co.</p></li><li><span class="n">5</span><p><b>Sat 16 Jan <em>Noon – 8 pm</em></b>Williamstown Beach</p></li><li><span class="n">6</span><p><b>Sun 17 Jan <em>9 am – 2 pm</em></b>Footscray Market</p></li></ul><p class="off">Monday 11: day off, making salsa.</p></div>
+  </section>
+  <section class="menu">
+    <div>
+      <h2>The tacos <span>$7 each · 3 for $19</span></h2>
+      <ul class="tacos"><li><b>Pollo asado</b><span>Charred chicken, pickled onion</span></li><li><b>Al pastor</b><span>Slow pork, grilled pineapple</span></li><li><b>Hongos</b><span>Mushroom, corn, chipotle (v)</span></li></ul>
+      <p class="sides">Loaded fries <b>12</b> · Elote <b>8</b> · Horchata <b>6</b> · Agua fresca <b>5</b></p>
+    </div>
+    <div><div class="qr"><svg data-od-qr="https://locosol.example/week" role="img" aria-label="QR code" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m3 0h6m2 0h3m1 0h7M4 5.5h1m5 0h1m2 0h8m5 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h2m1 0h1m1 0h1m1 0h1m4 0h1m1 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h3m2 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h2m1 0h2m2 0h6m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h2m7 0h1m4 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h1m1 0h2m2 0h1m1 0h1M4 12.5h1m1 0h5m2 0h1m1 0h1m4 0h2m2 0h1m1 0h5M4 13.5h4m4 0h3m2 0h3m3 0h2m1 0h3m3 0h1M4 14.5h2m2 0h1m1 0h2m2 0h2m1 0h5m2 0h2m1 0h1M6 15.5h1m2 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m4 0h1m1 0h2m1 0h1m1 0h1M5 16.5h1m3 0h2m1 0h5m1 0h2m1 0h1m1 0h1m5 0h2M6 17.5h4m1 0h4m4 0h2m1 0h7m3 0h1M5 18.5h1m2 0h1m1 0h1m1 0h1m3 0h1m7 0h1m1 0h2m1 0h2M4 19.5h1m1 0h1m1 0h2m1 0h1m2 0h1m1 0h1m1 0h1m1 0h1m5 0h1m1 0h1m2 0h1M5 20.5h2m3 0h1m1 0h2m6 0h2m7 0h2M4 21.5h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m2 0h7m1 0h1m1 0h1M4 22.5h1m2 0h1m2 0h2m2 0h1m1 0h5m5 0h2m2 0h1M4 23.5h1m1 0h3m3 0h1m1 0h4m1 0h1m5 0h1m1 0h1m3 0h1M4 24.5h1m1 0h1m1 0h4m4 0h1m1 0h2m1 0h1m1 0h6m1 0h3M12 25.5h3m1 0h1m2 0h6m3 0h5M4 26.5h7m2 0h2m1 0h1m4 0h4m1 0h1m1 0h3M4 27.5h1m5 0h1m1 0h1m2 0h1m2 0h1m1 0h1m2 0h2m3 0h1m2 0h1M4 28.5h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m3 0h1m1 0h1m1 0h5m1 0h1m1 0h1M4 29.5h1m1 0h3m1 0h1m1 0h1m5 0h2m1 0h3m1 0h1m3 0h2M4 30.5h1m1 0h3m1 0h1m1 0h1m1 0h4m1 0h3m1 0h1m1 0h7M4 31.5h1m5 0h1m3 0h1m3 0h2m1 0h2m1 0h1m1 0h1m1 0h2m1 0h1M4 32.5h7m1 0h1m3 0h2m1 0h1m3 0h1m1 0h3m2 0h1"/></svg></div><p class="qrc">Live location</p></div>
+  </section>
+</main>
+</body>
+</html>
