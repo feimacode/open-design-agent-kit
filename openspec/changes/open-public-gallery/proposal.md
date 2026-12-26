@@ -2,7 +2,7 @@ Roadmap area: Community and growth
 
 ## Why
 
-The kit's best argument is its designs, and people outside the kit have no public place to see them. The gallery site is built, but what is deployed is a pilot from 30 October 2026, it asks search engines to stay away, and no tool or doc links to it. The two later runs of the Gallery workflow (18 and 19 December, from `dev`) built the site and then failed to deploy: "Branch "dev" is not allowed to deploy to github-pages due to environment protection rules."
+The kit's best argument is its designs, and people outside the kit have no public place to see them. The gallery site is built, but what is deployed is a pilot from 30 October 2026, it asks search engines to stay away, and no tool links to it. The two later runs of the Gallery workflow (18 and 19 December, from `dev`) built the site and then failed to deploy: "Branch "dev" is not allowed to deploy to github-pages due to environment protection rules."
 
 A designer who might contribute also has nowhere to be seen. Designs shared to the community repository appear only inside VS Code. A public gallery people can browse and link to has to come first; community designs, credit and creator pages (`add-community-designs`, `add-remix-credit`, `add-creator-profiles`) build on it.
 

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-tags-knitwear",
+  "title": "Swing tags: Wren & Wool knitwear",
+  "description": "Three tall swing tags for a made-up Daylesford knitwear studio in oat and rust: a brand front with a drawn wren and a field of knit stitches, a care side with drawn laundry symbols, and a price side with size, colour, the knitter’s hours and a barcode.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Swing tags for Wren & Wool, a one-woman knitwear studio in Daylesford, Victoria: a brand front, a care side for the Fernhill crew jumper in Australian merino, and a price side with size, colour, maker and barcode. Bookmark 2×6 in, three tags. Oat and rust, handmade and warm; a drawn wren mark and knit stitches."
+      }
+    }
+  }
+}
