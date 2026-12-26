@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bellbird Clinic — Appointment reminders</title>
+<style>
+@font-face{font-family:"Manrope";src:url("assets/manrope.woff2") format("woff2");font-display:swap;font-weight:200 800}
+@font-face{font-family:"DM Sans";src:url("assets/dm-sans.woff2") format("woff2");font-display:swap;font-weight:100 1000}
+:root{--display:"Manrope",sans-serif;--body:"DM Sans",sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,ol,figure,blockquote,dl,dd,pre{margin:0;padding:0}
+body{background:#dededb;color:var(--ink);font:18px/1.42 var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{display:flex;align-items:center;flex-direction:column;padding:24px 0;gap:24px}
+[data-od-card]{width:210mm;height:297mm;flex:none;position:relative;isolation:isolate;background:var(--paper);display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--display);line-height:1.06}
+img,svg{display:block;max-width:100%}
+img{filter:var(--image-treatment);object-fit:cover}
+.row{display:flex;align-items:center;justify-content:space-between}
+:root{--paper:#fff;--ink:#12243b;--coral:#ff725e}
+article{padding:46px 51px 38px}
+header{padding-bottom:18px;border-bottom:2px solid}
+header div,.app{display:flex;align-items:center;gap:10px;font:800 21px var(--display);letter-spacing:-.04em}
+header span{margin-left:auto;margin-right:29px}
+header svg{width:39px}
+header,footer{font-size:15px;font-weight:600}
+h1,h2{font-size:75px;letter-spacing:-.05em;line-height:.99;font-weight:830}
+.title{margin:32px 0 18px}
+.title svg{width:160px}
+.lead{font-size:25px;max-width:650px;line-height:1.29;letter-spacing:-.025em}
+.metric{display:grid;grid-template-columns:1fr 1.22fr;gap:30px;margin:32px 0;border-top:6px solid var(--coral);padding-top:21px}
+h3{font-size:21px;font-weight:800;letter-spacing:-.03em;margin-bottom:10px}
+.metric p{font-size:17px}
+.scale{margin:0 49px -9px 67px;font-size:14px;color:#485568}
+.bar{display:grid;grid-template-columns:57px 1fr 39px;align-items:center;font-weight:700;font-size:16px;gap:10px;margin:12px 0}
+.bar i{height:17px;background:linear-gradient(to right,var(--bar,var(--ink)) var(--size),#edf0f4 var(--size))}
+.bar+.bar{--bar:var(--coral)}
+small{font-size:15px}
+.mock{display:grid;grid-template-columns:201px 201px 1fr;align-items:center;gap:17px;padding:28px 22px;background:#f1f4f7;border-radius:14px}
+.phone{background:white;border:2px solid;border-radius:25px;padding:12px 13px 18px;display:flex;flex-direction:column;min-height:331px}
+.slot{width:60px;height:6px;background:var(--ink);border-radius:10px;margin:0 auto 14px}
+.app{gap:6px;font-size:16px}.app svg{width:23px}
+.phone strong{font:800 21px/1.1 var(--display);letter-spacing:-.04em;margin:18px 0 10px}
+.phone p,.phone b{font-size:14px}
+.phone b{border-radius:9px;padding:9px 0;border:1.5px solid;text-align:center;margin-top:8px}
+.phone b:first-of-type{margin-top:auto;background:var(--ink);color:white}
+.check{background:var(--coral);border-radius:100%;width:51px;text-align:center;font-size:32px;line-height:51px;font-weight:800;margin-top:18px}
+.notes{padding-left:4px;font-size:16px}.notes h3{font-size:17px;line-height:1.2}.notes p+h3{margin-top:27px}
+footer{margin-top:auto;border-top:1px solid;padding-top:13px}
+h2{font-size:59px;margin:31px 0}
+.flow,.release{display:grid;grid-template-columns:repeat(3,1fr)}
+.flow{background:var(--ink);color:white;margin-bottom:34px;padding:22px 0}
+.flow div{padding-left:21px;border-left:1px solid #738090}
+.flow b{color:#ffa292;font-size:16px}.flow p{font-weight:600;margin-top:6px}
+.p2 h3{font-size:26px}
+dl{margin-bottom:30px}dl div{display:grid;grid-template-columns:161px 1fr;gap:10px;border-top:1px solid #bdc5ce;padding:13px 0;font-size:17px}
+dt{font-weight:800}
+.release{gap:24px;margin:10px 0 24px}
+.release div{border-top:4px solid var(--coral);padding-top:8px}
+.release b{font:800 33px var(--display);letter-spacing:-.06em}
+h4{display:inline;margin-left:9px}
+.release p{margin-top:5px;font-size:16px}
+.stop{font-size:16px;background:#ffebe6;padding:15px 18px}
+@media screen and (max-width:800px){main{zoom:calc(100vw / 800px);padding-block:6px;gap:12px}}
+@page{size:A4;margin:0}
+@media print{body,main{margin:0;padding:0;display:block;background:white} [data-od-card]{break-inside:avoid;break-after:page} [data-od-card]:last-child{break-after:auto}}
+</style>
+</head>
+<body>
+<main>
+<article data-od-card class="p1" aria-label="The decision">
+<header class="row"><div><svg aria-hidden="true" class="art" viewBox="0 0 46 46"><rect x="0" width="46" height="46" rx="14" fill="#ff725e"/><path fill="#12243b" d="M7 16l11 4q6-14 15-7l8 1-7 5q-4 20-22 14l9-5z"/><circle cx="29" cy="15" r="1.6" fill="white"/></svg>Bellbird Clinic</div><span>Product spec &nbsp; / &nbsp; BC–17</span><b>01 / 02</b></header><div class="row title"><h1>Appointment<br>reminders</h1><svg aria-hidden="true" class="art" viewBox="0 0 156 146"><circle cx="78" cy="73" r="69" fill="#ff725e"/><g transform="rotate(12 78 73)" fill="#12243b"><path d="M40 99q10-9 10-28a28 28 0 0 1 56 0q0 19 10 28z"/><circle cx="78" cy="40" r="7"/><path d="M67 104a11 11 0 0 0 22 0"/><path d="M35 65q0-19 17-30m50 0q17 11 18 30" fill="none" stroke="#12243b" stroke-width="5" stroke-linecap="round"/></g></svg></div>
+<p class="lead">Give patients a way to confirm a visit or ask for a new time, one day before their appointment.</p>
+<div class="metric"><div><h3>Why now?</h3><p>In March, patients missed 80 of 1,000 booked visits. Reception had too little notice to offer those slots to others.</p></div><div><h3>Missed visits per 100 bookings</h3><div class="scale row"><span>0</span><span>5</span><span>10</span></div><div class="bar"><span>March</span><i style="--size:80%"></i><b>8%</b></div><div class="bar"><span>Goal</span><i style="--size:50%"></i><b>5%</b></div><small>At the same volume, 30 fewer missed visits.</small></div></div>
+<div class="mock"><div class="phone"><div class="slot"></div><div class="app"><svg aria-hidden="true" class="art" viewBox="0 0 46 46"><rect x="0" width="46" height="46" rx="14" fill="#ff725e"/><path fill="#12243b" d="M7 16l11 4q6-14 15-7l8 1-7 5q-4 20-22 14l9-5z"/><circle cx="29" cy="15" r="1.6" fill="white"/></svg>Bellbird</div><strong>Your visit is<br>tomorrow</strong><p>Thu 15 Apr · 10:30 am<br>Bellbird, Room 4</p><b>Confirm visit</b><b>Ask to reschedule</b></div>
+<div class="phone"><div class="slot"></div><div class="app"><svg aria-hidden="true" class="art" viewBox="0 0 46 46"><rect x="0" width="46" height="46" rx="14" fill="#ff725e"/><path fill="#12243b" d="M7 16l11 4q6-14 15-7l8 1-7 5q-4 20-22 14l9-5z"/><circle cx="29" cy="15" r="1.6" fill="white"/></svg>Bellbird</div><div class="check">✓</div><strong>Visit confirmed</strong><p>Thu 15 Apr · 10:30 am<br>Bellbird, Room 4</p><b>View booking</b></div>
+<div class="notes"><h3>01 &nbsp; Reminder</h3><p>Open the alert to see the booking after signing in. Keep visit details off the lock screen.</p><h3>02 &nbsp; Confirmation</h3><p>Show the tick only after the booking service saves the reply.</p></div></div>
+<footer class="row"><b>Owner &nbsp; Jules Park</b><span>Patient app &nbsp; / &nbsp; v1.2 &nbsp; / &nbsp; 6 April 2027</span></footer>
+</article>
+<article data-od-card class="p2" aria-label="Behaviour and release">
+<header class="row"><div><svg aria-hidden="true" class="art" viewBox="0 0 46 46"><rect x="0" width="46" height="46" rx="14" fill="#ff725e"/><path fill="#12243b" d="M7 16l11 4q6-14 15-7l8 1-7 5q-4 20-22 14l9-5z"/><circle cx="29" cy="15" r="1.6" fill="white"/></svg>Bellbird Clinic</div><span>Product spec &nbsp; / &nbsp; BC–17</span><b>02 / 02</b></header><h2>From alert to reply</h2>
+<div class="flow"><div><b>24 h before</b><p>Check eligibility</p></div><div><b>At delivery</b><p>Send one alert</p></div><div><b>On reply</b><p>Update booking</p></div></div>
+<h3>What ships</h3>
+<dl><div><dt>Eligible</dt><dd>Send one push to signed-in adults who opted in and booked more than 24 hours ahead. Exclude cancelled visits.</dd></div><div><dt>Time change</dt><dd>A request creates one reception task. Tell the patient their original slot stays booked until the clinic calls.</dd></div><div><dt>Stale link</dt><dd>Fetch the current booking before showing actions. If it moved or closed, show its latest status and suppress the old buttons.</dd></div><div><dt>No connection</dt><dd>Keep the reply unsent and offer a retry. Use the same booking and reminder ID to prevent duplicate replies.</dd></div></dl>
+<h3>Release plan &nbsp; / &nbsp; April 2027</h3>
+<div class="release"><div><b>07</b><h4>Test</h4><p>Kai checks late bookings, cancelled visits and repeat taps.</p></div><div><b>12</b><h4>Pilot</h4><p>Jules enables reminders for 10% of eligible patients.</p></div><div><b>26</b><h4>Expand</h4><p>If the pilot passes, extend to the rest of the clinic.</p></div></div>
+<div class="stop"><b>Stop rule</b> &nbsp; Kai pauses sending on any wrong-recipient alert or duplicate. Review the first 14 days before expansion. Jules compares the May missed-visit rate with March’s 8% baseline. Target 5% or less.</div>
+<footer class="row"><b>BC–17 &nbsp; / &nbsp; Patient app</b><span>Out of scope &nbsp; SMS and automatic cancellation</span></footer>
+</article>
+</main>
+
+</body>
+</html>

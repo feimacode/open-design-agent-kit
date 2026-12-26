@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turnstile — Checkout incident runbook</title>
+<style>
+@font-face{font-family:"Archivo";src:url("assets/archivo.woff2") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url("assets/jetbrains-mono.woff2") format("woff2");font-display:swap;font-weight:100 800}
+:root{--display:"Archivo",sans-serif;--body:"JetBrains Mono",sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,ol,figure,blockquote,dl,dd,pre{margin:0;padding:0}
+body{background:#dededb;color:var(--ink);font:18px/1.42 var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{display:flex;align-items:center;flex-direction:column;padding:24px 0;gap:24px}
+[data-od-card]{width:210mm;height:297mm;flex:none;position:relative;isolation:isolate;background:var(--paper);display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--display);line-height:1.06}
+img,svg{display:block;max-width:100%}
+img{filter:var(--image-treatment);object-fit:cover}
+.row{display:flex;align-items:center;justify-content:space-between}
+:root{--ink:#1a1b1b;--paper:#f8f7f1;--orange:#ff7c35;--image-treatment:none}
+article{padding:44px 56px 39px;font:450 17px/1.38 var(--display)}
+.p1{background:var(--ink);color:var(--paper)}
+header,footer,.axis,.start>b,.branch b,time,.config,aside b,code,pre{font:600 14px/1.38 var(--body)}
+header{border-bottom:2px solid;padding-bottom:18px}
+header b{display:flex;align-items:center;gap:11px;font:900 21px var(--display);letter-spacing:-.04em}
+header svg{width:43px}
+.hero{margin:29px 0}
+h1,h2{font-weight:900;font-size:69px;line-height:.94;letter-spacing:-.055em}
+.hero div{color:var(--orange);display:grid;text-align:center}
+.hero strong{font-size:101px;line-height:.83;letter-spacing:-.09em;font-weight:900}
+.hero b{font-size:15px;letter-spacing:.18em;margin:3px 0}
+.start{gap:24px;border-block:1px solid #6e6e68;padding:14px 0}
+.start b{color:var(--orange);flex:none}
+.trace{margin-top:16px;width:100%}.axis{padding:0 11px 0 42px;color:#d5d5cf;font-size:13px}
+.tree{margin-top:24px;display:grid;gap:32px}
+.step{display:grid;grid-template-columns:53px 1fr 212px;gap:12px;align-items:start;position:relative}
+time{font-size:24px;color:var(--orange);padding-top:8px}
+.node{border:1.5px solid #a5a5a0;padding:10px 17px;position:relative}
+.node:last-child{grid-column:2/-1}
+h3{font-size:22px;margin-bottom:6px;letter-spacing:-.02em}
+.node p,.branch p{font-size:16px}
+.step:not(:last-child) .node:after{content:"↓ YES";position:absolute;top:100%;left:19px;color:var(--orange);font:700 18px/32px var(--body)}
+.step:first-child .node:after{content:"↓"}
+.branch{border-left:3px solid var(--orange);padding-left:14px;align-self:center}
+.branch b{display:block;color:var(--orange);margin-bottom:5px}
+footer{margin-top:auto;border-top:1px solid;padding-top:13px}
+h2{font-size:59px;margin:27px 0 15px}
+.config{display:flex;gap:26px;margin:16px 0 24px;border-left:6px solid var(--orange);padding-left:12px}
+section{margin-bottom:22px}
+section h3{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+section h3 b{display:grid;place-items:center;background:var(--orange);width:32px;height:32px;font-size:18px}
+pre{font-variant-ligatures:none;background:var(--ink);color:var(--paper);padding:14px 15px;margin-bottom:9px;white-space:pre-wrap;font-size:15px}
+aside{padding:16px 18px;background:#ffdcc4}
+aside p{margin-top:6px}
+@media screen and (max-width:800px){main{zoom:calc(100vw / 800px);padding-block:6px;gap:12px}}
+@page{size:A4;margin:0}
+@media print{body,main{margin:0;padding:0;display:block;background:white} [data-od-card]{break-inside:avoid;break-after:page} [data-od-card]:last-child{break-after:auto}}
+</style>
+</head>
+<body>
+<main>
+<article data-od-card class="p1" aria-label="First ten minutes">
+<header class="row"><b><svg aria-hidden="true" class="art" viewBox="0 0 54 40"><path fill="#ff7c35" d="M0 2h54v12a6 6 0 0 0 0 12v12H0V26a6 6 0 0 0 0-12z"/><path stroke="#1a1b1b" stroke-width="3" stroke-dasharray="4 3" d="M38 2v36"/><path d="M8 12h22m-11 0v19" fill="none" stroke="#1a1b1b" stroke-width="6"/></svg>TURNSTILE</b><span>OPS 04 &nbsp; / &nbsp; CHECKOUT &nbsp; / &nbsp; 1 OF 2</span></header><div class="row hero"><h1>CHECKOUT<br>FAILURES</h1><div><b>FIRST</b><strong>10</strong><b>MINUTES</b></div></div>
+<div class="row start"><b>PAGE WHEN</b><p>Over 2% of ticket checkouts return HTTP 5xx in a two-minute window with at least 100 attempts.</p></div>
+<svg role="img" aria-label="Example checkout error rate rises from zero to six per cent." class="trace" viewBox="0 0 656 103"><path d="M42 14H640M42 65H640M42 90H640" stroke="#858682" stroke-dasharray="5 5"/><path d="M42 90L98 84 156 90 214 78 272 86 330 78 388 88 446 65 504 39 562 27 630 14" fill="none" stroke="#ff7c35" stroke-width="4"/><circle cx="630" cy="14" r="7" fill="#ff7c35"/><g fill="#fff6ef" font-size="15"><text x="0" y="19">6%</text><text x="0" y="70">2%</text><text x="0" y="96">0%</text></g></svg><div class="row axis"><span>−10 min</span><span>Sample failure rate</span><span>Now</span></div>
+<div class="tree"><div class="step"><time>00</time><div class="node"><h3>Acknowledge the page</h3><p>Open #checkout-ops. Name the lead and record the start time. Export the last two minutes of checkout logs.</p></div></div>
+<div class="step"><time>02</time><div class="node"><h3>Above the threshold?</h3><p>Run A on page 2. Count attempts and 5xx responses.</p></div><div class="branch"><b>NO →</b><p>In two minutes, export fresh logs and rerun A.</p></div></div>
+<div class="step"><time>05</time><div class="node"><h3>Is one release affected?</h3><p>Run B. If the timing matches a deploy, ask Release to pause that rollout.</p></div><div class="branch"><b>NO →</b><p>Run C. Page the owner of the failing step.</p></div></div>
+<div class="step"><time>10</time><div class="node"><h3>Report impact on every path</h3><p>Post counts, lead and next update time. If errors persist, page the duty manager. If they clear, monitor for ten minutes.</p></div></div></div>
+<footer class="row"><b>ELAPSED MINUTES</b><span>Commands on page 2 →</span></footer>
+</article>
+<article data-od-card class="p2" aria-label="Command reference">
+<header class="row"><b><svg aria-hidden="true" class="art" viewBox="0 0 54 40"><path fill="#ff7c35" d="M0 2h54v12a6 6 0 0 0 0 12v12H0V26a6 6 0 0 0 0-12z"/><path stroke="#1a1b1b" stroke-width="3" stroke-dasharray="4 3" d="M38 2v36"/><path d="M8 12h22m-11 0v19" fill="none" stroke="#1a1b1b" stroke-width="6"/></svg>TURNSTILE</b><span>OPS 04 &nbsp; / &nbsp; CHECKOUT &nbsp; / &nbsp; 2 OF 2</span></header><h2>READ THE LOGS</h2><p>Use a local export with one completed checkout attempt per line. Each JSON object needs a numeric <code>status</code>, a <code>release</code> and a <code>step</code>.</p>
+<div class="config"><b>Shell + jq 1.6</b><code>FILE=checkout-2m.ndjson</code></div>
+<section><h3><b>A</b>Count failed checkouts</h3><pre>jq -s '{attempts:length, failed:([.[]
+  | select(.status >= 500 and .status &lt; 600)] | length)}' "$FILE"</pre><p>200 attempts, 12 failures. Divide 12 by 200 to get 6%. With no attempts, check the log feed first.</p></section><section><h3><b>B</b>Compare releases</h3><pre>jq -r '[.release, (if .status >= 500 and .status &lt; 600
+  then "fail" else "other" end)] | @tsv' "$FILE" | sort | uniq -c</pre><p>r41 has 0 failures in 100 attempts. r42 has 12 in 100. Compare rates, then confirm the deployment time.</p></section><section><h3><b>C</b>Find the failing step</h3><pre>jq -r 'select(.status >= 500 and .status &lt; 600)
+  | .step' "$FILE" | sort | uniq -c | sort -nr</pre><p>If authorisation dominates, call Payments. For seat holds, call Inventory. Share counts only.</p></section>
+<aside><b>10 MIN UPDATE &nbsp; / &nbsp; EXAMPLE</b><p>19:40 AEDT · 12 of 200 checkout attempts failed in the two minutes to 19:30. All 12 were on r42. Ria is leading. Release is checking the rollout. Next update at 19:50.</p></aside>
+<footer class="row"><b>BOX OFFICE ENGINEERING</b><span>Reviewed 8 Feb 2027</span></footer>
+</article>
+</main>
+
+</body>
+</html>

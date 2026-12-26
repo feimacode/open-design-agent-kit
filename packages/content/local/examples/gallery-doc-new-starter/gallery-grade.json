@@ -1,0 +1,16 @@
+{
+  "brief": "Lomandra Studio — Your first week. Welcome a landscape designer with a buddy introduction, garden photograph and annotated planting sketch. Lay out five dated days and a tickable kit list for the first site visit. Eucalyptus #164E3F and sand #F4E8D2. Set in Fraunces and Manrope. Sprig monogram, school garden photo, planting plan and illustrated field tools. 2 A4 pages for print and screen, with local fonts.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev faf32900",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}

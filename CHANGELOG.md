@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Gallery-grade flagship examples, wave 8:** Six A4 documents cover a product spec, festival meeting notes, a checkout incident runbook, a new starter plan, a wetland bird guide and a night market feature. The spec, notes, starter plan and guide replace `pm-spec`, `meeting-notes`, `hr-onboarding` and `digital-eguide`.
 - **Gallery-grade flagship examples, wave 7:** Six interactive mobile app flows for cooking, language practice, running, ferry tickets, travel budgets and sleep. The language and running examples replace `gamified-app` and `mobile-onboarding`.
 - **Gallery-grade flagship examples, wave 6:** Six responsive dashboards covering bakery sales, solar operations, a household budget, quarterly finances, creator analytics and library goals. The finance and goals examples replace `finance-report` and `team-okrs`.
 - **Motion examples:** twelve remixable films made with the kit (ids `motion-*`), one per common use, each with its `MOTION.md`, a muted preview and a poster frame. The online gallery and VS Code's gallery have a **motion** tag, and a film's card plays its preview on hover or focus (never under reduced motion). The `soft-bed` sound cue is now a slow chord progression (one chord every 2.4 s) instead of one held chord. The check no longer counts hidden text (a film's later beats, a closed panel) as overlapping what is shown.
