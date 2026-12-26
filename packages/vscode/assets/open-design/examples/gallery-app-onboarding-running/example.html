@@ -38,7 +38,7 @@ svg,img{display:block;max-width:100%}
 img{object-fit:cover;filter:var(--image-treatment)}
 .ico{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:445px){main{padding:20px 10px 32px}.intro{padding:0 8px;gap:11px;margin-bottom:24px}.intro>svg{width:45px}h1{font-size:27px}.intro p{font-size:14px}.statusbar{padding:0 22px 0 25px}.statusbar .right{gap:3px}.phone{border-radius:38px}}
-:root{--stage:#e3e3d7;--paper:#13171b;--ink:#13171b;--orange:#ff672e;--cream:#fffaed;--image-treatment:saturate(1.2)}
+:root{--stage:#e3e3d7;--paper:#13171b;--ink:#13171b;--orange:#ff672e;--cream:#fffaed;--image-treatment:saturate(1)}
 .phone{padding-inline:24px;color:var(--cream);--focus:var(--cream)}
 .statusbar{margin-inline:-24px}
 .word,.nav,.mode{text-transform:uppercase;font-size:14px;font-weight:800;letter-spacing:.06em}
@@ -51,7 +51,7 @@ h2 span,.nav span{color:var(--orange)}
 .track{margin:0 -24px 20px}
 .phone p{font-size:18px;line-height:1.44;font-weight:500;margin-bottom:24px}
 .cta,#reset{background:var(--orange);color:var(--ink);min-height:64px;padding:14px 20px;justify-content:space-between;text-transform:uppercase;font-size:18px;font-weight:850;font-style:italic}
-.cta{margin-top:auto}
+.cta{margin-top:auto;word-spacing:.1em}
 .nav{margin-left:-12px;gap:8px;letter-spacing:0;text-transform:none;font-size:16px}
 .nav b{margin-right:auto}
 .p2{background:var(--cream);color:var(--ink);--focus:#13171b}
@@ -65,7 +65,8 @@ h2 span,.nav span{color:var(--orange)}
 .lanes [aria-pressed=true]{background:var(--orange);border-color:var(--orange)}
 .lanes [aria-pressed=true] svg{visibility:visible}
 .p2 .cta,#reset{background:#252a2d;color:var(--cream)}
-.p3 h3{margin:24px 0 10px;font-size:23px}
+.p3 h2{font-size:clamp(44px,14vw,59px);word-spacing:.16em}
+.p3 p{margin-top:32px}
 #skip{margin-top:8px}
 #coast{position:relative;margin:15px -24px 18px;clip-path:polygon(0 0,100% 0,100% 82%,0 100%)}
 #coast img{width:100%;height:215px;object-position:50% 56%}
@@ -77,6 +78,11 @@ h2 span,.nav span{color:var(--orange)}
 .ticks{height:28px;background:repeating-linear-gradient(to right,transparent 0 2%,#13171b 2% 3.125%),linear-gradient(to right,var(--orange) var(--done,0%),#696f78 var(--done,0%));margin:12px 0 24px}
 .controls{margin-top:auto}
 .controls .cta{flex:1}
+#confirm{background:var(--paper);color:var(--cream);padding:24px;width:min(90%,330px);border:1px solid #696f78}
+#confirm::backdrop{background:#10151b99}
+#confirm h3{font-size:24px;margin-bottom:22px}
+#keep,#clear{padding:8px 12px}
+#clear{background:#ff9898;color:var(--ink)}
 #reset{padding-inline:18px;color:#ff9898;border:2px solid #fc9393}
 @media(max-width:379px){.lanes button{padding-inline:10px;gap:10px}.cta{padding-inline:14px;font-size:16px}.nav{font-size:13px}}
 </style>
@@ -108,7 +114,23 @@ h2 span,.nav span{color:var(--orange)}
             </svg>
           </span>
         </div>
-<div class="word"><svg aria-hidden="true" class="art" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#ff672e"/><path d="M10 33a22 22 0 0 1 44 0" fill="#13171b"/><path d="M8 24h48m-48 5h48" stroke="#ff672e" stroke-width="2"/><path d="M37 35Q12 38 8 55h10q1-14 19-20m1 0q-14 9-14 20h16q-10-10-2-20m1 0q-3 8 8 20h10Q41 42 39 35" fill="#13171b"/></svg> Daybreak</div><h2>Beat<br>the<br>sun<span>.</span></h2><div class="track"><svg aria-hidden="true" class="art" viewBox="0 0 390 343"><defs><linearGradient id="rise" x2="0" y2="1"><stop stop-color="#ffe16a"/><stop offset="1" stop-color="#ff571c"/></linearGradient></defs><circle cx="195" cy="160" r="133" fill="url(#rise)"/><path fill="#ac3d29" d="M0 136l70 45 29-9 41 22 54-7 30-23 26 8 74-41 66 29v154H0z"/><path fill="#13171b" d="M0 159l116 44 44-12 46 13 64-10 120-39v188H0"/><path fill="#ff672e" d="M0 343V230q65-35 230-32Q172 200 390 300v43"/><path fill="none" stroke="#fff6e5" stroke-width="2" d="M-210 347Q-60 213 223 198"/><path fill="none" stroke="#fff6e5" stroke-width="2" d="M-86 347Q-3 211 223 198"/><path fill="none" stroke="#fff6e5" stroke-width="2" d="M38 347Q54 209 223 198"/><path fill="none" stroke="#fff6e5" stroke-width="2" d="M162 347Q111 207 223 198"/><path fill="none" stroke="#fff6e5" stroke-width="2" d="M286 347Q168 205 223 198"/><path fill="none" stroke="#fff6e5" stroke-width="2" d="M410 347Q225 203 223 198"/><path stroke="#13171b" stroke-width="6" d="M71 88h270M87 100h252M78 112h262M76 124h264"/></svg></div><p>One minute jogging, one minute walking. Set your own finish line.</p><button class="cta" data-go="2">Set my goal <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+<div class="word"><svg aria-hidden="true" class="art" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#ff672e"/><path d="M10 33a22 22 0 0 1 44 0" fill="#13171b"/><path d="M8 24h48m-48 5h48" stroke="#ff672e" stroke-width="2"/><path d="M37 35Q12 38 8 55h10q1-14 19-20m1 0q-14 9-14 20h16q-10-10-2-20m1 0q-3 8 8 20h10Q41 42 39 35" fill="#13171b"/></svg> Daybreak</div><h2>Beat<br>the<br>sun<span>.</span></h2><div class="track"><svg aria-hidden="true" class="art" viewBox="0 0 390 343">
+  <defs>
+    <linearGradient id="rise" x2="0" y2="1"><stop stop-color="#ffe16a"/><stop offset="1" stop-color="#ff571c"/></linearGradient>
+    <clipPath id="sun-disc"><circle cx="195" cy="160" r="133"/></clipPath>
+    <clipPath id="road"><path d="M-255 343Q-77 215 213 198H234Q224 220 570 343Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#sun-disc)">
+    <rect width="390" height="300" fill="url(#rise)"/>
+    <path stroke="#13171b" stroke-width="6" d="M0 88H390M0 100H390M0 112H390M0 124H390"/>
+  </g>
+  <path fill="#ac3d29" d="M0 136L70 181 99 172 140 194 194 187 224 164 250 172 324 131 390 160V343H0Z"/>
+  <path fill="#722c22" d="M0 180L48 192 110 200 150 194 204 205 242 191 290 203 351 180 390 189V343H0Z"/>
+  <path fill="#13171b" d="M0 212L112 204 141 211 223 198 325 213 390 195V343H0Z"/>
+  <g clip-path="url(#road)">
+    <rect width="390" height="343" fill="#ff672e"/>
+    <path fill="none" stroke="#fff6e5" stroke-width="2" d="M-138 343Q-34 217 216 198 M-15 343Q11 217 219 198 M105 343Q56 218 222 198 M224 343Q101 219 225 198 M343 343Q146 219 228 198 M462 343Q191 220 231 198"/>
+  </g></svg></div><p>One minute jogging, one minute walking. Set your own finish line.</p><button class="cta" data-go="2">Set my goal <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
 </section>
 <section class="phone p2" id="phone2" aria-label="Set a goal" tabindex="-1">
 <div class="statusbar" aria-hidden="true">
@@ -158,7 +180,7 @@ h2 span,.nav span{color:var(--orange)}
             </svg>
           </span>
         </div>
-<div class="row nav"><button class="back" aria-label="Back" data-go="2"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Location</b><span>02 / 03</span></div><h2>Sample<br>route<span>?</span></h2><svg aria-hidden="true" class="art" viewBox="0 0 330 225"><defs><pattern width="40" height="40" id="grid" patternUnits="userSpaceOnUse"><path stroke="#3d434a" fill="none" d="M0 40V0h40"/></pattern></defs><rect width="330" height="225" fill="url(#grid)"/><g fill="none" stroke="#ff672e"><path stroke-width="8" d="M38 174h116a28 28 0 1 0 0-56H97a27 27 0 0 1 0-54h155"/><circle cx="37" cy="174" r="14" fill="#13171b" stroke-width="5"/><circle cx="253" cy="62" r="61"/><circle cx="253" cy="62" r="43"/></g><circle cx="253" cy="62" r="29" fill="#ff672e"/><path d="M235 65l34-18-15 34-4-14z" fill="#13171b"/></svg><h3>No GPS needed</h3><p>A live map needs location permission. Try a sample or use just the timer to keep your location private.</p><button class="cta" id="map">Use sample route <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M19 10q0 5-7 12-7-7-7-12a7 7 0 0 1 14 0M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></button><button id="skip">Timer only</button>
+<div class="row nav"><button class="back" aria-label="Back" data-go="2"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>Location</b><span>02 / 03</span></div><h2>Map your<br>run<span>?</span></h2><svg aria-hidden="true" class="art" viewBox="0 0 330 225"><defs><pattern width="40" height="40" id="grid" patternUnits="userSpaceOnUse"><path stroke="#3d434a" fill="none" d="M0 40V0h40"/></pattern></defs><rect width="330" height="225" fill="url(#grid)"/><g fill="none" stroke="#ff672e"><path stroke-width="8" d="M38 174h116a28 28 0 1 0 0-56H97a27 27 0 0 1 0-54h155"/><circle cx="37" cy="174" r="14" fill="#13171b" stroke-width="5"/><circle cx="253" cy="62" r="61"/><circle cx="253" cy="62" r="43"/></g><circle cx="253" cy="62" r="29" fill="#ff672e"/><path d="M235 65l34-18-15 34-4-14z" fill="#13171b"/></svg><p>This preview shows an example route and doesn’t read your location.</p><button class="cta" id="map">Map my run <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M19 10q0 5-7 12-7-7-7-12a7 7 0 0 1 14 0M14 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0"/></svg></button><button id="skip">Timer only</button>
 </section>
 <section class="phone p4" id="phone4" aria-label="First run" tabindex="-1">
 <div class="statusbar" aria-hidden="true">
@@ -183,7 +205,8 @@ h2 span,.nav span{color:var(--orange)}
             </svg>
           </span>
         </div>
-<div class="row nav"><button class="back" aria-label="Back" data-go="3"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>First run</b><span>03 / 03</span></div><div id="coast"><img src="assets/coast-blue-hour.webp" alt="Rocky headland at first light"><div hidden id="sample"><svg aria-hidden="true" class="art" viewBox="0 0 330 225"><defs><pattern width="40" height="40" id="trail" patternUnits="userSpaceOnUse"><path stroke="#3d434a" fill="none" d="M0 40V0h40"/></pattern></defs><rect width="330" height="225" fill="url(#trail)"/><g fill="none" stroke="#ff672e"><path stroke-width="8" d="M38 174h116a28 28 0 1 0 0-56H97a27 27 0 0 1 0-54h155"/><circle cx="37" cy="174" r="14" fill="#13171b" stroke-width="5"/><circle cx="253" cy="62" r="61"/><circle cx="253" cy="62" r="43"/></g><circle cx="253" cy="62" r="29" fill="#ff672e"/><path d="M235 65l34-18-15 34-4-14z" fill="#13171b"/></svg></div></div><div class="row mode"><b id="mode">Timer only</b><b id="goal">16 MIN</b></div><h2 id="phase" aria-live="polite">Ready<span>?</span></h2><div id="timer">16:00</div><div class="ticks"></div><p id="next">Start with a 1 min jog, then walk for 1 min. Repeat 8 times.</p><div class="row controls"><button class="cta" id="start">Start run <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button id="reset" aria-label="Reset timer"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button></div>
+<div class="row nav"><button class="back" aria-label="Back" data-go="3"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><b>First run</b><span>03 / 03</span></div><div id="coast"><img src="assets/sunrise-path.webp" alt="An empty coastal path curves towards the rising sun"><div hidden id="sample"><svg aria-hidden="true" class="art" viewBox="0 0 330 225"><defs><pattern width="40" height="40" id="trail" patternUnits="userSpaceOnUse"><path stroke="#3d434a" fill="none" d="M0 40V0h40"/></pattern></defs><rect width="330" height="225" fill="url(#trail)"/><g fill="none" stroke="#ff672e"><path stroke-width="8" d="M38 174h116a28 28 0 1 0 0-56H97a27 27 0 0 1 0-54h155"/><circle cx="37" cy="174" r="14" fill="#13171b" stroke-width="5"/><circle cx="253" cy="62" r="61"/><circle cx="253" cy="62" r="43"/></g><circle cx="253" cy="62" r="29" fill="#ff672e"/><path d="M235 65l34-18-15 34-4-14z" fill="#13171b"/></svg></div></div><div class="row mode"><b id="mode">Timer only</b><b id="goal">16 MIN</b></div><h2 id="phase" aria-live="polite">Ready<span>?</span></h2><div id="timer">16:00</div><div class="ticks"></div><p id="next">Start with a 1 min jog, then walk for 1 min. Repeat 8 times.</p><div class="row controls"><button class="cta" id="start">Start run <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button><button id="reset" aria-label="Reset timer"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></svg></button></div>
+<dialog id="confirm" aria-labelledby="question"><h3 id="question">Reset this run?</h3><div class="row"><button id="keep" autofocus>Keep running</button><button id="clear">Reset</button></div></dialog>
 </section>
 </div>
 </main>
@@ -213,7 +236,13 @@ all('[data-min]').forEach(b=>b.onclick=()=>{
  all('[data-min]').forEach(x=>x.setAttribute('aria-pressed',x===b))
  reset()
 })
-$('#reset').onclick=reset
+$('#reset').onclick=()=>{
+ if(left===minutes*60||!left){reset();return}
+ $('#keep').textContent=loop?'Keep running':'Stay paused'
+ $('#confirm').showModal()
+}
+$('#keep').onclick=()=>$('#confirm').close()
+$('#clear').onclick=()=>{reset();$('#confirm').close()}
 $('#start').onclick=()=>{
  if(loop){clearInterval(loop);loop=null}
  else {

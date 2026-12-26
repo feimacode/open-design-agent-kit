@@ -58,13 +58,15 @@ h3{font-size:28px}
 .journal small,#date{font-size:14px;font-weight:800;color:#93391c}
 .journal svg{width:18px}
 .cta{margin-top:auto;background:var(--rust);color:#fff;min-height:56px;border-radius:40px;font-size:17px}
-.map{margin:15px 0;position:relative}
+.map{margin:15px 0;position:relative;container-type:inline-size}
 .map svg{border-radius:54px 6px}
 .pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);color:white}
 .pin:active{transform:translate(-50%,-50%)}
 .pin b{display:grid;place-items:center;width:36px;height:36px;border:3px solid var(--paper);background:var(--teal);border-radius:100%;box-shadow:0 2px 5px #11382744}
 .pin[aria-pressed=true] b{background:var(--rust);box-shadow:0 0 0 3px var(--rust)}
 .pin span{position:absolute;right:calc(100% + 3px);white-space:nowrap;padding:4px 6px;background:var(--paper);color:#153c31;border-radius:4px;font-size:15px;box-shadow:0 2px 6px #11382728}
+.pin[data-day="1"] span{right:0;bottom:calc(100% + 5px)}
+.pin[data-day="2"] span{right:-30px;top:calc(100% + 5px);width:max-content;max-width:38cqw;white-space:normal}
 #stop{padding-left:16px;border-left:4px solid var(--rust);margin-bottom:22px}
 #town{margin:6px 0}
 .p3{background:#faebd6}
