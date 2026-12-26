@@ -4,7 +4,7 @@
 
 Every design-quality rule Feima Design follows, once: what it asks, where it comes from, and who enforces it. **Checked** rules are measured by `check_feima_design_artifact` (and many by `audit_feima_design_site`); the id is the finding's check code. **Critic** rules are judged by the design critic. **Guidance only** rules are in the craft docs the agent reads before building, and nothing measures them yet. See [How Feima Design keeps designs good](../guides/design-quality.md).
 
-102 rules: 93 checked, 7 judged by the critic, 2 guidance only.
+112 rules: 103 checked, 7 judged by the critic, 2 guidance only.
 
 ## Accessibility
 
@@ -61,6 +61,7 @@ Every design-quality rule Feima Design follows, once: what it asks, where it com
 | `slot-too-short` Slot values long enough | A slot holds at least as many words as the template expects. | Kit brand rule | Checked (warning) |  |
 | `template-outdated` On the template's current version | Designs made from a template follow its latest version. | Kit brand rule | Checked (info) |  |
 | `image-ppi` Image resolution | Printed images have enough pixels for their printed size. | Print practice (300 ppi) | Checked (warning) |  |
+| `font-fallback-text` Text the font can set | Text set in a kit-built display font uses only characters the font has; the rest show in the fallback font. | Kit craft rule | Checked (warning) |  |
 
 ## Motion
 
@@ -152,3 +153,12 @@ Every design-quality rule Feima Design follows, once: what it asks, where it com
 | `icon-stroke-mismatch` One stroke per icon set | Every icon in a set uses the same stroke width and cap. | Kit craft rule (Lucide and Material icon guidelines) | Checked (warning) |  |
 | `icon-off-grid` Icons on the grid | Horizontal and vertical edges sit on the half-unit grid of a 24 grid, so they stay crisp at 24 px. | Kit craft rule (Lucide icon guidelines) | Checked (warning) |  |
 | `icon-optical-size` Icons look the same size | No icon carries much more ink than the set or reaches into the 1-unit padding. | Kit craft rule (keyline shapes) | Checked (info) |  |
+| `font-glyph-file` Glyph files on the font grid | Each glyph SVG has viewBox="0 0 <advance> <units per em>", so its width is its advance and its height the em. | Kit craft rule | Checked (error) |  |
+| `font-missing-glyph` Every promised character | A font has a glyph for every character it declares, so text never drops into the fallback font. | Kit craft rule | Checked (error) |  |
+| `font-open-contour` Glyphs draw something | Every glyph is filled shapes or lines with a stroke; elements with no fill and no stroke draw nothing. | Kit craft rule | Checked (error) |  |
+| `font-name-clash` An original font name | A home-made font never takes the name of a well-known font, so apps don't load the other one and no trademark is borrowed. | Kit craft rule | Checked (error) |  |
+| `font-off-metrics` Letters on the lines | Capitals and digits sit on the baseline and reach the cap height (lowercase the x-height), passing them only by the overshoot. | Type design practice | Checked (warning) |  |
+| `font-stem-mismatch` Even weight | Vertical stems in a font are within 10% of each other, so no letter looks bolder. | Type design practice | Checked (warning) |  |
+| `font-small-size` Counters stay open | Gaps and counters are at least a pixel at 16 px, or the font is kept to headline sizes. | Type design practice | Checked (info) |  |
+| `font-spacing` Even spacing | Straight sides share one side bearing and round sides another, so words look evenly spaced. | Type design practice | Checked (warning) |  |
+| `font-kerning-pair` Kerned awkward pairs | Pairs such as AV, LT and TA, which leave a hole, are kerned. | Type design practice | Checked (info) |  |

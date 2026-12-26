@@ -766,13 +766,14 @@
     },
     {
       "id": "logo-icons",
-      "label": "Logo + icons",
-      "description": "An original logo as SVG files with a usage sheet, or a set of icons in one style with a sprite and a specimen.",
+      "label": "Logo, icons + fonts",
+      "description": "An original logo as SVG files with a usage sheet, a set of icons in one style with a sprite and a specimen, or a display font built from drawn letters.",
       "icon": "symbol-misc",
       "status": "ready",
       "entries": [
         "logo-pack",
-        "icon-set"
+        "icon-set",
+        "display-font"
       ],
       "questions": [
         {
@@ -781,7 +782,8 @@
           "options": [
             "A logo",
             "An icon set",
-            "Both"
+            "A logo and icons",
+            "A display font"
           ],
           "default": "A logo",
           "changes": "which files and sheet you get"

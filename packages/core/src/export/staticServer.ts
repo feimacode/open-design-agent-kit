@@ -15,7 +15,7 @@ import { promises as fs } from 'node:fs';
 import * as http from 'node:http';
 import type { AddressInfo } from 'node:net';
 import * as path from 'node:path';
-import { renderSvgStage } from '../preview/svgStage';
+import { renderSvgStage, fontGuidesForFile } from '../preview/svgStage';
 import { hasIncludes, resolveIncludes } from './flowIncludes';
 
 const CONTENT_TYPES: Record<string, string> = {
@@ -116,7 +116,7 @@ export async function startStaticServer(root: string, options: StaticServerOptio
       let body = await fs.readFile(file);
       const url = new URL(req.url ?? '/', 'http://127.0.0.1');
       if (options.svgStage && /\.svg$/i.test(file) && !url.searchParams.has('raw') && /text\/html/.test(String(req.headers.accept ?? ''))) {
-        let page = renderSvgStage(body.toString('utf8'), path.basename(file));
+        let page = renderSvgStage(body.toString('utf8'), path.basename(file), undefined, undefined, await fontGuidesForFile(file));
         if (options.transformHtml) page = options.transformHtml(page, path.relative(absRoot, file).split(path.sep).join('/'));
         body = Buffer.from(page, 'utf8');
         res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Content-Length': body.length, 'Cache-Control': 'no-store' });
