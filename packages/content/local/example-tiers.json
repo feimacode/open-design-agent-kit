@@ -259,5 +259,29 @@
     "replaces": [
       "open-design-landing-deck"
     ]
+  },
+  "gallery-dashboard-bakery-sales": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-solar-farm": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-home-budget": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-finance-quarter": {
+    "tier": "listed",
+    "replaces": [
+      "finance-report"
+    ]
+  },
+  "gallery-dashboard-creator": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-team-goals": {
+    "tier": "listed",
+    "replaces": [
+      "team-okrs"
+    ]
   }
 }
