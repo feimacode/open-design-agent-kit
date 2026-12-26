@@ -2,7 +2,7 @@ Roadmap area: Community and growth
 
 ## Why
 
-Creators who aren't paid contribute for credit, and the kit loses it. A remix records only the id of the example it came from. The badge on a published page says "Made with Feima Design" and links to a repository. It never names the design or its creator. When the remix is remixed again, the first creator is gone.
+Credit is a main reason to share a design, and the kit loses it. A remix records only the id of the example it came from. The badge on a published page says "Made with Feima Design" and links to a repository. It never names the design or its creator. When the remix is remixed again, the first creator is gone.
 
 Community designs are CC BY 4.0, which requires credit. The kit should give it by default, so users keep to the licence without having to think about it, and each shared remix leads people back to the creator.
 
