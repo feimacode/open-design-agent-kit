@@ -1,0 +1,21 @@
+{
+  "brief": "A 4-second logo sting for Northbeam, our navigation app, to put over video intros. Clear background, crisp, one swoosh sound.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4,
+    "note": "Final round judged after the panel had scored the film and asked for fixes; the critic was told the panel scores."
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

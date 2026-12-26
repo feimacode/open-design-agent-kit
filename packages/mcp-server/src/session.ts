@@ -1944,9 +1944,9 @@ const TOOL_DEFS: ToolDef[] = [
           },
           format: {
             type: 'string',
-            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'photo-order', 'svg', 'markdown', 'claude-design', 'claude-slides'],
+            enum: ['png', 'jpeg', 'pdf', 'pptx', 'standalone', 'site', 'email', 'paste', 'mp4', 'webm', 'gif', 'mov', 'video-package', 'hyperframes', 'photo-order', 'svg', 'markdown', 'claude-design', 'claude-slides'],
             description:
-              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). svg (openspec add-svg-export): clean vector files of drawings for a target (svgProfile): with part (a data-od-id) or selector, each matching drawing (an <svg>, or an element holding only one <svg>: a chart, QR code, logo, icon) becomes one .svg; a diagram exports whole, as does an SVG design; text blocks and photos are refused (export png or pdf); whole pages are never converted (pdf is their vector copy). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief). claude-design: a Claude Design canvas folder (exports/claude-design/: project/canvas.json, one .dc.html artboard per page or collection screen, uploads.json with the pictures and fonts to upload); scripts, iframes and canvases become pictures. claude-slides: decks only, a Claude Slides deck folder (exports/claude-slides/: project/deck.json, deck.css, one slide file per slide with its notes). Put either in Claude with publish_feima_design_artifact, provider claude-design.',
+              'Output format. png/jpeg: images; pdf: deck slides or a printed page; pptx: decks only; standalone: one self-contained .html with local CSS, scripts, images and fonts inlined (to attach or send); site: a deploy-ready folder (exports/site/) with index.html and its files (to publish — prefer publish_feima_design_artifact, which builds it for you). standalone/site need no browser. Default png. email: an inbox-ready HTML email (exports/<name>.email.html, styles inlined, 600px column, preheader, dark-mode meta) plus a plain-text exports/<name>.email.txt, with email preflight; pass baseUrl once the artifact\'s assets are hosted so image URLs become absolute. paste: an inlined HTML fragment to paste into another editor (exports/<name>.<target>.html); needs target. mp4, webm, gif: animate the page on a virtual clock (frame-exact, the same on every run) and encode it with an installed ffmpeg; size from width/height, preset or the skill, duration from the page unless you pass duration. video-package (openspec add-video-editor-handoff): one ZIP for a video editor (exports/<name>-package.zip) with the MP4, the captions as .vtt and .srt, each sound track as a WAV stem, a clear-background MOV per data-od-layer element, MOTION.md and a README with specs, a timecoded cue list and import steps for Descript, CapCut, Premiere Pro, DaVinci Resolve and Final Cut Pro; it takes the film options. hyperframes (openspec refresh-hyperframes): a HyperFrames project ZIP (exports/<name>-hyperframes.zip: index.html as a composition, meta.json, hyperframes.json, the design\'s assets, MOTION.md, and the kit page under feima/ so it imports back exactly); takes width, height and duration. A HyperFrames composition page (data-composition-id plus window.__timelines) also exports as mp4/webm/gif/mov here: its timelines are seeked frame by frame on the virtual clock. A photo book (render_feima_design_photo_book) takes pdf (print-ready interior with trim and bleed boxes, one page per printed page, plus the cover PDF when the spine is known; the book\'s own printHouse applies, and export stops on page-count, resolution or safe-area errors) or photo-order (a zip of its photos in book order, renamed, with captions.txt). svg (openspec add-svg-export): clean vector files of drawings for a target (svgProfile): with part (a data-od-id) or selector, each matching drawing (an <svg>, or an element holding only one <svg>: a chart, QR code, logo, icon) becomes one .svg; a diagram exports whole, as does an SVG design; text blocks and photos are refused (export png or pdf); whole pages are never converted (pdf is their vector copy). A board (create_feima_design_board) takes png or pdf of the whole board, svg (vector, one page; pass page or section) or markdown (an outline: sections as headings, notes as bullets, votes and open questions, to use as a brief). claude-design: a Claude Design canvas folder (exports/claude-design/: project/canvas.json, one .dc.html artboard per page or collection screen, uploads.json with the pictures and fonts to upload); scripts, iframes and canvases become pictures. claude-slides: decks only, a Claude Slides deck folder (exports/claude-slides/: project/deck.json, deck.css, one slide file per slide with its notes). Put either in Claude with publish_feima_design_artifact, provider claude-design.',
           },
           quality: {
             type: 'integer',
@@ -2093,14 +2093,27 @@ const TOOL_DEFS: ToolDef[] = [
             minimum: 1,
             maximum: 60,
             description:
-              "mp4/webm/gif only: frames per second. Default 30 (15 for GIF).",
+              "mp4/webm/gif/mov only: frames per second. Default 30 (15 for GIF).",
           },
           duration: {
             type: 'number',
             minimum: 0.5,
-            maximum: 60,
+            maximum: 300,
             description:
-              "mp4/webm/gif only: length in seconds. Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6.",
+              "mp4/webm/gif/mov only: length in seconds, up to the film length cap (300 s locally by default, 60 s on the hosted gateway; set OPEN_DESIGN_MAX_FILM_SECONDS or the VS Code setting openDesign.export.maxFilmSeconds). Default: the sum of the frames' data-duration, else the longest CSS/Web animation, else 6. Films over 60 s render in 30 s segments.",
+          },
+          scene: {
+            type: ['integer', 'string'],
+            description:
+              "mp4/webm/gif/mov only: export one scene: a frame number from 1 (data-duration frames in page order) or a frame's data-od-id. Writes exports/<name>-scene-<n>.<ext>; sound and captions are trimmed to the scene and start at 0.",
+          },
+          range: {
+            type: 'array',
+            items: { type: 'number', minimum: 0 },
+            minItems: 2,
+            maxItems: 2,
+            description:
+              "mp4/webm/gif/mov only: export [start, end] seconds of the film, with sound and captions trimmed to it. Writes exports/<name>-<start>s-<end>s.<ext>.",
           },
           loop: {
             type: 'boolean',
@@ -2110,7 +2123,7 @@ const TOOL_DEFS: ToolDef[] = [
           audio: {
             type: 'string',
             description:
-              "mp4/webm only: a workspace audio file (WAV, MP3, M4A, OGG\u2026) laid under the whole film, trimmed to its length with a 0.5s fade out. Use only a file the user supplied and may use; the kit never downloads or generates music. Sound placed in the page with <audio src data-start data-duration data-volume> (local files in the design's folder) is mixed too, and the mix is normalised to about -14 LUFS.",
+              "mp4/webm only: a workspace audio file (WAV, MP3, M4A, OGG\u2026) laid under the whole film, trimmed to its length with a 0.5s fade out. Use only a file the user supplied and may use; the kit never downloads music. Sound is the user's choice: their own file, or sound made in code with <audio-cue data-cue data-start data-volume> (cue library: whoosh, tick, pop, hit, riser, soft-bed, pulse-bed; lengths follow the motion tokens) or a <script type=\"text/od-sound\" data-od-sound> block (a function body given ctx, an OfflineAudioContext, out, a gain node to connect to, and film {duration, tokens, random}). Ask the user once which they want and record it in MOTION.md. The result reports sound as made, supplied, both or none. Sound placed in the page with <audio src data-start data-duration data-volume> (local files in the design's folder) is mixed too, and the mix is normalised to about -14 LUFS.",
           },
           audioVolume: {
             type: 'number',
@@ -2122,17 +2135,21 @@ const TOOL_DEFS: ToolDef[] = [
           captions: {
             type: 'string',
             description:
-              "mp4/webm/gif only: a workspace SRT or WebVTT file. Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too.",
+              "mp4/webm/gif/mov only: a workspace SRT, WebVTT or JSON transcript file (Whisper-style segments with start, end, text and optional words, times in seconds). Captions are drawn into the frames in the design system's font and colours, inside the safe area, and exports/<name>.vtt is written beside the video. Cues marked in the page with data-od-caption data-start data-duration (seconds) are used too.",
           },
           burnCaptions: {
             type: 'boolean',
             description:
-              "mp4/webm/gif only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
+              "mp4/webm/gif/mov only: false writes only the .vtt sidecar without drawing captions into the frames. Default true.",
           },
+          captionStyle: {"type": "string", "enum": ["plain", "boxed", "lower-third", "karaoke", "pop", "outline"], "description": "Films only: how captions look. plain (default): a dark band; boxed: a band in the system's surface colour; lower-third: a left-aligned strip with an accent bar; karaoke: the cue with each word turning the accent colour as it is spoken; pop: one or two words at a time, large; outline: outlined text, no band. Colours come from the design system's readable colour pairs. karaoke and pop need word times (WebVTT inline timestamps or a JSON transcript with words); without them captions are drawn plain with a caption-no-word-times warning. The kit never transcribes audio."},
+          captionPosition: {"type": "string", "enum": ["bottom", "middle", "top"], "description": "Films only: where captions sit inside the safe area. Default bottom."},
+          captionSize: {"type": "string", "enum": ["s", "m", "l"], "description": "Films only: caption size. Default m."},
+          captionsByLanguage: {"type": "object", "additionalProperties": {"type": "string"}, "description": "Films only: a map from a language tag to a caption file in the workspace, e.g. {\"en\": \"en.vtt\", \"es\": \"es.vtt\"}. Writes exports/<name>-<lang>.<ext> and <name>-<lang>.vtt per language, with the same picture, sound and timing. Translate the cue text yourself, keeping cue times and speakers; never claim the speech is translated. Not with captions."},
           moment: {
             type: 'string',
             description:
-              "mp4/webm/gif only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
+              "mp4/webm/gif/mov only: record this interaction moment (its id from the design's moments) in real time at its own viewport, with a visible pointer, instead of the page's own animation. Writes exports/moments/<name>-<id>.<ext> and a PNG key frame of where it ends. A moment that fails when played is not recorded, and the reply says why.",
           },
           moments: {
             type: 'string',
@@ -2142,7 +2159,7 @@ const TOOL_DEFS: ToolDef[] = [
           transparent: {
             type: 'boolean',
             description:
-              "png only: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages. The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent.",
+              "png, mov and webm: capture without the page background, so everything the design doesn't paint is transparent — for cut-outs such as a 3D product shot to place on slides or pages, or a logo sting or lower third to lay over footage (mov = ProRes 4444 with alpha, webm = VP9 with alpha; mp4 and gif have no alpha and refuse it). The page (and a 3D scene's renderer) must have a transparent background; a warning says so when every pixel came out opaque. PNGs aren't re-encoded to fit maxBytes when transparent.",
           },
           shell: {
             type: 'boolean',
@@ -2180,11 +2197,17 @@ const TOOL_DEFS: ToolDef[] = [
           guides?: boolean;
           fps?: number;
           duration?: number;
+          scene?: number | string;
+          range?: [number, number];
           loop?: boolean;
           audio?: string;
           audioVolume?: number;
           captions?: string;
           burnCaptions?: boolean;
+          captionStyle?: 'plain' | 'boxed' | 'lower-third' | 'karaoke' | 'pop' | 'outline';
+          captionPosition?: 'bottom' | 'middle' | 'top';
+          captionSize?: 's' | 'm' | 'l';
+          captionsByLanguage?: Record<string, string>;
           moment?: string;
           moments?: 'all';
           quality?: number;

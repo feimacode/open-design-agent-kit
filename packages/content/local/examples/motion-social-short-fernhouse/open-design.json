@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-social-short-fernhouse",
+  "title": "Fernhouse: repot-day social short",
+  "description": "A 12-second 9:16 short for a neighbourhood plant shop's free repotting Saturday: a terracotta pot fills with soil, a monstera unfurls, and captions carry the voice-over.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A 12-second vertical short for Fernhouse, our plant shop, announcing free repotting this Saturday 10 to 2. Earthy and warm, captions for the voice-over, ends on the address."
+      }
+    }
+  }
+}

@@ -399,7 +399,12 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
     });
     // overlap: lines of text from two unrelated elements drawn on top of each other (long bound values are the usual cause).
     const entries: any[] = [];
-    byElement.forEach((entry: any, el: any) => entries.push({ el, lines: entry.lines }));
+    // Hidden text (a film's later beats, a closed panel) isn't drawn, so it can't overlap anything.
+    byElement.forEach((entry: any, el: any) => {
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || Number(cs.opacity) === 0) return;
+      entries.push({ el, lines: entry.lines });
+    });
     const reported = new Set();
     for (let a = 0; a < entries.length; a++) {
       for (let b = a + 1; b < entries.length; b++) {
