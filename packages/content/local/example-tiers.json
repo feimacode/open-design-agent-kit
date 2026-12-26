@@ -283,5 +283,29 @@
     "replaces": [
       "team-okrs"
     ]
+  },
+  "gallery-app-recipes": {
+    "tier": "listed"
+  },
+  "gallery-app-language": {
+    "tier": "listed",
+    "replaces": [
+      "gamified-app"
+    ]
+  },
+  "gallery-app-onboarding-running": {
+    "tier": "listed",
+    "replaces": [
+      "mobile-onboarding"
+    ]
+  },
+  "gallery-app-ferry-tickets": {
+    "tier": "listed"
+  },
+  "gallery-app-trip-planner": {
+    "tier": "listed"
+  },
+  "gallery-app-sleep": {
+    "tier": "listed"
   }
 }
