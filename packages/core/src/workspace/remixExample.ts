@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
+import { readArtifact } from '../vendored/artifactCreate';
 
 export interface CopyExampleResult {
   /** Paths of copied supporting files, relative to the entry file's own directory. */
@@ -64,4 +65,15 @@ export async function copyExampleArtifact(options: {
   }
 
   return { supportingFiles };
+}
+
+/**
+ * The metadata of the user's own design another one is made from (register's
+ * `basedOn`), for its credit chain. The design itself isn't added to the chain.
+ */
+export async function creditedMetadata(workspaceRoot: string, basedOn: string | undefined): Promise<{ ok: true; metadata?: unknown } | { ok: false; error: string }> {
+  if (basedOn === undefined) return { ok: true };
+  const source = await readArtifact({ workspaceRoot, entryPath: basedOn }).catch(() => null);
+  if (!source?.manifest) return { ok: false, error: `basedOn "${basedOn}" isn't a registered design in this workspace.` };
+  return { ok: true, metadata: source.manifest.metadata };
 }

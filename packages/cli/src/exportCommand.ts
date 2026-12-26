@@ -252,6 +252,7 @@ export async function runExport(entryArg: string, flags: ExportCliOptions, cwd =
     entryPath,
     // Saved by Claude Desktop in a visible folder: images, PDFs and slides go beside the design, as there.
     ...(visible ? { layout: 'visible' as const, outputDir: designsDir } : {}),
+    remixSource: (id) => contentIndex.getRemixSource(id),
     lookupAspectHint: async (id) => (await contentIndex.getSkill(id))?.aspectHint,
   });
   if (!result.ok) {

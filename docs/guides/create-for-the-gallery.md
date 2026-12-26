@@ -40,7 +40,7 @@ Keep all pictures together under 400 KB (WebP works best). The page mustn't coll
 
 ## What sharing means
 
-**Others can use it.** Community designs in this gallery will be shared under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). Anyone may copy it, change it and use it, for paid work too, as long as they credit you. The page behind that link is a short summary.
+**Others can use it.** Community designs in this gallery will be shared under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). Anyone may copy it, change it and use it, for paid work too, as long as they credit you. Feima Design helps with that: a remix keeps your name with it, puts it on the web pages it exports, and gives a credit line for captions. The page behind that link is a short summary.
 
 **You keep your copyright.** You can still sell the design, use it for clients or put it in your portfolio.
 

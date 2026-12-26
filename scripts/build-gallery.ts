@@ -31,7 +31,7 @@ import { ContentIndex, readComponentSheet, type DesignSystemDetail, type SkillSu
 import { buildDesignSystemPreview, buildExamplePreview, designSystemTile } from '../packages/core/src/preview/server/mcpAppPickers';
 import { findBrowser } from '../packages/core/src/export/browserDiscovery';
 import { artifactPreflight } from '../packages/core/src/export/artifactPreflight';
-import { GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
+import { exampleTitle, GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
 import { firstReleases, noindexFrame, ogFromCover, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
 import { componentSheetWithTokens, renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
 
@@ -804,13 +804,6 @@ export function designSystemSummary(summary: string, designMd: string): string {
     if (!/^category\s*:/i.test(line)) quote.push(line);
   }
   return oneLine(quote.join(' ')) || summary;
-}
-
-/** Upstream examples without a display name are named by their folder: "magazine-poster" reads as "Magazine poster". */
-export function exampleTitle(name: string, slug: string): string {
-  if (name !== slug) return name;
-  const words = slug.replace(/-/g, ' ');
-  return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
 async function listFiles(dir: string, base = dir): Promise<string[]> {

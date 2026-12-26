@@ -420,6 +420,28 @@ describe('mcp-server tools', () => {
     assert.match(written, /Holo/);
   });
 
+  it('a remix keeps its credit through register, passes it to an adaptation, and drops it only when asked', async () => {
+    const ctx = await makeContext();
+    const market = { id: 'community:night-market', title: 'Night Market', creator: { githubId: 42, login: 'ana' }, licence: 'CC-BY-4.0' };
+    ctx.contentIndex.getRemixSource = async (id) => ({ ...market, id });
+    const { entryPath, instructions } = JSON.parse(await tools.remixExample(ctx, { skillId: 'od:prototype:holo-hero' }));
+    assert.match(instructions, /Tell the user once: "Night Market" was made by @ana/);
+    const lineageOf = async (entry: string) =>
+      (JSON.parse(await fs.readFile(path.join(ctx.workspaceRoot, `${entry}.artifact.json`), 'utf8')).metadata?.lineage ?? []).map((e: { creator: { login: string } }) => e.creator.login);
+    await tools.registerArtifact(ctx, { entryPath, kind: 'html', title: 'Mine' });
+    assert.deepStrictEqual(await lineageOf(entryPath), ['ana']);
+
+    const story = '.open-design/holo-hero/holo-hero-story.html';
+    await fs.copyFile(path.join(ctx.workspaceRoot, entryPath), path.join(ctx.workspaceRoot, story));
+    assert.match(await tools.registerArtifact(ctx, { entryPath: story, kind: 'html', title: 'Story', basedOn: 'nope.html' }), /basedOn "nope\.html" isn't a registered design/);
+    await tools.registerArtifact(ctx, { entryPath: story, kind: 'html', title: 'Story', basedOn: entryPath });
+    assert.deepStrictEqual(await lineageOf(story), ['ana']);
+
+    await tools.registerArtifact(ctx, { entryPath, kind: 'html', title: 'Mine', dropCredit: true });
+    assert.deepStrictEqual(await lineageOf(entryPath), []);
+    assert.deepStrictEqual(await lineageOf(story), ['ana']);
+  });
+
   it('remixExample fails clearly for a skill with no rendered artifact', async () => {
     const ctx = await makeContext();
     const raw = await tools.remixExample(ctx, { skillId: 'od:prototype:landing-page' });

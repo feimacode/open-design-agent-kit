@@ -65,7 +65,7 @@ export function activate(context: vscode.ExtensionContext): void {
   registerRevealFigmaPluginCommand(context, log);
   registerOpenDocsCommand(context, log);
   registerSyncCommunityContentCommand(context, log, () => galleryTreeProvider.refresh());
-  context.subscriptions.push(ArtifactEditorProvider.register(context, log));
+  context.subscriptions.push(ArtifactEditorProvider.register(context, log, contentIndex));
 
   maybeAutoSyncCommunityContent(context, log, () => galleryTreeProvider.refresh());
 

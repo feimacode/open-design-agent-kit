@@ -34,11 +34,13 @@ export function suggestEntryPath(brief: string, skillName: string): string {
 export async function registerArtifact(options: {
   entryPath: string;
   artifactManifest: unknown;
+  dropCredit?: boolean;
 }): Promise<JsonRecord> {
   return writeArtifactManifest({
     workspaceRoot: getWorkspaceRoot(),
     entryPath: options.entryPath,
     artifactManifest: options.artifactManifest,
+    dropCredit: options.dropCredit,
   });
 }
 

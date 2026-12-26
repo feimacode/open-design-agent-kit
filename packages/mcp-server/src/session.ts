@@ -567,6 +567,8 @@ const TOOL_DEFS: ToolDef[] = [
             properties: { entryPath: { type: 'string' }, elementIds: { type: 'array', items: { type: 'string' } } },
             required: ['entryPath'],
           },
+          basedOn: { type: 'string', description: "The user's own design this one was made from (an adaptation or a copy), as a workspace-relative path. Its credit to the designs it was remixed from carries over. Pass it when registerArgs has it." },
+          dropCredit: { type: 'boolean', description: 'true removes the credit to the designs this one was remixed from. Only when the user asks, because the design is no longer based on them. Leave it out otherwise: registering keeps the credit.' },
           explorationId: { type: 'string', description: 'The explorationId from prepare_feima_design_exploration, if this artifact belongs to a design exploration. Updates its comparison page.' },
           directionId: {
             type: 'string',

@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Credit for remixes:** a remix keeps the list of designs it came from (`metadata.lineage`), through edits, adaptations, exports and imports. Exported web pages name them in the head, and the badge on a remix reads "Remix of <title> · Made with Feima Design", with the creator for a community design. Exporting a picture, PDF, deck or video of a remixed community design returns a credit line for the caption. `register_feima_design_artifact` takes `basedOn` (carry the credit to an adaptation or copy) and `dropCredit` (remove it, only when the user asks).
 - **Online gallery, ready to open:** pages have link previews with a picture, say which version first has the design, and have a **Report this design** link. One switch (`live` in `gallery-site.json`, still off) now controls the kit's links, search engines and publishing after each merge. New guide: [Create for the gallery](docs/guides/create-for-the-gallery.md), for people who want their designs in it.
 - **Gallery-grade flagship examples, wave 7:** Six interactive mobile app flows for cooking, language practice, running, ferry tickets, travel budgets and sleep. The language and running examples replace `gamified-app` and `mobile-onboarding`.
 - **Gallery-grade flagship examples, wave 6:** Six responsive dashboards covering bakery sales, solar operations, a household budget, quarterly finances, creator analytics and library goals. The finance and goals examples replace `finance-report` and `team-okrs`.

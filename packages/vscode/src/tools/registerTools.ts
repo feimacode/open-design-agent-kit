@@ -119,7 +119,7 @@ export function registerTools(
     ['adapt_feima_design_artifact', new AdaptArtifactTool()],
     ['create_feima_design_qr_code', new CreateQrCodeTool()],
     ['add_feima_design_diagram_runtime', new AddDiagramRuntimeTool()],
-    ['publish_feima_design_artifact', new PublishArtifactTool()],
+    ['publish_feima_design_artifact', new PublishArtifactTool(contentIndex)],
   ];
 
   for (const [name, tool] of registrations) {
