@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lomandra Studio — Your first week</title>
+<style>
+@font-face{font-family:"Fraunces";src:url("assets/fraunces.woff2") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:"Manrope";src:url("assets/manrope.woff2") format("woff2");font-display:swap;font-weight:200 800}
+:root{--display:"Fraunces",sans-serif;--body:"Manrope",sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ul,ol,figure,blockquote,dl,dd,pre{margin:0;padding:0}
+body{background:#dededb;color:var(--ink);font:18px/1.42 var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+main{display:flex;align-items:center;flex-direction:column;padding:24px 0;gap:24px}
+[data-od-card]{width:210mm;height:297mm;flex:none;position:relative;isolation:isolate;background:var(--paper);display:flex;flex-direction:column}
+h1,h2,h3{font-family:var(--display);line-height:1.06}
+img,svg{display:block;max-width:100%}
+img{filter:var(--image-treatment);object-fit:cover}
+.row{display:flex;align-items:center;justify-content:space-between}
+:root{--paper:#f4e8d2;--ink:#164e3f;--image-treatment:sepia(.08) saturate(.88)}
+article{padding:47px 55px 45px;font-weight:500}
+.welcome{margin:-47px -55px 0;padding:42px 55px 74px;background:#164e3f;color:var(--paper)}
+.row b{display:flex;align-items:center;gap:12px;font:600 23px var(--display);letter-spacing:-.04em}
+.row svg{width:42px}
+.row span{font-size:15px;font-weight:700}
+h1{font-size:91px;letter-spacing:-.055em;font-weight:470;margin-top:34px}
+figure{margin-top:-48px}
+figure img{width:100%;height:380px;object-position:50% 55%;border-radius:0 110px 0 0}
+figcaption{margin-top:9px;font-size:14px;font-weight:700}
+.letter{margin-top:34px;display:grid;grid-template-columns:1.36fr 1fr;align-items:center;gap:28px;font-size:17px}
+h2,h3{font-weight:530;letter-spacing:-.04em}
+.letter h2{font-size:36px}
+.letter p{margin:14px 0}
+.letter strong{font:550 22px var(--display)}
+aside{margin-top:auto;display:grid;grid-template-columns:178px 1fr;padding-top:18px;border-top:1.5px solid;font-size:16px}
+aside b{font:500 27px var(--display)}
+.heading{border-bottom:1.5px solid;padding-bottom:20px}
+.p2 h2{margin:31px 0 15px;font-size:63px}
+.intro{max-width:620px}
+.days{margin:22px 0}
+.days>div{display:grid;grid-template-columns:140px 1fr;padding:10px 0;border-top:1px solid #899b83;align-items:baseline}
+time{font:500 25px var(--display);font-variant-numeric:lining-nums}
+h3{font-size:25px;margin-bottom:6px}
+.days p{font-size:17px}
+.kit{margin:auto -55px -45px;background:var(--ink);color:var(--paper);padding:31px 55px;display:grid;grid-template-columns:1fr 185px;align-items:center}
+.kit h3{font-size:34px}
+.kit p{font-size:16px}
+.items{display:grid;grid-template-columns:1fr 1fr;gap:1px 10px;margin-top:12px}
+label{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:40px;font-size:17px}
+input{appearance:none;display:grid;place-items:center;width:22px;height:22px;margin:0;border:2px solid var(--paper);cursor:pointer;border-radius:3px}
+input:checked{background:var(--paper)}
+input:checked:before{content:"";width:10px;height:5px;border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:translateY(-1px) rotate(-45deg)}
+input:focus-visible{outline:3px solid white;outline-offset:4px}
+@media screen and (max-width:800px){main{zoom:calc(100vw / 800px);padding-block:6px;gap:12px}}
+@page{size:A4;margin:0}
+@media print{body,main{margin:0;padding:0;display:block;background:white} [data-od-card]{break-inside:avoid;break-after:page} [data-od-card]:last-child{break-after:auto}}
+</style>
+</head>
+<body>
+<main>
+<article data-od-card class="p1" aria-label="Welcome to the studio">
+<div class="welcome"><div class="row"><b><svg aria-hidden="true" class="art" viewBox="0 0 64 62"><path fill="currentColor" d="M31 55C-3 45 12 25 1 18Q27 18 31 55M32 51Q13 15 34 0q11 29-2 51M34 56Q39 16 63 12 61 43 34 56"/><path d="M14 59h36" stroke="currentColor" stroke-width="4"/></svg>Lomandra Studio</b><span>01–05 March 2027</span></div><h1>Welcome, Ari.</h1></div>
+<figure><img src="assets/school-garden.webp" alt="Raised beds and timber pergola in the late afternoon sun"><figcaption>Wattle Lane Primary &nbsp; / &nbsp; The kitchen garden</figcaption></figure>
+<div class="letter"><div><h2>Start in the garden</h2><p>Our first job together is to find space for herbs beside the school’s new beds. By Friday, you’ll have a plan the garden club can plant from.</p><p>Come to <b>18 Banksia Street, Preston</b> at <b>9 am on Monday</b>. I’ll be by the green door with coffee.</p><strong>Nara Lin</strong> &nbsp; Studio lead</div><svg role="img" aria-label="Plan of four raised beds flanking a central path, six metres across, with north up." class="plan" viewBox="0 0 292 215"><defs><pattern id="tile" width="12" height="12" patternUnits="userSpaceOnUse"><path d="M0 0l12 12" stroke="#968965" stroke-width="1"/></pattern></defs><g stroke="#164e3f" fill="none" stroke-width="1.5">
+<path d="M10 36H279V182H10z"/><path d="M10 90H279v38H10z" fill="url(#tile)"/>
+<path d="M34 46h88v35H34zM167 46h89v35h-89zM34 138h88v35H34zM167 138h89v35h-89z" fill="#c2d0aa"/>
+<g transform="translate(49 63)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(49 155)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(78 63)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(78 155)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(107 63)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(107 155)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(182 63)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(182 155)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(211 63)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(211 155)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(240 63)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g><g transform="translate(240 155)"><circle r="11"/><path transform="rotate(0)" d="M-10 0H10"/><path transform="rotate(45)" d="M-10 0H10"/><path transform="rotate(90)" d="M-10 0H10"/><path transform="rotate(135)" d="M-10 0H10"/></g>
+<path d="M10 12v13m0-7h269m0-6v13M144 194h136m0-6v12M144 188v12"/></g><g font-size="14" font-weight="700" fill="#164e3f"><rect x="110" y="2" width="68" height="26" fill="#f4e8d2"/><text x="130" y="22">6 m</text><text x="29" y="201">N ↑</text><text x="193" y="211">3 m</text></g></svg></div>
+<aside><b>Your buddy</b><p><strong>Mia Patel</strong> &nbsp; / &nbsp; Landscape designer<br>Call <bdi>03&nbsp;5550&nbsp;0126</bdi> and ask for Mia.<br>She can help with directions or the plans.</p></aside>
+</article>
+<article data-od-card class="p2" aria-label="Week one and kit">
+<div class="row heading"><b><svg aria-hidden="true" class="art" viewBox="0 0 64 62"><path fill="currentColor" d="M31 55C-3 45 12 25 1 18Q27 18 31 55M32 51Q13 15 34 0q11 29-2 51M34 56Q39 16 63 12 61 43 34 56"/><path d="M14 59h36" stroke="currentColor" stroke-width="4"/></svg>Lomandra Studio</b><span>Week one &nbsp; / &nbsp; March 2027</span></div><h2>Our first five days</h2>
+<p class="intro">We’ll finish at 16:30 each day. Meet at the studio unless we’ve listed a different starting point.</p>
+<div class="days"><div><time>Mon 1</time><div><h3>Meet the team</h3><p>09:00 at the studio. Mia sets up your laptop. Choose a seat near the plan drawers.</p></div></div><div><time>Tue 2</time><div><h3>Walk the garden</h3><p>08:30 with Mia at the gate, 6 Wattle Lane. Measure the central path and mark any shade.</p></div></div><div><time>Wed 3</time><div><h3>Draw the site</h3><p>09:30 at the drafting table. Add Tuesday’s dimensions to the garden plan.</p></div></div><div><time>Thu 4</time><div><h3>Choose plants</h3><p>10:00 with Kit at Moss Nursery, 8 Bay St. Sketch two low plants for the sunny edge.</p></div></div><div><time>Fri 5</time><div><h3>Share the plan</h3><p>14:00 with Nara. Bring one annotated A3 sheet and a question for next week.</p></div></div></div>
+<div class="kit"><div><h3>Pack for Tuesday</h3><p>Mia brings the tape measure and site plan.</p><div class="items"><label><input type="checkbox">Closed shoes</label><label><input type="checkbox">Sun hat</label><label><input type="checkbox">Water bottle</label><label><input type="checkbox">Field book</label><label><input type="checkbox">Pencils</label><label><input type="checkbox">Rain jacket</label></div></div><svg aria-hidden="true" class="art" viewBox="0 0 204 172"><g fill="none" stroke="#f4e8d2" stroke-width="3" stroke-linejoin="round"><g transform="rotate(15 99 96)"><rect x="62" y="19" width="96" height="128" rx="5"/><path d="M80 19v128m-23-94h11m-11 18h11m-11 18h11m-11 18h11M99 42h40M99 53h30M99 64h36"/><path d="M95 106q0-35 32-26-5 29-32 26m0 0q23 12 40-6M95 106l19-15"/></g><path d="M22 34h14v95l-7 20-7-20zM22 49h14M22 127h14M151 151l37-99 10 4-36 99z"/></g></svg></div>
+</article>
+</main>
+<script>
+const boxes = [...document.querySelectorAll('input[type="checkbox"]')]
+boxes.forEach((box,i)=>{
+ const key='lomandra-kit-'+i
+ try{box.checked=localStorage.getItem(key)==='1'}catch{}
+ box.addEventListener('change',()=>{try{localStorage.setItem(key,box.checked?'1':'0')}catch{}})
+})
+</script>
+</body>
+</html>

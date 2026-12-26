@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-doc-runbook",
+  "title": "Turnstile — Checkout incident runbook",
+  "description": "A two-page checkout incident guide with a timed decision tree, read-only log queries and a worked handover.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Turnstile — Checkout incident runbook. Guide a ticketing operator through the first ten minutes of rising checkout failures. Connect timed branches to read-only diagnostic commands and a worked incident update. Charcoal #1A1B1B and signal orange #FF7C35. Set in Archivo and JetBrains Mono. Ticket emblem, fault trace and a branching incident flowchart. 2 A4 pages for print and screen, with local fonts."
+      }
+    }
+  }
+}

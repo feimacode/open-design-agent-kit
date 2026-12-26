@@ -307,5 +307,35 @@
   },
   "gallery-app-sleep": {
     "tier": "listed"
+  },
+  "gallery-doc-product-spec": {
+    "tier": "listed",
+    "replaces": [
+      "pm-spec"
+    ]
+  },
+  "gallery-doc-meeting-notes": {
+    "tier": "listed",
+    "replaces": [
+      "meeting-notes"
+    ]
+  },
+  "gallery-doc-runbook": {
+    "tier": "listed"
+  },
+  "gallery-doc-new-starter": {
+    "tier": "listed",
+    "replaces": [
+      "hr-onboarding"
+    ]
+  },
+  "gallery-doc-field-guide": {
+    "tier": "listed",
+    "replaces": [
+      "digital-eguide"
+    ]
+  },
+  "gallery-doc-magazine-feature": {
+    "tier": "listed"
   }
 }
