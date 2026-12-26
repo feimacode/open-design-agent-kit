@@ -296,7 +296,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Dashboards: the calibration run that may promote chart checks to warnings, and the with/without-kit eval (tasks 3.2 and 4.1 of [add-dashboard-recipe](../openspec/changes/archive/2026-12-05-add-dashboard-recipe/)).
 - Redesign concepts: the `redesign-trattoria` eval with three concepts (task 3.3 of [add-redesign-concepts](../openspec/changes/archive/2026-12-05-add-redesign-concepts/)).
 - Restaurant menus: a printed tri-fold folded by hand to confirm the panel sizes, a live run (publish a web menu, print a table tent, scan its QR code, change a price in the spreadsheet and refresh), and the 40-item trattoria eval (tasks 5.3 and 5.4 of add-menu-format, 4.3 of add-menu-channels).
-- Photo albums: what each host gives a tool for attached files; HEIC input (refused for now, as sharp isn't a dependency); a render of every layout in every shipped design system; the 24-page eval; Blurb.
+- Photo albums: what each host gives a tool for attached files; a render of every layout in every shipped design system; the 24-page eval; Blurb.
 - HyperFrames refresh: built (0.10.70 compositions export through the kit, project ZIP out and in); left: shader transitions need HyperFrames' own engine bridge (they export with a warning and a plain cut), and a live run ([refresh-hyperframes](../openspec/changes/refresh-hyperframes/)).
 - Video clips in films: built (clips placed, trimmed and sped up in frames); left: the live runs ([add-video-clips](../openspec/changes/add-video-clips/)).
 

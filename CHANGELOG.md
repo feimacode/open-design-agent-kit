@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **HEIC photo intake:** iPhone HEIC/HEIF photos are now decoded on import via `libheif-js` WASM (reading EXIF capture date, camera, orientation, and optional location before stripping metadata from the stored JPEG/PNG copy) without needing manual export first.
 - **Online gallery, ready to open:** pages have link previews with a picture, say which version first has the design, and have a **Report this design** link. One switch (`live` in `gallery-site.json`, still off) now controls the kit's links, search engines and publishing after each merge. New guide: [Create for the gallery](docs/guides/create-for-the-gallery.md), for people who want their designs in it.
 - **Gallery-grade flagship examples, wave 7:** Six interactive mobile app flows for cooking, language practice, running, ferry tickets, travel budgets and sleep. The language and running examples replace `gamified-app` and `mobile-onboarding`.
 - **Gallery-grade flagship examples, wave 6:** Six responsive dashboards covering bakery sales, solar operations, a household budget, quarterly finances, creator analytics and library goals. The finance and goals examples replace `finance-report` and `team-okrs`.

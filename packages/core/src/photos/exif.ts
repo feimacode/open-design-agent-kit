@@ -1,7 +1,8 @@
 // Photo facts from EXIF (openspec add-photo-intake): capture date, camera
 // orientation, camera name and, only when asked, location. Read before the
-// metadata is stripped; nothing here writes EXIF back. JPEG (APP1), PNG (eXIf)
-// and WebP (EXIF chunk) all carry the same TIFF structure.
+// metadata is stripped; nothing here writes EXIF back. JPEG (APP1), PNG (eXIf),
+// WebP (EXIF chunk) and HEIC/HEIF (ISOBMFF Exif item) all carry the same TIFF
+// structure.
 
 export interface ExifFacts {
   /** Local capture time as written by the camera, "YYYY-MM-DDTHH:MM:SS" (no zone: cameras don't record one reliably). */
@@ -180,7 +181,181 @@ export function findExifBlock(data: Buffer): Buffer | undefined {
       i += 8 + len + (len % 2);
     }
   }
+  if (isHeic(data)) return findIsobmffExif(data);
   return undefined;
+}
+
+interface IsoBox {
+  type: string;
+  start: number;
+  end: number;
+  payload: number;
+}
+
+function readIsoBoxes(data: Buffer, start: number, end: number): IsoBox[] {
+  const out: IsoBox[] = [];
+  let pos = start;
+  while (pos + 8 <= end) {
+    let size = data.readUInt32BE(pos);
+    const type = data.toString('latin1', pos + 4, pos + 8);
+    let hdr = 8;
+    if (size === 1) {
+      if (pos + 16 > end) break;
+      size = Number(data.readBigUInt64BE(pos + 8));
+      hdr = 16;
+    } else if (size === 0) {
+      size = end - pos;
+    }
+    if (!Number.isFinite(size) || size < hdr || pos + size > end) break;
+    out.push({ type, start: pos, end: pos + size, payload: pos + hdr });
+    pos += size;
+  }
+  return out;
+}
+
+function readIsoUint(data: Buffer, offset: number, bytes: number): number {
+  let v = 0;
+  for (let i = 0; i < bytes; i++) v = v * 256 + data[offset + i];
+  return v;
+}
+
+function findIsobmffMeta(data: Buffer): IsoBox[] | undefined {
+  const meta = readIsoBoxes(data, 0, data.length).find((b) => b.type === 'meta');
+  if (!meta || meta.payload + 4 > meta.end) return undefined;
+  return readIsoBoxes(data, meta.payload + 4, meta.end);
+}
+
+function findIsobmffExif(data: Buffer): Buffer | undefined {
+  try {
+    const metaChildren = findIsobmffMeta(data);
+    if (!metaChildren) return undefined;
+    const iinf = metaChildren.find((b) => b.type === 'iinf');
+    const iloc = metaChildren.find((b) => b.type === 'iloc');
+    if (!iinf || !iloc || iinf.payload + 6 > iinf.end || iloc.payload + 8 > iloc.end) return undefined;
+
+    const iinfVer = data[iinf.payload];
+    const entryCountOff = iinf.payload + 4;
+    if (entryCountOff + (iinfVer === 0 ? 2 : 4) > iinf.end) return undefined;
+    const infeStart = entryCountOff + (iinfVer === 0 ? 2 : 4);
+    let exifItemId: number | undefined;
+    for (const box of readIsoBoxes(data, infeStart, iinf.end)) {
+      if (box.type !== 'infe' || box.payload + 8 > box.end) continue;
+      const ver = data[box.payload];
+      if (ver === 2 && box.payload + 12 <= box.end && data.toString('latin1', box.payload + 8, box.payload + 12) === 'Exif') {
+        exifItemId = data.readUInt16BE(box.payload + 4);
+        break;
+      }
+      if (ver === 3 && box.payload + 14 <= box.end && data.toString('latin1', box.payload + 10, box.payload + 14) === 'Exif') {
+        exifItemId = data.readUInt32BE(box.payload + 4);
+        break;
+      }
+    }
+    if (exifItemId === undefined) return undefined;
+
+    const ilocVer = data[iloc.payload];
+    let p = iloc.payload + 4;
+    const sizeByte1 = data[p++];
+    const sizeByte2 = data[p++];
+    const offsetSize = (sizeByte1 >> 4) & 0x0f;
+    const lengthSize = sizeByte1 & 0x0f;
+    const baseOffsetSize = (sizeByte2 >> 4) & 0x0f;
+    const indexSize = ilocVer === 1 || ilocVer === 2 ? sizeByte2 & 0x0f : 0;
+    const validSize = (n: number) => n === 0 || n === 4 || n === 8;
+    if (!validSize(offsetSize) || !validSize(lengthSize) || !validSize(baseOffsetSize) || !validSize(indexSize)) return undefined;
+
+    const itemCount = ilocVer < 2 ? data.readUInt16BE(p) : data.readUInt32BE(p);
+    p += ilocVer < 2 ? 2 : 4;
+    const idat = metaChildren.find((b) => b.type === 'idat');
+    for (let i = 0; i < itemCount && p < iloc.end; i++) {
+      const idBytes = ilocVer < 2 ? 2 : 4;
+      if (p + idBytes + 4 > iloc.end) break;
+      const itemId = readIsoUint(data, p, idBytes);
+      p += idBytes;
+      const method = ilocVer === 1 || ilocVer === 2 ? (data.readUInt16BE(p) & 0x0f) : 0;
+      if (ilocVer === 1 || ilocVer === 2) p += 2;
+      p += 2; // data_reference_index
+      if (p + baseOffsetSize + 2 > iloc.end) break;
+      const baseOffset = readIsoUint(data, p, baseOffsetSize);
+      p += baseOffsetSize;
+      const extentCount = data.readUInt16BE(p);
+      p += 2;
+      const extents: Buffer[] = [];
+      for (let e = 0; e < extentCount; e++) {
+        if (p + indexSize + offsetSize + lengthSize > iloc.end) return undefined;
+        p += indexSize;
+        const extOffset = readIsoUint(data, p, offsetSize);
+        p += offsetSize;
+        const extLength = readIsoUint(data, p, lengthSize);
+        p += lengthSize;
+        if (itemId === exifItemId && extLength > 0) {
+          const absStart = (method === 1 && idat ? idat.payload : 0) + baseOffset + extOffset;
+          if (absStart + extLength > data.length) return undefined;
+          extents.push(data.subarray(absStart, absStart + extLength));
+        }
+      }
+      if (itemId === exifItemId && extents.length) {
+        const raw = extents.length === 1 ? extents[0] : Buffer.concat(extents);
+        if (raw.length < 10) return undefined;
+        const tiffOffset = raw.readUInt32BE(0);
+        const candidate = 4 + tiffOffset;
+        if (candidate + 8 <= raw.length) {
+          const order = raw.toString('latin1', candidate, candidate + 2);
+          if (order === 'II' || order === 'MM') return raw.subarray(candidate);
+        }
+        if (raw.toString('latin1', 4, 10) === 'Exif\0\0') return raw.subarray(10);
+        return undefined;
+      }
+    }
+    return undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** True when a HEIC/HEIF file transforms its primary image via ISOBMFF `irot` or `imir`, which libheif applies on decode. */
+export function hasHeifTransform(data: Buffer): boolean {
+  try {
+    const metaChildren = findIsobmffMeta(data);
+    if (!metaChildren) return false;
+    const iprp = metaChildren.find((b) => b.type === 'iprp');
+    if (!iprp) return false;
+    const iprpChildren = readIsoBoxes(data, iprp.payload, iprp.end);
+    const ipco = iprpChildren.find((b) => b.type === 'ipco');
+    if (!ipco) return false;
+    const props = readIsoBoxes(data, ipco.payload, ipco.end);
+    const transformIndices = new Set<number>();
+    props.forEach((b, i) => {
+      if (b.type === 'irot' || b.type === 'imir') transformIndices.add(i + 1);
+    });
+    if (!transformIndices.size) return false;
+
+    const pitm = metaChildren.find((b) => b.type === 'pitm');
+    const ipma = iprpChildren.find((b) => b.type === 'ipma');
+    if (!pitm || !ipma || pitm.payload + 6 > pitm.end || ipma.payload + 8 > ipma.end) return true;
+    const pitmVer = data[pitm.payload];
+    const primaryId = pitmVer === 0 ? data.readUInt16BE(pitm.payload + 4) : data.readUInt32BE(pitm.payload + 4);
+    const ipmaVer = data[ipma.payload];
+    const largeProp = (data[ipma.payload + 3] & 1) === 1;
+    const entryCount = data.readUInt32BE(ipma.payload + 4);
+    let p = ipma.payload + 8;
+    for (let i = 0; i < entryCount && p < ipma.end; i++) {
+      const idBytes = ipmaVer < 1 ? 2 : 4;
+      if (p + idBytes + 1 > ipma.end) break;
+      const itemId = readIsoUint(data, p, idBytes);
+      p += idBytes;
+      const assocCount = data[p++];
+      for (let a = 0; a < assocCount; a++) {
+        if (p + (largeProp ? 2 : 1) > ipma.end) return false;
+        const propIdx = largeProp ? data.readUInt16BE(p) & 0x7fff : data[p] & 0x7f;
+        p += largeProp ? 2 : 1;
+        if (itemId === primaryId && transformIndices.has(propIdx)) return true;
+      }
+      if (itemId === primaryId) return false;
+    }
+    return false;
+  } catch {
+    return false;
+  }
 }
 
 /** Capture date, orientation, camera and GPS from an image file, as far as it records them. */
@@ -194,7 +369,7 @@ export function orientationSwapsSides(orientation: number | undefined): boolean 
   return orientation !== undefined && orientation >= 5 && orientation <= 8;
 }
 
-/** Sniffs HEIC/HEIF, which browsers can't decode. */
+/** Sniffs HEIC/HEIF, which browsers can't decode natively. */
 export function isHeic(data: Buffer): boolean {
   if (data.length < 12 || data.toString('latin1', 4, 8) !== 'ftyp') return false;
   const brand = data.toString('latin1', 8, 12);
