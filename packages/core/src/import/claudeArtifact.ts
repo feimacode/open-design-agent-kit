@@ -29,6 +29,7 @@ import type { Finding } from '../poster/preflight';
 import { isAllowedInArtifact, type RemoteRefKind } from '../export/artifactPreflight';
 import { openArtifactPage } from '../export/artifactPage';
 import { findBrowser } from '../export/browserDiscovery';
+import { lineageFromHtml, stripCreditHeadTags, type LineageEntry } from '../workspace/lineage';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { IMPORTS_DIR, slugifyCanvasPart } from './claudeDesignCanvas';
@@ -344,6 +345,8 @@ export interface HtmlIntakeResult {
   /** Files written under assets/, relative to the design's folder. */
   assets: string[];
   findings: Finding[];
+  /** The designs the page says it was remixed from, when the kit exported it. */
+  lineage?: LineageEntry[];
 }
 
 function remoteKind(tag: string, attr: string, rel?: string): RemoteRefKind {
@@ -391,7 +394,9 @@ export async function intakeHtml(html: string, dirAbs: string): Promise<HtmlInta
     return out;
   };
 
-  const $ = cheerio.load(html);
+  // A page the kit exported names the designs it was remixed from; the chain moves to the manifest (openspec add-remix-credit).
+  const lineage = lineageFromHtml(html);
+  const $ = cheerio.load(lineage.length ? stripCreditHeadTags(html) : html);
   for (const el of $('*').toArray()) {
     const attribs = (el as unknown as { attribs?: Record<string, string> }).attribs ?? {};
     for (const [k, v] of Object.entries(attribs)) if (v.includes('data:') && v.includes(';base64,')) attribs[k] = await moveDataUris(v);
@@ -445,7 +450,7 @@ export async function intakeHtml(html: string, dirAbs: string): Promise<HtmlInta
   const title = $('head title').first().text().trim() || undefined;
   const lang = $('html').attr('lang') || undefined;
   const doctype = /^\s*<!doctype[^>]*>/i.exec(html)?.[0] ?? '<!doctype html>';
-  return { html: `${doctype}\n${$.html().replace(/^\s*<!doctype[^>]*>\s*/i, '')}`, title, lang, assets, findings };
+  return { html: `${doctype}\n${$.html().replace(/^\s*<!doctype[^>]*>\s*/i, '')}`, title, lang, assets, findings, ...(lineage.length ? { lineage } : {}) };
 }
 
 // ---------------------------------------------------------------- ZIP
@@ -761,6 +766,7 @@ export async function importClaudeArtifact(input: ClaudeArtifactImportInput): Pr
 
   let entryPath: string;
   let title: string;
+  let lineage: LineageEntry[] | undefined;
   let originalFile: string | undefined;
   let printPage: string | undefined;
   let otherPages: string[] = [];
@@ -783,6 +789,7 @@ export async function importClaudeArtifact(input: ClaudeArtifactImportInput): Pr
     findings.push(...intake.findings);
     assets.push(...intake.assets.map((a) => path.posix.join(path.posix.dirname(pages.standalone!), a).replace(/^\.\//, '')));
     title = intake.title ?? humanize(dirName);
+    lineage = intake.lineage;
   } else if (react) {
     originalFile = path.posix.join(dirRel, fileName.replace(/[^\w.-]+/g, '-'));
     if (path.resolve(rootAbs, originalFile) !== fileAbs) await fs.writeFile(path.join(rootAbs, originalFile), data);
@@ -798,6 +805,7 @@ export async function importClaudeArtifact(input: ClaudeArtifactImportInput): Pr
     findings.push(...intake.findings);
     assets.push(...intake.assets);
     title = intake.title ?? humanize(dirName);
+    lineage = intake.lineage;
     entryPath = path.posix.join(dirRel, `${dirName}.html`);
     await fs.writeFile(path.join(rootAbs, entryPath), intake.html);
   }
@@ -830,6 +838,7 @@ export async function importClaudeArtifact(input: ClaudeArtifactImportInput): Pr
       supportingFiles: supporting,
       metadata: {
         ...prevMeta,
+        ...(lineage ? { lineage } : {}),
         source: {
           kind: sourceKind,
           ...(url ? { url } : {}),
@@ -856,11 +865,13 @@ export async function importClaudeArtifact(input: ClaudeArtifactImportInput): Pr
       const pageAbs = path.join(rootAbs, pageEntry);
       let html: string;
       let pageTitle = title;
+      let pageLineage: LineageEntry[] | undefined;
       if (page.main) html = mainHtml;
       else {
         const raw = await fs.readFile(pageAbs, 'utf8');
         const intake = await intakeHtml(raw, path.dirname(pageAbs));
         html = intake.html;
+        pageLineage = intake.lineage;
         await fs.writeFile(pageAbs, html);
         findings.push(...intake.findings.filter((f) => !findings.some((g) => g.check === f.check && g.message === f.message)));
         assets.push(...intake.assets.filter((a) => !assets.includes(a)));
@@ -888,6 +899,7 @@ export async function importClaudeArtifact(input: ClaudeArtifactImportInput): Pr
           screenIndex: index,
           metadata: {
             ...prevPageMeta,
+            ...(pageLineage ? { lineage: pageLineage } : {}),
             source: { ...baseSource, kind: sourceKind, ...(page.main ? {} : { part: 'page' }), ...(url ? { url } : {}), importedAt: (input.now ?? new Date()).toISOString(), sha256: page.main ? hash : pageHash, file: fileName, page: page.rel, ...(phone ? { viewport: 'phone' } : {}) },
           },
         },

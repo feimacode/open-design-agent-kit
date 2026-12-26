@@ -105,6 +105,8 @@ In a Claude chat without Feima Design's tools, the agent can still change a sync
 
 Published pages get a small "Made with Feima Design · Remix this" note in the bottom corner. Viewers can close it. It's inline HTML: it loads nothing from the internet and doesn't track anyone. Standalone HTML files don't get it unless you ask.
 
+On a [remix](remix-and-gallery.md#credit-for-remixes) it names the design you started from instead: "Remix of Magazine poster · Made with Feima Design", or "Remix of Night Market by @ana · Made with Feima Design" for a community design. While the online gallery is open, the first part links to that design's page. On a phone the badge takes two short lines.
+
 To leave it out:
 
 - once: "publish it without the badge" (`badge: false`)

@@ -100,6 +100,7 @@ export * from './workspace/explorationCompare';
 export * from './workspace/explorationStore';
 export * from './workspace/shareRecords';
 export * from './workspace/figmaCapture';
+export * from './workspace/lineage';
 export * from './workspace/remixExample';
 export * from './workspace/sourceRemix';
 export * from './content/exampleSource';

@@ -14,6 +14,8 @@ export interface FlowScreenSource {
   entryPath: string;
   /** The screen's HTML as written (includes not resolved), or undefined when the file is missing. */
   html?: string;
+  /** The screen's manifest metadata, for its remix credit. */
+  metadata?: unknown;
 }
 
 export interface FoundLink {

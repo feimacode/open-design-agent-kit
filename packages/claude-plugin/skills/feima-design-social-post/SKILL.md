@@ -83,4 +83,4 @@ Call `register_feima_design_artifact` with the entry path, kind `html`, a title,
 
 ## 5. Report
 
-List each exported file's path, pixel size, and file size, and remind the user of the post's copy (caption and hashtags) if you wrote any. Don't post anything anywhere yourself.
+List each exported file's path, pixel size, and file size, and remind the user of the post's copy (caption and hashtags) if you wrote any. If an export returned a **Credit line**, put it at the end of the caption and say why. Don't post anything anywhere yourself.

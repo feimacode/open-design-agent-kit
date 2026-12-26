@@ -9,7 +9,8 @@ import matter from 'gray-matter';
 import { loadIntegrationRegistry, type IntegrationRegistry } from '../integrations/registry';
 import { loadPrintHouses, type PrintHouse } from '../poster/printHouses';
 import { DESIGN_SECTIONS_FILE, applyDesignSections } from './designSections';
-import { loadGallerySite, type GallerySite } from './gallerySite';
+import { exampleTitle, galleryExampleUrl, loadGallerySite, type GallerySite } from './gallerySite';
+import type { LineageCreator, LineageEntry, RemixSource } from '../workspace/lineage';
 import { readExampleSource, type ExampleSource } from './exampleSource';
 import { MIN_FEATURES, distinctiveFeatures, featureCount, styleVector, vectorDistance, vectorScale, type StyleVector, type VectorScale } from './styleVector';
 import { computeDesignSystemFacets, designSystemTokenMap, loadDesignSystemDescriptors, matchesAllWords, rankDesignSystems, type DesignProfile, type DesignSystemDescriptor, type DesignSystemFacets, type MatchCandidate, type RecommendationResult } from './designSystemMatching';
@@ -101,6 +102,12 @@ export interface SkillSummary {
 
 export interface SkillDetail extends SkillSummary {
   body: string;
+  /** The licence an example is shared under (openspec add-remix-credit), e.g. "MIT". */
+  licence?: string;
+  /** A community design's creator. */
+  creator?: LineageCreator;
+  /** The designs this one was remixed from, oldest first. */
+  lineage?: LineageEntry[];
   /** Upstream's free-form canvas-size hint, e.g. "1600×900 (16:9)" — see parseAspectHint. */
   aspectHint?: string;
   /** `od.craft.requires`: the craft docs this skill asks for (upstream semantics; see resolveCraftSections). */
@@ -387,12 +394,14 @@ async function loadExamples(assetsRoot: string, source: SkillSource = 'example')
 
     let examplePrompt: string | undefined;
     let exampleSource: ExampleSource | undefined;
+    let licence: string | undefined;
     const manifestPath = path.join(dir, entry.name, 'open-design.json');
     if (await pathExists(manifestPath)) {
       try {
         const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
         const query = manifest?.od?.useCase?.query;
         if (typeof query?.en === 'string' && query.en.trim()) examplePrompt = query.en.trim();
+        if (typeof manifest?.license === 'string' && manifest.license.trim()) licence = manifest.license.trim();
         const read = readExampleSource(entry.name, manifest?.od);
         if (read.warning) console.warn(`[feima-design] ${read.warning}`);
         exampleSource = read.source;
@@ -413,6 +422,7 @@ async function loadExamples(assetsRoot: string, source: SkillSource = 'example')
       featured: false,
       exampleArtifactPath: path.posix.join('examples', entry.name, 'example.html'),
       ...(exampleSource ? { exampleSource } : {}),
+      ...(licence ? { licence } : {}),
       body: content.trim(),
       aspectHint: typeof data.aspect_hint === 'string' ? data.aspect_hint : undefined,
       craftRequires: craftRequiresOf(od),
@@ -991,6 +1001,28 @@ export class ContentIndex {
     if (candidates.length === 0) return undefined;
     candidates.sort((a, b) => SKILL_SOURCES.indexOf(a.source) - SKILL_SOURCES.indexOf(b.source));
     return candidates[0];
+  }
+
+  /**
+   * A remixable design as the source of a remix (openspec add-remix-credit): its credit,
+   * the chain it carries, and its gallery page while the gallery is live. A hidden or
+   * community-synced (VS Code) design has no page.
+   */
+  async getRemixSource(id: string): Promise<RemixSource | undefined> {
+    const skills = await this.loadedSkills();
+    const skill = await this.getSkill(id);
+    if (!skill?.exampleArtifactPath) return undefined;
+    const publicId = [...skills].find(([, s]) => s === skill)?.[0] ?? (id.trim());
+    const gallery = await this.getLiveGallery();
+    const hasPage = gallery && skill.source === 'example' && skill.galleryTier !== 'hidden';
+    return {
+      id: publicId,
+      title: exampleTitle(skill.name, skill.id),
+      ...(skill.creator ? { creator: skill.creator } : {}),
+      ...(skill.licence ? { licence: skill.licence } : {}),
+      ...(hasPage ? { url: galleryExampleUrl(gallery, skill.id) } : {}),
+      ...(skill.lineage?.length ? { lineage: skill.lineage } : {}),
+    };
   }
 
   async listSkillModes(): Promise<SkillMode[]> {
