@@ -6,5 +6,11 @@
     "at": "2026-12-26",
     "kit": "dev d5d38ea2",
     "format": "a4-landscape"
-  }
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
 }

@@ -259,5 +259,23 @@
     "replaces": [
       "open-design-landing-deck"
     ]
+  },
+  "gallery-infographic-tram-history": {
+    "tier": "listed"
+  },
+  "gallery-infographic-coffee": {
+    "tier": "listed"
+  },
+  "gallery-infographic-heat-pump": {
+    "tier": "listed"
+  },
+  "gallery-map-coastal-walk": {
+    "tier": "listed"
+  },
+  "gallery-diagram-vet-visit": {
+    "tier": "listed"
+  },
+  "gallery-infographic-rainfall": {
+    "tier": "listed"
   }
 }

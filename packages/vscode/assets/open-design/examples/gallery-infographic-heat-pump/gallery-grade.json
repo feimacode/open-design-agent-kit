@@ -1,0 +1,16 @@
+{
+  "brief": "A comparison infographic for Ridgeline Energy Co-op, a made-up community energy group: gas heating against a heat pump over ten years for one sample household, with up-front and yearly costs, a chart of the running total where the heat pump pulls ahead, how much energy each needs for the same warmth, and a few plain differences. Every number is a clearly labelled sample with its assumptions on the page. A4 portrait. Orange and slate; drawn appliances and mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}

@@ -1,0 +1,16 @@
+{
+  "brief": "A how-it-works infographic for Hillcrest Roasters, a made-up coffee roaster, to hang in its café: how coffee gets from the cherry on the tree to the cup in seven drawn steps (pick, pulp, ferment and wash, dry, hull and sort, roast, grind and brew), with a time or temperature for each step and a strip showing what one tree gives in a year. A3 portrait. Roast brown and cherry red; drawn steps and mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}
