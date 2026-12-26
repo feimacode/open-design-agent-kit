@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kiln Notes — Creator analytics</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url("assets/bricolage-grotesque.woff2") format("woff2");font-display:swap;font-weight:200 800}
+:root{--heading:"Bricolage Grotesque",sans-serif;--body:"Bricolage Grotesque",sans-serif}
+*{box-sizing:border-box;min-width:0}body{overflow-wrap:anywhere}
+body,h1,h2,h3,p,figure,ol,ul,dl,dt,dd{margin:0}
+body{font:16px/1.45 var(--body);font-variant-numeric:tabular-nums}
+h1,h2,h3{font-family:var(--heading);line-height:1.08}
+svg,img{display:block;max-width:100%}
+button,input{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid currentColor;outline-offset:3px}
+:root{--plum:#441e40;--peach:#ffac86;--cream:#fff2e9;--image-treatment:sepia(.17) contrast(1.09) saturate(1.25)}
+body{background:var(--plum);color:var(--cream)}
+main{width:min(1240px,92%);margin:auto}
+header,header div,.totals,.label,li p,.next,footer{display:flex;align-items:center;justify-content:space-between;gap:16px}
+header{padding:16px 0;border-bottom:1px solid #956e89}
+header div{color:var(--peach);font-size:31px;font-weight:800;letter-spacing:-1.5px;gap:8px}
+header p{margin-left:auto}
+header time{font-weight:700;border-left:1px solid #ae8aa4;padding-left:16px}
+.totals{padding:30px 0 36px;align-items:end}
+h1{font-weight:650;font-size:clamp(70px,8vw,110px);letter-spacing:-.065em;line-height:.96}
+h1 span{color:var(--peach)}
+.totals h2{font-size:clamp(25px,3vw,43px);letter-spacing:-.045em;font-weight:600}
+.totals p{margin-top:9px;font-size:18px;color:#ffccb5}
+main:has([data-od-state]:not([hidden])) :is(ol,.next,.label p){display:none}
+.sheet{border-top:1px solid #956e89;padding:22px 0 32px}
+.label{margin-bottom:17px}
+.label h2{font-size:26px;letter-spacing:-.04em}
+.label p,footer{font-size:15px;color:#f3d8e8}
+ol{list-style:none;padding:0;display:grid;gap:24px;grid-template-columns:1fr 1fr 1fr}
+.still{position:relative;background:#431831;border-radius:12px;height:clamp(246px,22vw,318px)}
+.still img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:var(--image-treatment);border-radius:inherit}
+li:first-child img{object-position:50% 48%}
+li:last-child .still{overflow:hidden;background:linear-gradient(#100f0e,#302e29 22%,#807a70 43%,#ddd5c7 64%,#c2baae 86%,#bbb3aa)}
+li:last-child img{object-fit:contain;border-radius:0;width:auto;margin:auto;mask-image:linear-gradient(90deg,transparent,#000 17%,#000 83%,transparent)}
+.still span,.still time{position:absolute;font-weight:700}
+.still span{top:14px;left:14px;border-radius:100%;background:var(--peach);color:var(--plum);padding:8px;font-size:22px;width:48px;text-align:center}
+.still time{bottom:13px;right:13px;font-size:15px;color:white;background:#260e24;padding:4px 9px;border-radius:6px}
+h3{font-size:clamp(21px,1.8vw,28px);letter-spacing:-.035em;margin:17px 0 10px}
+li{display:flex;flex-direction:column}
+li p{color:var(--peach);font-weight:650;font-size:23px;margin-top:auto}
+li p span{font-weight:500;font-size:18px;color:var(--cream)}
+.track{background:#794c70;height:8px;margin-top:8px;border-radius:5px}
+.track:after{content:"";display:block;border-radius:5px;height:100%;width:var(--share);background:var(--peach)}
+.next{background:var(--peach);color:var(--plum);padding:25px 2.4%;border-radius:14px;gap:20px}
+.next div{flex:1}
+.next div p{text-transform:uppercase;font-size:13px;letter-spacing:.09em;font-weight:750;margin-bottom:6px}
+.next h2{font-size:clamp(24px,2vw,31px);letter-spacing:-.04em}
+.next>p{max-width:39%;font-size:17px}
+footer{padding:18px 0;font-size:14px}
+@media(max-width:920px){ol{gap:15px;grid-template-columns:repeat(3,1fr)}.totals{display:block}.totals div+div{margin-top:24px}.next svg{display:none}}
+@media(max-width:700px){main{max-width:510px}header div{font-size:21px;gap:5px}header svg{width:35px}header p{display:none}header time{font-size:14px;border:none;padding:0}.totals{padding:22px 0}.totals p{font-size:15px;margin-top:5px}.totals div+div{margin-top:16px}h1{font-size:min(12.3vw,58px)}.totals h2{font-size:24px}.label h2{font-size:19px}.label p{font-size:12px}.label{gap:6px}.sheet{padding:17px 0 22px}ol{grid-template-columns:1fr 1fr;gap:23px 13px}li:first-child{grid-column:span 2}.still{height:auto;aspect-ratio:1/1.22}li:first-child .still{aspect-ratio:1.36}.still span{top:7px;left:7px;width:32px;font-size:15px;padding:5px}.still time{bottom:7px;right:7px;font-size:12px;padding:3px 5px}li:last-child img{transform:translateX(-6px)}h3{font-size:18px;margin:10px 0}li p{font-size:18px;gap:4px}li p span{font-size:15px}.next{display:block;padding:19px}.next>p{max-width:none;font-size:15px;margin-top:10px}footer{display:block;font-size:13px}footer span{display:block}}
+@media(max-width:360px){li:last-child img{transform:translateX(-12px)}}
+</style>
+</head>
+<body>
+<main><header><div><svg width="54" viewBox="0 0 56 50" aria-hidden="true"><path fill="currentColor" d="M11 7Q28 2 45 7L39 16C62 26 46 44 37 45H19C10 44-6 26 17 16Z"/><path fill="none" stroke="#441e40" stroke-width="3" d="M12 8Q28 14 44 8M7 24q20 12 42 0M7 31q20 12 42 0"/></svg>Kiln Notes</div><p>Channel review</p><time>February 2027</time></header>
+<section class="totals"><div><h1>120,000 <span>views</span></h1><p>Up 25% from 96,000 in January</p></div>
+<div><h2>18,480 followers</h2><p>+1,680 this month &nbsp; / &nbsp; +10%</p></div></section>
+<section class="sheet"><div class="label"><h2>Most watched</h2><p>Share of February views</p></div>
+<ol><li><div class="still">
+<img src="assets/still-1.webp" alt="Jar with Lion-Head Handles">
+<span>01</span><time datetime="PT4M12S">04:12</time></div>
+<h3>Why this blue stays sharp</h3><p>68,400 <span>57%</span></p>
+<div class="track" style="--share:57%"></div></li>
+<li><div class="still">
+<img src="assets/still-2.webp" alt="Tea Bowl">
+<span>02</span><time datetime="PT2M36S">02:36</time></div>
+<h3>The tea bowl’s rough rim</h3><p>34,200 <span>28.5%</span></p>
+<div class="track" style="--share:28.5%"></div></li>
+<li><div class="still">
+<img src="assets/still-3.webp" alt="Prunus Vase with Inlaid Lotus and Reed Design">
+<span>03</span><time datetime="PT3M8S">03:08</time></div>
+<h3>Lotus lines under glaze</h3><p>17,400 <span>14.5%</span></p>
+<div class="track" style="--share:14.5%"></div></li></ol><section data-od-state="empty" hidden>Post rankings haven’t arrived yet. Refresh the channel export once the video breakdown is available.</section></section>
+<section class="next"><svg width="54" viewBox="0 0 50 50" aria-hidden="true"><path fill="#441e40" d="M24 0h3v19L41 5l3 3-14 14h20v4H30l14 14-3 3-14-14v21h-4V29L9 43l-3-3 14-14H0v-4h20L6 8l3-3 14 14Z"/></svg>
+<div><p>Next episode</p><h2>Does cobalt bleed under a clear glaze?</h2></div>
+<p>The blue jar drew twice as many views as the tea bowl. Film a side-by-side firing test with two glaze thicknesses.</p></section>
+<footer>Sample data &nbsp; · &nbsp; 1–28 Feb 2027 <span>Stills from The Cleveland Museum of Art</span></footer></main>
+
+</body>
+</html>
