@@ -1,0 +1,20 @@
+{
+  "brief": "A coffee loyalty card for Small Hours Coffee, a made-up roaster and espresso bar on Rose Lane, Brunswick: a front with a drawn moon-and-bean mark, the name and the address, and a back with ten stamp circles, three already stamped, the tenth marked free, and a line for the owner’s name. Business card 85×55 mm, front and back. Espresso and apricot, warm; Young Serif with Work Sans.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "business-card"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-26"
+  }
+}

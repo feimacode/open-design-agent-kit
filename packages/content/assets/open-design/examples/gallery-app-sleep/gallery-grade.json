@@ -1,0 +1,20 @@
+{
+  "brief": "Nightjar — Sleep and calm. Set a wind-down duration for tonight, play gentle rain with a sleep timer and inspect an example morning summary. Use a moonlit mountain vista, circular album art, then a dawn horizon over a sleep timeline. Generate non-musical rain locally only on play. Midnight #10112C, lavender #C7B6FF, mist #EEEAFB. Set in Cormorant Garamond and Space Grotesk. Crescent bird icon, original moon and mountain landscape, lakeside tents photo, sound bars and dawn illustration. Show 3 responsive phone screens, 390 px wide, on one page with no inner scrolling, an original app icon, local fonts and 44 px minimum controls.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev 977fb5cd",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-26"
+  }
+}

@@ -260,6 +260,24 @@
       "open-design-landing-deck"
     ]
   },
+  "gallery-menu-bistro": {
+    "tier": "listed"
+  },
+  "gallery-menu-cafe-trifold": {
+    "tier": "listed"
+  },
+  "gallery-menu-board-ramen": {
+    "tier": "listed"
+  },
+  "gallery-tent-gelato": {
+    "tier": "listed"
+  },
+  "gallery-card-loyalty-coffee": {
+    "tier": "listed"
+  },
+  "gallery-flyer-food-truck": {
+    "tier": "listed"
+  },
   "gallery-dashboard-bakery-sales": {
     "tier": "listed"
   },
@@ -283,6 +301,30 @@
     "replaces": [
       "team-okrs"
     ]
+  },
+  "gallery-app-recipes": {
+    "tier": "listed"
+  },
+  "gallery-app-language": {
+    "tier": "listed",
+    "replaces": [
+      "gamified-app"
+    ]
+  },
+  "gallery-app-onboarding-running": {
+    "tier": "listed",
+    "replaces": [
+      "mobile-onboarding"
+    ]
+  },
+  "gallery-app-ferry-tickets": {
+    "tier": "listed"
+  },
+  "gallery-app-trip-planner": {
+    "tier": "listed"
+  },
+  "gallery-app-sleep": {
+    "tier": "listed"
   },
   "gallery-infographic-tram-history": {
     "tier": "listed"
