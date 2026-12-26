@@ -196,6 +196,71 @@ test('link previews: 1200×630 within 150 KB even for a noisy picture, absolute 
   assert.doesNotMatch(r.none, /og:image|canonical/);
 });
 
+test('the home page opens on the designs, with types and search over them and the design systems below', async () => {
+  const out = await fs.mkdtemp(path.join(os.tmpdir(), 'gallery-'));
+  execFileSync(tsx, [path.join(root, 'scripts', 'build-gallery.ts'), '--out', out, '--no-thumbs'], { cwd: root, stdio: 'pipe' });
+  const home = await fs.readFile(path.join(out, 'index.html'), 'utf8');
+  const slugs = JSON.parse(await fs.readFile(path.join(out, 'gallery.json'), 'utf8')).examples.map((e) => e.slug);
+  for (const slug of slugs) assert.ok(home.includes(`href="examples/${slug}/"`), `home links ${slug}`);
+  assert.ok(home.indexOf(`href="examples/${slugs[0]}/"`) < home.indexOf('href="design-systems/kami/"'), 'designs come before design systems');
+  assert.match(home, /<input id="q" type="search"/);
+  assert.match(home, /data-type-button="poster"/);
+  // A design's page: no sidebar, the remix prompt in a panel, more designs under it.
+  const poster = await fs.readFile(path.join(out, 'examples', 'gallery-poster-exhibition', 'index.html'), 'utf8');
+  assert.doesNotMatch(poster, /<aside/);
+  assert.match(poster, /popovertarget="remix">Remix this design</);
+  assert.match(poster, /<h2>More like this<\/h2>/);
+  assert.match(poster, /href="\.\.\/\.\.\/#type=poster"/);
+});
+
+test('every bundled example has a type a person would look under, and the best lead with the types mixed', () => {
+  const r = JSON.parse(
+    execFileSync(
+      tsx,
+      [
+        '-e',
+        `import { designType, moreLikeThis, orderDesigns } from './scripts/galleryDesigns.ts';
+const t = (slug, mode, category) => designType(slug, mode, category);
+const order = orderDesigns([
+  { slug: 'plain', type: 'poster' }, { slug: 'p4', type: 'poster', score: 4 }, { slug: 'p5', type: 'poster', score: 5 },
+  { slug: 'p5b', type: 'poster', score: 5 }, { slug: 'deck', type: 'slides', featured: true }, { slug: 'deck4', type: 'slides', score: 4 },
+]);
+process.stdout.write(JSON.stringify({
+  types: [t('gallery-invoice-illustrator', 'prototype', 'poster'), t('gallery-invite-wedding', 'prototype', 'poster'), t('gallery-poster-fun-run', 'prototype', 'poster'), t('gallery-tent-gelato', 'prototype', 'menu'), t('webgl-neon-grid', 'prototype'), t('hps-bauhaus', 'deck', 'life'), t('motion-poster-loop-tidewater', 'video', 'poster-loop'), t('meeting-notes', 'prototype')],
+  order: order.map((i) => i.slug), more: moreLikeThis(order[1], order, 3).map((i) => i.slug),
+}));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    ),
+  );
+  assert.deepEqual(r.types, ['document', 'card', 'poster', 'menu', 'effect', 'slides', 'motion', 'document']);
+  assert.deepEqual(r.order, ['deck', 'p5', 'p5b', 'deck4', 'p4', 'plain']);
+  assert.deepEqual(r.more, ['p5b', 'p4', 'plain']);
+});
+
+test("a design's page fits its kind: cards as pictures to go through, slides scaled whole, a web page across the width", () => {
+  const [cards, one, slides, web] = JSON.parse(
+    execFileSync(
+      tsx,
+      [
+        '-e',
+        `import { renderExampleSpoke } from './scripts/build-gallery.ts';
+const page = (item) => renderExampleSpoke({ item: { slug: 's', title: 'S', summary: '', tags: [], swatches: [], ...item }, id: 'od:x:s', sourcePath: 'a/example.html', hasPreview: true, index: false });
+const side = (n) => ({ file: n + '.webp', aspect: 0.707 });
+process.stdout.write(JSON.stringify([page({ type: 'card', pages: [side(1), side(2)] }), page({ type: 'poster', pages: [side(1)] }), page({ type: 'slides' }), page({ type: 'web' })]));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    ),
+  );
+  assert.match(cards, /<img src="pages\/2\.webp" alt="S, 2 of 2"/);
+  assert.match(cards, /aria-label="Next"/);
+  assert.doesNotMatch(cards, /<iframe/);
+  assert.match(one, /<img src="pages\/1\.webp" alt="S"/);
+  assert.doesNotMatch(one, /aria-label="Next"/);
+  assert.match(slides, /class="fit" data-w="1280"/);
+  assert.match(web, /<iframe class="whole" src="preview\.html"/);
+});
+
 test('the examples hub labels featured examples and lists hidden ones with their reasons', () => {
   const out = execFileSync(
     tsx,
@@ -211,13 +276,13 @@ test('the examples hub labels featured examples and lists hidden ones with their
 test('a motion example card plays its film on hover and focus, shows its poster under reduced motion, and films share a Motion tag', () => {
   const out = execFileSync(
     tsx,
-    ['-e', `import { renderHub, exampleTags } from './scripts/build-gallery.ts'; process.stdout.write(JSON.stringify({ tags: exampleTags({ mode: 'video', category: 'logo-sting' }), html: renderHub({ kind: 'examples', title: 'Examples', lede: 'x', index: false, items: [{ slug: 'm', title: 'M', summary: '', tags: ['motion'], swatches: [], motion: { video: 'm.mp4', poster: 'm-poster.webp' } }] }) }));`],
+    ['-e', `import { renderHub, exampleTags } from './scripts/build-gallery.ts'; process.stdout.write(JSON.stringify({ tags: exampleTags({ mode: 'video', category: 'logo-sting' }), html: renderHub({ kind: 'examples', title: 'Examples', lede: 'x', index: false, items: [{ slug: 'm', title: 'M', summary: '', tags: ['motion'], type: 'motion', swatches: [], motion: { video: 'm.mp4', poster: 'm-poster.webp' } }] }) }));`],
     { cwd: root, encoding: 'utf8' },
   );
   const { tags, html } = JSON.parse(out);
   assert.deepEqual(tags, ['motion', 'logo sting']);
   assert.match(html, /<video class="thumb motion" src="thumbs\/m\.mp4" poster="thumbs\/m-poster\.webp" muted loop playsinline preload="none"/);
-  assert.match(html, /data-tag="motion"/);
+  assert.match(html, /data-type-button="motion"/);
   assert.match(html, /prefers-reduced-motion: reduce/);
   assert.match(html, /addEventListener\('focus',on\)/);
 });

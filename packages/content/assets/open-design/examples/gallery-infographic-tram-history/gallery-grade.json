@@ -1,0 +1,20 @@
+{
+  "brief": "A timeline infographic for the Kellerton Tramway Museum, a made-up city's tram museum: 140 years of Kellerton's trams, from the first horse tram in 1886 to today's low-floor fleet, told along one drawn tram line that winds down the page, with each era's tram drawn on the track, the year, one short story and a chart of the network's length. A3 portrait. Tram green and cream, heritage; drawn trams and mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-26"
+  }
+}

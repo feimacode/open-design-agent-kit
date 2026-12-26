@@ -1,4 +1,4 @@
-import { copyExampleArtifact, exportsForKind, motionDocSectionFor, remixSourceExample, resolveContentRoot, type ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import { copyExampleArtifact, exportsForKind, motionDocSectionFor, remixCreditNote, remixMetadata, remixSourceExample, resolveContentRoot, type ContentIndex } from '@feimacode/open-design-agent-kit-core';
 import { browserPath, designSystems } from '../tools/menuTools';
 import { getWorkspaceRoot, getOutputDirectory, slugify, registerArtifact } from './artifactWriter';
 
@@ -38,6 +38,7 @@ export async function performRemix(
   }
 
   const workspaceRoot = getWorkspaceRoot();
+  const remixSource = await contentIndex.getRemixSource(skillId);
 
   // A menu or photo book example remixes through its render tool (openspec add-source-file-examples).
   if (skill.exampleSource) {
@@ -49,6 +50,7 @@ export async function performRemix(
       name: skill.name,
       brief: skill.examplePrompt,
       source: skill.exampleSource,
+      remixSource,
       designSystem: designSystems(contentIndex),
       printHouse: (id) => contentIndex.getPrintHouse(id),
       browserPath: browserPath(),
@@ -76,7 +78,7 @@ export async function performRemix(
       title: skill.name,
       supportingFiles,
       sourceSkillId: skillId,
-      metadata: { remixedFrom: skillId },
+      metadata: remixMetadata(skillId, remixSource),
     },
   });
 
@@ -84,7 +86,8 @@ export async function performRemix(
     skill.examplePrompt ?? `Adapt this example ("${skill.name}") to the user's specific request, keeping its overall visual approach.`;
 
   const motionDoc = await motionDocSectionFor(workspaceRoot, [entryPath]);
-  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating. Its preview has already been opened automatically in the Feima Design Artifact Preview editor — do not also open the file yourself (e.g. in Simple Browser or via a file:// URL) to show the result.${motionDoc ? `\n\n${motionDoc}` : ''}`;
+  const credit = remixCreditNote(remixSource);
+  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating. Its preview has already been opened automatically in the Feima Design Artifact Preview editor — do not also open the file yourself (e.g. in Simple Browser or via a file:// URL) to show the result.${credit ? `\n\n${credit}` : ''}${motionDoc ? `\n\n${motionDoc}` : ''}`;
 
   return { ok: true, result: { entryPath, displayName: skill.name, instructions, manifest } };
 }

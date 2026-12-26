@@ -39,6 +39,17 @@ export function galleryDesignSystemUrl(site: GallerySite, id: string): string {
   return `${site.url}design-systems/${encodeURIComponent(id)}/`;
 }
 
+export function galleryExampleUrl(site: GallerySite, slug: string): string {
+  return `${site.url}examples/${encodeURIComponent(slug)}/`;
+}
+
+/** Upstream examples without a display name are named by their folder: "magazine-poster" reads as "Magazine poster". */
+export function exampleTitle(name: string, slug: string): string {
+  if (name !== slug) return name;
+  const words = slug.replace(/-/g, ' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 /** At most this many systems side by side on the compare page (openspec add-gallery-compare). */
 export const GALLERY_COMPARE_MAX = 4;
 

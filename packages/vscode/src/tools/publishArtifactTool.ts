@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { publishArtifact, type PublishedInput } from '@feimacode/open-design-agent-kit-core';
+import { publishArtifact, type ContentIndex, type PublishedInput } from '@feimacode/open-design-agent-kit-core';
 import { getWorkspaceRoot } from '../workspace/artifactWriter';
 
 interface PublishArtifactInput {
@@ -15,6 +15,8 @@ interface PublishArtifactInput {
 // the model does the outward-facing step with its own terminal tool, under
 // the user's own CLI login, after an explicit yes.
 export class PublishArtifactTool implements vscode.LanguageModelTool<PublishArtifactInput> {
+  constructor(private readonly contentIndex: ContentIndex) {}
+
   async prepareInvocation(
     options: vscode.LanguageModelToolInvocationPrepareOptions<PublishArtifactInput>,
   ): Promise<vscode.PreparedToolInvocation> {
@@ -27,7 +29,7 @@ export class PublishArtifactTool implements vscode.LanguageModelTool<PublishArti
     options: vscode.LanguageModelToolInvocationOptions<PublishArtifactInput>,
   ): Promise<vscode.LanguageModelToolResult> {
     const badgeSetting = vscode.workspace.getConfiguration('openDesign').get<boolean>('share.badge', true);
-    const result = await publishArtifact({ ...options.input, workspaceRoot: getWorkspaceRoot(), badgeSetting });
+    const result = await publishArtifact({ ...options.input, workspaceRoot: getWorkspaceRoot(), badgeSetting, remixSource: (id) => this.contentIndex.getRemixSource(id) });
     return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(result.text)]);
   }
 }

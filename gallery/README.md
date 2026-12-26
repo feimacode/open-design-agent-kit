@@ -2,14 +2,19 @@
 
 A static site of the bundled design systems and remixable examples, built by `scripts/build-gallery.ts` and deployed to GitHub Pages by the **Gallery** workflow.
 
-It is hub and spoke:
+The home page is the grid of designs, and everything else hangs off it:
 
-- **Hubs** (`design-systems/`, `examples/`): a grid of thumbnails, titles and tags, with a search box and tag filters.
-- **Spokes** (`<hub>/<id>/`): the item full size (a design system has three views: **Feima Design**, the kit's own Visualize page; **Showcase**, a sample product page in its tokens (`#showcase`); and **Claude Design**, its cover, tokens by family and README from the Claude-format files; `#claude` links to the second), its files to download, and buttons that hand the next step to the visitor's agent. A design system spoke offers a prompt for the Feima Design kit ("Use the Feima Design design system …"), with **Open in Claude** and **Open in ChatGPT** links that start a new chat with it (`claude.ai/new?q=`, `chatgpt.com/?q=`; Feima Design must be on in that chat), and one for Claude Design with **Open in Claude**. An example spoke offers the kit's remix prompt and the example's brief, each with both links.
+- **Home page** (`/`): a search box, a row of types and every example, whole at its own shape. The first 48 show until **Show all**. A row of design systems (the ones in `pilot.json`) follows.
+- **Hubs**: `examples/` is the same grid with everything shown, at the address the kit and older links use. `design-systems/` is a grid of covers with a search box, tag filters and compare.
+- **Pages** (`<hub>/<id>/`): title and actions in one bar, the item across the full width, then its summary, brief and files, and more like it. An example made of cards or printed sides shows each as a picture (`pages/<n>.webp`), slides and films are scaled whole, and a web page fills the frame. Without a browser at build time every example shows live instead.
 
-The examples hub follows `packages/content/local/example-tiers.json`: featured examples come first, with a **Featured** label, and hidden ones get no card or page. Under the grid, "N examples are hidden from this list" opens the hidden ones with each one's reason and id, since they still remix by id. `gallery.json` marks featured examples with `"featured": true`.
+**Types and order** are in `scripts/galleryDesigns.ts`. A type comes from the folder name first, then the category; a name that fits nothing is a document. The order is: designs the panel scored 5 and featured ones, then the other gallery-grade ones, then the rest, with the types taking turns in each step.
 
-A hub's filter lives in its hash, so a link can open it filtered: `examples/#tag=poster`, `design-systems/#q=warm`, or both (`#tag=poster&q=cafe`).
+A design system has three views: **Feima Design**, the kit's own Visualize page; **Showcase**, a sample product page in its tokens (`#showcase`); and **Claude Design**, its cover, tokens by family and README from the Claude-format files (`#claude`). Its **Use this design system** and **Add to Claude Design** panels hand the next step to the visitor's agent: a prompt for the Feima Design kit ("Use the Feima Design design system …"), with **Open in Claude** and **Open in ChatGPT** links that start a new chat with it (`claude.ai/new?q=`, `chatgpt.com/?q=`; Feima Design must be on in that chat), and one for Claude Design with **Open in Claude**. An example's page offers the kit's remix prompt in its **Remix this design** panel, and the example's brief under the design, each with both links.
+
+The designs follow `packages/content/local/example-tiers.json`: featured examples lead with the panel's best, with a **Featured** label, and hidden ones get no card or page. Under the grid of `examples/`, "N examples are hidden from this list" opens the hidden ones with each one's reason and id, since they still remix by id. `gallery.json` marks featured examples with `"featured": true`.
+
+A hub's filter lives in its hash, so a link can open it filtered: `examples/#tag=poster`, `design-systems/#q=warm`, or both (`#tag=poster&q=cafe`). The home page and `examples/` also take `#type=poster`, with the types in `scripts/galleryDesigns.ts`.
 
 **Compare** (`design-systems/compare/#ids=a,b,c`): two to four design systems side by side on their Showcase pages, with a switch to their Visualize pages (`&view=visualize`). Unknown ids are dropped with a note and more than four are cut. It's one static page for every combination: each column frames the system's own `showcase.html` or `preview.html`. On the design-systems hub, **Compare** turns on pick mode (tick up to four, then **Open compare**), and each system's page has **Compare with…**, which opens the hub with that system picked (`#pick=<id>`). `compare` is reserved: the build fails if a bundled design system takes that id.
 
@@ -27,9 +32,9 @@ npx tsx scripts/build-gallery.ts --all          # every bundled design system an
 npx tsx scripts/build-gallery.ts --no-thumbs    # skip thumbnails (no browser needed)
 ```
 
-Thumbnails need Chrome, Edge or Chromium, found the same way as for exports (`OPEN_DESIGN_BROWSER_PATH` overrides it). Design systems use their Claude Design cover with the system's tokens; examples use the top of the page at 1280×800. Without a browser, cards show the system's colors instead.
+Thumbnails need Chrome, Edge or Chromium, found the same way as for exports (`OPEN_DESIGN_BROWSER_PATH` overrides it). Design systems use their Claude Design cover with the system's tokens; examples use their first card or side, their first slide, or the top of the page at 1280 px wide. Without a browser, cards show the system's colors instead.
 
-**Link previews.** Every page has a canonical address and `og:` tags. The build makes a 1200×630 JPEG (150 KB at most) for each item under `<hub>/og/`: the top of an example's page, a film's poster frame, or a design system's cover above its colors. The hubs and the landing page get a mosaic of the first nine. Without a browser the pictures are left out.
+**Link previews.** Every page has a canonical address and `og:` tags. The build makes a 1200×630 JPEG (150 KB at most) for each item under `<hub>/og/`: the top of an example's page (a tall design is shown whole on a blur of itself), a film's poster frame, or a design system's cover above its colors. The hubs and the home page get a mosaic of the first nine. Without a browser the pictures are left out.
 
 **First version.** Each spoke says which stable release first has the item, looked up in the git tags (`since` in `gallery.json`, `null` when it's unreleased). An unreleased item's source links go to `dev`, because `main` doesn't have it yet. A clone without tags leaves the line out: run `git fetch --tags`.
 

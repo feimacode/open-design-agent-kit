@@ -164,6 +164,8 @@ export async function adaptArtifact(input: AdaptArtifactInput): Promise<AdaptArt
       format: format.id,
       ...(typeof manifest.sourceSkillId === 'string' ? { sourceSkillId: manifest.sourceSkillId } : {}),
       ...(typeof manifest.designSystemId === 'string' ? { designSystemId: manifest.designSystemId } : {}),
+      // The adaptation credits the same designs as its master (openspec add-remix-credit).
+      ...(metadata.lineage !== undefined || metadata.remixedFrom !== undefined ? { basedOn: entry } : {}),
     };
     const instructions = [
       `# Adapt "${title}" to ${format.label}`,

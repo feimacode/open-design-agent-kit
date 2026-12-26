@@ -6,6 +6,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { Page } from 'puppeteer-core';
+import { creditLine, creditLineNote, resolveLineage, type RemixSourceLookup } from '../workspace/lineage';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { openArtifactPage, type ArtifactPageSession } from './artifactPage';
@@ -107,6 +108,8 @@ export interface ExportArtifactOptions {
   badge?: boolean;
   /** standalone/site: the host's badge setting; false turns the badge off unless `badge` or the env var says otherwise. */
   badgeSetting?: boolean;
+  /** Finds the designs a remix came from in the catalogue, for its credit (ContentIndex.getRemixSource). */
+  remixSource?: RemixSourceLookup;
   /** site: the https URL the bundle will be served from, so og:image can be absolute. */
   baseUrl?: string;
   /** standalone: download the page's declared remote assets (3D scene spec or asset block) and embed them. */
@@ -556,12 +559,29 @@ async function exportShowcase(options: ExportArtifactOptions, sc: NonNullable<Aw
 }
 
 /** A capture result, or a packaging result for the `standalone`/`site` formats. */
-export type AnyExportResult = ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult | SvgExportResult | HyperframesExportResult;
+export type AnyExportResult = (ExportArtifactResult | PackageExportResult | InlineExportResult | MotionExportResult | SvgExportResult | HyperframesExportResult) & {
+  /** Files that can't carry credit themselves: the line a remixed community design needs (openspec add-remix-credit). */
+  credit?: string;
+};
 
 export function exportArtifact(options: ExportArtifactOptions & { format: PackageFormat }): Promise<PackageExportResult>;
 export function exportArtifact(options: ExportArtifactOptions & { format?: CaptureFormat }): Promise<ExportArtifactResult>;
 export function exportArtifact(options: ExportArtifactOptions): Promise<AnyExportResult>;
 export async function exportArtifact(options: ExportArtifactOptions): Promise<AnyExportResult> {
+  const result: AnyExportResult = await runExport(options);
+  // Pages carry their credit in the file (packageArtifact); a picture, PDF, deck or video gets a line for its caption.
+  if (!result.ok || options.checkOnly || isPackageFormat(options.format)) return result;
+  const credit = await exportCredit(options);
+  return credit ? { ...result, credit } : result;
+}
+
+/** The credit line for a design's exported files, or undefined when no community design is in its chain. */
+export async function exportCredit(options: { workspaceRoot: string; entryPath: string; remixSource?: RemixSourceLookup }): Promise<string | undefined> {
+  const manifest = (await readArtifact({ workspaceRoot: options.workspaceRoot, entryPath: options.entryPath }).catch(() => null))?.manifest;
+  return manifest ? creditLine(await resolveLineage(manifest.metadata, options.remixSource)) : undefined;
+}
+
+async function runExport(options: ExportArtifactOptions): Promise<AnyExportResult> {
   // SVG designs as pictures (openspec add-logo-and-icon-designs): favicons, app icons and PNG logos at exact sizes.
   if (/\.svg$/i.test(options.entryPath) && (options.format === 'png' || options.format === 'jpeg') && !options.checkOnly) {
     const { exportSvgPicture } = await import('./svgExport');
@@ -646,6 +666,7 @@ export async function exportArtifact(options: ExportArtifactOptions): Promise<An
       format: options.format,
       badge: options.badge,
       badgeSetting: options.badgeSetting,
+      remixSource: options.remixSource,
       baseUrl: options.baseUrl,
       embedAssets: options.embedAssets,
       maxResolution: options.maxResolution,
@@ -1334,6 +1355,11 @@ function geometryInfo(format: CanvasFormat | undefined, bleed: number | undefine
 
 /** Compact, model-friendly text rendering of a result, shared by every host. */
 export function formatExportResult(result: AnyExportResult): string {
+  const text = formatResult(result);
+  return result.credit ? `${text}\n${creditLineNote(result.credit)}` : text;
+}
+
+function formatResult(result: AnyExportResult): string {
   if (!result.ok) return `Export failed (${result.code}): ${result.error}`;
   if ('output' in result) return formatPackageResult(result);
   if ('inline' in result) return formatInlineExportResult(result);

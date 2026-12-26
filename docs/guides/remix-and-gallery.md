@@ -38,9 +38,9 @@ The photo book example, a 24-page travel book of the Cinque Terre from 20 public
 
 ## The online gallery
 
-The [Feima Design gallery](https://feimacode.github.io/open-design-agent-kit/) shows every example and design system as a web page, with no install. Search or filter by tag (a link can carry the filter, such as `examples/#tag=poster`), open one full size, and download its files. Each page hands the next step to your agent:
+The [Feima Design gallery](https://feimacode.github.io/open-design-agent-kit/) opens on the designs themselves, with no install: search them or pick a type, such as Posters or Presentations (a link can carry the filter, such as `#type=poster` or `examples/#tag=poster`). The design systems are under them and in the header. Open one to see it large and download its files. Each page hands the next step to your agent:
 
-- **An example** gives the remix prompt ("Remix the Feima Design example …") and the brief it was made from, each with **Open in Claude** and **Open in ChatGPT**, or paste it into any agent with Feima Design.
+- **A design** gives the remix prompt ("Remix the Feima Design example …") under **Remix this design**, and the brief it was made from, each with **Open in Claude** and **Open in ChatGPT**, or paste it into any agent with Feima Design.
 - **Put it in Claude** on an example makes it a Claude artifact of your own without Feima Design. In Claude Code or Claude Desktop, copy the prompt: Claude downloads the example's `artifact.html` and publishes it unchanged as a private artifact, pictures and all. A small example with no pictures (under 60 KB) also has **Open in Claude** for a claude.ai chat, where Claude fetches the page and writes it out as an artifact. Or download `artifact.html` and upload it anywhere that takes an HTML file. A few examples that load data or pictures from other sites have no artifact page, because the artifact viewer blocks those sites.
 - **A design system** gives a prompt to use it with Feima Design, with **Open in Claude** and **Open in ChatGPT** to start a chat with it (Feima Design must be on in that chat), and one to add it to Claude Design, with **Open in Claude**. See [Use one in Claude Design](design-systems.md#use-one-in-claude-design). Systems you made yourself aren't in the online gallery; the agent exports one for Claude Design with `export_feima_design_design_system`.
 
@@ -69,6 +69,16 @@ The gallery also shows designs contributed to [awesome-open-design](https://gith
 ## What you get
 
 A normal artifact, registered as kind `html`, with `metadata.remixedFrom` naming the example it came from. Remixed decks still [export as decks](export-decks.md#how-decks-are-detected). A remixed menu or photo book is registered by its own tool, as a menu or a book, with the same `metadata.remixedFrom`.
+
+## Credit for remixes
+
+A remix remembers the designs it came from, oldest first, in [`metadata.lineage`](../reference/artifact-manifest.md#metadatalineage). A remix of a remix lists both. The credit stays when you edit, adapt, restore or export the design, and when you import a page the kit exported.
+
+- **Web pages** (`site` and one-file HTML) name every one of those designs in the page's head, with the creator and licence, whether or not the badge is on. The [badge](share-and-publish.md#the-made-with-feima-design-badge), when it's on, names the nearest one.
+- **Images, PDFs, slides and videos** aren't changed. When a design came from a community design, the export gives you a line for the caption, such as "Based on Night Market by @ana (CC BY 4.0)".
+- **Feima Design's own examples** need no credit from you, so remixing one adds no note and no caption line.
+
+If your design no longer has anything from the original, ask the agent to remove the credit. It never does that on its own.
 
 ## Related
 

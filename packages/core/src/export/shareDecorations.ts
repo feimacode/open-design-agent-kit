@@ -2,6 +2,7 @@
 // Feima Design" footer badge and link-preview (Open Graph / Twitter) tags.
 // Both are applied to export output only, never to the artifact's own files.
 // openspec: add-artifact-sharing (artifact-publishing).
+import { creditHeadTags, stripCreditHeadTags, type LineageEntry } from '../workspace/lineage';
 import { findRealClosingTag, parseHtmlTags } from './htmlReferences';
 
 export type PackageFormat = 'standalone' | 'site';
@@ -47,10 +48,65 @@ export const BADGE_HTML =
   'style="all:initial;cursor:pointer;color:inherit;font:inherit;font-size:14px;line-height:1;padding:0 4px;opacity:.7">×</button>' +
   '</aside>';
 
-/** Inserts the badge before the real `</body>` (never one inside a script string), else appends it. */
-export function injectBadge(html: string): string {
+const BADGE_TITLE_MAX = 60;
+
+function withShareRef(url: string): string {
+  const u = new URL(url);
+  u.searchParams.set('ref', 'share');
+  return u.toString();
+}
+
+/**
+ * The badge of a remix (openspec add-remix-credit): "Remix of <title> by @<username> ·
+ * Made with Feima Design", naming the nearest source only. It links to that design's
+ * gallery page, or to the project while there is none. On a phone it takes two lines:
+ * each item starts with room for the dot, which the wrapper clips at the start of a line,
+ * and a long title is shortened more than the creator's name.
+ */
+export function remixBadgeHtml(source: LineageEntry): string {
+  const chars = [...source.title];
+  const title = chars.length > BADGE_TITLE_MAX ? `${chars.slice(0, BADGE_TITLE_MAX - 1).join('').trimEnd()}…` : source.title;
+  const href = source.url ? withShareRef(source.url) : BADGE_PROJECT_URL;
+  const text = 'all:initial;font:inherit;color:inherit;cursor:pointer;white-space:pre';
+  const item = 'all:initial;font:inherit;color:inherit;box-sizing:border-box;display:flex;min-width:0;max-width:100%;padding-left:14px;position:relative';
+  const link = 'all:initial;font:inherit;color:inherit;cursor:pointer;display:flex;min-width:0;text-decoration:underline';
+  return (
+    '<aside data-od-badge="remix" style="all:initial;position:fixed;right:12px;bottom:12px;z-index:2147483647;box-sizing:border-box;max-width:calc(100vw - 24px);' +
+    'display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:16px;background:rgba(17,17,17,.82);color:#fff;' +
+    'font:500 12px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.25)">' +
+    '<span style="all:initial;font:inherit;color:inherit;display:block;min-width:0;overflow:hidden">' +
+    '<span style="all:initial;font:inherit;color:inherit;display:flex;flex-wrap:wrap;margin-left:-14px">' +
+    `<span style="${item}"><a href="${escapeAttr(href)}" target="_blank" rel="noopener" style="${link}">` +
+    `<span style="${text};flex:0 3 auto;min-width:0;overflow:hidden;text-overflow:ellipsis">Remix of ${escapeAttr(title)}</span>` +
+    `${source.creator ? `<span style="${text};flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis"> by @${escapeAttr(source.creator.login)}</span>` : ''}</a></span>` +
+    `<span style="${item}"><span aria-hidden="true" style="all:initial;font:inherit;color:inherit;position:absolute;left:0;width:14px;text-align:center;white-space:pre"> · </span>` +
+    `<a href="${BADGE_PROJECT_URL}" target="_blank" rel="noopener" style="${link};white-space:nowrap">Made with Feima Design</a></span>` +
+    '</span></span>' +
+    '<button type="button" aria-label="Hide this badge" onclick="this.parentNode.remove()" ' +
+    'style="all:initial;cursor:pointer;color:inherit;font:inherit;font-size:14px;line-height:1;padding:0 4px;opacity:.7;flex:none">×</button>' +
+    '</aside>'
+  );
+}
+
+/** Inserts the badge before the real `</body>` (never one inside a script string), else appends it. With a chain, it names the nearest source. */
+export function injectBadge(html: string, lineage: LineageEntry[] = []): string {
+  const badge = lineage.length ? remixBadgeHtml(lineage[lineage.length - 1]) : BADGE_HTML;
   const at = findRealClosingTag(html, 'body');
-  return at >= 0 ? `${html.slice(0, at)}${BADGE_HTML}${html.slice(at)}` : `${html}${BADGE_HTML}`;
+  return at >= 0 ? `${html.slice(0, at)}${badge}${html.slice(at)}` : `${html}${badge}`;
+}
+
+/** Puts a block in the page's head, else after its doctype. */
+function insertInHead(html: string, block: string): string {
+  const headClose = findRealClosingTag(html, 'head');
+  if (headClose >= 0) return `${html.slice(0, headClose)}${block}\n${html.slice(headClose)}`;
+  const doctype = /^\uFEFF?\s*<!doctype[^>]*>/i.exec(html);
+  const at = doctype ? doctype[0].length : 0;
+  return `${html.slice(0, at)}\n${block}\n${html.slice(at)}`;
+}
+
+/** The credit of a remix in the page's head, whether or not the badge is on. A page without a chain is returned unchanged. */
+export function injectCreditTags(html: string, lineage: LineageEntry[]): string {
+  return lineage.length ? insertInHead(stripCreditHeadTags(html), creditHeadTags(lineage)) : html;
 }
 
 export interface LinkPreviewInput {
@@ -91,10 +147,5 @@ export function injectLinkPreviewTags(html: string, input: LinkPreviewInput): st
   add('name', 'twitter:image', imageUrl);
   if (tags.length === 0) return html;
 
-  const block = tags.join('\n');
-  const headClose = findRealClosingTag(html, 'head');
-  if (headClose >= 0) return `${html.slice(0, headClose)}${block}\n${html.slice(headClose)}`;
-  const doctype = /^\uFEFF?\s*<!doctype[^>]*>/i.exec(html);
-  const at = doctype ? doctype[0].length : 0;
-  return `${html.slice(0, at)}\n${block}\n${html.slice(at)}`;
+  return insertInHead(html, tags.join('\n'));
 }

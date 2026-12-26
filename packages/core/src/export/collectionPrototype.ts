@@ -6,6 +6,8 @@ import { mountDeviceShell, parseDevice } from '../preview/deviceShell';
 import { bundleStandaloneHtml } from '../vendored/standaloneHtml';
 import { loadCollectionFlow } from './collectionFlow';
 import { resolveIncludes } from './flowIncludes';
+import { mergeLineages, resolveLineage, type RemixSourceLookup } from '../workspace/lineage';
+import { injectCreditTags } from './shareDecorations';
 import { workspaceAssetReader } from './workspaceAssets';
 
 const PROTOTYPE_NAV_SCRIPT = `<script data-od-prototype>(function(){document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-od-goto],a[href]');if(!a)return;var id=a.getAttribute('data-od-goto');if(!id){var h=a.getAttribute('href')||'';var m=/^(?:\\.\\/)?([^/?#]+)\\.html?(?:[?#].*)?$/i.exec(h);if(!m)return;id=m[1]}e.preventDefault();parent.postMessage({odGoto:id},'*')},true)})();</script>`;
@@ -43,7 +45,7 @@ var first=location.hash.slice(1);show(screens[first]?first:${JSON.stringify(star
 export type CollectionPrototypeResult = { ok: true; output: string; screens: string[]; bytes: number; warnings: string[] } | { ok: false; code: string; error: string };
 
 /** One self-contained HTML file where the collection's links switch screens. */
-export async function exportCollectionPrototype(workspaceRoot: string, outputDir: string, collectionId: string): Promise<CollectionPrototypeResult> {
+export async function exportCollectionPrototype(workspaceRoot: string, outputDir: string, collectionId: string, remixSource?: RemixSourceLookup): Promise<CollectionPrototypeResult> {
   const flow = await loadCollectionFlow(workspaceRoot, outputDir, collectionId);
   if (!flow) return { ok: false, code: 'not-found', error: `No screens are registered with collectionId "${collectionId}".` };
   const absRoot = path.resolve(workspaceRoot);
@@ -65,7 +67,8 @@ export async function exportCollectionPrototype(workspaceRoot: string, outputDir
     }
   }
   if (out.length === 0) return { ok: false, code: 'package-failed', error: 'No screen of the collection could be packaged.' };
-  const html = prototypeShellHtml(flow.collectionName, out, out[0].id);
+  const lineage = mergeLineages(await Promise.all(flow.screens.map((s) => resolveLineage(s.metadata, remixSource))));
+  const html = injectCreditTags(prototypeShellHtml(flow.collectionName, out, out[0].id), lineage);
   const output = path.posix.join(flow.collectionDir, 'exports', `${collectionId}-prototype.html`);
   await fs.mkdir(path.join(workspaceRoot, path.posix.dirname(output)), { recursive: true });
   await fs.writeFile(path.join(workspaceRoot, output), html);

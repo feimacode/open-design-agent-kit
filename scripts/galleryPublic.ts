@@ -130,8 +130,15 @@ async function saveOg(image: sharp.Sharp, file: string): Promise<void> {
   await fs.writeFile(file, out!);
 }
 
-/** The top of a page's screenshot, or a film's poster frame, at the preview size. */
+/** The top of a page's screenshot, or a film's poster frame, at the preview size. A tall or very wide design is shown whole, on a blur of itself. */
 export async function ogFromPicture(picture: Buffer | string, file: string): Promise<void> {
+  const { width = OG.width, height = OG.height } = await sharp(picture).metadata();
+  if (width / height < 1.2 || width / height > 2.6) {
+    const ground = await sharp(picture).resize(OG.width / 10, OG.height / 10, { fit: 'cover' }).blur(6).toBuffer();
+    const whole = await sharp(picture).resize(OG.width - 80, OG.height - 60, { fit: 'inside' }).png().toBuffer();
+    await saveOg(sharp(await sharp(ground).resize(OG.width, OG.height).modulate({ brightness: 0.85 }).png().toBuffer()).composite([{ input: whole }]), file);
+    return;
+  }
   await saveOg(sharp(picture).resize(OG.width, OG.height, { fit: 'cover', position: 'top' }), file);
 }
 

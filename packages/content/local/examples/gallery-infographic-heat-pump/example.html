@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Comparison infographic: gas against a heat pump over ten years</title>
+<style>
+@font-face { font-family: "Barlow"; src: url("assets/barlow-normal-400.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("assets/barlow-normal-500.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("assets/barlow-normal-600.woff2") format("woff2"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow"; src: url("assets/barlow-normal-700.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/barlow-condensed-normal-600.woff2") format("woff2"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/barlow-condensed-normal-700.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Barlow Condensed"; src: url("assets/barlow-condensed-normal-800.woff2") format("woff2"); font-style: normal; font-weight: 800; font-display: swap; }
+:root { --slate: #2e3a45; --slate-deep: #1f2830; --slate-mid: #5b6b78; --slate-pale: #dfe4e8; --orange: #ec6a1f; --orange-deep: #b4470b; --orange-pale: #fde3cf; --paper: #faf6f0; --ink: #1c242b;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif; --font-body: "Barlow", system-ui, sans-serif; }
+body { margin: 0; background: #c9ced2; display: flex; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3mm; width: calc(210mm + 2 * var(--od-bleed)); height: calc(297mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; font-family: var(--font-body); background: var(--paper); color: var(--ink); display: grid; grid-template-rows: auto auto 1fr auto; }
+h1, h2, h3, p { margin: 0; }
+.top { background: var(--slate-deep); color: var(--paper); padding: calc(var(--od-bleed) + 9mm) calc(var(--od-bleed) + 11mm) 6mm; display: grid; grid-template-columns: 1fr auto; gap: 6mm; align-items: end; }
+.kick { display: flex; align-items: center; gap: 3mm; font-weight: 600; font-size: 10pt; letter-spacing: 0.14em; text-transform: uppercase; color: #f6b88a; }
+.kick .mk { width: 11mm; height: 11mm; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: 46pt; line-height: 0.9; text-transform: uppercase; margin-top: 3mm; letter-spacing: 0.005em; }
+h1 em { font-style: normal; color: var(--orange); }
+.save { text-align: right; }
+.save b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 54pt; line-height: 0.9; color: var(--orange); }
+.save span { font-size: 10.5pt; line-height: 1.3; display: block; color: var(--slate-pale); }
+.vs { display: grid; grid-template-columns: 1fr 1fr; position: relative; }
+.side { padding: 5mm calc(var(--od-bleed) + 11mm) 6mm; display: grid; grid-template-columns: 34mm 1fr; gap: 4mm; align-items: center; }
+.side.gas { background: var(--slate-pale); }
+.side.hp { background: var(--orange); padding-left: 12mm; }
+.side.gas { padding-right: 12mm; }
+.unit { width: 34mm; height: auto; display: block; }
+.side h2 { font-family: var(--font-display); font-weight: 700; font-size: 20pt; line-height: 1; text-transform: uppercase; }
+.side dl { margin: 2.4mm 0 0; display: grid; grid-template-columns: auto auto; gap: 0.6mm 3mm; justify-content: start; }
+.side dt { font-size: 9.5pt; align-self: end; padding-bottom: 1mm; }
+.side dd { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 18pt; line-height: 1.05; }
+.side small { display: block; font-size: 9pt; margin-top: 1.4mm; line-height: 1.3; }
+.vsb { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 13mm; height: 13mm; border-radius: 50%; background: var(--slate-deep); color: var(--paper); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 15pt; border: 1.2mm solid var(--paper); }
+.body { padding: 5mm calc(var(--od-bleed) + 11mm) 0; display: grid; grid-template-rows: auto auto auto; gap: 5mm; align-content: start; }
+h3 { font-family: var(--font-display); font-weight: 700; font-size: 18pt; text-transform: uppercase; letter-spacing: 0.02em; color: var(--slate); }
+h3 span { font-family: var(--font-body); font-weight: 500; font-size: 10pt; text-transform: none; letter-spacing: 0; color: var(--slate-mid); margin-left: 2mm; }
+.chart { width: 700px; height: 306px; display: block; margin-top: 2mm; }
+.key { display: flex; gap: 6mm; font-size: 9.5pt; font-weight: 600; margin-top: 1mm; }
+.key i { display: inline-block; width: 9mm; height: 0; border-top: 1.2mm solid var(--orange); vertical-align: middle; margin-right: 2mm; }
+.key i.g { border-top: 1mm dashed var(--slate); }
+.bars { display: grid; gap: 1.8mm; margin-top: 2.4mm; }
+.bar { display: grid; grid-template-columns: 30mm 1fr 22mm; grid-template-rows: auto auto; column-gap: 3mm; align-items: center; }
+.bl { font-weight: 600; font-size: 10pt; }
+.track { height: 6mm; background: #ece7df; border-radius: 1mm; overflow: hidden; }
+.track i { display: block; height: 100%; }
+.bar b { font-family: var(--font-display); font-weight: 700; font-size: 14pt; text-align: right; }
+.bn { font-size: 9pt; line-height: 1.35; color: var(--slate-mid); margin-top: 0.4mm; }
+.table { display: grid; margin-top: 2mm; }
+.row { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 3mm; padding: 1.2mm 0; border-top: 0.3mm solid #d8d2c8; font-size: 10pt; }
+.row .g { color: var(--slate); }
+.row .h { color: var(--orange-deep); font-weight: 700; }
+.row.hd { border-top: 0; font-family: var(--font-display); font-weight: 700; font-size: 11pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--slate-mid); padding-top: 0; }
+.foot { background: var(--slate); color: var(--slate-pale); padding: 4.5mm calc(var(--od-bleed) + 11mm) calc(var(--od-bleed) + 7mm); display: grid; grid-template-columns: 1fr auto; gap: 6mm; font-size: 9pt; line-height: 1.4; }
+.foot b { color: var(--paper); }
+.foot .org { text-align: right; width: 44mm; }
+.foot .org b { font-family: var(--font-display); font-size: 13pt; display: block; }
+</style>
+</head>
+<body>
+<div data-od-card>
+  <header class="top">
+    <div><p class="kick"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#ec6a1f"/><path d="M6 46l16-18l10 10l10-14l16 22z" fill="#faf6f0"/><path d="M36 8l-8 16h8l-6 14l14-18h-8l6-12z" fill="#1f2830"/></svg>Ridgeline Energy Co-op · Home heating guide</p><h1>Gas or a<br><em>heat pump?</em></h1></div>
+    <p class="save"><b>$5,400</b><span>saved over ten years by our<br>sample household</span></p>
+  </header>
+  <section class="vs">
+    <div class="side gas"><svg viewBox="0 0 160 150" class="unit" aria-hidden="true"><rect x="30" y="10" width="100" height="126" rx="8" fill="#dfe4e8" stroke="#1c242b" stroke-width="3"/><rect x="44" y="26" width="72" height="44" rx="4" fill="#1f2830"/><path d="M66 62c-8-10 0-18 6-26c2 8 10 10 10 18c0 4-2 8-6 8M80 62c-4-6 0-12 4-16c2 6 6 8 4 16" fill="#ec6a1f"/><path d="M60 62c-4-10 2-14 4-18" stroke="#f9b27a" stroke-width="3" fill="none"/><path d="M44 86h72M44 98h72M44 110h72" stroke="#5b6b78" stroke-width="3"/><circle cx="104" cy="124" r="5" fill="#5b6b78"/><path d="M80 10V0" stroke="#1c242b" stroke-width="10"/><path d="M130 120h22v26" fill="none" stroke="#5b6b78" stroke-width="6"/></svg><div><h2>Ducted gas heater</h2><dl><dt>Up front</dt><dd>$6,500</dd><dt>Each year</dt><dd>$1,450</dd></dl><small>Replaces the old heater like for like.</small></div></div>
+    <div class="side hp"><svg viewBox="0 0 180 170" class="unit" aria-hidden="true"><g transform="translate(0 0) scale(0.62)"><rect x="14" y="30" width="152" height="100" rx="8" fill="#faf6f0" stroke="#1c242b" stroke-width="3"/><circle cx="68" cy="80" r="38" fill="#dfe4e8" stroke="#1c242b" stroke-width="3"/><path transform="translate(68 80) rotate(0)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><path transform="translate(68 80) rotate(120)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><path transform="translate(68 80) rotate(240)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><circle cx="68" cy="80" r="6" fill="#1c242b"/><path d="M122 50h30M122 64h30M122 78h30M122 92h30M122 106h30" stroke="#5b6b78" stroke-width="3"/><path d="M30 130v12M150 130v12" stroke="#1c242b" stroke-width="6"/><path d="M14 142h152" stroke="#1c242b" stroke-width="3"/><path d="M150 30V14h20" fill="none" stroke="#1c242b" stroke-width="5"/></g><g transform="translate(70 30) scale(0.62)"><rect x="14" y="30" width="152" height="100" rx="8" fill="#faf6f0" stroke="#1c242b" stroke-width="3"/><circle cx="68" cy="80" r="38" fill="#dfe4e8" stroke="#1c242b" stroke-width="3"/><path transform="translate(68 80) rotate(0)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><path transform="translate(68 80) rotate(120)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><path transform="translate(68 80) rotate(240)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><circle cx="68" cy="80" r="6" fill="#1c242b"/><path d="M122 50h30M122 64h30M122 78h30M122 92h30M122 106h30" stroke="#5b6b78" stroke-width="3"/><path d="M30 130v12M150 130v12" stroke="#1c242b" stroke-width="6"/><path d="M14 142h152" stroke="#1c242b" stroke-width="3"/><path d="M150 30V14h20" fill="none" stroke="#1c242b" stroke-width="5"/></g><g transform="translate(20 76) scale(0.62)"><rect x="14" y="30" width="152" height="100" rx="8" fill="#faf6f0" stroke="#1c242b" stroke-width="3"/><circle cx="68" cy="80" r="38" fill="#dfe4e8" stroke="#1c242b" stroke-width="3"/><path transform="translate(68 80) rotate(0)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><path transform="translate(68 80) rotate(120)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><path transform="translate(68 80) rotate(240)" d="M0 0c6-10 22-14 30-6c-8 6-18 8-30 6z" fill="#2e3a45"/><circle cx="68" cy="80" r="6" fill="#1c242b"/><path d="M122 50h30M122 64h30M122 78h30M122 92h30M122 106h30" stroke="#5b6b78" stroke-width="3"/><path d="M30 130v12M150 130v12" stroke="#1c242b" stroke-width="6"/><path d="M14 142h152" stroke="#1c242b" stroke-width="3"/><path d="M150 30V14h20" fill="none" stroke="#1c242b" stroke-width="5"/></g></svg><div><h2>Three split heat pumps</h2><dl><dt>Up front</dt><dd>$9,400</dd><dt>Each year</dt><dd>$620</dd></dl><small>$10,900 less a $1,500 rebate. Also cools in summer, and the gas supply charge goes.</small></div></div>
+    <span class="vsb">VS</span>
+  </section>
+  <main class="body">
+    <div><h3>Running total<span>· up-front cost plus each year's energy, sample numbers, axis from $4k</span></h3>
+      <svg class="chart" viewBox="0 0 700 306" aria-hidden="true"><path d="M64 262.0H600" stroke="#cfd6db" stroke-width="1"/><text x="54" y="267.0" text-anchor="end" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">$4k</text><path d="M64 223.3H600" stroke="#cfd6db" stroke-width="1"/><text x="54" y="228.3" text-anchor="end" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">$7k</text><path d="M64 184.7H600" stroke="#cfd6db" stroke-width="1"/><text x="54" y="189.7" text-anchor="end" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">$10k</text><path d="M64 146.0H600" stroke="#cfd6db" stroke-width="1"/><text x="54" y="151.0" text-anchor="end" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">$13k</text><path d="M64 107.3H600" stroke="#cfd6db" stroke-width="1"/><text x="54" y="112.3" text-anchor="end" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">$16k</text><path d="M64 68.7H600" stroke="#cfd6db" stroke-width="1"/><text x="54" y="73.7" text-anchor="end" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">$19k</text><path d="M64 30.0H600" stroke="#cfd6db" stroke-width="1"/><text x="54" y="35.0" text-anchor="end" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">$22k</text><text x="64.0" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">0</text><text x="117.6" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">1</text><text x="171.2" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">2</text><text x="224.8" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">3</text><text x="278.4" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">4</text><text x="332.0" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">5</text><text x="385.6" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">6</text><text x="439.2" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">7</text><text x="492.8" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">8</text><text x="546.4" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">9</text><text x="600.0" y="284" text-anchor="middle" font-family="Barlow, sans-serif" font-size="13" fill="#5b6b78">10</text><text x="600" y="302" text-anchor="end" font-family="Barlow, sans-serif" font-weight="600" font-size="13" fill="#2e3a45">Years after install</text><path d="M251.3 164.5L600.0 42.9L600.0 112.5Z" fill="#ec6a1f" fill-opacity="0.35"/><polyline points="64.0,229.8 117.6,211.1 171.2,192.4 224.8,173.7 278.4,155.0 332.0,136.3 385.6,117.6 439.2,99.0 492.8,80.3 546.4,61.6 600.0,42.9" fill="none" stroke="#2e3a45" stroke-width="4" stroke-dasharray="10 6"/><polyline points="64.0,192.4 117.6,184.4 171.2,176.4 224.8,168.4 278.4,160.4 332.0,152.4 385.6,144.5 439.2,136.5 492.8,128.5 546.4,120.5 600.0,112.5" fill="none" stroke="#ec6a1f" stroke-width="5"/><circle cx="64.0" cy="229.8" r="5" fill="#2e3a45"/><circle cx="64.0" cy="192.4" r="5" fill="#ec6a1f"/><circle cx="251.3" cy="164.5" r="8" fill="#faf6f0" stroke="#1c242b" stroke-width="3"/><path d="M251.3 152.5V38" stroke="#1c242b" stroke-width="1.5" stroke-dasharray="3 4"/><text x="259.3" y="52" font-family="Barlow, sans-serif" font-weight="700" font-size="16" fill="#1c242b">Year 3½: the heat pumps pull ahead</text><text x="610.0" y="47.9" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="24" fill="#2e3a45">$21,000</text><text x="610.0" y="117.5" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="24" fill="#b4470b">$15,600</text><text x="533.0" y="103.4" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="800" font-size="24" fill="#1c242b">$5,400 saved</text><path d="M64 262H600" stroke="#1c242b" stroke-width="2"/></svg>
+      <p class="key"><span><i></i>Heat pumps</span><span><i class="g"></i>Gas heater</span></p></div>
+    <div><h3>The same warmth, less energy<span>· a year of heating</span></h3><div class="bars"><div class="bar"><span class="bl">Heat delivered</span><div class="track"><i style="width:85.0%;background:#8d9ba6"></i></div><b>7,200 kWh</b></div><div class="bar"><span class="bl">Gas burned</span><div class="track"><i style="width:100.0%;background:#2e3a45"></i></div><b>8,470 kWh</b></div><div class="bar"><span class="bl">Electricity used</span><div class="track"><i style="width:24.3%;background:#ec6a1f"></i></div><b>2,060 kWh</b></div><p class="bn">A gas heater turns 85% of the gas it burns into heat. A heat pump uses each unit of electricity to move 3.5 units of heat in from outside, even on a cold day.</p></div></div>
+  </main>
+  <footer class="foot">
+    <p><b>Sample numbers, not a quote.</b> A three-bedroom house in a cool-climate town that needs 7,200 kWh of heat a year. Gas at 3.5 c per MJ plus $380 a year supply, electricity at 30 c per kWh, prices held flat. Servicing left out. Ask us for a free check of your own bills.</p>
+    <p class="org"><b>Ridgeline Energy Co-op</b>Hall 2, 18 Quarry Road, Thursdays 5 to 7 pm</p>
+  </footer>
+</div>
+</body>
+</html>

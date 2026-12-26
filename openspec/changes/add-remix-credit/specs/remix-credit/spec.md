@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Credit Chain
-Remixing a catalogue design SHALL record `metadata.lineage` in the new artifact's manifest: the source's own chain followed by the source, each with its id, title, licence, page address and, for a community design, the creator's GitHub id and username. Remixing one of the user's own artifacts SHALL carry its chain over without adding the artifact itself. A chain longer than 20 SHALL keep the first design and the most recent 19.
+Remixing a catalogue design SHALL record `metadata.lineage` in the new artifact's manifest: the source's own chain followed by the source, each with its id, title, licence, page address while the gallery is live and, for a community design, the creator's GitHub id and username. Remixing one of the user's own artifacts SHALL carry its chain over without adding the artifact itself. A chain longer than 20 SHALL keep the first design and the most recent 19.
 
 #### Scenario: Remix of a remix
 - **WHEN** a user remixes a community design that was itself remixed from `gallery-poster-gig-night`
