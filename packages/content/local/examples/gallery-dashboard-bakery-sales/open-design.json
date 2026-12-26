@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-dashboard-bakery-sales",
+  "title": "Saltbush Bakehouse — Bakery sales day",
+  "description": "A closing shift in Brunswick with hourly takings, ranked sales, sell-out times and a tickable bake list for tomorrow.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Saltbush Bakehouse — Bakery sales day. A Saturday close for the Albion Street baker, 16 January 2027. Start with the AUD till total against last Saturday. Place an hourly sales histogram on a pastry photograph, then pair a ranked sales docket with a torn-edge production slip. Show sell-out times and let the baker tick off Sunday batches. Stack the slip below the docket on mobile. Caramel #B45B21, cream #FFF8E9 and espresso #3E2115. Use Fraunces and DM Sans. Saltbush’s loaf mark and one warm tray photograph, morning-buns.webp from the bakery site. Responsive HTML with labelled sample data, local fonts and no network dependencies."
+      }
+    }
+  }
+}
