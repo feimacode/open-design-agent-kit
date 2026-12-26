@@ -9,15 +9,17 @@
 //   dist/gallery/examples/index.html                hub
 //   dist/gallery/examples/<slug>/index.html         spoke: preview.html
 //   dist/gallery/<hub>/thumbs/<slug>.webp           thumbnails (needs Chrome, Edge or Chromium)
+//   dist/gallery/<hub>/og/<slug>.jpg                link-preview pictures (same browser)
 //   dist/gallery/gallery.json                       every item, its links and prompts, for agents
 //
 //   npx tsx scripts/build-gallery.ts                 the pilot in gallery/pilot.json
 //   npx tsx scripts/build-gallery.ts --all           every bundled design system and example
-//   options: --out <dir>  --no-thumbs  --index (drop the noindex tag)
+//   options: --out <dir>  --no-thumbs  --index (as if live: no noindex tag, and a sitemap; local builds only)
 //            --base-url <url> (the site's address, so gallery.json links are absolute;
 //            defaults to gallery-site.json's url)
-//   While gallery-site.json says live, every bundled item is built (as --all),
-//   so every gallery link the server gives has a page (openspec link-public-gallery).
+//   gallery-site.json's `live` is the one switch for public (openspec open-public-gallery):
+//   while it is true every bundled item is built (as --all), so every gallery link the server
+//   gives has a page, search engines may index the site, and the address must be the file's.
 //
 // Generated, never committed (dist/ is ignored); .github/workflows/gallery.yml
 // builds and deploys it to GitHub Pages. No page can act for the visitor: the
@@ -30,9 +32,12 @@ import { buildDesignSystemPreview, buildExamplePreview, designSystemTile } from 
 import { findBrowser } from '../packages/core/src/export/browserDiscovery';
 import { artifactPreflight } from '../packages/core/src/export/artifactPreflight';
 import { GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
+import { firstReleases, noindexFrame, ogFromCover, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
 import { componentSheetWithTokens, renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
 
 const REPO = 'feimacode/open-design-agent-kit';
+/** On dev, because the site is published from there. */
+const CREATORS_GUIDE = `https://github.com/${REPO}/blob/dev/docs/guides/create-for-the-gallery.md`;
 const ROOT = path.resolve(__dirname, '..');
 const ASSETS = path.join(ROOT, 'packages/content/assets/open-design');
 const CLAUDE_DS = path.join(ROOT, 'claude-design-systems');
@@ -58,6 +63,8 @@ export interface GalleryItem {
   tags: string[];
   /** Set once the thumbnail is written. */
   thumb?: string;
+  /** Its link-preview picture's file name under og/, once written. */
+  og?: string;
   /** Up to five CSS colors, for a card without a thumbnail. */
   swatches: string[];
   /** A featured example (openspec add-example-gallery-tiers): shown first, with a label. */
@@ -217,7 +224,7 @@ open.addEventListener('click',function(e){if(picks.length<2)e.preventDefault()})
 clear.addEventListener('click',function(){picks=[];render()});
 var h=new URLSearchParams(location.hash.slice(1)),p=h.get('pick');if(p&&grid.querySelector('[data-id="'+CSS.escape(p)+'"]')){picks=[p];setMode(true);history.replaceState(null,'',location.pathname)}})();`;
 
-function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'examples'; script?: string; index: boolean; description: string }): string {
+function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'examples'; script?: string; index: boolean; description: string; share?: PageShare }): string {
   const up = '../'.repeat(input.depth);
   const nav = (id: 'design-systems' | 'examples', label: string): string =>
     `<a href="${up}${id}/"${input.current === id ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -228,14 +235,14 @@ function page(input: { title: string; body: string; depth: number; current?: 'de
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${input.index ? '' : '<meta name="robots" content="noindex">\n'}<title>${esc(input.title)}</title>
 <meta name="description" content="${esc(input.description)}">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">
+${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.description, input.share)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">
 <style>${CSS}</style>
 </head>
 <body>
 <div class="wrap">
 <header class="site"><a class="home" href="${up}">Feima Design gallery</a><nav>${nav('design-systems', 'Design systems')}${nav('examples', 'Examples')}</nav></header>
 ${input.body}
-<footer>Made with the <a href="https://github.com/${REPO}">Feima Design</a>. Design systems and examples are synced from <a href="https://github.com/nexu-io/open-design">Open Design</a>.</footer>
+<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>.</footer>
 </div>
 ${input.script ? `<script>${input.script}</script>` : ''}
 </body>
@@ -261,7 +268,7 @@ export async function copyMotionPreview(exampleDir: string, thumbsDir: string, s
   return { video: `${slug}.mp4`, poster: `${slug}-poster.webp` };
 }
 
-export function renderHub(input: { kind: 'design-systems' | 'examples'; title: string; lede: string; items: GalleryItem[]; index: boolean; hidden?: HiddenExample[] }): string {
+export function renderHub(input: { kind: 'design-systems' | 'examples'; title: string; lede: string; items: GalleryItem[]; index: boolean; hidden?: HiddenExample[]; share?: PageShare }): string {
   const allTags = [...new Set(input.items.flatMap((i) => i.tags))].sort();
   const cover = input.kind === 'design-systems';
   const cards = input.items
@@ -290,7 +297,7 @@ ${cards}
       ? `\n<div class="pickbar" id="pickbar" hidden><span id="picked">Pick two to ${GALLERY_COMPARE_MAX} design systems to compare.</span><a class="btn" id="open-compare" href="compare/" aria-disabled="true">Open compare</a><button type="button" class="btn secondary" id="clear-picks">Clear</button></div>`
       : ''
   }`;
-  return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: cover ? PICK_JS + FILTER_JS : FILTER_JS + MOTION_JS, index: input.index, description: input.lede });
+  return page({ title: `${input.title} · Feima Design gallery`, body, depth: 1, current: input.kind, script: cover ? PICK_JS + FILTER_JS : FILTER_JS + MOTION_JS, index: input.index, description: input.lede, share: input.share });
 }
 
 /** "N examples are hidden" with each one's reason; hidden examples still remix by id. */
@@ -316,8 +323,8 @@ const NEW_CHAT: Record<ChatHost, { label: string; url: (prompt: string) => strin
   chatgpt: { label: 'Open in ChatGPT', url: chatgptNewChatUrl },
 };
 
-export function designSystemPrompts(id: string, title: string): { githubFolder: string; kit: string; claudeDesign: string } {
-  const githubFolder = `https://github.com/${REPO}/tree/main/claude-design-systems/${id}`;
+export function designSystemPrompts(id: string, title: string, branch: 'main' | 'dev' = 'main'): { githubFolder: string; kit: string; claudeDesign: string } {
+  const githubFolder = `https://github.com/${REPO}/tree/${branch}/claude-design-systems/${id}`;
   return {
     githubFolder,
     kit: `Use the Feima Design design system "${id}" for my designs.`,
@@ -393,6 +400,15 @@ function promptBlock(id: string, text: string, label: string, hosts: ChatHost[])
 
 const KIT_ON = 'The Open buttons need Feima Design turned on in that chat.';
 
+/** The design's first release, and a way to report a problem with it. */
+function aboutSection(first: FirstRelease, share: PageShare | undefined): string {
+  const note = releaseNote(first);
+  const url = share?.baseUrl ? new URL(share.path, share.baseUrl).href : undefined;
+  if (!note && !url) return '';
+  const report = url ? `<p class="note"><a href="${esc(reportUrl(REPO, url))}">Report this design</a> for a rights, safety or quality problem. No GitHub account? Email support@feimacode.com.</p>` : '';
+  return `<section><h2>About this page</h2>${note ? `<p>${esc(note)}</p>` : ''}${report}</section>\n`;
+}
+
 export function renderDesignSystemSpoke(input: {
   item: GalleryItem;
   id: string;
@@ -402,10 +418,12 @@ export function renderDesignSystemSpoke(input: {
   claudeView: boolean;
   /** Whether components.html was written: upstream's component sheet. */
   components?: boolean;
+  firstRelease?: FirstRelease;
+  share?: PageShare;
   index: boolean;
 }): string {
   const { item, id } = input;
-  const { githubFolder, kit: usePrompt, claudeDesign: claudePrompt } = designSystemPrompts(id, item.title);
+  const { githubFolder, kit: usePrompt, claudeDesign: claudePrompt } = designSystemPrompts(id, item.title, sourceBranch(input.firstRelease));
   const fileList = (dir: string, files: string[]): string => `<ul class="files">${files.map((f) => `<li><a href="${dir}/${esc(f)}" download>${esc(f)}</a></li>`).join('')}</ul>`;
   const body = `<h1>${esc(item.title)}</h1>
 <p class="lede">${esc(item.summary)}</p>
@@ -422,16 +440,17 @@ export function renderDesignSystemSpoke(input: {
 <p class="note">Or in Claude's <b>Add design system</b>, pick the GitHub repo option with <code>${esc(REPO)}</code> and the folder <code>claude-design-systems/${esc(id)}</code>.</p></section>
 ${input.claudeFiles.length ? `<section><h2>Claude Design files</h2>${fileList('claude', input.claudeFiles)}<p class="note"><a href="${esc(githubFolder)}">The folder on GitHub</a></p></section>` : ''}
 ${input.kitFiles.length ? `<section><h2>Feima Design files</h2>${fileList('kit', input.kitFiles)}</section>` : ''}
-</aside>
+${aboutSection(input.firstRelease, input.share)}</aside>
 </div>`;
-  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'design-systems', script: COPY_JS + TABS_JS, index: input.index, description: item.summary });
+  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'design-systems', script: COPY_JS + TABS_JS, index: input.index, description: item.summary, share: input.share });
 }
 
-export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string } }): string {
+export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare }): string {
   const { item, id } = input;
+  const sourceUrl = `https://github.com/${REPO}/blob/${sourceBranch(input.firstRelease)}/${input.sourcePath}`;
   const preview = input.hasPreview
     ? `<div class="frame"><iframe src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts" loading="lazy"></iframe></div>`
-    : `<div class="frame"><p class="empty" style="padding:24px">This example is too large to preview here. <a href="https://github.com/${REPO}/blob/main/${esc(input.sourcePath)}">See its source</a>.</p></div>`;
+    : `<div class="frame"><p class="empty" style="padding:24px">This example is too large to preview here. <a href="${esc(sourceUrl)}">See its source</a>.</p></div>`;
   const body = `<h1>${esc(item.title)}</h1>
 <p class="lede">${esc(item.summary)}</p>
 <ul class="tags" style="margin-bottom:20px">${item.tags.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
@@ -442,21 +461,21 @@ ${preview}
 ${input.artifact ? artifactSection(item.title, input.artifact) : ''}
 ${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
 ${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders them again with the kit's own tools.</p><ul class="files">${input.sourceFiles.map((f) => `<li><a href="source/${esc(f)}" download>${esc(f)}</a></li>`).join('')}</ul></section>` : ''}
-<section><h2>Source</h2><p><a href="https://github.com/${REPO}/blob/main/${esc(input.sourcePath)}">example.html on GitHub</a></p></section>
-</aside>
+<section><h2>Source</h2><p><a href="${esc(sourceUrl)}">example.html on GitHub</a></p></section>
+${aboutSection(input.firstRelease, input.share)}</aside>
 </div>`;
-  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'examples', script: COPY_JS, index: input.index, description: item.summary });
+  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'examples', script: COPY_JS, index: input.index, description: item.summary, share: input.share });
 }
 
-function renderLanding(counts: { designSystems: number; examples: number }, index: boolean): string {
+function renderLanding(counts: { designSystems: number; examples: number }, index: boolean, share?: PageShare): string {
   const body = `<h1 class="hero">Feima Design gallery</h1>
-<p class="lede">Design systems and finished examples you can use with the Feima Design, or take into Claude Design. Open one to see it full size, copy a prompt, or download its files.</p>
+<p class="lede">Design systems and finished examples you can use with Feima Design, or take into Claude Design. Open one to see it full size, copy a prompt, or download its files.</p>
 <div class="big">
 <a href="design-systems/" style="--card:var(--violet)"><span class="icon" aria-hidden="true">${PALETTE_ICON}</span><strong>Design systems</strong><span>${counts.designSystems} systems: colors, type and spacing as tokens, ready for Feima Design or Claude Design.</span></a>
 <a href="examples/" style="--card:var(--coral)"><span class="icon" aria-hidden="true">${LAYERS_ICON}</span><strong>Examples</strong><span>${counts.examples} finished designs to remix: posters, landing pages, decks and more.</span></a>
 </div>
 <p class="note" style="margin-top:24px">For agents: <a href="gallery.json">gallery.json</a> lists every item with its links, tags and prompts.</p>`;
-  return page({ title: 'Feima Design gallery', body, depth: 0, index, description: 'Design systems and remixable examples for the Feima Design and Claude Design.' });
+  return page({ title: 'Feima Design gallery', body, depth: 0, index, share, description: 'Design systems and finished designs to remix with Feima Design or take into Claude Design.' });
 }
 
 /** One bundled system as the compare page needs it: name, colours, and whether it has a showcase page. */
@@ -472,7 +491,7 @@ export interface CompareEntry {
  * are dropped with a note, more than four are cut, and #…&view=visualize switches every
  * column from the Showcase page to the Visualize page.
  */
-export function renderComparePage(input: { entries: CompareEntry[]; index: boolean }): string {
+export function renderComparePage(input: { entries: CompareEntry[]; index: boolean; share?: PageShare }): string {
   const data = JSON.stringify(Object.fromEntries(input.entries.map((e) => [e.id, { t: e.title, s: e.swatches.slice(0, 6) }]))).replace(/</g, '\\u003c');
   const body = `<h1 class="hero">Compare design systems</h1>
 <p class="lede">The same sample pages in up to ${GALLERY_COMPARE_MAX} design systems, side by side. Pick them on the <a href="../">design systems page</a> with <b>Compare</b>, or change the list in the address.</p>
@@ -490,7 +509,7 @@ document.title='Compare '+st.ids.map(function(id){return DS[id].t}).join(', ')+'
 tabs.forEach(function(t){t.addEventListener('click',function(){var st=state();st.view=t.dataset.view;history.replaceState(null,'',hash(st));render()})});
 cols.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-prompt]');if(!b||!navigator.clipboard)return;navigator.clipboard.writeText(b.dataset.prompt).then(function(){var l=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=l},1500)},function(){})});
 window.addEventListener('hashchange',render);render()})();`;
-  return page({ title: 'Compare design systems · Feima Design gallery', body, depth: 2, current: 'design-systems', script, index: input.index, description: 'Two to four Feima Design design systems side by side on the same sample pages.' });
+  return page({ title: 'Compare design systems · Feima Design gallery', body, depth: 2, current: 'design-systems', script, index: input.index, description: 'Two to four Feima Design design systems side by side on the same sample pages.', share: input.share });
 }
 
 // ── gallery.json ──────────────────────────────────────────────────────────
@@ -503,6 +522,8 @@ export interface DesignSystemRecord {
   claudeView: boolean;
   /** Upstream's component sheet is shown as a Components tab (openspec vendor-upstream-component-sheets). */
   components?: boolean;
+  /** The first stable release with it; null when unreleased, undefined when unknown. */
+  firstRelease?: FirstRelease;
 }
 
 export interface ExampleRecord {
@@ -515,6 +536,8 @@ export interface ExampleRecord {
   sourceFiles?: string[];
   /** The example's artifact page, when its standalone page fits a Claude artifact (openspec add-gallery-example-artifacts). */
   artifact?: ExampleArtifact;
+  /** The first stable release with it; null when unreleased, undefined when unknown. */
+  firstRelease?: FirstRelease;
 }
 
 /**
@@ -542,13 +565,14 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
     },
     designSystems: input.designSystems.map((d) => {
       const dir = `design-systems/${d.id}/`;
-      const prompts = designSystemPrompts(d.id, d.item.title);
+      const prompts = designSystemPrompts(d.id, d.item.title, sourceBranch(d.firstRelease));
       return {
         id: d.id,
         title: d.item.title,
         summary: d.item.summary,
         tags: d.item.tags,
         colors: d.item.swatches,
+        ...(d.firstRelease !== undefined ? { since: d.firstRelease } : {}),
         url: url(dir),
         ...(d.claudeView ? { claudeDesignUrl: url(`${dir}#claude`) } : {}),
         thumbnail: d.item.thumb ? url(`design-systems/thumbs/${d.item.thumb}`) : null,
@@ -569,10 +593,11 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
         summary: e.item.summary,
         tags: e.item.tags,
         ...(e.item.featured ? { featured: true } : {}),
+        ...(e.firstRelease !== undefined ? { since: e.firstRelease } : {}),
         url: url(dir),
         preview: e.hasPreview ? url(`${dir}preview.html`) : null,
         thumbnail: e.item.thumb ? url(`examples/thumbs/${e.item.thumb}`) : null,
-        source: `https://github.com/${REPO}/blob/main/${e.sourcePath}`,
+        source: `https://github.com/${REPO}/blob/${sourceBranch(e.firstRelease)}/${e.sourcePath}`,
         prompts: { remix: remixPrompt(e.id), ...(e.examplePrompt ? { brief: e.examplePrompt } : {}) },
         ...(e.artifact ? { artifact: { url: url(`${dir}artifact.html`), bytes: e.artifact.bytes, routes: e.artifact.routes } } : {}),
       };
@@ -722,8 +747,8 @@ async function writeClaudeView(from: string, to: string, tokensCss: string | und
   const readme = await fs.readFile(path.join(from, 'README.md'), 'utf8').catch(() => '');
   const cover = await fs.readFile(path.join(from, 'components/Cover/preview.html'), 'utf8').catch(() => undefined);
   const hasCover = cover !== undefined && tokensCss !== undefined;
-  if (hasCover) await fs.writeFile(path.join(to, 'cover.html'), withTokens(cover, tokensCss));
-  await fs.writeFile(path.join(to, 'view.html'), renderClaudeView({ tokens, readme, hasCover }));
+  if (hasCover) await fs.writeFile(path.join(to, 'cover.html'), noindexFrame(withTokens(cover, tokensCss)));
+  await fs.writeFile(path.join(to, 'view.html'), noindexFrame(renderClaudeView({ tokens, readme, hasCover })));
   return true;
 }
 
@@ -822,7 +847,8 @@ async function copyFiles(from: string, to: string, files: string[]): Promise<voi
 
 // ── Thumbnails ────────────────────────────────────────────────────────────
 
-type Shooter = { shoot(html: string, file: string, size?: { width: number; height: number; out: number }): Promise<boolean>; close(): Promise<void> };
+/** `shoot` saves the thumbnail and returns the full-size screenshot, for the link preview. */
+type Shooter = { shoot(html: string, file: string, size?: { width: number; height: number; out: number }): Promise<Buffer | undefined>; close(): Promise<void> };
 
 async function startShooter(log: (m: string) => void): Promise<Shooter | undefined> {
   const found = await findBrowser();
@@ -845,10 +871,10 @@ async function startShooter(log: (m: string) => void): Promise<Shooter | undefin
         const png = await tab.screenshot({ type: 'png', clip: { x: 0, y: 0, width: size.width, height: size.height } });
         await fs.mkdir(path.dirname(file), { recursive: true });
         await sharp(png).resize(size.out, Math.round(size.out * (size.height / size.width)), { fit: 'cover', position: 'top' }).webp({ quality: 78 }).toFile(file);
-        return true;
+        return Buffer.from(png);
       } catch (err) {
         log(`Thumbnail failed for ${path.basename(file)}: ${err instanceof Error ? err.message : String(err)}`);
-        return false;
+        return undefined;
       } finally {
         await tab.close().catch(() => undefined);
       }
@@ -857,17 +883,24 @@ async function startShooter(log: (m: string) => void): Promise<Shooter | undefin
   };
 }
 
+/** A hub's link-preview picture, a mosaic of its first nine designs; its path from the site root. */
+async function hubPicture(out: string, hub: 'design-systems' | 'examples', items: GalleryItem[]): Promise<string | undefined> {
+  const rel = `${hub}/og/_hub.jpg`;
+  const pictures = items.flatMap((i) => (i.og ? [path.join(out, hub, 'og', i.og)] : []));
+  return (await ogMosaic(pictures, path.join(out, rel))) ? rel : undefined;
+}
+
 // ── Build ─────────────────────────────────────────────────────────────────
 
 async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
   const log = (m: string): void => console.log(m);
   const site = await loadGallerySite(path.join(ROOT, 'packages/content/local'));
-  opts.baseUrl ??= site?.url;
-  if (site?.live && !opts.all) {
-    log('The gallery is live (gallery-site.json): building every design system and example.');
-    opts.all = true;
-  }
+  Object.assign(opts, publicSettings(site, opts));
+  if (site?.live) log(`The gallery is live at ${site.url} (gallery-site.json): building every design system and example, open to search engines.`);
+  const assetsRel = path.relative(ROOT, ASSETS).split(path.sep).join('/');
+  const firstRelease = firstReleases(ROOT, assetsRel);
+  const share = (at: string, image?: string): PageShare => ({ baseUrl: opts.baseUrl, path: at, ...(image ? { image } : {}) });
   const index = new ContentIndex(ASSETS);
   const pilot = JSON.parse(await fs.readFile(PILOT, 'utf8')) as { designSystems: string[]; examples: string[] };
   const descriptors = (JSON.parse(await fs.readFile(DESCRIPTORS, 'utf8')) as { systems: Record<string, Descriptor> }).systems;
@@ -894,10 +927,10 @@ async function main(): Promise<void> {
       await fs.mkdir(dir, { recursive: true });
       const preview = await buildDesignSystemPreview(index, id);
       if (!preview.ok) throw new Error(preview.message);
-      await fs.writeFile(path.join(dir, 'preview.html'), preview.preview.html);
-      await fs.writeFile(path.join(dir, 'showcase.html'), renderDesignSystemPreviewTab(detail, 'showcase'));
+      await fs.writeFile(path.join(dir, 'preview.html'), noindexFrame(preview.preview.html));
+      await fs.writeFile(path.join(dir, 'showcase.html'), noindexFrame(renderDesignSystemPreviewTab(detail, 'showcase')));
       const sheet = await readComponentSheet(detail);
-      if (sheet) await fs.writeFile(path.join(dir, 'components.html'), componentSheetWithTokens(sheet, detail));
+      if (sheet) await fs.writeFile(path.join(dir, 'components.html'), noindexFrame(componentSheetWithTokens(sheet, detail)));
       const claudeFrom = path.join(CLAUDE_DS, id, 'project');
       const claudeFiles = await listFiles(claudeFrom);
       await copyFiles(claudeFrom, path.join(dir, 'claude'), claudeFiles);
@@ -913,18 +946,24 @@ async function main(): Promise<void> {
       const thumbFile = path.join(opts.out, 'design-systems', 'thumbs', `${id}.webp`);
       const coverHtml = claudeFiles.includes('components/Cover/preview.html') ? await fs.readFile(path.join(claudeFrom, 'components/Cover/preview.html'), 'utf8') : undefined;
       const shot = coverHtml && detail.tokensCss !== undefined ? withTokens(coverHtml, kitTokensCss(detail)!) : undefined;
-      if (shooter && shot && (await shooter.shoot(shot, thumbFile, COVER))) item.thumb = `${id}.webp`;
-      const record: DesignSystemRecord = { item, id, claudeFiles, kitFiles, claudeView, components: !!sheet };
-      await fs.writeFile(path.join(dir, 'index.html'), renderDesignSystemSpoke({ ...record, index: opts.index }));
+      const cover = shooter && shot ? await shooter.shoot(shot, thumbFile, COVER) : undefined;
+      if (cover) {
+        item.thumb = `${id}.webp`;
+        item.og = `${id}.jpg`;
+        await ogFromCover(cover, item.swatches, path.join(opts.out, 'design-systems', 'og', item.og));
+      }
+      const record: DesignSystemRecord = { item, id, claudeFiles, kitFiles, claudeView, components: !!sheet, firstRelease: firstRelease(`${assetsRel}/design-systems/${id}/DESIGN.md`) };
+      await fs.writeFile(path.join(dir, 'index.html'), renderDesignSystemSpoke({ ...record, index: opts.index, share: share(`design-systems/${id}/`, item.og && `design-systems/og/${item.og}`) }));
       dsItems.push(item);
       dsRecords.push(record);
     }
+    const dsShare = await hubPicture(opts.out, 'design-systems', dsItems);
     await fs.writeFile(
       path.join(opts.out, 'design-systems', 'index.html'),
-      renderHub({ kind: 'design-systems', title: 'Design systems', lede: 'Each one sets colors, type and spacing as tokens. Open one to see it, then use it with Feima Design or add it to Claude Design.', items: dsItems, index: opts.index }),
+      renderHub({ kind: 'design-systems', title: 'Design systems', lede: 'Each one sets colors, type and spacing as tokens. Open one to see it, then use it with Feima Design or add it to Claude Design.', items: dsItems, index: opts.index, share: share('design-systems/', dsShare) }),
     );
     await fs.mkdir(path.join(opts.out, 'design-systems', COMPARE_SLUG), { recursive: true });
-    await fs.writeFile(path.join(opts.out, 'design-systems', COMPARE_SLUG, 'index.html'), renderComparePage({ entries: dsItems.map((i) => ({ id: i.slug, title: i.title, swatches: i.swatches })), index: opts.index }));
+    await fs.writeFile(path.join(opts.out, 'design-systems', COMPARE_SLUG, 'index.html'), renderComparePage({ entries: dsItems.map((i) => ({ id: i.slug, title: i.title, swatches: i.swatches })), index: opts.index, share: share(`design-systems/${COMPARE_SLUG}/`, dsShare) }));
     log(`Design systems: ${dsItems.length} (${dsItems.filter((i) => i.thumb).length} thumbnails), plus the compare page`);
 
     // Examples
@@ -939,21 +978,28 @@ async function main(): Promise<void> {
       await fs.mkdir(dir, { recursive: true });
       const built = await buildExamplePreview(index, ASSETS, s.id);
       const html = built.ok ? built.preview.html : undefined;
-      if (html) await fs.writeFile(path.join(dir, 'preview.html'), html);
+      if (html) await fs.writeFile(path.join(dir, 'preview.html'), noindexFrame(html));
       item.motion = await copyMotionPreview(path.join(ASSETS, path.dirname(rel)), path.join(opts.out, 'examples', 'thumbs'), slug);
-      if (!item.motion && html && shooter && (await shooter.shoot(html, path.join(opts.out, 'examples', 'thumbs', `${slug}.webp`)))) item.thumb = `${slug}.webp`;
+      const shot = !item.motion && html && shooter ? await shooter.shoot(html, path.join(opts.out, 'examples', 'thumbs', `${slug}.webp`)) : undefined;
+      if (shot) item.thumb = `${slug}.webp`;
+      const picture = shot ?? (item.motion && opts.thumbs ? path.join(opts.out, 'examples', 'thumbs', item.motion.poster) : undefined);
+      if (picture) {
+        item.og = `${slug}.jpg`;
+        await ogFromPicture(picture, path.join(opts.out, 'examples', 'og', item.og));
+      }
       const sourcePath = path.relative(ROOT, path.join(ASSETS, rel)).split(path.sep).join('/');
       const sourceFiles = await exampleSourceFiles(index, s.id);
       if (sourceFiles.length) await copyFiles(path.join(ASSETS, path.dirname(rel)), path.join(dir, 'source'), sourceFiles);
       const plan: ExampleArtifactPlan = html && built.ok ? planExampleArtifact(html, built.externalDependencies) : { ok: false, reason: (built.ok ? built.preview.fallback : built.message) ?? 'no standalone page' };
       if (plan.ok) await fs.writeFile(path.join(dir, 'artifact.html'), html!);
       else leftOut.push(`${s.id}: ${plan.reason}`);
-      const record: ExampleRecord = { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}) };
-      const artifactUrl = opts.baseUrl ? new URL(`examples/${slug}/artifact.html`, opts.baseUrl.endsWith('/') ? opts.baseUrl : `${opts.baseUrl}/`).href : `examples/${slug}/artifact.html`;
-      await fs.writeFile(path.join(dir, 'index.html'), renderExampleSpoke({ ...record, index: opts.index, artifact: plan.ok ? { ...plan.artifact, url: artifactUrl } : undefined }));
+      const record: ExampleRecord = { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}), firstRelease: firstRelease(sourcePath) };
+      const artifactUrl = opts.baseUrl ? new URL(`examples/${slug}/artifact.html`, opts.baseUrl).href : `examples/${slug}/artifact.html`;
+      await fs.writeFile(path.join(dir, 'index.html'), renderExampleSpoke({ ...record, index: opts.index, share: share(`examples/${slug}/`, item.og && `examples/og/${item.og}`), artifact: plan.ok ? { ...plan.artifact, url: artifactUrl } : undefined }));
       exItems.push(item);
       exRecords.push(record);
     }
+    const exShare = await hubPicture(opts.out, 'examples', exItems);
     await fs.writeFile(
       path.join(opts.out, 'examples', 'index.html'),
       renderHub({
@@ -961,6 +1007,7 @@ async function main(): Promise<void> {
         title: 'Examples',
         lede: 'Finished designs made with Feima Design. Open one to see it full size, then remix it with the kit or take its brief into Claude.',
         items: exItems,
+        share: share('examples/', exShare),
         index: opts.index,
         hidden: (await index.listHiddenExamples()).map((h) => ({ id: h.id, title: exampleTitle(h.name, exampleSlug(h.exampleArtifactPath ?? h.id)), reason: h.galleryTierReason ?? 'Hidden.' })),
       }),
@@ -972,7 +1019,9 @@ async function main(): Promise<void> {
     if (leftOut.length) log(`Left out of Claude artifacts:\n${leftOut.map((l) => `  ${l}`).join('\n')}`);
 
     await fs.writeFile(path.join(opts.out, 'gallery.json'), `${JSON.stringify(buildGalleryIndex({ baseUrl: opts.baseUrl, designSystems: dsRecords, examples: exRecords }), null, 2)}\n`);
-    await fs.writeFile(path.join(opts.out, 'index.html'), renderLanding({ designSystems: dsItems.length, examples: exItems.length }, opts.index));
+    await fs.writeFile(path.join(opts.out, 'index.html'), renderLanding({ designSystems: dsItems.length, examples: exItems.length }, opts.index, share('', exShare ?? dsShare)));
+    // Only while open to search engines: the hubs and design pages. The compare page is empty without its #ids.
+    if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `examples/${i.slug}/`)]));
     // GitHub Pages: serve files as they are, no Jekyll.
     await fs.writeFile(path.join(opts.out, '.nojekyll'), '');
     log(`Wrote ${path.relative(ROOT, opts.out) || opts.out}`);

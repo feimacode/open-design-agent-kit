@@ -34,6 +34,7 @@ Each guide covers one task for every host. Where a host differs, the guide says 
 - [Design systems](design-systems.md)
 - [Remix and the gallery](remix-and-gallery.md)
 - [Community designs](community-designs.md)
+- [Create for the gallery](create-for-the-gallery.md)
 - [Preview, comment and edit](preview-comments-edit.md) (VS Code)
 - [Browser preview and comments](browser-preview.md) (Claude Code, Codex, Cursor)
 - [Inline preview in Claude Desktop Chat](inline-preview.md)

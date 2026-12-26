@@ -44,6 +44,8 @@ The [Feima Design gallery](https://feimacode.github.io/open-design-agent-kit/) s
 - **Put it in Claude** on an example makes it a Claude artifact of your own without Feima Design. In Claude Code or Claude Desktop, copy the prompt: Claude downloads the example's `artifact.html` and publishes it unchanged as a private artifact, pictures and all. A small example with no pictures (under 60 KB) also has **Open in Claude** for a claude.ai chat, where Claude fetches the page and writes it out as an artifact. Or download `artifact.html` and upload it anywhere that takes an HTML file. A few examples that load data or pictures from other sites have no artifact page, because the artifact viewer blocks those sites.
 - **A design system** gives a prompt to use it with Feima Design, with **Open in Claude** and **Open in ChatGPT** to start a chat with it (Feima Design must be on in that chat), and one to add it to Claude Design, with **Open in Claude**. See [Use one in Claude Design](design-systems.md#use-one-in-claude-design). Systems you made yourself aren't in the online gallery; the agent exports one for Claude Design with `export_feima_design_design_system`.
 
+Each page also says which Feima Design version first has the design. A design marked **New** comes with the next release, so an installed Feima Design may not find it yet. **Report this design** opens a form for a rights, safety or quality problem. To make designs for the gallery, see [Create for the gallery](create-for-the-gallery.md).
+
 Agents can read the same list as data from `gallery.json` at the site root. How the site is built: [gallery/README.md](../../gallery/README.md).
 
 ## Browse the gallery in Claude Desktop Chat

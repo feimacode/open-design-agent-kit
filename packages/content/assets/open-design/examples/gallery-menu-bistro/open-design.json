@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-menu-bistro",
+  "title": "Le Petit Clos: bistro dinner menu",
+  "description": "A classic A4 bistro dinner menu in burgundy and butter: a drawn striped awning with a scalloped edge, a walled-vineyard mark, a big Cormorant name, French dish names with English lines and aligned prices, an arched photo of duck confit and a boxed set menu of the evening.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A one-page dinner menu for Le Petit Clos, a made-up French bistro on Drummond Street, Carlton: a drawn striped awning header and walled-vineyard mark, entrées, plats, cheese and desserts with prices on one shared grid, a set menu of the evening, and a photo of the duck confit in an arched window. Menu A4. Burgundy and butter, classic; Cormorant with Jost."
+      }
+    }
+  }
+}

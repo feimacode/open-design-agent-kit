@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Pepper Tree Café: tri-fold menu</title>
+<style>
+@font-face { font-family: "Fraunces"; src: url("assets/fraunces.woff2") format("woff2"); font-weight: 500 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "Fraunces"; src: url("assets/fraunces-italic.woff2") format("woff2"); font-weight: 500; font-style: italic; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("assets/dm-sans.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+:root { --terra: #ab432f; --terra-deep: #8c3322; --mint: #9fd8bf; --mint-deep: #2b6a55; --mint-soft: #dff2e8; --cream: #fff5ea; --ink: #3a2219; --muted: #6a4c40;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "DM Sans", system-ui, sans-serif; --image-treatment: saturate(1.05) contrast(1.02); }
+body { margin: 0; background: #e6d6c8; display: grid; gap: 10mm; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3mm; width: calc(297mm + 2 * var(--od-bleed)); height: calc(210mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; font-family: var(--font-body); background: var(--cream); color: var(--ink); }
+h2, p, ul { margin: 0; padding: 0; }
+.panel { position: absolute; top: 0; bottom: 0; box-sizing: border-box; padding: calc(var(--od-bleed) + 11mm) 8mm calc(var(--od-bleed) + 10mm); display: flex; flex-direction: column; }
+.o1 { left: 0; width: calc(var(--od-bleed) + 97mm); padding-left: calc(var(--od-bleed) + 9mm); background: var(--mint-soft); }
+.o2 { left: calc(var(--od-bleed) + 97mm); width: 100mm; }
+.o3 { left: calc(var(--od-bleed) + 197mm); right: 0; padding: 0; background: var(--terra); }
+.i1 { left: 0; width: calc(var(--od-bleed) + 100mm); padding-left: calc(var(--od-bleed) + 9mm); }
+.i2 { left: calc(var(--od-bleed) + 100mm); width: 100mm; background: #fde9dc; }
+.i3 { left: calc(var(--od-bleed) + 200mm); right: 0; padding-right: calc(var(--od-bleed) + 9mm); background: var(--mint-soft); }
+.kick { font-size: 9pt; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--terra-deep); }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: 30pt; line-height: 1; color: var(--terra); margin-top: 1mm; letter-spacing: -0.01em; }
+.o2 h2 { font-size: 19pt; color: var(--mint-deep); }
+.wave { width: 30mm; height: 2.4mm; color: var(--mint-deep); display: block; margin: 2.4mm 0 3mm; }
+.it { list-style: none; display: grid; gap: 3.4mm; }
+.it li { display: grid; grid-template-columns: 1fr 9mm; column-gap: 2mm; }
+.it .n { font-family: var(--font-display); font-weight: 700; font-size: 13pt; line-height: 1.1; color: var(--ink); }
+.it .p { grid-column: 2; grid-row: 1 / span 2; text-align: right; font-weight: 700; font-size: 11pt; color: var(--terra-deep); font-variant-numeric: tabular-nums; }
+.it .d { font-size: 9.5pt; line-height: 1.3; color: var(--muted); margin-top: 0.3mm; }
+.adds { margin-top: auto; background: var(--terra); color: var(--cream); border-radius: 4mm; padding: 4mm 4.5mm; }
+.adds .kick { color: #fff; }
+.adds p + p { font-size: 9.5pt; line-height: 1.4; margin-top: 1mm; color: var(--cream); }
+.star { background: var(--terra); color: var(--cream); border-radius: 50mm 50mm 5mm 5mm; padding: 13mm 7mm 6mm; text-align: center; margin-bottom: 7mm; position: relative; }
+.star .kick { color: #fff; }
+.star .st { font-family: var(--font-display); font-weight: 800; font-size: 19pt; line-height: 1.02; margin-top: 1.4mm; color: #fff; }
+.star .sd { font-size: 9.5pt; line-height: 1.35; margin-top: 2mm; color: var(--cream); }
+.star .sp { position: absolute; right: -1mm; top: -1mm; width: 15mm; height: 15mm; border-radius: 50%; background: var(--mint); color: var(--mint-deep); display: grid; place-items: center; font-family: var(--font-display); font-weight: 800; font-size: 15pt; transform: rotate(8deg); }
+.sizes, .cof li { display: grid; grid-template-columns: 1fr 14mm 14mm 14mm; align-items: end; }
+.sizes { margin-top: 3mm; }
+.sizes div { display: flex; flex-direction: column; align-items: center; }
+.sizes b { font-size: 9pt; font-weight: 700; color: var(--mint-deep); margin-top: 0.6mm; }
+.cof { list-style: none; margin-top: 1.4mm; border-top: 0.35mm solid var(--mint-deep); }
+.cof li { padding: 1.6mm 0; border-bottom: 0.25mm solid #b9dccb; }
+.cof span { font-family: var(--font-display); font-weight: 700; font-size: 11.5pt; }
+.cof b { text-align: center; font-size: 10.5pt; color: var(--terra-deep); font-variant-numeric: tabular-nums; }
+.milk { font-size: 9pt; color: var(--mint-deep); font-weight: 700; margin: 2mm 0 6mm; }
+.i3 .it { margin-top: 2.4mm; }
+.beans { margin-top: auto; display: flex; gap: 3mm; align-items: center; background: #fff; border-radius: 4mm; padding: 3mm 4mm; }
+.beans svg { width: 10mm; height: 12mm; flex: none; }
+.beans p { font-size: 9.5pt; line-height: 1.35; }
+.beans b { display: block; font-family: var(--font-display); font-size: 12pt; color: var(--terra); }
+.beans span { font-weight: 700; color: var(--terra-deep); }
+.doods { display: flex; align-items: flex-end; gap: 4mm; }
+.doods > .dood { flex: none; width: 44mm; margin: 4mm 0 5mm; }
+.o1 .it { gap: 4.4mm; }
+.o2 .loyal { margin-top: 7mm; }
+.mini { display: flex; gap: 3mm; align-items: flex-end; margin-bottom: 4mm; }
+.mini svg { width: 17mm; height: auto; }
+.dood { width: 46mm; height: auto; display: block; margin: 3mm 0 3mm; }
+.dood.sm { width: 13mm; margin: 0; flex: none; }
+.sip { display: flex; gap: 3mm; align-items: center; margin-top: 8mm; background: #fff; border-radius: 4mm; padding: 3mm 4mm; }
+.sip p + p { font-size: 9.5pt; margin-top: 0.6mm; }
+.sip b { color: var(--terra-deep); }
+.note { margin-top: auto; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 11pt; line-height: 1.3; color: var(--mint-deep); }
+.mapbox { position: relative; width: 84mm; height: 60mm; margin-top: 4mm; }
+.map { width: 84mm; height: 60mm; display: block; }
+.mapbox span { position: absolute; font-size: 9pt; font-weight: 700; color: var(--mint-deep); background: var(--mint-soft); padding: 0 0.6mm; line-height: 1.2; }
+.mapbox .l1 { left: 4mm; top: 28.1mm; background: #fff; } .mapbox .l2 { left: 29.6mm; top: 1.6mm; } .mapbox .l3 { left: 2mm; top: 4mm; } .mapbox .l4 { left: 5.4mm; top: 45mm; background: #bfe5d3; }
+.mapbox .l6 { left: 42mm; top: 33.4mm; font-weight: 600; }
+.mapbox .l5 { left: 46mm; top: 13mm; background: var(--terra); color: #fff; border-radius: 1mm; padding: 0.4mm 1.4mm; }
+.addr { font-size: 10pt; line-height: 1.4; margin-top: 3mm; color: var(--ink); }
+.hours { display: grid; grid-template-columns: auto 1fr; gap: 2.2mm 4mm; margin-top: 4mm; font-size: 10pt; border-top: 0.35mm solid var(--terra); padding-top: 3mm; }
+.hours b { text-align: right; color: var(--terra-deep); }
+.call { margin-top: 5mm; font-size: 9pt; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mint-deep); }
+.call b { display: block; font-family: var(--font-display); font-size: 20pt; letter-spacing: 0; color: var(--terra); margin-top: 0.6mm; }
+.loyal { margin-top: 5mm; background: var(--mint-soft); border-radius: 4mm; padding: 3.4mm 4mm; }
+.loyal .kick { color: var(--mint-deep); }
+.dots { display: flex; gap: 1.6mm; margin: 2mm 0 1.6mm; }
+.dots i { width: 5.4mm; height: 5.4mm; border-radius: 50%; border: 0.4mm dashed var(--mint-deep); box-sizing: border-box; }
+.dots i.f { background: var(--terra); border: 0; }
+.loyal p:last-child { font-size: 9pt; color: var(--ink); }
+.cab { margin-top: auto; border: 0.4mm dashed var(--terra); border-radius: 4mm; padding: 3.4mm 4mm; }
+.cab p + p { font-size: 9.5pt; line-height: 1.45; margin-top: 1mm; }
+.cab b { color: var(--terra-deep); }
+.fine { margin-top: auto; font-size: 9pt; line-height: 1.35; color: var(--muted); }
+.o3 img { position: absolute; left: 0; top: -1mm; width: calc(100% + 1mm); height: 160mm; object-fit: cover; object-position: 50% 40%; filter: var(--image-treatment); }
+.cover { position: absolute; left: 0; right: 0; bottom: 0; top: 148mm; background: var(--terra); border-radius: 12mm 12mm 0 0; padding: 7mm calc(var(--od-bleed) + 9mm) calc(var(--od-bleed) + 10mm) 9mm; color: var(--cream); display: flex; flex-direction: column; }
+.brand { display: flex; gap: 3.4mm; align-items: center; }
+.mk { width: 20mm; height: 20mm; flex: none; outline: 1.2mm solid var(--cream); border-radius: 50%; }
+.brand p { font-family: var(--font-display); font-weight: 800; font-size: 27pt; line-height: 0.92; color: #fff; letter-spacing: -0.01em; }
+.brand em { font-weight: 500; color: #c9f0dd; }
+.sub span { display: block; font-weight: 500; margin-top: 1mm; }
+.sub { margin-top: auto; font-size: 10pt; font-weight: 700; line-height: 1.35; color: var(--cream); border-top: 0.35mm solid #e59a85; padding-top: 3mm; }
+</style>
+</head>
+<body>
+<div data-od-card class="out">
+  <section class="panel o1">
+    <p class="kick">For little ones, under 12</p>
+    <h2>Kids’ corner</h2>
+    <div class="doods"><svg class="dood" viewBox="0 0 60 44" aria-hidden="true"><ellipse cx="30" cy="38" rx="24" ry="4" fill="var(--mint)"/>
+<rect x="11" y="28" width="38" height="8" rx="4" fill="#e9a35b"/><rect x="13" y="20" width="34" height="8" rx="4" fill="#f0b46e"/><rect x="15" y="12" width="30" height="8" rx="4" fill="#e9a35b"/>
+<path d="M18 12c4 3 8-2 12 1s8-2 12 0v3c-3 2-6-1-9 1s-8 3-12 0-3 1-3-2z" fill="var(--terra-deep)"/><rect x="26" y="6" width="8" height="6" rx="1.4" fill="#fff4cf"/>
+<circle cx="44" cy="9" r="2.4" fill="var(--terra)"/><circle cx="48" cy="12" r="2" fill="#7b3f8c"/><circle cx="15" cy="9" r="2" fill="#7b3f8c"/></svg><div class="mini"><svg viewBox="0 0 44 36" aria-hidden="true"><path d="M5 31L20 7a3 3 0 0 1 5 0l14 24z" fill="#e9a35b"/><path d="M8.6 29L21.4 9.6a1.4 1.4 0 0 1 2.2 0L36 29z" fill="#fbe3b8"/><path d="M4 31h36" stroke="#c98c3e" stroke-width="2" stroke-linecap="round"/><path d="M9 25h26" stroke="#ffc533" stroke-width="2.6" stroke-linecap="round"/><path d="M14 25c0 3 2 3 2 5M28 25c0 2 1.6 2 1.6 4" stroke="#ffc533" stroke-width="2" stroke-linecap="round" fill="none"/></svg><svg viewBox="0 0 36 40" aria-hidden="true"><rect x="8" y="10" width="20" height="28" rx="2" fill="var(--mint)"/><path d="M8 10l3-5h14l3 5z" fill="var(--mint-deep)"/><circle cx="18" cy="24" r="6" fill="#d9534f"/><path d="M18 18c1-2 3-3 5-3" stroke="var(--mint-deep)" stroke-width="1.4" fill="none"/><path d="M22 5l6-4" stroke="var(--terra)" stroke-width="2" stroke-linecap="round"/></svg></div></div>
+    <ul class="it"><li><span class="n">Mini hotcakes</span><span class="p">10</span><span class="d">Two hotcakes, banana, maple</span></li><li><span class="n">Egg and soldiers</span><span class="p">9</span><span class="d">Soft-boiled egg, toast fingers</span></li><li><span class="n">Cheese toastie</span><span class="p">8</span><span class="d">On white or wholemeal</span></li><li><span class="n">Little brekkie</span><span class="p">11</span><span class="d">Egg, bacon, half a hash brown</span></li><li><span class="n">Fruit cup</span><span class="p">7</span><span class="d">Melon, berries, a dollop of yoghurt</span></li></ul>
+    <div class="sip"><svg class="dood sm" viewBox="0 0 40 40" aria-hidden="true"><path d="M10 16h20l-2.4 18a3 3 0 0 1-3 2.6h-9.2a3 3 0 0 1-3-2.6z" fill="#fff" stroke="var(--terra-deep)" stroke-width="1.4"/><path d="M10 16c0-5 4-7 6-5 1-4 7-4 8 0 3-2 6 0 6 5z" fill="#fff8ec" stroke="var(--terra-deep)" stroke-width="1.4"/><circle cx="17" cy="12" r="1" fill="#7a4a32"/><circle cx="22" cy="10.6" r="1" fill="#7a4a32"/><path d="M25 18L31 3" stroke="var(--terra)" stroke-width="2.4" stroke-linecap="round"/><path d="M14 24h12" stroke="var(--mint)" stroke-width="3"/></svg><div><p class="kick">To sip</p><p>Babycino&nbsp;<b>1.5</b> · Apple&nbsp;juice&nbsp;<b>4</b> · Warm&nbsp;milk&nbsp;<b>3</b></p></div></div>
+    <p class="note">Crayons and colouring sheets at the counter. High chairs by the window.</p>
+  </section>
+  <section class="panel o2">
+    <p class="kick">Find us</p>
+    <h2>Union Road, by the park</h2>
+    <div class="mapbox"><svg class="map" viewBox="0 0 84 52" preserveAspectRatio="none" aria-hidden="true"><rect width="84" height="52" rx="3" fill="var(--mint-soft)"/>
+<path d="M0 30H84" stroke="#fff" stroke-width="5"/><path d="M28 0V52" stroke="#fff" stroke-width="4"/><path d="M62 0L70 52" stroke="#fff" stroke-width="3.4"/><path d="M0 12C20 10 40 16 84 8" stroke="#fff" stroke-width="2.4" fill="none"/>
+<path d="M0 30H84" stroke="var(--mint-deep)" stroke-width="0.4" stroke-dasharray="2 2"/>
+<rect x="4" y="35" width="20" height="15" rx="2" fill="#bfe5d3"/><circle cx="9" cy="39.6" r="3" fill="#6fb594"/><rect x="8.5" y="41.6" width="1" height="2.4" fill="#5a3a2a"/><circle cx="18" cy="39.8" r="2.6" fill="#6fb594"/><rect x="17.5" y="41.8" width="1" height="2.2" fill="#5a3a2a"/><circle cx="40" cy="30" r="1.8" fill="var(--mint-deep)" stroke="#fff" stroke-width="0.8"/>
+<path d="M45 26c0-3.4 2.6-6 6-6s6 2.6 6 6c0 4.4-6 9-6 9s-6-4.6-6-9z" fill="var(--terra)" transform="translate(-6 -8)"/><circle cx="45" cy="18" r="2.2" fill="var(--cream)"/></svg><span class="l1">Union Rd</span><span class="l2">Ascot Vale Rd</span><span class="l3">Fitzroy St</span><span class="l4">Park</span><span class="l6">Tram 57, stop 29</span><span class="l5">Pepper Tree</span></div>
+    <p class="addr">18 Union Road, Ascot Vale<br>Tram 57 to stop 29, then a two-minute walk</p>
+    <div class="hours"><span>Monday to Friday</span><b>7 am – 3 pm</b><span>Saturday and Sunday</span><b>7.30 am – 3 pm</b><span>Kitchen</span><b>Breakfast all day</b></div>
+    <p class="call">Order ahead<br><b>03 9372 5180</b></p>
+    <div class="loyal"><p class="kick">Every tenth coffee is on us</p><div class="dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="f"></i></div><p>Ask for a stamp card at the counter.</p></div>
+    <p class="fine">Prices in AUD, GST included. 10% surcharge on public holidays. Please tell us about allergies; gluten-free bread on request.</p>
+  </section>
+  <section class="panel o3">
+    <img src="assets/breakfast.webp" alt="Smashed avocado on sourdough with a poached egg, tomatoes, berries and a flat white">
+    <div class="cover">
+      <div class="brand"><svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19.5" fill="var(--terra)"/>
+<path d="M11 21h16v3.5a7.5 7.5 0 0 1-7.5 7.5h-1A7.5 7.5 0 0 1 11 24.5z" fill="var(--mint)"/><path d="M27 23h1.6a2.6 2.6 0 0 1 0 5.2H26" fill="none" stroke="var(--mint)" stroke-width="1.8"/>
+<path d="M19 19c0-4 1-7 4-10" fill="none" stroke="var(--cream)" stroke-width="1.4" stroke-linecap="round"/>
+<g fill="var(--cream)"><ellipse cx="17" cy="12" rx="3" ry="1.4" transform="rotate(-30 17 12)"/><ellipse cx="22.5" cy="14.5" rx="3" ry="1.4" transform="rotate(25 22.5 14.5)"/><ellipse cx="18.6" cy="16.4" rx="2.6" ry="1.2" transform="rotate(-35 18.6 16.4)"/><ellipse cx="25" cy="10" rx="2.6" ry="1.2" transform="rotate(30 25 10)"/></g></svg><p>Pepper Tree<br><em>Café</em></p></div>
+      <p class="sub">All-day breakfast · good coffee · kids welcome<span>18 Union Road, Ascot Vale · open daily from 7 am</span></p>
+    </div>
+  </section>
+</div>
+<div data-od-card data-od-side="back" class="in">
+  <section class="panel i1">
+    <p class="kick">Served all day</p>
+    <h2>Breakfast</h2>
+    <svg class="wave" viewBox="0 0 80 4" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2q2.5-2 5 0t5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+    <ul class="it"><li><span class="n">Smashed avo</span><span class="p">22</span><span class="d">Sourdough, feta, poached egg, dukkah</span></li><li><span class="n">Big brekkie</span><span class="p">26</span><span class="d">Eggs your way, bacon, mushrooms, tomato, hash brown, toast</span></li><li><span class="n">Ricotta hotcakes</span><span class="p">21</span><span class="d">Berries, maple, vanilla mascarpone</span></li><li><span class="n">Shakshuka</span><span class="p">23</span><span class="d">Baked eggs, spiced tomato, labneh, flatbread</span></li><li><span class="n">Bircher bowl</span><span class="p">15</span><span class="d">Oats, apple, yoghurt, poached pear</span></li><li><span class="n">Eggs on toast</span><span class="p">13</span><span class="d">Two eggs your way on sourdough</span></li><li><span class="n">Breakfast roll</span><span class="p">14</span><span class="d">Bacon, egg, cheese, tomato relish</span></li><li><span class="n">Toasted granola</span><span class="p">16</span><span class="d">Yoghurt, honey, seasonal fruit</span></li></ul>
+    <div class="adds"><p class="kick">Add to anything</p><p>Bacon&nbsp;5 · Avocado&nbsp;4.5 · Halloumi&nbsp;5 · Hash&nbsp;brown&nbsp;4 · Gluten-free&nbsp;bread&nbsp;2</p></div>
+  </section>
+  <section class="panel i2">
+    <div class="star"><p class="kick">Our favourite</p><p class="st">The Pepper Tree benny</p><p class="sd">Two poached eggs on a potato rösti with pulled ham, spinach and our green-chilli hollandaise.</p><p class="sp">24</p></div>
+    <p class="kick">From 11 am</p>
+    <h2>Lunch</h2>
+    <svg class="wave" viewBox="0 0 80 4" preserveAspectRatio="none" aria-hidden="true"><path d="M0 2q2.5-2 5 0t5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0 5 0" fill="none" stroke="currentColor" stroke-width="1"/></svg>
+    <ul class="it"><li><span class="n">Schnitzel sandwich</span><span class="p">19</span><span class="d">Chicken, slaw, pickles, aioli</span></li><li><span class="n">Halloumi salad</span><span class="p">20</span><span class="d">Roast pumpkin, mint, pomegranate</span></li><li><span class="n">Soup of the day</span><span class="p">14</span><span class="d">With buttered sourdough</span></li><li><span class="n">Fish tacos</span><span class="p">21</span><span class="d">Two, with lime and pickled onion</span></li><li><span class="n">Roast veg toastie</span><span class="p">17</span><span class="d">Pumpkin, feta, spinach, pesto</span></li></ul>
+    <div class="cab"><p class="kick">From the cabinet</p><p>Banana&nbsp;bread&nbsp;<b>7</b> · Lemon&nbsp;tart&nbsp;<b>8</b> · Anzac&nbsp;biscuit&nbsp;<b>4</b> · Sausage&nbsp;roll&nbsp;<b>8</b></p></div>
+  </section>
+  <section class="panel i3">
+    <p class="kick">Single origin and house blend</p>
+    <h2>Coffee</h2>
+    <div class="sizes"><span></span><div><svg viewBox="0 0 30 30" style="width:14mm;height:14mm" aria-hidden="true"><g transform="translate(15 27) scale(0.62) translate(-15 -27)"><ellipse cx="14" cy="26.5" rx="11" ry="2" fill="var(--mint-deep)"/><path d="M6 13h16v4.5a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" fill="var(--terra)"/><path d="M22 15h1.8a3 3 0 0 1 0 6H21" fill="none" stroke="var(--terra)" stroke-width="2"/><ellipse cx="14" cy="13" rx="8" ry="1.6" fill="#7a4a32"/><path d="M11 10c-1.4-1.6 1.4-3-0-5M16 10c-1.4-1.6 1.4-3 0-5" fill="none" stroke="var(--mint-deep)" stroke-width="1.1" stroke-linecap="round"/></g></svg><b>Small</b></div><div><svg viewBox="0 0 30 30" style="width:14mm;height:14mm" aria-hidden="true"><g transform="translate(15 27) scale(0.8) translate(-15 -27)"><ellipse cx="14" cy="26.5" rx="11" ry="2" fill="var(--mint-deep)"/><path d="M6 13h16v4.5a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" fill="var(--terra)"/><path d="M22 15h1.8a3 3 0 0 1 0 6H21" fill="none" stroke="var(--terra)" stroke-width="2"/><ellipse cx="14" cy="13" rx="8" ry="1.6" fill="#7a4a32"/><path d="M11 10c-1.4-1.6 1.4-3-0-5M16 10c-1.4-1.6 1.4-3 0-5" fill="none" stroke="var(--mint-deep)" stroke-width="1.1" stroke-linecap="round"/></g></svg><b>Regular</b></div><div><svg viewBox="0 0 30 30" style="width:14mm;height:14mm" aria-hidden="true"><g transform="translate(15 27) scale(1) translate(-15 -27)"><ellipse cx="14" cy="26.5" rx="11" ry="2" fill="var(--mint-deep)"/><path d="M6 13h16v4.5a7 7 0 0 1-7 7h-2a7 7 0 0 1-7-7z" fill="var(--terra)"/><path d="M22 15h1.8a3 3 0 0 1 0 6H21" fill="none" stroke="var(--terra)" stroke-width="2"/><ellipse cx="14" cy="13" rx="8" ry="1.6" fill="#7a4a32"/><path d="M11 10c-1.4-1.6 1.4-3-0-5M16 10c-1.4-1.6 1.4-3 0-5" fill="none" stroke="var(--mint-deep)" stroke-width="1.1" stroke-linecap="round"/></g></svg><b>Large</b></div></div>
+    <ul class="cof"><li><span>Flat white</span><b>4.8</b><b>5.5</b><b>6.2</b></li><li><span>Latte</span><b>4.8</b><b>5.5</b><b>6.2</b></li><li><span>Cappuccino</span><b>4.8</b><b>5.5</b><b>6.2</b></li><li><span>Long black</span><b>4.5</b><b>5.2</b><b>5.9</b></li><li><span>Mocha</span><b>5.3</b><b>6.0</b><b>6.7</b></li></ul>
+    <p class="milk">Oat, almond or soy +0.8 · Extra shot +0.6</p>
+    <p class="kick">Not coffee</p>
+    <ul class="it"><li><span class="n">Chai latte</span><span class="p">5.8</span><span class="d">Spiced, with honey</span></li><li><span class="n">Hot chocolate</span><span class="p">5.5</span><span class="d">Dark, with a marshmallow</span></li><li><span class="n">Fresh orange juice</span><span class="p">7</span><span class="d">Squeezed to order</span></li><li><span class="n">Berry smoothie</span><span class="p">9</span><span class="d">Banana, berries, yoghurt</span></li></ul>
+    <div class="beans"><svg viewBox="0 0 30 36" aria-hidden="true"><path d="M5 8h20l2 26H3z" fill="var(--terra)"/><path d="M5 8l3-5h14l3 5" fill="var(--terra-deep)"/><circle cx="15" cy="21" r="6" fill="var(--cream)"/><path d="M15 15.6c-2 3.6 2 7.2 0 10.8" stroke="var(--terra-deep)" stroke-width="1.2" fill="none"/></svg><p><b>Take some home</b>Our house blend, 250 g bag, ground or whole <span>18</span></p></div>
+  </section>
+</div>
+</body>
+</html>

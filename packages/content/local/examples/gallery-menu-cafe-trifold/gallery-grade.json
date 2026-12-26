@@ -1,0 +1,20 @@
+{
+  "brief": "A tri-fold menu for Pepper Tree Café, a made-up neighbourhood café on Union Road, Ascot Vale: a photo cover, all-day breakfast and lunch with prices, coffee by cup size with drawn cups, a kids’ corner with drawn doodles, and hours with a drawn street map. Menu A4 tri-fold. Terracotta and mint, cheerful; Fraunces with DM Sans.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "menu-a4-trifold"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-26"
+  }
+}

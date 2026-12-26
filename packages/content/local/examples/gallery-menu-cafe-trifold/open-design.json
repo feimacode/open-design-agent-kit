@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-menu-cafe-trifold",
+  "title": "Pepper Tree Café: tri-fold menu",
+  "description": "A cheerful A4 tri-fold café menu in terracotta and mint: an overhead breakfast photo on the cover, a pepper-tree cup mark, all-day breakfast and lunch with aligned prices, coffee priced by drawn cup sizes, a kids’ corner with doodled hotcakes and a drawn street map with hours.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A tri-fold menu for Pepper Tree Café, a made-up neighbourhood café on Union Road, Ascot Vale: a photo cover, all-day breakfast and lunch with prices, coffee by cup size with drawn cups, a kids’ corner with drawn doodles, and hours with a drawn street map. Menu A4 tri-fold. Terracotta and mint, cheerful; Fraunces with DM Sans."
+      }
+    }
+  }
+}

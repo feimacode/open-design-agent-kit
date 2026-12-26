@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-cover-album-jazz",
+  "title": "Vinyl sleeve: Night Ferry",
+  "description": "A moody square record sleeve in midnight blue and brass for a made-up Hobart jazz quartet: a front with a huge brass moon, the harbour drawn as rhythmic lines with a lit ferry crossing and a tall condensed title, and a back with both sides’ track lists and times, players, credits and a barcode.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A vinyl sleeve for Night Ferry, the first album by the Hollis Brass Quartet on the made-up Wharf Lane Records in Hobart: a front cover and a back with the track list by side with times, players, credits and a barcode. Square 1080×1080 px, two cards. Midnight and brass, moody; drawn art only (a brass moon over harbour lines and a ferry)."
+      }
+    }
+  }
+}

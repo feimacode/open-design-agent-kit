@@ -16,9 +16,11 @@
 
 **3. Our own domain, before going live.** GitHub Pages redirects its default address to a custom domain, so moving later is possible, but posted previews and `gallery.json` links would show the old one. The name is the maintainer's choice; `gallery.feimacode.com` is the suggestion. If no domain is chosen, going live on `github.io` still works.
 
-**4. Reports are GitHub issues.** No server, and the maintainer already triages issues. A person without a GitHub account can't use it, so the page also gives the contact address the repository already publishes in its security or support docs, if there is one.
+**4. Reports are GitHub issues.** No server, and the maintainer already triages issues. A person without a GitHub account can't use it, so the page also gives the support address the privacy page and terms already publish.
 
-**5. Preview pictures reuse thumbnails.** The thumbnail step already renders every page at 1280×800. Link previews want 1200×630, so the same visit crops one more picture. Budget: 150 KB each.
+**5. Preview pictures reuse the thumbnail's screenshot.** The thumbnail step already renders every page at 1280×800, so link previews (1200×630) need no second visit. A design system's cover is too flat for that shape, so its picture is the cover above its colours. JPEG, because not every social site reads WebP. Budget: 150 KB each.
+
+**6. Source links of unreleased designs point to `dev`.** `main` only has what was released, so a link there would be broken until the next release.
 
 ## Risks / Trade-offs
 

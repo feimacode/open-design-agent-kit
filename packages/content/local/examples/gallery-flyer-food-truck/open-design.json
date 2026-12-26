@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-flyer-food-truck",
+  "title": "Loco Sol taco truck: weekly flyer",
+  "description": "A loud A5 food-truck flyer in marigold and chilli red: a huge Bowlby One name with a drawn chilli-sun mark, a tilted photo of three tacos, a drawn inner-west map with six numbered stops matched to a day-by-day list, a taco menu with prices and a QR code for the truck’s live location.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A flyer for Loco Sol, a made-up taco truck in Melbourne’s inner west: this week’s six stops from Tuesday 12 to Sunday 17 January on a drawn map with numbered pins, three tacos and sides with prices, a photo of the tacos and a QR code for the live location. A5. Marigold and chilli, loud; Bowlby One with Archivo."
+      }
+    }
+  }
+}

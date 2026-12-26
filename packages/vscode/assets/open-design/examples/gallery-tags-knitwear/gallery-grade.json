@@ -1,0 +1,20 @@
+{
+  "brief": "Swing tags for Wren & Wool, a one-woman knitwear studio in Daylesford, Victoria: a brand front, a care side for the Fernhill crew jumper in Australian merino, and a price side with size, colour, maker and barcode. Bookmark 2×6 in, three tags. Oat and rust, handmade and warm; a drawn wren mark and knit stitches.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "bookmark"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-26"
+  }
+}

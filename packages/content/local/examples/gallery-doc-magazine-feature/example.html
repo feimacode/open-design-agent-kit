@@ -12,16 +12,18 @@
 body,h1,h2,h3,p,ul,ol,figure,blockquote,dl,dd,pre{margin:0;padding:0}
 body{background:#dededb;color:var(--ink);font:18px/1.42 var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 main{display:flex;align-items:center;flex-direction:column;padding:24px 0;gap:24px}
-[data-od-card]{width:210mm;height:297mm;flex:none;position:relative;isolation:isolate;background:var(--paper);display:flex;flex-direction:column}
+[data-od-card]{--od-bleed:3mm;width:calc(210mm + 2 * var(--od-bleed));height:calc(297mm + 2 * var(--od-bleed));overflow:hidden;flex:none;position:relative;isolation:isolate;background:var(--paper);display:flex;flex-direction:column}
 h1,h2,h3{font-family:var(--display);line-height:1.06}
 img,svg{display:block;max-width:100%}
 img{filter:var(--image-treatment);object-fit:cover}
 .row{display:flex;align-items:center;justify-content:space-between}
 :root{--ink:#111;--red:#ca201d;--paper:white;--image-treatment:grayscale(1) contrast(1.06)}
-article{padding:39px 53px 35px;font:400 18px/1.43 var(--body)}
-.p1{color:#fff;justify-content:space-between;background:#111;padding:40px 50px 63px}
-.p1 img,.p1:after{position:absolute;inset:0;height:100%;width:100%;z-index:-2}
-.p1:after{content:"";z-index:-1;background:linear-gradient(#0008,transparent 25%,transparent 35%,#0006 51%,#000e)}
+article{padding:calc(39px + var(--od-bleed)) calc(53px + var(--od-bleed)) calc(35px + var(--od-bleed));font:400 18px/1.43 var(--body)}
+.p1{color:#fff;justify-content:space-between;background:#111;padding:calc(40px + var(--od-bleed)) calc(50px + var(--od-bleed)) calc(63px + var(--od-bleed))}
+/* Four shared rows keep the two native-resolution crops continuous across the page. */
+.p1 img{position:absolute;left:0;top:0;width:100%;height:calc(100% * 955 / 1906);object-fit:fill;z-index:-2}
+.p1 .reflection{top:auto;bottom:0}
+.p1:after{position:absolute;inset:0;content:"";z-index:-1;background:linear-gradient(#0008,transparent 25%,transparent 35%,#0006 51%,#000e)}
 .cover b,header b:first-child{font:900 47px/.95 var(--display);letter-spacing:-.045em;word-spacing:.09em}
 .cover span{background:var(--red);padding:9px 13px;font:800 15px var(--display)}
 .rule{background:var(--red);width:112px;height:13px;margin-bottom:27px}
@@ -46,15 +48,15 @@ i{display:inline-block;margin-left:7px;width:12px;height:12px;background:var(--r
 .receipt{background:var(--red);color:white;margin-top:20px;padding:14px 20px;font-variant-numeric:tabular-nums}
 .receipt div{margin-top:6px}
 .receipt div:last-child{border-top:1px dashed white;padding-top:6px}
-@media screen and (max-width:800px){main{zoom:calc(100vw / 800px);padding-block:6px;gap:12px}}
-@page{size:A4;margin:0}
+@media screen and (max-width:816px){main{zoom:calc(100vw / 216mm);padding-block:6px;gap:12px}}
+@page{size:216mm 303mm;margin:0}
 @media print{body,main{margin:0;padding:0;display:block;background:white} [data-od-card]{break-inside:avoid;break-after:page} [data-od-card]:last-child{break-after:auto}}
 </style>
 </head>
 <body>
 <main>
 <article data-od-card class="p1" aria-label="Photo opener">
-<img src="assets/night-market.webp" alt="Stalls and strings of light reflected in the wet pavement of a night market"><div class="cover row"><b>Crossings.</b><span>ISSUE 12 &nbsp; / &nbsp; FOOD</span></div>
+<img src="assets/night-market.webp" alt="Stalls and strings of light reflected in the wet pavement of a night market"><img class="reflection" src="assets/night-market-reflection.webp" alt=""><div class="cover row"><b>Crossings.</b><span>ISSUE 12 &nbsp; / &nbsp; FOOD</span></div>
 <div class="feature"><div class="rule"></div><h1>The last wok<br>on Wharf<br>Street</h1><p>Every Friday, a table for two appears in the middle of the road. Mae Li stays for supper.</p></div>
 </article>
 <article data-od-card class="p2" aria-label="The rush">

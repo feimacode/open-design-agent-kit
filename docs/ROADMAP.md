@@ -380,13 +380,13 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 - Contributor pull requests under review: [#89], [#119], [#120], [#122], [#124].
 - Daily triage and a weekly digest.
+- **Community designs, phase 0: open the gallery.** Built: deploys from `dev`, one switch for public, link previews, first version and a Report link on each page, and a guide for design creators. Left: allow `dev` in the `github-pages` environment, a first deploy to look over, our own address, and the maintainer's decision to go live ([open-public-gallery](../openspec/changes/open-public-gallery/)).
 - Turning on the public gallery links (tasks 7.1 to 7.4 of [link-public-gallery](../openspec/changes/archive/2026-12-05-link-public-gallery/)).
 - **Examples into Claude artifacts from the gallery:** built. 186 of 195 example pages have an `artifact.html` (8.6 MB in all) and a "Put it in Claude" section; 150 are small enough for Open in Claude. Left: live tries in claude.ai and Claude Code, and tuning the 60 KB copy budget ([add-gallery-example-artifacts](../openspec/changes/add-gallery-example-artifacts/)).
 - Motion examples: twelve kit-made films with MOTION.md and previews, a Motion filter and hover playback in the gallery and VS Code; left: panel scores, the five featured, the critic's polish on nine films ([add-motion-examples](../openspec/changes/add-motion-examples/)).
 
 ### Next
 
-- **Community designs, phase 0: open the gallery.** Deploy it from `dev` again, one switch for public, our own address, link previews, a Report link and a guide for design creators. Going live is the maintainer's separate step ([open-public-gallery](../openspec/changes/open-public-gallery/)).
 - **Community designs, phase 1: designs and credit.** Community designs from a `community/` folder in this repository, CC BY 4.0, in the same gallery grid with their own badge and remixable in every app ([add-community-designs](../openspec/changes/add-community-designs/)); a credit chain on every remix ([add-remix-credit](../openspec/changes/add-remix-credit/)); a page per creator with their designs and collections ([add-creator-profiles](../openspec/changes/add-creator-profiles/)).
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.

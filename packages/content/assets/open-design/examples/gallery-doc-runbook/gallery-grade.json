@@ -3,8 +3,8 @@
   "check": {
     "errors": 0,
     "warnings": 0,
-    "at": "2026-12-26",
-    "kit": "dev faf32900",
+    "at": "2026-12-27",
+    "kit": "dev 64cfc9a4",
     "format": "a4"
   },
   "critic": {

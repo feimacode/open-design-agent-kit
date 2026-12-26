@@ -260,6 +260,24 @@
       "open-design-landing-deck"
     ]
   },
+  "gallery-menu-bistro": {
+    "tier": "listed"
+  },
+  "gallery-menu-cafe-trifold": {
+    "tier": "listed"
+  },
+  "gallery-menu-board-ramen": {
+    "tier": "listed"
+  },
+  "gallery-tent-gelato": {
+    "tier": "listed"
+  },
+  "gallery-card-loyalty-coffee": {
+    "tier": "listed"
+  },
+  "gallery-flyer-food-truck": {
+    "tier": "listed"
+  },
   "gallery-dashboard-bakery-sales": {
     "tier": "listed"
   },
@@ -336,6 +354,24 @@
     ]
   },
   "gallery-doc-magazine-feature": {
+    "tier": "listed"
+  },
+  "gallery-brand-guidelines-surf": {
+    "tier": "listed"
+  },
+  "gallery-pack-tea": {
+    "tier": "listed"
+  },
+  "gallery-stickers-national-park": {
+    "tier": "listed"
+  },
+  "gallery-tags-knitwear": {
+    "tier": "listed"
+  },
+  "gallery-cards-reef": {
+    "tier": "listed"
+  },
+  "gallery-cover-album-jazz": {
     "tier": "listed"
   }
 }

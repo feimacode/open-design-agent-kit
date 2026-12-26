@@ -12,13 +12,13 @@
 body,h1,h2,h3,p,ul,ol,figure,blockquote,dl,dd,pre{margin:0;padding:0}
 body{background:#dededb;color:var(--ink);font:18px/1.42 var(--body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
 main{display:flex;align-items:center;flex-direction:column;padding:24px 0;gap:24px}
-[data-od-card]{width:210mm;height:297mm;flex:none;position:relative;isolation:isolate;background:var(--paper);display:flex;flex-direction:column}
+[data-od-card]{--od-bleed:3mm;width:calc(210mm + 2 * var(--od-bleed));height:calc(297mm + 2 * var(--od-bleed));overflow:hidden;flex:none;position:relative;isolation:isolate;background:var(--paper);display:flex;flex-direction:column}
 h1,h2,h3{font-family:var(--display);line-height:1.06}
 img,svg{display:block;max-width:100%}
 img{filter:var(--image-treatment);object-fit:cover}
 .row{display:flex;align-items:center;justify-content:space-between}
 :root{--paper:#fff;--ink:#12243b;--coral:#ff725e}
-article{padding:46px 51px 38px}
+article{padding:calc(46px + var(--od-bleed)) calc(51px + var(--od-bleed)) calc(38px + var(--od-bleed))}
 header{padding-bottom:18px;border-bottom:2px solid}
 header div,.app{display:flex;align-items:center;gap:10px;font:800 21px var(--display);letter-spacing:-.04em}
 header span{margin-left:auto;margin-right:29px}
@@ -50,7 +50,8 @@ footer{margin-top:auto;border-top:1px solid;padding-top:13px}
 h2{font-size:59px;margin:31px 0}
 .flow,.release{display:grid;grid-template-columns:repeat(3,1fr)}
 .flow{background:var(--ink);color:white;margin-bottom:34px;padding:22px 0}
-.flow div{padding-left:21px;border-left:1px solid #738090}
+.flow>div{padding-left:22px}
+.flow>div+div{padding-left:21px;border-left:1px solid #738090}
 .flow b{color:#ffa292;font-size:16px}.flow p{font-weight:600;margin-top:6px}
 .p2 h3{font-size:26px}
 dl{margin-bottom:30px}dl div{display:grid;grid-template-columns:161px 1fr;gap:10px;border-top:1px solid #bdc5ce;padding:13px 0;font-size:17px}
@@ -61,8 +62,8 @@ dt{font-weight:800}
 h4{display:inline;margin-left:9px}
 .release p{margin-top:5px;font-size:16px}
 .stop{font-size:16px;background:#ffebe6;padding:15px 18px}
-@media screen and (max-width:800px){main{zoom:calc(100vw / 800px);padding-block:6px;gap:12px}}
-@page{size:A4;margin:0}
+@media screen and (max-width:816px){main{zoom:calc(100vw / 216mm);padding-block:6px;gap:12px}}
+@page{size:216mm 303mm;margin:0}
 @media print{body,main{margin:0;padding:0;display:block;background:white} [data-od-card]{break-inside:avoid;break-after:page} [data-od-card]:last-child{break-after:auto}}
 </style>
 </head>

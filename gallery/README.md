@@ -29,11 +29,30 @@ npx tsx scripts/build-gallery.ts --no-thumbs    # skip thumbnails (no browser ne
 
 Thumbnails need Chrome, Edge or Chromium, found the same way as for exports (`OPEN_DESIGN_BROWSER_PATH` overrides it). Design systems use their Claude Design cover with the system's tokens; examples use the top of the page at 1280×800. Without a browser, cards show the system's colors instead.
 
-Every page carries `noindex` until the site is built with `--index`.
+**Link previews.** Every page has a canonical address and `og:` tags. The build makes a 1200×630 JPEG (150 KB at most) for each item under `<hub>/og/`: the top of an example's page, a film's poster frame, or a design system's cover above its colors. The hubs and the landing page get a mosaic of the first nine. Without a browser the pictures are left out.
+
+**First version.** Each spoke says which stable release first has the item, looked up in the git tags (`since` in `gallery.json`, `null` when it's unreleased). An unreleased item's source links go to `dev`, because `main` doesn't have it yet. A clone without tags leaves the line out: run `git fetch --tags`.
+
+**Reports.** **Report this design** on a spoke opens the `gallery-report.yml` issue form with the page's address filled in.
+
+## The switch: public or not
+
+`packages/content/local/gallery-site.json` holds the site's address (`url`) and `live`, the one switch for public. It is `false` until the maintainer decides.
+
+| | `live: false` | `live: true` |
+|---|---|---|
+| Deploys | By hand only | Also after a merge into `dev` that changes the gallery |
+| Builds | The pilot, or everything with `all` | Always everything |
+| Search engines | Every page the gallery writes has `noindex` | Hubs and spokes are open, with a `sitemap.xml` |
+| Links in the kit | None | [See below](#linking-it-from-the-kit) |
+
+A live build fails when the address it's built for isn't `url`, so a new domain has to be set in both places. Pages shown inside a frame (`preview.html`, `showcase.html` and so on) always have `noindex`, so a search result opens the item's own page. `artifact.html` and the download files never have it, because people copy them as they are.
+
+`--index` builds as if live, to check locally. The workflow never uses it.
 
 ## Linking it from the kit
 
-`packages/content/local/gallery-site.json` holds the site's address and a `live` switch, `false` until the site is public. While it's `false`, nothing in the kit links the gallery. With `live: true`:
+While `live` is `false`, nothing in the kit links the gallery. With `live: true`:
 
 - `show_feima_design_examples`, `show_feima_design_design_systems`, `list_feima_design_skills` and `list_feima_design_design_systems` return `gallery.url` (the hub, filtered with `#q=` when the call had a query), in every host; the inline views show **See them all in the gallery**.
 - `recommend_feima_design_design_systems` returns `galleryUrl` on each bundled system and one `compareUrl` for them; `show_feima_design_design_systems` with `ids` returns `compareUrl` too, and its inline view shows **Compare in the gallery**.
@@ -41,14 +60,15 @@ Every page carries `noindex` until the site is built with `--index`.
 - The overview skill tells the agent to link the gallery on browsing requests and to name the design system with its page when a design is ready, once each per conversation.
 - This build always builds every design system and example, whatever `--all` says, so every link has a page.
 
-Turning it on doesn't drop `noindex`; that's still `--index`.
+The kit gets the switch with its next release, because the file ships in the content package.
 
 ## Deploy it
 
 1. In **Settings → Pages**, set the source to **GitHub Actions**.
-2. Run the **Gallery** workflow from the Actions tab. Leave **all** and **index** off for the pilot.
+2. In **Settings → Environments → github-pages**, allow the `dev` branch to deploy. Without it the deploy job fails with "Branch "dev" is not allowed to deploy".
+3. Run the **Gallery** workflow from the Actions tab, on `dev`. Leave **all** off for the pilot.
 
-The workflow runs by hand only, because the site is public once deployed.
+Anyone with the address can open a deployed site, live or not. `live: false` only keeps it out of search results and out of the kit.
 
 ## The pilot
 
