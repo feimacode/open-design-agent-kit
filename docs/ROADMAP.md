@@ -386,11 +386,14 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- **Community designs, phase 0: open the gallery.** Deploy it from `dev` again, one switch for public, our own address, link previews, a Report link and a guide for design creators. Going live is the maintainer's separate step ([open-public-gallery](../openspec/changes/open-public-gallery/)).
+- **Community designs, phase 1: designs and credit.** Community designs from a `community/` folder in this repository, CC BY 4.0, in the same gallery grid with their own badge and remixable in every app ([add-community-designs](../openspec/changes/add-community-designs/)); a credit chain on every remix ([add-remix-credit](../openspec/changes/add-remix-credit/)); a page per creator with their designs and collections ([add-creator-profiles](../openspec/changes/add-creator-profiles/)).
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.
 
 ### Later
 
+- Community designs, phase 2: submit through a form, comments, a requests page and milestone badges, all on GitHub. Phase 3: remix and share counts. Each waits for the phase before it to show use.
 - A "feature of the week" calendar with a proof kit for each feature.
 - A 30-second on-brand reel from one extracted brand (motion design study, recommendation 6); the motion gallery moved to [add-motion-examples](../openspec/changes/add-motion-examples/).
 - A chat server once there are about 30 active users.
