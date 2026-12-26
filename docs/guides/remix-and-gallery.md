@@ -70,6 +70,16 @@ The gallery also shows designs contributed to [awesome-open-design](https://gith
 
 A normal artifact, registered as kind `html`, with `metadata.remixedFrom` naming the example it came from. Remixed decks still [export as decks](export-decks.md#how-decks-are-detected). A remixed menu or photo book is registered by its own tool, as a menu or a book, with the same `metadata.remixedFrom`.
 
+## Credit for remixes
+
+A remix remembers the designs it came from, oldest first, in [`metadata.lineage`](../reference/artifact-manifest.md#metadatalineage). A remix of a remix lists both. The credit stays when you edit, adapt, restore or export the design, and when you import a page the kit exported.
+
+- **Web pages** (`site` and one-file HTML) name every one of those designs in the page's head, with the creator and licence, whether or not the badge is on. The [badge](share-and-publish.md#the-made-with-feima-design-badge), when it's on, names the nearest one.
+- **Images, PDFs, slides and videos** aren't changed. When a design came from a community design, the export gives you a line for the caption, such as "Based on Night Market by @ana (CC BY 4.0)".
+- **Feima Design's own examples** need no credit from you, so remixing one adds no note and no caption line.
+
+If your design no longer has anything from the original, ask the agent to remove the credit. It never does that on its own.
+
 ## Related
 
 [Generate a design](generate-a-design.md) · [Preview, comment and edit](preview-comments-edit.md)

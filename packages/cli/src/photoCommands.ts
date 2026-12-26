@@ -9,6 +9,8 @@ import {
   checkPhotoBook,
   exportPhotoBook,
   formatCheckPhotoBookResult,
+  creditLineNote,
+  exportCredit,
   formatExportPhotoBookResult,
   formatImportPhotosResult,
   formatRenderPhotoBookResult,
@@ -95,6 +97,8 @@ export async function runPhotoBookExport(workspaceRoot: string, outputDir: strin
   }
   for (const file of result.files) console.log(path.join(workspaceRoot, file.path));
   console.error(formatExportPhotoBookResult(result));
+  const credit = await cliCreditLine(workspaceRoot, entryPath);
+  if (credit) console.error(credit);
   return 0;
 }
 
@@ -105,4 +109,11 @@ export async function runPhotoBookCheck(workspaceRoot: string, outputDir: string
   if (flags.json) console.log(JSON.stringify({ ok: result.ok, error: result.error, findings: result.findings, pages: result.pages }));
   else console.log(formatCheckPhotoBookResult(result, entryPath));
   return result.ok && !result.findings.some((f) => f.severity === 'error') ? 0 : 1;
+}
+
+/** The credit line a remixed community design needs (openspec add-remix-credit), as text to print. */
+export async function cliCreditLine(workspaceRoot: string, entryPath: string): Promise<string | undefined> {
+  const contentIndex = new ContentIndex(getContentAssetsRoot());
+  const credit = await exportCredit({ workspaceRoot, entryPath, remixSource: (id) => contentIndex.getRemixSource(id) });
+  return credit ? creditLineNote(credit) : undefined;
 }

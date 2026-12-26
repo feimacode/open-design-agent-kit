@@ -20,6 +20,10 @@
 
 **8. A user can drop the chain** by saying the design is no longer based on the original. The kit can't judge that, so it doesn't argue. It does this only when asked.
 
+**9. A community design is one with a named creator.** Designs synced from awesome-open-design (VS Code) have no verified creator, so they are credited by title and licence, without a caption line or a note.
+
+**10. A new file made from the user's own remix is registered with `basedOn`.** The kit can't see that a file was copied; `adapt_feima_design_artifact` puts it in the arguments it hands the agent.
+
 ## Risks / Trade-offs
 
 - **A longer badge is easier to dislike and turn off.** → Two short lines at phone width, and one setting as today.

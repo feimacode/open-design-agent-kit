@@ -10,6 +10,7 @@ import { importPhotos } from '../photos/importPhotos';
 import { renderPhotoBookArtifact } from '../photobook/book';
 import type { PrintHouse } from '../poster/printHouses';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
+import { remixCreditNote, remixMetadata, type RemixSource } from './lineage';
 import { insideExampleFolder as insideFolder, type ExampleSource, type ExampleSourceKind } from '../content/exampleSource';
 
 const IMAGE_EXT = /\.(jpe?g|png|webp)$/i;
@@ -25,6 +26,8 @@ export interface RemixSourceInput {
   name: string;
   brief?: string;
   source: ExampleSource;
+  /** The example in the catalogue, for the credit chain (ContentIndex.getRemixSource). */
+  remixSource?: RemixSource;
   designSystem?: DesignSystemFn;
   printHouse?: (id: string) => Promise<PrintHouse | undefined>;
   hosted?: boolean;
@@ -57,11 +60,11 @@ async function freeDir(workspaceRoot: string, outputDir: string, slug: string): 
   return path.posix.join(posix(outputDir), `${slug}-${Date.now()}`);
 }
 
-async function markRemixed(workspaceRoot: string, entryPath: string, skillId: string): Promise<void> {
+async function markRemixed(workspaceRoot: string, entryPath: string, skillId: string, remixSource: RemixSource | undefined): Promise<void> {
   const read = await readArtifact({ workspaceRoot, entryPath }).catch(() => null);
   if (!read?.manifest) return;
   const manifest = read.manifest as Record<string, unknown>;
-  const metadata = { ...((manifest.metadata as Record<string, unknown>) ?? {}), remixedFrom: skillId };
+  const metadata = remixMetadata(skillId, remixSource, (manifest.metadata as Record<string, unknown>) ?? {});
   await writeArtifactManifest({ workspaceRoot, entryPath, artifactManifest: { ...manifest, metadata, sourceSkillId: skillId } });
 }
 
@@ -106,13 +109,14 @@ async function remixMenu(input: RemixSourceInput): Promise<RemixSourceResult> {
     };
   }
   const outputs = rendered.outputs.map((o) => o.entryPath);
-  for (const o of outputs) await markRemixed(input.workspaceRoot, o, input.skillId);
+  for (const o of outputs) await markRemixed(input.workspaceRoot, o, input.skillId, input.remixSource);
   const print = rendered.outputs.find((o) => o.kind === 'print' && !o.variant) ?? rendered.outputs[0];
   const errors = rendered.findings.filter((f) => f.severity === 'error').length;
   const instructions = [
     `Remixed the "${input.name}" example as a working restaurant menu, made from "${menuPath}" and rendered to: ${outputs.join(', ')}.`,
     'Change it to the user\'s restaurant with edit_feima_design_menu (entryPath: any of those outputs): restaurant name, sections, items, prices, marks, info, outputs. Every output renders again and stays in step. For a whole new menu, edit menu.json and call render_feima_design_menu with its menuPath.',
     'Never edit the HTML: the next render overwrites it.',
+    remixCreditNote(input.remixSource) ?? '',
     input.brief ? `The example's brief, for reference: ${input.brief}` : '',
     errors ? `The render found ${errors} error(s); check_feima_design_artifact lists them.` : 'Run check_feima_design_artifact on the printed menu once it has the user\'s content.',
   ]
@@ -188,11 +192,12 @@ async function remixPhotoBook(input: RemixSourceInput): Promise<RemixSourceResul
     };
   }
   const outputs = [rendered.entryPath, ...(rendered.coverPath ? [rendered.coverPath] : [])];
-  for (const o of outputs) await markRemixed(input.workspaceRoot, o, input.skillId);
+  for (const o of outputs) await markRemixed(input.workspaceRoot, o, input.skillId, input.remixSource);
   const instructions = [
     `Remixed the "${input.name}" example as a working photo book: "${rendered.entryPath}" (${rendered.pages ?? '?'} pages), made from "${planPath}" with the example's photos imported as the set "${setId}".`,
     'To make it the user\'s own book, import their photos with import_feima_design_photos, then change the book with edit_feima_design_photo_book (swap photos, change layouts, move spreads, captions), or edit album.json and call render_feima_design_photo_book with its planPath. The example photos are public domain (see the example\'s NOTICES.md); replace them before printing a personal book.',
     'Never edit the HTML: the next render overwrites it.',
+    remixCreditNote(input.remixSource) ?? '',
     input.brief ? `The example's brief, for reference: ${input.brief}` : '',
   ]
     .filter(Boolean)

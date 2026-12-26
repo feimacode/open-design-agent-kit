@@ -45,7 +45,7 @@ export async function loadCollectionFlow(workspaceRoot: string, outputDir: strin
     if (manifest && typeof manifest.collectionName === 'string') collectionName = manifest.collectionName;
     const b = (manifest?.metadata as { brief?: { text?: unknown } } | undefined)?.brief?.text;
     if (typeof b === 'string') brief = brief ? `${brief}\n${b}` : b;
-    screens.push({ id: screenIdOf(s), title: s.title, entryPath: s.entryPath, html });
+    screens.push({ id: screenIdOf(s), title: s.title, entryPath: s.entryPath, html, metadata: manifest?.metadata });
   }
   // Order screens as the plan does; unplanned ones after.
   if (plan) {

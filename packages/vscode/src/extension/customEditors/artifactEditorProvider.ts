@@ -52,6 +52,7 @@ import {
   isBoardComment,
   boardCommentsMessage,
   menuCommentsMessage,
+  type ContentIndex,
 } from '@feimacode/open-design-agent-kit-core';
 import type { ILogService } from '../log/logService';
 import { OD_TOKENS_CSS, odFontFaceCss } from '../webviews/openDesignTheme';
@@ -200,10 +201,11 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
   constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly log: ILogService,
+    private readonly contentIndex: ContentIndex,
   ) {}
 
-  static register(context: vscode.ExtensionContext, log: ILogService): vscode.Disposable {
-    const provider = new ArtifactEditorProvider(context, log);
+  static register(context: vscode.ExtensionContext, log: ILogService, contentIndex: ContentIndex): vscode.Disposable {
+    const provider = new ArtifactEditorProvider(context, log, contentIndex);
     return vscode.window.registerCustomEditorProvider(ARTIFACT_EDITOR_VIEW_TYPE, provider, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
@@ -769,7 +771,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
 
   private async downloadStandalone(location: { workspaceRoot: string; entryPath: string }): Promise<void> {
     const config = vscode.workspace.getConfiguration('openDesign');
-    const result = await exportArtifact({ ...location, format: 'standalone', badgeSetting: config.get<boolean>('share.badge', true) });
+    const result = await exportArtifact({ ...location, format: 'standalone', badgeSetting: config.get<boolean>('share.badge', true), remixSource: (id) => this.contentIndex.getRemixSource(id) });
     if (!result.ok) {
       vscode.window.showErrorMessage(`Feima Design: ${formatExportResult(result)}`);
       return;

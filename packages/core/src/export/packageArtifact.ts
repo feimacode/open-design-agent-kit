@@ -9,7 +9,8 @@ import { writeArtifactManifest } from '../vendored/artifactCreate';
 import { bundleStandaloneHtml, StandaloneHtmlExportError } from '../vendored/standaloneHtml';
 import { embedDeclaredAssets, type AssetResolution, type BinaryFetch, type EmbeddedAsset, type NotEmbeddedAsset } from './embedAssets';
 import { EXPORTS_BY_KIND, PACKAGEABLE_KINDS } from './exportFormats';
-import { injectBadge, injectLinkPreviewTags, resolveBadge, type PackageFormat } from './shareDecorations';
+import { communityLineage, creditLine, mergeLineages, resolveLineage, type LineageEntry, type RemixSourceLookup } from '../workspace/lineage';
+import { injectBadge, injectCreditTags, injectLinkPreviewTags, resolveBadge, type PackageFormat } from './shareDecorations';
 import { planCollectionSite, type CollectionSitePlan } from './collectionSite';
 import { analyzeSiteBundle, planSiteBundle, writeSiteBundle, type PreflightWarning, type SiteFile } from './siteBundle';
 import { OutsideWorkspaceError, workspaceAssetReader } from './workspaceAssets';
@@ -47,6 +48,8 @@ export type PackageExportResult =
       files: PackagedFile[];
       totalBytes: number;
       badge: boolean;
+      /** A remix: the design its badge and head name, and the credit line when a community design needs one (openspec add-remix-credit). */
+      remix?: { of: string; credit?: string };
       /** site of a flow: the collection's screens and where its map is (openspec add-linked-flows). */
       collection?: { name: string; screens: string[]; mapPath: string; website?: boolean };
       /** Whether the bundle carries og.png, and whether og:image was emitted (site only). */
@@ -70,6 +73,8 @@ export interface PackageArtifactInput {
   badge?: boolean;
   /** Host setting (VS Code `openDesign.share.badge`); false turns the badge off. */
   badgeSetting?: boolean;
+  /** Finds the designs a remix came from in the catalogue, for its credit (openspec add-remix-credit). */
+  remixSource?: RemixSourceLookup;
   /** Absolute https URL the site will be served from, for og:image. */
   baseUrl?: string;
   /** standalone: download and embed the page's declared remote assets (openspec embed-3d-assets-for-artifacts). */
@@ -112,7 +117,8 @@ export async function packageArtifact(input: PackageArtifactInput): Promise<Pack
   const notPackageable = checkPackageable(input.manifest, input.format);
   if (notPackageable) return fail('unsupported-format', notPackageable);
   const badge = resolveBadge(input.format, input.badge, undefined, input.badgeSetting);
-  const result = input.format === 'standalone' ? await packageStandalone(input, badge) : await packageSite(input, badge);
+  const lineage = await resolveLineage(input.manifest.metadata, input.remixSource);
+  const result = input.format === 'standalone' ? await packageStandalone(input, badge, lineage) : await packageSite(input, badge, lineage);
   if (!result.ok) return result;
 
   try {
@@ -130,7 +136,14 @@ export async function packageArtifact(input: PackageArtifactInput): Promise<Pack
   return result;
 }
 
-async function packageStandalone(input: PackageArtifactInput, badge: boolean): Promise<PackageExportResult> {
+/** What the result says about a remix's credit. */
+function remixResult(lineage: LineageEntry[]): { remix?: { of: string; credit?: string } } {
+  if (!lineage.length) return {};
+  const credit = communityLineage(lineage).length ? creditLine(lineage) : undefined;
+  return { remix: { of: lineage[lineage.length - 1].title, ...(credit ? { credit } : {}) } };
+}
+
+async function packageStandalone(input: PackageArtifactInput, badge: boolean, lineage: LineageEntry[]): Promise<PackageExportResult> {
   let bundled;
   try {
     bundled = await bundleStandaloneHtml({
@@ -148,7 +161,8 @@ async function packageStandalone(input: PackageArtifactInput, badge: boolean): P
     }
     return fail('package-failed', err instanceof Error ? err.message : String(err));
   }
-  let html = badge ? injectBadge(bundled.html) : bundled.html;
+  let html = injectCreditTags(bundled.html, lineage);
+  if (badge) html = injectBadge(html, lineage);
   let embedded: Awaited<ReturnType<typeof embedDeclaredAssets>> | undefined;
   if (input.embedAssets) {
     embedded = await embedDeclaredAssets(html, { maxResolution: input.maxResolution, fetchImpl: input.assetFetch });
@@ -175,6 +189,7 @@ async function packageStandalone(input: PackageArtifactInput, badge: boolean): P
     files: [{ path: output, bytes }],
     totalBytes: bytes,
     badge,
+    ...remixResult(lineage),
     preflight: [],
     externalDependencies,
     warnings,
@@ -182,11 +197,11 @@ async function packageStandalone(input: PackageArtifactInput, badge: boolean): P
   };
 }
 
-async function packageSite(input: PackageArtifactInput, badge: boolean): Promise<PackageExportResult> {
+async function packageSite(input: PackageArtifactInput, badge: boolean, lineage: LineageEntry[]): Promise<PackageExportResult> {
   const collection = await planCollectionSite({ workspaceRoot: input.workspaceRoot, entryPath: input.entryPath, manifest: input.manifest });
   if (collection.kind === 'collection') {
     if (!collection.ok) return fail('missing-references', collection.error);
-    return packageCollectionSite(input, badge, collection.plan);
+    return packageCollectionSite(input, badge, lineage, collection.plan);
   }
   const supportingFiles = Array.isArray(input.manifest.supportingFiles)
     ? (input.manifest.supportingFiles as unknown[]).filter((f): f is string => typeof f === 'string')
@@ -219,7 +234,8 @@ async function packageSite(input: PackageArtifactInput, badge: boolean): Promise
 
   const title = typeof input.manifest.title === 'string' ? input.manifest.title : undefined;
   let indexHtml = injectLinkPreviewTags(plan.indexHtml, { title, description: manifestDescription(input.manifest), baseUrl, hasImage: ogFile });
-  if (badge) indexHtml = injectBadge(indexHtml);
+  indexHtml = injectCreditTags(indexHtml, lineage);
+  if (badge) indexHtml = injectBadge(indexHtml, lineage);
 
   const files: SiteFile[] = [
     { bundlePath: 'index.html', bytes: Buffer.byteLength(indexHtml, 'utf8') },
@@ -243,6 +259,7 @@ async function packageSite(input: PackageArtifactInput, badge: boolean): Promise
     files: files.map((f) => ({ path: f.bundlePath, bytes: f.bytes })),
     totalBytes,
     badge,
+    ...remixResult(lineage),
     ogImage: { file: ogFile, tag: ogFile && baseUrl !== undefined },
     preflight,
     externalDependencies: [],
@@ -251,7 +268,7 @@ async function packageSite(input: PackageArtifactInput, badge: boolean): Promise
 }
 
 /** Every screen of the flow, with the shared navigation filled in, and the flow map. */
-async function packageCollectionSite(input: PackageArtifactInput, badge: boolean, plan: CollectionSitePlan): Promise<PackageExportResult> {
+async function packageCollectionSite(input: PackageArtifactInput, badge: boolean, lineage: LineageEntry[], plan: CollectionSitePlan): Promise<PackageExportResult> {
   const exportsDir = exportsDirFor(input.entryPath);
   const warnings = [...plan.warnings];
   const screens = plan.pages.filter((p) => p.entryPath);
@@ -273,10 +290,15 @@ async function packageCollectionSite(input: PackageArtifactInput, badge: boolean
   let indexHtml = '';
   const preflight: PreflightWarning[] = [];
   const files: SiteFile[] = [];
+  // Each screen credits its own sources; a screen drawn new for a remixed flow, and the map, credit the whole flow's.
+  const screenLineages = await Promise.all(plan.pages.map((page) => resolveLineage(page.metadata, input.remixSource)));
+  const flowLineage = mergeLineages([...screenLineages, lineage]);
   for (const [i, page] of plan.pages.entries()) {
     let html = page.html;
     if (page.bundlePath === 'index.html') html = injectLinkPreviewTags(html, { title: plan.collectionName, description: manifestDescription(input.manifest), baseUrl, hasImage: ogFile });
-    if (badge && page.entryPath) html = injectBadge(html);
+    const credit = screenLineages[i].length ? screenLineages[i] : flowLineage;
+    html = injectCreditTags(html, credit);
+    if (badge && page.entryPath) html = injectBadge(html, credit);
     const bytes = Buffer.byteLength(html, 'utf8');
     files.push({ bundlePath: page.bundlePath, bytes });
     if (page.bundlePath === 'index.html') indexHtml = html;
@@ -302,6 +324,7 @@ async function packageCollectionSite(input: PackageArtifactInput, badge: boolean
     files: files.map((f) => ({ path: f.bundlePath, bytes: f.bytes })),
     totalBytes,
     badge,
+    ...remixResult(flowLineage),
     collection: { name: plan.collectionName, screens: screens.map((p) => p.bundlePath), mapPath: plan.mapPath, ...(plan.website ? { website: true } : {}) },
     ogImage: { file: ogFile, tag: ogFile && baseUrl !== undefined },
     preflight,
@@ -333,7 +356,13 @@ export function formatPackageResult(result: PackageExportResult): string {
               ]
             : []),
         ];
-  lines.push(result.badge ? 'Footer badge: included ("Made with Feima Design"; pass badge: false to leave it out).' : 'Footer badge: not included.');
+  const badgeText = result.remix ? `"Remix of ${result.remix.of} … Made with Feima Design"` : '"Made with Feima Design"';
+  lines.push(result.badge ? `Footer badge: included (${badgeText}; pass badge: false to leave it out).` : 'Footer badge: not included.');
+  if (result.remix?.credit) {
+    lines.push(
+      `Credit: ${result.remix.credit}. It is in the page's head${result.badge ? ' and its badge' : ''}.${result.badge ? '' : ' The licence asks for credit a reader can find, so with the badge off, suggest a line on the page or beside the link.'}`,
+    );
+  }
   if (result.ogImage) {
     lines.push(
       result.ogImage.tag

@@ -15,6 +15,7 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { ARTIFACT_MAX_BYTES, artifactPreflight } from '../export/artifactPreflight';
 import { declaredRemoteAssets, type BinaryFetch } from '../export/embedAssets';
+import type { RemixSourceLookup } from '../workspace/lineage';
 import { exportCollectionPrototype } from '../export/collectionPrototype';
 import { exportArtifact, formatExportResult, isExportOfEntry } from '../export/exportArtifact';
 import { buildInlinedShowcase, showcaseOf } from '../export/showcase';
@@ -48,6 +49,8 @@ export interface PublishArtifactOptions {
   badge?: boolean;
   /** Host setting (VS Code `openDesign.share.badge`). */
   badgeSetting?: boolean;
+  /** Finds the designs a remix came from in the catalogue, for its credit (ContentIndex.getRemixSource). */
+  remixSource?: RemixSourceLookup;
   /**
    * Workspace paths of files in the artifact's own exports/ folder (e.g. an
    * exported PDF) to host alongside the page, at files/<name> in the bundle
@@ -192,6 +195,7 @@ async function publishArtifactInner(options: PublishArtifactOptions): Promise<Pu
     format: 'site',
     badge: options.badge,
     badgeSetting: options.badgeSetting,
+    remixSource: options.remixSource,
     baseUrl,
   });
   if (!bundle.ok) return { ok: false, text: `${formatExportResult(bundle)}\n\nNothing was published.` };
@@ -286,7 +290,7 @@ async function prepareArtifact(
   }
   // One screen of a flow: the artifact is the clickable prototype of the whole flow (one page, links switch screens).
   if (typeof manifest.collectionId === 'string') {
-    const proto = await exportCollectionPrototype(options.workspaceRoot, path.posix.dirname(options.entryPath), manifest.collectionId);
+    const proto = await exportCollectionPrototype(options.workspaceRoot, path.posix.dirname(options.entryPath), manifest.collectionId, options.remixSource);
     if (proto.ok && proto.screens.length >= 2) {
       const filePath = path.join(options.workspaceRoot, proto.output);
       const html = await fs.readFile(filePath, 'utf8');
@@ -325,6 +329,7 @@ async function prepareArtifact(
     format: 'standalone',
     badge: options.badge,
     badgeSetting: options.badgeSetting,
+    remixSource: options.remixSource,
     ...(declaresAssets ? { embedAssets: true, assetFetch: options.assetFetch } : {}),
   });
   if (!file.ok) return { ok: false, text: `${formatExportResult(file)}\n\nNothing was published.` };

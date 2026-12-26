@@ -261,6 +261,13 @@ import {
   latestFlowPlan,
   checkCollection,
   exportCollectionPrototype,
+  exportCredit,
+  creditLineNote,
+  carryLineage,
+  creditedMetadata,
+  remixCreditNote,
+  remixMetadata,
+  type RemixSourceLookup,
   formatCollectionCheckResult,
   formatCollectionPrototypeResult,
   registeredFlow,
@@ -687,6 +694,8 @@ export async function registerArtifact(
     product?: unknown;
     board?: unknown;
     svgRole?: string;
+    basedOn?: string;
+    dropCredit?: boolean;
   },
 ): Promise<string> {
   if (isInsideLibrary(ctx.outputDir, input.entryPath)) return `Failed to register artifact: ${input.entryPath} is inside the portfolio folder (${ctx.outputDir}/portfolio/), which only the portfolio tools write. Put the design in its own folder under ${ctx.outputDir}/.`;
@@ -749,10 +758,12 @@ export async function registerArtifact(
       ? await prepareSourceRegistration({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, sourcePaths })
       : undefined;
     const previousManifest = (await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null))?.manifest;
+    const credited = await creditedMetadata(ctx.workspaceRoot, input.basedOn);
+    if (!credited.ok) return `Failed to register artifact: ${credited.error}`;
     const metadata = withProductMetadata(
       withMomentsMetadata(
         withPortfolioMetadata(
-          withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(ctx.workspaceRoot, input.entryPath, input.format), brief.brief), flow.record),
+          withFlowMetadata(withBriefMetadata(carryLineage(await posterRegistrationMetadata(ctx.workspaceRoot, input.entryPath, input.format), credited.metadata), brief.brief), flow.record),
           portfolioRecord?.ok ? portfolioRecord.value : undefined,
         ),
         moments?.ok ? moments.moments : undefined,
@@ -764,6 +775,7 @@ export async function registerArtifact(
     const manifest = await writeArtifactManifest({
       workspaceRoot: ctx.workspaceRoot,
       entryPath: input.entryPath,
+      dropCredit: input.dropCredit === true,
       artifactManifest: {
         // A stable id (openspec add-artifact-library), written once and kept through later registers.
         id: designIdFor(previousManifest),
@@ -2021,6 +2033,7 @@ export async function remixExample(ctx: ToolContext, input: { skillId: string })
       name: skill.name,
       brief: skill.examplePrompt,
       source: skill.exampleSource,
+      remixSource: await ctx.contentIndex.getRemixSource(input.skillId),
       designSystem: (id) => menuDesignSystem(ctx, id),
       printHouse: (id) => ctx.contentIndex.getPrintHouse(id),
       hosted: ctx.hosted,
@@ -2028,6 +2041,7 @@ export async function remixExample(ctx: ToolContext, input: { skillId: string })
     return JSON.stringify({ entryPath: remixed.entryPath ?? remixed.sourcePath, kind: remixed.kind, source: remixed.sourcePath, outputs: remixed.outputs, ...(remixed.errors ? { errors: remixed.errors } : {}), instructions: remixed.instructions }, null, 2);
   }
 
+  const remixSource = await ctx.contentIndex.getRemixSource(input.skillId);
   const slug = slugify(skill.name);
   const entryPath = path.posix.join(ctx.outputDir, slug, `${slug}.html`);
 
@@ -2048,16 +2062,28 @@ export async function remixExample(ctx: ToolContext, input: { skillId: string })
       title: skill.name,
       supportingFiles,
       sourceSkillId: input.skillId,
-      metadata: { remixedFrom: input.skillId },
+      metadata: remixMetadata(input.skillId, remixSource),
     },
   });
 
   const brief =
     skill.examplePrompt ?? `Adapt this example ("${skill.name}") to the user's specific request, keeping its overall visual approach.`;
   const motionDoc = await motionDocSectionFor(ctx.workspaceRoot, [entryPath]);
-  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.${motionDoc ? `\n\n${motionDoc}` : ''}`;
+  const credit = remixCreditNote(remixSource);
+  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.${credit ? `\n\n${credit}` : ''}${motionDoc ? `\n\n${motionDoc}` : ''}`;
 
   return JSON.stringify({ entryPath, instructions, manifest }, null, 2);
+}
+
+/** Finds a remix's sources in the catalogue, for its credit (openspec add-remix-credit). */
+function remixSourceLookup(ctx: ToolContext): RemixSourceLookup {
+  return (id) => ctx.contentIndex.getRemixSource(id);
+}
+
+/** The credit line after an export that core's exportArtifact doesn't make (menus, photo books, Claude Design). */
+async function creditNote(ctx: ToolContext, entryPath: string): Promise<string> {
+  const credit = await exportCredit({ workspaceRoot: ctx.workspaceRoot, entryPath, remixSource: remixSourceLookup(ctx) });
+  return credit ? `\n${creditLineNote(credit)}` : '';
 }
 
 export async function exportArtifact(
@@ -2122,11 +2148,14 @@ export async function exportArtifact(
 ): Promise<string> {
   // Browser path: OPEN_DESIGN_BROWSER_PATH is read by core's discovery itself;
   // OPEN_DESIGN_SHARE_BADGE by core's badge resolution.
-  if (input.collectionId) return formatCollectionPrototypeResult(await exportCollectionPrototype(ctx.workspaceRoot, ctx.outputDir, input.collectionId));
+  if (input.collectionId) return formatCollectionPrototypeResult(await exportCollectionPrototype(ctx.workspaceRoot, ctx.outputDir, input.collectionId, remixSourceLookup(ctx)));
   if (!input.entryPath) return 'Pass entryPath, or collectionId to export a collection as a clickable prototype.';
   if ((input.format === undefined || input.format === 'pdf') && (await isMenu(ctx.workspaceRoot, input.entryPath))) {
     const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
-    if (menuMetadata(art?.manifest)?.kind === 'print') return formatExportMenuResult(await exportMenuCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, cropMarks: input.cropMarks }));
+    if (menuMetadata(art?.manifest)?.kind === 'print') {
+      const menu = await exportMenuCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, cropMarks: input.cropMarks });
+      return formatExportMenuResult(menu) + (menu.ok ? await creditNote(ctx, input.entryPath) : '');
+    }
   }
   if ((input.format as string | undefined) === 'photo-order' || (await isPhotoBook(ctx.workspaceRoot, input.entryPath))) {
     return exportPhotoBookTool(ctx, { entryPath: input.entryPath, format: input.format as string | undefined, cropMarks: input.cropMarks });
@@ -2135,7 +2164,7 @@ export async function exportArtifact(
   if (isClaudeDesignFormat(fmt)) {
     const exported = await exportClaudeDesign({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath, format: fmt, outputDir: ctx.outputDir });
     const note = exported.ok ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: fmt }) : '';
-    return formatClaudeDesignExport(exported) + note;
+    return formatClaudeDesignExport(exported) + (exported.ok ? await creditNote(ctx, input.entryPath) : '') + note;
   }
   // Boards export SVG and Markdown from board.json; other designs export SVG drawings through core (openspec add-svg-export).
   if (fmt === 'markdown' || (fmt === 'svg' && (await isBoard(ctx.workspaceRoot, input.entryPath)))) {
@@ -2162,6 +2191,7 @@ export async function exportArtifact(
     workspaceRoot: ctx.workspaceRoot,
     outputDir: ctx.outputDir,
     layout: ctx.layout,
+    remixSource: remixSourceLookup(ctx),
     lookupAspectHint: async (id) => (await ctx.contentIndex.getSkill(id))?.aspectHint,
   });
   const versionNote = result.ok && !input.checkOnly ? await afterStep(ctx, { entryPath: input.entryPath, step: 'export', detail: input.format ?? 'png' }) : '';
@@ -2287,7 +2317,7 @@ export async function publishArtifact(
     return { text: `Not published: provider "claude-design" publishes the export folder by path with your Artifact tool, and this design's files are on ${ctx.hosted ? 'the hosted server' : 'this machine, outside the chat'}, where it can't read them. Use provider "claude-artifact" (one page, handed to you as text) or export with format "claude-design" and publish from Claude Code or a chat with the folder connected.` };
   }
   // A managed workspace's files are on this machine, out of reach of the agent's Artifact tool: hand it the page itself.
-  const result = await publishArtifactCore({ ...input, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true || ctx.hosted === true, claudeHost: isClaudeClient(ctx.clientName) });
+  const result = await publishArtifactCore({ ...input, remixSource: remixSourceLookup(ctx), workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, inlinePage: ctx.managedWorkspace === true || ctx.hosted === true, claudeHost: isClaudeClient(ctx.clientName) });
   const versionNote = input.published ? await afterStep(ctx, { entryPath: input.entryPath, step: 'publish', detail: input.published.url }) : '';
   return { text: result.text + versionNote, ...(result.page !== undefined ? { texts: [result.page] } : {}) };
 }
@@ -2479,7 +2509,7 @@ export async function exportPhotoBookTool(ctx: ToolContext, input: { entryPath: 
   if (!format) return `A photo book exports as format "pdf" (print-ready interior, and the cover when the printer's spine is known) or "photo-order" (the photos in book order, for a print service's own editor). "${input.format}" isn't one of them.`;
   if (!(await isPhotoBook(ctx.workspaceRoot, input.entryPath))) return `"${input.entryPath}" isn't a photo book: format "photo-order" is only for books made with render_feima_design_photo_book.`;
   const result = await exportPhotoBookCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, entryPath: input.entryPath, format, cropMarks: input.cropMarks, printHouse: (id) => ctx.contentIndex.getPrintHouse(id) });
-  return formatExportPhotoBookResult(result);
+  return formatExportPhotoBookResult(result) + (result.ok ? await creditNote(ctx, input.entryPath) : '');
 }
 
 /** The strict import review's wait for a design, or undefined (openspec add-import-diff-review). */
