@@ -79,7 +79,18 @@ Make a quiet book of one place. The photos are in ./photos/hokkaido-winter. Use 
 A print-ready photo book with a story in chapters, checked for print and exported as PDFs or as photos in book order.
 
 [Photo albums](photo-albums.md)
+## Dashboards
+```
+Build a dashboard from data/kpis.csv for the executive team.
+```
+Summarizes key metrics, trends, and export options into a single view.
 
+```
+Create a sales dashboard from data/sales.xlsx for regional managers.
+```
+Highlights regional comparisons and targets in a clean layout.
+
+[Dashboards](dashboards.md)
 ## Design systems
 
 ```
