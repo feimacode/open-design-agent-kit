@@ -1,0 +1,10 @@
+{
+  "brief": "A data story for the Wirrinda Weather Watchers, a made-up town's volunteer weather group: the town's rainfall in 2026 as one large radial chart of every day's rain around the year, with the year's total in the middle and three findings marked on the chart (the wettest day, the longest dry spell, how much fell in winter). A3 portrait. Indigo and amber; drawn chart and mark, no photo. The daily numbers are sample data, said so on the page.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "a3"
+  }
+}

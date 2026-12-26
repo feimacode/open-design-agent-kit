@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-infographic-tram-history",
+  "title": "Timeline infographic: 140 years of a city's trams",
+  "description": "A heritage A3 timeline in tram green and cream: one drawn tram line winds down the page through 140 years of a city's trams, with a horse tram, a cable car, the first electric car, a 1930s bogie car and today's low-floor tram drawn on the track, short stories for eight dates and a step chart of the network's length.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A timeline infographic for the Kellerton Tramway Museum, a made-up city's tram museum: 140 years of Kellerton's trams, from the first horse tram in 1886 to today's low-floor fleet, told along one drawn tram line that winds down the page, with each era's tram drawn on the track, the year, one short story and a chart of the network's length. A3 portrait. Tram green and cream, heritage; drawn trams and mark, no photo."
+      }
+    }
+  }
+}
