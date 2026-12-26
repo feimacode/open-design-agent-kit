@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Online gallery, ready to open:** pages have link previews with a picture, say which version first has the design, and have a **Report this design** link. One switch (`live` in `gallery-site.json`, still off) now controls the kit's links, search engines and publishing after each merge. New guide: [Create for the gallery](docs/guides/create-for-the-gallery.md), for people who want their designs in it.
 - **Gallery-grade flagship examples, wave 7:** Six interactive mobile app flows for cooking, language practice, running, ferry tickets, travel budgets and sleep. The language and running examples replace `gamified-app` and `mobile-onboarding`.
 - **Gallery-grade flagship examples, wave 6:** Six responsive dashboards covering bakery sales, solar operations, a household budget, quarterly finances, creator analytics and library goals. The finance and goals examples replace `finance-report` and `team-okrs`.
 - **Motion examples:** twelve remixable films made with the kit (ids `motion-*`), one per common use, each with its `MOTION.md`, a muted preview and a poster frame. The online gallery and VS Code's gallery have a **motion** tag, and a film's card plays its preview on hover or focus (never under reduced motion). The `soft-bed` sound cue is now a slow chord progression (one chord every 2.4 s) instead of one held chord. The check no longer counts hidden text (a film's later beats, a closed panel) as overlapping what is shown.

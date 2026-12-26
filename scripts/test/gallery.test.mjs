@@ -17,7 +17,7 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   const dsHub = await fs.readFile(path.join(out, 'design-systems', 'index.html'), 'utf8');
   // While the gallery is live the build includes everything, not just the pilot.
   if (!site.live) assert.equal(dsHub.match(/<li class="card/g)?.length, pilot.designSystems.length);
-  assert.match(dsHub, /<meta name="robots" content="noindex">/);
+  if (!site.live) assert.match(dsHub, /<meta name="robots" content="noindex">/);
   for (const id of pilot.designSystems) assert.ok(dsHub.includes(`href="${id}/"`), `hub links ${id}`);
 
   const kami = await fs.readFile(path.join(out, 'design-systems', 'kami', 'index.html'), 'utf8');
@@ -94,19 +94,106 @@ test('the pilot builds a hub and a spoke per item, with hand-off prompts and dow
   assert.ok(json.hubs.examples.tags.length > 0);
 });
 
-test('--base-url makes gallery.json links absolute', async () => {
+// A live gallery builds everything for its own address only, so these two build the pilot while it isn't live.
+test('--base-url makes gallery.json links absolute', { skip: site.live }, async () => {
   const out = await fs.mkdtemp(path.join(os.tmpdir(), 'gallery-'));
   execFileSync(tsx, [path.join(root, 'scripts', 'build-gallery.ts'), '--out', out, '--no-thumbs', '--base-url', 'https://example.github.io/kit'], { cwd: root, stdio: 'pipe' });
   const json = JSON.parse(await fs.readFile(path.join(out, 'gallery.json'), 'utf8'));
   assert.equal(json.site, 'https://example.github.io/kit/');
   assert.equal(json.designSystems.find((d) => d.id === 'kami').url, 'https://example.github.io/kit/design-systems/kami/');
   assert.equal(json.hubs.examples.url, 'https://example.github.io/kit/examples/');
+  const kami = await fs.readFile(path.join(out, 'design-systems', 'kami', 'index.html'), 'utf8');
+  assert.match(kami, /<link rel="canonical" href="https:\/\/example\.github\.io\/kit\/design-systems\/kami\/">/);
+  assert.match(kami, /issues\/new\?template=gallery-report\.yml&amp;page=https%3A%2F%2Fexample\.github\.io%2Fkit%2Fdesign-systems%2Fkami%2F/);
+  // No browser here, so no picture was made and none is promised.
+  assert.doesNotMatch(kami, /og:image/);
+  await assert.rejects(fs.stat(path.join(out, 'sitemap.xml')));
 });
 
-test('--index drops the noindex tag', async () => {
+test('open to search engines: hubs and spokes drop noindex and are in the sitemap; frames keep it, artifact pages never have it', async () => {
   const out = await fs.mkdtemp(path.join(os.tmpdir(), 'gallery-'));
   execFileSync(tsx, [path.join(root, 'scripts', 'build-gallery.ts'), '--out', out, '--no-thumbs', '--index'], { cwd: root, stdio: 'pipe' });
-  assert.doesNotMatch(await fs.readFile(path.join(out, 'index.html'), 'utf8'), /noindex/);
+  const read = (f) => fs.readFile(path.join(out, f), 'utf8');
+  const map = await read('sitemap.xml');
+  for (const page of ['', 'examples/', 'design-systems/', 'design-systems/kami/']) {
+    assert.doesNotMatch(await read(`${page}index.html`), /noindex/);
+    assert.ok(map.includes(`<loc>${site.url}${page}</loc>`), page);
+  }
+  assert.doesNotMatch(map, /compare/);
+  for (const frame of ['preview.html', 'showcase.html', 'claude/view.html']) assert.match(await read(`design-systems/kami/${frame}`), /noindex/, frame);
+  const example = JSON.parse(await read('gallery.json')).examples.find((e) => e.artifact);
+  assert.match(await read(`examples/${example.slug}/preview.html`), /noindex/);
+  assert.doesNotMatch(await read(`examples/${example.slug}/artifact.html`), /noindex/);
+});
+
+/** Runs an expression against scripts/galleryPublic.ts and returns its JSON. */
+function pub(body) {
+  return JSON.parse(execFileSync(tsx, ['-e', `import * as g from './scripts/galleryPublic.ts'; (async () => { process.stdout.write(JSON.stringify(await (async () => { ${body} })())); })();`], { cwd: root, encoding: 'utf8' }));
+}
+
+test('live is the one switch: it opens and builds everything, and refuses another address', () => {
+  const r = pub(`
+    const url = 'https://gallery.example.com/', none = { all: false, index: false };
+    let error = '';
+    try { g.publicSettings({ url, live: true }, { ...none, baseUrl: 'https://someone.github.io/kit' }); } catch (e) { error = e.message; }
+    return { off: g.publicSettings({ url, live: false }, { ...none, baseUrl: 'https://someone.github.io/kit' }), on: g.publicSettings({ url, live: true }, none), same: g.publicSettings({ url, live: true }, { ...none, baseUrl: 'https://gallery.example.com' }), error };`);
+  assert.deepEqual(r.off, { all: false, index: false, baseUrl: 'https://someone.github.io/kit/' });
+  assert.deepEqual(r.on, { all: true, index: true, baseUrl: 'https://gallery.example.com/' });
+  assert.deepEqual(r.same, r.on);
+  assert.match(r.error, /gallery\.example\.com/);
+  assert.match(r.error, /someone\.github\.io/);
+});
+
+test('first release: stable tags in version order, unreleased and unknown told apart', async () => {
+  const repo = await fs.mkdtemp(path.join(os.tmpdir(), 'gallery-tags-'));
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { cwd: repo, stdio: 'pipe' });
+  const add = async (f, ...tags) => {
+    await fs.mkdir(path.join(repo, 'x'), { recursive: true });
+    await fs.writeFile(path.join(repo, 'x', f), f);
+    git('add', '.');
+    git('commit', '-qm', f);
+    for (const t of tags) git('tag', t);
+  };
+  git('init', '-q');
+  await add('a', 'v0.9.0');
+  await add('b', 'v0.10.0-beta.1');
+  await add('c', 'v0.10.0');
+  const ask = `const f = g.firstReleases(${JSON.stringify(repo)}, 'x'); return ['x/a', 'x/b', 'x/c', 'x/d'].map((p) => { const v = f(p); return v === undefined ? 'unknown' : v; });`;
+  await add('d');
+  assert.deepEqual(pub(ask), ['0.9.0', '0.10.0', '0.10.0', null]);
+  for (const t of ['v0.9.0', 'v0.10.0-beta.1', 'v0.10.0']) git('tag', '-d', t);
+  assert.deepEqual(pub(ask), Array(4).fill('unknown'));
+  const notes = pub(`return { r: [g.releaseNote('0.9.0'), g.releaseNote(null), g.releaseNote(undefined)], b: ['0.9.0', null, undefined].map(g.sourceBranch) };`);
+  assert.match(notes.r[0], /since version 0\.9\.0/);
+  assert.match(notes.r[1], /next Feima Design release/);
+  assert.equal(notes.r[2], '');
+  assert.deepEqual(notes.b, ['main', 'dev', 'main']);
+});
+
+test('link previews: 1200×630 within 150 KB even for a noisy picture, absolute addresses, escaped text', async () => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gallery-og-'));
+  const r = pub(`
+    const { default: sharp } = await import('sharp');
+    const noise = await sharp({ create: { width: 1280, height: 800, channels: 3, background: '#888', noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).png().toBuffer();
+    const f = (n) => ${JSON.stringify(dir)} + '/' + n;
+    await g.ogFromPicture(noise, f('noise.jpg'));
+    await g.ogFromCover(await sharp(noise).resize(960, 288).png().toBuffer(), ['#111', 'var(--x)'], f('cover.jpg'));
+    const few = await g.ogMosaic([f('noise.jpg')], f('few.jpg'));
+    const nine = await g.ogMosaic(Array(9).fill(f('cover.jpg')), f('nine.jpg'));
+    const { statSync } = await import('node:fs');
+    const pics = [];
+    for (const n of ['noise.jpg', 'cover.jpg', 'nine.jpg']) { const m = await sharp(f(n)).metadata(); pics.push([m.format, m.width, m.height, statSync(f(n)).size]); }
+    return { few, nine, pics, tags: g.shareTags('A "b" <c>', 'd', { baseUrl: 'https://e.com/k', path: 'examples/s/', image: 'examples/og/s.jpg' }), none: g.shareTags('A', 'd', { path: '' }) };`);
+  assert.equal(r.few, false);
+  assert.equal(r.nine, true);
+  for (const [format, w, h, bytes] of r.pics) {
+    assert.deepEqual([format, w, h], ['jpeg', 1200, 630]);
+    assert.ok(bytes <= 150_000, `${bytes} bytes`);
+  }
+  assert.match(r.tags, /og:image" content="https:\/\/e\.com\/k\/examples\/og\/s\.jpg"/);
+  assert.match(r.tags, /A &quot;b&quot; &lt;c&gt;/);
+  assert.match(r.tags, /summary_large_image/);
+  assert.doesNotMatch(r.none, /og:image|canonical/);
 });
 
 test('the examples hub labels featured examples and lists hidden ones with their reasons', () => {
