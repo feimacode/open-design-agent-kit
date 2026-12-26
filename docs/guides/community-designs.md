@@ -1,4 +1,9 @@
-# Community designs (awesome-open-design)
+# Community designs
+
+There are two places for designs that people share:
+
+- **The online gallery** shows designs from the [`community/`](https://github.com/feimacode/open-design-agent-kit/tree/dev/community) folder in this repository, beside the kit's own, with a **Community** badge and the creator's name. New designs go here: see [Create for the gallery](create-for-the-gallery.md#submit-a-design). Remixing them by name from your assistant comes with a later release.
+- **The VS Code catalog**, [awesome-open-design](https://github.com/feimacode/awesome-open-design), is the older one. The rest of this page is about it, except for the notes on the gallery under [For maintainers](#for-maintainers).
 
 Besides the 167 built-in examples, the VS Code extension can show a second catalog of remixable designs contributed by the community in [feimacode/awesome-open-design](https://github.com/feimacode/awesome-open-design). This page covers how that catalog gets into your gallery, how to use it safely, and how to contribute a design back.
 
@@ -83,6 +88,17 @@ From the repository's [CONTRIBUTING.md](https://github.com/feimacode/awesome-ope
 Merged designs reach users when the maintainers tag a new release and users move `openDesign.communityContentRef` to it.
 
 ## For maintainers
+
+### The gallery's community folder
+
+- **Reviewing a submission:** the **Community designs** check covers records, ownership, sizes, pictures' sources and known unsafe code. It can't catch everything, so read the page's scripts before you merge. The gallery also runs each page in a sandboxed frame that can't connect to anything.
+- **A design submitted for someone else:** when that person has agreed in a comment, add the `creator-confirmed` label. The check runs again.
+- **Levels** are in `community/levels.json`. `featured` holds designs in the order they show, each with the critic's verdict. `linkOnly` takes a design out of listings. `removed` takes it off the site with the next build, so use it at once for a rights or safety complaint and delete the folder later.
+- **Moved designs:** `movedLicences` lets a design from awesome-open-design keep the licence it was given there. Everything new is CC BY 4.0.
+- **Publishing:** while the gallery is live, a merge that changes `community/` rebuilds the site. Until then, run the **Gallery** workflow.
+- **Code map:** `packages/core/src/community/` (records, safety scan, ownership, index), `scripts/check-community.ts`, `scripts/galleryCommunity.ts` and `.github/workflows/community.yml`.
+
+### The VS Code catalog
 
 - **Releasing the catalog:** tag the awesome-open-design repository (e.g. `v0.2.0`) when a meaningful batch of designs has landed on `main`. Users only see it once they point `openDesign.communityContentRef` at the new tag and sync.
 - **Changing the extension's default tag:** update `DEFAULT_COMMUNITY_CONTENT_REF` in `packages/vscode/src/workspace/communityContent.ts` and the `openDesign.communityContentRef` default in `packages/vscode/package.json`, together. Users who have already synced keep their cache until they sync again.

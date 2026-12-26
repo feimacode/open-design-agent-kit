@@ -15,8 +15,8 @@
 
 ## 4. Submissions and site (after add-community-designs)
 
-- [ ] 4.1 Parent check in `check-community.ts`; tests
-- [ ] 4.2 "Remixed from" on design pages; tests
+- [x] 4.1 Parent check in `check-community.ts`; tests
+- [x] 4.2 "Remixed from" on design pages; tests
 
 ## 5. Docs and live check
 

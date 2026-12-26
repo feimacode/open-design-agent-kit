@@ -38,7 +38,7 @@ Task-by-task, for every host ([how the guides are laid out](guides/README.md)):
 - [Libraries](guides/libraries.md): where your designs are kept, their versions, bringing older designs in, and keeping a library in GitHub
 - [Design systems](guides/design-systems.md): the active design system, and how to specify, switch, invent or import one
 - [Remix and the gallery](guides/remix-and-gallery.md): start from a real example instead of a blank page
-- [Community designs](guides/community-designs.md): the awesome-open-design catalog, and contributing your own (VS Code)
+- [Community designs](guides/community-designs.md): designs people share, in the online gallery and in VS Code
 - [Create for the gallery](guides/create-for-the-gallery.md): what makes a gallery design, which pictures are fine, and what sharing means
 - [Preview, comment and edit](guides/preview-comments-edit.md) (VS Code)
 - [Browser preview and comments](guides/browser-preview.md) (Claude Code, Codex, Cursor)
