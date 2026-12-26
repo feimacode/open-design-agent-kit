@@ -1,0 +1,17 @@
+{
+  "brief": "Brand guidelines for Low Tide Surf School in Wreck Point, Victoria: the logo and its versions, clear space and minimum size, misuse, colours with values, type, photo style and two uses (a business card and a social post). A4 landscape, 8 pages. Deep teal and coral, sunny and calm; AI beach photos with no people, a drawn sun-and-wave mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "a4-landscape",
+    "notes": "One image-ppi warning: the cover photo is the AI model’s largest size (1536 px)."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": null
+}

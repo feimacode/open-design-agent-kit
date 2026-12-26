@@ -259,5 +259,23 @@
     "replaces": [
       "open-design-landing-deck"
     ]
+  },
+  "gallery-brand-guidelines-surf": {
+    "tier": "listed"
+  },
+  "gallery-pack-tea": {
+    "tier": "listed"
+  },
+  "gallery-stickers-national-park": {
+    "tier": "listed"
+  },
+  "gallery-tags-knitwear": {
+    "tier": "listed"
+  },
+  "gallery-cards-reef": {
+    "tier": "listed"
+  },
+  "gallery-cover-album-jazz": {
+    "tier": "listed"
   }
 }

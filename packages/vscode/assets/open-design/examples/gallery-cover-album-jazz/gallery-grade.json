@@ -1,0 +1,16 @@
+{
+  "brief": "A vinyl sleeve for Night Ferry, the first album by the Hollis Brass Quartet on the made-up Wharf Lane Records in Hobart: a front cover and a back with the track list by side with times, players, credits and a barcode. Square 1080×1080 px, two cards. Midnight and brass, moody; drawn art only (a brass moon over harbour lines and a ferry).",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "ig-square"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": null
+}

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-cards-reef",
+  "title": "Collectable cards: Reef Rangers",
+  "description": "Five playful reef trading cards in aqua and tangerine: four gouache animals (green sea turtle, clownfish, reef manta ray, giant cuttlefish) in a framed window with group, reef points, four stat bars and a true fact, and a card back with a drawn shell mark on rippling rings.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A collectable card set, Reef Rangers, for a made-up marine discovery centre in Cairns: four reef animals (green sea turtle, clownfish, reef manta ray, giant cuttlefish), each with an illustration, a group, four stats as bars and one true fact, plus a shared card back. Trading card 2.5×3.5 in, five cards. Aqua and tangerine, playful; AI gouache illustrations, a drawn shell mark."
+      }
+    }
+  }
+}

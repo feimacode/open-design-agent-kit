@@ -1,0 +1,16 @@
+{
+  "brief": "Front labels for Plum Hollow Tea Co., a small blender in the Dandenong Ranges, Victoria: three loose-leaf blends (Morning Ember breakfast black, Moonlit Chamomile, Lemon Myrtle Green) as one family, each with a drawn botanical, the blend, tasting notes, a steeping guide and net weight. A7 label (74×105 mm), three labels. Plum and saffron, botanical.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "a7"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": null
+}

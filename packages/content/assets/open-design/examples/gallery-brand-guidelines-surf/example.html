@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Low Tide Surf School: brand guidelines</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+:root { --teal: #0e4d52; --teal-2: #136067; --coral: #f2735a; --coral-deep: #a83b25; --sand: #f4e6cf; --foam: #fffaf2; --ink: #1c2b29; --muted: #4c5c59;
+  --image-treatment: saturate(1.08) sepia(0.12) contrast(1.03);
+  --font-display: "Unbounded", system-ui, sans-serif; --font-body: "Manrope", system-ui, sans-serif; }
+body { margin: 0; background: #d9d2c6; display: grid; gap: 10mm; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3mm; --pad: calc(var(--od-bleed) + 14mm); width: calc(297mm + 2 * var(--od-bleed)); height: calc(210mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; font-family: var(--font-body); background: var(--foam); color: var(--ink); padding: var(--pad); }
+p, h1, h2, figure, ul, dl, dd { margin: 0; padding: 0; }
+img { filter: var(--image-treatment); }
+.m { display: block; }
+.eyebrow { font-weight: 800; font-size: 9pt; letter-spacing: 0.2em; text-transform: uppercase; color: var(--coral-deep); }
+.vh { font-weight: 800; font-size: 9pt; letter-spacing: 0.16em; text-transform: uppercase; color: var(--teal); }
+.cap { font-size: 10pt; line-height: 1.4; color: var(--muted); max-width: 90mm; }
+.pf { position: absolute; left: var(--pad); right: var(--pad); bottom: calc(var(--od-bleed) + 8mm); display: flex; justify-content: space-between; font-weight: 600; font-size: 9pt; color: var(--muted); border-top: 0.3mm solid #d8cdb8; padding-top: 2mm; }
+.pf.dk { color: var(--sand); border-color: #3c6f72; }
+.lk { display: flex; align-items: center; gap: 0.32em; font-size: 10pt; }
+.lk .m { width: 3.2em; height: 3.2em; flex: none; }
+.lk p { line-height: 1; white-space: nowrap; }
+.lk b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 1.9em; letter-spacing: -0.01em; text-transform: uppercase; color: var(--teal); }
+.lk span { display: block; font-weight: 700; font-size: max(9pt, 0.72em); letter-spacing: 0.22em; text-transform: uppercase; color: var(--coral-deep); margin-top: 0.4em; }
+.lk.xl { font-size: 21pt; }
+.lk.lg { font-size: 17pt; }
+.lk.sm { font-size: 9pt; }
+.lk.st { flex-direction: column; text-align: center; font-size: 11pt; gap: 0.5em; }
+
+/* cover */
+.cover { padding: 0; background: var(--teal); }
+.cv-img { position: absolute; left: 0; top: 0; width: 62%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+.cv-panel { position: absolute; right: 0; top: 0; bottom: 0; width: 38%; box-sizing: border-box; padding: calc(var(--od-bleed) + 16mm) calc(var(--od-bleed) + 14mm) calc(var(--od-bleed) + 12mm) 14mm; display: flex; flex-direction: column; color: var(--foam); }
+.cv-panel > .m { width: 30mm; height: 30mm; }
+.cv-panel > div { margin-top: auto; }
+.cover .eyebrow { color: #ffab98; }
+.cover h1 { font-family: var(--font-display); font-weight: 800; font-size: 36pt; line-height: 0.98; text-transform: uppercase; margin-top: 4mm; color: var(--foam); letter-spacing: -0.01em; }
+.cv-sub { font-size: 11pt; line-height: 1.45; margin-top: 6mm; color: #d8ebe8; max-width: 80mm; }
+.cv-meta { display: flex; gap: 5mm; margin-top: 12mm; padding-top: 3mm; border-top: 0.3mm solid #3c6f72; font-weight: 600; font-size: 9pt; color: var(--sand); }
+
+/* who */
+.who { display: grid; grid-template-columns: 1.15fr 1fr; grid-template-rows: auto auto auto auto 1fr; column-gap: 16mm; background: var(--sand); }
+.who .voice { align-self: stretch; margin-bottom: 20mm; display: flex; flex-direction: column; justify-content: center; gap: 8mm; }
+.pair .vrow:first-child { border-bottom: 0; padding-bottom: 1mm; }
+.pair { border-bottom: 0.3mm solid #e6dcc9; padding-bottom: 6mm; }
+.pair:last-child { border-bottom: 0; }
+.who .eyebrow { grid-column: 1 / -1; }
+.who .big { font-family: var(--font-display); font-weight: 800; font-size: 37pt; line-height: 1.02; color: var(--teal); margin-top: 8mm; letter-spacing: -0.015em; }
+.who .big em { font-style: normal; color: var(--coral-deep); }
+.vals { grid-column: 1; grid-row: 3; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; align-self: start; margin-top: 14mm; }
+.vals div { border-top: 1.2mm solid var(--coral); padding-top: 3.5mm; }
+.vals b { font-family: var(--font-display); font-weight: 700; font-size: 13pt; color: var(--teal); }
+.vals p { font-size: 10pt; line-height: 1.45; margin-top: 2mm; color: var(--ink); }
+.stats { grid-column: 1; grid-row: 4; display: grid; grid-template-columns: repeat(3, 1fr); gap: 7mm; margin-top: 12mm; padding-top: 6mm; border-top: 0.3mm solid #d8c8ac; }
+.swell { grid-column: 1; grid-row: 5; align-self: stretch; margin: 8mm 0 20mm; width: 100%; height: auto; min-height: 0; }
+.stats p { font-size: 10pt; line-height: 1.35; color: var(--muted); }
+.stats b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 24pt; color: var(--coral-deep); margin-bottom: 1mm; }
+.voice { grid-column: 2; grid-row: 2 / 6; align-self: start; margin-top: 8mm; background: var(--foam); border-radius: 4mm; padding: 8mm; }
+.vrow { display: grid; grid-template-columns: 20mm 1fr; gap: 4mm; padding: 4mm 0; border-bottom: 0.3mm solid #e6dcc9; align-items: baseline; }
+.vrow:last-child { border-bottom: 0; }
+.vrow span { font-weight: 800; font-size: 9pt; letter-spacing: 0.1em; text-transform: uppercase; }
+.vrow .ok { color: var(--teal); }
+.vrow .no { color: var(--coral-deep); }
+.vrow p { font-size: 12pt; line-height: 1.35; color: var(--ink); }
+.vrow.strike p { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--coral); }
+
+/* logo */
+.logo { display: grid; grid-template-columns: minmax(0,1.25fr) minmax(0,1fr); grid-template-rows: auto 1fr; column-gap: 10mm; }
+.logo .eyebrow { grid-column: 1 / -1; }
+.lg-main { background: var(--sand); border-radius: 4mm; margin: 6mm 0 16mm; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10mm; padding: 10mm; }
+.lg-main .cap { text-align: center; }
+.lg-vars { display: grid; grid-template-rows: repeat(3, 1fr); gap: 4mm; margin: 6mm 0 16mm; }
+.t { border-radius: 4mm; display: grid; grid-template-columns: 1fr 30mm; align-items: center; padding: 0 6mm; overflow: hidden; }
+.t > .m { width: 22mm; height: 22mm; justify-self: center; }
+.t .lk.st .m { width: 2.4em; height: 2.4em; }
+.t .lk.st b { font-size: 1.4em; }
+.t figcaption { font-weight: 800; font-size: 10pt; line-height: 1.35; color: var(--teal); }
+.t small { font-weight: 600; font-size: 9pt; }
+.t.sand { background: var(--sand); }
+.t.teal { background: var(--teal); }
+.t.teal figcaption, .t.teal .lk b { color: var(--foam); }
+.t.teal .lk span { color: #ffab98; }
+.t.coral { background: var(--coral); }
+.t.coral figcaption, .t.coral .lk b, .t.coral .lk span { color: var(--ink); }
+
+/* space */
+.sp-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10mm; margin-top: 6mm; }
+.sp-demo { background: var(--sand); border-radius: 4mm; padding: 12mm 9mm; display: flex; flex-direction: column; align-items: center; gap: 5mm; }
+.cs { position: relative; padding: 9mm; outline: 0.4mm dashed var(--coral-deep); background: var(--foam); }
+.x { position: absolute; font-weight: 800; font-size: 9pt; color: var(--coral-deep); }
+.x1 { top: 2mm; left: 50%; } .x2 { bottom: 2mm; left: 50%; } .x3 { left: 2.5mm; top: 45%; } .x4 { right: 2.5mm; top: 45%; }
+.sizes { display: grid; gap: 5mm; }
+.sizes > div { display: grid; grid-template-columns: 1fr; align-items: center; gap: 5mm; border: 0.3mm solid #e1d6c2; border-radius: 4mm; padding: 5mm; }
+.sz { display: flex; justify-content: center; }
+.s2 .m { width: 10mm; height: 10mm; }
+.sizes p { font-size: 10pt; line-height: 1.4; color: var(--muted); }
+.sizes b { color: var(--teal); }
+.space > .vh { margin-top: 7mm; }
+.donts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5mm; margin-top: 3mm; }
+.dont > div { height: 42mm; background: var(--sand); border-radius: 3mm; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; }
+.dont img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dont .lk.mini { font-size: 10pt; position: relative; }
+.dont div > div { }
+.dont figcaption { font-weight: 700; font-size: 9pt; margin-top: 2mm; color: var(--ink); display: flex; align-items: center; gap: 1.5mm; }
+.dont i { font-style: normal; display: inline-grid; place-items: center; width: 4.5mm; height: 4.5mm; border-radius: 50%; background: var(--coral-deep); color: var(--foam); font-size: 9pt; }
+
+/* colour */
+.colour { background: var(--foam); }
+.sws { display: grid; grid-template-columns: 1.6fr 1.1fr 1.1fr 0.9fr; gap: 5mm; margin-top: 7mm; height: 118mm; }
+.sw { display: flex; flex-direction: column; }
+.chip { flex: 1; border-radius: 4mm; padding: 6mm; display: flex; flex-direction: column; justify-content: flex-end; }
+.chip b { font-family: var(--font-display); font-weight: 700; font-size: 15pt; }
+.chip span { font-size: 10pt; margin-top: 1.5mm; line-height: 1.3; }
+.sw.teal .chip { background: var(--teal); color: var(--foam); }
+.sw.coral .chip { background: var(--coral); color: var(--ink); }
+.sw.sand .chip { background: var(--sand); color: var(--ink); }
+.sw.ink .chip { background: var(--ink); color: var(--foam); }
+.sw dl { display: grid; grid-template-columns: 12mm 1fr; row-gap: 1mm; margin-top: 3mm; font-size: 9pt; }
+.sw dt { font-weight: 800; color: var(--muted); }
+.sw dd { font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.mix { margin-top: 7mm; }
+.bar { display: flex; height: 10mm; border-radius: 2mm; overflow: hidden; margin-top: 2.5mm; }
+.bar span { display: flex; align-items: center; padding-left: 3mm; font-weight: 800; font-size: 9pt; }
+.bar .teal { background: var(--teal); color: var(--foam); } .bar .coral { background: var(--coral); color: var(--ink); } .bar .sand { background: var(--sand); color: var(--ink); box-shadow: inset 0 0 0 0.3mm #e0d2b8; } .bar .ink { background: var(--ink); color: var(--foam); }
+
+/* type */
+.type { background: var(--sand); }
+.ty-grid { display: grid; grid-template-columns: 1fr 1fr 1.1fr; gap: 8mm; margin-top: 7mm; }
+.spec { background: var(--foam); border-radius: 4mm; padding: 7mm; }
+.aa { font-size: 64pt; line-height: 1; color: var(--teal); }
+.spec.a .aa, .spec.a .tn, .spec.a .glyphs { font-family: var(--font-display); font-weight: 800; }
+.spec.b .aa, .spec.b .tn, .spec.b .glyphs { font-family: var(--font-body); font-weight: 700; }
+.tn { font-size: 15pt; margin-top: 3mm; color: var(--teal); }
+.td { font-size: 10pt; line-height: 1.45; color: var(--muted); margin-top: 2mm; }
+.glyphs { font-size: 11pt; line-height: 1.5; margin-top: 5mm; color: var(--ink); letter-spacing: 0.06em; }
+.spec.a .glyphs { font-weight: 500; }
+.hier { background: var(--teal); border-radius: 4mm; padding: 7mm; color: var(--foam); }
+.hier .vh { color: #ffab98; }
+.h-1 { font-family: var(--font-display); font-weight: 800; font-size: 26pt; line-height: 1; margin-top: 6mm; text-transform: uppercase; color: var(--foam); }
+.h-2 { font-weight: 800; font-size: 13pt; margin-top: 4mm; color: var(--sand); }
+.h-3 { font-weight: 500; font-size: 10pt; line-height: 1.5; margin-top: 3mm; color: #d8ebe8; }
+.h-4 { display: inline-block; font-weight: 800; font-size: 11pt; margin-top: 5mm; background: var(--coral); color: var(--ink); padding: 2mm 4mm; border-radius: 10mm; }
+
+.scale { margin-top: 8mm; }
+.scale > div { display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr; gap: 6mm; margin-top: 3mm; border-top: 0.3mm solid #d8c8ac; padding-top: 4mm; align-items: end; }
+.scale small { display: block; font-weight: 600; font-size: 9pt; color: var(--muted); margin-top: 2mm; }
+.s-a { font-family: var(--font-display); font-weight: 800; font-size: 30pt; line-height: 1; text-transform: uppercase; color: var(--teal); }
+.s-b { font-weight: 800; font-size: 16pt; color: var(--teal); }
+.s-c { font-weight: 500; font-size: 10pt; color: var(--ink); }
+.s-d { font-weight: 800; font-size: 9pt; letter-spacing: 0.2em; color: var(--coral-deep); }
+.trules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; margin-top: 8mm; }
+.trules p { background: var(--foam); border-radius: 3mm; padding: 4mm 5mm; font-size: 10pt; line-height: 1.4; color: var(--ink); display: flex; gap: 3mm; align-items: baseline; }
+.trules i { font-style: normal; font-weight: 800; flex: none; display: inline-grid; place-items: center; width: 5mm; height: 5mm; border-radius: 50%; font-size: 9pt; color: var(--foam); }
+.trules .y { background: var(--teal); } .trules .n { background: var(--coral-deep); }
+/* photo */
+.photo { background: var(--teal); color: var(--foam); display: grid; grid-template-columns: 74mm 1.3fr 1fr; grid-template-rows: 1fr 1fr; gap: 5mm; padding-bottom: calc(var(--od-bleed) + 20mm); }
+.ph-intro { grid-row: 1 / 3; display: flex; flex-direction: column; }
+.photo .eyebrow { color: #ffab98; }
+.photo h2 { font-family: var(--font-display); font-weight: 800; font-size: 22pt; line-height: 1.05; margin-top: 6mm; color: var(--foam); }
+.photo ul { list-style: none; margin-top: 8mm; display: grid; gap: 3mm; }
+.photo li { font-size: 10pt; line-height: 1.4; padding-left: 6mm; position: relative; color: #d8ebe8; }
+.photo li::before { content: ''; position: absolute; left: 0; top: 1.6mm; width: 3mm; height: 3mm; border-radius: 50%; background: var(--coral); }
+.treat { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+.treat img { width: 100%; height: 34mm; object-fit: cover; object-position: 50% 30%; border-radius: 2mm; display: block; }
+.treat img.raw { filter: saturate(0.45) brightness(1.06) contrast(0.85) hue-rotate(12deg); }
+.treat figcaption { font-weight: 700; font-size: 9pt; margin-top: 1.5mm; color: var(--sand); }
+.ph { position: relative; border-radius: 3mm; overflow: hidden; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph figcaption { position: absolute; left: 3mm; bottom: 3mm; background: var(--foam); color: var(--ink); font-weight: 700; font-size: 9pt; padding: 1.2mm 2.5mm; border-radius: 1.5mm; }
+.p1 { grid-column: 2; grid-row: 1 / 3; }
+.p2 { grid-column: 3; grid-row: 1; }
+.p3 { grid-column: 3; grid-row: 2; }
+
+/* use */
+.use-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10mm; margin-top: 6mm; }
+.use-grid figure { background: var(--sand); border-radius: 4mm; height: 146mm; position: relative; display: flex; align-items: center; justify-content: center; }
+.use-grid figcaption { position: absolute; left: 6mm; bottom: 5mm; font-weight: 700; font-size: 9pt; color: var(--muted); }
+.bc { position: absolute; width: 85mm; height: 55mm; scale: 1.12; border-radius: 1.5mm; box-shadow: 0 2mm 5mm rgba(28,43,41,0.22); box-sizing: border-box; }
+.bc.front { background: var(--teal); left: 14mm; top: 18mm; transform: rotate(-4deg); display: flex; align-items: center; justify-content: center; gap: 3mm; }
+.bc.front .m { width: 16mm; height: 16mm; }
+.bc.front b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 16pt; text-transform: uppercase; color: var(--foam); line-height: 1; }
+.bc.front span { display: block; font-weight: 700; font-size: 9pt; letter-spacing: 0.22em; text-transform: uppercase; color: #ffab98; margin-top: 1mm; }
+.bc.back { background: var(--foam); right: 14mm; bottom: 22mm; transform: rotate(3deg); padding: 6mm 7mm; }
+.bc.back .m { position: absolute; right: 6mm; top: 6mm; width: 10mm; height: 10mm; }
+.web { position: absolute; left: 7mm; right: 7mm; bottom: 5mm; font-weight: 800; font-size: 9pt; color: var(--teal); border-top: 0.6mm solid var(--coral); padding-top: 1.5mm; }
+.nm { font-family: var(--font-display); font-weight: 700; font-size: 13pt; color: var(--teal); }
+.rl { font-weight: 700; font-size: 9pt; color: var(--coral-deep); margin-top: 1mm; }
+.ct { font-weight: 600; font-size: 9pt; line-height: 1.45; color: var(--ink); margin-top: 6mm; }
+.post { width: 112mm; height: 112mm; position: relative; border-radius: 2mm; overflow: hidden; box-shadow: 0 2mm 5mm rgba(28,43,41,0.22); margin-top: -8mm; background: var(--teal); }
+.post img { position: absolute; right: 0; top: 0; width: 56%; height: 100%; object-fit: cover; }
+.pt { position: absolute; left: 0; top: 0; bottom: 0; width: 44%; background: var(--teal); padding: 7mm 6mm; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; }
+.pk { font-weight: 800; font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: #ffab98; }
+.pp { font-family: var(--font-display); font-weight: 800; font-size: 21pt; line-height: 1; margin-top: 2mm; color: var(--foam); }
+.pd { font-weight: 600; font-size: 9pt; line-height: 1.35; margin-top: 3mm; color: #d8ebe8; }
+.pm { position: absolute; left: 6mm; top: 6mm; }
+.pm .m { width: 13mm; height: 13mm; }
+</style>
+</head>
+<body>
+<section data-od-card class="pg cover">
+  <img class="cv-img" src="assets/wave-sunrise.webp" alt="A glassy wave breaking on an empty beach at sunrise">
+  <div class="cv-panel">
+    <svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c1"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c1)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g></svg>
+    <div><p class="eyebrow">Brand guidelines</p><h1>Low Tide<br>Surf School</h1><p class="cv-sub">How we look and sound, from the logo on a rash vest to a post about tomorrow’s swell.</p></div>
+    <p class="cv-meta"><span>Version 1.0</span><span>January 2027</span><span>Wreck Point, Victoria</span></p>
+  </div>
+</section><section data-od-card class="pg who">
+  <p class="eyebrow">01 · Who we are</p>
+  <h2 class="big">Your first wave,<br><em>in safe hands.</em></h2>
+  <div class="vals">
+    <div><b>Patient</b><p>Nobody is rushed. Most people stand up in their second lesson, and that is fine.</p></div>
+    <div><b>Local</b><p>Six coaches who grew up on this beach and know its banks, rips and moods.</p></div>
+    <div><b>Ocean first</b><p>We read the conditions before we sell a lesson, and we cancel when the sea says so.</p></div>
+  </div>
+  <div class="voice">
+    <p class="vh">How we sound</p>
+    <div class="pair"><div class="vrow"><span class="ok">We say</span><p>“Small, clean waves tomorrow at nine. Perfect for a first go.”</p></div>
+    <div class="vrow strike"><span class="no">Not</span><p>“EPIC conditions!!! Book NOW before it’s gone.”</p></div></div>
+    <div class="pair"><div class="vrow"><span class="ok">We say</span><p>“Bring a towel and a snack. We bring the rest.”</p></div>
+    <div class="vrow strike"><span class="no">Not</span><p>“Unleash your inner shredder.”</p></div></div>
+  </div>
+  <svg class="swell" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 C 25 4, 50 4, 75 12 S 125 20, 150 12 S 200 4, 225 12 S 275 20, 300 12 S 350 4, 400 12" stroke="#f2735a" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/><path d="M0 28 C 25 20, 50 20, 75 28 S 125 36, 150 28 S 200 20, 225 28 S 275 36, 300 28 S 350 20, 400 28" stroke="#0e4d52" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/><path d="M0 44 C 25 36, 50 36, 75 44 S 125 52, 150 44 S 200 36, 225 44 S 275 52, 300 44 S 350 36, 400 44" stroke="#f2735a" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg>
+  <div class="stats"><p><b>2014</b>first lesson on Wreck Point beach</p><p><b>6</b>coaches, all local, all qualified</p><p><b>1 : 6</b>coach to learners, never more</p></div>
+  <footer class="pf"><span>Low Tide Surf School · Brand guidelines</span><span>02 / 08</span></footer>
+</section><section data-od-card class="pg logo">
+  <p class="eyebrow">02 · Logo</p>
+  <div class="lg-main"><div class="lk xl"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c2"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c2)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg><p><b>Low Tide</b><span>Surf School · Wreck Point</span></p></div><p class="cap">Primary lockup. The sun sits on the swell at low tide, inside a foam disc with a teal rim: the moment our lessons start. Every version keeps the disc.</p></div>
+  <div class="lg-vars">
+    <figure class="t sand"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c3"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c3)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg><figcaption>Mark only<br><small>Avatars, stickers, fins</small></figcaption></figure>
+    <figure class="t teal"><div class="lk st"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c4"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c4)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g></svg><p><b>Low Tide</b><span>Surf School · Wreck Point</span></p></div><figcaption>Reversed<br><small>On teal or photos</small></figcaption></figure>
+    <figure class="t coral"><div class="lk st"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c5"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--coral)"/><g clip-path="url(#c5)"><circle cx="24" cy="25" r="12" fill="var(--ink)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--ink)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--coral)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--coral)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--ink)" stroke-width="1"/></svg><p><b>Low Tide</b><span>Surf School · Wreck Point</span></p></div><figcaption>One colour<br><small>Stamps, embroidery</small></figcaption></figure>
+  </div>
+  <footer class="pf"><span>Low Tide Surf School · Brand guidelines</span><span>03 / 08</span></footer>
+</section><section data-od-card class="pg space">
+  <p class="eyebrow">03 · Space, size and misuse</p>
+  <div class="sp-grid">
+    <div class="sp-demo">
+      <div class="cs"><div class="lk lg"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c6"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c6)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg><p><b>Low Tide</b><span>Surf School · Wreck Point</span></p></div><span class="x x1">x</span><span class="x x2">x</span><span class="x x3">x</span><span class="x x4">x</span></div>
+      <p class="cap">Keep clear space of <b>x</b> on every side, where x is the height of the sun.</p>
+    </div>
+    <div class="sizes">
+      <div><div class="sz s1"><div class="lk sm"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c7"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c7)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg><p><b>Low Tide</b><span>Surf School · Wreck Point</span></p></div></div><p><b>25 mm</b> wide in print<br><b>120 px</b> on screen</p></div>
+      <div><div class="sz s2"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c8"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c8)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg></div><p>Mark alone<br>no smaller than <b>8 mm</b></p></div>
+    </div>
+  </div>
+  <p class="vh">Please don’t</p>
+  <div class="donts">
+    <figure class="dont"><div><div class="in" style="transform: scaleY(0.55)"><div class="lk mini"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c9"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c9)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg><p><b>Low Tide</b></p></div></div></div><figcaption><i>×</i>Squash it</figcaption></figure>
+    <figure class="dont"><div><div class="in" style=""><div class="lk mini"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c10"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c10)"><circle cx="24" cy="25" r="12" fill="#7b5cc4"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="#3aa34a"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg><p><b>Low Tide</b></p></div></div></div><figcaption><i>×</i>Change its colours</figcaption></figure>
+    <figure class="dont"><div><div class="in" style="transform: rotate(-14deg)"><div class="lk mini"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c11"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c11)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg><p><b>Low Tide</b></p></div></div></div><figcaption><i>×</i>Tilt it</figcaption></figure>
+    <figure class="dont"><div><div class="in" style=""><img src="assets/foam-fin.webp" alt=""><div class="lk mini"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c12"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c12)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg><p><b>Low Tide</b></p></div></div></div><figcaption><i>×</i>Set it on a busy photo</figcaption></figure>
+  </div>
+  <footer class="pf"><span>Low Tide Surf School · Brand guidelines</span><span>04 / 08</span></footer>
+</section><section data-od-card class="pg colour">
+  <p class="eyebrow">04 · Colour</p>
+  <div class="sws"><div class="sw teal"><div class="chip"><b>Deep teal</b><span>Headlines, the sea, big fields</span></div><dl><dt>HEX</dt><dd>#0E4D52</dd><dt>RGB</dt><dd>14 77 82</dd><dt>CMYK</dt><dd>88 30 40 50</dd></dl></div><div class="sw coral"><div class="chip"><b>Coral</b><span>The sun, buttons, one word</span></div><dl><dt>HEX</dt><dd>#F2735A</dd><dt>RGB</dt><dd>242 115 90</dd><dt>CMYK</dt><dd>0 65 62 0</dd></dl></div><div class="sw sand"><div class="chip"><b>Sand</b><span>Backgrounds and paper</span></div><dl><dt>HEX</dt><dd>#F4E6CF</dd><dt>RGB</dt><dd>244 230 207</dd><dt>CMYK</dt><dd>3 8 20 0</dd></dl></div><div class="sw ink"><div class="chip"><b>Kelp</b><span>Body text</span></div><dl><dt>HEX</dt><dd>#1C2B29</dd><dt>RGB</dt><dd>28 43 41</dd><dt>CMYK</dt><dd>75 50 60 70</dd></dl></div></div>
+  <div class="mix"><p class="vh">How much of each</p><div class="bar"><span class="teal" style="flex:35">35%</span><span class="coral" style="flex:10">10%</span><span class="sand" style="flex:45">45%</span><span class="ink" style="flex:10">10%</span></div></div>
+  <footer class="pf"><span>Low Tide Surf School · Brand guidelines</span><span>05 / 08</span></footer>
+</section><section data-od-card class="pg type">
+  <p class="eyebrow">05 · Type</p>
+  <div class="ty-grid">
+    <div class="spec a"><p class="aa">Aa</p><p class="tn">Unbounded</p><p class="td">Bold, for headlines and the wordmark. Wide and friendly, like a board on the sand.</p><p class="glyphs">ABCDEFGHIJKLM<br>NOPQRSTUVWXYZ<br>0123456789</p></div>
+    <div class="spec b"><p class="aa">Aa</p><p class="tn">Manrope</p><p class="td">Medium and bold, for everything else. Easy to read on a phone in the sun.</p><p class="glyphs">abcdefghijklm<br>nopqrstuvwxyz<br>0123456789</p></div>
+    <div class="hier">
+      <p class="vh">In a layout</p>
+      <p class="h-1">Learn to surf</p>
+      <p class="h-2">Group lessons, two hours, all gear</p>
+      <p class="h-3">Meet at the green shed on Esplanade Road. Small groups of six, wetsuits in every size, and a hot shower after.</p>
+      <p class="h-4">$65 adults · $55 under 16</p>
+    </div>
+  </div>
+  <div class="scale"><p class="vh">Sizes for print</p><div><p><span class="s-a">Headline</span><small>Unbounded 800 · 36 pt · uppercase</small></p><p><span class="s-b">Subhead</span><small>Manrope 800 · 16 pt</small></p><p><span class="s-c">Body text for lessons</span><small>Manrope 500 · 10 pt · 1.5 leading</small></p><p><span class="s-d">LABEL · EYEBROW</span><small>Manrope 800 · 9 pt · +20% tracking</small></p></div></div>
+  <div class="trules"><p><i class="y">✓</i>Display headlines (cover, ads) in capitals; section headlines in sentence case.</p><p><i class="y">✓</i>Keep body text at 10 pt or more, left aligned, never justified.</p><p><i class="n">×</i>Never set body text in Unbounded; it is too wide to read in lines.</p></div>
+  <footer class="pf"><span>Low Tide Surf School · Brand guidelines</span><span>06 / 08</span></footer>
+</section><section data-od-card class="pg photo">
+  <div class="ph-intro"><p class="eyebrow">06 · Photo style</p><h2>Warm light,<br>real places,<br>no posing.</h2>
+    <ul><li>Shoot early or late, when the light is gold.</li><li>Show the gear, the water and the beach as they are.</li><li>Keep faces out: the ocean is the hero.</li><li>Apply the warm treatment to every photo.</li></ul>
+    <div class="treat"><figure><img class="raw" src="assets/board-rack.webp" alt=""><figcaption>As shot</figcaption></figure><figure><img src="assets/board-rack.webp" alt=""><figcaption>Warm treatment</figcaption></figure></div></div>
+  <figure class="ph p1"><img src="assets/shed-dawn.webp" alt="The school’s green timber shed at dawn with wetsuits drying on a rail"><figcaption>Our place at first light</figcaption></figure>
+  <figure class="ph p2"><img src="assets/board-rack.webp" alt="Four learner boards in a timber rack on a dune path"><figcaption>Gear in its place</figcaption></figure>
+  <figure class="ph p3"><img src="assets/foam-fin.webp" alt="Foam on wet sand beside a surfboard fin"><figcaption>Close, textured details</figcaption></figure>
+  <footer class="pf dk"><span>Low Tide Surf School · Brand guidelines</span><span>07 / 08</span></footer>
+</section><section data-od-card class="pg use">
+  <p class="eyebrow">07 · In use</p>
+  <div class="use-grid">
+    <figure class="u-cards">
+      <div class="bc front"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c13"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c13)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g></svg><p><b>Low Tide</b><span>Surf School</span></p></div>
+      <div class="bc back"><p class="nm">Mia Tran</p><p class="rl">Head coach</p><p class="ct">0412 555 019<br>hello@lowtide.example<br>12 Esplanade Road, Wreck Point</p><p class="web">lowtide.example</p><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c14"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c14)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g><circle cx="24" cy="24" r="22.5" fill="none" stroke="var(--teal)" stroke-width="1"/></svg></div>
+      <figcaption>Business card, 85 × 55 mm: teal front, sand back</figcaption>
+    </figure>
+    <figure class="u-post">
+      <div class="post"><img src="assets/shed-dawn.webp" alt="The school’s shed at dawn" style="object-position: 70% 50%"><div class="pt"><p class="pk">Summer lessons</p><p class="pp">From $65</p><p class="pd">Daily at 9 and 3 · Wetsuits and boards included</p></div><div class="pm"><svg class="m" viewBox="0 0 48 48" aria-hidden="true"><defs><clipPath id="c15"><circle cx="24" cy="24" r="22"/></clipPath></defs><circle cx="24" cy="24" r="22" fill="var(--foam)"/><g clip-path="url(#c15)"><circle cx="24" cy="25" r="12" fill="var(--coral)"/><path d="M-2 29 C4 26.5 8 26.5 13 29 S22 31.5 27 29 S36 26.5 41 29 S48 31 52 29 V50 H-2Z" fill="var(--teal)"/><path d="M-2 35.5 C4 33 8 33 13 35.5 S22 38 27 35.5 S36 33 41 35.5 S48 37.5 52 35.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/><path d="M4 41.5 C8 39.8 11 39.8 15 41.5 S22 43.2 26 41.5 S33 39.8 37 41.5 S43 43 46 41.5" stroke="var(--foam)" stroke-width="1.7" fill="none"/></g></svg></div></div>
+      <figcaption>Social post, 1080 × 1080 px</figcaption>
+    </figure>
+  </div>
+  <footer class="pf"><span>Low Tide Surf School · Brand guidelines</span><span>08 / 08</span></footer>
+</section>
+</body>
+</html>

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reef Rangers: collectable cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:ital,wght@0,600;0,800;0,900;1,600&display=swap">
+<style>
+:root { --aqua: #2bb3b1; --aqua-soft: #c9eeea; --deep: #0d5c63; --tang: #f28c28; --tang-soft: #ffe1bf; --cream: #fff7e8; --ink: #0c3236;
+  --font-display: "Lilita One", system-ui, sans-serif; --font-body: "Nunito", system-ui, sans-serif; }
+body { margin: 0; background: #d3e6e3; display: grid; grid-template-columns: repeat(5, max-content); gap: 8mm; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3.175mm; width: calc(63.5mm + 2 * var(--od-bleed)); height: calc(88.9mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; font-family: var(--font-body); background: var(--tang); color: var(--ink); }
+p, h2 { margin: 0; }
+.frame { position: absolute; left: calc(var(--od-bleed) + 3mm); right: calc(var(--od-bleed) + 3mm); top: calc(var(--od-bleed) + 3.6mm); bottom: calc(var(--od-bleed) + 8.6mm); background: var(--cream); border-radius: 3mm; padding: 2mm; display: flex; flex-direction: column; box-sizing: border-box; }
+.top { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.4mm; }
+.no { font-family: var(--font-display); font-size: 8pt; color: var(--cream); background: var(--deep); border-radius: 50%; width: 5.4mm; height: 5.4mm; display: grid; place-items: center; }
+.top h2 { font-family: var(--font-display); font-weight: 400; font-size: 11pt; line-height: 1; color: var(--deep); white-space: nowrap; }
+.pts { font-weight: 800; font-size: 6pt; color: var(--deep); text-transform: uppercase; }
+.pts b { font-family: var(--font-display); font-weight: 400; font-size: 12pt; color: #b5560c; margin-right: 0.3mm; }
+.win { position: relative; margin-top: 1.6mm; height: 35.5mm; border-radius: 2mm; overflow: hidden; background: var(--aqua); box-shadow: inset 0 0 0 0.6mm var(--deep); }
+.win img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.grp { position: absolute; left: 1.4mm; bottom: 1.4mm; display: flex; align-items: center; gap: 0.8mm; background: var(--deep); color: var(--cream); font-weight: 800; font-size: 6pt; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.6mm 1.6mm 0.6mm 1.2mm; border-radius: 3mm; }
+.grp svg { width: 3.2mm; height: 3.2mm; color: var(--tang); }
+.sci { font-weight: 600; font-size: 6pt; color: #3d5c5f; margin-top: 1.4mm; line-height: 1.2; }
+.sci em { font-weight: 600; color: var(--deep); }
+.stats { margin-top: 1.4mm; margin-bottom: 1.8mm; display: grid; gap: 0.9mm; }
+.row { display: grid; grid-template-columns: 9mm 1fr 13mm; align-items: center; gap: 1.2mm; }
+.lb { font-weight: 900; font-size: 6pt; text-transform: uppercase; letter-spacing: 0.04em; color: var(--deep); }
+.bar { height: 2mm; border-radius: 1mm; background: var(--aqua-soft); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--aqua); border-radius: 1mm; }
+.vl { font-weight: 800; font-size: 6pt; color: var(--ink); text-align: right; white-space: nowrap; }
+.fact { min-height: 9mm; margin-bottom: 0; box-sizing: border-box; display: flex; align-items: center; margin-top: auto; background: var(--tang-soft); border-radius: 1.6mm; padding: 1.2mm 1.6mm; font-weight: 600; font-size: 6pt; line-height: 1.25; color: var(--ink); }
+.fact b { font-family: var(--font-display); font-weight: 400; color: #a24c08; margin-right: 0.4mm; }
+.set { position: absolute; left: 0; right: 0; bottom: calc(var(--od-bleed) + 3.6mm); display: flex; align-items: center; justify-content: center; gap: 1mm; font-weight: 800; font-size: 6pt; letter-spacing: 0.06em; color: var(--ink); }
+.set .sh { width: 5mm; height: 5mm; }
+.set .sh { background: var(--deep); border-radius: 50%; padding: 0.6mm; box-sizing: border-box; }
+.set .sh path:first-child { fill: var(--tang); }
+.back { background: var(--deep); }
+.rings { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bk { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 40mm; background: var(--deep); border-radius: 50%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; box-shadow: 0 0 0 1mm var(--tang); }
+.bk .sh { width: 12mm; height: 12mm; }
+.bt { font-family: var(--font-display); font-size: 17pt; line-height: 0.92; color: var(--cream); margin-top: 1.4mm; }
+.bs { font-weight: 900; font-size: 7.5pt; line-height: 1.2; color: var(--cream); margin-top: 1.6mm; }
+.bc2 { font-weight: 600; font-size: 6pt; line-height: 1.2; color: var(--tang-soft); margin-top: 1.2mm; }
+</style>
+</head>
+<body>
+<div data-od-card class="card">
+  <div class="frame">
+    <div class="top"><p class="no">01</p><h2>Green sea turtle</h2><p class="pts"><b>80</b>pts</p></div>
+    <div class="win"><img src="assets/turtle.webp" alt="A gouache painting of a green sea turtle" style="object-position:50% 50%"><p class="grp"><svg viewBox="0 0 20 20" aria-hidden="true"><ellipse cx="10" cy="11" rx="6" ry="4.5" fill="currentColor"/><circle cx="17" cy="9" r="2.2" fill="currentColor"/><path d="M5 7 l-2 -3 M5 15 l-2 3 M14 7 l1 -3 M14 15 l1 3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Reptile</p></div>
+    <p class="sci"><em>Chelonia mydas</em> · Seagrass and shallow reef</p>
+    <div class="stats"><div class="row"><span class="lb">Size</span><span class="bar"><i style="width:70%"></i></span><span class="vl">1.2 m</span></div><div class="row"><span class="lb">Speed</span><span class="bar"><i style="width:60%"></i></span><span class="vl">35 km/h</span></div><div class="row"><span class="lb">Life</span><span class="bar"><i style="width:90%"></i></span><span class="vl">80 yrs</span></div><div class="row"><span class="lb">Rarity</span><span class="bar"><i style="width:70%"></i></span><span class="vl">Rare</span></div></div>
+    <p class="fact"><span><b>True!</b> Can rest on the sea floor for up to five hours on one breath.</span></p>
+  </div>
+  <p class="set"><svg class="sh" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 C 30 4, 37 12, 37 21 C 37 28, 32 33, 26 34 L 23 37 H17 L14 34 C 8 33, 3 28, 3 21 C 3 12, 10 4, 20 4Z" fill="var(--tang)"/><g stroke="var(--deep)" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M20 34 V8"/><path d="M20 34 L11 10"/><path d="M20 34 L29 10"/><path d="M20 34 L5 17"/><path d="M20 34 L35 17"/></g></svg>Reef Rangers · Series 1 · 01/04</p>
+</div>
+<div data-od-card class="card">
+  <div class="frame">
+    <div class="top"><p class="no">02</p><h2>Clownfish</h2><p class="pts"><b>40</b>pts</p></div>
+    <div class="win"><img src="assets/clownfish.webp" alt="A gouache painting of a clownfish" style="object-position:50% 45%"><p class="grp"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10 C 6 4, 13 4, 16 10 C 13 16, 6 16, 2 10Z M16 10 L19 6 V14Z" fill="currentColor"/></svg>Fish</p></div>
+    <p class="sci"><em>Amphiprion percula</em> · Inside sea anemones</p>
+    <div class="stats"><div class="row"><span class="lb">Size</span><span class="bar"><i style="width:10%"></i></span><span class="vl">11 cm</span></div><div class="row"><span class="lb">Speed</span><span class="bar"><i style="width:20%"></i></span><span class="vl">~2 km/h</span></div><div class="row"><span class="lb">Life</span><span class="bar"><i style="width:30%"></i></span><span class="vl">10 yrs</span></div><div class="row"><span class="lb">Rarity</span><span class="bar"><i style="width:30%"></i></span><span class="vl">Common</span></div></div>
+    <p class="fact"><span><b>True!</b> A coat of mucus keeps it safe from its anemone’s stings.</span></p>
+  </div>
+  <p class="set"><svg class="sh" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 C 30 4, 37 12, 37 21 C 37 28, 32 33, 26 34 L 23 37 H17 L14 34 C 8 33, 3 28, 3 21 C 3 12, 10 4, 20 4Z" fill="var(--tang)"/><g stroke="var(--deep)" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M20 34 V8"/><path d="M20 34 L11 10"/><path d="M20 34 L29 10"/><path d="M20 34 L5 17"/><path d="M20 34 L35 17"/></g></svg>Reef Rangers · Series 1 · 02/04</p>
+</div>
+<div data-od-card class="card">
+  <div class="frame">
+    <div class="top"><p class="no">03</p><h2>Reef manta ray</h2><p class="pts"><b>90</b>pts</p></div>
+    <div class="win"><img src="assets/manta.webp" alt="A gouache painting of a reef manta ray" style="object-position:50% 48%"><p class="grp"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 10 C 6 4, 13 4, 16 10 C 13 16, 6 16, 2 10Z M16 10 L19 6 V14Z" fill="currentColor"/></svg>Fish</p></div>
+    <p class="sci"><em>Mobula alfredi</em> · Reef edges and cleaning stations</p>
+    <div class="stats"><div class="row"><span class="lb">Size</span><span class="bar"><i style="width:100%"></i></span><span class="vl">4.5 m</span></div><div class="row"><span class="lb">Speed</span><span class="bar"><i style="width:50%"></i></span><span class="vl">24 km/h</span></div><div class="row"><span class="lb">Life</span><span class="bar"><i style="width:70%"></i></span><span class="vl">45 yrs</span></div><div class="row"><span class="lb">Rarity</span><span class="bar"><i style="width:90%"></i></span><span class="vl">Very rare</span></div></div>
+    <p class="fact"><span><b>True!</b> Has the biggest brain, for its size, of any fish.</span></p>
+  </div>
+  <p class="set"><svg class="sh" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 C 30 4, 37 12, 37 21 C 37 28, 32 33, 26 34 L 23 37 H17 L14 34 C 8 33, 3 28, 3 21 C 3 12, 10 4, 20 4Z" fill="var(--tang)"/><g stroke="var(--deep)" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M20 34 V8"/><path d="M20 34 L11 10"/><path d="M20 34 L29 10"/><path d="M20 34 L5 17"/><path d="M20 34 L35 17"/></g></svg>Reef Rangers · Series 1 · 03/04</p>
+</div>
+<div data-od-card class="card">
+  <div class="frame">
+    <div class="top"><p class="no">04</p><h2>Giant cuttlefish</h2><p class="pts"><b>60</b>pts</p></div>
+    <div class="win"><img src="assets/cuttlefish.webp" alt="A gouache painting of a giant cuttlefish" style="object-position:50% 50%"><p class="grp"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9 C 3 4, 15 3, 16 9 C 16 12, 12 13, 8 13 C 6 13, 3 12, 3 9Z" fill="currentColor"/><path d="M8 13 l-2 5 M11 13 l0 5 M14 12 l2 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Mollusc</p></div>
+    <p class="sci"><em>Sepia apama</em> · Rocky reef and kelp</p>
+    <div class="stats"><div class="row"><span class="lb">Size</span><span class="bar"><i style="width:60%"></i></span><span class="vl">1 m</span></div><div class="row"><span class="lb">Speed</span><span class="bar"><i style="width:40%"></i></span><span class="vl">~8 km/h</span></div><div class="row"><span class="lb">Life</span><span class="bar"><i style="width:10%"></i></span><span class="vl">2 yrs</span></div><div class="row"><span class="lb">Rarity</span><span class="bar"><i style="width:50%"></i></span><span class="vl">Uncommon</span></div></div>
+    <p class="fact"><span><b>True!</b> Changes colour in under a second, yet cannot see colour.</span></p>
+  </div>
+  <p class="set"><svg class="sh" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 C 30 4, 37 12, 37 21 C 37 28, 32 33, 26 34 L 23 37 H17 L14 34 C 8 33, 3 28, 3 21 C 3 12, 10 4, 20 4Z" fill="var(--tang)"/><g stroke="var(--deep)" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M20 34 V8"/><path d="M20 34 L11 10"/><path d="M20 34 L29 10"/><path d="M20 34 L5 17"/><path d="M20 34 L35 17"/></g></svg>Reef Rangers · Series 1 · 04/04</p>
+</div>
+<div data-od-card class="card back">
+  <svg class="rings" viewBox="0 0 100 140" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><circle cx="50" cy="70" r="8" fill="none" stroke="#11666e" stroke-width="3.5"/><circle cx="50" cy="70" r="15" fill="none" stroke="#18727a" stroke-width="3.5"/><circle cx="50" cy="70" r="22" fill="none" stroke="#11666e" stroke-width="3.5"/><circle cx="50" cy="70" r="29" fill="none" stroke="#18727a" stroke-width="3.5"/><circle cx="50" cy="70" r="36" fill="none" stroke="#11666e" stroke-width="3.5"/><circle cx="50" cy="70" r="43" fill="none" stroke="#18727a" stroke-width="3.5"/><circle cx="50" cy="70" r="50" fill="none" stroke="#11666e" stroke-width="3.5"/><circle cx="50" cy="70" r="57" fill="none" stroke="#18727a" stroke-width="3.5"/><circle cx="50" cy="70" r="64" fill="none" stroke="#11666e" stroke-width="3.5"/><circle cx="50" cy="70" r="71" fill="none" stroke="#18727a" stroke-width="3.5"/><circle cx="50" cy="70" r="78" fill="none" stroke="#11666e" stroke-width="3.5"/><circle cx="50" cy="70" r="85" fill="none" stroke="#18727a" stroke-width="3.5"/><circle cx="50" cy="70" r="92" fill="none" stroke="#11666e" stroke-width="3.5"/><circle cx="50" cy="70" r="99" fill="none" stroke="#18727a" stroke-width="3.5"/></svg>
+  <div class="bk"><svg class="sh" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 C 30 4, 37 12, 37 21 C 37 28, 32 33, 26 34 L 23 37 H17 L14 34 C 8 33, 3 28, 3 21 C 3 12, 10 4, 20 4Z" fill="var(--tang)"/><g stroke="var(--deep)" stroke-width="1.8" stroke-linecap="round" fill="none"><path d="M20 34 V8"/><path d="M20 34 L11 10"/><path d="M20 34 L29 10"/><path d="M20 34 L5 17"/><path d="M20 34 L35 17"/></g></svg><p class="bt">Reef<br>Rangers</p><p class="bs">Collect all four!</p><p class="bc2">Cairns Reef<br>Discovery Centre</p></div>
+</div>
+</body>
+</html>

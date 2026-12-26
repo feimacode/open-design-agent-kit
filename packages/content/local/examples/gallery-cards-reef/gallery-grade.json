@@ -1,0 +1,16 @@
+{
+  "brief": "A collectable card set, Reef Rangers, for a made-up marine discovery centre in Cairns: four reef animals (green sea turtle, clownfish, reef manta ray, giant cuttlefish), each with an illustration, a group, four stats as bars and one true fact, plus a shared card back. Trading card 2.5×3.5 in, five cards. Aqua and tangerine, playful; AI gouache illustrations, a drawn shell mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "trading-card"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": null
+}
