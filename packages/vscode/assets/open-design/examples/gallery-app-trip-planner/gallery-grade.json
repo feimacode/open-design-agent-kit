@@ -1,0 +1,16 @@
+{
+  "brief": "Roam Tabs — Budget travel. Plan a three-day Tasmanian road trip with three friends in total. Turn dated photo tabs into a hand-drawn route map and divide shared expenses on an itemised receipt. Keep the day and map selection linked, and show who owes whom. Terracotta #A84427, teal #105A57, sand #FAEBD6. Set in Bricolage Grotesque and Manrope. Folded map icon, harbour, beach and oyster photographs, illustrated Tasmania map with numbered stops. Show 3 responsive phone screens, 390 px wide, on one page with no inner scrolling, an original app icon, local fonts and 44 px minimum controls.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev 977fb5cd",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 1
+  },
+  "panel": null
+}

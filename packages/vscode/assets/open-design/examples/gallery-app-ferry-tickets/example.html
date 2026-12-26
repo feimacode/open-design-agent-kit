@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WakeLine — Ferry tickets</title>
+<style>
+@font-face{font-family:"IBM Plex Sans";src:url("assets/ibm-plex-sans.woff2") format("woff2");font-display:swap;font-weight:100 700}
+:root{--display:"IBM Plex Sans",sans-serif;--body:"IBM Plex Sans",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body,h1,h2,h3,p,figure,ul,ol,dl,dd{margin:0;padding:0}
+body{background:var(--stage);color:var(--ink);font:16px/1.45 var(--body);overflow-wrap:anywhere}
+main{width:min(100%,1728px);margin:auto;padding:32px 22px 46px}
+.intro,.row,.statusbar,.statusbar .right,button{display:flex;align-items:center}
+.intro{gap:17px;margin:0 auto 32px;width:min(100%,1662px);color:var(--stage-ink,var(--ink))}
+.intro>svg{width:62px;flex:none}
+h1,h2,h3{font-family:var(--display);line-height:1.08;letter-spacing:-.035em}
+h1{font-size:36px}
+.intro p{font-size:16px;margin-top:4px}
+.flow{display:flex;justify-content:center;align-items:flex-start;gap:36px 34px;flex-wrap:wrap}
+@media(min-width:871px) and (max-width:1705px){.flow:has(.p4),main:has(.p4) .intro{max-width:814px;margin-inline:auto}}
+.phone{width:390px;max-width:100%;min-height:844px;background:var(--paper);border-radius:46px;position:relative;isolation:isolate;box-shadow:0 0 0 6px #161619,0 0 0 8px #66666b,0 19px 28px -11px #19202150;display:flex;flex-direction:column;scroll-margin:18px;padding-bottom:36px}
+.phone:after{content:"";position:absolute;bottom:10px;left:33%;width:34%;height:5px;border-radius:8px;background:currentColor}
+.statusbar{justify-content:space-between;min-height:53px;flex:none;padding:0 29px 0 35px;font:700 15px var(--body);position:relative}
+.statusbar:after{content:"";position:absolute;left:50%;transform:translateX(-50%);height:31px;width:31%;border-radius:50px;background:#09090b}
+.statusbar .right{gap:5px}
+.statusbar svg{width:17px;height:11px;fill:currentColor}
+.statusbar .battery{width:25px}
+.row{justify-content:space-between;gap:10px}
+button,input,select{font:inherit;color:inherit;min-height:44px}
+button,select{cursor:pointer}
+button{justify-content:center;gap:9px;min-width:44px;padding:0;border:0;background:transparent;font-weight:700;line-height:1.25;letter-spacing:-.012em}
+button:hover{filter:brightness(.92)}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--focus,var(--ink));outline-offset:3px}
+[hidden]{display:none!important}
+svg,img{display:block;max-width:100%}
+img{object-fit:cover;filter:var(--image-treatment)}
+.ico{width:22px;height:22px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@media(max-width:445px){main{padding:20px 10px 32px}.intro{padding:0 8px;gap:11px;margin-bottom:24px}.intro>svg{width:45px}h1{font-size:27px}.intro p{font-size:14px}.statusbar{padding:0 22px 0 25px}.statusbar .right{gap:3px}.phone{border-radius:38px}}
+:root{--stage:#b5d7e7;--paper:#fff;--ink:#002e54;--blue:#003e71;--sun:#ffd748;--foam:#d9f4f7;--image-treatment:saturate(.94);--focus:#0067ae}
+.phone{padding-inline:24px;font-variant-numeric:tabular-nums;font-weight:500}
+.statusbar{margin-inline:-24px}
+.brand{justify-content:flex-start;font-size:23px;font-weight:700}
+.brand svg{width:40px}
+.p1 h2{font-size:38px;line-height:1.1;margin:19px 0}
+.p1 h2 .ico{display:inline-block;width:32px;height:32px;vertical-align:middle}
+.p1 img{margin:0 -24px;max-width:none;height:200px}
+.schedule{margin:24px 0 16px}
+.schedule b+b{margin-right:auto}
+.line{background:var(--blue);padding:5px 10px;color:#fff;border-radius:5px}
+.times>*{display:grid;width:100%;grid-template-columns:1fr 1fr .8fr 24px;gap:4px;text-align:left;padding:8px 13px;align-items:center;border-bottom:1px solid #bacad8}
+.times>div{font-size:15px}
+.times button{font-size:21px;min-height:62px}
+.times button[aria-pressed=false] svg{visibility:hidden}
+.times button[aria-pressed=true]{background:var(--foam);box-shadow:inset 4px 0 var(--blue)}
+.times{margin-bottom:26px}
+.cta{margin-top:auto;background:var(--blue);color:#fff;font-size:18px;padding:17px 21px;justify-content:space-between;border-radius:12px}
+.top{margin:3px 0 12px -12px;justify-content:start}
+.top h2{font-size:29px}
+.route{font-size:21px;font-weight:600;margin:18px 0}
+.route div{display:grid;grid-template-columns:3.35em 26px 1fr;align-items:center;position:relative}
+.route div+div{margin-top:30px}
+.route b{grid-column:1;grid-row:1}
+.route div:before{content:"";grid-column:2;grid-row:1;width:10px;height:10px;border:3px solid var(--blue);border-radius:50%;background:white;z-index:1}
+.route div:first-child:after{content:"";position:absolute;left:calc(3.35em + 6px);width:4px;top:50%;height:calc(100% + 30px);background:var(--blue)}
+.fares{margin:36px 0 16px;border-block:1px solid #9cbaca;padding:24px 0}
+h3{font-size:24px;margin-bottom:5px}
+.step button{border-radius:50%;border:2px solid var(--blue)}
+.step button:disabled{opacity:.52;cursor:default}
+.step strong{font-size:22px;min-width:22px;text-align:center}
+.price{margin:36px 0 20px;font-size:18px}
+.price strong{font-size:36px;letter-spacing:-.05em}
+.note{font-size:15px;margin:0 0 24px;background:var(--foam);padding:16px;border-radius:10px}
+.p3{background:var(--blue);color:white;--focus:#ffd748}
+.p3 .cta,.p4 .cta{background:var(--sun);color:var(--ink)}
+.pass{background:white;color:var(--ink);margin:10px -4px 22px;text-align:center;border-radius:17px;padding:18px 22px 24px}
+.stub .line{background:var(--sun);color:var(--ink)}
+.pass .route{text-align:left;margin:23px 0 12px}
+.tear{position:relative;margin:0 -22px;padding:0 22px 20px;border-bottom:2px dashed #a2b7cc}
+.tear:before,.tear:after{content:"";position:absolute;bottom:-13px;width:24px;height:24px;background:var(--blue);border-radius:50%}
+.tear:before{left:-12px}.tear:after{right:-12px}
+#qr{margin:6px auto 0;width:246px;aspect-ratio:1}
+#ref{letter-spacing:.1em}
+.pass p{margin-top:6px}
+.ocean{background:var(--foam);margin:12px -24px 0;padding:8px 16px 0}
+.p4 h3{font-size:42px;margin:4px 0 16px}
+.update{margin:20px 0;background:#fff6cf;padding:4px 14px;border-radius:10px}
+.update div{display:grid;grid-template-columns:1fr 3.1em 22px 4em;align-items:center;gap:4px;padding:14px 0}
+.update div+div{border-top:1px solid #d5bf65}
+.update strong{font-size:20px}
+.p4 p{font-size:17px}
+.p4 p:last-of-type{margin-bottom:20px}
+@media(max-width:380px){.p1 h2{font-size:32px}.top h2{font-size:25px}.route{font-size:18px}.pass{padding-inline:14px}.tear{margin-inline:-14px}.schedule,.stub{font-size:14px}.times>*{padding-inline:8px}.step{gap:4px}.update div{font-size:14px}.update strong{font-size:17px}.update{padding-inline:9px}.p4 h3{font-size:35px}}
+</style>
+</head>
+<body>
+<main>
+<header class="intro"><svg aria-hidden="true" class="art" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffd748"/><g fill="#003e71"><path d="M18 31V16h10v-6h8v6h10v15l-14-5zM9 37l23-8 23 8-7 13-16-5-16 5z"/><path fill="#ffd748" d="M22 20h20v5H22zM30 34h4v12h-4z"/></g><path d="M9 55q7 3 13-1t12 0 12 0 9 1" stroke="#003e71" stroke-width="3" fill="none"/></svg><div><h1>WakeLine</h1><p>North Quay to Seal Island  ·  Saturday 9 January 2027</p></div></header>
+<div class="flow">
+<section class="phone p1" id="phone1" aria-label="Timetable" tabindex="-1">
+<div class="statusbar" aria-hidden="true">
+          <span class="num">9:18</span>
+          <span class="right">
+            <!-- signal -->
+            <svg viewBox="0 0 17 11" aria-hidden>
+              <rect x="0"  y="7" width="3" height="4" rx="0.6"/>
+              <rect x="4"  y="5" width="3" height="6" rx="0.6"/>
+              <rect x="8"  y="3" width="3" height="8" rx="0.6"/>
+              <rect x="12" y="0" width="3" height="11" rx="0.6"/>
+            </svg>
+            <!-- wifi -->
+            <svg viewBox="0 0 17 11" aria-hidden>
+              <path d="M8.5 1.5C5.5 1.5 2.7 2.6 0.5 4.6L2 6.1C3.8 4.5 6.1 3.6 8.5 3.6c2.4 0 4.7 0.9 6.5 2.5l1.5-1.5c-2.2-2-5-3.1-8-3.1zM3.5 7.6L5 9.1c1-0.9 2.2-1.4 3.5-1.4 1.3 0 2.5 0.5 3.5 1.4l1.5-1.5c-1.4-1.3-3.1-2-5-2-1.9 0-3.6 0.7-5 2zM6.5 10.6l2 2 2-2c-0.5-0.5-1.2-0.8-2-0.8s-1.5 0.3-2 0.8z"/>
+            </svg>
+            <!-- battery -->
+            <svg class="battery" viewBox="0 0 25 11" aria-hidden>
+              <rect x="0.5" y="0.5" width="21" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+              <rect x="22" y="3.5" width="1.5" height="4" rx="0.4" fill="currentColor" fill-opacity="0.45"/>
+              <rect x="2" y="2" width="18" height="7" rx="1.4"/>
+            </svg>
+          </span>
+        </div>
+<div class="row brand"><svg aria-hidden="true" class="art" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#ffd748"/><g fill="#003e71"><path d="M18 31V16h10v-6h8v6h10v15l-14-5zM9 37l23-8 23 8-7 13-16-5-16 5z"/><path fill="#ffd748" d="M22 20h20v5H22zM30 34h4v12h-4z"/></g><path d="M9 55q7 3 13-1t12 0 12 0 9 1" stroke="#003e71" stroke-width="3" fill="none"/></svg> WakeLine</div><h2>North Quay<br><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg> Seal Island</h2><img src="assets/passenger-ferry.webp" alt="Passenger ferry crossing the harbour"><div class="row schedule"><b class="line">F3</b><b>Sat 9 Jan 2027</b><span>25 min</span></div><div class="times"><div><span>Departs</span><span>Arrives</span><span>Wharf</span></div><button data-time="0" aria-pressed="true"><b>10:10</b><b>10:35</b><b>2</b><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button><button data-time="1" aria-pressed="false"><b>10:50</b><b>11:15</b><b>2</b><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button><button data-time="2" aria-pressed="false"><b>11:30</b><b>11:55</b><b>2</b><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></svg></button></div><button class="cta" data-go="2">Choose fare <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</section>
+<section class="phone p2" id="phone2" aria-label="Buy a ticket" tabindex="-1">
+<div class="statusbar" aria-hidden="true">
+          <span class="num">9:19</span>
+          <span class="right">
+            <!-- signal -->
+            <svg viewBox="0 0 17 11" aria-hidden>
+              <rect x="0"  y="7" width="3" height="4" rx="0.6"/>
+              <rect x="4"  y="5" width="3" height="6" rx="0.6"/>
+              <rect x="8"  y="3" width="3" height="8" rx="0.6"/>
+              <rect x="12" y="0" width="3" height="11" rx="0.6"/>
+            </svg>
+            <!-- wifi -->
+            <svg viewBox="0 0 17 11" aria-hidden>
+              <path d="M8.5 1.5C5.5 1.5 2.7 2.6 0.5 4.6L2 6.1C3.8 4.5 6.1 3.6 8.5 3.6c2.4 0 4.7 0.9 6.5 2.5l1.5-1.5c-2.2-2-5-3.1-8-3.1zM3.5 7.6L5 9.1c1-0.9 2.2-1.4 3.5-1.4 1.3 0 2.5 0.5 3.5 1.4l1.5-1.5c-1.4-1.3-3.1-2-5-2-1.9 0-3.6 0.7-5 2zM6.5 10.6l2 2 2-2c-0.5-0.5-1.2-0.8-2-0.8s-1.5 0.3-2 0.8z"/>
+            </svg>
+            <!-- battery -->
+            <svg class="battery" viewBox="0 0 25 11" aria-hidden>
+              <rect x="0.5" y="0.5" width="21" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+              <rect x="22" y="3.5" width="1.5" height="4" rx="0.4" fill="currentColor" fill-opacity="0.45"/>
+              <rect x="2" y="2" width="18" height="7" rx="1.4"/>
+            </svg>
+          </span>
+        </div>
+<div class="row top"><button class="back" aria-label="Back" data-go="1"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Buy a ticket</h2></div><div class="row schedule"><b class="line">F3</b><b>One way</b><span>Wharf 2</span></div><div class="route"><div><b data-t="0">10:10</b>North Quay</div><div><b data-t="25">10:35</b>Seal Island</div></div><p>Sat 9 Jan 2027 · 25 min</p><div class="row fares"><div><h3>Adult</h3>$8.50 each</div><div class="row step"><button id="less" aria-label="Decrease adult count"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><strong id="qty">2</strong><button id="more" aria-label="Add adult"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button></div></div><p>Up to 4 adults per pass. All passengers must board together.</p><div class="row price"><b>Total (AUD)</b><strong id="cost" aria-live="polite">$17.00</strong></div><p class="note">Demo checkout. No charge will be made.</p><button class="cta" id="buy">Issue demo pass <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</section>
+<section class="phone p3" id="phone3" aria-label="Boarding pass" tabindex="-1">
+<div class="statusbar" aria-hidden="true">
+          <span class="num">9:20</span>
+          <span class="right">
+            <!-- signal -->
+            <svg viewBox="0 0 17 11" aria-hidden>
+              <rect x="0"  y="7" width="3" height="4" rx="0.6"/>
+              <rect x="4"  y="5" width="3" height="6" rx="0.6"/>
+              <rect x="8"  y="3" width="3" height="8" rx="0.6"/>
+              <rect x="12" y="0" width="3" height="11" rx="0.6"/>
+            </svg>
+            <!-- wifi -->
+            <svg viewBox="0 0 17 11" aria-hidden>
+              <path d="M8.5 1.5C5.5 1.5 2.7 2.6 0.5 4.6L2 6.1C3.8 4.5 6.1 3.6 8.5 3.6c2.4 0 4.7 0.9 6.5 2.5l1.5-1.5c-2.2-2-5-3.1-8-3.1zM3.5 7.6L5 9.1c1-0.9 2.2-1.4 3.5-1.4 1.3 0 2.5 0.5 3.5 1.4l1.5-1.5c-1.4-1.3-3.1-2-5-2-1.9 0-3.6 0.7-5 2zM6.5 10.6l2 2 2-2c-0.5-0.5-1.2-0.8-2-0.8s-1.5 0.3-2 0.8z"/>
+            </svg>
+            <!-- battery -->
+            <svg class="battery" viewBox="0 0 25 11" aria-hidden>
+              <rect x="0.5" y="0.5" width="21" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+              <rect x="22" y="3.5" width="1.5" height="4" rx="0.4" fill="currentColor" fill-opacity="0.45"/>
+              <rect x="2" y="2" width="18" height="7" rx="1.4"/>
+            </svg>
+          </span>
+        </div>
+<div class="row top"><button class="back" aria-label="Back" data-go="2"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Boarding pass</h2></div><div class="pass"><div class="row stub"><b class="line">F3</b><b>Sat 9 Jan 2027</b><b>Demo</b></div><div class="route"><div><b data-t="0">10:10</b>North Quay</div><div><b data-t="25">10:35</b>Seal Island</div></div><div class="row tear"><b>Wharf 2</b><span id="pax">2 adults</span></div><svg id="qr" role="img" aria-label="Demo boarding code" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="white"/><path fill="#002849"/></svg><b id="ref"></b><p>Show this code at the gate.</p></div><button class="cta" data-go="4">Service update <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>
+</section>
+<section class="phone p4" id="phone4" aria-label="Delay notice" tabindex="-1">
+<div class="statusbar" aria-hidden="true">
+          <span class="num">9:32</span>
+          <span class="right">
+            <!-- signal -->
+            <svg viewBox="0 0 17 11" aria-hidden>
+              <rect x="0"  y="7" width="3" height="4" rx="0.6"/>
+              <rect x="4"  y="5" width="3" height="6" rx="0.6"/>
+              <rect x="8"  y="3" width="3" height="8" rx="0.6"/>
+              <rect x="12" y="0" width="3" height="11" rx="0.6"/>
+            </svg>
+            <!-- wifi -->
+            <svg viewBox="0 0 17 11" aria-hidden>
+              <path d="M8.5 1.5C5.5 1.5 2.7 2.6 0.5 4.6L2 6.1C3.8 4.5 6.1 3.6 8.5 3.6c2.4 0 4.7 0.9 6.5 2.5l1.5-1.5c-2.2-2-5-3.1-8-3.1zM3.5 7.6L5 9.1c1-0.9 2.2-1.4 3.5-1.4 1.3 0 2.5 0.5 3.5 1.4l1.5-1.5c-1.4-1.3-3.1-2-5-2-1.9 0-3.6 0.7-5 2zM6.5 10.6l2 2 2-2c-0.5-0.5-1.2-0.8-2-0.8s-1.5 0.3-2 0.8z"/>
+            </svg>
+            <!-- battery -->
+            <svg class="battery" viewBox="0 0 25 11" aria-hidden>
+              <rect x="0.5" y="0.5" width="21" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-opacity="0.45"/>
+              <rect x="22" y="3.5" width="1.5" height="4" rx="0.4" fill="currentColor" fill-opacity="0.45"/>
+              <rect x="2" y="2" width="18" height="7" rx="1.4"/>
+            </svg>
+          </span>
+        </div>
+<div class="row top"><button class="back" aria-label="Back" data-go="3"><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Service update</h2></div><div class="ocean"><svg aria-hidden="true" class="art" viewBox="0 0 330 158"><path fill="#badfef" d="M0 134l40-25 26 7 63-34 40 27 49-39 112 54v34H0z"/><path fill="#fff" d="M9 58a16 16 0 0 1 17-17 24 24 0 0 1 44 3q12 0 12 14m167 2a19 19 0 0 1 34-12q15-1 15 12"/><path stroke="#003e71" stroke-width="5" d="M210 21v110M235 38v90"/><path d="M211 23l78 10-78 12M236 48l44 11-44 12" fill="#f08720"/><g transform="translate(50 -13) scale(2.45)"><g fill="#003e71"><path d="M18 31V16h10v-6h8v6h10v15l-14-5zM9 37l23-8 23 8-7 13-16-5-16 5z"/><path fill="#ffd748" d="M22 20h20v5H22zM30 34h4v12h-4z"/></g><path d="M9 55q7 3 13-1t12 0 12 0 9 1" stroke="#003e71" stroke-width="3" fill="none"/></g><path stroke="#007796" stroke-width="6" d="M0 131q16-12 33 0t33 0 33 0 33 0 33 0 33 0 33 0 33 0 33 0 33 0M0 149q16-12 33 0t33 0 33 0 33 0 33 0 33 0 33 0 33 0 33 0 33 0" fill="none"/></svg></div><div class="row schedule"><b class="line">F3</b><b>Seal Island</b><span>09:32</span></div><h3>15 min delay</h3><p>High winds have slowed the incoming ferry. Your <b data-t="0">10:10</b> sailing will leave from Wharf 2.</p><div class="update"><div><b>North Quay</b><s data-t="0"></s><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong data-t="15"></strong></div><div><b>Seal Island</b><s data-t="25"></s><svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg><strong data-t="40"></strong></div></div><p>Be at the gate by <b data-t="10"></b>. Your pass is still valid. No need to rebook.</p><button class="cta" data-go="3">Show pass <svg aria-hidden="true" class="ico" viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</section>
+</div>
+</main>
+<script>
+const $ = selector => document.querySelector(selector)
+const all = selector => [...document.querySelectorAll(selector)]
+function go(n) {
+ const dest = $('#phone'+n)
+ dest.focus({preventScroll:true})
+ dest.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+all('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))
+const departures=[610,650,690]
+const tickets=["1111111000000110001111111100000100100110000100000110111010111001111010111011011101011100000101011101101110101101011110101110110000010111011111010000011111111010101010101111111000000001000011000000000010111110000110111011111001010010110101110100100100101010110110000111111001001100000110110100011011101111011110001010001000011111101001010001101000011010011011011111110011000111011010111010001001101011100011100001010011111001100000000101010101000101001111111001000111101010000100000101010111010001110110111010100010111111111011011101011000001010110011101110101011110100000110110000010001100000110000001111111011111000011100001","1111111010111000101111111100000101101001100100000110111010110100110010111011011101000100011001011101101110101111010110101110110000010010001100010000011111111010101010101111111000000000011100100000000010011111110011110100101111111010001100101000111000010000110101001110110000000000001100100111111000001000011000101100111110101100100001110000001011111011111110010110011010001111010000011010010101110111101111100010011011111000100000000111110111000110101111111011110001101010110100000101010100110001010110111010111011111111110011011101010100010110101111101110100000111101001111110000010011000011010011101111111010101110101010111","1111111011110000101111111100000101011101100100000110111010100100110010111011011101000100011001011101101110101110110110101110110000010010011100010000011111111010101010101111111000000000001000100000000010011111111011110100101110011000011001101000111000000001110000101110110000011100100001110111111000000001001100101100111110101111101011110000001011111011000110010110111010001111010100110010010101110111101001100110011011111000100000000110110111000110101111111011110001101010110100000101010100110001010110111010100011111111110011011101011100010110101111101110100010111101001111110000010011000011010011101111111011001110101010111","1111111010110000101111111100000100000110100100000110111010101010010010111011011101001001001101011101101110100010100100101110110000010110001101010000011111111010101010101111111000000000011011100000000010100011010001010001001011001100101100111101101101000101100011111100100010000100001110010110001001111110101100111000111110101000110010000100001100111111010010010010111110101010000100010011000000100010111010110110001011111010100000000111000111000111011111111011010001101010110100000100100011110001010010111010001111011111110111011101001001000011111010101110101100101111011101110000010011110010100010011111111011101110101010111","1111111010111110001111111100000101111011100100000110111010011010100010111011011101010101000101011101101110100111110010101110110000010000000100010000011111111010101010101111111000000001000110100000000010110111001011100010010111111100011010110100100100001100100101001000010100100010101101101101000000111010111110011010101000011011110001001100100101110101101110111100101000011101000010001110001001101011000110101000111111111100000000000101001111000110011111111010000111101010000100000101001010110001011010111010000001101111100001011101010100001010110011101110101000011001101011010000010010111011101011011111111010011000011100001","1111111000110110001111111100000100111010000100000110111010100101111010111011011101010001000101011101101110101001011110101110110000010101101111010000011111111010101010101111111000000001010111000000000010111110001100111011111001001000111111110100100100010010100010100101111001010110001111000110011011101011001110001010101000011110110011100011001000011010011011100111010011000111010100110010001001101011101110101111010011111001100000000111010101000101001111111000000111101010000100000101000111010001110110111010101010111111111011011101010100001010110011101110101111110100000110110000010000100000110000001111111011111000011100001","1111111011111110001111111100000101100011100100000110111010001110100010111011011101010001000101011101101110100101010010101110110000010010100100010000011111111010101010101111111000000001101110100000000010110111011111100010010110101010101010110100100100101110101010101000010100110001101001001101000000110010011010001010101000011000010000001110100101110101111010111100101000011101010000011010001001101011000101100110111111111100000000000101001111000110011111111010000111101010000100000101101010110001011010111010001001101111100001011101011100001010110011101110101000011001101011010000010011111011101011011111111010011000011100001","1111111000111110001111111100000100010010000100000110111010111111111010111011011101011001000101011101101110101110111110101110110000010100011111010000011111111010101010101111111000000001010111000000000010111110001010111011111000101010001010110100100100010101100110000101111001000011101100000110011011101101111010011110101000011101100011010000001000011010010011000111010011000111010100101110001001101011101001101001010011111001100000000110010101000101001111111000100111101010000100000101110111010001110110111010111010111111111011011101011100001010110011101110101001110100000110110000010001100000110000001111111010111000011100001","1111111011010001001111111100000100110101100100000110111010010111110010111011011101011011000001011101101110101001000010101110110000010100110001010000011111111010101010101111111000000001010011010000000010001011110111001111110010111000101100001100011100000101111101100000011010110011101001100111101010010101001001101100001111011111100011100010101011111000101010101001111101001000010010011001000110101100111011111001001011111101100000000110011011000111001111111010111110101010111100000100101011110001101010111010101011011111101011011101001100110010001011101110100100010111100101010000010011010001000001111111111011111111011011001","1111111010101000101111111100000101011001100100000110111010110100110010111011011101000100011001011101101110101111010110101110110000010011101100010000011111111010101010101111111000000000010000100000000010011111110011110100101110101000101101101000111000011100111101001010110000001110000010000101111000000101001000001101111110101111001000100000101011111011000011101110011010001111011110111110011101110111101011100110011111111000100000000110110111000110101111111010110000101010110100000101110100010001010110111010100011101111110011011101011000010110101111101110100100111101001111110000010000000011010011101111111011101110101010111","1111111011010110001111111100000101100011100100000110111010010110100010111011011101011000000101011101101110100010010010101110110000010011000100010000011111111010101010101111111000000001001010100000000010110111001001100010010111010110100100110100100100101001111100001110010100101010000111101101000000111010101010111011001000011010001000101110100101110101101011111100101000011101000110001010000001101011001001100110111011111100000000000111001111000110011111111010000110101010000100000101111010010001011010111010001001111111100001011101011100001010110011101110101010011001101011010000010000111011101011011111111010111000011100001","1111111010100000101111111100000100110110100100000110111010101010010010111011011101001001001101011101101110100010100100101110110000010111101101010000011111111010101010101111111000000000010111100000000010100011010001010001001010011110001101111101101101001001101011111000100010001010000000110100001001110011111100011001111110101011011011010100101100111111101111101010111110101010001010110111001000100010111110110010001111111010100000000110000111000111011111111010010000101010110100000100000011010001010010111010010111001111110111011101000101000011111010101110101000101111011101110000010000110010100010011111111010101110101010111"]
+let sailing=0,people=2
+function time(t){return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
+function refresh(){
+ all('[data-time]').forEach((b,i)=>b.setAttribute('aria-pressed',i===sailing))
+ all('.p2 [data-t]').forEach(b=>b.textContent=time(departures[sailing]+Number(b.dataset.t)))
+ $('#qty').textContent=people
+ $('#less').disabled=people===1
+ $('#more').disabled=people===4
+ $('#cost').textContent='$'+(people*8.5).toFixed(2)
+}
+function issue(){
+ const start=departures[sailing]
+ all('[data-t]').forEach(b=>b.textContent=time(start+Number(b.dataset.t)))
+ $('#pax').textContent=people===1?'1 adult':people+' adults'
+ $('#ref').textContent='WL3 · '+time(start).replace(':','')+' · 0'+people
+ const bits=tickets[sailing*4+people-1],size=Math.sqrt(bits.length)
+ let d=''
+ for(let i=0;i<bits.length;i++)if(bits[i]==='1')d+='M'+(4+i%size)+' '+(4+Math.floor(i/size))+'h1v1h-1z'
+ $('#qr').setAttribute('viewBox','0 0 '+(size+8)+' '+(size+8))
+ $('#qr path').setAttribute('d',d)
+}
+all('[data-time]').forEach((b,i)=>b.onclick=()=>{sailing=i;refresh()})
+$('#less').onclick=()=>{people--;refresh()}
+$('#more').onclick=()=>{people++;refresh()}
+$('#buy').onclick=()=>{issue();go(3)}
+refresh()
+issue()
+</script>
+</body>
+</html>
