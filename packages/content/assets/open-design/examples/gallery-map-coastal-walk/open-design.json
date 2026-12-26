@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-map-coastal-walk",
+  "title": "Illustrated map: a five-day coastal walk",
+  "description": "A sunny A3 illustrated map in sand and sea: a drawn coastline with five bays, a lagoon, a lookout hill and the walk's route with five camps, then a deep-sea band with each day's distance, climb, water and camp, and an elevation profile of all 68 km split by day.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An illustrated map for the Five Bays Walk, a made-up five-day coastal walk run by Merrin Coast Parks: the route from Merrin Head to Tallow Point past five bays, each day's distance, climb, where to find water and where to camp, and an elevation profile of the whole walk. A3 portrait. Sand and sea; drawn map, icons and mark, no photo."
+      }
+    }
+  }
+}
