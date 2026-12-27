@@ -962,6 +962,54 @@
       "warnings": 0,
       "codes": {}
     },
+    "gallery-email-digest-running": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-invite-gallery": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-launch-tent": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-order-shipped": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-thanks-foodbank": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-welcome-coffee": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gamified-app": {
       "mode": "prototype",
       "tier": "listed",

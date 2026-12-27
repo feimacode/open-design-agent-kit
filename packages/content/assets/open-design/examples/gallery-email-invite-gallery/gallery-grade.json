@@ -1,0 +1,16 @@
+{
+  "brief": "Foldspace — After the fold. Pair a dramatic folded artwork with a large date and gallery details. Offer two email reply choices. Black, white and hot pink. Space Grotesk and IBM Plex Sans. Original geometric paper relief and folded F mark. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "email"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": null
+}

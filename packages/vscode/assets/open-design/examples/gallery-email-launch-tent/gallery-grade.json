@@ -1,0 +1,16 @@
+{
+  "brief": "High Spur — Introducing the Spur Two. Feature a tent in the bush over three annotated line drawings, a clear price and one product link. Forest and orange. Archivo and Manrope. Orange hiking tent, footprint, pole and pack diagrams. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "email"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": null
+}

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-email-digest-running",
+  "title": "Lapbird — Your week on foot",
+  "description": "Turn seven distances into a table-cell chart, highlight the best run and set out the next three outings.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Lapbird — Your week on foot. Turn seven distances into a table-cell chart, highlight the best run and set out the next three outings. Sky and navy. Manrope and IBM Plex Sans. Winged track logo and a seven-day histogram. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme."
+      }
+    }
+  }
+}

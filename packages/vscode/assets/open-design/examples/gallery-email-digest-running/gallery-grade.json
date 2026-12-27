@@ -1,0 +1,16 @@
+{
+  "brief": "Lapbird — Your week on foot. Turn seven distances into a table-cell chart, highlight the best run and set out the next three outings. Sky and navy. Manrope and IBM Plex Sans. Winged track logo and a seven-day histogram. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "email"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 1
+  },
+  "panel": null
+}

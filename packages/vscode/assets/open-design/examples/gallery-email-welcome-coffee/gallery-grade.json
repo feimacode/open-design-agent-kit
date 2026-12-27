@@ -1,0 +1,16 @@
+{
+  "brief": "First Tram — Coffee club welcome. Introduce a Geelong coffee subscription, first delivery and numbered brewing recipe beside a bag portrait. Espresso and apricot. Fraunces and DM Sans. Coffee bag, roasted beans and tram logo. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "email"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": null
+}
