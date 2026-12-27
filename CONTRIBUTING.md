@@ -18,6 +18,8 @@ You need Node.js 20 or newer.
 ```bash
 git clone https://github.com/feimacode/open-design-agent-kit.git
 cd open-design-agent-kit
+git switch dev                  # work starts from dev, not main
+git switch -c my-change         # your own branch, off dev
 npm install
 npm run compile     # builds the VS Code extension
 npm run test:unit   # unit tests
@@ -28,7 +30,8 @@ To try your change in an agent, see [Architecture](docs/contributing/architectur
 
 ## Before you open a pull request
 
-- **Target `dev`.** `main` only takes releases from `dev` and `hotfix/*` branches; a pull request into `main` from anywhere else fails its checks. See [Branches and channels](docs/contributing/releasing.md#branches-and-channels).
+- **Start from `dev` and target `dev`.** A fresh clone checks out `main`, so run `git switch dev` before you branch. `main` only takes releases from `dev` and `hotfix/*` branches; a pull request into `main` from anywhere else fails its checks. See [Branches and channels](docs/contributing/releasing.md#branches-and-channels).
+- **Check that nobody has done it already.** Search open **and merged** pull requests for the issue number or your topic, and look at `dev` itself: because pull requests go to `dev`, an issue stays open until the next release even when its fix is merged. If a pull request already covers it, comment there instead of opening a second one.
 - **Keep it to one change.** Small pull requests get reviewed faster.
 - **Name the roadmap area for new features.** A new feature's OpenSpec `proposal.md` says which [roadmap](docs/ROADMAP.md) area it serves (`Roadmap area: Design systems`), and the pull request updates the roadmap item.
 - **Don't edit `packages/content/assets/`.** It is synced from upstream [Open Design](https://github.com/nexu-io/open-design). Our own skills, prompts and craft docs go in `packages/content/local/`; see [Adding a skill or prompt](docs/contributing/adding-a-skill-or-prompt.md) and [Content sync](docs/contributing/content-sync.md).
