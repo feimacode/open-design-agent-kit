@@ -189,4 +189,4 @@ A film's `MOTION.md` follows the Motion.md format of [OpenMotion](https://github
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Skill/design-system/craft/example content is vendored from [open-design](https://github.com/nexu-io/open-design), licensed Apache-2.0; see [Provenance](#provenance) above for which files that applies to.
+MIT — see [LICENSE](LICENSE). Skill/design-system/craft/example content is vendored from [open-design](https://github.com/nexu-io/open-design), licensed Apache-2.0; see [Provenance](#provenance) above for which files that applies to. The licence texts of open-design and the other projects the content comes from are in [`packages/content/assets/open-design/notices/`](packages/content/assets/open-design/notices/).

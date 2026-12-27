@@ -71,7 +71,9 @@ the extension adds lives here instead:
   redundant by shipping its own block; drafts are only listed.
 - `notices/`: licence notices for content ported from other projects,
   copied verbatim to `assets/open-design/notices/` so every host that mirrors
-  the assets carries them.
+  the assets carries them. `notices/sources.json` says what each one covers;
+  the gallery's Licences and credits page is made from it, and the sync check
+  fails when a licence and its row don't match.
 - `curated.json`: extra entry ids that get a curated slash command even
   though upstream frontmatter doesn't flag them. Read by
   `scripts/curatedEntries.mjs`. An unknown id fails generation.
