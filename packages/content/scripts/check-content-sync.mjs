@@ -19,6 +19,7 @@ import { checkPorts } from './ports.mjs';
 import { checkCraftRequires, checkSupersededQuotes } from './craftRequires.mjs';
 import { checkAppShellBlocks } from './appShell.mjs';
 import { checkDescriptors } from './designSystemDescriptors.mjs';
+import { checkNoticeSources } from './noticeSources.mjs';
 import { checkGallerySite } from './gallerySite.mjs';
 import { EXAMPLE_SCORECARD_FILE, checkExampleTiers, loadExampleTiers } from './exampleTiers.mjs';
 import { checkGalleryGrade } from './galleryGrade.mjs';
@@ -258,6 +259,15 @@ async function checkPortProvenance() {
   }
 }
 
+// Other people's licences ship with their work (openspec open-public-gallery).
+async function checkNotices() {
+  const problems = await checkNoticeSources(assetsRoot);
+  if (problems.length > 0) {
+    console.error(`Licence notice problems (packages/content/local/notices/):\n- ${problems.join('\n- ')}`);
+    process.exit(1);
+  }
+}
+
 // Kit craft: the requirements map names real skills and craft docs, and an
 // addendum still quotes the upstream line it supersedes (openspec add-states-and-microcopy-craft).
 async function checkLocalCraft() {
@@ -293,6 +303,7 @@ async function main() {
   await checkExampleTierConfig();
   await checkGalleryGradeExamples();
   await checkPortProvenance();
+  await checkNotices();
   await checkLocalCraft();
   await checkRedundantOverrides();
   await checkDesignSystemConsistency();

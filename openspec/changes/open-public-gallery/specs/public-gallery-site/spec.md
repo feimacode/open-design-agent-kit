@@ -49,3 +49,29 @@ The docs SHALL include a guide for people who want their designs in the gallery.
 #### Scenario: Designer without git experience
 - **WHEN** a designer reads the guide
 - **THEN** they SHALL learn whether their design qualifies and what they would be agreeing to, before any step that needs GitHub
+
+### Requirement: Brand Notice
+The page of a design system named after a company or product SHALL say that it is not affiliated with or endorsed by it, and that names and trademarks belong to their owners. Its entry in `gallery.json` SHALL carry the same notice. The name SHALL come from `brand` in the design system's descriptor row, and the content check SHALL fail when a row of kind `brand` has none.
+
+#### Scenario: Brand-inspired design system
+- **WHEN** a visitor opens the page of the Stripe design system
+- **THEN** it SHALL say "Inspired by Stripe. Not affiliated with or endorsed by Stripe."
+
+#### Scenario: Style with no brand
+- **WHEN** a visitor opens the page of the Minimal design system
+- **THEN** it SHALL show no brand notice
+
+#### Scenario: New brand without a name
+- **WHEN** a design system of kind `brand` is added without `brand`
+- **THEN** the content check SHALL fail and name it
+
+### Requirement: Licences and Credits
+Every page SHALL link to `licences/`, which SHALL name each project whose work the gallery shows, what it is used for, its licence, and the full licence text. The texts SHALL ship with the content packages in `notices/`, and the content check SHALL fail when a licence text has no row in `notices/sources.json`, a row has no text, or bundled content states an upstream licence that has no row.
+
+#### Scenario: Whose work is this
+- **WHEN** a visitor opens Licences and credits
+- **THEN** Open Design SHALL be listed as Apache-2.0 with a link to that licence's text
+
+#### Scenario: New source without its licence
+- **WHEN** a synced example states an MIT upstream that `sources.json` doesn't list
+- **THEN** the content check SHALL fail and name the upstream and the example

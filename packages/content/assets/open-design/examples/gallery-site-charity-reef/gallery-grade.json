@@ -1,0 +1,20 @@
+{
+  "brief": "Shoal Trust — A nursery for the reef. Use a reef photograph across a large typographic appeal, a live gift slip, a measured target and a segmented budget. Keep pledges local. Deep teal, turquoise and coral. Archivo and Manrope. Coral colony, bold coral branch mark and a spending chart. Responsive website for 1440, 390 and 320 px.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 4210c9fa",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-27"
+  }
+}

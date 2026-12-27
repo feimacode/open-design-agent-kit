@@ -384,3 +384,27 @@ test('community designs share the grid with a badge, a name and a filter, run sa
   assert.equal(await read(file.url.slice('https://g.example/kit/'.length)), page);
   assert.equal(JSON.parse(await read('gallery.json')).hubs.community.count, 2);
 });
+
+test('brand-named design systems say they are not affiliated, and every page leads to the licences', async () => {
+  const out = await fs.mkdtemp(path.join(os.tmpdir(), 'gallery-'));
+  execFileSync(tsx, [path.join(root, 'scripts', 'build-gallery.ts'), '--out', out, '--no-thumbs', '--all'], { cwd: root, stdio: 'pipe' });
+  const read = (f) => fs.readFile(path.join(out, f), 'utf8');
+
+  assert.match(await read('design-systems/stripe/index.html'), /<p class="by">Inspired by Stripe\. Not affiliated with or endorsed by Stripe\./);
+  assert.match(await read('design-systems/spotify-ios/index.html'), /endorsed by Spotify\./);
+  // A style that shares a product's name wasn't modelled on the company.
+  assert.match(await read('design-systems/tetris/index.html'), /<p class="by">Not affiliated with or endorsed by Tetris\./);
+  assert.doesNotMatch(await read('design-systems/minimal/index.html'), /<p class="by">/);
+  const index = JSON.parse(await read('gallery.json'));
+  assert.match(index.designSystems.find((d) => d.id === 'stripe').notice, /^Inspired by Stripe\./);
+  assert.equal(index.designSystems.find((d) => d.id === 'minimal').notice, undefined);
+
+  assert.match(await read('index.html'), /href="licences\/">Licences and credits/);
+  assert.match(await read('design-systems/stripe/index.html'), /href="\.\.\/\.\.\/licences\/"/);
+  const page = await read('licences/index.html');
+  for (const [, file] of page.matchAll(/href="((?:LICENSE|OFL)-[^"]+)"/g)) assert.ok((await read(`licences/${file}`)).length > 500, file);
+  assert.match(await read('licences/LICENSE-open-design.txt'), /Apache License/);
+  assert.match(page, />DM Sans<\/a>/);
+  const names = [...page.matchAll(/href="OFL-[^"]+">([^<]+)</g)].map((m) => m[1]);
+  assert.equal(new Set(names).size, names.length, 'each font once');
+});

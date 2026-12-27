@@ -27,3 +27,9 @@ test('reports a missing row, an orphan row and an unknown value', async () => {
   assert.ok(problems.includes("gone: descriptor for a design system that doesn't exist"));
   assert.ok(problems.some((p) => p.startsWith('b: moods value "loud"')));
 });
+
+test('a brand needs the name the gallery says it is not affiliated with; a genre may have one', async () => {
+  const row = { moods: ['calm'], industries: ['saas'], surfaces: ['web'] };
+  const root = await fixture({ a: { kind: 'brand', ...row }, b: { kind: 'brand', brand: 'Stripe', ...row }, c: { kind: 'genre', ...row }, d: { kind: 'genre', brand: 'Tetris', ...row }, e: { kind: 'genre', brand: ' ', ...row } }, ['a', 'b', 'c', 'd', 'e']);
+  assert.deepEqual((await checkDescriptors(root)).map((p) => p.split(':')[0]), ['a', 'e']);
+});
