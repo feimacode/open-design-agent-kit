@@ -24,6 +24,6 @@
 ## 5. Before going live (maintainer, separate pull request)
 
 - [x] 5.1 Choose the domain, add its DNS record and the Pages setting, set `url`: `gallery.feimacode.com`, 27 December 2026
-- [ ] 5.2 Decide on the "-inspired" design-system names and confirm the upstream licence notices are on the site
+- [x] 5.2 Decide on the "-inspired" design-system names and confirm the upstream licence notices are on the site: names stay, each brand-named page says it isn't affiliated, and `licences/` lists every source (27 December 2026)
 - [ ] 5.3 Release to `main` first, or at least merge the report form there: GitHub reads issue forms from the default branch only
 - [ ] 5.4 Set `live: true`
