@@ -5,7 +5,7 @@ Designs people share in the [gallery](https://feimacode.github.io/open-design-ag
 ```
 community/
 ├── levels.json                 featured, link-only and removed designs (maintainers only)
-├── creators/<number>.json      one file per creator, named by the number of their GitHub account
+├── creators/<number>.json      one file per creator, named by the number of their GitHub account: their name and what their page shows
 └── designs/<name>/
     ├── design.json             title, description, brief, licence and creator
     ├── index.html              the design

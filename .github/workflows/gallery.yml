@@ -7,7 +7,11 @@ name: Gallery
 #   live: false  runs by hand only, builds the pilot (or everything with `all`)
 #                and keeps the noindex tag on every page.
 #   live: true   also runs after a merge into dev that changes the gallery,
-#                always builds everything, and lets search engines in.
+#                always builds everything, and lets search engines in. A weekly run
+#                picks up changed GitHub photos, bios and usernames of creators
+#                (openspec add-creator-profiles). GitHub runs a schedule from the
+#                default branch, main, so it needs this file there, `main` allowed
+#                in the environment too, and checks dev out itself.
 #
 # Needs Pages enabled with "GitHub Actions" as the source (Settings > Pages) and
 # `dev` allowed in the github-pages environment (Settings > Environments).
@@ -28,6 +32,8 @@ on:
       - 'packages/core/src/preview/**'
       - 'packages/core/src/generation/designSystemPreview.ts'
       - '.github/workflows/gallery.yml'
+  schedule:
+    - cron: '20 3 * * 1'
   workflow_dispatch:
     inputs:
       all:
@@ -54,6 +60,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
 
       - name: Is the gallery live?
         id: live
@@ -73,6 +81,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
           fetch-depth: 0
           filter: blob:none
 
@@ -91,9 +100,12 @@ jobs:
         uses: actions/configure-pages@v5
 
       # ubuntu-latest ships Google Chrome, which the thumbnails use.
+      # The token only raises GitHub's limit for reading creators' public profiles.
       - name: Build the gallery
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          ARGS="--out dist/gallery --base-url ${{ steps.pages.outputs.base_url }}"
+          ARGS="--out dist/gallery --profiles --base-url ${{ steps.pages.outputs.base_url }}"
           if [ "${{ inputs.all }}" == "true" ]; then ARGS="$ARGS --all"; fi
           npx tsx scripts/build-gallery.ts $ARGS
 

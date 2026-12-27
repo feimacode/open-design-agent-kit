@@ -4,13 +4,13 @@
     "errors": 0,
     "warnings": 0,
     "at": "2026-12-27",
-    "kit": "dev 080aed9a",
+    "kit": "dev 4210c9fa",
     "format": "email"
   },
   "critic": {
     "verdict": "ship",
     "appeal": 5,
-    "rounds": 2
+    "rounds": 3
   },
   "panel": null
 }

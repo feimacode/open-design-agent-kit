@@ -1127,7 +1127,7 @@ Called with `entryPath` alone, it lists the details it needs.
 | `entryPath` | string | yes | The design to share. |
 | `title`, `description`, `brief` | string | to pack | At most 80, 300 and 500 characters. `brief` is what you asked for when it was made. |
 | `kind` | `slides` · `poster` · `social` · `web` · `app` · `card` · `document` · `dashboard` · `menu` · `motion` · `brand` · `effect` | to pack | What it is. |
-| `github` | object | to pack | `{ id, login, name? }` of your account, from `gh api user`. |
+| `github` | object | to pack | `{ id, login, name?, hide? }` of your account, from `gh api user`. `hide` keeps your GitHub `photo`, `bio` or `website` off [your page](../guides/create-for-the-gallery.md#your-page). |
 | `images` | array | when it has pictures | `{ path, source, licence }` for each picture, or `{ path, model, prompt, date }` for one made with AI. |
 | `tags` | array | no | A few short words. |
 | `slug` | string | no | The folder name. Default: from the title. |
