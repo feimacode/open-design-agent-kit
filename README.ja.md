@@ -161,7 +161,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 
 ## コミュニティ
 
-- **ギャラリー：** コミュニティのデザインはこのリポジトリの [`community/`](community/) にあり、[オンラインギャラリー](https://feimacode.github.io/open-design-agent-kit/)で公開されます。良いものができたら、[ぜひ投稿してください](docs/guides/create-for-the-gallery.md#submit-a-design)。
+- **ギャラリー：** コミュニティのデザインはこのリポジトリの [`community/`](community/) にあり、[オンラインギャラリー](https://gallery.feimacode.com/)で公開されます。良いものができたら、[ぜひ投稿してください](docs/guides/create-for-the-gallery.md#submit-a-design)。
 - **質問と作品紹介：** [GitHub Discussions](https://github.com/feimacode/open-design-agent-kit/discussions)。
 - **バグと要望：** [Issue を作成](https://github.com/feimacode/open-design-agent-kit/issues/new/choose)してください。
 - **コントリビュート：** まずは [CONTRIBUTING.md](CONTRIBUTING.md) と [`good first issue`](https://github.com/feimacode/open-design-agent-kit/labels/good%20first%20issue) ラベルから始めてください。
