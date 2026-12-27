@@ -51,12 +51,17 @@ export function designType(slug: string, mode: string, category?: string): Desig
 /**
  * The grid's order: the best first and the types mixed, so the first screen shows the range.
  * Featured designs and those the panel scored 5 come first, then the rest of the gallery-grade
- * ones, then everything else; within each step the types take turns.
+ * ones, then everything else; within each step the types take turns. Community designs come first
+ * when featured, in the maintainers' order, and otherwise right after ours of the first step, the
+ * newest first, so new work is seen (openspec add-community-designs).
  */
-export function orderDesigns<T extends { type?: DesignType; featured?: boolean; score?: number }>(items: readonly T[]): T[] {
+export function orderDesigns<T extends { type?: DesignType; featured?: boolean; score?: number; community?: { submitted: string } }>(all: readonly T[]): T[] {
+  const items = all.filter((i) => !i.community);
+  const theirs = all.filter((i) => i.community);
   const step = (i: T): number => (i.featured || (i.score ?? 0) >= 5 ? 0 : i.score ? 1 : 2);
-  const out: T[] = [];
+  const out: T[] = theirs.filter((i) => i.featured);
   for (const s of [0, 1, 2]) {
+    if (s === 1) out.push(...theirs.filter((i) => !i.featured).sort((x, y) => y.community!.submitted.localeCompare(x.community!.submitted)));
     const queues = DESIGN_TYPES.map((t) => items.filter((i) => step(i) === s && (i.type ?? 'document') === t.id).sort((x, y) => (y.score ?? 0) - (x.score ?? 0)));
     while (queues.some((q) => q.length)) for (const q of queues) if (q.length) out.push(q.shift()!);
   }
@@ -64,9 +69,9 @@ export function orderDesigns<T extends { type?: DesignType; featured?: boolean; 
 }
 
 /** Up to `max` designs to look at next: the same type, starting after this one so every page shows a different set, then others. */
-export function moreLikeThis<T extends { slug: string; type?: DesignType }>(item: T, ordered: readonly T[], max = 12): T[] {
+export function moreLikeThis<T extends { slug: string; type?: DesignType; community?: unknown }>(item: T, ordered: readonly T[], max = 12): T[] {
   const same = ordered.filter((i) => i.type === item.type);
-  const at = same.findIndex((i) => i.slug === item.slug);
+  const at = same.findIndex((i) => i.slug === item.slug && !i.community === !item.community);
   return [...same.slice(at + 1), ...same.slice(0, Math.max(at, 0)), ...ordered.filter((i) => i.type !== item.type)].slice(0, max);
 }
 

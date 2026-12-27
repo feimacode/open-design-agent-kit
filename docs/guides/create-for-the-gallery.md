@@ -2,7 +2,7 @@
 
 The gallery shows finished designs that anyone can open, copy and make their own. This guide is for people who make designs and would like theirs in it. You don't need to write code or know git to read it.
 
-> **Where things stand.** Submitting straight to the gallery, with your name on the design and a page of your own, is planned but not open yet. [Share a design today](#share-a-design-today) says what you can do now, and this guide helps you get a design ready.
+> **Where things stand.** You can submit a design with a GitHub pull request, and it shows in the gallery with your name. A page of your own with all your designs, and a form for people who don't use GitHub, are planned.
 
 ## What makes a gallery design
 
@@ -36,22 +36,93 @@ Only include what you have the right to share.
 - **No copies.** Being inspired by a design is fine. Rebuilding someone's design isn't. If you started from another gallery design, say which one.
 - **Nothing private.** Check for real names, addresses, phone numbers and client data.
 
-Keep all pictures together under 400 KB (WebP works best). The page mustn't collect anything from the people who open it or send data anywhere.
+Keep all pictures together under 400 KB (WebP works best), and the whole design under 1 MB. The page mustn't collect anything from the people who open it or send data anywhere.
 
 ## What sharing means
 
-**Others can use it.** Community designs in this gallery will be shared under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). Anyone may copy it, change it and use it, for paid work too, as long as they credit you. Feima Design helps with that: a remix keeps your name with it, puts it on the web pages it exports, and gives a credit line for captions. The page behind that link is a short summary.
+**Others can use it.** Community designs in this gallery are shared under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). Anyone may copy it, change it and use it, for paid work too, as long as they credit you. Feima Design helps with that: a remix keeps your name with it, puts it on the web pages it exports, and gives a credit line for captions. The page behind that link is a short summary.
 
 **You keep your copyright.** You can still sell the design, use it for clients or put it in your portfolio.
 
-**You can't take the permission back** for copies people already have. You can ask for the design to be removed from the gallery at any time, without a reason. The history of a public GitHub repository keeps older files, so treat anything you share as public for good.
+**You can't take the permission back** for copies people already have. You can ask for the design to be removed from the gallery at any time, without a reason. Open a pull request that deletes it, or [an issue](https://github.com/feimacode/open-design-agent-kit/issues/new/choose). The history of a public GitHub repository keeps older files, so treat anything you share as public for good.
 
 **Don't share client work** unless the client agreed to these terms. If you were paid to make it, it may not be yours to share.
 
-## Share a design today
+## Submit a design
 
-- **Show it.** Post it in [Show and tell](https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell) with the prompt you used. The form asks whether we may feature it. Posting there doesn't give others permission to reuse it.
-- **Let people remix it** in VS Code: ask your assistant to share the design to the community. It goes to the [awesome-open-design](https://github.com/feimacode/awesome-open-design) catalog, under the MIT licence instead of CC BY. You need a GitHub account, and the assistant does the GitHub steps after you agree. See [Community designs](community-designs.md#contributing-a-design).
+You need a GitHub account. Ask an assistant that can work with GitHub to follow these steps, or do them yourself:
+
+1. **Fork** [the repository](https://github.com/feimacode/open-design-agent-kit) and start a branch from `dev`.
+2. **Add your design** in `community/designs/<name>/`, where the name is short, in lower case, with dashes: `night-market-poster`.
+
+   ```
+   community/designs/night-market-poster/
+   ├── design.json
+   ├── index.html
+   ├── IMAGES.md      only if it has pictures
+   └── assets/        pictures and fonts
+   ```
+
+3. **Describe it** in `design.json`:
+
+   ```json
+   {
+     "title": "Night market poster",
+     "description": "A poster for a street food market by the river, with lanterns drawn in two colours.",
+     "kind": "poster",
+     "tags": ["market", "food"],
+     "creatorId": 12345,
+     "licence": "CC-BY-4.0",
+     "brief": "A poster for a weekly night market: lanterns, food stalls, the opening hours and the place.",
+     "submitted": "2027-01-15"
+   }
+   ```
+
+   - `kind` is one of `slides`, `poster`, `social`, `web`, `app`, `card`, `document`, `dashboard`, `menu`, `motion`, `brand` or `effect`.
+   - `brief` is what you asked for, in up to 500 characters. People see it as your words.
+   - `creatorId` is the number of your GitHub account. Open `https://api.github.com/users/<your username>` and copy the `id`. It stays the same if you change your username.
+   - Started from another gallery design? Add `"lineage": [{ "id": "community:lantern-poster", "title": "Lantern poster" }]`. A remix made with Feima Design already has this list in its metadata.
+
+4. **List the pictures** in `IMAGES.md`, one part each:
+
+   ```markdown
+   ## assets/lanterns.webp
+
+   - Source: my own photo
+   - Licence: CC BY 4.0
+   ```
+
+   For a picture from an AI tool, give `Model`, `Prompt` and `Date` instead.
+
+5. **The first time, add yourself** in `community/creators/<your number>.json`. The `slug` is your address in the gallery, so choose one you'll keep:
+
+   ```json
+   { "slug": "ana-lopez", "login": "ana-lopez", "name": "Ana Lopez" }
+   ```
+
+6. **Check it** with `npm ci`, then `npm run check:community -- --only night-market-poster`.
+7. **Open a pull request into `dev`** with only these files, one design each.
+
+### What happens next
+
+A check runs on your pull request and says what to fix, with the file and line. It looks at:
+
+- **whose design it is:** the number in `creatorId` has to be yours. To submit for someone else, ask them to comment on the pull request that they agree.
+- **safety:** the page loads nothing from other sites except Google Fonts, sends nothing, opens nothing, and has no hidden or generated code. Links people can click are fine.
+- **pictures and size,** as above.
+- **the design:** the same check Feima Design runs. Errors here don't stop a merge, but they decide where people see it.
+
+Then a maintainer reads the code and looks at the design. Once it's merged, it is:
+
+| Level | Where people see it | How it gets there |
+|---|---|---|
+| Featured | First in the gallery | A maintainer picks it, and the design critic says "ship" |
+| Listed | In the gallery, with a **Community** badge and your name | The design check finds no errors |
+| Link-only | Only on its own page, for people with the link | The design check finds errors, or a maintainer decides so |
+
+### Other ways to share
+
+Post it in [Show and tell](https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell) with the prompt you used. The form asks whether we may feature it. Posting there doesn't give others permission to reuse it.
 
 ## If something is wrong
 

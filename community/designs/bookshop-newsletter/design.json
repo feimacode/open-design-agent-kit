@@ -1,0 +1,13 @@
+{
+  "title": "Bookshop monthly newsletter",
+  "description": "An HTML email newsletter for a small shop or club: one 600 px column, paper-and-ink type, three short updates and one button that works in Outlook.",
+  "kind": "web",
+  "tags": [
+    "email",
+    "newsletter"
+  ],
+  "creatorId": 246823359,
+  "licence": "MIT",
+  "brief": "Create a short monthly HTML email newsletter for a small neighborhood bookshop (Alder & Ink Books, Issue No. 14, November). Warm paper-and-ink editorial look (off-white #f6f3ee outer background, white 600px sheet, dark ink text, terracotta #8b3a2b accent, Georgia serif headings with Helvetica/Arial body).",
+  "submitted": "2026-11-28"
+}
