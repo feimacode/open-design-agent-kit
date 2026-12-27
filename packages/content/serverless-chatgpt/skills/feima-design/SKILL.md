@@ -59,7 +59,7 @@ Read `<skill>/design-systems/index.md`: every Feima Design design system, with t
 
 - If the person named a style or brand that is **bundled**, use it. Otherwise pick the bundled one that fits best, and say in one line which you used and that they can pick another.
 - If they named one that **isn't bundled**, don't imitate it from memory. Give its gallery link from the index and say: to use it here, download its `DESIGN.md` and `tokens.css` from that page and attach them. Until they do, offer the closest bundled one.
-- To browse or compare styles, give the gallery links from the index (each system's page, or `https://feimacode.github.io/open-design-agent-kit/design-systems/compare/#ids=<id>,<id>` for two to four side by side). Never build a catalogue or comparison page yourself.
+- To browse or compare styles, give the gallery links from the index (each system's page, or `https://gallery.feimacode.com/design-systems/compare/#ids=<id>,<id>` for two to four side by side). Never build a catalogue or comparison page yourself.
 
 For the chosen system, read `<skill>/design-systems/<id>/DESIGN.md` (the rules: colours, type, spacing, components, do's and don'ts) and write `<skill>/design-systems/<id>/tokens.css` into the design's folder as `tokens.css`. For an attached system, copy the attached files there.
 
