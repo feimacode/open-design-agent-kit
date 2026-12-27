@@ -50,7 +50,7 @@ The assistant uses [`share_feima_design_artifact_to_community`](../reference/too
 
 1. **Asks for what's missing:** a title, a description, the brief it was made from, and where each picture came from.
 2. **Packs the page and only the files it loads** in `.open-design/community-share/<name>/`, and runs the gallery's checks on them. If something has to change, it says what. Nothing is published.
-3. **Shows you what becomes public:** the design, your name and GitHub account, the brief and the licence. It stops there unless you say yes.
+3. **Shows you what becomes public:** the design, your name and GitHub account, [a page of your own](create-for-the-gallery.md#your-page) with your GitHub photo, bio and website unless you hide them, the brief and the licence. It stops there unless you say yes.
 4. **After your yes,** opens a pull request from your GitHub account. Never more than that: a maintainer reviews and merges it.
 
 You need a GitHub account and the [GitHub CLI](https://cli.github.com/) (`gh`), signed in. In Claude and ChatGPT on the web the tool isn't available, because it needs your own GitHub sign-in: follow [Submit a design](create-for-the-gallery.md#submit-a-design) instead. What makes a good submission, and what sharing means for your rights, is in [Create for the gallery](create-for-the-gallery.md).
@@ -68,9 +68,10 @@ These older designs weren't checked the way the gallery's are, so look a remix o
 - **A design submitted for someone else:** when that person has agreed in a comment, add the `creator-confirmed` label. The check runs again.
 - **Levels** are in `community/levels.json`. `featured` holds designs in the order they show, each with the critic's verdict. `linkOnly` takes a design out of listings. `removed` takes it off the site with the next build, so use it at once for a rights or safety complaint and delete the folder later.
 - **Moved designs:** `movedLicences` lets a design from awesome-open-design keep the licence it was given there. Everything new is CC BY 4.0.
+- **Creators' pages:** a creator's bio and links can change on GitHub after a review. For a complaint, add `hide` to their file, or put their designs in `removed`: without designs there is no page.
 - **Publishing:** while the gallery is live, a merge that changes `community/` rebuilds the site. Until then, run the **Gallery** workflow.
 - **In the packages:** packing the content package puts the live gallery's list in it (`packages/content/scripts/fetch-community-index.mjs`), so a new install knows the designs offline. The designs themselves are never packed.
-- **Code map:** `packages/core/src/community/` (records, safety scan, ownership, index, download and cache, share tool), `packages/core/src/workspace/placeExample.ts` (remix), `scripts/check-community.ts`, `scripts/galleryCommunity.ts` and `.github/workflows/community.yml`.
+- **Code map:** `packages/core/src/community/` (records, safety scan, ownership, index, download and cache, share tool), `packages/core/src/workspace/placeExample.ts` (remix), `scripts/check-community.ts`, `scripts/galleryCommunity.ts`, `scripts/galleryCreators.ts` (GitHub details), `scripts/galleryShare.ts` (share pictures) and `.github/workflows/community.yml`.
 
 ## Troubleshooting
 
