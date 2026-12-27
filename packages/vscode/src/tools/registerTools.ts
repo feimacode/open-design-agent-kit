@@ -54,7 +54,6 @@ export function registerTools(
   contentIndex: ContentIndex,
   log: ILogService,
   assetsRoot: string,
-  communityContentDir?: string,
 ): void {
   const registrations: Array<[string, vscode.LanguageModelTool<any>]> = [
     ['list_feima_design_skills', new ListSkillsTool(contentIndex)],
@@ -70,7 +69,7 @@ export function registerTools(
     ['register_feima_design_artifact', new RegisterArtifactTool()],
     ['get_feima_design_artifact', new GetArtifactTool(contentIndex)],
     ['set_active_design_system', new SetActiveDesignSystemTool(contentIndex)],
-    ['remix_feima_design_example', new RemixExampleTool(contentIndex, assetsRoot, communityContentDir)],
+    ['remix_feima_design_example', new RemixExampleTool(contentIndex)],
     ['create_feima_design_design_system', new CreateCustomDesignSystemTool(contentIndex)],
     ['export_feima_design_design_system', new ExportDesignSystemTool(contentIndex)],
     ['extract_feima_design_design_system', new ExtractDesignSystemTool(contentIndex, context)],
@@ -106,7 +105,7 @@ export function registerTools(
     ['prepare_feima_design_edit', new PrepareEditTool(contentIndex)],
     ['port_feima_design_artifact_to_app', new PortToAppCodeTool(contentIndex)],
     ['prepare_feima_design_component_library', new PrepareComponentLibraryTool(contentIndex)],
-    ['share_feima_design_artifact_to_community', new ShareToCommunityTool()],
+    ['share_feima_design_artifact_to_community', new ShareToCommunityTool(contentIndex)],
     ['publish_feima_design_artifact_to_canva', new PublishCanvaTemplateTool()],
     ['publish_feima_design_artifact_to_shop', new PublishToShopTool()],
     ['pull_feima_design_figma_frame', new PullFigmaFrameTool(context)],

@@ -50,7 +50,11 @@ Keep all pictures together under 400 KB (WebP works best), and the whole design 
 
 ## Submit a design
 
-You need a GitHub account. Ask an assistant that can work with GitHub to follow these steps, or do them yourself:
+You need a GitHub account. The quickest way is to ask your assistant, with Feima Design on and the [GitHub CLI](https://cli.github.com/) signed in:
+
+> Share this design in the Feima Design gallery.
+
+It collects the details, checks the files, shows you what becomes public, and opens the pull request after you say yes. See [Share a design](community-designs.md#share-a-design). To do it by hand:
 
 1. **Fork** [the repository](https://github.com/feimacode/open-design-agent-kit) and start a branch from `dev`.
 2. **Add your design** in `community/designs/<name>/`, where the name is short, in lower case, with dashes: `night-market-poster`.

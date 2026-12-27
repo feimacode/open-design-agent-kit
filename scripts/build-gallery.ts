@@ -1298,7 +1298,7 @@ async function main(): Promise<void> {
       const item: GalleryItem = { slug, title: exampleTitle(s.name, slug), summary: oneLine(s.description), tags: exampleTags(s), swatches: [], type: designType(slug, s.mode, s.category), score: await panelScore(path.join(ASSETS, path.dirname(rel))), ...(s.galleryTier === 'featured' ? { featured: true } : {}) };
       const dir = path.join(opts.out, 'examples', slug);
       await fs.mkdir(dir, { recursive: true });
-      const built = await buildExamplePreview(index, ASSETS, s.id);
+      const built = await buildExamplePreview(index, s.id);
       const html = built.ok ? built.preview.html : undefined;
       if (html) await fs.writeFile(path.join(dir, 'preview.html'), noindexFrame(html));
       item.motion = await copyMotionPreview(path.join(ASSETS, path.dirname(rel)), path.join(opts.out, 'examples', 'thumbs'), slug);

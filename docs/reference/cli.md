@@ -252,6 +252,27 @@ Output: the preview URL on **stdout**, then how it was opened on stderr. Exit co
 npx @feimacode/open-design-agent-kit preview .open-design/landing/landing.html
 ```
 
+### examples
+
+Lists the designs you can start from, one per line with its id: the bundled examples, and [community designs](../guides/community-designs.md) with their creator and licence once the gallery is open.
+
+```bash
+npx @feimacode/open-design-agent-kit examples [query] [--community]
+```
+
+| Argument / option | Meaning |
+|---|---|
+| `query` | Free text, matched against the name, description and, for a community design, the creator. |
+| `--community` | Only community designs. |
+
+### remix
+
+Copies one of them into the designs folder and registers it, with its creator's credit. A community design is downloaded and checked first. Exits 1, writing nothing, when the id is unknown or the download fails. A menu or photo book example is made from a data file, so remix it in an assistant.
+
+```bash
+npx @feimacode/open-design-agent-kit remix <id> [--output-dir <dir>] [--workspace <dir>]
+```
+
 ### photos
 
 Photo sets for [photo albums](../guides/photo-albums.md). Two subcommands, `import` and `show`. Sets live in `<designs folder>/photos/<set>/`; the designs folder is `--output-dir`, else `Open Design` when the workspace has one, else `.open-design`.

@@ -602,6 +602,9 @@ describe('hosted gateway over HTTP', function () {
       const exData = ex.structuredContent as { entry: string; files: Array<{ path: string }> };
       assert.ok(exData.files.some((f) => f.path === exData.entry), 'the example page is included');
       assert.ok(!exData.files.some((f) => f.path === 'SKILL.md'), 'no recipe instructions');
+      // The gallery isn't live, so nothing is fetched from it (openspec add-community-designs).
+      const community = await client.callTool({ name: 'get_feima_design_example_files', arguments: { skillId: 'community:night-market' } });
+      assert.match(text(community), /isn't open yet/);
       // The pickers' in-chat view loads its pages through the unlisted state tool, for catalogue views only.
       const page = await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'examples' } });
       assert.ok(!page.isError, text(page));

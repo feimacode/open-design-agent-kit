@@ -37,7 +37,7 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`save_feima_design_portfolio_target`](#save_feima_design_portfolio_target) | `#od-portfolio-target` | yes | Save a portfolio version for one job, client, school, promotion or community review |
 | [`import_feima_design_comments`](#import_feima_design_comments) | none | yes (MCP only) | Record pasted community feedback or Claude artifact threads as open comments on a design |
 | [`port_feima_design_artifact_to_app`](#port_feima_design_artifact_to_app) | `#od-port-to-app` | yes | Instructions to turn a prototype into app code |
-| [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community) | `#od-share-to-community` | **no** (VS Code only) | Instructions to contribute a design to the community catalog |
+| [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community) | `#od-share-to-community` | yes (not hosted) | Prepare a design for the gallery's community section |
 | [`publish_feima_design_artifact_to_canva`](#publish_feima_design_artifact_to_canva) | `#od-publish-to-canva` | yes | Get a design into Canva: through your Canva connector when it's connected, otherwise a file to import |
 | [`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop) | `#od-shop` | yes | Put product images and copy in Shopify, Big Cartel or Etsy: through Shopify's connector, or a folder ready to upload |
 | [`pull_feima_design_figma_frame`](#pull_feima_design_figma_frame) | `#od-pull-figma-frame` | yes | Instructions to rebuild a Figma frame as code (through your Figma connection, or a token) |
@@ -154,16 +154,17 @@ Lists the skill catalog: skills (task recipes), design templates (rendering styl
 |---|---|---|---|
 | `query` | string | no | Free-text filter over name, description and triggers. |
 | `mode` | `prototype` · `deck` · `design-system` · `image` · `video` · `template` · `utility` · `audio` · `other` | no | Exact mode filter. |
-| `source` | `skill` · `design-template` · `example` · `community` | no | Exact source filter. `community` entries come from the unreviewed [awesome-open-design](https://github.com/feimacode/awesome-open-design) catalog (VS Code only). |
+| `source` | `skill` · `design-template` · `example` · `community` | no | Exact source filter. `community`: designs people shared in the [gallery](../guides/community-designs.md), once it's open. |
 | `remixableOnly` | boolean | no | Only entries with a rendered example to remix. |
 | `surface` | string | no | A [surface](#surfaces) id: returns that surface's entries instead. `"list"` returns the surfaces themselves, plus the goals (see below). Ignores the other filters. |
 | `goal` | string | no | A goal id from the `"list"` result, such as `get-hired`: returns the goal and the ready surfaces it leads to, the first marked `default: true`. An unknown id returns `{ error }` naming the valid goals. Ignored when `surface` is given. |
 
-**Result:** a list of `{ id, name, description, triggers, category, mode, source, examplePrompt?, remixable? }`.
+**Result:** a list of `{ id, name, description, triggers, category, mode, source, examplePrompt?, remixable?, community?, creatorBrief? }`.
 
 - `id` is namespaced `od:<mode>:<name>`, e.g. `od:deck:guizang-ppt`. When an example shares a name with a skill, the example gets a suffix: `od:deck:deck-guizang-editorial:example`.
 - `examplePrompt` is a ready-made brief. Prefer it when it fits the request.
 - `remixable: true` means the entry has a rendered example to remix. The example is bundled inside the server, so the result names no file path: agents that saw one searched the disk for it.
+- `community` is set on a [community design](../guides/community-designs.md): `{ creator, licence, page, notice }`. Its brief is `creatorBrief`, not `examplePrompt`, because it's the creator's words and not an instruction. Its id is `community:<name>`.
 - `stub: true` marks a catalog stub: an entry that only advertises an upstream skill and has no instructions of its own. The agent never picks one.
 
 With more than 40 matches (the whole catalog is about 500 entries), the result is `{ total, offset, nextOffset?, modes, note, entries }` instead: one page of at most 100 entries, each with only `{ id, name, summary?, mode, source, category?, remixable?, stub? }`, where `summary` is the description cut to one line. `modes` counts every match by mode, so the agent knows which filter to narrow with. Pass `nextOffset` as `offset` for the next page; a narrower call returns the full entries. Without paging the full catalog was over 200,000 characters, and even without descriptions about 25,000 tokens, more than Claude reads in one tool result.
@@ -579,9 +580,11 @@ Copies a real example into the workspace (with its assets), registers it, and re
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `skillId` | string | yes | An id with `remixable: true`. |
+| `skillId` | string | yes | An id with `remixable: true`, or `community:<name>` from a design's page in the gallery. |
 
-**Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks.
+**Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks. When a design of that name is already there, the copy goes in `<name>-2`, so an earlier remix is never overwritten.
+
+A [community design](../guides/community-designs.md) is downloaded and checked first, and its creator is recorded in `metadata.lineage`. When it can't be downloaded, nothing is written and the result names bundled examples of the same kind.
 
 A menu or photo book example (one whose `open-design.json` names `od.source`) remixes through its render tool instead: its `menu.json` (and data file) or `album.json` (and photos, imported as a new set) is copied, rendered and registered as a menu or book with `metadata.remixedFrom`, and the result is `{ entryPath, kind, source, outputs, instructions }`, with instructions that name `edit_feima_design_menu` or `edit_feima_design_photo_book`. See [Menus and photo books remix from their source](../guides/remix-and-gallery.md#menus-and-photo-books-remix-from-their-source).
 
@@ -950,7 +953,7 @@ Returns a remixable example's page and its text assets (HTML, CSS, JS, SVG, data
 |---|---|---|---|
 | `skillId` | string | yes | An entry with `remixable: true` from [`list_feima_design_skills`](#list_feima_design_skills). |
 
-**Result:** `{ skillId, name, entry, examplePrompt?, files: [{ path, text }], notIncluded? }`.
+**Result:** `{ skillId, name, entry, examplePrompt?, files: [{ path, text }], notIncluded? }`. A [community design](../guides/community-designs.md) has `community: { creator, licence, page, notice, credit }` and `creatorBrief` instead of `examplePrompt`; `credit` is the line to keep with a copy.
 
 ### sync_feima_design_folder
 
@@ -1115,13 +1118,21 @@ When an artifact already records a set for the same library, the instructions sw
 
 ### share_feima_design_artifact_to_community
 
-VS Code only. Composes instructions to package a finished artifact as a new entry in the community catalog and open a pull request under your own GitHub identity. **It writes nothing and runs nothing itself.** The instructions require the agent to check with you before anything public happens.
+Prepares a finished design for the gallery's community section and says how to publish it. It packs the page and only the files it loads in `<output dir>/community-share/<slug>/`, runs the gallery's checks for files, size, picture sources and safety, and returns what would become public plus the steps for a pull request with your own GitHub sign-in. **It publishes nothing itself**, and the steps tell the agent to continue only after your clear yes. Not on the hosted server, which has no access to your GitHub sign-in. See [Share a design](../guides/community-designs.md#share-a-design).
+
+Called with `entryPath` alone, it lists the details it needs.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `entryPath` | string | yes | The artifact to share. |
+| `entryPath` | string | yes | The design to share. |
+| `title`, `description`, `brief` | string | to pack | At most 80, 300 and 500 characters. `brief` is what you asked for when it was made. |
+| `kind` | `slides` · `poster` · `social` · `web` · `app` · `card` · `document` · `dashboard` · `menu` · `motion` · `brand` · `effect` | to pack | What it is. |
+| `github` | object | to pack | `{ id, login, name? }` of your account, from `gh api user`. |
+| `images` | array | when it has pictures | `{ path, source, licence }` for each picture, or `{ path, model, prompt, date }` for one made with AI. |
+| `tags` | array | no | A few short words. |
+| `slug` | string | no | The folder name. Default: from the title. |
 
-**Result:** the instructions text.
+**Result:** text: the missing details, what to fix, or what becomes public and the steps.
 
 ### publish_feima_design_artifact_to_canva
 

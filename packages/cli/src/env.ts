@@ -1,4 +1,5 @@
 import * as path from 'node:path';
+import { CommunityCatalogue, ContentIndex, communityEnabled, defaultCommunityCacheDir } from '@feimacode/open-design-agent-kit-core';
 
 /** Absolute path to the bundled Claude Code skill content (assets/claude-skills). */
 export function getClaudeSkillsAssetRoot(): string {
@@ -19,4 +20,10 @@ export function getCodexSkillsAssetRoot(): string {
 export function getContentAssetsRoot(): string {
   const contentPackageJson = require.resolve('@feimacode/open-design-agent-kit-content/package.json');
   return path.join(path.dirname(contentPackageJson), 'assets', 'open-design');
+}
+
+/** The bundled catalogue with the gallery's community designs (off with OPEN_DESIGN_COMMUNITY=0). */
+export function getContentIndex(): ContentIndex {
+  const assetsRoot = getContentAssetsRoot();
+  return new ContentIndex(assetsRoot, undefined, undefined, new CommunityCatalogue({ assetsRoot, cacheDir: defaultCommunityCacheDir(), enabled: communityEnabled }));
 }

@@ -72,7 +72,7 @@ Copilot also receives Feima Design's chat instructions on every request, so a pl
 | Feima Design: Show Integration Setup | `openDesign.showIntegration` | Open an integration's setup view (from the Integrations view). |
 | Feima Design: Open Comparison in Browser | `openDesign.openExplorationComparison` | Open an [exploration's](../guides/explore-directions.md) comparison page in your browser (from the Collections view). |
 | Feima Design: Open Flow Map in Browser | `openDesign.openFlowMap` | Write a collection's [flow map](../guides/app-screens.md#check-a-flow) and open it in your browser (from the Collections view). |
-| Feima Design: Sync Community Designs | `openDesign.syncCommunityContent` | Fetch the community catalog at [`openDesign.communityContentRef`](settings-and-env.md#opendesigncommunitycontentref). |
+| Feima Design: Sync Community Designs | `openDesign.syncCommunityContent` | Fetch the [older community catalog](../guides/community-designs.md#the-older-vs-code-catalog) at [`openDesign.communityContentRef`](settings-and-env.md#opendesigncommunitycontentref). |
 | Feima Design: Open Docs | `openDesign.openDocs` | Open this documentation in the browser. |
 
 The Feima Design activity-bar icon has four views: **Gallery** (examples by category), **Design Systems** (every design system by category, with a [preview](../guides/design-systems.md#preview-a-design-system)), **Collections** (multi-screen collections and [explorations](../guides/explore-directions.md) in the workspace) and **Integrations** ([which services are connected](../guides/integrations.md#see-whats-connected)).

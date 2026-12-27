@@ -388,7 +388,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- **Community designs, phase 1: designs and credit.** Community designs from a `community/` folder in this repository, CC BY 4.0, in the same gallery grid with their own badge (built, with the submission checks; left: remixing them in every app and the share tool, [add-community-designs](../openspec/changes/add-community-designs/)); a credit chain on every remix (built, [add-remix-credit](../openspec/changes/add-remix-credit/)); a page per creator with their designs and collections ([add-creator-profiles](../openspec/changes/add-creator-profiles/)).
+- **Community designs, phase 1: designs and credit.** Community designs from a `community/` folder in this repository, CC BY 4.0, in the same gallery grid with their own badge (built: submission checks, remixing them by id in every app, and the share tool; left: a first submission from someone else, and dropping the older VS Code catalog, [add-community-designs](../openspec/changes/add-community-designs/)); a credit chain on every remix (built, [add-remix-credit](../openspec/changes/add-remix-credit/)); a page per creator with their designs and collections ([add-creator-profiles](../openspec/changes/add-creator-profiles/)).
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.
 
