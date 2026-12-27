@@ -1,0 +1,20 @@
+{
+  "brief": "Claymill — Pottery inventory. Sort and filter a dense inventory with thumbnail pictures. Select rows, receive stock, flag low counts and update totals. Celadon and rust. Fraunces and IBM Plex Sans. Ceramic vessels, glaze swatches and a potter’s stamp. Working desktop app with a mobile view, keyboard controls and reachable alternate states.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 4210c9fa",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-27"
+  }
+}
