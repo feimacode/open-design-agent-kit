@@ -12,7 +12,7 @@ The gallery build SHALL write a page at `creators/<slug>/` for each creator with
 - **THEN** they SHALL have a page that says no designs are listed yet, and SHALL NOT be in the creators list
 
 ### Requirement: Details from GitHub
-The build SHALL read the photo, name, bio and website from the public GitHub profile with the record's account number, and no other detail. The photo SHALL be copied to the site. When GitHub can't be reached, the build SHALL use the details from the last build. When the account no longer exists, the page SHALL use the record's name without photo, bio or website.
+The build SHALL read the photo, bio, website and current username from the public GitHub profile with the record's account number, and no other detail. The name SHALL be the record's. The photo SHALL be copied to the site. When GitHub can't be reached, the build SHALL use the details from the last build. When the account no longer exists, the page SHALL use the record's name without photo, bio or website.
 
 #### Scenario: Username changed
 - **WHEN** a creator changes their GitHub username
@@ -27,7 +27,7 @@ The build SHALL read the photo, name, bio and website from the public GitHub pro
 - **THEN** the build SHALL succeed with the details last published
 
 ### Requirement: Creator's Own Details
-The creator record MAY hold `name`, `bio` and `website`, which SHALL replace GitHub's; up to five `https` links with labels; `availableForWork`; and `pinned`, up to six of the creator's designs. The ownership check of community records SHALL apply to all of them. Links SHALL carry `rel="nofollow ugc noopener"`.
+The creator record MAY hold `bio` and `website`, which SHALL replace GitHub's; up to five `https` links with labels; `availableForWork`; and `pinned`, up to six of the creator's designs. The ownership check of community records SHALL apply to all of them. Links SHALL carry `rel="nofollow ugc noopener"`.
 
 #### Scenario: Own bio
 - **WHEN** the record has a `bio`
@@ -49,7 +49,7 @@ A creator record MAY hold up to six collections, each with a slug, a title, an o
 - **THEN** the collection's page SHALL NOT be built and the build SHALL NOT fail
 
 ### Requirement: Share Pictures
-The build SHALL make a link preview (1200×630), a portrait picture (1080×1350) and a story picture (1080×1920) for each profile and collection, and a portrait picture for each community design. Each SHALL show the designs, the creator's name and the gallery's address. The page SHALL offer them as downloads with a caption to copy. They SHALL follow the creator's hidden details.
+The build SHALL make a link preview (1200×630) for each profile and collection. Each profile, collection and community design page SHALL offer a portrait picture (1080×1350) and a story picture (1080×1920) as downloads, drawn in the visitor's browser, with a caption to copy. Each picture SHALL show up to four designs whole, the creator's name and the page's address. They SHALL follow the creator's hidden details.
 
 #### Scenario: Posting a profile
 - **WHEN** a creator posts their page's address on a social site
@@ -59,15 +59,22 @@ The build SHALL make a link preview (1200×630), a portrait picture (1080×1350)
 - **WHEN** the creator hides their photo
 - **THEN** no share picture SHALL contain it
 
+### Requirement: Profile Data
+The build SHALL write what a creator's page shows as `creators/<slug>/profile.json`, with absolute addresses, for each creator in the list. It SHALL hold no hidden detail and no link-only design.
+
+#### Scenario: Agent reads a profile
+- **WHEN** an agent opens a listed creator's `profile.json`
+- **THEN** it SHALL find their details, designs with their ids and pages, and collections
+
 ### Requirement: Hiding and Removing
-A creator record MAY list details to hide: `photo`, `name`, `bio`, `website`. A hidden detail SHALL NOT be on any page, picture or data file of the next build. With the name hidden, the GitHub username SHALL be shown. A creator SHALL be able to have their page and designs removed by a pull request or an issue.
+A creator record MAY list details to hide: `photo`, `bio`, `website`. A hidden detail SHALL NOT be on any page, picture or data file of the next build. A creator SHALL be able to have their page and designs removed by a pull request or an issue.
 
 #### Scenario: Hidden bio
 - **WHEN** a record hides `bio` and the site is built
 - **THEN** the bio SHALL NOT be in the page or in `creators/profiles.json`
 
 ### Requirement: Told Before Publishing
-The creators guide, the share tool's confirmation and the pull request template SHALL each say that submitting a design makes a public page with the person's GitHub photo, name, bio and website, and that each can be hidden.
+The creators guide, the share tool's confirmation and the pull request template SHALL each say that submitting a design makes a public page with the person's name and their GitHub photo, bio and website, and that those three can be hidden.
 
 #### Scenario: First share
 - **WHEN** a user is about to publish their first design with the share tool

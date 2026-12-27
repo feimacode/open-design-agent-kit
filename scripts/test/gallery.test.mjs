@@ -352,7 +352,7 @@ test('community designs share the grid with a badge, a name and a filter, run sa
   assert.match(card, /data-from="community"/);
   assert.match(card, /href="community\/newer\/"/);
   assert.match(card, /<span class="badge theirs">Community<\/span>/);
-  assert.match(card, /by Ana Lopez/);
+  assert.match(card, /by <a href="creators\/ana\/">Ana Lopez<\/a>/);
   assert.match(card, /Lantern &lt;b&gt;poster/);
   assert.equal(home.match(/data-from="community"/g).length, 2);
   assert.ok(home.indexOf('data-id="newer"') < home.indexOf('data-id="older"'), 'newest first');
