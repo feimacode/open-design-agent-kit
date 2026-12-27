@@ -46,9 +46,9 @@ function parseArgs(argv: string[]): Options {
 
 /** A pull request event, cut to what the ownership check needs. */
 export function submissionOf(event: unknown, changed: string[]): SubmissionEvent {
-  const pr = (event as { pull_request?: { user?: { id?: unknown; login?: unknown }; author_association?: unknown; labels?: Array<{ name?: unknown }> } }).pull_request;
+  const pr = (event as { pull_request?: { user?: { id?: unknown; login?: unknown }; author_association?: unknown; labels?: Array<{ name?: unknown }>; head?: { repo?: { id?: unknown } | null }; base?: { repo?: { id?: unknown } } } }).pull_request;
   if (typeof pr?.user?.id !== 'number' || typeof pr.user.login !== 'string') throw new Error('The event names no pull request author.');
-  return { author: { id: pr.user.id, login: pr.user.login }, association: String(pr.author_association ?? ''), labels: (pr.labels ?? []).map((l) => String(l.name)), changed };
+  return { author: { id: pr.user.id, login: pr.user.login }, association: String(pr.author_association ?? ''), ownBranch: typeof pr.base?.repo?.id === 'number' && pr.head?.repo?.id === pr.base.repo.id, labels: (pr.labels ?? []).map((l) => String(l.name)), changed };
 }
 
 /** What a design's level will be, and what would raise it, for the pull request's summary. */

@@ -189,7 +189,7 @@ test('what designs ordinarily do is fine', () => {
 });
 
 test('only the creator changes a design, unless a maintainer confirms or does it', async () => {
-  const run = (over, ids) => ownershipProblems({ author: { id: 101, login: 'ana-lopez' }, association: 'CONTRIBUTOR', labels: [], changed: [`community/${D}/index.html`], ...over }, async () => ids);
+  const run = (over, ids) => ownershipProblems({ author: { id: 101, login: 'ana-lopez' }, association: 'CONTRIBUTOR', ownBranch: false, labels: [], changed: [`community/${D}/index.html`], ...over }, async () => ids);
   assert.deepEqual(await run({}, { after: 101 }), { problems: [], notes: [] });
   const other = await run({}, { after: 202 });
   assert.match(other.problems[0], /belongs to GitHub account 202.*ask them to comment here.*creator-confirmed/s);
@@ -202,6 +202,8 @@ test('only the creator changes a design, unless a maintainer confirms or does it
   const maintainer = await run({ association: 'OWNER' }, { before: 202, after: 202 });
   assert.equal(maintainer.problems.length, 0);
   assert.equal(maintainer.notes.length, 1);
+  // A member with a private membership is called a CONTRIBUTOR; their branch is in the repository itself.
+  assert.equal((await run({ ownBranch: true }, { after: 202 })).problems.length, 0);
   assert.match((await run({ changed: ['community/creators/202.json'] }, {})).problems[0], /another person's record/);
   assert.deepEqual((await run({ changed: ['community/creators/101.json'] }, {})).problems, []);
   // The label is about consent; it doesn't open the maintainers' files.
@@ -239,9 +241,9 @@ test('check:community reads a pull request: someone else\'s design fails, their 
   git('commit', '-qm', 'base');
   await fs.writeFile(path.join(dir, 'community', D, 'index.html'), PAGE.replace('Night', 'Late night'));
   git('commit', '-qam', 'change');
-  const run = async (id) => {
-    const event = path.join(dir, `event-${id}.json`);
-    await fs.writeFile(event, JSON.stringify({ pull_request: { user: { id, login: `u${id}` }, author_association: 'NONE', labels: [] } }));
+  const run = async (id, headRepo = 2) => {
+    const event = path.join(dir, `event-${id}-${headRepo}.json`);
+    await fs.writeFile(event, JSON.stringify({ pull_request: { user: { id, login: `u${id}` }, author_association: 'NONE', labels: [], head: { repo: { id: headRepo } }, base: { repo: { id: 1 } } } }));
     try {
       return { code: 0, out: execFileSync(path.join(root, 'node_modules/.bin/tsx'), [path.join(root, 'scripts/check-community.ts'), '--root', dir, '--base', 'HEAD^1', '--event', event, '--no-design'], { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, GITHUB_STEP_SUMMARY: '' } }) };
     } catch (err) {
@@ -252,6 +254,9 @@ test('check:community reads a pull request: someone else\'s design fails, their 
   const other = await run(999);
   assert.equal(other.code, 1);
   assert.match(other.out, /belongs to GitHub account 101, not to @u999/);
+  const maintainer = await run(999, 1);
+  assert.equal(maintainer.code, 0);
+  assert.match(maintainer.out, /Changed by a maintainer/);
 });
 
 test('no published package can include the community folder', async () => {

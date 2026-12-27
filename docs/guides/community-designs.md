@@ -92,6 +92,7 @@ Merged designs reach users when the maintainers tag a new release and users move
 ### The gallery's community folder
 
 - **Reviewing a submission:** the **Community designs** check covers records, ownership, sizes, pictures' sources and known unsafe code. It can't catch everything, so read the page's scripts before you merge. The gallery also runs each page in a sandboxed frame that can't connect to anything.
+- **Your own changes:** a pull request from a branch in this repository, or by someone GitHub shows as a member, is reported on instead of failed for ownership.
 - **A design submitted for someone else:** when that person has agreed in a comment, add the `creator-confirmed` label. The check runs again.
 - **Levels** are in `community/levels.json`. `featured` holds designs in the order they show, each with the critic's verdict. `linkOnly` takes a design out of listings. `removed` takes it off the site with the next build, so use it at once for a rights or safety complaint and delete the folder later.
 - **Moved designs:** `movedLicences` lets a design from awesome-open-design keep the licence it was given there. Everything new is CC BY 4.0.

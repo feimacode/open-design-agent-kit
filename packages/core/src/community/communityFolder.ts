@@ -160,6 +160,8 @@ export interface SubmissionEvent {
   author: { id: number; login: string };
   /** GitHub's word for the author's place in the repository, such as OWNER or CONTRIBUTOR. */
   association: string;
+  /** The pull request's branch is in this repository, where only maintainers can push. */
+  ownBranch: boolean;
   labels: string[];
   /** Changed files, from the repository's root. */
   changed: string[];
@@ -191,7 +193,8 @@ export async function ownershipProblems(event: SubmissionEvent, creatorOf: (slug
   }
   if (slugs.size && event.changed.length > community.length) firm.push('a design goes in a pull request of its own, without changes outside community/');
   const all = [...found, ...firm];
-  if (MAINTAINER.has(event.association)) return { problems: [], notes: all.map((x) => `Changed by a maintainer: ${x}`) };
+  // GitHub calls a member with a private membership a CONTRIBUTOR, so the branch counts too.
+  if (event.ownBranch || MAINTAINER.has(event.association)) return { problems: [], notes: all.map((x) => `Changed by a maintainer: ${x}`) };
   if (event.labels.includes(CONFIRMED_LABEL)) return { problems: firm, notes: found.map((x) => `Confirmed by a maintainer (${CONFIRMED_LABEL}): ${x}`) };
   return { problems: [...found.map((x) => `${x}. If you are submitting it for them, ask them to comment here that they agree; a maintainer then adds the "${CONFIRMED_LABEL}" label.`), ...firm], notes: [] };
 }
