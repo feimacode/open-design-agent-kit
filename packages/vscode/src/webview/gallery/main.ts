@@ -31,6 +31,8 @@ interface GalleryExample {
   category?: string;
   mode: string;
   source?: string;
+  /** A community design's creator. */
+  by?: string;
 }
 
 // Unreviewed, runtime-fetched, third-party content — unlike every other
@@ -229,7 +231,7 @@ function render(): void {
       <div class="og-card-meta">
         ${example.category ? `<span class="od-badge">${escapeHtml(example.category)}</span>` : ''}
         <span class="od-badge">${escapeHtml(example.mode)}</span>
-        ${example.source === 'community' ? `<span class="od-badge" title="Community-contributed, not reviewed by the extension author">Community</span>` : ''}
+        ${example.source === 'community' ? `<span class="od-badge" title="Community-contributed, not reviewed by the extension author">Community</span>${example.by ? `<span class="od-badge">by ${escapeHtml(example.by)}</span>` : ''}` : ''}
       </div>
       <div class="og-actions">
         <button class="og-remix-btn od-btn od-btn-primary">Remix</button>

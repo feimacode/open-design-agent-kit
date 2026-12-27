@@ -5,7 +5,6 @@ import * as path from 'node:path';
 import * as zlib from 'node:zlib';
 import { readExampleSource } from '../../content/exampleSource';
 import { ContentIndex } from '../../content/contentIndex';
-import { resolveContentRoot } from '../../content/exampleHtml';
 import { remixSourceExample } from '../../workspace/sourceRemix';
 import { readPhotoSet } from '../../photos/photoSet';
 import { readArtifact } from '../../vendored/artifactCreate';
@@ -108,8 +107,8 @@ describe('source-file examples (add-source-file-examples)', () => {
     const skill = (await index.getSkill('trip-book'))!;
     assert.strictEqual(skill.source, 'community');
     assert.strictEqual(skill.exampleSource?.kind, 'photo-book');
-    const remix = () =>
-      remixSourceExample({ workspaceRoot: ws, outputDir: '.open-design', assetsRoot: resolveContentRoot(skill.source, { assetsRoot: BUNDLED, communityContentDir: catalog }), skillId: skill.id, name: skill.name, source: skill.exampleSource!, noBrowser: true });
+    const remix = async () =>
+      remixSourceExample({ workspaceRoot: ws, outputDir: '.open-design', assetsRoot: await index.exampleRoot(skill), skillId: skill.id, name: skill.name, source: skill.exampleSource!, noBrowser: true });
     const r = await remix();
     assert.ok(r.ok, r.instructions);
     assert.strictEqual(r.kind, 'photo-book');

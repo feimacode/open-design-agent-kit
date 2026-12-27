@@ -138,7 +138,13 @@ import {
   dataSourcesForEntry,
   nativePromoteContext,
   prepareComponentLibrary as prepareComponentLibraryCore,
-  copyExampleArtifact,
+  CommunityDesignError,
+  COMMUNITY_PREFIX,
+  communityNotice,
+  placeExample,
+  shareToCommunity as shareToCommunityCore,
+  type CommunityShareInput,
+  type PlacedExample,
   remixSourceExample,
   detectExistingApp,
   findProjectDesignMd,
@@ -266,7 +272,6 @@ import {
   carryLineage,
   creditedMetadata,
   remixCreditNote,
-  remixMetadata,
   type RemixSourceLookup,
   formatCollectionCheckResult,
   formatCollectionPrototypeResult,
@@ -516,8 +521,7 @@ async function prepareBriefText(
   const canvasFormat = canvas.format;
   const skill = await ctx.contentIndex.getSkill(input.skillId);
   if (!skill) {
-    const available = (await ctx.contentIndex.listSkills()).map((s) => s.id).slice(0, 20);
-    return `Unknown skillId "${input.skillId}". Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`;
+    return ctx.contentIndex.unknownSkillMessage(input.skillId);
   }
 
   // A portfolio uses the library's own style unless the call names another (openspec add-portfolio-site-and-deck).
@@ -1062,7 +1066,7 @@ async function cachedExamplePreview(ctx: ToolContext, exampleId: string): Promis
     examplePreviewCache.set(key, hit);
     return hit;
   }
-  const result = await buildExamplePreview(ctx.contentIndex, ctx.assetsRoot, exampleId);
+  const result = await buildExamplePreview(ctx.contentIndex, exampleId);
   if (result.ok) {
     examplePreviewCache.set(key, result);
     while (examplePreviewCache.size > EXAMPLE_PREVIEW_CACHE_SIZE) examplePreviewCache.delete(examplePreviewCache.keys().next().value as string);
@@ -1984,6 +1988,11 @@ export async function portToAppCode(
   return JSON.stringify({ instructions, suggestedTargetComponentPath: targetComponentPath }, null, 2);
 }
 
+/** share_feima_design_artifact_to_community: packs and checks a gallery submission in the workspace; publishes nothing. */
+export async function shareToCommunity(ctx: ToolContext, input: CommunityShareInput): Promise<string> {
+  return shareToCommunityCore({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, remixSource: remixSourceLookup(ctx) }, input);
+}
+
 /** prepare_feima_design_component_library: staged instructions for a component set; writes only the manifest record. */
 export async function prepareComponentLibrary(
   ctx: ToolContext,
@@ -2016,8 +2025,7 @@ export async function pullFigmaFrame(ctx: ToolContext, input: { figmaUrl: string
 export async function remixExample(ctx: ToolContext, input: { skillId: string }): Promise<string> {
   const skill = await ctx.contentIndex.getSkill(input.skillId);
   if (!skill) {
-    const available = (await ctx.contentIndex.listSkills()).map((s) => s.id).slice(0, 20);
-    return `Unknown skillId "${input.skillId}". Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`;
+    return ctx.contentIndex.unknownSkillMessage(input.skillId);
   }
   if (!skill.exampleArtifactPath) {
     return `"${input.skillId}" has no remixable starting artifact. Pick an entry with remixable: true from list_feima_design_skills, or use prepare_feima_design_brief to generate from scratch instead.`;
@@ -2041,36 +2049,16 @@ export async function remixExample(ctx: ToolContext, input: { skillId: string })
     return JSON.stringify({ entryPath: remixed.entryPath ?? remixed.sourcePath, kind: remixed.kind, source: remixed.sourcePath, outputs: remixed.outputs, ...(remixed.errors ? { errors: remixed.errors } : {}), instructions: remixed.instructions }, null, 2);
   }
 
-  const remixSource = await ctx.contentIndex.getRemixSource(input.skillId);
-  const slug = slugify(skill.name);
-  const entryPath = path.posix.join(ctx.outputDir, slug, `${slug}.html`);
-
-  const { supportingFiles } = await copyExampleArtifact({
-    assetsRoot: ctx.assetsRoot,
-    exampleArtifactPath: skill.exampleArtifactPath,
-    workspaceRoot: ctx.workspaceRoot,
-    entryPath,
-  });
-
-  const manifest = await writeArtifactManifest({
-    workspaceRoot: ctx.workspaceRoot,
-    entryPath,
-    artifactManifest: {
-      kind: 'html',
-      renderer: 'html',
-      exports: exportsForKind('html'),
-      title: skill.name,
-      supportingFiles,
-      sourceSkillId: input.skillId,
-      metadata: remixMetadata(input.skillId, remixSource),
-    },
-  });
-
-  const brief =
-    skill.examplePrompt ?? `Adapt this example ("${skill.name}") to the user's specific request, keeping its overall visual approach.`;
-  const motionDoc = await motionDocSectionFor(ctx.workspaceRoot, [entryPath]);
-  const credit = remixCreditNote(remixSource);
-  const instructions = `The file at "${entryPath}" already exists — it's a copy of the "${skill.name}" example. Read it first, then apply the following as a targeted MODIFICATION to the existing content, not a from-scratch regeneration:\n\n${brief}\n\nAfter making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.${credit ? `\n\n${credit}` : ''}${motionDoc ? `\n\n${motionDoc}` : ''}`;
+  let placed: PlacedExample;
+  try {
+    placed = await placeExample({ contentIndex: ctx.contentIndex, skill, skillId: input.skillId, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir });
+  } catch (err) {
+    if (err instanceof CommunityDesignError) return `${err.message} Nothing was written.`;
+    throw err;
+  }
+  const { entryPath, artifactManifest } = placed;
+  const manifest = await writeArtifactManifest({ workspaceRoot: ctx.workspaceRoot, entryPath, artifactManifest });
+  const instructions = await placed.instructions();
 
   return JSON.stringify({ entryPath, instructions, manifest }, null, 2);
 }
@@ -2742,10 +2730,25 @@ export async function getExampleFiles(ctx: ToolContext, input: { skillId?: unkno
   const skillId = typeof input.skillId === 'string' ? input.skillId.trim() : '';
   const skill = skillId ? await ctx.contentIndex.getSkill(skillId) : undefined;
   if (!skill?.exampleArtifactPath || skill.exampleSource) {
+    if (!skill && skillId.startsWith(COMMUNITY_PREFIX)) return ctx.contentIndex.unknownSkillMessage(skillId);
     return `"${skillId}" has no remixable example page here. list_feima_design_skills with remixableOnly true lists the ones that do.`;
   }
-  const dir = path.join(ctx.assetsRoot, path.posix.dirname(skill.exampleArtifactPath));
-  const { files, skipped } = await readCatalogueFolder(dir, new Set(['SKILL.md', 'open-design.json']));
-  const data = { skillId, name: skill.name, entry: path.posix.basename(skill.exampleArtifactPath), ...(skill.examplePrompt ? { examplePrompt: skill.examplePrompt } : {}), files, ...(skipped.length ? { notIncluded: skipped } : {}) };
+  let root: string;
+  try {
+    root = await ctx.contentIndex.exampleRoot(skill);
+  } catch (err) {
+    if (err instanceof CommunityDesignError) return err.message;
+    throw err;
+  }
+  const { files, skipped } = await readCatalogueFolder(path.join(root, path.posix.dirname(skill.exampleArtifactPath)), new Set(['SKILL.md', 'open-design.json', 'design.json']));
+  const credit = skill.community && remixCreditNote(await ctx.contentIndex.getRemixSource(skillId));
+  const data = {
+    skillId,
+    name: skill.name,
+    entry: path.posix.basename(skill.exampleArtifactPath),
+    ...(skill.community ? { community: { creator: `${skill.community.name} (@${skill.community.login})`, licence: skill.community.licence, page: skill.community.page, notice: communityNotice(skill.community), credit }, creatorBrief: skill.examplePrompt } : skill.examplePrompt ? { examplePrompt: skill.examplePrompt } : {}),
+    files,
+    ...(skipped.length ? { notIncluded: skipped } : {}),
+  };
   return { text: JSON.stringify(data), structuredContent: data };
 }

@@ -1,7 +1,8 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { injectScriptNonce, loadExampleHtml, resolveContentRoot, type ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import type { ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import { exampleHtmlFor } from '../../workspace/exampleHtml';
 import { remixAndOpen } from '../commands/remixAndOpen';
 import { chatWithExample } from '../commands/chatWithExample';
 import type { ILogService } from '../log/logService';
@@ -44,9 +45,7 @@ export class GalleryGridProvider {
   static open(
     context: vscode.ExtensionContext,
     contentIndex: ContentIndex,
-    assetsRoot: string,
     log: ILogService,
-    communityContentDir?: string,
   ): void {
     if (GalleryGridProvider.instance) {
       GalleryGridProvider.instance.panel.reveal();
@@ -59,16 +58,14 @@ export class GalleryGridProvider {
       localResourceRoots: [context.extensionUri],
     });
 
-    GalleryGridProvider.instance = new GalleryGridProvider(context, panel, contentIndex, assetsRoot, log, communityContentDir);
+    GalleryGridProvider.instance = new GalleryGridProvider(context, panel, contentIndex, log);
   }
 
   private constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly panel: vscode.WebviewPanel,
     private readonly contentIndex: ContentIndex,
-    private readonly assetsRoot: string,
     private readonly log: ILogService,
-    private readonly communityContentDir?: string,
   ) {
     this.log.info('GalleryGridProvider: opened');
     this.panel.webview.html = this.buildHtml(this.panel.webview);
@@ -80,13 +77,13 @@ export class GalleryGridProvider {
           await this.sendExamples();
           break;
         case 'remix':
-          await remixAndOpen(this.contentIndex, this.assetsRoot, message.id as string, this.log, this.communityContentDir);
+          await remixAndOpen(this.contentIndex, message.id as string, this.log);
           break;
         case 'get-preview':
           await this.sendPreview(message.id as string);
           break;
         case 'open-preview':
-          ExamplePreviewProvider.show(this.context, this.contentIndex, this.assetsRoot, message.id as string, this.log, this.communityContentDir);
+          ExamplePreviewProvider.show(this.context, this.contentIndex, message.id as string, this.log);
           break;
         case 'open-chat':
           await chatWithExample(this.contentIndex, message.id as string, this.log);
@@ -108,7 +105,7 @@ export class GalleryGridProvider {
   private async sendExamples(): Promise<void> {
     const examples = (await this.contentIndex.listSkills())
       .filter((s) => s.exampleArtifactPath)
-      .map((s) => ({ id: s.id, name: s.name, description: s.description, category: s.category, mode: s.mode, source: s.source }));
+      .map((s) => ({ id: s.id, name: s.name, description: s.description, category: s.category, mode: s.mode, source: s.source, by: s.community?.name }));
     const surfaces = (await this.contentIndex.listSurfaces()).map((s) => ({ id: s.id, label: s.label, description: s.description }));
     this.panel.webview.postMessage({ type: 'update', examples, surfaces });
   }
@@ -126,10 +123,10 @@ export class GalleryGridProvider {
       return;
     }
     try {
-      const root = resolveContentRoot(skill.source, { assetsRoot: this.assetsRoot, communityContentDir: this.communityContentDir });
-      const html = await loadExampleHtml(root, skill.exampleArtifactPath);
-      const motion = await loadMotionPreview(path.join(root, path.dirname(skill.exampleArtifactPath)));
-      this.panel.webview.postMessage({ type: 'preview', id, html: injectScriptNonce(html, this.panelNonce), source: skill.source, ...(motion ? { motion } : {}) });
+      const html = await exampleHtmlFor(this.contentIndex, id, skill, this.panelNonce);
+      const root = await this.contentIndex.exampleRoot(skill);
+      const motion = skill.community ? undefined : await loadMotionPreview(path.join(root, path.dirname(skill.exampleArtifactPath)));
+      this.panel.webview.postMessage({ type: 'preview', id, html, source: skill.source, ...(motion ? { motion } : {}) });
     } catch (err) {
       this.log.error(err, `GalleryGridProvider: failed to read thumbnail for ${id}`);
       this.panel.webview.postMessage({ type: 'preview', id, html: '' });

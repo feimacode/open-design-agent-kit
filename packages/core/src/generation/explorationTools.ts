@@ -69,8 +69,7 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
 
   const skill = await ctx.contentIndex.getSkill(input.skillId);
   if (!skill) {
-    const available = (await ctx.contentIndex.listSkills()).map((s) => s.id).slice(0, 20);
-    return `Unknown skillId "${input.skillId}". Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`;
+    return ctx.contentIndex.unknownSkillMessage(input.skillId);
   }
 
   const resolution = await resolveActiveDesignSystem(input.designSystemId, ctx.store, (id) => ctx.contentIndex.getDesignSystem(id));

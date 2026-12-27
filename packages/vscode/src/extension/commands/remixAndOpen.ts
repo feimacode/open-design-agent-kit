@@ -12,12 +12,10 @@ import type { ILogService } from '../log/logService';
  */
 export async function remixAndOpen(
   contentIndex: ContentIndex,
-  assetsRoot: string,
   skillId: string,
   log: ILogService,
-  communityContentDir?: string,
 ): Promise<void> {
-  const outcome = await performRemix(contentIndex, assetsRoot, skillId, communityContentDir);
+  const outcome = await performRemix(contentIndex, skillId);
   if (!outcome.ok) {
     log.warn(`remixAndOpen: ${outcome.error}`);
     vscode.window.showErrorMessage(`Feima Design: ${outcome.error}`);
@@ -44,9 +42,7 @@ function resolveSkillId(arg: unknown): string | undefined {
 export function registerRemixExampleCommand(
   context: vscode.ExtensionContext,
   contentIndex: ContentIndex,
-  assetsRoot: string,
   log: ILogService,
-  communityContentDir?: string,
 ): void {
   const disposable = vscode.commands.registerCommand('openDesign.remixExample', async (arg: unknown) => {
     log.info('Command: openDesign.remixExample');
@@ -55,7 +51,7 @@ export function registerRemixExampleCommand(
       log.warn('remixExample: could not resolve a skillId from the command argument');
       return;
     }
-    await remixAndOpen(contentIndex, assetsRoot, skillId, log, communityContentDir);
+    await remixAndOpen(contentIndex, skillId, log);
   });
   context.subscriptions.push(disposable);
 }

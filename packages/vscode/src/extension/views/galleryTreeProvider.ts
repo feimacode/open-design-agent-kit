@@ -57,7 +57,7 @@ export class GalleryTreeProvider implements vscode.TreeDataProvider<GalleryTreeN
     }
 
     const item = new vscode.TreeItem(node.entry.name, vscode.TreeItemCollapsibleState.None);
-    item.description = node.entry.source === 'community' ? `${node.entry.mode} · community` : node.entry.mode;
+    item.description = node.entry.source === 'community' ? `${node.entry.mode} · community${node.entry.community ? `, by ${node.entry.community.name}` : ''}` : node.entry.mode;
     item.tooltip = new vscode.MarkdownString(
       node.entry.source === 'community'
         ? `${node.entry.description || node.entry.name}\n\n_Community-contributed, not reviewed by the extension author._`

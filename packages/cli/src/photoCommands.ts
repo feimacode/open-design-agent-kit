@@ -18,7 +18,7 @@ import {
   importPhotos,
   renderPhotoBookArtifact,
 } from '@feimacode/open-design-agent-kit-core';
-import { getContentAssetsRoot } from './env';
+import { getContentAssetsRoot, getContentIndex } from './env';
 
 export interface PhotoCliOptions {
   workspace?: string;
@@ -113,7 +113,7 @@ export async function runPhotoBookCheck(workspaceRoot: string, outputDir: string
 
 /** The credit line a remixed community design needs (openspec add-remix-credit), as text to print. */
 export async function cliCreditLine(workspaceRoot: string, entryPath: string): Promise<string | undefined> {
-  const contentIndex = new ContentIndex(getContentAssetsRoot());
+  const contentIndex = getContentIndex();
   const credit = await exportCredit({ workspaceRoot, entryPath, remixSource: (id) => contentIndex.getRemixSource(id) });
   return credit ? creditLineNote(credit) : undefined;
 }

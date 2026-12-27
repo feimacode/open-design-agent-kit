@@ -4,6 +4,8 @@
 // the app-only get_feima_design_preview_state, one page or one preview a call.
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
+import { CommunityDesignError } from '../../community/communityCatalogue';
+import { communityPage } from '../../community/communityPolicy';
 import type { ContentIndex, DesignSystemDetail, SkillSummary } from '../../content/contentIndex';
 import { galleryCompareUrl, galleryHubUrl, hasGalleryPage } from '../../content/gallerySite';
 import { readCampaignSheetSidecar, campaignSheetPaths } from '../../export/campaignSheet';
@@ -74,7 +76,7 @@ export async function buildExamplesState(index: ContentIndex, input: ExampleFilt
       title: input.title ?? 'Examples to remix',
       filters,
       modes,
-      examples: page.map((s) => ({ id: s.id, name: s.name, mode: s.mode, summary: oneLine(s.description) })),
+      examples: page.map((s) => ({ id: s.id, name: s.name, mode: s.mode, summary: oneLine(s.description), ...(s.community ? { by: s.community.name, login: s.community.login } : {}) })),
       total: filtered.length,
       nextCursor: offset + page.length < filtered.length ? String(offset + page.length) : undefined,
       ...(gallery ? { galleryUrl: galleryHubUrl(gallery, 'examples', filters.query) } : {}),
@@ -85,19 +87,27 @@ export async function buildExamplesState(index: ContentIndex, input: ExampleFilt
 export type ExamplePreviewResult = { ok: true; preview: PreviewAppExamplePreview; externalDependencies: string[] } | { ok: false; message: string };
 
 /** One example card's preview: the bundled example.html with its assets inlined, view only; text in place of one over the size cap. */
-export async function buildExamplePreview(index: ContentIndex, assetsRoot: string, exampleId: string): Promise<ExamplePreviewResult> {
+export async function buildExamplePreview(index: ContentIndex, exampleId: string): Promise<ExamplePreviewResult> {
   const skill = await index.getSkill(exampleId);
   if (!skill?.exampleArtifactPath) return { ok: false, message: `No remixable example "${exampleId}".` };
   const entryPath = normalizeWorkspacePath(skill.exampleArtifactPath);
   if (!entryPath) return { ok: false, message: `The example "${exampleId}" has an invalid path.` };
+  let assetsRoot: string;
+  try {
+    assetsRoot = await index.exampleRoot(skill);
+  } catch (err) {
+    if (err instanceof CommunityDesignError) return { ok: false, message: err.message };
+    throw err;
+  }
   try {
     const html = await fs.readFile(path.join(assetsRoot, entryPath), 'utf8');
     const bundled = await bundleStandaloneHtml({ entryPath, html, readAsset: workspaceAssetReader(assetsRoot) });
-    const bytes = Buffer.byteLength(bundled.html, 'utf8');
+    const page = skill.community ? communityPage(bundled.html) : bundled.html;
+    const bytes = Buffer.byteLength(page, 'utf8');
     if (bytes > PREVIEW_APP_MAX_HTML_BYTES) {
       return { ok: true, preview: { exampleId, fallback: `${skill.name} is ${(bytes / MiB).toFixed(1)} MiB with its files inlined, too large to preview here.` }, externalDependencies: [] };
     }
-    return { ok: true, preview: { exampleId, html: bundled.html }, externalDependencies: bundled.externalDependencies };
+    return { ok: true, preview: { exampleId, html: page }, externalDependencies: bundled.externalDependencies };
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
     // The bundler refuses an entry or asset over its own limits before the 5 MiB check is reached.
@@ -142,7 +152,8 @@ export function loadedUrls(html: string): string[] {
 export async function exampleRemoteUrls(index: ContentIndex, assetsRoot: string): Promise<string[]> {
   const urls = new Set<string>();
   for (const s of await index.listSkills(undefined, undefined, undefined, true)) {
-    const rel = s.exampleArtifactPath ? normalizeWorkspacePath(s.exampleArtifactPath) : undefined;
+    // A community design may load Google Fonts only, which the bundled examples do too.
+    const rel = s.exampleArtifactPath && !s.community ? normalizeWorkspacePath(s.exampleArtifactPath) : undefined;
     if (!rel) continue;
     try {
       loadedUrls(await fs.readFile(path.join(assetsRoot, rel), 'utf8')).forEach((u) => urls.add(u));
@@ -156,7 +167,7 @@ export async function exampleRemoteUrls(index: ContentIndex, assetsRoot: string)
 /** The text a host without MCP Apps gets from show_feima_design_examples. */
 export function examplesFallbackText(examples: SkillSummary[], limit = 12): string {
   if (examples.length === 0) return 'No remixable examples match. Call list_feima_design_skills with remixableOnly: true to browse them all.';
-  const lines = examples.slice(0, limit).map((s) => `- ${s.id}: ${s.name}`);
+  const lines = examples.slice(0, limit).map((s) => `- ${s.id}: ${s.name}${s.community ? ` (community, by @${s.community.login})` : ''}`);
   const more = examples.length > limit ? `\n…and ${examples.length - limit} more.` : '';
   return `This host doesn't show MCP Apps inline. ${examples.length} remixable examples match:\n${lines.join('\n')}${more}\n\nCall list_feima_design_skills with remixableOnly: true (and the same query or surface) for details, then remix_feima_design_example with the chosen skillId. The user sees no picker, cards or buttons: name a few in your reply and ask which one they want; don't tell them to click anything.`;
 }

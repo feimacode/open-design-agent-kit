@@ -29,6 +29,7 @@
     "extract-typeui": "node ./scripts/extract-typeui-design-system.mjs",
     "extract-ios": "node ./scripts/extract-ios-design-system.mjs",
     "draft-design-system-schemes": "node ./scripts/draft-design-system-schemes.mjs",
+    "prepack": "node ./scripts/fetch-community-index.mjs",
     "test:unit": "node --test scripts/test/*.test.mjs",
     "lint": "node ./scripts/check-hosted-skills.mjs"
   },

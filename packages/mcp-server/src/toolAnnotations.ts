@@ -50,6 +50,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   report_feima_design_board_view: WRITES,
   set_active_design_system: WRITES,
   prepare_feima_design_component_library: WRITES,
+  share_feima_design_artifact_to_community: WRITES,
   remix_feima_design_example: WRITES,
   // Renders the page in the browser (loading the URLs it references; standalone may download its assets).
   export_feima_design_artifact: WRITES_ONLINE,
@@ -159,6 +160,7 @@ export const TOOL_TITLES: Record<string, string> = {
   report_feima_design_board_view: 'Share what you see on a board',
   set_active_design_system: 'Set the design system',
   prepare_feima_design_component_library: 'Prepare a component library',
+  share_feima_design_artifact_to_community: 'Share a design in the gallery',
   remix_feima_design_example: 'Remix an example',
   export_feima_design_artifact: 'Export a design',
   export_feima_design_design_system: 'Export a design system for Claude Design',

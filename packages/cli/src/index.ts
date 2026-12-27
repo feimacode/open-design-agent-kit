@@ -14,6 +14,7 @@ import { cliHelpEpilogue } from './docsLinks';
 import { runInstallChatGpt, runUninstallChatGpt } from './chatgptCommand';
 import { runPhotoBookRender, runPhotosImport, runPhotosShow, type PhotoCliOptions } from './photoCommands';
 import { runMenuRender, runMenuSync, type MenuCliOptions } from './menuCommands';
+import { runExamples, runRemix } from './exampleCommands';
 import { runFontBuild, type FontCliOptions } from './fontCommands';
 
 async function resolveTools(toolsFlag: string | undefined): Promise<ToolId[]> {
@@ -224,6 +225,23 @@ program
       console.error(`Error: ${err instanceof Error ? err.message : String(err)}`);
       process.exitCode = 1;
     }
+  });
+
+program
+  .command('examples [query]')
+  .description("List the designs you can start from: the bundled examples, and those shared in the Feima Design gallery's community once the gallery is open")
+  .option('--community', 'Only the community designs')
+  .action(async (query: string | undefined, options: { community?: boolean }) => {
+    process.exitCode = await runExamples(query, options);
+  });
+
+program
+  .command('remix <id>')
+  .description('Copy an example or a community design (community:<name>) into the designs folder and register it. Community designs are downloaded from the gallery, checked, and keep their creator\'s credit')
+  .option('--output-dir <dir>', 'Designs folder relative to the workspace (default: "Open Design" when it exists, else .open-design)')
+  .option('--workspace <dir>', 'Workspace root (default: the current folder)')
+  .action(async (id: string, options: PhotoCliOptions) => {
+    process.exitCode = await runRemix(id, options);
   });
 
 const photos = program.command('photos').description('Photo sets for albums: import photos and see them');

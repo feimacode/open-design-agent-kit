@@ -67,11 +67,8 @@ export class PrepareBriefTool implements vscode.LanguageModelTool<PrepareBriefIn
 
     const skill = await this.contentIndex.getSkill(skillId);
     if (!skill) {
-      const available = (await this.contentIndex.listSkills()).map((s) => s.id).slice(0, 20);
       return new vscode.LanguageModelToolResult([
-        new vscode.LanguageModelTextPart(
-          `Unknown skillId "${skillId}". Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`,
-        ),
+        new vscode.LanguageModelTextPart(await this.contentIndex.unknownSkillMessage(skillId)),
       ]);
     }
 

@@ -2,9 +2,9 @@ import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { runMenuExport } from './menuCommands';
-import { ASSET_RESOLUTIONS, menuMetadata, readArtifact, ContentIndex, exportArtifact, formatExportResult, isMenu, isPhotoBook, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
+import { ASSET_RESOLUTIONS, menuMetadata, readArtifact, exportArtifact, formatExportResult, isMenu, isPhotoBook, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
 import { TROUBLESHOOTING_URL } from './docsLinks';
-import { getContentAssetsRoot } from './env';
+import { getContentIndex } from './env';
 import { runPhotoBookExport } from './photoCommands';
 
 export interface ExportCliOptions {
@@ -236,7 +236,7 @@ export async function runExport(entryArg: string, flags: ExportCliOptions, cwd =
   }
   const options = parseExportFlags(flags);
   if (options.data !== undefined) options.data = path.relative(workspaceRoot, path.resolve(cwd, options.data));
-  const contentIndex = new ContentIndex(getContentAssetsRoot());
+  const contentIndex = getContentIndex();
   if (flags.printHouse !== undefined) {
     const house = await resolvePrintHouse(contentIndex, flags.printHouse);
     if (!house.ok) {
