@@ -962,6 +962,54 @@
       "warnings": 0,
       "codes": {}
     },
+    "gallery-site-charity-reef": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-devtool": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-home-listing": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-lodge": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-shop-plants": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-wedding": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gamified-app": {
       "mode": "prototype",
       "tier": "listed",

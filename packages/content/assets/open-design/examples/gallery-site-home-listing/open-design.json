@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-home-listing",
+  "title": "Mortar & Lane — The Newtown terrace",
+  "description": "Pair a tall exterior photograph with an address and ruled inspection docket. Add a sequence of rooms, dimensioned floor drawing, inspection calendar and neighbourhood map.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Mortar & Lane — The Newtown terrace. Pair a tall exterior photograph with an address and ruled inspection docket. Add a sequence of rooms, dimensioned floor drawing, inspection calendar and neighbourhood map. Brick and chalk. Cormorant Garamond and DM Sans. Terrace facade, kitchen and sitting room, cadastral sketches. Responsive website for 1440, 390 and 320 px."
+      }
+    }
+  }
+}
