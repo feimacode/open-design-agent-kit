@@ -19,6 +19,18 @@ A card SHALL show its design at the design's own proportions: the first card or 
 - **WHEN** the grid shows an A4 poster
 - **THEN** the whole poster SHALL be visible, uncropped
 
+#### Scenario: 3D design
+- **WHEN** the build pictures a design that draws with WebGL
+- **THEN** the picture SHALL show the scene once it is ready
+- **AND** the build log SHALL name any design whose scene comes out empty
+
+### Requirement: Cards Say What the Design Is
+Each card SHALL carry a short label on its picture for what the design is, such as Font, Logo or Flyer. The design's page SHALL show the same label, and a search for it SHALL find the design.
+
+#### Scenario: A font in the grid
+- **WHEN** the grid shows a design of a display font
+- **THEN** its card SHALL say **Font**
+
 ### Requirement: Design Page Gives the Design the Width
 A design's page SHALL show the design across the page's width, with its title and actions above it and everything else below. It SHALL have no permanent sidebar.
 

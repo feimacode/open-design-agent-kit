@@ -15,3 +15,8 @@
 - [x] 3.1 Gallery tests, `gallery/README.md`, the gallery guide, CHANGELOG and roadmap
 - [x] 3.2 Full build looked at on desktop and phone, in light and dark, and by keyboard
 - [x] 3.3 Redeploy the gallery and look at it live
+
+## 4. After the first review
+
+- [x] 4.1 Pictures of 3D designs show the scene
+- [x] 4.2 A label on each card and page for what the design is

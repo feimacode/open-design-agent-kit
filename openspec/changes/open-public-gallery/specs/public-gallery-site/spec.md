@@ -66,7 +66,7 @@ The page of a design system named after a company or product SHALL say that it i
 - **THEN** the content check SHALL fail and name it
 
 ### Requirement: Licences and Credits
-Every page SHALL link to `licences/`, which SHALL name each project whose work the gallery shows, what it is used for, its licence, and the full licence text. The texts SHALL ship with the content packages in `notices/`, and the content check SHALL fail when a licence text has no row in `notices/sources.json`, a row has no text, or bundled content states an upstream licence that has no row.
+Every page SHALL link to `licences/`, which SHALL name each project whose work the gallery shows, what it is used for, its licence, and the full licence text. The texts SHALL ship with the content packages in `notices/`, and the content check SHALL fail when a licence text has no row in `notices/sources.json`, a row has no text, or bundled content is made from another project that has no row. An entry that only points to a project needs none.
 
 #### Scenario: Whose work is this
 - **WHEN** a visitor opens Licences and credits

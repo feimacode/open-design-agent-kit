@@ -2606,7 +2606,7 @@
     },
     "webgl-depth-gallery": {
       "mode": "prototype",
-      "tier": "listed",
+      "tier": "hidden",
       "ok": true,
       "errors": 0,
       "warnings": 7,
@@ -2621,7 +2621,7 @@
     },
     "webgl-distortion-grain": {
       "mode": "prototype",
-      "tier": "listed",
+      "tier": "hidden",
       "ok": true,
       "errors": 0,
       "warnings": 7,
@@ -2662,7 +2662,7 @@
     },
     "webgl-horizontal-parallax": {
       "mode": "prototype",
-      "tier": "listed",
+      "tier": "hidden",
       "ok": true,
       "errors": 8,
       "warnings": 7,
@@ -2716,7 +2716,7 @@
     },
     "webgl-pixel-reveal-gallery": {
       "mode": "prototype",
-      "tier": "listed",
+      "tier": "hidden",
       "ok": true,
       "errors": 2,
       "warnings": 8,
