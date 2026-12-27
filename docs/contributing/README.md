@@ -8,6 +8,14 @@ How the project is put together and how to change it.
 - [Upstream ports](upstream-ports.md): code adapted from Open Design, and how we keep track of it
 - [Releasing](releasing.md): versions, the release workflow, npm and Marketplace publishing, the plugin pin, the gateway image
 
+## Branches and pull requests
+
+1. Clone, then `git switch dev`. A fresh clone is on `main`, which only takes releases and `hotfix/*` branches.
+2. Branch off `dev` and open your pull request into `dev`.
+3. Before you start, search open and merged pull requests for the issue or topic, and check `dev`. An issue can stay open after its fix is merged, because pull requests go to `dev` and issues close at the next release.
+
+[Branches and channels](releasing.md#branches-and-channels) explains the two channels.
+
 Design decisions live as [OpenSpec](https://github.com/Fission-AI/OpenSpec) changes in `openspec/changes/`: a proposal, a design, tasks and spec deltas per change. Propose a change there before a large feature, and tick its tasks as the PR lands.
 
 ## Generated outputs
