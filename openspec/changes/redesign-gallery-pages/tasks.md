@@ -14,4 +14,4 @@
 
 - [x] 3.1 Gallery tests, `gallery/README.md`, the gallery guide, CHANGELOG and roadmap
 - [x] 3.2 Full build looked at on desktop and phone, in light and dark, and by keyboard
-- [ ] 3.3 Redeploy the gallery and look at it live
+- [x] 3.3 Redeploy the gallery and look at it live

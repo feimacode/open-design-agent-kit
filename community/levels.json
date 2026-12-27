@@ -1,0 +1,19 @@
+{
+  "$comment": "Changed by maintainers only. A design that isn't named here is listed when the kit's check finds no errors in it, and link-only otherwise. featured: in the order they show, each with the design critic's verdict, such as { \"slug\": \"night-market\", \"critic\": { \"verdict\": \"ship\", \"at\": \"2027-01-15\" } }. removed: gone from the site and from remixing with the next site build.",
+  "featured": [],
+  "linkOnly": [],
+  "removed": [],
+  "movedLicences": {
+    "service-certificate": "MIT",
+    "bike-repair-cafe": "MIT",
+    "bookshop-newsletter": "MIT",
+    "bookbinder-card": "MIT",
+    "fantasy-trading-card": "MIT",
+    "jewelry-shop-banner": "MIT",
+    "market-stall-story": "MIT",
+    "now-page": "MIT",
+    "recipe-carousel": "MIT",
+    "seed-swap-flyer": "MIT",
+    "west-lake-cards": "MIT"
+  }
+}
