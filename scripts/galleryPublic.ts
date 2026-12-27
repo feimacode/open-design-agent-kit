@@ -10,7 +10,7 @@ import type { GallerySite } from '../packages/core/src/content/gallerySite';
 /** Link-preview pictures: the size social sites ask for, and the most one may weigh. */
 export const OG = { width: 1200, height: 630, maxBytes: 150_000 };
 
-const esc = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+export const esc = (value: string): string => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const withSlash = (url: string): string => (url.endsWith('/') ? url : `${url}/`);
 
 /**

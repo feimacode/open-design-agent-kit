@@ -4,9 +4,8 @@ Original marks, line drawings and charts by the author.
 
 ## assets/arch-terrace.webp
 
-- Source: AI-generated with Figma AI image generation, model `gpt-image-2.5-sunburst`, 25 December 2026.
-- Prompt: Architectural photograph, real camera: a narrow inner-city terrace house renovation seen from its back garden, a pale brick extension with a large arched steel-framed window and a rust-coloured awning, a lemon tree in a pot, soft morning light, stone and rust tones, minimal. Square. No people, no text.
-- Licence: made for this example; no real people, places or brands.
+- Source: OpenAI ImageGen, 27 December 2026. AI generated for this example.
+- Prompt: A Newtown, Sydney Victorian brick terrace with arched doorway, green door and iron lace verandah in warm sunlight.
 
 ## assets/home-kitchen.webp
 

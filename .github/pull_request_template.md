@@ -20,3 +20,4 @@
 - [ ] I made this design, or the person who made it agreed in a comment here
 - [ ] I may share it: it isn't client work without the client's agreement, and every picture's source is in `IMAGES.md`
 - [ ] I share it under CC BY 4.0, and understand that others may use and change it, for paid work too, with credit to me
+- [ ] I know my designs get a public page with my name and my GitHub photo, bio and website, and that I can [hide or change them](https://github.com/feimacode/open-design-agent-kit/blob/dev/docs/guides/create-for-the-gallery.md#your-page)

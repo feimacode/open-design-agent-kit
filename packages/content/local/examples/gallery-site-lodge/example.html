@@ -26,7 +26,7 @@ function stay(d){let cost=0,free=6
 for(let i=0;i<Number(len.value);i++){let t=night(d,i);cost+=[210,210,280,280,280,320,320,320,280,280,280,210][t.getUTCMonth()];free=Math.min(free,t.getUTCFullYear()!==2027?0:[0,5,4,3,2,6,5,3,1,4][t.getUTCDate()%10])}return {cost,free}}
 function update(){days.replaceChildren();if(!date.value||!date.validity.valid){out.value='Choose a date in 2027';return}
 const d=date.valueAsDate,{cost,free}=stay(d)
-out.value=free?free+(free===1?' cabin':' cabins')+' available · $'+cost+' total':'Unavailable · try another night'
+out.value=free?free+(free===1?' cabin':' cabins')+' available · $'+cost+' total':'Unavailable · try another night'
 for(let i=0;i<7;i++){
 let t=night(d,i);if(t.getUTCFullYear()!==2027)break
 let b=document.createElement('button'),f=stay(t).free;b.disabled=!f;b.setAttribute('aria-pressed',i===0);b.innerHTML='<b>'+t.toLocaleString('en-AU',{day:'numeric',month:'short',timeZone:'UTC'})+'</b>'+(f?f+' left':'Full');b.onclick=()=>{date.valueAsDate=t;update()};days.append(b)}
