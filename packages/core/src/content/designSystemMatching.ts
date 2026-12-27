@@ -22,6 +22,8 @@ export type DesignSurface = (typeof DESIGN_SURFACES)[number];
 
 export interface DesignSystemDescriptor {
   kind: 'brand' | 'genre';
+  /** The company or product it is named after; the gallery says it isn't affiliated. */
+  brand?: string;
   moods: string[];
   industries: string[];
   surfaces: string[];

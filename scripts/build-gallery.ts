@@ -48,6 +48,7 @@ import { checkCommunityDesign } from './communityDesigns';
 import { communityFrame, communityFullPage } from './galleryCommunity';
 import { arrangeDesigns, creatorProfiles, publishedProfiles, shownCollections, type CreatorProfile } from './galleryCreators';
 import { DESIGN_TYPES, designType, measureDesign, moreLikeThis, orderDesigns, PAGE_VIEW, SLIDE_VIEW, type DesignShape, type DesignType } from './galleryDesigns';
+import { brandNotice, fontNotices, readNoticeSources, type Brand, type FontNotice, type NoticeSource } from './galleryLicences';
 import { firstReleases, noindexFrame, ogFromCover, OG, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
 import { SHARE_JS, shareCardPage, sharePanel, type ShareCard } from './galleryShare';
 import { componentSheetWithTokens, renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
@@ -103,6 +104,8 @@ export interface GalleryItem {
   pages?: DesignPage[];
   /** The panel's score, which only sets the order. */
   score?: number;
+  /** Set on a design system named after a company or product. */
+  brand?: Brand;
   /** Set on a design from the community folder: who made it, when they shared it, and their page's folder under creators/. */
   community?: { name: string; submitted: string; creator: string };
 }
@@ -116,6 +119,7 @@ export interface HiddenExample {
 
 interface Descriptor {
   kind?: string;
+  brand?: string;
   moods?: string[];
   industries?: string[];
 }
@@ -311,6 +315,13 @@ video.thumb{object-position:center;background:#111}
 .sets .title,.who .title{font-weight:600;color:var(--strong)}
 .sets .small{font-size:14px;color:var(--muted)}
 .row{display:flex;flex-wrap:wrap;gap:8px}
+.credits{display:grid;gap:34px;max-width:900px}
+.credits section{display:grid;gap:10px}.credits h2{margin:0}.credits p{margin:0;max-width:70ch}
+.credits h3{margin:0;font-size:16px;color:var(--strong)}
+.credits ul{list-style:none;padding:0;margin:0}
+.credits .sources{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:26px 32px;margin-top:6px}
+.credits .sources li{display:grid;gap:4px;align-content:start;font-size:15px;overflow-wrap:anywhere}
+.credits .fonts{display:flex;flex-wrap:wrap;gap:4px 20px}.credits .fonts a{display:inline-block;padding:4px 0}
 .designs+.note{margin-top:36px}
 @media (max-width:640px){header.site nav{gap:0;font-size:15px}.photo{--d:72px}.designs.one{--h:320px}.designs,.designs.next{--h:180px;gap:18px 12px}.intro{padding-top:8px}.types{justify-content:flex-start}.type{flex-basis:80px}.actions{flex:1 1 100%}.actions .btn{flex:1 1 auto}.actions .btn.main{flex-basis:100%}.stage,.stage:has(.many){--room:62svh}.stage .whole{height:74svh}.sheet{margin:auto auto 12px}}
 ul.files{margin:0;padding-left:18px;font-size:14px}
@@ -391,7 +402,7 @@ ${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.descript
 <div class="wrap">
 <header class="site"><a class="home" href="${up || './'}">Feima Design gallery</a><nav aria-label="Gallery">${nav('designs', up || './', 'Designs')}${nav('design-systems', `${up}design-systems/`, 'Design systems')}${nav('creators', `${up}creators/`, 'Creators')}</nav></header>
 ${input.body}
-<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
+<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. Design systems named after a brand are inspired by it, and are not affiliated with or endorsed by its owner. <a href="${up}licences/">Licences and credits</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
 </div>
 ${input.script ? `<script>${input.script}</script>` : ''}
 </body>
@@ -622,7 +633,7 @@ export function renderDesignSystemSpoke(input: {
   const { githubFolder, kit: usePrompt, claudeDesign: claudePrompt } = designSystemPrompts(id, item.title, sourceBranch(input.firstRelease));
   const tab = (src: string, hash: string, label: string): string => `<button type="button" role="tab" class="tab" data-src="${src}" data-hash="${hash}" aria-selected="${hash === ''}">${label}</button>`;
   const body = `<a class="back" href="../">← All design systems</a>
-<div class="topbar"><div class="what"><h1>${esc(item.title)}</h1></div>
+<div class="topbar"><div class="what"><h1>${esc(item.title)}</h1>${item.brand ? `<p class="by">${esc(brandNotice(item.brand))}</p>` : ''}</div>
 <div class="actions">${panelButton('use', 'Use this design system', true)}${panelButton('claude', 'Add to Claude Design')}<a class="btn secondary" href="../#pick=${esc(encodeURIComponent(id))}">Compare with…</a></div></div>
 <div class="tabs" role="tablist" aria-label="Which view">${tab('preview.html', '', 'Feima Design')}${tab('showcase.html', 'showcase', 'Showcase')}${input.components ? tab('components.html', 'components', 'Components') : ''}${input.claudeView ? tab('claude/view.html', 'claude', 'Claude Design') : ''}</div>
 <div class="stage framed"><iframe class="whole" id="view" src="preview.html" title="${esc(item.title)} preview" sandbox="allow-scripts"></iframe></div>
@@ -704,6 +715,36 @@ ${panel('remix', 'Remix this design', `<section><h2>Remix it with Feima Design</
 ${input.artifact ? panel('claude', 'Put it in Claude', artifactSection(item.title, input.artifact)) : ''}
 ${input.sharing ? panel('share', 'Share this design', input.sharing.panel) : ''}`;
   return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'designs', script: COPY_JS + VIEWER_JS + MOTION_JS + (input.sharing ? SHARE_JS : ''), index: input.index, description: item.summary, share: input.share });
+}
+
+/** licences/: whose work is on the site, under which licence, with each licence's text beside the page. */
+export function renderLicences(input: { sources: NoticeSource[]; fonts: FontNotice[]; index: boolean; share?: PageShare }): string {
+  const text = (file: string, label: string): string => `<a href="${esc(file)}">${esc(label)}</a>`;
+  const row = (s: NoticeSource): string => `<li><h3>${s.url ? `<a href="${esc(s.url)}">${esc(s.name)}</a>` : esc(s.name)}</h3><p>${esc(s.used)}</p><p>${text(s.file, `${s.licence} licence text`)}</p></li>`;
+  const lede = 'Whose work is in this gallery, and what each licence lets you do with it.';
+  const body = `<h1 class="hero">Licences and credits</h1>
+<p class="lede">${lede}</p>
+<div class="credits">
+<section><h2>Brands</h2><p>Some design systems are named after a company or product because its public look inspired them. They are not made, endorsed or sponsored by those companies. Names, logos and trademarks belong to their owners, and a licence here gives you no right to use them. If something on this site is yours and shouldn't be here, use the Report link on its page or email support@feimacode.com.</p></section>
+<section><h2>Feima Design's own work</h2><p>Our design systems and examples are under the ${text('LICENSE-feima-design.txt', 'MIT licence')}: use and change them, for paid work too, and keep the licence text when you pass the files on.</p></section>
+<section><h2>Community designs</h2><p>Each one belongs to its creator. Its page names the licence, which is <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a> unless it says otherwise.</p></section>
+<section><h2>Pictures</h2><p>Our examples that use pictures list each one, with where it came from and its licence, in an IMAGES.md file in their source folder. Each example's page links to its source on GitHub.</p></section>
+<section><h2>Other people's work</h2><ul class="sources">${input.sources.map(row).join('\n')}</ul></section>
+${input.fonts.length ? `<section><h2>Fonts</h2><p>These fonts are packed inside some of the designs, under the SIL Open Font License 1.1.</p><ul class="fonts">${input.fonts.map((f) => `<li>${text(f.file, f.name)}</li>`).join('')}</ul></section>` : ''}
+</div>`;
+  return page({ title: 'Licences and credits · Feima Design gallery', body, depth: 1, index: input.index, description: lede, share: input.share });
+}
+
+/** The page, and every licence text it links to. */
+async function buildLicences(opts: Options, share: PageShare): Promise<void> {
+  const dir = path.join(opts.out, 'licences');
+  await fs.mkdir(dir, { recursive: true });
+  const sources = await readNoticeSources(ASSETS);
+  for (const s of sources) await fs.copyFile(path.join(ASSETS, 'notices', s.file), path.join(dir, s.file));
+  await fs.copyFile(path.join(ROOT, 'LICENSE'), path.join(dir, 'LICENSE-feima-design.txt'));
+  const fonts = await fontNotices([path.join(ASSETS, 'examples'), path.join(opts.community, 'designs')]);
+  for (const f of fonts) await fs.writeFile(path.join(dir, f.file), f.text);
+  await fs.writeFile(path.join(dir, 'index.html'), renderLicences({ sources, fonts, index: opts.index, share }));
 }
 
 // ── Creators (openspec add-creator-profiles) ──────────────────────────────
@@ -884,6 +925,7 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
     generatedAt: input.generatedAt ?? new Date().toISOString(),
     site: base ?? null,
     repository: `https://github.com/${REPO}`,
+    licences: { url: url('licences/'), note: "Whose work is here and under which licence. A design system's notice says it is not affiliated with the brand it is named after; keep that line when you show it." },
     hubs: {
       designSystems: {
         url: url('design-systems/'),
@@ -904,6 +946,7 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
         summary: d.item.summary,
         tags: d.item.tags,
         colors: d.item.swatches,
+        ...(d.item.brand ? { notice: brandNotice(d.item.brand) } : {}),
         ...(d.firstRelease !== undefined ? { since: d.firstRelease } : {}),
         url: url(dir),
         ...(d.claudeView ? { claudeDesignUrl: url(`${dir}#claude`) } : {}),
@@ -1442,7 +1485,7 @@ async function main(): Promise<void> {
       const detail = await index.getDesignSystem(id);
       if (!detail) throw new Error(`No bundled design system "${id}".`);
       const tile = designSystemTile(detail, undefined);
-      const item: GalleryItem = { slug: id, title: detail.name, summary: designSystemSummary(tile.summary, detail.body), tags: designSystemTags(detail, descriptors[id]), swatches: tile.swatches };
+      const item: GalleryItem = { slug: id, title: detail.name, summary: designSystemSummary(tile.summary, detail.body), tags: designSystemTags(detail, descriptors[id]), swatches: tile.swatches, ...(descriptors[id]?.brand ? { brand: { name: descriptors[id].brand!, inspired: descriptors[id].kind === 'brand' } } : {}) };
       const dir = path.join(opts.out, 'design-systems', id);
       await fs.mkdir(dir, { recursive: true });
       const preview = await buildDesignSystemPreview(index, id);
@@ -1594,12 +1637,13 @@ async function main(): Promise<void> {
     log(`Artifact pages: ${withArtifact.length} (${(artifactBytes / 1_000_000).toFixed(1)} MB), ${withArtifact.filter((r) => r.artifact!.routes.includes('claude-chat')).length} small enough for a claude.ai chat`);
     if (leftOut.length) log(`Left out of Claude artifacts:\n${leftOut.map((l) => `  ${l}`).join('\n')}`);
 
+    await buildLicences(opts, share('licences/'));
     await fs.writeFile(path.join(opts.out, 'gallery.json'), `${JSON.stringify(buildGalleryIndex({ baseUrl: opts.baseUrl, designSystems: dsRecords, examples: exRecords, communityCount: exItems.length - exRecords.length, creatorCount: listedCreators.length }), null, 2)}\n`);
     // The home page's row of design systems is the pilot's hand-picked genre ones, which name no brand.
     const shown = pilot.designSystems.flatMap((id) => dsItems.find((d) => d.slug === id) ?? []);
     await fs.writeFile(path.join(opts.out, 'index.html'), renderHome({ examples: exItems, designSystems: shown.length ? shown : dsItems, systemCount: dsItems.length, index: opts.index, share: share('', exShare ?? dsShare) }));
     // Only while open to search engines: the hubs and design pages. The compare page is empty without its #ids.
-    if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', 'creators/', ...listedCreators.flatMap((c) => [`creators/${c.profile.slug}/`, ...c.collections.map((s) => `creators/${c.profile.slug}/${s.slug}/`)]), ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `${i.community ? 'community' : 'examples'}/${i.slug}/`)]));
+    if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', 'creators/', 'licences/', ...listedCreators.flatMap((c) => [`creators/${c.profile.slug}/`, ...c.collections.map((s) => `creators/${c.profile.slug}/${s.slug}/`)]), ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `${i.community ? 'community' : 'examples'}/${i.slug}/`)]));
     // GitHub Pages: serve files as they are, no Jekyll.
     await fs.writeFile(path.join(opts.out, '.nojekyll'), '');
     const size = await siteMegabytes(opts.out);

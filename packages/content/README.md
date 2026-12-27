@@ -22,4 +22,4 @@ This content is synced from the official public [open-design](https://github.com
 
 ## License
 
-MIT for this package's own code (there is none beyond the sync script). The vendored content itself is synced from [open-design](https://github.com/nexu-io/open-design), licensed Apache-2.0.
+MIT for this package's own code (there is none beyond the sync script). The vendored content itself is synced from [open-design](https://github.com/nexu-io/open-design), licensed Apache-2.0. Some of it was made by others under their own licences, and we changed some files. [`assets/open-design/notices/`](assets/open-design/notices/) has every licence text, and its `sources.json` says what each one covers.
