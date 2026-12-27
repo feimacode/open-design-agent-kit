@@ -1950,6 +1950,14 @@ const TOOL_DEFS: ToolDef[] = [
               name: {
                 type: "string",
                 description: "The name to show in the gallery."
+              },
+              hide: {
+                type: "array",
+                items: {
+                  type: "string",
+                  enum: ["photo", "bio", "website"]
+                },
+                description: "Details of the GitHub profile to keep off the user's page in the gallery."
               }
             },
             required: [

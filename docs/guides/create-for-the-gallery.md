@@ -2,7 +2,7 @@
 
 The gallery shows finished designs that anyone can open, copy and make their own. This guide is for people who make designs and would like theirs in it. You don't need to write code or know git to read it.
 
-> **Where things stand.** You can submit a design with a GitHub pull request, and it shows in the gallery with your name. A page of your own with all your designs, and a form for people who don't use GitHub, are planned.
+> **Where things stand.** You can submit a design with a GitHub pull request, and it shows in the gallery with your name and a [page of your own](#your-page). A form for people who don't use GitHub is planned.
 
 ## What makes a gallery design
 
@@ -45,6 +45,8 @@ Keep all pictures together under 400 KB (WebP works best), and the whole design 
 **You keep your copyright.** You can still sell the design, use it for clients or put it in your portfolio.
 
 **You can't take the permission back** for copies people already have. You can ask for the design to be removed from the gallery at any time, without a reason. Open a pull request that deletes it, or [an issue](https://github.com/feimacode/open-design-agent-kit/issues/new/choose). The history of a public GitHub repository keeps older files, so treat anything you share as public for good.
+
+**You get a public page** with your name, your designs and, from your GitHub profile, your photo, bio and website. You can [change or hide any of those](#your-page).
 
 **Don't share client work** unless the client agreed to these terms. If you were paid to make it, it may not be yours to share.
 
@@ -104,6 +106,8 @@ It collects the details, checks the files, shows you what becomes public, and op
    { "slug": "ana-lopez", "login": "ana-lopez", "name": "Ana Lopez" }
    ```
 
+   `name` is the credit on your designs and on every remix. If you don't want your real name there, use your username. What else can go in this file is in [Your page](#your-page).
+
 6. **Check it** with `npm ci`, then `npm run check:community -- --only night-market-poster`.
 7. **Open a pull request into `dev`** with only these files, one design each.
 
@@ -124,13 +128,45 @@ Then a maintainer reads the code and looks at the design. Once it's merged, it i
 | Listed | In the gallery, with a **Community** badge and your name | The design check finds no errors |
 | Link-only | Only on its own page, for people with the link | The design check finds errors, or a maintainer decides so |
 
+### Your page
+
+Your first design makes a page at `creators/<your slug>/` with all your listed designs, and a **Share** button with a link, a caption, and pictures sized for a post and a story. It shows your name and, from your public GitHub profile, your photo, bio, website and current username. Nothing else is read from GitHub. A change there shows at the next site build, within a week once the gallery is open.
+
+To arrange the page, change your file in `community/creators/` with a pull request. Every field here is optional:
+
+```json
+{
+  "slug": "ana-lopez",
+  "login": "ana-lopez",
+  "name": "Ana Lopez",
+  "bio": "Posters and menus for small places.",
+  "website": "https://ana.example/",
+  "links": [{ "label": "Shop", "url": "https://shop.example/" }],
+  "availableForWork": true,
+  "pinned": ["night-market-poster"],
+  "collections": [
+    { "slug": "food", "title": "Food and markets", "about": "For stalls and cafés.", "designs": ["night-market-poster", "soup-menu"] }
+  ],
+  "hide": ["photo"]
+}
+```
+
+- **`bio` and `website`** replace the ones on GitHub. A bio has at most 200 characters.
+- **`links`:** up to five, for a portfolio, a shop or a social account. Addresses start with `https://`.
+- **`availableForWork`** shows a label people can hire you by.
+- **`pinned`:** up to six designs to show first, by folder name. The rest follow, newest first.
+- **`collections`:** up to six groups of 2 to 24 of your designs. Each gets its own page to share.
+- **`hide`** leaves out your GitHub `photo`, `bio` or `website`.
+
+To have the page removed, ask for your designs to be removed, as [above](#what-sharing-means).
+
 ### Other ways to share
 
 Post it in [Show and tell](https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell) with the prompt you used. The form asks whether we may feature it. Posting there doesn't give others permission to reuse it.
 
 ## If something is wrong
 
-Every design's page in the gallery has a **Report this design** link. Use it if a design uses your work without permission, is harmful or doesn't work. Reports are public. To keep one private, email support@feimacode.com.
+Every design's page in the gallery has a **Report this design** link, and every creator's page a **Report this page** link. Use it if something uses your work without permission, is harmful or doesn't work. Reports are public. To keep one private, email support@feimacode.com.
 
 ## Related
 

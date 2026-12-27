@@ -268,3 +268,31 @@ test('no published package can include the community folder', async () => {
   const tracked = execFileSync('git', ['ls-files', 'packages'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n');
   assert.deepEqual(tracked.filter((f) => /(^|\/)community\/(designs|creators)\//.test(f)), []);
 });
+
+test("a creator's page details are checked, and they arrange only their own designs", async () => {
+  const only = async (over, expected, files = {}) => {
+    // A record with a problem isn't read, so its designs say they have no creator.
+    const found = (await problemsWith({ 'creators/101.json': { ...creator, ...over }, ...files })).filter((p) => !p.includes('has no record'));
+    assert.equal(found.length, 1, found.join('\n'));
+    assert.match(found[0], expected);
+  };
+  const mine = { 'designs/tea/design.json': design, 'designs/tea/index.html': PAGE };
+  const theirs = { 'creators/102.json': { ...creator, slug: 'bo' }, 'designs/tea/design.json': { ...design, creatorId: 102 }, 'designs/tea/index.html': PAGE };
+  const set = { slug: 'prints', title: 'Small prints', about: 'For a shop window.', designs: ['night-market', 'tea'] };
+  const full = { bio: 'Posters and menus.', website: 'https://ana.example/', links: [{ label: 'Shop', url: 'https://shop.example/' }], availableForWork: true, pinned: ['tea'], collections: [set], hide: ['photo'] };
+  assert.deepEqual(await problemsWith({ 'creators/101.json': { ...creator, ...full }, ...mine }), []);
+
+  await only({ email: 'x' }, /email: not a field/);
+  await only({ bio: 'x'.repeat(201) }, /bio: 201 characters/);
+  for (const website of ['http://ana.example', 'javascript:alert(1)', 'https://user:pass@ana.example', 'ana.example']) await only({ website }, /website: a full address that starts with https/);
+  await only({ links: Array(6).fill({ label: 'x', url: 'https://x.example' }) }, /links: a list of at most 5/);
+  await only({ links: [{ label: 'Shop', url: 'data:text/html,x' }] }, /links: entry 1: url: a full address/);
+  await only({ hide: ['name'] }, /hide: a list of photo, bio, website/);
+  await only({ pinned: ['tea'] }, /pinned: "tea" is another creator's design/, theirs);
+  await only({ pinned: ['nothing'] }, /pinned: there is no design "nothing"/);
+  await only({ collections: [{ ...set, designs: ['night-market'] }] }, /prints: designs: a list of 2 to 24/);
+  await only({ collections: [set, set] }, /prints: slug: used twice/, mine);
+  await only({ collections: [{ ...set, slug: '../x' }] }, /slug: lower-case/, mine);
+  // Taking a design down doesn't break the page of the person who pinned it.
+  assert.deepEqual(await problemsWith({ 'creators/101.json': { ...creator, pinned: ['gone'] }, 'levels.json': { removed: ['gone'] } }), []);
+});

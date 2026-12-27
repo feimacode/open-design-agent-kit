@@ -63,6 +63,14 @@ describe('shareToCommunity', () => {
     assert.match(text, /--repo feimacode\/open-design-agent-kit --base dev --head Ana-L:community\/night-market-poster/);
   });
 
+  it('says a page of their own becomes public, and keeps what they hide off it', async () => {
+    assert.match(await share(details), /public page of their own .* from their GitHub profile, their photo, bio, website, kept up to date/);
+    const text = await share({ ...details, github: { ...details.github!, hide: ['photo', 'bio'] } });
+    assert.match(text, /from their GitHub profile, their website, .* Hidden: photo, bio\./);
+    assert.deepStrictEqual((await readCommunityFolder(root())).creators.get(42)?.hide, ['photo', 'bio']);
+    assert.match(await share({ ...details, github: { ...details.github!, hide: ['email'] } }), /github hide: a list of photo, bio, website/);
+  });
+
   it('refuses what the gallery would refuse, and leaves no submission', async () => {
     await page('<!doctype html><img src="assets/hero.png"><script>fetch("https://x.test")</script>');
     const text = await share({ ...details, images: undefined, brief: 'short' });

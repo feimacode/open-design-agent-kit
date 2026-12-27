@@ -18,6 +18,8 @@ A hub's filter lives in its hash, so a link can open it filtered: `examples/#tag
 
 **Compare** (`design-systems/compare/#ids=a,b,c`): two to four design systems side by side on their Showcase pages, with a switch to their Visualize pages (`&view=visualize`). Unknown ids are dropped with a note and more than four are cut. It's one static page for every combination: each column frames the system's own `showcase.html` or `preview.html`. On the design-systems hub, **Compare** turns on pick mode (tick up to four, then **Open compare**), and each system's page has **Compare with…**, which opens the hub with that system picked (`#pick=<id>`). `compare` is reserved: the build fails if a bundled design system takes that id.
 
+**Creators** (`creators/`, `creators/<slug>/`, `creators/<slug>/<collection>/`): the people behind the community designs. Their details come from `community/creators/<number>.json`, then, with `--profiles`, from their public GitHub profile (`scripts/galleryCreators.ts`); if GitHub doesn't answer, the build takes them from the published `creators/profiles.json`. `creators/<slug>/profile.json` is the page as data. The link preview is drawn at build time and the post and story pictures in the visitor's browser, by one function (`scripts/galleryShare.ts`), so they take no room on the site. The build log ends with the site's size and warns at 700 MB, since GitHub Pages stops at 1 GB.
+
 **`gallery.json`** at the site root lists every item for agents: id, title, summary, tags, page and thumbnail URLs, file links, and the same prompts the spokes show, plus each hub's URL and tags. An example with an artifact page carries `artifact: { url, bytes, routes }`, where routes are `claude-chat` (Open in Claude, pages up to 60 KB with nothing base64-inlined), `claude-code` and `download`.
 
 **Artifact pages.** Each example whose standalone page fits a Claude artifact (16 MB at most, loading only from the artifact viewer's allowed hosts, per `artifactPreflight` in core) gets `examples/<slug>/artifact.html` and a **Put it in Claude** section. The build log lists the examples left out and why. Its links are absolute: the workflow passes the Pages address (`--base-url`), and a build without it uses the address in `packages/content/local/gallery-site.json`.
@@ -30,6 +32,7 @@ No page acts for the visitor. Claude has no API for adding a design system, and 
 npx tsx scripts/build-gallery.ts                # the pilot in gallery/pilot.json, into dist/gallery/
 npx tsx scripts/build-gallery.ts --all          # every bundled design system and example
 npx tsx scripts/build-gallery.ts --no-thumbs    # skip thumbnails (no browser needed)
+npx tsx scripts/build-gallery.ts --profiles     # read creators' details from GitHub (the workflow does)
 ```
 
 Thumbnails need Chrome, Edge or Chromium, found the same way as for exports (`OPEN_DESIGN_BROWSER_PATH` overrides it). Design systems use their Claude Design cover with the system's tokens; examples use their first card or side, their first slide, or the top of the page at 1280 px wide. Without a browser, cards show the system's colors instead.
