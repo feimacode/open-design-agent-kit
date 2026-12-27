@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-email-thanks-foodbank",
+  "title": "Pantry Loop — Your gift at work",
+  "description": "Tell one dispatch story with a produce photograph followed by an itemised sample receipt.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Pantry Loop — Your gift at work. Tell one dispatch story with a produce photograph followed by an itemised sample receipt. Tomato and cream. Bricolage Grotesque and DM Sans. Food pantry crates and looped tomato. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme."
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-email-order-shipped",
+  "title": "Rollalong — Your toys are on the way",
+  "description": "Follow the toy van on a miniature journey above an itemised packing slip and delivery address.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Rollalong — Your toys are on the way. Follow the toy van on a miniature journey above an itemised packing slip and delivery address. Kraft brown and red. Nunito and Archivo. Wooden train and parcel route. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme."
+      }
+    }
+  }
+}
