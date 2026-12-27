@@ -409,5 +409,23 @@
   },
   "gallery-site-wedding": {
     "tier": "listed"
+  },
+  "gallery-webapp-film-board": {
+    "tier": "listed"
+  },
+  "gallery-webapp-clinic-calendar": {
+    "tier": "listed"
+  },
+  "gallery-webapp-inbox": {
+    "tier": "listed"
+  },
+  "gallery-webapp-stock": {
+    "tier": "listed"
+  },
+  "gallery-webapp-podcast-editor": {
+    "tier": "listed"
+  },
+  "gallery-webapp-docs": {
+    "tier": "listed"
   }
 }

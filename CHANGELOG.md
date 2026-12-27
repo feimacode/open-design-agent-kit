@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Gallery-grade flagship examples, wave 13:** Six desktop apps cover film production, clinic appointments, a bike shop inbox, pottery stock, podcast editing and a weather API guide.
 - **Licences and credits:** the gallery has a page that names everyone whose work it shows, with each licence's text. Design systems named after a brand now say they aren't affiliated with it. The packages also include the licence texts of Open Design and the other projects their bundled content comes from.
 - **Gallery-grade flagship examples, wave 12:** Six responsive websites cover a plant shop, a Newtown terrace, a bush lodge, a reef appeal, a log search tool and a wedding weekend.
 - **The online gallery's own address:** it moves to [gallery.feimacode.com](https://gallery.feimacode.com/). Links to the old address forward to the new one.
