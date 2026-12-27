@@ -1,7 +1,7 @@
 // The licence-notice guard (openspec open-public-gallery, "Licences and Credits"):
 // notices/sources.json and the LICENSE files beside it match one to one, and every
-// bundled skill, template or example that states its upstream's licence has a row,
-// so the text ships with the packages and shows on the gallery's Licences page.
+// bundled skill, template or example made from another project has a row, so the
+// text ships with the packages. Rows marked "gallery" show on the Licences page.
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 
@@ -9,6 +9,9 @@ const FIELDS = ['id', 'name', 'licence', 'file', 'used'];
 
 /** "owner/repo" in lower case, from any GitHub address. */
 const repoOf = (url) => /github\.com\/([\w.-]+\/[\w.-]+)/i.exec(url ?? '')?.[1].replace(/\.git$/, '').toLowerCase();
+
+/** Open Design's catalogue entries describe a skill and link to it, without its content. */
+const POINTER = /This catalogue entry advertises the skill/;
 
 /** Problems with `<assetsRoot>/notices/`, as human-readable strings (empty when fine). */
 export async function checkNoticeSources(assetsRoot) {
@@ -36,9 +39,11 @@ export async function checkNoticeSources(assetsRoot) {
       const text = await fs.readFile(path.join(assetsRoot, kind, id, 'SKILL.md'), 'utf8').catch(() => '');
       const licence = /^\s*upstream_license:\s*"?([^"\n]+?)"?\s*$/m.exec(text)?.[1];
       const repo = repoOf(/^\s*upstream:\s*(.+)$/m.exec(text)?.[1]);
-      if (licence && repo && known.get(repo)?.licence !== licence) missing.set(`${repo} (${licence})`, `${kind}/${id}`);
+      const row = known.get(repo);
+      if (!repo || (row ? !licence || row.licence === licence : POINTER.test(text))) continue;
+      missing.set(licence ? `${repo} (${licence})` : repo, `${kind}/${id}`);
     }
   }
-  for (const [what, where] of missing) problems.push(`${what}, used by ${where}, has no row with that licence in sources.json`);
+  for (const [what, where] of missing) problems.push(`${what}, used by ${where}, has no matching row in sources.json`);
   return problems;
 }

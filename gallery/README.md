@@ -10,6 +10,10 @@ The home page is the grid of designs, and everything else hangs off it:
 
 **Types and order** are in `scripts/galleryDesigns.ts`. A type comes from the folder name first, then the category; a name that fits nothing is a document. The order is: designs the panel scored 5 and featured ones, then the other gallery-grade ones, then the rest, with the types taking turns in each step.
 
+**Labels.** Each card, and the line over the title on a design's page, says what the design is: Font, Logo, Flyer, Business card. `designLabel` reads it from the folder name within the design's type and falls back to the type's own word (Poster, Website). Searching for a label finds its designs.
+
+**Pictures of 3D designs.** A page that draws with WebGL is pictured in a browser with software WebGL, after its scene says it's ready (`window.odScene.ready`). The build log says `Check the picture of …` when a scene fails to load or comes out as one flat colour.
+
 A design system has three views: **Feima Design**, the kit's own Visualize page; **Showcase**, a sample product page in its tokens (`#showcase`); and **Claude Design**, its cover, tokens by family and README from the Claude-format files (`#claude`). Its **Use this design system** and **Add to Claude Design** panels hand the next step to the visitor's agent: a prompt for the Feima Design kit ("Use the Feima Design design system …"), with **Open in Claude** and **Open in ChatGPT** links that start a new chat with it (`claude.ai/new?q=`, `chatgpt.com/?q=`; Feima Design must be on in that chat), and one for Claude Design with **Open in Claude**. An example's page offers the kit's remix prompt in its **Remix this design** panel, and the example's brief under the design, each with both links.
 
 The designs follow `packages/content/local/example-tiers.json`: featured examples lead with the panel's best, with a **Featured** label, and hidden ones get no card or page. Under the grid of `examples/`, "N examples are hidden from this list" opens the hidden ones with each one's reason and id, since they still remix by id. `gallery.json` marks featured examples with `"featured": true`.

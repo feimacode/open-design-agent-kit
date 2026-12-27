@@ -32,7 +32,7 @@ const BY_SLUG: ReadonlyArray<[RegExp, DesignType]> = [
   [/^(webgl|3d)-|^(sprite-animation|mockup-device-3d|worker-visualizer)$/, 'effect'],
   [/^(motion|frame|video)-|^(vfx-text-cursor|audio-jingle)$/, 'motion'],
   [/dashboard|^kanban-board$|^experiment-readout|^trading-analysis|tracker/, 'dashboard'],
-  [/^(mobile-app|wireframe-mobile-flow)$/, 'app'],
+  [/^gallery-webapp-|^(mobile-app|wireframe-mobile-flow)$/, 'app'],
   [/^html-ppt-/, 'slides'],
   [/^web-prototype-|landing|^wireframe-|^tweaks$|^(gallery-)?email-/, 'web'],
 ];
@@ -46,6 +46,31 @@ export function designType(slug: string, mode: string, category?: string): Desig
   if (mode === 'deck') return 'slides';
   if (mode === 'video') return 'motion';
   return BY_SLUG.find(([re]) => re.test(slug))?.[1] ?? BY_CATEGORY[category ?? ''] ?? 'document';
+}
+
+/** What to call one design of a type when its name says nothing closer. */
+const TYPE_LABEL: Readonly<Record<DesignType, string>> = {
+  slides: 'Slides', poster: 'Poster', social: 'Social post', web: 'Website', app: 'App', card: 'Card', document: 'Document', dashboard: 'Dashboard', menu: 'Menu', motion: 'Film', brand: 'Brand', effect: 'Effect',
+};
+
+/** Closer words for the kinds a type gathers, read from the design's folder name; the first match wins. */
+const LABELS: Readonly<Partial<Record<DesignType, ReadonlyArray<[RegExp, string]>>>> = {
+  poster: [[/flyer/, 'Flyer'], [/infographic/, 'Infographic'], [/\bmap\b/, 'Map'], [/diagram/, 'Diagram']],
+  social: [[/story/, 'Story'], [/carousel/, 'Carousel'], [/\bads\b/, 'Ads'], [/cover/, 'Cover'], [/headers|banner/, 'Banner'], [/youtube/, 'Thumbnail'], [/collage/, 'Collage'], [/media-kit/, 'Media kit'], [/\bshop\b/, 'Product images']],
+  web: [[/email|newsletter/, 'Email'], [/wireframe/, 'Wireframe']],
+  app: [[/wireframe/, 'Wireframe'], [/webapp/, 'Web app']],
+  card: [[/flashcard/, 'Flashcards'], [/trading-card|\bcards\b/, 'Trading cards'], [/business/, 'Business card'], [/recipe/, 'Recipe card'], [/loyalty/, 'Loyalty card'], [/holiday|thank-you/, 'Greeting card'], [/postcard/, 'Postcard'], [/invite/, 'Invitation'], [/save-the-date/, 'Save the date'], [/seating/, 'Seating chart'], [/ticket/, 'Ticket'], [/voucher/, 'Voucher'], [/brochure/, 'Brochure'], [/bookmark/, 'Bookmark'], [/name-tags/, 'Name tags'], [/stickers/, 'Stickers'], [/\b(pack|labels|tags)\b/, 'Packaging']],
+  document: [[/magazine/, 'Magazine'], [/article/, 'Article'], [/resume/, 'Résumé'], [/invoice/, 'Invoice'], [/letter/, 'Letter'], [/certificate/, 'Certificate'], [/calendar/, 'Calendar'], [/planner/, 'Planner'], [/worksheet/, 'Worksheet'], [/lesson-plan/, 'Lesson plan'], [/timetable/, 'Timetable'], [/agenda|programme/, 'Programme'], [/proposal/, 'Proposal'], [/roadmap/, 'Roadmap'], [/report/, 'Report'], [/diagram/, 'Diagram']],
+  dashboard: [[/experiment-readout/, 'Report'], [/kanban/, 'Board']],
+  menu: [[/tent/, 'Table tent'], [/board/, 'Menu board']],
+  motion: [[/audio/, 'Audio'], [/logo/, 'Logo animation'], [/^frame-|frames$|^vfx-|loop|micro|countdown/, 'Animation']],
+  brand: [[/logo/, 'Logo'], [/font/, 'Font'], [/icon/, 'Icons'], [/style-tile/, 'Style tile'], [/guidelines/, 'Brand guidelines']],
+  effect: [[/^3d-.*logo/, '3D logo'], [/^3d-scene/, '3D scene'], [/^3d-/, '3D product'], [/mockup/, 'Mockup'], [/sprite/, 'Animation']],
+};
+
+/** The word on a design's card for what it is, such as Font, Logo or Flyer; closer than the type it's filed under. */
+export function designLabel(slug: string, type: DesignType): string {
+  return LABELS[type]?.find(([re]) => re.test(slug))?.[1] ?? TYPE_LABEL[type];
 }
 
 /**

@@ -226,14 +226,14 @@ const order = orderDesigns([
   { slug: 'p5b', type: 'poster', score: 5 }, { slug: 'deck', type: 'slides', featured: true }, { slug: 'deck4', type: 'slides', score: 4 },
 ]);
 process.stdout.write(JSON.stringify({
-  types: [t('gallery-invoice-illustrator', 'prototype', 'poster'), t('gallery-invite-wedding', 'prototype', 'poster'), t('gallery-poster-fun-run', 'prototype', 'poster'), t('gallery-tent-gelato', 'prototype', 'menu'), t('webgl-neon-grid', 'prototype'), t('hps-bauhaus', 'deck', 'life'), t('motion-poster-loop-tidewater', 'video', 'poster-loop'), t('meeting-notes', 'prototype')],
+  types: [t('gallery-invoice-illustrator', 'prototype', 'poster'), t('gallery-invite-wedding', 'prototype', 'poster'), t('gallery-poster-fun-run', 'prototype', 'poster'), t('gallery-tent-gelato', 'prototype', 'menu'), t('webgl-neon-grid', 'prototype'), t('hps-bauhaus', 'deck', 'life'), t('motion-poster-loop-tidewater', 'video', 'poster-loop'), t('meeting-notes', 'prototype'), t('gallery-webapp-inbox', 'prototype', 'web')],
   order: order.map((i) => i.slug), more: moreLikeThis(order[1], order, 3).map((i) => i.slug),
 }));`,
       ],
       { cwd: root, encoding: 'utf8' },
     ),
   );
-  assert.deepEqual(r.types, ['document', 'card', 'poster', 'menu', 'effect', 'slides', 'motion', 'document']);
+  assert.deepEqual(r.types, ['document', 'card', 'poster', 'menu', 'effect', 'slides', 'motion', 'document', 'app']);
   assert.deepEqual(r.order, ['deck', 'p5', 'p5b', 'deck4', 'p4', 'plain']);
   assert.deepEqual(r.more, ['p5b', 'p4', 'plain']);
 });
@@ -259,6 +259,34 @@ process.stdout.write(JSON.stringify([page({ type: 'card', pages: [side(1), side(
   assert.doesNotMatch(one, /aria-label="Next"/);
   assert.match(slides, /class="fit" data-w="1280"/);
   assert.match(web, /<iframe class="whole" src="preview\.html"/);
+});
+
+test('a card and its page say what the design is', () => {
+  const [labels, card, plain, spoke, gl] = JSON.parse(
+    execFileSync(
+      tsx,
+      [
+        '-e',
+        `import { designLabel } from './scripts/galleryDesigns.ts';
+import { drawsWebgl, renderHub, renderExampleSpoke } from './scripts/build-gallery.ts';
+const item = { slug: 'display-font', title: 'Kiln Display', summary: '', tags: [], swatches: [], type: 'brand', featured: true };
+const hub = (i) => renderHub({ kind: 'examples', title: 'Examples', lede: 'x', index: false, items: [i], hidden: [] });
+process.stdout.write(JSON.stringify([
+  [['display-font', 'brand'], ['logo-pack-kiln', 'brand'], ['gallery-flyer-open-home', 'poster'], ['gallery-cards-reef', 'card'], ['gallery-card-business', 'card'], ['gallery-tags-knitwear', 'card'], ['gallery-name-tags-camp', 'card'], ['motion-poster-loop-tidewater', 'motion'], ['something-new', 'poster']].map(([s, t]) => designLabel(s, t)),
+  hub(item), hub({ ...item, type: undefined }),
+  renderExampleSpoke({ item, id: 'od:x', sourcePath: 'x', hasPreview: true, index: false }),
+  [drawsWebgl("const gl=canvas.getContext('webgl2',{})"), drawsWebgl('<canvas data-od-webgl></canvas>'), drawsWebgl("c.getContext('2d')")],
+]));`,
+      ],
+      { cwd: root, encoding: 'utf8' },
+    ),
+  );
+  assert.deepEqual(labels, ['Font', 'Logo', 'Flyer', 'Trading cards', 'Business card', 'Packaging', 'Name tags', 'Animation', 'Poster']);
+  assert.match(card, /<span class="badge">Featured<\/span><\/span><span class="foot"><span class="badge kind">Font<\/span><\/span>/);
+  assert.match(card, /data-search="[^"]*\bfont\b/, 'a search for the label finds it');
+  assert.doesNotMatch(plain, /<span class="badge kind">/);
+  assert.match(spoke, /<p class="kind">Font<\/p><h1>Kiln Display<\/h1>/);
+  assert.deepEqual(gl, [true, true, false]);
 });
 
 test('the examples hub labels featured examples and lists hidden ones with their reasons', () => {
