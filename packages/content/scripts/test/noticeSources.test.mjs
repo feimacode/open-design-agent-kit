@@ -40,3 +40,10 @@ test('reports a licence that differs from the row', async () => {
   const problems = await checkNoticeSources(await fixture([row], ['LICENSE-kit.txt'], skill('some/kit', 'Apache-2.0')));
   assert.match(problems[0], /some\/kit \(Apache-2\.0\)/);
 });
+
+test('a skill that states no licence still needs a row, unless it only points to the project', async () => {
+  const text = '---\nname: s\nod:\n  upstream: "https://github.com/new/one"\n---\n';
+  const problems = await checkNoticeSources(await fixture([row], ['LICENSE-kit.txt'], `${text}How to do it.\n`));
+  assert.deepEqual(problems, ['new/one, used by examples/deck, has no matching row in sources.json']);
+  assert.deepEqual(await checkNoticeSources(await fixture([row], ['LICENSE-kit.txt'], `${text}This catalogue entry advertises the skill in OpenDesign.\n`)), []);
+});

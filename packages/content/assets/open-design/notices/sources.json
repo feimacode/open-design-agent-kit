@@ -1,5 +1,5 @@
 {
-  "$comment": "Other people's work in the bundled content, and the licence text of each (openspec open-public-gallery). check-content-sync fails when a LICENSE file here has no row, or a bundled skill or example names an MIT or Apache source that has none. The gallery's Licences and credits page shows the rows with \"gallery\": true.",
+  "$comment": "Other people's work in the bundled content, and the licence text of each (openspec open-public-gallery). check-content-sync fails when a LICENSE file here has no row, or a bundled skill, template or example is made from a project that has none (catalogue entries that only point to one are fine). The gallery's Licences and credits page shows the rows with \"gallery\": true.",
   "sources": [
     {
       "id": "open-design",
@@ -250,6 +250,42 @@
       "licence": "Apache-2.0",
       "file": "LICENSE-anthropic-skills.txt",
       "used": "The frontend-design skill.",
+      "gallery": false
+    },
+    {
+      "id": "gsap-skills",
+      "name": "GSAP skills",
+      "url": "https://github.com/greensock/gsap-skills",
+      "licence": "MIT",
+      "file": "LICENSE-gsap-skills.txt",
+      "used": "The eight gsap skills.",
+      "gallery": false
+    },
+    {
+      "id": "agent-browser",
+      "name": "agent-browser",
+      "url": "https://github.com/vercel-labs/agent-browser",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-agent-browser.txt",
+      "used": "The agent-browser skill.",
+      "gallery": false
+    },
+    {
+      "id": "anthropic-financial-services",
+      "name": "financial-services",
+      "url": "https://github.com/anthropics/financial-services",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-anthropic-financial-services.txt",
+      "used": "The ib-pitch-book template, adapted by Open Design.",
+      "gallery": false
+    },
+    {
+      "id": "impeccable",
+      "name": "Impeccable",
+      "url": "https://github.com/pbakaus/impeccable",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-impeccable.txt",
+      "used": "The impeccable-design-polish skill, which Open Design wrote after it.",
       "gallery": false
     }
   ]
