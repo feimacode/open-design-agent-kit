@@ -1,6 +1,6 @@
 # Community designs
 
-Designs people share in the [gallery](https://feimacode.github.io/open-design-agent-kit/), for anyone to remix with credit. To add yours, read [Create for the gallery](../docs/guides/create-for-the-gallery.md#submit-a-design).
+Designs people share in the [gallery](https://gallery.feimacode.com/), for anyone to remix with credit. To add yours, read [Create for the gallery](../docs/guides/create-for-the-gallery.md#submit-a-design).
 
 ```
 community/

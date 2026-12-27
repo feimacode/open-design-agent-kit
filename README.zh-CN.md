@@ -77,7 +77,7 @@ Feima Design 将 [Open Design](https://github.com/nexu-io/open-design) 的设计
 
 ## 社区
 
-- **作品展示：** 社区设计作品收录在本仓库的 [`community/`](community/) 文件夹，并展示在[在线画廊](https://feimacode.github.io/open-design-agent-kit/)。欢迎[提交你的作品](docs/guides/create-for-the-gallery.md#submit-a-design)。
+- **作品展示：** 社区设计作品收录在本仓库的 [`community/`](community/) 文件夹，并展示在[在线画廊](https://gallery.feimacode.com/)。欢迎[提交你的作品](docs/guides/create-for-the-gallery.md#submit-a-design)。
 - **交流与展示：** 前往 [GitHub Discussions](https://github.com/feimacode/open-design-agent-kit/discussions) 提问、交流经验并展示作品。
 - **问题与功能建议：** 请通过 [GitHub Issues](https://github.com/feimacode/open-design-agent-kit/issues) 提交问题或提出功能建议。
 - **参与贡献：** 请先阅读 [CONTRIBUTING.md](CONTRIBUTING.md)，也可以从标记为 [`good first issue`](https://github.com/feimacode/open-design-agent-kit/labels/good%20first%20issue) 的任务开始。
