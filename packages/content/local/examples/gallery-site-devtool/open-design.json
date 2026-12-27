@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-devtool",
+  "title": "Tracefin — Search the log stream",
+  "description": "Open on a working filterable stream of service logs with an oversized search prompt. Follow the event through a pipeline diagram, copyable query, pricing and questions.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Tracefin — Search the log stream. Open on a working filterable stream of service logs with an oversized search prompt. Follow the event through a pipeline diagram, copyable query, pricing and questions. Carbon, white and acid lime. Space Grotesk and JetBrains Mono. A scanline fish, terminal traces and a connected pipeline. Responsive website for 1440, 390 and 320 px."
+      }
+    }
+  }
+}

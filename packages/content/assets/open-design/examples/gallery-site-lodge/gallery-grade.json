@@ -1,0 +1,16 @@
+{
+  "brief": "Ember Ridge — Six cabins under the stars. Overlay the ridge panorama with a constellation and place a working night picker below it. Tie seasons to the calendar, available cabins and nightly prices. Ochre and midnight. Fraunces and IBM Plex Sans. A cabin lit from within at dusk and its timber interior. Responsive website for 1440, 390 and 320 px.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": null
+}

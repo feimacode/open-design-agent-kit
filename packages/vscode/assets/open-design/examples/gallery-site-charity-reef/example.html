@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shoal Trust — A nursery for the reef</title>
+<style>
+@font-face{font-family:"Archivo";src:url("assets/archivo.woff2") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:"Manrope";src:url("assets/manrope.woff2") format("woff2");font-display:swap;font-weight:200 800}
+:root{--d:"Archivo",sans-serif;--b:"Manrope",sans-serif;--image-treatment:saturate(1.02)}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,ol,dl,dd,pre{margin:0}body{font:17px/1.5 var(--b);color:var(--ink);background:var(--paper)}h1,h2,h3{font-family:var(--d);line-height:1.04;letter-spacing:-.04em}a{color:inherit;text-underline-offset:4px}button,select,input,textarea{font:inherit;color:inherit;max-width:100%}button,a,select,summary,input[type=checkbox]{cursor:pointer}button,select{min-height:44px}button{border:none;background:none;padding:0}img,svg{max-width:100%;display:block}img{filter:var(--image-treatment)}:focus-visible{outline:3px solid currentColor;outline-offset:3px;box-shadow:0 0 0 3px white}[hidden]{display:none!important}
+:root{--ink:#032f38;--paper:#bcf6ed;--red:#ff806d}
+main{display:grid;grid-template-columns:53fr 47fr}header{display:flex;align-items:center;gap:11px;font:850 32px var(--d);letter-spacing:-1px;margin-bottom:65px}header svg{width:50px}header{flex-wrap:wrap}header a{margin-left:auto;border-radius:44px;background:var(--red);padding:13px 18px;font:800 16px var(--b);letter-spacing:0;text-decoration:none}@media(max-width:480px){header{font-size:21px!important;gap:6px}header a{font-size:14px;padding:12px}}
+.story,.pledge,.budget{padding:4vw 5vw}h1{font-size:clamp(64px,8.45vw,180px);font-weight:900;letter-spacing:-.047em;line-height:.91;margin:22px 0 36px}h2{font-size:clamp(28px,2.4vw,56px)}p{margin:14px 0;font-weight:600}.story section:first-child p{font-size:14px;letter-spacing:2px}.meter{padding-top:20px}.meter div,.bar{height:17px;background:linear-gradient(to right,var(--ink) 72%,#93d0c7 72%);margin:14px 0}small{font:650 15px/1.5 var(--b);display:block}.meter small{display:inline}
+figure{background:#027582;display:flex;align-items:center}img{width:100%;height:100%;object-fit:cover}
+.pledge{background:var(--ink);color:white}.pledge button:focus-visible{outline-color:white}.pledge div{display:flex;gap:10px;margin:25px 0}.pledge button{border-radius:60px;font-size:22px;border:2px solid;padding:11px 5%;font-weight:800}button[aria-pressed=true],#save{background:var(--red);color:#171313;border-color:var(--red)}#save{width:100%;margin:12px 0}output{display:block;margin-bottom:12px}
+.budget{background:#ffefdb}.bar{height:48px;background:linear-gradient(to right,#023d46 50%,#128885 50% 80%,#f46653 80%);margin:32px 0}.budget p{display:grid;grid-template-columns:18px 1fr 15% 26%;gap:8px;align-items:center;text-align:right}.budget b{text-align:left}.budget i{width:16px;height:16px;background:#023d46}.budget p:nth-of-type(2) i{background:#128885}.budget p:last-child i{background:#f46653}
+@media(max-width:850px){main{display:flex;flex-direction:column}.story{display:contents}.story section,.pledge,.budget{padding:32px 6%}.story section:first-child{order:-2}figure{order:-1}header{margin-bottom:28px;font-size:25px}header svg{width:38px}h1{font-size:15vw;margin-bottom:0}.story section:nth-child(2){padding-bottom:0}.budget p{font-size:15px;grid-template-columns:16px 1fr 14% 25%}.pledge button{font-size:18px}}
+</style>
+</head>
+<body>
+<main><div class="story"><section><header><svg aria-hidden="true" class="" viewBox="0 0 58 60"><path stroke="currentColor" stroke-width="7" stroke-linecap="round" fill="none" d="M29 55V5M29 46L9 29V15M9 25L4 22M29 35L48 20V8M38 28L54 27M29 23L20 14V7"/></svg> Shoal Trust<a href="#gift">Choose a gift</a></header><p>CAIRNS　/　NURSERY APPEAL</p><h1>Give coral<br>room to<br>grow.</h1></section>
+<section><h2>Fund our next reef nursery.</h2><p>Help our dive team build a protected frame where small fragments can grow before we return them to the reef.</p></section>
+<section class="meter"><h2>$36,000 <small>of $50,000</small></h2><div role="img" aria-label="72 percent raised"></div><b>72% raised　·　$14,000 to go</b></section></div>
+<figure><img src="assets/coral.webp" alt="Orange fish swimming around a bright branching coral"></figure>
+<section class="pledge" id="gift"><h2>Choose a gift</h2><div><button aria-pressed="false">$25</button><button aria-pressed="false">$60</button><button aria-pressed="false">$150</button></div><p id="purpose"></p><button id="save">Save pledge</button><output></output><small>Illustrative campaign. Saved on this device only. No money is collected.</small></section>
+<section class="budget"><h2>How we’ll spend $50,000</h2><div class="bar"></div><p><i></i><b>Nursery frames</b><span>50%</span>$25,000</p><p><i></i><b>Dive trips</b><span>30%</span>$15,000</p><p><i></i><b>Reef surveys</b><span>20%</span>$10,000</p></section></main>
+<script>
+const buttons=[...document.querySelectorAll('.pledge div button')],save=document.getElementById('save'),out=document.querySelector('output')
+let choice=1,pledge=null
+try{pledge=JSON.parse(localStorage.getItem('shoal-pledge'))}catch{}
+function pick(i){choice=i;buttons.forEach((b,j)=>b.setAttribute('aria-pressed',i===j));document.getElementById('purpose').textContent=['Pays for ten coral mounting clips.','Covers a set of underwater survey slates.','Buys a stainless steel nursery mesh panel.'][i];save.textContent=i===pledge?'Remove pledge':'Save '+buttons[i].textContent+' pledge';out.value=pledge===null?'':'Pledge saved · '+buttons[pledge].textContent}
+buttons.forEach((b,i)=>b.onclick=()=>pick(i));save.onclick=()=>{pledge=pledge===choice?null:choice;try{localStorage.setItem('shoal-pledge',JSON.stringify(pledge))}catch{}pick(choice)};pick(pledge??1)
+</script>
+</body>
+</html>

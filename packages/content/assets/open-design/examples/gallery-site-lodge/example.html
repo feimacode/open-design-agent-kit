@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ember Ridge — Six cabins under the stars</title>
+<style>
+@font-face{font-family:"Fraunces";src:url("assets/fraunces.woff2") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:"IBM Plex Sans";src:url("assets/ibm-plex-sans.woff2") format("woff2");font-display:swap;font-weight:100 700}
+:root{--d:"Fraunces",sans-serif;--b:"IBM Plex Sans",sans-serif;--image-treatment:saturate(1.02)}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,ol,dl,dd,pre{margin:0}body{font:17px/1.5 var(--b);color:var(--ink);background:var(--paper)}h1,h2,h3{font-family:var(--d);line-height:1.04;letter-spacing:-.04em}a{color:inherit;text-underline-offset:4px}button,select,input,textarea{font:inherit;color:inherit;max-width:100%}button,a,select,summary,input[type=checkbox]{cursor:pointer}button,select{min-height:44px}button{border:none;background:none;padding:0}img,svg{max-width:100%;display:block}img{filter:var(--image-treatment)}:focus-visible{outline:3px solid currentColor;outline-offset:3px;box-shadow:0 0 0 3px white}[hidden]{display:none!important}
+:root{--paper:#0a1931;--ink:#fff4dd;--gold:#ffbd6f}.stars{width:160px;margin-bottom:12px}.sky{background:linear-gradient(90deg,#0615318f,transparent 70%),url(assets/ridge.webp) center/cover;min-height:50vw;display:grid;align-content:space-between;padding:2vw 6% 9vw}header{display:flex;align-items:center;font:550 31px var(--d);gap:12px}header svg{width:60px;color:var(--gold)}a{margin-left:auto;font:600 17px var(--b);padding:14px 0}h1{font-size:clamp(65px,7.4vw,154px);font-weight:430;margin-top:18px}h2{font-size:clamp(34px,3.6vw,68px);font-weight:440}small{font-size:15px}section{padding:60px 6%}#stay{background:var(--gold);color:var(--paper);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding-block:36px}#stay h2{font-size:34px}label{font-weight:650}input,select{display:block;background:transparent;border:none;border-bottom:2px solid;border-radius:0;min-height:48px}output{font-weight:700;font-size:21px;max-width:255px}.week p,.inside p{margin:22px 0}#days{display:grid;grid-template-columns:repeat(7,1fr);margin:24px 0;gap:6px}button{padding:16px 8px;border:1px solid #b5abba}button b{display:block}button[aria-pressed=true]{color:var(--paper);background:var(--gold)}button:focus-visible{outline-color:white}button:disabled{color:#c5cfe2;border-style:dashed;cursor:default}.inside{display:grid;grid-template-columns:1.55fr 1fr;gap:6vw;align-items:center;background:var(--ink);color:var(--paper)}.inside img{width:100%}.rates p{display:grid;grid-template-columns:1fr 2fr auto;padding:21px 0;border-bottom:1px solid #8692a3}.rates small{display:block;margin-top:20px}.rates b{color:var(--gold)}
+@media(max-width:900px){#days{grid-template-columns:repeat(3,1fr)}.inside{grid-template-columns:1fr}.sky{min-height:555px;background-position:89% center;display:block;padding-top:22px}.sky div{margin-top:15px}.stars{width:85px;margin-bottom:4px}.sky small{font-size:12px}h1{font-size:clamp(39px,10vw,63px)}header{font-size:21px;gap:6px}header svg{width:32px}a{font-size:14px}section{padding-block:38px}.rates p{grid-template-columns:1fr auto}.rates span{grid-column:1/-1;grid-row:2}#days button{font-size:15px}label{max-width:100%}}
+</style>
+</head>
+<body>
+<main><section class="sky"><header><svg aria-hidden="true" class="" viewBox="0 0 80 58"><path fill="currentColor" d="M41 0L44 17L59 20L44 23L41 39L38 23L22 20L38 17Z"/><path fill="none" stroke="currentColor" stroke-width="4" d="M3 55L25 32L44 52L62 33L78 52"/></svg> Ember Ridge<a href="#stay">Find a night ↓</a></header><div><svg aria-hidden="true" class="stars" viewBox="0 0 190 62"><path d="M6 30L48 7L85 36L117 23L175 54" fill="none" stroke="#ffbd6f" stroke-width="1.4"/><g fill="#ffe6b3"><circle cx="6" cy="30" r="4"/><circle cx="48" cy="7" r="5"/><circle cx="85" cy="36" r="3"/><circle cx="117" cy="23" r="4"/><circle cx="175" cy="54" r="5"/></g></svg><small>FLINDERS RANGES　 /　 SOUTH AUSTRALIA</small><h1>Six cabins.<br>A billion stars.</h1></div></section>
+<section id="stay"><h2>Sleep on the ridge</h2><label>First night<input type="date" id="date" min="2027-01-01" max="2027-12-31" value="2027-04-08"></label><label>Stay<select id="duration"><option value="1">1 night</option><option selected value="2">2 nights</option><option value="3">3 nights</option></select></label><output id="price"></output></section>
+<section class="week"><h2>Choose your arrival</h2><p>Cabins available for your whole stay · 2027 season</p><div id="days"></div><small>Sample availability. Selecting a date does not reserve a cabin.</small></section>
+<section class="inside"><img src="assets/room.webp" alt="Timber cabin with linen bedding overlooking the ranges"><div><h2>Wake with the gums.</h2><p>A queen bed, a private deck and a breakfast hamper for two. Leave the curtains open for first light.</p></div></section>
+<section class="rates"><h2>Follow the seasons.</h2><p><b>Dec–Feb</b><span>Long evenings on the deck</span><b>$210</b></p><p><b>Mar–May</b><span>Cool mornings on the trail</span><b>$280</b></p><p><b>Jun–Aug</b><span>Clear nights by the fire</span><b>$320</b></p><p><b>Sep–Nov</b><span>Wildflowers along the creek</span><b>$280</b></p><small>AUD per cabin per night for two guests, breakfast included.</small></section></main>
+<script>
+const date=document.getElementById('date'),len=document.querySelector('select'),out=document.querySelector('output'),days=document.getElementById('days')
+const night=(d,i)=>new Date(+d+i*86400000)
+function stay(d){let cost=0,free=6
+for(let i=0;i<Number(len.value);i++){let t=night(d,i);cost+=[210,210,280,280,280,320,320,320,280,280,280,210][t.getUTCMonth()];free=Math.min(free,t.getUTCFullYear()!==2027?0:[0,5,4,3,2,6,5,3,1,4][t.getUTCDate()%10])}return {cost,free}}
+function update(){days.replaceChildren();if(!date.value||!date.validity.valid){out.value='Choose a date in 2027';return}
+const d=date.valueAsDate,{cost,free}=stay(d)
+out.value=free?free+(free===1?' cabin':' cabins')+' available · $'+cost+' total':'Unavailable · try another night'
+for(let i=0;i<7;i++){
+let t=night(d,i);if(t.getUTCFullYear()!==2027)break
+let b=document.createElement('button'),f=stay(t).free;b.disabled=!f;b.setAttribute('aria-pressed',i===0);b.innerHTML='<b>'+t.toLocaleString('en-AU',{day:'numeric',month:'short',timeZone:'UTC'})+'</b>'+(f?f+' left':'Full');b.onclick=()=>{date.valueAsDate=t;update()};days.append(b)}
+try{localStorage.setItem('ember',JSON.stringify([date.value,len.value]))}catch{}}
+try{let prev=JSON.parse(localStorage.getItem('ember'));if(prev)[date.value,len.value]=prev}catch{}
+date.onchange=len.onchange=update;update()
+</script>
+</body>
+</html>

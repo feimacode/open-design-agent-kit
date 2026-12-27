@@ -1,0 +1,16 @@
+{
+  "brief": "Sprigfolk — The indoor nursery. Build a Melbourne indoor plant shop with a big shop sign, a row of clipped product photographs, live light and pet filters, care notes and a persistent basket with quantities. Leaf green and powder pink. Bricolage Grotesque and Nunito. Six potted plants on studio colour grounds and a sprouting tote. Responsive website for 1440, 390 and 320 px.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 1
+  },
+  "panel": null
+}

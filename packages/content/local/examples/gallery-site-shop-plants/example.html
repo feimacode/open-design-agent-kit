@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sprigfolk — The indoor nursery</title>
+<style>
+@font-face{font-family:"Bricolage Grotesque";src:url("assets/bricolage-grotesque.woff2") format("woff2");font-display:swap;font-weight:200 800}
+@font-face{font-family:"Nunito";src:url("assets/nunito.woff2") format("woff2");font-display:swap;font-weight:200 1000}
+:root{--d:"Bricolage Grotesque",sans-serif;--b:"Nunito",sans-serif;--image-treatment:saturate(1.02)}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,ol,dl,dd,pre{margin:0}body{font:17px/1.5 var(--b);color:var(--ink);background:var(--paper)}h1,h2,h3{font-family:var(--d);line-height:1.04;letter-spacing:-.04em}a{color:inherit;text-underline-offset:4px}button,select,input,textarea{font:inherit;color:inherit;max-width:100%}button,a,select,summary,input[type=checkbox]{cursor:pointer}button,select{min-height:44px}button{border:none;background:none;padding:0}img,svg{max-width:100%;display:block}img{filter:var(--image-treatment)}:focus-visible{outline:3px solid currentColor;outline-offset:3px;box-shadow:0 0 0 3px white}[hidden]{display:none!important}
+:root{--clay:#f5b4b4;--ink:#11432c;--paper:#fffaf1}
+button:focus-visible{outline-color:#11281a}header,.sign,.tools,#care,#visit{display:flex;align-items:center;padding:20px 5%;gap:3vw}
+header{border-bottom:2px solid}header b,nav,.tools label{display:flex;align-items:center;gap:12px}header b{font:800 34px var(--d);letter-spacing:-.05em}header svg{width:39px}nav{margin-left:auto;gap:36px}header a{text-decoration:none;font-weight:800}
+button,select{border-radius:99px;padding:8px 22px;background:var(--ink);color:white;font-weight:800}
+select{background:transparent;color:inherit;border:1px solid;padding:8px 14px}
+.sign{background:var(--clay);justify-content:space-between;padding-block:48px}.sign p{font-weight:750;font-size:19px}h1{font-size:clamp(60px,8.7vw,164px);letter-spacing:-.055em}.tools{font-weight:800;flex-wrap:wrap}.tools label{min-height:44px}.tools output{margin-left:auto}input{width:23px;height:23px;accent-color:var(--ink)}
+.shelf{display:grid;grid-template-columns:repeat(3,1fr);gap:48px 26px;padding:8px 5% 70px}
+article{display:grid;grid-template-columns:1fr auto;gap:4px}article img{width:100%;grid-column:1/-1;margin-bottom:12px;border-radius:25% 25% 0 0}article button{grid-column:2;grid-row:2/4;align-self:center}h2{font-size:clamp(26px,2.6vw,55px)}
+#care,#visit{display:grid;grid-template-columns:1.5fr 1fr 1fr;padding-block:54px}#care{background:var(--ink);color:var(--paper)}dialog{color:inherit;background:var(--paper);margin:0 0 0 auto;width:min(100%,470px);height:100%;max-height:none;border:none;padding:25px}dialog::backdrop{background:#05241399}#close{float:right}#lines{margin:40px auto}#lines div{display:flex;align-items:center;gap:8px;border-bottom:1px solid;padding-block:16px;flex-wrap:wrap}#lines b{margin-right:auto}#lines button{min-width:44px;padding:4px}button:hover{background:#316245}
+@media(max-width:850px){.shelf{grid-template-columns:repeat(2,1fr)}.sign{display:block}.sign p{margin-top:12px}.sign br{display:none}.sign br:after{content:" "}nav{display:none}header{justify-content:space-between}header b{font-size:26px}.tools{gap:10px}.tools output{font-size:15px}.tools label{gap:6px}#care,#visit{grid-template-columns:1fr}}
+@media(max-width:650px){.shelf{grid-template-columns:1fr;gap:28px}.sign{padding-block:26px}.sign br{display:block}.sign p{font-size:16px}h1{font-size:13.5vw}.tools{font-size:15px}.tools output{width:100%}button{padding-inline:16px}select{padding-inline:7px}article p{font-size:15px}}
+</style>
+</head>
+<body>
+<header><b><svg aria-hidden="true" class="" viewBox="0 0 60 60"><path fill="currentColor" d="M28 29Q3 29 3 5Q26 4 28 29M31 26Q30 1 57 2Q56 26 31 26M9 31H51L44 56H16Z"/></svg>Sprigfolk</b><nav><a href="#care">Plant care</a><a href="#visit">Visit us</a></nav><button id="basket">Bag · 0</button></header>
+<main><section class="sign"><h1>Indoor plants</h1><p>Pot included. Grown in Melbourne. <br>Pick up in Thornbury this week.</p></section>
+<section class="tools" aria-label="Choose plants"><label>Light <select id="light"><option>All</option><option>Bright</option><option>Filtered</option></select></label><label><input type="checkbox" id="pet"> Pet-safe</label><output id="total"></output></section>
+<section class="shelf" aria-label="Shop"><article><img src="assets/pot-0.webp" alt="Monstera in a glazed pot"><h2>Monstera</h2><p>Bright light</p><button data-add="0" aria-label="+ $48 Add Monstera to bag">+ $48</button></article><article><img src="assets/pot-1.webp" alt="Calathea in a glazed pot"><h2>Calathea</h2><p>Filtered light · Pet-safe</p><button data-add="1" aria-label="+ $36 Add Calathea to bag">+ $36</button></article><article><img src="assets/pot-2.webp" alt="Rubber tree in a glazed pot"><h2>Rubber tree</h2><p>Bright light</p><button data-add="2" aria-label="+ $42 Add Rubber tree to bag">+ $42</button></article><article><img src="assets/pot-3.webp" alt="Boston fern in a glazed pot"><h2>Boston fern</h2><p>Filtered light · Pet-safe</p><button data-add="3" aria-label="+ $32 Add Boston fern to bag">+ $32</button></article><article><img src="assets/pot-4.webp" alt="Haworthia in a glazed pot"><h2>Haworthia</h2><p>Bright light · Pet-safe</p><button data-add="4" aria-label="+ $19 Add Haworthia to bag">+ $19</button></article><article><img src="assets/pot-5.webp" alt="Spider plant in a glazed pot"><h2>Spider plant</h2><p>Filtered light · Pet-safe</p><button data-add="5" aria-label="+ $24 Add Spider plant to bag">+ $24</button></article></section>
+<section id="care"><h2>Find their light.</h2><p><strong>Bright</strong><br>Close to a sunny window, away from hot midday rays.</p><p><strong>Filtered</strong><br>Behind a sheer curtain. Look for a soft, fuzzy shadow.</p></section>
+<section id="visit"><h2>Come say hi.</h2><p>18 Sprout Yard, Thornbury<br>Wed–Sun · 10 am to 4 pm</p><p>Bring your bag list to the nursery to pick your plants. Prices in AUD.</p></section></main>
+<dialog><button id="close">Close ×</button><h2>Your bag</h2><div id="lines"></div><p>Pay at pickup in Thornbury.</p></dialog>
+<script>
+const plants=[["Monstera",48,"Bright",false],["Calathea",36,"Filtered",true],["Rubber tree",42,"Bright",false],["Boston fern",32,"Filtered",true],["Haworthia",19,"Bright",true],["Spider plant",24,"Filtered",true]],by=id=>document.getElementById(id),bag=by('basket'),sheet=document.querySelector('dialog')
+let counts=plants.map(()=>0)
+try{counts=JSON.parse(localStorage.getItem('sprigfolk-bag'))||counts}catch{}
+function filter(){let n=0;document.querySelectorAll('article').forEach((a,i)=>{a.hidden=(by('light').value!=='All'&&plants[i][2]!==by('light').value)||(by('pet').checked&&!plants[i][3]);if(!a.hidden)n++});by('total').value=n+(n===1?' plant':' plants')}
+function render(){let sum=0;bag.textContent='Bag · '+counts.reduce((x,y)=>x+y,0)
+by('lines').innerHTML=counts.map((q,i)=>{if(!q)return '';let [p,c]=plants[i];sum+=q*c;return '<div><b>'+p+' · $'+q*c+'</b><button data-sub="'+i+'" aria-label="Remove one '+p+'">−</button>'+q+'<button data-add="'+i+'" aria-label="Add one '+p+'">+</button></div>'}).join('')+(sum?'<h3>Total $'+sum+'</h3>':'Your bag is empty.')
+try{localStorage.setItem('sprigfolk-bag',JSON.stringify(counts))}catch{}}
+document.addEventListener('click',e=>{let {add,sub}=e.target.dataset;if(add!=null||sub!=null){if(add!=null)counts[add]++;else counts[sub]--;render();if(!sheet.open)sheet.showModal()}})
+bag.onclick=()=>sheet.showModal();by('close').onclick=()=>sheet.close();by('light').onchange=by('pet').onchange=filter;filter();render()
+</script>
+</body>
+</html>
