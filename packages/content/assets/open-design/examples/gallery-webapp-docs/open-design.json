@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-webapp-docs",
+  "title": "Isobaric — Forecast API",
+  "description": "Pair a weather guide and language tabs with a query console and sample responses. Search topics and test an invalid request.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Isobaric — Forecast API. Pair a weather guide and language tabs with a query console and sample responses. Search topics and test an invalid request. Paper white and cobalt. Manrope and JetBrains Mono. Weather glyphs and a small rain trace. Working desktop app with a mobile view, keyboard controls and reachable alternate states."
+      }
+    }
+  }
+}

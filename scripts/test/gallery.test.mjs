@@ -226,14 +226,14 @@ const order = orderDesigns([
   { slug: 'p5b', type: 'poster', score: 5 }, { slug: 'deck', type: 'slides', featured: true }, { slug: 'deck4', type: 'slides', score: 4 },
 ]);
 process.stdout.write(JSON.stringify({
-  types: [t('gallery-invoice-illustrator', 'prototype', 'poster'), t('gallery-invite-wedding', 'prototype', 'poster'), t('gallery-poster-fun-run', 'prototype', 'poster'), t('gallery-tent-gelato', 'prototype', 'menu'), t('webgl-neon-grid', 'prototype'), t('hps-bauhaus', 'deck', 'life'), t('motion-poster-loop-tidewater', 'video', 'poster-loop'), t('meeting-notes', 'prototype')],
+  types: [t('gallery-invoice-illustrator', 'prototype', 'poster'), t('gallery-invite-wedding', 'prototype', 'poster'), t('gallery-poster-fun-run', 'prototype', 'poster'), t('gallery-tent-gelato', 'prototype', 'menu'), t('webgl-neon-grid', 'prototype'), t('hps-bauhaus', 'deck', 'life'), t('motion-poster-loop-tidewater', 'video', 'poster-loop'), t('meeting-notes', 'prototype'), t('gallery-webapp-inbox', 'prototype', 'web')],
   order: order.map((i) => i.slug), more: moreLikeThis(order[1], order, 3).map((i) => i.slug),
 }));`,
       ],
       { cwd: root, encoding: 'utf8' },
     ),
   );
-  assert.deepEqual(r.types, ['document', 'card', 'poster', 'menu', 'effect', 'slides', 'motion', 'document']);
+  assert.deepEqual(r.types, ['document', 'card', 'poster', 'menu', 'effect', 'slides', 'motion', 'document', 'app']);
   assert.deepEqual(r.order, ['deck', 'p5', 'p5b', 'deck4', 'p4', 'plain']);
   assert.deepEqual(r.more, ['p5b', 'p4', 'plain']);
 });

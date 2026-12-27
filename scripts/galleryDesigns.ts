@@ -32,7 +32,7 @@ const BY_SLUG: ReadonlyArray<[RegExp, DesignType]> = [
   [/^(webgl|3d)-|^(sprite-animation|mockup-device-3d|worker-visualizer)$/, 'effect'],
   [/^(motion|frame|video)-|^(vfx-text-cursor|audio-jingle)$/, 'motion'],
   [/dashboard|^kanban-board$|^experiment-readout|^trading-analysis|tracker/, 'dashboard'],
-  [/^(mobile-app|wireframe-mobile-flow)$/, 'app'],
+  [/^gallery-webapp-|^(mobile-app|wireframe-mobile-flow)$/, 'app'],
   [/^html-ppt-/, 'slides'],
   [/^web-prototype-|landing|^wireframe-|^tweaks$|^(gallery-)?email-/, 'web'],
 ];
@@ -58,7 +58,7 @@ const LABELS: Readonly<Partial<Record<DesignType, ReadonlyArray<[RegExp, string]
   poster: [[/flyer/, 'Flyer'], [/infographic/, 'Infographic'], [/\bmap\b/, 'Map'], [/diagram/, 'Diagram']],
   social: [[/story/, 'Story'], [/carousel/, 'Carousel'], [/\bads\b/, 'Ads'], [/cover/, 'Cover'], [/headers|banner/, 'Banner'], [/youtube/, 'Thumbnail'], [/collage/, 'Collage'], [/media-kit/, 'Media kit'], [/\bshop\b/, 'Product images']],
   web: [[/email|newsletter/, 'Email'], [/wireframe/, 'Wireframe']],
-  app: [[/wireframe/, 'Wireframe']],
+  app: [[/wireframe/, 'Wireframe'], [/webapp/, 'Web app']],
   card: [[/flashcard/, 'Flashcards'], [/trading-card|\bcards\b/, 'Trading cards'], [/business/, 'Business card'], [/recipe/, 'Recipe card'], [/loyalty/, 'Loyalty card'], [/holiday|thank-you/, 'Greeting card'], [/postcard/, 'Postcard'], [/invite/, 'Invitation'], [/save-the-date/, 'Save the date'], [/seating/, 'Seating chart'], [/ticket/, 'Ticket'], [/voucher/, 'Voucher'], [/brochure/, 'Brochure'], [/bookmark/, 'Bookmark'], [/name-tags/, 'Name tags'], [/stickers/, 'Stickers'], [/\b(pack|labels|tags)\b/, 'Packaging']],
   document: [[/magazine/, 'Magazine'], [/article/, 'Article'], [/resume/, 'Résumé'], [/invoice/, 'Invoice'], [/letter/, 'Letter'], [/certificate/, 'Certificate'], [/calendar/, 'Calendar'], [/planner/, 'Planner'], [/worksheet/, 'Worksheet'], [/lesson-plan/, 'Lesson plan'], [/timetable/, 'Timetable'], [/agenda|programme/, 'Programme'], [/proposal/, 'Proposal'], [/roadmap/, 'Roadmap'], [/report/, 'Report'], [/diagram/, 'Diagram']],
   dashboard: [[/experiment-readout/, 'Report'], [/kanban/, 'Board']],

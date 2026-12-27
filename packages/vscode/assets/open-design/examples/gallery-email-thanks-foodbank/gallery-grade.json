@@ -1,0 +1,20 @@
+{
+  "brief": "Pantry Loop — Your gift at work. Tell one dispatch story with a produce photograph followed by an itemised sample receipt. Tomato and cream. Bricolage Grotesque and DM Sans. Food pantry crates and looped tomato. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "email"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 1
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-27"
+  }
+}

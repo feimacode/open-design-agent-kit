@@ -425,5 +425,41 @@
   },
   "gallery-site-wedding": {
     "tier": "listed"
+  },
+  "gallery-webapp-film-board": {
+    "tier": "listed"
+  },
+  "gallery-webapp-clinic-calendar": {
+    "tier": "listed"
+  },
+  "gallery-webapp-inbox": {
+    "tier": "listed"
+  },
+  "gallery-webapp-stock": {
+    "tier": "listed"
+  },
+  "gallery-webapp-podcast-editor": {
+    "tier": "listed"
+  },
+  "gallery-webapp-docs": {
+    "tier": "listed"
+  },
+  "gallery-email-welcome-coffee": {
+    "tier": "listed"
+  },
+  "gallery-email-order-shipped": {
+    "tier": "listed"
+  },
+  "gallery-email-invite-gallery": {
+    "tier": "listed"
+  },
+  "gallery-email-thanks-foodbank": {
+    "tier": "listed"
+  },
+  "gallery-email-launch-tent": {
+    "tier": "listed"
+  },
+  "gallery-email-digest-running": {
+    "tier": "listed"
   }
 }
