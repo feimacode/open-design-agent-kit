@@ -31,7 +31,7 @@ To ask for changes, press **Comment** in the preview (or C), click the part you 
 
 Chat files don't last. At the end of each round ChatGPT gives you the design as a zip: download it, and attach it in a new chat to carry on. Unzipped, it's an ordinary design folder that the desktop versions can open too.
 
-It carries 12 design systems. For any other, open its page in the [gallery](https://feimacode.github.io/open-design-agent-kit/design-systems/), download its `DESIGN.md` and `tokens.css`, and attach them. It can't take a design system from a website, hand off to Figma, Canva or a shop, share links, make boards or video, or make an editable PowerPoint (each slide is a picture). For those, use [ChatGPT desktop](chatgpt-desktop.md).
+It carries 12 design systems. For any other, open its page in the [gallery](https://gallery.feimacode.com/design-systems/), download its `DESIGN.md` and `tokens.css`, and attach them. It can't take a design system from a website, hand off to Figma, Canva or a shop, share links, make boards or video, or make an editable PowerPoint (each slide is a picture). For those, use [ChatGPT desktop](chatgpt-desktop.md).
 
 ## Your first design
 
