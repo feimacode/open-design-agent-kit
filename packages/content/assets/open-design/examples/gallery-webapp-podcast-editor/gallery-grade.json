@@ -1,0 +1,16 @@
+{
+  "brief": "Unspool — A walk before dawn. Place a chapter waveform above a word-level transcript. Mark and restore cuts, update the remaining time and configure an export. Aubergine and yellow. Bricolage Grotesque and JetBrains Mono. A custom amplitude trace and chapter flags. Working desktop app with a mobile view, keyboard controls and reachable alternate states.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": null
+}

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-webapp-clinic-calendar",
+  "title": "Pawbell — Consultations",
+  "description": "Plot one day across three vets. Open a booking drawer and resolve a double booking with an available slot.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Pawbell — Consultations. Plot one day across three vets. Open a booking drawer and resolve a double booking with an available slot. Lilac and pine. Nunito and DM Sans. Paw and bell logo, interval blocks and a conflict marker. Working desktop app with a mobile view, keyboard controls and reachable alternate states."
+      }
+    }
+  }
+}

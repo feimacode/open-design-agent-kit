@@ -1,0 +1,16 @@
+{
+  "brief": "Spoke Works — Workshop inbox. Show bike-shop conversations between a compact thread index and an order docket. Include saved answers, a local reply, search and empty results. Sand and ink. Space Grotesk and Manrope. Bicycle diagram, chainring logo and repair docket. Working desktop app with a mobile view, keyboard controls and reachable alternate states.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}

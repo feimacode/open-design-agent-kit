@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Claymill — Pottery inventory</title>
+<style>
+@font-face{font-family:"Fraunces";src:url("assets/fraunces.woff2") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:"IBM Plex Sans";src:url("assets/ibm-plex-sans.woff2") format("woff2");font-display:swap;font-weight:100 700}
+:root{--d:"Fraunces",sans-serif;--b:"IBM Plex Sans",sans-serif;--image-treatment:saturate(1.02)}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,ol,dl,dd,pre{margin:0}body{font:17px/1.5 var(--b);color:var(--ink);background:var(--paper)}h1,h2,h3{font-family:var(--d);line-height:1.04;letter-spacing:-.04em}a{color:inherit;text-underline-offset:4px}button,select,input,textarea{font:inherit;color:inherit;max-width:100%}button,a,select,summary,input[type=checkbox]{cursor:pointer}button,select{min-height:44px}button{border:none;background:none;padding:0}img,svg{max-width:100%;display:block}img{filter:var(--image-treatment)}:focus-visible{outline:3px solid currentColor;outline-offset:3px;box-shadow:0 0 0 3px white}[hidden]{display:none!important}
+:root{--paper:#fcf8ed;--ink:#213d34;--rust:#963719}
+header,.toolbar,.title,label,td div{display:flex;align-items:center;gap:14px;flex-wrap:wrap}header{background:#bad8c6;font:600 34px var(--d);padding:16px 5%;letter-spacing:-1px}header svg{width:49px}header span{font:500 16px var(--b);margin-left:auto;letter-spacing:0}main{max-width:1260px;margin:28px auto;padding-inline:4%}.title{justify-content:space-between}h1{font-size:clamp(46px,5vw,80px);font-weight:480}output{color:var(--rust);font:600 24px var(--d)}
+.toolbar{border-block:1px solid;padding-block:15px;margin-top:26px}input[type=search]{border:1px solid;border-radius:25px;background:transparent;padding:10px 16px}label{min-width:44px;min-height:44px;justify-content:center;gap:8px;cursor:pointer}input[type=checkbox]{width:22px;height:22px;accent-color:var(--ink)}#receive{margin-left:auto;border-radius:25px;background:var(--ink);color:white;padding:10px 20px}#receive:disabled{background:#576259}#receive:focus-visible{outline-color:var(--ink)}
+main *{min-width:0;overflow-wrap:anywhere}table{table-layout:fixed;border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;margin-bottom:20px}td,th{border-bottom:1px solid #99ac9e;padding:8px;text-align:left}th:first-child{width:65px}th:nth-child(2){width:37%}th button{white-space:normal;padding:3px}td:last-child,th:last-child{text-align:right}td b{font:600 23px var(--d)}td img{width:72px;height:72px;border-radius:10px}td strong{color:var(--rust)}tr.chosen{background:#dceadf}p{margin:15px 0;color:var(--rust)}
+td i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid #69584c;margin-right:6px}i.Celadon{background:#abcbbb}i.Rust{background:#ae593d}i.Coal{background:#393733}i.Chalk{background:#f1e5d4}@media(max-width:720px){header span{margin:0}thead tr,tbody tr{display:grid;grid-template-columns:45px minmax(0,1fr) 28%;align-items:center}thead th:nth-child(2){width:auto}thead th:nth-child(3),thead th:last-child{display:none}table,thead,tbody{display:block}td,th{padding:3px;border:none}tr{border-bottom:1px solid #99ac9e;padding:9px 0}td:first-child{grid-row:1/3}td:nth-child(2){grid-area:1/2;align-self:end}td:nth-child(3){grid-area:2/2;align-self:start;padding-left:54px;font-size:14px}td:nth-child(4){grid-area:1/3;text-align:right;align-self:end}td:last-child{grid-area:2/3;align-self:start}td b{font-size:17px}td img{width:44px;height:44px;position:absolute;left:0;bottom:-21px}td div{display:block;position:relative;padding-left:51px}th:nth-child(4){text-align:right}#receive{margin-left:0}}
+</style>
+</head>
+<body>
+<header><svg aria-hidden="true" class="" viewBox="0 0 68 60"><path d="M0 16Q0 49 34 49Q68 49 68 16ZM17 51H51V58H17Z" fill="currentColor"/><ellipse cx="34" cy="9" rx="32" ry="6" fill="currentColor"/></svg>Claymill <span>Fitzroy studio</span></header>
+<main><div class="title"><h1>Stockroom</h1><output></output></div>
+<section class="toolbar"><input type="search" placeholder="Find a piece" aria-label="Find a piece"><label><input id="low" type="checkbox"> Low stock (under 5)</label><button id="receive" disabled>Receive stock</button></section>
+<table><thead><tr><th><label><input id="all" type="checkbox" aria-label="Select visible pieces"></label></th><th><button data-k="0">Piece</button></th><th>Glaze</th><th><button data-k="2">In stock</button></th><th>Price</th></tr></thead><tbody></tbody></table>
+<section data-od-state="empty" hidden>No pieces match. Clear the search or turn off Low stock.</section><p role="status"></p><small>Sample inventory · AUD · Receive adds one unit to each selected piece.</small></main>
+<script>
+const rows=[["Tea bowl","Celadon",23,46],["Speckle mug","Chalk",3,38],["Stem vase","Rust",8,79],["Short cup","Coal",14,26],["Milk jug","Celadon",2,52],["Side plate","Rust",16,32]],$=s=>document.querySelector(s),chosen=new Set,low=$('#low'),all=$('#all'),q=$('input'),receive=$('#receive')
+let key=0,dir=1,ids=[]
+try{JSON.parse(localStorage.getItem('claymill')).forEach((v,i)=>rows[i][2]=v)}catch{}
+function draw(reset=false){if(reset){chosen.clear();$('p').textContent=''}
+ids=rows.map((r,i)=>i).filter(i=>(!low.checked||rows[i][2]<5)&&rows[i][0].toLowerCase().includes(q.value.toLowerCase())).sort((a,b)=>dir*(key?rows[a][2]-rows[b][2]:rows[a][0].localeCompare(rows[b][0])))
+$('tbody').innerHTML=ids.map(i=>{let [name,g,n,p]=rows[i];return '<tr class="'+(chosen.has(i)?'chosen':'')+'"><td><label><input type="checkbox" data-i="'+i+'" aria-label="Select '+name+'" '+(chosen.has(i)?'checked':'')+'></label></td><td><div><img alt="'+name+'" src="assets/ware'+i+'.webp"><b>'+name+'</b></div></td><td><i class="'+g+'"></i>'+g+'</td><td>'+(n<5?'<strong>'+n+' · Low</strong>':n+' units')+'</td><td>$'+p+'</td></tr>'}).join('')
+$('[data-od-state]').hidden=!!ids.length
+all.disabled=!ids.length;all.checked=!!ids.length&&ids.every(i=>chosen.has(i));all.indeterminate=!all.checked&&chosen.size>0
+receive.disabled=!chosen.size;receive.textContent=chosen.size?'Receive +1 each ('+chosen.size+')':'Receive stock'
+$('output').value=ids.length+' pieces · '+ids.reduce((a,i)=>a+rows[i][2],0)+' units'
+document.querySelectorAll('th button').forEach(b=>b.textContent=(+b.dataset.k?'In stock':'Piece')+(+b.dataset.k===key?(dir>0?' ↑':' ↓'):' ↕'))}
+q.oninput=low.onchange=()=>draw(true);all.onchange=()=>{if(all.checked)ids.forEach(i=>chosen.add(i));else chosen.clear();draw()}
+$('tbody').onchange=e=>{let i=+e.target.dataset.i;if(e.target.checked)chosen.add(i);else chosen.delete(i);draw();$('input[data-i="'+i+'"]').focus()}
+document.querySelectorAll('th button').forEach(b=>b.onclick=()=>{dir=key===+b.dataset.k?-dir:1;key=+b.dataset.k;draw()})
+receive.onclick=()=>{chosen.forEach(i=>rows[i][2]++);$('p').textContent='Received '+chosen.size+' units.';chosen.clear();try{localStorage.setItem('claymill',JSON.stringify(rows.map(a=>a[2])))}catch{}draw()};draw()
+</script>
+</body>
+</html>

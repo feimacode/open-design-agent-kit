@@ -1,0 +1,16 @@
+{
+  "brief": "Cutline — The last crossing. Move six scenes between Script, Shot and Edited by drag or keyboard. Connect stills with shoot days and filter by day. Charcoal and tangerine. Archivo and IBM Plex Sans. Cinematic coastal stills with perforated film rails. Working desktop app with a mobile view, keyboard controls and reachable alternate states.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 1
+  },
+  "panel": null
+}
