@@ -39,6 +39,7 @@ import sharp from 'sharp';
 import { ContentIndex, readComponentSheet, type DesignSystemDetail, type SkillSummary } from '../packages/core/src/content/contentIndex';
 import { buildDesignFilePreview, buildDesignSystemPreview, buildExamplePreview, designSystemTile } from '../packages/core/src/preview/server/mcpAppPickers';
 import { findBrowser } from '../packages/core/src/export/browserDiscovery';
+import { SWIFTSHADER_ARGS, usesWebgl, waitForScene, webglFindings } from '../packages/core/src/export/webgl';
 import { artifactPreflight } from '../packages/core/src/export/artifactPreflight';
 import { exampleTitle, GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
 import { buildCommunityIndex, readCommunityFolder, servedPath, type CommunityDesign } from '../packages/core/src/community/communityFolder';
@@ -47,7 +48,7 @@ import { licenceName, type LineageEntry } from '../packages/core/src/workspace/l
 import { checkCommunityDesign } from './communityDesigns';
 import { communityFrame, communityFullPage } from './galleryCommunity';
 import { arrangeDesigns, creatorProfiles, publishedProfiles, shownCollections, type CreatorProfile } from './galleryCreators';
-import { DESIGN_TYPES, designType, measureDesign, moreLikeThis, orderDesigns, PAGE_VIEW, SLIDE_VIEW, type DesignShape, type DesignType } from './galleryDesigns';
+import { DESIGN_TYPES, designLabel, designType, measureDesign, moreLikeThis, orderDesigns, PAGE_VIEW, SLIDE_VIEW, type DesignShape, type DesignType } from './galleryDesigns';
 import { brandNotice, fontNotices, readNoticeSources, type Brand, type FontNotice, type NoticeSource } from './galleryLicences';
 import { firstReleases, noindexFrame, ogFromCover, OG, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
 import { SHARE_JS, shareCardPage, sharePanel, type ShareCard } from './galleryShare';
@@ -232,11 +233,12 @@ video.thumb{object-position:center;background:#111}
 .designs .card a:hover .thumb{transform:none;box-shadow:none}
 .designs .card a:hover .shot,.designs .card a:focus-visible .shot{transform:translateY(-3px);box-shadow:0 0 0 1px var(--line),0 16px 34px rgba(0,0,0,.2)}
 .designs .title{font-size:14px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.badges{position:absolute;left:8px;top:8px;display:flex;gap:6px}
-.designs .badge{background:#202020;color:#fff}.designs .badge.theirs{background:#6d3fe0}
+.badges{position:absolute;left:8px;right:8px;top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.designs .badge{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#202020;color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.35)}.designs .badge.kind{background:#fff;color:#202020;box-shadow:0 0 0 1px rgba(0,0,0,.16)}.designs .badge.theirs{background:#6d3fe0}
 .designs .by{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 .from{padding:10px 16px;font-size:14px;font-weight:600}
-.count{position:absolute;right:8px;bottom:8px;padding:2px 8px;border-radius:999px;background:rgba(20,20,20,.78);color:#fff;font-size:12px;font-weight:600}
+.foot{position:absolute;left:8px;right:8px;bottom:8px;display:flex;flex-wrap:wrap;align-items:end;gap:4px 6px}
+.count{margin-left:auto;padding:2px 8px;border-radius:999px;background:rgba(20,20,20,.78);color:#fff;font-size:12px;font-weight:600}
 .showall{display:flex;justify-content:center;margin:28px 0 0}
 .showall[hidden]{display:none}
 .row-head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline;justify-content:space-between;margin:52px 0 14px}
@@ -251,6 +253,7 @@ video.thumb{object-position:center;background:#111}
 .topbar{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;margin-bottom:14px}
 .topbar h1{font-size:clamp(22px,2.4vw,30px);line-height:1.2;margin:0}
 .topbar .what{min-width:0;flex:1 1 380px}.topbar .by{margin:4px 0 0;color:var(--muted);font-size:15px}
+.topbar .kind{margin:0 0 4px;color:var(--muted);font-size:14px;font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:8px}
 .actions .btn{padding:12px 16px}
 .btn.main{background:#6d3fe0;border-color:#6d3fe0;color:#fff}
@@ -436,7 +439,9 @@ function typeButtons(items: GalleryItem[]): string {
     .join('')}</div>`;
 }
 
-const searchText = (item: GalleryItem): string => `${item.title} ${item.summary} ${item.tags.join(' ')} ${item.type ? DESIGN_TYPES.find((t) => t.id === item.type)!.label : ''}${item.community ? ` ${item.community.name}` : ''}`.toLowerCase();
+/** What a design's card calls it, or nothing without a type. A community design's folder is named by its creator, so its title counts too. */
+const labelOf = (item: GalleryItem): string => (item.type ? designLabel(item.community ? `${item.slug} ${item.title.toLowerCase()}` : item.slug, item.type) : '');
+const searchText = (item: GalleryItem): string => `${item.title} ${item.summary} ${item.tags.join(' ')} ${item.type ? `${DESIGN_TYPES.find((t) => t.id === item.type)!.label} ${labelOf(item)}` : ''}${item.community ? ` ${item.community.name}` : ''}`.toLowerCase();
 const swatchBars = (item: GalleryItem): string => (item.swatches.length ? item.swatches : ['var(--chip)']).map((c) => `<span style="background:${esc(c)}"></span>`).join('');
 
 /** A design in a grid, whole and at its own shape. `examples` leads to that folder; the first `eager` pictures load at once. `own` is for the creator's page, which has already said whose it is. */
@@ -452,8 +457,11 @@ function designCard(item: GalleryItem, examples: string, eager: boolean, own = f
   const badges = [...(item.community && !own ? ['<span class="badge theirs">Community</span>'] : []), ...(item.featured ? ['<span class="badge">Featured</span>'] : [])].join('');
   const badge = badges && `<span class="badges">${badges}</span>`;
   const by = item.community && !own ? `<span class="by">by <a href="${path.posix.normalize(`${examples}../creators/`)}${esc(item.community.creator)}/">${esc(item.community.name)}</a></span>` : '';
+  // The foot of the picture, because a design's own name is most often at its top left.
   const count = item.pages && item.pages.length > 1 ? `<span class="count">1 of ${item.pages.length}</span>` : '';
-  return `<li class="card${item.featured ? ' featured' : ''}" style="--a:${a}" data-id="${esc(item.slug)}" data-type="${item.type ?? ''}"${item.community ? ' data-from="community"' : ''} data-tags="${esc(item.tags.join('|'))}" data-search="${esc(searchText(item))}"><a href="${base}${esc(item.slug)}/"><span class="shot">${picture}${badge}${count}</span><span class="title">${esc(item.title)}</span></a>${by}</li>`;
+  const kind = item.type ? `<span class="badge kind">${esc(labelOf(item))}</span>` : '';
+  const foot = kind || count ? `<span class="foot">${kind}${count}</span>` : '';
+  return `<li class="card${item.featured ? ' featured' : ''}" style="--a:${a}" data-id="${esc(item.slug)}" data-type="${item.type ?? ''}"${item.community ? ' data-from="community"' : ''} data-tags="${esc(item.tags.join('|'))}" data-search="${esc(searchText(item))}"><a href="${base}${esc(item.slug)}/"><span class="shot">${picture}${badge}${foot}</span><span class="title">${esc(item.title)}</span></a>${by}</li>`;
 }
 
 /** The search box, the types and the grid: the home page and examples/ are both this. `first` hides the rest until asked for. */
@@ -701,7 +709,7 @@ export function renderExampleSpoke(input: { item: GalleryItem; id: string; examp
   const kind = item.type ? DESIGN_TYPES.find((t) => t.id === item.type)! : undefined;
   const chips = [...(kind ? [`<li><a href="../../#type=${kind.id}">${esc(kind.label)}</a></li>`] : []), ...item.tags.filter((t) => !PLAIN_TAGS.has(t) && t !== kind?.id).map((t) => `<li><a href="../../#tag=${esc(encodeURIComponent(t))}">${esc(t)}</a></li>`)];
   const body = `<a class="back" href="../../">← All designs</a>
-<div class="topbar"><div class="what"><h1>${esc(item.title)}</h1>${community ? `<p class="by">by <a href="../../creators/${esc(item.community!.creator)}/">${esc(item.community!.name)}</a>, from the community</p>` : ''}</div>
+<div class="topbar"><div class="what">${item.type ? `<p class="kind">${esc(labelOf(item))}</p>` : ''}<h1>${esc(item.title)}</h1>${community ? `<p class="by">by <a href="../../creators/${esc(item.community!.creator)}/">${esc(item.community!.name)}</a>, from the community</p>` : ''}</div>
 <div class="actions">${panelButton('remix', 'Remix this design', true)}${input.artifact ? panelButton('claude', 'Put it in Claude') : ''}${input.hasPreview ? `<a class="btn secondary" href="${community ? 'full' : 'preview'}.html" target="_blank" rel="noopener">Full size</a>` : ''}${input.sharing ? panelButton('share', 'Share') : ''}</div></div>
 ${designStage(item, input.hasPreview, sourceUrl)}
 <div class="about">
@@ -967,7 +975,7 @@ export function buildGalleryIndex(input: { baseUrl?: string; designSystems: Desi
         title: e.item.title,
         summary: e.item.summary,
         tags: e.item.tags,
-        ...(e.item.type ? { type: e.item.type } : {}),
+        ...(e.item.type ? { type: e.item.type, label: labelOf(e.item) } : {}),
         ...(e.item.featured ? { featured: true } : {}),
         ...(e.firstRelease !== undefined ? { since: e.firstRelease } : {}),
         url: url(dir),
@@ -1231,6 +1239,11 @@ const PAGE_OUT = 1600;
 const LANES = 4;
 const CARD_OUT = { height: 560, maxWidth: 1000 };
 
+/** Whether a page draws with WebGL, through three.js or on its own. */
+export function drawsWebgl(html: string): boolean {
+  return usesWebgl(html) || /getContext\(\s*["'](?:experimental-)?webgl2?["']/.test(html);
+}
+
 async function startShooter(log: (m: string) => void): Promise<Shooter | undefined> {
   const found = await findBrowser();
   if (!found.ok) {
@@ -1239,24 +1252,35 @@ async function startShooter(log: (m: string) => void): Promise<Shooter | undefin
   }
   const puppeteer = await import('puppeteer-core');
   // One browser per lane: a browser only draws its front tab, so shots from two tabs of one browser wait for each other until they time out.
-  const launch = () => puppeteer.launch({ executablePath: found.executablePath, headless: true, args: ['--hide-scrollbars'] });
-  const free = await Promise.all(Array.from({ length: LANES }, launch));
+  const launch = (args: string[] = []) => puppeteer.launch({ executablePath: found.executablePath, headless: true, args: ['--hide-scrollbars', ...args] });
+  const free = await Promise.all(Array.from({ length: LANES }, () => launch()));
   type Tab = Awaited<ReturnType<(typeof free)[number]['newPage']>>;
   const withTab = async <T>(html: string, size: { width: number; height: number }, name: string, use: (tab: Tab) => Promise<T>, again = true): Promise<T | undefined> => {
     let browser = free.pop()!;
     let tab: Tab | undefined;
+    // The build machine has no GPU: without software WebGL a 3D page draws nothing, or its own "not available" note.
+    const webgl = drawsWebgl(html);
+    let drawer: typeof browser | undefined;
     try {
       // A heavy 3D page can take its browser down; the next design gets a new one.
       if (!browser.connected) browser = await launch();
-      tab = await browser.newPage();
+      if (webgl) drawer = await launch(SWIFTSHADER_ARGS);
+      tab = await (drawer ?? browser).newPage();
       await tab.setViewport({ width: size.width, height: size.height, deviceScaleFactor: 1 });
       // 'load' waits for fonts and images in the page; a stalled remote asset only delays the shot.
       await tab.setContent(html, { waitUntil: 'load', timeout: 20_000 }).catch(() => undefined);
       await tab.evaluate(() => document.fonts.ready).catch(() => undefined);
       await new Promise((r) => setTimeout(r, 400));
+      if (webgl) {
+        // A model or texture arrives after `load`; the page says when its scene is ready, and a shader gets a moment to move off its first frame.
+        const warnings: string[] = [];
+        await waitForScene(tab, 20_000, warnings, { still: true });
+        await new Promise((r) => setTimeout(r, 1500));
+        for (const w of [...warnings, ...(await webglFindings(tab)).map((f) => f.message)]) log(`Check the picture of ${name}: ${w}`);
+      }
       return await use(tab);
     } catch (err) {
-      if (again && !browser.connected) {
+      if (again && !(drawer ?? browser).connected) {
         free.push(browser);
         return await withTab(html, size, name, use, false);
       }
@@ -1264,6 +1288,7 @@ async function startShooter(log: (m: string) => void): Promise<Shooter | undefin
       return undefined;
     } finally {
       await tab?.close().catch(() => undefined);
+      await drawer?.close().catch(() => undefined);
       if (!free.includes(browser)) free.push(browser);
     }
   };
