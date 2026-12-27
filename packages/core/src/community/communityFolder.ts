@@ -124,6 +124,7 @@ export async function readCommunityFolder(root: string, knownId?: (id: string) =
   }
 
   const designs: CommunityDesign[] = [];
+  const owners = new Map<string, number>();
   const folders = await entries(path.join(root, 'designs'));
   const names = new Set(folders.map((e) => e.name));
   for (const e of folders) {
@@ -139,6 +140,7 @@ export async function readCommunityFolder(root: string, knownId?: (id: string) =
     const read = raw.ok ? readDesignRecord(raw.value, levels.movedLicences[e.name]) : { ok: false as const, problems: [raw.problem] };
     if (!read.ok) found.push(...read.problems.map((x) => `design.json: ${x}`));
     else {
+      owners.set(e.name, read.value.creatorId);
       const creator = creators.get(read.value.creatorId);
       if (!creator) found.push(`design.json: creatorId ${read.value.creatorId} has no record; add community/creators/${read.value.creatorId}.json`);
       for (const parent of read.value.lineage ?? []) {
@@ -149,6 +151,15 @@ export async function readCommunityFolder(root: string, knownId?: (id: string) =
       if (creator) designs.push({ slug: e.name, id: `${COMMUNITY_PREFIX}${e.name}`, record: read.value, creator, files });
     }
     problems.push(...found.map((x) => `${at}/${x}`));
+  }
+  // A creator arranges only their own designs. One that was taken down may still be named: its folder can go later.
+  for (const [id, c] of creators) {
+    const named = [...(c.pinned ?? []).map((slug) => ['pinned', slug]), ...(c.collections ?? []).flatMap((x) => x.designs.map((slug) => [`collections: ${x.slug}`, slug]))];
+    for (const [field, slug] of named) {
+      if (levels.removed.includes(slug) || owners.get(slug) === id) continue;
+      if (owners.has(slug)) problems.push(`community/creators/${id}.json: ${field}: "${slug}" is another creator's design`);
+      else if (!names.has(slug)) problems.push(`community/creators/${id}.json: ${field}: there is no design "${slug}"`);
+    }
   }
   for (const slug of [...levels.featured.map((f) => f.slug), ...levels.linkOnly, ...Object.keys(levels.movedLicences)]) if (!names.has(slug)) problems.push(`community/levels.json: there is no design "${slug}"`);
   return { designs, creators, levels, problems };
@@ -241,7 +252,7 @@ export function buildCommunityIndex(designs: ReadonlyArray<CommunityDesign & { l
       kind: d.record.kind,
       tags: d.record.tags,
       level: d.level,
-      creator: { githubId: d.record.creatorId, ...d.creator },
+      creator: { githubId: d.record.creatorId, slug: d.creator.slug, login: d.creator.login, name: d.creator.name },
       licence: d.record.licence,
       lineage: d.record.lineage ?? [],
       brief: d.record.brief,
