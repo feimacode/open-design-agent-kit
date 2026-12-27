@@ -34,7 +34,7 @@ Twelve films made with the kit, one per common use: a 9:16 social short with cap
 
 In the online gallery and in VS Code's gallery, the **motion** tag shows only films. A film's card plays its preview, muted, while you point at it or tab to it, and shows a still frame otherwise; with reduced motion turned on, it never plays.
 
-The photo book example, a 24-page travel book of the Cinque Terre from 20 public-domain photos, isn't built in, because its photos would make every install bigger. It is in the [community catalog](community-designs.md) as `photo-book-travel`, so it can be remixed from VS Code once a catalog release that has it is synced.
+The photo book example, a 24-page travel book of the Cinque Terre from 20 public-domain photos, isn't built in, because its photos would make every install bigger. It is in the [older VS Code catalog](community-designs.md#the-older-vs-code-catalog) as `photo-book-travel`, so it can be remixed from VS Code once a catalog release that has it is synced.
 
 ## The online gallery
 
@@ -62,9 +62,9 @@ Three ways into the same examples:
 | **Gallery view** (Feima Design activity-bar icon) | Tree grouped by category | prefills Copilot Chat with the example's brief (not sent). Inline icons preview or remix directly |
 | **Feima Design: Browse Gallery** | Keyboard quick-pick | remixes it |
 
-## Community designs (VS Code)
+## Community designs
 
-The gallery also shows designs contributed to [awesome-open-design](https://github.com/feimacode/awesome-open-design), labelled **Community**. They aren't reviewed by this project. You can also share your own designs back with `#od-share-to-community`. See [Community designs](community-designs.md) for how syncing, safety and contributing work.
+Designs people shared in the gallery are listed with the kit's own once the gallery opens, with a **Community** badge and the creator's name, and remix the same way in every app. See [Community designs](community-designs.md) for how they are checked, what is downloaded, how to turn them off and how to share yours.
 
 ## What you get
 

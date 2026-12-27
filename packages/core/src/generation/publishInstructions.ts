@@ -1,5 +1,5 @@
 // "Publish this artifact" — composes instructions only, like
-// shareToCommunityInstructions and portToAppInstructions. The bundle is
+// shareToCommunity and portToAppInstructions. The bundle is
 // already built (a local, reversible export); everything that reaches the
 // internet is done by the model with its own terminal, under the user's own
 // CLI login, and only after an explicit yes. openspec: add-artifact-sharing.

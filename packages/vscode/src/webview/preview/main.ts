@@ -52,6 +52,7 @@ window.addEventListener('message', (event) => {
   titleEl.textContent = (message.name as string) ?? currentId;
   const source = message.source as string | undefined;
   badgeEl.hidden = source !== 'community';
+  badgeEl.textContent = message.by ? `Community, by ${message.by as string}` : 'Community';
   const html = (message.html as string) ?? '';
 
   stageEl.innerHTML = '';

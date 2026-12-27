@@ -54,14 +54,14 @@ describe('preview MCP App pickers', () => {
   });
 
   describe('example previews', () => {
-    const index = (exampleArtifactPath: string): ContentIndex => ({ getSkill: async () => ({ id: 'od:deck:big:example', name: 'Big', exampleArtifactPath }) }) as unknown as ContentIndex;
+    const index = (exampleArtifactPath: string, root: string): ContentIndex => ({ exampleRoot: async () => root, getSkill: async () => ({ id: 'od:deck:big:example', name: 'Big', exampleArtifactPath }) }) as unknown as ContentIndex;
 
     it('bundle the example with its assets from the content root', async () => {
       const assets = await tmp('od-examples-');
       await fs.mkdir(path.join(assets, 'examples/small/assets'), { recursive: true });
       await fs.writeFile(path.join(assets, 'examples/small/assets/a.css'), 'h1 { color: red; }');
       await fs.writeFile(path.join(assets, 'examples/small/example.html'), '<!doctype html><html><head><link rel="stylesheet" href="assets/a.css"></head><body><h1>Hi</h1></body></html>');
-      const result = await buildExamplePreview(index('examples/small/example.html'), assets, 'od:deck:big:example');
+      const result = await buildExamplePreview(index('examples/small/example.html', assets), 'od:deck:big:example');
       assert.ok(result.ok && result.preview.html);
       assert.match(result.preview.html, /color: red/);
     });
@@ -70,7 +70,7 @@ describe('preview MCP App pickers', () => {
       const assets = await tmp('od-examples-');
       await fs.mkdir(path.join(assets, 'examples/big'), { recursive: true });
       await fs.writeFile(path.join(assets, 'examples/big/example.html'), `<!doctype html><html><body><p>${'x'.repeat(5 * 1024 * 1024 + 10)}</p></body></html>`);
-      const result = await buildExamplePreview(index('examples/big/example.html'), assets, 'od:deck:big:example');
+      const result = await buildExamplePreview(index('examples/big/example.html', assets), 'od:deck:big:example');
       assert.ok(result.ok);
       assert.strictEqual(result.preview.html, undefined);
       assert.match(result.preview.fallback!, /too large to preview here/);

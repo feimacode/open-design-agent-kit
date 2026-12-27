@@ -18,3 +18,6 @@ evals/taste-calibration/cache/
 # Python bytecode from the ChatGPT web plugin scripts and their tests
 __pycache__/
 .tmp/
+
+# The gallery list of community designs, fetched when the content package is packed
+packages/content/assets/open-design/community-index.json

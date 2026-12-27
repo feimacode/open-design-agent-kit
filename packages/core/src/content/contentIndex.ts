@@ -11,6 +11,8 @@ import { loadPrintHouses, type PrintHouse } from '../poster/printHouses';
 import { DESIGN_SECTIONS_FILE, applyDesignSections } from './designSections';
 import { exampleTitle, galleryExampleUrl, loadGallerySite, type GallerySite } from './gallerySite';
 import type { LineageCreator, LineageEntry, RemixSource } from '../workspace/lineage';
+import { CommunityDesignError, type CommunityCatalogue, type CommunityEntry } from '../community/communityCatalogue';
+import { COMMUNITY_PREFIX } from '../community/communityRecords';
 import { readExampleSource, type ExampleSource } from './exampleSource';
 import { MIN_FEATURES, distinctiveFeatures, featureCount, styleVector, vectorDistance, vectorScale, type StyleVector, type VectorScale } from './styleVector';
 import { computeDesignSystemFacets, designSystemTokenMap, loadDesignSystemDescriptors, matchesAllWords, rankDesignSystems, type DesignProfile, type DesignSystemDescriptor, type DesignSystemFacets, type MatchCandidate, type RecommendationResult } from './designSystemMatching';
@@ -98,6 +100,8 @@ export interface SkillSummary {
   galleryTier?: GalleryTier;
   /** Why the example is hidden or featured, from example-tiers.json. */
   galleryTierReason?: string;
+  /** Set on a design from the gallery's community (openspec add-community-designs): its text and files are its creator's content. */
+  community?: { login: string; name: string; licence: string; page: string };
 }
 
 export interface SkillDetail extends SkillSummary {
@@ -781,6 +785,50 @@ function mergeSkillPools(...pools: Map<string, SkillDetail>[]): Map<string, Skil
   return result;
 }
 
+const COMMUNITY_MODES: Partial<Record<CommunityEntry['kind'], SkillMode>> = { slides: 'deck', motion: 'video' };
+
+/** The kinds a surface's own entries are followed by. */
+const SURFACE_COMMUNITY_KINDS: Record<string, readonly CommunityEntry['kind'][]> = {
+  prototype: ['web', 'effect'],
+  'app-screens': ['app'],
+  mobile: ['app'],
+  slides: ['slides'],
+  document: ['document'],
+  animation: ['motion'],
+  'data-report': ['dashboard'],
+  poster: ['poster'],
+  social: ['social'],
+  cards: ['card'],
+};
+const SURFACE_COMMUNITY_MAX = 12;
+
+function communitySkill(d: CommunityEntry): SkillDetail {
+  return {
+    id: d.id,
+    name: d.title,
+    description: d.description,
+    triggers: d.tags,
+    category: d.kind,
+    mode: COMMUNITY_MODES[d.kind] ?? 'prototype',
+    source: 'community',
+    examplePrompt: d.brief,
+    featured: d.level === 'featured',
+    exampleArtifactPath: 'index.html',
+    community: { login: d.creator.login, name: d.creator.name, licence: d.licence, page: d.page },
+    body: 'This is a finished design from the community, with no instructions of its own. Call remix_feima_design_example with its id to start from it.',
+    licence: d.licence,
+    creator: { githubId: d.creator.githubId, login: d.creator.login },
+    lineage: d.lineage,
+    craftRequires: [],
+  };
+}
+
+/** The slug in `community:<slug>`, or undefined for any other id. */
+function communitySlug(id: string): string | undefined {
+  const trimmed = id.trim();
+  return trimmed.startsWith(COMMUNITY_PREFIX) ? trimmed.slice(COMMUNITY_PREFIX.length) : undefined;
+}
+
 export class ContentIndex {
   private loaded: Promise<LoadedContent> | undefined;
   private integrations: Promise<IntegrationRegistry> | undefined;
@@ -806,7 +854,48 @@ export class ContentIndex {
     // command's write is visible on the very next query with no reload —
     // see loadedSkills().
     private readonly getCommunityContentDir?: () => string | undefined,
+    // The gallery's community designs (openspec add-community-designs); absent
+    // where a host doesn't offer them.
+    private readonly community?: CommunityCatalogue,
   ) {}
+
+  /** The listed community designs: featured in the maintainers' order, then the newest first. */
+  private async communitySkills(): Promise<SkillDetail[]> {
+    const designs = (await this.community?.designs(await this.getLiveGallery())) ?? [];
+    const featured = designs.filter((d) => d.level === 'featured');
+    const listed = designs.filter((d) => d.level === 'listed').sort((a, b) => b.submitted.localeCompare(a.submitted));
+    return [...featured, ...listed].map(communitySkill);
+  }
+
+  /**
+   * The folder a design's exampleArtifactPath is relative to. A community design is
+   * downloaded and checked first, so this can throw a CommunityDesignError to show.
+   */
+  async exampleRoot(skill: Pick<SkillDetail, 'id' | 'source' | 'community' | 'mode' | 'name'>): Promise<string> {
+    if (!skill.community) return (skill.source === 'community' && this.getCommunityContentDir?.()) || this.assetsRoot;
+    try {
+      return await this.community!.files(await this.getLiveGallery(), communitySlug(skill.id)!);
+    } catch (err) {
+      if (!(err instanceof CommunityDesignError)) throw err;
+      const similar = (await this.listSkills(undefined, skill.mode, 'example', true)).slice(0, 5);
+      throw new CommunityDesignError(`${err.message}${similar.length ? ` Bundled examples of the same kind: ${similar.map((s) => `${s.id} (${s.name})`).join(', ')}.` : ''}`);
+    }
+  }
+
+  /** What to say about an id getSkill doesn't know. */
+  async unknownSkillMessage(id: string): Promise<string> {
+    const slug = communitySlug(id);
+    const available = (await this.listSkills()).filter((s) => !s.community).map((s) => s.id).slice(0, 20);
+    const why =
+      slug === undefined
+        ? `Unknown skillId "${id}".`
+        : !this.community?.enabled
+          ? `"${id}" is a community design, and community designs are turned off here.`
+          : !(await this.getLiveGallery())
+            ? `"${id}" is a community design, and the gallery they come from isn't open yet.`
+            : `There is no community design "${id}". It may have been removed, or the gallery can't be reached.`;
+    return `${why} Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`;
+  }
 
   /** Trusted third-party MCP servers (openspec add-integration-registry): `<assetsRoot>/integrations.json`, empty when absent. */
   getIntegrationRegistry(): Promise<IntegrationRegistry> {
@@ -865,16 +954,19 @@ export class ContentIndex {
   }
 
   async listSkills(query?: string, mode?: string, source?: string, remixableOnly?: boolean): Promise<SkillSummary[]> {
-    const skills = await this.loadedSkills();
+    const community = await this.communitySkills();
+    let skills = await this.loadedSkills();
+    // The older VS Code catalog's best designs are in the gallery's community now; the rest stay usable by id.
+    if (community.length) skills = new Map([...skills].filter(([, s]) => s.source !== 'community'));
     const wantedMode = mode?.trim().toLowerCase();
     const wantedSource = source?.trim().toLowerCase();
     const results: SkillSummary[] = [];
-    for (const [publicId, skill] of skills) {
+    for (const [publicId, skill] of [...community.map((c) => [c.id, c] as const), ...skills]) {
       if (wantedMode && skill.mode !== wantedMode) continue;
       if (wantedSource && skill.source !== wantedSource) continue;
       if (remixableOnly && !skill.exampleArtifactPath) continue;
       if (skill.galleryTier === 'hidden') continue;
-      if (query && !matchesQuery([skill.id, skill.name, skill.description, ...skill.triggers], query)) continue;
+      if (query && !matchesQuery([skill.id, skill.name, skill.description, ...skill.triggers, ...(skill.community ? [skill.community.name, skill.community.login, skill.category!] : [])], query)) continue;
       results.push({
         id: publicId,
         name: skill.name,
@@ -888,10 +980,11 @@ export class ContentIndex {
         exampleArtifactPath: skill.exampleArtifactPath,
         stub: skill.stub,
         ...tierFields(skill),
+        ...(skill.community ? { community: skill.community } : {}),
       });
     }
-    results.sort((a, b) => a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name));
-    return this.featuredFirst(results, skills);
+    const ours = results.filter((r) => !r.community).sort((a, b) => a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name));
+    return this.withCommunity(await this.featuredFirst(ours, skills), results.filter((r) => r.community));
   }
 
   /** Featured examples first, in example-tiers.json order (openspec add-example-gallery-tiers). */
@@ -899,6 +992,14 @@ export class ContentIndex {
     const { featuredOrder } = await this.ensureLoaded();
     if (featuredOrder.size === 0) return results;
     return featuredFirst(results, (r) => featuredOrder.get(skills.get(r.id)?.id ?? r.id));
+  }
+
+  /** The gallery's order: featured designs, the community's among them, then its other designs, then the rest of ours. */
+  private withCommunity(ours: SkillSummary[], theirs: SkillSummary[]): SkillSummary[] {
+    if (!theirs.length) return ours;
+    const at = ours.findIndex((r) => r.galleryTier !== 'featured');
+    const head = at < 0 ? ours.length : at;
+    return [...ours.slice(0, head), ...theirs, ...ours.slice(head)];
   }
 
   /** Hidden built-in examples with their reasons, for a gallery's "show hidden" list. They still remix by id. */
@@ -980,10 +1081,20 @@ export class ContentIndex {
         });
       }
     }
+    const kinds = SURFACE_COMMUNITY_KINDS[surface.id] ?? [];
+    if (kinds.length) {
+      const theirs = (await this.communitySkills()).filter((s) => (kinds as string[]).includes(s.category!)).slice(0, SURFACE_COMMUNITY_MAX);
+      for (const s of theirs) out.push({ id: s.id, name: s.name, description: s.description, triggers: s.triggers, category: s.category, mode: s.mode, source: s.source, examplePrompt: s.examplePrompt, featured: s.featured, exampleArtifactPath: s.exampleArtifactPath, community: s.community });
+    }
     return out;
   }
 
   async getSkill(id: string): Promise<SkillDetail | undefined> {
+    const slug = communitySlug(id);
+    if (slug !== undefined) {
+      const design = await this.community?.design(await this.getLiveGallery(), slug);
+      return design && communitySkill(design);
+    }
     const skills = await this.loadedSkills();
     const trimmed = id.trim();
     // Exact match against the map's own (collision-safe) public ids first —
@@ -1012,6 +1123,7 @@ export class ContentIndex {
     const skills = await this.loadedSkills();
     const skill = await this.getSkill(id);
     if (!skill?.exampleArtifactPath) return undefined;
+    if (skill.community) return { id: skill.id, title: skill.name, creator: skill.creator, licence: skill.licence, url: skill.community.page, lineage: skill.lineage };
     const publicId = [...skills].find(([, s]) => s === skill)?.[0] ?? (id.trim());
     const gallery = await this.getLiveGallery();
     const hasPage = gallery && skill.source === 'example' && skill.galleryTier !== 'hidden';

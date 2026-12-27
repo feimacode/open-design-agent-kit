@@ -10,9 +10,7 @@ interface GalleryPickItem extends vscode.QuickPickItem {
 export function registerBrowseGalleryCommand(
   context: vscode.ExtensionContext,
   contentIndex: ContentIndex,
-  assetsRoot: string,
   log: ILogService,
-  communityContentDir?: string,
 ): void {
   const disposable = vscode.commands.registerCommand('openDesign.browseGallery', async () => {
     log.info('Command: openDesign.browseGallery');
@@ -30,7 +28,7 @@ export function registerBrowseGalleryCommand(
         items.push({ id: '', label: category, kind: vscode.QuickPickItemKind.Separator });
         lastCategory = category;
       }
-      const descriptionParts = [entry.category, entry.source === 'community' ? 'community' : undefined].filter(
+      const descriptionParts = [entry.category, entry.source === 'community' ? `community${entry.community ? `, by ${entry.community.name}` : ''}` : undefined].filter(
         (p): p is string => !!p,
       );
       items.push({
@@ -53,7 +51,7 @@ export function registerBrowseGalleryCommand(
     }
 
     log.info(`browseGallery: remixing ${picked.id}`);
-    await remixAndOpen(contentIndex, assetsRoot, picked.id, log, communityContentDir);
+    await remixAndOpen(contentIndex, picked.id, log);
   });
 
   context.subscriptions.push(disposable);

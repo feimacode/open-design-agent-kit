@@ -229,6 +229,9 @@ export interface PreviewAppExample {
   name: string;
   mode: string;
   summary: string;
+  /** A community design's creator: the name to show and the GitHub username. */
+  by?: string;
+  login?: string;
 }
 
 /** One page of the gallery; each card's preview is fetched on its own (PreviewAppExamplePreview). */
@@ -340,7 +343,9 @@ export function pickDirectionMessage(explorationId: string, direction: Pick<Prev
 // agent should use; the page itself never calls a model-visible tool.
 
 /** "Remix this": the agent asks what to make first when the person hasn't said. */
-export function remixExampleMessage(example: Pick<PreviewAppExample, 'id' | 'name'>): string {
+export function remixExampleMessage(example: Pick<PreviewAppExample, 'id' | 'name' | 'login'>): string {
+  // The message is the user's own words, so another person's title stays out of it.
+  if (example.login) return `I'd like to remix the community design "${example.id}" by @${example.login}. If I haven't said what to make with it, ask me first; then call remix_feima_design_example with skillId "${example.id}".`;
   return `I'd like to remix the Feima Design example "${example.name}" (skillId "${example.id}"). If I haven't said what to make with it, ask me first; then call remix_feima_design_example with skillId "${example.id}".`;
 }
 

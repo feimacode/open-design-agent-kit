@@ -743,7 +743,7 @@ function renderExamples(state: PreviewAppExamplesState, reload: () => void): voi
           <button class="od-card-enlarge" data-enlarge="${escapeHtml(ex.id)}" title="View larger" aria-label="View ${escapeHtml(ex.name)} larger">${icon('expand')}</button></div>
         <div class="od-card-body">
           <h2>${escapeHtml(ex.name)}</h2>
-          <span class="od-card-meta">${escapeHtml(ex.mode)}</span>
+          <span class="od-card-meta">${ex.by ? `<strong>Community</strong> by ${escapeHtml(ex.by)}` : escapeHtml(ex.mode)}</span>
           <p>${escapeHtml(ex.summary)}</p>
           <button class="od-btn od-btn-primary" data-remix="${escapeHtml(ex.id)}">${icon('layers')}<span class="od-label">Remix this</span></button>
         </div>`;

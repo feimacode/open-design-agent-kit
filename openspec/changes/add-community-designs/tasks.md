@@ -15,23 +15,23 @@
 
 - [x] 3.1 `build-gallery.ts`: community pages, badge, creator name, filter, order; sandbox and policy; tests
 - [x] 3.2 `community/index.json` with hashes; removed designs left out; tests
-- [ ] 3.3 The content package ships a copy of the index (written when the package is packed, with the loader in 4.1)
+- [x] 3.3 The content package ships a copy of the index (written when the package is packed, with the loader in 4.1)
 
 ## 4. The kit
 
-- [ ] 4.1 Core loader: index refresh, fetch, hash check, cache with its limit, off switch, `live` check; tests with a local server
-- [ ] 4.2 `list_feima_design_skills`, the examples picker, `remix_feima_design_example`, `get_feima_design_example_files`; content marked as data; tests
-- [ ] 4.3 Gateway and catalogue connector, with their own time and size limits; tests
-- [ ] 4.4 CLI listing and remix; VS Code on the shared loader
-- [ ] 4.5 Share tool: new format, local checks, what becomes public, pull request into `dev`; tests
+- [x] 4.1 Core loader: index refresh, fetch, hash check, cache with its limit, off switch, `live` check; tests with a local server
+- [x] 4.2 `list_feima_design_skills`, the examples picker, `remix_feima_design_example`, `get_feima_design_example_files`; content marked as data; tests
+- [x] 4.3 Gateway and catalogue connector, with their own time and size limits; tests
+- [x] 4.4 CLI listing and remix; VS Code on the shared loader
+- [x] 4.5 Share tool: new format, local checks, what becomes public, pull request into `dev`; tests
 
 ## 5. Moving over
 
 - [x] 5.1 List awesome-open-design's entries with author and licence; move those with a known author that aren't duplicates and pass the checks (11 of 38; `moved.md`); note the rest
-- [ ] 5.2 VS Code reads both for one release, then `communityContent.ts` and `openDesign.communityContentRef` go
+- [ ] 5.2 (reads both: done; the rest a release later) VS Code reads both for one release, then `communityContent.ts` and `openDesign.communityContentRef` go
 - [ ] 5.3 A notice in awesome-open-design pointing here (maintainer)
 
 ## 6. Docs and live checks
 
-- [ ] 6.1 (creators guide, community guide and CHANGELOG done; the share tool's reference docs come with 4.5) Rewrite `docs/guides/community-designs.md`; add "How to submit" to the creators guide; reference docs, `CONTRIBUTING.md`, CHANGELOG
+- [x] 6.1 Rewrite `docs/guides/community-designs.md`; add "How to submit" to the creators guide; reference docs, `CONTRIBUTING.md`, CHANGELOG
 - [ ] 6.2 One real submission by someone other than the maintainer, from the share tool to a remix in Claude and ChatGPT

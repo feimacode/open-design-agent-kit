@@ -123,6 +123,7 @@ export const REMOTE_HIDDEN_TOOLS: Record<string, string> = {
   port_feima_design_artifact_to_app: "the user's code project",
   scan_feima_design_app: "the user's code project",
   prepare_feima_design_component_library: "the user's code project",
+  share_feima_design_artifact_to_community: "the user's own GitHub sign-in",
   read_feima_design_source: "documents on the user's computer",
   start_feima_design_job_run: 'scheduled jobs on the user’s computer',
   finish_feima_design_job_run: 'scheduled jobs on the user’s computer',

@@ -16,11 +16,11 @@ Default: empty (none). The workspace's active design system, applied by `prepare
 
 ### openDesign.communityContentEnabled
 
-Default: `true`. Show community-contributed designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) next to the built-in gallery. This content isn't reviewed by the extension's authors. It's fetched once on first activation, then again whenever you run **Feima Design: Sync Community Designs**. See [Community designs](../guides/community-designs.md).
+Default: `true`. Show designs from the gallery's community, and the older [awesome-open-design](https://github.com/feimacode/awesome-open-design) catalog until the gallery opens. Off, nothing is listed or downloaded. See [Community designs](../guides/community-designs.md).
 
 ### openDesign.communityContentRef
 
-Default: `v0.1.0`. The awesome-open-design tag to fetch. Change it, then run **Feima Design: Sync Community Designs**.
+Default: `v0.1.0`. The tag of the older awesome-open-design catalog to fetch. Change it, then run **Feima Design: Sync Community Designs**. It goes away in a later release, with [that catalog](../guides/community-designs.md#the-older-vs-code-catalog).
 
 ### openDesign.export.browserPath
 
@@ -79,6 +79,10 @@ In Claude Desktop, when this is unset, designs go in a visible folder instead: `
 ### OPEN_DESIGN_FIGMA_TOKEN
 
 MCP server. A Figma personal access token (Figma → Settings → Personal access tokens), needed by [`pull_feima_design_figma_frame`](tools.md#pull_feima_design_figma_frame) when Figma isn't connected. When it's unset, the server reads the token from the file `~/.config/open-design/figma-token` (under `$XDG_CONFIG_HOME` when that's set), so a token saved there works in the Claude Code plugin and Claude Desktop without editing any config. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Figma access token** setting; an empty setting falls back to the file. In VS Code, use **Feima Design: Set Figma Access Token** instead; it stores the token encrypted.
+
+### OPEN_DESIGN_COMMUNITY
+
+MCP server and CLI. `0`, `off`, `false` or `no` turns [community designs](../guides/community-designs.md) off: they aren't listed, and nothing is downloaded from the gallery. In VS Code, use [`openDesign.communityContentEnabled`](#opendesigncommunitycontentenabled).
 
 ### OPEN_DESIGN_SHARE_BADGE
 
