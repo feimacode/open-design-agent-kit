@@ -125,6 +125,45 @@ describe('email and paste export (real browser; skipped when none is installed)'
     }
   });
 
+  it('keeps photos in proportion on a phone, and keeps heights the design fixes', async () => {
+    const photo = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800"/>');
+    const root = await workspace(`<!doctype html><html><head><style>
+      .fluid{display:block;width:100%;height:auto}.logo{width:50px;height:50px}.cropped{width:100%;aspect-ratio:3/1;object-fit:cover}
+      .banner{height:90px}.banner.natural{height:auto}</style></head><body style="margin:0">
+      <table data-od-email role="presentation" width="100%" style="max-width:600px;margin:0 auto" cellpadding="0" cellspacing="0"><tr><td>
+      <img id="fluid" class="fluid" src="${photo}" alt="a"><img id="attrs" class="fluid" src="${photo}" width="600" height="400" alt="b">
+      <img id="logo" class="logo" src="${photo}" alt="c"><img id="cropped" class="cropped" src="${photo}" alt="d">
+      <img id="override" class="banner natural" style="width:100%" src="${photo}" alt="e"><img id="fixed" src="${photo}" width="60" height="60" alt="f">
+      </td></tr></table></body></html>`);
+    const result = (await run(root, { format: 'email' })) as Ok;
+    assert.ok(result.ok, JSON.stringify(result));
+    const html = await read(root, result.files[0].path);
+    const $ = load(html);
+    assert.strictEqual($('#fluid').attr('height'), '400', 'Outlook still gets a height attribute');
+    const { default: puppeteer } = await import('puppeteer-core');
+    const browser = await puppeteer.launch({ executablePath: browserPath, headless: true });
+    try {
+      const page = await browser.newPage();
+      const sizes = async (width: number) => {
+        await page.setViewport({ width, height: 800 });
+        await page.setContent(html, { waitUntil: 'load' });
+        return (await page.evaluate('Object.fromEntries([...document.images].map((i) => [i.id, [i.width, i.height]]))')) as Record<string, [number, number]>;
+      };
+      const phone = await sizes(390);
+      for (const id of ['fluid', 'attrs', 'override']) {
+        const [w, h] = phone[id];
+        assert.ok(w > 300 && w <= 390, `${id} fits the phone: ${w}`);
+        assert.ok(Math.abs(h - (w * 2) / 3) <= 1, `${id} keeps its shape: ${w} x ${h}`);
+      }
+      assert.deepStrictEqual(phone.logo, [50, 50]);
+      assert.deepStrictEqual(phone.fixed, [60, 60]);
+      assert.strictEqual(phone.cropped[1], 200, 'a deliberate crop keeps the height it was drawn at');
+      assert.deepStrictEqual((await sizes(800)).fluid, [600, 400]);
+    } finally {
+      await browser.close();
+    }
+  });
+
   it('reports what breaks in inboxes for the vendored email-marketing example, and still writes it', async () => {
     const root = await workspace(await fs.readFile(VENDORED_EMAIL, 'utf8'));
     const result = (await run(root, { format: 'email' })) as Ok;
