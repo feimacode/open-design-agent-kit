@@ -622,6 +622,16 @@ describe('ContentIndex example gallery tiers', () => {
     assert.ok((await index.getSkill(hidden[0].id))?.exampleArtifactPath);
   });
 
+  it('names an example from example-titles.json, in lists and by id', async () => {
+    const root = await tieredFixture({});
+    await fs.writeFile(path.join(root, 'example-titles.json'), JSON.stringify({ $comment: 'ignored', 'holo-hero': 'Soap film: hero', 'beta-page': '  ' }));
+    const index = new ContentIndex(root);
+    const holo = (await index.listSkills('soap film')).find((s) => s.id.includes('holo-hero'));
+    assert.strictEqual(holo?.name, 'Soap film: hero');
+    assert.strictEqual((await index.getSkill(holo.id))?.name, 'Soap film: hero');
+    assert.strictEqual((await index.getSkill('od:prototype:beta-page'))?.name, 'Beta page');
+  });
+
   it('hides a replaced example until its replacement is hidden; an explicit tier wins', async () => {
     const replaced = new ContentIndex(await tieredFixture({ 'alpha-page': { replaces: ['old-page'] } }));
     const hidden = await replaced.listHiddenExamples();

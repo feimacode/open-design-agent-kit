@@ -16,6 +16,7 @@
 //   dist/gallery/community/index.json               every community design with its files' sizes and hashes, for the kit
 //   dist/gallery/creators/<slug>/index.html         a creator's page, with profile.json (openspec add-creator-profiles)
 //   dist/gallery/creators/<slug>/<collection>/      one of their collections
+//   dist/gallery/badges/<id>.svg, <id>-label.svg    the badges creators earn (openspec add-creator-badges)
 //   dist/gallery/creators/profiles.json             what was read from GitHub, for a build that can't reach it
 //   dist/gallery/gallery.json                       every item, its links and prompts, for agents
 //
@@ -47,11 +48,15 @@ import { communityLevel, type CommunityLevel } from '../packages/core/src/commun
 import { licenceName, type LineageEntry } from '../packages/core/src/workspace/lineage';
 import { checkCommunityDesign } from './communityDesigns';
 import { communityFrame, communityFullPage } from './galleryCommunity';
+import { BADGES_AT, badgeMarkdown, badgesOf, type Badge } from './galleryBadges';
 import { arrangeDesigns, creatorProfiles, publishedProfiles, shownCollections, type CreatorProfile } from './galleryCreators';
 import { DESIGN_TYPES, designLabel, designType, measureDesign, moreLikeThis, orderDesigns, PAGE_VIEW, SLIDE_VIEW, type DesignShape, type DesignType } from './galleryDesigns';
 import { brandNotice, fontNotices, readNoticeSources, type Brand, type FontNotice, type NoticeSource } from './galleryLicences';
 import { firstReleases, noindexFrame, ogFromCover, OG, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
-import { SHARE_JS, shareCardPage, sharePanel, type ShareCard } from './galleryShare';
+import { cardShare, creatorWords, designWords, SHARE_CSS, shareButton, shareCardPage, shareJson, shareScript, type ShareData } from './galleryShare';
+import { renderView, type GalleryView } from './galleryView';
+import { captureDeckSlides, countSlides } from '../packages/core/src/export/deck/captureDeck';
+import { SLIDE_SELECTOR } from '../packages/core/src/export/deck/selectors';
 import { componentSheetWithTokens, renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
 
 const REPO = 'feimacode/open-design-agent-kit';
@@ -101,8 +106,10 @@ export interface GalleryItem {
   type?: DesignType;
   /** Width divided by height of its picture, so the grid shows it whole. */
   aspect?: number;
-  /** Its cards or printed sides, when it is made of them and there was a browser to picture them. */
+  /** Its cards, printed sides or slides, when it is made of them and there was a browser to picture them. */
   pages?: DesignPage[];
+  /** The shape of picture.webp, a large picture of its first screen; only a design without pages has one. */
+  picture?: number;
   /** The panel's score, which only sets the order. */
   score?: number;
   /** Set on a design system named after a company or product. */
@@ -306,6 +313,14 @@ video.thumb{object-position:center;background:#111}
 .open-to-work{padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--lime) 32%,var(--bg));color:var(--strong);font-size:14px;font-weight:600}
 .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none}
 .links a{display:inline-block;padding:4px 0;font-weight:600;color:var(--strong)}
+.awards{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:2px 0 0 -6px}
+.awards>li>button{display:block;padding:4px;border:0;border-radius:12px;background:none;cursor:pointer;transition:transform .15s}
+.awards>li>button:hover{transform:translateY(-2px) rotate(-3deg)}
+.awards img{display:block}
+.award{inset:0;margin:auto;width:min(360px,calc(100vw - 32px));padding:26px 24px 22px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--text);text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.award::backdrop{background:rgba(0,0,0,.45)}
+.award img{margin:0 auto 10px}.award h2{margin:0 0 4px}.award .row{justify-content:center;margin:18px 0 12px}
+@media (prefers-reduced-motion:reduce){.awards>li>button{transition:none}.awards>li>button:hover{transform:none}}
 .designs.one{--h:min(56vh,520px)}
 .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px;list-style:none;padding:0;margin:0 0 34px}
 .sets a{display:grid;gap:10px;height:100%;align-content:start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-decoration:none;transition:transform .15s,box-shadow .15s}
@@ -345,7 +360,10 @@ footer{margin-top:48px;font-size:13px;color:var(--muted)}
 .col .swatches{height:10px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
 .col .frame iframe{height:min(72vh,760px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-`;
+${SHARE_CSS}`;
+
+// A link to #remix opens that panel, as from the slide view.
+const PANEL_JS = `(function(){var p=/^#(remix|claude)$/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(p)p.showPopover()})();`;
 
 const COPY_JS = `document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-copy')).textContent;var done=function(){var l=b.textContent;b.textContent='Copied';setTimeout(function(){b.textContent=l},1500)};if(navigator.clipboard){navigator.clipboard.writeText(t).then(done,function(){})}})});`;
 
@@ -407,7 +425,7 @@ ${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.descript
 ${input.body}
 <footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. Design systems named after a brand are inspired by it, and are not affiliated with or endorsed by its owner. <a href="${up}licences/">Licences and credits</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
 </div>
-${input.script ? `<script>${input.script}</script>` : ''}
+${input.script ? `<script>${input.script}</script>` : ''}${/ data-share(?:-open)?[=> ]/.test(input.body) ? `<script src="${up}share.js" defer></script>` : ''}
 </body>
 </html>
 `;
@@ -461,7 +479,7 @@ function designCard(item: GalleryItem, examples: string, eager: boolean, own = f
   const count = item.pages && item.pages.length > 1 ? `<span class="count">1 of ${item.pages.length}</span>` : '';
   const kind = item.type ? `<span class="badge kind">${esc(labelOf(item))}</span>` : '';
   const foot = kind || count ? `<span class="foot">${kind}${count}</span>` : '';
-  return `<li class="card${item.featured ? ' featured' : ''}" style="--a:${a}" data-id="${esc(item.slug)}" data-type="${item.type ?? ''}"${item.community ? ' data-from="community"' : ''} data-tags="${esc(item.tags.join('|'))}" data-search="${esc(searchText(item))}"><a href="${base}${esc(item.slug)}/"><span class="shot">${picture}${badge}${foot}</span><span class="title">${esc(item.title)}</span></a>${by}</li>`;
+  return `<li class="card${item.featured ? ' featured' : ''}" style="--a:${a}" data-id="${esc(item.slug)}" data-type="${item.type ?? ''}"${item.community ? ' data-from="community"' : ''} data-tags="${esc(item.tags.join('|'))}" data-search="${esc(searchText(item))}"><a href="${base}${esc(item.slug)}/"><span class="shot">${picture}${badge}${foot}</span><span class="title">${esc(item.title)}</span></a>${cardShare(`${base}${item.slug}/`, item.slug, item.title)}${by}</li>`;
 }
 
 /** The search box, the types and the grid: the home page and examples/ are both this. `first` hides the rest until asked for. */
@@ -661,7 +679,7 @@ ${panel('claude', 'Add to Claude Design', `<section><h2>Add it to Claude Design<
 function designStage(item: GalleryItem, hasPreview: boolean, sourceUrl: string): string {
   const glow = item.thumb ?? item.motion?.poster;
   const ambient = glow ? ` style="--glow:url('../thumbs/${esc(encodeURIComponent(glow))}')"` : '';
-  if (item.pages?.length) {
+  if (item.pages?.length && item.type !== 'slides') {
     const n = item.pages.length;
     const sheets = item.pages.map((p, i) => `<li style="--a:${p.aspect.toFixed(3)}"><img src="pages/${esc(p.file)}" alt="${esc(item.title)}${n > 1 ? `, ${i + 1} of ${n}` : ''}"${i > 2 ? ' loading="lazy"' : ''}></li>`).join('');
     const arrow = (by: number, label: string, d: string): string => `<button type="button" data-by="${by}" aria-label="${label}">${svgIcon(d)}</button>`;
@@ -702,7 +720,7 @@ export function remixedFrom(lineage: LineageEntry[] | undefined, pageOf: (id: st
   return `<p>Remixed from</p><ul class="files">${items.join('')}</ul>`;
 }
 
-export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[]; community?: CommunityFacts; remixed?: string; sharing?: { panel: string }; theirs?: GalleryItem[] }): string {
+export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[]; community?: CommunityFacts; remixed?: string; sharing: ShareData; theirs?: GalleryItem[] }): string {
   const { item, id, community } = input;
   const sourceUrl = `https://github.com/${REPO}/blob/${sourceBranch(input.firstRelease)}/${input.sourcePath}`;
   const source = `<a href="${esc(sourceUrl)}">See its source on GitHub</a>`;
@@ -710,7 +728,7 @@ export function renderExampleSpoke(input: { item: GalleryItem; id: string; examp
   const chips = [...(kind ? [`<li><a href="../../#type=${kind.id}">${esc(kind.label)}</a></li>`] : []), ...item.tags.filter((t) => !PLAIN_TAGS.has(t) && t !== kind?.id).map((t) => `<li><a href="../../#tag=${esc(encodeURIComponent(t))}">${esc(t)}</a></li>`)];
   const body = `<a class="back" href="../../">← All designs</a>
 <div class="topbar"><div class="what">${item.type ? `<p class="kind">${esc(labelOf(item))}</p>` : ''}<h1>${esc(item.title)}</h1>${community ? `<p class="by">by <a href="../../creators/${esc(item.community!.creator)}/">${esc(item.community!.name)}</a>, from the community</p>` : ''}</div>
-<div class="actions">${panelButton('remix', 'Remix this design', true)}${input.artifact ? panelButton('claude', 'Put it in Claude') : ''}${input.hasPreview ? `<a class="btn secondary" href="${community ? 'full' : 'preview'}.html" target="_blank" rel="noopener">Full size</a>` : ''}${input.sharing ? panelButton('share', 'Share') : ''}</div></div>
+<div class="actions">${panelButton('remix', 'Remix this design', true)}${input.artifact ? panelButton('claude', 'Put it in Claude') : ''}${item.pages?.length ? '<a class="btn secondary" href="view/">Slide view</a>' : ''}${input.hasPreview && (!item.pages?.length || item.type === 'slides') ? `<a class="btn secondary" href="${community ? 'full' : 'preview'}.html" target="_blank" rel="noopener">Full size</a>` : ''}${shareButton()}</div></div>
 ${designStage(item, input.hasPreview, sourceUrl)}
 <div class="about">
 <section><h2>About this design</h2><p>${esc(item.summary)}</p><ul class="tags">${chips.join('')}</ul>${input.remixed ?? ''}${community ? licenceLines(community) : ''}${input.sourceFiles?.length ? '' : `<p>${source}</p>`}${aboutLines(input.firstRelease, input.share)}</section>
@@ -721,8 +739,8 @@ ${input.theirs?.length ? `<div class="row-head"><h2>More by ${esc(item.community
 ${input.more?.length ? `<div class="row-head"><h2>More like this</h2>${kind ? `<a href="../../#type=${kind.id}">All ${esc(kind.label.toLowerCase())}</a>` : ''}</div>\n<ul class="designs next">${input.more.map((m) => designCard(m, '../../examples/', false)).join('\n')}</ul>` : ''}
 ${panel('remix', 'Remix this design', `<section><h2>Remix it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. The assistant asks what to make, then starts from this ${community ? 'design and keeps the credit' : 'example'}. ${KIT_ON}</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', ['claude', 'chatgpt'])}<p class="note">New here? <a href="https://github.com/${REPO}#readme">Install Feima Design</a>, free.</p></section>`)}
 ${input.artifact ? panel('claude', 'Put it in Claude', artifactSection(item.title, input.artifact)) : ''}
-${input.sharing ? panel('share', 'Share this design', input.sharing.panel) : ''}`;
-  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'designs', script: COPY_JS + VIEWER_JS + MOTION_JS + (input.sharing ? SHARE_JS : ''), index: input.index, description: item.summary, share: input.share });
+${shareJson(input.sharing)}`;
+  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'designs', script: COPY_JS + VIEWER_JS + MOTION_JS + PANEL_JS, index: input.index, description: item.summary, share: input.share });
 }
 
 /** licences/: whose work is on the site, under which licence, with each licence's text beside the page. */
@@ -764,6 +782,7 @@ export interface CreatorOnSite {
   photo: boolean;
   designs: GalleryItem[];
   collections: Array<{ slug: string; title: string; about?: string; designs: GalleryItem[] }>;
+  badges: Badge[];
 }
 
 const THEIR_LINK = 'rel="nofollow ugc noopener"';
@@ -779,36 +798,49 @@ function peek(designs: GalleryItem[], root: string): string {
   return `<span class="peek" aria-hidden="true">${designs.slice(0, 3).map((d) => (d.thumb ? `<img src="${root}community/thumbs/${esc(d.thumb)}" alt="" loading="lazy" decoding="async">` : '<span></span>')).join('')}</span>`;
 }
 
+/** Their designs one at a time, when there are pictures of them. */
+const slideViewLink = (designs: GalleryItem[]): string => (designs.some(largestPicture) ? '<a class="btn secondary" href="view/">Slide view</a>' : '');
+
 const creatorGrid = (designs: GalleryItem[], examples: string): string => `<ul class="designs${designs.length === 1 ? ' one' : ''}">\n${designs.map((d, i) => designCard(d, examples, i < 8, true)).join('\n')}\n</ul>`;
 
+/** Their badges. Each opens a panel that says how it was earned and has the line for a GitHub profile. */
+function badgeRow(c: CreatorOnSite, url: (rel: string) => string): string {
+  if (!c.badges.length) return '';
+  const picture = (b: Badge, size: number): string => `<img src="../../${BADGES_AT}${b.id}.svg" alt="" width="${size}" height="${size}">`;
+  return `<ul class="awards" aria-label="Badges">${c.badges.map((b) => `<li><button type="button" popovertarget="badge-${b.id}" title="${b.title}" aria-label="${b.title}, a badge">${picture(b, 60)}</button>
+<div class="award" id="badge-${b.id}" popover role="dialog" aria-labelledby="badge-${b.id}-title">${picture(b, 160)}<h2 id="badge-${b.id}-title">${b.title}</h2><p>${b.earned}</p>
+<div class="row"><button type="button" class="btn" data-copy="badge-${b.id}-md">Copy for GitHub</button><button type="button" class="btn secondary" popovertarget="badge-${b.id}" popovertargetaction="hide">Close</button></div>
+<p class="note">Is this you? Paste it into your GitHub profile's README.</p><pre id="badge-${b.id}-md" hidden>${esc(badgeMarkdown(b, c.profile.slug, url))}</pre></div></li>`).join('')}</ul>`;
+}
+
 /** creators/<slug>/: who they are, their collections, and every design the gallery lists. */
-export function renderCreator(input: { creator: CreatorOnSite; sharing: string; index: boolean; share?: PageShare }): string {
+export function renderCreator(input: { creator: CreatorOnSite; sharing: ShareData; siteUrl: (rel: string) => string; index: boolean; share?: PageShare }): string {
   const { creator: c } = input;
   const p = c.profile;
   const links = [...(p.website ? [{ label: new URL(p.website).hostname.replace(/^www\./, ''), url: p.website }] : []), ...(p.links ?? [])];
   const body = `<a class="back" href="../">← All creators</a>
 <div class="profile">${creatorPhoto(c, '')}<div class="what"><h1>${esc(p.name)}</h1>
 <p class="by"><a href="https://github.com/${esc(p.login)}" ${THEIR_LINK}>@${esc(p.login)}</a>${p.availableForWork ? '<span class="open-to-work">Available for work</span>' : ''}</p>
-${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${links.length ? `<ul class="links">${links.map((l) => `<li><a href="${esc(l.url)}" ${THEIR_LINK}>${esc(l.label)}</a></li>`).join('')}</ul>` : ''}</div>
-<div class="actions">${panelButton('share', 'Share', true)}</div></div>
+${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${links.length ? `<ul class="links">${links.map((l) => `<li><a href="${esc(l.url)}" ${THEIR_LINK}>${esc(l.label)}</a></li>`).join('')}</ul>` : ''}${badgeRow(c, input.siteUrl)}</div>
+<div class="actions">${slideViewLink(c.designs)}${shareButton(true)}</div></div>
 ${c.collections.length ? `<h2>Collections</h2>\n<ul class="sets">${c.collections.map((s) => `<li><a href="${esc(s.slug)}/">${peek(s.designs, '../../')}<span class="title">${esc(s.title)}</span><span class="small">${designCount(s.designs.length)}</span></a></li>`).join('')}</ul>\n<h2>All designs</h2>` : ''}
 ${c.designs.length ? creatorGrid(c.designs, '../../examples/') : `<p class="empty">No designs by ${esc(p.name)} are listed in the gallery yet.</p>`}
 ${aboutLines(undefined, input.share, 'page')}
-${panel('share', 'Share this page', input.sharing)}`;
+${shareJson(input.sharing)}`;
   const description = p.bio ?? `${c.designs.length ? designCount(c.designs.length) : 'Designs'} by ${p.name}, free to remix with Feima Design.`;
-  return page({ title: `${p.name} · Feima Design gallery`, body, depth: 2, current: 'creators', script: COPY_JS + SHARE_JS, index: input.index && c.designs.length > 0, description, share: input.share });
+  return page({ title: `${p.name} · Feima Design gallery`, body, depth: 2, current: 'creators', script: COPY_JS, index: input.index && c.designs.length > 0, description, share: input.share });
 }
 
 /** creators/<slug>/<collection>/ */
-export function renderCollection(input: { creator: CreatorOnSite; collection: CreatorOnSite['collections'][number]; sharing: string; index: boolean; share?: PageShare }): string {
+export function renderCollection(input: { creator: CreatorOnSite; collection: CreatorOnSite['collections'][number]; sharing: ShareData; index: boolean; share?: PageShare }): string {
   const { creator: c, collection: s } = input;
   const body = `<a class="back" href="../">← All designs by ${esc(c.profile.name)}</a>
-<div class="topbar"><div class="what"><h1>${esc(s.title)}</h1><p class="by">A collection by <a href="../">${esc(c.profile.name)}</a></p></div><div class="actions">${panelButton('share', 'Share', true)}</div></div>
+<div class="topbar"><div class="what"><h1>${esc(s.title)}</h1><p class="by">A collection by <a href="../">${esc(c.profile.name)}</a></p></div><div class="actions">${slideViewLink(s.designs)}${shareButton(true)}</div></div>
 ${s.about ? `<p class="lede">${esc(s.about)}</p>` : ''}
 ${creatorGrid(s.designs, '../../../examples/')}
 ${aboutLines(undefined, input.share, 'page')}
-${panel('share', 'Share this collection', input.sharing)}`;
-  return page({ title: `${s.title}, by ${c.profile.name} · Feima Design gallery`, body, depth: 3, current: 'creators', script: COPY_JS + SHARE_JS, index: input.index, description: s.about ?? `${designCount(s.designs.length)} by ${c.profile.name}, free to remix with Feima Design.`, share: input.share });
+${shareJson(input.sharing)}`;
+  return page({ title: `${s.title}, by ${c.profile.name} · Feima Design gallery`, body, depth: 3, current: 'creators', script: COPY_JS, index: input.index, description: s.about ?? `${designCount(s.designs.length)} by ${c.profile.name}, free to remix with Feima Design.`, share: input.share });
 }
 
 /** creators/: everyone with a listed design. */
@@ -841,6 +873,7 @@ export function creatorData(c: CreatorOnSite, url: (rel: string) => string): Rec
     availableForWork: !!p.availableForWork,
     photo: c.photo ? url(`${at}photo.webp`) : null,
     page: url(at),
+    badges: c.badges.map((b) => ({ id: b.id, title: b.title, earned: b.earned, picture: url(`${BADGES_AT}${b.id}.svg`) })),
     designs: c.designs.map((d) => ({ id: `community:${d.slug}`, title: d.title, description: d.summary, kind: d.type, submitted: d.community!.submitted, featured: !!d.featured, pinned: !!p.pinned?.includes(d.slug), page: url(`community/${d.slug}/`), thumbnail: d.thumb ? url(`community/thumbs/${d.thumb}`) : null })),
     collections: c.collections.map((s) => ({ slug: s.slug, title: s.title, about: s.about ?? null, page: url(`${at}${s.slug}/`), designs: s.designs.map((d) => `community:${d.slug}`) })),
   };
@@ -1227,14 +1260,16 @@ async function copyFiles(from: string, to: string, files: string[]): Promise<voi
 /** `cover` saves a design system's cover and `design` a design's pictures; both return the first screenshot, for the link preview. */
 type Shooter = {
   cover(html: string, file: string): Promise<Buffer | undefined>;
-  design(html: string, thumb: string, pagesDir: string, slides: boolean): Promise<{ shot: Buffer; aspect: number; pages: DesignPage[] } | undefined>;
+  design(html: string, thumb: string, pagesDir: string, slides: boolean): Promise<{ shot: Buffer; aspect: number; pages: DesignPage[]; picture?: number } | undefined>;
   /** Saves a share picture as a link preview; false when it couldn't be drawn. */
-  card(card: ShareCard, file: string): Promise<boolean>;
+  card(card: ShareData, file: string): Promise<boolean>;
   close(): Promise<void>;
 };
 
 /** The longest side of a card's picture in the viewer, and the height of a picture in the grid (twice its row, for sharp screens). */
 const PAGE_OUT = 1600;
+/** A deck with more slides than this is pictured up to here; its live page has them all. */
+const MAX_SLIDES = 40;
 /** How many items are built, and pictured, at once. */
 const LANES = 4;
 const CARD_OUT = { height: 560, maxWidth: 1000 };
@@ -1242,6 +1277,17 @@ const CARD_OUT = { height: 560, maxWidth: 1000 };
 /** Whether a page draws with WebGL, through three.js or on its own. */
 export function drawsWebgl(html: string): boolean {
   return usesWebgl(html) || /getContext\(\s*["'](?:experimental-)?webgl2?["']/.test(html);
+}
+
+/** A phone screen or an email alone in the middle of a wide page, without most of the empty page beside it. */
+async function withoutSides(shot: Buffer): Promise<{ picture: Buffer; aspect: number }> {
+  const { width, height } = await sharp(shot).metadata();
+  const { info } = await sharp(shot).trim({ threshold: 12 }).toBuffer({ resolveWithObject: true }).catch(() => ({ info: { width, trimOffsetLeft: 0 } }));
+  const margin = Math.round(height * 0.05);
+  const left = Math.max(0, -(info.trimOffsetLeft ?? 0) - margin);
+  const w = Math.min(width - left, info.width + margin * 2);
+  if (w > width * 0.72) return { picture: shot, aspect: width / height };
+  return { picture: await sharp(shot).extract({ left, top: 0, width: w, height }).png().toBuffer(), aspect: w / height };
 }
 
 async function startShooter(log: (m: string) => void): Promise<Shooter | undefined> {
@@ -1312,19 +1358,46 @@ async function startShooter(log: (m: string) => void): Promise<Shooter | undefin
           await tab.setViewport({ ...view, deviceScaleFactor: Math.min(3, Math.max(0.5, PAGE_OUT / longest)) });
           await new Promise((r) => setTimeout(r, 100));
         }
+        const save = async (picture: Buffer, file: string): Promise<void> => {
+          await fs.mkdir(path.dirname(file), { recursive: true });
+          await sharp(picture).resize(PAGE_OUT, PAGE_OUT, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(file);
+        };
         const pages: DesignPage[] = [];
         let shot: Buffer | undefined;
         for (const [i, box] of shape.pages.entries()) {
           const png = await clip(tab, box);
           shot ??= png;
-          await fs.mkdir(pagesDir, { recursive: true });
-          await sharp(png).resize(PAGE_OUT, PAGE_OUT, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 82 }).toFile(path.join(pagesDir, `${i + 1}.webp`));
+          await save(png, path.join(pagesDir, `${i + 1}.webp`));
           pages.push({ file: `${i + 1}.webp`, aspect: box.width / box.height });
         }
         shot ??= await clip(tab, shape.first);
+        // Last, because it stops the deck's own animation and layout.
+        // Core's in-page functions carry esbuild's `__name` calls when tsx runs them.
+        if (slides) await tab.evaluate('globalThis.__name ??= (f) => f');
+        // A deck that scales its own stage is captured from that stage, which holds its colours.
+        if (slides) await tab.evaluate((q) => {
+          for (let el = document.querySelector(q)?.parentElement; el && el !== document.body; el = el.parentElement) if (getComputedStyle(el).transform !== 'none') el.classList.add('deck-stage');
+        }, SLIDE_SELECTOR);
+        const count = slides ? Math.min(await countSlides(tab), MAX_SLIDES) : 0;
+        if (count > 1) {
+          // Slides as large as the window are drawn at the size the page shows them, or their text comes out small.
+          const fills = await tab.evaluate((q) => ((document.querySelector(q) as HTMLElement | null)?.offsetWidth ?? 0) === innerWidth, SLIDE_SELECTOR);
+          const deck = await captureDeckSlides(tab, { slideCount: count, format: 'png', ...(fills ? { ...SLIDE_VIEW, scale: 1.25 } : { scale: 1 }) });
+          for (const s of deck.slides) {
+            await save(s.buffer, path.join(pagesDir, `${s.number}.webp`));
+            pages.push({ file: `${s.number}.webp`, aspect: deck.stage.w / deck.stage.h });
+          }
+          for (const w of deck.warnings) log(`Check the slides of ${path.basename(thumb)}: ${w}`);
+        }
+        let picture: number | undefined;
+        if (!pages.length) {
+          const whole = await withoutSides(shot);
+          picture = whole.aspect;
+          await save(whole.picture, path.join(path.dirname(pagesDir), 'picture.webp'));
+        }
         await fs.mkdir(path.dirname(thumb), { recursive: true });
         await sharp(shot).resize(CARD_OUT.maxWidth, CARD_OUT.height, { fit: 'inside', withoutEnlargement: true }).webp({ quality: 80 }).toFile(thumb);
-        return { shot, aspect: shape.first.width / shape.first.height, pages };
+        return { shot, aspect: shape.first.width / shape.first.height, pages, picture };
       }),
     card: async (card, file) =>
       (await withTab(shareCardPage(card, OG), OG, path.relative(ROOT, file), async (tab) => {
@@ -1407,7 +1480,7 @@ async function buildCommunity(opts: Options, shooter: Shooter | undefined, index
     }
     const made = html && shooter ? await shooter.design(communityFrame(html, false), path.join(out, 'thumbs', `${slug}.webp`), path.join(dir, 'pages'), record.kind === 'slides') : undefined;
     if (made) {
-      Object.assign(item, { thumb: `${slug}.webp`, aspect: made.aspect, og: `${slug}.jpg`, ...(made.pages.length ? { pages: made.pages } : {}) });
+      Object.assign(item, { thumb: `${slug}.webp`, aspect: made.aspect, og: `${slug}.jpg`, ...(made.pages.length ? { pages: made.pages } : { picture: made.picture }) });
       await ogFromPicture(made.shot, path.join(out, 'og', `${slug}.jpg`));
     }
     return { design, level, item, hasPreview: !!html };
@@ -1415,27 +1488,100 @@ async function buildCommunity(opts: Options, shooter: Shooter | undefined, index
   return { built, profiles };
 }
 
-/** A design's largest picture, from the site's root; undefined without a browser. */
-const largestPicture = (d: GalleryItem): string | undefined => (d.pages?.length ? `community/${d.slug}/pages/${d.pages[0].file}` : d.thumb && `community/thumbs/${d.thumb}`);
+/** A design's folder, from the site's root. */
+const folderOf = (d: GalleryItem): string => `${d.community ? 'community' : 'examples'}/${d.slug}/`;
 
-/** A share picture's content; `root` leads from its page to the site's root. */
-function shareCard(opts: Options, c: CreatorOnSite, at: string, root: string, title: string, line: string, designs: GalleryItem[]): ShareCard {
+/** The large pictures of a design, in order, from the site's root; none without a browser. */
+function picturesOf(d: GalleryItem): Array<{ src: string; a: number }> {
+  if (d.pages?.length) return d.pages.map((p) => ({ src: `${folderOf(d)}pages/${p.file}`, a: p.aspect }));
+  if (d.motion) return [{ src: `examples/thumbs/${d.motion.poster}`, a: d.aspect ?? 16 / 9 }];
+  return d.picture ? [{ src: `${folderOf(d)}picture.webp`, a: d.picture }] : [];
+}
+const largestPicture = (d: GalleryItem): { src: string; a: number } | undefined => picturesOf(d)[0];
+
+/** `../` for each folder of a page's address. */
+const upFrom = (at: string): string => '../'.repeat(at.split('/').length - 1);
+const readable = (url: string): string => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
+const round = (a: number): number => Math.round(a * 1000) / 1000;
+
+/** What a design's page and its slide view share: the slide view's address, since that shows the design and nothing else. `at` is the page the data goes on. */
+export function designSharing(d: GalleryItem, at: string, siteUrl: (rel: string) => string, hasPreview: boolean, creator?: CreatorOnSite): ShareData {
+  const root = upFrom(at);
+  const by = creator?.profile.name;
+  const url = siteUrl(`${folderOf(d)}${hasPreview || d.pages?.length || d.picture || d.motion ? 'view/' : ''}`);
   return {
-    title,
-    line,
-    name: c.profile.name,
-    ...(c.photo ? { photo: `${root}creators/${c.profile.slug}/photo.webp` } : {}),
-    address: (opts.baseUrl ? new URL(at, opts.baseUrl).href : at).replace(/^https:\/\//, '').replace(/\/$/, ''),
-    designs: designs.flatMap((d) => largestPicture(d) ?? []).slice(0, 4).map((p) => `${root}${p}`),
+    heading: 'Share this design',
+    url,
+    address: readable(url).replace(/\/view$/, ''),
+    title: d.title,
+    line: by ? `by ${by}` : 'Feima Design gallery',
+    name: by ?? 'Feima Design',
+    ...(creator?.photo ? { photo: `${root}creators/${creator.profile.slug}/photo.webp` } : {}),
+    ...(by ? { by } : {}),
+    ...designWords(d.title, d.type, by),
+    file: d.slug,
+    pages: picturesOf(d).map((p) => ({ src: `${root}${p.src}`, a: round(p.a) })),
+    ...((d.picture ?? 0) > 1.2 && (d.type === 'web' || d.type === 'dashboard') ? { window: true } : {}),
+    ...(d.motion ? { film: `${root}examples/thumbs/${d.motion.video}` } : {}),
   };
 }
 
-/** The same card with its pictures inside it, drawn as the page's link preview. */
-async function drawPreview(opts: Options, shooter: Shooter | undefined, card: ShareCard, at: string): Promise<string | undefined> {
-  if (!shooter || !card.designs.length) return undefined;
+/** What a creator's page, or one of their collections, shares; `to` is the address to share and `at` the page the data goes on. */
+function creatorSharing(c: CreatorOnSite, to: string, at: string, siteUrl: (rel: string) => string, collection?: CreatorOnSite['collections'][number]): ShareData {
+  const root = upFrom(at);
+  const { name, login, slug } = c.profile;
+  const designs = collection?.designs ?? c.designs;
+  return {
+    heading: collection ? 'Share this collection' : `Share ${name}'s page`,
+    url: siteUrl(to),
+    address: readable(siteUrl(to)).replace(/\/view$/, ''),
+    title: collection?.title ?? name,
+    line: collection ? `A collection by ${name}` : `@${login}, ${designCount(designs.length)}`,
+    name,
+    ...(c.photo ? { photo: `${root}creators/${slug}/photo.webp` } : {}),
+    ...creatorWords(name, designs.length, collection?.title),
+    file: collection ? `${slug}-${collection.slug}` : slug,
+    pages: designs.flatMap((d) => largestPicture(d) ?? []).map((p) => ({ src: `${root}${p.src}`, a: round(p.a) })),
+    many: true,
+  };
+}
+
+/** Writes a design's slide view: its pages one at a time, or the live design when it isn't made of pages. */
+async function writeDesignView(opts: Options, d: GalleryItem, siteUrl: (rel: string) => string, hasPreview: boolean, creator?: CreatorOnSite): Promise<void> {
+  const at = `${folderOf(d)}view/`;
+  const root = upFrom(at);
+  const live = !d.pages?.length && hasPreview;
+  const slides = live ? [] : picturesOf(d);
+  if (!live && !slides.length) return;
+  const own = d.motion || d.type === 'slides';
+  const aspect = d.motion ? (d.aspect ?? 16 / 9) : SLIDE_VIEW.width / SLIDE_VIEW.height;
+  const glow = d.thumb ?? d.motion?.poster;
+  await writeView(opts, at, {
+    title: d.title,
+    ...(creator ? { by: { name: creator.profile.name, href: `${root}creators/${creator.profile.slug}/` } } : {}),
+    back: { href: '../', label: "The design's page" },
+    remix: '../#remix',
+    slides: slides.map((p, i) => ({ src: `${root}${p.src}`, aspect: p.a, alt: `${d.title}${slides.length > 1 ? `, ${i + 1} of ${slides.length}` : ''}` })),
+    ...(live ? { live: { src: '../preview.html', ...(own ? { width: aspect >= 1 ? SLIDE_VIEW.width : SLIDE_VIEW.height, aspect } : {}) } } : {}),
+    ...(glow ? { glow: `${root}${d.community ? 'community' : 'examples'}/thumbs/${encodeURIComponent(glow)}` } : {}),
+    description: d.summary,
+    sharing: designSharing(d, at, siteUrl, hasPreview, creator),
+    share: { baseUrl: opts.baseUrl, path: at, canonical: folderOf(d), ...(d.og ? { image: `${d.community ? 'community' : 'examples'}/og/${d.og}` } : {}) },
+  });
+}
+
+async function writeView(opts: Options, at: string, view: Omit<GalleryView, 'css' | 'root'>): Promise<void> {
+  await fs.mkdir(path.join(opts.out, at), { recursive: true });
+  await fs.writeFile(path.join(opts.out, at, 'index.html'), renderView({ ...view, css: CSS, root: upFrom(at) }));
+}
+
+/** The card with its pictures inside it, drawn as the page's link preview. */
+async function drawPreview(opts: Options, shooter: Shooter | undefined, card: ShareData, at: string): Promise<string | undefined> {
+  if (!shooter || !card.pages.length) return undefined;
   const inline = async (rel: string): Promise<string> => `data:image/webp;base64,${(await fs.readFile(path.join(opts.out, at, rel))).toString('base64')}`;
   const file = `${at}og.jpg`;
-  return (await shooter.card({ ...card, designs: await Promise.all(card.designs.map(inline)), ...(card.photo ? { photo: await inline(card.photo) } : {}) }, path.join(opts.out, file))) ? file : undefined;
+  const pages = await Promise.all(card.pages.slice(0, 4).map(async (p) => ({ ...p, src: await inline(p.src) })));
+  return (await shooter.card({ ...card, pages, ...(card.photo ? { photo: await inline(card.photo) } : {}) }, path.join(opts.out, file))) ? file : undefined;
 }
 
 /** The creators' pages, their collections, the list, and the data files. Returns everyone the list shows. */
@@ -1446,20 +1592,38 @@ async function buildCreators(opts: Options, shooter: Shooter | undefined, creato
     await fs.writeFile(path.join(opts.out, at, file), content);
   };
   await inParallel(creators, async (c) => {
-    const { slug, name, login } = c.profile;
+    const { slug, name } = c.profile;
     const at = `creators/${slug}/`;
     if (c.profile.photo) await write(at, 'photo.webp', c.profile.photo);
-    const card = shareCard(opts, c, at, '../../', name, `@${login}, ${designCount(c.designs.length)}`, c.designs);
-    const caption = `Designs by ${name}, free to remix with credit: ${siteUrl(at)}`;
-    await write(at, 'index.html', renderCreator({ creator: c, sharing: sharePanel({ heading: `Share ${name}'s page`, url: siteUrl(at), caption, card, file: slug }), index: opts.index, share: share(at, await drawPreview(opts, shooter, card, at)) }));
+    const card = creatorSharing(c, at, at, siteUrl);
+    // Drawn first: the slide view's link preview is the same picture.
+    const shown = async (to: string, page: ShareData, designs: GalleryItem[], collection?: CreatorOnSite['collections'][number]): Promise<string | undefined> => {
+      const og = await drawPreview(opts, shooter, page, to);
+      const slides = designs.flatMap((d) => (largestPicture(d) ? [{ d, p: largestPicture(d)! }] : []));
+      const view = `${to}view/`;
+      const root = upFrom(view);
+      if (slides.length) {
+        await writeView(opts, view, {
+          title: page.title,
+          ...(collection ? { by: { name, href: '../../' } } : {}),
+          back: { href: '../', label: collection ? "The collection's page" : `${name}'s page` },
+          slides: slides.map(({ d, p }) => ({ src: `${root}${p.src}`, aspect: p.a, alt: d.title, design: { title: d.title, href: `${root}${folderOf(d)}` } })),
+          ...(slides[0].d.thumb ? { glow: `${root}community/thumbs/${encodeURIComponent(slides[0].d.thumb)}` } : {}),
+          description: `${page.about}. ${page.credit}`,
+          sharing: { ...creatorSharing(c, view, view, siteUrl, collection), heading: collection ? 'Share this collection' : `Share ${name}'s designs` },
+          share: { ...share(view, og), canonical: to },
+        });
+      }
+      return og;
+    };
+    await write(at, 'index.html', renderCreator({ creator: c, sharing: card, siteUrl, index: opts.index, share: share(at, await shown(at, card, c.designs)) }));
     if (c.designs.length) await write(at, 'profile.json', `${JSON.stringify(creatorData(c, siteUrl), null, 2)}\n`);
     for (const s of c.collections) {
       const to = `${at}${s.slug}/`;
-      const own = shareCard(opts, c, to, '../../../', s.title, `A collection by ${name}`, s.designs);
-      const words = `${s.title}, a collection by ${name}, free to remix with credit: ${siteUrl(to)}`;
+      const own = creatorSharing(c, to, to, siteUrl, s);
       // The folder first: the preview is written, and its pictures found, from there.
       await fs.mkdir(path.join(opts.out, to), { recursive: true });
-      await write(to, 'index.html', renderCollection({ creator: c, collection: s, sharing: sharePanel({ heading: 'Share this collection', url: siteUrl(to), caption: words, card: own, file: `${slug}-${s.slug}` }), index: opts.index, share: share(to, await drawPreview(opts, shooter, own, to)) }));
+      await write(to, 'index.html', renderCollection({ creator: c, collection: s, sharing: own, index: opts.index, share: share(to, await shown(to, own, s.designs, s)) }));
     }
   });
   const listed = creators.filter((c) => c.designs.length).sort((a, b) => b.designs.length - a.designs.length || a.profile.name.localeCompare(b.profile.name));
@@ -1580,7 +1744,7 @@ async function main(): Promise<void> {
         if (width && height) item.aspect = width / height;
       }
       const made = !item.motion && html && shooter ? await shooter.design(html, path.join(opts.out, 'examples', 'thumbs', `${slug}.webp`), path.join(dir, 'pages'), s.mode === 'deck') : undefined;
-      if (made) Object.assign(item, { thumb: `${slug}.webp`, aspect: made.aspect, ...(made.pages.length ? { pages: made.pages } : {}) });
+      if (made) Object.assign(item, { thumb: `${slug}.webp`, aspect: made.aspect, ...(made.pages.length ? { pages: made.pages } : { picture: made.picture }) });
       const picture = made?.shot ?? (opts.thumbs ? posterFile : undefined);
       if (picture) {
         item.og = `${slug}.jpg`;
@@ -1606,19 +1770,21 @@ async function main(): Promise<void> {
     for (const r of exRecords) {
       const at = `examples/${r.item.slug}/`;
       const artifact = r.artifact && { ...r.artifact, url: opts.baseUrl ? new URL(`${at}artifact.html`, opts.baseUrl).href : `${at}artifact.html` };
-      await fs.writeFile(path.join(opts.out, at, 'index.html'), renderExampleSpoke({ ...r, more: moreLikeThis(r.item, exItems), remixed: remixedFrom((await index.getSkill(r.id))?.lineage, pageOf), index: opts.index, share: share(at, r.item.og && `examples/og/${r.item.og}`), artifact }));
+      await fs.writeFile(path.join(opts.out, at, 'index.html'), renderExampleSpoke({ ...r, more: moreLikeThis(r.item, exItems), remixed: remixedFrom((await index.getSkill(r.id))?.lineage, pageOf), sharing: designSharing(r.item, at, siteUrl, r.hasPreview), index: opts.index, share: share(at, r.item.og && `examples/og/${r.item.og}`), artifact }));
+      await writeDesignView(opts, r.item, siteUrl, r.hasPreview);
     }
+    const listedDesigns = communityBuilt.filter((c) => c.level !== 'link-only');
+    const forBadges = listedDesigns.map((c) => ({ slug: c.design.slug, creatorId: c.design.record.creatorId, featured: c.level === 'featured', lineage: c.design.record.lineage }));
     const creators = [...profiles.values()].map((profile): CreatorOnSite => {
-      const theirs = communityBuilt.filter((c) => c.level !== 'link-only' && c.design.record.creatorId === profile.githubId).map((c) => ({ slug: c.design.slug, submitted: c.design.record.submitted, item: c.item }));
+      const theirs = listedDesigns.filter((c) => c.design.record.creatorId === profile.githubId).map((c) => ({ slug: c.design.slug, submitted: c.design.record.submitted, item: c.item }));
       const items = arrangeDesigns(theirs, profile.pinned).map((d) => d.item);
-      return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items) };
+      return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items), badges: badgesOf(profile.githubId, forBadges) };
     });
     for (const c of communityBuilt) {
       const at = `community/${c.design.slug}/`;
       const { record } = c.design;
       const creator = creators.find((x) => x.profile.githubId === record.creatorId)!;
-      const name = creator.profile.name;
-      const sharing = { panel: sharePanel({ heading: 'Share this design', url: siteUrl(at), caption: `"${record.title}" by ${name}. Remix it with credit: ${siteUrl(at)}`, card: shareCard(opts, creator, at, '../../', record.title, `by ${name}`, [c.item]), file: c.design.slug }) };
+      await writeDesignView(opts, c.item, siteUrl, c.hasPreview, creator);
       await fs.writeFile(
         path.join(opts.out, at, 'index.html'),
         renderExampleSpoke({
@@ -1628,7 +1794,7 @@ async function main(): Promise<void> {
           hasPreview: c.hasPreview,
           index: opts.index && c.level !== 'link-only',
           theirs: creator.designs.filter((d) => d !== c.item).slice(0, 6),
-          sharing,
+          sharing: designSharing(c.item, at, siteUrl, c.hasPreview, creator),
           more: moreLikeThis(c.item, exItems.filter((i) => i === c.item || i.community?.creator !== creator.profile.slug)),
           remixed: remixedFrom(record.lineage, pageOf),
           community: { licence: record.licence, brief: record.brief, level: c.level },
@@ -1669,6 +1835,8 @@ async function main(): Promise<void> {
     await fs.writeFile(path.join(opts.out, 'index.html'), renderHome({ examples: exItems, designSystems: shown.length ? shown : dsItems, systemCount: dsItems.length, index: opts.index, share: share('', exShare ?? dsShare) }));
     // Only while open to search engines: the hubs and design pages. The compare page is empty without its #ids.
     if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', 'creators/', 'licences/', ...listedCreators.flatMap((c) => [`creators/${c.profile.slug}/`, ...c.collections.map((s) => `creators/${c.profile.slug}/${s.slug}/`)]), ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `${i.community ? 'community' : 'examples'}/${i.slug}/`)]));
+    await fs.writeFile(path.join(opts.out, 'share.js'), shareScript());
+    await fs.cp(path.join(ROOT, 'scripts/gallery/badges'), path.join(opts.out, BADGES_AT), { recursive: true });
     // GitHub Pages: serve files as they are, no Jekyll.
     await fs.writeFile(path.join(opts.out, '.nojekyll'), '');
     const size = await siteMegabytes(opts.out);

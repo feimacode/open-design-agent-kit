@@ -12,6 +12,8 @@ import { require as tsRequire } from 'tsx/cjs/api';
 const root = path.resolve(import.meta.dirname, '..', '..');
 const { arrangeDesigns, creatorProfiles, plainBio, publishedProfiles, shownCollections, websiteAddress } = tsRequire(path.join(root, 'scripts/galleryCreators.ts'), import.meta.url);
 
+const { BADGES, badgeMarkdown, badgesOf } = tsRequire(path.join(root, 'scripts/galleryBadges.ts'), import.meta.url);
+
 const SITE = 'https://g.example/kit/';
 const record = { slug: 'ana', login: 'ana-lopez', name: 'Ana Lopez' };
 const PHOTO = await sharp({ create: { width: 400, height: 300, channels: 3, background: '#d9825b' } }).jpeg().toBuffer();
@@ -99,6 +101,33 @@ test('pinned designs come first, then the newest; a collection needs two that ar
   assert.deepEqual(sets.map((s) => [s.slug, s.designs.map((d) => d.slug)]), [['x', ['c', 'a']]]);
 });
 
+test('badges count listed designs only, and a remix only when someone else made it', () => {
+  const many = (n, creatorId, over = {}) => Array.from({ length: n }, (_, i) => ({ slug: `d${creatorId}-${i}`, creatorId, featured: false, ...over }));
+  const ids = (creatorId, listed) => badgesOf(creatorId, listed).map((b) => b.id);
+  const remix = (creatorId, of) => ({ slug: `r${creatorId}`, creatorId, featured: false, lineage: [{ id: 'od:image:poster', title: 'Kit poster' }, { id: of, title: 'Theirs' }] });
+  assert.deepEqual(ids(7, []), []);
+  assert.deepEqual(ids(7, many(9, 7)), ['first-design']);
+  assert.deepEqual(ids(7, many(10, 7)), ['first-design', 'ten-designs']);
+  assert.deepEqual(ids(7, [...many(1, 7), ...many(12, 8, { featured: true })]), ['first-design']);
+  assert.deepEqual(ids(7, many(1, 7, { featured: true })), ['first-design', 'featured']);
+  assert.deepEqual(ids(7, [...many(1, 7), remix(8, 'community:d7-0')]), ['first-design', 'remixed']);
+  assert.deepEqual(ids(7, [...many(1, 7), remix(7, 'community:d7-0')]), ['first-design'], 'their own remix');
+  assert.deepEqual(ids(7, [...many(1, 7), remix(8, 'community:other')]), ['first-design']);
+  assert.deepEqual(ids(8, [...many(1, 7), remix(8, 'community:d7-0')]), ['first-design'], 'the one who remixes has not been remixed');
+});
+
+test('each badge has both pictures, which load nothing and need no font', async () => {
+  for (const b of BADGES) {
+    for (const file of [`${b.id}.svg`, `${b.id}-label.svg`]) {
+      const svg = await fs.readFile(path.join(root, 'scripts/gallery/badges', file), 'utf8');
+      assert.match(svg, new RegExp(`<title>${b.title}, Feima Design gallery</title>`));
+      assert.doesNotMatch(svg, /<text|<script|<image|<style|href=/);
+      await assert.doesNotReject(sharp(Buffer.from(svg)).metadata());
+    }
+  }
+  assert.equal(badgeMarkdown(BADGES[1], 'ana', (rel) => SITE + rel), `[![10 designs, Feima Design gallery](${SITE}badges/ten-designs-label.svg)](${SITE}creators/ana/)`);
+});
+
 test('the build writes a page, collections and data for each creator, and lists those with a listed design', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'creators-'));
   const put = async (file, content) => {
@@ -131,22 +160,28 @@ test('the build writes a page, collections and data for each creator, and lists 
   assert.match(page, /Report this page/);
   assert.match(page, /<link rel="canonical" href="https:\/\/g\.example\/kit\/creators\/ana\/">/);
 
+  assert.deepEqual([...page.matchAll(/data-copy="badge-([a-z-]+)-md"/g)].map((m) => m[1]), ['first-design']);
+  assert.ok(page.includes(`[![First design, Feima Design gallery](${SITE}badges/first-design-label.svg)](${SITE}creators/ana/)`));
+  await fs.access(path.join(out, 'badges/first-design-label.svg'));
+
   const set = await read('creators/ana/prints/index.html');
   assert.deepEqual([...set.matchAll(/class="card[^>]*data-id="([^"]+)"/g)].map((m) => m[1]), ['newer', 'older']);
   assert.match(set, /href="\.\.\/\.\.\/\.\.\/community\/newer\/"/);
-  const card = JSON.parse(/<script type="application\/json" id="share-card">(.*?)<\/script>/s.exec(set)[1]);
+  const card = JSON.parse(/<script type="application\/json" data-share>(.*?)<\/script>/s.exec(set)[1]);
   assert.equal(card.title, 'Small </script>prints');
   assert.equal(card.address, 'g.example/kit/creators/ana/prints');
   await assert.rejects(fs.access(path.join(out, 'creators/ana/thin')));
 
   const data = JSON.parse(await read('creators/ana/profile.json'));
   assert.deepEqual(data.designs.map((d) => [d.id, d.pinned, d.page]), [['community:older', true, `${SITE}community/older/`], ['community:newer', false, `${SITE}community/newer/`]]);
+  assert.deepEqual(data.badges.map((b) => [b.id, b.picture]), [['first-design', `${SITE}badges/first-design.svg`]]);
   assert.deepEqual(data.collections[0].designs, ['community:newer', 'community:older']);
 
   // Bo's only design is link-only: a page that says so, kept out of the list and of search engines.
   const bo = await read('creators/bo/index.html');
   assert.match(bo, /No designs by Bo are listed/);
   assert.match(bo, /noindex/);
+  assert.doesNotMatch(bo, /class="awards"/);
   await assert.rejects(fs.access(path.join(out, 'creators/cy')));
   const list = await read('creators/index.html');
   assert.match(list, /href="ana\/"/);
@@ -155,9 +190,18 @@ test('the build writes a page, collections and data for each creator, and lists 
   const spoke = await read('community/newer/index.html');
   assert.match(spoke, /by <a href="\.\.\/\.\.\/creators\/ana\/">/);
   assert.match(spoke, /More by Ana/);
-  assert.match(spoke, /id="share-card"/);
+  const shared = JSON.parse(/<script type="application\/json" data-share>(.*?)<\/script>/s.exec(spoke)[1]);
+  assert.equal(shared.url, `${SITE}community/newer/view/`);
+  assert.equal(shared.by, 'Ana <i>Lopez</i>');
+  // The slide view: live without pictures, and search engines are sent to the design's page.
+  const view = await read('community/newer/view/index.html');
+  assert.match(view, /noindex/);
+  assert.match(view, /<link rel="canonical" href="https:\/\/g\.example\/kit\/community\/newer\/">/);
+  assert.match(view, /<meta property="og:url" content="https:\/\/g\.example\/kit\/community\/newer\/view\/">/);
+  assert.match(view, /src="\.\.\/preview\.html"[^>]*sandbox="allow-scripts"/);
+  assert.match(view, /<a href="\.\.\/\.\.\/\.\.\/creators\/ana\/">Ana &lt;i&gt;/);
   // Every link from these pages to the site's own pages and files leads somewhere.
-  for (const at of ['', 'creators/', 'creators/ana/', 'creators/ana/prints/', 'creators/bo/', 'community/newer/', 'community/quiet/']) {
+  for (const at of ['', 'creators/', 'creators/ana/', 'creators/ana/prints/', 'creators/bo/', 'community/newer/', 'community/newer/view/', 'community/quiet/']) {
     const html = (await read(`${at}index.html`)).replace(/<script[^]*?<\/script>/g, '');
     for (const [, link] of html.matchAll(/(?:href|src)="([^"#:]+)(?:#[^"]*)?"/g)) {
       const file = path.join(out, at, link);

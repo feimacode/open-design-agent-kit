@@ -49,7 +49,7 @@ A creator record MAY hold up to six collections, each with a slug, a title, an o
 - **THEN** the collection's page SHALL NOT be built and the build SHALL NOT fail
 
 ### Requirement: Share Pictures
-The build SHALL make a link preview (1200×630) for each profile and collection. Each profile, collection and community design page SHALL offer a portrait picture (1080×1350) and a story picture (1080×1920) as downloads, drawn in the visitor's browser, with a caption to copy. Each picture SHALL show up to four designs whole, the creator's name and the page's address. They SHALL follow the creator's hidden details.
+The build SHALL make a link preview (1200×630) for each profile and collection. It SHALL show up to four designs whole, the creator's name and the page's address, and follow the creator's hidden details. The pictures to post are in `add-share-dialog-and-slide-view`.
 
 #### Scenario: Posting a profile
 - **WHEN** a creator posts their page's address on a social site

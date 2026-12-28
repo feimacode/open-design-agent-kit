@@ -6,6 +6,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { loadExampleTiers } from './exampleTiers.mjs';
+import { loadExampleTitles } from './exampleTitles.mjs';
 
 // Mirrors packages/core/src/content/contentIndex.ts's SKILL_MODES/normalizeMode
 // (duplicated deliberately, same as curatedEntries.mjs — this script has no
@@ -52,7 +53,7 @@ async function collectDirNames(assetsRoot, subdir) {
   return new Set(entries.filter((e) => e.isDirectory()).map((e) => e.name));
 }
 
-async function collectRemixableExamples(assetsRoot, tiers) {
+async function collectRemixableExamples(assetsRoot, tiers, titles) {
   const dir = path.join(assetsRoot, 'examples');
   const [skillIds, templateIds] = await Promise.all([
     collectDirNames(assetsRoot, 'skills'),
@@ -74,7 +75,7 @@ async function collectRemixableExamples(assetsRoot, tiers) {
     const { data } = matter(await fs.readFile(skillMdPath, 'utf8'));
     const od = data.od;
     const mode = normalizeMode(od && od.mode);
-    const displayName = collapseWhitespace(data.en_name) || collapseWhitespace(data.name) || entry.name;
+    const displayName = titles.get(entry.name) || collapseWhitespace(data.en_name) || collapseWhitespace(data.name) || entry.name;
     const description = collapseWhitespace(data.en_description) || collapseWhitespace(data.description);
     const collides = skillIds.has(entry.name) || templateIds.has(entry.name);
     const id = collides ? `od:${mode}:${entry.name}:example` : `od:${mode}:${entry.name}`;
@@ -87,7 +88,7 @@ async function collectRemixableExamples(assetsRoot, tiers) {
 
 /** Renders the full remixable-examples reference, grouped by mode. */
 export async function buildRemixableExamplesReference(assetsRoot) {
-  const examples = await collectRemixableExamples(assetsRoot, await loadExampleTiers(assetsRoot));
+  const examples = await collectRemixableExamples(assetsRoot, await loadExampleTiers(assetsRoot), await loadExampleTitles(assetsRoot));
   examples.sort((a, b) => a.displayName.localeCompare(b.displayName));
   const featured = examples.filter((ex) => ex.featuredOrder !== undefined).sort((a, b) => a.featuredOrder - b.featuredOrder);
 
