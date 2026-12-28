@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Five Lessons from the Design Review — LinkedIn Document Carousel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --parchment: #f3ede1;
+    --parchment-tint: #ebe2d2;
+    --hunter: #162920;
+    --ink: #18211c;
+    --ink-muted: #4b544e;
+    --rule: #cfc4ae;
+    --brass: #7a5e28;
+    --brass-light: #d6bd82;
+    --hunter-rule: #2d463a;
+    --hunter-muted: #c2cbc4;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #dcd4c6;
+    color: var(--ink);
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    padding: 48px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 28px;
+  }
+
+  /* linkedin-document: 1080 × 1350 (4:5) per slide, previewed at 400 × 500 */
+  .slide {
+    width: 400px;
+    height: 500px;
+    background: var(--parchment);
+    color: var(--ink);
+    position: relative;
+    overflow: hidden;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 22px 46px -26px rgba(22, 41, 32, 0.34);
+  }
+
+  .slide--dark {
+    background: var(--hunter);
+    color: var(--parchment);
+  }
+
+  /* Double hairline letterpress frame */
+  .frame {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    border: 1px solid var(--rule);
+    padding: 18px 22px 16px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .slide--dark .frame {
+    border-color: var(--hunter-rule);
+  }
+
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid rgba(122, 94, 40, 0.28);
+    pointer-events: none;
+  }
+
+  .slide--dark .frame::before {
+    border-color: rgba(214, 189, 130, 0.3);
+  }
+
+  /* Brass corner diamond ornaments */
+  .corner {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    background: var(--parchment);
+    border: 1px solid var(--brass);
+    transform: rotate(45deg);
+    z-index: 2;
+  }
+  .slide--dark .corner {
+    background: var(--hunter);
+    border-color: var(--brass-light);
+  }
+  .corner--tl { top: 1px; left: 1px; }
+  .corner--tr { top: 1px; right: 1px; }
+  .corner--bl { bottom: 1px; left: 1px; }
+  .corner--br { bottom: 1px; right: 1px; }
+
+  .masthead {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 9px;
+    border-bottom: 1px solid var(--rule);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .slide--dark .masthead {
+    border-color: var(--hunter-rule);
+    color: var(--hunter-muted);
+  }
+
+  .page-num {
+    color: var(--brass);
+    letter-spacing: 0.12em;
+  }
+
+  .slide--dark .page-num {
+    color: var(--brass-light);
+  }
+
+  /* Cover Typography & Crest */
+  .cover-body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 4px;
+  }
+
+  .crest {
+    width: 112px;
+    height: 112px;
+    margin-bottom: 14px;
+    display: block;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--brass-light);
+    margin: 0 0 10px;
+  }
+
+  h1 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 500;
+    font-size: 38px;
+    line-height: 1.03;
+    letter-spacing: -0.01em;
+    margin: 0 0 10px;
+    color: var(--parchment);
+  }
+
+  h1 em {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--brass-light);
+  }
+
+  .ornament-rule {
+    width: 132px;
+    height: 14px;
+    margin: 2px auto 12px;
+    display: block;
+  }
+
+  .cover-sub {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--hunter-muted);
+    max-width: 28ch;
+  }
+
+  /* Content Slides */
+  .step-head {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .step-num {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--brass);
+  }
+
+  .step-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  h2 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-weight: 600;
+    font-size: 28px;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    margin: 6px 0 8px;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  .slide--dark h2 {
+    color: var(--parchment);
+    font-weight: 500;
+    font-size: 28px;
+    line-height: 1.08;
+    margin: 6px 0 6px;
+  }
+
+  .copy {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.48;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .slide--dark .copy {
+    color: var(--hunter-muted);
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+
+  /* Bespoke SVG Illustration Frame */
+  .art-box {
+    margin: auto 0 12px;
+    padding: 8px 0 7px;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    background: var(--parchment-tint);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .art-box svg {
+    width: 100%;
+    max-width: 268px;
+    height: 114px;
+    display: block;
+  }
+
+  .caption {
+    margin: 2px 0 0;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 12.5px;
+    letter-spacing: 0.02em;
+    color: var(--ink-muted);
+  }
+
+  .note {
+    margin: 0 0 12px;
+    padding-left: 11px;
+    border-left: 2px solid var(--brass);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.3;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  /* Closing Slide Checklist */
+  .seal-wrap {
+    margin: 12px auto 6px;
+    display: flex;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .principles {
+    list-style: none;
+    margin: 12px 0 auto;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .principles li {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 8px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-top: 1px solid var(--hunter-rule);
+    font-size: 13px;
+    line-height: 1.4;
+    color: var(--parchment);
+  }
+
+  .principles li:last-child {
+    border-bottom: 1px solid var(--hunter-rule);
+  }
+
+  .principles .num {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--brass-light);
+  }
+
+  .closing-note {
+    margin: 10px 0 10px;
+    text-align: center;
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-style: italic;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--hunter-muted);
+    flex-shrink: 0;
+  }
+
+  /* Footer */
+  .footer {
+    padding-top: 9px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+
+  .slide--dark .footer {
+    border-color: var(--hunter-rule);
+    color: var(--hunter-muted);
+  }
+
+  .footer-accent {
+    color: var(--brass);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .slide--dark .footer-accent {
+    color: var(--brass-light);
+  }
+</style>
+</head>
+<body>
+
+  <!-- SLIDE 1: COVER -->
+  <section class="slide slide--dark" data-od-card>
+    <div class="frame">
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="masthead">
+        <span>Aldridge &amp; Co.</span>
+        <span class="page-num">1 / 7</span>
+      </div>
+
+      <div class="cover-body">
+        <!-- Classical Drafting Crest & Laurel Wreath -->
+        <svg class="crest" viewBox="0 0 140 140" fill="none" aria-hidden="true">
+          <circle cx="70" cy="70" r="61" stroke="#d6bd82" stroke-width="0.9"/>
+          <circle cx="70" cy="70" r="55" stroke="#2d463a" stroke-width="1"/>
+          <circle cx="70" cy="70" r="48" stroke="#d6bd82" stroke-width="0.7" stroke-dasharray="2 3"/>
+          <!-- Architectural divider compass -->
+          <path d="M70 30L46 102" stroke="#f3ede1" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M70 30L94 102" stroke="#f3ede1" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="70" cy="30" r="5" fill="#162920" stroke="#d6bd82" stroke-width="1.5"/>
+          <line x1="70" y1="20" x2="70" y2="25" stroke="#d6bd82" stroke-width="1.4"/>
+          <path d="M51 74C57 69 83 69 89 74" stroke="#d6bd82" stroke-width="1.2"/>
+          <circle cx="70" cy="70.5" r="2.2" fill="#d6bd82"/>
+          <!-- Subtle botanical sprigs -->
+          <path d="M29 88C25 76 26 60 33 48" stroke="#d6bd82" stroke-width="1" stroke-linecap="round"/>
+          <path d="M27 77C21 75 19 71 21 67C25 69 27 73 27 77Z" stroke="#d6bd82" stroke-width="0.9"/>
+          <path d="M28 65C22 62 21 58 24 54C27 57 29 61 28 65Z" stroke="#d6bd82" stroke-width="0.9"/>
+          <path d="M111 88C115 76 114 60 107 48" stroke="#d6bd82" stroke-width="1" stroke-linecap="round"/>
+          <path d="M113 77C119 75 121 71 119 67C115 69 113 73 113 77Z" stroke="#d6bd82" stroke-width="0.9"/>
+          <path d="M112 65C118 62 119 58 116 54C113 57 111 61 112 65Z" stroke="#d6bd82" stroke-width="0.9"/>
+          <line x1="48" y1="108" x2="92" y2="108" stroke="#d6bd82" stroke-width="0.9"/>
+        </svg>
+
+        <p class="eyebrow">Practice Notes</p>
+        <h1>Five lessons from the <em>design review</em></h1>
+
+        <svg class="ornament-rule" viewBox="0 0 140 16" fill="none" aria-hidden="true">
+          <line x1="4" y1="8" x2="56" y2="8" stroke="#d6bd82" stroke-width="0.9"/>
+          <rect x="65" y="3" width="10" height="10" transform="rotate(45 70 8)" stroke="#d6bd82" stroke-width="1"/>
+          <circle cx="70" cy="8" r="1.6" fill="#d6bd82"/>
+          <line x1="84" y1="8" x2="136" y2="8" stroke="#d6bd82" stroke-width="0.9"/>
+        </svg>
+
+        <p class="cover-sub">Quiet habits that keep critique clear, measured, and genuinely useful for B2B product teams.</p>
+      </div>
+
+      <div class="footer">
+        <span>Studio Edition</span>
+        <span class="footer-accent">
+          Swipe
+          <svg width="13" height="11" viewBox="0 0 14 12" fill="none" aria-hidden="true">
+            <path d="M1 6H12M8 2L12 6L8 10" stroke="#d6bd82" stroke-width="1.2"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 2: LESSON 1 -->
+  <section class="slide" data-od-card>
+    <div class="frame">
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="masthead">
+        <span>Aldridge &amp; Co.</span>
+        <span class="page-num">2 / 7</span>
+      </div>
+
+      <div class="step-head">
+        <span class="step-num">01</span>
+        <span class="step-label">· First Principle</span>
+      </div>
+      <h2>Name the decision before opening the canvas</h2>
+      <p class="copy">Every review needs one sentence stating what must be settled today. Without it, a thoughtful room drifts into scattered opinion.</p>
+
+      <div class="art-box">
+        <!-- Classical Brass Compass Rose -->
+        <svg viewBox="0 0 280 124" fill="none" aria-hidden="true">
+          <line x1="20" y1="62" x2="260" y2="62" stroke="#cfc4ae" stroke-width="0.8" stroke-dasharray="3 3"/>
+          <circle cx="140" cy="62" r="42" stroke="#7a5e28" stroke-width="1"/>
+          <circle cx="140" cy="62" r="36" stroke="#18211c" stroke-width="0.7" stroke-dasharray="2 2"/>
+          <circle cx="140" cy="62" r="22" stroke="#cfc4ae" stroke-width="0.8"/>
+          <!-- Cardinal diamond needle -->
+          <path d="M140 12L147 62L140 112L133 62Z" stroke="#18211c" stroke-width="1" fill="#f3ede1"/>
+          <path d="M140 12L147 62L140 62Z" fill="#7a5e28"/>
+          <path d="M140 112L133 62L140 62Z" fill="#18211c"/>
+          <path d="M90 62L140 55L190 62L140 69Z" stroke="#18211c" stroke-width="0.9" fill="#f3ede1"/>
+          <path d="M140 55L190 62L140 62Z" fill="#18211c"/>
+          <circle cx="140" cy="62" r="4" fill="#f3ede1" stroke="#7a5e28" stroke-width="1.3"/>
+          <!-- Cardinal labels -->
+          <text x="140" y="9" text-anchor="middle" fill="#7a5e28" font-family="Cormorant Garamond, serif" font-size="10" font-weight="600">N</text>
+          <text x="200" y="65" text-anchor="middle" fill="#4b544e" font-family="Cormorant Garamond, serif" font-size="9">E</text>
+          <text x="80" y="65" text-anchor="middle" fill="#4b544e" font-family="Cormorant Garamond, serif" font-size="9">W</text>
+          <text x="140" y="122" text-anchor="middle" fill="#4b544e" font-family="Cormorant Garamond, serif" font-size="9">S</text>
+          <!-- Horizon markings -->
+          <rect x="22" y="50" width="38" height="24" stroke="#cfc4ae" stroke-width="0.8" fill="#f3ede1"/>
+          <text x="41" y="65" text-anchor="middle" fill="#4b544e" font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="600">SCOPE</text>
+          <rect x="220" y="50" width="40" height="24" stroke="#7a5e28" stroke-width="1" fill="#f3ede1"/>
+          <text x="240" y="65" text-anchor="middle" fill="#7a5e28" font-family="Plus Jakarta Sans, sans-serif" font-size="7" font-weight="600">DECIDE</text>
+        </svg>
+        <p class="caption">Fig. 1 — Direction precedes discussion.</p>
+      </div>
+
+      <p class="note">Write the single question at the top of the invitation.</p>
+
+      <div class="footer">
+        <span>Lesson 1 of 5</span>
+        <span class="footer-accent">
+          Next
+          <svg width="12" height="10" viewBox="0 0 14 12" fill="none" aria-hidden="true">
+            <path d="M1 6H12M8 2L12 6L8 10" stroke="#7a5e28" stroke-width="1.2"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 3: LESSON 2 -->
+  <section class="slide" data-od-card>
+    <div class="frame">
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="masthead">
+        <span>Aldridge &amp; Co.</span>
+        <span class="page-num">3 / 7</span>
+      </div>
+
+      <div class="step-head">
+        <span class="step-num">02</span>
+        <span class="step-label">· Preparation</span>
+      </div>
+      <h2>Circulate the brief the day before</h2>
+      <p class="copy">A calm one-page note with goals, constraints, and open questions lets people reflect quietly so live time serves real trade-offs.</p>
+
+      <div class="art-box">
+        <!-- Correspondence Envelope & Wax-Sealed Letter -->
+        <svg viewBox="0 0 280 124" fill="none" aria-hidden="true">
+          <!-- Letter rising from envelope -->
+          <rect x="86" y="14" width="108" height="68" fill="#f3ede1" stroke="#18211c" stroke-width="1.1"/>
+          <line x1="100" y1="28" x2="146" y2="28" stroke="#7a5e28" stroke-width="1.4"/>
+          <line x1="100" y1="40" x2="178" y2="40" stroke="#cfc4ae" stroke-width="1.1"/>
+          <line x1="100" y1="50" x2="172" y2="50" stroke="#cfc4ae" stroke-width="1.1"/>
+          <line x1="100" y1="60" x2="156" y2="60" stroke="#cfc4ae" stroke-width="1.1"/>
+          <!-- Envelope body -->
+          <rect x="64" y="44" width="152" height="66" fill="#ebe2d2" stroke="#18211c" stroke-width="1.2"/>
+          <path d="M64 44L140 88L216 44" stroke="#18211c" stroke-width="1.1" fill="#f3ede1"/>
+          <path d="M64 110L114 74" stroke="#cfc4ae" stroke-width="0.9"/>
+          <path d="M216 110L166 74" stroke="#cfc4ae" stroke-width="0.9"/>
+          <!-- Brass wax seal -->
+          <circle cx="140" cy="87" r="13" fill="#162920" stroke="#7a5e28" stroke-width="1.2"/>
+          <circle cx="140" cy="87" r="9.5" stroke="#d6bd82" stroke-width="0.7" stroke-dasharray="1.5 2"/>
+          <path d="M136 87L139 90L145 83" stroke="#d6bd82" stroke-width="1.3" stroke-linecap="round"/>
+          <!-- Margin flourish lines -->
+          <line x1="28" y1="78" x2="54" y2="78" stroke="#7a5e28" stroke-width="0.8"/>
+          <circle cx="25" cy="78" r="2" fill="#7a5e28"/>
+          <line x1="226" y1="78" x2="252" y2="78" stroke="#7a5e28" stroke-width="0.8"/>
+          <circle cx="255" cy="78" r="2" fill="#7a5e28"/>
+        </svg>
+        <p class="caption">Fig. 2 — Prepared minds shorten every meeting.</p>
+      </div>
+
+      <p class="note">No pre-read? Begin the call with five quiet minutes to read.</p>
+
+      <div class="footer">
+        <span>Lesson 2 of 5</span>
+        <span class="footer-accent">
+          Next
+          <svg width="12" height="10" viewBox="0 0 14 12" fill="none" aria-hidden="true">
+            <path d="M1 6H12M8 2L12 6L8 10" stroke="#7a5e28" stroke-width="1.2"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 4: LESSON 3 -->
+  <section class="slide" data-od-card>
+    <div class="frame">
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="masthead">
+        <span>Aldridge &amp; Co.</span>
+        <span class="page-num">4 / 7</span>
+      </div>
+
+      <div class="step-head">
+        <span class="step-num">03</span>
+        <span class="step-label">· Discernment</span>
+      </div>
+      <h2>Separate real risk from personal taste</h2>
+      <p class="copy">Not every remark carries equal weight. Marking usability blockers apart from personal preferences keeps progress steady.</p>
+
+      <div class="art-box">
+        <!-- Classical Balance Scale -->
+        <svg viewBox="0 0 280 124" fill="none" aria-hidden="true">
+          <!-- Plinth & pillar -->
+          <rect x="112" y="106" width="56" height="6" fill="#18211c"/>
+          <line x1="122" y1="102" x2="158" y2="102" stroke="#7a5e28" stroke-width="1.2"/>
+          <line x1="140" y1="20" x2="140" y2="102" stroke="#18211c" stroke-width="1.6"/>
+          <circle cx="140" cy="18" r="4.5" fill="#f3ede1" stroke="#7a5e28" stroke-width="1.4"/>
+          <!-- Tilted beam showing Risk weighs heavier -->
+          <line x1="68" y1="36" x2="212" y2="24" stroke="#18211c" stroke-width="1.6"/>
+          <circle cx="68" cy="36" r="2.5" fill="#7a5e28"/>
+          <circle cx="212" cy="24" r="2.5" fill="#7a5e28"/>
+          <!-- Left pan (Risk) -->
+          <path d="M68 36L44 76H92L68 36Z" stroke="#7a5e28" stroke-width="0.9"/>
+          <path d="M40 76Q68 90 96 76Z" fill="#162920" stroke="#7a5e28" stroke-width="1"/>
+          <text x="68" y="96" text-anchor="middle" fill="#7a5e28" font-family="Plus Jakarta Sans, sans-serif" font-size="7.5" font-weight="600" letter-spacing="1">RISK</text>
+          <!-- Right pan (Taste) -->
+          <path d="M212 24L188 64H236L212 24Z" stroke="#4b544e" stroke-width="0.9"/>
+          <path d="M184 64Q212 78 240 64Z" fill="#f3ede1" stroke="#18211c" stroke-width="1"/>
+          <text x="212" y="84" text-anchor="middle" fill="#4b544e" font-family="Plus Jakarta Sans, sans-serif" font-size="7.5" font-weight="600" letter-spacing="1">TASTE</text>
+        </svg>
+        <p class="caption">Fig. 3 — Fix what breaks before polishing what charms.</p>
+      </div>
+
+      <p class="note">Label every comment clearly: blocker to fix, or idea to consider.</p>
+
+      <div class="footer">
+        <span>Lesson 3 of 5</span>
+        <span class="footer-accent">
+          Next
+          <svg width="12" height="10" viewBox="0 0 14 12" fill="none" aria-hidden="true">
+            <path d="M1 6H12M8 2L12 6L8 10" stroke="#7a5e28" stroke-width="1.2"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 5: LESSON 4 -->
+  <section class="slide" data-od-card>
+    <div class="frame">
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="masthead">
+        <span>Aldridge &amp; Co.</span>
+        <span class="page-num">5 / 7</span>
+      </div>
+
+      <div class="step-head">
+        <span class="step-num">04</span>
+        <span class="step-label">· Composure</span>
+      </div>
+      <h2>Critique the work, never the author</h2>
+      <p class="copy">Direct feedback toward what a first-time reader sees, expects, or overlooks. Precision stays kind when the focus stays on the craft.</p>
+
+      <div class="art-box">
+        <!-- Magnifying Loupe Over Blueprint Grid -->
+        <svg viewBox="0 0 280 124" fill="none" aria-hidden="true">
+          <!-- Drafting sheet -->
+          <rect x="44" y="16" width="166" height="92" fill="#f3ede1" stroke="#cfc4ae" stroke-width="1"/>
+          <line x1="60" y1="32" x2="194" y2="32" stroke="#d8ceb9" stroke-width="0.9"/>
+          <line x1="60" y1="50" x2="152" y2="50" stroke="#d8ceb9" stroke-width="0.9"/>
+          <line x1="60" y1="68" x2="194" y2="68" stroke="#d8ceb9" stroke-width="0.9"/>
+          <line x1="60" y1="86" x2="132" y2="86" stroke="#d8ceb9" stroke-width="0.9"/>
+          <rect x="60" y="92" width="44" height="9" fill="#ebe2d2" stroke="#cfc4ae" stroke-width="0.8"/>
+          <!-- Brass loupe lens inspecting layout -->
+          <circle cx="164" cy="56" r="28" fill="#ebe2d2" stroke="#7a5e28" stroke-width="2.2"/>
+          <circle cx="164" cy="56" r="22" fill="#f3ede1" stroke="#18211c" stroke-width="0.8"/>
+          <!-- Zoomed detail inside lens -->
+          <line x1="148" y1="48" x2="180" y2="48" stroke="#18211c" stroke-width="1.4"/>
+          <line x1="148" y1="58" x2="172" y2="58" stroke="#7a5e28" stroke-width="1.4"/>
+          <line x1="148" y1="67" x2="166" y2="67" stroke="#4b544e" stroke-width="1"/>
+          <!-- Handle -->
+          <path d="M185 77L220 110" stroke="#162920" stroke-width="6" stroke-linecap="round"/>
+          <path d="M185 77L196 87.5" stroke="#7a5e28" stroke-width="6"/>
+        </svg>
+        <p class="caption">Fig. 4 — Examine the reader’s eye, not personal taste.</p>
+      </div>
+
+      <p class="note">Ask “Will a new user find the next step?” instead of “I dislike this.”</p>
+
+      <div class="footer">
+        <span>Lesson 4 of 5</span>
+        <span class="footer-accent">
+          Next
+          <svg width="12" height="10" viewBox="0 0 14 12" fill="none" aria-hidden="true">
+            <path d="M1 6H12M8 2L12 6L8 10" stroke="#7a5e28" stroke-width="1.2"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 6: LESSON 5 -->
+  <section class="slide" data-od-card>
+    <div class="frame">
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="masthead">
+        <span>Aldridge &amp; Co.</span>
+        <span class="page-num">6 / 7</span>
+      </div>
+
+      <div class="step-head">
+        <span class="step-num">05</span>
+        <span class="step-label">· Accountability</span>
+      </div>
+      <h2>Close every review in written ink</h2>
+      <p class="copy">A conversation ends cleanly only when decisions are recorded. Write down what changes, what waits, and who owns the next pass.</p>
+
+      <div class="art-box">
+        <!-- Bound Ledger & Fountain Pen Nib -->
+        <svg viewBox="0 0 280 124" fill="none" aria-hidden="true">
+          <!-- Open ledger book -->
+          <path d="M46 24H136V102H46Z" fill="#f3ede1" stroke="#18211c" stroke-width="1.2"/>
+          <path d="M136 24H226V102H136Z" fill="#f3ede1" stroke="#18211c" stroke-width="1.2"/>
+          <line x1="136" y1="18" x2="136" y2="106" stroke="#7a5e28" stroke-width="1.8"/>
+          <!-- Ledger entries left -->
+          <line x1="60" y1="40" x2="118" y2="40" stroke="#7a5e28" stroke-width="1.3"/>
+          <line x1="60" y1="54" x2="122" y2="54" stroke="#cfc4ae" stroke-width="1"/>
+          <line x1="60" y1="66" x2="114" y2="66" stroke="#cfc4ae" stroke-width="1"/>
+          <line x1="60" y1="78" x2="122" y2="78" stroke="#cfc4ae" stroke-width="1"/>
+          <line x1="60" y1="90" x2="104" y2="90" stroke="#cfc4ae" stroke-width="1"/>
+          <!-- Ledger entries right -->
+          <line x1="150" y1="40" x2="210" y2="40" stroke="#18211c" stroke-width="1.1"/>
+          <line x1="150" y1="54" x2="196" y2="54" stroke="#cfc4ae" stroke-width="1"/>
+          <line x1="150" y1="66" x2="206" y2="66" stroke="#cfc4ae" stroke-width="1"/>
+          <!-- Fountain pen nib resting diagonally -->
+          <g transform="translate(182 78) rotate(-38)">
+            <path d="M0 0L8 -24L22 -24L30 0L15 26Z" fill="#162920" stroke="#7a5e28" stroke-width="1.2"/>
+            <line x1="15" y1="26" x2="15" y2="-4" stroke="#d6bd82" stroke-width="1"/>
+            <circle cx="15" cy="-6" r="2.2" fill="#f3ede1"/>
+            <rect x="6" y="-42" width="18" height="18" fill="#162920" stroke="#7a5e28" stroke-width="1.1"/>
+          </g>
+        </svg>
+        <p class="caption">Fig. 5 — What is written out stays decided.</p>
+      </div>
+
+      <p class="note">Post a three-line summary before closing the project thread.</p>
+
+      <div class="footer">
+        <span>Lesson 5 of 5</span>
+        <span class="footer-accent">
+          Next
+          <svg width="12" height="10" viewBox="0 0 14 12" fill="none" aria-hidden="true">
+            <path d="M1 6H12M8 2L12 6L8 10" stroke="#7a5e28" stroke-width="1.2"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- SLIDE 7: CLOSING CTA -->
+  <section class="slide slide--dark" data-od-card>
+    <div class="frame">
+      <span class="corner corner--tl" aria-hidden="true"></span>
+      <span class="corner corner--tr" aria-hidden="true"></span>
+      <span class="corner corner--bl" aria-hidden="true"></span>
+      <span class="corner corner--br" aria-hidden="true"></span>
+
+      <div class="masthead">
+        <span>Aldridge &amp; Co.</span>
+        <span class="page-num">7 / 7</span>
+      </div>
+
+      <div class="seal-wrap">
+        <svg width="52" height="52" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <circle cx="32" cy="32" r="28" stroke="#d6bd82" stroke-width="1.1"/>
+          <circle cx="32" cy="32" r="22" stroke="#2d463a" stroke-width="1"/>
+          <path d="M23 32.5L29.5 39L42 25" stroke="#d6bd82" stroke-width="2" stroke-linecap="square"/>
+        </svg>
+      </div>
+
+      <h2 style="text-align:center;">Put one lesson into practice this week</h2>
+      <p class="copy" style="text-align:center;margin:0 auto;max-width:30ch;">Calm reviews are built one habit at a time. Start with any single line below.</p>
+
+      <ul class="principles">
+        <li>
+          <span class="num">1.</span>
+          <span>Write the single decision in the meeting invite.</span>
+        </li>
+        <li>
+          <span class="num">2.</span>
+          <span>Separate usability risks from personal preferences.</span>
+        </li>
+        <li>
+          <span class="num">3.</span>
+          <span>Close the thread with a brief written recap.</span>
+        </li>
+      </ul>
+
+      <p class="closing-note">Save this guide for your next critique, and share it with a colleague who leads reviews.</p>
+
+      <div class="footer">
+        <span>@aldridgeandco</span>
+        <span class="footer-accent">Save &amp; Share</span>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>
