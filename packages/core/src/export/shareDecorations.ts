@@ -8,7 +8,7 @@ import { findRealClosingTag, parseHtmlTags } from './htmlReferences';
 export type PackageFormat = 'standalone' | 'site';
 
 export const BADGE_PROJECT_URL = 'https://github.com/feimacode/open-design-agent-kit?ref=badge';
-export const BADGE_REMIX_URL = 'https://github.com/feimacode/awesome-open-design?ref=badge';
+export const BADGE_REMIX_URL = 'https://github.com/feimacode/open-design-agent-kit/tree/main/community?ref=badge';
 
 /**
  * Whether to add the badge: the call's own `badge` argument, then

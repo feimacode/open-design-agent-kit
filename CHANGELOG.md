@@ -5,6 +5,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 ## [Unreleased]
 
 - **Gallery-grade flagship examples, wave 16:** Six social sets cover desk stretches, a honey giveaway, poetry, chair restoration, rescue dogs and a library’s year in numbers.
+- **"Remix this" on published pages** leads to the community designs in this repository instead of awesome-open-design, which no longer takes new designs.
 - **Badges for creators in the online gallery:** a creator's page shows what they have earned: First design, 10 designs, Featured and Remixed. Each has a **Copy for GitHub** button that gives the line for a GitHub profile.
 - **Share any design from the online gallery:** every design, creator page and collection has a **Share** button with the link, a QR code, and email, X, Instagram, Xiaohongshu, WeChat, Reddit, LinkedIn and YouTube. Each app gets pictures in its own size, with every card or slide, and words to edit; LinkedIn also gets a PDF. Pictures are made in your browser and go straight to the app on a phone.
 - **Slide view in the online gallery:** a page with only the design, one slide at a time, for designs, creators and collections (`…/view/#2` opens the second slide). Shared links to a design open it.
