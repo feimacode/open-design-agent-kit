@@ -1,0 +1,19 @@
+{
+  "brief": "Loopline Physio — Five desk stretches. A continuous hand-drawn line threads the cards through five full-body seated poses. Pair each pose with one short, literal instruction and a large running count. Use a coiled chair mark. 6 ig-square cards, peach and deep teal, bricolage-grotesque 800 and dm-sans 500.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "ig-square"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-28"
+  }
+}

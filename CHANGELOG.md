@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Gallery-grade flagship examples, wave 16:** Six social sets cover desk stretches, a honey giveaway, poetry, chair restoration, rescue dogs and a library’s year in numbers.
 - **Gallery-grade flagship examples, wave 15:** Five illustrated A3 posters cover outdoor cinema, theatre, rail travel, a farmers market and an ocean pool. Each includes a square social crop. A two-sided A5 flyer pairs clay animals with a school holiday class timetable and booking QR code.
 - **"Remix this" on published pages** leads to the community designs in this repository instead of awesome-open-design, which no longer takes new designs.
 - **Badges for creators in the online gallery:** a creator's page shows what they have earned: First design, 10 designs, Featured and Remixed. Each has a **Copy for GitHub** button that gives the line for a GitHub profile.
