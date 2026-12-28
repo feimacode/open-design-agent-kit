@@ -130,7 +130,7 @@ Then a maintainer reads the code and looks at the design. Once it's merged, it i
 
 ### Your page
 
-Your first design makes a page at `creators/<your slug>/` with all your listed designs, and a **Share** button with a link, a caption, and pictures sized for a post and a story. It shows your name and, from your public GitHub profile, your photo, bio, website and current username. Nothing else is read from GitHub. A change there shows at the next site build, within a week once the gallery is open.
+Your first design makes a page at `creators/<your slug>/` with all your listed designs, and a **Share** button (see [Share your work](#share-your-work)). It shows your name and, from your public GitHub profile, your photo, bio, website and current username. Nothing else is read from GitHub. A change there shows at the next site build, within a week once the gallery is open.
 
 To arrange the page, change your file in `community/creators/` with a pull request. Every field here is optional:
 
@@ -159,6 +159,23 @@ To arrange the page, change your file in `community/creators/` with a pull reque
 - **`hide`** leaves out your GitHub `photo`, `bio` or `website`.
 
 To have the page removed, ask for your designs to be removed, as [above](#what-sharing-means).
+
+### Share your work
+
+**Share** is on your page, your collections and each of your designs. It gives you the link, a QR code, and the pictures and words for each app:
+
+| App | What you get |
+|---|---|
+| Email, X, Reddit, LinkedIn | The app opens with your link in it. The link shows a preview picture by itself. |
+| Instagram | Every card or slide as a set of 1080×1350 pictures, or a 1080×1920 story |
+| Xiaohongshu | A set of 1080×1440 pictures with no web address on them, and text in Chinese |
+| WeChat | A QR code to open the page in WeChat, a set for Moments with the code on the first picture, and text in Chinese |
+| YouTube | A set of square pictures for a post |
+| LinkedIn, for a design with several pages | Also a PDF, for a post people can page through |
+
+The first picture has your name on it. Change the words as you like before you post. On a phone, the pictures go straight to the app you choose. On a computer, save them and add them to your post; more than one comes as a zip.
+
+A design's link opens its **slide view**: your work and nothing else, one slide at a time, with buttons to remix it and share it on. Add `#2` to open the second slide. Your page and your collections have a slide view too, with one design per slide.
 
 ### Other ways to share
 

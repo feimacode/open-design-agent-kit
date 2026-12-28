@@ -244,10 +244,10 @@ test("a design's page fits its kind: cards as pictures to go through, slides sca
       tsx,
       [
         '-e',
-        `import { renderExampleSpoke } from './scripts/build-gallery.ts';
-const page = (item) => renderExampleSpoke({ item: { slug: 's', title: 'S', summary: '', tags: [], swatches: [], ...item }, id: 'od:x:s', sourcePath: 'a/example.html', hasPreview: true, index: false });
+        `import { designSharing, renderExampleSpoke } from './scripts/build-gallery.ts';
+const page = (item) => renderExampleSpoke({ sharing: designSharing({ slug: 's', title: 'S', tags: [], ...item }, 'examples/s/', (r) => r, true), item: { slug: 's', title: 'S', summary: '', tags: [], swatches: [], ...item }, id: 'od:x:s', sourcePath: 'a/example.html', hasPreview: true, index: false });
 const side = (n) => ({ file: n + '.webp', aspect: 0.707 });
-process.stdout.write(JSON.stringify([page({ type: 'card', pages: [side(1), side(2)] }), page({ type: 'poster', pages: [side(1)] }), page({ type: 'slides' }), page({ type: 'web' })]));`,
+process.stdout.write(JSON.stringify([page({ type: 'card', pages: [side(1), side(2)] }), page({ type: 'poster', pages: [side(1)] }), page({ type: 'slides', pages: [side(1), side(2)] }), page({ type: 'web' })]));`,
       ],
       { cwd: root, encoding: 'utf8' },
     ),
@@ -258,6 +258,10 @@ process.stdout.write(JSON.stringify([page({ type: 'card', pages: [side(1), side(
   assert.match(one, /<img src="pages\/1\.webp" alt="S"/);
   assert.doesNotMatch(one, /aria-label="Next"/);
   assert.match(slides, /class="fit" data-w="1280"/);
+  // The deck stays live here; its pictures are for the slide view.
+  assert.doesNotMatch(slides, /pages\/1\.webp" alt/);
+  assert.match(slides, /href="view\/">Slide view/);
+  for (const html of [cards, one, slides, web]) assert.match(html, /<button[^>]* data-share-open>Share<\/button>/);
   assert.match(web, /<iframe class="whole" src="preview\.html"/);
 });
 
@@ -268,13 +272,13 @@ test('a card and its page say what the design is', () => {
       [
         '-e',
         `import { designLabel } from './scripts/galleryDesigns.ts';
-import { drawsWebgl, renderHub, renderExampleSpoke } from './scripts/build-gallery.ts';
+import { designSharing, drawsWebgl, renderHub, renderExampleSpoke } from './scripts/build-gallery.ts';
 const item = { slug: 'display-font', title: 'Kiln Display', summary: '', tags: [], swatches: [], type: 'brand', featured: true };
 const hub = (i) => renderHub({ kind: 'examples', title: 'Examples', lede: 'x', index: false, items: [i], hidden: [] });
 process.stdout.write(JSON.stringify([
   [['display-font', 'brand'], ['logo-pack-kiln', 'brand'], ['gallery-flyer-open-home', 'poster'], ['gallery-cards-reef', 'card'], ['gallery-card-business', 'card'], ['gallery-tags-knitwear', 'card'], ['gallery-name-tags-camp', 'card'], ['motion-poster-loop-tidewater', 'motion'], ['something-new', 'poster']].map(([s, t]) => designLabel(s, t)),
   hub(item), hub({ ...item, type: undefined }),
-  renderExampleSpoke({ item, id: 'od:x', sourcePath: 'x', hasPreview: true, index: false }),
+  renderExampleSpoke({ sharing: designSharing(item, 'examples/s/', (r) => r, true), item, id: 'od:x', sourcePath: 'x', hasPreview: true, index: false }),
   [drawsWebgl("const gl=canvas.getContext('webgl2',{})"), drawsWebgl('<canvas data-od-webgl></canvas>'), drawsWebgl("c.getContext('2d')")],
 ]));`,
       ],
@@ -320,7 +324,7 @@ test('artifact routes follow the page: chat only for a small page with nothing i
     tsx,
     [
       '-e',
-      `import { planExampleArtifact, renderExampleSpoke } from './scripts/build-gallery.ts';
+      `import { designSharing, planExampleArtifact, renderExampleSpoke } from './scripts/build-gallery.ts';
 const small = '<!doctype html><title>x</title><p>' + 'a'.repeat(40_000) + '</p>';
 const photo = '<!doctype html><img src="data:image/webp;base64,' + 'A'.repeat(900_000) + '">';
 const blocked = '<!doctype html><script src="https://evil.example/x.js"></script>';
@@ -328,7 +332,7 @@ const huge = '<!doctype html><p>' + 'a'.repeat(16_500_000) + '</p>';
 const allowed = '<!doctype html><script src="https://cdn.tailwindcss.com"></script><p>hi</p>';
 const plans = [small, photo, blocked, huge, allowed].map((h) => planExampleArtifact(h));
 const item = { slug: 's', title: 'S', summary: '', tags: [], swatches: [] };
-const base = { item, id: 'od:x:s', sourcePath: 'a/example.html', hasPreview: true, index: false };
+const base = { item, sharing: designSharing(item, 'examples/s/', (r) => r, true), id: 'od:x:s', sourcePath: 'a/example.html', hasPreview: true, index: false };
 const pages = [plans[0], plans[1]].map((p) => renderExampleSpoke({ ...base, artifact: { ...p.artifact, url: 'https://g.example/examples/s/artifact.html' } }));
 process.stdout.write(JSON.stringify({ plans, pages, none: renderExampleSpoke(base) }));`,
     ],

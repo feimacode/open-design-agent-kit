@@ -6,7 +6,7 @@ The home page is the grid of designs, and everything else hangs off it:
 
 - **Home page** (`/`): a search box, a row of types and every example, whole at its own shape. The first 48 show until **Show all**. A row of design systems (the ones in `pilot.json`) follows.
 - **Hubs**: `examples/` is the same grid with everything shown, at the address the kit and older links use. `design-systems/` is a grid of covers with a search box, tag filters and compare.
-- **Pages** (`<hub>/<id>/`): title and actions in one bar, the item across the full width, then its summary, brief and files, and more like it. An example made of cards or printed sides shows each as a picture (`pages/<n>.webp`), slides and films are scaled whole, and a web page fills the frame. Without a browser at build time every example shows live instead.
+- **Pages** (`<hub>/<id>/`): title and actions in one bar, the item across the full width, then its summary, brief and files, and more like it. An example made of cards or printed sides shows each as a picture (`pages/<n>.webp`), slides and films are live and scaled whole, and a web page fills the frame. Without a browser at build time every example shows live instead.
 
 **Types and order** are in `scripts/galleryDesigns.ts`. A type comes from the folder name first, then the category; a name that fits nothing is a document. The order is: designs the panel scored 5 and featured ones, then the other gallery-grade ones, then the rest, with the types taking turns in each step.
 
@@ -42,6 +42,10 @@ npx tsx scripts/build-gallery.ts --profiles     # read creators' details from Gi
 ```
 
 Thumbnails need Chrome, Edge or Chromium, found the same way as for exports (`OPEN_DESIGN_BROWSER_PATH` overrides it). Design systems use their Claude Design cover with the system's tokens; examples use their first card or side, their first slide, or the top of the page at 1280 px wide. Without a browser, cards show the system's colors instead.
+
+**Sharing.** Every design, creator and collection page holds what it shares as JSON (`scripts/galleryShare.ts`), and `share.js` (`scripts/gallery/share.js`) makes the dialog, the pictures, the zip and the PDF from it in the visitor's browser. The table at the top of that file has each app's address, picture sizes and limits: change them there when an app does. `scripts/gallery/icons.json` holds the apps' icons, from [Simple Icons](https://github.com/simple-icons/simple-icons) 13 (CC0).
+
+**Slide view** (`<design>/view/`, `creators/<slug>/view/`, `creators/<slug>/<collection>/view/`, from `scripts/galleryView.ts`): the design alone, one slide at a time, with `#<n>` in the address. It shows `pages/<n>.webp`, which decks have too (up to 40 slides); a design without pages is live there and has one large picture, `picture.webp`, for sharing. The build log says `Check the slides of …` when a slide comes out blank.
 
 **Link previews.** Every page has a canonical address and `og:` tags. The build makes a 1200×630 JPEG (150 KB at most) for each item under `<hub>/og/`: the top of an example's page (a tall design is shown whole on a blur of itself), a film's poster frame, or a design system's cover above its colors. The hubs and the home page get a mosaic of the first nine. Without a browser the pictures are left out.
 
