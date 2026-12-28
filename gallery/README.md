@@ -10,6 +10,8 @@ The home page is the grid of designs, and everything else hangs off it:
 
 **Types and order** are in `scripts/galleryDesigns.ts`. A type comes from the folder name first, then the category; a name that fits nothing is a document. The order is: designs the panel scored 5 and featured ones, then the other gallery-grade ones, then the rest, with the types taking turns in each step.
 
+**Names.** A design goes by its `SKILL.md` name, or its name in `packages/content/local/example-titles.json` when upstream gave it none.
+
 **Labels.** Each card, and the line over the title on a design's page, says what the design is: Font, Logo, Flyer, Business card. `designLabel` reads it from the folder name within the design's type and falls back to the type's own word (Poster, Website). Searching for a label finds its designs.
 
 **Pictures of 3D designs.** A page that draws with WebGL is pictured in a browser with software WebGL, after its scene says it's ready (`window.odScene.ready`). The build log says `Check the picture of …` when a scene fails to load or comes out as one flat colour.

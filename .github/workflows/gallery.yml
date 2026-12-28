@@ -99,6 +99,11 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
+      # The runner has no Chinese, Japanese or Korean font, so that text would be
+      # pictured as empty boxes.
+      - name: Install fonts for the pictures
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+
       # ubuntu-latest ships Google Chrome, which the thumbnails use.
       # The token only raises GitHub's limit for reading creators' public profiles.
       - name: Build the gallery

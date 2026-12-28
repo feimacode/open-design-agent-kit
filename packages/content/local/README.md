@@ -90,6 +90,11 @@ the extension adds lives here instead:
   fails on an unknown id, an unknown `replaces`, a bad tier, a hidden
   example with no reason, or a featured example that has an error (or no
   row) in `example-scorecard.json`.
+- `example-titles.json`: display names for upstream examples that ship
+  without one, keyed by example folder id. The name says what the design
+  shows, then what it is ("Quartz: Series A memo deck"). Copied to the assets
+  root; every listing reads it. The sync fails on an unknown id, a name used
+  twice, or a listed example that would go by its folder's name.
 
   ```json
   {
