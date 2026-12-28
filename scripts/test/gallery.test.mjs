@@ -265,6 +265,27 @@ process.stdout.write(JSON.stringify([page({ type: 'card', pages: [side(1), side(
   assert.match(web, /<iframe class="whole" src="preview\.html"/);
 });
 
+test('print catalogues, newsletters and photo books have specific labels under Documents', () => {
+  const results = execFileSync(
+    tsx,
+    [
+      '-e',
+      `import { designLabel, designType } from './scripts/galleryDesigns.ts';
+const slugs = ['gallery-catalogue-furniture', 'gallery-newsletter-school', 'gallery-photo-book-road-trip'];
+process.stdout.write(JSON.stringify(slugs.map((slug) => {
+  const type = designType(slug, 'prototype', 'poster');
+  return [type, designLabel(slug, type)];
+})));`,
+    ],
+    { cwd: root, encoding: 'utf8' },
+  );
+  assert.deepEqual(JSON.parse(results), [
+    ['document', 'Catalogue'],
+    ['document', 'Newsletter'],
+    ['document', 'Photo book'],
+  ]);
+});
+
 test('a card and its page say what the design is', () => {
   const [labels, card, plain, spoke, gl] = JSON.parse(
     execFileSync(

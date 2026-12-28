@@ -1,0 +1,19 @@
+{
+  "brief": "Tess Vale — Head chef. A Melbourne chef’s single-column résumé with a plate and cutlery emblem, an illustrated strip of signature dishes, chronological kitchen experience and training. Text must copy in natural reading order. 1 a4 print page, paprika and cream, fraunces 900 and dm-sans 500.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-28"
+  }
+}

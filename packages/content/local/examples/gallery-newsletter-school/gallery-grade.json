@@ -1,0 +1,19 @@
+{
+  "brief": "Kite Hill Primary — The Hill Post. A four-page end-of-term newspaper in Victoria. A kite masthead over a class-built kite festival, then a garden report, calendar and canteen menu, and a solvable word search. Vary a three-column editorial grid with large drawings. 4 a4 print pages, cobalt and marigold, bricolage-grotesque 800 and barlow 500.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-28"
+  }
+}
