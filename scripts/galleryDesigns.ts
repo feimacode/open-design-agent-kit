@@ -25,7 +25,7 @@ export const DESIGN_TYPES: ReadonlyArray<{ id: DesignType; label: string; color:
 /** Names decide first: the catalog's `poster` category also holds invitations, tickets, invoices and packaging. */
 const BY_SLUG: ReadonlyArray<[RegExp, DesignType]> = [
   [/^(gallery-)?(menu|tent)-/, 'menu'],
-  [/^gallery-(resume|invoice|letter|agenda|worksheet|certificate|calendar|programme)-/, 'document'],
+  [/^gallery-(resume|invoice|letter|catalogue|newsletter|photo-book|agenda|worksheet|certificate|calendar|programme)-/, 'document'],
   [/^gallery-(invite|card|cards|postcard|voucher|ticket|bookmark|labels|name-tags|save-the-date|seating|recipe|pack|stickers|tags|brochure|flashcards)(-|$)/, 'card'],
   [/^gallery-brand-|^(logo-pack|icon-set|display-font|style-tile)/, 'brand'],
   [/^gallery-(cover|shop|media-kit)-/, 'social'],
@@ -60,7 +60,7 @@ const LABELS: Readonly<Partial<Record<DesignType, ReadonlyArray<[RegExp, string]
   web: [[/email|newsletter/, 'Email'], [/wireframe/, 'Wireframe']],
   app: [[/wireframe/, 'Wireframe'], [/webapp/, 'Web app']],
   card: [[/flashcard/, 'Flashcards'], [/trading-card|\bcards\b/, 'Trading cards'], [/business/, 'Business card'], [/recipe/, 'Recipe card'], [/loyalty/, 'Loyalty card'], [/holiday|thank-you/, 'Greeting card'], [/postcard/, 'Postcard'], [/invite/, 'Invitation'], [/save-the-date/, 'Save the date'], [/seating/, 'Seating chart'], [/ticket/, 'Ticket'], [/voucher/, 'Voucher'], [/brochure/, 'Brochure'], [/bookmark/, 'Bookmark'], [/name-tags/, 'Name tags'], [/stickers/, 'Stickers'], [/\b(pack|labels|tags)\b/, 'Packaging']],
-  document: [[/magazine/, 'Magazine'], [/article/, 'Article'], [/resume/, 'Résumé'], [/invoice/, 'Invoice'], [/letter/, 'Letter'], [/certificate/, 'Certificate'], [/calendar/, 'Calendar'], [/planner/, 'Planner'], [/worksheet/, 'Worksheet'], [/lesson-plan/, 'Lesson plan'], [/timetable/, 'Timetable'], [/agenda|programme/, 'Programme'], [/proposal/, 'Proposal'], [/roadmap/, 'Roadmap'], [/report/, 'Report'], [/diagram/, 'Diagram']],
+  document: [[/catalogue/, 'Catalogue'], [/newsletter/, 'Newsletter'], [/photo-book/, 'Photo book'], [/magazine/, 'Magazine'], [/article/, 'Article'], [/resume/, 'Résumé'], [/invoice/, 'Invoice'], [/letter/, 'Letter'], [/certificate/, 'Certificate'], [/calendar/, 'Calendar'], [/planner/, 'Planner'], [/worksheet/, 'Worksheet'], [/lesson-plan/, 'Lesson plan'], [/timetable/, 'Timetable'], [/agenda|programme/, 'Programme'], [/proposal/, 'Proposal'], [/roadmap/, 'Roadmap'], [/report/, 'Report'], [/diagram/, 'Diagram']],
   dashboard: [[/experiment-readout/, 'Report'], [/kanban/, 'Board']],
   menu: [[/tent/, 'Table tent'], [/board/, 'Menu board']],
   motion: [[/audio/, 'Audio'], [/logo/, 'Logo animation'], [/^frame-|frames$|^vfx-|loop|micro|countdown/, 'Animation']],

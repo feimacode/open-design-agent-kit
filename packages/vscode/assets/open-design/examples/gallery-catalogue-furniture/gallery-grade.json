@@ -1,0 +1,15 @@
+{
+  "brief": "Rill Works — The ash collection. An Adelaide joiner’s eight-page collection. Mortise logo, sculptural oak furniture cover, illustrated contents, four scale drawings with dimension lines, timber and finish samples, then prices and ordering. Use a wide technical drawing table. 8 a4-landscape print pages, clay and pale oak, josefin-sans 700 and ibm-plex-mono 600.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": null
+}

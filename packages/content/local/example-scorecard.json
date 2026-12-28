@@ -794,6 +794,30 @@
       "warnings": 0,
       "codes": {}
     },
+    "gallery-brochure-winery": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-catalogue-furniture": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-certificate-swim": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gallery-dashboard-bakery-sales": {
       "mode": "prototype",
       "tier": "listed",
@@ -1003,6 +1027,30 @@
       "codes": {}
     },
     "gallery-email-welcome-coffee": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-newsletter-school": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-photo-book-road-trip": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-resume-chef": {
       "mode": "prototype",
       "tier": "listed",
       "ok": true,

@@ -1,0 +1,15 @@
+{
+  "brief": "Minnow Bay — Distance awards. A suite of 25, 50 and 100 metre certificates for young swimmers. Use a swim-cap wave mark, a curling underwater border, room to write a child’s name and a distinct illustrated sea creature on each award. 3 a4-landscape print pages, aqua and tangerine, shrikhand 400 and nunito 800.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": null
+}

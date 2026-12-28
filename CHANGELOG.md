@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Gallery-grade flagship examples, wave 17:** Six print examples cover a chef’s résumé, a cellar-door brochure, a furniture catalogue, a school newsletter, a coastal photo book and swim certificates. The gallery now labels catalogues, newsletters and photo books under Documents.
 - **Names for every remixable example:** 44 examples that were listed by their folder (`web-prototype-taste-soft`) now have a name that says what they show ("Halcyon: AI infrastructure landing page"), in every app and the online gallery. Ids stay the same. Chinese and Japanese text in the gallery's pictures no longer shows as empty boxes.
 - **Photos keep their shape in exported emails:** the `email` and `paste` exports no longer stretch photos when a phone makes them narrower.
 - **Clearer cards in the online gallery:** every design says what it is on its picture (Font, Logo, Flyer, Business card), and 3D and WebGL designs show their scene instead of an empty picture. Four photo effects whose photos aren't bundled (`webgl-depth-gallery`, `webgl-distortion-grain`, `webgl-horizontal-parallax`, `webgl-pixel-reveal-gallery`) left the lists; they still remix by id. Web apps are filed under App screens.

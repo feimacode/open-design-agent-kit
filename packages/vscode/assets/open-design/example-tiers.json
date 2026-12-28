@@ -461,5 +461,23 @@
   },
   "gallery-email-digest-running": {
     "tier": "listed"
+  },
+  "gallery-resume-chef": {
+    "tier": "listed"
+  },
+  "gallery-brochure-winery": {
+    "tier": "listed"
+  },
+  "gallery-catalogue-furniture": {
+    "tier": "listed"
+  },
+  "gallery-newsletter-school": {
+    "tier": "listed"
+  },
+  "gallery-photo-book-road-trip": {
+    "tier": "listed"
+  },
+  "gallery-certificate-swim": {
+    "tier": "listed"
   }
 }

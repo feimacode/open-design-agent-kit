@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-catalogue-furniture",
+  "title": "Rill Works — The ash collection",
+  "description": "An Adelaide joiner’s eight-page collection. Mortise logo, sculptural oak furniture cover, illustrated contents, four scale drawings with dimension lines, timber and finish samples, then prices and ordering. Use a wide technical drawing table.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Rill Works — The ash collection. An Adelaide joiner’s eight-page collection. Mortise logo, sculptural oak furniture cover, illustrated contents, four scale drawings with dimension lines, timber and finish samples, then prices and ordering. Use a wide technical drawing table. 8 a4-landscape print pages, clay and pale oak, josefin-sans 700 and ibm-plex-mono 600."
+      }
+    }
+  }
+}
