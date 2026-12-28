@@ -33,6 +33,8 @@ export interface PageShare {
   path: string;
   /** Its preview picture from the site root, when one was made. */
   image?: string;
+  /** The page search engines should list instead, when this one shows the same design another way. */
+  canonical?: string;
 }
 
 /** The canonical link, og:* and twitter:* tags. An address is needed for the links and the picture; without one they are left out. */
@@ -42,7 +44,7 @@ export function shareTags(title: string, description: string, share: PageShare |
   const url = base && new URL(share.path, base).href;
   const image = base && share.image ? new URL(share.image, base).href : undefined;
   const tags = [
-    ...(url ? [`<link rel="canonical" href="${esc(url)}">`, `<meta property="og:url" content="${esc(url)}">`] : []),
+    ...(url ? [`<link rel="canonical" href="${esc(share.canonical === undefined ? url : new URL(share.canonical, base).href)}">`, `<meta property="og:url" content="${esc(url)}">`] : []),
     '<meta property="og:type" content="website">',
     '<meta property="og:site_name" content="Feima Design gallery">',
     `<meta property="og:title" content="${esc(title)}">`,
