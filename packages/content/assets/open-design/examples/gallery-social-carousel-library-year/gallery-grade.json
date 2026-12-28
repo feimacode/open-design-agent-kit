@@ -1,0 +1,15 @@
+{
+  "brief": "Redgum Library — Our year in books. A year of lending in Ballarat. Start with a monumental number. Draw a different pictorial chart for each total using book spines, book stacks, library chairs or date stamps. Label the scale of every chart. The logo is a gum leaf between open pages. 7 linkedin-document cards, brick and pale blue, barlow 700 and shrikhand 400.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "linkedin-document"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": null
+}

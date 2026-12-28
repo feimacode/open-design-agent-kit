@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-story-adopt",
+  "title": "Fetch Lane — Three dogs seeking homes",
+  "description": "Three tall adoption stories with photographic cut-outs, oversized pet names, ages and favourite activities. Handwritten-style motion marks and a happy muzzle logo lead to a Melbourne meet-and-greet invitation.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Fetch Lane — Three dogs seeking homes. Three tall adoption stories with photographic cut-outs, oversized pet names, ages and favourite activities. Handwritten-style motion marks and a happy muzzle logo lead to a Melbourne meet-and-greet invitation. 4 story cards, sunny yellow and ink, barlow-condensed 800 and nunito 800."
+      }
+    }
+  }
+}

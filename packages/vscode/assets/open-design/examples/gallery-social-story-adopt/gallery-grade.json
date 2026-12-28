@@ -1,0 +1,15 @@
+{
+  "brief": "Fetch Lane — Three dogs seeking homes. Three tall adoption stories with photographic cut-outs, oversized pet names, ages and favourite activities. Handwritten-style motion marks and a happy muzzle logo lead to a Melbourne meet-and-greet invitation. 4 story cards, sunny yellow and ink, barlow-condensed 800 and nunito 800.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "story"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5
+  },
+  "panel": null
+}
