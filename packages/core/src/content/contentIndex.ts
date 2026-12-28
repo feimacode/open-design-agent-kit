@@ -1,3 +1,4 @@
+import { loadExampleTitles } from './exampleTitles';
 import { loadExampleTiers, type GalleryTier, type ResolvedExampleTier } from './exampleTiers';
 import { BRAND_FILE, parseBrandRecord, type BrandRecord } from '../generation/brandKit';
 import { promises as fs } from 'node:fs';
@@ -700,6 +701,12 @@ function tierFields(skill: SkillDetail): Pick<SkillSummary, 'galleryTier' | 'gal
   return { ...(skill.galleryTier ? { galleryTier: skill.galleryTier } : {}), ...(skill.galleryTierReason ? { galleryTierReason: skill.galleryTierReason } : {}) };
 }
 
+/** Gives the examples named in example-titles.json their display names. */
+function applyExampleTitles(examples: Map<string, SkillDetail>, titles: Map<string, string>): Map<string, SkillDetail> {
+  if (titles.size === 0) return examples;
+  return new Map([...examples].map(([id, skill]) => [id, titles.has(skill.id) ? { ...skill, name: titles.get(skill.id) as string } : skill]));
+}
+
 /** Stamps each built-in example with its gallery tier; featured examples are also `featured`. */
 function applyExampleTiers(examples: Map<string, SkillDetail>, tiers: Map<string, ResolvedExampleTier>): Map<string, SkillDetail> {
   if (tiers.size === 0) return examples;
@@ -923,8 +930,9 @@ export class ContentIndex {
         loadDesignSystemDescriptors(this.assetsRoot),
         loadCraftRequiresMap(this.assetsRoot),
         loadExampleTiers(this.assetsRoot),
-      ]).then(([skills, templates, examples, designSystems, craft, surfaces, goals, descriptors, craftRequiresMap, tiers]) => ({
-        skills: applyCraftRequiresMap(mergeSkillPools(skills, templates, applyExampleTiers(examples, tiers)), craftRequiresMap),
+        loadExampleTitles(this.assetsRoot),
+      ]).then(([skills, templates, examples, designSystems, craft, surfaces, goals, descriptors, craftRequiresMap, tiers, titles]) => ({
+        skills: applyCraftRequiresMap(mergeSkillPools(skills, templates, applyExampleTiers(applyExampleTitles(examples, titles), tiers)), craftRequiresMap),
         featuredOrder: new Map([...tiers].filter(([, t]) => t.order !== undefined).map(([id, t]) => [id, t.order as number])),
         designSystems,
         craft,
