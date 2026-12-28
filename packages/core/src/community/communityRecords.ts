@@ -153,6 +153,7 @@ function collectionProblems(v: unknown): string[] {
     const at = `collections: ${typeof c.slug === 'string' && c.slug ? c.slug.slice(0, 60) : `entry ${i + 1}`}`;
     const p = unknownFields(c, ['slug', 'title', 'about', 'designs']);
     if (typeof c.slug !== 'string' || c.slug.length > CREATOR_LIMITS.collectionSlug || !SLUG.test(c.slug)) p.push(`slug: lower-case letters, digits and single dashes, at most ${CREATOR_LIMITS.collectionSlug}`);
+    else if (c.slug === 'view') p.push('slug: "view" is the address of the slide view, so pick another');
     else if (seen.has(c.slug)) p.push('slug: used twice');
     seen.add(c.slug);
     p.push(...[textProblem('title', c.title, CREATOR_LIMITS.collectionTitle), c.about === undefined ? undefined : textProblem('about', c.about, CREATOR_LIMITS.about), designListProblem('designs', c.designs, 2, CREATOR_LIMITS.collectionDesigns)].filter((x): x is string => !!x));

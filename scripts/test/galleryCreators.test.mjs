@@ -134,7 +134,7 @@ test('the build writes a page, collections and data for each creator, and lists 
   const set = await read('creators/ana/prints/index.html');
   assert.deepEqual([...set.matchAll(/class="card[^>]*data-id="([^"]+)"/g)].map((m) => m[1]), ['newer', 'older']);
   assert.match(set, /href="\.\.\/\.\.\/\.\.\/community\/newer\/"/);
-  const card = JSON.parse(/<script type="application\/json" id="share-card">(.*?)<\/script>/s.exec(set)[1]);
+  const card = JSON.parse(/<script type="application\/json" data-share>(.*?)<\/script>/s.exec(set)[1]);
   assert.equal(card.title, 'Small </script>prints');
   assert.equal(card.address, 'g.example/kit/creators/ana/prints');
   await assert.rejects(fs.access(path.join(out, 'creators/ana/thin')));
@@ -155,9 +155,18 @@ test('the build writes a page, collections and data for each creator, and lists 
   const spoke = await read('community/newer/index.html');
   assert.match(spoke, /by <a href="\.\.\/\.\.\/creators\/ana\/">/);
   assert.match(spoke, /More by Ana/);
-  assert.match(spoke, /id="share-card"/);
+  const shared = JSON.parse(/<script type="application\/json" data-share>(.*?)<\/script>/s.exec(spoke)[1]);
+  assert.equal(shared.url, `${SITE}community/newer/view/`);
+  assert.equal(shared.by, 'Ana <i>Lopez</i>');
+  // The slide view: live without pictures, and search engines are sent to the design's page.
+  const view = await read('community/newer/view/index.html');
+  assert.match(view, /noindex/);
+  assert.match(view, /<link rel="canonical" href="https:\/\/g\.example\/kit\/community\/newer\/">/);
+  assert.match(view, /<meta property="og:url" content="https:\/\/g\.example\/kit\/community\/newer\/view\/">/);
+  assert.match(view, /src="\.\.\/preview\.html"[^>]*sandbox="allow-scripts"/);
+  assert.match(view, /<a href="\.\.\/\.\.\/\.\.\/creators\/ana\/">Ana &lt;i&gt;/);
   // Every link from these pages to the site's own pages and files leads somewhere.
-  for (const at of ['', 'creators/', 'creators/ana/', 'creators/ana/prints/', 'creators/bo/', 'community/newer/', 'community/quiet/']) {
+  for (const at of ['', 'creators/', 'creators/ana/', 'creators/ana/prints/', 'creators/bo/', 'community/newer/', 'community/newer/view/', 'community/quiet/']) {
     const html = (await read(`${at}index.html`)).replace(/<script[^]*?<\/script>/g, '');
     for (const [, link] of html.matchAll(/(?:href|src)="([^"#:]+)(?:#[^"]*)?"/g)) {
       const file = path.join(out, at, link);
