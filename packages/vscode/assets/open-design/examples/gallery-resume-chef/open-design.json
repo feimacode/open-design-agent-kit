@@ -1,11 +1,11 @@
 {
   "name": "example-gallery-resume-chef",
   "title": "Tess Vale — Head chef",
-  "description": "A Melbourne chef’s single-column résumé with a plate monogram, an illustrated strip of signature dishes, chronological kitchen experience and training. Text must copy in natural reading order.",
+  "description": "A Melbourne chef’s single-column résumé with a plate and cutlery emblem, an illustrated strip of signature dishes, chronological kitchen experience and training. Text must copy in natural reading order.",
   "od": {
     "useCase": {
       "query": {
-        "en": "Tess Vale — Head chef. A Melbourne chef’s single-column résumé with a plate monogram, an illustrated strip of signature dishes, chronological kitchen experience and training. Text must copy in natural reading order. 1 a4 print page, paprika and cream, fraunces 900 and dm-sans 500."
+        "en": "Tess Vale — Head chef. A Melbourne chef’s single-column résumé with a plate and cutlery emblem, an illustrated strip of signature dishes, chronological kitchen experience and training. Text must copy in natural reading order. 1 a4 print page, paprika and cream, fraunces 900 and dm-sans 500."
       }
     }
   }

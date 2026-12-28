@@ -388,13 +388,13 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
-- **Community designs, phase 1: designs and credit.** Community designs from a `community/` folder in this repository, CC BY 4.0, in the same gallery grid with their own badge (built: submission checks, remixing them by id in every app, and the share tool; left: a first submission from someone else, and dropping the older VS Code catalog, [add-community-designs](../openspec/changes/add-community-designs/)); a credit chain on every remix (built, [add-remix-credit](../openspec/changes/add-remix-credit/)); a page per creator with their designs, collections and share pictures (built as static pages; left: a first deploy with GitHub details, and asking the first creators whether they would post theirs, [add-creator-profiles](../openspec/changes/add-creator-profiles/); a Share dialog for eight apps and a slide view of each design (built; left: posting from a real phone, [add-share-dialog-and-slide-view](../openspec/changes/add-share-dialog-and-slide-view/))).
+- **Community designs, phase 1: designs and credit.** Community designs from a `community/` folder in this repository, CC BY 4.0, in the same gallery grid with their own badge (built: submission checks, remixing them by id in every app, and the share tool; left: a first submission from someone else, and dropping the older VS Code catalog, [add-community-designs](../openspec/changes/add-community-designs/)); a credit chain on every remix (built, [add-remix-credit](../openspec/changes/add-remix-credit/)); a page per creator with their designs, collections and share pictures (built as static pages; left: a first deploy with GitHub details, and asking the first creators whether they would post theirs, [add-creator-profiles](../openspec/changes/add-creator-profiles/); a Share dialog for eight apps and a slide view of each design (built; left: posting from a real phone, [add-share-dialog-and-slide-view](../openspec/changes/add-share-dialog-and-slide-view/)); badges on a creator's page (built, [add-creator-badges](../openspec/changes/add-creator-badges/))).
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.
 
 ### Later
 
-- Community designs, phase 2: submit through a form, comments, a requests page and milestone badges, all on GitHub. Phase 3: remix and share counts. Each waits for the phase before it to show use.
+- Community designs, phase 2: submit through a form, comments and a requests page, all on GitHub. Phase 3: remix and share counts. Each waits for the phase before it to show use.
 - A "feature of the week" calendar with a proof kit for each feature.
 - A 30-second on-brand reel from one extracted brand (motion design study, recommendation 6); the motion gallery moved to [add-motion-examples](../openspec/changes/add-motion-examples/).
 - A chat server once there are about 30 active users.

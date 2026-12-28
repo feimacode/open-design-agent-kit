@@ -1,7 +1,7 @@
 ---
 name: gallery-resume-chef
 en_name: "Tess Vale — Head chef"
-description: "A Melbourne chef’s single-column résumé with a plate monogram, an illustrated strip of signature dishes, chronological kitchen experience and training. Text must copy in natural reading order."
+description: "A Melbourne chef’s single-column résumé with a plate and cutlery emblem, an illustrated strip of signature dishes, chronological kitchen experience and training. Text must copy in natural reading order."
 od:
   mode: prototype
   category: poster

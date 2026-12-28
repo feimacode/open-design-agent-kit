@@ -5,6 +5,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 ## [Unreleased]
 
 - **Gallery-grade flagship examples, wave 17:** Six print examples cover a chef’s résumé, a cellar-door brochure, a furniture catalogue, a school newsletter, a coastal photo book and swim certificates. The gallery now labels catalogues, newsletters and photo books under Documents.
+- **Badges for creators in the online gallery:** a creator's page shows what they have earned: First design, 10 designs, Featured and Remixed. Each has a **Copy for GitHub** button that gives the line for a GitHub profile.
 - **Share any design from the online gallery:** every design, creator page and collection has a **Share** button with the link, a QR code, and email, X, Instagram, Xiaohongshu, WeChat, Reddit, LinkedIn and YouTube. Each app gets pictures in its own size, with every card or slide, and words to edit; LinkedIn also gets a PDF. Pictures are made in your browser and go straight to the app on a phone.
 - **Slide view in the online gallery:** a page with only the design, one slide at a time, for designs, creators and collections (`…/view/#2` opens the second slide). Shared links to a design open it.
 - **Names for every remixable example:** 44 examples that were listed by their folder (`web-prototype-taste-soft`) now have a name that says what they show ("Halcyon: AI infrastructure landing page"), in every app and the online gallery. Ids stay the same. Chinese and Japanese text in the gallery's pictures no longer shows as empty boxes.
