@@ -1034,6 +1034,14 @@
       "warnings": 0,
       "codes": {}
     },
+    "gallery-flyer-clay-kids": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gallery-newsletter-school": {
       "mode": "prototype",
       "tier": "listed",
@@ -1043,6 +1051,46 @@
       "codes": {}
     },
     "gallery-photo-book-road-trip": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-farmers-market": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-film-festival": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-ocean-pool": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-theatre": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-travel-rail": {
       "mode": "prototype",
       "tier": "listed",
       "ok": true,

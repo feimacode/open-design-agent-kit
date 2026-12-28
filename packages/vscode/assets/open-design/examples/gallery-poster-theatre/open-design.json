@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-theatre",
+  "title": "Fold Stage — Last Light",
+  "description": "A two-hander in a lighthouse at a Hobart theatre. Make a tower out of two massive stacked title words. One cut-paper lantern throws a beam across the red sky. Flank the tower with the actors’ names, with a folding stage mark at the foot.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Fold Stage — Last Light. A two-hander in a lighthouse at a Hobart theatre. Make a tower out of two massive stacked title words. One cut-paper lantern throws a beam across the red sky. Flank the tower with the actors’ names, with a folding stage mark at the foot. Blood red #b91722 and bone #fff1d6. Anton / IBM Plex Mono. A3 plus a square social crop with print bleed and local fonts."
+      }
+    }
+  }
+}
