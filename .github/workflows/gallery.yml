@@ -27,6 +27,7 @@ on:
       - 'scripts/build-gallery.ts'
       - 'scripts/communityDesigns.ts'
       - 'scripts/gallery*.ts'
+      - 'scripts/gallery/**'
       - 'packages/core/src/community/**'
       - 'packages/core/src/content/**'
       - 'packages/core/src/preview/**'
