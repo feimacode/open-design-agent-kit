@@ -8,4 +8,4 @@ od:
   scenario: marketing
 ---
 
-7 linkedin-document cards at 1080 × 1350 px. Edit the text and SVG groups in example.html. Fonts are bundled for offline use. The three loan categories sum to the first card’s annual total. Each illustration has its own scale key.
+7 linkedin-document cards at 1080 × 1350 px. Edit the text and SVG groups in example.html. Fonts are bundled for offline use. The three loan categories sum to the first card’s annual total. All loan charts use one book per 1,000 loans.
