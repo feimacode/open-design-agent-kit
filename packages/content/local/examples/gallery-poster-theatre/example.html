@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fold Stage — Last Light</title>
+<style>
+@font-face { font-family: Display; src: url("assets/anton.woff2") format("woff2"); font-display: swap; }
+@font-face { font-family: Detail; src: url("assets/ibm-plex-mono.woff2") format("woff2"); font-display: swap; }
+body { margin: 0; background: #dededb; font-family: Detail, sans-serif; }
+.display { font-family: Display, sans-serif; }
+main { display: grid; justify-content: center; gap: 5mm; }
+article { --od-bleed: 3mm; width: calc(297mm + 2 * var(--od-bleed)); height: calc(420mm + 2 * var(--od-bleed)); background: #b31722; position: relative; overflow: hidden; }
+svg { display: block; width: 100%; height: 100%; }
+#square { display: none; background: #b31722; }
+@media screen {
+  #square:target { display: block; width: min(1080px, 100vw); margin: auto; }
+  #square:target ~ main { position: absolute; opacity: 0; width: 0; height: 0; overflow: hidden; }
+}
+@media screen and (max-width: 303mm) {
+  main { zoom: calc(100vw / 303mm); }
+}
+@page { size: 303mm 426mm; margin: 0; }
+@media print {
+  body { background: white; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  main { display: block; }
+  article { break-inside: avoid; }
+  article + article { break-before: page; }
+}
+</style>
+</head>
+<body>
+<svg id="square" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 1010" aria-label="Square crop">
+<use href="#tower" transform="translate(81 -13) scale(.84)"/>
+<text x="505" y="953" font-size="28" style="color:#fff1d6;background-color:#b31722" fill="currentColor" text-anchor="middle" >6 – 16 MAY 2027   /   CUTWATER THEATRE, HOBART</text>
+</svg>
+<main>
+<article data-od-card data-od-side="front" aria-label="Fold Stage — Last Light • front">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1010 1420" preserveAspectRatio="none" role="img" aria-label="Fold Stage — Last Light front">
+<g id="tower">
+<path fill="#fff1d6" d="M505 50l9 41 122 70h-30v39L1140 46V346L606 236v73h44l-24 42H384l-24 -42h44V161h-30l122 -70Z M430 177V293H580V177Z" fill-rule="evenodd"/>
+<ellipse cx="505" cy="235" rx="35" ry="35" fill="#fff1d6"/>
+<g transform="translate(505 696) scale(.78 1)" ><text x="0" y="0" font-size="376" style="color:#fff1d6;background-color:#b31722" fill="currentColor" class="display" text-anchor="middle" textLength="731" lengthAdjust="spacingAndGlyphs" >LAST</text>
+</g>
+<text x="505" y="1052" font-size="376" style="color:#fff1d6;background-color:#b31722" fill="currentColor" class="display" text-anchor="middle" textLength="816" lengthAdjust="spacingAndGlyphs" >LIGHT</text>
+</g>
+<g transform="translate(123 514) rotate(-90)" ><text x="0" y="0" font-size="32" style="color:#fff1d6;background-color:#b31722" fill="currentColor" text-anchor="middle" letter-spacing="4" >MAE FLOOD</text>
+</g>
+<g transform="translate(887 514) rotate(90)" ><text x="0" y="0" font-size="32" style="color:#fff1d6;background-color:#b31722" fill="currentColor" text-anchor="middle" letter-spacing="4" >ELI VENN</text>
+</g>
+<text x="505" y="1136" font-size="29" style="color:#fff1d6;background-color:#b31722" fill="currentColor" text-anchor="middle" >Two keepers. One lamp. A play by Nell Moss.</text>
+<g transform="translate(66 1260)" ><path fill="#fff1d6" d="M0 0L28 10V47L0 37ZM32 10L60 0V37L32 47Z" />
+<text x="75" y="35" font-size="32" style="color:#fff1d6;background-color:#b31722" fill="currentColor" >FOLD STAGE</text>
+</g>
+<text x="945" y="1255" font-size="39" style="color:#fff1d6;background-color:#b31722" fill="currentColor" text-anchor="end" >6 – 16 MAY 2027</text>
+<text x="945" y="1310" font-size="27" style="color:#fff1d6;background-color:#b31722" fill="currentColor" text-anchor="end" >Cutwater Theatre, Hobart</text>
+<rect x="66" y="1185" width="880" height="4" rx="0" fill="#fff1d6"/>
+</svg>
+</article>
+
+</main>
+</body>
+</html>

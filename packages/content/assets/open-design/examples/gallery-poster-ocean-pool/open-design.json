@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-ocean-pool",
+  "title": "Skipper Bay — Ocean Pool",
+  "description": "An ocean pool reopening in Newcastle. Cut diagonally across the page with racing lanes, a single freestyle swimmer seen from above and white surf outside the wall. Opposite corners carry the headline with a wave mark and a compact opening-day timetable with entry prices.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Skipper Bay — Ocean Pool. An ocean pool reopening in Newcastle. Cut diagonally across the page with racing lanes, a single freestyle swimmer seen from above and white surf outside the wall. Opposite corners carry the headline with a wave mark and a compact opening-day timetable with entry prices. Turquoise #18cac4, coral #ff6855 and marine #032f42. Barlow Condensed / Barlow. A3 plus a square social crop with print bleed and local fonts."
+      }
+    }
+  }
+}

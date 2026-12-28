@@ -1,0 +1,15 @@
+{
+  "brief": "Dusk Reel — Pines After Dark. An outdoor film festival in Fremantle. A star and film sprocket mark hangs above a glowing cinema screen between silhouetted Norfolk pines. Put the title inside the screen and the six nightly listings in two columns on the grass below. Dusk violet #412573, tangerine #ff823d and warm white. Bricolage Grotesque / DM Sans. A3 plus a square social crop with print bleed and local fonts.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": null
+}
