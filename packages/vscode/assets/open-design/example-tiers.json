@@ -462,6 +462,24 @@
   "gallery-email-digest-running": {
     "tier": "listed"
   },
+  "gallery-poster-film-festival": {
+    "tier": "listed"
+  },
+  "gallery-poster-theatre": {
+    "tier": "listed"
+  },
+  "gallery-poster-travel-rail": {
+    "tier": "listed"
+  },
+  "gallery-poster-farmers-market": {
+    "tier": "listed"
+  },
+  "gallery-poster-ocean-pool": {
+    "tier": "listed"
+  },
+  "gallery-flyer-clay-kids": {
+    "tier": "listed"
+  },
   "gallery-social-carousel-stretches": {
     "tier": "listed"
   },

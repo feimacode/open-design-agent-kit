@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-farmers-market",
+  "title": "Plum Yard — Plum Yard Farmers Market",
+  "description": "An Adelaide summer produce market. Print a dense, playful repeat of January tomatoes, stone fruit, cucumbers and aubergines around one scalloped paper label. Give the date, hours and square together under a two-plum seal.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Plum Yard — Plum Yard Farmers Market. An Adelaide summer produce market. Print a dense, playful repeat of January tomatoes, stone fruit, cucumbers and aubergines around one scalloped paper label. Give the date, hours and square together under a two-plum seal. Tomato #cf3923, leaf #114c34 and butter #ffe797. Fraunces / Karla. A3 plus a square social crop with print bleed and local fonts."
+      }
+    }
+  }
+}
