@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-flyer-clay-kids",
+  "title": "Pinchkin Studio — Clay Critters",
+  "description": "A two-sided school holiday flyer for a Geelong clay studio. A little pot with ears signs the front. Stack a grinning cat, speckled bird and long sausage dog under a bouncing title. Turn over for a class table with ages, dates and prices, a packing list and a scannable booking code.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Pinchkin Studio — Clay Critters. A two-sided school holiday flyer for a Geelong clay studio. A little pot with ears signs the front. Stack a grinning cat, speckled bird and long sausage dog under a bouncing title. Turn over for a class table with ages, dates and prices, a packing list and a scannable booking code. Terracotta #a83922, sky #addffa and biscuit. Shrikhand / Nunito. A5 front and back with print bleed and local fonts."
+      }
+    }
+  }
+}
