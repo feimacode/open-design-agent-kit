@@ -160,6 +160,21 @@ To arrange the page, change your file in `community/creators/` with a pull reque
 
 To have the page removed, ask for your designs to be removed, as [above](#what-sharing-means).
 
+### Your badges
+
+Your page shows the badges you have earned:
+
+| Badge | Earned by |
+|---|---|
+| First design | Your first design in the gallery |
+| 10 designs | Ten of your designs in the gallery |
+| Featured | A design of yours that a maintainer features |
+| Remixed | Someone else publishes a remix of one of your designs |
+
+Only designs the gallery lists count, not link-only ones, and a badge goes away if its designs do. There is nothing to apply for: badges are worked out at each site build.
+
+To show one on GitHub, open your page, choose the badge and press **Copy for GitHub**. Paste the line into the README of your [profile repository](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/customizing-your-profile/managing-your-profile-readme). It shows the badge with its name and links to your page. GitHub's own achievements are separate: only GitHub gives those.
+
 ### Share your work
 
 **Share** is on your page, your collections and each of your designs. It gives you the link, a QR code, and the pictures and words for each app:

@@ -16,6 +16,7 @@
 //   dist/gallery/community/index.json               every community design with its files' sizes and hashes, for the kit
 //   dist/gallery/creators/<slug>/index.html         a creator's page, with profile.json (openspec add-creator-profiles)
 //   dist/gallery/creators/<slug>/<collection>/      one of their collections
+//   dist/gallery/badges/<id>.svg, <id>-label.svg    the badges creators earn (openspec add-creator-badges)
 //   dist/gallery/creators/profiles.json             what was read from GitHub, for a build that can't reach it
 //   dist/gallery/gallery.json                       every item, its links and prompts, for agents
 //
@@ -47,6 +48,7 @@ import { communityLevel, type CommunityLevel } from '../packages/core/src/commun
 import { licenceName, type LineageEntry } from '../packages/core/src/workspace/lineage';
 import { checkCommunityDesign } from './communityDesigns';
 import { communityFrame, communityFullPage } from './galleryCommunity';
+import { BADGES_AT, badgeMarkdown, badgesOf, type Badge } from './galleryBadges';
 import { arrangeDesigns, creatorProfiles, publishedProfiles, shownCollections, type CreatorProfile } from './galleryCreators';
 import { DESIGN_TYPES, designLabel, designType, measureDesign, moreLikeThis, orderDesigns, PAGE_VIEW, SLIDE_VIEW, type DesignShape, type DesignType } from './galleryDesigns';
 import { brandNotice, fontNotices, readNoticeSources, type Brand, type FontNotice, type NoticeSource } from './galleryLicences';
@@ -311,6 +313,14 @@ video.thumb{object-position:center;background:#111}
 .open-to-work{padding:3px 11px;border-radius:999px;background:color-mix(in srgb,var(--lime) 32%,var(--bg));color:var(--strong);font-size:14px;font-weight:600}
 .links{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;padding:0;list-style:none}
 .links a{display:inline-block;padding:4px 0;font-weight:600;color:var(--strong)}
+.awards{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0;margin:2px 0 0 -6px}
+.awards>li>button{display:block;padding:4px;border:0;border-radius:12px;background:none;cursor:pointer;transition:transform .15s}
+.awards>li>button:hover{transform:translateY(-2px) rotate(-3deg)}
+.awards img{display:block}
+.award{inset:0;margin:auto;width:min(360px,calc(100vw - 32px));padding:26px 24px 22px;border:1px solid var(--line);border-radius:18px;background:var(--bg);color:var(--text);text-align:center;box-shadow:0 24px 70px rgba(0,0,0,.3)}
+.award::backdrop{background:rgba(0,0,0,.45)}
+.award img{margin:0 auto 10px}.award h2{margin:0 0 4px}.award .row{justify-content:center;margin:18px 0 12px}
+@media (prefers-reduced-motion:reduce){.awards>li>button{transition:none}.awards>li>button:hover{transform:none}}
 .designs.one{--h:min(56vh,520px)}
 .sets{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:16px;list-style:none;padding:0;margin:0 0 34px}
 .sets a{display:grid;gap:10px;height:100%;align-content:start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-decoration:none;transition:transform .15s,box-shadow .15s}
@@ -772,6 +782,7 @@ export interface CreatorOnSite {
   photo: boolean;
   designs: GalleryItem[];
   collections: Array<{ slug: string; title: string; about?: string; designs: GalleryItem[] }>;
+  badges: Badge[];
 }
 
 const THEIR_LINK = 'rel="nofollow ugc noopener"';
@@ -792,15 +803,25 @@ const slideViewLink = (designs: GalleryItem[]): string => (designs.some(largestP
 
 const creatorGrid = (designs: GalleryItem[], examples: string): string => `<ul class="designs${designs.length === 1 ? ' one' : ''}">\n${designs.map((d, i) => designCard(d, examples, i < 8, true)).join('\n')}\n</ul>`;
 
+/** Their badges. Each opens a panel that says how it was earned and has the line for a GitHub profile. */
+function badgeRow(c: CreatorOnSite, url: (rel: string) => string): string {
+  if (!c.badges.length) return '';
+  const picture = (b: Badge, size: number): string => `<img src="../../${BADGES_AT}${b.id}.svg" alt="" width="${size}" height="${size}">`;
+  return `<ul class="awards" aria-label="Badges">${c.badges.map((b) => `<li><button type="button" popovertarget="badge-${b.id}" title="${b.title}" aria-label="${b.title}, a badge">${picture(b, 60)}</button>
+<div class="award" id="badge-${b.id}" popover role="dialog" aria-labelledby="badge-${b.id}-title">${picture(b, 160)}<h2 id="badge-${b.id}-title">${b.title}</h2><p>${b.earned}</p>
+<div class="row"><button type="button" class="btn" data-copy="badge-${b.id}-md">Copy for GitHub</button><button type="button" class="btn secondary" popovertarget="badge-${b.id}" popovertargetaction="hide">Close</button></div>
+<p class="note">Is this you? Paste it into your GitHub profile's README.</p><pre id="badge-${b.id}-md" hidden>${esc(badgeMarkdown(b, c.profile.slug, url))}</pre></div></li>`).join('')}</ul>`;
+}
+
 /** creators/<slug>/: who they are, their collections, and every design the gallery lists. */
-export function renderCreator(input: { creator: CreatorOnSite; sharing: ShareData; index: boolean; share?: PageShare }): string {
+export function renderCreator(input: { creator: CreatorOnSite; sharing: ShareData; siteUrl: (rel: string) => string; index: boolean; share?: PageShare }): string {
   const { creator: c } = input;
   const p = c.profile;
   const links = [...(p.website ? [{ label: new URL(p.website).hostname.replace(/^www\./, ''), url: p.website }] : []), ...(p.links ?? [])];
   const body = `<a class="back" href="../">← All creators</a>
 <div class="profile">${creatorPhoto(c, '')}<div class="what"><h1>${esc(p.name)}</h1>
 <p class="by"><a href="https://github.com/${esc(p.login)}" ${THEIR_LINK}>@${esc(p.login)}</a>${p.availableForWork ? '<span class="open-to-work">Available for work</span>' : ''}</p>
-${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${links.length ? `<ul class="links">${links.map((l) => `<li><a href="${esc(l.url)}" ${THEIR_LINK}>${esc(l.label)}</a></li>`).join('')}</ul>` : ''}</div>
+${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${links.length ? `<ul class="links">${links.map((l) => `<li><a href="${esc(l.url)}" ${THEIR_LINK}>${esc(l.label)}</a></li>`).join('')}</ul>` : ''}${badgeRow(c, input.siteUrl)}</div>
 <div class="actions">${slideViewLink(c.designs)}${shareButton(true)}</div></div>
 ${c.collections.length ? `<h2>Collections</h2>\n<ul class="sets">${c.collections.map((s) => `<li><a href="${esc(s.slug)}/">${peek(s.designs, '../../')}<span class="title">${esc(s.title)}</span><span class="small">${designCount(s.designs.length)}</span></a></li>`).join('')}</ul>\n<h2>All designs</h2>` : ''}
 ${c.designs.length ? creatorGrid(c.designs, '../../examples/') : `<p class="empty">No designs by ${esc(p.name)} are listed in the gallery yet.</p>`}
@@ -852,6 +873,7 @@ export function creatorData(c: CreatorOnSite, url: (rel: string) => string): Rec
     availableForWork: !!p.availableForWork,
     photo: c.photo ? url(`${at}photo.webp`) : null,
     page: url(at),
+    badges: c.badges.map((b) => ({ id: b.id, title: b.title, earned: b.earned, picture: url(`${BADGES_AT}${b.id}.svg`) })),
     designs: c.designs.map((d) => ({ id: `community:${d.slug}`, title: d.title, description: d.summary, kind: d.type, submitted: d.community!.submitted, featured: !!d.featured, pinned: !!p.pinned?.includes(d.slug), page: url(`community/${d.slug}/`), thumbnail: d.thumb ? url(`community/thumbs/${d.thumb}`) : null })),
     collections: c.collections.map((s) => ({ slug: s.slug, title: s.title, about: s.about ?? null, page: url(`${at}${s.slug}/`), designs: s.designs.map((d) => `community:${d.slug}`) })),
   };
@@ -1594,7 +1616,7 @@ async function buildCreators(opts: Options, shooter: Shooter | undefined, creato
       }
       return og;
     };
-    await write(at, 'index.html', renderCreator({ creator: c, sharing: card, index: opts.index, share: share(at, await shown(at, card, c.designs)) }));
+    await write(at, 'index.html', renderCreator({ creator: c, sharing: card, siteUrl, index: opts.index, share: share(at, await shown(at, card, c.designs)) }));
     if (c.designs.length) await write(at, 'profile.json', `${JSON.stringify(creatorData(c, siteUrl), null, 2)}\n`);
     for (const s of c.collections) {
       const to = `${at}${s.slug}/`;
@@ -1751,10 +1773,12 @@ async function main(): Promise<void> {
       await fs.writeFile(path.join(opts.out, at, 'index.html'), renderExampleSpoke({ ...r, more: moreLikeThis(r.item, exItems), remixed: remixedFrom((await index.getSkill(r.id))?.lineage, pageOf), sharing: designSharing(r.item, at, siteUrl, r.hasPreview), index: opts.index, share: share(at, r.item.og && `examples/og/${r.item.og}`), artifact }));
       await writeDesignView(opts, r.item, siteUrl, r.hasPreview);
     }
+    const listedDesigns = communityBuilt.filter((c) => c.level !== 'link-only');
+    const forBadges = listedDesigns.map((c) => ({ slug: c.design.slug, creatorId: c.design.record.creatorId, featured: c.level === 'featured', lineage: c.design.record.lineage }));
     const creators = [...profiles.values()].map((profile): CreatorOnSite => {
-      const theirs = communityBuilt.filter((c) => c.level !== 'link-only' && c.design.record.creatorId === profile.githubId).map((c) => ({ slug: c.design.slug, submitted: c.design.record.submitted, item: c.item }));
+      const theirs = listedDesigns.filter((c) => c.design.record.creatorId === profile.githubId).map((c) => ({ slug: c.design.slug, submitted: c.design.record.submitted, item: c.item }));
       const items = arrangeDesigns(theirs, profile.pinned).map((d) => d.item);
-      return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items) };
+      return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items), badges: badgesOf(profile.githubId, forBadges) };
     });
     for (const c of communityBuilt) {
       const at = `community/${c.design.slug}/`;
@@ -1812,6 +1836,7 @@ async function main(): Promise<void> {
     // Only while open to search engines: the hubs and design pages. The compare page is empty without its #ids.
     if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', 'creators/', 'licences/', ...listedCreators.flatMap((c) => [`creators/${c.profile.slug}/`, ...c.collections.map((s) => `creators/${c.profile.slug}/${s.slug}/`)]), ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `${i.community ? 'community' : 'examples'}/${i.slug}/`)]));
     await fs.writeFile(path.join(opts.out, 'share.js'), shareScript());
+    await fs.cp(path.join(ROOT, 'scripts/gallery/badges'), path.join(opts.out, BADGES_AT), { recursive: true });
     // GitHub Pages: serve files as they are, no Jekyll.
     await fs.writeFile(path.join(opts.out, '.nojekyll'), '');
     const size = await siteMegabytes(opts.out);
