@@ -60,7 +60,7 @@ import {
 import { defaultWorkspaceProblem, getAssetsRoot, getCommunityCatalogue, getDefaultWorkspace, getFigmaToken, getOutputDirectory, getWorkspaceRootOverride, isDesktopExtension, isFolderlessAppHost, isPluginLaunched, workspaceRootFromArg, workspaceRootFromClientRoots } from './env';
 import { DEFERRED_TO_EXTENSION_MESSAGE, extensionLockPath, holdExtensionLock, readLiveExtensionLock, shouldDeferToExtension, watchExtensionLock } from './extensionLock';
 import { desktopLayout, type WorkspaceLayout } from './layout';
-import { CATALOGUE_TOOLS, folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, hostedTool, hostedUnavailable, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
+import { CATALOGUE_TOOLS, folderUsage, HOSTED_FILE_TOOLS, hostedDesignSystemResult, hostedDownloadBlock, hostedHidden, hostedTool, REMOTE_HIDDEN_TOOLS, remoteArgRefusal, snapshotFiles, usageRefusal, type RemoteLimits } from './remote';
 import { getManagedRoot, openManagedWorkspace } from './managedWorkspace';
 import { createFileActiveDesignSystemStore } from './store';
 import { TOOL_ANNOTATIONS, TOOL_TITLES } from './toolAnnotations';
@@ -324,7 +324,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'prepare_feima_design_brief',
       description:
-        "Composes generation instructions for a Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath'. Writes no files (it only creates the empty folder of suggestedEntryPath, so your file tools can write into it) — after calling it, author the entry file (and any supporting files) yourself with your normal file-editing tools, then call register_feima_design_artifact.",
+        "Composes generation instructions for a Feima Design artifact by combining the chosen skill's workflow, an optional design system's visual tokens, universal craft rules, and the user's brief. Use it before writing a new design's files. Returns an 'instructions' string you must follow, plus a 'suggestedEntryPath'. It does not write the design itself, but it does save: it creates the folder of suggestedEntryPath; with designSystemId it makes that design system the active one for later calls; with baseScreen it stores a copy of that screen (an image, or a screenshot of its URL) under .open-design/.bases/; with portfolio it copies the project's images into the design's folder. It deletes nothing. After calling it, author the entry file (and any supporting files) yourself with your normal file-editing tools, then call register_feima_design_artifact.",
       inputSchema: {
         type: 'object',
         properties: {
@@ -3491,7 +3491,7 @@ export function createSession(remote?: RemoteSession): Server {
     }
     const showFolderless = folderless();
     const listing = remote ? hostedListing() : undefined;
-    const unavailable = listing ? hostedUnavailable(listing) : undefined;
+    const unavailable = listing ? hostedHidden(listing) : undefined;
     const kit = TOOL_DEFS.filter(
       (d) =>
         (!(d.appOnly || d.appsHostOnly) || rendersMcpApps() || (ENTRYPOINT_TOOLS.has(d.tool.name) && offersEntrypoints())) &&
@@ -3558,14 +3558,14 @@ export function createSession(remote?: RemoteSession): Server {
         return extra.handler((request.params.arguments as Record<string, unknown>) ?? {});
       }
       if (name in REMOTE_HIDDEN_TOOLS) return textResult(`Tool "${name}" isn't available on the hosted Feima Design server: it needs ${REMOTE_HIDDEN_TOOLS[name]}.`, true);
-      const unavailable = hostedUnavailable(hostedListing());
+      const unavailable = hostedHidden(hostedListing());
       if (name in unavailable) return textResult(`Tool "${name}" isn't available on this Feima Design server: it needs ${unavailable[name]}.`, true);
       const def = TOOL_DEFS.find((d) => d.tool.name === name);
       if (!def) return textResult(`Unknown tool: ${name}`, true);
       if (def.chatgptHostedOnly && !tools.isChatGptClient(server.getClientVersion()?.name)) return textResult(`Tool "${name}" is only for ChatGPT, whose files live in its own sandbox. Write files with write_feima_design_file instead.`, true);
       if (remote.readOnlyMessage && TOOL_ANNOTATIONS[name]?.readOnlyHint !== true) return textResult(remote.readOnlyMessage, true);
       const callArgs = (request.params.arguments as Record<string, unknown>) ?? {};
-      const refusal = remoteArgRefusal(name, callArgs, { measureScriptUrl: remote.measureScriptUrl?.() });
+      const refusal = remoteArgRefusal(name, callArgs, { measureScriptUrl: remote.measureScriptUrl?.(), chatgpt: hostedListing().chatgpt });
       if (refusal) return textResult(refusal, true);
       const need = remoteNeedsProject(def);
       const catalogCall = need === 'none' || (need === 'optional' && callArgs.project === undefined && typeof def.catalogOnly === 'function' && def.catalogOnly(callArgs));
