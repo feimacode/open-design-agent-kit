@@ -76,6 +76,7 @@ export * from './generation/canvaUpload';
 export * from './community/shareToCommunity';
 export * from './community/galleryPreview';
 export * from './community/galleryReadiness';
+export * from './community/issueSubmission';
 export * from './generation/sourceBrief';
 export * from './generation/sourceInstructions';
 export * from './generation/sourceNumberCheck';
