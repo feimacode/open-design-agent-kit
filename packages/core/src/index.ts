@@ -166,6 +166,7 @@ export * from './poster/proofPdf';
 export { proofreadText, weekdayMismatches, type ProofreadFinding } from './poster/proofread';
 export { collectPrintChecks } from './poster/printChecks';
 export * from './templates/template';
+export * from './templates/tryValues';
 export * from './poster/printPdf';
 export * from './poster/printHouses';
 export * from './poster/qr';

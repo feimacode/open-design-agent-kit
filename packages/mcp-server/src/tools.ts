@@ -2041,7 +2041,7 @@ export async function pullFigmaFrame(ctx: ToolContext, input: { figmaUrl: string
   });
 }
 
-export async function remixExample(ctx: ToolContext, input: { skillId: string }): Promise<string> {
+export async function remixExample(ctx: ToolContext, input: { skillId: string; values?: Record<string, unknown> }): Promise<string> {
   const skill = await ctx.contentIndex.getSkill(input.skillId);
   if (!skill) {
     return ctx.contentIndex.unknownSkillMessage(input.skillId);
@@ -2070,7 +2070,7 @@ export async function remixExample(ctx: ToolContext, input: { skillId: string })
 
   let placed: PlacedExample;
   try {
-    placed = await placeExample({ contentIndex: ctx.contentIndex, skill, skillId: input.skillId, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir });
+    placed = await placeExample({ contentIndex: ctx.contentIndex, skill, skillId: input.skillId, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, values: input.values });
   } catch (err) {
     if (err instanceof CommunityDesignError) return `${err.message} Nothing was written.`;
     throw err;

@@ -64,6 +64,7 @@ import { renderDesignSystemVisualize } from '../packages/core/src/generation/des
 import { resolveDesignSystemTokens } from '../packages/core/src/generation/designSystemTokens';
 import { cardShare, creatorWords, designWords, SHARE_CSS, shareButton, shareCardPage, shareJson, shareScript, type ShareData } from './galleryShare';
 import { renderView, type GalleryView } from './galleryView';
+import { TRY_IT_CSS, TRY_IT_JS, tryPanel, trySlots, withTryFrame, type TrySlots } from './galleryTryIt';
 import { captureDeckSlides, countSlides } from '../packages/core/src/export/deck/captureDeck';
 import { SLIDE_SELECTOR } from '../packages/core/src/export/deck/selectors';
 import { componentSheetWithTokens, renderDesignSystemPreviewTab } from '../packages/core/src/generation/designSystemPreview';
@@ -369,7 +370,8 @@ footer{margin-top:48px;font-size:13px;color:var(--muted)}
 .col .swatches{height:10px;border-radius:5px;overflow:hidden;border:1px solid var(--line)}
 .col .frame iframe{height:min(72vh,760px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-${SHARE_CSS}`;
+${SHARE_CSS}
+${TRY_IT_CSS}`;
 
 // A link to #remix opens that panel, as from the slide view.
 const PANEL_JS = `(function(){var p=/^#(remix|claude)$/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(p)p.showPopover()})();`;
@@ -762,7 +764,7 @@ export function remixesOf(tree: readonly RemixNode[], label: (id: string) => { t
   return n ? `<p>Published remixes (${n})</p>${list(tree)}` : '<p>Published remixes: none yet. Remix it and share yours to see it here.</p>';
 }
 
-export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[]; community?: CommunityFacts; remixed?: string; remixes?: string; comments?: string; sharing: ShareData; theirs?: GalleryItem[] }): string {
+export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[]; community?: CommunityFacts; remixed?: string; remixes?: string; comments?: string; sharing: ShareData; theirs?: GalleryItem[]; tryIt?: TrySlots }): string {
   const { item, id, community } = input;
   const sourceUrl = `https://github.com/${REPO}/blob/${sourceBranch(input.firstRelease)}/${input.sourcePath}`;
   const source = `<a href="${esc(sourceUrl)}">See its source on GitHub</a>`;
@@ -772,6 +774,7 @@ export function renderExampleSpoke(input: { item: GalleryItem; id: string; examp
 <div class="topbar"><div class="what">${item.type ? `<p class="kind">${esc(labelOf(item))}</p>` : ''}<h1>${esc(item.title)}</h1>${community ? `<p class="by">by <a href="../../creators/${esc(item.community!.creator)}/">${esc(item.community!.name)}</a>, from the community</p>` : ''}</div>
 <div class="actions">${panelButton('remix', 'Remix this design', true)}${input.artifact ? panelButton('claude', 'Put it in Claude') : ''}${item.pages?.length ? '<a class="btn secondary" href="view/">Slide view</a>' : ''}${input.hasPreview && (!item.pages?.length || item.type === 'slides') ? `<a class="btn secondary" href="${community ? 'full' : 'preview'}.html" target="_blank" rel="noopener">Full size</a>` : ''}${shareButton()}</div></div>
 ${designStage(item, input.hasPreview, sourceUrl)}
+${input.tryIt && input.hasPreview ? tryPanel(input.tryIt, remixPrompt(id), item.title) : ''}
 <div class="about">
 <section><h2>About this design</h2><p>${esc(item.summary)}</p><ul class="tags">${chips.join('')}</ul>${input.remixed ?? ''}${input.remixes ?? ''}${community ? licenceLines(community) : ''}${input.sourceFiles?.length ? '' : `<p>${source}</p>`}${aboutLines(input.firstRelease, input.share)}</section>
 ${community ? `<section><h2>The brief</h2><p>What ${esc(item.community!.name)} asked for, in their words.</p><blockquote>${esc(community.brief)}</blockquote></section>` : ''}${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
@@ -783,7 +786,7 @@ ${input.more?.length ? `<div class="row-head"><h2>More like this</h2>${kind ? `<
 ${panel('remix', 'Remix this design', `<section><h2>Remix it with Feima Design</h2><p>In a chat or editor where Feima Design is installed, paste this. The assistant asks what to make, then starts from this ${community ? 'design and keeps the credit' : 'example'}. ${KIT_ON}</p>${promptBlock('p-remix', remixPrompt(id), 'Copy prompt', ['claude', 'chatgpt'])}<p class="note">New here? <a href="https://github.com/${REPO}#readme">Install Feima Design</a>, free.</p></section>`)}
 ${input.artifact ? panel('claude', 'Put it in Claude', artifactSection(item.title, input.artifact)) : ''}
 ${shareJson(input.sharing)}`;
-  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'designs', script: COPY_JS + VIEWER_JS + MOTION_JS + PANEL_JS + (input.comments ? COMMENTS_JS : ''), index: input.index, description: item.summary, share: input.share });
+  return page({ title: `${item.title} · Feima Design gallery`, body, depth: 2, current: 'designs', script: COPY_JS + VIEWER_JS + MOTION_JS + PANEL_JS + (input.comments ? COMMENTS_JS : '') + (input.tryIt && input.hasPreview ? TRY_IT_JS : ''), index: input.index, description: item.summary, share: input.share });
 }
 
 /** licences/: whose work is on the site, under which licence, with each licence's text beside the page. */
@@ -1093,6 +1096,8 @@ export interface ExampleRecord {
   artifact?: ExampleArtifact;
   /** The first stable release with it; null when unreleased, undefined when unknown. */
   firstRelease?: FirstRelease;
+  /** Its slots, when it has text slots for the Try it panel (openspec add-gallery-try-it). */
+  tryIt?: TrySlots;
 }
 
 /**
@@ -1588,6 +1593,7 @@ interface CommunityBuilt {
   level: CommunityLevel;
   item: GalleryItem;
   hasPreview: boolean;
+  tryIt?: TrySlots;
 }
 
 /** Everything of the community's designs but their index.html, which needs the whole grid. Removed ones leave no trace. */
@@ -1618,8 +1624,9 @@ async function buildCommunity(opts: Options, shooter: Shooter | undefined, index
     }
     const item: GalleryItem = { slug, title: record.title, summary: record.description, tags: record.tags, swatches: [], type: record.kind, community: { name: creator.name, submitted: record.submitted, creator: creator.slug }, ...(level === 'featured' ? { featured: true } : {}) };
     const { html } = await buildDesignFilePreview(path.join(opts.community, 'designs', slug), 'index.html', record.title);
+    const tryIt = html ? trySlots(html) : undefined;
     if (html) {
-      await fs.writeFile(path.join(dir, 'preview.html'), communityFrame(html));
+      await fs.writeFile(path.join(dir, 'preview.html'), communityFrame(tryIt ? withTryFrame(html) : html));
       await fs.writeFile(path.join(dir, 'full.html'), communityFullPage(esc(record.title)));
     }
     const made = html && shooter ? await shooter.design(communityFrame(html, false), path.join(out, 'thumbs', `${slug}.webp`), path.join(dir, 'pages'), record.kind === 'slides') : undefined;
@@ -1627,7 +1634,7 @@ async function buildCommunity(opts: Options, shooter: Shooter | undefined, index
       Object.assign(item, { thumb: `${slug}.webp`, aspect: made.aspect, og: `${slug}.jpg`, ...(made.pages.length ? { pages: made.pages } : { picture: made.picture }) });
       await ogFromPicture(made.shot, path.join(out, 'og', `${slug}.jpg`));
     }
-    return { design, level, item, hasPreview: !!html };
+    return { design, level, item, hasPreview: !!html, ...(tryIt ? { tryIt } : {}) };
   });
   return { built, profiles, systems: systems.map((s) => ({ ...s, creator: profiles.get(s.record.creatorId)! })) };
 }
@@ -1906,7 +1913,8 @@ async function main(): Promise<void> {
       await fs.mkdir(dir, { recursive: true });
       const built = await buildExamplePreview(index, s.id);
       const html = built.ok ? built.preview.html : undefined;
-      if (html) await fs.writeFile(path.join(dir, 'preview.html'), noindexFrame(html));
+      const tryIt = html ? trySlots(html) : undefined;
+      if (html) await fs.writeFile(path.join(dir, 'preview.html'), noindexFrame(tryIt ? withTryFrame(html) : html));
       item.motion = await copyMotionPreview(path.join(ASSETS, path.dirname(rel)), path.join(opts.out, 'examples', 'thumbs'), slug);
       const posterFile = item.motion && path.join(opts.out, 'examples', 'thumbs', item.motion.poster);
       if (posterFile) {
@@ -1926,7 +1934,7 @@ async function main(): Promise<void> {
       const plan: ExampleArtifactPlan = html && built.ok ? planExampleArtifact(html, built.externalDependencies) : { ok: false, reason: (built.ok ? built.preview.fallback : built.message) ?? 'no standalone page' };
       if (plan.ok) await fs.writeFile(path.join(dir, 'artifact.html'), html!);
       else leftOut.push(`${s.id}: ${plan.reason}`);
-      return { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}), firstRelease: firstRelease(sourcePath) };
+      return { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}), firstRelease: firstRelease(sourcePath), ...(tryIt ? { tryIt } : {}) };
     });
     const siteUrl = (rel: string): string => (opts.baseUrl ? new URL(rel, opts.baseUrl.endsWith('/') ? opts.baseUrl : `${opts.baseUrl}/`).href : rel);
     const { built: communityBuilt, profiles, systems: communitySystems } = await buildCommunity(opts, shooter, index, token, log);
@@ -1981,6 +1989,7 @@ async function main(): Promise<void> {
           id: c.design.id,
           sourcePath: `community/designs/${c.design.slug}/index.html`,
           hasPreview: c.hasPreview,
+          ...(c.tryIt ? { tryIt: c.tryIt } : {}),
           index: opts.index && c.level !== 'link-only',
           theirs: creator.designs.filter((d) => d !== c.item).slice(0, 6),
           sharing: designSharing(c.item, at, siteUrl, c.hasPreview, creator),

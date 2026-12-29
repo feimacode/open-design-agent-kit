@@ -420,6 +420,18 @@ describe('mcp-server tools', () => {
     assert.match(written, /Holo/);
   });
 
+  it('remixExample starts from the words and colours tried in the gallery', async () => {
+    const ctx = await makeContext();
+    await fs.writeFile(path.join(ctx.assetsRoot!, 'examples', 'holo-hero', 'example.html'), '<!doctype html><html><head><style>:root{--accent:#f2a541}</style></head><body><h1 data-od-field="headline">Holo</h1></body></html>');
+    const payload = JSON.parse(await tools.remixExample(ctx, { skillId: 'od:prototype:holo-hero', values: { headline: 'Blue Room\nNights', '--accent': '#3fa7ff', nope: 'x', photo: 'data:image/png;base64,AA' } }));
+    const written = await fs.readFile(path.join(ctx.workspaceRoot, payload.entryPath), 'utf8');
+    assert.match(written, /data-od-field="headline"[^>]*>Blue Room<br>Nights</);
+    assert.match(written, /<style data-od-try="gallery">:root \{ --accent: #3fa7ff !important; \}<\/style>/);
+    assert.match(payload.instructions, /already in the copy \("headline", "--accent"\)/);
+    assert.match(payload.instructions, /left out: "nope", "photo"/);
+    assert.match(payload.instructions, /ask them for it/);
+  });
+
   it('a remix keeps its credit through register, passes it to an adaptation, and drops it only when asked', async () => {
     const ctx = await makeContext();
     const market = { id: 'community:night-market', title: 'Night Market', creator: { githubId: 42, login: 'ana' }, licence: 'CC-BY-4.0' };

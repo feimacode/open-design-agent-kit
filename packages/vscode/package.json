@@ -1349,6 +1349,13 @@
             "skillId": {
               "type": "string",
               "description": "A skillId from list_feima_design_skills with remixable: true."
+            },
+            "values": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "description": "Words and colours the user tried in the gallery's Try it panel, as the gallery's remix prompt gives them: a text slot's name (data-od-field) or a colour custom property ('--accent') to its value. They are put in the copy before you edit it. Only pass values the gallery prompt or the user gave."
             }
           },
           "required": [

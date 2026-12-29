@@ -582,6 +582,7 @@ Copies a real example into the workspace (with its assets), registers it, and re
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `skillId` | string | yes | An id with `remixable: true`, or `community:<name>` from a design's page in the gallery. |
+| `values` | object | no | Words and colours the user tried in the gallery's **Try it** panel, as its remix prompt gives them: a text slot's name (`data-od-field`) or a colour (`--accent`) to its value. They go into the copy before the agent edits it; the result's instructions name any that didn't fit. Photos never travel, so the agent asks for one. Ignored by menu and photo book examples. |
 
 **Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks. When a design of that name is already there, the copy goes in `<name>-2`, so an earlier remix is never overwritten.
 

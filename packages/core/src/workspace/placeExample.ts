@@ -8,6 +8,7 @@ import { exportsForKind } from '../export/exportFormats';
 import { motionDocSectionFor } from '../generation/motionDoc';
 import { licenceName, remixCreditNote, remixMetadata } from './lineage';
 import { copyExampleArtifact } from './remixExample';
+import { applyTryValues } from '../templates/tryValues';
 
 /** Goes with every community design's text or files in a tool result. */
 export function communityNotice(community: NonNullable<SkillSummary['community']>): string {
@@ -43,7 +44,15 @@ export interface PlacedExample {
 }
 
 /** Copies an example (not one with a source file, see sourceRemix.ts) into the workspace. Throws CommunityDesignError when it can't be downloaded; nothing is written then. */
-export async function placeExample(input: { contentIndex: ContentIndex; skill: SkillDetail; skillId: string; workspaceRoot: string; outputDir: string }): Promise<PlacedExample> {
+export async function placeExample(input: {
+  contentIndex: ContentIndex;
+  skill: SkillDetail;
+  skillId: string;
+  workspaceRoot: string;
+  outputDir: string;
+  /** Words and colours tried in the gallery's Try it panel (openspec add-gallery-try-it): slot name or `--colour` to value. */
+  values?: Record<string, unknown>;
+}): Promise<PlacedExample> {
   const { contentIndex, skill, skillId, workspaceRoot } = input;
   const assetsRoot = await contentIndex.exampleRoot(skill);
   const remixSource = await contentIndex.getRemixSource(skillId);
@@ -54,6 +63,7 @@ export async function placeExample(input: { contentIndex: ContentIndex; skill: S
     const dir = path.resolve(workspaceRoot, path.posix.dirname(entryPath));
     for (const f of ['IMAGES.md', 'NOTICES.md']) await fs.copyFile(path.join(assetsRoot, f), path.join(dir, f)).catch(() => undefined);
   }
+  const tried = input.values && Object.keys(input.values).length ? await applyTried(path.resolve(workspaceRoot, entryPath), input.values) : undefined;
   return {
     entryPath,
     artifactManifest: {
@@ -75,6 +85,7 @@ export async function placeExample(input: { contentIndex: ContentIndex; skill: S
         `The file at "${entryPath}" already exists — it's a copy of ${what}. ${start}`,
         ...(skill.community ? [communityNotice(skill.community)] : []),
         brief,
+        ...(tried ? [triedNote(tried)] : []),
         `After making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.${afterEditing}`,
         ...(skill.designSystem ? [`Its creator made it with the design system ${skill.designSystem}. Offer the user that design system for the remix, and if they want it, call get_feima_design_design_system_files with "${skill.designSystem}" and follow its DESIGN.md.`] : []),
         ...(credit ? [credit] : []),
@@ -82,4 +93,21 @@ export async function placeExample(input: { contentIndex: ContentIndex; skill: S
       ].join('\n\n');
     },
   };
+}
+
+async function applyTried(file: string, values: Record<string, unknown>): Promise<{ applied: string[]; ignored: string[] }> {
+  const result = applyTryValues(await fs.readFile(file, 'utf8'), values);
+  if (result.applied.length) await fs.writeFile(file, result.html);
+  return { applied: result.applied, ignored: result.ignored };
+}
+
+function triedNote(tried: { applied: string[]; ignored: string[] }): string {
+  const list = (keys: string[]): string => keys.map((k) => `"${k}"`).join(', ');
+  return [
+    tried.applied.length ? `The user tried this design in the gallery and their values are already in the copy (${list(tried.applied)}): keep them unless they ask for a change.` : '',
+    tried.ignored.length ? `These tried values didn't fit a text slot or a colour of this design and were left out: ${list(tried.ignored)}.` : '',
+    'If they changed the photo in the gallery, it stayed on their device: ask them for it.',
+  ]
+    .filter(Boolean)
+    .join(' ');
 }
