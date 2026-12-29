@@ -162,3 +162,14 @@ export async function ogMosaic(pictures: readonly string[], file: string): Promi
   await saveOg(sharp({ create: { width: OG.width, height: OG.height, channels: 3, background: '#ffffff' } }).composite(tiles.map((input, i) => ({ input, left: (i % 3) * w, top: Math.floor(i / 3) * h }))), file);
   return true;
 }
+
+/**
+ * The browser-tab and home-screen icons, the same files as on the product's own site
+ * (scripts/gallery/icons, copied to the site's root). `root` is the way up from the page.
+ */
+export function iconTags(root: string): string {
+  return `<link rel="icon" href="${root}favicon.ico" sizes="48x48">
+<link rel="icon" href="${root}icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="${root}apple-touch-icon.png">
+`;
+}

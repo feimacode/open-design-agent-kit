@@ -95,4 +95,5 @@ test('the slide view numbers its slides, links each design of a set, and escapes
   assert.match(html, /<h1>Small &lt;b&gt;prints<\/h1>/);
   assert.match(html, /"slides":true/);
   assert.match(html, /src="\.\.\/\.\.\/\.\.\/\.\.\/share\.js"/);
+  assert.match(html, /<link rel="icon" href="\.\.\/\.\.\/\.\.\/\.\.\/favicon\.ico"/);
 });

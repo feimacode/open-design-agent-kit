@@ -52,7 +52,7 @@ import { BADGES_AT, badgeMarkdown, badgesOf, type Badge } from './galleryBadges'
 import { arrangeDesigns, creatorProfiles, publishedProfiles, shownCollections, type CreatorProfile } from './galleryCreators';
 import { DESIGN_TYPES, designLabel, designType, measureDesign, moreLikeThis, orderDesigns, PAGE_VIEW, SLIDE_VIEW, type DesignShape, type DesignType } from './galleryDesigns';
 import { brandNotice, fontNotices, readNoticeSources, type Brand, type FontNotice, type NoticeSource } from './galleryLicences';
-import { firstReleases, noindexFrame, ogFromCover, OG, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
+import { firstReleases, iconTags, noindexFrame, ogFromCover, OG, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
 import { cardShare, creatorWords, designWords, SHARE_CSS, shareButton, shareCardPage, shareJson, shareScript, type ShareData } from './galleryShare';
 import { renderView, type GalleryView } from './galleryView';
 import { captureDeckSlides, countSlides } from '../packages/core/src/export/deck/captureDeck';
@@ -416,7 +416,7 @@ function page(input: { title: string; body: string; depth: number; current?: 'de
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${input.index ? '' : '<meta name="robots" content="noindex">\n'}<title>${esc(input.title)}</title>
 <meta name="description" content="${esc(input.description)}">
-${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.description, input.share)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">
+${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.description, input.share)}${iconTags(up)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">
 <style>${CSS}</style>
 </head>
 <body>
@@ -1836,6 +1836,7 @@ async function main(): Promise<void> {
     // Only while open to search engines: the hubs and design pages. The compare page is empty without its #ids.
     if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', 'creators/', 'licences/', ...listedCreators.flatMap((c) => [`creators/${c.profile.slug}/`, ...c.collections.map((s) => `creators/${c.profile.slug}/${s.slug}/`)]), ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `${i.community ? 'community' : 'examples'}/${i.slug}/`)]));
     await fs.writeFile(path.join(opts.out, 'share.js'), shareScript());
+    await fs.cp(path.join(ROOT, 'scripts/gallery/icons'), opts.out, { recursive: true });
     await fs.cp(path.join(ROOT, 'scripts/gallery/badges'), path.join(opts.out, BADGES_AT), { recursive: true });
     // GitHub Pages: serve files as they are, no Jekyll.
     await fs.writeFile(path.join(opts.out, '.nojekyll'), '');
