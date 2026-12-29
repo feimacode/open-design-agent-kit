@@ -2,7 +2,7 @@
   "sourceRepo": "https://github.com/nexu-io/open-design.git",
   "sourceRef": "open-design-v0.24.1",
   "sourceCommit": "89e64d813bb1c7a11519b3f668f011f7017637d7",
-  "syncedAt": "2026-12-28T12:36:23.768Z",
+  "syncedAt": "2026-12-29T09:30:28.318Z",
   "counts": {
     "skills": 163,
     "designTemplates": 114,
@@ -19,7 +19,7 @@
   "localOverlay": {
     "skills": 37,
     "examples": 196,
-    "prompts": 25,
+    "prompts": 26,
     "craft": 7,
     "designSystemOverrides": 60,
     "designSystemPackages": 46

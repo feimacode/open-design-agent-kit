@@ -8,9 +8,9 @@ import * as path from 'node:path';
 import { planSiteBundle } from '../export/siteBundle';
 import { readArtifact } from '../vendored/artifactCreate';
 import { resolveLineage, type LineageEntry, type RemixSourceLookup } from '../workspace/lineage';
-import { designFolderProblems } from './communityFolder';
-import { COMMUNITY_KINDS, COMMUNITY_LICENCE, COMMUNITY_LIMITS, CREATOR_DETAILS, isCommunitySlug, readCreatorRecord, readDesignRecord, type CreatorDetail } from './communityRecords';
-import { isPicture, type CommunityFile } from './communitySafety';
+import { imageListProblems, layoutProblems, sizeProblems } from './communityFolder';
+import { COMMUNITY_KINDS, COMMUNITY_LICENCE, COMMUNITY_LIMITS, CREATOR_DETAILS, isCommunitySlug, readCreatorRecord, readDesignRecord, type CommunityCreatorRecord, type CommunityDesignRecord, type CreatorDetail } from './communityRecords';
+import { communitySafetyProblems, isPicture, type CommunityFile } from './communitySafety';
 
 const REPO = 'feimacode/open-design-agent-kit';
 
@@ -83,28 +83,47 @@ async function writeFiles(root: string, files: readonly CommunityFile[]): Promis
 
 const json = (value: unknown): Buffer => Buffer.from(`${JSON.stringify(value, null, 2)}\n`);
 
-/** Packs and checks a submission; the reply is what the agent does next. */
-export async function shareToCommunity(ctx: CommunityShareContext, input: CommunityShareInput): Promise<string> {
-  const artifact = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
-  if (!artifact) return `No artifact found at ${input.entryPath}. It may not have been written yet.`;
-  if (!/\.html?$/i.test(input.entryPath)) return `${input.entryPath} isn't a web page. The gallery takes designs that are one HTML page with its pictures and fonts beside it.`;
-  const registered = typeof artifact.manifest?.title === 'string' ? artifact.manifest.title : undefined;
-  const missing = (['title', 'description', 'kind', 'brief', 'github'] as const).filter((k) => !input[k]);
-  if (missing.length) return askForDetails(input, registered, missing);
+/** A design packed as a submission, or the reply that says why it can't be yet. */
+export type PackedSubmission =
+  | { ok: false; reply: string }
+  | {
+      ok: true;
+      slug: string;
+      title: string;
+      entryPath: string;
+      files: CommunityFile[];
+      record?: CommunityDesignRecord;
+      creator?: CommunityCreatorRecord;
+      lineage: LineageEntry[];
+      /** Everything that keeps it out of the gallery: records, files, pictures, safety. */
+      problems: string[];
+      /** The same, by what they are about, for the readiness list. */
+      parts: { details: string[]; layout: string[]; size: string[]; pictures: string[]; safety: string[] };
+    };
 
-  const problems: string[] = [];
-  const slug = input.slug?.trim() || kebab(input.title!, 60);
-  if (!isCommunitySlug(slug)) return `slug: ${slug ? `"${slug}" can't be used` : 'the title has no plain letters to name the folder with'}. Pass slug: short, lower-case letters, digits and single dashes, such as night-market-poster.`;
+/** Packs a design as the gallery would get it, without writing anything. Shared by sharing and the gallery preview. */
+export async function packCommunitySubmission(ctx: CommunityShareContext, input: CommunityShareInput, require: ReadonlyArray<'title' | 'description' | 'kind' | 'brief' | 'github'> = ['title', 'description', 'kind', 'brief', 'github']): Promise<PackedSubmission> {
+  const artifact = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+  if (!artifact) return { ok: false, reply: `No artifact found at ${input.entryPath}. It may not have been written yet.` };
+  if (!/\.html?$/i.test(input.entryPath)) return { ok: false, reply: `${input.entryPath} isn't a web page. The gallery takes designs that are one HTML page with its pictures and fonts beside it.` };
+  const registered = typeof artifact.manifest?.title === 'string' ? artifact.manifest.title : undefined;
+  const missing = require.filter((k) => !input[k]);
+  if (missing.length) return { ok: false, reply: askForDetails(input, registered, missing) };
+
+  const title = input.title ?? registered ?? path.posix.basename(path.posix.dirname(input.entryPath));
+  const slug = input.slug?.trim() || kebab(title, 60);
+  if (!isCommunitySlug(slug)) return { ok: false, reply: `slug: ${slug ? `"${slug}" can't be used` : 'the title has no plain letters to name the folder with'}. Pass slug: short, lower-case letters, digits and single dashes, such as night-market-poster.` };
 
   const entryPath = path.posix.normalize(input.entryPath.replace(/\\/g, '/'));
   // Only what the page loads: other files in its folder may be private.
   const planned = await planSiteBundle({ workspaceRoot: ctx.workspaceRoot, entryPath, html: artifact.entryContent });
   const files: CommunityFile[] = [];
+  const parts = { details: [] as string[], layout: [] as string[], size: [] as string[], pictures: [] as string[], safety: [] as string[] };
   if (planned.ok) {
     files.push({ path: 'index.html', data: Buffer.from(planned.plan.indexHtml) });
     for (const f of planned.plan.files) if (f.sourcePath) files.push({ path: f.bundlePath, data: await fs.readFile(path.join(ctx.workspaceRoot, f.sourcePath)) });
   } else {
-    problems.push(...planned.missing.map((m) => `${m}: the page loads it, but it isn't there`), ...planned.invalid.map((m) => `${m}: outside the workspace`));
+    parts.layout.push(...planned.missing.map((m) => `${m}: the page loads it, but it isn't there`), ...planned.invalid.map((m) => `${m}: outside the workspace`));
   }
   const folder = path.join(ctx.workspaceRoot, path.posix.dirname(entryPath));
   const beside = async (name: string): Promise<CommunityFile[]> => fs.readFile(path.join(folder, name)).then((data) => [{ path: name, data }], () => []);
@@ -112,31 +131,43 @@ export async function shareToCommunity(ctx: CommunityShareContext, input: Commun
   else if (files.some((f) => isPicture(f.path))) files.push(...(await beside('IMAGES.md')));
   files.push(...(await beside('NOTICES.md')), ...(input.kind === 'motion' ? await beside('MOTION.md') : []));
 
-  const github = input.github!;
+  const github = input.github;
   const lineage: LineageEntry[] = (await resolveLineage(artifact.manifest?.metadata, ctx.remixSource)).map((e) => {
     const entry = { ...e };
     delete entry.url;
     return entry;
   });
   const record = readDesignRecord({
-    title: input.title,
+    title,
     description: input.description,
     kind: input.kind,
     tags: input.tags ?? [],
-    creatorId: Number(github.id),
+    creatorId: github ? Number(github.id) : 0,
     licence: COMMUNITY_LICENCE,
     brief: input.brief,
     submitted: ctx.today ?? new Date().toISOString().slice(0, 10),
     ...(lineage.length ? { lineage } : {}),
   });
-  const creator = readCreatorRecord({ slug: kebab(String(github.login ?? ''), 39), login: github.login, name: github.name?.trim() || github.login, ...(github.hide?.length ? { hide: github.hide } : {}) });
-  if (!record.ok) problems.push(...record.problems);
-  if (!creator.ok) problems.push(...creator.problems.map((p) => `github ${p}`));
+  const creator = github ? readCreatorRecord({ slug: kebab(String(github.login ?? ''), 39), login: github.login, name: github.name?.trim() || github.login, ...(github.hide?.length ? { hide: github.hide } : {}) }) : undefined;
+  if (!record.ok) parts.details.push(...record.problems.filter((p) => github || !/creatorId/.test(p)));
+  if (creator && !creator.ok) parts.details.push(...creator.problems.map((p) => `github ${p}`));
   if (planned.ok) {
     if (record.ok) files.push({ path: 'design.json', data: json(record.value) });
-    problems.push(...designFolderProblems(files));
+    parts.layout.push(...layoutProblems(files));
+    parts.size.push(...sizeProblems(files));
+    parts.pictures.push(...imageListProblems(files));
+    parts.safety.push(...communitySafetyProblems(files).map((s) => `${s.file}:${s.line}: ${s.message}`));
   }
-  if (problems.length || !record.ok || !creator.ok) {
+  const problems = [...parts.details, ...parts.layout, ...parts.size, ...parts.pictures, ...parts.safety];
+  return { ok: true, slug, title, entryPath, files, ...(record.ok ? { record: record.value } : {}), ...(creator?.ok ? { creator: creator.value } : {}), lineage, problems, parts };
+}
+
+/** Packs and checks a submission; the reply is what the agent does next. */
+export async function shareToCommunity(ctx: CommunityShareContext, input: CommunityShareInput): Promise<string> {
+  const packed = await packCommunitySubmission(ctx, input);
+  if (!packed.ok) return packed.reply;
+  const { slug, files, record, creator, problems, lineage, entryPath } = packed;
+  if (problems.length || !record || !creator) {
     return `# Not ready to share\n\nNothing has been written or published. Fix these in ${input.entryPath} or in what you pass, then call this tool again:\n\n${problems.map((p) => `- ${p}`).join('\n')}\n\nKeep a copy of the design first if a fix changes how it looks, and tell the user what you changed.`;
   }
 
@@ -144,9 +175,9 @@ export async function shareToCommunity(ctx: CommunityShareContext, input: Commun
   const root = path.join(ctx.workspaceRoot, share);
   await fs.rm(root, { recursive: true, force: true });
   await writeFiles(path.join(root, 'community', 'designs', slug), files);
-  const creatorFile = `community/creators/${record.value.creatorId}.json`;
-  await writeFiles(root, [{ path: creatorFile, data: json(creator.value) }]);
-  return publishSteps({ share, slug, creatorFile, title: record.value.title, brief: record.value.brief, name: creator.value.name, login: creator.value.login, hide: creator.value.hide ?? [], files, lineage, entryPath });
+  const creatorFile = `community/creators/${record.creatorId}.json`;
+  await writeFiles(root, [{ path: creatorFile, data: json(creator) }]);
+  return publishSteps({ share, slug, creatorFile, title: record.title, brief: record.brief, name: creator.name, login: creator.login, hide: creator.hide ?? [], files, lineage, entryPath });
 }
 
 function publishSteps(s: { share: string; slug: string; creatorFile: string; title: string; brief: string; name: string; login: string; hide: readonly CreatorDetail[]; files: readonly CommunityFile[]; lineage: readonly LineageEntry[]; entryPath: string }): string {
@@ -155,7 +186,7 @@ function publishSteps(s: { share: string; slug: string; creatorFile: string; tit
   return [
     `# Ready to share: ${s.title}`,
     `The submission is in \`${s.share}/\` and passes the gallery's checks for files, pictures and safety. Nothing has been published.`,
-    `## 1. Ask the user\n\nTell them exactly what becomes public, then ask whether to go ahead:\n\n- The design "${s.title}" and its files (${kb} KB): ${s.files.map((f) => f.path).join(', ')}.\n- Their name as "${s.name}" and their GitHub account @${s.login}.\n- A public page of their own in the gallery with their designs${shown.length ? ` and, from their GitHub profile, their ${shown.join(', ')}` : ''}, kept up to date with GitHub.${s.hide.length ? ` Hidden: ${s.hide.join(', ')}.` : ''} Any of ${CREATOR_DETAILS.join(', ')} can be left out: call this tool again with github.hide. If they already have a page, its own settings stay.\n- The brief: "${s.brief}"${s.lineage.length ? `\n- That it was remixed from ${s.lineage.map((e) => `"${e.title}"${e.creator ? ` by @${e.creator.login}` : ''}`).join(', ')}.` : ''}\n- The licence, CC BY 4.0: anyone may copy, change and use it, for paid work too, with credit. They keep their copyright. They can have it removed from the gallery later, but copies people already made keep the licence and GitHub keeps the history.\n\nAlso ask them to confirm that they made it, or may license it, and that no client or real person in it would object. Without a clear yes in this conversation, stop here.\n\nIf it hasn't been checked since its last edit, run check_feima_design_artifact on ${s.entryPath} first: a design with check errors gets a page but isn't listed.`,
+    `## 1. Ask the user\n\nTell them exactly what becomes public, then ask whether to go ahead:\n\n- The design "${s.title}" and its files (${kb} KB): ${s.files.map((f) => f.path).join(', ')}.\n- Their name as "${s.name}" and their GitHub account @${s.login}.\n- A public page of their own in the gallery with their designs${shown.length ? ` and, from their GitHub profile, their ${shown.join(', ')}` : ''}, kept up to date with GitHub.${s.hide.length ? ` Hidden: ${s.hide.join(', ')}.` : ''} Any of ${CREATOR_DETAILS.join(', ')} can be left out: call this tool again with github.hide. If they already have a page, its own settings stay.\n- The brief: "${s.brief}"${s.lineage.length ? `\n- That it was remixed from ${s.lineage.map((e) => `"${e.title}"${e.creator ? ` by @${e.creator.login}` : ''}`).join(', ')}.` : ''}\n- The licence, CC BY 4.0: anyone may copy, change and use it, for paid work too, with credit. They keep their copyright. They can have it removed from the gallery later, but copies people already made keep the licence and GitHub keeps the history.\n\nAlso ask them to confirm that they made it, or may license it, and that no client or real person in it would object. Without a clear yes in this conversation, stop here.\n\nIf it hasn't been previewed since its last edit, call preview_feima_design_for_gallery on ${s.entryPath} first: a design with check errors gets a page but isn't listed.`,
     [
       '## 2. After a yes, open the pull request',
       '',

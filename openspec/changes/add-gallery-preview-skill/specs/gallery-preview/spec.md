@@ -12,11 +12,11 @@ The kit SHALL have a skill that, when someone asks how a design will look in the
 - **THEN** the agent SHALL show the Gallery view first and ask before opening the pull request
 
 ### Requirement: Gallery View
-The Gallery view SHALL show the design's card with its type label and community badge, its design page and slide view, the creator's page with the design added, the badges the creator would earn, and the share pictures for each app, rendered by the same code as the gallery site.
+The Gallery view SHALL show the design's card with its type label and community badge, its design page, the creator's page with the design added, the badge the creator would earn, and what Share gives for each app. The card SHALL use the same type labels as the gallery's grid, from one shared list.
 
-#### Scenario: Same as the site
-- **WHEN** a design is previewed and later published unchanged
-- **THEN** its card and page on the site SHALL match the preview
+#### Scenario: Same labels as the site
+- **WHEN** a poster is previewed
+- **THEN** its card SHALL carry the Community badge and the label the gallery's grid gives posters
 
 ### Requirement: Readiness List
 The view SHALL list each rule of "Create for the gallery" as passed, failed or not checked here, with the fix for each failure. A design with a failed rule SHALL NOT be called ready.
@@ -26,8 +26,12 @@ The view SHALL list each rule of "Create for the gallery" as passed, failed or n
 - **THEN** the list SHALL show that rule as failed and name the picture
 
 ### Requirement: Preview Without an Assistant
-The gallery SHALL have a page where a visitor drops a design's folder or zip and sees the same views and the rules the browser can check, without uploading anything. Each pull request that changes a community design SHALL get a comment with a preview link and the readiness list.
+The gallery SHALL have a page where a visitor drops a design's folder and sees its card, its page and the rules the browser can check, without uploading anything. Each pull request that changes a community design SHALL get one comment with the readiness list for each changed design, updated on each push, posted by a workflow that never runs the submission's code.
 
 #### Scenario: Dropping a folder
 - **WHEN** a visitor drops a design folder on the try page
-- **THEN** the page SHALL show the views and SHALL make no network request with the design's files
+- **THEN** the page SHALL show the card, the page and the readiness list, and the design SHALL load nothing from another site
+
+#### Scenario: Pull request
+- **WHEN** a pull request adds a community design
+- **THEN** it SHALL get a comment listing each rule for that design, passed, failed with its fix, or for the author and the reviewer

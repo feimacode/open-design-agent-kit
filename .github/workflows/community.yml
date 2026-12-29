@@ -60,4 +60,20 @@ jobs:
 
       - name: Check the community designs
         working-directory: kit
-        run: npm run check:community -- --root "$GITHUB_WORKSPACE/submission" --base HEAD^1 --event "$GITHUB_EVENT_PATH"
+        env:
+          COMMUNITY_SUMMARY_FILE: ${{ runner.temp }}/comment/summary.md
+        run: |
+          mkdir -p "$RUNNER_TEMP/comment"
+          echo "${{ github.event.pull_request.number }}" > "$RUNNER_TEMP/comment/pr.txt"
+          npm run check:community -- --root "$GITHUB_WORKSPACE/submission" --base HEAD^1 --event "$GITHUB_EVENT_PATH"
+
+      # The summary goes to community-comment.yml, which posts it on the pull request
+      # with a token that may comment, without running anything from the submission.
+      - name: Keep the summary for the comment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: community-summary
+          path: ${{ runner.temp }}/comment/
+          if-no-files-found: ignore
+          retention-days: 7

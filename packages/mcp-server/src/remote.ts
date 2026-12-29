@@ -97,6 +97,7 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'review_feima_design_import',
   'save_feima_design_template',
   'fill_feima_design_template',
+  'preview_feima_design_for_gallery',
 ]);
 
 /**

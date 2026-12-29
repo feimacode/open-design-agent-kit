@@ -3,6 +3,7 @@
 // pictured at (openspec redesign-gallery-pages). Pure except for `measureDesign`,
 // which runs in the page the build takes its pictures from.
 import type { Page } from 'puppeteer-core';
+import { COMMUNITY_KIND_LABELS } from '../packages/core/src/community/galleryPreview';
 
 export type DesignType = 'slides' | 'poster' | 'social' | 'web' | 'app' | 'card' | 'document' | 'dashboard' | 'menu' | 'motion' | 'brand' | 'effect';
 
@@ -48,10 +49,8 @@ export function designType(slug: string, mode: string, category?: string): Desig
   return BY_SLUG.find(([re]) => re.test(slug))?.[1] ?? BY_CATEGORY[category ?? ''] ?? 'document';
 }
 
-/** What to call one design of a type when its name says nothing closer. */
-const TYPE_LABEL: Readonly<Record<DesignType, string>> = {
-  slides: 'Slides', poster: 'Poster', social: 'Social post', web: 'Website', app: 'App', card: 'Card', document: 'Document', dashboard: 'Dashboard', menu: 'Menu', motion: 'Film', brand: 'Brand', effect: 'Effect',
-};
+/** What to call one design of a type when its name says nothing closer; the gallery preview uses the same words. */
+const TYPE_LABEL: Readonly<Record<DesignType, string>> = COMMUNITY_KIND_LABELS;
 
 /** Closer words for the kinds a type gathers, read from the design's folder name; the first match wins. */
 const LABELS: Readonly<Partial<Record<DesignType, ReadonlyArray<[RegExp, string]>>>> = {

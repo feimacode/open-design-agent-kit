@@ -3725,9 +3725,173 @@
         }
       },
       {
+        "name": "preview_feima_design_for_gallery",
+        "displayName": "Preview Artifact in the Gallery",
+        "modelDescription": "Shows a Feima Design design the way the public gallery would, before it is shared, and says whether it is ready. Use when the user asks how a design will look in the gallery, whether it is ready to share or submit, and always before sharing a design in the gallery. It packs the page and only the files it loads as the gallery would get them, runs the design check and the gallery's own checks (details, files, size, picture sources, safety), and writes a preview page in the workspace with the card, the design's page, the creator's page and what Share gives, beside a readiness list: each rule of the guide passed, failed with its fix, or not checked yet. Pass critic with the design critic's verdict when there is one, and confirmed only after the user said the design is theirs to share under CC BY 4.0. Shares nothing.",
+        "userDescription": "See how a design will look in the public gallery and whether it is ready to share",
+        "canBeReferencedInPrompt": true,
+        "toolReferenceName": "od-preview-for-gallery",
+        "icon": "$(eye)",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "entryPath": {
+              "type": "string",
+              "description": "Workspace-relative path of the design's page, as registered."
+            },
+            "title": {
+              "type": "string",
+              "description": "At most 80 characters."
+            },
+            "description": {
+              "type": "string",
+              "description": "One or two sentences on what it is, at most 300 characters."
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "slides",
+                "poster",
+                "social",
+                "web",
+                "app",
+                "card",
+                "document",
+                "dashboard",
+                "menu",
+                "motion",
+                "brand",
+                "effect"
+              ],
+              "description": "What it is."
+            },
+            "brief": {
+              "type": "string",
+              "description": "What the user asked for when it was made, in their words, at most 500 characters. Nothing private."
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Up to 8 short lower-case words."
+            },
+            "slug": {
+              "type": "string",
+              "description": "Folder and address name, such as night-market-poster. Default: from the title."
+            },
+            "images": {
+              "type": "array",
+              "description": "Every picture file the page uses, each with source and licence, or with model, prompt and date when AI made it. Ask the user; never guess.",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string",
+                    "description": "As in the submission, such as assets/hero.webp."
+                  },
+                  "source": {
+                    "type": "string",
+                    "description": "Where it is from: a link, or \"my own photo\"."
+                  },
+                  "licence": {
+                    "type": "string",
+                    "description": "What allows its use, such as CC0."
+                  },
+                  "model": {
+                    "type": "string",
+                    "description": "The AI image tool."
+                  },
+                  "prompt": {
+                    "type": "string",
+                    "description": "What it was asked for."
+                  },
+                  "date": {
+                    "type": "string",
+                    "description": "When it was made."
+                  }
+                },
+                "required": [
+                  "path"
+                ]
+              }
+            },
+            "github": {
+              "type": "object",
+              "description": "The user's own account, from `gh api user`.",
+              "properties": {
+                "id": {
+                  "type": "integer",
+                  "description": "The account's number."
+                },
+                "login": {
+                  "type": "string",
+                  "description": "The username."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The name to show in the gallery."
+                },
+                "hide": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "photo",
+                      "bio",
+                      "website"
+                    ]
+                  },
+                  "description": "Details of the GitHub profile to keep off the user's page in the gallery."
+                }
+              },
+              "required": [
+                "id",
+                "login"
+              ]
+            },
+            "critic": {
+              "type": "object",
+              "description": "The design critic's verdict on the design's latest check, if there is one.",
+              "properties": {
+                "verdict": {
+                  "type": "string",
+                  "enum": [
+                    "ship",
+                    "polish",
+                    "rework"
+                  ]
+                },
+                "fixes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "The fixes it gave."
+                }
+              },
+              "required": [
+                "verdict"
+              ]
+            },
+            "confirmed": {
+              "type": "boolean",
+              "description": "True only after the user said in this conversation that they made it or may license it, and share it under CC BY 4.0."
+            },
+            "skipCheck": {
+              "type": "boolean",
+              "description": "Leave out the design check, for example when it just ran and nothing changed."
+            }
+          },
+          "required": [
+            "entryPath"
+          ]
+        }
+      },
+      {
         "name": "share_feima_design_artifact_to_community",
         "displayName": "Share Artifact to Community",
-        "modelDescription": "Prepares a finished Feima Design design for the public gallery's community section and says how to publish it. Use when the user asks to share, submit or contribute a design to the community or the gallery; for a private link use publish_feima_design_artifact. Called with entryPath alone, it says which details it needs. Called with them, it packs the page and only the files it loads as a submission folder in the workspace, runs the gallery's own checks (files, size, picture sources, safety), and returns what would become public plus the steps to open a pull request with the user's own GitHub sign-in. It publishes nothing itself: show the user what becomes public and continue only after a clear yes in this conversation, because it is public and under an open licence (CC BY 4.0).",
+        "modelDescription": "Prepares a finished Feima Design design for the public gallery's community section and says how to publish it. Use when the user asks to share, submit or contribute a design to the community or the gallery; for a private link use publish_feima_design_artifact. Call preview_feima_design_for_gallery first, so the user sees how it will look and what to fix. Called with entryPath alone, it says which details it needs. Called with them, it packs the page and only the files it loads as a submission folder in the workspace, runs the gallery's own checks (files, size, picture sources, safety), and returns what would become public plus the steps to open a pull request with the user's own GitHub sign-in. It publishes nothing itself: show the user what becomes public and continue only after a clear yes in this conversation, because it is public and under an open licence (CC BY 4.0).",
         "userDescription": "Share a finished Feima Design design in the public gallery, with your name",
         "canBeReferencedInPrompt": true,
         "toolReferenceName": "od-share-to-community",

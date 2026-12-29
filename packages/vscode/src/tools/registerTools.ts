@@ -32,6 +32,7 @@ import { GetIconsTool } from './getIconsTool';
 import { PortToAppCodeTool } from './portToAppCodeTool';
 import { PrepareComponentLibraryTool } from './prepareComponentLibraryTool';
 import { ShareToCommunityTool } from './shareToCommunityTool';
+import { PreviewForGalleryTool } from './previewForGalleryTool';
 import { PublishCanvaTemplateTool } from './publishCanvaTemplateTool';
 import { PublishToShopTool } from './publishToShopTool';
 import { PullFigmaFrameTool } from './pullFigmaFrameTool';
@@ -105,6 +106,7 @@ export function registerTools(
     ['prepare_feima_design_edit', new PrepareEditTool(contentIndex)],
     ['port_feima_design_artifact_to_app', new PortToAppCodeTool(contentIndex)],
     ['prepare_feima_design_component_library', new PrepareComponentLibraryTool(contentIndex)],
+    ['preview_feima_design_for_gallery', new PreviewForGalleryTool(contentIndex)],
     ['share_feima_design_artifact_to_community', new ShareToCommunityTool(contentIndex)],
     ['publish_feima_design_artifact_to_canva', new PublishCanvaTemplateTool()],
     ['publish_feima_design_artifact_to_shop', new PublishToShopTool()],

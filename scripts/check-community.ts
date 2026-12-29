@@ -14,12 +14,15 @@
 import { execFileSync } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
-import { ownershipProblems, readCommunityFolder, type SubmissionEvent } from '../packages/core/src/community/communityFolder';
+import { imageListProblems, layoutProblems, ownershipProblems, readCommunityFolder, sizeProblems, type SubmissionEvent } from '../packages/core/src/community/communityFolder';
+import { galleryReadiness, readinessMarkdown } from '../packages/core/src/community/galleryReadiness';
+import { communitySafetyProblems } from '../packages/core/src/community/communitySafety';
 import { communityLevel, type CommunityLevel } from '../packages/core/src/community/communityRecords';
 import { ContentIndex } from '../packages/core/src/content/contentIndex';
 import { checkCommunityDesign, type DesignCheck } from './communityDesigns';
 
 const ASSETS = path.resolve(__dirname, '../packages/content/assets/open-design');
+const TRY_PAGE = 'https://gallery.feimacode.com/try/';
 
 interface Options {
   root: string;
@@ -100,6 +103,7 @@ async function main(): Promise<void> {
   const featured = changed?.includes('community/levels.json') ? folder.levels.featured.map((f) => f.slug) : [];
   const wanted = opts.only ?? (changed ? [...new Set([...changed.flatMap((f) => /^community\/designs\/([^/]+)\//.exec(f)?.[1] ?? []), ...featured])] : []);
   const levels: string[] = [];
+  const readiness: string[] = [];
   for (const design of folder.designs.filter((d) => wanted.includes(d.slug))) {
     // A page the safety check refused isn't opened in a browser.
     const refused = problems.some((p) => p.startsWith(`community/designs/${design.slug}/`));
@@ -108,6 +112,18 @@ async function main(): Promise<void> {
     const errors = check ? check.errors.length + (check.failure ? 1 : 0) : 0;
     if (errors && folder.levels.featured.some((f) => f.slug === design.slug)) problems.push(`community/levels.json: "${design.slug}" is featured but the design check found ${check!.failure ?? check!.errors.join('; ')}`);
     levels.push(...levelLines(design.slug, communityLevel(design.slug, folder.levels, errors), check));
+    // The same list the gallery preview skill and the try page show (openspec add-gallery-preview-skill).
+    const lines = galleryReadiness({
+      found: {
+        details: folder.problems.filter((p) => p.startsWith(`community/designs/${design.slug}/design.json`)),
+        files: layoutProblems(design.files),
+        size: sizeProblems(design.files),
+        pictures: imageListProblems(design.files),
+        safe: communitySafetyProblems(design.files).map((s) => `${s.file}:${s.line}: ${s.message}`),
+      },
+      ...(check ? { check } : {}),
+    });
+    readiness.push(`#### ${design.slug}`, '', readinessMarkdown(lines, 'for the author and the reviewer'), '');
   }
 
   const summary = [
@@ -116,6 +132,7 @@ async function main(): Promise<void> {
     problems.length ? `${problems.length} ${problems.length === 1 ? 'thing needs' : 'things need'} fixing before this can merge:` : `The records and pages of ${folder.designs.length} design${folder.designs.length === 1 ? '' : 's'} pass.`,
     ...(problems.length ? ['', ...problems.map((p) => `- ${p}`)] : []),
     ...(levels.length ? ['', '### In the gallery', '', ...levels] : []),
+    ...(readiness.length ? ['', '### Ready for the gallery?', '', ...readiness, `Try a design before pushing: ${TRY_PAGE}, or ask your assistant "How will this look in the gallery?"`] : []),
     ...(notes.length ? ['', '### For the maintainer', '', ...notes.map((n) => `- ${n}`)] : []),
     ...(problems.length || levels.length ? ['', 'What each rule means: docs/guides/create-for-the-gallery.md'] : []),
   ].join('\n');
@@ -123,6 +140,8 @@ async function main(): Promise<void> {
   if (process.env.GITHUB_ACTIONS) for (const p of problems) console.log(`::error title=Community designs::${annotation(p)}`);
   // Escaped, because file names and findings quote the submission.
   if (process.env.GITHUB_STEP_SUMMARY) await fs.appendFile(process.env.GITHUB_STEP_SUMMARY, `${summary.replace(/</g, '&lt;')}\n`);
+  // The comment workflow (community-comment.yml) posts this on the pull request; it runs apart, with the right to comment and none to run the submission.
+  if (process.env.COMMUNITY_SUMMARY_FILE) await fs.writeFile(process.env.COMMUNITY_SUMMARY_FILE, `${summary.replace(/</g, '&lt;')}\n`);
   if (problems.length) process.exitCode = 1;
 }
 

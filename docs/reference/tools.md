@@ -37,6 +37,7 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`save_feima_design_portfolio_target`](#save_feima_design_portfolio_target) | `#od-portfolio-target` | yes | Save a portfolio version for one job, client, school, promotion or community review |
 | [`import_feima_design_comments`](#import_feima_design_comments) | none | yes (MCP only) | Record pasted community feedback or Claude artifact threads as open comments on a design |
 | [`port_feima_design_artifact_to_app`](#port_feima_design_artifact_to_app) | `#od-port-to-app` | yes | Instructions to turn a prototype into app code |
+| [`preview_feima_design_for_gallery`](#preview_feima_design_for_gallery) | `#od-preview-for-gallery` | yes | See a design as the gallery would show it, and whether it is ready |
 | [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community) | `#od-share-to-community` | yes (not hosted) | Prepare a design for the gallery's community section |
 | [`publish_feima_design_artifact_to_canva`](#publish_feima_design_artifact_to_canva) | `#od-publish-to-canva` | yes | Get a design into Canva: through your Canva connector when it's connected, otherwise a file to import |
 | [`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop) | `#od-shop` | yes | Put product images and copy in Shopify, Big Cartel or Etsy: through Shopify's connector, or a folder ready to upload |
@@ -1115,6 +1116,20 @@ When an artifact already records a set for the same library, the instructions sw
 ```json
 { "entryPaths": [".open-design/pricing/pricing.html"], "library": "mui" }
 ```
+
+### preview_feima_design_for_gallery
+
+Shows a design the way the public gallery would, before anything is shared. It packs the page as the gallery would get it, runs the design check and the gallery's checks, and writes a preview page at `<output dir>/gallery-preview/<slug>/index.html`: the card with its type label and Community badge, the design's page, the creator's page and what **Share** gives, beside a **readiness list**. Each line is a rule of [Create for the gallery](../guides/create-for-the-gallery.md): passed, failed with its fix, or not checked yet. **It shares nothing.** The `feima-design-gallery-preview` skill calls it and opens the page in the preview.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design to preview. |
+| `title`, `description`, `kind`, `brief`, `tags`, `images`, `github`, `slug` | | no | As for [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community). Missing details show as a failed line instead of stopping the preview. |
+| `critic` | object | no | `{ verdict, fixes? }` from the design critic. Without it, the second-opinion line is not checked yet. |
+| `confirmed` | boolean | no | `true` only after you said the design is yours to share under CC BY 4.0. |
+| `skipCheck` | boolean | no | Leave out the design check. |
+
+**Result:** text: ready or not, the preview page's path, and the readiness list.
 
 ### share_feima_design_artifact_to_community
 

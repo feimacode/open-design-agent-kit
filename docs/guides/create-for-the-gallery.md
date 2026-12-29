@@ -21,9 +21,15 @@ You can make it any way you like: with Feima Design in your own chat or editor, 
 
 Ask your assistant, with Feima Design on:
 
-> Check this design and get a second opinion on it.
+> How will this look in the gallery?
 
-The check finds clipped text, weak contrast and layouts that break on a phone. The second opinion is a critic that hasn't seen your conversation. Fix the errors it finds. A design that comes back as "ship" is in good shape.
+It runs the design check and gets a second opinion, then shows your design the way the gallery would: its card with its type and the Community badge, its page, your creator page and what **Share** gives. Beside them is a list of each rule on this page, passed or with what to fix. It offers to fix what it can and asks you only what it can't know, such as where a picture came from. Nothing is shared until you say so.
+
+The check finds clipped text, weak contrast and layouts that break on a phone. The second opinion is a critic that hasn't seen your conversation. A design that comes back as "ship" is in good shape.
+
+**Without an assistant,** open [Try your design](https://gallery.feimacode.com/try/) and drop your design's folder on it. It shows the card and the page and checks the files, details, sizes, picture sources and outside requests in your browser. Nothing is uploaded. It can't run the design check or the second opinion; your pull request gets those.
+
+**On your pull request,** a comment lists the same rules for each design, and updates with each push.
 
 ## Pictures, fonts and names
 

@@ -70,8 +70,8 @@ export function imageListProblems(files: readonly CommunityFile[]): string[] {
   });
 }
 
-/** Everything wrong with one design's folder except its creator, its parents and its look. */
-export function designFolderProblems(files: readonly CommunityFile[]): string[] {
+/** Files in the wrong place, or that don't belong in a community design. */
+export function layoutProblems(files: readonly CommunityFile[]): string[] {
   const p: string[] = [];
   const has = (f: string): boolean => files.some((x) => x.path === f);
   if (!has('index.html')) p.push('index.html: missing');
@@ -80,14 +80,23 @@ export function designFolderProblems(files: readonly CommunityFile[]): string[] 
     else if (!f.path.includes('/') && !['index.html', 'design.json', 'IMAGES.md', 'NOTICES.md', 'MOTION.md'].includes(f.path)) p.push(`${f.path}: only index.html, design.json, IMAGES.md, NOTICES.md and MOTION.md go here; the rest goes in assets/`);
     else if (f.path.includes('/') && (!f.path.startsWith('assets/') || /\.html$/i.test(f.path))) p.push(`${f.path}: files other than the page go in assets/, and there is one page`);
   }
+  return p;
+}
+
+/** Pictures over 400 KB together, or the design over 1 MB. */
+export function sizeProblems(files: readonly CommunityFile[]): string[] {
+  const p: string[] = [];
   const kb = (n: number): string => `${Math.ceil(n / 1024)} KB`;
   const pictures = files.filter((f) => isPicture(f.path)).reduce((n, f) => n + f.data.length, 0);
   const total = files.reduce((n, f) => n + f.data.length, 0);
   if (pictures > COMMUNITY_LIMITS.pictures) p.push(`pictures total ${kb(pictures)}; at most ${kb(COMMUNITY_LIMITS.pictures)}`);
   if (total > COMMUNITY_LIMITS.total) p.push(`files total ${kb(total)}; at most ${kb(COMMUNITY_LIMITS.total)}`);
-  p.push(...imageListProblems(files));
-  p.push(...communitySafetyProblems(files).map((s) => `${s.file}:${s.line}: ${s.message}`));
   return p;
+}
+
+/** Everything wrong with one design's folder except its creator, its parents and its look. */
+export function designFolderProblems(files: readonly CommunityFile[]): string[] {
+  return [...layoutProblems(files), ...sizeProblems(files), ...imageListProblems(files), ...communitySafetyProblems(files).map((s) => `${s.file}:${s.line}: ${s.message}`)];
 }
 
 /**
