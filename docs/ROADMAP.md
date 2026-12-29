@@ -117,6 +117,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- Public portfolio projects on a creator's gallery page, and a making-of from the library's records ([add-creator-story](../openspec/changes/add-creator-story/), proposed).
 - Re-check the limits marked unverified in `share-platforms.json` (LinkedIn document size and pages, Contra cover) before each release.
 - Redeploy the hosted gateway so it offers the portfolio tools.
 
@@ -389,6 +390,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 ### Next
 
 - **Community designs, phase 1: designs and credit.** Community designs from a `community/` folder in this repository, CC BY 4.0, in the same gallery grid with their own badge (built: submission checks, remixing them by id in every app, and the share tool; left: a first submission from someone else, and dropping the older VS Code catalog, [add-community-designs](../openspec/changes/add-community-designs/)); a credit chain on every remix (built, [add-remix-credit](../openspec/changes/add-remix-credit/)); a page per creator with their designs, collections and share pictures (built as static pages; left: a first deploy with GitHub details, and asking the first creators whether they would post theirs, [add-creator-profiles](../openspec/changes/add-creator-profiles/); a Share dialog for eight apps and a slide view of each design (built; left: posting from a real phone, [add-share-dialog-and-slide-view](../openspec/changes/add-share-dialog-and-slide-view/)); badges on a creator's page (built, [add-creator-badges](../openspec/changes/add-creator-badges/))).
+- **Designer enhancements with no server** (proposed 29 December 2026, from the designer enhancements review): a gallery preview skill with a readiness list, plus a drop-in try page and a preview on each pull request ([add-gallery-preview-skill](../openspec/changes/add-gallery-preview-skill/)); submitting by issue form with no git ([add-issue-form-submission](../openspec/changes/add-issue-form-submission/)); a Wanted page from the `gallery designs wanted` issues ([add-gallery-wanted-page](../openspec/changes/add-gallery-wanted-page/)); comments, reactions and critique requests in GitHub Discussions ([add-gallery-feedback](../openspec/changes/add-gallery-feedback/)); remixes of a design, feeds and credit on GitHub ([add-creator-reach](../openspec/changes/add-creator-reach/)); creators' own design systems ([add-community-design-systems](../openspec/changes/add-community-design-systems/)); a Try it panel on design pages ([add-gallery-try-it](../openspec/changes/add-gallery-try-it/)); and a making-of plus portfolio projects on creator pages ([add-creator-story](../openspec/changes/add-creator-story/), also area 2). Packs of designs are delayed.
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.
 
