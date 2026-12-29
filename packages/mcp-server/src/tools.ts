@@ -143,6 +143,8 @@ import {
   communityNotice,
   placeExample,
   shareToCommunity as shareToCommunityCore,
+  previewForGallery as previewForGalleryCore,
+  type GalleryPreviewInput,
   type CommunityShareInput,
   type PlacedExample,
   remixSourceExample,
@@ -1986,6 +1988,23 @@ export async function portToAppCode(
     ...(await nativePromoteContext(ctx.workspaceRoot, artifact.manifest?.metadata)),
   });
   return JSON.stringify({ instructions, suggestedTargetComponentPath: targetComponentPath }, null, 2);
+}
+
+/** preview_feima_design_for_gallery: the design as the gallery would show it, with the readiness list; shares nothing (openspec add-gallery-preview-skill). */
+export async function previewForGallery(ctx: ToolContext, input: GalleryPreviewInput): Promise<string> {
+  return previewForGalleryCore(
+    {
+      workspaceRoot: ctx.workspaceRoot,
+      outputDir: ctx.outputDir,
+      remixSource: remixSourceLookup(ctx),
+      check: async (entryPath) => {
+        const result = await checkArtifactCore({ entryPath, workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, maxImages: 0, saveRun: false, portfolioLinks: !ctx.hosted });
+        if (!result.ok) return { errors: [], failure: `${result.code}: ${result.error}` };
+        return { errors: result.findings.filter((f) => f.severity === 'error').map((f) => `${f.check}: ${f.message}`) };
+      },
+    },
+    input,
+  );
 }
 
 /** share_feima_design_artifact_to_community: packs and checks a gallery submission in the workspace; publishes nothing. */

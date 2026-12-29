@@ -47,6 +47,7 @@ import { buildCommunityIndex, readCommunityFolder, servedPath, type CommunityDes
 import { communityLevel, type CommunityLevel } from '../packages/core/src/community/communityRecords';
 import { licenceName, type LineageEntry } from '../packages/core/src/workspace/lineage';
 import { checkCommunityDesign } from './communityDesigns';
+import { TRY_CSS, tryPageBody, tryPageScript } from './galleryTry';
 import { communityFrame, communityFullPage } from './galleryCommunity';
 import { BADGES_AT, badgeMarkdown, badgesOf, type Badge } from './galleryBadges';
 import { arrangeDesigns, creatorProfiles, publishedProfiles, shownCollections, type CreatorProfile } from './galleryCreators';
@@ -423,7 +424,7 @@ ${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.descript
 <div class="wrap">
 <header class="site"><a class="home" href="${up || './'}">Feima Design gallery</a><nav aria-label="Gallery">${nav('designs', up || './', 'Designs')}${nav('design-systems', `${up}design-systems/`, 'Design systems')}${nav('creators', `${up}creators/`, 'Creators')}</nav></header>
 ${input.body}
-<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. Design systems named after a brand are inspired by it, and are not affiliated with or endorsed by its owner. <a href="${up}licences/">Licences and credits</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
+<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>, and <a href="${up}try/">try yours</a> first. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. Design systems named after a brand are inspired by it, and are not affiliated with or endorsed by its owner. <a href="${up}licences/">Licences and credits</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
 </div>
 ${input.script ? `<script>${input.script}</script>` : ''}${/ data-share(?:-open)?[=> ]/.test(input.body) ? `<script src="${up}share.js" defer></script>` : ''}
 </body>
@@ -771,6 +772,17 @@ async function buildLicences(opts: Options, share: PageShare): Promise<void> {
   const fonts = await fontNotices([path.join(ASSETS, 'examples'), path.join(opts.community, 'designs')]);
   for (const f of fonts) await fs.writeFile(path.join(dir, f.file), f.text);
   await fs.writeFile(path.join(dir, 'index.html'), renderLicences({ sources, fonts, index: opts.index, share }));
+}
+
+/** "Try your design": a creator previews their folder in the browser (openspec add-gallery-preview-skill). */
+export function renderTryPage(input: { index: boolean; share?: PageShare }): string {
+  const lede = 'See how a design will look in the gallery, and what to fix before you share it. Nothing is uploaded.';
+  return page({ title: 'Try your design · Feima Design gallery', body: `<style>${TRY_CSS}</style>${tryPageBody(CREATORS_GUIDE)}`, depth: 1, current: 'creators', index: input.index, description: lede, share: input.share, script: tryPageScript() });
+}
+
+async function buildTryPage(opts: Options, share: PageShare): Promise<void> {
+  await fs.mkdir(path.join(opts.out, 'try'), { recursive: true });
+  await fs.writeFile(path.join(opts.out, 'try', 'index.html'), renderTryPage({ index: opts.index, share }));
 }
 
 // ── Creators (openspec add-creator-profiles) ──────────────────────────────
@@ -1829,6 +1841,7 @@ async function main(): Promise<void> {
     if (leftOut.length) log(`Left out of Claude artifacts:\n${leftOut.map((l) => `  ${l}`).join('\n')}`);
 
     await buildLicences(opts, share('licences/'));
+    await buildTryPage(opts, share('try/'));
     await fs.writeFile(path.join(opts.out, 'gallery.json'), `${JSON.stringify(buildGalleryIndex({ baseUrl: opts.baseUrl, designSystems: dsRecords, examples: exRecords, communityCount: exItems.length - exRecords.length, creatorCount: listedCreators.length }), null, 2)}\n`);
     // The home page's row of design systems is the pilot's hand-picked genre ones, which name no brand.
     const shown = pilot.designSystems.flatMap((id) => dsItems.find((d) => d.slug === id) ?? []);

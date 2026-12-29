@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **See a design in the gallery before you share it:** ask "How will this look in the gallery?" and the new `feima-design-gallery-preview` skill shows its card, its page, your creator page and what Share gives, with a list of each gallery rule passed or what to fix. New tool `preview_feima_design_for_gallery`. Without an assistant, the gallery's **Try your design** page does the same for a dropped folder in your browser, and each community pull request gets the list as a comment.
 - **The online gallery shows the Feima Design icon** in browser tabs, bookmarks and on a phone's home screen.
 - **Gallery-grade flagship examples, wave 17:** Six print examples cover a chef’s résumé, a cellar-door brochure, a furniture catalogue, a school newsletter, a coastal photo book and swim certificates. The gallery now labels catalogues, newsletters and photo books under Documents.
 - **Gallery-grade flagship examples, wave 16:** Six social sets cover desk stretches, a honey giveaway, poetry, chair restoration, rescue dogs and a library’s year in numbers.
