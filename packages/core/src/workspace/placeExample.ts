@@ -76,6 +76,7 @@ export async function placeExample(input: { contentIndex: ContentIndex; skill: S
         ...(skill.community ? [communityNotice(skill.community)] : []),
         brief,
         `After making changes, call register_feima_design_artifact again with the same entryPath if the kind/title/supportingFiles need updating.${afterEditing}`,
+        ...(skill.designSystem ? [`Its creator made it with the design system ${skill.designSystem}. Offer the user that design system for the remix, and if they want it, call get_feima_design_design_system_files with "${skill.designSystem}" and follow its DESIGN.md.`] : []),
         ...(credit ? [credit] : []),
         ...(motionDoc ? [motionDoc] : []),
       ].join('\n\n');

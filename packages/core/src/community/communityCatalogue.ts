@@ -9,7 +9,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import type { GallerySite } from '../content/gallerySite';
 import { normaliseLineage } from '../workspace/lineage';
-import { servedPath, type CommunityIndexEntry } from './communityFolder';
+import { DESIGN_SYSTEM_FILES, DESIGN_SYSTEM_MAX_BYTES, COMMUNITY_DS_PREFIX } from './communityDesignSystems';
+import { servedDesignSystemPath, servedPath, type CommunityIndexEntry } from './communityFolder';
 import { COMMUNITY_KINDS, COMMUNITY_LIMITS, COMMUNITY_PREFIX, isCommunitySlug, readCreatorRecord, type CommunityKind, type CommunityLevel } from './communityRecords';
 
 export const COMMUNITY_INDEX_FILE = 'community-index.json';
@@ -24,7 +25,8 @@ const INDEX_TIMEOUT_MS = 5_000;
 const MAX_INDEX_BYTES = 8 * 1024 * 1024;
 
 /** An entry of the index after its fields were checked. File addresses are the kit's own, never the index's. */
-export interface CommunityEntry extends Omit<CommunityIndexEntry, 'kind' | 'files' | 'thumbnail'> {
+export interface CommunityEntry extends Omit<CommunityIndexEntry, 'kind' | 'files' | 'thumbnail' | 'designSystem'> {
+  designSystem?: string;
   slug: string;
   kind: CommunityKind;
   files: Array<{ path: string; bytes: number; sha256: string }>;
@@ -107,6 +109,7 @@ function readEntry(raw: unknown): CommunityEntry | undefined {
     submitted: typeof raw.submitted === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.submitted) ? raw.submitted : '',
     page: '',
     files,
+    ...(typeof raw.designSystem === 'string' && /^[a-z0-9][a-z0-9:._-]{0,80}$/.test(raw.designSystem) ? { designSystem: raw.designSystem } : {}),
   };
 }
 
@@ -122,10 +125,79 @@ export function readCommunityIndex(raw: unknown): CommunityEntry[] | undefined {
   });
 }
 
+/** A community design system from the index (openspec add-community-design-systems). */
+export interface CommunityDesignSystemEntry {
+  id: string;
+  slug: string;
+  title: string;
+  description: string;
+  tags: string[];
+  creator: CommunityEntry['creator'];
+  licence: string;
+  submitted: string;
+  page: string;
+  files: Array<{ path: string; bytes: number; sha256: string }>;
+}
+
+function readSystemEntry(raw: unknown): CommunityDesignSystemEntry | undefined {
+  if (!isDict(raw) || typeof raw.id !== 'string' || !raw.id.startsWith(COMMUNITY_DS_PREFIX)) return undefined;
+  const slug = raw.id.slice(COMMUNITY_DS_PREFIX.length);
+  const title = line(raw.title, COMMUNITY_LIMITS.title);
+  if (!isCommunitySlug(slug) || !title || !isDict(raw.creator) || !Array.isArray(raw.files)) return undefined;
+  const creator = readCreatorRecord({ slug: raw.creator.slug, login: raw.creator.login, name: raw.creator.name });
+  const githubId = raw.creator.githubId;
+  if (!creator.ok || !Number.isSafeInteger(githubId) || typeof raw.licence !== 'string' || !/^[\w.+-]{2,40}$/.test(raw.licence)) return undefined;
+  const files: CommunityDesignSystemEntry['files'] = [];
+  for (const f of raw.files) {
+    if (!isDict(f) || !(DESIGN_SYSTEM_FILES as readonly unknown[]).includes(f.path) || !Number.isSafeInteger(f.bytes) || (f.bytes as number) < 0 || typeof f.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(f.sha256)) return undefined;
+    files.push({ path: f.path as string, bytes: f.bytes as number, sha256: f.sha256 });
+  }
+  if (new Set(files.map((f) => f.path)).size !== files.length || !files.some((f) => f.path === 'DESIGN.md') || files.reduce((n, f) => n + f.bytes, 0) > DESIGN_SYSTEM_MAX_BYTES) return undefined;
+  return {
+    id: raw.id,
+    slug,
+    title,
+    description: line(raw.description, COMMUNITY_LIMITS.description),
+    tags: Array.isArray(raw.tags) ? raw.tags.map((t) => line(t, COMMUNITY_LIMITS.tag)).filter(Boolean).slice(0, COMMUNITY_LIMITS.tags) : [],
+    creator: { githubId: githubId as number, ...creator.value },
+    licence: raw.licence,
+    submitted: typeof raw.submitted === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw.submitted) ? raw.submitted : '',
+    page: '',
+    files,
+  };
+}
+
+/** The index's usable design systems; empty for an index from before they existed. */
+export function readCommunityDesignSystems(raw: unknown): CommunityDesignSystemEntry[] {
+  if (!isDict(raw) || raw.version !== 1 || !Array.isArray(raw.designSystems)) return [];
+  const seen = new Set<string>();
+  return raw.designSystems.flatMap((d) => {
+    const entry = readSystemEntry(d);
+    if (!entry || seen.has(entry.slug)) return [];
+    seen.add(entry.slug);
+    return [entry];
+  });
+}
+
+/** What a download needs: a design's or a design system's files, where they are served, and where they are kept. */
+interface Downloadable {
+  slug: string;
+  title: string;
+  files: Array<{ path: string; bytes: number; sha256: string }>;
+}
+interface Shelf {
+  folder: 'designs' | 'design-systems';
+  served: (slug: string, file: string) => string;
+  max: number;
+  what: string;
+}
+const DESIGNS: Shelf = { folder: 'designs', served: servedPath, max: COMMUNITY_LIMITS.total, what: 'community design' };
+const SYSTEMS: Shelf = { folder: 'design-systems', served: servedDesignSystemPath, max: DESIGN_SYSTEM_MAX_BYTES, what: 'community design system' };
+
 const sha256 = (data: Buffer): string => createHash('sha256').update(data).digest('hex');
 
 /** Identifies a design's exact files, so a changed design is a new folder. */
-function filesKey(entry: CommunityEntry): string {
+function filesKey(entry: Downloadable): string {
   return sha256(Buffer.from(entry.files.map((f) => `${f.path}\0${f.sha256}`).sort().join('\n'))).slice(0, 24);
 }
 
@@ -134,9 +206,9 @@ class Mismatch extends Error {}
 class NotThere extends Mismatch {}
 
 export class CommunityCatalogue {
-  private entries: { designs: CommunityEntry[]; fetchedAt: number } | undefined;
+  private entries: { designs: CommunityEntry[]; systems: CommunityDesignSystemEntry[]; fetchedAt: number } | undefined;
   private failedAt = Number.NEGATIVE_INFINITY;
-  private loading: Promise<CommunityEntry[]> | undefined;
+  private loading: Promise<{ designs: CommunityEntry[]; systems: CommunityDesignSystemEntry[] }> | undefined;
   private readonly downloads = new Map<string, Promise<string>>();
   private readonly now: () => number;
 
@@ -156,7 +228,36 @@ export class CommunityCatalogue {
   async designs(site: GallerySite | undefined): Promise<CommunityEntry[]> {
     if (!site?.live || !this.enabled) return [];
     this.loading ??= this.load(site, false).finally(() => (this.loading = undefined));
-    return (await this.loading).map((d) => ({ ...d, page: `${site.url}community/${d.slug}/` }));
+    return (await this.loading).designs.map((d) => ({ ...d, page: `${site.url}community/${d.slug}/` }));
+  }
+
+  /** Every community design system in the index; empty while off or not live. */
+  async designSystems(site: GallerySite | undefined): Promise<CommunityDesignSystemEntry[]> {
+    if (!site?.live || !this.enabled) return [];
+    this.loading ??= this.load(site, false).finally(() => (this.loading = undefined));
+    return (await this.loading).systems.map((d) => ({ ...d, page: `${site.url}community-design-systems/${d.slug}/` }));
+  }
+
+  /** A design system by its slug. An unknown one asks the gallery once more: it may be new. */
+  async designSystem(site: GallerySite | undefined, slug: string): Promise<CommunityDesignSystemEntry | undefined> {
+    const find = async (): Promise<CommunityDesignSystemEntry | undefined> => (await this.designSystems(site)).find((d) => d.slug === slug);
+    const found = await find();
+    if (found || !site?.live || !this.enabled || !isCommunitySlug(slug)) return found;
+    if (this.now() - (this.entries?.fetchedAt ?? 0) < RETRY) return undefined;
+    await this.load(site, true);
+    return find();
+  }
+
+  /** A folder with the design system's files, every one matching the index. */
+  async designSystemFiles(site: GallerySite | undefined, slug: string): Promise<string> {
+    const entry = await this.designSystem(site, slug);
+    if (!entry || !site) throw new CommunityDesignError(`There is no community design system "${COMMUNITY_DS_PREFIX}${slug}". It may have been removed.`);
+    const key = `ds:${slug}`;
+    const running = this.downloads.get(key);
+    if (running) return running;
+    const job = this.place(site, entry, SYSTEMS).finally(() => this.downloads.delete(key));
+    this.downloads.set(key, job);
+    return job;
   }
 
   /** A design by its slug, link-only ones too. An unknown one asks the gallery once more: it may be new. */
@@ -169,44 +270,47 @@ export class CommunityCatalogue {
     return find();
   }
 
-  private async load(site: GallerySite, refresh: boolean): Promise<CommunityEntry[]> {
+  private async load(site: GallerySite, refresh: boolean): Promise<{ designs: CommunityEntry[]; systems: CommunityDesignSystemEntry[] }> {
     if (!this.entries) {
       const kept = await this.readKept(site);
       if (kept) this.entries = kept;
     }
     const age = this.entries ? this.now() - this.entries.fetchedAt : Number.POSITIVE_INFINITY;
     // A clock set back leaves a date in the future, which would never be a day old.
-    if (this.entries && !refresh && age >= 0 && age < DAY) return this.entries.designs;
-    if (this.now() - this.failedAt < RETRY) return this.entries?.designs ?? [];
+    if (this.entries && !refresh && age >= 0 && age < DAY) return this.entries;
+    if (this.now() - this.failedAt < RETRY) return this.entries ?? { designs: [], systems: [] };
     try {
       const data = await this.get(`${site.url}community/index.json`, MAX_INDEX_BYTES, INDEX_TIMEOUT_MS);
-      const designs = readCommunityIndex(JSON.parse(data.toString('utf8')));
+      const raw = JSON.parse(data.toString('utf8')) as unknown;
+      const designs = readCommunityIndex(raw);
       if (!designs) throw new Error('not an index this version of the kit reads');
-      this.entries = { designs, fetchedAt: this.now() };
-      await this.write(this.indexFile, JSON.stringify({ site: site.url, fetchedAt: this.entries.fetchedAt, index: { version: 1, designs } })).catch(() => undefined);
+      const systems = readCommunityDesignSystems(raw);
+      this.entries = { designs, systems, fetchedAt: this.now() };
+      await this.write(this.indexFile, JSON.stringify({ site: site.url, fetchedAt: this.entries.fetchedAt, index: { version: 1, designs, designSystems: systems } })).catch(() => undefined);
     } catch {
       this.failedAt = this.now();
-      this.entries ??= { designs: await this.readBundled(), fetchedAt: 0 };
+      this.entries ??= { ...(await this.readBundled()), fetchedAt: 0 };
     }
-    return this.entries.designs;
+    return this.entries;
   }
 
-  private async readKept(site: GallerySite): Promise<{ designs: CommunityEntry[]; fetchedAt: number } | undefined> {
+  private async readKept(site: GallerySite): Promise<{ designs: CommunityEntry[]; systems: CommunityDesignSystemEntry[]; fetchedAt: number } | undefined> {
     try {
       const kept = JSON.parse(await fs.readFile(this.indexFile, 'utf8')) as Dict;
       const designs = kept.site === site.url ? readCommunityIndex(kept.index) : undefined;
-      return designs && typeof kept.fetchedAt === 'number' ? { designs, fetchedAt: kept.fetchedAt } : undefined;
+      return designs && typeof kept.fetchedAt === 'number' ? { designs, systems: readCommunityDesignSystems(kept.index), fetchedAt: kept.fetchedAt } : undefined;
     } catch {
       return undefined;
     }
   }
 
-  private async readBundled(): Promise<CommunityEntry[]> {
-    if (!this.options.assetsRoot) return [];
+  private async readBundled(): Promise<{ designs: CommunityEntry[]; systems: CommunityDesignSystemEntry[] }> {
+    if (!this.options.assetsRoot) return { designs: [], systems: [] };
     try {
-      return readCommunityIndex(JSON.parse(await fs.readFile(path.join(this.options.assetsRoot, COMMUNITY_INDEX_FILE), 'utf8'))) ?? [];
+      const raw = JSON.parse(await fs.readFile(path.join(this.options.assetsRoot, COMMUNITY_INDEX_FILE), 'utf8')) as unknown;
+      return { designs: readCommunityIndex(raw) ?? [], systems: readCommunityDesignSystems(raw) };
     } catch {
-      return [];
+      return { designs: [], systems: [] };
     }
   }
 
@@ -219,35 +323,36 @@ export class CommunityCatalogue {
     if (!entry || !site) throw new CommunityDesignError(`There is no community design "${COMMUNITY_PREFIX}${slug}". It may have been removed.`);
     const running = this.downloads.get(slug);
     if (running) return running;
-    const job = this.place(site, entry).finally(() => this.downloads.delete(slug));
+    const job = this.place(site, entry, DESIGNS).finally(() => this.downloads.delete(slug));
     this.downloads.set(slug, job);
     return job;
   }
 
-  private async place(site: GallerySite, first: CommunityEntry): Promise<string> {
-    let entry: CommunityEntry | undefined = first;
+  private async place(site: GallerySite, first: Downloadable, shelf: Shelf): Promise<string> {
+    let entry: Downloadable | undefined = first;
     for (let attempt = 0; ; attempt++) {
-      const dir = path.join(this.options.cacheDir, 'designs', `${entry.slug}-${filesKey(entry)}`);
+      const dir = path.join(this.options.cacheDir, shelf.folder, `${entry.slug}-${filesKey(entry)}`);
       if (await this.intact(dir, entry)) {
         await fs.utimes(dir, new Date(this.now()), new Date(this.now())).catch(() => undefined);
         return dir;
       }
       try {
-        await this.download(site, entry, dir);
-        await this.trim(dir);
+        await this.download(site, entry, dir, shelf);
+        await this.trim(dir, shelf);
         return dir;
       } catch (err) {
-        if (!(err instanceof Mismatch)) throw new CommunityDesignError(`The community design "${entry.title}" couldn't be downloaded (${err instanceof Error ? err.message : String(err)}). Check the connection and try again later.`);
-        if (attempt > 0) throw new CommunityDesignError(`The files of the community design "${entry.title}" don't match the gallery's list, so nothing was used. The gallery may be updating; try again in a few minutes.`);
+        if (!(err instanceof Mismatch)) throw new CommunityDesignError(`The ${shelf.what} "${entry.title}" couldn't be downloaded (${err instanceof Error ? err.message : String(err)}). Check the connection and try again later.`);
+        if (attempt > 0) throw new CommunityDesignError(`The files of the ${shelf.what} "${entry.title}" don't match the gallery's list, so nothing was used. The gallery may be updating; try again in a few minutes.`);
         // The site may have been rebuilt since the index was read.
         this.failedAt = Number.NEGATIVE_INFINITY;
-        entry = (await this.load(site, true)).find((d) => d.slug === first.slug);
-        if (!entry) throw new CommunityDesignError(`The community design "${first.title}" is no longer in the gallery.`);
+        const fresh = await this.load(site, true);
+        entry = (shelf === SYSTEMS ? fresh.systems : fresh.designs).find((d: Downloadable) => d.slug === first.slug);
+        if (!entry) throw new CommunityDesignError(`The ${shelf.what} "${first.title}" is no longer in the gallery.`);
       }
     }
   }
 
-  private async intact(dir: string, entry: CommunityEntry): Promise<boolean> {
+  private async intact(dir: string, entry: Downloadable): Promise<boolean> {
     try {
       for (const f of entry.files) if (sha256(await fs.readFile(path.join(dir, f.path))) !== f.sha256) return false;
       return true;
@@ -256,10 +361,10 @@ export class CommunityCatalogue {
     }
   }
 
-  private async download(site: GallerySite, entry: CommunityEntry, dir: string): Promise<void> {
+  private async download(site: GallerySite, entry: Downloadable, dir: string, shelf: Shelf): Promise<void> {
     const got = await Promise.all(
       entry.files.map(async (f) => {
-        const data = await this.get(site.url + servedPath(entry.slug, f.path).split('/').map(encodeURIComponent).join('/'), COMMUNITY_LIMITS.total);
+        const data = await this.get(site.url + shelf.served(entry.slug, f.path).split('/').map(encodeURIComponent).join('/'), shelf.max);
         if (sha256(data) !== f.sha256) throw new Mismatch(f.path);
         return { path: f.path, data };
       }),
@@ -282,8 +387,8 @@ export class CommunityCatalogue {
   }
 
   /** Removes the least recently used designs over the limit, and downloads that were cut off. Never `keep`. */
-  private async trim(keep: string): Promise<void> {
-    const root = path.join(this.options.cacheDir, 'designs');
+  private async trim(keep: string, shelf: Shelf): Promise<void> {
+    const root = path.join(this.options.cacheDir, shelf.folder);
     const kept: Array<{ dir: string; used: number; bytes: number }> = [];
     for (const e of await fs.readdir(root, { withFileTypes: true }).catch(() => [])) {
       if (!e.isDirectory()) continue;

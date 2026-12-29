@@ -108,6 +108,7 @@ export * from './workspace/remixExample';
 export * from './workspace/placeExample';
 export * from './community/communityCatalogue';
 export { COMMUNITY_PREFIX } from './community/communityRecords';
+export { COMMUNITY_DS_PREFIX, communityDesignSystemSlug } from './community/communityDesignSystems';
 export { communityPage } from './community/communityPolicy';
 export * from './workspace/sourceRemix';
 export * from './content/exampleSource';

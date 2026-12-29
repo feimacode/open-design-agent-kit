@@ -43,11 +43,13 @@ import { findBrowser } from '../packages/core/src/export/browserDiscovery';
 import { SWIFTSHADER_ARGS, usesWebgl, waitForScene, webglFindings } from '../packages/core/src/export/webgl';
 import { artifactPreflight } from '../packages/core/src/export/artifactPreflight';
 import { exampleTitle, GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
-import { buildCommunityIndex, readCommunityFolder, servedPath, type CommunityDesign } from '../packages/core/src/community/communityFolder';
+import { buildCommunityIndex, designSystemPage, readCommunityFolder, servedDesignSystemPath, servedPath, type CommunityDesign } from '../packages/core/src/community/communityFolder';
+import type { CommunityDesignSystem } from '../packages/core/src/community/communityDesignSystems';
 import { communityLevel, WANTED_LABEL, type CommunityLevel } from '../packages/core/src/community/communityRecords';
 import { licenceName, type LineageEntry } from '../packages/core/src/workspace/lineage';
 import { checkCommunityDesign } from './communityDesigns';
 import { TRY_CSS, tryPageBody, tryPageScript } from './galleryTry';
+import { communityFolderChecks, systemSwatches, useSystemPrompt } from './galleryDesignSystems';
 import { COMMENTS_JS, commentsSection, discussionTerm, loadComments, showComments, type CommentsConfig } from './galleryComments';
 import { atomFeed, feedId, lastChanged, remixCount, remixTree, type Feed, type FeedEntry, type RemixNode } from './galleryReach';
 import { briefPrompt, loadWanted, type WantedBrief, type WantedFile } from './galleryWanted';
@@ -58,6 +60,8 @@ import { arrangeDesigns, creatorProfiles, publishedProfiles, shownCollections, t
 import { DESIGN_TYPES, designLabel, designType, measureDesign, moreLikeThis, orderDesigns, PAGE_VIEW, SLIDE_VIEW, type DesignShape, type DesignType } from './galleryDesigns';
 import { brandNotice, fontNotices, readNoticeSources, type Brand, type FontNotice, type NoticeSource } from './galleryLicences';
 import { firstReleases, iconTags, noindexFrame, ogFromCover, OG, ogFromPicture, ogMosaic, publicSettings, releaseNote, reportUrl, shareTags, sitemap, sourceBranch, type FirstRelease, type PageShare } from './galleryPublic';
+import { renderDesignSystemVisualize } from '../packages/core/src/generation/designSystemVisualize';
+import { resolveDesignSystemTokens } from '../packages/core/src/generation/designSystemTokens';
 import { cardShare, creatorWords, designWords, SHARE_CSS, shareButton, shareCardPage, shareJson, shareScript, type ShareData } from './galleryShare';
 import { renderView, type GalleryView } from './galleryView';
 import { captureDeckSlides, countSlides } from '../packages/core/src/export/deck/captureDeck';
@@ -510,7 +514,7 @@ function coverCard(item: GalleryItem, base: string, pick: boolean): string {
   return `<li class="card cover" data-id="${esc(item.slug)}" data-title="${esc(item.title)}" data-tags="${esc(item.tags.join('|'))}" data-search="${esc(searchText(item))}">${button}<a href="${base}${esc(item.slug)}/">${visual}<span class="title">${esc(item.title)}</span></a>${tags}</li>`;
 }
 
-export function renderHub(input: { kind: 'design-systems' | 'examples'; title: string; lede: string; items: GalleryItem[]; index: boolean; hidden?: HiddenExample[]; share?: PageShare }): string {
+export function renderHub(input: { kind: 'design-systems' | 'examples'; title: string; lede: string; items: GalleryItem[]; index: boolean; hidden?: HiddenExample[]; share?: PageShare; community?: string }): string {
   const common = { title: `${input.title} · Feima Design gallery`, depth: 1, index: input.index, description: input.lede, share: input.share };
   if (input.kind === 'examples') {
     const body = designGrid({ heading: input.title, items: input.items, base: '' }) + hiddenList(input.hidden);
@@ -524,6 +528,7 @@ export function renderHub(input: { kind: 'design-systems' | 'examples'; title: s
 ${input.items.map((item) => coverCard(item, '', true)).join('\n')}
 </ul>
 <p id="empty" class="empty" hidden>Nothing matches. Clear the search or the tag.</p>
+${input.community ?? ''}
 <div class="pickbar" id="pickbar" hidden><span id="picked">Pick two to ${GALLERY_COMPARE_MAX} design systems to compare.</span><a class="btn" id="open-compare" href="compare/" aria-disabled="true">Open compare</a><button type="button" class="btn secondary" id="clear-picks">Clear</button></div>`;
   return page({ ...common, body, current: 'design-systems', script: PICK_JS + FILTER_JS });
 }
@@ -704,8 +709,9 @@ function licenceLines(c: CommunityFacts): string {
   const licence = c.licence === 'CC-BY-4.0' ? `<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">${name}</a>: use and change it, for paid work too, with credit to its creator` : name;
   const brief = c.answers ? `<p>Made for the brief <a href="../../wanted/#brief-${c.answers.number}">${c.answers.title ? esc(c.answers.title) : `#${c.answers.number}`}</a>.</p>` : '';
   const when = c.submitted ? `<p>Shared ${esc(c.submitted)}${c.updated && c.updated !== c.submitted ? `, updated ${esc(c.updated)}` : ''}.</p>` : '';
+  const system = c.designSystem ? `<p>Design system: ${c.designSystem.href ? `<a href="${esc(c.designSystem.href)}">${esc(c.designSystem.title)}</a>` : esc(c.designSystem.title)}.</p>` : '';
   const critique = c.critique ? '<p><a href="#comments">The creator asks for critique.</a></p>' : '';
-  return `${brief}${critique}${when}<p>Licence: ${licence}.</p>${c.level === 'link-only' ? '<p class="note">Only people with this link see this design; the gallery doesn\'t list it.</p>' : ''}`;
+  return `${brief}${system}${critique}${when}<p>Licence: ${licence}.</p>${c.level === 'link-only' ? '<p class="note">Only people with this link see this design; the gallery doesn\'t list it.</p>' : ''}`;
 }
 
 /** Tags that say no more than the type does. */
@@ -720,6 +726,8 @@ export interface CommunityFacts {
   answers?: { number: number; title?: string };
   /** The creator asks for critique (openspec add-gallery-feedback). */
   critique?: boolean;
+  /** The design system it was made with, linked when the gallery has a page for it. */
+  designSystem?: { id: string; title: string; href?: string };
   /** YYYY-MM-DD: when it was shared, and when its files last changed. */
   submitted?: string;
   updated?: string;
@@ -873,6 +881,48 @@ export interface CreatorOnSite {
   designs: GalleryItem[];
   collections: Array<{ slug: string; title: string; about?: string; designs: GalleryItem[] }>;
   badges: Badge[];
+  /** Their community design systems (openspec add-community-design-systems). */
+  systems?: SystemOnSite[];
+}
+
+/** A community design system as its card and page show it. */
+export interface SystemOnSite {
+  slug: string;
+  id: string;
+  title: string;
+  description: string;
+  swatches: string[];
+  creator: { slug: string; name: string };
+  licence: string;
+  submitted: string;
+}
+
+/** A community design system's card: its colours, name and creator. `up` leads to the site's root. */
+function systemCard(s: SystemOnSite, up: string, own = false): string {
+  return `<li class="card" data-from="community"><a href="${up}community-design-systems/${esc(s.slug)}/"><span class="shot"><span class="thumb swatches" aria-hidden="true">${(s.swatches.length ? s.swatches : ['var(--chip)']).map((c) => `<span style="background:${esc(c)}"></span>`).join('')}</span><span class="badges"><span class="badge theirs">Community</span></span></span><span class="title">${esc(s.title)}</span></a>${own ? '' : `<span class="by">by <a href="${up}creators/${esc(s.creator.slug)}/">${esc(s.creator.name)}</a></span>`}</li>`;
+}
+
+/** The design systems hub's community part. */
+export function communitySystemsSection(systems: readonly SystemOnSite[]): string {
+  if (!systems.length) return '';
+  return `<div class="row-head"><h2>From the community</h2><p>Design systems people made and shared, under CC BY 4.0.</p></div>\n<ul class="designs next">${systems.map((s) => systemCard(s, '../')).join('\n')}</ul>`;
+}
+
+/** community-design-systems/<slug>/: the system, a look at it, how to use it, and the designs made with it. */
+export function renderCommunitySystem(input: { system: SystemOnSite; usedBy: GalleryItem[]; files: string[]; index: boolean; share?: PageShare; comments?: string }): string {
+  const s = input.system;
+  const body = `<a class="back" href="../../design-systems/">← All design systems</a>
+<div class="topbar"><div class="what"><p class="kind">Design system</p><h1>${esc(s.title)}</h1><p class="by">by <a href="../../creators/${esc(s.creator.slug)}/">${esc(s.creator.name)}</a>, from the community</p></div>
+<div class="actions"><a class="btn secondary" href="preview.html" target="_blank" rel="noopener">See it large</a></div></div>
+<iframe class="system-preview" src="preview.html" title="${esc(s.title)}: colours, type and components" loading="lazy" style="width:100%;height:70vh;border:1px solid var(--line);border-radius:12px;background:#fff"></iframe>
+<div class="about">
+<section><h2>About this design system</h2><p>${esc(s.description)}</p><p>Shared ${esc(s.submitted)}. Licence: <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>: use and change it, for paid work too, with credit to its creator.</p><p>Its id: <code>${esc(s.id)}</code></p><ul class="files">${input.files.map((f) => `<li><a href="files/${esc(f)}${/\.md$/i.test(f) ? '.txt' : ''}">${esc(f)}</a></li>`).join('')}</ul></section>
+<section><h2>Use it</h2><p>In a chat or editor where Feima Design is on, paste this. ${KIT_ON}</p>${promptBlock('p-use', useSystemPrompt(s.id, s.title), 'Copy prompt', ['claude', 'chatgpt'])}</section>
+${input.comments ?? ''}
+</div>
+${input.usedBy.length ? `<div class="row-head"><h2>Made with it</h2></div>\n<ul class="designs next">${input.usedBy.map((d) => designCard(d, '../../examples/', false)).join('\n')}</ul>` : ''}
+${aboutLines(undefined, input.share, 'design system')}`;
+  return page({ title: `${s.title} · Feima Design gallery`, body, depth: 2, current: 'design-systems', script: COPY_JS + (input.comments ? COMMENTS_JS : ''), index: input.index, description: s.description, share: input.share });
 }
 
 const THEIR_LINK = 'rel="nofollow ugc noopener"';
@@ -915,6 +965,7 @@ ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${links.length ? `<ul class="links">${link
 <div class="actions">${slideViewLink(c.designs)}${shareButton(true)}</div></div>
 ${c.collections.length ? `<h2>Collections</h2>\n<ul class="sets">${c.collections.map((s) => `<li><a href="${esc(s.slug)}/">${peek(s.designs, '../../')}<span class="title">${esc(s.title)}</span><span class="small">${designCount(s.designs.length)}</span></a></li>`).join('')}</ul>\n<h2>All designs</h2>` : ''}
 ${c.designs.length ? creatorGrid(c.designs, '../../examples/') : `<p class="empty">No designs by ${esc(p.name)} are listed in the gallery yet.</p>`}
+${c.systems?.length ? `<h2>Design systems</h2>\n<ul class="designs next">${c.systems.map((s) => systemCard(s, '../../', true)).join('\n')}</ul>` : ''}
 ${input.comments ?? ''}
 ${aboutLines(undefined, input.share, 'page')}
 ${shareJson(input.sharing)}`;
@@ -1540,14 +1591,15 @@ interface CommunityBuilt {
 }
 
 /** Everything of the community's designs but their index.html, which needs the whole grid. Removed ones leave no trace. */
-async function buildCommunity(opts: Options, shooter: Shooter | undefined, index: ContentIndex, token: string | undefined, log: (m: string) => void): Promise<{ built: CommunityBuilt[]; profiles: Map<number, CreatorProfile> }> {
-  const folder = await readCommunityFolder(opts.community, async (id) => !!(await index.getSkill(id)));
+async function buildCommunity(opts: Options, shooter: Shooter | undefined, index: ContentIndex, token: string | undefined, log: (m: string) => void): Promise<{ built: CommunityBuilt[]; profiles: Map<number, CreatorProfile>; systems: CommunityDesignSystem[] }> {
+  const folder = await readCommunityFolder(opts.community, async (id) => !!(await index.getSkill(id)), await communityFolderChecks(index, ASSETS));
   if (folder.problems.length) log(`Community designs with problems are left out:\n${folder.problems.map((p) => `  ${p}`).join('\n')}`);
   const featured = folder.levels.featured.map((f) => f.slug);
   const good = folder.designs
     .filter((d) => !folder.levels.removed.includes(d.slug) && !folder.problems.some((p) => p.startsWith(`community/designs/${d.slug}/`)))
     .sort((a, b) => featured.indexOf(a.slug) - featured.indexOf(b.slug));
-  const withDesigns = new Set(good.map((d) => d.record.creatorId));
+  const systems = folder.designSystems.filter((s) => !folder.problems.some((p) => p.startsWith(`community/design-systems/${s.slug}/`)));
+  const withDesigns = new Set([...good.map((d) => d.record.creatorId), ...systems.map((s) => s.record.creatorId)]);
   const profiles = await creatorProfiles(new Map([...folder.creators].filter(([id]) => withDesigns.has(id))), { lookup: opts.profiles, token, site: opts.baseUrl, log });
   if (good.length && !shooter) log('No browser, so community designs are shown without the design check that sets their level.');
   const built = await inParallel(good, async (submitted): Promise<CommunityBuilt> => {
@@ -1577,7 +1629,7 @@ async function buildCommunity(opts: Options, shooter: Shooter | undefined, index
     }
     return { design, level, item, hasPreview: !!html };
   });
-  return { built, profiles };
+  return { built, profiles, systems: systems.map((s) => ({ ...s, creator: profiles.get(s.record.creatorId)! })) };
 }
 
 /** A design's folder, from the site's root. */
@@ -1877,7 +1929,15 @@ async function main(): Promise<void> {
       return { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}), firstRelease: firstRelease(sourcePath) };
     });
     const siteUrl = (rel: string): string => (opts.baseUrl ? new URL(rel, opts.baseUrl.endsWith('/') ? opts.baseUrl : `${opts.baseUrl}/`).href : rel);
-    const { built: communityBuilt, profiles } = await buildCommunity(opts, shooter, index, token, log);
+    const { built: communityBuilt, profiles, systems: communitySystems } = await buildCommunity(opts, shooter, index, token, log);
+    const systemsOnSite: SystemOnSite[] = communitySystems.map((s) => ({ slug: s.slug, id: s.id, title: s.record.title, description: s.record.description, swatches: systemSwatches(s.files.find((f) => f.path === 'tokens.css')?.data.toString('utf8') ?? ''), creator: { slug: s.creator.slug, name: s.creator.name }, licence: s.record.licence, submitted: s.record.submitted }));
+    const systemOf = (id: string | undefined): CommunityFacts['designSystem'] => {
+      if (!id) return undefined;
+      const theirs = systemsOnSite.find((s) => s.id === id);
+      if (theirs) return { id, title: theirs.title, href: `../../community-design-systems/${theirs.slug}/` };
+      const ours = dsItems.find((d) => d.slug === id);
+      return ours ? { id, title: ours.title, href: `../../design-systems/${ours.slug}/` } : { id, title: id };
+    };
     const exItems = orderDesigns([...exBuilt.map((r) => r.item), ...communityBuilt.filter((c) => c.level !== 'link-only').map((c) => c.item)]);
     const exRecords = exItems.flatMap((item) => exBuilt.find((r) => r.item === item) ?? []);
     const pageOf = (id: string): string | undefined => {
@@ -1904,7 +1964,7 @@ async function main(): Promise<void> {
     const creators = [...profiles.values()].map((profile): CreatorOnSite => {
       const theirs = listedDesigns.filter((c) => c.design.record.creatorId === profile.githubId).map((c) => ({ slug: c.design.slug, submitted: c.design.record.submitted, item: c.item }));
       const items = arrangeDesigns(theirs, profile.pinned).map((d) => d.item);
-      return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items), badges: badgesOf(profile.githubId, forBadges) };
+      return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items), badges: badgesOf(profile.githubId, forBadges), systems: systemsOnSite.filter((s) => s.creator.slug === profile.slug) };
     });
     const wanted = await loadWanted({ repo: REPO, token, previous: opts.baseUrl && new URL('wanted.json', opts.baseUrl).href });
     if (wanted.stale) log(`::warning::The briefs couldn't be read from GitHub (${wanted.stale}); ${wanted.file.read ? `using the list from ${wanted.file.read}` : 'the Wanted page has none'}.`);
@@ -1928,14 +1988,32 @@ async function main(): Promise<void> {
           remixed: remixedFrom(record.lineage, pageOf),
           remixes: remixesFor(c.design.id),
           ...(comments && c.level !== 'link-only' ? { comments: commentsSection(comments, discussionTerm.design(c.design.id), { critique: record.critique, whose: creator.profile.name }) } : {}),
-          community: { licence: record.licence, brief: record.brief, level: c.level, critique: record.critique, submitted: record.submitted, updated: updatedOf.get(c.design.slug), ...(record.answers !== undefined ? { answers: { number: record.answers, title: briefTitle.get(record.answers) } } : {}) },
+          community: { licence: record.licence, brief: record.brief, level: c.level, critique: record.critique, designSystem: systemOf(record.designSystem), submitted: record.submitted, updated: updatedOf.get(c.design.slug), ...(record.answers !== undefined ? { answers: { number: record.answers, title: briefTitle.get(record.answers) } } : {}) },
           firstRelease: null,
           share: share(at, c.item.og && `community/og/${c.item.og}`),
         }),
       );
     }
     await fs.mkdir(path.join(opts.out, 'community'), { recursive: true });
-    await fs.writeFile(path.join(opts.out, 'community', 'index.json'), `${JSON.stringify(buildCommunityIndex(communityBuilt.map((c) => ({ ...c.design, level: c.level, ...(c.item.thumb ? { thumbnail: `community/thumbs/${c.item.thumb}` } : {}) })), siteUrl), null, 2)}\n`);
+    await fs.writeFile(path.join(opts.out, 'community', 'index.json'), `${JSON.stringify(buildCommunityIndex(communityBuilt.map((c) => ({ ...c.design, level: c.level, ...(c.item.thumb ? { thumbnail: `community/thumbs/${c.item.thumb}` } : {}) })), siteUrl, communitySystems), null, 2)}\n`);
+    // Community design systems (openspec add-community-design-systems): a page each, their files, and their part of the hub.
+    for (const s of communitySystems) {
+      const at = designSystemPage(s.slug);
+      const on = systemsOnSite.find((x) => x.slug === s.slug)!;
+      await fs.mkdir(path.join(opts.out, at, 'files'), { recursive: true });
+      for (const f of s.files) await fs.writeFile(path.join(opts.out, servedDesignSystemPath(s.slug, f.path)), f.data);
+      const text = (f: string): string => s.files.find((x) => x.path === f)?.data.toString('utf8') ?? '';
+      await fs.writeFile(path.join(opts.out, at, 'preview.html'), noindexFrame(renderDesignSystemVisualize({ name: s.record.title, summary: s.record.description, designMd: text('DESIGN.md'), resolved: resolveDesignSystemTokens({ designMd: text('DESIGN.md'), tokensCss: text('tokens.css') }) })));
+      const usedBy = listedDesigns.filter((c) => c.design.record.designSystem === s.id).map((c) => c.item);
+      await fs.writeFile(path.join(opts.out, at, 'index.html'), renderCommunitySystem({ system: on, usedBy, files: s.files.map((f) => f.path), index: opts.index, share: share(at), ...(comments ? { comments: commentsSection(comments, discussionTerm.design(s.id)) } : {}) }));
+    }
+    if (systemsOnSite.length) {
+      await fs.writeFile(
+        path.join(opts.out, 'design-systems', 'index.html'),
+        renderHub({ kind: 'design-systems', title: 'Design systems', lede: 'Each one sets colors, type and spacing as tokens. Open one to see it, then use it with Feima Design or add it to Claude Design.', items: dsItems, index: opts.index, share: share('design-systems/', dsShare), community: communitySystemsSection(systemsOnSite) }),
+      );
+      log(`Community design systems: ${systemsOnSite.length}`);
+    }
     const listedCreators = await buildCreators(opts, shooter, creators, siteUrl, comments);
     await writeFeeds(opts, listedCreators, listedDesigns.map((c) => c.item), siteUrl, updatedOf);
     log(`Creators: ${listedCreators.length} listed, ${creators.reduce((n, c) => n + c.collections.length, 0)} collections`);

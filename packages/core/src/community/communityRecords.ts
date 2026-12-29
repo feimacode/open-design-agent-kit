@@ -38,6 +38,19 @@ export interface CommunityDesignRecord {
   critique?: boolean;
   /** The verdict the kit's design critic gave the creator, sent with a critique request. */
   critic?: { verdict: 'ship' | 'polish' | 'rework'; fixes: string[] };
+  /** The design system it uses: a bundled id or `community-ds:<name>` (openspec add-community-design-systems). */
+  designSystem?: string;
+}
+
+/** design-system.json of a community design system. */
+export interface CommunityDesignSystemRecord {
+  title: string;
+  description: string;
+  tags: string[];
+  creatorId: number;
+  licence: string;
+  /** YYYY-MM-DD. */
+  submitted: string;
 }
 
 /** How a creator is named beside a design, on every page and in the index. */
@@ -119,7 +132,7 @@ function unknownFields(record: Dict, known: readonly string[]): string[] {
 
 export function readDesignRecord(raw: unknown, licence: string = COMMUNITY_LICENCE): Read<CommunityDesignRecord> {
   if (!isDict(raw)) return { ok: false, problems: ['must be a JSON object'] };
-  const p = unknownFields(raw, ['title', 'description', 'kind', 'tags', 'creatorId', 'licence', 'brief', 'submitted', 'lineage', 'answers', 'critique', 'critic']);
+  const p = unknownFields(raw, ['title', 'description', 'kind', 'tags', 'creatorId', 'licence', 'brief', 'submitted', 'lineage', 'answers', 'critique', 'critic', 'designSystem']);
   const add = (problem: string | undefined): void => void (problem && p.push(problem));
   add(textProblem('title', raw.title, COMMUNITY_LIMITS.title));
   add(textProblem('description', raw.description, COMMUNITY_LIMITS.description, 20));
@@ -137,9 +150,26 @@ export function readDesignRecord(raw: unknown, licence: string = COMMUNITY_LICEN
   const critic = readCritic(raw.critic);
   if (raw.critic !== undefined && !critic) p.push('critic: { "verdict": "ship", "polish" or "rework", "fixes": [up to 5 short texts] }');
   if (raw.critic !== undefined && raw.critique !== true) p.push('critic: only with "critique": true');
+  if (raw.designSystem !== undefined && (typeof raw.designSystem !== 'string' || !/^[a-z0-9][a-z0-9:._-]{0,80}$/.test(raw.designSystem))) p.push('designSystem: the id of the design system it uses, such as editorial-mono or community-ds:night-market');
   if (p.length) return { ok: false, problems: p };
   const r = raw as unknown as CommunityDesignRecord;
-  return { ok: true, value: { title: r.title.trim(), description: r.description.trim(), kind: r.kind, tags: [...new Set(r.tags)], creatorId: r.creatorId, licence: r.licence, brief: r.brief.trim(), submitted: r.submitted, ...(lineage.length ? { lineage } : {}), ...(r.answers !== undefined ? { answers: r.answers } : {}), ...(r.critique ? { critique: true } : {}), ...(critic ? { critic } : {}) } };
+  return { ok: true, value: { title: r.title.trim(), description: r.description.trim(), kind: r.kind, tags: [...new Set(r.tags)], creatorId: r.creatorId, licence: r.licence, brief: r.brief.trim(), submitted: r.submitted, ...(lineage.length ? { lineage } : {}), ...(r.answers !== undefined ? { answers: r.answers } : {}), ...(r.critique ? { critique: true } : {}), ...(critic ? { critic } : {}), ...(r.designSystem ? { designSystem: r.designSystem } : {}) } };
+}
+
+export function readDesignSystemRecord(raw: unknown, licence: string = COMMUNITY_LICENCE): Read<CommunityDesignSystemRecord> {
+  if (!isDict(raw)) return { ok: false, problems: ['must be a JSON object'] };
+  const p = unknownFields(raw, ['title', 'description', 'tags', 'creatorId', 'licence', 'submitted']);
+  const add = (problem: string | undefined): void => void (problem && p.push(problem));
+  add(textProblem('title', raw.title, COMMUNITY_LIMITS.title));
+  add(textProblem('description', raw.description, COMMUNITY_LIMITS.description, 20));
+  if (!Array.isArray(raw.tags) || raw.tags.length > COMMUNITY_LIMITS.tags) p.push(`tags: a list of at most ${COMMUNITY_LIMITS.tags}`);
+  else for (const t of raw.tags) if (typeof t !== 'string' || t.length > COMMUNITY_LIMITS.tag || !/^[\p{Ll}\p{Lo}\d]+(?:[ -][\p{Ll}\p{Lo}\d]+)*$/u.test(t)) p.push(`tags: ${JSON.stringify(t)} isn't a short lower-case tag`);
+  if (!Number.isSafeInteger(raw.creatorId) || (raw.creatorId as number) <= 0) p.push("creatorId: the number of the creator's GitHub account");
+  if (raw.licence !== licence) p.push(`licence: must be ${licence}`);
+  if (!realDate(raw.submitted)) p.push('submitted: a date as YYYY-MM-DD');
+  if (p.length) return { ok: false, problems: p };
+  const r = raw as unknown as CommunityDesignSystemRecord;
+  return { ok: true, value: { title: r.title.trim(), description: r.description.trim(), tags: [...new Set(r.tags)], creatorId: r.creatorId, licence: r.licence, submitted: r.submitted } };
 }
 
 const VERDICTS = ['ship', 'polish', 'rework'] as const;

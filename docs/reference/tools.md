@@ -944,6 +944,8 @@ Returns a built-in design system's files as text: `DESIGN.md`, `tokens.css` and,
 | `id` | string | yes | The design system id from [`list_feima_design_design_systems`](#list_feima_design_design_systems). |
 | `include` | string[] | no | `["components"]` adds `components.html`, the brand's reference component sheet (about 17 KB), where the system has one. |
 
+A community design system (`community-ds:<name>`, listed in the `Community` category while the gallery is live) returns its `DESIGN.md` and `tokens.css`, downloaded from the gallery and checked against its index, with `community` naming its creator and licence.
+
 **Result:** `{ id, name, summary, format, problems?, componentSheet?, files: [{ path, text }] }`. `format` is `design-md-spec` when `DESIGN.md` has Google DESIGN.md front matter, otherwise `design-md-prose`; `problems` lists what its tokens got wrong; `componentSheet` is `available` or `included` when the system has a sheet.
 
 ### get_feima_design_example_files
@@ -1137,9 +1139,11 @@ Prepares a finished design for the gallery's community section and says how to p
 
 Called with `entryPath` alone, it lists the details it needs.
 
+**A design system** shares the same way (openspec add-community-design-systems): pass the path of its `DESIGN.md`, with `tokens.css` beside it, and `title`, `description` and `github`. It is packed in `<output dir>/community-share/ds-<slug>/` for `community/design-systems/<slug>/`, checked (the two files agree, the colour pairs read, no font files or outside addresses), and used in every app as `community-ds:<slug>` once it is in the gallery.
+
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `entryPath` | string | yes | The design to share. |
+| `entryPath` | string | yes | The design to share, or a design system's `DESIGN.md`. |
 | `title`, `description`, `brief` | string | to pack | At most 80, 300 and 500 characters. `brief` is what you asked for when it was made. |
 | `critique` | boolean | no | True when you ask other creators for critique. The design's page says so, and its discussion opens with the design critic's last verdict on it, which goes with the submission. |
 | `answers` | integer | no | The number of the gallery brief it was made for: a "Design wanted" issue, listed on the gallery's [Wanted page](https://gallery.feimacode.com/wanted/). The community check refuses an issue without the `gallery designs wanted` label. |
