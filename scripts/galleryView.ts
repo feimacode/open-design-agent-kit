@@ -2,7 +2,7 @@
 // by a creator with nothing around it, one slide at a time. It's the page a shared link opens.
 // Each slide is an element with its number as id in a row that snaps, so #2 opens the second
 // one and swiping works without a script.
-import { esc, shareTags, type PageShare } from './galleryPublic';
+import { esc, iconTags, shareTags, type PageShare } from './galleryPublic';
 import { shareButton, shareJson, type ShareData } from './galleryShare';
 
 export interface Slide {
@@ -103,7 +103,7 @@ export function renderView(v: GalleryView): string {
 <meta name="robots" content="noindex">
 <title>${esc(v.title)}${v.by ? ` by ${esc(v.by.name)}` : ''} · Feima Design gallery</title>
 <meta name="description" content="${esc(v.description)}">
-${shareTags(v.by ? `${v.title} by ${v.by.name}` : v.title, v.description, v.share)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">
+${shareTags(v.by ? `${v.title} by ${v.by.name}` : v.title, v.description, v.share)}${iconTags(v.root)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">
 <style>${v.css}${VIEW_CSS}</style>
 </head>
 <body${v.glow ? ` style="--glow:url('${esc(v.glow)}')"` : ''}>
