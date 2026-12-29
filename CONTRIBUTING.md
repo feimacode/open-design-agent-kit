@@ -40,6 +40,26 @@ To try your change in an agent, see [Architecture](docs/contributing/architectur
 
 Some first replies on issues and discussions are drafted with AI, and say so. A maintainer reads every thread. If an AI reply got it wrong, say so in the thread and a person will follow up.
 
+## Contributors
+
+Everyone who has shared a design in the [gallery](https://gallery.feimacode.com/) is listed here with 🎨, added by the gallery's build. Thanks!
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14%"><a href="https://gallery.feimacode.com/creators/ivenxu/"><img src="https://avatars.githubusercontent.com/u/248655?v=4&amp;s=100" width="64px;" alt="Iven Xu"/><br /><sub><b>Iven Xu</b></sub></a><br />🎨 Design</td>
+      <td align="center" valign="top" width="14%"><a href="https://gallery.feimacode.com/creators/phantom6paradise7/"><img src="https://avatars.githubusercontent.com/u/246823359?v=4&amp;s=100" width="64px;" alt="Phantom6Paradise7"/><br /><sub><b>Phantom6Paradise7</b></sub></a><br />🎨 Design</td>
+      <td align="center" valign="top" width="14%"><a href="https://gallery.feimacode.com/creators/haitsoumen007/"><img src="https://avatars.githubusercontent.com/u/328813904?v=4&amp;s=100" width="64px;" alt="Soumen Hait"/><br /><sub><b>Soumen Hait</b></sub></a><br />🎨 Design</td>
+    </tr>
+  </tbody>
+</table>
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+<!-- ALL-CONTRIBUTORS-LIST:END -->
+
 ## License
 
 By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE). Content synced from Open Design stays under its Apache-2.0 license.

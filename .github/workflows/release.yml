@@ -220,14 +220,38 @@ jobs:
     if: ${{ github.event.inputs.dry_run != 'true' }}
 
     steps:
+      # The tags say when the last release was, for the community credit.
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with:
           name: release-artifacts
           path: release
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # Names the creators whose gallery designs were listed since the last release
+      # (openspec add-creator-reach). A failure here never stops the release.
+      - name: Community credit
+        id: credit
+        continue-on-error: true
+        run: |
+          npm ci --ignore-scripts
+          CREDIT=$(npx tsx scripts/community-credit.ts --release-notes "${{ needs.validate.outputs.version }}")
+          {
+            echo "credit<<EOF"
+            echo "$CREDIT"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Extract changelog section
         id: changelog
@@ -255,7 +279,10 @@ jobs:
           name: v${{ needs.validate.outputs.version }}
           prerelease: ${{ needs.validate.outputs.is_prerelease == 'true' }}
           generate_release_notes: true
-          body: ${{ steps.changelog.outputs.changelog }}
+          body: |
+            ${{ steps.changelog.outputs.changelog }}
+
+            ${{ steps.credit.outputs.credit }}
           files: |
             release/*.vsix
             release/*.tgz

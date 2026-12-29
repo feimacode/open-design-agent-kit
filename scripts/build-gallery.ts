@@ -48,6 +48,7 @@ import { communityLevel, WANTED_LABEL, type CommunityLevel } from '../packages/c
 import { licenceName, type LineageEntry } from '../packages/core/src/workspace/lineage';
 import { checkCommunityDesign } from './communityDesigns';
 import { TRY_CSS, tryPageBody, tryPageScript } from './galleryTry';
+import { atomFeed, feedId, lastChanged, remixCount, remixTree, type Feed, type FeedEntry, type RemixNode } from './galleryReach';
 import { briefPrompt, loadWanted, type WantedBrief, type WantedFile } from './galleryWanted';
 import { COMMUNITY_KIND_LABELS } from '../packages/core/src/community/galleryPreview';
 import { communityFrame, communityFullPage } from './galleryCommunity';
@@ -408,7 +409,7 @@ open.addEventListener('click',function(e){if(picks.length<2)e.preventDefault()})
 clear.addEventListener('click',function(){picks=[];render()});
 var h=new URLSearchParams(location.hash.slice(1)),p=h.get('pick');if(p&&grid.querySelector('[data-id="'+CSS.escape(p)+'"]')){picks=[p];setMode(true);history.replaceState(null,'',location.pathname)}})();`;
 
-function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'designs' | 'creators' | 'wanted'; script?: string; index: boolean; description: string; share?: PageShare }): string {
+function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'designs' | 'creators' | 'wanted'; script?: string; index: boolean; description: string; share?: PageShare; feed?: { href: string; title: string } }): string {
   const up = '../'.repeat(input.depth);
   const nav = (id: 'design-systems' | 'designs' | 'creators' | 'wanted', href: string, label: string): string =>
     `<a href="${href}"${input.current === id ? ' aria-current="page"' : ''}>${label}</a>`;
@@ -419,14 +420,15 @@ function page(input: { title: string; body: string; depth: number; current?: 'de
 <meta name="viewport" content="width=device-width, initial-scale=1">
 ${input.index ? '' : '<meta name="robots" content="noindex">\n'}<title>${esc(input.title)}</title>
 <meta name="description" content="${esc(input.description)}">
-${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.description, input.share)}${iconTags(up)}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">
+${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.description, input.share)}${iconTags(up)}<link rel="alternate" type="application/atom+xml" title="${esc(input.feed?.title ?? 'New community designs')}" href="${esc(input.feed?.href ?? `${up}feed.xml`)}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;600;700&display=swap">
 <style>${CSS}</style>
 </head>
 <body>
 <div class="wrap">
 <header class="site"><a class="home" href="${up || './'}">Feima Design gallery</a><nav aria-label="Gallery">${nav('designs', up || './', 'Designs')}${nav('design-systems', `${up}design-systems/`, 'Design systems')}${nav('creators', `${up}creators/`, 'Creators')}${nav('wanted', `${up}wanted/`, 'Wanted')}</nav></header>
 ${input.body}
-<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>, and <a href="${up}try/">try yours</a> first. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. Design systems named after a brand are inspired by it, and are not affiliated with or endorsed by its owner. <a href="${up}licences/">Licences and credits</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
+<footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>, and <a href="${up}try/">try yours</a> first. Follow new ones with the <a href="${up}feed.xml" type="application/atom+xml">feed</a>. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. Design systems named after a brand are inspired by it, and are not affiliated with or endorsed by its owner. <a href="${up}licences/">Licences and credits</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
 </div>
 ${input.script ? `<script>${input.script}</script>` : ''}${/ data-share(?:-open)?[=> ]/.test(input.body) ? `<script src="${up}share.js" defer></script>` : ''}
 </body>
@@ -700,7 +702,8 @@ function licenceLines(c: CommunityFacts): string {
   const name = esc(licenceName(c.licence));
   const licence = c.licence === 'CC-BY-4.0' ? `<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">${name}</a>: use and change it, for paid work too, with credit to its creator` : name;
   const brief = c.answers ? `<p>Made for the brief <a href="../../wanted/#brief-${c.answers.number}">${c.answers.title ? esc(c.answers.title) : `#${c.answers.number}`}</a>.</p>` : '';
-  return `${brief}<p>Licence: ${licence}.</p>${c.level === 'link-only' ? '<p class="note">Only people with this link see this design; the gallery doesn\'t list it.</p>' : ''}`;
+  const when = c.submitted ? `<p>Shared ${esc(c.submitted)}${c.updated && c.updated !== c.submitted ? `, updated ${esc(c.updated)}` : ''}.</p>` : '';
+  return `${brief}${when}<p>Licence: ${licence}.</p>${c.level === 'link-only' ? '<p class="note">Only people with this link see this design; the gallery doesn\'t list it.</p>' : ''}`;
 }
 
 /** Tags that say no more than the type does. */
@@ -713,6 +716,9 @@ export interface CommunityFacts {
   level: CommunityLevel;
   /** The gallery brief it was made for, with its title when the build could read it. */
   answers?: { number: number; title?: string };
+  /** YYYY-MM-DD: when it was shared, and when its files last changed. */
+  submitted?: string;
+  updated?: string;
 }
 
 /** The designs this one was made from, each linked while it has a page here (openspec add-remix-credit). */
@@ -726,7 +732,25 @@ export function remixedFrom(lineage: LineageEntry[] | undefined, pageOf: (id: st
   return `<p>Remixed from</p><ul class="files">${items.join('')}</ul>`;
 }
 
-export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[]; community?: CommunityFacts; remixed?: string; sharing: ShareData; theirs?: GalleryItem[] }): string {
+/**
+ * The published remixes of a design, as a tree: a remix of a remix sits under its parent
+ * (openspec add-creator-reach). Only designs in the gallery count; remixes kept in people's
+ * own folders can't be seen from here.
+ */
+export function remixesOf(tree: readonly RemixNode[], label: (id: string) => { title: string; href: string; by?: { name: string; href: string } } | undefined): string {
+  const list = (nodes: readonly RemixNode[]): string =>
+    `<ul class="files">${nodes
+      .flatMap((n) => {
+        const l = label(n.id);
+        if (!l) return [];
+        return [`<li><a href="${esc(l.href)}">${esc(l.title)}</a>${l.by ? ` by <a href="${esc(l.by.href)}">${esc(l.by.name)}</a>` : ''}${n.children.length ? list(n.children) : ''}</li>`];
+      })
+      .join('')}</ul>`;
+  const n = remixCount(tree);
+  return n ? `<p>Published remixes (${n})</p>${list(tree)}` : '<p>Published remixes: none yet. Remix it and share yours to see it here.</p>';
+}
+
+export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[]; community?: CommunityFacts; remixed?: string; remixes?: string; sharing: ShareData; theirs?: GalleryItem[] }): string {
   const { item, id, community } = input;
   const sourceUrl = `https://github.com/${REPO}/blob/${sourceBranch(input.firstRelease)}/${input.sourcePath}`;
   const source = `<a href="${esc(sourceUrl)}">See its source on GitHub</a>`;
@@ -737,7 +761,7 @@ export function renderExampleSpoke(input: { item: GalleryItem; id: string; examp
 <div class="actions">${panelButton('remix', 'Remix this design', true)}${input.artifact ? panelButton('claude', 'Put it in Claude') : ''}${item.pages?.length ? '<a class="btn secondary" href="view/">Slide view</a>' : ''}${input.hasPreview && (!item.pages?.length || item.type === 'slides') ? `<a class="btn secondary" href="${community ? 'full' : 'preview'}.html" target="_blank" rel="noopener">Full size</a>` : ''}${shareButton()}</div></div>
 ${designStage(item, input.hasPreview, sourceUrl)}
 <div class="about">
-<section><h2>About this design</h2><p>${esc(item.summary)}</p><ul class="tags">${chips.join('')}</ul>${input.remixed ?? ''}${community ? licenceLines(community) : ''}${input.sourceFiles?.length ? '' : `<p>${source}</p>`}${aboutLines(input.firstRelease, input.share)}</section>
+<section><h2>About this design</h2><p>${esc(item.summary)}</p><ul class="tags">${chips.join('')}</ul>${input.remixed ?? ''}${input.remixes ?? ''}${community ? licenceLines(community) : ''}${input.sourceFiles?.length ? '' : `<p>${source}</p>`}${aboutLines(input.firstRelease, input.share)}</section>
 ${community ? `<section><h2>The brief</h2><p>What ${esc(item.community!.name)} asked for, in their words.</p><blockquote>${esc(community.brief)}</blockquote></section>` : ''}${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
 ${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders these again with the kit's own tools.</p>${fileList('source', input.sourceFiles)}<p>${source}</p></section>` : ''}
 </div>
@@ -881,14 +905,14 @@ export function renderCreator(input: { creator: CreatorOnSite; sharing: ShareDat
   const body = `<a class="back" href="../">← All creators</a>
 <div class="profile">${creatorPhoto(c, '')}<div class="what"><h1>${esc(p.name)}</h1>
 <p class="by"><a href="https://github.com/${esc(p.login)}" ${THEIR_LINK}>@${esc(p.login)}</a>${p.availableForWork ? '<span class="open-to-work">Available for work</span>' : ''}</p>
-${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${links.length ? `<ul class="links">${links.map((l) => `<li><a href="${esc(l.url)}" ${THEIR_LINK}>${esc(l.label)}</a></li>`).join('')}</ul>` : ''}${badgeRow(c, input.siteUrl)}</div>
+${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${links.length ? `<ul class="links">${links.map((l) => `<li><a href="${esc(l.url)}" ${THEIR_LINK}>${esc(l.label)}</a></li>`).join('')}</ul>` : ''}${badgeRow(c, input.siteUrl)}${c.designs.length ? `<p class="note"><a href="feed.xml" type="application/atom+xml">Follow ${esc(p.name)}'s new designs</a> in a feed reader.</p>` : ''}</div>
 <div class="actions">${slideViewLink(c.designs)}${shareButton(true)}</div></div>
 ${c.collections.length ? `<h2>Collections</h2>\n<ul class="sets">${c.collections.map((s) => `<li><a href="${esc(s.slug)}/">${peek(s.designs, '../../')}<span class="title">${esc(s.title)}</span><span class="small">${designCount(s.designs.length)}</span></a></li>`).join('')}</ul>\n<h2>All designs</h2>` : ''}
 ${c.designs.length ? creatorGrid(c.designs, '../../examples/') : `<p class="empty">No designs by ${esc(p.name)} are listed in the gallery yet.</p>`}
 ${aboutLines(undefined, input.share, 'page')}
 ${shareJson(input.sharing)}`;
   const description = p.bio ?? `${c.designs.length ? designCount(c.designs.length) : 'Designs'} by ${p.name}, free to remix with Feima Design.`;
-  return page({ title: `${p.name} · Feima Design gallery`, body, depth: 2, current: 'creators', script: COPY_JS, index: input.index && c.designs.length > 0, description, share: input.share });
+  return page({ title: `${p.name} · Feima Design gallery`, body, depth: 2, current: 'creators', script: COPY_JS, index: input.index && c.designs.length > 0, description, share: input.share, ...(c.designs.length ? { feed: { href: 'feed.xml', title: `New designs by ${p.name}` } } : {}) });
 }
 
 /** creators/<slug>/<collection>/ */
@@ -898,9 +922,10 @@ export function renderCollection(input: { creator: CreatorOnSite; collection: Cr
 <div class="topbar"><div class="what"><h1>${esc(s.title)}</h1><p class="by">A collection by <a href="../">${esc(c.profile.name)}</a></p></div><div class="actions">${slideViewLink(s.designs)}${shareButton(true)}</div></div>
 ${s.about ? `<p class="lede">${esc(s.about)}</p>` : ''}
 ${creatorGrid(s.designs, '../../../examples/')}
+<p class="note"><a href="feed.xml" type="application/atom+xml">Follow this collection</a> in a feed reader.</p>
 ${aboutLines(undefined, input.share, 'page')}
 ${shareJson(input.sharing)}`;
-  return page({ title: `${s.title}, by ${c.profile.name} · Feima Design gallery`, body, depth: 3, current: 'creators', script: COPY_JS, index: input.index, description: s.about ?? `${designCount(s.designs.length)} by ${c.profile.name}, free to remix with Feima Design.`, share: input.share });
+  return page({ title: `${s.title}, by ${c.profile.name} · Feima Design gallery`, body, depth: 3, current: 'creators', script: COPY_JS, index: input.index, description: s.about ?? `${designCount(s.designs.length)} by ${c.profile.name}, free to remix with Feima Design.`, share: input.share, feed: { href: 'feed.xml', title: `${s.title}, by ${c.profile.name}` } });
 }
 
 /** creators/: everyone with a listed design. */
@@ -1645,6 +1670,30 @@ async function drawPreview(opts: Options, shooter: Shooter | undefined, card: Sh
 }
 
 /** The creators' pages, their collections, the list, and the data files. Returns everyone the list shows. */
+/** feed.xml for new community designs, and one per creator and per collection (openspec add-creator-reach). */
+async function writeFeeds(opts: Options, creators: readonly CreatorOnSite[], designs: readonly GalleryItem[], siteUrl: (rel: string) => string, updatedOf: ReadonlyMap<string, string>): Promise<void> {
+  const nameOf = new Map(creators.map((c) => [c.profile.slug, c.profile.name]));
+  const entry = (d: GalleryItem): FeedEntry => ({
+    id: feedId(`community/${d.slug}`),
+    title: d.title,
+    summary: d.summary,
+    url: siteUrl(`community/${d.slug}/`),
+    published: d.community!.submitted,
+    updated: updatedOf.get(d.slug) ?? d.community!.submitted,
+    author: { name: nameOf.get(d.community!.creator) ?? d.community!.name, url: siteUrl(`creators/${d.community!.creator}/`) },
+    ...(d.thumb ? { picture: siteUrl(`community/thumbs/${d.thumb}`) } : {}),
+  });
+  const write = async (at: string, feed: Omit<Feed, 'self' | 'url'>): Promise<void> => {
+    await fs.mkdir(path.join(opts.out, at), { recursive: true });
+    await fs.writeFile(path.join(opts.out, at, 'feed.xml'), atomFeed({ ...feed, url: siteUrl(at), self: siteUrl(`${at}feed.xml`) }));
+  };
+  await write('', { id: feedId('new'), title: 'New community designs · Feima Design gallery', subtitle: 'Designs people shared in the Feima Design gallery, free to remix.', entries: designs.filter((d) => d.community).map(entry) });
+  for (const c of creators) {
+    await write(`creators/${c.profile.slug}/`, { id: feedId(`creators/${c.profile.githubId}`), title: `${c.profile.name} · Feima Design gallery`, subtitle: `New designs by ${c.profile.name}.`, entries: c.designs.map(entry) });
+    for (const s of c.collections) await write(`creators/${c.profile.slug}/${s.slug}/`, { id: feedId(`creators/${c.profile.githubId}/${s.slug}`), title: `${s.title}, by ${c.profile.name} · Feima Design gallery`, subtitle: s.about ?? `A collection by ${c.profile.name}.`, entries: s.designs.map(entry) });
+  }
+}
+
 async function buildCreators(opts: Options, shooter: Shooter | undefined, creators: CreatorOnSite[], siteUrl: (rel: string) => string): Promise<CreatorOnSite[]> {
   const share = (at: string, image?: string): PageShare => ({ baseUrl: opts.baseUrl, path: at, ...(image ? { image } : {}) });
   const write = async (at: string, file: string, content: string | Buffer): Promise<void> => {
@@ -1827,13 +1876,21 @@ async function main(): Promise<void> {
       const ours = theirs ? undefined : exBuilt.find((r) => r.id === id);
       return theirs ? `../../community/${theirs.design.slug}/` : ours && `../../examples/${ours.item.slug}/`;
     };
+    const listedDesigns = communityBuilt.filter((c) => c.level !== 'link-only');
+    // Published remixes (openspec add-creator-reach): the listed designs whose chain names a design.
+    const remixables = listedDesigns.map((c) => ({ id: c.design.id, lineage: c.design.record.lineage }));
+    const remixLabel = (id: string): { title: string; href: string; by: { name: string; href: string } } | undefined => {
+      const c = listedDesigns.find((x) => x.design.id === id);
+      return c && { title: c.item.title, href: `../../community/${c.design.slug}/`, by: { name: c.item.community!.name, href: `../../creators/${c.item.community!.creator}/` } };
+    };
+    const remixesFor = (id: string): string => remixesOf(remixTree(id, remixables), remixLabel);
+    const updatedOf = new Map(communityBuilt.map((c) => [c.design.slug, lastChanged(ROOT, path.relative(ROOT, path.join(opts.community, 'designs', c.design.slug)), c.design.record.submitted)]));
     for (const r of exRecords) {
       const at = `examples/${r.item.slug}/`;
       const artifact = r.artifact && { ...r.artifact, url: opts.baseUrl ? new URL(`${at}artifact.html`, opts.baseUrl).href : `${at}artifact.html` };
-      await fs.writeFile(path.join(opts.out, at, 'index.html'), renderExampleSpoke({ ...r, more: moreLikeThis(r.item, exItems), remixed: remixedFrom((await index.getSkill(r.id))?.lineage, pageOf), sharing: designSharing(r.item, at, siteUrl, r.hasPreview), index: opts.index, share: share(at, r.item.og && `examples/og/${r.item.og}`), artifact }));
+      await fs.writeFile(path.join(opts.out, at, 'index.html'), renderExampleSpoke({ ...r, more: moreLikeThis(r.item, exItems), remixed: remixedFrom((await index.getSkill(r.id))?.lineage, pageOf), remixes: remixesFor(r.id), sharing: designSharing(r.item, at, siteUrl, r.hasPreview), index: opts.index, share: share(at, r.item.og && `examples/og/${r.item.og}`), artifact }));
       await writeDesignView(opts, r.item, siteUrl, r.hasPreview);
     }
-    const listedDesigns = communityBuilt.filter((c) => c.level !== 'link-only');
     const forBadges = listedDesigns.map((c) => ({ slug: c.design.slug, creatorId: c.design.record.creatorId, featured: c.level === 'featured', lineage: c.design.record.lineage }));
     const creators = [...profiles.values()].map((profile): CreatorOnSite => {
       const theirs = listedDesigns.filter((c) => c.design.record.creatorId === profile.githubId).map((c) => ({ slug: c.design.slug, submitted: c.design.record.submitted, item: c.item }));
@@ -1860,7 +1917,8 @@ async function main(): Promise<void> {
           sharing: designSharing(c.item, at, siteUrl, c.hasPreview, creator),
           more: moreLikeThis(c.item, exItems.filter((i) => i === c.item || i.community?.creator !== creator.profile.slug)),
           remixed: remixedFrom(record.lineage, pageOf),
-          community: { licence: record.licence, brief: record.brief, level: c.level, ...(record.answers !== undefined ? { answers: { number: record.answers, title: briefTitle.get(record.answers) } } : {}) },
+          remixes: remixesFor(c.design.id),
+          community: { licence: record.licence, brief: record.brief, level: c.level, submitted: record.submitted, updated: updatedOf.get(c.design.slug), ...(record.answers !== undefined ? { answers: { number: record.answers, title: briefTitle.get(record.answers) } } : {}) },
           firstRelease: null,
           share: share(at, c.item.og && `community/og/${c.item.og}`),
         }),
@@ -1869,6 +1927,7 @@ async function main(): Promise<void> {
     await fs.mkdir(path.join(opts.out, 'community'), { recursive: true });
     await fs.writeFile(path.join(opts.out, 'community', 'index.json'), `${JSON.stringify(buildCommunityIndex(communityBuilt.map((c) => ({ ...c.design, level: c.level, ...(c.item.thumb ? { thumbnail: `community/thumbs/${c.item.thumb}` } : {}) })), siteUrl), null, 2)}\n`);
     const listedCreators = await buildCreators(opts, shooter, creators, siteUrl);
+    await writeFeeds(opts, listedCreators, listedDesigns.map((c) => c.item), siteUrl, updatedOf);
     log(`Creators: ${listedCreators.length} listed, ${creators.reduce((n, c) => n + c.collections.length, 0)} collections`);
     if (communityBuilt.length) log(`Community designs: ${communityBuilt.length} (${communityBuilt.filter((c) => c.level === 'link-only').length} link-only)`);
 

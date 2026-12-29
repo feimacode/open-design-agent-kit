@@ -27,6 +27,7 @@ on:
       - 'scripts/build-gallery.ts'
       - 'scripts/communityDesigns.ts'
       - 'scripts/gallery*.ts'
+      - 'scripts/community-credit.ts'
       - 'scripts/gallery/**'
       - 'packages/core/src/community/**'
       - 'packages/core/src/content/**'
@@ -132,3 +133,46 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Credit on GitHub (openspec add-creator-reach): the README's "Made by the
+  # community" strip and the contributors list in CONTRIBUTING.md, proposed as a
+  # pull request into dev so a maintainer sees it. Only from dev's own code.
+  # A pull request opened with this token starts no other workflow; it changes
+  # only those three files.
+  credit:
+    needs: build
+    if: github.ref == 'refs/heads/dev' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx tsx scripts/community-credit.ts --readme
+      - name: Propose the change
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { execFileSync } = require('child_process');
+            const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
+            const files = ['README.md', 'CONTRIBUTING.md', '.all-contributorsrc'];
+            if (!git('status', '--porcelain', '--', ...files).trim()) return core.info('The credit is up to date.');
+            const branch = 'gallery/community-credit';
+            git('config', 'user.name', 'github-actions[bot]');
+            git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
+            git('switch', '-c', branch);
+            git('add', '--', ...files);
+            git('commit', '-m', 'Credit the newest community creators\n\nThe README strip and the contributors list, from community/.');
+            git('push', '--force', 'origin', branch);
+            const body = 'The README\'s "Made by the community" strip and the contributors list in CONTRIBUTING.md, brought up to date with the creators whose designs are listed in the gallery. Made by the gallery workflow from `community/`.\n\nThis pull request was opened by a workflow, so other checks don\'t start on their own; close and reopen it to run them.';
+            const open = await github.rest.pulls.list({ owner: context.repo.owner, repo: context.repo.repo, head: `${context.repo.owner}:${branch}`, state: 'open' });
+            if (open.data[0]) return core.info(`Updated #${open.data[0].number}.`);
+            const pr = await github.rest.pulls.create({ owner: context.repo.owner, repo: context.repo.repo, base: 'dev', head: branch, title: 'Credit the newest community creators', body });
+            core.info(`Opened #${pr.data.number}.`);
