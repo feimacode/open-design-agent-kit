@@ -205,6 +205,12 @@ The first picture has your name on it. Change the words as you like before you p
 
 A design's link opens its **slide view**: your work and nothing else, one slide at a time, with buttons to remix it and share it on. Add `#2` to open the second slide. Your page and your collections have a slide view too, with one design per slide.
 
+### Followers, remixes and credit
+
+- **Followers.** Your page, each of your collections and the gallery itself have a feed (`feed.xml`, an Atom feed). People can follow you in a feed reader, Feedly, Slack or IFTTT and see each new design you share. A design shows **Shared** and, when you change its files later, **Updated**.
+- **Remixes.** Each design's page lists its **published remixes**: the gallery designs that started from it, with a remix of a remix shown under the design it came from. Remixes people keep in their own folders can't be seen, so only shared ones count.
+- **Credit on GitHub.** The kit's README shows the newest creators' pictures, linked to their pages, and CONTRIBUTING.md lists everyone who shared a design, with 🎨. The release notes thank the creators whose designs were listed since the last release, by their GitHub name.
+
 ### Other ways to share
 
 Post it in [Show and tell](https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell) with the prompt you used. The form asks whether we may feature it. Posting there doesn't give others permission to reuse it.

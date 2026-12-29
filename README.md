@@ -183,6 +183,14 @@ Everything lives in [`docs/`](docs/README.md):
 - **Roadmap:** what's shipped, in progress and next, grouped by northstar area, in [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Contributing:** start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [`good first issue`](https://github.com/feimacode/open-design-agent-kit/labels/good%20first%20issue) label.
 
+**Made by the community.** The newest people to share designs in the gallery:
+
+<!-- community-creators:start -->
+<a href="https://gallery.feimacode.com/creators/haitsoumen007/" title="Soumen Hait"><img src="https://avatars.githubusercontent.com/u/328813904?s=96&v=4" width="48" height="48" alt="Soumen Hait"></a> <a href="https://gallery.feimacode.com/creators/phantom6paradise7/" title="Phantom6Paradise7"><img src="https://avatars.githubusercontent.com/u/246823359?s=96&v=4" width="48" height="48" alt="Phantom6Paradise7"></a> <a href="https://gallery.feimacode.com/creators/ivenxu/" title="Iven Xu"><img src="https://avatars.githubusercontent.com/u/248655?s=96&v=4" width="48" height="48" alt="Iven Xu"></a>
+
+3 people have shared designs in the [gallery](https://gallery.feimacode.com/). See [every creator](https://gallery.feimacode.com/creators/).
+<!-- community-creators:end -->
+
 ## Provenance
 
 A film's `MOTION.md` follows the Motion.md format of [OpenMotion](https://github.com/nexu-io/openmotion) (Apache-2.0, `docs/motion-md.md` at ce1962a). HyperFrames compositions and project ZIPs follow [HyperFrames](https://github.com/heygen-com/hyperframes) 0.10.70 (Apache-2.0); no HyperFrames code is bundled. Some code is adapted from open-design (Apache-2.0): the artifact manifest logic, parts of the preview editor, and deck export. See [Upstream ports](docs/contributing/upstream-ports.md), and [`packages/core/src/vendored/SOURCE.md`](packages/core/src/vendored/SOURCE.md) for the exact record.
