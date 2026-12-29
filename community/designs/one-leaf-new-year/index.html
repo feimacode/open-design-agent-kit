@@ -103,7 +103,6 @@ button:focus-visible{outline:3px solid #ffcb75;outline-offset:5px}
   <path d="M158 278Q159 312 123 330Q186 332 202 264Z"/>
   <path fill="var(--paper)" d="M180 271Q235 245 244 209Q241 258 190 282ZM138 228Q162 197 198 213Q178 248 138 228M93 250Q85 268 110 259ZM99 279Q145 282 156 256Q151 286 104 285Z"/>
   <path d="M155 217Q160 237 176 229L183 214Z"/>
-  <circle cx="215" cy="193" r="11" fill="var(--accent)"/>
   <!-- A bud and two tea leaves held at the lips -->
   <path d="M136 272Q97 273 80 310L70 351" fill="none" stroke="var(--ink)" stroke-width="6"/>
   <use href="#leaf" transform="translate(84 309) rotate(-79) scale(.77)"/>
@@ -119,10 +118,8 @@ button:focus-visible{outline:3px solid #ffcb75;outline-offset:5px}
     <use href="#leaf" transform="translate(524 337) rotate(18) scale(.81)"/>
     <use href="#leaf" transform="translate(620 348) rotate(170) scale(.83)"/>
     <use href="#leaf" transform="translate(265 260) rotate(147) scale(.56)"/>
-    <use href="#star" transform="translate(281 227) scale(.75)"/>
   </g>
   <path fill="var(--paper)" d="M340 242Q393 308 466 271Q384 328 340 242M395 398Q470 464 542 388Q481 476 395 398M631 417Q681 443 714 498L691 555L702 503Q666 454 631 417M221 400Q168 381 155 379L108 418L150 368Q190 375 221 400"/>
-  <g fill="var(--accent)"><circle cx="371" cy="316" r="6"/><circle cx="545" cy="365" r="7"/><circle cx="621" cy="322" r="6"/><circle cx="325" cy="369" r="7"/></g>
   <!-- Drifting blossom and the tea garden below -->
   <use href="#bloom" transform="translate(85 108) rotate(22) scale(.71)"/>
   <use href="#bloom" transform="translate(665 113) rotate(-22) scale(.96)"/>
@@ -197,7 +194,17 @@ button:focus-visible{outline:3px solid #ffcb75;outline-offset:5px}
     </svg>
   </div>
 </main>
-<footer><div><h1 id="title">One Leaf of Spring</h1><span>Flat card 120 × 170 mm</span> <span>Red packet 85 × 168 mm</span><p>Print single-sided on two A4 sheets at 100% scale. Cut and fold guides included.</p></div><button type="button" onclick="window.print()">Print both sheets</button></footer>
+<footer>
+  <div><h1 id="title">One Leaf of Spring</h1><span>Flat card 120 × 170 mm</span> <span>Red packet 85 × 168 mm</span><p>Print single-sided on two A4 sheets at 100% scale. Cut and fold guides included.</p></div>
+  <button type="button" id="print-sheets" hidden>Print both sheets</button>
+</footer>
+<script>
+  if (window.self === window.top) {
+    const printButton = document.getElementById('print-sheets');
+    printButton.addEventListener('click', () => window.print());
+    printButton.hidden = false;
+  }
+</script>
 
 <!-- Each print viewBox uses one unit per millimetre. -->
 <svg class="print guide" viewBox="0 0 210 297" aria-label="Card cutting sheet">
@@ -222,14 +229,14 @@ button:focus-visible{outline:3px solid #ffcb75;outline-offset:5px}
       <text class="han" style="font-size:11px" lang="zh-Hans"><tspan x="0" y="-10">岁</tspan><tspan x="0" y="3">岁</tspan><tspan x="0" y="16">平</tspan><tspan x="0" y="29">安</tspan></text>
     </g>
     <use href="#sprout" transform="translate(57.5 43) rotate(180) scale(.13)"/>
-    <use href="#outline" style="fill:none;stroke:#5e0812;stroke-width:.32"/>
+    <use href="#outline" fill="none" stroke="var(--ivory)" stroke-width=".3"/>
     <path d="M15 58H100V226H15M185 58V226" fill="none" stroke="#ffc4a2" stroke-width=".24" stroke-dasharray="2 1.6"/>
     <g style="font-size:3px;letter-spacing:.45px;fill:#fff0cd">
       <text style="text-anchor:middle" x="57.5" y="233">GLUE</text>
       <text style="text-anchor:middle" transform="translate(191 142) rotate(-90)">GLUE</text>
     </g>
   </g>
-  <text x="15" y="252">1   Cut around the dark outline, including the thumb notch. Score the dashed lines.</text>
+  <text x="15" y="252">1   Cut along the solid cream line, including the thumb notch. Score the dashed lines.</text>
   <text x="15" y="260">2   Lay face down. Fold the bottom flap and narrow side tab in.</text>
   <text x="15" y="268">3   Glue the two printed tabs. Fold the back over the front and press both seams.</text>
   <text x="15" y="276">4   Insert your gift. Fold the curved top flap over the back to close.</text>
