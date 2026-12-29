@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One Leaf of Spring · Yiye Tea · 2027</title>
+<style>
+@font-face{font-family:Brush;src:url(assets/ma-shan-zheng.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Detail;src:url(assets/dm-sans.woff2) format("woff2");font-weight:700;font-display:swap}
+:root{
+  --ivory:#fff0cd; --red:#bf1722; --brass:#b87c29; --light:#ffcb75;
+  color:#fff6dd;background:#103d34;font:700 16px Detail,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0}
+svg{display:block;overflow:visible}
+.library{display:none}
+.card{--ground:var(--ivory);--paint:var(--red);--accent:var(--brass)}
+.packet{--ground:var(--red);--paint:var(--ivory);--accent:var(--light)}
+.card,.packet{--ink:var(--paint);--paper:var(--ground);fill:var(--ink)}
+.pierce{--ink:var(--ground);--paper:var(--paint)}
+text{font-family:Detail,sans-serif;font-weight:700;text-anchor:middle}
+.han{font:400 1em Brush,"Kaiti SC",KaiTi,serif}
+main{
+  min-height:100svh;display:grid;place-items:center;
+  background:radial-gradient(ellipse at 30% 15%,#36695b 0%,#205346 38%,#0d3c34 80%,#092f2b 100%);
+}
+.pair{
+  width:min(87vw,114svh,1120px);display:flex;align-items:center;
+  justify-content:space-between;padding:4% 0;
+}
+.pair svg{box-shadow:1px 3px 3px #061d1fa6,5px 16px 28px #0019106e}
+.greeting{width:54.05%;transform:rotate(-4deg)}
+.envelope{width:38.29%;transform:rotate(5deg)}
+.print{display:none}
+h1{font:inherit;font-size:22px;margin:0 0 5px}footer p{margin:2px 0 0}footer span{display:inline-block}footer span + span::before{content:" · ";white-space:pre}footer{display:flex;align-items:center;gap:28px;justify-content:space-between;padding:28px 7vw;font-size:15px;line-height:1.5}
+button{font:inherit;border:none;border-radius:2em;padding:12px 23px;background:#fff0cd;color:#103d34;cursor:pointer;white-space:nowrap}
+button:hover{background:white}
+button:focus-visible{outline:3px solid #ffcb75;outline-offset:5px}
+@media screen and (max-aspect-ratio:4/5), screen and (max-width:580px) and (orientation:portrait){
+  .pair{width:100%;flex-direction:column;gap:14vw;padding:13vw 0}
+  .greeting{width:79%;transform:rotate(-2deg)}
+  .envelope{width:61%;transform:rotate(3deg)}
+  footer span{display:block}footer span + span::before{content:none}footer p{max-width:31ch;margin:12px auto 0}footer{flex-direction:column;text-align:center;padding-block:36px}
+}
+@page{size:A4 portrait;margin:0}
+@media print{
+  :root,body{background:white;color:#211f18;margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  main,footer{display:none}
+  .print{display:block;width:210mm;height:297mm;overflow:hidden;break-inside:avoid}
+  .print + .print{break-before:page}
+}
+.guide{fill:#322c26}
+.guide > text{font-size:3.65px;text-anchor:start}
+.guide .title{font-size:5.5px}
+.guide .rule{stroke:#322c26;fill:none;stroke-width:.25}
+</style>
+</head>
+<body>
+<svg class="library" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<!-- Reusable paper-cut motifs. The red packet reverses the two inks. -->
+<g id="leaf" fill="var(--ink)">
+  <path d="M0 0 Q-22-46 23-92 Q48-39 0 0"/>
+  <path d="M0-6 Q7-54 20-76 Q8-38 0-6" fill="var(--paper)"/>
+</g>
+<g id="star" fill="var(--accent)"><path d="M0-19Q3-3 15 0Q3 3 0 19Q-3 3-15 0Q-3-3 0-19"/></g>
+<g id="bloom" fill="var(--ink)">
+  <path id="petal" d="M-8 1 Q-37-32-21-47 Q-13-55 0-47 Q13-55 21-47 Q37-32 8 1Z"/>
+  <use href="#petal" transform="rotate(72)"/><use href="#petal" transform="rotate(144)"/>
+  <use href="#petal" transform="rotate(216)"/><use href="#petal" transform="rotate(288)"/>
+  <circle r="20" fill="var(--paper)"/><circle r="11" fill="var(--accent)"/>
+  <g stroke="var(--paper)" stroke-width="5" stroke-linecap="round">
+    <path id="filament" d="M0-14V-32"/><use href="#filament" transform="rotate(72)"/>
+    <use href="#filament" transform="rotate(144)"/><use href="#filament" transform="rotate(216)"/>
+    <use href="#filament" transform="rotate(288)"/>
+  </g>
+</g>
+<g id="sprout" fill="var(--ink)">
+  <path d="M0 6Q-1-34-58-45Q-54-1 0 6M3 6Q8-42 63-49Q55-5 3 6M1-17Q-17-42 0-71Q21-47 1-17"/>
+</g>
+<g id="goat" fill="var(--ink)">
+  <!-- Far legs, a raised tail and a second horn -->
+  <path d="M358 356Q351 414 313 459L228 516L191 600L159 613L162 581L194 484L278 376Z"/>
+  <path d="M538 372Q524 433 551 455L627 491L580 588L599 614L618 599L674 486Q681 466 654 448L594 355Z"/>
+  <path d="M620 281Q648 211 733 216Q710 228 702 248Q757 247 782 207Q769 305 648 320Z"/>
+  <path d="M650 288Q696 280 743 256Q711 289 650 299" fill="var(--paper)"/>
+  <path d="M191 187C141 38 281-6 358 37C253 32 235 102 244 144Z"/>
+  <!-- Sweeping ridged horn -->
+  <path d="M189 167C255-38 459-10 562 181C488 123 393 95 321 169L265 232Z" stroke="var(--paper)" stroke-width="10"/>
+  <path fill="var(--paper)" d="M230 168Q223 135 223 117L242 90Q231 123 230 168M252 165Q250 99 278 63L298 54Q267 82 252 165M283 159Q294 78 342 44L359 46Q306 80 283 159M319 138Q338 75 399 54L414 61Q363 68 319 138M365 115Q390 79 444 77L461 90Q419 82 365 115M420 111Q457 98 489 111L504 127Q469 110 420 111"/>
+  <!-- Neck, flank and back leg -->
+  <path d="M183 231Q228 161 309 193C360 245 374 292 464 258C597 201 700 248 707 340Q710 378 693 414L748 481L728 538L691 599L650 608L667 569L685 506L590 447Q563 432 563 412Q492 474 364 423Q318 438 296 412L280 345L223 277Z" stroke="var(--paper)" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M183 217Q272 162 315 207L366 282L370 394L308 407L267 332Z"/>
+  <!-- Foreleg -->
+  <path d="M365 359Q346 458 241 433L158 413L86 471L41 474L65 439L138 362Q149 350 173 353L261 363L274 309Z"/>
+  <path d="M102 457L78 420M165 568L207 585M578 571L623 585M651 566L712 587" fill="none" stroke="var(--paper)" stroke-width="7"/>
+  <path d="M272 350Q285 385 362 386Q321 414 242 386Q286 390 302 388Q274 375 272 350M557 401Q536 348 585 322Q554 351 568 394Q600 441 671 465Q589 451 557 401M658 365Q668 334 646 299Q685 330 670 381Z" fill="var(--paper)"/>
+  <!-- Ear, profile, beard and eye -->
+  <path d="M258 196Q325 144 397 172Q367 242 281 231" stroke="var(--paper)" stroke-width="9"/>
+  <path d="M287 204Q323 175 369 182Q340 204 287 204" fill="var(--paper)"/>
+  <path d="M274 203Q265 155 199 145L165 149L184 159L139 174L146 187L76 248Q67 260 88 280Q107 303 150 286L190 266Q202 300 263 334Q252 294 267 241Z"/>
+  <path d="M158 278Q159 312 123 330Q186 332 202 264Z"/>
+  <path fill="var(--paper)" d="M180 271Q235 245 244 209Q241 258 190 282ZM138 228Q162 197 198 213Q178 248 138 228M93 250Q85 268 110 259ZM99 279Q145 282 156 256Q151 286 104 285Z"/>
+  <path d="M155 217Q160 237 176 229L183 214Z"/>
+  <!-- A bud and two tea leaves held at the lips -->
+  <path d="M136 272Q97 273 80 310L70 351" fill="none" stroke="var(--ink)" stroke-width="6"/>
+  <use href="#leaf" transform="translate(84 309) rotate(-79) scale(.77)"/>
+  <use href="#leaf" transform="translate(85 306) rotate(136) scale(.78)"/>
+  <use href="#leaf" transform="translate(78 319) rotate(-141) scale(.65)"/>
+  <!-- Flower and foliage cut through the coat -->
+  <g class="pierce">
+    <use href="#bloom" transform="translate(467 354) rotate(-8) scale(1.33)"/>
+    <use href="#bloom" transform="translate(594 297) rotate(18) scale(.75)"/>
+    <use href="#bloom" transform="translate(318 311) scale(.67)"/>
+    <use href="#leaf" transform="translate(400 352) rotate(-42) scale(.86)"/>
+    <use href="#leaf" transform="translate(410 370) rotate(-76) scale(.68)"/>
+    <use href="#leaf" transform="translate(524 337) rotate(18) scale(.81)"/>
+    <use href="#leaf" transform="translate(620 348) rotate(170) scale(.83)"/>
+    <use href="#leaf" transform="translate(265 260) rotate(147) scale(.56)"/>
+  </g>
+  <path fill="var(--paper)" d="M340 242Q393 308 466 271Q384 328 340 242M395 398Q470 464 542 388Q481 476 395 398M631 417Q681 443 714 498L691 555L702 503Q666 454 631 417M221 400Q168 381 155 379L108 418L150 368Q190 375 221 400"/>
+  <!-- Drifting blossom and the tea garden below -->
+  <use href="#bloom" transform="translate(85 108) rotate(22) scale(.71)"/>
+  <use href="#bloom" transform="translate(665 113) rotate(-22) scale(.96)"/>
+  <use href="#bloom" transform="translate(378 546) rotate(19) scale(1.09)"/>
+  <use href="#leaf" transform="translate(323 546) rotate(-88) scale(.65)"/>
+  <use href="#leaf" transform="translate(422 504) rotate(34) scale(.57)"/>
+  <use href="#star" transform="translate(41 186)"/>
+  <use href="#star" transform="translate(603 188) scale(1.15)"/>
+  <use href="#star" transform="translate(554 52) scale(.82)"/>
+  <use href="#star" transform="translate(498 540) scale(1.2)"/>
+  <use href="#star" transform="translate(275 587)"/>
+  <path d="M16 570Q34 593 69 594Q93 590 133 615Q50 615 16 570M111 613Q54 584 50 529Q90 533 111 613M716 597Q746 543 787 546Q772 588 716 597"/>
+  <path d="M115 648Q211 604 310 632Q401 660 496 629Q606 600 713 634Q600 615 498 647Q420 672 301 647Q213 621 115 648" fill="var(--accent)"/>
+</g>
+<g id="branch" fill="var(--ink)">
+  <path d="M-22 7Q-68-4-102 3Q-60-11-22 7"/>
+  <path d="M-38 4Q-67 10-77 30Q-53 31-38 4M-62 1Q-79-22-116-17Q-94 6-62 1"/>
+  <circle cx="-115" cy="6" r="6" fill="var(--accent)"/>
+</g>
+<g id="shop">
+  <use href="#sprout" transform="translate(0 -6) scale(.71)"/>
+  <use href="#branch" transform="translate(-28 -12) scale(.72)"/>
+  <use href="#branch" transform="translate(28 -12) scale(-.72 .72)"/>
+  <text class="han" style="font-size:45px;letter-spacing:5px" x="2.5" y="50" lang="zh-Hans">一叶茶行</text>
+  <text y="80" x="2" font-size="17" letter-spacing="4">YIYE TEA</text>
+</g>
+<g id="corner">
+  <path d="M0 74V26H26V0H74" fill="none" stroke="var(--accent)" stroke-width="3"/>
+  <path d="M0 0H14Q14 14 0 14ZM31 31Q55 22 61 38Q47 45 31 31M31 31Q22 55 38 61Q45 47 31 31" fill="var(--ink)"/>
+</g>
+<g id="greeting" class="card">
+  <rect width="600" height="850" fill="var(--paper)"/>
+  <use href="#corner" transform="translate(26 26)"/>
+  <use href="#corner" transform="translate(574 26) scale(-1 1)"/>
+  <use href="#corner" transform="translate(26 824) scale(1 -1)"/>
+  <use href="#corner" transform="translate(574 824) scale(-1 -1)"/>
+  <text x="302" y="69" font-size="17" letter-spacing="4">YEAR OF THE GOAT</text>
+  <text class="han" lang="zh-Hans" x="303" y="179" style="font-size:109px;letter-spacing:3px">羊年大吉</text>
+  <use href="#goat" transform="translate(30 198) scale(.675)"/>
+  <g transform="translate(300 671)">
+    <text x="3" y="5" font-size="24" letter-spacing="6">2027</text>
+    <use href="#star" transform="translate(-66 -4) scale(.48)"/><use href="#star" transform="translate(66 -4) scale(.48)"/>
+  </g>
+  <use href="#shop" transform="translate(300 740) scale(.84)"/>
+</g>
+<g id="packetFace" class="packet">
+  <rect width="425" height="840" fill="var(--paper)"/>
+  <use href="#corner" transform="translate(22 22) scale(.78)"/>
+  <use href="#corner" transform="translate(403 22) scale(-.78 .78)"/>
+  <use href="#corner" transform="translate(22 818) scale(.78 -.78)"/>
+  <use href="#corner" transform="translate(403 818) scale(-.78 -.78)"/>
+  <text x="215" y="79" font-size="19" letter-spacing="6">2027</text>
+  <g transform="translate(212.5 198)">
+    <path d="M0-94L94 0L0 94L-94 0Z" fill="none" stroke="var(--accent)" stroke-width="2"/>
+    <text x="0" y="39" lang="zh-Hans" class="han" style="font-size:118px">福</text>
+    <use href="#branch" transform="translate(-80 0) scale(.64)"/>
+    <use href="#branch" transform="translate(80 0) scale(-.64 .64)"/>
+  </g>
+  <use href="#goat" transform="translate(20 302) scale(.48125)"/>
+  <use href="#shop" transform="translate(212.5 700) scale(.86)"/>
+</g>
+</defs>
+</svg>
+
+<main aria-labelledby="title">
+  <div class="pair">
+    <svg class="greeting" viewBox="0 0 600 850" role="img" aria-label="Cream card with a red paper-cut goat bearing a tea sprig. 羊年大吉 wishes you good fortune in the Year of the Goat.">
+      <use href="#greeting"/>
+    </svg>
+    <svg class="envelope" viewBox="0 0 425 840" role="img" aria-label="Red packet with the same goat in cream. 福 means good fortune.">
+      <use href="#packetFace"/>
+    </svg>
+  </div>
+</main>
+<footer>
+  <div><h1 id="title">One Leaf of Spring</h1><span>Flat card 120 × 170 mm</span> <span>Red packet 85 × 168 mm</span><p>Print single-sided on two A4 sheets at 100% scale. Cut and fold guides included.</p></div>
+  <button type="button" id="print-sheets" hidden>Print both sheets</button>
+</footer>
+<script>
+  if (window.self === window.top) {
+    const printButton = document.getElementById('print-sheets');
+    printButton.addEventListener('click', () => window.print());
+    printButton.hidden = false;
+  }
+</script>
+
+<!-- Each print viewBox uses one unit per millimetre. -->
+<svg class="print guide" viewBox="0 0 210 297" aria-label="Card cutting sheet">
+  <text x="16" y="19" class="title">01   /   New Year card</text>
+  <text x="16" y="27">120 × 170 mm   ·   Print at 100% on A4 card stock.</text>
+  <rect x="42" y="47" width="126" height="176" fill="var(--ivory)"/>
+  <use href="#greeting" transform="translate(45 50) scale(.2)"/>
+  <path class="rule" d="M35 50H41M45 40V46M169 50H175M165 40V46M35 220H41M45 224V230M169 220H175M165 224V230"/>
+  <text x="16" y="251">Trim between the matching marks. Leave the reverse blank for a handwritten wish.</text>
+  <text x="16" y="259">The Chinese greeting wishes you good fortune in the Year of the Goat.</text>
+  <path d="M16 278v-3m0 1.5h50m0-1.5v3" class="rule"/>
+  <text x="71" y="278">50 mm scale check</text>
+</svg>
+<svg class="print guide" viewBox="0 0 210 297" aria-label="Red packet cutting and folding sheet">
+  <text x="15" y="16" class="title">02   /   Red packet</text>
+  <text x="15" y="23">85 × 168 mm   ·   Print at 100% on A4 paper, 100–120 gsm.</text>
+  <g class="packet">
+    <defs><path id="outline" d="M15 58L18 39Q19 32 26 32H89Q96 32 97 39L100 58H133.5A9 9 0 0 0 151.5 58H185L195 63V221L185 226H100L97 238H18L15 226Z"/></defs><use href="#outline" stroke="var(--red)" stroke-width="6" stroke-linejoin="round" fill="var(--red)"/>
+    <use href="#packetFace" transform="translate(15 58) scale(.2)"/>
+    <g transform="translate(142.5 141)">
+      <use href="#bloom" transform="translate(0 -32) scale(.15)"/>
+      <text class="han" style="font-size:11px" lang="zh-Hans"><tspan x="0" y="-10">岁</tspan><tspan x="0" y="3">岁</tspan><tspan x="0" y="16">平</tspan><tspan x="0" y="29">安</tspan></text>
+    </g>
+    <use href="#sprout" transform="translate(57.5 43) rotate(180) scale(.13)"/>
+    <use href="#outline" fill="none" stroke="var(--ivory)" stroke-width=".3"/>
+    <path d="M15 58H100V226H15M185 58V226" fill="none" stroke="#ffc4a2" stroke-width=".24" stroke-dasharray="2 1.6"/>
+    <g style="font-size:3px;letter-spacing:.45px;fill:#fff0cd">
+      <text style="text-anchor:middle" x="57.5" y="233">GLUE</text>
+      <text style="text-anchor:middle" transform="translate(191 142) rotate(-90)">GLUE</text>
+    </g>
+  </g>
+  <text x="15" y="252">1   Cut along the solid cream line, including the thumb notch. Score the dashed lines.</text>
+  <text x="15" y="260">2   Lay face down. Fold the bottom flap and narrow side tab in.</text>
+  <text x="15" y="268">3   Glue the two printed tabs. Fold the back over the front and press both seams.</text>
+  <text x="15" y="276">4   Insert your gift. Fold the curved top flap over the back to close.</text>
+</svg>
+</body>
+</html>
