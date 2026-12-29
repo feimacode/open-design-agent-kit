@@ -46,6 +46,22 @@ Only include what you have the right to share.
 
 Keep all pictures together under 400 KB (WebP works best), and the whole design under 1 MB. The page mustn't collect anything from the people who open it or send data anywhere.
 
+## Design systems
+
+You can share a design system too: the colours, fonts and spacing your designs use. It gets a page in the gallery with a preview, its files and a prompt to use it, and anyone can start a design in it by its id, `community-ds:<name>`, in every app.
+
+A design system is a folder `community/design-systems/<name>/` with:
+
+- **`DESIGN.md`**, which describes the system in words, and **`tokens.css`**, which holds its values. They must agree: every colour `DESIGN.md` names must be in `tokens.css`, and `tokens.css` needs at least `--bg`, `--fg` and `--accent`.
+- **`design-system.json`** with its title, description, tags, your GitHub number and the licence, like `design.json`. The share tool writes it for you.
+- Optionally **`NOTICES.md`** for fonts or anything else that needs a credit.
+
+The check also wants text that reads: `--fg` on `--bg` and every pair `tokens.css` declares must have enough contrast. A design system holds no font files, pictures or links to outside files (no `@import`, `@font-face` or `url()`); name fonts that are free to use, such as those on Google Fonts. The whole folder must stay under 200 KB.
+
+**Not named after a real company.** A design system that copies a company's brand describes that brand, so it can't be shared under CC BY 4.0. The check refuses a name, title or heading that names one of the brands the kit's own brand-inspired systems are based on. Make your own style, and name it after the mood or the place.
+
+To share one, ask your assistant to share the design system's `DESIGN.md`, or run `share_feima_design_artifact_to_community` with it. A design made in it says so with `"designSystem": "community-ds:<name>"` in `design.json`, and the design system's page lists it under **Made with it**.
+
 ## What sharing means
 
 **Others can use it.** Community designs in this gallery are shared under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). Anyone may copy it, change it and use it, for paid work too, as long as they credit you. Feima Design helps with that: a remix keeps your name with it, puts it on the web pages it exports, and gives a credit line for captions. The page behind that link is a short summary.

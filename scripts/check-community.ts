@@ -20,6 +20,7 @@ import { communitySafetyProblems } from '../packages/core/src/community/communit
 import { communityLevel, type CommunityLevel } from '../packages/core/src/community/communityRecords';
 import { ContentIndex } from '../packages/core/src/content/contentIndex';
 import { checkCommunityDesign, type DesignCheck } from './communityDesigns';
+import { communityFolderChecks } from './galleryDesignSystems';
 import { briefProblem } from './galleryWanted';
 
 const REPO = 'feimacode/open-design-agent-kit';
@@ -77,7 +78,7 @@ async function main(): Promise<void> {
   delete process.env.GITHUB_TOKEN;
   const git = (...args: string[]): string => execFileSync('git', ['-C', opts.root, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   const index = new ContentIndex(ASSETS);
-  const folder = await readCommunityFolder(path.join(opts.root, 'community'), async (id) => !!(await index.getSkill(id)));
+  const folder = await readCommunityFolder(path.join(opts.root, 'community'), async (id) => !!(await index.getSkill(id)), await communityFolderChecks(index, ASSETS));
   const problems = [...folder.problems];
   const notes: string[] = [];
 
@@ -91,14 +92,15 @@ async function main(): Promise<void> {
         return undefined;
       }
     };
-    const creatorOf = async (slug: string): Promise<{ before?: number; after?: number }> => {
+    const creatorOf = async (slug: string, folder: 'designs' | 'design-systems' = 'designs'): Promise<{ before?: number; after?: number }> => {
+      const record = `community/${folder}/${slug}/${folder === 'designs' ? 'design.json' : 'design-system.json'}`;
       let before = '';
       try {
-        before = git('show', `${opts.base}:community/designs/${slug}/design.json`);
+        before = git('show', `${opts.base}:${record}`);
       } catch {
         // A new design.
       }
-      return { before: idIn(before), after: idIn(await fs.readFile(path.join(opts.root, 'community/designs', slug, 'design.json'), 'utf8').catch(() => '')) };
+      return { before: idIn(before), after: idIn(await fs.readFile(path.join(opts.root, record), 'utf8').catch(() => '')) };
     };
     const owner = await ownershipProblems(submissionOf(JSON.parse(await fs.readFile(opts.event, 'utf8')), changed!), creatorOf);
     problems.push(...owner.problems);

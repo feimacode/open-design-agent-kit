@@ -9,6 +9,7 @@ import { planSiteBundle } from '../export/siteBundle';
 import { readArtifact } from '../vendored/artifactCreate';
 import { readCritique } from '../workspace/critiqueTypes';
 import { resolveLineage, type LineageEntry, type RemixSourceLookup } from '../workspace/lineage';
+import { COMMUNITY_DS_PREFIX, designSystemProblems } from './communityDesignSystems';
 import { imageListProblems, layoutProblems, sizeProblems } from './communityFolder';
 import { COMMUNITY_KINDS, COMMUNITY_LICENCE, COMMUNITY_LIMITS, CREATOR_DETAILS, isCommunitySlug, readCreatorRecord, readCritic, readDesignRecord, WANTED_PAGE, type CommunityCreatorRecord, type CommunityDesignRecord, type CreatorDetail } from './communityRecords';
 import { communitySafetyProblems, isPicture, type CommunityFile } from './communitySafety';
@@ -180,6 +181,7 @@ export async function packCommunitySubmission(ctx: CommunityShareContext, input:
 
 /** Packs and checks a submission; the reply is what the agent does next. */
 export async function shareToCommunity(ctx: CommunityShareContext, input: CommunityShareInput): Promise<string> {
+  if (path.posix.basename(input.entryPath.replace(/\\/g, '/')) === 'DESIGN.md') return shareDesignSystem(ctx, input);
   const packed = await packCommunitySubmission(ctx, input);
   if (!packed.ok) return packed.reply;
   const { slug, files, record, creator, problems, lineage, entryPath } = packed;
@@ -196,8 +198,53 @@ export async function shareToCommunity(ctx: CommunityShareContext, input: Commun
   return publishSteps({ share, slug, creatorFile, title: record.title, brief: record.brief, answers: record.answers, critique: record.critique, name: creator.name, login: creator.login, hide: creator.hide ?? [], files, lineage, entryPath });
 }
 
-function publishSteps(s: { share: string; slug: string; creatorFile: string; title: string; brief: string; answers?: number; critique?: boolean; name: string; login: string; hide: readonly CreatorDetail[]; files: readonly CommunityFile[]; lineage: readonly LineageEntry[]; entryPath: string }): string {
+/**
+ * Packs a design system (its DESIGN.md and the tokens.css beside it) for community/design-systems/
+ * (openspec add-community-design-systems), runs its checks, and says how to open the pull request.
+ */
+async function shareDesignSystem(ctx: CommunityShareContext, input: CommunityShareInput): Promise<string> {
+  const entryPath = path.posix.normalize(input.entryPath.replace(/\\/g, '/'));
+  const dir = path.join(ctx.workspaceRoot, path.posix.dirname(entryPath));
+  const read = (f: string): Promise<Buffer | undefined> => fs.readFile(path.join(dir, f)).catch(() => undefined);
+  const designMd = await read('DESIGN.md');
+  if (!designMd) return `No DESIGN.md at ${input.entryPath}.`;
+  const missing = (['title', 'description', 'github'] as const).filter((k) => !input[k]);
+  if (missing.length) {
+    return [
+      `# Share the design system ${input.entryPath} in the Feima Design gallery`,
+      `Nothing has been written or published. Call share_feima_design_artifact_to_community again with ${missing.join(', ')}:`,
+      `- title: its name, at most ${COMMUNITY_LIMITS.title} characters. Not the name of a real company: a system taken from a company's brand can't be shared under CC BY.\n- description: one or two sentences on its look and what it suits.\n- tags: up to ${COMMUNITY_LIMITS.tags} short lower-case words (optional).\n- github: { id, login, name } from \`gh api user --jq '{id, login, name}'\`.`,
+    ].join('\n\n');
+  }
+  const title = input.title!;
+  const slug = input.slug?.trim() || kebab(title, 60);
+  if (!isCommunitySlug(slug)) return `slug: "${slug}" can't be used. Pass slug: short, lower-case letters, digits and single dashes.`;
+  const github = input.github!;
+  const record = { title, description: input.description, tags: input.tags ?? [], creatorId: Number(github.id), licence: COMMUNITY_LICENCE, submitted: ctx.today ?? new Date().toISOString().slice(0, 10) };
+  const files: CommunityFile[] = [{ path: 'DESIGN.md', data: designMd }, { path: 'design-system.json', data: json(record) }];
+  const tokens = await read('tokens.css');
+  if (tokens) files.push({ path: 'tokens.css', data: tokens });
+  const notices = await read('NOTICES.md');
+  if (notices) files.push({ path: 'NOTICES.md', data: notices });
+  const creator = readCreatorRecord({ slug: kebab(String(github.login ?? ''), 39), login: github.login, name: github.name?.trim() || github.login, ...(github.hide?.length ? { hide: github.hide } : {}) });
+  const checked = designSystemProblems(slug, files, []);
+  const problems = [...checked.problems, ...(creator.ok ? [] : creator.problems.map((p) => `github: ${p}`))];
+  if (problems.length || !creator.ok || !checked.record) return `# Not ready to share\n\nNothing has been written or published. Fix these in ${path.posix.dirname(entryPath)}/ or in what you pass, then call this tool again:\n\n${problems.map((p) => `- ${p}`).join('\n')}`;
+  const share = path.posix.join(ctx.outputDir, 'community-share', `ds-${slug}`);
+  const root = path.join(ctx.workspaceRoot, share);
+  await fs.rm(root, { recursive: true, force: true });
+  await writeFiles(path.join(root, 'community', 'design-systems', slug), files);
+  const creatorFile = `community/creators/${record.creatorId}.json`;
+  await writeFiles(root, [{ path: creatorFile, data: json(creator.value) }]);
+  return publishSteps({ folder: 'design-systems', share, slug, creatorFile, title, brief: input.description!, name: creator.value.name, login: creator.value.login, hide: creator.value.hide ?? [], files, lineage: [], entryPath }).replace(`- The design "${title}"`, `- The design system "${title}"`)
+    .replace(`- The brief: "${input.description}"`, `- Its id in every app: ${COMMUNITY_DS_PREFIX}${slug}. The gallery's check also refuses a system named after a real company.`)
+    .replace(`\n\nIf it hasn't been previewed since its last edit, call preview_feima_design_for_gallery on ${entryPath} first: a design with check errors gets a page but isn't listed.`, '');
+}
+
+function publishSteps(s: { folder?: 'designs' | 'design-systems'; share: string; slug: string; creatorFile: string; title: string; brief: string; answers?: number; critique?: boolean; name: string; login: string; hide: readonly CreatorDetail[]; files: readonly CommunityFile[]; lineage: readonly LineageEntry[]; entryPath: string }): string {
   const shown = CREATOR_DETAILS.filter((d) => !s.hide.includes(d));
+  const folder = s.folder ?? 'designs';
+  const what = folder === 'designs' ? 'design' : 'design system';
   const kb = Math.ceil(s.files.reduce((n, f) => n + f.data.length, 0) / 1024);
   return [
     `# Ready to share: ${s.title}`,
@@ -211,10 +258,10 @@ function publishSteps(s: { share: string; slug: string; creatorFile: string; tit
       `1. \`gh auth status\`, and \`gh api user --jq .login\` must be ${s.login}. If not, stop and tell the user.`,
       `2. \`gh repo fork ${REPO} --clone=false\` (fine if it exists already).`,
       `3. In a new temporary folder outside this workspace: \`git clone --depth 1 --filter=blob:none --sparse --branch dev https://github.com/${REPO}.git kit\`, then in it \`git sparse-checkout set community\` and \`git switch -c community/${s.slug}\`.`,
-      `4. If \`community/designs/${s.slug}/\` exists there, stop: call this tool again with another slug, unless the user is updating their own design.`,
-      `5. Copy \`${s.share}/community/designs/${s.slug}/\` to \`community/designs/${s.slug}/\`. Copy \`${s.share}/${s.creatorFile}\` only if \`${s.creatorFile}\` isn't there already. Nothing else goes in.`,
+      `4. If \`community/${folder}/${s.slug}/\` exists there, stop: call this tool again with another slug, unless the user is updating their own ${what}.`,
+      `5. Copy \`${s.share}/community/${folder}/${s.slug}/\` to \`community/${folder}/${s.slug}/\`. Copy \`${s.share}/${s.creatorFile}\` only if \`${s.creatorFile}\` isn't there already. Nothing else goes in.`,
       `6. Commit as "Add ${s.slug} to the community gallery", then \`git push https://github.com/${s.login}/open-design-agent-kit.git community/${s.slug}\`.`,
-      `7. \`gh pr create --repo ${REPO} --base dev --head ${s.login}:community/${s.slug}\` with a title, a sentence on the design, and the statements the user confirmed: they made it or may license it, they share it under CC BY 4.0, and they understand it may be used commercially with credit.${s.answers ? ` Add "Made for #${s.answers}" so the brief links to it.` : ''}`,
+      `7. \`gh pr create --repo ${REPO} --base dev --head ${s.login}:community/${s.slug}\` with a title, a sentence on the ${what}, and the statements the user confirmed: they made it or may license it, they share it under CC BY 4.0, and they understand it may be used commercially with credit.${s.answers ? ` Add "Made for #${s.answers}" so the brief links to it.` : ''}`,
       '8. Give the user the link. A check runs on the pull request, and a maintainer reviews it before it shows in the gallery.',
       '',
       'If a step fails, report the error and stop. Never force-push, merge the pull request, or change the submission without asking.',

@@ -13,6 +13,7 @@ import { DESIGN_SECTIONS_FILE, applyDesignSections } from './designSections';
 import { exampleTitle, galleryExampleUrl, loadGallerySite, type GallerySite } from './gallerySite';
 import type { LineageCreator, LineageEntry, RemixSource } from '../workspace/lineage';
 import { CommunityDesignError, type CommunityCatalogue, type CommunityEntry } from '../community/communityCatalogue';
+import { COMMUNITY_DS_PREFIX, communityDesignSystemSlug } from '../community/communityDesignSystems';
 import { COMMUNITY_PREFIX } from '../community/communityRecords';
 import { readExampleSource, type ExampleSource } from './exampleSource';
 import { MIN_FEATURES, distinctiveFeatures, featureCount, styleVector, vectorDistance, vectorScale, type StyleVector, type VectorScale } from './styleVector';
@@ -111,6 +112,8 @@ export interface SkillDetail extends SkillSummary {
   licence?: string;
   /** A community design's creator. */
   creator?: LineageCreator;
+  /** The design system a community design was made with (openspec add-community-design-systems). */
+  designSystem?: string;
   /** The designs this one was remixed from, oldest first. */
   lineage?: LineageEntry[];
   /** Upstream's free-form canvas-size hint, e.g. "1600×900 (16:9)" — see parseAspectHint. */
@@ -119,7 +122,7 @@ export interface SkillDetail extends SkillSummary {
   craftRequires: string[];
 }
 
-export type DesignSystemSource = 'built-in' | 'user';
+export type DesignSystemSource = 'built-in' | 'user' | 'community';
 
 export interface DesignSystemSummary {
   id: string;
@@ -130,6 +133,8 @@ export interface DesignSystemSummary {
   source: DesignSystemSource;
   /** Whether the design system ships a `tokens.css` (upstream's canonical token source). Custom systems may not yet. */
   hasTokens: boolean;
+  /** A community design system from the gallery (openspec add-community-design-systems): its text is its creator's content. */
+  community?: { login: string; name: string; licence: string; page: string };
 }
 
 export interface DesignSystemDetail extends DesignSystemSummary {
@@ -826,6 +831,7 @@ function communitySkill(d: CommunityEntry): SkillDetail {
     licence: d.licence,
     creator: { githubId: d.creator.githubId, login: d.creator.login },
     lineage: d.lineage,
+    ...(d.designSystem ? { designSystem: d.designSystem } : {}),
     craftRequires: [],
   };
 }
@@ -1174,6 +1180,9 @@ export class ContentIndex {
       if (query && !matchesAllWords([ds.id, ds.name, ds.summary, ds.category ?? '', ...descriptorWords], query)) continue;
       results.push({ id: ds.id, name: ds.name, summary: ds.summary, category: ds.category, source: ds.source, hasTokens: ds.hasTokens });
     }
+    if (!wantedCategory || wantedCategory === 'community') {
+      for (const s of await this.communityDesignSystems()) if (!query || matchesAllWords([s.id, s.name, s.summary, 'community'], query)) results.push(s);
+    }
     results.sort((a, b) => (a.category ?? '').localeCompare(b.category ?? '') || a.name.localeCompare(b.name));
     return results;
   }
@@ -1262,8 +1271,31 @@ export class ContentIndex {
   }
 
   async getDesignSystem(id: string): Promise<DesignSystemDetail | undefined> {
+    const slug = communityDesignSystemSlug(id);
+    if (slug) return this.communityDesignSystem(slug);
     const designSystems = await this.loadedDesignSystems();
     return designSystems.get(id);
+  }
+
+  /** The gallery's community design systems, without their files; empty while off or not live. */
+  private async communityDesignSystems(): Promise<DesignSystemSummary[]> {
+    const systems = (await this.community?.designSystems(await this.getLiveGallery()).catch(() => [])) ?? [];
+    return systems.map((s) => ({ id: s.id, name: s.title, summary: s.description, category: 'Community', source: 'community' as const, hasTokens: s.files.some((f) => f.path === 'tokens.css'), community: { login: s.creator.login, name: s.creator.name, licence: s.licence, page: s.page } }));
+  }
+
+  /** A community design system with its DESIGN.md and tokens.css, downloaded and checked against the gallery's index. */
+  private async communityDesignSystem(slug: string): Promise<DesignSystemDetail | undefined> {
+    const summary = (await this.communityDesignSystems()).find((s) => s.id === `${COMMUNITY_DS_PREFIX}${slug}`);
+    if (!summary || !this.community) return undefined;
+    try {
+      const dir = await this.community.designSystemFiles(await this.getLiveGallery(), slug);
+      const body = await fs.readFile(path.join(dir, 'DESIGN.md'), 'utf8');
+      const tokensCss = await readOptional(path.join(dir, 'tokens.css'));
+      return { ...summary, body, craftSuggested: [], craftApplies: [], craftExemptions: [], ...(tokensCss ? { tokensCss } : {}) };
+    } catch (err) {
+      if (err instanceof CommunityDesignError) return undefined;
+      throw err;
+    }
   }
 
   async craftSections(): Promise<CraftSection[]> {
