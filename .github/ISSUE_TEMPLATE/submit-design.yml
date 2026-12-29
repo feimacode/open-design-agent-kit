@@ -43,6 +43,11 @@ body:
     validations:
       required: true
   - type: input
+    id: answers
+    attributes:
+      label: Made for a brief?
+      description: "If you made it for one of the gallery's briefs (https://gallery.feimacode.com/wanted/), its issue number, such as #401. Optional."
+  - type: input
     id: tags
     attributes:
       label: Tags

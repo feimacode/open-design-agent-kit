@@ -22,6 +22,8 @@ export interface IssueForm {
   brief?: string;
   tags: string[];
   images?: string;
+  /** What was typed as the brief it answers: "#401", "401" or the issue's address. */
+  answers?: string;
 }
 
 /** The form's answers, from the body GitHub writes ("### Label" then the answer). */
@@ -43,6 +45,7 @@ export function readIssueForm(body: string): IssueForm {
     brief: get('The brief'),
     tags: (get('Tags') ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean),
     ...(images ? { images } : {}),
+    ...(get('Made for a brief?') ? { answers: get('Made for a brief?') } : {}),
   };
 }
 
@@ -106,6 +109,13 @@ export type IssueSubmission =
   | { ok: true; slug: string; record: CommunityDesignRecord; creator: CommunityCreatorRecord; files: CommunityFile[] }
   | { ok: false; problems: string[] };
 
+/** The issue number in "#401", "401" or this repository's issue address. */
+export function briefNumber(text: string): number | undefined {
+  const m = /^(?:#?(\d{1,7})|https:\/\/github\.com\/feimacode\/open-design-agent-kit\/issues\/(\d{1,7}))\/?$/.exec(text.trim());
+  const n = m ? Number(m[1] ?? m[2]) : NaN;
+  return n > 0 ? n : undefined;
+}
+
 /** The submission as it goes into community/, credited to the issue's author. */
 export function issueSubmission(input: IssueSubmissionInput): IssueSubmission {
   const { form, author } = input;
@@ -115,7 +125,9 @@ export function issueSubmission(input: IssueSubmissionInput): IssueSubmission {
   if (!isCommunitySlug(slug)) problems.push('Title: it needs plain letters to name the folder with');
   const owner = input.existing?.(slug);
   if (owner !== undefined && owner !== author.id) problems.push(`Title: a design called "${slug}" is already in the gallery; pick another title`);
-  const record = readDesignRecord({ title: form.title, description: form.description ?? '', kind: form.kind ?? '', tags: form.tags, creatorId: author.id, licence: COMMUNITY_LICENCE, brief: form.brief ?? '', submitted: input.today });
+  const answers = form.answers === undefined ? undefined : briefNumber(form.answers);
+  if (form.answers !== undefined && answers === undefined) problems.push(`Made for a brief?: "${form.answers}" isn't the number of a brief, such as 401`);
+  const record = readDesignRecord({ title: form.title, description: form.description ?? '', kind: form.kind ?? '', tags: form.tags, creatorId: author.id, licence: COMMUNITY_LICENCE, brief: form.brief ?? '', submitted: input.today, ...(answers ? { answers } : {}) });
   if (!record.ok) problems.push(...record.problems);
   const creator = readCreatorRecord({ slug: kebab(author.login, 39), login: author.login, name: author.login });
   if (!creator.ok) problems.push(...creator.problems.map((p) => `your GitHub account: ${p}`));

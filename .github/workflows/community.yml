@@ -18,6 +18,8 @@ on:
 
 permissions:
   contents: read
+  # To ask whether a design's "answers" names a gallery brief.
+  issues: read
 
 concurrency:
   group: community-${{ github.event.pull_request.number }}
@@ -62,6 +64,7 @@ jobs:
         working-directory: kit
         env:
           COMMUNITY_SUMMARY_FILE: ${{ runner.temp }}/comment/summary.md
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           mkdir -p "$RUNNER_TEMP/comment"
           echo "${{ github.event.pull_request.number }}" > "$RUNNER_TEMP/comment/pr.txt"
