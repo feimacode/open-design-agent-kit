@@ -1,0 +1,104 @@
+name: Community design from an issue
+
+# Turns a "Submit a design" issue (.github/ISSUE_TEMPLATE/submit-design.yml) into a
+# pull request credited to the issue's author (openspec add-issue-form-submission).
+# The first job reads the issue and the attached zip with no secrets and a
+# read-only token; the second only copies the checked files under community/ and
+# opens or updates the pull request. Runs again when the author edits the issue,
+# or when they or a maintainer comment /retry.
+
+on:
+  issues:
+    types: [opened, edited]
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: community-submit-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+jobs:
+  prepare:
+    if: >-
+      contains(github.event.issue.labels.*.name, 'gallery submission') && github.event.issue.state == 'open' && !github.event.issue.pull_request &&
+      (github.event_name == 'issues' && github.event.sender.id == github.event.issue.user.id ||
+       github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/retry') &&
+       (github.event.comment.user.id == github.event.issue.user.id || contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - name: Read the issue and its zip
+        run: npx tsx scripts/submit-from-issue.ts --event "$GITHUB_EVENT_PATH" --out "$RUNNER_TEMP/submission" --design
+      - uses: actions/upload-artifact@v4
+        with:
+          name: submission
+          path: ${{ runner.temp }}/submission/
+          retention-days: 7
+
+  publish:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: submission
+          path: submission
+      - name: Open or update the pull request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const path = require('path');
+            const { execFileSync } = require('child_process');
+            const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
+            const result = JSON.parse(fs.readFileSync('submission/result.json', 'utf8'));
+            const issue = context.payload.issue.number;
+            if (result.issue !== issue || result.author.id !== context.payload.issue.user.id) return core.setFailed('The result is for another issue.');
+            const comment = fs.readFileSync('submission/comment.md', 'utf8');
+            const say = (body) => github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: issue, body: `${body}\n\n---\n_From the gallery's submission workflow._` });
+            if (!result.ok) return say(comment);
+            // Only the design's folder and the author's own creator file are copied.
+            const slug = result.slug;
+            if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return core.setFailed('Bad folder name.');
+            const files = [];
+            const walk = (dir) => { for (const e of fs.readdirSync(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) walk(p); else if (e.isFile()) files.push(path.relative('submission/files', p)); else throw new Error('Only files.'); } };
+            walk('submission/files');
+            const allowed = (f) => f.startsWith(`community/designs/${slug}/`) || f === `community/creators/${result.author.id}.json`;
+            if (!files.every(allowed)) return core.setFailed('The submission holds files outside its folder.');
+            const branch = `community/issue-${issue}`;
+            git('config', 'user.name', 'github-actions[bot]');
+            git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
+            git('switch', '-c', branch);
+            fs.rmSync(`community/designs/${slug}`, { recursive: true, force: true });
+            for (const f of files) { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(path.join('submission/files', f), f); }
+            git('add', '--', `community/designs/${slug}`, ...files.filter((f) => f.startsWith('community/creators/')));
+            const login = result.author.login;
+            git('commit', '-m', `Add ${slug} to the community gallery\n\nSubmitted in #${issue}.\n\nCo-authored-by: ${login} <${result.author.id}+${login}@users.noreply.github.com>`);
+            git('push', '--force', 'origin', branch);
+            const body = fs.readFileSync('submission/pr.md', 'utf8');
+            const open = await github.rest.pulls.list({ owner: context.repo.owner, repo: context.repo.repo, head: `${context.repo.owner}:${branch}`, state: 'open' });
+            let pr = open.data[0];
+            if (pr) await github.rest.pulls.update({ owner: context.repo.owner, repo: context.repo.repo, pull_number: pr.number, body });
+            else pr = (await github.rest.pulls.create({ owner: context.repo.owner, repo: context.repo.repo, base: 'dev', head: branch, title: `Add ${result.title} to the community gallery`, body })).data;
+            await say(`${comment}\n\nPull request: #${pr.number}`);

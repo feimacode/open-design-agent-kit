@@ -2,7 +2,7 @@
 
 The gallery shows finished designs that anyone can open, copy and make their own. This guide is for people who make designs and would like theirs in it. You don't need to write code or know git to read it.
 
-> **Where things stand.** You can submit a design with a GitHub pull request, and it shows in the gallery with your name and a [page of your own](#your-page). A form for people who don't use GitHub is planned.
+> **Where things stand.** You can submit a design with your assistant, with a form on GitHub, or with a pull request, and it shows in the gallery with your name and a [page of your own](#your-page). You need a GitHub account for each.
 
 ## What makes a gallery design
 
@@ -62,7 +62,11 @@ You need a GitHub account. The quickest way is to ask your assistant, with Feima
 
 > Share this design in the Feima Design gallery.
 
-It collects the details, checks the files, shows you what becomes public, and opens the pull request after you say yes. See [Share a design](community-designs.md#share-a-design). To do it by hand:
+It collects the details, checks the files, shows you what becomes public, and opens the pull request after you say yes. See [Share a design](community-designs.md#share-a-design).
+
+**Without git,** use the [Submit a design](https://github.com/feimacode/open-design-agent-kit/issues/new?template=submit-design.yml) form. Zip your design's folder, drag the zip into the form, and fill in the title, description, kind, brief and where each picture came from. A bot checks it and opens the pull request for you, credited to your GitHub account, and answers on the issue. If something needs fixing, it says what; fix it, then edit the issue (attach a new zip if the design changed) or comment `/retry`.
+
+To do it by hand:
 
 1. **Fork** [the repository](https://github.com/feimacode/open-design-agent-kit) and start a branch from `dev`.
 2. **Add your design** in `community/designs/<name>/`, where the name is short, in lower case, with dashes: `night-market-poster`.

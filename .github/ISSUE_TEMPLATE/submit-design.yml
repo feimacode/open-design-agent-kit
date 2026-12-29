@@ -1,0 +1,72 @@
+name: Submit a design
+description: Put your design in the online gallery without git. A bot opens the pull request for you.
+title: "Design: "
+labels: ["gallery submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [Create for the gallery](https://github.com/feimacode/open-design-agent-kit/blob/dev/docs/guides/create-for-the-gallery.md) first, and [try your design](https://gallery.feimacode.com/try/) to see what to fix. Your design is credited to the GitHub account that opens this issue.
+  - type: textarea
+    id: zip
+    attributes:
+      label: Your design as a zip
+      description: Zip the design's folder (index.html with assets/ beside it, under 1 MB) and drag the zip into this box.
+    validations:
+      required: true
+  - type: input
+    id: title
+    attributes:
+      label: Title
+      description: At most 80 characters.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description
+      description: One or two sentences on what it is, 20 to 300 characters.
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options: [slides, poster, social, web, app, card, document, dashboard, menu, motion, brand, effect]
+    validations:
+      required: true
+  - type: textarea
+    id: brief
+    attributes:
+      label: The brief
+      description: What was asked for when it was made, 20 to 500 characters. Nothing private.
+    validations:
+      required: true
+  - type: input
+    id: tags
+    attributes:
+      label: Tags
+      description: Up to 8 short lower-case words, separated by commas. Optional.
+  - type: textarea
+    id: images
+    attributes:
+      label: Where every picture came from
+      description: |
+        One part per picture, as in IMAGES.md. Leave it empty if your zip has an IMAGES.md, or the design has no pictures.
+      placeholder: |
+        ## assets/hero.webp
+
+        - Source: my own photo
+        - Licence: CC BY 4.0
+      render: markdown
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Sharing it
+      options:
+        - label: I made this design, or may license it, and it isn't client work without the client's agreement.
+          required: true
+        - label: I share it under CC BY 4.0, and understand others may use and change it, for paid work too, with credit to me.
+          required: true
+        - label: I know my designs get a public page with my name and my GitHub photo, bio and website.
+          required: true
