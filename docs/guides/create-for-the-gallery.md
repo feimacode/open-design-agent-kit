@@ -189,6 +189,10 @@ To arrange the page, change your file in `community/creators/` with a pull reque
 - **`collections`:** up to six groups of 2 to 24 of your designs. Each gets its own page to share.
 - **`hide`** leaves out your GitHub `photo`, `bio` or `website`.
 
+**Your portfolio.** Projects from your [portfolio](portfolio.md) can go on your page too, beside your designs, each with a page of its own: the problem, your decisions, the outcomes and the pictures. Ask your assistant to share a project to the gallery. Only a project marked public goes, with its public pictures and their confirmed alt text, and only with the client's or employer's agreement. Projects are shown, not shared: they stay yours, all rights reserved, and have no remix prompt. They live in `community/portfolios/<your GitHub number>/<project>/`, which only you can change.
+
+**How it was made.** When you share a design that Feima Design helped make, the kit offers to show how: the directions you explored and the one you chose, the edits it checked, the review comments you addressed, the versions saved and the critic's last verdict, with a picture of the directions and a few words of your own. Only what the kit recorded goes in, nothing written from memory, and only if you say yes. It shows as **How it was made** on the design's page, from `making-of.json` beside `design.json`.
+
 To have the page removed, ask for your designs to be removed, as [above](#what-sharing-means).
 
 ### Your badges

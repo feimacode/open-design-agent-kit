@@ -109,6 +109,8 @@ export * from './workspace/placeExample';
 export * from './community/communityCatalogue';
 export { COMMUNITY_PREFIX } from './community/communityRecords';
 export { COMMUNITY_DS_PREFIX, communityDesignSystemSlug } from './community/communityDesignSystems';
+export { MAKING_OF_FILE, readMakingOf, type MakingOf, type MakingOfStep } from './community/makingOf';
+export { readProjectRecord, type CommunityProjectRecord } from './community/communityPortfolio';
 export { communityPage } from './community/communityPolicy';
 export * from './workspace/sourceRemix';
 export * from './content/exampleSource';

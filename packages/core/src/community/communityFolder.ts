@@ -7,6 +7,8 @@ import type { LineageEntry } from '../workspace/lineage';
 import { COMMUNITY_LIMITS, COMMUNITY_PREFIX, communityLevel, isCommunitySlug, readCreatorRecord, readDesignRecord, readLevels, type CommunityCreatorRecord, type CommunityDesignRecord, type CommunityLevel, type CommunityLevels } from './communityRecords';
 import { COMMUNITY_DS_PREFIX, communityDesignSystemSlug, designSystemProblems, type CommunityDesignSystem } from './communityDesignSystems';
 import { communitySafetyProblems, isPicture, type CommunityFile } from './communitySafety';
+import { MAKING_OF_DIR, MAKING_OF_FILE, readMakingOf, type MakingOf } from './makingOf';
+import { PROJECT_RECORD_FILE, projectFolderProblems, readProjectRecord, type CommunityProjectRecord } from './communityPortfolio';
 
 export interface CommunityDesign {
   slug: string;
@@ -15,12 +17,23 @@ export interface CommunityDesign {
   record: CommunityDesignRecord;
   creator: CommunityCreatorRecord;
   files: CommunityFile[];
+  /** How it was made, from making-of.json (openspec add-creator-story). */
+  makingOf?: MakingOf;
+}
+
+/** A project on a creator's page, from community/portfolios/<creator id>/<slug>/ (openspec add-creator-story). */
+export interface CommunityPortfolioProject {
+  slug: string;
+  creatorId: number;
+  record: CommunityProjectRecord;
+  files: CommunityFile[];
 }
 
 export interface CommunityFolder {
   designs: CommunityDesign[];
   /** community/design-systems/ (openspec add-community-design-systems). */
   designSystems: CommunityDesignSystem[];
+  portfolios: CommunityPortfolioProject[];
   creators: Map<number, CommunityCreatorRecord>;
   levels: CommunityLevels;
   /** Each problem starts with the file it is in, from the repository's root. */
@@ -58,7 +71,8 @@ async function readFiles(dir: string, problems: string[], at: string, base = dir
 
 /** Each picture needs its own part of IMAGES.md that says where it came from and what allows its use. */
 export function imageListProblems(files: readonly CommunityFile[]): string[] {
-  const pictures = files.filter((f) => isPicture(f.path));
+  // The making-of's picture is the kit's own screenshot of the creator's directions.
+  const pictures = files.filter((f) => isPicture(f.path) && !f.path.startsWith(`${MAKING_OF_DIR}/`));
   if (!pictures.length) return [];
   const listing = files.find((f) => f.path === 'IMAGES.md')?.data.toString('utf8');
   if (listing === undefined) return ['IMAGES.md: missing; it lists every picture with its source and licence, or its model, prompt and date'];
@@ -80,8 +94,10 @@ export function layoutProblems(files: readonly CommunityFile[]): string[] {
   if (!has('index.html')) p.push('index.html: missing');
   for (const f of files) {
     if (/(^|\/)SKILL\.md$/i.test(f.path)) p.push(`${f.path}: a community design has no instructions for an agent; say what it was made for in design.json's brief`);
-    else if (!f.path.includes('/') && !['index.html', 'design.json', 'IMAGES.md', 'NOTICES.md', 'MOTION.md'].includes(f.path)) p.push(`${f.path}: only index.html, design.json, IMAGES.md, NOTICES.md and MOTION.md go here; the rest goes in assets/`);
-    else if (f.path.includes('/') && (!f.path.startsWith('assets/') || /\.html$/i.test(f.path))) p.push(`${f.path}: files other than the page go in assets/, and there is one page`);
+    else if (!f.path.includes('/') && !['index.html', 'design.json', 'IMAGES.md', 'NOTICES.md', 'MOTION.md', MAKING_OF_FILE].includes(f.path)) p.push(`${f.path}: only index.html, design.json, IMAGES.md, NOTICES.md, MOTION.md and ${MAKING_OF_FILE} go here; the rest goes in assets/`);
+    else if (f.path.startsWith(`${MAKING_OF_DIR}/`)) {
+      if (!/^making-of\/[^/]+\.(png|jpe?g|webp)$/i.test(f.path)) p.push(`${f.path}: ${MAKING_OF_DIR}/ holds only the making-of's picture`);
+    } else if (f.path.includes('/') && (!f.path.startsWith('assets/') || /\.html$/i.test(f.path))) p.push(`${f.path}: files other than the page go in assets/, and there is one page`);
   }
   return p;
 }
@@ -190,9 +206,47 @@ export async function readCommunityFolder(root: string, knownId?: (id: string) =
         const own = communityDesignSystemSlug(ds);
         if (ds.startsWith(COMMUNITY_DS_PREFIX) ? !own || !systemNames.has(own) : checks.knownDesignSystem && !(await checks.knownDesignSystem(ds))) found.push(`design.json: designSystem "${ds}" isn't a design system here or in the kit`);
       }
-      if (creator) designs.push({ slug: e.name, id: `${COMMUNITY_PREFIX}${e.name}`, record: read.value, creator, files });
+      let makingOf: MakingOf | undefined;
+      const making = files.find((f) => f.path === MAKING_OF_FILE);
+      if (making) {
+        const parsed = (() => {
+          try {
+            return readMakingOf(JSON.parse(making.data.toString('utf8')));
+          } catch {
+            return { ok: false as const, problems: ['not valid JSON'] };
+          }
+        })();
+        if (!parsed.ok) found.push(...parsed.problems.map((x) => `${MAKING_OF_FILE}: ${x}`));
+        else if (parsed.value.picture && !files.some((f) => f.path === parsed.value.picture!.file)) found.push(`${MAKING_OF_FILE}: picture ${parsed.value.picture.file} isn't there`);
+        else makingOf = parsed.value;
+      }
+      if (creator) designs.push({ slug: e.name, id: `${COMMUNITY_PREFIX}${e.name}`, record: read.value, creator, files, ...(makingOf ? { makingOf } : {}) });
     }
     problems.push(...found.map((x) => `${at}/${x}`));
+  }
+  const portfolios: CommunityPortfolioProject[] = [];
+  for (const owner of await entries(path.join(root, 'portfolios'))) {
+    const id = /^[1-9]\d*$/.test(owner.name) ? Number(owner.name) : undefined;
+    if (!owner.isDirectory() || id === undefined) {
+      problems.push(`community/portfolios/${owner.name}: a creator's projects go in a folder named by the number of their GitHub account`);
+      continue;
+    }
+    if (!creators.has(id)) problems.push(`community/portfolios/${owner.name}: ${id} has no record; add community/creators/${id}.json`);
+    for (const e of await entries(path.join(root, 'portfolios', owner.name))) {
+      const at = `community/portfolios/${owner.name}/${e.name}`;
+      if (!e.isDirectory() || !isCommunitySlug(e.name)) {
+        problems.push(`${at}: a project is a folder named with lower-case letters, digits and single dashes, at most 60`);
+        continue;
+      }
+      const files = await readFiles(path.join(root, 'portfolios', owner.name, e.name), problems, at);
+      const raw = await readJson(path.join(root, 'portfolios', owner.name, e.name, PROJECT_RECORD_FILE));
+      const read = raw.ok ? readProjectRecord(raw.value) : { ok: false as const, problems: [raw.problem] };
+      const found = read.ok ? [] : read.problems.map((x) => `${PROJECT_RECORD_FILE}: ${x}`);
+      if (read.ok && read.value.creatorId !== id) found.push(`${PROJECT_RECORD_FILE}: creatorId ${read.value.creatorId} isn't the folder's ${id}`);
+      found.push(...projectFolderProblems(files, read.ok ? read.value : undefined), ...communitySafetyProblems(files).map((s) => `${s.file}:${s.line}: ${s.message}`));
+      if (read.ok && !found.length && creators.has(id)) portfolios.push({ slug: e.name, creatorId: id, record: read.value, files });
+      problems.push(...found.map((x) => `${at}/${x}`));
+    }
   }
   // A creator arranges only their own designs. One that was taken down may still be named: its folder can go later.
   for (const [id, c] of creators) {
@@ -204,7 +258,7 @@ export async function readCommunityFolder(root: string, knownId?: (id: string) =
     }
   }
   for (const slug of [...levels.featured.map((f) => f.slug), ...levels.linkOnly, ...Object.keys(levels.movedLicences)]) if (!names.has(slug)) problems.push(`community/levels.json: there is no design "${slug}"`);
-  return { designs, designSystems, creators, levels, problems };
+  return { designs, designSystems, portfolios, creators, levels, problems };
 }
 
 // ── Whose design it is ────────────────────────────────────────────────────
@@ -243,8 +297,10 @@ export async function ownershipProblems(event: SubmissionEvent, creatorOf: (slug
   const slugs = folders;
   for (const f of community) {
     const id = /^community\/creators\/(\d+)\.json$/.exec(f)?.[1];
+    const projects = /^community\/portfolios\/(\d+)\//.exec(f)?.[1];
     if (id && Number(id) !== mine) found.push(`${f} is another person's record, not @${event.author.login}'s (${mine})`);
-    else if (!id && !f.startsWith('community/designs/') && !f.startsWith('community/design-systems/')) firm.push(`${f} is changed by maintainers only`);
+    else if (projects && Number(projects) !== mine) found.push(`${f} is in another person's portfolio, not @${event.author.login}'s (${mine})`);
+    else if (!id && !projects && !f.startsWith('community/designs/') && !f.startsWith('community/design-systems/')) firm.push(`${f} is changed by maintainers only`);
   }
   if (slugs.length && event.changed.length > community.length) firm.push('a design goes in a pull request of its own, without changes outside community/');
   const all = [...found, ...firm];
@@ -329,7 +385,7 @@ export function buildCommunityIndex(designs: ReadonlyArray<CommunityDesign & { l
       page: url(`community/${d.slug}/`),
       thumbnail: d.thumbnail ? url(d.thumbnail) : null,
       designSystem: d.record.designSystem ?? null,
-      files: d.files.map((f) => ({ path: f.path, url: url(servedPath(d.slug, f.path)), bytes: f.data.length, sha256: hash(f.data) })),
+      files: d.files.filter((f) => f.path !== MAKING_OF_FILE && !f.path.startsWith(`${MAKING_OF_DIR}/`)).map((f) => ({ path: f.path, url: url(servedPath(d.slug, f.path)), bytes: f.data.length, sha256: hash(f.data) })),
     })),
     designSystems: systems.map((s) => ({
       id: s.id,

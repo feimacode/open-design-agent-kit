@@ -13,6 +13,8 @@ import { COMMUNITY_DS_PREFIX, designSystemProblems } from './communityDesignSyst
 import { imageListProblems, layoutProblems, sizeProblems } from './communityFolder';
 import { COMMUNITY_KINDS, COMMUNITY_LICENCE, COMMUNITY_LIMITS, CREATOR_DETAILS, isCommunitySlug, readCreatorRecord, readCritic, readDesignRecord, WANTED_PAGE, type CommunityCreatorRecord, type CommunityDesignRecord, type CreatorDetail } from './communityRecords';
 import { communitySafetyProblems, isPicture, type CommunityFile } from './communitySafety';
+import { collectMakingOf, MAKING_OF_DIR, MAKING_OF_FILE, MAKING_OF_LIMITS, readMakingOf, type MakingOfStep } from './makingOf';
+import { packPortfolioProject, PROJECT_LICENCE } from './communityPortfolio';
 
 const REPO = 'feimacode/open-design-agent-kit';
 
@@ -37,6 +39,9 @@ export interface CommunityShareInput {
   answers?: number;
   /** The creator asks for critique; the critic's last verdict on the design goes with it. */
   critique?: boolean;
+  /** Add how it was made, from the kit's records (openspec add-creator-story), with the creator's own note. */
+  makingOf?: boolean;
+  makingOfNote?: string;
   images?: CommunityShareImage[];
   /** From `gh api user`: the account the pull request will come from. `hide` keeps details of its profile off their page. */
   github?: { id: number; login: string; name?: string; hide?: string[] };
@@ -110,6 +115,8 @@ export type PackedSubmission =
       record?: CommunityDesignRecord;
       creator?: CommunityCreatorRecord;
       lineage: LineageEntry[];
+      /** The kit's records of how it was made; in the submission when `included`. */
+      makingOf: { steps: MakingOfStep[]; included: boolean };
       /** Everything that keeps it out of the gallery: records, files, pictures, safety. */
       problems: string[];
       /** The same, by what they are about, for the readiness list. */
@@ -145,6 +152,20 @@ export async function packCommunitySubmission(ctx: CommunityShareContext, input:
   if (input.images?.length) files.push({ path: 'IMAGES.md', data: Buffer.from(imagesMd(input.images)) });
   else if (files.some((f) => isPicture(f.path))) files.push(...(await beside('IMAGES.md')));
   files.push(...(await beside('NOTICES.md')), ...(input.kind === 'motion' ? await beside('MOTION.md') : []));
+  const collected = await collectMakingOf(ctx.workspaceRoot, ctx.outputDir, entryPath, artifact.manifest);
+  const includeMaking = !!input.makingOf && collected.steps.length > 0;
+  if (input.makingOf && !collected.steps.length) parts.details.push("makingOf: the kit kept no records of how this design was made (no exploration, checked edits, addressed comments, saved versions or critic verdict), so there's nothing to show; leave makingOf out");
+  if (includeMaking) {
+    const note = input.makingOfNote?.trim();
+    if (note && note.length > MAKING_OF_LIMITS.note) parts.details.push(`makingOfNote: at most ${MAKING_OF_LIMITS.note} characters`);
+    const sheet = collected.contactSheet ? await fs.readFile(path.join(ctx.workspaceRoot, collected.contactSheet)).catch(() => undefined) : undefined;
+    const picture = sheet ? { file: `${MAKING_OF_DIR}/directions.png`, alt: 'The directions explored for this design, side by side' } : undefined;
+    const made = readMakingOf({ steps: collected.steps, ...(note && note.length <= MAKING_OF_LIMITS.note ? { note } : {}), ...(picture ? { picture } : {}) });
+    if (made.ok) {
+      files.push({ path: MAKING_OF_FILE, data: json(made.value) });
+      if (sheet && picture) files.push({ path: picture.file, data: sheet });
+    }
+  }
 
   const github = input.github;
   const lineage: LineageEntry[] = (await resolveLineage(artifact.manifest?.metadata, ctx.remixSource)).map((e) => {
@@ -176,15 +197,17 @@ export async function packCommunitySubmission(ctx: CommunityShareContext, input:
     parts.safety.push(...communitySafetyProblems(files).map((s) => `${s.file}:${s.line}: ${s.message}`));
   }
   const problems = [...parts.details, ...parts.layout, ...parts.size, ...parts.pictures, ...parts.safety];
-  return { ok: true, slug, title, entryPath, files, ...(record.ok ? { record: record.value } : {}), ...(creator?.ok ? { creator: creator.value } : {}), lineage, problems, parts };
+  return { ok: true, slug, title, entryPath, files, ...(record.ok ? { record: record.value } : {}), ...(creator?.ok ? { creator: creator.value } : {}), lineage, makingOf: { steps: collected.steps, included: includeMaking }, problems, parts };
 }
 
 /** Packs and checks a submission; the reply is what the agent does next. */
 export async function shareToCommunity(ctx: CommunityShareContext, input: CommunityShareInput): Promise<string> {
   if (path.posix.basename(input.entryPath.replace(/\\/g, '/')) === 'DESIGN.md') return shareDesignSystem(ctx, input);
+  const project = /(?:^|\/)portfolio\/projects\/([^/]+)\/project\.json$/.exec(input.entryPath.replace(/\\/g, '/'))?.[1];
+  if (project) return shareProject(ctx, input, project);
   const packed = await packCommunitySubmission(ctx, input);
   if (!packed.ok) return packed.reply;
-  const { slug, files, record, creator, problems, lineage, entryPath } = packed;
+  const { slug, files, record, creator, problems, lineage, entryPath, makingOf } = packed;
   if (problems.length || !record || !creator) {
     return `# Not ready to share\n\nNothing has been written or published. Fix these in ${input.entryPath} or in what you pass, then call this tool again:\n\n${problems.map((p) => `- ${p}`).join('\n')}\n\nKeep a copy of the design first if a fix changes how it looks, and tell the user what you changed.`;
   }
@@ -195,7 +218,37 @@ export async function shareToCommunity(ctx: CommunityShareContext, input: Commun
   await writeFiles(path.join(root, 'community', 'designs', slug), files);
   const creatorFile = `community/creators/${record.creatorId}.json`;
   await writeFiles(root, [{ path: creatorFile, data: json(creator) }]);
-  return publishSteps({ share, slug, creatorFile, title: record.title, brief: record.brief, answers: record.answers, critique: record.critique, name: creator.name, login: creator.login, hide: creator.hide ?? [], files, lineage, entryPath });
+  const steps = publishSteps({ share, slug, creatorFile, title: record.title, brief: record.brief, answers: record.answers, critique: record.critique, name: creator.name, login: creator.login, hide: creator.hide ?? [], files, lineage, entryPath, ...(makingOf.included ? { more: `How it was made, shown on its page: ${makingOf.steps.map((s) => s.text).join('; ')}${files.some((f) => f.path.startsWith(`${MAKING_OF_DIR}/`)) ? ', with a picture of the directions explored' : ''}.` } : {}) });
+  if (makingOf.included || !makingOf.steps.length) return steps;
+  return `${steps}\n\n## How it was made\n\nThe kit kept records of how this design was made:\n\n${makingOf.steps.map((s) => `- ${s.text}`).join('\n')}\n\nAsk the user whether to show them on the design's page as "How it was made", with a few words of their own if they like. If yes, call this tool again with makingOf: true (and makingOfNote: their words). Only these records go in; never add steps from memory.`;
+}
+
+/**
+ * Packs a public portfolio project for the creator's gallery page (openspec add-creator-story):
+ * community/portfolios/<creator id>/<project>/. Not a design: nobody may remix it.
+ */
+async function shareProject(ctx: CommunityShareContext, input: CommunityShareInput, slug: string): Promise<string> {
+  const github = input.github;
+  if (!github) return `# Share the portfolio project "${slug}" on a gallery page\n\nNothing has been written or published. Call share_feima_design_artifact_to_community again with github: { id, login, name } from \`gh api user --jq '{id, login, name}'\`.`;
+  const packed = await packPortfolioProject({ workspaceRoot: ctx.workspaceRoot, outputDir: ctx.outputDir, slug, creatorId: Number(github.id), today: ctx.today });
+  if (!packed.ok) return `# Not ready to share\n\nNothing has been written or published. ${packed.reply}`;
+  const creator = readCreatorRecord({ slug: kebab(String(github.login ?? ''), 39), login: github.login, name: github.name?.trim() || github.login, ...(github.hide?.length ? { hide: github.hide } : {}) });
+  if (!creator.ok) return `# Not ready to share\n\nNothing has been written or published:\n\n${creator.problems.map((p) => `- github: ${p}`).join('\n')}`;
+  const folder = `portfolios/${packed.record.creatorId}`;
+  const share = path.posix.join(ctx.outputDir, 'community-share', `project-${packed.slug}`);
+  const root = path.join(ctx.workspaceRoot, share);
+  await fs.rm(root, { recursive: true, force: true });
+  await writeFiles(path.join(root, 'community', folder, packed.slug), packed.files);
+  const creatorFile = `community/creators/${packed.record.creatorId}.json`;
+  await writeFiles(root, [{ path: creatorFile, data: json(creator.value) }]);
+  const left = packed.left.length ? `\n- Pictures left out: ${packed.left.join('; ')}.` : '';
+  return publishSteps({ folder, share, slug: packed.slug, creatorFile, title: packed.record.title, brief: '', name: creator.value.name, login: creator.value.login, hide: creator.value.hide ?? [], files: packed.files, lineage: [], entryPath: input.entryPath, more: `It shows as a project on their gallery page, marked as not remixable: ${packed.record.licence === PROJECT_LICENCE ? 'all rights stay with them' : `under ${packed.record.licence}`}. Only the project's public facts and public pictures go in.${left}` })
+    .replace(`- The design "${packed.record.title}"`, `- The portfolio project "${packed.record.title}"`)
+    .replace(/\n- The brief: ""/, '')
+    .replace(/\n- The licence, CC BY 4\.0:[^\n]*/, '')
+    .replace('that they made it, or may license it, and that no client or real person in it would object', 'that the client or employer agreed to show this work in public, and that no real person in it would object')
+    .replace(`\n\nIf it hasn't been previewed since its last edit, call preview_feima_design_for_gallery on ${input.entryPath} first: a design with check errors gets a page but isn't listed.`, '')
+    .replace('they made it or may license it, they share it under CC BY 4.0, and they understand it may be used commercially with credit', 'it is their own work and the client or employer agreed to show it, and that it is shown, not licensed for reuse');
 }
 
 /**
@@ -241,15 +294,15 @@ async function shareDesignSystem(ctx: CommunityShareContext, input: CommunitySha
     .replace(`\n\nIf it hasn't been previewed since its last edit, call preview_feima_design_for_gallery on ${entryPath} first: a design with check errors gets a page but isn't listed.`, '');
 }
 
-function publishSteps(s: { folder?: 'designs' | 'design-systems'; share: string; slug: string; creatorFile: string; title: string; brief: string; answers?: number; critique?: boolean; name: string; login: string; hide: readonly CreatorDetail[]; files: readonly CommunityFile[]; lineage: readonly LineageEntry[]; entryPath: string }): string {
+function publishSteps(s: { folder?: string; more?: string; share: string; slug: string; creatorFile: string; title: string; brief: string; answers?: number; critique?: boolean; name: string; login: string; hide: readonly CreatorDetail[]; files: readonly CommunityFile[]; lineage: readonly LineageEntry[]; entryPath: string }): string {
   const shown = CREATOR_DETAILS.filter((d) => !s.hide.includes(d));
   const folder = s.folder ?? 'designs';
-  const what = folder === 'designs' ? 'design' : 'design system';
+  const what = folder === 'designs' ? 'design' : folder === 'design-systems' ? 'design system' : 'project';
   const kb = Math.ceil(s.files.reduce((n, f) => n + f.data.length, 0) / 1024);
   return [
     `# Ready to share: ${s.title}`,
     `The submission is in \`${s.share}/\` and passes the gallery's checks for files, pictures and safety. Nothing has been published.`,
-    `## 1. Ask the user\n\nTell them exactly what becomes public, then ask whether to go ahead:\n\n- The design "${s.title}" and its files (${kb} KB): ${s.files.map((f) => f.path).join(', ')}.\n- Their name as "${s.name}" and their GitHub account @${s.login}.\n- A public page of their own in the gallery with their designs${shown.length ? ` and, from their GitHub profile, their ${shown.join(', ')}` : ''}, kept up to date with GitHub.${s.hide.length ? ` Hidden: ${s.hide.join(', ')}.` : ''} Any of ${CREATOR_DETAILS.join(', ')} can be left out: call this tool again with github.hide. If they already have a page, its own settings stay.\n- The brief: "${s.brief}"${s.critique ? '\n- That they ask for critique: the page says so, and other people can post critique under it, starting with the design critic\'s verdict.' : ''}${s.answers ? `\n- That it answers the gallery brief #${s.answers}, so it shows on the Wanted page.` : ''}${s.lineage.length ? `\n- That it was remixed from ${s.lineage.map((e) => `"${e.title}"${e.creator ? ` by @${e.creator.login}` : ''}`).join(', ')}.` : ''}\n- The licence, CC BY 4.0: anyone may copy, change and use it, for paid work too, with credit. They keep their copyright. They can have it removed from the gallery later, but copies people already made keep the licence and GitHub keeps the history.\n\nAlso ask them to confirm that they made it, or may license it, and that no client or real person in it would object. Without a clear yes in this conversation, stop here.\n\nIf it hasn't been previewed since its last edit, call preview_feima_design_for_gallery on ${s.entryPath} first: a design with check errors gets a page but isn't listed.`,
+    `## 1. Ask the user\n\nTell them exactly what becomes public, then ask whether to go ahead:\n\n- The design "${s.title}" and its files (${kb} KB): ${s.files.map((f) => f.path).join(', ')}.\n- Their name as "${s.name}" and their GitHub account @${s.login}.\n- A public page of their own in the gallery with their designs${shown.length ? ` and, from their GitHub profile, their ${shown.join(', ')}` : ''}, kept up to date with GitHub.${s.hide.length ? ` Hidden: ${s.hide.join(', ')}.` : ''} Any of ${CREATOR_DETAILS.join(', ')} can be left out: call this tool again with github.hide. If they already have a page, its own settings stay.\n- The brief: "${s.brief}"${s.more ? `\n- ${s.more}` : ''}${s.critique ? '\n- That they ask for critique: the page says so, and other people can post critique under it, starting with the design critic\'s verdict.' : ''}${s.answers ? `\n- That it answers the gallery brief #${s.answers}, so it shows on the Wanted page.` : ''}${s.lineage.length ? `\n- That it was remixed from ${s.lineage.map((e) => `"${e.title}"${e.creator ? ` by @${e.creator.login}` : ''}`).join(', ')}.` : ''}\n- The licence, CC BY 4.0: anyone may copy, change and use it, for paid work too, with credit. They keep their copyright. They can have it removed from the gallery later, but copies people already made keep the licence and GitHub keeps the history.\n\nAlso ask them to confirm that they made it, or may license it, and that no client or real person in it would object. Without a clear yes in this conversation, stop here.\n\nIf it hasn't been previewed since its last edit, call preview_feima_design_for_gallery on ${s.entryPath} first: a design with check errors gets a page but isn't listed.`,
     [
       '## 2. After a yes, open the pull request',
       '',

@@ -1893,6 +1893,14 @@ const TOOL_DEFS: ToolDef[] = [
             type: "boolean",
             description: "True when the user asks other creators for critique of it. Only when they say so."
           },
+          makingOf: {
+            type: "boolean",
+            description: "Show how it was made on its gallery page, from the kit's records only. Only after the user agrees to the records this tool listed."
+          },
+          makingOfNote: {
+            type: "string",
+            description: "The user's own words about how they worked, at most 600 characters, shown with the making-of. Never written for them."
+          },
           answers: {
             type: "integer",
             description: "The number of the gallery brief it was made for (a \"Design wanted\" issue, listed on the gallery's Wanted page), when the user started from one."
@@ -2003,7 +2011,7 @@ const TOOL_DEFS: ToolDef[] = [
     tool: {
       name: 'share_feima_design_artifact_to_community',
       description:
-        "Prepares a finished Feima Design design for the public gallery's community section and says how to publish it. Use when the user asks to share, submit or contribute a design to the community or the gallery; for a private link use publish_feima_design_artifact. Call preview_feima_design_for_gallery first, so the user sees how it will look and what to fix. Called with entryPath alone, it says which details it needs. Called with them, it packs the page and only the files it loads as a submission folder in the workspace, runs the gallery's own checks (files, size, picture sources, safety), and returns what would become public plus the steps to open a pull request with the user's own GitHub sign-in. It publishes nothing itself: show the user what becomes public and continue only after a clear yes in this conversation, because it is public and under an open licence (CC BY 4.0). To share a design system instead, pass the path of its DESIGN.md (with tokens.css beside it) as entryPath, with title, description and github; it goes to the gallery's community design systems under the id community-ds:<name>.",
+        "Prepares a finished Feima Design design for the public gallery's community section and says how to publish it. Use when the user asks to share, submit or contribute a design to the community or the gallery; for a private link use publish_feima_design_artifact. Call preview_feima_design_for_gallery first, so the user sees how it will look and what to fix. Called with entryPath alone, it says which details it needs. Called with them, it packs the page and only the files it loads as a submission folder in the workspace, runs the gallery's own checks (files, size, picture sources, safety), and returns what would become public plus the steps to open a pull request with the user's own GitHub sign-in. It publishes nothing itself: show the user what becomes public and continue only after a clear yes in this conversation, because it is public and under an open licence (CC BY 4.0). To share a design system instead, pass the path of its DESIGN.md (with tokens.css beside it) as entryPath, with title, description and github; it goes to the gallery's community design systems under the id community-ds:<name>. To put a public portfolio project on the creator's gallery page, pass the path of its project.json (portfolio/projects/<project>/project.json) as entryPath, with github; only public projects and their public pictures go, and they aren't remixable. A design with the kit's records of how it was made (explorations, checked edits, saved versions, the critic's verdict) gets an offer to show them as \"How it was made\": pass makingOf: true only after the user agrees.",
       inputSchema: {
         type: "object",
         properties: {
@@ -2044,6 +2052,14 @@ const TOOL_DEFS: ToolDef[] = [
           critique: {
             type: "boolean",
             description: "True when the user asks other creators for critique of it. Only when they say so."
+          },
+          makingOf: {
+            type: "boolean",
+            description: "Show how it was made on its gallery page, from the kit's records only. Only after the user agrees to the records this tool listed."
+          },
+          makingOfNote: {
+            type: "string",
+            description: "The user's own words about how they worked, at most 600 characters, shown with the making-of. Never written for them."
           },
           answers: {
             type: "integer",
