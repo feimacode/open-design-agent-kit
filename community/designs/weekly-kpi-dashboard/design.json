@@ -1,0 +1,10 @@
+{
+  "title": "Weekly KPI dashboard",
+  "description": "A one-page weekly numbers report for a made-up studio: four KPI cards, a revenue trend and an orders chart, on warm paper with one green.",
+  "kind": "dashboard",
+  "tags": ["dashboard", "weekly report", "sample data"],
+  "creatorId": 199040171,
+  "licence": "CC-BY-4.0",
+  "brief": "Build a one-page weekly KPI dashboard for Brindle Quay Studio. Label the page Sample data. Show revenue, orders, on-time delivery and returns for the latest week against the week before, plus a revenue trend and an orders chart. Keep it to one screen, with no gradients or emoji.",
+  "submitted": "2026-12-29"
+}
