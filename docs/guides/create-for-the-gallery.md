@@ -209,6 +209,7 @@ A design's link opens its **slide view**: your work and nothing else, one slide 
 
 - **Followers.** Your page, each of your collections and the gallery itself have a feed (`feed.xml`, an Atom feed). People can follow you in a feed reader, Feedly, Slack or IFTTT and see each new design you share. A design shows **Shared** and, when you change its files later, **Updated**.
 - **Remixes.** Each design's page lists its **published remixes**: the gallery designs that started from it, with a remix of a remix shown under the design it came from. Remixes people keep in their own folders can't be seen, so only shared ones count.
+- **Comments and critique.** Once the gallery is public, your page and each design have comments and reactions, kept as GitHub Discussions in [feimacode/gallery-discussions](https://github.com/feimacode/gallery-discussions). Anyone can read them; commenting needs a GitHub account. Want critique? Add `"critique": true` to `design.json`, tick the box in the form, or tell your assistant when you share. The page then says you ask for critique, and its discussion opens with the design critic's verdict for others to add to. Critique is only ever given when you ask.
 - **Credit on GitHub.** The kit's README shows the newest creators' pictures, linked to their pages, and CONTRIBUTING.md lists everyone who shared a design, with 🎨. The release notes thank the creators whose designs were listed since the last release, by their GitHub name.
 
 ### Other ways to share

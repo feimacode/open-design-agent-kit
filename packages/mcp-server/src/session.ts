@@ -1889,6 +1889,10 @@ const TOOL_DEFS: ToolDef[] = [
             type: "string",
             description: "What the user asked for when it was made, in their words, at most 500 characters. Nothing private."
           },
+          critique: {
+            type: "boolean",
+            description: "True when the user asks other creators for critique of it. Only when they say so."
+          },
           answers: {
             type: "integer",
             description: "The number of the gallery brief it was made for (a \"Design wanted\" issue, listed on the gallery's Wanted page), when the user started from one."
@@ -2036,6 +2040,10 @@ const TOOL_DEFS: ToolDef[] = [
           brief: {
             type: "string",
             description: "What the user asked for when it was made, in their words, at most 500 characters. Nothing private."
+          },
+          critique: {
+            type: "boolean",
+            description: "True when the user asks other creators for critique of it. Only when they say so."
           },
           answers: {
             type: "integer",

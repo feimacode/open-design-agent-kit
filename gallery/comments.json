@@ -1,0 +1,8 @@
+{
+  "$comment": "Comments on gallery pages through giscus (openspec add-gallery-feedback). Fill in repoId and categoryId from https://giscus.app after installing the giscus app on the repository; comments show once the gallery is live, or before with beforeLive: true.",
+  "repo": "feimacode/gallery-discussions",
+  "repoId": "",
+  "category": "Gallery",
+  "categoryId": "",
+  "beforeLive": false
+}

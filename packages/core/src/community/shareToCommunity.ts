@@ -7,9 +7,10 @@ import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { planSiteBundle } from '../export/siteBundle';
 import { readArtifact } from '../vendored/artifactCreate';
+import { readCritique } from '../workspace/critiqueTypes';
 import { resolveLineage, type LineageEntry, type RemixSourceLookup } from '../workspace/lineage';
 import { imageListProblems, layoutProblems, sizeProblems } from './communityFolder';
-import { COMMUNITY_KINDS, COMMUNITY_LICENCE, COMMUNITY_LIMITS, CREATOR_DETAILS, isCommunitySlug, readCreatorRecord, readDesignRecord, WANTED_PAGE, type CommunityCreatorRecord, type CommunityDesignRecord, type CreatorDetail } from './communityRecords';
+import { COMMUNITY_KINDS, COMMUNITY_LICENCE, COMMUNITY_LIMITS, CREATOR_DETAILS, isCommunitySlug, readCreatorRecord, readCritic, readDesignRecord, WANTED_PAGE, type CommunityCreatorRecord, type CommunityDesignRecord, type CreatorDetail } from './communityRecords';
 import { communitySafetyProblems, isPicture, type CommunityFile } from './communitySafety';
 
 const REPO = 'feimacode/open-design-agent-kit';
@@ -33,6 +34,8 @@ export interface CommunityShareInput {
   brief?: string;
   /** The gallery brief it was made for: the number of a "Design wanted" issue. */
   answers?: number;
+  /** The creator asks for critique; the critic's last verdict on the design goes with it. */
+  critique?: boolean;
   images?: CommunityShareImage[];
   /** From `gh api user`: the account the pull request will come from. `hide` keeps details of its profile off their page. */
   github?: { id: number; login: string; name?: string; hide?: string[] };
@@ -62,12 +65,20 @@ function askForDetails(input: CommunityShareInput, title: string | undefined, mi
       `- kind: ${COMMUNITY_KINDS.join(', ')}.`,
       `- brief: what the user asked for when it was made, in their words, at most ${COMMUNITY_LIMITS.brief} characters. Leave out names and anything private.`,
       `- tags: up to ${COMMUNITY_LIMITS.tags} short lower-case words (optional).`,
+      '- critique: true when the user wants other creators\' critique of it; the design critic\'s last verdict on it goes along. Optional; never assume it.',
       `- answers: the number of the gallery brief it was made for, when the user started from one (a "Design wanted" issue, listed at ${WANTED_PAGE}). Optional.`,
       '- images: every picture file the design uses, each with source and licence, or with model, prompt and date when AI made it. Ask the user where a picture came from if you do not know; never guess.',
       '- github: { id, login, name } from `gh api user --jq \'{id, login, name}\'`. If gh is missing or signed out, ask the user to install it or run `gh auth login`; never make an account up. Ask which name to show if they may not want their GitHub name public.',
     ].join('\n'),
     'Work out what you can from the design and this conversation, and ask only for the rest. Do not share client work or a copy of someone else\'s design: if either is possible, ask first.',
   ].join('\n\n');
+}
+
+/** The critic's last verdict on the design, as the record keeps it: the verdict and its fixes. */
+function criticOf(manifest: unknown): { critic?: CommunityDesignRecord['critic'] } {
+  const c = readCritique(manifest);
+  const critic = c && readCritic({ verdict: c.verdict, fixes: c.findings.map((f) => f.fix.slice(0, 300)).filter(Boolean).slice(0, 5) });
+  return critic ? { critic } : {};
 }
 
 function imagesMd(images: readonly CommunityShareImage[]): string {
@@ -151,6 +162,7 @@ export async function packCommunitySubmission(ctx: CommunityShareContext, input:
     submitted: ctx.today ?? new Date().toISOString().slice(0, 10),
     ...(lineage.length ? { lineage } : {}),
     ...(input.answers !== undefined ? { answers: input.answers } : {}),
+    ...(input.critique ? { critique: true, ...criticOf(artifact.manifest) } : {}),
   });
   const creator = github ? readCreatorRecord({ slug: kebab(String(github.login ?? ''), 39), login: github.login, name: github.name?.trim() || github.login, ...(github.hide?.length ? { hide: github.hide } : {}) }) : undefined;
   if (!record.ok) parts.details.push(...record.problems.filter((p) => github || !/creatorId/.test(p)));
@@ -181,16 +193,16 @@ export async function shareToCommunity(ctx: CommunityShareContext, input: Commun
   await writeFiles(path.join(root, 'community', 'designs', slug), files);
   const creatorFile = `community/creators/${record.creatorId}.json`;
   await writeFiles(root, [{ path: creatorFile, data: json(creator) }]);
-  return publishSteps({ share, slug, creatorFile, title: record.title, brief: record.brief, answers: record.answers, name: creator.name, login: creator.login, hide: creator.hide ?? [], files, lineage, entryPath });
+  return publishSteps({ share, slug, creatorFile, title: record.title, brief: record.brief, answers: record.answers, critique: record.critique, name: creator.name, login: creator.login, hide: creator.hide ?? [], files, lineage, entryPath });
 }
 
-function publishSteps(s: { share: string; slug: string; creatorFile: string; title: string; brief: string; answers?: number; name: string; login: string; hide: readonly CreatorDetail[]; files: readonly CommunityFile[]; lineage: readonly LineageEntry[]; entryPath: string }): string {
+function publishSteps(s: { share: string; slug: string; creatorFile: string; title: string; brief: string; answers?: number; critique?: boolean; name: string; login: string; hide: readonly CreatorDetail[]; files: readonly CommunityFile[]; lineage: readonly LineageEntry[]; entryPath: string }): string {
   const shown = CREATOR_DETAILS.filter((d) => !s.hide.includes(d));
   const kb = Math.ceil(s.files.reduce((n, f) => n + f.data.length, 0) / 1024);
   return [
     `# Ready to share: ${s.title}`,
     `The submission is in \`${s.share}/\` and passes the gallery's checks for files, pictures and safety. Nothing has been published.`,
-    `## 1. Ask the user\n\nTell them exactly what becomes public, then ask whether to go ahead:\n\n- The design "${s.title}" and its files (${kb} KB): ${s.files.map((f) => f.path).join(', ')}.\n- Their name as "${s.name}" and their GitHub account @${s.login}.\n- A public page of their own in the gallery with their designs${shown.length ? ` and, from their GitHub profile, their ${shown.join(', ')}` : ''}, kept up to date with GitHub.${s.hide.length ? ` Hidden: ${s.hide.join(', ')}.` : ''} Any of ${CREATOR_DETAILS.join(', ')} can be left out: call this tool again with github.hide. If they already have a page, its own settings stay.\n- The brief: "${s.brief}"${s.answers ? `\n- That it answers the gallery brief #${s.answers}, so it shows on the Wanted page.` : ''}${s.lineage.length ? `\n- That it was remixed from ${s.lineage.map((e) => `"${e.title}"${e.creator ? ` by @${e.creator.login}` : ''}`).join(', ')}.` : ''}\n- The licence, CC BY 4.0: anyone may copy, change and use it, for paid work too, with credit. They keep their copyright. They can have it removed from the gallery later, but copies people already made keep the licence and GitHub keeps the history.\n\nAlso ask them to confirm that they made it, or may license it, and that no client or real person in it would object. Without a clear yes in this conversation, stop here.\n\nIf it hasn't been previewed since its last edit, call preview_feima_design_for_gallery on ${s.entryPath} first: a design with check errors gets a page but isn't listed.`,
+    `## 1. Ask the user\n\nTell them exactly what becomes public, then ask whether to go ahead:\n\n- The design "${s.title}" and its files (${kb} KB): ${s.files.map((f) => f.path).join(', ')}.\n- Their name as "${s.name}" and their GitHub account @${s.login}.\n- A public page of their own in the gallery with their designs${shown.length ? ` and, from their GitHub profile, their ${shown.join(', ')}` : ''}, kept up to date with GitHub.${s.hide.length ? ` Hidden: ${s.hide.join(', ')}.` : ''} Any of ${CREATOR_DETAILS.join(', ')} can be left out: call this tool again with github.hide. If they already have a page, its own settings stay.\n- The brief: "${s.brief}"${s.critique ? '\n- That they ask for critique: the page says so, and other people can post critique under it, starting with the design critic\'s verdict.' : ''}${s.answers ? `\n- That it answers the gallery brief #${s.answers}, so it shows on the Wanted page.` : ''}${s.lineage.length ? `\n- That it was remixed from ${s.lineage.map((e) => `"${e.title}"${e.creator ? ` by @${e.creator.login}` : ''}`).join(', ')}.` : ''}\n- The licence, CC BY 4.0: anyone may copy, change and use it, for paid work too, with credit. They keep their copyright. They can have it removed from the gallery later, but copies people already made keep the licence and GitHub keeps the history.\n\nAlso ask them to confirm that they made it, or may license it, and that no client or real person in it would object. Without a clear yes in this conversation, stop here.\n\nIf it hasn't been previewed since its last edit, call preview_feima_design_for_gallery on ${s.entryPath} first: a design with check errors gets a page but isn't listed.`,
     [
       '## 2. After a yes, open the pull request',
       '',

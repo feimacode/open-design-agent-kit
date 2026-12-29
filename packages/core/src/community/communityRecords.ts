@@ -34,6 +34,10 @@ export interface CommunityDesignRecord {
   lineage?: LineageEntry[];
   /** The number of the gallery brief (an issue labelled `gallery designs wanted`) it was made for. */
   answers?: number;
+  /** The creator asks for critique: the page says so and its discussion opens with the critic's verdict (openspec add-gallery-feedback). */
+  critique?: boolean;
+  /** The verdict the kit's design critic gave the creator, sent with a critique request. */
+  critic?: { verdict: 'ship' | 'polish' | 'rework'; fixes: string[] };
 }
 
 /** How a creator is named beside a design, on every page and in the index. */
@@ -115,7 +119,7 @@ function unknownFields(record: Dict, known: readonly string[]): string[] {
 
 export function readDesignRecord(raw: unknown, licence: string = COMMUNITY_LICENCE): Read<CommunityDesignRecord> {
   if (!isDict(raw)) return { ok: false, problems: ['must be a JSON object'] };
-  const p = unknownFields(raw, ['title', 'description', 'kind', 'tags', 'creatorId', 'licence', 'brief', 'submitted', 'lineage', 'answers']);
+  const p = unknownFields(raw, ['title', 'description', 'kind', 'tags', 'creatorId', 'licence', 'brief', 'submitted', 'lineage', 'answers', 'critique', 'critic']);
   const add = (problem: string | undefined): void => void (problem && p.push(problem));
   add(textProblem('title', raw.title, COMMUNITY_LIMITS.title));
   add(textProblem('description', raw.description, COMMUNITY_LIMITS.description, 20));
@@ -129,9 +133,22 @@ export function readDesignRecord(raw: unknown, licence: string = COMMUNITY_LICEN
   const lineage = normaliseLineage(raw.lineage);
   if (raw.lineage !== undefined && (!Array.isArray(raw.lineage) || lineage.length !== raw.lineage.length)) p.push('lineage: a list of the designs it was remixed from, each with an id and a title');
   if (raw.answers !== undefined && (!Number.isSafeInteger(raw.answers) || (raw.answers as number) <= 0)) p.push('answers: the number of the brief\'s issue, such as 401');
+  if (raw.critique !== undefined && typeof raw.critique !== 'boolean') p.push('critique: true to ask for critique, or leave it out');
+  const critic = readCritic(raw.critic);
+  if (raw.critic !== undefined && !critic) p.push('critic: { "verdict": "ship", "polish" or "rework", "fixes": [up to 5 short texts] }');
+  if (raw.critic !== undefined && raw.critique !== true) p.push('critic: only with "critique": true');
   if (p.length) return { ok: false, problems: p };
   const r = raw as unknown as CommunityDesignRecord;
-  return { ok: true, value: { title: r.title.trim(), description: r.description.trim(), kind: r.kind, tags: [...new Set(r.tags)], creatorId: r.creatorId, licence: r.licence, brief: r.brief.trim(), submitted: r.submitted, ...(lineage.length ? { lineage } : {}), ...(r.answers !== undefined ? { answers: r.answers } : {}) } };
+  return { ok: true, value: { title: r.title.trim(), description: r.description.trim(), kind: r.kind, tags: [...new Set(r.tags)], creatorId: r.creatorId, licence: r.licence, brief: r.brief.trim(), submitted: r.submitted, ...(lineage.length ? { lineage } : {}), ...(r.answers !== undefined ? { answers: r.answers } : {}), ...(r.critique ? { critique: true } : {}), ...(critic ? { critic } : {}) } };
+}
+
+const VERDICTS = ['ship', 'polish', 'rework'] as const;
+
+/** A critic's verdict as a design record keeps it: the verdict and at most five fixes of up to 300 characters. */
+export function readCritic(raw: unknown): CommunityDesignRecord['critic'] | undefined {
+  if (!isDict(raw) || !VERDICTS.includes(raw.verdict as (typeof VERDICTS)[number])) return undefined;
+  if (raw.fixes !== undefined && (!Array.isArray(raw.fixes) || raw.fixes.length > 5 || raw.fixes.some((f) => typeof f !== 'string' || !f.trim() || f.length > 300))) return undefined;
+  return { verdict: raw.verdict as (typeof VERDICTS)[number], fixes: ((raw.fixes as string[] | undefined) ?? []).map((f) => f.trim()) };
 }
 
 /** An address a creator's page may link to. */

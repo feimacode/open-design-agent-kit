@@ -24,6 +24,7 @@ export interface IssueForm {
   images?: string;
   /** What was typed as the brief it answers: "#401", "401" or the issue's address. */
   answers?: string;
+  critique?: boolean;
 }
 
 /** The form's answers, from the body GitHub writes ("### Label" then the answer). */
@@ -46,6 +47,7 @@ export function readIssueForm(body: string): IssueForm {
     tags: (get('Tags') ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean),
     ...(images ? { images } : {}),
     ...(get('Made for a brief?') ? { answers: get('Made for a brief?') } : {}),
+    ...(/- \[x\] I'd like critique/i.test(get('Critique') ?? '') ? { critique: true } : {}),
   };
 }
 
@@ -127,7 +129,7 @@ export function issueSubmission(input: IssueSubmissionInput): IssueSubmission {
   if (owner !== undefined && owner !== author.id) problems.push(`Title: a design called "${slug}" is already in the gallery; pick another title`);
   const answers = form.answers === undefined ? undefined : briefNumber(form.answers);
   if (form.answers !== undefined && answers === undefined) problems.push(`Made for a brief?: "${form.answers}" isn't the number of a brief, such as 401`);
-  const record = readDesignRecord({ title: form.title, description: form.description ?? '', kind: form.kind ?? '', tags: form.tags, creatorId: author.id, licence: COMMUNITY_LICENCE, brief: form.brief ?? '', submitted: input.today, ...(answers ? { answers } : {}) });
+  const record = readDesignRecord({ title: form.title, description: form.description ?? '', kind: form.kind ?? '', tags: form.tags, creatorId: author.id, licence: COMMUNITY_LICENCE, brief: form.brief ?? '', submitted: input.today, ...(answers ? { answers } : {}), ...(form.critique ? { critique: true } : {}) });
   if (!record.ok) problems.push(...record.problems);
   const creator = readCreatorRecord({ slug: kebab(author.login, 39), login: author.login, name: author.login });
   if (!creator.ok) problems.push(...creator.problems.map((p) => `your GitHub account: ${p}`));

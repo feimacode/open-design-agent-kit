@@ -1124,7 +1124,7 @@ Shows a design the way the public gallery would, before anything is shared. It p
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `entryPath` | string | yes | The design to preview. |
-| `title`, `description`, `kind`, `brief`, `answers`, `tags`, `images`, `github`, `slug` | | no | As for [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community). Missing details show as a failed line instead of stopping the preview. |
+| `title`, `description`, `kind`, `brief`, `answers`, `critique`, `tags`, `images`, `github`, `slug` | | no | As for [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community). Missing details show as a failed line instead of stopping the preview. |
 | `critic` | object | no | `{ verdict, fixes? }` from the design critic. Without it, the second-opinion line is not checked yet. |
 | `confirmed` | boolean | no | `true` only after you said the design is yours to share under CC BY 4.0. |
 | `skipCheck` | boolean | no | Leave out the design check. |
@@ -1141,6 +1141,7 @@ Called with `entryPath` alone, it lists the details it needs.
 |---|---|---|---|
 | `entryPath` | string | yes | The design to share. |
 | `title`, `description`, `brief` | string | to pack | At most 80, 300 and 500 characters. `brief` is what you asked for when it was made. |
+| `critique` | boolean | no | True when you ask other creators for critique. The design's page says so, and its discussion opens with the design critic's last verdict on it, which goes with the submission. |
 | `answers` | integer | no | The number of the gallery brief it was made for: a "Design wanted" issue, listed on the gallery's [Wanted page](https://gallery.feimacode.com/wanted/). The community check refuses an issue without the `gallery designs wanted` label. |
 | `kind` | `slides` · `poster` · `social` · `web` · `app` · `card` · `document` · `dashboard` · `menu` · `motion` · `brand` · `effect` | to pack | What it is. |
 | `github` | object | to pack | `{ id, login, name?, hide? }` of your account, from `gh api user`. `hide` keeps your GitHub `photo`, `bio` or `website` off [your page](../guides/create-for-the-gallery.md#your-page). |
