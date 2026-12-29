@@ -13,7 +13,7 @@ import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/re
 import { SERVER_ICON_SVG } from '@feimacode/open-design-agent-kit-mcp/src/serverIcon';
 import { ICON_SVG } from '../../icons';
 import { TOOL_ANNOTATIONS } from '@feimacode/open-design-agent-kit-mcp/src/toolAnnotations';
-import { hostedUnavailable } from '@feimacode/open-design-agent-kit-mcp/src/remote';
+import { CHATGPT_UNAVAILABLE, hostedUnavailable } from '@feimacode/open-design-agent-kit-mcp/src/remote';
 import { findBrowser, syncHash } from '@feimacode/open-design-agent-kit-core';
 import JSZip from 'jszip';
 import { TokenVerifier } from '../../auth';
@@ -103,6 +103,19 @@ async function checkHostedList(url: string): Promise<Set<string>> {
       assert.strictEqual(byName.get('check_feima_design_artifact')?.openWorldHint, true);
       assert.strictEqual(byName.get('export_feima_design_artifact')?.openWorldHint, true);
       assert.strictEqual(byName.get('save_feima_design_project')?.destructiveHint, true);
+      // Second review (0.6.3).
+      assert.strictEqual(byName.get('create_feima_design_design_system')?.openWorldHint, true);
+      const byTool = new Map(tools.map((t) => [t.name, t]));
+      assert.doesNotMatch(byTool.get('prepare_feima_design_brief')?.description ?? '', /Writes no files/, `${clientName}: brief says it writes no files`);
+      assert.ok(!('sourceUrl' in ((byTool.get('create_feima_design_design_system')?.inputSchema.properties ?? {}) as object)), `${clientName}: create takes no sourceUrl`);
+      const extract = byTool.get('extract_feima_design_design_system');
+      assert.doesNotMatch(extract?.description ?? '', /Renders a website in an installed/, `${clientName}: extract says it renders websites`);
+      if (clientName === 'openai-mcp') {
+        // Guideline 6.2a: nothing in ChatGPT's list relies on another app's connector.
+        for (const name of Object.keys(CHATGPT_UNAVAILABLE)) assert.ok(!listed.has(name), `${name} isn't listed in ChatGPT`);
+        assert.doesNotMatch(JSON.stringify(extract), /Figma|Canva|connector|measurement script/, 'ChatGPT extract relies on no other app');
+        assert.doesNotMatch(JSON.stringify(byTool.get('import_feima_design_file')), /connector/, 'ChatGPT file import relies on no connector');
+      }
     } finally {
       await client.close();
     }

@@ -21,9 +21,11 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   get_feima_design_icons: READS,
   recommend_feima_design_design_systems: READS,
   scan_feima_design_app: READS,
-  // Saves the chosen design system as the project's default (ChatGPT review).
-  prepare_feima_design_brief: WRITES,
-  create_feima_design_design_system: WRITES,
+  // Saves the chosen design system as the project's default and copies images
+  // into the design (ChatGPT review); locally a baseScreen URL is captured in a browser.
+  prepare_feima_design_brief: WRITES_ONLINE,
+  // sourceUrl reads a website for its colours and fonts (ChatGPT review).
+  create_feima_design_design_system: WRITES_ONLINE,
   port_feima_design_artifact_to_app: READS,
   pull_feima_design_figma_frame: READS,
   get_feima_design_artifact: READS,
