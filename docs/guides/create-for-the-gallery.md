@@ -15,6 +15,8 @@ The question we ask is: *would you show this to a client as it is?*
 - **It's honest.** No made-up statistics or quotes presented as real, and no placeholder text.
 - **Someone else can use it.** Another person should be able to change the words, colours and pictures and still have a good design.
 
+**Let visitors try it.** Mark the words people would change with `data-od-field` and a name, such as `<h1 data-od-field="headline">` or `<img data-od-field="photo">`, the way [brand templates](brand-templates.md) mark their slots. Your page in the gallery then gets a **Try it** panel: visitors change those words, the main colours your page declares (`--accent`, `--bg`, `--fg`) and the photo, see the design change, and remix their version. Nothing they type leaves their browser. Mark whole words only, not parts that hold other styled elements, so the layout survives any value.
+
 Looking for an idea? The [Wanted page](https://gallery.feimacode.com/wanted/) lists the designs the gallery would love to have, each with a prompt to start from. Several takes on one brief are welcome, and you don't need to ask first.
 
 You can make it any way you like: with Feima Design in your own chat or editor, by hand, or both. The result has to be a web page (HTML) that works when opened from a folder, with its pictures beside it.

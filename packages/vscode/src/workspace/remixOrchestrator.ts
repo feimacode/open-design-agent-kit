@@ -21,6 +21,7 @@ export type RemixOutcome = { ok: true; result: RemixResult } | { ok: false; erro
 export async function performRemix(
   contentIndex: ContentIndex,
   skillId: string,
+  values?: Record<string, unknown>,
 ): Promise<RemixOutcome> {
   const skill = await contentIndex.getSkill(skillId);
   if (!skill) {
@@ -57,7 +58,7 @@ export async function performRemix(
 
   let placed: PlacedExample;
   try {
-    placed = await placeExample({ contentIndex, skill, skillId, workspaceRoot, outputDir: getOutputDirectory() });
+    placed = await placeExample({ contentIndex, skill, skillId, workspaceRoot, outputDir: getOutputDirectory(), values });
   } catch (err) {
     if (err instanceof CommunityDesignError) return { ok: false, error: `${err.message} Nothing was written.` };
     throw err;
