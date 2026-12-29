@@ -16,7 +16,7 @@ Request: {{brief}}
 
 1. Work out which design is meant: the one the request names, else the one you made or changed most recently in this conversation. If that doesn't settle it, ask which one.
 2. Get a second opinion first if the design has none since its last edit: use the `feima-design-critique` skill and keep its verdict and fixes.
-3. Call `preview_feima_design_for_gallery` with the design's `entryPath`, the details you can work out (title, description, kind, brief, tags, and the pictures' sources if you know them), and `critic` with the verdict. Pass `confirmed: true` only after the user has said, in this conversation, that the design is theirs to share under CC BY 4.0. Never guess where a picture came from: ask.
+3. Call `preview_feima_design_for_gallery` with the design's `entryPath`, the details you can work out (title, description, kind, brief, tags, the pictures' sources if you know them, and `answers` with the brief's number if it was made for one of the gallery's briefs, the "Design wanted" issues on its Wanted page), and `critic` with the verdict. Pass `confirmed: true` only after the user has said, in this conversation, that the design is theirs to share under CC BY 4.0. Never guess where a picture came from: ask.
 4. Show the preview it wrote.
 <!-- local-only -->
    Call `open_feima_design_preview` with the preview's `entryPath`. In Claude Desktop's Code tab, open it in the Browser pane; in Claude Desktop Chat, call `show_feima_design_artifact` with it instead.

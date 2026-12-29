@@ -15,6 +15,8 @@ The question we ask is: *would you show this to a client as it is?*
 - **It's honest.** No made-up statistics or quotes presented as real, and no placeholder text.
 - **Someone else can use it.** Another person should be able to change the words, colours and pictures and still have a good design.
 
+Looking for an idea? The [Wanted page](https://gallery.feimacode.com/wanted/) lists the designs the gallery would love to have, each with a prompt to start from. Several takes on one brief are welcome, and you don't need to ask first.
+
 You can make it any way you like: with Feima Design in your own chat or editor, by hand, or both. The result has to be a web page (HTML) that works when opened from a folder, with its pictures beside it.
 
 ## Check it first
@@ -97,6 +99,7 @@ To do it by hand:
    - `kind` is one of `slides`, `poster`, `social`, `web`, `app`, `card`, `document`, `dashboard`, `menu`, `motion`, `brand` or `effect`.
    - `brief` is what you asked for, in up to 500 characters. People see it as your words.
    - `creatorId` is the number of your GitHub account. Open `https://api.github.com/users/<your username>` and copy the `id`. It stays the same if you change your username.
+   - Made it for one of the gallery's briefs? Add `"answers": 401`, the brief's issue number, and it shows under that brief on the [Wanted page](https://gallery.feimacode.com/wanted/). The check makes sure the number is a brief.
    - Started from another gallery design? Add `"lineage": [{ "id": "community:lantern-poster", "title": "Lantern poster" }]`. A remix made with Feima Design already has this list in its metadata.
 
 4. **List the pictures** in `IMAGES.md`, one part each:

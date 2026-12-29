@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Wanted page in the gallery:** every open `gallery designs wanted` issue as a brief, with a ready prompt to make it with your assistant and every take already in the gallery, newest first; closed briefs move to Past briefs. A design names the brief it answers with `"answers"` in `design.json` (or in the share tool and the Submit a design form), and its page says "Made for the brief …".
 - **Submit a design without git:** the **Submit a design** issue form takes a zip of your design and its details; a bot checks it, opens the pull request credited to you, and says on the issue what to fix if anything. Edit the issue or comment `/retry` to try again.
 - **See a design in the gallery before you share it:** ask "How will this look in the gallery?" and the new `feima-design-gallery-preview` skill shows its card, its page, your creator page and what Share gives, with a list of each gallery rule passed or what to fix. New tool `preview_feima_design_for_gallery`. Without an assistant, the gallery's **Try your design** page does the same for a dropped folder in your browser, and each community pull request gets the list as a comment.
 - **The online gallery shows the Feima Design icon** in browser tabs, bookmarks and on a phone's home screen.

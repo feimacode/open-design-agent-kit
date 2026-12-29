@@ -12,6 +12,11 @@ export const COMMUNITY_LIMITS = { title: 80, description: 300, brief: 500, tags:
 export const CREATOR_LIMITS = { bio: 200, links: 5, label: 30, url: 200, pinned: 6, collections: 6, collectionTitle: 60, collectionSlug: 40, about: 200, collectionDesigns: 24 } as const;
 
 /** What a community design can be; the gallery's types use the same names. */
+/** The label on the issues that ask for a design: the gallery's briefs (openspec add-gallery-wanted-page). */
+export const WANTED_LABEL = 'gallery designs wanted';
+/** Where the gallery lists those briefs. */
+export const WANTED_PAGE = 'https://gallery.feimacode.com/wanted/';
+
 export const COMMUNITY_KINDS = ['slides', 'poster', 'social', 'web', 'app', 'card', 'document', 'dashboard', 'menu', 'motion', 'brand', 'effect'] as const;
 export type CommunityKind = (typeof COMMUNITY_KINDS)[number];
 
@@ -27,6 +32,8 @@ export interface CommunityDesignRecord {
   /** YYYY-MM-DD. */
   submitted: string;
   lineage?: LineageEntry[];
+  /** The number of the gallery brief (an issue labelled `gallery designs wanted`) it was made for. */
+  answers?: number;
 }
 
 /** How a creator is named beside a design, on every page and in the index. */
@@ -108,7 +115,7 @@ function unknownFields(record: Dict, known: readonly string[]): string[] {
 
 export function readDesignRecord(raw: unknown, licence: string = COMMUNITY_LICENCE): Read<CommunityDesignRecord> {
   if (!isDict(raw)) return { ok: false, problems: ['must be a JSON object'] };
-  const p = unknownFields(raw, ['title', 'description', 'kind', 'tags', 'creatorId', 'licence', 'brief', 'submitted', 'lineage']);
+  const p = unknownFields(raw, ['title', 'description', 'kind', 'tags', 'creatorId', 'licence', 'brief', 'submitted', 'lineage', 'answers']);
   const add = (problem: string | undefined): void => void (problem && p.push(problem));
   add(textProblem('title', raw.title, COMMUNITY_LIMITS.title));
   add(textProblem('description', raw.description, COMMUNITY_LIMITS.description, 20));
@@ -121,9 +128,10 @@ export function readDesignRecord(raw: unknown, licence: string = COMMUNITY_LICEN
   if (!realDate(raw.submitted)) p.push('submitted: a date as YYYY-MM-DD');
   const lineage = normaliseLineage(raw.lineage);
   if (raw.lineage !== undefined && (!Array.isArray(raw.lineage) || lineage.length !== raw.lineage.length)) p.push('lineage: a list of the designs it was remixed from, each with an id and a title');
+  if (raw.answers !== undefined && (!Number.isSafeInteger(raw.answers) || (raw.answers as number) <= 0)) p.push('answers: the number of the brief\'s issue, such as 401');
   if (p.length) return { ok: false, problems: p };
   const r = raw as unknown as CommunityDesignRecord;
-  return { ok: true, value: { title: r.title.trim(), description: r.description.trim(), kind: r.kind, tags: [...new Set(r.tags)], creatorId: r.creatorId, licence: r.licence, brief: r.brief.trim(), submitted: r.submitted, ...(lineage.length ? { lineage } : {}) } };
+  return { ok: true, value: { title: r.title.trim(), description: r.description.trim(), kind: r.kind, tags: [...new Set(r.tags)], creatorId: r.creatorId, licence: r.licence, brief: r.brief.trim(), submitted: r.submitted, ...(lineage.length ? { lineage } : {}), ...(r.answers !== undefined ? { answers: r.answers } : {}) } };
 }
 
 /** An address a creator's page may link to. */

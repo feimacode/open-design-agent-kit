@@ -20,6 +20,9 @@ import { communitySafetyProblems } from '../packages/core/src/community/communit
 import { communityLevel, type CommunityLevel } from '../packages/core/src/community/communityRecords';
 import { ContentIndex } from '../packages/core/src/content/contentIndex';
 import { checkCommunityDesign, type DesignCheck } from './communityDesigns';
+import { briefProblem } from './galleryWanted';
+
+const REPO = 'feimacode/open-design-agent-kit';
 
 const ASSETS = path.resolve(__dirname, '../packages/content/assets/open-design');
 const TRY_PAGE = 'https://gallery.feimacode.com/try/';
@@ -69,6 +72,9 @@ const annotation = (s: string): string => s.replace(/%/g, '%25').replace(/\r/g, 
 
 async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
+  // Taken out of the environment, so the browser that opens the designs never has it.
+  const githubToken = process.env.GITHUB_TOKEN;
+  delete process.env.GITHUB_TOKEN;
   const git = (...args: string[]): string => execFileSync('git', ['-C', opts.root, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
   const index = new ContentIndex(ASSETS);
   const folder = await readCommunityFolder(path.join(opts.root, 'community'), async (id) => !!(await index.getSkill(id)));
@@ -102,6 +108,14 @@ async function main(): Promise<void> {
   // Featuring a design is a change to levels.json alone, so every featured design is checked when it changes.
   const featured = changed?.includes('community/levels.json') ? folder.levels.featured.map((f) => f.slug) : [];
   const wanted = opts.only ?? (changed ? [...new Set([...changed.flatMap((f) => /^community\/designs\/([^/]+)\//.exec(f)?.[1] ?? []), ...featured])] : []);
+  // A brief is an issue with the label; GitHub is asked only for the designs this change touches.
+  // Its problems join the rest after the design check, which they don't stop.
+  const briefProblems: string[] = [];
+  for (const design of folder.designs.filter((d) => wanted.includes(d.slug) && d.record.answers !== undefined)) {
+    const problem = await briefProblem(design.record.answers!, { repo: REPO, token: githubToken });
+    if (problem === 'unread') notes.push(`community/designs/${design.slug}: GitHub couldn't say whether #${design.record.answers} is a gallery brief; a maintainer checks it.`);
+    else if (problem) briefProblems.push(`community/designs/${design.slug}/design.json: ${problem}`);
+  }
   const levels: string[] = [];
   const readiness: string[] = [];
   for (const design of folder.designs.filter((d) => wanted.includes(d.slug))) {
@@ -125,6 +139,7 @@ async function main(): Promise<void> {
     });
     readiness.push(`#### ${design.slug}`, '', readinessMarkdown(lines, 'for the author and the reviewer'), '');
   }
+  problems.push(...briefProblems);
 
   const summary = [
     '## Community designs',

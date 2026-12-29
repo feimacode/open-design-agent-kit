@@ -13,6 +13,9 @@ import * as path from 'node:path';
 import { readCommunityFolder } from '../packages/core/src/community/communityFolder';
 import { issueProblemsComment, issueSubmission, readIssueForm, readSubmissionZip, SUBMISSION_ATTACHMENT } from '../packages/core/src/community/issueSubmission';
 import { checkCommunityDesign } from './communityDesigns';
+import { briefProblem } from './galleryWanted';
+
+const REPO = 'feimacode/open-design-agent-kit';
 
 interface Options {
   event: string;
@@ -47,6 +50,9 @@ async function download(url: string): Promise<Buffer> {
 
 async function main(): Promise<void> {
   const opts = parseArgs(process.argv.slice(2));
+  // Taken out of the environment, so the browser that opens the design never has it.
+  const githubToken = process.env.GITHUB_TOKEN;
+  delete process.env.GITHUB_TOKEN;
   const event = JSON.parse(await fs.readFile(opts.event, 'utf8')) as { issue?: { number?: number; body?: string; user?: { id?: number; login?: string } } };
   const issue = event.issue;
   if (!issue?.number || typeof issue.user?.id !== 'number' || typeof issue.user.login !== 'string') throw new Error('The event names no issue and author.');
@@ -73,6 +79,10 @@ async function main(): Promise<void> {
   const owners = new Map(folder.designs.map((d) => [d.slug, d.record.creatorId]));
   const sub = issueSubmission({ form, files: zip.files, author, today: new Date().toISOString().slice(0, 10), existing: (slug) => owners.get(slug) });
   if (!sub.ok) return finish({ ok: false }, issueProblemsComment(sub.problems));
+  if (sub.record.answers !== undefined) {
+    const problem = await briefProblem(sub.record.answers, { repo: REPO, token: githubToken });
+    if (problem && problem !== 'unread') return finish({ ok: false }, issueProblemsComment([`Made for a brief?: ${problem.replace(/^answers: /, '')}`]));
+  }
 
   const designDir = path.join(opts.out, 'files', 'community', 'designs', sub.slug);
   for (const f of sub.files) {
@@ -92,6 +102,7 @@ async function main(): Promise<void> {
     `- Kind: ${sub.record.kind}`,
     `- ${sub.record.description}`,
     `- Brief: ${sub.record.brief}`,
+    ...(sub.record.answers !== undefined ? [`- Made for #${sub.record.answers}`] : []),
     '',
     checkLine,
     '',

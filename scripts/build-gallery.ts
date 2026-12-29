@@ -44,10 +44,12 @@ import { SWIFTSHADER_ARGS, usesWebgl, waitForScene, webglFindings } from '../pac
 import { artifactPreflight } from '../packages/core/src/export/artifactPreflight';
 import { exampleTitle, GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
 import { buildCommunityIndex, readCommunityFolder, servedPath, type CommunityDesign } from '../packages/core/src/community/communityFolder';
-import { communityLevel, type CommunityLevel } from '../packages/core/src/community/communityRecords';
+import { communityLevel, WANTED_LABEL, type CommunityLevel } from '../packages/core/src/community/communityRecords';
 import { licenceName, type LineageEntry } from '../packages/core/src/workspace/lineage';
 import { checkCommunityDesign } from './communityDesigns';
 import { TRY_CSS, tryPageBody, tryPageScript } from './galleryTry';
+import { briefPrompt, loadWanted, type WantedBrief, type WantedFile } from './galleryWanted';
+import { COMMUNITY_KIND_LABELS } from '../packages/core/src/community/galleryPreview';
 import { communityFrame, communityFullPage } from './galleryCommunity';
 import { BADGES_AT, badgeMarkdown, badgesOf, type Badge } from './galleryBadges';
 import { arrangeDesigns, creatorProfiles, publishedProfiles, shownCollections, type CreatorProfile } from './galleryCreators';
@@ -406,9 +408,9 @@ open.addEventListener('click',function(e){if(picks.length<2)e.preventDefault()})
 clear.addEventListener('click',function(){picks=[];render()});
 var h=new URLSearchParams(location.hash.slice(1)),p=h.get('pick');if(p&&grid.querySelector('[data-id="'+CSS.escape(p)+'"]')){picks=[p];setMode(true);history.replaceState(null,'',location.pathname)}})();`;
 
-function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'designs' | 'creators'; script?: string; index: boolean; description: string; share?: PageShare }): string {
+function page(input: { title: string; body: string; depth: number; current?: 'design-systems' | 'designs' | 'creators' | 'wanted'; script?: string; index: boolean; description: string; share?: PageShare }): string {
   const up = '../'.repeat(input.depth);
-  const nav = (id: 'design-systems' | 'designs' | 'creators', href: string, label: string): string =>
+  const nav = (id: 'design-systems' | 'designs' | 'creators' | 'wanted', href: string, label: string): string =>
     `<a href="${href}"${input.current === id ? ' aria-current="page"' : ''}>${label}</a>`;
   return `<!doctype html>
 <html lang="en">
@@ -422,7 +424,7 @@ ${shareTags(input.title.replace(/ · Feima Design gallery$/, ''), input.descript
 </head>
 <body>
 <div class="wrap">
-<header class="site"><a class="home" href="${up || './'}">Feima Design gallery</a><nav aria-label="Gallery">${nav('designs', up || './', 'Designs')}${nav('design-systems', `${up}design-systems/`, 'Design systems')}${nav('creators', `${up}creators/`, 'Creators')}</nav></header>
+<header class="site"><a class="home" href="${up || './'}">Feima Design gallery</a><nav aria-label="Gallery">${nav('designs', up || './', 'Designs')}${nav('design-systems', `${up}design-systems/`, 'Design systems')}${nav('creators', `${up}creators/`, 'Creators')}${nav('wanted', `${up}wanted/`, 'Wanted')}</nav></header>
 ${input.body}
 <footer>Made with <a href="https://github.com/${REPO}">Feima Design</a>. Want your designs here? Read <a href="${CREATORS_GUIDE}">Create for the gallery</a>, and <a href="${up}try/">try yours</a> first. Many of the design systems and examples come from <a href="https://github.com/nexu-io/open-design">Open Design</a>. Design systems named after a brand are inspired by it, and are not affiliated with or endorsed by its owner. <a href="${up}licences/">Licences and credits</a>. For agents: <a href="${up}gallery.json">gallery.json</a> lists everything here.</footer>
 </div>
@@ -697,7 +699,8 @@ function designStage(item: GalleryItem, hasPreview: boolean, sourceUrl: string):
 function licenceLines(c: CommunityFacts): string {
   const name = esc(licenceName(c.licence));
   const licence = c.licence === 'CC-BY-4.0' ? `<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">${name}</a>: use and change it, for paid work too, with credit to its creator` : name;
-  return `<p>Licence: ${licence}.</p>${c.level === 'link-only' ? '<p class="note">Only people with this link see this design; the gallery doesn\'t list it.</p>' : ''}`;
+  const brief = c.answers ? `<p>Made for the brief <a href="../../wanted/#brief-${c.answers.number}">${c.answers.title ? esc(c.answers.title) : `#${c.answers.number}`}</a>.</p>` : '';
+  return `${brief}<p>Licence: ${licence}.</p>${c.level === 'link-only' ? '<p class="note">Only people with this link see this design; the gallery doesn\'t list it.</p>' : ''}`;
 }
 
 /** Tags that say no more than the type does. */
@@ -708,6 +711,8 @@ export interface CommunityFacts {
   licence: string;
   brief: string;
   level: CommunityLevel;
+  /** The gallery brief it was made for, with its title when the build could read it. */
+  answers?: { number: number; title?: string };
 }
 
 /** The designs this one was made from, each linked while it has a page here (openspec add-remix-credit). */
@@ -783,6 +788,49 @@ export function renderTryPage(input: { index: boolean; share?: PageShare }): str
 async function buildTryPage(opts: Options, share: PageShare): Promise<void> {
   await fs.mkdir(path.join(opts.out, 'try'), { recursive: true });
   await fs.writeFile(path.join(opts.out, 'try', 'index.html'), renderTryPage({ index: opts.index, share }));
+}
+
+// ── Wanted (openspec add-gallery-wanted-page) ─────────────────────────────
+
+const WANTED_CSS = `.brief{border-top:1px solid var(--line);padding:28px 0}.brief h2{margin:4px 0 8px}.brief .kind{margin:0;color:var(--muted);font-size:.85rem;text-transform:uppercase;letter-spacing:.04em}.brief .want{max-width:60ch}.brief .links{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.brief details{margin:12px 0}.brief details summary{cursor:pointer;font-weight:600}.brief h3{font-size:1rem;margin:20px 0 8px}.past .brief{padding:16px 0}.past .brief h2{font-size:1.1rem}`;
+
+/** The Wanted page: each open brief with its takes, newest first, then the past briefs. */
+export function renderWanted(input: { briefs: WantedBrief[]; takes: ReadonlyMap<number, GalleryItem[]>; read: string; stale?: string; index: boolean; share?: PageShare }): string {
+  const kindOf = (b: WantedBrief): string => (b.kind ? `<p class="kind">${esc(COMMUNITY_KIND_LABELS[b.kind] ?? b.kind)}</p>` : '');
+  const takesOf = (b: WantedBrief): string => {
+    const takes = input.takes.get(b.number) ?? [];
+    return takes.length
+      ? `<h3>${takes.length === 1 ? '1 take' : `${takes.length} takes`} so far</h3><ul class="designs next">${takes.map((t) => designCard(t, '../examples/', false)).join('\n')}</ul>`
+      : `<p class="note">${b.open ? 'No takes yet. Yours could be the first.' : 'Nobody answered this one.'}</p>`;
+  };
+  const open = input.briefs.filter((b) => b.open);
+  const past = input.briefs.filter((b) => !b.open).sort((a, b) => (b.closed ?? '').localeCompare(a.closed ?? ''));
+  const card = (b: WantedBrief): string => `<article class="brief" id="brief-${b.number}">${kindOf(b)}<h2>${esc(b.title)}</h2><p class="want">${esc(b.want)}</p>
+<details><summary>Make this with your assistant</summary><p>In a chat where Feima Design is on, paste this. Change the business, the place or the language to make it yours. ${KIT_ON}</p>${promptBlock(`p-brief-${b.number}`, briefPrompt(b), 'Copy prompt', ['claude', 'chatgpt'])}</details>
+<p class="links"><a href="${esc(b.url)}">Read the brief on GitHub</a>${b.kind ? `<span class="note">In <code>design.json</code>: <code>"kind": "${esc(b.kind)}", "answers": ${b.number}</code></span>` : `<span class="note">In <code>design.json</code>: <code>"answers": ${b.number}</code></span>`}</p>
+${takesOf(b)}</article>`;
+  const pastCard = (b: WantedBrief): string => `<article class="brief" id="brief-${b.number}">${kindOf(b)}<h2>${esc(b.title)}</h2><p class="note">Closed${b.closed ? ` ${esc(b.closed)}` : ''}. <a href="${esc(b.url)}">The brief on GitHub</a></p>${takesOf(b)}</article>`;
+  const lede = 'Designs the gallery would love to have. Pick a brief, make your own take, and share it. Several takes are welcome, and nobody needs to ask first.';
+  const when = input.read ? new Date(input.read).toISOString().slice(0, 10) : '';
+  const readLine = input.stale
+    ? `<p class="note">GitHub couldn't be read at the last build${when ? `, so this list is from ${esc(when)}` : ', so the briefs are missing for now'}. <a href="https://github.com/${REPO}/labels/${encodeURIComponent(WANTED_LABEL)}">See them on GitHub</a>.</p>`
+    : `<p class="note">Read from <a href="https://github.com/${REPO}/labels/${encodeURIComponent(WANTED_LABEL)}">GitHub</a> on ${esc(when)}.</p>`;
+  const body = `<style>${WANTED_CSS}</style><h1 class="hero">Wanted</h1>
+<p class="lede">${lede} <a href="${CREATORS_GUIDE}">Create for the gallery</a> says how; say <code>"answers"</code> and the brief's number in <code>design.json</code>, or name the brief in the Submit a design form, and your take shows here.</p>
+${open.length ? open.map(card).join('\n') : '<p class="empty">No open briefs right now.</p>'}
+${past.length ? `<section class="past"><h2 class="row-head">Past briefs</h2>${past.map(pastCard).join('\n')}</section>` : ''}
+${readLine}`;
+  return page({ title: 'Wanted · Feima Design gallery', body, depth: 1, current: 'wanted', index: input.index, description: lede, share: input.share, script: COPY_JS + MOTION_JS });
+}
+
+/** wanted/index.html and wanted.json; a brief's takes are the listed designs that answer it. */
+async function buildWanted(opts: Options, wanted: { file: WantedFile; stale?: string }, designs: ReadonlyArray<{ answers?: number; item: GalleryItem }>, share: PageShare): Promise<void> {
+  const takes = new Map<number, GalleryItem[]>();
+  for (const d of designs) if (d.answers !== undefined) takes.set(d.answers, [...(takes.get(d.answers) ?? []), d.item]);
+  for (const list of takes.values()) list.sort((a, b) => (b.community?.submitted ?? '').localeCompare(a.community?.submitted ?? ''));
+  await fs.mkdir(path.join(opts.out, 'wanted'), { recursive: true });
+  await fs.writeFile(path.join(opts.out, 'wanted.json'), `${JSON.stringify(wanted.file, null, 2)}\n`);
+  await fs.writeFile(path.join(opts.out, 'wanted', 'index.html'), renderWanted({ briefs: wanted.file.briefs, takes, read: wanted.file.read, stale: wanted.stale, index: opts.index, share }));
 }
 
 // ── Creators (openspec add-creator-profiles) ──────────────────────────────
@@ -1792,6 +1840,9 @@ async function main(): Promise<void> {
       const items = arrangeDesigns(theirs, profile.pinned).map((d) => d.item);
       return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items), badges: badgesOf(profile.githubId, forBadges) };
     });
+    const wanted = await loadWanted({ repo: REPO, token, previous: opts.baseUrl && new URL('wanted.json', opts.baseUrl).href });
+    if (wanted.stale) log(`::warning::The briefs couldn't be read from GitHub (${wanted.stale}); ${wanted.file.read ? `using the list from ${wanted.file.read}` : 'the Wanted page has none'}.`);
+    const briefTitle = new Map(wanted.file.briefs.map((b) => [b.number, b.title]));
     for (const c of communityBuilt) {
       const at = `community/${c.design.slug}/`;
       const { record } = c.design;
@@ -1809,7 +1860,7 @@ async function main(): Promise<void> {
           sharing: designSharing(c.item, at, siteUrl, c.hasPreview, creator),
           more: moreLikeThis(c.item, exItems.filter((i) => i === c.item || i.community?.creator !== creator.profile.slug)),
           remixed: remixedFrom(record.lineage, pageOf),
-          community: { licence: record.licence, brief: record.brief, level: c.level },
+          community: { licence: record.licence, brief: record.brief, level: c.level, ...(record.answers !== undefined ? { answers: { number: record.answers, title: briefTitle.get(record.answers) } } : {}) },
           firstRelease: null,
           share: share(at, c.item.og && `community/og/${c.item.og}`),
         }),
@@ -1842,12 +1893,14 @@ async function main(): Promise<void> {
 
     await buildLicences(opts, share('licences/'));
     await buildTryPage(opts, share('try/'));
+    await buildWanted(opts, wanted, listedDesigns.map((c) => ({ answers: c.design.record.answers, item: c.item })), share('wanted/'));
+    log(`Briefs: ${wanted.file.briefs.filter((b) => b.open).length} open, ${wanted.file.briefs.filter((b) => !b.open).length} past`);
     await fs.writeFile(path.join(opts.out, 'gallery.json'), `${JSON.stringify(buildGalleryIndex({ baseUrl: opts.baseUrl, designSystems: dsRecords, examples: exRecords, communityCount: exItems.length - exRecords.length, creatorCount: listedCreators.length }), null, 2)}\n`);
     // The home page's row of design systems is the pilot's hand-picked genre ones, which name no brand.
     const shown = pilot.designSystems.flatMap((id) => dsItems.find((d) => d.slug === id) ?? []);
     await fs.writeFile(path.join(opts.out, 'index.html'), renderHome({ examples: exItems, designSystems: shown.length ? shown : dsItems, systemCount: dsItems.length, index: opts.index, share: share('', exShare ?? dsShare) }));
     // Only while open to search engines: the hubs and design pages. The compare page is empty without its #ids.
-    if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', 'creators/', 'licences/', ...listedCreators.flatMap((c) => [`creators/${c.profile.slug}/`, ...c.collections.map((s) => `creators/${c.profile.slug}/${s.slug}/`)]), ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `${i.community ? 'community' : 'examples'}/${i.slug}/`)]));
+    if (opts.index && opts.baseUrl) await fs.writeFile(path.join(opts.out, 'sitemap.xml'), sitemap(opts.baseUrl, ['', 'design-systems/', 'examples/', 'creators/', 'licences/', 'wanted/', ...listedCreators.flatMap((c) => [`creators/${c.profile.slug}/`, ...c.collections.map((s) => `creators/${c.profile.slug}/${s.slug}/`)]), ...dsItems.map((i) => `design-systems/${i.slug}/`), ...exItems.map((i) => `${i.community ? 'community' : 'examples'}/${i.slug}/`)]));
     await fs.writeFile(path.join(opts.out, 'share.js'), shareScript());
     await fs.cp(path.join(ROOT, 'scripts/gallery/icons'), opts.out, { recursive: true });
     await fs.cp(path.join(ROOT, 'scripts/gallery/badges'), path.join(opts.out, BADGES_AT), { recursive: true });

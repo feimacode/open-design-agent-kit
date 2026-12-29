@@ -45,6 +45,8 @@ on:
 
 permissions:
   contents: read
+  # The briefs for the Wanted page are issues.
+  issues: read
   pages: write
   id-token: write
 
