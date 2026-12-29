@@ -43,7 +43,7 @@ import { findBrowser } from '../packages/core/src/export/browserDiscovery';
 import { SWIFTSHADER_ARGS, usesWebgl, waitForScene, webglFindings } from '../packages/core/src/export/webgl';
 import { artifactPreflight } from '../packages/core/src/export/artifactPreflight';
 import { exampleTitle, GALLERY_COMPARE_MAX, hasGalleryPage, loadGallerySite } from '../packages/core/src/content/gallerySite';
-import { buildCommunityIndex, designSystemPage, readCommunityFolder, servedDesignSystemPath, servedPath, type CommunityDesign } from '../packages/core/src/community/communityFolder';
+import { buildCommunityIndex, designSystemPage, readCommunityFolder, servedDesignSystemPath, servedPath, type CommunityDesign, type CommunityPortfolioProject } from '../packages/core/src/community/communityFolder';
 import type { CommunityDesignSystem } from '../packages/core/src/community/communityDesignSystems';
 import { communityLevel, WANTED_LABEL, type CommunityLevel } from '../packages/core/src/community/communityRecords';
 import { licenceName, type LineageEntry } from '../packages/core/src/workspace/lineage';
@@ -64,6 +64,7 @@ import { renderDesignSystemVisualize } from '../packages/core/src/generation/des
 import { resolveDesignSystemTokens } from '../packages/core/src/generation/designSystemTokens';
 import { cardShare, creatorWords, designWords, SHARE_CSS, shareButton, shareCardPage, shareJson, shareScript, type ShareData } from './galleryShare';
 import { renderView, type GalleryView } from './galleryView';
+import { makingOfSection, PORTFOLIO_CSS, portfolioSection, projectBody, type ProjectOnSite } from './galleryPortfolio';
 import { TRY_IT_CSS, TRY_IT_JS, tryPanel, trySlots, withTryFrame, type TrySlots } from './galleryTryIt';
 import { captureDeckSlides, countSlides } from '../packages/core/src/export/deck/captureDeck';
 import { SLIDE_SELECTOR } from '../packages/core/src/export/deck/selectors';
@@ -371,7 +372,8 @@ footer{margin-top:48px;font-size:13px;color:var(--muted)}
 .col .frame iframe{height:min(72vh,760px)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 ${SHARE_CSS}
-${TRY_IT_CSS}`;
+${TRY_IT_CSS}
+${PORTFOLIO_CSS}`;
 
 // A link to #remix opens that panel, as from the slide view.
 const PANEL_JS = `(function(){var p=/^#(remix|claude)$/.test(location.hash)&&document.getElementById(location.hash.slice(1));if(p)p.showPopover()})();`;
@@ -764,7 +766,7 @@ export function remixesOf(tree: readonly RemixNode[], label: (id: string) => { t
   return n ? `<p>Published remixes (${n})</p>${list(tree)}` : '<p>Published remixes: none yet. Remix it and share yours to see it here.</p>';
 }
 
-export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[]; community?: CommunityFacts; remixed?: string; remixes?: string; comments?: string; sharing: ShareData; theirs?: GalleryItem[]; tryIt?: TrySlots }): string {
+export function renderExampleSpoke(input: { item: GalleryItem; id: string; examplePrompt?: string; sourcePath: string; hasPreview: boolean; index: boolean; sourceFiles?: string[]; artifact?: ExampleArtifact & { url: string }; firstRelease?: FirstRelease; share?: PageShare; more?: GalleryItem[]; community?: CommunityFacts; remixed?: string; remixes?: string; comments?: string; sharing: ShareData; theirs?: GalleryItem[]; tryIt?: TrySlots; makingOf?: string }): string {
   const { item, id, community } = input;
   const sourceUrl = `https://github.com/${REPO}/blob/${sourceBranch(input.firstRelease)}/${input.sourcePath}`;
   const source = `<a href="${esc(sourceUrl)}">See its source on GitHub</a>`;
@@ -777,7 +779,7 @@ ${designStage(item, input.hasPreview, sourceUrl)}
 ${input.tryIt && input.hasPreview ? tryPanel(input.tryIt, remixPrompt(id), item.title) : ''}
 <div class="about">
 <section><h2>About this design</h2><p>${esc(item.summary)}</p><ul class="tags">${chips.join('')}</ul>${input.remixed ?? ''}${input.remixes ?? ''}${community ? licenceLines(community) : ''}${input.sourceFiles?.length ? '' : `<p>${source}</p>`}${aboutLines(input.firstRelease, input.share)}</section>
-${community ? `<section><h2>The brief</h2><p>What ${esc(item.community!.name)} asked for, in their words.</p><blockquote>${esc(community.brief)}</blockquote></section>` : ''}${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
+${community ? `<section><h2>The brief</h2><p>What ${esc(item.community!.name)} asked for, in their words.</p><blockquote>${esc(community.brief)}</blockquote></section>` : ''}${input.makingOf ?? ''}${input.examplePrompt ? `<section><h2>Make one like it</h2><p>The brief this example was made from. Change the details to fit yours.</p>${promptBlock('p-brief', input.examplePrompt, 'Copy brief', ['claude', 'chatgpt'])}</section>` : ''}
 ${input.comments ?? ''}
 ${input.sourceFiles?.length ? `<section><h2>Source files</h2><p>What this example is made from. Remixing renders these again with the kit's own tools.</p>${fileList('source', input.sourceFiles)}<p>${source}</p></section>` : ''}
 </div>
@@ -886,6 +888,8 @@ export interface CreatorOnSite {
   badges: Badge[];
   /** Their community design systems (openspec add-community-design-systems). */
   systems?: SystemOnSite[];
+  /** Their public portfolio projects (openspec add-creator-story). */
+  projects?: Array<ProjectOnSite & { files: CommunityPortfolioProject['files'] }>;
 }
 
 /** A community design system as its card and page show it. */
@@ -969,6 +973,7 @@ ${p.bio ? `<p>${esc(p.bio)}</p>` : ''}${links.length ? `<ul class="links">${link
 ${c.collections.length ? `<h2>Collections</h2>\n<ul class="sets">${c.collections.map((s) => `<li><a href="${esc(s.slug)}/">${peek(s.designs, '../../')}<span class="title">${esc(s.title)}</span><span class="small">${designCount(s.designs.length)}</span></a></li>`).join('')}</ul>\n<h2>All designs</h2>` : ''}
 ${c.designs.length ? creatorGrid(c.designs, '../../examples/') : `<p class="empty">No designs by ${esc(p.name)} are listed in the gallery yet.</p>`}
 ${c.systems?.length ? `<h2>Design systems</h2>\n<ul class="designs next">${c.systems.map((s) => systemCard(s, '../../', true)).join('\n')}</ul>` : ''}
+${portfolioSection(c.projects ?? [], p.name)}
 ${input.comments ?? ''}
 ${aboutLines(undefined, input.share, 'page')}
 ${shareJson(input.sharing)}`;
@@ -1597,7 +1602,7 @@ interface CommunityBuilt {
 }
 
 /** Everything of the community's designs but their index.html, which needs the whole grid. Removed ones leave no trace. */
-async function buildCommunity(opts: Options, shooter: Shooter | undefined, index: ContentIndex, token: string | undefined, log: (m: string) => void): Promise<{ built: CommunityBuilt[]; profiles: Map<number, CreatorProfile>; systems: CommunityDesignSystem[] }> {
+async function buildCommunity(opts: Options, shooter: Shooter | undefined, index: ContentIndex, token: string | undefined, log: (m: string) => void): Promise<{ built: CommunityBuilt[]; profiles: Map<number, CreatorProfile>; systems: CommunityDesignSystem[]; portfolios: CommunityPortfolioProject[] }> {
   const folder = await readCommunityFolder(opts.community, async (id) => !!(await index.getSkill(id)), await communityFolderChecks(index, ASSETS));
   if (folder.problems.length) log(`Community designs with problems are left out:\n${folder.problems.map((p) => `  ${p}`).join('\n')}`);
   const featured = folder.levels.featured.map((f) => f.slug);
@@ -1605,7 +1610,8 @@ async function buildCommunity(opts: Options, shooter: Shooter | undefined, index
     .filter((d) => !folder.levels.removed.includes(d.slug) && !folder.problems.some((p) => p.startsWith(`community/designs/${d.slug}/`)))
     .sort((a, b) => featured.indexOf(a.slug) - featured.indexOf(b.slug));
   const systems = folder.designSystems.filter((s) => !folder.problems.some((p) => p.startsWith(`community/design-systems/${s.slug}/`)));
-  const withDesigns = new Set([...good.map((d) => d.record.creatorId), ...systems.map((s) => s.record.creatorId)]);
+  const portfolios = folder.portfolios.filter((x) => !folder.problems.some((p) => p.startsWith(`community/portfolios/${x.creatorId}/${x.slug}/`)));
+  const withDesigns = new Set([...good.map((d) => d.record.creatorId), ...systems.map((s) => s.record.creatorId), ...portfolios.map((x) => x.creatorId)]);
   const profiles = await creatorProfiles(new Map([...folder.creators].filter(([id]) => withDesigns.has(id))), { lookup: opts.profiles, token, site: opts.baseUrl, log });
   if (good.length && !shooter) log('No browser, so community designs are shown without the design check that sets their level.');
   const built = await inParallel(good, async (submitted): Promise<CommunityBuilt> => {
@@ -1636,7 +1642,7 @@ async function buildCommunity(opts: Options, shooter: Shooter | undefined, index
     }
     return { design, level, item, hasPreview: !!html, ...(tryIt ? { tryIt } : {}) };
   });
-  return { built, profiles, systems: systems.map((s) => ({ ...s, creator: profiles.get(s.record.creatorId)! })) };
+  return { built, profiles, systems: systems.map((s) => ({ ...s, creator: profiles.get(s.record.creatorId)! })), portfolios };
 }
 
 /** A design's folder, from the site's root. */
@@ -1793,6 +1799,11 @@ async function buildCreators(opts: Options, shooter: Shooter | undefined, creato
     };
     await write(at, 'index.html', renderCreator({ creator: c, sharing: card, siteUrl, index: opts.index, share: share(at, await shown(at, card, c.designs)), ...(comments && c.designs.length ? { comments: commentsSection(comments, discussionTerm.creator(c.profile.githubId)) } : {}) }));
     if (c.designs.length) await write(at, 'profile.json', `${JSON.stringify(creatorData(c, siteUrl), null, 2)}\n`);
+    for (const pr of c.projects ?? []) {
+      const to = `${at}projects/${pr.slug}/`;
+      for (const f of pr.files) if (f.path !== 'project.json') await write(path.posix.join(to, path.posix.dirname(f.path)), path.posix.basename(f.path), f.data);
+      await write(to, 'index.html', page({ title: `${pr.record.title}, by ${name} · Feima Design gallery`, body: projectBody(pr, { name }), depth: 4, current: 'creators', script: '', index: opts.index, description: pr.record.problem ?? `${pr.record.title}: a portfolio project by ${name}.`, share: share(to) }));
+    }
     for (const s of c.collections) {
       const to = `${at}${s.slug}/`;
       const own = creatorSharing(c, to, to, siteUrl, s);
@@ -1937,7 +1948,7 @@ async function main(): Promise<void> {
       return { item, id: s.id, examplePrompt: s.examplePrompt?.trim() || undefined, sourcePath, hasPreview: !!html, ...(sourceFiles.length ? { sourceFiles } : {}), ...(plan.ok ? { artifact: plan.artifact } : {}), firstRelease: firstRelease(sourcePath), ...(tryIt ? { tryIt } : {}) };
     });
     const siteUrl = (rel: string): string => (opts.baseUrl ? new URL(rel, opts.baseUrl.endsWith('/') ? opts.baseUrl : `${opts.baseUrl}/`).href : rel);
-    const { built: communityBuilt, profiles, systems: communitySystems } = await buildCommunity(opts, shooter, index, token, log);
+    const { built: communityBuilt, profiles, systems: communitySystems, portfolios } = await buildCommunity(opts, shooter, index, token, log);
     const systemsOnSite: SystemOnSite[] = communitySystems.map((s) => ({ slug: s.slug, id: s.id, title: s.record.title, description: s.record.description, swatches: systemSwatches(s.files.find((f) => f.path === 'tokens.css')?.data.toString('utf8') ?? ''), creator: { slug: s.creator.slug, name: s.creator.name }, licence: s.record.licence, submitted: s.record.submitted }));
     const systemOf = (id: string | undefined): CommunityFacts['designSystem'] => {
       if (!id) return undefined;
@@ -1972,7 +1983,7 @@ async function main(): Promise<void> {
     const creators = [...profiles.values()].map((profile): CreatorOnSite => {
       const theirs = listedDesigns.filter((c) => c.design.record.creatorId === profile.githubId).map((c) => ({ slug: c.design.slug, submitted: c.design.record.submitted, item: c.item }));
       const items = arrangeDesigns(theirs, profile.pinned).map((d) => d.item);
-      return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items), badges: badgesOf(profile.githubId, forBadges), systems: systemsOnSite.filter((s) => s.creator.slug === profile.slug) };
+      return { profile, photo: !!profile.photo, designs: items, collections: shownCollections(profile, items), badges: badgesOf(profile.githubId, forBadges), systems: systemsOnSite.filter((s) => s.creator.slug === profile.slug), projects: portfolios.filter((x) => x.creatorId === profile.githubId).map((x) => ({ slug: x.slug, record: x.record, files: x.files })) };
     });
     const wanted = await loadWanted({ repo: REPO, token, previous: opts.baseUrl && new URL('wanted.json', opts.baseUrl).href });
     if (wanted.stale) log(`::warning::The briefs couldn't be read from GitHub (${wanted.stale}); ${wanted.file.read ? `using the list from ${wanted.file.read}` : 'the Wanted page has none'}.`);
@@ -1990,6 +2001,7 @@ async function main(): Promise<void> {
           sourcePath: `community/designs/${c.design.slug}/index.html`,
           hasPreview: c.hasPreview,
           ...(c.tryIt ? { tryIt: c.tryIt } : {}),
+          ...(c.design.makingOf ? { makingOf: makingOfSection(c.design.makingOf, creator.profile.name, c.design.makingOf.picture && `files/${c.design.makingOf.picture.file}`) } : {}),
           index: opts.index && c.level !== 'link-only',
           theirs: creator.designs.filter((d) => d !== c.item).slice(0, 6),
           sharing: designSharing(c.item, at, siteUrl, c.hasPreview, creator),

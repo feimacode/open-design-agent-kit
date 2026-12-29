@@ -1142,11 +1142,14 @@ Called with `entryPath` alone, it lists the details it needs.
 
 **A design system** shares the same way (openspec add-community-design-systems): pass the path of its `DESIGN.md`, with `tokens.css` beside it, and `title`, `description` and `github`. It is packed in `<output dir>/community-share/ds-<slug>/` for `community/design-systems/<slug>/`, checked (the two files agree, the colour pairs read, no font files or outside addresses), and used in every app as `community-ds:<slug>` once it is in the gallery.
 
+**A portfolio project** goes on your gallery page the same way (openspec add-creator-story): pass the path of its `project.json` (`<output dir>/portfolio/projects/<project>/project.json`) with `github`. Only a project whose privacy is `public` is packed, with its public pictures whose alt text is confirmed (redacted copies where it has boxes), in `<output dir>/community-share/project-<project>/` for `community/portfolios/<your GitHub number>/<project>/`. It shows as work, all rights reserved, with no remix prompt.
+
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
 | `entryPath` | string | yes | The design to share, or a design system's `DESIGN.md`. |
 | `title`, `description`, `brief` | string | to pack | At most 80, 300 and 500 characters. `brief` is what you asked for when it was made. |
 | `critique` | boolean | no | True when you ask other creators for critique. The design's page says so, and its discussion opens with the design critic's last verdict on it, which goes with the submission. |
+| `makingOf`, `makingOfNote` | boolean, string | no | Show **How it was made** on the design's page: only the kit's records (directions explored and the one chosen, checked edits, review comments addressed, a before/after page, saved versions, the critic's last verdict) and the exploration's contact sheet, with your own note of at most 600 characters. When records exist and `makingOf` isn't set, the result lists them and asks first. |
 | `answers` | integer | no | The number of the gallery brief it was made for: a "Design wanted" issue, listed on the gallery's [Wanted page](https://gallery.feimacode.com/wanted/). The community check refuses an issue without the `gallery designs wanted` label. |
 | `kind` | `slides` · `poster` · `social` · `web` · `app` · `card` · `document` · `dashboard` · `menu` · `motion` · `brand` · `effect` | to pack | What it is. |
 | `github` | object | to pack | `{ id, login, name?, hide? }` of your account, from `gh api user`. `hide` keeps your GitHub `photo`, `bio` or `website` off [your page](../guides/create-for-the-gallery.md#your-page). |
