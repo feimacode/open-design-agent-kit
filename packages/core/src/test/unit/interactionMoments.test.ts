@@ -71,7 +71,7 @@ describe('interaction moments: validation', () => {
   it('refuses moment options on formats that are not clips', async () => {
     const r = await exportArtifact({ workspaceRoot: os.tmpdir(), entryPath: 'x.html', format: 'png', moments: 'all' });
     assert.ok(!r.ok);
-    assert.match(r.error, /mp4, webm or gif/);
+    assert.match(r.error, /mp4, webm, gif or mov/);
     const both = await exportArtifact({ workspaceRoot: os.tmpdir(), entryPath: 'x.html', format: 'gif', moment: 'a', moments: 'all' });
     assert.ok(!both.ok);
     assert.match(both.error, /not both/);

@@ -71,7 +71,7 @@ describe('webgl: detection and pixel helpers', () => {
     const jpeg = await exportArtifact({ workspaceRoot: os.tmpdir(), entryPath: 'x.html', format: 'jpeg', transparent: true });
     assert.ok(!jpeg.ok && /transparent exports a PNG/.test(jpeg.error));
     const gif = await exportArtifact({ workspaceRoot: os.tmpdir(), entryPath: 'x.html', format: 'gif', transparent: true });
-    assert.ok(!gif.ok && /transparent/.test(gif.error));
+    assert.ok(!gif.ok && /clear background needs mov/.test(gif.error), gif.ok ? 'gif ok' : gif.error);
   });
 });
 
