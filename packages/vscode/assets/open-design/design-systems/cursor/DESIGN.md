@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Cursor"
+description: "AI-first code editor. Sleek dark interface, gradient accents."
+colors:
+  primary: "#f54e00"
+  on-primary: "#222222"
+  background: "#f2f1ed"
+  surface: "#e6e5e0"
+  text: "#26251e"
+  text-secondary: "rgba(38, 37, 30, 0.9)"
+  muted: "rgba(38, 37, 30, 0.55)"
+  border: "rgba(38, 37, 30, 0.1)"
+  success: "#1f8a65"
+  warning: "#eab308"
+  danger: "#cf2d56"
+typography:
+  display:
+    fontFamily: "CursorGothic"
+    fontSize: "72px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "CursorGothic"
+    fontSize: "26px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "CursorGothic"
+    fontSize: "22px"
+  body:
+    fontFamily: "jjannon"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "jjannon"
+    fontSize: "14px"
+  code:
+    fontFamily: "berkeleyMono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "10px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Cursor
 
 > Category: Developer Tools

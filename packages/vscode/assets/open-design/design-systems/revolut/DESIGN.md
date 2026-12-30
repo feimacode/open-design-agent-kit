@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Revolut"
+description: "Digital banking. Sleek dark interface, gradient cards, fintech precision."
+colors:
+  primary: "#0666eb"
+  on-primary: "#ffffff"
+  background: "#f7f8fb"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#334155"
+  muted: "#64748b"
+  border: "#dbe3ef"
+  success: "#16a34a"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "76px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "36px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "20px"
+  lg: "30px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Revolut
 
 > Category: Fintech & Crypto

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-agenda-community-day",
+  "title": "Programme: Brunswick Street Fair",
+  "description": "A cheerful street-fair programme in coral and navy: a bunting mark and big headline, three colour-coded stage columns with times and acts, a drawn street map with numbered pins and a key, and the food trucks in a strip.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "The day's programme for the Brunswick Street Fair, Saturday 13 March 2027, 10 am to 6 pm: three stages (Main, Laneway, Kids) with times and acts, a drawn street map with a key (stages, food trucks, toilets, first aid, water), and the food trucks list. A4. Coral and navy, cheerful; drawn map and mark."
+      }
+    }
+  }
+}

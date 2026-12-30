@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Loom Design System"
+description: "Loom async video. Purple primary, friendly surfaces, video-first layout. Clean and professional without being corporate."
+colors:
+  primary: "#625df5"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f7f7f8"
+  text: "#1f1f23"
+  text-secondary: "#1f1f23"
+  muted: "#6b6d76"
+  border: "#e4e4e7"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#d64770"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "40px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "22px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "18px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "14px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "12px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "12px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Loom Design System
 
 > Category: Themed & Unique

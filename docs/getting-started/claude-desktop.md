@@ -1,5 +1,7 @@
 # Claude Desktop
 
+Every way to add Feima Design to Claude is compared in [Feima Design in Claude](claude.md).
+
 Claude Desktop runs Feima Design through the same plugin as [Claude Code](claude-code.md), optionally with the Feima Design **desktop extension** next to it. What works depends on where you use it:
 
 | Where | Works? | What you get |

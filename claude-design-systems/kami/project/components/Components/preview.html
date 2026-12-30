@@ -1,0 +1,799 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>kami — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/kami. Every visible
+        token comes from tokens.css; the page itself follows kami's
+        print-first rules — parchment background, ink-blue accent
+        capped at ≤5%, serif at one weight, no italic, no rgba tints,
+        no hard drop shadows, no cool grays."
+    />
+
+    <style>
+      /* :root paste — sourced verbatim from
+         design-systems/kami/tokens.css. Keep this block in sync
+         when tokens.css changes. CJK overrides (`:root[lang="zh-CN"]`,
+         `:root[lang="ja"]`) live in tokens.css and should be pasted
+         only when the artifact's <html lang="..."> matches. */
+      :root {
+        --bg: #f5f4ed;
+        --surface: #faf9f5;
+        --surface-warm: #e8e6dc;
+
+        --fg: #141413;
+        --fg-2: #3d3d3a;
+        --muted: #504e49;
+        --meta: #6b6a64;
+
+        --border: #e8e6dc;
+        --border-soft: #e5e3d8;
+
+        --accent: #1b365d;
+        --accent-on: #faf9f5;
+        --accent-light: #2d5a8a;
+        --accent-hover: var(--accent);
+        --accent-active: #142a48;
+
+        --success: #4a6b3a;
+        --warn: #8a6b1f;
+        --danger: #8a3a30;
+
+        --font-display:
+          Charter, Georgia, Palatino, "Times New Roman", serif;
+        --font-body:
+          Charter, Georgia, Palatino, "Times New Roman", serif;
+        --font-mono:
+          "JetBrains Mono", "SF Mono", "Fira Code", Consolas, Monaco,
+          "TsangerJinKai02", "Source Han Serif SC", monospace;
+
+        --text-xs: 11px;
+        --text-sm: 12px;
+        --text-base: 14px;
+        --text-md: 15px;
+        --text-lg: 17px;
+        --text-xl: 22px;
+        --text-2xl: 32px;
+        --text-3xl: 48px;
+        --text-4xl: 96px;
+
+        --leading-display: 1.1;
+        --leading-tight: 1.25;
+        --leading-body: 1.55;
+        --leading-dense: 1.4;
+
+        --tracking-display: -1.2px;
+        --tracking-eyebrow: 1.2px;
+        --tracking-label: 0.4px;
+
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-7: 28px;
+        --space-8: 32px;
+        --space-12: 48px;
+        --space-18: 72px;
+        --space-22: 88px;
+
+        --section-y-desktop: 72px;
+        --section-y-tablet: 48px;
+        --section-y-phone: 32px;
+
+        --radius-xs: 2px;
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+        --radius-pill: 9999px;
+
+        --elev-flat: none;
+        --elev-ring: 0 0 0 1px var(--border);
+        --elev-ring-accent: 0 0 0 1px var(--accent);
+        --elev-raised: 0 4px 24px rgba(0, 0, 0, 0.05);
+
+        --focus-ring: 0 0 0 2px var(--accent-active);
+
+        --motion-fast: 150ms;
+        --motion-base: 200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max: 1120px;
+        --container-gutter-desktop: 64px;
+        --container-gutter-tablet: 32px;
+        --container-gutter-phone: 16px;
+
+        --tag-bg-faint: #eef2f7;
+        --tag-bg-soft: #e4ecf5;
+        --tag-bg-base: #d6e1ee;
+        --tag-bg-strong: #d0dce9;
+      }
+
+      /* ─── Reset (minimal) ───────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        font-weight: 400;
+        -webkit-font-smoothing: antialiased;
+        /* Print fidelity — kami is page-first. The on-screen render
+           still benefits from the same color-adjust hint so background
+           parchment doesn't get optimized away in print preview. */
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      strong { font-weight: 500; } /* kami forbids synthetic bold (>500) */
+      em, i { font-style: normal; }  /* kami forbids italic — keep upright */
+
+      /* ─── Layout primitives ─────────────────────────────────────── */
+      .container {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--container-gutter-desktop);
+      }
+      section {
+        padding-block: var(--section-y-desktop);
+      }
+      section + section {
+        border-top: 1px solid var(--border);
+      }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography ────────────────────────────────────────────── */
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        font-weight: 500;
+        margin: 0;
+      }
+      h1 {
+        font-size: var(--text-4xl);
+        line-height: var(--leading-display);
+        letter-spacing: var(--tracking-display);
+      }
+      h2 {
+        font-size: var(--text-2xl);
+        line-height: var(--leading-tight);
+        letter-spacing: 0.4px;
+      }
+      h3 {
+        font-size: var(--text-lg);
+        line-height: 1.3;
+      }
+      p { margin: 0; }
+
+      .lede {
+        font-size: var(--text-md);
+        line-height: var(--leading-body);
+        color: var(--muted);
+      }
+      .body-muted { color: var(--muted); }
+      .body-meta { color: var(--meta); font-size: var(--text-sm); }
+      .body-sm { font-size: var(--text-sm); }
+
+      /* `.eyebrow` is the only place sans is used (and "sans" literally
+         equals serif here per DESIGN.md §3 — kami has no separate
+         sans family). Uppercase + tracking 1.2px — well above the
+         craft 0.06em floor. */
+      .eyebrow {
+        font-family: var(--font-display);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        line-height: 1;
+        color: var(--meta);
+        text-transform: uppercase;
+        letter-spacing: var(--tracking-eyebrow);
+      }
+
+      /* Section number pattern — DESIGN.md §4: the number IS the
+         marker. No underline, no left bar, no eyebrow. Same serif
+         as the title, ink-blue, 14px. */
+      .section-num {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: var(--text-base);
+        color: var(--accent);
+        letter-spacing: var(--tracking-label);
+        font-variant-numeric: tabular-nums;
+        margin-block-end: var(--space-3);
+      }
+
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons ───────────────────────────────────────────────
+       * kami buttons use `box-shadow: 0 0 0 1px ...` as the edge
+       * instead of border, so the rectangle aligns perfectly with
+       * the fill. Hover lifts via whisper shadow only — no color
+       * shift, no transform. This is kami's elevation-led
+       * interaction, encoded in tokens. */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 8px 14px;
+        border: none;
+        border-radius: var(--radius-md);
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: var(--text-sm);
+        line-height: 1;
+        letter-spacing: var(--tracking-label);
+        cursor: pointer;
+        text-decoration: none;
+        transition:
+          box-shadow var(--motion-base) var(--ease-standard);
+      }
+      .btn:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-on);
+        box-shadow: var(--elev-ring-accent);
+      }
+      .btn-primary:hover {
+        /* Layered: ring stays as edge; whisper adds lift. */
+        box-shadow: var(--elev-ring-accent), var(--elev-raised);
+      }
+      .btn-secondary {
+        background: var(--surface-warm);
+        color: var(--fg-2);
+        box-shadow: var(--elev-ring);
+      }
+      .btn-secondary:hover {
+        box-shadow: var(--elev-ring), var(--elev-raised);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--accent);
+        box-shadow: var(--elev-ring-accent);
+      }
+      .btn-ghost:hover {
+        box-shadow: var(--elev-ring-accent), var(--elev-raised);
+      }
+
+      /* ─── Cards ─────────────────────────────────────────────────
+       * Cards lift one shade above bg (ivory on parchment). 1px
+       * hairline border + whisper shadow on hover — no transform,
+       * no brightness shift. */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: var(--space-7) var(--space-7) var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        transition: box-shadow var(--motion-base) var(--ease-standard);
+      }
+      .card:hover {
+        box-shadow: var(--elev-raised);
+      }
+
+      /* ─── Tags / chips ──────────────────────────────────────────
+       * Solid hex backgrounds, NEVER rgba — print renderers double-
+       * paint alpha. The pre-blends live as --tag-bg-* tokens.
+       * radius is 2px, 4px max — kami forbids pill chips with heavy
+       * borders. */
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: var(--text-sm);
+        line-height: 1;
+        color: var(--accent);
+        letter-spacing: var(--tracking-label);
+        padding: 4px 8px;
+        border-radius: var(--radius-xs);
+        background: var(--tag-bg-soft);
+      }
+      .tag-faint { background: var(--tag-bg-faint); }
+      .tag-strong {
+        background: var(--tag-bg-strong);
+        padding: 4px 10px;
+        border-radius: var(--radius-sm);
+      }
+
+      /* ─── Quote ─────────────────────────────────────────────────
+       * Left rule in ink-blue, olive body, 1.55 line-height. The
+       * single place letter-spacing 0.05em earns its keep. */
+      .quote {
+        border-left: 2px solid var(--accent);
+        padding: var(--space-1) 0 var(--space-1) var(--space-3);
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--text-md);
+        line-height: var(--leading-body);
+        color: var(--muted);
+        letter-spacing: 0.05em;
+      }
+
+      /* ─── Metric (DESIGN.md §4) ─────────────────────────────────
+       * Big ink-blue value with tabular-nums so columns of metrics
+       * align across the row; olive label below. */
+      .metric {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .metric-value {
+        font-family: var(--font-display);
+        font-weight: 500;
+        font-size: var(--text-xl);
+        line-height: 1.1;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      .metric-label {
+        font-family: var(--font-display);
+        font-weight: 400;
+        font-size: var(--text-sm);
+        color: var(--muted);
+      }
+
+      /* ─── Dash list (DESIGN.md §4) ──────────────────────────────
+       * Bullets are en-dashes in ink-blue. Never filled discs. */
+      ul.dash {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      ul.dash li {
+        position: relative;
+        padding-left: var(--space-4);
+        line-height: var(--leading-body);
+      }
+      ul.dash li::before {
+        content: "\2013"; /* en-dash */
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+      }
+
+      /* ─── Code block ────────────────────────────────────────────
+       * Ivory bg + hairline border + warm fg. Mono font has CJK
+       * fallback so labels in CJK code don't render as boxes. */
+      .code {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: var(--space-3) var(--space-4);
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        line-height: var(--leading-body);
+        color: var(--fg);
+        white-space: pre;
+        overflow-x: auto;
+      }
+      .code .k { color: var(--accent); }   /* keyword */
+      .code .c { color: var(--meta); }     /* comment */
+
+      /* ─── Links ─────────────────────────────────────────────────
+       * Default link color is ink-blue. Underline on hover at
+       * generous offset so the rule reads as a deliberate gesture,
+       * not a default. */
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+        text-underline-offset: 3px;
+      }
+
+      /* ─── Section-specific layout ───────────────────────────── */
+      .hero {
+        padding-block: var(--space-22) var(--space-18);
+      }
+      .hero h1 { margin-block-end: var(--space-6); max-width: 14ch; }
+      .hero .lede { max-width: 56ch; }
+      .hero-actions {
+        display: flex;
+        gap: var(--space-3);
+        margin-block-start: var(--space-8);
+      }
+
+      .metric-row {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-12);
+      }
+      @media (max-width: 639px) {
+        .metric-row { grid-template-columns: 1fr 1fr; }
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: var(--space-5);
+        margin-block-start: var(--space-8);
+      }
+      @media (max-width: 767px) {
+        .features-grid { grid-template-columns: 1fr; }
+      }
+
+      .quote-block {
+        max-width: 56ch;
+        margin-block-start: var(--space-6);
+      }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/kami/tokens.css
+ *
+ * Structured token bindings for "kami / 紙 / 纸" — a print-first
+ * editorial system: warm parchment canvas, single ink-blue accent,
+ * serif at one weight (500), no italic, no cool grays.
+ *
+ * This file pre-compiles the values described in `DESIGN.md` into
+ * the schema shared with all OD design systems. Two paste paths:
+ *
+ *   1. Agents generating an artifact for kami should paste the
+ *      :root block verbatim into the first <style> of the artifact,
+ *      then reference everything via var(--*).
+ *   2. The optional `:root[lang="zh-CN"]` and `:root[lang="ja"]`
+ *      blocks below override --font-display / --font-body for
+ *      Chinese and Japanese typesetting. Include them only when
+ *      the artifact's <html lang="..."> matches; otherwise drop
+ *      to keep the paste minimal.
+ *
+ * Schema notes (kami pushed the schema in five places — see comments
+ * inline tagged "#Gap N" for the matching item in the design log):
+ *   #Gap 1  — 4-level foreground ramp (--fg / --fg-2 / --muted / --meta)
+ *   #Gap 2  — 3-level surface (--bg / --surface / --surface-warm)
+ *   #Gap 3  — 2-level border (--border / --border-soft)
+ *   #Gap 4  — accent-hover binds to value, not formula
+ *   #Gap 5  — ring elevation as a first-class level (--elev-ring)
+ *
+ * Brand-specific extensions (NOT part of the shared schema, only in
+ * kami because of print-fidelity needs — see DESIGN.md §2 "Tag tints"):
+ *   --tag-bg-soft / --tag-bg-base / --tag-bg-strong  — solid-hex
+ *   pre-blends of ink-blue over parchment, replacing rgba/color-mix
+ *   tints because print renderers double-paint alpha fills.
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface (3 levels — #Gap 2) ────────────────────────────────
+   * Warm parchment canvas; cards lift one half-shade brighter to
+   * ivory; secondary interactive surfaces drop to warm-sand. Never
+   * #ffffff anywhere — the cream tone *is* kami's identity.
+   * `--surface-warm` is new in the shared schema; brands without a
+   * tertiary surface tier should alias it to var(--surface). */
+  --bg: #f5f4ed;            /* parchment — page background */
+  --surface: #faf9f5;       /* ivory — cards, lifted containers */
+  --surface-warm: #e8e6dc;  /* warm sand — default button bg, secondary surfaces */
+
+  /* ─── Foreground ramp (4 levels — #Gap 1) ───────────────────────
+   * kami's text uses four named levels — primary / secondary /
+   * subtext / metadata. Cool blue-grays are forbidden everywhere;
+   * each token below has the warm yellow-brown undertone (R ≈ G > B)
+   * the brand requires.
+   *
+   * `--fg-2` and `--meta` are new in the shared schema; brands that
+   * only differentiate two levels should alias these to var(--fg)
+   * and var(--muted). */
+  --fg: #141413;            /* near-black — primary text, slight olive warmth */
+  --fg-2: #3d3d3a;          /* dark warm — secondary text, table headers */
+  --muted: #504e49;         /* olive — subtext, captions */
+  --meta: #6b6a64;          /* stone — tertiary, dates, metadata */
+
+  /* ─── Border (2 levels — #Gap 3) ────────────────────────────────
+   * Primary border for card edges and section dividers; soft border
+   * for inner row separators that should not visually compete.
+   * `--border-soft` is new in the shared schema; brands with one
+   * border tier should alias it to var(--border). */
+  --border: #e8e6dc;
+  --border-soft: #e5e3d8;
+
+  /* ─── Accent ─────────────────────────────────────────────────────
+   * The single chromatic move. CTAs, section numbers, link text,
+   * the left rule of a quote, the W500 weight in a metric. Hard
+   * cap of ≤5% of any surface area (DESIGN.md §2). */
+  --accent: #1b365d;        /* ink blue */
+  --accent-on: #faf9f5;     /* ivory — fg when accent is the bg (NOT pure white) */
+  --accent-light: #2d5a8a;  /* brighter variant — links on dark surfaces only */
+
+  /* ─── Accent states (#Gap 4) ────────────────────────────────────
+   * kami treats --accent-hover and --accent-active as VALUE
+   * bindings, not formula derivations. Ink blue is already deep;
+   * mixing further black makes hover invisible. The brand instead
+   * expresses hover through elevation (whisper shadow) and keeps
+   * the color identical. Active darkens slightly via a hand-picked
+   * value, not a formula.
+   *
+   * Schema rule: every brand provides --accent-hover and
+   * --accent-active. Default's brand uses a black-mix formula;
+   * kami uses identity / hand-picked. Both satisfy the contract. */
+  --accent-hover: var(--accent);                /* color-stable; hover via elevation */
+  --accent-active: #142a48;                     /* hand-picked, ~12% darker ink */
+
+  /* ─── Semantic ───────────────────────────────────────────────────
+   * kami's DESIGN.md doesn't specify success/warn/danger because the
+   * system is print-first and rarely renders status. We bind them to
+   * desaturated warm hues that survive parchment without breaking
+   * the "single chromatic move" rule. Use sparingly; kami artifacts
+   * almost never need these. */
+  --success: #4a6b3a;       /* warm forest — toned down for parchment */
+  --warn: #8a6b1f;          /* burnt sienna */
+  --danger: #8a3a30;        /* warm terracotta — never tailwind red */
+
+  /* ─── Typography ─────────────────────────────────────────────────
+   * Default to English Charter stack on :root. The `:root[lang]`
+   * blocks below override for CN and JA. `--font-body` and
+   * `--font-display` are equal — kami uses a single serif weight
+   * (500) and lets size carry hierarchy.
+   *
+   * Sans is reserved for eyebrows, switchers, small labels — it
+   * literally equals the serif stack, so there is no separate
+   * sans token. */
+  --font-display:
+    Charter, Georgia, Palatino, "Times New Roman", serif;
+  --font-body:
+    Charter, Georgia, Palatino, "Times New Roman", serif;
+  --font-mono:
+    "JetBrains Mono", "SF Mono", "Fira Code", Consolas, Monaco,
+    "TsangerJinKai02", "Source Han Serif SC", monospace;
+
+  /* Type scale (px) — derived from DESIGN.md §3 hierarchy table.
+   * kami runs lighter on the small end and heavier on the display
+   * end than default's 12–64 — print rhythm needs both 11px captions
+   * and 96px hero display.
+   *
+   * `--text-md` (15px) is a brand-specific extension — kami needs an
+   * in-between size for ledes that the schema's --text-base (body)
+   * and --text-lg (H3) ramp doesn't supply. Generic cross-brand
+   * components must NOT reference --text-md; only kami's own
+   * components.html consumes it. Promote to schema if a second
+   * brand reports the same need. */
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 14px;        /* body — print-dense */
+  --text-md: 15px;          /* brand-specific — lede / large body */
+  --text-lg: 17px;          /* H3 */
+  --text-xl: 22px;          /* H2 */
+  --text-2xl: 32px;         /* section title */
+  --text-3xl: 48px;         /* CJK display ceiling */
+  --text-4xl: 96px;         /* EN hero / cover slide title */
+
+  /* kami's line-height envelope is 1.10–1.55, narrower than default's */
+  --leading-display: 1.1;   /* hero, H1, H2 */
+  --leading-tight: 1.25;    /* section title */
+  --leading-body: 1.55;     /* reading body */
+  --leading-dense: 1.4;     /* resume / one-pager */
+
+  /* Letter-spacing rules from DESIGN.md §3. EN body is 0; CN/JA
+   * override below. Display tracking is negative (compresses
+   * 96px hero); eyebrow tracking is positive (uppercase labels). */
+  --tracking-display: -1.2px;   /* applied to 96px hero only */
+  --tracking-eyebrow: 1.2px;    /* uppercase eyebrow / overline */
+  --tracking-label: 0.4px;      /* small uppercase labels */
+
+  /* ─── Spacing ────────────────────────────────────────────────────
+   * kami is print-rooted; section gaps and card paddings come from
+   * the layout grid in DESIGN.md §5, not the 4px web-grid that
+   * default uses. We keep the same token names but rebind values
+   * to kami's actual rhythm. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;          /* card interior */
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-18: 72px;         /* section gap (web) */
+  --space-22: 88px;         /* page top padding (web) */
+
+  /* Web page geometry (DESIGN.md §5) */
+  --section-y-desktop: 72px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 32px;
+
+  /* ─── Radius ─────────────────────────────────────────────────────
+   * `2px → 4px → 6px → 8px → 12px → 16px` per DESIGN.md §6. Tags
+   * sit at 2–4px; buttons and cards at 8px; featured at 12–16px. */
+  --radius-xs: 2px;         /* tags */
+  --radius-sm: 4px;         /* small chips */
+  --radius-md: 8px;         /* default — buttons, cards */
+  --radius-lg: 12px;        /* featured cards */
+  --radius-xl: 16px;        /* hero containers */
+  --radius-pill: 9999px;    /* avatars (rare) */
+
+  /* ─── Elevation (3 levels — #Gap 5) ─────────────────────────────
+   * kami forbids hard drop shadows. Three sanctioned levels:
+   * flat / ring (1px hairline OR 1px brand ring) / whisper. The
+   * shared schema gains `--elev-ring` so brands using ring shadows
+   * as primary elevation (kami, paper, editorial) don't have to
+   * rebind --elev-raised away from blur shadow.
+   *
+   * `--elev-ring-accent` is brand-specific — kami uses it as the
+   * edge for primary buttons (`box-shadow: var(--elev-ring-accent)`
+   * instead of border, to keep the rectangle perfectly aligned
+   * with the fill). */
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-ring-accent: 0 0 0 1px var(--accent); /* brand-specific */
+  --elev-raised: 0 4px 24px rgba(0, 0, 0, 0.05);  /* whisper */
+
+  /* ─── Focus ring ─────────────────────────────────────────────────
+   * kami's focus is more restrained than default's — the brand
+   * forbids cool-blue glows. We use a smaller ring with the active
+   * variant of accent. */
+  --focus-ring: 0 0 0 2px var(--accent-active);
+
+  /* ─── Motion ─────────────────────────────────────────────────────
+   * kami's hover is a 200ms whisper-shadow lift only — no transform,
+   * no brightness shift. Two durations, one easing. */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ─────────────────────────────────────────────────────
+   * Web container: 1120px max, 64px gutter desktop. Print pages
+   * have margin tokens specific to document type (resume / one-pager
+   * / long-doc / letter / portfolio) — those live in the print
+   * skill, not in this shared token block. */
+  --container-max: 1120px;
+  --container-gutter-desktop: 64px;
+  --container-gutter-tablet: 32px;
+  --container-gutter-phone: 16px;
+
+  /* ─── Brand-specific: tag tint scale (#Gap 6) ────────────────────
+   * Print renderers double-paint alpha fills. kami pre-blends ink
+   * blue over parchment as solid hex at 5 effective alphas. These
+   * tokens are NOT part of the shared schema; they live here only
+   * because kami's rendering target needs them. Other brands tint
+   * with `color-mix(... transparent N%)` inline. */
+  --tag-bg-faint: #eef2f7;     /* ≈ ink at 0.08 */
+  --tag-bg-soft: #e4ecf5;      /* ≈ ink at 0.18 — DEFAULT tag */
+  --tag-bg-base: #d6e1ee;      /* ≈ ink at 0.30 */
+  --tag-bg-strong: #d0dce9;    /* ≈ ink at 0.22, denser */
+}
+
+/* ─── i18n font overrides (#Gap 7) ──────────────────────────────────
+ * Switch the dominant font stack based on the artifact's lang.
+ * Apply ONLY ONE of these blocks — the one matching <html lang="...">
+ * — and keep --font-mono on the EN stack since code labels stay Latin
+ * regardless of the document language.
+ *
+ * For multi-language artifacts (e.g. a deck with one Japanese chapter),
+ * keep the dominant stack on :root and scope the override on a
+ * wrapper element instead:
+ *
+ *   section[lang="ja"] { --font-display: <JA stack>; ... }
+ *
+ * Do NOT chain all three font families inside a single font-family
+ * declaration — that dilutes the visual character of every page.
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root[lang="zh-CN"],
+:root[lang="zh"] {
+  --font-display:
+    "TsangerJinKai02", "Source Han Serif SC", "Noto Serif CJK SC",
+    "Songti SC", "STSong", Georgia, serif;
+  --font-body:
+    "TsangerJinKai02", "Source Han Serif SC", "Noto Serif CJK SC",
+    "Songti SC", "STSong", Georgia, serif;
+}
+
+:root[lang="ja"] {
+  --font-display:
+    "YuMincho", "Yu Mincho", "Hiragino Mincho ProN",
+    "Noto Serif CJK JP", "Source Han Serif JP",
+    "TsangerJinKai02", Georgia, serif;
+  --font-body:
+    "YuMincho", "Yu Mincho", "Hiragino Mincho ProN",
+    "Noto Serif CJK JP", "Source Han Serif JP",
+    "TsangerJinKai02", Georgia, serif;
+  /* JA needs the lighter olive override — YuMincho strokes are thinner
+   * and the standard olive looks anemic against parchment. */
+  --muted: #4d4c48;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. */
+:root {
+  --success-on: #ffffff;
+  --warn-on: #ffffff;
+  --danger-on: #ffffff;
+  --accent-text: #1b365d;
+  --success-text: #4a6b3a;
+  --warn-text: #8a6b1f;
+  --danger-text: #8a3a30;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="components">
+        <p class="section-num">02</p>
+        <h2>What this fixture exercises</h2>
+
+        <div class="features-grid">
+          <article class="card">
+            <span class="tag tag-faint">Surface</span>
+            <h3>Three-tier surface ramp</h3>
+            <p class="body-muted body-sm">
+              Parchment for the page, ivory for cards, warm sand for
+              secondary buttons. Cards lift one half-shade above the
+              page; the contrast is what gives them edge without a
+              shadow.
+            </p>
+            <ul class="dash body-sm">
+              <li>--bg covers the page</li>
+              <li>--surface lifts containers</li>
+              <li>--surface-warm fills secondary controls</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="tag">Accent</span>
+            <h3>One color, two states</h3>
+            <p class="body-muted body-sm">
+              Ink blue is the only chromatic move. Hover holds the
+              same color — kami expresses lift through elevation, not
+              brightness. Active darkens by a hand-picked value, not a
+              formula.
+            </p>
+            <ul class="dash body-sm">
+              <li>--accent appears at most twice on this page</li>
+              <li>--accent-hover identical to --accent</li>
+              <li>Active state is a hand-picked deeper ink</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="tag tag-strong">Type</span>
+            <h3>One weight does the work</h3>
+            <p class="body-muted body-sm">
+              Serif at weight 500 carries every heading. There is no
+              bold, no italic, no second face. Hierarchy comes from
+              size, tracking, and color — never from another type
+              family.
+            </p>
+            <ul class="dash body-sm">
+              <li>--font-display equals --font-body equals serif</li>
+              <li>Display tracking compresses (-1.2px at 96px)</li>
+              <li>Eyebrow tracking opens (1.2px on uppercase)</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="tag">Elevation</span>
+            <h3>Ring before whisper before drop</h3>
+            <p class="body-muted body-sm">
+              Three sanctioned levels. A 1px hairline ring is the
+              default edge; a 4-24-rgba whisper appears only on hover.
+              The schema reserves --elev-ring as a first-class level so
+              brands like this one don't have to misuse --elev-raised
+              for hairlines.
+            </p>
+          </article>
+        </div>
+      </section>
+</body>
+</html>

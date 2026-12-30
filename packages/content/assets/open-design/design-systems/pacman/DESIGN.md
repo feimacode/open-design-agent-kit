@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Pacman"
+description: "Retro arcade-inspired design with pixel fonts, dotted borders, playful high-contrast colors, and 8-bit game aesthetics."
+colors:
+  primary: "#ffcc00"
+  on-primary: "#050505"
+  background: "#050505"
+  surface: "#101014"
+  text: "#fff7d6"
+  text-secondary: "#f6e79c"
+  muted: "#b9a85d"
+  border: "#2338ff"
+  success: "#00ff66"
+  warning: "#ff9900"
+  danger: "#ff3b3b"
+typography:
+  display:
+    fontFamily: "Press Start 2P"
+    fontSize: "64px"
+    lineHeight: "1.08"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Press Start 2P"
+    fontSize: "30px"
+    lineHeight: "1.08"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Press Start 2P"
+    fontSize: "20px"
+  body:
+    fontFamily: "Press Start 2P"
+    fontSize: "14px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "Press Start 2P"
+    fontSize: "12px"
+  code:
+    fontFamily: "Space Mono"
+    fontSize: "12px"
+rounded:
+  sm: "10px"
+  md: "18px"
+  lg: "9999px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Pacman
 
 > Category: Themed & Unique

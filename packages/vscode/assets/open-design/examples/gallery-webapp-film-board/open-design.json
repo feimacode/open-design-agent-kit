@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-webapp-film-board",
+  "title": "Cutline — The last crossing",
+  "description": "Move six scenes between Script, Shot and Edited by drag or keyboard. Connect stills with shoot days and filter by day.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Cutline — The last crossing. Move six scenes between Script, Shot and Edited by drag or keyboard. Connect stills with shoot days and filter by day. Charcoal and tangerine. Archivo and IBM Plex Sans. Cinematic coastal stills with perforated film rails. Working desktop app with a mobile view, keyboard controls and reachable alternate states."
+      }
+    }
+  }
+}

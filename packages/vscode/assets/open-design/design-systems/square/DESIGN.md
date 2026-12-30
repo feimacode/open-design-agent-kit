@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Square"
+description: "A graceful, refined aesthetic: bright white canvas, visible thin borders, delicate geometric typography, and a single warm-peach accent."
+colors:
+  primary: "#f0965e"
+  on-primary: "#1a0e05"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#141414"
+  text-secondary: "#2b2b2b"
+  muted: "#6b7280"
+  border: "#e5e7eb"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Google Sans"
+    fontSize: "56px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Google Sans"
+    fontSize: "32px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Google Sans"
+    fontSize: "24px"
+  body:
+    fontFamily: "Google Sans"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Google Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "Anonymous Pro"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "10px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Square
 
 > Category: Modern & Minimal

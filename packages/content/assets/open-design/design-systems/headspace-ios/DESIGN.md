@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Headspace (iOS)"
+description: "Meditation + sleep. Butter-cream canvas #FFF7E7, Marigold #FF6B35 primary + Aurora gradient (peach → butter → marigold) wash, 234pt breathing meditation sphere on a 12s 4-2-4-2 ease-in-out cycle, Apercu/Nunito title case with 1.5 line-height"
+colors:
+  primary: "#FF6B35"
+  on-primary: "#303030"
+  background: "#FFF7E7"
+  surface: "#FBF1DA"
+  text: "#2E1A47"
+  muted: "#594675"
+  border: "#E8DFC9"
+  success: "#7E9F4B"
+  warning: "#FF9F4A"
+  danger: "#E04646"
+  dark:
+    primary: "#ff6b35"
+    on-primary: "#111111"
+    background: "#1A1430"
+    surface: "#2A2046"
+    text: "#ae9fc8"
+    text-secondary: "#8f7fa5"
+    muted: "#897ba2"
+    border: "#3F3460"
+    success: "#7e9f4b"
+    warning: "#ff9f4a"
+    danger: "#e04646"
+typography:
+  display:
+    fontFamily: "Apercu"
+    fontSize: "73px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Apercu"
+    fontSize: "32px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Apercu"
+    fontSize: "22px"
+  body:
+    fontFamily: "Apercu"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Apercu"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "20px"
+  md: "24px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Headspace (iOS)
 
 > Category: Mobile Apps

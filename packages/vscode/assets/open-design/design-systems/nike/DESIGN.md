@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Nike"
+description: "Athletic retail. Monochrome UI, massive uppercase type, full-bleed photography."
+colors:
+  primary: "#111111"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f5f5f5"
+  text: "#111111"
+  text-secondary: "#111111"
+  muted: "#707072"
+  border: "#cacacb"
+  success: "#007d48"
+  warning: "#fca600"
+  danger: "#d30005"
+typography:
+  display:
+    fontFamily: "Nike Futura ND"
+    fontSize: "96px"
+    lineHeight: "0.9"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Nike Futura ND"
+    fontSize: "32px"
+    lineHeight: "0.9"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Nike Futura ND"
+    fontSize: "24px"
+  body:
+    fontFamily: "Helvetica Now Text Medium"
+    fontSize: "16px"
+    lineHeight: "1.75"
+  label:
+    fontFamily: "Helvetica Now Text Medium"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "20px"
+  lg: "24px"
+  full: "30px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Nike
 
 > Category: E-Commerce & Retail

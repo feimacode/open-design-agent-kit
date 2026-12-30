@@ -67,6 +67,24 @@ describe('Claude Design canvas export (add-claude-design-canvas-export)', () => 
     assert.match(formatClaudeDesignExport(result), /provider "claude-design"/);
   });
 
+  it('keeps the first style rule after Google Fonts links, and trusts the families they link', async () => {
+    const root = await tmp();
+    const html = `<!doctype html><html lang="en"><head><title>Sale</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Inter+Tight:wght@500;700&display=swap">
+<style>:root{--bg:#0e68df}body{font-family:"Inter Tight",sans-serif}h1{font-family:"Anton",sans-serif}</style></head>
+<body><div data-od-card style="width:794px;height:1123px;background:var(--bg)"><h1>50%</h1></div></body></html>`;
+    await design(root, 'sale/sale.html', html, { title: 'Sale poster' });
+    const result = await exportClaudeDesign({ workspaceRoot: root, entryPath: 'sale/sale.html', format: 'claude-design' });
+    assert.ok(result.ok, !result.ok ? result.error : '');
+    if (!result.ok) return;
+    const board = await fs.readFile(path.join(root, result.dir, 'project/Main.dc.html'), 'utf8');
+    const style = /<style>([\s\S]*?)<\/style>/.exec(board)?.[1] ?? '';
+    // No bare declarations before the first rule: they would make :root an invalid selector.
+    assert.match(style.trimStart(), /^:root\{--bg:#0e68df\}/);
+    assert.match(board, /family=Inter\+Tight/);
+    assert.doesNotMatch(board, /"Inter Tight", "Inter"/);
+  });
+
   it('exports a collection as linked artboards in one row, and a fluid page fills', async () => {
     const root = await tmp();
     await design(root, '.open-design/app/home.html', '<html><body><a href="menu.html">Menu</a></body></html>', { title: 'Home', collectionId: 'app', screenIndex: 0 });

@@ -54,7 +54,7 @@ export interface LibraryIndex {
   duplicateIds?: Array<{ id: string; paths: string[] }>;
 }
 
-const SKIPPED_DIRS = new Set(['node_modules', '.git', LIBRARY_STATE_DIR, '.checks', 'exports']);
+const SKIPPED_DIRS = new Set(['node_modules', '.git', LIBRARY_STATE_DIR, '.checks', 'exports', '.preview']);
 const SIDECAR = '.artifact.json';
 
 export function indexPath(libraryRoot: string): string {

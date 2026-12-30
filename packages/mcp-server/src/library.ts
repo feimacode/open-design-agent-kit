@@ -46,6 +46,8 @@ import {
   readDesignVersions,
   readDesignRecords,
   readArtifactComments,
+  readArtifact,
+  acceptedDifferencesLine,
   readLibrariesFile,
   readSeenFile,
   readSettingsLayers,
@@ -74,6 +76,7 @@ import {
 import { configDirectory, getDefaultWorkspace } from './env';
 import { getManagedRoot } from './managedWorkspace';
 import type { ToolContext } from './tools';
+import { chatUrlFor } from './chatThread';
 
 /** The managed folder's library name (add-library-lifecycle). */
 export const MY_DESIGNS = 'My designs';
@@ -404,6 +407,77 @@ export async function findDesignsTool(ctx: ToolContext, input: { query?: string;
   return JSON.stringify({ results: results.slice(0, limit), more: results.length > limit ? results.length - limit : undefined }, null, 2) + note;
 }
 
+/** The newest designs across the person's libraries, this workspace's first on ties (openspec add-sidebar-home-page). */
+export async function recentDesigns(ctx: ToolContext, limit = 6): Promise<Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string; root: string; rel: string; chatUrl?: string }>> {
+  const configDir = libraryConfigDir(ctx);
+  const current = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
+  const libraries: FoundLibrary[] = current ? [current] : [];
+  if (configDir) {
+    for (const l of await listLibraries(configDir).catch(() => [])) {
+      if (!l.found || l.id === current?.marker.id) continue;
+      const found = await findWorkspaceLibrary(l.path).catch(() => undefined);
+      if (found) libraries.push(found);
+    }
+  }
+  const out: Array<{ title: string; kind?: string; entryPath?: string; path: string; updatedAt?: string; library: string; root: string; rel: string; chatUrl?: string }> = [];
+  for (const library of libraries) {
+    const index: LibraryIndex | undefined = await loadLibraryIndex(library, { configDir }).catch(() => undefined);
+    for (const r of index?.records ?? []) {
+      if (r.kind !== 'design') continue;
+      const abs = path.join(library.root, r.path);
+      out.push({
+        title: r.title,
+        kind: r.designKind,
+        entryPath: library === current ? path.relative(ctx.workspaceRoot, abs).split(path.sep).join('/') : undefined,
+        path: abs,
+        updatedAt: r.updatedAt,
+        library: library.marker.name,
+        root: library.root,
+        rel: r.path,
+      });
+    }
+  }
+  // Designs made in folders with no library (Iven, 23 Dec 2026: a new design didn't show): the folders the
+  // person registered designs in lately, newest first, outside the libraries above.
+  if (configDir) {
+    const seen = await readSeenFile(configDir).catch(() => undefined);
+    const roots = libraries.map((l) => path.resolve(l.root));
+    const inLibrary = (p: string): boolean => roots.some((r) => p === r || p.startsWith(r + path.sep));
+    const folders = (seen?.folders ?? [])
+      .filter((f) => f.designs.length > 0 && !inLibrary(path.resolve(f.path)))
+      .sort((a, b) => (b.lastSeenAt ?? '').localeCompare(a.lastSeenAt ?? ''))
+      .slice(0, 8);
+    for (const folder of folders) {
+      const root = path.resolve(folder.path);
+      for (const r of await readDesignRecords(root).catch(() => [])) {
+        out.push({
+          title: r.title,
+          kind: r.designKind,
+          entryPath: root === path.resolve(ctx.workspaceRoot) ? r.path : undefined,
+          path: path.join(root, r.path),
+          updatedAt: r.updatedAt,
+          library: path.basename(root),
+          root,
+          rel: r.path,
+        });
+      }
+    }
+  }
+  const time = (d: { updatedAt?: string }) => (d.updatedAt ? Date.parse(d.updatedAt) || 0 : 0);
+  const newest = out.sort((a, b) => time(b) - time(a)).slice(0, limit);
+  // The chat each was made in (metadata.chat), read from the shown designs' manifests only.
+  if (limit <= 24) {
+    await Promise.all(
+      newest.map(async (d) => {
+        const manifest = (await readArtifact({ workspaceRoot: d.root, entryPath: d.rel }).catch(() => null))?.manifest;
+        const chatUrl = chatUrlFor((manifest?.metadata as { chat?: unknown } | undefined)?.chat);
+        if (chatUrl) d.chatUrl = chatUrl;
+      }),
+    );
+  }
+  return newest;
+}
+
 /** find_feima_design_designs with templates: the brand templates here, each with the designs made from it (openspec add-brand-template-slots). */
 async function listTemplatesTool(ctx: ToolContext): Promise<string> {
   const library = await findWorkspaceLibrary(ctx.workspaceRoot, ctx.outputDir).catch(() => undefined);
@@ -540,10 +614,14 @@ export async function historyTool(ctx: ToolContext, input: { entryPath: string; 
   const history = await designHistory(found.library.root, found.designId);
   if (!history.length) return `${input.entryPath} has no saved versions yet; the next register saves the first one.`;
   const limit = Math.max(1, Math.min(input.limit ?? 20, 200));
+  // The person's sign-off on an import's differences (openspec add-import-diff-review).
+  const art = await readArtifact({ workspaceRoot: ctx.workspaceRoot, entryPath: input.entryPath }).catch(() => null);
+  const importReview = acceptedDifferencesLine((art?.manifest as { metadata?: unknown } | undefined)?.metadata);
   return JSON.stringify(
     {
       design: found.designId,
       library: found.library.marker.name,
+      ...(importReview ? { importReview } : {}),
       versions: history.slice(0, limit).map((v) => ({
         version: v.number,
         id: v.id,

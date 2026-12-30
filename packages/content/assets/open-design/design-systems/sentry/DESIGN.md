@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Sentry"
+description: "Error monitoring. Dark dashboard, data-dense, pink-purple accent."
+colors:
+  primary: "#6a5fc1"
+  on-primary: "#ffffff"
+  background: "#1f1633"
+  surface: "#150f23"
+  text: "#ffffff"
+  text-secondary: "#e5e7eb"
+  muted: "#9d96b3"
+  border: "#362d59"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Dammit Sans"
+    fontSize: "88px"
+    lineHeight: "1.2"
+  headline:
+    fontFamily: "Dammit Sans"
+    fontSize: "30px"
+    lineHeight: "1.2"
+  title:
+    fontFamily: "Dammit Sans"
+    fontSize: "24px"
+  body:
+    fontFamily: "Rubik"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Rubik"
+    fontSize: "14px"
+  code:
+    fontFamily: "Monaco"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Sentry
 
 > Category: Backend & Data

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Fantasy"
+description: "Game-inspired fantasy aesthetic with bold, premium visuals, rich color palettes, and immersive thematic elements."
+colors:
+  primary: "#c084fc"
+  on-primary: "#13051f"
+  background: "#070711"
+  surface: "#111126"
+  text: "#f8f7ff"
+  text-secondary: "#d6ccff"
+  muted: "#9d8ad4"
+  border: "#34265e"
+  success: "#39ff88"
+  warning: "#fff34d"
+  danger: "#ff4d8d"
+typography:
+  display:
+    fontFamily: "New Rocker"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "New Rocker"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "New Rocker"
+    fontSize: "24px"
+  body:
+    fontFamily: "New Rocker"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "New Rocker"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Fantasy
 
 > Category: Creative & Artistic

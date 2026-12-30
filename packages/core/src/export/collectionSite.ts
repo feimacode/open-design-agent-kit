@@ -18,6 +18,8 @@ export interface CollectionSitePage {
   /** Workspace path of the screen; undefined for the flow map and the before/after page. */
   entryPath?: string;
   html: string;
+  /** A screen's manifest metadata, for its remix credit. */
+  metadata?: unknown;
 }
 
 export interface CollectionSitePlan {
@@ -83,7 +85,7 @@ export async function planCollectionSite(input: { workspaceRoot: string; entryPa
       };
     }
     const bundlePath = path.posix.basename(s.entryPath);
-    pages.push({ bundlePath, entryPath: s.entryPath, html: planned.plan.indexHtml });
+    pages.push({ bundlePath, entryPath: s.entryPath, html: planned.plan.indexHtml, metadata: s.metadata });
     for (const f of planned.plan.files) files.set(f.bundlePath, f);
   }
   const screenPaths = new Set(pages.map((p) => p.bundlePath));

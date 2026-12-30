@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { resolveLike, type ContentIndex, type DesignProfile } from '@feimacode/open-design-agent-kit-core';
+import { hasGalleryPage, resolveLike, withGalleryPages, type ContentIndex, type DesignProfile } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory, getWorkspaceRoot } from '../workspace/artifactWriter';
 import { getActiveDesignSystemId } from '../workspace/activeDesignSystem';
 
@@ -28,7 +28,8 @@ export class RecommendDesignSystemsTool implements vscode.LanguageModelTool<Reco
       likeTokens = { tokens: resolved.tokens, id: resolved.id };
     }
     const result = await this.contentIndex.recommendDesignSystems(profile, limit, likeTokens);
-    const payload = { ...result, activeDesignSystemId: getActiveDesignSystemId() };
+    const builtIn = new Set((await this.contentIndex.listDesignSystems()).filter(hasGalleryPage).map((d) => d.id));
+    const payload = { ...withGalleryPages(result, await this.contentIndex.getLiveGallery(), (id) => builtIn.has(id)), activeDesignSystemId: getActiveDesignSystemId() };
     return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(JSON.stringify(payload, null, 2))]);
   }
 }

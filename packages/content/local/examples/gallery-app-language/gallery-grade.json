@@ -1,0 +1,20 @@
+{
+  "brief": "Mochi Mile — Language practice. Learn a Japanese phrase for ordering tea in Kyoto. Follow a winding lesson path, choose a translation in a speech-bubble quiz, then collect a seven-day streak reward on a full violet celebration screen. Give a helpful hint after a miss. Violet #5726AF, lime #D4FB61, lilac #EEE5FF. Set in Nunito. Fox icon, Kyoto lane photo, tea cup and original fox mascot, gold medal and confetti. Show 3 responsive phone screens, 390 px wide, on one page with no inner scrolling, an original app icon, local fonts and 44 px minimum controls.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev 977fb5cd",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-26"
+  }
+}

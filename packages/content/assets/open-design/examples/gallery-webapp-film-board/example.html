@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cutline — The last crossing</title>
+<style>
+@font-face{font-family:"Archivo";src:url("assets/archivo.woff2") format("woff2");font-display:swap;font-weight:100 900}
+@font-face{font-family:"IBM Plex Sans";src:url("assets/ibm-plex-sans.woff2") format("woff2");font-display:swap;font-weight:100 700}
+:root{--d:"Archivo",sans-serif;--b:"IBM Plex Sans",sans-serif;--image-treatment:saturate(1.02)}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,ol,dl,dd,pre{margin:0}body{font:17px/1.5 var(--b);color:var(--ink);background:var(--paper)}h1,h2,h3{font-family:var(--d);line-height:1.04;letter-spacing:-.04em}a{color:inherit;text-underline-offset:4px}button,select,input,textarea{font:inherit;color:inherit;max-width:100%}button,a,select,summary,input[type=checkbox]{cursor:pointer}button,select{min-height:44px}button{border:none;background:none;padding:0}img,svg{max-width:100%;display:block}img{filter:var(--image-treatment)}:focus-visible{outline:3px solid currentColor;outline-offset:3px;box-shadow:0 0 0 3px white}[hidden]{display:none!important}
+:root{--ink:#fcf7f2;--paper:#1b1b1a;--orange:#ff8c47}header,.title,.strip,article div,header b{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}header{padding:18px 4%;border-bottom:1px solid #50504e}header b{font:850 32px var(--d)}header svg{width:38px}main{margin:30px 4%}small,h2 span{color:var(--orange)}h1{font-size:clamp(46px,5vw,92px);font-weight:850;margin-top:9px}select{background:#282827;border:1px solid #91918d;border-radius:6px;padding:7px 13px;margin-left:9px}.strip{padding:12px 0;border-block:6px dashed #63615d;margin:26px 0;font-size:15px}output{color:var(--orange);font-weight:700}#board{display:grid;grid-template-columns:repeat(3,1fr);gap:25px}#board section{min-width:0;min-height:200px}h2{font-size:24px;margin:12px 0 18px}h2 span{margin-left:10px}article{background:#30302f;cursor:grab;margin-bottom:22px;overflow:hidden;border-radius:8px}article img{width:100%;height:clamp(120px,12vw,260px);object-fit:cover}article[data-i="0"] img{object-position:center 67%}article div{padding:14px 17px}h3{font-size:21px;letter-spacing:-.02em;margin-top:5px}article select{font-size:15px;margin:0}#status{color:var(--orange)}section.over{outline:3px dashed var(--orange)}
+@media(max-width:880px){#board{grid-template-columns:1fr}article img{height:43vw}.title{align-items:start}header{font-size:14px}article div{gap:8px}article select{padding:6px}}
+</style>
+</head>
+<body>
+<header><b><svg aria-hidden="true" class="" viewBox="0 0 54 50"><path fill="#ff843d" d="M4 21H50V47H4Z M0 13L45 1L48 12L3 24Z"/><path stroke="#191919" stroke-width="5" d="M11 9L21 19M29 5L39 15"/></svg>Cutline</b> Production　/　Short film</header>
+<main><section class="title"><div><small>TASMANIA　 ·　 UNIT 01</small><h1>The last crossing</h1></div><label>Shoot day <select><option value="0">All days</option><option value="1">Day 1</option><option value="2">Day 2</option><option value="3">Day 3</option></select></label></section>
+<section class="strip"><output></output><span>Drag a still or change its stage below.</span></section>
+<div id="board"><section data-stage="0"><h2>Script <span></span></h2><div></div></section><section data-stage="1"><h2>Shot <span></span></h2><div></div></section><section data-stage="2"><h2>Edited <span></span></h2><div></div></section></div><p id="status" role="status"></p></main>
+<script>
+const scenes=[["Fog signal","ferry-fog","cover-ebook-thriller",1,0],["Low tide","tas-beach","app-trip-planner",2,0],["First light","wave-sunrise","brand-guidelines-surf",2,1],["Last departure","tas-jetty","collage-tasmania",1,1],["The harbour","harbour-blue-hour","site-portfolio",1,2],["Salt flats","salt-pans-dawn","site-portfolio",2,2]],labels=['Script','Shot','Edited'],day=document.querySelector('select'),lanes=[...document.querySelectorAll('[data-stage]')]
+let state=scenes.map(a=>a[4])
+try{state=JSON.parse(localStorage.getItem('cutline'))||state}catch{}
+function move(i,k){state[i]=Number(k);try{localStorage.setItem('cutline',JSON.stringify(state))}catch{}draw();document.getElementById('status').textContent=scenes[i][0]+' moved to '+labels[k];document.getElementById('move'+i)?.focus()}
+function draw(){let visible=scenes.map((s,i)=>i).filter(i=>day.value==='0'||scenes[i][3]===+day.value)
+document.querySelector('output').value=visible.length?visible.filter(i=>state[i]===2).length+' of '+visible.length+' edited':'No scenes scheduled for Day 3'
+lanes.forEach((lane,k)=>{let items=visible.filter(i=>state[i]===k);lane.querySelector('span').textContent=items.length;lane.querySelector('div').innerHTML=items.map(i=>{
+let [name,img,,shoot]=scenes[i];return '<article draggable="true" data-i="'+i+'"><img draggable="false" alt="'+name+'" src="assets/'+img+'.webp"><div><div style="display:block;padding:0"><small>SC 0'+(i+1)+'　/　Day '+shoot+'</small><h3>'+name+'</h3></div><select id="move'+i+'" aria-label="Stage for '+name+'">'+labels.map((s,j)=>'<option value="'+j+'" '+(j===k?'selected':'')+'>'+s+'</option>').join('')+'</select></div></article>'}).join('')||'No scenes here.'})}
+day.onchange=draw
+lanes.forEach((lane,k)=>{lane.ondragstart=e=>e.dataTransfer.setData('text/plain',e.target.closest('article').dataset.i);lane.ondragover=e=>{e.preventDefault();lane.classList.add('over')};lane.ondragleave=()=>lane.classList.remove('over');lane.ondrop=e=>{e.preventDefault();lane.classList.remove('over');let i=e.dataTransfer.getData('text/plain');if(/^[0-5]$/.test(i))move(+i,k)};lane.onchange=e=>move(+e.target.closest('article').dataset.i,e.target.value)})
+draw()
+</script>
+</body>
+</html>

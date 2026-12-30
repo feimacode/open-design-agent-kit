@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-x-announcement",
+  "title": "Ledgerly 2.0 announcement for X",
+  "description": "A release announcement for a freelancer invoicing app: an X image that also works as a link preview and a square, with a navy panel, a bold headline and a paid-invoice moment over the picture.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An X announcement for Ledgerly 2.0, our invoicing app for freelancers: automatic reminders, tap-to-pay links and next-morning payouts. It should also work as the link preview image."
+      }
+    }
+  }
+}

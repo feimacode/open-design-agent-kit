@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-exhibition",
+  "title": "Tidelines: photography exhibition poster",
+  "description": "An exhibition poster for a coastal photography show at a public gallery: a framed seascape plate, a large roman serif title and a quiet ruled caption.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A poster for Mara Ellison's photography exhibition Tidelines at Westgate Public Gallery, 14 February to 26 April 2027, free entry. Quiet and considered, gallery-style."
+      }
+    }
+  }
+}

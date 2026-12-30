@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Cisco"
+description: "Enterprise infrastructure brand. Dark trust surfaces, Cisco Blue signal, technical clarity."
+colors:
+  primary: "#049fd9"
+  on-primary: "#001923"
+  background: "#0f1720"
+  surface: "#1b2530"
+  text: "#ffffff"
+  text-secondary: "#e8ebf1"
+  muted: "#9e9ea2"
+  border: "#58585b"
+  success: "#6cc04a"
+  warning: "#ffcc00"
+  danger: "#cf2030"
+typography:
+  display:
+    fontFamily: "CiscoSansTT"
+    fontSize: "72px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "CiscoSansTT"
+    fontSize: "32px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "CiscoSansTT"
+    fontSize: "24px"
+  body:
+    fontFamily: "CiscoSansTT"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "CiscoSansTT"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "20px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Cisco
 
 > Category: Backend & Data

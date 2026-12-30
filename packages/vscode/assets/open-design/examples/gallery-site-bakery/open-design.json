@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-bakery",
+  "title": "Saltbush Bakehouse: bakery website",
+  "description": "A warm one-page site for a neighbourhood sourdough bakery: an arched hero photo with an opening-day stamp, a short priced menu, a dark how-we-bake section, opening hours over the shop photo and a loaf pre-order form.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A website for Saltbush Bakehouse, our sourdough bakery opening on Albion Street in Brunswick on 9 January: what we bake with prices, how we bake, hours and address, and pre-ordering a loaf. Warm and handmade, like our opening poster."
+      }
+    }
+  }
+}

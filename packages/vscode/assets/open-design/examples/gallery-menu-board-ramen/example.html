@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Akari Ramen: menu board</title>
+<style>
+@font-face { font-family: "Anton"; src: url("assets/anton.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("assets/barlow-semi-condensed-500.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: "Barlow Semi Condensed"; src: url("assets/barlow-semi-condensed-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+:root { --verm: #e5432a; --verm-deep: #b8301b; --ink: #121010; --ink-2: #1d1917; --paper: #f4ead9; --muted: #c9bba6;
+  --font-display: "Anton", Impact, sans-serif; --font-body: "Barlow Semi Condensed", system-ui, sans-serif; --image-treatment: contrast(1.06) saturate(1.05); }
+body { margin: 0; background: #000; display: flex; justify-content: center; padding: 40px; }
+[data-od-card] { width: 1920px; height: 1080px; position: relative; overflow: hidden; flex-shrink: 0; background: var(--ink); color: var(--paper); font-family: var(--font-body); }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+.hero { position: absolute; left: 0; top: 0; width: 1040px; height: 1080px; overflow: hidden; background: #0b0908; }
+.hero img { position: absolute; right: -60px; top: 270px; width: 1240px; height: 827px; object-fit: cover; filter: var(--image-treatment); }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(11,9,8,0) 70%, var(--ink) 100%); }
+.brand { position: absolute; left: 80px; top: 122px; z-index: 2; display: flex; gap: 28px; align-items: center; }
+.mk { width: 132px; height: 132px; margin-top: 0; flex: none; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 150px; line-height: 0.9; white-space: nowrap; letter-spacing: 0.01em; color: var(--paper); text-transform: uppercase; }
+h1 span { color: var(--verm); }
+.where { position: absolute; left: 240px; top: 272px; z-index: 2; font-size: 34px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+.hot { position: absolute; left: 80px; bottom: 72px; z-index: 2; background: var(--verm); color: #fff; padding: 22px 34px 24px; transform: rotate(-3deg); box-shadow: 10px 10px 0 #000; }
+.hot b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 64px; line-height: 0.95; text-transform: uppercase; }
+.hot span { display: block; margin-top: 8px; font-size: 32px; font-weight: 700; line-height: 1.1; }
+.menu { position: absolute; left: 1040px; right: 0; top: 0; bottom: 0; padding: 96px 80px 72px 40px; display: flex; flex-direction: column; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 78px; line-height: 1; text-transform: uppercase; color: var(--verm); display: flex; align-items: baseline; justify-content: space-between; }
+h2 small { font-family: var(--font-body); font-size: 30px; font-weight: 700; color: var(--muted); letter-spacing: 0.1em; }
+.ramen { list-style: none; margin-top: 18px; border-top: 4px solid var(--verm); }
+.ramen li { display: grid; grid-template-columns: 84px 1fr 110px; column-gap: 24px; align-items: center; padding: 14px 0 13px; border-bottom: 2px solid #3a302b; }
+.no { grid-row: 1 / span 2; width: 72px; height: 72px; border-radius: 50%; background: var(--verm); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-size: 46px; }
+.nm { font-family: var(--font-display); font-size: 58px; line-height: 1; text-transform: uppercase; color: var(--paper); letter-spacing: 0.01em; }
+.pr { grid-column: 3; grid-row: 1 / span 2; text-align: right; font-family: var(--font-display); font-size: 70px; line-height: 1; color: var(--paper); }
+.ds { grid-column: 2; font-size: 30px; font-weight: 500; color: var(--muted); margin-top: 4px; line-height: 1.15; }
+.tops { display: flex; flex-wrap: nowrap; gap: 8px; margin-top: 18px; align-items: center; }
+.tops p { font-size: 28px; font-weight: 700; color: var(--paper); margin-right: 6px; text-transform: uppercase; letter-spacing: 0.08em; }
+.tops span { font-size: 28px; font-weight: 700; border: 2px solid var(--verm); border-radius: 40px; padding: 3px 14px; white-space: nowrap; color: var(--paper); }
+.tops b { color: var(--verm); margin-left: 8px; }
+.more { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; background: var(--ink-2); border-left: 8px solid var(--verm); padding: 22px 36px 24px; }
+.sm h3 { font-family: var(--font-display); font-weight: 400; font-size: 46px; text-transform: uppercase; color: var(--verm); line-height: 1; }
+.sm ul { list-style: none; margin-top: 10px; display: grid; gap: 6px; }
+.sm li { display: grid; grid-template-columns: 1fr 70px; font-size: 34px; font-weight: 700; color: var(--paper); line-height: 1.1; }
+.sm b { text-align: right; color: var(--paper); font-family: var(--font-display); font-weight: 400; font-size: 38px; }
+</style>
+</head>
+<body>
+<main data-od-card>
+  <div class="hero">
+    <img src="assets/ramen.webp" alt="A steaming bowl of tonkotsu ramen with chashu, soft egg and nori">
+  </div>
+  <div class="brand"><svg class="mk" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="26" r="15" fill="var(--verm)"/>
+<g stroke="var(--verm)" stroke-width="2.6" stroke-linecap="round"><path d="M32 4v4M14 10l3 3M50 10l-3 3M7 26h4M53 26h4"/></g>
+<path d="M6 32h52a26 22 0 0 1-52 0z" fill="var(--paper)"/><path d="M22 56h20" stroke="var(--paper)" stroke-width="3" stroke-linecap="round"/>
+<path d="M40 20L60 4M44 22L62 9" stroke="var(--paper)" stroke-width="2.4" stroke-linecap="round"/></svg><h1>Akari <span>Ramen</span></h1></div>
+  <p class="where">Little Bourke St · Since 2009</p>
+  <div class="hot"><b>No. 1 bestseller</b><span>Tonkotsu, simmered 18 hours</span></div>
+  <section class="menu">
+    <h2>Ramen <small>ORDER BY NUMBER</small></h2>
+    <ul class="ramen"><li><span class="no">1</span><span class="nm">Tonkotsu</span><span class="pr">19</span><span class="ds">18-hour pork broth, chashu, soft egg, nori</span></li><li><span class="no">2</span><span class="nm">Spicy miso</span><span class="pr">20</span><span class="ds">Red miso, minced pork, chilli oil, corn</span></li><li><span class="no">3</span><span class="nm">Shoyu</span><span class="pr">18</span><span class="ds">Chicken and soy broth, bamboo, greens</span></li><li><span class="no">4</span><span class="nm">Yuzu shio</span><span class="pr">18</span><span class="ds">Vegetable broth, tofu, yuzu, bok choy (v)</span></li></ul>
+    <div class="tops"><p>Add</p><span>Soft egg<b>3</b></span><span>Chashu<b>5</b></span><span>More noodles<b>3</b></span><span>Chilli bomb<b>2</b></span></div>
+    <div class="more"><div class="sm"><h3>Sides</h3><ul><li><span>Pork gyoza (6)</span><b>11</b></li><li><span>Chicken karaage</span><b>12</b></li><li><span>Salted edamame</span><b>7</b></li></ul></div><div class="sm"><h3>Drinks</h3><ul><li><span>Asahi, draught</span><b>9</b></li><li><span>Iced green tea</span><b>5</b></li><li><span>Yuzu soda</span><b>6</b></li></ul></div></div>
+  </section>
+</main>
+</body>
+</html>

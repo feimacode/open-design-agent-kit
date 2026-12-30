@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>Marrow Coffee Roasters: brand film template</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,500&family=Work+Sans:wght@400;600&display=swap">
+<style>
+:root{--bg:#1b1410;--fg:#f4e7d4;--accent:#d08b4b;--bean:#4a2c1d;--ease-enter:cubic-bezier(.25,.8,.25,1);--motion-slow:900ms;--motion-scene:1400ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body{font-family:"Work Sans",system-ui,sans-serif}
+.k{position:absolute;left:8vw;top:10vh;font:600 2.6vh "Work Sans";letter-spacing:.3em;text-transform:uppercase;color:#d9a679}
+.line{position:absolute;left:8vw;right:46vw;top:38vh;font:700 8vh/1.02 "Playfair Display",serif;letter-spacing:-.01em}
+.line i{font-weight:500;color:var(--accent)}
+.art{position:absolute;right:8vw;top:16vh;width:34vw;height:68vh;border-radius:1vh;overflow:hidden}
+.hills{background:linear-gradient(#3b2a1f,#1b1410)}
+.hills i{position:absolute;left:-10%;right:-10%;border-radius:50% 50% 0 0}
+.drum{background:#2a1d16;display:grid;place-items:center}
+.drum b{width:24vw;height:24vw;border-radius:50%;border:2.4vw solid #5a3a28;box-shadow:inset 0 0 0 1.4vw #3a271c}
+.bean{position:absolute;width:2.4vw;height:3.4vw;border-radius:50%;background:var(--bean);box-shadow:inset -.4vw 0 0 #2e1b11}
+.cup{background:#e9d8c1;display:grid;place-items:center}
+.cup b{width:22vw;height:22vw;border-radius:50%;background:#f8efe2;box-shadow:0 2vh 4vh rgba(0,0,0,.2);display:grid;place-items:center}
+.cup b:after{content:"";width:16vw;height:16vw;border-radius:50%;background:radial-gradient(circle at 50% 45%,#c98a52 0 18%,#6b3f22 19% 100%)}
+.people{background:#2b211b}
+.people span{position:absolute;bottom:0;width:7vw;border-radius:3.5vw 3.5vw 0 0;background:#5b4234}
+.people span:before{content:"";position:absolute;left:50%;top:-8vw;width:6vw;height:6vw;margin-left:-3vw;border-radius:50%;background:#5b4234}
+.end{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
+.end h2{margin:0;font:700 13vh/1.02 "Playfair Display",serif}
+.end h2 i{font-weight:500;color:var(--accent)}
+.end p{margin:4vh 0 0;font:700 3.4vh "Work Sans";letter-spacing:.3em;text-transform:uppercase;color:var(--accent)}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Marrow Coffee Roasters: brand film template">
+<section class="beat " data-duration="3600" style="--at:0ms;--len:3600ms"><div class="k a fade">01 · Origin</div><div class="line a rise" style="--d:200ms">Grown at <i>1,800 metres</i> in Huila.</div>
+<div class="art hills a fade zoomwrap"><div class="zoom" style="position:absolute;inset:0"><i style="height:40%;bottom:0;background:#4f3a2b"></i><i style="height:28%;bottom:0;left:30%;background:#6b4c36"></i><i style="height:16%;bottom:0;left:-30%;background:#2e2119"></i></div></div></section>
+<section class="beat " data-duration="3600" style="--at:3600ms;--len:3600ms"><div class="k a fade">02 · Roast</div><div class="line a rise" style="--d:200ms">Roasted in small batches, <i>every Thursday.</i></div>
+<div class="art drum a fade"><b class="spin"></b><span class="bean a drop" style="left:30%;top:20%;--d:600ms"></span><span class="bean a drop" style="left:55%;top:26%;--d:800ms"></span><span class="bean a drop" style="left:44%;top:70%;--d:1000ms"></span></div></section>
+<section class="beat poster " data-duration="3600" style="--at:7200ms;--len:3600ms"><div class="k a fade">03 · Cup</div><div class="line a rise" style="--d:200ms">Tasting notes of <i>cocoa and red plum.</i></div>
+<div class="art cup a fade"><b class="a pop" style="--d:400ms;--dur:900ms"></b></div></section>
+<section class="beat " data-duration="3600" style="--at:10800ms;--len:3600ms"><div class="k a fade">04 · People</div><div class="line a rise" style="--d:200ms">Four roasters. <i>One street.</i></div>
+<div class="art people a fade"><span class="a rise" style="left:6%;height:36%;--d:300ms"></span><span class="a rise" style="left:29%;height:44%;--d:450ms"></span><span class="a rise" style="left:52%;height:38%;--d:600ms"></span><span class="a rise" style="left:74%;height:42%;--d:750ms"></span></div></section>
+<section class="beat last " data-duration="3600" style="--at:14400ms;--len:3600ms"><div class="end"><div><h2 class="a rise">Roasted Thursday.<br><i>Yours by Saturday.</i></h2><p class="a fade" style="--d:900ms">Marrow Coffee Roasters</p></div></div></section>
+
+</main>
+<audio-cue data-cue="soft-bed" data-start="0" data-duration="18" data-volume="0.45"></audio-cue>
+<audio-cue data-cue="whoosh" data-start="14.4" data-volume="0.5"></audio-cue>
+</body>
+</html>

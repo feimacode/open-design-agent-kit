@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-cover-podcast-food",
+  "title": "Second Helpings: podcast cover",
+  "description": "A bold podcast cover in tomato and cream: a big drawn plate with a fork and spoon as the show's mark, a stacked chunky title that reads at thumbnail size, and a small line naming the hosts.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A podcast cover for \"Second Helpings\", a weekly show where hosts Priya and Dan cook a listener's family recipe and hear the story behind it. Podcast cover (3000×3000), readable at thumbnail size. Tomato and cream, bold; drawn type and a plate mark, no photo."
+      }
+    }
+  }
+}

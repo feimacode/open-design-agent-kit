@@ -1,0 +1,13 @@
+{
+  "title": "Miso cookie recipe carousel",
+  "description": "A three-card square carousel that shares one recipe: a dark cover with a drawn cookie, the ingredients, and a numbered method.",
+  "kind": "social",
+  "tags": [
+    "carousel",
+    "recipe"
+  ],
+  "creatorId": 248655,
+  "licence": "MIT",
+  "brief": "Turn my recipe into a 3-card square Instagram carousel. Card 1 is a dark brown cover with a simple flat illustration of the dish, the name in a chunky serif, one tempting line and three numbers (makes, prep, bake). Card 2 lists the ingredients with amounts aligned right and one tip. Card 3 is the numbered method with my handle at the bottom. Warm cream, brown and butter-yellow. Use my recipe exactly; don't change quantities or add steps.",
+  "submitted": "2026-10-25"
+}

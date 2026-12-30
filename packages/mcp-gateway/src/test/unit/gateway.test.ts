@@ -10,7 +10,10 @@ import * as zlib from 'node:zlib';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/streamableHttp.js';
 import { REMOTE_HIDDEN_TOOLS } from '@feimacode/open-design-agent-kit-mcp/src/remote';
+import { SERVER_ICON_SVG } from '@feimacode/open-design-agent-kit-mcp/src/serverIcon';
+import { ICON_SVG } from '../../icons';
 import { TOOL_ANNOTATIONS } from '@feimacode/open-design-agent-kit-mcp/src/toolAnnotations';
+import { CHATGPT_UNAVAILABLE, hostedUnavailable } from '@feimacode/open-design-agent-kit-mcp/src/remote';
 import { findBrowser, syncHash } from '@feimacode/open-design-agent-kit-core';
 import JSZip from 'jszip';
 import { TokenVerifier } from '../../auth';
@@ -60,6 +63,64 @@ function tinyPng(w: number, h: number): Buffer {
 
 function text(result: unknown): string {
   return ((result as { content: Array<{ type: string; text?: string }> }).content ?? []).map((c) => c.text ?? '').join('\n');
+}
+
+/** Lists the hosted tools as ChatGPT and as Claude and checks hints, descriptions and tool references; returns ChatGPT's list. */
+async function checkHostedList(url: string): Promise<Set<string>> {
+  let chatgpt = new Set<string>();
+  for (const clientName of ['openai-mcp', 'claude-ai']) {
+    const client = new Client({ name: clientName, version: '1.0.0' });
+    await client.connect(new StreamableHTTPClientTransport(new URL(url)));
+    try {
+      const { tools } = await client.listTools();
+      const listed = new Set(tools.map((t) => t.name));
+      if (clientName === 'openai-mcp') chatgpt = listed;
+      const known = new Set([...Object.keys(TOOL_ANNOTATIONS), ...listed]);
+      const dangling: string[] = [];
+      const collect = (v: unknown, out: string[]): void => {
+        if (typeof v === 'string') out.push(v);
+        else if (Array.isArray(v)) for (const x of v) collect(x, out);
+        else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (k === 'description' || typeof x === 'object') collect(x, out);
+      };
+      for (const t of tools) {
+        for (const hint of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) {
+          assert.strictEqual(typeof t.annotations?.[hint], 'boolean', `${clientName}: ${t.name} sets ${hint}`);
+        }
+        assert.ok(t.description?.trim(), `${clientName}: ${t.name} has a description`);
+        const texts: string[] = [t.description ?? ''];
+        collect(t.inputSchema, texts);
+        for (const s of texts) {
+          for (const m of s.matchAll(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g)) {
+            if (known.has(m[0]) && !listed.has(m[0])) dangling.push(`${t.name} -> ${m[0]}`);
+          }
+        }
+        assert.doesNotMatch(t.description ?? '', /Claude Desktop (?:chat )?(?:with NO connected folder )?only/i, `${clientName}: ${t.name} says it is Claude-only`);
+      }
+      assert.deepStrictEqual([...new Set(dangling)], [], `${clientName}: descriptions name tools this host doesn't list`);
+      const byName = new Map(tools.map((t) => [t.name, t.annotations]));
+      // The reviewer's specifics.
+      assert.strictEqual(byName.get('prepare_feima_design_brief')?.readOnlyHint, false);
+      assert.strictEqual(byName.get('check_feima_design_artifact')?.openWorldHint, true);
+      assert.strictEqual(byName.get('export_feima_design_artifact')?.openWorldHint, true);
+      assert.strictEqual(byName.get('save_feima_design_project')?.destructiveHint, true);
+      // Second review (0.6.3).
+      assert.strictEqual(byName.get('create_feima_design_design_system')?.openWorldHint, true);
+      const byTool = new Map(tools.map((t) => [t.name, t]));
+      assert.doesNotMatch(byTool.get('prepare_feima_design_brief')?.description ?? '', /Writes no files/, `${clientName}: brief says it writes no files`);
+      assert.ok(!('sourceUrl' in ((byTool.get('create_feima_design_design_system')?.inputSchema.properties ?? {}) as object)), `${clientName}: create takes no sourceUrl`);
+      const extract = byTool.get('extract_feima_design_design_system');
+      assert.doesNotMatch(extract?.description ?? '', /Renders a website in an installed/, `${clientName}: extract says it renders websites`);
+      if (clientName === 'openai-mcp') {
+        // Guideline 6.2a: nothing in ChatGPT's list relies on another app's connector.
+        for (const name of Object.keys(CHATGPT_UNAVAILABLE)) assert.ok(!listed.has(name), `${name} isn't listed in ChatGPT`);
+        assert.doesNotMatch(JSON.stringify(extract), /Figma|Canva|connector|measurement script/, 'ChatGPT extract relies on no other app');
+        assert.doesNotMatch(JSON.stringify(byTool.get('import_feima_design_file')), /connector/, 'ChatGPT file import relies on no connector');
+      }
+    } finally {
+      await client.close();
+    }
+  }
+  return chatgpt;
 }
 
 async function start(env: Record<string, string>, dataDir: string): Promise<Gateway> {
@@ -149,44 +210,27 @@ describe('hosted gateway over HTTP', function () {
   });
 
   it('gives every hosted tool explicit hints and names no tool the host lacks (ChatGPT review 6.1, 6.3)', async () => {
-    // ChatGPT (the directory listing) and Claude both see the hosted list.
-    for (const clientName of ['openai-mcp', 'claude-ai']) {
-      const client = new Client({ name: clientName, version: '1.0.0' });
-      await client.connect(new StreamableHTTPClientTransport(new URL(`${base}/mcp`)));
+    await checkHostedList(`${base}/mcp`);
+  });
+
+  it('offers no share-link or live-board tools without a viewer, and still names no missing tool (ChatGPT review 6.1)', async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'od-gateway-noviewer-'));
+    const bare = await start({ OPEN_DESIGN_USERCONTENT_URL: '' }, dir);
+    try {
+      const listed = await checkHostedList(`http://127.0.0.1:${bare.port}/mcp`);
+      for (const name of Object.keys(hostedUnavailable({ viewer: false, chatgpt: true }))) assert.ok(!listed.has(name), `${name} is hidden without a viewer`);
+      const client = new Client({ name: 'openai-mcp', version: '1.0.0' });
+      await client.connect(new StreamableHTTPClientTransport(new URL(`http://127.0.0.1:${bare.port}/mcp`)));
       try {
-        const { tools } = await client.listTools();
-        const listed = new Set(tools.map((t) => t.name));
-        const known = new Set([...Object.keys(TOOL_ANNOTATIONS), ...listed]);
-        const dangling: string[] = [];
-        const collect = (v: unknown, out: string[]): void => {
-          if (typeof v === 'string') out.push(v);
-          else if (Array.isArray(v)) for (const x of v) collect(x, out);
-          else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) if (k === 'description' || typeof x === 'object') collect(x, out);
-        };
-        for (const t of tools) {
-          for (const hint of ['readOnlyHint', 'destructiveHint', 'openWorldHint'] as const) {
-            assert.strictEqual(typeof t.annotations?.[hint], 'boolean', `${clientName}: ${t.name} sets ${hint}`);
-          }
-          assert.ok(t.description?.trim(), `${clientName}: ${t.name} has a description`);
-          const texts: string[] = [t.description ?? ''];
-          collect(t.inputSchema, texts);
-          for (const s of texts) {
-            for (const m of s.matchAll(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g)) {
-              if (known.has(m[0]) && !listed.has(m[0])) dangling.push(`${t.name} -> ${m[0]}`);
-            }
-          }
-          assert.doesNotMatch(t.description ?? '', /Claude Desktop (?:chat )?(?:with NO connected folder )?only/i, `${clientName}: ${t.name} says it is Claude-only`);
-        }
-        assert.deepStrictEqual([...new Set(dangling)], [], `${clientName}: descriptions name tools this host doesn't list`);
-        const byName = new Map(tools.map((t) => [t.name, t.annotations]));
-        // The reviewer's specifics.
-        assert.strictEqual(byName.get('prepare_feima_design_brief')?.readOnlyHint, false);
-        assert.strictEqual(byName.get('check_feima_design_artifact')?.openWorldHint, true);
-        assert.strictEqual(byName.get('export_feima_design_artifact')?.openWorldHint, true);
-        assert.strictEqual(byName.get('save_feima_design_project')?.destructiveHint, true);
+        const project = ((await client.callTool({ name: 'start_feima_design_project', arguments: {} })).structuredContent as { project: string }).project;
+        const refused = await client.callTool({ name: 'publish_feima_design_artifact', arguments: { project, entryPath: 'x/x.html' } });
+        assert.strictEqual(refused.isError, true);
+        assert.match(text(refused), /download link/);
       } finally {
         await client.close();
       }
+    } finally {
+      await bare.close();
     }
   });
 
@@ -361,6 +405,9 @@ describe('hosted gateway over HTTP', function () {
       const page = await hostRequest(`${base}/v/${link[1]}/`, 'localhost');
       assert.strictEqual(page.status, 200);
       assert.match(page.body, /<h1>Flyer<\/h1>[\s\S]*data-od-report/);
+      // The comment layer rides on the entry page only (openspec add-comments-on-every-route).
+      assert.match(page.body, /<html data-feima-page="flyer\.html">/);
+      assert.match(page.body, /feima-bar/);
       assert.match(String(page.headers['x-robots-tag'] ?? ''), /noindex/);
       assert.strictEqual(page.headers['set-cookie'], undefined);
       const onGatewayHost = await fetch(`${base}/v/${link[1]}/`);
@@ -547,6 +594,9 @@ describe('hosted gateway over HTTP', function () {
         'list_feima_design_design_systems',
         'list_feima_design_skills',
         'recommend_feima_design_design_systems',
+        // The pickers are listed in every host (openspec link-gallery-in-every-host), so a client without inline views sees the same eight CATALOGUE_TOOLS as Claude.
+        'show_feima_design_design_systems',
+        'show_feima_design_examples',
       ]);
       assert.match(client.getInstructions() ?? '', /read-only/);
       assert.strictEqual(client.getServerCapabilities()?.prompts, undefined, 'the catalogue declares no prompts');
@@ -565,6 +615,16 @@ describe('hosted gateway over HTTP', function () {
       const exData = ex.structuredContent as { entry: string; files: Array<{ path: string }> };
       assert.ok(exData.files.some((f) => f.path === exData.entry), 'the example page is included');
       assert.ok(!exData.files.some((f) => f.path === 'SKILL.md'), 'no recipe instructions');
+      // The gallery isn't live, so nothing is fetched from it (openspec add-community-designs).
+      const community = await client.callTool({ name: 'get_feima_design_example_files', arguments: { skillId: 'community:night-market' } });
+      assert.match(text(community), /isn't open yet/);
+      // The pickers' in-chat view loads its pages through the unlisted state tool, for catalogue views only.
+      const page = await client.callTool({ name: 'get_feima_design_preview_state', arguments: { view: 'examples' } });
+      assert.ok(!page.isError, text(page));
+      assert.ok(page.structuredContent, 'a page of examples');
+      const design = await client.callTool({ name: 'get_feima_design_preview_state', arguments: { entryPath: 'a/a.html' } });
+      assert.strictEqual(design.isError, true);
+      assert.match(text(design), /read-only catalogue/);
       for (const name of ['write_feima_design_file', 'start_feima_design_project', 'export_feima_design_artifact']) {
         const refused = await client.callTool({ name, arguments: {} });
         assert.strictEqual(refused.isError, true, name);
@@ -600,5 +660,11 @@ describe('read-only gateway', function () {
       await client.close();
       await gw.close();
     }
+  });
+});
+
+describe('server icon', () => {
+  it('the local server sends the same mark the gateway serves', () => {
+    assert.strictEqual(SERVER_ICON_SVG, ICON_SVG);
   });
 });

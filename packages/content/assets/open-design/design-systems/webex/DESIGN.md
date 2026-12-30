@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Webex"
+description: "Collaboration platform. Momentum typography, blue action system, multi-user accent spectrum."
+colors:
+  primary: "#00a3a6"
+  on-primary: "#2c2c2c"
+  background: "#f6f8fb"
+  surface: "#ffffff"
+  text: "#0f172a"
+  text-secondary: "#334155"
+  muted: "#64748b"
+  border: "#dbe4ee"
+  success: "#22c55e"
+  warning: "#f59e0b"
+  danger: "#e11d48"
+typography:
+  display:
+    fontFamily: "CiscoSansTT"
+    fontSize: "60px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "CiscoSansTT"
+    fontSize: "32px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "CiscoSansTT"
+    fontSize: "22px"
+  body:
+    fontFamily: "CiscoSansTT"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "CiscoSansTT"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "18px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Webex
 
 > Category: Productivity & SaaS

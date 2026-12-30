@@ -74,6 +74,7 @@ export function composeTokenContractSection(): string {
     '',
     'Values must be consistent with the DESIGN.md: the same hex colours in the same roles, the same font families (as full font stacks with generic fallbacks, e.g. `"Inter", system-ui, sans-serif`). Brand-specific extra tokens beyond this list are allowed but unused by previews.',
     '',
+    '**Image treatment** (optional; passed to every brief): `--image-treatment`, one CSS `filter` value that gives every photo the brand\'s look (e.g. `saturate(0.9) contrast(1.05) sepia(0.08)`), or the duotone pair `--image-duotone-dark` and `--image-duotone-light`. Describe it in DESIGN.md\'s imagery or colour section. Write it only when the brand has a photo style.',
     '**Icons** (optional; read by get_feima_design_icons): `--icon-set` (`lucide`, or `custom` when the brand draws its own and keeps them as SVG files in an `icons/` folder beside tokens.css), `--icon-stroke` (stroke width on a 24 grid, e.g. `1.5`), `--icon-cap` (`round`, `square` or `butt`), `--icon-join`, `--icon-radius` (corner on rectangles, grid units) and `--icon-size` (e.g. `20px`). Write them only when measured or stated.',
   ].join('\n');
 }

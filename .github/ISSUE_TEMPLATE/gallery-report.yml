@@ -1,0 +1,30 @@
+name: Gallery report
+description: A problem with a design or design system in the online gallery.
+title: "Gallery: "
+labels: ["needs triage"]
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Which page?
+      description: The address of the design's page. The Report link fills it in.
+    validations:
+      required: true
+  - type: dropdown
+    id: reason
+    attributes:
+      label: What is wrong?
+      options:
+        - "Rights: it uses my work, or someone's name, logo or picture, without permission"
+        - "Safety: it is harmful, misleading or behaves in an unexpected way"
+        - "Broken: it doesn't show or work properly"
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What should we know?
+      description: For a rights problem, say what is yours and link to the original. This report is public. To keep it private, email support@feimacode.com instead.
+    validations:
+      required: true

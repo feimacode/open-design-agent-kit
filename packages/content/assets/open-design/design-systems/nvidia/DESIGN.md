@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "NVIDIA"
+description: "GPU computing. Green-black energy, technical power aesthetic."
+colors:
+  primary: "#76b900"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#1a1a1a"
+  text: "#ffffff"
+  text-secondary: "#a7a7a7"
+  muted: "#757575"
+  border: "#5e5e5e"
+  success: "#3f8500"
+  warning: "#ef9100"
+  danger: "#e52020"
+typography:
+  display:
+    fontFamily: "NVIDIA-EMEA"
+    fontSize: "36px"
+    lineHeight: "1.25"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "NVIDIA-EMEA"
+    fontSize: "24px"
+    lineHeight: "1.25"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "NVIDIA-EMEA"
+    fontSize: "22px"
+  body:
+    fontFamily: "NVIDIA-EMEA"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "NVIDIA-EMEA"
+    fontSize: "12px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "12px"
+rounded:
+  sm: "2px"
+  md: "2px"
+  lg: "4px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by NVIDIA
 
 > Category: Media & Consumer

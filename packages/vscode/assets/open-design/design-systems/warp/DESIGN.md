@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Warp"
+description: "Modern terminal. Dark IDE-like interface, block-based command UI."
+colors:
+  primary: "#353534"
+  on-primary: "#afaeac"
+  background: "#161412"
+  surface: "#1f1d1b"
+  text: "#faf9f6"
+  text-secondary: "#afaeac"
+  muted: "#868584"
+  border: "rgba(226, 226, 226, 0.35)"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Matter Regular"
+    fontSize: "80px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Matter Regular"
+    fontSize: "48px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Matter Regular"
+    fontSize: "32px"
+  body:
+    fontFamily: "Matter Regular"
+    fontSize: "18px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "Matter Regular"
+    fontSize: "14px"
+  code:
+    fontFamily: "Geist Mono"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "12px"
+  lg: "14px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Warp
 
 > Category: Developer Tools

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Garden · Lantern festival · 19 to 21 March</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;800&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root { --pink: #ff2e88; --pink-lt: #ff8cc0; --forest: #06231a; --forest-2: #0e3b2c; --lime: #b8ff5c; --mist: #e9f6ee; --ink: #06231a;
+  --font-display: "Unbounded", system-ui, sans-serif; --font-body: "DM Sans", system-ui, sans-serif; --image-treatment: saturate(1.1); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--forest); color: var(--mist); font: 400 17px/1.6 var(--font-body); }
+img { display: block; max-width: 100%; filter: var(--image-treatment); }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+.nav { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px clamp(20px, 5vw, 56px); background: var(--forest); }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-weight: 800; font-size: 20px; text-decoration: none; letter-spacing: -.01em; white-space: nowrap; }
+.mk { width: 34px; height: 34px; }
+.nav ul { list-style: none; display: flex; gap: 26px; font-weight: 500; font-size: 15px; }
+.nav ul a { text-decoration: none; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border-radius: 999px; background: var(--pink); color: var(--forest); font-weight: 700; font-size: 16px; text-decoration: none; border: 0; }
+.btn:hover { background: var(--pink-lt); }
+.btn.alt { background: transparent; color: var(--mist); box-shadow: inset 0 0 0 2px var(--mist); }
+.hero { position: relative; min-height: calc(100svh - 76px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; background: var(--forest); }
+.hero .copy { padding: clamp(32px, 6vw, 80px) clamp(20px, 5vw, 56px); display: flex; flex-direction: column; justify-content: center; gap: 22px; background: var(--forest); }
+.hero .pic { position: relative; overflow: hidden; border-radius: 0 0 0 220px; }
+.hero .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tag { align-self: flex-start; background: var(--lime); color: var(--forest); font-weight: 700; font-size: 14px; padding: 6px 14px; border-radius: 999px; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: clamp(56px, 8.6vw, 132px); line-height: .9; letter-spacing: -.03em; color: var(--pink); }
+h1 span { display: block; color: var(--mist); }
+.dates { display: flex; gap: 12px; flex-wrap: nowrap; }
+.dates div { border-left: 3px solid var(--pink); padding: 0 18px 0 14px; }
+.dates b { display: block; font-family: var(--font-display); font-weight: 800; font-size: clamp(40px, 6vw, 92px); line-height: .95; color: var(--lime); }
+@media (max-width: 480px) { .dates div { padding: 0 10px; } .dates b { font-size: 12vw; } }
+.dates span { font-size: 14px; font-weight: 500; color: var(--pink-lt); }
+.hero p.lead { font-size: 19px; max-width: 28em; color: #cfe6d9; }
+.cta { display: flex; gap: 12px; flex-wrap: wrap; }
+section { padding: clamp(64px, 9vw, 112px) clamp(20px, 5vw, 56px); }
+h2 { font-family: var(--font-display); font-weight: 800; font-size: clamp(34px, 4.6vw, 60px); line-height: 1; letter-spacing: -.02em; }
+.program { background: var(--pink); color: var(--forest); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
+.program .side p { margin-top: 16px; max-width: 26em; }
+.program img { margin-top: 28px; border-radius: 50%; aspect-ratio: 1; object-fit: cover; width: min(100%, 340px); border: 6px solid var(--forest); }
+[role=tablist] { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+[role=tab] { min-height: 64px; border: 2px solid var(--forest); background: transparent; color: var(--forest); border-radius: 16px; font-family: var(--font-body); cursor: pointer; text-align: left; padding: 10px 14px; }
+[role=tab] b { display: block; font-family: var(--font-display); font-size: 20px; }
+[role=tab] span { font-size: 14px; font-weight: 500; }
+[role=tab]:hover { background: rgba(6,35,26,.15); }
+[role=tab][aria-selected=true] { background: var(--forest); color: var(--mist); }
+[role=tab]:focus-visible { outline-color: var(--forest); }
+[role=tabpanel] ol { list-style: none; margin-top: 18px; background: var(--forest); color: var(--mist); border-radius: 20px; padding: 8px 22px; }
+[role=tabpanel] li { display: grid; grid-template-columns: 90px 1fr; gap: 14px; padding: 16px 0; border-bottom: 1px solid #1f5a46; }
+[role=tabpanel] li:last-child { border-bottom: 0; }
+[role=tabpanel] time { font-family: var(--font-display); font-weight: 800; color: var(--lime); font-size: 16px; }
+.tickets .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
+.tickets .head p { color: #cfe6d9; max-width: 26em; }
+.tiers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 40px; align-items: stretch; }
+.tier { position: relative; background: var(--forest-2); border-radius: 24px; padding: 30px 26px; display: flex; flex-direction: column; gap: 14px; }
+.tier.hot { background: var(--lime); color: var(--forest); transform: translateY(-12px); }
+.tier em { position: absolute; top: -14px; left: 26px; font-style: normal; font-weight: 700; font-size: 14px; background: var(--pink); color: var(--forest); padding: 4px 12px; border-radius: 999px; }
+.tier h3 { font-family: var(--font-display); font-weight: 500; font-size: 22px; }
+.price { font-family: var(--font-display); font-weight: 800; font-size: 52px; line-height: 1; }
+.price span { font-family: var(--font-body); font-weight: 500; font-size: 15px; }
+.tier ul { list-style: none; display: grid; gap: 8px; flex: 1; }
+.tier li { padding-left: 26px; position: relative; }
+.tier li::before { content: ""; position: absolute; left: 0; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--pink); }
+.tier.hot li::before { background: var(--forest); }
+.tier.hot .btn, .tier.hot .btn:hover { background: var(--forest); color: var(--lime); }
+.btn.alt:hover { background: var(--mist); color: var(--forest); }
+.tier.hot :focus-visible { outline-color: var(--forest); }
+.where { background: var(--mist); color: var(--ink); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 5vw, 64px); align-items: center; }
+.map { width: 100%; height: auto; display: block; }
+.where ol { list-style: none; display: grid; gap: 14px; margin-top: 22px; }
+.where li { display: flex; gap: 14px; align-items: center; }
+.where i { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--pink); color: var(--forest); font-style: normal; font-family: var(--font-display); font-weight: 800; display: flex; align-items: center; justify-content: center; border: 3px solid var(--forest); }
+.where b { display: block; }
+.where span { font-size: 15px; color: #33574a; }
+.where :focus-visible { outline-color: var(--forest); }
+.faq { max-width: 900px; margin: 0 auto; }
+details { border-bottom: 2px solid var(--forest-2); }
+summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 64px; font-family: var(--font-display); font-weight: 500; font-size: 20px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--pink); font-size: 30px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { padding: 0 0 20px; color: #cfe6d9; max-width: 40em; }
+.faq h2 { margin-bottom: 24px; }
+footer { background: var(--pink); color: var(--forest); padding: 40px clamp(20px, 5vw, 56px); display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-weight: 500; }
+footer b { font-family: var(--font-display); font-size: 28px; }
+footer .btn, footer .btn:hover { background: var(--forest); color: var(--pink); }
+footer .btn:hover { background: #000; }
+footer :focus-visible { outline-color: var(--forest); }
+@media (max-width: 880px) {
+  .nav ul { display: none; }
+  .hero, .program, .where { grid-template-columns: 1fr; }
+  .hero .pic { min-height: 300px; border-radius: 0 0 0 120px; order: -1; }
+  .tiers { grid-template-columns: 1fr; }
+  .tier.hot { transform: none; }
+}
+@media (max-width: 360px) { .nav .btn { display: none; } }
+@media (max-width: 480px) { .nav .btn { padding: 0 14px; white-space: nowrap; font-size: 15px; } .brand { font-size: 17px; } .brand .mk { width: 28px; height: 28px; } .nav { padding-left: 14px; padding-right: 14px; gap: 8px; } [role=tab] b { font-size: 16px; } [role=tabpanel] li { grid-template-columns: 1fr; gap: 2px; } }
+</style>
+</head>
+<body>
+<header class="nav"><a class="brand" href="#top"><svg class="mk" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="var(--pink)"/><circle cx="27" cy="15" r="13" fill="var(--forest)"/><path d="M12 34c2-6 6-9 8-9s5 3 7 9" fill="none" stroke="var(--lime)" stroke-width="2.4" stroke-linecap="round"/></svg>Night Garden</a><ul><li><a href="#program">Program</a></li><li><a href="#tickets">Tickets</a></li><li><a href="#map">Map</a></li><li><a href="#faq">FAQs</a></li></ul><a class="btn" href="#tickets">Get tickets</a></header>
+<main id="top">
+  <section class="hero" style="padding:0">
+    <div class="copy">
+            <h1>Night<span>Garden</span></h1>
+      <div class="dates"><div><b>19</b><span>Fri, March</span></div><div><b>20</b><span>Sat, March</span></div><div><b>21</b><span>Sun, March</span></div></div>
+      <p class="lead">Three nights only in the Botanic Gardens. Two kilometres of hand-made lanterns, music by the lake and a sky full of paper moths. Gates open at 6.30 pm.</p>
+      <div class="cta"><a class="btn" href="#tickets">Get tickets from $28</a><a class="btn alt" href="#program">See the program</a></div>
+    </div>
+    <div class="pic"><img src="assets/lanterns-path.webp" alt="A garden path at night lit by pink lanterns and glowing lotus sculptures beside a pond"></div>
+  </section>
+  <section class="program" id="program">
+    <div class="side"><h2>Three nights, three moods.</h2><p>Each night has its own big moment. The trail is open every night from gates until 11 pm.</p><img src="assets/lanterns-close.webp" alt="Paper lanterns shaped like moths and lotus flowers glowing in a fig tree"></div>
+    <div><div role="tablist" aria-label="Festival nights"><button role="tab" id="t0" aria-controls="p0" aria-selected="true" tabindex="0"><b>Fri 19</b><span>Opening night</span></button><button role="tab" id="t1" aria-controls="p1" aria-selected="false" tabindex="-1"><b>Sat 20</b><span>Big night</span></button><button role="tab" id="t2" aria-controls="p2" aria-selected="false" tabindex="-1"><b>Sun 21</b><span>Slow night</span></button></div><div role="tabpanel" id="p0" aria-labelledby="t0" ><ol><li><time>6.30 pm</time><p>Gates open; Glow ticket holders from 6 pm</p></li><li><time>7.00 pm</time><p>Lantern parade from the Palm House</p></li><li><time>8.15 pm</time><p>Taiko drummers on the Lake Lawn</p></li><li><time>9.30 pm</time><p>The moth swarm: 400 lanterns rise over the lake</p></li></ol></div><div role="tabpanel" id="p1" aria-labelledby="t1" hidden><ol><li><time>6.30 pm</time><p>Gates open, lantern-making tent for kids</p></li><li><time>7.15 pm</time><p>Fire dancers on the Lake Lawn</p></li><li><time>8.00 pm</time><p>Shadow puppets in the Fern Gully</p></li><li><time>9.45 pm</time><p>Silent disco in the Rose Garden</p></li></ol></div><div role="tabpanel" id="p2" aria-labelledby="t2" hidden><ol><li><time>6.30 pm</time><p>Gates open, acoustic sets by the pond</p></li><li><time>7.30 pm</time><p>Lantern-making for grown-ups</p></li><li><time>8.00 pm</time><p>Night walk with a botanist</p></li><li><time>9.15 pm</time><p>Lantern release and closing song</p></li></ol></div></div>
+  </section>
+  <section class="tickets" id="tickets">
+    <div class="head"><h2>Tickets</h2><p>Kids 5 to 15 are half price. Every ticket is timed so the trail never feels crowded.</p></div>
+    <div class="tiers"><div class="tier"><h3>Garden</h3><p class="price">$28<span> per adult</span></p><ul><li>One night, entry from 6.30 pm</li><li>The full lantern trail</li><li>Kids under 5 free</li></ul><a class="btn alt" href="#tickets">Choose garden</a></div><div class="tier hot"><em>Most popular</em><h3>Glow</h3><p class="price">$54<span> per adult</span></p><ul><li>One night, entry from 6 pm</li><li>Fast lane at the gates</li><li>A hand-made lantern to carry</li><li>A drink at the Lake Bar</li></ul><a class="btn" href="#tickets">Choose glow</a></div><div class="tier"><h3>All three nights</h3><p class="price">$69<span> per adult</span></p><ul><li>Entry all three nights</li><li>Fast lane every night</li><li>Best for families</li></ul><a class="btn alt" href="#tickets">Choose all three nights</a></div></div>
+  </section>
+  <section class="where" id="map">
+    <svg class="map" viewBox="0 0 600 380" role="img" aria-label="Trail map: from the Birdwood Avenue gate past the Palm House, round the lake and through the Fern Gully to the Rose Garden">
+<rect width="600" height="380" rx="24" fill="#0e3b2c"/>
+<g fill='#145040'><circle cx="70" cy="70" r="26"/><circle cx="105" cy="95" r="22"/><circle cx="80" cy="110" r="18"/><circle cx="520" cy="60" r="24"/><circle cx="548" cy="84" r="20"/><circle cx="110" cy="270" r="22"/><circle cx="80" cy="250" r="18"/><circle cx="560" cy="200" r="22"/><circle cx="250" cy="330" r="20"/><circle cx="380" cy="320" r="24"/></g>
+<ellipse cx="300" cy="200" rx="120" ry="70" fill="url(#lk)"/><ellipse cx="300" cy="200" rx="120" ry="70" fill="none" stroke="#b8ff5c" stroke-width="2" opacity=".5"/>
+<path d="M60 340C120 300 120 220 170 180S240 100 300 100s130 30 140 80 40 120 110 140" fill="none" stroke="#ff2e88" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 14"/>
+<defs><radialGradient id='gl'><stop offset='0' stop-color='#ff2e88' stop-opacity='.55'/><stop offset='1' stop-color='#ff2e88' stop-opacity='0'/></radialGradient><radialGradient id='lk' cx='.5' cy='.4'><stop offset='0' stop-color='#1d5a7a'/><stop offset='1' stop-color='#0a2e4a'/></radialGradient></defs><circle cx="60" cy="340" r="46" fill="url(#gl)"/><circle cx="170" cy="180" r="46" fill="url(#gl)"/><circle cx="300" cy="100" r="46" fill="url(#gl)"/><circle cx="440" cy="180" r="46" fill="url(#gl)"/><circle cx="545" cy="320" r="46" fill="url(#gl)"/><g transform="translate(60 340)"><circle r="15" fill="#ff2e88" stroke="#06231a" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="16" fill="#06231a">G</text></g><g transform="translate(170 180)"><circle r="15" fill="#ff2e88" stroke="#06231a" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="16" fill="#06231a">1</text></g><g transform="translate(300 100)"><circle r="15" fill="#ff2e88" stroke="#06231a" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="16" fill="#06231a">2</text></g><g transform="translate(440 180)"><circle r="15" fill="#ff2e88" stroke="#06231a" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="16" fill="#06231a">3</text></g><g transform="translate(545 320)"><circle r="15" fill="#ff2e88" stroke="#06231a" stroke-width="3"/><text y="6" text-anchor="middle" font-family="Unbounded, sans-serif" font-weight="800" font-size="16" fill="#06231a">4</text></g><text x="84" y="346" font-family="DM Sans, sans-serif" font-weight="700" font-size="22" fill="#e9f6ee">Gate</text><text x="194" y="186" font-family="DM Sans, sans-serif" font-weight="700" font-size="22" fill="#e9f6ee">Palm House</text><text x="324" y="106" font-family="DM Sans, sans-serif" font-weight="700" font-size="22" fill="#e9f6ee">Lake Lawn</text><text x="462" y="186" font-family="DM Sans, sans-serif" font-weight="700" font-size="22" fill="#e9f6ee">Fern Gully</text><text x="400" y="300" font-family="DM Sans, sans-serif" font-weight="700" font-size="22" fill="#e9f6ee">Rose Garden</text>
+</svg>
+    <div><h2>The trail</h2><ol><li><i>G</i><div><b>Birdwood Avenue gate</b><span>Tickets, toilets, water</span></div></li><li><i>1</i><div><b>Palm House</b><span>The parade starts here</span></div></li><li><i>2</i><div><b>Lake Lawn</b><span>Stage, bar and picnic area</span></div></li><li><i>3</i><div><b>Fern Gully</b><span>Shadow puppets, quiet zone</span></div></li><li><i>4</i><div><b>Rose Garden</b><span>Silent disco, food trucks</span></div></li></ol></div>
+  </section>
+  <section id="faq"><div class="faq"><h2>Good to know</h2><details open><summary>Is it wheelchair friendly?</summary><p>Yes. The main trail is sealed and flat, with a step-free loop of 1.4 km. Companion tickets are free.</p></details><details open><summary>What if it rains?</summary><p>The festival runs in light rain. If we cancel a night, your ticket moves to another night or is refunded.</p></details><details open><summary>Can I bring food?</summary><p>Picnics are welcome on the Lake Lawn. No glass, please. Food trucks are open from gates until 10.30 pm.</p></details><details open><summary>How do I get there?</summary><p>Trams 3, 5 and 16 stop at the Birdwood Avenue gate. There is no parking inside the gardens.</p></details></div></section>
+</main>
+<footer><b>See you after dark.</b><span>Night Garden, 19 to 21 March, Botanic Gardens.</span><a class="btn" href="#tickets">Get tickets</a></footer>
+<script>
+const tabs=[...document.querySelectorAll('[role=tab]')];
+function pick(t){tabs.forEach(x=>{const on=x===t;x.setAttribute('aria-selected',on);x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});t.focus();}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>pick(t));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight')pick(tabs[(i+1)%tabs.length]);if(e.key==='ArrowLeft')pick(tabs[(i+tabs.length-1)%tabs.length]);});});
+</script>
+</body>
+</html>

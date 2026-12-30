@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-seasonal-sale",
+  "title": "Fold & Field: winter clearance poster",
+  "description": "A seasonal sale poster for an outdoor clothing shop: a huge yellow 50% on cobalt over a stack of bright knitwear, dates in a yellow strip.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A sale poster for our outdoor clothing shop's winter clearance, up to 50% off, Thursday 15 to Sunday 18 January, in store and online. Loud and colourful."
+      }
+    }
+  }
+}

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "HUD Design System"
+description: "Fighter jet / helicopter head-up display. Phosphor green on near-black, all-caps data overlays, angular geometry. Zero ambiguity at speed and altitude."
+colors:
+  primary: "#60a5fa"
+  on-primary: "#06101d"
+  background: "#090b12"
+  surface: "#121722"
+  text: "#f8fafc"
+  text-secondary: "#cbd5e1"
+  muted: "#94a3b8"
+  border: "#2a3447"
+  success: "#22c55e"
+  warning: "#fbbf24"
+  danger: "#fb7185"
+typography:
+  display:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "56px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "28px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "20px"
+  body:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "12px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "12px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # HUD Design System
 
 > Category: Themed & Unique

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-saas-clinic",
+  "title": "Calla: clinic scheduling landing page",
+  "description": "A landing page for a clinic front-desk scheduling app: a dark hero with the product's day view drawn in HTML, proof, three numbers, three features each with its own UI, a testimonial with a result card, pricing and a closing ask.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A landing page for Calla, our scheduling software for physio, dental and GP clinic front desks: reminders, a waitlist that fills cancellations, online booking, pricing per practitioner. Show the product, not stock photos."
+      }
+    }
+  }
+}

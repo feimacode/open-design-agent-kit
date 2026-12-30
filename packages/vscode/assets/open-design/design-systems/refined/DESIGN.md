@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Refined"
+description: "Carefully curated, modern minimal style with elegant serif typography and understated, sophisticated palettes."
+colors:
+  primary: "#9b5b32"
+  on-primary: "#ffffff"
+  background: "#fbf6ee"
+  surface: "#fffdf8"
+  text: "#201914"
+  text-secondary: "#4c4037"
+  muted: "#7a6d63"
+  border: "#ded2c3"
+  success: "#4f8a4f"
+  warning: "#c9822f"
+  danger: "#b33a3a"
+typography:
+  display:
+    fontFamily: "Playfair Display"
+    fontSize: "88px"
+    lineHeight: "1"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Playfair Display"
+    fontSize: "42px"
+    lineHeight: "1"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Playfair Display"
+    fontSize: "28px"
+  body:
+    fontFamily: "Playfair Display"
+    fontSize: "17px"
+    lineHeight: "1.62"
+  label:
+    fontFamily: "Playfair Display"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Refined
 
 > Category: Modern & Minimal

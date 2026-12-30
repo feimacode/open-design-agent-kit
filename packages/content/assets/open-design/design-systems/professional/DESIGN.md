@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Professional"
+description: "Polished, business-ready design with modern typography, structured layouts, and a trustworthy visual identity."
+colors:
+  primary: "#fece14"
+  on-primary: "#111111"
+  background: "#f5f8ff"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#344054"
+  muted: "#667085"
+  border: "#d7e0ef"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Poppins"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Poppins"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Poppins"
+    fontSize: "24px"
+  body:
+    fontFamily: "Poppins"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Poppins"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Professional
 
 > Category: Professional & Corporate

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Pulse"
+description: "A dynamic, vibrant system built around thick borders and geometric shapes: warm peach canvas, punchy burnt-orange accent, expressive single-weight display type."
+colors:
+  primary: "#ea580b"
+  on-primary: "#251f18"
+  background: "#ffedd5"
+  surface: "#fdba74"
+  text: "#1a1207"
+  text-secondary: "#3a2712"
+  muted: "#8a5a2a"
+  border: "#1a1207"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Limelight"
+    fontSize: "76px"
+    lineHeight: "1.1"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "Limelight"
+    fontSize: "40px"
+    lineHeight: "1.1"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "Limelight"
+    fontSize: "28px"
+  body:
+    fontFamily: "Limelight"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Limelight"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Pulse
 
 > Category: Bold & Expressive

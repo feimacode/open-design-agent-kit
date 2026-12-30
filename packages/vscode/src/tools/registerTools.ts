@@ -21,7 +21,9 @@ import { ReferenceVideoTool } from './referenceVideoTool';
 import { GetLibraryTool, ImportWorkTool, SaveProjectTool, SaveTargetTool } from './workLibraryTools';
 import { EditPhotoBookTool, GetPhotoSetTool, ImportPhotosTool, RenderPhotoBookTool } from './photoTools';
 import { EditMenuTool, RenderMenuTool, SyncMenuTool } from './menuTools';
+import { BuildFontTool } from './buildFontTool';
 import { ProofPrintTool } from './proofPrintTool';
+import { ReviewImportTool } from './reviewImportTool';
 import { FillTemplateTool, SaveTemplateTool } from './templateTools';
 import { PrepareEditTool } from './prepareEditTool';
 import { ExtractDesignSystemTool } from './extractDesignSystemTool';
@@ -30,6 +32,7 @@ import { GetIconsTool } from './getIconsTool';
 import { PortToAppCodeTool } from './portToAppCodeTool';
 import { PrepareComponentLibraryTool } from './prepareComponentLibraryTool';
 import { ShareToCommunityTool } from './shareToCommunityTool';
+import { PreviewForGalleryTool } from './previewForGalleryTool';
 import { PublishCanvaTemplateTool } from './publishCanvaTemplateTool';
 import { PublishToShopTool } from './publishToShopTool';
 import { PullFigmaFrameTool } from './pullFigmaFrameTool';
@@ -52,7 +55,6 @@ export function registerTools(
   contentIndex: ContentIndex,
   log: ILogService,
   assetsRoot: string,
-  communityContentDir?: string,
 ): void {
   const registrations: Array<[string, vscode.LanguageModelTool<any>]> = [
     ['list_feima_design_skills', new ListSkillsTool(contentIndex)],
@@ -68,7 +70,7 @@ export function registerTools(
     ['register_feima_design_artifact', new RegisterArtifactTool()],
     ['get_feima_design_artifact', new GetArtifactTool(contentIndex)],
     ['set_active_design_system', new SetActiveDesignSystemTool(contentIndex)],
-    ['remix_feima_design_example', new RemixExampleTool(contentIndex, assetsRoot, communityContentDir)],
+    ['remix_feima_design_example', new RemixExampleTool(contentIndex)],
     ['create_feima_design_design_system', new CreateCustomDesignSystemTool(contentIndex)],
     ['export_feima_design_design_system', new ExportDesignSystemTool(contentIndex)],
     ['extract_feima_design_design_system', new ExtractDesignSystemTool(contentIndex, context)],
@@ -93,16 +95,19 @@ export function registerTools(
     ['get_feima_design_photo_set', new GetPhotoSetTool()],
     ['render_feima_design_photo_book', new RenderPhotoBookTool(contentIndex)],
     ['edit_feima_design_photo_book', new EditPhotoBookTool(contentIndex)],
+    ['build_feima_design_font', new BuildFontTool()],
     ['render_feima_design_menu', new RenderMenuTool(contentIndex)],
     ['edit_feima_design_menu', new EditMenuTool(contentIndex)],
     ['sync_feima_design_menu', new SyncMenuTool(contentIndex)],
     ['proof_feima_design_print', new ProofPrintTool()],
+    ['review_feima_design_import', new ReviewImportTool()],
     ['save_feima_design_template', new SaveTemplateTool()],
     ['fill_feima_design_template', new FillTemplateTool()],
     ['prepare_feima_design_edit', new PrepareEditTool(contentIndex)],
     ['port_feima_design_artifact_to_app', new PortToAppCodeTool(contentIndex)],
     ['prepare_feima_design_component_library', new PrepareComponentLibraryTool(contentIndex)],
-    ['share_feima_design_artifact_to_community', new ShareToCommunityTool()],
+    ['preview_feima_design_for_gallery', new PreviewForGalleryTool(contentIndex)],
+    ['share_feima_design_artifact_to_community', new ShareToCommunityTool(contentIndex)],
     ['publish_feima_design_artifact_to_canva', new PublishCanvaTemplateTool()],
     ['publish_feima_design_artifact_to_shop', new PublishToShopTool()],
     ['pull_feima_design_figma_frame', new PullFigmaFrameTool(context)],
@@ -115,7 +120,7 @@ export function registerTools(
     ['adapt_feima_design_artifact', new AdaptArtifactTool()],
     ['create_feima_design_qr_code', new CreateQrCodeTool()],
     ['add_feima_design_diagram_runtime', new AddDiagramRuntimeTool()],
-    ['publish_feima_design_artifact', new PublishArtifactTool()],
+    ['publish_feima_design_artifact', new PublishArtifactTool(contentIndex)],
   ];
 
   for (const [name, tool] of registrations) {

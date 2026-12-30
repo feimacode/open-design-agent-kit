@@ -133,6 +133,7 @@ Also new:
 - **Claude Code:** `/plugin marketplace add feimacode/open-design-agent-kit`, then `/plugin install feima-design`. No Node.js, or Node blocked at work? Install `feima-design-hosted` instead: the same skills, with the tools on our [hosted server](docs/getting-started/claude-and-chatgpt-web.md) (designs live there and you get links, not files). Or run `npx @feimacode/open-design-agent-kit init --tools claude` in your project. See the [getting-started guide](docs/getting-started/claude-code.md).
 - **Claude Desktop:** install the same plugin (**Feima Design**, or **Feima Design Hosted** without Node.js) from **Customize → Plugins**, then use it in the Code tab or in a Chat with a folder. Optionally add the desktop extension (`open-design-<version>.mcpb` from the [releases](https://github.com/feimacode/open-design-agent-kit/releases/latest)) for the tools without Node.js, a Figma token form, and Chat without a folder. See the [getting-started guide](docs/getting-started/claude-desktop.md).
 - **ChatGPT desktop (macOS, Windows):** `npx @feimacode/open-design-agent-kit install chatgpt`, restart ChatGPT, and turn on Feima Design under **Plugins → Personal**. Works in the Work and Codex tabs; needs Node.js. See the [getting-started guide](docs/getting-started/chatgpt-desktop.md).
+- **ChatGPT on the web:** upload `feima-design-chatgpt-web-<version>.zip` from the release under **Plugins**; ChatGPT makes the design in its own sandbox. See [ChatGPT on the web](docs/getting-started/claude-and-chatgpt-web.md#chatgpt-on-the-web-upload-feima-design).
 - **Claude or ChatGPT on the web, or your phone:** add the hosted connector `https://open-design.feimacode.com/mcp`. See the [getting-started guide](docs/getting-started/claude-and-chatgpt-web.md).
 - **Codex CLI:** `npx @feimacode/open-design-agent-kit init --tools codex`. See the [getting-started guide](docs/getting-started/codex.md).
 - **Any MCP agent (Cursor and others):** register `npx -y @feimacode/open-design-agent-kit-mcp` as a stdio MCP server. See the [MCP server README](packages/mcp-server/README.md).
@@ -161,6 +162,7 @@ When your agent is connected to one of these services' official MCP servers, Fei
 
 Everything lives in [`docs/`](docs/README.md):
 
+- **Which install:** [Feima Design in Claude](docs/getting-started/claude.md), [Feima Design in ChatGPT and Codex](docs/getting-started/chatgpt.md): every route, where it works, what it can't do.
 - **Getting started:** [VS Code](docs/getting-started/vscode.md), [Claude Code](docs/getting-started/claude-code.md), [Claude Desktop](docs/getting-started/claude-desktop.md), [ChatGPT desktop](docs/getting-started/chatgpt-desktop.md), [Claude and ChatGPT on the web](docs/getting-started/claude-and-chatgpt-web.md), [Codex](docs/getting-started/codex.md), [command line](docs/getting-started/cli.md).
 - **Guides:**
   - [generate a design](docs/guides/generate-a-design.md), [app screens and flows](docs/guides/app-screens.md), [explore design directions](docs/guides/explore-directions.md), [audit a website](docs/guides/site-audit.md), [redesign a website](docs/guides/redesign-a-website.md), [steer one part of a design](docs/guides/steer-a-design.md), [how Feima Design keeps designs good](docs/guides/design-quality.md), [prompts to try](docs/guides/prompts-to-try.md), [turn a document into a deck](docs/guides/deck-from-a-document.md), [present a deck](docs/guides/present-a-deck.md), [rebuild a design from a file](docs/guides/import-a-design-file.md), [boards](docs/guides/boards.md), [dashboards](docs/guides/dashboards.md), [data and charts](docs/guides/data-and-charts.md), [diagrams of your code](docs/guides/diagrams.md), [3D objects](docs/guides/3d-objects.md), [3D scenes](docs/guides/3d-scenes.md), [engineering documents](docs/guides/engineering-docs.md);
@@ -175,16 +177,24 @@ Everything lives in [`docs/`](docs/README.md):
 
 ## Community
 
-- **Gallery:** browse every bundled example and design system in the [online gallery](https://feimacode.github.io/open-design-agent-kit/), with prompts to remix one or add a design system to Claude Design. Remixable designs from the community live in [awesome-open-design](https://github.com/feimacode/awesome-open-design). Made something good? Add it there.
+- **Gallery:** browse every bundled example and design system in the [online gallery](https://gallery.feimacode.com/), with prompts to remix one or add a design system to Claude Design. It shows designs from the community too. Made something good? [Submit it](docs/guides/create-for-the-gallery.md#submit-a-design).
 - **Questions and show-and-tell:** [GitHub Discussions](https://github.com/feimacode/open-design-agent-kit/discussions).
 - **Bugs and requests:** [open an issue](https://github.com/feimacode/open-design-agent-kit/issues/new/choose).
 - **Roadmap:** what's shipped, in progress and next, grouped by northstar area, in [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Contributing:** start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [`good first issue`](https://github.com/feimacode/open-design-agent-kit/labels/good%20first%20issue) label.
 
+**Made by the community.** The newest people to share designs in the gallery:
+
+<!-- community-creators:start -->
+<a href="https://gallery.feimacode.com/creators/haitsoumen007/" title="Soumen Hait"><img src="https://avatars.githubusercontent.com/u/328813904?s=96&v=4" width="48" height="48" alt="Soumen Hait"></a> <a href="https://gallery.feimacode.com/creators/phantom6paradise7/" title="Phantom6Paradise7"><img src="https://avatars.githubusercontent.com/u/246823359?s=96&v=4" width="48" height="48" alt="Phantom6Paradise7"></a> <a href="https://gallery.feimacode.com/creators/ivenxu/" title="Iven Xu"><img src="https://avatars.githubusercontent.com/u/248655?s=96&v=4" width="48" height="48" alt="Iven Xu"></a>
+
+3 people have shared designs in the [gallery](https://gallery.feimacode.com/). See [every creator](https://gallery.feimacode.com/creators/).
+<!-- community-creators:end -->
+
 ## Provenance
 
-Some code is adapted from open-design (Apache-2.0): the artifact manifest logic, parts of the preview editor, and deck export. See [Upstream ports](docs/contributing/upstream-ports.md), and [`packages/core/src/vendored/SOURCE.md`](packages/core/src/vendored/SOURCE.md) for the exact record.
+A film's `MOTION.md` follows the Motion.md format of [OpenMotion](https://github.com/nexu-io/openmotion) (Apache-2.0, `docs/motion-md.md` at ce1962a). HyperFrames compositions and project ZIPs follow [HyperFrames](https://github.com/heygen-com/hyperframes) 0.10.70 (Apache-2.0); no HyperFrames code is bundled. Some code is adapted from open-design (Apache-2.0): the artifact manifest logic, parts of the preview editor, and deck export. See [Upstream ports](docs/contributing/upstream-ports.md), and [`packages/core/src/vendored/SOURCE.md`](packages/core/src/vendored/SOURCE.md) for the exact record.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Skill/design-system/craft/example content is vendored from [open-design](https://github.com/nexu-io/open-design), licensed Apache-2.0; see [Provenance](#provenance) above for which files that applies to.
+MIT — see [LICENSE](LICENSE). Skill/design-system/craft/example content is vendored from [open-design](https://github.com/nexu-io/open-design), licensed Apache-2.0; see [Provenance](#provenance) above for which files that applies to. The licence texts of open-design and the other projects the content comes from are in [`packages/content/assets/open-design/notices/`](packages/content/assets/open-design/notices/).

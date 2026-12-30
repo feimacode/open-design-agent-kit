@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Tetris"
+description: "Classic block-game inspired design with playful colors, bold display fonts, and compact, high-energy layouts."
+colors:
+  primary: "#00f0f0"
+  on-primary: "#061018"
+  background: "#050816"
+  surface: "#10162a"
+  text: "#f8fafc"
+  text-secondary: "#cbd5e1"
+  muted: "#94a3b8"
+  border: "#26324f"
+  success: "#00f000"
+  warning: "#f0f000"
+  danger: "#f00000"
+typography:
+  display:
+    fontFamily: "Bangers"
+    fontSize: "56px"
+    lineHeight: "1.1"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Bangers"
+    fontSize: "28px"
+    lineHeight: "1.1"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Bangers"
+    fontSize: "20px"
+  body:
+    fontFamily: "Bangers"
+    fontSize: "14px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "Bangers"
+    fontSize: "12px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "12px"
+rounded:
+  sm: "0px"
+  md: "0px"
+  lg: "4px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Tetris
 
 > Category: Themed & Unique

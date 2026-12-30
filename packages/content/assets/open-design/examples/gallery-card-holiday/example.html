@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Season's greetings from Hartley Lane Bakery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Caveat:wght@500;600&family=Karla:wght@400;600&display=swap">
+<style>
+:root {
+  --bg: #f3e9d6; --fg: #2a1414; --red: #8e1c1c; --red-deep: #5e0f12; --cream: #f6ecd8; --gold: #c99a4e; --muted: #6c4a40;
+  --font-display: "DM Serif Display", Georgia, serif; --font-hand: "Caveat", cursive; --font-body: "Karla", system-ui, sans-serif;
+  --image-treatment: saturate(0.9) contrast(1.06) sepia(0.08);
+}
+body { margin: 0; background: #d8ccb8; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+[data-od-card] {
+  --od-bleed: 3mm;
+  width: calc(105mm + 2 * var(--od-bleed)); height: calc(148mm + 2 * var(--od-bleed));
+  position: relative; overflow: hidden; box-sizing: border-box; background: var(--bg); color: var(--fg); font-family: var(--font-body);
+}
+p, h1, h2 { margin: 0; }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; filter: var(--image-treatment); }
+.front { background: var(--red-deep); }
+.front .photo { top: 40%; height: 60%; border-top: 0.5mm solid rgb(241 207 143 / 0.8); box-sizing: border-box; }
+.front .safe { position: absolute; inset: calc(var(--od-bleed) + 7mm); z-index: 1; text-align: center; color: var(--cream); }
+.front .small { font-family: var(--font-body); font-weight: 600; font-size: 8.5pt; letter-spacing: 0.06em; color: #f1dcb6; }
+.front h1 { font-family: var(--font-display); font-weight: 400; font-size: 34pt; line-height: 0.92; margin-top: 3mm; }
+.front h1 em { display: block; font-size: 26pt; color: #f1cf8f; }
+.star { display: block; width: 9mm; margin: 0 auto 2.5mm; color: #f1cf8f; }
+.border { position: absolute; inset: calc(var(--od-bleed) + 4mm); border: 0.5mm solid rgb(241 207 143 / 0.7); z-index: 1; pointer-events: none; }
+
+.inside { background: var(--cream); }
+.inside .safe { position: absolute; inset: calc(var(--od-bleed) + 9mm); display: grid; grid-template-rows: auto 1fr auto; }
+.inside .border { border-color: var(--gold); }
+.front .border { bottom: calc(60% + 2.5mm); }
+.inside .mid { align-self: start; margin-top: 12mm; }
+.inside h2 { font-family: var(--font-display); font-weight: 400; font-size: 17pt; color: var(--red); line-height: 1.1; }
+.note { font-family: var(--font-hand); font-weight: 500; font-size: 17pt; line-height: 1.15; color: var(--red-deep); margin-top: 5mm; }
+.sign { font-family: var(--font-hand); font-weight: 600; font-size: 19pt; color: var(--red-deep); margin-top: 4mm; }
+.hours { border-top: 0.35mm solid var(--gold); padding-top: 3mm; font-size: 8.5pt; line-height: 1.45; color: var(--muted); display: grid; grid-template-columns: 1fr auto; gap: 1mm 4mm; }
+.hours b { color: var(--fg); font-weight: 600; }
+.holly { position: absolute; right: 14mm; top: 14mm; width: 9mm; z-index: 0; }
+</style>
+</head>
+<body>
+<div data-od-card class="front">
+  <img class="photo" src="assets/loaf-pine.webp" alt="A round sourdough loaf tied with red string, with a sprig of pine and cinnamon sticks on a linen cloth">
+  <div class="border"></div>
+  <div class="safe">
+    <svg class="star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4Z"/></svg>
+    <p class="small">From all of us at Hartley Lane Bakery</p>
+    <h1>Season's <em>greetings</em></h1>
+  </div>
+</div>
+
+<div data-od-card data-od-side="back" class="inside">
+  <div class="border"></div>
+  <svg class="holly" viewBox="0 0 24 24" fill="#c99a4e" aria-hidden="true"><path d="M12 1 L14.6 9.4 L23 12 L14.6 14.6 L12 23 L9.4 14.6 L1 12 L9.4 9.4Z"/></svg>
+  <div class="safe">
+    <h2>Thank you for a<br>wonderful year</h2>
+    <div class="mid">
+      <p class="note">Every early queue, every "same as usual", every birthday cake you trusted us with: thank you. We'll see you in the new year with warm loaves and the oven on.</p>
+      <p class="sign">Ada, Chidi and the bakery team</p>
+    </div>
+    <div class="hours">
+      <b>Christmas Eve</b><span>6 am to 2 pm</span>
+      <b>25 to 28 December</b><span>Closed</span>
+      <b>From 29 December</b><span>Usual hours, 6.30 am to 3 pm</span>
+    </div>
+  </div>
+</div>
+</body>
+</html>

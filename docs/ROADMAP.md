@@ -62,18 +62,28 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - **Earlier foundations.** Active design system per workspace, custom and imported systems, mobile systems, and a preview page (archived changes from September and October 2026).
 - **Brand templates with locked slots.** `save_feima_design_template` turns a design into a template (slots proposed from its `data-od-field` parts, confirmed by the person, everything else locked); `fill_feima_design_template` makes designs from values or one per spreadsheet row, refills outdated ones and detaches; the check compares a filled design with its template outside the slots (`template-lock`) and checks slot values ([add-brand-template-slots](../openspec/changes/add-brand-template-slots/)). Left: slot outlines in the preview, a templates group in the preview list, a job-file `template` key, live check.
 - **Logos and icons.** SVG files are designs: cleaned and given part ids on registration, shown on a light, dark and 16/32/128 px stage in every preview, checked, versioned, and exported as exact-size PNGs. `feima-design-logo` makes directions and a logo pack with a usage sheet; `feima-design-icons` makes sets; `get_feima_design_icons` returns bundled Lucide icons (ISC) in the design system's `--icon-*` stroke and size, its own `icons/` first; site extraction fills the icon tokens and design system exports carry `icons/` and logo files ([add-logo-and-icon-designs](../openspec/changes/add-logo-and-icon-designs/)). SVG survey, 9 December 2026, recommendation 2.
+- **Display fonts from SVG lettering.** `feima-design-font` draws a brand's capitals, figures and punctuation as SVG glyphs on a 1000-unit grid (from a brief or a logo's wordmark, starter set H O N S 0 first); `build_feima_design_font` (and `font build` in the CLI) outlines strokes with PathKit, merges overlaps and writes an OTF, a WOFF2, `font.css` and a specimen, with GPOS kerning and font checks (missing glyphs, open contours, name clash, metrics, stems, spacing, kerning suggestions); `installTo` adds it to a design system's `fonts/` and `--font-display`; the design check flags text the font can't set. Sample: Kiln Display ([add-display-fonts](../openspec/changes/add-display-fonts/)). Font question, 25 December 2026.
+- **Read the DESIGN.md spec.** A `DESIGN.md` written to Google's DESIGN.md spec (Stitch, awesome-design-md, getdesign.md) is read from its YAML tokens (a custom system can be one) instead of guessed from prose, with a fixed name table, light and dark groups and component recipes ([read-design-md-spec](../openspec/changes/read-design-md-spec/)).
+- **Catalogue files in the spec format.** Every bundled `DESIGN.md` gets spec front matter generated from its tokens, checked by Google's linter ([add-catalogue-design-md-tokens](../openspec/changes/add-catalogue-design-md-tokens/)). Recommendation 2.
+- **Upstream component sheets.** 151 of upstream's per-brand `components.html` sheets vendored after a safety check: a Components tab in the VS Code preview and the gallery, `include: ["components"]` on the files tool, a brief pointer for cards, pricing, forms, metrics and code, and Claude Design component previews cut from them ([vendor-upstream-component-sheets](../openspec/changes/vendor-upstream-component-sheets/)).
 
 ### In progress
 
+- awesome-design-md refresh: the converter, review table (71 bundled brands), `--accent-ink` slot and `refresh.json` overlay are built; waiting on the per-brand decisions (task 3.1 of [refresh-brands-from-awesome-design-md](../openspec/changes/refresh-brands-from-awesome-design-md/)).
+- New awesome-design-md brands: the converter writes kit packages, but 19 of the first 20 files carry the getdesign.md License, which forbids republishing them in a public repository; pick MIT-licensed brands instead (12 left) or ask VoltAgent ([add-awesome-design-md-brands](../openspec/changes/add-awesome-design-md-brands/)).
 - Measured source: probe Claude in Chrome's `javascript_tool` on two strict-CSP sites and pick the default route, loader or inline script (task 3.2 of [add-browser-measured-source](../openspec/changes/archive/2026-12-05-add-browser-measured-source/)). Then redeploy the hosted gateway.
 - Canva: live check with a real design in Claude and through the hosted gateway (task 3.3 of [add-design-system-from-canva](../openspec/changes/archive/2026-12-05-add-design-system-from-canva/)). Needs a machine that can reach Canva's export host.
 - Extraction benchmark: the first baseline, and before/after numbers for accent candidates and coverage voting ([add-extraction-benchmark](../openspec/changes/archive/2026-12-05-add-extraction-benchmark/)). Needs a machine with open network access.
 - Claude Design: import one system through "Add design system → GitHub repo" (task 4.2 of [add-claude-design-system-builds](../openspec/changes/archive/2026-12-05-add-claude-design-system-builds/)).
 - Upstream reports: the source-conflict audit table and the summaries that say "dark" over light tokens ([reconcile-design-system-sources](../openspec/changes/archive/2026-12-05-reconcile-design-system-sources/) 5.2, [add-design-system-matching](../openspec/changes/archive/2026-12-05-add-design-system-matching/) 1.4).
 - Logos and icons: the eval (a logo brief and an icon set brief, kit against bare model, judged on the 16 px render) and live runs in Claude Code and Claude Desktop (tasks 4.2 and 4.3 of [add-logo-and-icon-designs](../openspec/changes/add-logo-and-icon-designs/)).
+- A motion document per film: built (MOTION.md written after the first build, checked against the page, drafted from a reference video, read on remix); left: the live runs in Claude and ChatGPT ([add-film-motion-doc](../openspec/changes/add-film-motion-doc/)).
+- Display fonts: a live run of the font skill from the Luma wordmark (stroked letters) in one host, and Iven's panel score for the Kiln Display sample (task 4.4 of [add-display-fonts](../openspec/changes/add-display-fonts/)).
 
 ### Next
 
+- **Gallery in every host.** Turn the public gallery on and link it from the list, recommend and picker tools in every host, so a browsing request gets a link instead of a hand-built page ([link-gallery-in-every-host](../openspec/changes/link-gallery-in-every-host/)). ChatGPT desktop test, 17 December 2026. Built 18 December 2026; left: redeploy the gallery, then switch `live` on.
+- **Compare in the gallery.** Two to four systems side by side on the same sample pages, picked on the hub or linked by the recommend tool ([add-gallery-compare](../openspec/changes/add-gallery-compare/)). Built 18 December 2026; goes public with the redeploy above.
 - Offer the three transcribed upstream scheme blocks (GitHub, IBM, Xiaohongshu) upstream as one pull request (task 4.2 of [add-stated-dark-values](../openspec/changes/add-stated-dark-values/)).
 
 ### Later
@@ -107,6 +117,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### Next
 
+- Public portfolio projects on a creator's gallery page, and a making-of from the library's records ([add-creator-story](../openspec/changes/add-creator-story/), proposed).
 - Re-check the limits marked unverified in `share-platforms.json` (LinkedIn document size and pages, Contra cover) before each release.
 - Redeploy the hosted gateway so it offers the portfolio tools.
 
@@ -128,7 +139,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 - **Decks:** PDF and picture-per-slide PowerPoint ([archive/2026-09-25-deck-pptx-pdf-export](../openspec/changes/archive/2026-09-25-deck-pptx-pdf-export/)), and **editable PowerPoint** with real text boxes and shapes ([archive/2026-11-04-add-editable-pptx-export](../openspec/changes/archive/2026-11-04-add-editable-pptx-export/), [#103] → [#104], archived in [#105]).
 - **Print:** poster formats, bleed, crop marks and preflight; card and shop formats; print-house image presets ([add-card-and-shop-formats](../openspec/changes/archive/2026-12-05-add-card-and-shop-formats/), [add-print-house-images](../openspec/changes/archive/2026-12-05-add-print-house-images/), [#33] → [#34]).
-- **Social, email and paste:** social post export, HTML email, and paste into WeChat, Notion and newsletters (archived changes, October 2026).
+- **Social, email and paste:** social post export, HTML email, and paste into WeChat, Notion and newsletters (archived changes, October 2026); YouTube channel banner preset ([#322](https://github.com/feimacode/open-design-agent-kit/issues/322), [proposal](../openspec/changes/add-youtube-channel-banner/)).
 - **Motion:** MP4 and GIF export (archived change, October 2026).
 - **Code:** promote a design to app code, a component set on MUI or shadcn ([add-component-library-port](../openspec/changes/archive/2026-12-05-add-component-library-port/), [#37] → [#38]), and Expo with NativeWind ([add-expo-nativewind-target](../openspec/changes/archive/2026-12-05-add-expo-nativewind-target/), [#93] → [#97]).
 - **Design tools:** push to and pull frames from Figma, publish to Canva, including a private upload from the server ([canva-upload-from-server](../openspec/changes/archive/2026-12-05-canva-upload-from-server/)).
@@ -151,6 +162,10 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Kit designs to Claude Design: built ([add-claude-design-canvas-export](../openspec/changes/add-claude-design-canvas-export/)); left: a live publish and round trip from Claude Desktop, and the canvas format added to the import's tested releases.
 - SVG export: open the files in PowerPoint, Figma and Canva by hand and record what each keeps (task 5.3 of [add-svg-export](../openspec/changes/add-svg-export/)).
 - Refine AI-generated posters (built, December 2026; live checks left): images people already have from ChatGPT or Gemini come in from any host ([add-image-intake](../openspec/changes/add-image-intake/)), are rebuilt on a text-free clean plate with measured text blocks ([add-clean-plate-rebuild](../openspec/changes/add-clean-plate-rebuild/)), then refined in the design system with contrast over the art checked ([add-ai-image-refine](../openspec/changes/add-ai-image-refine/), also area 5). Left: the probe on 5 real image pairs, live runs in ChatGPT and the hosted connector.
+- Import review (built, December 2026; live runs left): every import keeps its source values, `review_feima_design_import` lists measured differences from the original to snap, fix, accept or replace with the real font, the preview's Original views (side by side, onion skin, swipe, differences) show them, and the strict profile holds print exports until nothing is open ([add-import-diff-review](../openspec/changes/add-import-diff-review/)). Left: a live run on a real Canva poster and a real PDF flyer (task 6.2).
+- Longer films, scenes and clear backgrounds: built (`OPEN_DESIGN_MAX_FILM_SECONDS`, 60 s on the hosted gateway, scene-only and clear-background MOV exports); left: the live runs ([add-longer-films-and-cut-exports](../openspec/changes/add-longer-films-and-cut-exports/)).
+- Caption styles and language versions: built (six styles, word highlight, translated caption files); left: the live runs ([add-caption-styles](../openspec/changes/add-caption-styles/)).
+- Sound is the user's choice: built (their own file, or code-made cues from a small library, mixed and loudness-checked); left: the live runs ([add-film-sound-choice](../openspec/changes/add-film-sound-choice/)).
 
 ### Next
 
@@ -240,6 +255,7 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Trials with real agent runs: critic on five briefs, variety over five briefs.
 - **A baseline arm in evals, without an agent CLI:** `--agent api` runs the briefs through the runner's own loop on any OpenAI-compatible endpoint set by `EVALS_BASE_URL` and `EVALS_MODEL` (ClinePass for now), with the kit and without it (`--arm both`), and reports each run as a pass or fail case; a manual Evals workflow runs it in GitHub Actions ([#152], [#154]). Built; the first comparison run needs those variables and the `EVALS_API_KEY` secret (Astryx study, item 7).
 - Interaction moments: evals on app-screen and landing page briefs (task 4.3 of [add-interaction-moments](../openspec/changes/archive/2026-12-05-add-interaction-moments/)).
+- **Gallery-grade examples.** A community reply said the remixable examples aren't design; the audit of 23 December 2026 found check errors in 88 of 199 and pictures in 10. Proposed in three steps: featured, listed and hidden examples with an example scorecard in CI ([add-example-gallery-tiers](../openspec/changes/add-example-gallery-tiers/), built: 8 featured, 8 hidden, every slide of every example checked, 100 of 199 with errors); a written bar with a visual-appeal critic area and light-range, palette-harmony and missing-imagery checks ([add-gallery-grade-bar](../openspec/changes/add-gallery-grade-bar/)) (built: the three checks as warnings, the critic's appeal score, `gallery-grade.json` and `IMAGES.md` in the content sync, an image treatment token, reference boards for posters, social and landing pages); then 17 flagship posters, social sets and prototypes with real imagery ([add-flagship-examples-wave-1](../openspec/changes/add-flagship-examples-wave-1/)).
 
 ### Next
 
@@ -282,6 +298,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Redesign concepts: the `redesign-trattoria` eval with three concepts (task 3.3 of [add-redesign-concepts](../openspec/changes/archive/2026-12-05-add-redesign-concepts/)).
 - Restaurant menus: a printed tri-fold folded by hand to confirm the panel sizes, a live run (publish a web menu, print a table tent, scan its QR code, change a price in the spreadsheet and refresh), and the 40-item trattoria eval (tasks 5.3 and 5.4 of add-menu-format, 4.3 of add-menu-channels).
 - Photo albums: what each host gives a tool for attached files; HEIC input (refused for now, as sharp isn't a dependency); a render of every layout in every shipped design system; the 24-page eval; Blurb.
+- HyperFrames refresh: built (0.10.70 compositions export through the kit, project ZIP out and in); left: shader transitions need HyperFrames' own engine bridge (they export with a warning and a plain cut), and a live run ([refresh-hyperframes](../openspec/changes/refresh-hyperframes/)).
+- Video clips in films: built (clips placed, trimmed and sped up in frames); left: the live runs ([add-video-clips](../openspec/changes/add-video-clips/)).
 
 ### Next
 
@@ -295,7 +313,6 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - From the Canva survey (8 December 2026): a deck to one-pager, email or post recipe; hand-off to print-on-demand services (Gelato, Printful) through `print-houses.json`; a tested layout set for posters and social posts, like the photo book's layouts.
 - Ask for flow tasks at plan time, not at the end.
 - App store rules check, a finding for screens that drift from their siblings.
-- Refresh the vendored HyperFrames template to upstream (audio clips, shader transitions, lint), and list video editors as hand-off integrations (motion design study, recommendation 5).
 - Pitch pack, batches of prospects, content migration (web agency research).
 
 ### Parked
@@ -320,6 +337,8 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 ### In progress
 
+- **Browser side panels:** in the Claude in Chrome side panel (and the ChatGPT extension side chat, once probed) the kit starts from the open tab: a Canva design imports at once, a Canva template page gets Customize this template clicked with the person's yes, a website becomes a design system, audit or redesign; Canva pictures come in full size from the export links instead of page captures, and results open in a tab ([add-browser-side-panel](../openspec/changes/add-browser-side-panel/)). Built 24 December 2026 (skills, template reply, narrow views, docs); left: the four side-panel probes and live runs.
+- **Sidebar home page in ChatGPT and Codex:** a Feima Design page under More (OpenAI global entrypoint), with starter prompts, the examples and design-system pickers and recent designs; works in ChatGPT threads where in-chat views don't. Probe passed on 23 December 2026 with a local plugin; implemented ([add-sidebar-home-page](../openspec/changes/add-sidebar-home-page/)). Left: live check on a dev build, then the hosted listing.
 - **ChatGPT install check:** `install chatgpt --check` says in plain words why the tools are missing (Node.js, an uploaded copy, WSL and Windows, an older copy, the plugin layout), and install starts the server once. The release zip gains the `.codex-plugin/` layout, because Codex 0.146 (ChatGPT desktop on Windows) and 0.177 found no server in the 0.5.1 zip; releases are gated on `codex mcp list` with each Codex in `codex-versions.json` ([add-chatgpt-install-check](../openspec/changes/add-chatgpt-install-check/)). Left: a run on Windows and in WSL with the release build.
 - **Hosted skill sets:** the hosted plugins (Claude hosted, the Claude directory copy, the ChatGPT hosted zip) are rendered from the same sources with `hosted: full | partial | none` and `local-only` / `hosted-only` regions, so they leave out site audit, recurring jobs, the preview and docs skills and never name a tool the hosted server hides; `npm run lint` checks it ([add-hosted-skill-sets](../openspec/changes/add-hosted-skill-sets/)). Left: one run each in ChatGPT web and Claude web, then rebuild and resubmit both directory listings after the release.
 - **Rename to Feima Design, clean-up:** plugin, server and skills renamed to `feima-design` with a placeholder under the old names and `init`/ChatGPT installer migration ([rename-ids-to-feima-design](../openspec/changes/rename-ids-to-feima-design/)), and every tool to `*_feima_design*` with the old names answering for one release ([rename-tools-to-feima-design](../openspec/changes/rename-tools-to-feima-design/)). Left: release, ask Anthropic how the directory treats the new name, resubmit ChatGPT, drop the placeholder a release later.
@@ -328,12 +347,14 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 - Gateway operations: Cloudflare rules, nightly backups, health check alert ([deploy-hosted-gateway](../openspec/changes/deploy-hosted-gateway/)).
 - ChatGPT inline preview: run the MCP Apps probe in ChatGPT desktop, then decide scope ([chatgpt-mcp-apps-compat](../openspec/changes/chatgpt-mcp-apps-compat/)).
 - Manual checks of the ChatGPT plugin on macOS and Windows ([add-chatgpt-desktop-plugin](../openspec/changes/archive/2026-12-05-add-chatgpt-desktop-plugin/) 6.x).
+- Hand-off to video editors: built (`video-package` ZIP with MP4, captions, stems, clear-background layers and MOTION.md); left: the Canva upload probe and a live run ([add-video-editor-handoff](../openspec/changes/add-video-editor-handoff/)).
 
 ### Next
 
 - **Redeploy the hosted production gateway on the next release**, so web users get the work merged to `dev` since 0.5.1: libraries, showcase, photo books, Claude artifact import, the preview changes.
 - **Serverless Claude plugin** for the Claude directory: skills plus readable Node scripts in Claude's own sandbox, a read-only catalogue connector for design systems and examples (no file-handling server), the design kept in the person's Claude artifacts (packed with `application/od-sync+json`), checks and exports with the sandbox's Chrome ([add-claude-serverless-plugin](../openspec/changes/add-claude-serverless-plugin/)). Sandbox probes done 2026-12-15; plugin, scripts and catalogue built, directory switch and live run left.
 - **ChatGPT folder sync:** the design folder lives in ChatGPT's Python sandbox and syncs to the hosted project through `openai/fileParams` (one zip of changed files), so edits are cheap and renders stay on the server ([add-chatgpt-folder-sync](../openspec/changes/add-chatgpt-folder-sync/)). Probe passed 2026-12-15; tool built, live run left.
+- **ChatGPT serverless plugin (web zip):** a skills-only plugin anyone can upload on ChatGPT web, no listing or server needed. Small Python scripts run in ChatGPT's own sandbox, render with its Chromium through Playwright `set_content`, export PNG, PDF and image PowerPoint, and keep the design as a downloadable zip to attach in the next chat ([add-chatgpt-serverless-plugin](../openspec/changes/add-chatgpt-serverless-plugin/)). Web load and render probes passed 2026-12-18. Built 18 December 2026 (`scripts/build-chatgpt-serverless-plugin.mjs`, release asset `feima-design-chatgpt-web-<version>.zip`); left: copy-budget and plan probes, a live run on ChatGPT web.
 - **Registry listings:** claim the Glama listing, then awesome-mcp-servers, the GitHub MCP Registry, skills.sh, a `remotes` entry for the gateway in the official MCP registry, and `llms.txt` on the gallery site.
 
 ### Later
@@ -360,17 +381,24 @@ Links point to the OpenSpec change (open or archived) and to the pull requests t
 
 - Contributor pull requests under review: [#89], [#119], [#120], [#122], [#124].
 - Daily triage and a weekly digest.
+- **Community designs, phase 0: open the gallery.** Built: deploys from `dev`, one switch for public, link previews, first version and a Report link on each page, and a guide for design creators. Left: allow `dev` in the `github-pages` environment, a first deploy to look over, our own address, and the maintainer's decision to go live ([open-public-gallery](../openspec/changes/open-public-gallery/)).
+- **Gallery redesign:** built: the home page opens on the designs with search and types, design systems come second, and design pages show the design across the full width with no sidebar. Left: redeploy and look at it live; pictures of every slide ([redesign-gallery-pages](../openspec/changes/redesign-gallery-pages/)).
 - Turning on the public gallery links (tasks 7.1 to 7.4 of [link-public-gallery](../openspec/changes/archive/2026-12-05-link-public-gallery/)).
+- **Examples into Claude artifacts from the gallery:** built. 186 of 195 example pages have an `artifact.html` (8.6 MB in all) and a "Put it in Claude" section; 150 are small enough for Open in Claude. Left: live tries in claude.ai and Claude Code, and tuning the 60 KB copy budget ([add-gallery-example-artifacts](../openspec/changes/add-gallery-example-artifacts/)).
+- Motion examples: twelve kit-made films with MOTION.md and previews, a Motion filter and hover playback in the gallery and VS Code; left: panel scores, the five featured, the critic's polish on nine films ([add-motion-examples](../openspec/changes/add-motion-examples/)).
 
 ### Next
 
+- **Community designs, phase 1: designs and credit.** Community designs from a `community/` folder in this repository, CC BY 4.0, in the same gallery grid with their own badge (built: submission checks, remixing them by id in every app, and the share tool; left: a first submission from someone else, and dropping the older VS Code catalog, [add-community-designs](../openspec/changes/add-community-designs/)); a credit chain on every remix (built, [add-remix-credit](../openspec/changes/add-remix-credit/)); a page per creator with their designs, collections and share pictures (built as static pages; left: a first deploy with GitHub details, and asking the first creators whether they would post theirs, [add-creator-profiles](../openspec/changes/add-creator-profiles/); a Share dialog for eight apps and a slide view of each design (built; left: posting from a real phone, [add-share-dialog-and-slide-view](../openspec/changes/add-share-dialog-and-slide-view/)); badges on a creator's page (built, [add-creator-badges](../openspec/changes/add-creator-badges/))).
+- **Designer enhancements with no server** (proposed 29 December 2026, from the designer enhancements review): a gallery preview skill with a readiness list, plus a drop-in try page and the list on each pull request (built, [add-gallery-preview-skill](../openspec/changes/add-gallery-preview-skill/)); submitting by issue form with no git (built; works once on `main`, [add-issue-form-submission](../openspec/changes/add-issue-form-submission/)); a Wanted page from the `gallery designs wanted` issues (built, [add-gallery-wanted-page](../openspec/changes/add-gallery-wanted-page/)); comments, reactions and critique requests in GitHub Discussions (built, on once the discussions repository is set up and the gallery is live, [add-gallery-feedback](../openspec/changes/add-gallery-feedback/)); remixes of a design, feeds and credit on GitHub (built, [add-creator-reach](../openspec/changes/add-creator-reach/)); creators' own design systems (built, [add-community-design-systems](../openspec/changes/add-community-design-systems/)); a Try it panel on design pages (built, [add-gallery-try-it](../openspec/changes/add-gallery-try-it/)); and a making-of plus portfolio projects on creator pages (built, [add-creator-story](../openspec/changes/add-creator-story/), also area 2). Packs of designs are delayed.
 - Outreach to rising AI-design creators, with a design made from their own work.
 - An honest comparison page and a refreshed 60-second demo.
 
 ### Later
 
+- Community designs, phase 2: submit through a form, comments and a requests page, all on GitHub. Phase 3: remix and share counts. Each waits for the phase before it to show use.
 - A "feature of the week" calendar with a proof kit for each feature.
-- A motion row in the online gallery and a 30-second on-brand reel from one extracted brand (motion design study, recommendation 6).
+- A 30-second on-brand reel from one extracted brand (motion design study, recommendation 6); the motion gallery moved to [add-motion-examples](../openspec/changes/add-motion-examples/).
 - A chat server once there are about 30 active users.
 
 ### Parked

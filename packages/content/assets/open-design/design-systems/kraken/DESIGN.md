@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Kraken"
+description: "Crypto trading. Purple-accented dark UI, data-dense dashboards."
+colors:
+  primary: "#7132f5"
+  on-primary: "#ffffff"
+  background: "#0b1020"
+  surface: "#121a33"
+  text: "#f8fafc"
+  text-secondary: "#cbd5e1"
+  muted: "#8b95aa"
+  border: "#26314f"
+  success: "#00c853"
+  warning: "#ffb020"
+  danger: "#ff4d6d"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "60px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "30px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "15px"
+    lineHeight: "1.48"
+  label:
+    fontFamily: "Inter"
+    fontSize: "13px"
+  code:
+    fontFamily: "Roboto Mono"
+    fontSize: "13px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "18px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Kraken
 
 > Category: Fintech & Crypto

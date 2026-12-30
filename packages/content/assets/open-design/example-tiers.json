@@ -1,0 +1,519 @@
+{
+  "$comment": "Gallery tiers for remixable examples: featured (shown first, in this order; must be check-clean in example-scorecard.json), listed (the default) or hidden (left out of listings, still remixable by id; needs a reason). replaces hides the named upstream examples while this one is listed or featured. See README.md.",
+  "html-ppt-zhangzara-biennale-yellow": {
+    "tier": "featured",
+    "reason": "Editorial deck with a strong colour and type system; no check errors."
+  },
+  "webgl-liquid-iridescence": {
+    "tier": "featured",
+    "reason": "Live WebGL surface with a reduced-motion path; no check errors."
+  },
+  "logo-pack-kiln": {
+    "tier": "featured",
+    "reason": "A whole logo pack (lockups, one-colour, reversed, favicon) for a made-up client; no check errors."
+  },
+  "3d-object-glb": {
+    "tier": "featured",
+    "reason": "A product render from a real 3D model; no check errors."
+  },
+  "html-ppt-zhangzara-vellum": {
+    "tier": "featured",
+    "reason": "Calm serif deck on deep blue; no check errors."
+  },
+  "style-tile": {
+    "tier": "featured",
+    "reason": "Style tile with palette, type and components for a made-up brand; no check errors."
+  },
+  "email-campaign": {
+    "tier": "featured",
+    "reason": "Product update email for a made-up client; no check errors."
+  },
+  "trading-analysis-dashboard-template": {
+    "tier": "featured",
+    "reason": "Dense dark dashboard with charts; no check errors."
+  },
+  "exec-briefing-memo-board-memo": {
+    "tier": "hidden",
+    "reason": "Same page as exec-briefing-memo."
+  },
+  "experiment-readout-product-readout": {
+    "tier": "hidden",
+    "reason": "Same page as experiment-readout."
+  },
+  "competitive-teardown-war-room-grid": {
+    "tier": "hidden",
+    "reason": "Same page as competitive-teardown."
+  },
+  "data-report": {
+    "tier": "hidden",
+    "reason": "Throws script errors on load and has low-contrast text."
+  },
+  "info-funnel": {
+    "tier": "hidden",
+    "reason": "Text overlaps and some of it is too low in contrast to read."
+  },
+  "image-poster": {
+    "tier": "hidden",
+    "reason": "Its picture is a grey placeholder, and text overflows at phone size."
+  },
+  "velar-luxury-real-estate": {
+    "tier": "hidden",
+    "reason": "Text overflows its boxes and some is too low in contrast to read (5 check errors)."
+  },
+  "html-ppt-taste-brutalist": {
+    "tier": "hidden",
+    "reason": "Text overflows and overlaps on most slides (24 check errors)."
+  },
+  "webgl-depth-gallery": {
+    "tier": "hidden",
+    "reason": "Its photos aren't bundled, so the effect has nothing to show."
+  },
+  "webgl-distortion-grain": {
+    "tier": "hidden",
+    "reason": "Its photos aren't bundled, so the effect has nothing to show."
+  },
+  "webgl-horizontal-parallax": {
+    "tier": "hidden",
+    "reason": "Its photos aren't bundled, so the effect has nothing to show."
+  },
+  "webgl-pixel-reveal-gallery": {
+    "tier": "hidden",
+    "reason": "Its photos aren't bundled, so the effect has nothing to show."
+  },
+  "gallery-poster-gig-night": {
+    "tier": "listed",
+    "replaces": [
+      "poster-hero"
+    ]
+  },
+  "gallery-poster-seasonal-sale": {
+    "tier": "listed",
+    "replaces": [
+      "image-poster"
+    ]
+  },
+  "gallery-poster-exhibition": {
+    "tier": "listed",
+    "replaces": [
+      "magazine-poster"
+    ]
+  },
+  "gallery-social-x-announcement": {
+    "tier": "listed",
+    "replaces": [
+      "card-twitter",
+      "social-x-post-card"
+    ]
+  },
+  "gallery-social-linkedin-hiring": {
+    "tier": "listed",
+    "replaces": [
+      "social-carousel"
+    ]
+  },
+  "gallery-social-xiaohongshu-hiking": {
+    "tier": "listed",
+    "replaces": [
+      "card-xiaohongshu"
+    ]
+  },
+  "gallery-social-product-launch": {
+    "tier": "listed",
+    "replaces": [
+      "social-spotify-card"
+    ]
+  },
+  "gallery-social-restaurant-specials": {
+    "tier": "listed",
+    "replaces": [
+      "social-reddit-card"
+    ]
+  },
+  "gallery-site-saas-clinic": {
+    "tier": "listed",
+    "replaces": [
+      "saas-landing",
+      "pricing-page"
+    ]
+  },
+  "gallery-site-bakery": {
+    "tier": "listed",
+    "replaces": [
+      "web-prototype"
+    ]
+  },
+  "gallery-site-physio": {
+    "tier": "listed",
+    "replaces": [
+      "waitlist-page"
+    ]
+  },
+  "gallery-site-summit": {
+    "tier": "listed",
+    "replaces": [
+      "dating-web"
+    ]
+  },
+  "gallery-site-portfolio": {
+    "tier": "listed"
+  },
+  "gallery-resume-designer": {
+    "tier": "listed",
+    "replaces": [
+      "resume-modern"
+    ]
+  },
+  "gallery-invoice-illustrator": {
+    "tier": "listed",
+    "replaces": [
+      "invoice"
+    ]
+  },
+  "gallery-email-bookshop": {
+    "tier": "listed",
+    "replaces": [
+      "email-marketing"
+    ]
+  },
+  "gallery-lesson-plan-bees": {
+    "tier": "listed"
+  },
+  "gallery-timetable-year3": {
+    "tier": "listed"
+  },
+  "gallery-flashcards-birds": {
+    "tier": "listed"
+  },
+  "gallery-name-tags-camp": {
+    "tier": "listed"
+  },
+  "gallery-poster-science-fair": {
+    "tier": "listed"
+  },
+  "gallery-reading-log": {
+    "tier": "listed"
+  },
+  "gallery-save-the-date": {
+    "tier": "listed"
+  },
+  "gallery-programme-wedding": {
+    "tier": "listed"
+  },
+  "gallery-seating-chart": {
+    "tier": "listed"
+  },
+  "gallery-invite-baby-shower": {
+    "tier": "listed"
+  },
+  "gallery-card-thank-you": {
+    "tier": "listed"
+  },
+  "gallery-agenda-community-day": {
+    "tier": "listed"
+  },
+  "gallery-site-restaurant": {
+    "tier": "listed"
+  },
+  "gallery-site-festival": {
+    "tier": "listed"
+  },
+  "gallery-site-architect": {
+    "tier": "listed"
+  },
+  "gallery-site-product-kettle": {
+    "tier": "listed"
+  },
+  "gallery-site-blog-article": {
+    "tier": "listed",
+    "replaces": [
+      "blog-post"
+    ]
+  },
+  "gallery-site-coming-soon": {
+    "tier": "listed"
+  },
+  "gallery-deck-qbr": {
+    "tier": "listed",
+    "replaces": [
+      "ib-pitch-book",
+      "deck-swiss-international"
+    ]
+  },
+  "gallery-deck-proposal": {
+    "tier": "listed",
+    "replaces": [
+      "fs-creative-voltage"
+    ]
+  },
+  "gallery-deck-lesson-water": {
+    "tier": "listed",
+    "replaces": [
+      "html-ppt-zhangzara-stencil-tablet"
+    ]
+  },
+  "gallery-deck-talk": {
+    "tier": "listed",
+    "replaces": [
+      "huashu-takram-soft-tech",
+      "html-ppt-xhs-white-editorial"
+    ]
+  },
+  "gallery-deck-marketing-plan": {
+    "tier": "listed"
+  },
+  "gallery-deck-onboarding": {
+    "tier": "listed"
+  },
+  "gallery-deck-impact": {
+    "tier": "listed",
+    "replaces": [
+      "fs-editorial-forest"
+    ]
+  },
+  "gallery-deck-roadmap": {
+    "tier": "listed",
+    "replaces": [
+      "open-design-landing-deck"
+    ]
+  },
+  "gallery-menu-bistro": {
+    "tier": "listed"
+  },
+  "gallery-menu-cafe-trifold": {
+    "tier": "listed"
+  },
+  "gallery-menu-board-ramen": {
+    "tier": "listed"
+  },
+  "gallery-tent-gelato": {
+    "tier": "listed"
+  },
+  "gallery-card-loyalty-coffee": {
+    "tier": "listed"
+  },
+  "gallery-flyer-food-truck": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-bakery-sales": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-solar-farm": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-home-budget": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-finance-quarter": {
+    "tier": "listed",
+    "replaces": [
+      "finance-report"
+    ]
+  },
+  "gallery-dashboard-creator": {
+    "tier": "listed"
+  },
+  "gallery-dashboard-team-goals": {
+    "tier": "listed",
+    "replaces": [
+      "team-okrs"
+    ]
+  },
+  "gallery-app-recipes": {
+    "tier": "listed"
+  },
+  "gallery-app-language": {
+    "tier": "listed",
+    "replaces": [
+      "gamified-app"
+    ]
+  },
+  "gallery-app-onboarding-running": {
+    "tier": "listed",
+    "replaces": [
+      "mobile-onboarding"
+    ]
+  },
+  "gallery-app-ferry-tickets": {
+    "tier": "listed"
+  },
+  "gallery-app-trip-planner": {
+    "tier": "listed"
+  },
+  "gallery-app-sleep": {
+    "tier": "listed"
+  },
+  "gallery-doc-product-spec": {
+    "tier": "listed",
+    "replaces": [
+      "pm-spec"
+    ]
+  },
+  "gallery-doc-meeting-notes": {
+    "tier": "listed",
+    "replaces": [
+      "meeting-notes"
+    ]
+  },
+  "gallery-doc-runbook": {
+    "tier": "listed"
+  },
+  "gallery-doc-new-starter": {
+    "tier": "listed",
+    "replaces": [
+      "hr-onboarding"
+    ]
+  },
+  "gallery-doc-field-guide": {
+    "tier": "listed",
+    "replaces": [
+      "digital-eguide"
+    ]
+  },
+  "gallery-doc-magazine-feature": {
+    "tier": "listed"
+  },
+  "gallery-brand-guidelines-surf": {
+    "tier": "listed"
+  },
+  "gallery-pack-tea": {
+    "tier": "listed"
+  },
+  "gallery-stickers-national-park": {
+    "tier": "listed"
+  },
+  "gallery-tags-knitwear": {
+    "tier": "listed"
+  },
+  "gallery-cards-reef": {
+    "tier": "listed"
+  },
+  "gallery-cover-album-jazz": {
+    "tier": "listed"
+  },
+  "gallery-infographic-tram-history": {
+    "tier": "listed"
+  },
+  "gallery-infographic-coffee": {
+    "tier": "listed"
+  },
+  "gallery-infographic-heat-pump": {
+    "tier": "listed"
+  },
+  "gallery-map-coastal-walk": {
+    "tier": "listed"
+  },
+  "gallery-diagram-vet-visit": {
+    "tier": "listed"
+  },
+  "gallery-infographic-rainfall": {
+    "tier": "listed"
+  },
+  "gallery-site-shop-plants": {
+    "tier": "listed"
+  },
+  "gallery-site-home-listing": {
+    "tier": "listed"
+  },
+  "gallery-site-lodge": {
+    "tier": "listed"
+  },
+  "gallery-site-charity-reef": {
+    "tier": "listed"
+  },
+  "gallery-site-devtool": {
+    "tier": "listed"
+  },
+  "gallery-site-wedding": {
+    "tier": "listed"
+  },
+  "gallery-webapp-film-board": {
+    "tier": "listed"
+  },
+  "gallery-webapp-clinic-calendar": {
+    "tier": "listed"
+  },
+  "gallery-webapp-inbox": {
+    "tier": "listed"
+  },
+  "gallery-webapp-stock": {
+    "tier": "listed"
+  },
+  "gallery-webapp-podcast-editor": {
+    "tier": "listed"
+  },
+  "gallery-webapp-docs": {
+    "tier": "listed"
+  },
+  "gallery-email-welcome-coffee": {
+    "tier": "listed"
+  },
+  "gallery-email-order-shipped": {
+    "tier": "listed"
+  },
+  "gallery-email-invite-gallery": {
+    "tier": "listed"
+  },
+  "gallery-email-thanks-foodbank": {
+    "tier": "listed"
+  },
+  "gallery-email-launch-tent": {
+    "tier": "listed"
+  },
+  "gallery-email-digest-running": {
+    "tier": "listed"
+  },
+  "gallery-poster-film-festival": {
+    "tier": "listed"
+  },
+  "gallery-poster-theatre": {
+    "tier": "listed"
+  },
+  "gallery-poster-travel-rail": {
+    "tier": "listed"
+  },
+  "gallery-poster-farmers-market": {
+    "tier": "listed"
+  },
+  "gallery-poster-ocean-pool": {
+    "tier": "listed"
+  },
+  "gallery-flyer-clay-kids": {
+    "tier": "listed"
+  },
+  "gallery-social-carousel-stretches": {
+    "tier": "listed"
+  },
+  "gallery-social-giveaway-honey": {
+    "tier": "listed"
+  },
+  "gallery-social-quotes-poetry": {
+    "tier": "listed"
+  },
+  "gallery-social-before-after-chairs": {
+    "tier": "listed"
+  },
+  "gallery-social-story-adopt": {
+    "tier": "listed"
+  },
+  "gallery-social-carousel-library-year": {
+    "tier": "listed"
+  },
+  "gallery-resume-chef": {
+    "tier": "listed"
+  },
+  "gallery-brochure-winery": {
+    "tier": "listed"
+  },
+  "gallery-catalogue-furniture": {
+    "tier": "listed"
+  },
+  "gallery-newsletter-school": {
+    "tier": "listed"
+  },
+  "gallery-photo-book-road-trip": {
+    "tier": "listed"
+  },
+  "gallery-certificate-swim": {
+    "tier": "listed"
+  }
+}

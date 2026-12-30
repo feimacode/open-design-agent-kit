@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Material"
+description: "Google's Material Design with layered surfaces, dynamic theming, built-in motion, and responsive cross-platform patterns."
+colors:
+  primary: "#1a73e8"
+  on-primary: "#ffffff"
+  background: "#f8fafd"
+  surface: "#ffffff"
+  text: "#202124"
+  text-secondary: "#3c4043"
+  muted: "#5f6368"
+  border: "#dadce0"
+  success: "#188038"
+  warning: "#f9ab00"
+  danger: "#d93025"
+typography:
+  display:
+    fontFamily: "Google Sans"
+    fontSize: "64px"
+    lineHeight: "1.12"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Google Sans"
+    fontSize: "32px"
+    lineHeight: "1.12"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Google Sans"
+    fontSize: "24px"
+  body:
+    fontFamily: "Roboto"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Roboto"
+    fontSize: "14px"
+  code:
+    fontFamily: "Roboto Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "12px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Material
 
 > Category: Professional & Corporate

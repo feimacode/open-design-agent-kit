@@ -1,0 +1,20 @@
+{
+  "brief": "A sale poster for our outdoor clothing shop's winter clearance, up to 50% off, Thursday 15 to Sunday 18 January, in store and online. Loud and colourful.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "note": "Fluid poster checked at A4; the one warning is image-ppi (about 120 ppi at A4)."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-23"
+  }
+}

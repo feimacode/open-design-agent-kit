@@ -1,3 +1,56 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Spotify (iOS)"
+description: "Music streaming. Dark #121212 canvas, Spotify Green #1DB954 as the single accent, album-art-driven Now Playing gradient via dynamic color extraction"
+colors:
+  primary: "#1DB954"
+  on-primary: "#000000"
+  background: "#121212"
+  surface: "#181818"
+  text: "#FFFFFF"
+  muted: "#B3B3B3"
+  border: "#2A2A2A"
+  success: "#34C759"
+  warning: "#FF9500"
+  danger: "#F15E6C"
+typography:
+  display:
+    fontFamily: "Spotify Mix"
+    fontSize: "36px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Spotify Mix"
+    fontSize: "24px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Spotify Mix"
+    fontSize: "22px"
+  body:
+    fontFamily: "Spotify Mix"
+    fontSize: "15px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "Spotify Mix"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "6px"
+  lg: "6px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Spotify (iOS)
 
 > Category: Mobile Apps

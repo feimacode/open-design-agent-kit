@@ -3,7 +3,7 @@ import { promises as fs } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { saveCheckRun } from '../../export/checkHistory';
-import { buildCritiqueInput, critiqueSummary, MAX_CRITIQUE_BYTES, prepareCritiqueRecord, readCritique, validateCritique, withCritique } from '../../workspace/critique';
+import { buildCritiqueInput, critiqueSummary, MAX_CRITIQUE_BYTES, prepareCritiqueRecord, readCritique, referenceBoardKind, validateCritique, withCritique } from '../../workspace/critique';
 
 const ENTRY = '.open-design/landing/index.html';
 const AT = new Date('2026-10-24T12:00:00Z');
@@ -104,5 +104,34 @@ describe('design critique record', () => {
     assert.deepStrictEqual(input.checkRun?.images, [{ label: 'desktop', path: `${saved.dir}/01-desktop.jpg` }]);
     assert.strictEqual(input.checkRun?.findings[0].check, 'contrast');
     assert.deepStrictEqual(input.lastCritique, prepared.record);
+  });
+
+  it('keeps a gallery candidate\'s appeal and its visual-appeal findings; low appeal caps the verdict (openspec add-gallery-grade-bar)', () => {
+    const ok = validateCritique({ verdict: 'polish', appeal: 3, findings: [{ area: 'visual-appeal', where: 'hero', problem: 'No picture.', fix: 'Lead with a photo of the venue.' }] });
+    assert.ok(ok.ok);
+    if (ok.ok) {
+      assert.strictEqual(ok.record.appeal, 3);
+      assert.strictEqual(ok.record.findings[0].area, 'visual-appeal');
+    }
+    const capped = validateCritique({ verdict: 'ship', appeal: 3, findings: [] });
+    assert.ok(!capped.ok && /below 4 the verdict is at least polish/.test(capped.error));
+    for (const appeal of [0, 6, 4.5, '4']) assert.ok(!validateCritique({ verdict: 'ship', appeal, findings: [] }).ok, String(appeal));
+    assert.ok(validateCritique({ verdict: 'ship', appeal: 5, findings: [] }).ok);
+  });
+
+  it('picks the reference board by kind and skill id', () => {
+    assert.strictEqual(referenceBoardKind('poster', undefined), 'poster');
+    assert.strictEqual(referenceBoardKind('html', 'od:prototype:social-carousel:example'), 'social');
+    assert.strictEqual(referenceBoardKind('html', 'od:prototype:saas-landing'), 'landing');
+    assert.strictEqual(referenceBoardKind('deck', 'od:deck:simple-deck'), undefined);
+  });
+
+  it('marks a gallery candidate in the critique input, with its board', async () => {
+    const root = await fs.mkdtemp(path.join(os.tmpdir(), 'od-critique-gallery-'));
+    const input = await buildCritiqueInput({ workspaceRoot: root, outputDir: '.open-design', entryPath: 'p.html', manifest: { kind: 'poster' }, gallery: { referenceBoard: { kind: 'poster', text: '# Posters' } } });
+    assert.strictEqual(input.gallery, true);
+    assert.deepStrictEqual(input.referenceBoard, { kind: 'poster', text: '# Posters' });
+    const plain = await buildCritiqueInput({ workspaceRoot: root, outputDir: '.open-design', entryPath: 'p.html', manifest: { kind: 'poster' } });
+    assert.strictEqual(plain.gallery, undefined);
   });
 });

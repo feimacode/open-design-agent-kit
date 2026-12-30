@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-doc-field-guide",
+  "title": "Reedbank Press — Ten birds of the wetland",
+  "description": "An illustrated Australian field guide with a heron cover, three habitat spreads, ten identification notes and a saved sighting list.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Reedbank Press — Ten birds of the wetland. Open on an illustrated wetland cover. Pair six pages into three habitat spreads for ten Australian birds. Use distinguishing field marks, behaviour, and a sighting box for each species. Moss #354E31 and cream #FBF6E8. Set in Cormorant Garamond and IBM Plex Sans. Marsh panorama, ten original bird illustrations, waterline details and field marks. 7 A4 pages for print and screen, with local fonts."
+      }
+    }
+  }
+}

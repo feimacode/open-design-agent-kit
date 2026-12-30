@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-webapp-stock",
+  "title": "Claymill — Pottery inventory",
+  "description": "Sort and filter a dense inventory with thumbnail pictures. Select rows, receive stock, flag low counts and update totals.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Claymill — Pottery inventory. Sort and filter a dense inventory with thumbnail pictures. Select rows, receive stock, flag low counts and update totals. Celadon and rust. Fraunces and IBM Plex Sans. Ceramic vessels, glaze swatches and a potter’s stamp. Working desktop app with a mobile view, keyboard controls and reachable alternate states."
+      }
+    }
+  }
+}

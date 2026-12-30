@@ -1,0 +1,20 @@
+{
+  "brief": "A blog post on Windowsill, a small gardening blog: “How to keep basil alive past July”, with a lead photo, a short intro, a pull quote, five numbered steps, a care table and an author note. Forest and paper, editorial and calm, easy to read on a phone.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

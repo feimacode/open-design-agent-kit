@@ -1,0 +1,20 @@
+{
+  "brief": "An animated poster for the Tidewater Film Festival, 12 to 15 June at the Pier Cinema. A seamless loop for Instagram and the lobby screen. Calm, coastal, a little retro.",
+  "check": {
+    "errors": 0,
+    "warnings": 2,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

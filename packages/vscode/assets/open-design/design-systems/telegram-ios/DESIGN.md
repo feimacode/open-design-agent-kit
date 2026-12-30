@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Telegram (iOS)"
+description: "Fast, themeable chat. Telegram Blue #0088CC, 17pt bubbles with 6pt notch tails, silent-send long-press, Lottie animated emoji, floating voice mini-player"
+colors:
+  primary: "#0088CC"
+  on-primary: "#171717"
+  background: "#212121"
+  surface: "#1C1C1C"
+  text: "#FFFFFF"
+  muted: "#8D8E93"
+  border: "#383838"
+  success: "#4DD364"
+  warning: "#FF9500"
+  danger: "#E53935"
+  light:
+    primary: "#2B86FD"
+    on-primary: "#111111"
+    background: "#FFFFFF"
+    surface: "#F7F7F7"
+    text: "#000000"
+    text-secondary: "#050505"
+    muted: "#707579"
+    border: "#C7C7CC"
+    success: "#3da84f"
+    warning: "#d67e13"
+    danger: "#e53935"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "44px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "34px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "34px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "17px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "16px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "16px"
+rounded:
+  sm: "10px"
+  md: "17px"
+  lg: "17px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Telegram (iOS)
 
 > Category: Mobile Apps

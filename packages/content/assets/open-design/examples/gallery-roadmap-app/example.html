@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tandem 2027 roadmap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap">
+<style>
+:root { --indigo: #2e2a8a; --indigo-deep: #1d1a5e; --indigo-soft: #e8e7f7; --indigo-mid: #b9b6ea; --tangerine: #ff8a3d; --tangerine-deep: #a8460a; --paper: #fbfaf7; --ink: #1d1b3a; --muted: #5a5878;
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif; --font-body: "Plus Jakarta Sans", system-ui, sans-serif; }
+body { margin: 0; background: #dcdbe6; display: flex; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3mm; width: calc(297mm + 2 * var(--od-bleed)); height: calc(210mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; font-family: var(--font-body); background: var(--paper); color: var(--ink); }
+p, h1, h2 { margin: 0; }
+.head { position: absolute; left: -1mm; right: -1mm; top: -1mm; height: calc(var(--od-bleed) + 46mm); background: var(--indigo); color: #fff; overflow: hidden; }
+.head svg.arc { position: absolute; right: -18mm; top: -46mm; width: 136mm; height: 136mm; opacity: 0.9; }
+.hin { position: absolute; left: calc(var(--od-bleed) + 13mm); right: calc(var(--od-bleed) + 13mm); top: calc(var(--od-bleed) + 11mm); display: flex; align-items: flex-end; gap: 10mm; }
+.brand { display: flex; align-items: center; gap: 2.4mm; font-weight: 800; font-size: 11pt; letter-spacing: 0.02em; }
+.brand .mk { width: 13mm; height: 9mm; }
+h1 { font-weight: 800; font-size: 34pt; line-height: 1; letter-spacing: -0.02em; margin-top: 3mm; }
+h1 em { font-style: normal; color: var(--tangerine); }
+.sub { font-size: 10pt; color: #d9d7f5; margin-top: 2mm; }
+.legend { margin-left: auto; margin-right: 50mm; display: flex; gap: 5mm; font-size: 9pt; font-weight: 600; color: var(--ink); background: var(--paper); padding: 2.4mm 4mm; border-radius: 6mm; }
+.legend span { display: flex; align-items: center; gap: 1.6mm; }
+.legend i { width: 9mm; height: 3.6mm; border-radius: 2mm; display: inline-block; }
+.legend .lc { background: var(--indigo); }
+.legend .lx { border: 0.5mm dashed var(--indigo); box-sizing: border-box; }
+.legend .lm { width: 3.4mm; height: 3.4mm; border-radius: 0.6mm; background: var(--tangerine); transform: rotate(45deg); }
+.grid { position: absolute; left: calc(var(--od-bleed) + 13mm); right: calc(var(--od-bleed) + 13mm); top: calc(var(--od-bleed) + 54mm); bottom: calc(var(--od-bleed) + 17mm); display: grid; grid-template-rows: auto 1fr 1fr 1fr; }
+.qs { display: grid; grid-template-columns: 44mm 1fr; }
+.qs .cols { display: grid; grid-template-columns: repeat(4, 1fr); }
+.qs .cols p { font-weight: 800; font-size: 12pt; color: var(--tangerine-deep); padding: 0 0 2mm 2mm; border-left: 0.3mm solid var(--indigo-mid); }
+.qs .cols p span { display: block; font-weight: 500; font-size: 9pt; color: var(--muted); }
+.row { display: grid; grid-template-columns: 44mm 1fr; border-top: 0.3mm solid var(--indigo-mid); }
+.lab { padding: 4mm 4mm 0 0; }
+.lab b { display: block; font-weight: 800; font-size: 13pt; color: var(--ink); }
+.lab span { display: block; font-size: 9pt; color: var(--muted); margin-top: 1mm; line-height: 1.3; }
+.lane { position: relative; background: linear-gradient(90deg, var(--indigo-mid) 0.3mm, transparent 0.3mm) 0 0 / 25% 100%; }
+.row:nth-child(odd) .lane { background-color: #f3f2fb; }
+.bar.t1 { top: 16.5mm; }
+.bar { position: absolute; top: 4.5mm; height: 10mm; border-radius: 5mm; display: flex; align-items: center; padding: 0 3.4mm; box-sizing: border-box; font-weight: 700; font-size: 9pt; white-space: nowrap; overflow: hidden; margin-left: 0.8mm; }
+.bar.c { background: var(--indigo); color: #fff; }
+.bar.x { background: var(--paper); color: var(--indigo); border: 0.5mm dashed var(--indigo); }
+.ms.t0 { top: 14.5mm; } .ms.t1 { top: 26.5mm; }
+.ms u { flex: 1; width: 0; border-left: 0.5mm dotted var(--tangerine); }
+.ms { position: absolute; bottom: 2.2mm; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 1.2mm; }
+.ms i { width: 4mm; height: 4mm; background: var(--tangerine); border-radius: 0.7mm; transform: rotate(45deg); box-shadow: 0 0 0 0.8mm var(--paper); }
+.ms span { font-weight: 700; font-size: 9pt; color: var(--tangerine-deep); white-space: nowrap; }
+.foot { position: absolute; left: calc(var(--od-bleed) + 13mm); right: calc(var(--od-bleed) + 13mm); bottom: calc(var(--od-bleed) + 8mm); display: flex; justify-content: space-between; font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<div data-od-card>
+  <div class="head">
+    <svg class="arc" viewBox="0 0 120 120" aria-hidden="true"><circle cx="46" cy="60" r="34" fill="none" stroke="#3d39a3" stroke-width="12"/><circle cx="80" cy="60" r="34" fill="none" stroke="#4a46b8" stroke-width="12"/><path d="M63 30.5 A34 34 0 0 1 63 89.5" fill="none" stroke="var(--tangerine)" stroke-width="12"/></svg>
+    <div class="hin">
+      <div>
+        <p class="brand"><svg class="mk" viewBox="0 0 48 32" aria-hidden="true"><circle cx="16" cy="16" r="12" fill="none" stroke="var(--tangerine)" stroke-width="5"/><circle cx="32" cy="16" r="12" fill="none" stroke="#fff" stroke-width="5"/><path d="M24 7 A12 12 0 0 1 24 25" fill="none" stroke="var(--tangerine)" stroke-width="5"/></svg>Tandem</p>
+        <h1>2027 <em>roadmap</em></h1>
+        <p class="sub">Shared lists for busy households · Plan as of January 2027</p>
+      </div>
+      <div class="legend"><span><i class="lc"></i>Committed</span><span><i class="lx"></i>Exploring</span><span><i class="lm"></i>Launch</span></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="qs"><div></div><div class="cols"><p>Q1<span>Jan – Mar</span></p><p>Q2<span>Apr – Jun</span></p><p>Q3<span>Jul – Sep</span></p><p>Q4<span>Oct – Dec</span></p></div></div>
+    <div class="row"><div class="lab"><b>App</b><span>What households see and tap</span></div><div class="lane"><div class="bar c t0" style="left:0.00%;width:calc(23.33% - 1.6mm);">Recurring tasks</div><div class="bar c t1" style="left:18.33%;width:calc(26.67% - 1.6mm);">Meal planner</div><div class="bar c t0" style="left:26.67%;width:calc(23.33% - 1.6mm);">Widgets refresh</div><div class="bar c t0" style="left:51.67%;width:calc(21.67% - 1.6mm);">Shared budgets</div><div class="bar x t1" style="left:55.00%;width:calc(25.00% - 1.6mm);">Chore rewards for kids</div><div class="bar x t0" style="left:75.00%;width:calc(25.00% - 1.6mm);">Apple Watch app</div><div class="ms t1" style="left:calc(45.00% - 1mm)"><u></u><i></i><span>Planner live</span></div><div class="ms t0" style="left:calc(73.33% - 1mm)"><u></u><i></i><span>v5.0</span></div></div></div><div class="row"><div class="lab"><b>Platform</b><span>Sync, privacy, data</span></div><div class="lane"><div class="bar c t0" style="left:0.00%;width:calc(28.33% - 1.6mm);">Offline sync rewrite</div><div class="bar c t1" style="left:11.67%;width:calc(38.33% - 1.6mm);">End-to-end encryption</div><div class="bar c t0" style="left:31.67%;width:calc(20.00% - 1.6mm);">Search speed-up</div><div class="bar x t0" style="left:53.33%;width:calc(26.67% - 1.6mm);">Public API (beta)</div><div class="bar c t1" style="left:61.67%;width:calc(38.33% - 1.6mm);">EU data region</div><div class="ms t1" style="left:calc(50.00% - 1mm)"><u></u><i></i><span>E2E on</span></div></div></div><div class="row"><div class="lab"><b>Growth</b><span>Pricing, partners, markets</span></div><div class="lane"><div class="bar c t0" style="left:3.33%;width:calc(21.67% - 1.6mm);">Family plan pricing</div><div class="bar c t0" style="left:28.33%;width:calc(26.67% - 1.6mm);">Referral rewards</div><div class="bar c t1" style="left:38.33%;width:calc(28.33% - 1.6mm);">Onboarding redo</div><div class="bar x t0" style="left:58.33%;width:calc(25.00% - 1.6mm);">Grocery partner pilot</div><div class="bar x t1" style="left:78.33%;width:calc(21.67% - 1.6mm);">Japan launch</div><div class="ms t0" style="left:calc(25.00% - 1mm)"><u></u><i></i><span>Family plan</span></div><div class="ms t1" style="left:calc(96.67% - 1mm)"><u></u><i></i><span>Japan</span></div></div></div>
+  </div>
+  <div class="foot"><span>Dates after Q2 are targets and may move. Questions: roadmap@tandem.example</span><span>Tandem Labs · Internal</span></div>
+</div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-talking-head-pinewood",
+  "title": "Pinewood Clinic: talking-head caption layout",
+  "description": "A 10-second 9:16 layout for a clinician's talking-head clip: a framed slot for the camera footage, a name lower third, a topic tag and large boxed captions above the platform's UI zone.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A vertical template for our clinicians' short videos at Pinewood Clinic. Dr Ana Ruiz first, on why a flu shot in autumn matters. Room for her camera clip, her name and role, big readable captions."
+      }
+    }
+  }
+}

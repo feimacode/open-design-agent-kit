@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Terracotta"
+description: "A sun-baked, clay-toned editorial system: warm cream and tan surfaces, a confident serif headline face, and a single burnt-terracotta accent."
+colors:
+  primary: "#bd5b34"
+  on-primary: "#090603"
+  background: "#f7eee0"
+  surface: "#efe3d0"
+  text: "#241c15"
+  text-secondary: "#3a2e22"
+  muted: "#7a6f62"
+  border: "#dccdb4"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#c0392b"
+typography:
+  display:
+    fontFamily: "DM Serif Display"
+    fontSize: "68px"
+    lineHeight: "1.12"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "DM Serif Display"
+    fontSize: "34px"
+    lineHeight: "1.12"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "DM Serif Display"
+    fontSize: "25px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "16px"
+  lg: "20px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Terracotta
 
 > Category: Editorial & Print

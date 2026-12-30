@@ -1,3 +1,67 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Cloudflare Kumo UI"
+description: "Cloudflare's component system for modern web apps, with semantic light and dark tokens, compact typography, layered neutral surfaces, accessible controls, and chart-ready color guidance."
+colors:
+  primary: "oklch(0.5772 0.2324 260)"
+  on-primary: "#ffffff"
+  background: "oklch(98.75% 0 0)"
+  surface: "#ffffff"
+  text: "oklch(21% 0.006 285.885)"
+  text-secondary: "oklch(21% 0.006 285.885)"
+  muted: "oklch(55.6% 0 0)"
+  border: "oklch(14.5% 0 0 / 0.1)"
+  success: "oklch(59.6% 0.145 163.225)"
+  warning: "oklch(73.9% 0.177 58.2)"
+  danger: "oklch(63.7% 0.237 25.331)"
+  dark:
+    background: "oklch(10% 0 0)"
+    surface: "oklch(17% 0 0)"
+    text: "oklch(97% 0 0)"
+    text-secondary: "oklch(97% 0 0)"
+    muted: "oklch(70.8% 0 0)"
+    border: "oklch(32% 0 0)"
+    success: "oklch(76.5% 0.177 163.223)"
+    warning: "oklch(64.5% 0.168 50)"
+    danger: "oklch(57.7% 0.245 27.325)"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "36px"
+    lineHeight: "1.2"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "24px"
+    lineHeight: "1.2"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Inter"
+    fontSize: "20px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "14px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Cloudflare Kumo UI Design System
 
 > Category: Developer Tools

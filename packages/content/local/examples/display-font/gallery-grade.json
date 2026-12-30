@@ -1,0 +1,21 @@
+{
+  "brief": "Turn the Kiln wordmark into a headline font we can type with: capitals, figures and basic punctuation, the same stem and square ends. Build it and show me a specimen.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 9b54c877 + add-display-fonts",
+    "note": "Version 2 (after Iven's panel score of 3 on version 1): squared brick-like curves, + / $ # added (49 glyphs), a kiln illustration in the hero and pots on the shelf label. The design check and the font build report no errors or warnings."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25",
+    "note": "Version 2; version 1 scored 3."
+  }
+}

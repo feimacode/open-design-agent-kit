@@ -6,14 +6,11 @@ import { performRemix } from '../workspace/remixOrchestrator';
 
 interface RemixExampleInput {
   skillId: string;
+  values?: Record<string, unknown>;
 }
 
 export class RemixExampleTool implements vscode.LanguageModelTool<RemixExampleInput> {
-  constructor(
-    private readonly contentIndex: ContentIndex,
-    private readonly assetsRoot: string,
-    private readonly communityContentDir?: string,
-  ) {}
+  constructor(private readonly contentIndex: ContentIndex) {}
 
   async prepareInvocation(
     options: vscode.LanguageModelToolInvocationPrepareOptions<RemixExampleInput>,
@@ -24,7 +21,7 @@ export class RemixExampleTool implements vscode.LanguageModelTool<RemixExampleIn
   async invoke(
     options: vscode.LanguageModelToolInvocationOptions<RemixExampleInput>,
   ): Promise<vscode.LanguageModelToolResult> {
-    const outcome = await performRemix(this.contentIndex, this.assetsRoot, options.input.skillId, this.communityContentDir);
+    const outcome = await performRemix(this.contentIndex, options.input.skillId, options.input.values);
     if (!outcome.ok) {
       return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(outcome.error)]);
     }

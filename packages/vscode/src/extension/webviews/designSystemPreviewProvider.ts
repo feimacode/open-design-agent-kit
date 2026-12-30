@@ -7,6 +7,7 @@ import {
   type ContentIndex,
   type DesignSystemPreviewTab,
   type ResolvedDesignSystemTokens,
+  readComponentSheet,
 } from '@feimacode/open-design-agent-kit-core';
 import { getActiveDesignSystemId, onActiveDesignSystemChanged, setActiveDesignSystemId } from '../../workspace/activeDesignSystem';
 import { openChatWithDesignSystem, openGenerateTokensChat, watchCustomDesignSystems } from '../designSystems/designSystemActions';
@@ -20,7 +21,7 @@ function nonce(): string {
   return text;
 }
 
-const TABS: readonly DesignSystemPreviewTab[] = ['visualize', 'showcase'];
+const TABS: readonly DesignSystemPreviewTab[] = ['visualize', 'showcase', 'components'];
 
 /**
  * Read-only design system preview — the port of upstream Open Design's
@@ -147,6 +148,7 @@ export class DesignSystemPreviewProvider {
       approximated: this.resolved?.approximated ?? !ds.hasTokens,
       designMdHtml: renderSourceView(ds.body, 'markdown'),
       tokensCssHtml: ds.tokensCss !== undefined ? renderSourceView(ds.tokensCss, 'css') : null,
+      hasComponents: !!ds.componentSheetPath,
     });
   }
 
@@ -157,7 +159,9 @@ export class DesignSystemPreviewProvider {
       const ds = await this.contentIndex.getDesignSystem(this.currentId);
       if (!ds || version !== this.version) return;
       try {
-        html = renderDesignSystemPreviewTab(ds, tab, this.resolved ?? resolveDesignSystemDetailTokens(ds));
+        const sheet = tab === 'components' ? await readComponentSheet(ds) : undefined;
+        if (version !== this.version) return;
+        html = renderDesignSystemPreviewTab(ds, tab, this.resolved ?? resolveDesignSystemDetailTokens(ds), sheet);
       } catch (err) {
         this.log.error(err, `DesignSystemPreviewProvider: failed to render ${tab} for ${this.currentId}`);
         html = '';

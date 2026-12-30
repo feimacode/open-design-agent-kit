@@ -24,6 +24,7 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'list_feima_design_skills',
   'list_feima_design_design_systems',
   'get_feima_design_icons',
+  'build_feima_design_font',
   'recommend_feima_design_design_systems',
   'prepare_feima_design_brief',
   'showcase_feima_design',
@@ -52,6 +53,8 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'show_feima_design_design_systems',
   'show_feima_design_questions',
   'get_feima_design_preview_state',
+  'open_feima_design_home',
+  'open_feima_design_home_tab',
   'save_feima_design_comment',
   'apply_feima_design_board_edits',
   'report_feima_design_board_view',
@@ -91,8 +94,10 @@ export const REMOTE_AVAILABLE_TOOLS = new Set([
   'edit_feima_design_menu',
   'sync_feima_design_menu',
   'proof_feima_design_print',
+  'review_feima_design_import',
   'save_feima_design_template',
   'fill_feima_design_template',
+  'preview_feima_design_for_gallery',
 ]);
 
 /**
@@ -119,6 +124,7 @@ export const REMOTE_HIDDEN_TOOLS: Record<string, string> = {
   port_feima_design_artifact_to_app: "the user's code project",
   scan_feima_design_app: "the user's code project",
   prepare_feima_design_component_library: "the user's code project",
+  share_feima_design_artifact_to_community: "the user's own GitHub sign-in",
   read_feima_design_source: "documents on the user's computer",
   start_feima_design_job_run: 'scheduled jobs on the user’s computer',
   finish_feima_design_job_run: 'scheduled jobs on the user’s computer',
@@ -135,31 +141,123 @@ export const REMOTE_HIDDEN_TOOLS: Record<string, string> = {
   inspect_feima_design_reference_video: "a video file on the user's computer (the hosted server takes no video uploads)",
 };
 
+/** What a hosted listing depends on: whether the gateway has a viewer (OPEN_DESIGN_USERCONTENT_URL) and whether the client is ChatGPT. */
+export interface HostedListing {
+  viewer: boolean;
+  chatgpt: boolean;
+}
+
+/**
+ * Hosted tools that only work when the gateway serves pages on its user-content
+ * domain (OPEN_DESIGN_USERCONTENT_URL): share links and live shared boards.
+ * Without one they aren't listed, so no tool promises a link the server can't
+ * make. Claude keeps publish, for its Claude-artifact route.
+ */
+export function hostedUnavailable(l: HostedListing): Record<string, string> {
+  if (l.viewer) return {};
+  return {
+    share_feima_design_board: "live board sharing, which this server offers only when its design viewer is set up (it isn't). Export the board instead",
+    stop_sharing_feima_design_board: "live board sharing, which this server offers only when its design viewer is set up (it isn't)",
+    ...(l.chatgpt ? { publish_feima_design_artifact: 'share links, which this server makes only when its design viewer is set up (it isn\'t). Export the design instead (for example format "standalone" or "pdf") and give the user the download link' } : {}),
+  };
+}
+
+/**
+ * Hosted tools ChatGPT doesn't list (ChatGPT directory review, guideline 6.2a:
+ * each tool works on its own): ones that only work with another app's
+ * connector (Canva, Figma) or with a Claude product.
+ */
+export const CHATGPT_UNAVAILABLE: Record<string, string> = {
+  import_feima_design_canva_design: "Canva's connector, which this server doesn't rely on in ChatGPT. Download the design from Canva (Share › Download, PDF or PowerPoint) and import the file with import_feima_design_file",
+  import_feima_design_canvas: 'Claude Design, which is part of Claude',
+  import_feima_design_claude_artifact: 'Claude artifacts, which are part of Claude',
+  export_feima_design_design_system: "Claude Design's design system format, which is for Claude",
+  list_feima_design_integrations: "other apps' connectors, which this server doesn't rely on in ChatGPT",
+};
+
+/** Every hosted tool this listing leaves out, with why. */
+export function hostedHidden(l: HostedListing): Record<string, string> {
+  return { ...hostedUnavailable(l), ...(l.chatgpt ? CHATGPT_UNAVAILABLE : {}) };
+}
+
 /**
  * Hosted tool descriptions (ChatGPT directory review, guideline 6.1): a hosted
- * list must not send the model to a tool it hides. Each edit replaces text in
- * the tool's description or in a description inside its input schema; a unit
- * test checks every `from` still matches, and the gateway test checks no
- * hosted description names a tool the host doesn't list.
+ * list must not send the model to a tool it hides, or promise what the hosted
+ * server doesn't do. Each edit replaces text in the tool's description or in a
+ * description inside its input schema; a unit test checks every `from` still
+ * matches, and the gateway test checks no hosted description names a tool the
+ * host doesn't list.
  */
 const NO_REFERENCE_VIDEO = 'Not used on the hosted server, which takes no reference videos.';
+const ENTRY_PATH = { type: 'string', description: "Workspace-relative path to the registered design's entry file." };
 export const HOSTED_DESCRIPTIONS: Record<string, string> = {
   use_feima_design_managed_workspace:
     "Creates, or reopens, one design's folder inside a Feima Design project on this hosted server, and makes it where that design's files go. Call it once per design, after start_feima_design_project and before writing any file: pass the project handle and a short name for the design (e.g. \"Coffee poster\"). Passing the same name again, in this chat or a later one, reopens that design with its existing files. The result gives the folder name (e.g. coffee-poster/) that file paths start with; then save every file of the design with write_feima_design_file and register, check, show and export it as usual. The files are kept on the server, not on the user's computer, so never give the user a path: they see the design through the viewer and export links the other tools return. Creates an empty folder at most; never deletes or overwrites anything.",
-  // Hosted publish makes a viewer link (session.ts remotePublish), not a third-party deploy.
-  publish_feima_design_artifact:
-    'Makes a read-only share link for a registered design, served by the hosted Feima Design viewer, so the user can show it to teammates or stakeholders. Use when the user asks to share, publish or "get a link" for a design. Pass entryPath; returns the link to give the user. The link shows the design as it is at that moment (publish again after later edits) and stops working when the project is deleted. For a file to attach or send, use export_feima_design_artifact instead (format "standalone" for one HTML file, or "pdf"). Changes no design files.',
 };
-/** Input schemas the hosted server takes instead of the tool's own (it ignores the other arguments). */
-export const HOSTED_INPUT_SCHEMAS: Record<string, { type: 'object'; properties: Record<string, unknown>; required?: string[] }> = {
-  publish_feima_design_artifact: {
-    type: 'object',
-    properties: { entryPath: { type: 'string', description: "Workspace-relative path to the registered design's entry file." } },
-    required: ['entryPath'],
-  },
-};
+
+/**
+ * extract_feima_design_design_system in ChatGPT: the hosted server opens no
+ * websites and ChatGPT's listing relies on no other app, so it drafts only
+ * from material the user hands over (ChatGPT review, 6.1 and 6.2a).
+ */
+const CHATGPT_EXTRACT =
+  'Drafts a design system (colour roles, fonts, text sizes, radii, spacing) from brand material the user gives you, so new designs can match their brand. Use when the user wants a design system or brand kit that matches their brand, site or slides. Pass up to 6 sources: a screenshot (PNG), CSS (custom properties, a Tailwind theme or design-tokens JSON), page HTML, a brand guide (PDF, DOCX, PPTX or Markdown) or a PowerPoint template (.pptx, .potx). This server does not open websites or design-tool links: for a website, ask the user for a screenshot of it, and its CSS or page source if they have them (or pass the HTML and CSS you fetched yourself). Each value comes back with its source and how sure it is (declared for CSS and templates, stated for brand guides, sampled for screenshots, whose fonts need confirming with the user); where sources disagree, the surer value wins and the other is listed under conflicts. Writes an evidence bundle (evidence.json and one crop per colour role) in the project and returns its bundleDir with the draft tokens; it does not write DESIGN.md or tokens.css. Next, write both from the draft with write_feima_design_file, keeping values as drafted and leaving out what nothing gave, then save it with create_feima_design_design_system (kind and evidenceDir: the bundleDir).';
+const CHATGPT_EXTRACT_SOURCES = 'Up to 6 sources to draft from (at least one): a screenshot, CSS, page HTML, a brand guide or a PowerPoint template, each by path, as text, or as base64 data.';
+const CHATGPT_SOURCE_KINDS = ['screenshot', 'css', 'html', 'brandGuide', 'template'];
+const CHATGPT_SOURCE_KIND = 'screenshot: a PNG of the site or app. css: a stylesheet, a Tailwind theme or W3C design-tokens JSON. html: page source. brandGuide: a PDF, DOCX, PPTX or Markdown guide with colour codes and fonts. template: a PowerPoint template (.pptx or .potx).';
+
+/** The ChatGPT extract schema: only sources the user hands over (no url, Figma, Canva or browser-measured input). */
+function chatgptExtractSchema(schema: Record<string, unknown>): Record<string, unknown> {
+  const props = (schema.properties ?? {}) as Record<string, Record<string, unknown>>;
+  const sources = JSON.parse(JSON.stringify(props.sources ?? {})) as Record<string, unknown>;
+  const items = (sources.items ?? {}) as Record<string, unknown>;
+  const itemProps = (items.properties ?? {}) as Record<string, Record<string, unknown>>;
+  const keep: Record<string, Record<string, unknown>> = {};
+  for (const k of ['kind', 'path', 'text', 'data', 'name']) if (itemProps[k]) keep[k] = itemProps[k];
+  keep.kind = { type: 'string', enum: CHATGPT_SOURCE_KINDS, description: CHATGPT_SOURCE_KIND };
+  if (keep.data) keep.data = { type: 'string', description: 'For a screenshot, template or brand guide: the file as base64 (screenshot at most 4 MB, template 20 MB).' };
+  items.properties = keep;
+  sources.items = items;
+  sources.description = CHATGPT_EXTRACT_SOURCES;
+  sources.minItems = 1;
+  return { type: 'object', properties: { sources }, required: ['sources'] };
+}
+
+/** Hosted publish (session.ts remotePublish): a viewer share link, and for Claude also a private Claude artifact. Never a third-party deploy. */
+function hostedPublish(l: HostedListing): { description: string; inputSchema: Record<string, unknown> } {
+  const link = 'Without provider, makes a read-only share link for the design, served by the hosted Feima Design viewer, to give the user: it shows the design as it is at that moment (publish again after later edits) and stops working when the project is deleted.';
+  const attach = 'For a file to attach or send, use export_feima_design_artifact instead (format "standalone" for one HTML file, or "pdf").';
+  if (l.chatgpt) {
+    return {
+      description: `Makes a read-only share link for a registered design, served by the hosted Feima Design viewer, so the user can show it to teammates or stakeholders. Use when the user asks to share, publish or "get a link" for a design. Pass entryPath; returns the link to give the user. The link shows the design as it is at that moment (publish again after later edits) and stops working when the project is deleted. ${attach} Changes no design files.`,
+      inputSchema: { type: 'object', properties: { entryPath: ENTRY_PATH }, required: ['entryPath'] },
+    };
+  }
+  return {
+    description: `Shares a registered design. Use when the user asks to share, publish or "get a link" for a design. ${l.viewer ? link : "This server has no share links, so pass provider."} With provider claude-artifact (only if you have an Artifact tool), returns the design as one standalone page and instructions to publish it as a private Claude artifact with your Artifact tool; the artifact stays private until the user shares it. After publishing, call again with published: { provider: "claude-artifact", url } to record the link, so the next publish updates the same artifact. ${attach} Changes no design files.`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        entryPath: ENTRY_PATH,
+        provider: { type: 'string', enum: ['claude-artifact'], description: l.viewer ? 'claude-artifact to publish as a Claude artifact; omit for a share link.' : 'claude-artifact: publish as a Claude artifact.' },
+        sync: { type: 'boolean', description: "claude-artifact only: also carry the design's working files in the page, so it can be picked up again in another session. Turn it on only after the user agrees." },
+        published: {
+          type: 'object',
+          description: 'Record mode: the Claude artifact link after publishing. Builds nothing.',
+          properties: { provider: { type: 'string', enum: ['claude-artifact'] }, url: { type: 'string', description: 'The https://claude.ai/... artifact link.' } },
+          required: ['provider', 'url'],
+        },
+      },
+      required: l.viewer ? ['entryPath'] : ['entryPath', 'provider'],
+    },
+  };
+}
+
 export const HOSTED_TEXT_EDITS: Record<string, Array<[from: string, to: string]>> = {
   prepare_feima_design_brief: [
+    [' (an image, or a screenshot of its URL)', ' (an image)'],
+    [", or its URL (e.g. the app's dev server page, captured in a browser)", ''],
+    ['yourself with your normal file-editing tools', 'yourself with write_feima_design_file'],
     ["A reference video the user attached, inspected with inspect_feima_design_reference_video: adds", `${NO_REFERENCE_VIDEO} Elsewhere it adds`],
     [" and the audit_feima_design_site findings if the site was audited,", ''],
   ],
@@ -167,14 +265,51 @@ export const HOSTED_TEXT_EDITS: Record<string, Array<[from: string, to: string]>
   prepare_feima_design_exploration: [[', so compare_feima_design_before_after works on it, and', ', and']],
   show_feima_design_artifact: [
     [' in hosts that render MCP Apps (Claude Desktop Chat).', ' in hosts that render MCP Apps.'],
-    ['hosts without MCP Apps are told to use open_feima_design_preview.', 'hosts without MCP Apps get a link to the design on the hosted viewer, to give the user.'],
+    ['hosts without MCP Apps are told to use open_feima_design_preview.', 'hosts without MCP Apps get a text result to pass on, with a viewer link when this server has a viewer.'],
     ['In Claude Desktop Chat call it after', 'In a host that renders MCP Apps, call it after'],
   ],
+  // The hosted publish takes no claude-design provider.
+  export_feima_design_artifact: [[' Put either in Claude with publish_feima_design_artifact, provider claude-design.', '']],
   set_active_design_system: [[' Not for setting up a design library (where designs and their versions are kept): that is set_up_feima_design_library.', ' Not for design libraries (where designs and their versions are kept): on the hosted server each project is its own library.']],
-  create_feima_design_design_system: [['not a design library, which set_up_feima_design_library makes', 'not a design library']],
+  create_feima_design_design_system: [
+    ['not a design library, which set_up_feima_design_library makes', 'not a design library'],
+    [' If sourceUrl is given, performs a best-effort extraction of candidate colors/fonts from that page.', ' The hosted server opens no websites: describe the brand in brief, or draft it first with extract_feima_design_design_system.'],
+  ],
+  // The hosted server opens no pages itself: a url gets the measurement script for the agent's own browser.
+  extract_feima_design_design_system: [
+    [
+      'Renders a website in an installed Chrome, Edge or Chromium (consent banners and chat launchers hidden, never clicked; each page scrolled once) and measures its design system:',
+      "Measures a website's design system. The hosted server opens no page itself: with a url it returns a measurement script to run in your own browser tool (for example Claude in Chrome), whose result you pass back as a measured source; without a browser tool, pass other sources. It measures",
+    ],
+    [' With no browser installed, falls back to reading the page source and stylesheets and marks the result partial.', ''],
+  ],
   save_feima_design_project: [['; a design from another library is copied in first with add_to_feima_design_library', '']],
   get_feima_design_portfolio: [['to set up, list or search design libraries use set_up_feima_design_library, list_feima_design_libraries and find_feima_design_designs.', 'to list or search design libraries use list_feima_design_libraries and find_feima_design_designs.']],
   find_feima_design_designs: [['Each result names its library; one from another library comes with the workspace to open (set_feima_design_workspace) before working on it.', 'Each result names its library.']],
+};
+
+/** Hosted properties a tool's schema leaves out, because the hosted server refuses them. */
+const HOSTED_DROPPED_PROPS: Record<string, string[]> = {
+  create_feima_design_design_system: ['sourceUrl'],
+};
+
+/** More edits in ChatGPT, which lists no tool that relies on another app's connector (see CHATGPT_UNAVAILABLE). */
+export const CHATGPT_TEXT_EDITS: Record<string, Array<[from: string, to: string]>> = {
+  import_feima_design_file: [
+    [", including a Canva download (Share › Download) when the Canva connector isn't connected", ', including a design downloaded from Canva (Share › Download)'],
+    [' HTML files go to import_feima_design_claude_artifact; a Canva design link to import_feima_design_canva_design.', ' HTML files and design links (Canva, Figma) are not imported here: download the design as a PDF or PowerPoint and import that.'],
+  ],
+  write_feima_design_file: [['(a .zip is a Claude Design export for import_feima_design_claude_artifact; a .pdf', '(a .pdf']],
+  review_feima_design_import: [[' or import_feima_design_canva_design)', ')']],
+};
+const CHATGPT_DROPPED_PROPS: Record<string, string[]> = {
+  import_feima_design_file: ['fileUrl'],
+};
+
+/** More edits where publish isn't listed (ChatGPT, no viewer). */
+export const NO_PUBLISH_TEXT_EDITS: Record<string, Array<[from: string, to: string]>> = {
+  export_feima_design_artifact: [[' (to publish — prefer publish_feima_design_artifact, which builds it for you)', ' (to publish)']],
+  showcase_feima_design: [['; publish_feima_design_artifact picks the channel for the host.', '.']],
 };
 
 /** Applies one edit to every description in a tool (its own and its schema's); returns how many it changed. */
@@ -192,26 +327,33 @@ function editDescriptions(node: unknown, from: string, to: string): number {
 }
 
 /** A tool as the hosted server lists it: its hosted description, and no mention of tools the hosted server hides. */
-export function hostedTool<T extends { name: string; description?: string }>(tool: T): T {
-  const edits = HOSTED_TEXT_EDITS[tool.name];
-  const replaced = HOSTED_DESCRIPTIONS[tool.name];
-  const schema = HOSTED_INPUT_SCHEMAS[tool.name];
-  if (!edits && replaced === undefined && !schema) return tool;
+export function hostedTool<T extends { name: string; description?: string }>(tool: T, l: HostedListing = { viewer: true, chatgpt: false }): T {
+  const noPublish = 'publish_feima_design_artifact' in hostedUnavailable(l) ? NO_PUBLISH_TEXT_EDITS[tool.name] : undefined;
+  const chatgptExtract = l.chatgpt && tool.name === 'extract_feima_design_design_system';
+  const edits = chatgptExtract ? [] : [...(HOSTED_TEXT_EDITS[tool.name] ?? []), ...(noPublish ?? []), ...((l.chatgpt && CHATGPT_TEXT_EDITS[tool.name]) || [])];
+  const dropped = [...(HOSTED_DROPPED_PROPS[tool.name] ?? []), ...((l.chatgpt && CHATGPT_DROPPED_PROPS[tool.name]) || [])];
+  const publish = tool.name === 'publish_feima_design_artifact' ? hostedPublish(l) : undefined;
+  const replaced = publish?.description ?? (chatgptExtract ? CHATGPT_EXTRACT : HOSTED_DESCRIPTIONS[tool.name]);
+  if (!edits.length && !dropped.length && replaced === undefined) return tool;
   const copy = JSON.parse(JSON.stringify(tool)) as T;
+  const withSchema = copy as unknown as { inputSchema?: Record<string, unknown> };
   if (replaced !== undefined) copy.description = replaced;
-  if (schema) (copy as unknown as { inputSchema: unknown }).inputSchema = JSON.parse(JSON.stringify(schema));
-  for (const [from, to] of edits ?? []) editDescriptions(copy, from, to);
+  if (publish) withSchema.inputSchema = publish.inputSchema;
+  if (chatgptExtract && withSchema.inputSchema) withSchema.inputSchema = chatgptExtractSchema(withSchema.inputSchema);
+  const props = withSchema.inputSchema?.properties as Record<string, unknown> | undefined;
+  for (const k of dropped) if (props) delete props[k];
+  for (const [from, to] of edits) editDescriptions(copy, from, to);
   return copy;
 }
 
 /** Edits that no longer match their tool's text (for the unit test). */
 export function staleHostedEdits(tools: Array<{ name: string; description?: string }>): string[] {
   const stale: string[] = [];
-  for (const [name, edits] of Object.entries(HOSTED_TEXT_EDITS)) {
+  for (const [name, edits] of [...Object.entries(HOSTED_TEXT_EDITS), ...Object.entries(NO_PUBLISH_TEXT_EDITS), ...Object.entries(CHATGPT_TEXT_EDITS)]) {
     const tool = tools.find((t) => t.name === name);
     for (const [from] of edits) if (!tool || editDescriptions(JSON.parse(JSON.stringify(tool)), from, '') === 0) stale.push(`${name}: ${from}`);
   }
-  for (const name of [...Object.keys(HOSTED_DESCRIPTIONS), ...Object.keys(HOSTED_INPUT_SCHEMAS)]) if (!tools.some((t) => t.name === name)) stale.push(`${name}: no such tool`);
+  for (const name of [...Object.keys(HOSTED_DESCRIPTIONS), ...Object.keys(HOSTED_DROPPED_PROPS), ...Object.keys(CHATGPT_DROPPED_PROPS), ...Object.keys(CHATGPT_UNAVAILABLE), 'publish_feima_design_artifact', 'extract_feima_design_design_system']) if (!tools.some((t) => t.name === name)) stale.push(`${name}: no such tool`);
   return stale;
 }
 
@@ -243,7 +385,20 @@ export function browserMeasureRefusal(url: string | undefined, scriptUrl?: strin
 }
 
 /** Why a remote call with these arguments is refused, or undefined when it's fine. */
-export function remoteArgRefusal(tool: string, args: Record<string, unknown>, options: { measureScriptUrl?: string } = {}): string | undefined {
+export function remoteArgRefusal(tool: string, args: Record<string, unknown>, options: { measureScriptUrl?: string; chatgpt?: boolean } = {}): string | undefined {
+  if (tool === 'prepare_feima_design_brief' && typeof args.baseScreen === 'string' && /^https?:/i.test(args.baseScreen.trim())) {
+    return 'The hosted Feima Design server does not open websites, so it can\'t capture baseScreen from a URL. Ask the user for a screenshot of the screen, save it in the project, and pass its path as baseScreen.';
+  }
+  if (options.chatgpt && tool === 'extract_feima_design_design_system') {
+    const sources = Array.isArray(args.sources) ? (args.sources as Array<Record<string, unknown> | null>) : [];
+    const url = typeof args.url === 'string' ? args.url.trim() : '';
+    if (url || sources.some((s) => s?.kind === 'figma' || s?.kind === 'measured' || s?.fileUrl !== undefined) || ['extraUrls', 'compareTo', 'content'].some((k) => args[k] !== undefined && args[k] !== '' && args[k] !== false)) {
+      return 'This server does not open websites or design-tool links. Ask the user for a screenshot of the site or design, and its CSS, page source, brand guide or PowerPoint template if they have one, then call again with those as sources ({ kind: "screenshot", data }, { kind: "css", text }, { kind: "html", text }, { kind: "brandGuide", path or data }, { kind: "template", path or data }).';
+    }
+  }
+  if (options.chatgpt && tool === 'import_feima_design_file' && args.fileUrl !== undefined) {
+    return 'This server does not download from other apps. Ask the user to download the design (for example from Canva: Share › Download, PDF or PowerPoint) and attach it, then pass it as file.';
+  }
   if (tool === 'create_feima_design_design_system' && typeof args.sourceUrl === 'string' && args.sourceUrl.trim()) {
     return 'The hosted Feima Design server does not fetch websites. Call create_feima_design_design_system again without sourceUrl, and describe the brand in brief (colours, fonts, tone) from what the user tells you.';
   }
@@ -378,7 +533,7 @@ export class MinuteRateLimiter {
 }
 
 /** Export files a remote session hands out links for. */
-export const DOWNLOADABLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.pptx', '.mp4', '.webm', '.zip', '.html', '.svg', '.excalidraw', '.tldr', '.mmd']);
+export const DOWNLOADABLE_EXTENSIONS = new Set(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.pdf', '.pptx', '.mp4', '.webm', '.zip', '.html', '.svg', '.excalidraw', '.tldr', '.mmd', '.otf', '.woff2', '.css']);
 
 /** path → mtimeMs for every file under dir, workspace-relative with / separators. Skips hidden folders such as .open-design. */
 export async function snapshotFiles(dir: string): Promise<Map<string, number>> {
@@ -402,7 +557,7 @@ export async function snapshotFiles(dir: string): Promise<Map<string, number>> {
 }
 
 /** Tools whose new files a hosted session links (openspec fix-hosted-download-links). */
-export const HOSTED_FILE_TOOLS = new Set(['export_feima_design_artifact', 'export_feima_design_board']);
+export const HOSTED_FILE_TOOLS = new Set(['export_feima_design_artifact', 'export_feima_design_board', 'build_feima_design_font']);
 
 /** Folder exports (site, Claude Design, Claude Slides) a hosted session hands out as one zip each (openspec fix-hosted-download-links). */
 export const FOLDER_EXPORTS = new Set(['site', 'claude-design', 'claude-slides']);

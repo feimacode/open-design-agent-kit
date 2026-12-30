@@ -1,0 +1,21 @@
+{
+  "brief": "A 10-second animated chart for Harbour Credit Union's annual members report: member savings from 2022 to 2026 (41, 48, 56, 63 and 72 million dollars). Clear, trustworthy, axis must stay correct.",
+  "check": {
+    "errors": 0,
+    "warnings": 7,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 5,
+    "note": "Final round judged after the panel had scored the film and asked for fixes; the critic was told the panel scores."
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

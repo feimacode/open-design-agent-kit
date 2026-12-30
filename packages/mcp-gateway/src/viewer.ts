@@ -12,7 +12,7 @@ import { randomBytes } from 'node:crypto';
 import { createReadStream, promises as fs } from 'node:fs';
 import type { ServerResponse } from 'node:http';
 import * as path from 'node:path';
-import { planSiteBundle } from '@feimacode/open-design-agent-kit-core';
+import { planSiteBundle, withCommentLayer } from '@feimacode/open-design-agent-kit-core';
 import type { ProjectRef, ProjectStore } from './projects';
 
 export const VIEW_ID = /^odv_[0-9a-f]{32}$/;
@@ -158,7 +158,8 @@ export class Viewer {
     if (!stat?.isFile()) return expired(res, 404);
     const type = TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream';
     if (rel === meta.entry && type.startsWith('text/html')) {
-      const body = Buffer.from(withReportBar(await fs.readFile(file, 'utf8'), this.reportEmail, match[1]));
+      // The entry page carries the comment layer, so a viewer link can be marked up and pasted back (openspec add-comments-on-every-route).
+      const body = Buffer.from(withCommentLayer(withReportBar(await fs.readFile(file, 'utf8'), this.reportEmail, match[1]), meta.entry));
       res.writeHead(200, { ...VIEWER_HEADERS, 'content-type': type, 'content-length': String(body.length), 'cache-control': 'public, max-age=300' });
       res.end(body);
       return;

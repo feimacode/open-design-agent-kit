@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Linear (iOS)"
+description: "Fast issue tracker. Linear Purple #5E6AD2 on near-OLED #08090A, ultra-dense issue list, the Cmd+K command menu, cycle bars, drawn status iconography"
+colors:
+  primary: "#5E6AD2"
+  on-primary: "#FFFFFF"
+  background: "#08090A"
+  surface: "#141516"
+  text: "#F7F8F8"
+  muted: "#8A8F98"
+  border: "#23252A"
+  success: "#4CB782"
+  warning: "#F2C94C"
+  danger: "#EB5757"
+  light:
+    primary: "#5e6ad2"
+    on-primary: "#ffffff"
+    background: "#FFFFFF"
+    surface: "#F4F5F8"
+    text: "#08090A"
+    text-secondary: "#0a0a0a"
+    muted: "#373b43"
+    border: "#a7a9b0"
+    success: "#36a470"
+    warning: "#b38b00"
+    danger: "#eb5757"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "36px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "28px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "15px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Linear (iOS)
 
 > Category: Mobile Apps

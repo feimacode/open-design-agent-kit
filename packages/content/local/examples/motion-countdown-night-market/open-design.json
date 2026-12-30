@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-countdown-night-market",
+  "title": "Harbourside Night Market: countdown in three sizes",
+  "description": "A 9-second countdown for a night market that reflows to Story (9:16), square and landscape: the number flips from 3 to 1 day under string lights, then the date and place.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A countdown for the Harbourside Night Market, Friday 7 November from 5 pm at Wharf 3. Story, square post and landscape screen versions from one design. Festive, string lights, three days to go."
+      }
+    }
+  }
+}

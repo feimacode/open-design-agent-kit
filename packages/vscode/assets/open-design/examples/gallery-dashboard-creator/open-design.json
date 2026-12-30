@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-dashboard-creator",
+  "title": "Kiln Notes — Creator analytics",
+  "description": "A pottery channel’s February contact sheet ranks three videos and turns playback figures into a pitch for the next episode.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Kiln Notes — Creator analytics. For a pottery creator, lead with February 2027 views and follower growth against January. Make the ranked video stills the centrepiece of a wide contact sheet, with a thumbnail, play count and runtime for each. End with a specific next episode supported by the results. Use a single lead tile above two smaller ones on mobile. Plum #441E40, peach #FFAC86 and porcelain #FFF2E9. Use Bricolage Grotesque. Wheel-thrown vessel mark and three separate public-domain or CC0 ceramic photographs, one per post. Responsive HTML with labelled sample data, local fonts and no network dependencies."
+      }
+    }
+  }
+}

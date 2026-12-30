@@ -1,0 +1,21 @@
+{
+  "brief": "An invoice from Jun Park Illustration to Tidewater Magazine, INV-2027-014, for the Autumn 2027 issue: four lines (cover, four spots, social crops, an extra round of changes), GST 10%, bank details, due in 14 days. The lines and totals come from a sample data file. A4. Cobalt and white, modern, warm.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "note": "Lines, client and totals are bound to example.data.json (data-od-bind); the HTML keeps the same values so the raw file reads right.",
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

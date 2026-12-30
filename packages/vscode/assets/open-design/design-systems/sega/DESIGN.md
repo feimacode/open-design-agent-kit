@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Sega"
+description: "An arcade-inspired game interface: vivid royal-blue canvas, pixel-mono display type, white cabinet panels with a hard offset shadow, and a bright-yellow accent."
+colors:
+  primary: "#ffda14"
+  on-primary: "#1a1400"
+  background: "#4502ff"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#1f2937"
+  muted: "#5b6472"
+  border: "#111827"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "VT323"
+    fontSize: "68px"
+    lineHeight: "1.05"
+    letterSpacing: "0.02em"
+  headline:
+    fontFamily: "VT323"
+    fontSize: "35px"
+    lineHeight: "1.05"
+    letterSpacing: "0.02em"
+  title:
+    fontFamily: "VT323"
+    fontSize: "27px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "17px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "15px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "15px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Sega
 
 > Category: Retro & Nostalgic

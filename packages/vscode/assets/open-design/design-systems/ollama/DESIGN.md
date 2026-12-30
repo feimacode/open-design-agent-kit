@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Ollama"
+description: "Run LLMs locally. Terminal-first, monochrome simplicity."
+colors:
+  primary: "#000000"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#fafafa"
+  text: "#000000"
+  text-secondary: "#262626"
+  muted: "#737373"
+  border: "#e5e5e5"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "SF Pro Rounded"
+    fontSize: "48px"
+    lineHeight: "1"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "SF Pro Rounded"
+    fontSize: "30px"
+    lineHeight: "1"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "SF Pro Rounded"
+    fontSize: "24px"
+  body:
+    fontFamily: "ui-sans-serif"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "ui-sans-serif"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "9999px"
+  md: "12px"
+  lg: "9999px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Ollama
 
 > Category: AI & LLM

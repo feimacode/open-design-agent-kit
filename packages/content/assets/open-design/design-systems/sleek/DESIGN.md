@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Sleek"
+description: "Modern minimalist aesthetic with clean lines, intentional color palette, subtle interactions, and consistent spacing."
+colors:
+  primary: "#60a5fa"
+  on-primary: "#06101d"
+  background: "#090b12"
+  surface: "#121722"
+  text: "#f8fafc"
+  text-secondary: "#cbd5e1"
+  muted: "#94a3b8"
+  border: "#2a3447"
+  success: "#22c55e"
+  warning: "#fbbf24"
+  danger: "#fb7185"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Sleek
 
 > Category: Modern & Minimal

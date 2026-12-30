@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Brutalism"
+description: "Raw, anti-design aesthetic inspired by concrete architecture with unadorned elements, jarring layouts, and functional minimalism."
+colors:
+  primary: "#ffef5a"
+  on-primary: "#000000"
+  background: "#f5f1e8"
+  surface: "#ffffff"
+  text: "#000000"
+  text-secondary: "#222222"
+  muted: "#555555"
+  border: "#000000"
+  success: "#00b050"
+  warning: "#ff8c00"
+  danger: "#ff2b2b"
+typography:
+  display:
+    fontFamily: "Arial Black"
+    fontSize: "88px"
+    lineHeight: "0.98"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Arial Black"
+    fontSize: "42px"
+    lineHeight: "0.98"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Arial Black"
+    fontSize: "28px"
+  body:
+    fontFamily: "Arial"
+    fontSize: "17px"
+    lineHeight: "1.35"
+  label:
+    fontFamily: "Arial"
+    fontSize: "14px"
+  code:
+    fontFamily: "Courier New"
+    fontSize: "14px"
+rounded:
+  sm: "0px"
+  md: "0px"
+  lg: "0px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Brutalism
 
 > Category: Bold & Expressive

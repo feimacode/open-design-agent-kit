@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Neumorphism"
+description: "Soft, extruded UI elements with inner and outer shadows on monochromatic surfaces for a tactile, embedded look."
+colors:
+  primary: "#b46a46"
+  on-primary: "#111111"
+  background: "#f7eee6"
+  surface: "#fff8f1"
+  text: "#2b211c"
+  text-secondary: "#5a4b43"
+  muted: "#8a7a70"
+  border: "#dac8b9"
+  success: "#4d8f5a"
+  warning: "#c88735"
+  danger: "#b84c4c"
+typography:
+  display:
+    fontFamily: "Space Mono"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Space Mono"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Space Mono"
+    fontSize: "24px"
+  body:
+    fontFamily: "Space Mono"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Space Mono"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "14px"
+  md: "22px"
+  lg: "34px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Neumorphism
 
 > Category: Morphism & Effects

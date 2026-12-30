@@ -1,5 +1,6 @@
 import * as vscode from 'vscode';
-import { injectScriptNonce, loadExampleHtml, resolveContentRoot, type ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import type { ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import { exampleHtmlFor } from '../../workspace/exampleHtml';
 import { remixAndOpen } from '../commands/remixAndOpen';
 import type { ILogService } from '../log/logService';
 import { OD_TOKENS_CSS, odFontFaceCss } from './openDesignTheme';
@@ -32,10 +33,8 @@ export class ExamplePreviewProvider {
   static show(
     context: vscode.ExtensionContext,
     contentIndex: ContentIndex,
-    assetsRoot: string,
     skillId: string,
     log: ILogService,
-    communityContentDir?: string,
   ): void {
     log.info(`ExamplePreviewProvider: showing ${skillId}`);
     if (ExamplePreviewProvider.instance) {
@@ -52,7 +51,7 @@ export class ExamplePreviewProvider {
       localResourceRoots: [context.extensionUri],
     });
 
-    ExamplePreviewProvider.instance = new ExamplePreviewProvider(context, panel, contentIndex, assetsRoot, skillId, log, communityContentDir);
+    ExamplePreviewProvider.instance = new ExamplePreviewProvider(context, panel, contentIndex, skillId, log);
   }
 
   // Stashed until the webview's own script has loaded and signals 'ready' —
@@ -64,10 +63,8 @@ export class ExamplePreviewProvider {
     private readonly context: vscode.ExtensionContext,
     private readonly panel: vscode.WebviewPanel,
     private readonly contentIndex: ContentIndex,
-    private readonly assetsRoot: string,
     initialSkillId: string,
     private readonly log: ILogService,
-    private readonly communityContentDir?: string,
   ) {
     this.pendingSkillId = initialSkillId;
     this.panel.webview.html = this.buildHtml(this.panel.webview);
@@ -81,7 +78,7 @@ export class ExamplePreviewProvider {
           }
           break;
         case 'remix':
-          await remixAndOpen(this.contentIndex, this.assetsRoot, message.id as string, this.log, this.communityContentDir);
+          await remixAndOpen(this.contentIndex, message.id as string, this.log);
           break;
       }
     });
@@ -99,15 +96,14 @@ export class ExamplePreviewProvider {
       return;
     }
     this.panel.title = skill.name;
-    const root = resolveContentRoot(skill.source, { assetsRoot: this.assetsRoot, communityContentDir: this.communityContentDir });
     let html = '';
     try {
-      html = injectScriptNonce(await loadExampleHtml(root, skill.exampleArtifactPath), this.panelNonce);
+      html = await exampleHtmlFor(this.contentIndex, skillId, skill, this.panelNonce);
     } catch (err) {
       // Leave html empty; the webview shows a "no preview" state.
       this.log.error(err, `ExamplePreviewProvider: failed to read example.html for ${skillId}`);
     }
-    this.panel.webview.postMessage({ type: 'load', id: skillId, name: skill.name, html, source: skill.source });
+    this.panel.webview.postMessage({ type: 'load', id: skillId, name: skill.name, html, source: skill.source, by: skill.community?.name });
   }
 
   private buildHtml(webview: vscode.Webview): string {

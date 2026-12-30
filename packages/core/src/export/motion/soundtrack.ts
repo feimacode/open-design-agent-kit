@@ -6,7 +6,7 @@
 // tracks are mixed by ffmpeg in one pass after capture, so the page's audio
 // clock is never used and the render stays deterministic. Only local files
 // inside the design's folder (or a workspace file passed as `audio`) are used:
-// the kit never downloads, generates or bundles music.
+// the kit never downloads or bundles music; sound made in code lives in madeSound.ts.
 import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
@@ -55,6 +55,12 @@ export interface AudioTrack {
   fadeOutS: number;
   /** A bed passed as `audio` is trimmed to the film without a clipping warning. */
   bed?: boolean;
+  /** Seconds into the source where playback starts (a video clip's data-in, or a scene export that starts mid-track). */
+  sourceOffsetS?: number;
+  /** Playback rate of the source (a video clip's data-rate); 1 by default. */
+  rate?: number;
+  /** Where the track came from (openspec add-film-sound-choice): supplied by the user, made by the kit, or a clip's own sound. */
+  origin?: 'supplied' | 'made' | 'clip';
 }
 
 /** Reads `<audio>` elements from HTML source (the check uses this; the export reads the live page). */
@@ -170,7 +176,9 @@ export function skippedMessage(s: ResolvedTracks['skipped'][number]): string {
 
 /** How long each track actually plays in a film of `filmS` seconds, given the source's own length when known. */
 export function playedSeconds(t: AudioTrack, filmS: number, sourceS?: number): number {
-  const wanted = Math.min(t.durationS ?? Infinity, sourceS ?? Infinity, Math.max(0, filmS - t.startS));
+  const rate = t.rate && t.rate > 0 ? t.rate : 1;
+  const left = sourceS === undefined ? Infinity : Math.max(0, sourceS - (t.sourceOffsetS ?? 0)) / rate;
+  const wanted = Math.min(t.durationS ?? Infinity, left, Math.max(0, filmS - t.startS));
   return Number.isFinite(wanted) ? Math.max(0, wanted) : Math.max(0, filmS - t.startS);
 }
 
@@ -183,7 +191,8 @@ export function clippedTracks(tracks: AudioTrack[], filmS: number, sourceSeconds
       out.push(`${t.src} starts at ${t.startS}s, after the film ends (${filmS.toFixed(2)}s), so it isn't heard.`);
       return;
     }
-    const natural = Math.min(t.durationS ?? Infinity, sourceSeconds[i] ?? Infinity);
+    const src = sourceSeconds[i];
+    const natural = Math.min(t.durationS ?? Infinity, src === undefined ? Infinity : Math.max(0, src - (t.sourceOffsetS ?? 0)) / (t.rate && t.rate > 0 ? t.rate : 1));
     const end = t.startS + natural;
     if (Number.isFinite(end) && end > filmS + 0.25 && t.fadeOutS === 0) out.push(`${t.src} runs to ${end.toFixed(2)}s but the film ends at ${filmS.toFixed(2)}s, so it is cut off mid-sound. Shorten it with data-duration or add data-fade-out.`);
   });
@@ -192,18 +201,60 @@ export function clippedTracks(tracks: AudioTrack[], filmS: number, sourceSeconds
 
 const s3 = (n: number): string => String(Number(n.toFixed(3)));
 
+/** atempo takes 0.5–2 per filter, so other rates are a chain of them. */
+export function atempoChain(rate: number): string[] {
+  const out: string[] = [];
+  let r = rate;
+  while (r > 2) {
+    out.push('atempo=2');
+    r /= 2;
+  }
+  while (r < 0.5) {
+    out.push('atempo=0.5');
+    r /= 0.5;
+  }
+  out.push(`atempo=${s3(r)}`);
+  return out;
+}
+
+/**
+ * Tracks as heard from `offsetS` seconds into the film (a scene or range export, openspec
+ * add-longer-films-and-cut-exports): later tracks move earlier, a track already playing starts mid-source,
+ * and tracks that ended before the offset are dropped.
+ */
+export function shiftTracks(tracks: AudioTrack[], offsetS: number): AudioTrack[] {
+  if (offsetS <= 0) return tracks;
+  const out: AudioTrack[] = [];
+  for (const t of tracks) {
+    if (t.startS >= offsetS) {
+      out.push({ ...t, startS: t.startS - offsetS });
+      continue;
+    }
+    const cut = offsetS - t.startS;
+    if (t.durationS !== undefined && t.durationS <= cut) continue;
+    const rate = t.rate && t.rate > 0 ? t.rate : 1;
+    out.push({ ...t, startS: 0, sourceOffsetS: (t.sourceOffsetS ?? 0) + cut * rate, durationS: t.durationS === undefined ? undefined : t.durationS - cut, fadeInS: 0 });
+  }
+  return out;
+}
+
 /**
  * The ffmpeg filter graph: each track trimmed, faded, set to its volume and delayed to its start; then mixed,
  * padded or cut to the film's length and normalised (single-pass loudnorm). Input 0 is the video, so track i is
  * input i + 1. Output label: [aout].
  */
-export function audioFilterGraph(tracks: AudioTrack[], filmS: number, sourceSeconds: Array<number | undefined> = []): string {
+export function audioFilterGraph(tracks: AudioTrack[], filmS: number, sourceSeconds: Array<number | undefined> = [], opts: { firstInput?: number; normalise?: boolean } = {}): string {
+  const firstInput = opts.firstInput ?? 1;
   const parts: string[] = [];
   const labels: string[] = [];
   tracks.forEach((t, i) => {
     const played = playedSeconds(t, filmS, sourceSeconds[i]);
     if (played <= 0) return;
-    const chain = [`atrim=0:${s3(played)}`, 'asetpts=PTS-STARTPTS', 'aformat=sample_rates=48000:channel_layouts=stereo', `volume=${s3(t.volume)}`];
+    const rate = t.rate && t.rate > 0 ? t.rate : 1;
+    const from = t.sourceOffsetS ?? 0;
+    const chain = [`atrim=${s3(from)}:${s3(from + played * rate)}`, 'asetpts=PTS-STARTPTS'];
+    if (rate !== 1) chain.push(...atempoChain(rate));
+    chain.push('aformat=sample_rates=48000:channel_layouts=stereo', `volume=${s3(t.volume)}`);
     const fadeIn = Math.min(t.fadeInS, played);
     if (fadeIn > 0) chain.push(`afade=t=in:st=0:d=${s3(fadeIn)}`);
     const fadeOut = Math.min(t.fadeOutS, played);
@@ -211,22 +262,22 @@ export function audioFilterGraph(tracks: AudioTrack[], filmS: number, sourceSeco
     const delay = Math.round(t.startS * 1000);
     if (delay > 0) chain.push(`adelay=delays=${delay}:all=1`);
     const label = `a${i}`;
-    parts.push(`[${i + 1}:a]${chain.join(',')}[${label}]`);
+    parts.push(`[${i + firstInput}:a]${chain.join(',')}[${label}]`);
     labels.push(`[${label}]`);
   });
   if (labels.length === 0) return '';
   const mix = labels.length > 1 ? `${labels.join('')}amix=inputs=${labels.length}:duration=longest:normalize=0,` : `${labels[0]}`;
-  const tail = `apad,atrim=0:${s3(filmS)},loudnorm=I=${LOUDNESS_TARGET_LUFS}:TP=${TRUE_PEAK_CEILING_DB}:LRA=11,aresample=48000[aout]`;
+  const tail = opts.normalise === false ? `apad,atrim=0:${s3(filmS)},aresample=48000[aout]` : `apad,atrim=0:${s3(filmS)},loudnorm=I=${LOUDNESS_TARGET_LUFS}:TP=${TRUE_PEAK_CEILING_DB}:LRA=11,aresample=48000[aout]`;
   parts.push(labels.length > 1 ? `${mix}${tail}` : `${mix}${tail}`);
   return parts.join(';');
 }
 
 /** ffmpeg arguments that mux an encoded (silent) video with the mixed tracks, copying the video stream. */
-export function muxArgs(input: { video: string; tracks: AudioTrack[]; graph: string; encoder: 'aac' | 'libopus' | 'libvorbis'; filmS: number; out: string }): string[] {
+export function muxArgs(input: { video: string; tracks: AudioTrack[]; graph: string; encoder: 'aac' | 'libopus' | 'libvorbis' | 'pcm_s16le'; filmS: number; out: string }): string[] {
   const args = ['-i', input.video];
   for (const t of input.tracks) args.push('-i', t.abs);
-  args.push('-filter_complex', input.graph, '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', input.encoder, '-b:a', input.encoder === 'aac' ? '192k' : '160k');
-  if (input.encoder === 'aac') args.push('-movflags', '+faststart');
+  args.push('-filter_complex', input.graph, '-map', '0:v', '-map', '[aout]', '-c:v', 'copy', '-c:a', input.encoder, ...(input.encoder === 'pcm_s16le' ? [] : ['-b:a', input.encoder === 'aac' ? '192k' : '160k']));
+  if (input.encoder === 'aac' && !/\.mov$/i.test(input.out)) args.push('-movflags', '+faststart');
   args.push('-t', s3(input.filmS), input.out);
   return args;
 }
@@ -235,6 +286,16 @@ function runFfmpeg(ffmpegPath: string, args: string[]): Promise<{ ok: boolean; s
   return new Promise((resolve) => {
     execFile(ffmpegPath, ['-hide_banner', ...args], { timeout: 5 * 60_000, maxBuffer: 32 * 1024 * 1024, windowsHide: true }, (err, _out, stderr) => resolve({ ok: !err, stderr: String(stderr ?? '') }));
   });
+}
+
+/**
+ * Writes one track alone as a WAV stem as long as the film, placed at its time, at its volume and fades, not
+ * normalised, so stems laid side by side in an editor add up to the mix before loudness normalisation.
+ */
+export async function writeStem(ffmpegPath: string, track: AudioTrack, filmS: number, sourceS: number | undefined, out: string): Promise<{ ok: boolean; stderr: string }> {
+  const graph = audioFilterGraph([track], filmS, [sourceS], { firstInput: 0, normalise: false });
+  if (!graph) return { ok: false, stderr: 'the track plays no sound inside the film' };
+  return runFfmpeg(ffmpegPath, ['-y', '-i', track.abs, '-filter_complex', graph, '-map', '[aout]', '-c:a', 'pcm_s16le', '-t', s3(filmS), out]);
 }
 
 /** A media file's duration in seconds from ffmpeg's header read, or undefined. */

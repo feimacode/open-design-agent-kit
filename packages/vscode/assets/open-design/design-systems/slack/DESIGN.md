@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Slack"
+description: "Workplace communication platform. Aubergine-primary, multi-accent logo palette, light surfaces with dark sidebar, warm and approachable."
+colors:
+  primary: "#4a154b"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f8f8f8"
+  text: "#1d1c1d"
+  text-secondary: "#1d1c1d"
+  muted: "#616061"
+  border: "#dddddd"
+  success: "#2eb67d"
+  warning: "#ecb22e"
+  danger: "#e01e5a"
+typography:
+  display:
+    fontFamily: "Larsseit"
+    fontSize: "48px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.021em"
+  headline:
+    fontFamily: "Larsseit"
+    fontSize: "28px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.021em"
+  title:
+    fontFamily: "Larsseit"
+    fontSize: "22px"
+  body:
+    fontFamily: "system-ui"
+    fontSize: "15px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "system-ui"
+    fontSize: "13px"
+  code:
+    fontFamily: "Monaco"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Slack
 
 > Category: Productivity & SaaS

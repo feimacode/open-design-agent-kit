@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Where Port Ellis's household waste goes in a year: infographic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;800&display=swap">
+<style>
+:root { --yellow: #ffd23f; --black: #121212; --ink2: #1d1d1d; --cream: #f5f0e6; --muted: #bdb6a8;
+  --font-display: "Anton", Impact, sans-serif; --font-body: "Archivo", system-ui, sans-serif; }
+[data-od-card] { --od-bleed: 3mm; width: calc(297mm + 2 * var(--od-bleed)); height: calc(420mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; }
+body { margin: 0; background: #d6d1c8; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+p, h1, h2, h3, ul, ol, dl, dd, figure { margin: 0; }
+[data-od-card] { background: var(--black); color: var(--cream); font-family: var(--font-body); font-size: 13pt; line-height: 1.4; }
+.hero { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--od-bleed) + 152mm); background: var(--yellow); color: var(--black); overflow: hidden; }
+.hero .in { position: absolute; left: calc(var(--od-bleed) + 18mm); right: calc(var(--od-bleed) + 18mm); top: calc(var(--od-bleed) + 16mm); }
+.kicker { font-weight: 800; font-size: 13pt; letter-spacing: 0.14em; text-transform: uppercase; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 80pt; line-height: 0.9; text-transform: uppercase; margin-top: 5mm; max-width: 230mm; }
+.big { position: absolute; right: 0; bottom: 0; text-align: right; }
+.big b { font-family: var(--font-display); font-weight: 400; font-size: 120pt; line-height: 0.85; display: block; }
+.big span { font-weight: 800; font-size: 14pt; display: block; margin-top: 5mm; }
+.binsvg { position: absolute; left: calc(var(--od-bleed) + 14mm); bottom: -2mm; width: 100mm; }
+.body { position: absolute; left: calc(var(--od-bleed) + 18mm); right: calc(var(--od-bleed) + 18mm); top: calc(var(--od-bleed) + 164mm); bottom: calc(var(--od-bleed) + 14mm); display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto auto auto 1fr auto; gap: 8mm 14mm; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 26pt; line-height: 1; text-transform: uppercase; color: var(--yellow); margin-bottom: 4mm; }
+.bins { grid-column: 1 / -1; }
+.bins ul { list-style: none; padding: 0; display: grid; gap: 3mm; }
+.bins li { display: grid; grid-template-columns: 70mm 1fr 30mm; align-items: center; gap: 5mm; }
+.bins .lbl { font-weight: 600; }
+.track { height: 9mm; background: var(--ink2); }
+.track span { display: block; height: 100%; }
+.bins li b { font-family: var(--font-display); font-weight: 400; font-size: 20pt; text-align: right; }
+.rings { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+.ring { margin: 0; position: relative; text-align: center; }
+.ring svg { width: 100%; display: block; }
+.ring b { position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; display: grid; place-items: center; font-family: var(--font-display); font-weight: 400; font-size: 22pt; }
+.ring figcaption { font-size: 11pt; font-weight: 600; margin-top: 2mm; line-height: 1.25; }
+.note { font-size: 11pt; color: var(--muted); margin-top: 3mm; }
+.redbin .stack { display: flex; height: 16mm; gap: 0.8mm; }
+.redbin ul { list-style: none; padding: 0; margin-top: 4mm; display: grid; grid-template-columns: 1fr 1fr; gap: 2mm 5mm; font-size: 11.5pt; }
+.redbin li { display: flex; gap: 2mm; align-items: baseline; }
+.redbin i { width: 3.5mm; height: 3.5mm; flex: none; display: inline-block; transform: translateY(0.3mm); }
+.redbin li b { font-weight: 800; }
+.change { grid-column: 1 / -1; align-self: end; }
+.save { grid-column: 1 / -1; }
+.save p { display: flex; align-items: baseline; gap: 6mm; border-top: 0.3mm solid #3a3a3a; border-bottom: 0.3mm solid #3a3a3a; padding: 3mm 0; font-size: 14pt; font-weight: 600; }
+.save b { font-family: var(--font-display); font-weight: 400; font-size: 36pt; line-height: 1; color: #7cc26a; white-space: nowrap; }
+.change ol { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; counter-reset: c; }
+.change li { border-top: 1.2mm solid var(--yellow); padding-top: 4mm; counter-increment: c; }
+.change li::before { content: counter(c); font-family: var(--font-display); font-size: 40pt; line-height: 1; color: var(--yellow); display: block; margin-bottom: 2mm; }
+.change b { display: block; font-weight: 800; font-size: 14pt; margin-bottom: 1mm; }
+.src { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 10pt; color: var(--muted); border-top: 0.3mm solid #3a3a3a; padding-top: 3mm; }
+</style>
+</head>
+<body>
+<div data-od-card>
+  <div class="hero">
+    <svg class="binsvg" viewBox="0 0 300 170" aria-hidden="true">
+      <g transform="translate(10 20)"><rect x="0" y="22" width="80" height="128" rx="6" fill="#121212"/><rect x="-6" y="8" width="92" height="18" rx="4" fill="#e8483b"/><rect x="28" y="0" width="24" height="10" rx="3" fill="#e8483b"/></g>
+      <g transform="translate(108 20)"><rect x="0" y="22" width="80" height="128" rx="6" fill="#121212"/><rect x="-6" y="8" width="92" height="18" rx="4" fill="#fff7d6"/><rect x="28" y="0" width="24" height="10" rx="3" fill="#fff7d6"/><path d="M40 70 l14 24 h-28z" fill="none" stroke="#ffd23f" stroke-width="5" stroke-linejoin="round"/></g>
+      <g transform="translate(206 20)"><rect x="0" y="22" width="80" height="128" rx="6" fill="#121212"/><rect x="-6" y="8" width="92" height="18" rx="4" fill="#7cc26a"/><rect x="28" y="0" width="24" height="10" rx="3" fill="#7cc26a"/><path d="M40 100 c-14 -10 -14 -30 0 -40 c14 10 14 30 0 40z M40 100 v-34" fill="none" stroke="#7cc26a" stroke-width="5" stroke-linecap="round"/></g>
+    </svg>
+    <div class="in">
+      <p class="kicker">Port Ellis household waste, 2025 to 2026</p>
+      <h1>Where our bins go in a year</h1>
+    </div>
+    <p class="big" style="right: calc(var(--od-bleed) + 18mm); bottom: calc(var(--od-bleed) + 12mm);"><b>98,400 t</b><span>from 41,000 homes, about 2.4 tonnes each</span></p>
+  </div>
+  <div class="body">
+    <section class="bins"><h2>Tonnes by bin</h2><ul><li><span class="lbl">Red bin, landfill</span><span class="track"><span style="width:100.0%;background:#e8483b"></span></span><b>46,200 t</b></li><li><span class="lbl">Yellow bin, recycling</span><span class="track"><span style="width:59.7%;background:#ffd23f"></span></span><b>27,600 t</b></li><li><span class="lbl">Green bin, food and garden</span><span class="track"><span style="width:45.5%;background:#7cc26a"></span></span><b>21,000 t</b></li><li><span class="lbl">Hard waste and drop-off</span><span class="track"><span style="width:7.8%;background:#bfb6a8"></span></span><b>3,600 t</b></li></ul></section>
+    <section><h2>How much is recovered</h2><div class="rings"><figure class="ring"><svg viewBox="0 0 90 90" role="img" aria-label="Yellow bin: 82% recovered"><circle cx="45" cy="45" r="34" fill="none" stroke="#2a2a2a" stroke-width="13"/><circle cx="45" cy="45" r="34" fill="none" stroke="#ffd23f" stroke-width="13" stroke-dasharray="175.2 213.6" transform="rotate(-90 45 45)"/></svg><b>82%</b><figcaption>Yellow bin</figcaption></figure><figure class="ring"><svg viewBox="0 0 90 90" role="img" aria-label="Green bin: 96% recovered"><circle cx="45" cy="45" r="34" fill="none" stroke="#2a2a2a" stroke-width="13"/><circle cx="45" cy="45" r="34" fill="none" stroke="#7cc26a" stroke-width="13" stroke-dasharray="205.1 213.6" transform="rotate(-90 45 45)"/></svg><b>96%</b><figcaption>Green bin</figcaption></figure><figure class="ring"><svg viewBox="0 0 90 90" role="img" aria-label="Hard waste: 41% recovered"><circle cx="45" cy="45" r="34" fill="none" stroke="#2a2a2a" stroke-width="13"/><circle cx="45" cy="45" r="34" fill="none" stroke="#f5f0e6" stroke-width="13" stroke-dasharray="87.6 213.6" transform="rotate(-90 45 45)"/></svg><b>41%</b><figcaption>Hard waste</figcaption></figure></div><p class="note">Share of each stream turned into new material or compost. Red-bin waste goes to landfill.</p></section>
+    <section class="redbin"><h2>What's in the red bin</h2><div class="stack"><span style="flex:38;background:#7cc26a" title="Food scraps"></span><span style="flex:9;background:#b5dea6" title="Garden waste"></span><span style="flex:14;background:#ffd23f" title="Recyclables in the wrong bin"></span><span style="flex:12;background:#f5f0e6" title="Soft plastics"></span><span style="flex:11;background:#a39c90" title="Nappies and hygiene"></span><span style="flex:16;background:#6d6a64" title="Everything else"></span></div><ul><li><i style="background:#7cc26a"></i><b>38%</b> Food scraps</li><li><i style="background:#b5dea6"></i><b>9%</b> Garden waste</li><li><i style="background:#ffd23f"></i><b>14%</b> Recyclables in the wrong bin</li><li><i style="background:#f5f0e6"></i><b>12%</b> Soft plastics</li><li><i style="background:#a39c90"></i><b>11%</b> Nappies and hygiene</li><li><i style="background:#6d6a64"></i><b>16%</b> Everything else</li></ul></section>
+    <section class="save"><p><b>8,800 t</b>kept out of landfill each year if half the food scraps moved to the green bin</p></section>
+    <section class="change"><h2>Three things that would change the picture</h2><ol>
+      <li><b>Food scraps in the green bin</b>38% of the red bin is food that could be composted instead.</li>
+      <li><b>Soft plastics to the shops</b>Clean bags and wrap go to supermarket drop-off points, not the yellow bin.</li>
+      <li><b>Loose, not bagged, recycling</b>Bagged recycling can't be sorted and ends up in landfill. Tip it in loose.</li></ol></section>
+    <p class="src"><span>Figures are illustrative, for a fictional council. Source format: annual kerbside collection report.</span><span>portellis.example/bins</span></p>
+  </div>
+</div>
+</body>
+</html>

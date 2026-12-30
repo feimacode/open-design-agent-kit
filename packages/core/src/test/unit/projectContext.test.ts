@@ -57,7 +57,7 @@ describe('project context files (add-impeccable-interop)', () => {
 
   it('builds front matter from resolved tokens, skipping non-plain colours', () => {
     const fm = designMdFrontMatter(DS);
-    assert.ok(fm.startsWith('---\nname: "Harbor"\ndescription: "Calm coastal palette for a café."'));
+    assert.ok(fm.startsWith('---\nversion: alpha\nname: "Harbor"\ndescription: "Calm coastal palette for a café."'));
     assert.ok(fm.includes('colors:\n  primary: "#1f6f8b"'));
     assert.ok(fm.includes('  background: "#fbfaf7"'));
     assert.ok(fm.includes('typography:\n  display:\n    fontFamily: "Fraunces"\n    fontSize: "64px"'));

@@ -21,6 +21,37 @@ export interface DesignFacts {
   device?: string;
   /** The person's own mockup photos for this design (views/mockups/*.json beside it). */
   ownMockups?: OwnMockup[];
+  /** Imported designs with a reference picture: the Original overlay (openspec add-import-diff-review). */
+  original?: OriginalOverlay;
+}
+
+/** The original an imported design is compared with, and the last review's differences on its first page. */
+export interface OriginalOverlay {
+  /** The reference picture: workspace-relative on the server, a URL the preview can load in a client. */
+  image: string;
+  /** The review's heatmap overlay (transparent PNG at the page's size), when reviewed. */
+  heatmap?: string;
+  /** The page's size in CSS px. */
+  width: number;
+  height: number;
+  /** The review's differences on this page, numbered as in the review. */
+  marks: OriginalMark[];
+}
+
+export interface OriginalMark {
+  n: number;
+  fingerprint: string;
+  label: string;
+  property: string;
+  original: string;
+  rebuilt: string;
+  open: boolean;
+  snap: boolean;
+  decision?: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
 }
 
 /** A photo the person supplied, with the four corners of the surface the design goes on (clockwise from top left, in image px). */
@@ -66,6 +97,8 @@ export interface SceneSpec {
 /** What mountView draws. */
 export interface ViewMount {
   view: string;
+  /** Original overlay: the onion skin's opacity and the swipe's split, 0-100. */
+  originalAmount?: number;
   facts: DesignFacts;
   guides?: boolean;
   /** Required for scene views. */

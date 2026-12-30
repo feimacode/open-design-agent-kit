@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-card-holiday",
+  "title": "Hartley Lane Bakery: holiday greeting card",
+  "description": "A vintage A6 holiday card from a family bakery in deep red and cream: a serif 'Season's greetings' over a still life of a loaf tied with red string, and an inside page with a handwritten thank-you and the holiday opening hours.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A holiday greeting card from Hartley Lane Bakery to its regulars: Season's greetings on the front with a festive bread photo, a short handwritten-style thank-you inside, and the Christmas opening hours. A6, front and inside. Deep red and cream, vintage."
+      }
+    }
+  }
+}

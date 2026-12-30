@@ -1,0 +1,39 @@
+name: Gallery critique
+
+# Opens a discussion for each community design that asks for critique, in the
+# gallery's discussions repository, with the design critic's verdict as its first
+# post (openspec add-gallery-feedback). giscus shows it under the design.
+#
+# Needs the secret GALLERY_DISCUSSIONS_TOKEN: a fine-grained token, or a GitHub
+# App's, that may write Discussions in feimacode/gallery-discussions only; and the
+# giscus ids in gallery/comments.json. Without either it does nothing.
+
+on:
+  push:
+    branches: [dev]
+    paths:
+      - 'community/designs/**'
+      - 'gallery/comments.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gallery-critique
+  cancel-in-progress: false
+
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Open the critique discussions
+        env:
+          GALLERY_DISCUSSIONS_TOKEN: ${{ secrets.GALLERY_DISCUSSIONS_TOKEN }}
+        run: npx tsx scripts/critique-discussions.ts

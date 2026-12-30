@@ -686,7 +686,7 @@ attachMenu(shareMoreBtn, [
   {
     items: [
       { id: 'share', label: 'Link or file…', description: 'Publish a link or download standalone HTML', icon: 'link', onSelect: () => vscode.postMessage({ type: 'share' }) },
-      { id: 'community', label: 'Share to Community…', description: 'Open a PR to awesome-open-design', icon: 'users', onSelect: () => vscode.postMessage({ type: 'share-to-community' }) },
+      { id: 'community', label: 'Share to Community…', description: 'Publish it in the Feima Design gallery, with your name', icon: 'users', onSelect: () => vscode.postMessage({ type: 'share-to-community' }) },
     ],
   },
 ]);

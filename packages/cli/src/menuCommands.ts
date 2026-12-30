@@ -16,7 +16,7 @@ import {
   type MenuOutputKind,
 } from '@feimacode/open-design-agent-kit-core';
 import { getContentAssetsRoot } from './env';
-import { photoWorkspace, type PhotoCliOptions } from './photoCommands';
+import { cliCreditLine, photoWorkspace, type PhotoCliOptions } from './photoCommands';
 
 export interface MenuCliOptions extends PhotoCliOptions {
   entry?: string;
@@ -75,5 +75,7 @@ export async function runMenuCheck(workspaceRoot: string, outputDir: string, ent
 export async function runMenuExport(workspaceRoot: string, outputDir: string, entryPath: string, flags: { cropMarks?: boolean; browser?: string }): Promise<number> {
   const result = await exportMenu({ workspaceRoot, outputDir, entryPath, cropMarks: flags.cropMarks, browserPath: flags.browser });
   console.log(formatExportMenuResult(result));
+  const credit = result.ok ? await cliCreditLine(workspaceRoot, entryPath) : undefined;
+  if (credit) console.log(credit);
   return result.ok ? 0 : 1;
 }

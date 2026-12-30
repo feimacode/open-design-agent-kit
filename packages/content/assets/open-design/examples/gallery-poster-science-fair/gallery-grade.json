@@ -1,0 +1,20 @@
+{
+  "brief": "A science fair poster by Priya S., Year 6 at Riverside Primary: “Which mulch keeps soil wettest?”, laid out like a real fair board with the question, hypothesis, method, a bar chart of soil moisture after seven days, results, conclusion and what she would test next. A3. Teal and lemon, clear; drawn chart, pots and mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

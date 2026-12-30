@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Stripe"
+description: "Payment infrastructure. Signature purple gradients, weight-300 elegance."
+colors:
+  primary: "#533afd"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#061b31"
+  text-secondary: "#273951"
+  muted: "#64748d"
+  border: "#e5edf5"
+  success: "#15be53"
+  warning: "#9b6829"
+  danger: "#ea2261"
+typography:
+  display:
+    fontFamily: "sohne-var"
+    fontSize: "56px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "sohne-var"
+    fontSize: "32px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "sohne-var"
+    fontSize: "22px"
+  body:
+    fontFamily: "sohne-var"
+    fontSize: "16px"
+    lineHeight: "1.40"
+  label:
+    fontFamily: "sohne-var"
+    fontSize: "14px"
+  code:
+    fontFamily: "SourceCodePro"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Stripe
 
 > Category: Fintech & Crypto

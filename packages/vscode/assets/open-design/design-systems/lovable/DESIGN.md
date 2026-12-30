@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Lovable"
+description: "AI full-stack builder. Playful gradients, friendly dev aesthetic."
+colors:
+  primary: "#ff4d8d"
+  on-primary: "#292929"
+  background: "#f7f4ed"
+  surface: "#f7f4ed"
+  text: "#1c1c1c"
+  text-secondary: "rgba(28, 28, 28, 0.83)"
+  muted: "#5f5f5d"
+  border: "#eceae4"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Camera Plain Variable"
+    fontSize: "60px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Camera Plain Variable"
+    fontSize: "36px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Camera Plain Variable"
+    fontSize: "20px"
+  body:
+    fontFamily: "Camera Plain Variable"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Camera Plain Variable"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Lovable
 
 > Category: Developer Tools

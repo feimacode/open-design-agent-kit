@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Together AI"
+description: "Open-source AI infrastructure. Technical, blueprint-style design."
+colors:
+  primary: "#010120"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#000000"
+  text-secondary: "rgba(0, 0, 0, 0.6)"
+  muted: "#666666"
+  border: "#ebebeb"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "The Future"
+    fontSize: "64px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "The Future"
+    fontSize: "28px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "The Future"
+    fontSize: "22px"
+  body:
+    fontFamily: "The Future"
+    fontSize: "16px"
+    lineHeight: "1.3"
+  label:
+    fontFamily: "The Future"
+    fontSize: "14px"
+  code:
+    fontFamily: "PP Neue Montreal Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Together AI
 
 > Category: AI & LLM

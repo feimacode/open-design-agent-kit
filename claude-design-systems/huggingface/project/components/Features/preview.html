@@ -1,0 +1,427 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hugging Face — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/huggingface. ML community hub:
+        IBM Plex Mono headings, HF Yellow badge accent, crisp 1px borders, 4-6px radius."
+    />
+
+    <style>
+      :root {
+        --bg: #fafafa;
+        --surface: #ffffff;
+        --surface-warm: #fff4cc;
+
+        --fg: #0d1117;
+        --fg-2: #374151;
+        --muted: #6b7280;
+        --meta: var(--muted);
+
+        --border: #e5e7eb;
+        --border-soft: #f3f4f6;
+
+        --accent: #ffd21e;
+        --accent-on: #0d1117;
+        --accent-hover: #f59e0b;
+        --accent-active: color-mix(in oklab, var(--accent), black 20%);
+
+        --success: #16a34a;
+        --warn: #f59e0b;
+        --danger: #dc2626;
+
+        --font-display: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        --font-body: "Source Sans Pro", Inter, system-ui, -apple-system, sans-serif;
+        --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+        --text-xs: 12px;
+        --text-sm: 13px;
+        --text-base: 15px;
+        --text-lg: 18px;
+        --text-xl: 24px;
+        --text-2xl: 32px;
+        --text-3xl: 40px;
+        --text-4xl: 48px;
+
+        --leading-body: 1.55;
+        --leading-tight: 1.1;
+        --tracking-display: -0.01em;
+
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --space-12: 48px;
+
+        --section-y-desktop: 80px;
+        --section-y-tablet: 48px;
+        --section-y-phone: 32px;
+
+        --radius-sm: 4px;
+        --radius-md: 6px;
+        --radius-lg: 8px;
+        --radius-pill: 9999px;
+
+        --elev-flat: none;
+        --elev-ring: 0 0 0 1px var(--border);
+        --elev-raised: 0 2px 8px color-mix(in oklab, var(--fg), transparent 90%);
+
+        --focus-ring: 0 0 0 3px rgba(13, 17, 23, 0.1);
+
+        --motion-fast: 120ms;
+        --motion-base: 200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max: 1280px;
+        --container-gutter-desktop: 24px;
+        --container-gutter-tablet: 16px;
+        --container-gutter-phone: 12px;
+      }
+
+      /* ─── Reset ─────────────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ─── Layout ─────────────────────────────────────────────── */
+      .container { max-width: var(--container-max); margin-inline: auto; padding-inline: var(--container-gutter-desktop); }
+      section { padding-block: var(--section-y-desktop); }
+      section + section { border-top: 1px solid var(--border); }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography — IBM Plex Mono for all headings/tags ─── */
+      h1, h2, h3 {
+        font-family: var(--font-display); /* IBM Plex Mono — "config file is README" */
+        font-weight: 600;                 /* Weight cap at 600 — 700 is too loud vs yellow */
+        line-height: var(--leading-tight);
+        margin: 0;
+        letter-spacing: var(--tracking-display);
+      }
+      h1 { font-size: var(--text-4xl); }
+      h2 { font-size: var(--text-2xl); }
+      h3 { font-size: var(--text-xl); }
+      p { margin: 0; font-family: var(--font-body); } /* Source Sans Pro for all body */
+      .lead { font-size: var(--text-lg); color: var(--fg-2); line-height: var(--leading-body); }
+      .body-muted { color: var(--muted); }
+      .body-sm { font-size: var(--text-sm); }
+      /* IBM Plex Mono tags — look like the strings devs paste into Python */
+      .eyebrow {
+        font-family: var(--font-display);
+        font-size: var(--text-xs);
+        font-weight: 500;
+        color: var(--muted);
+        letter-spacing: 0.02em;
+      }
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons — dark primary, yellow CTA, outlined ──────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 8px 16px;
+        border-radius: var(--radius-md); /* 6px — crisp, not rounded */
+        font-family: var(--font-display); /* IBM Plex Mono on buttons */
+        font-size: var(--text-sm);
+        font-weight: 500;
+        line-height: 1;
+        cursor: pointer;
+        border: 1px solid transparent;
+        transition: background-color var(--motion-fast) var(--ease-standard),
+                    border-color var(--motion-fast) var(--ease-standard);
+        text-decoration: none;
+      }
+      .btn:active { transform: translateY(1px); }
+      .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      /* Primary: dark — "Use this model", primary actions */
+      .btn-primary {
+        background: var(--fg);
+        color: #ffffff;
+      }
+      .btn-primary:hover { background: var(--fg-2); }
+      /* Yellow CTA: HF accent — "Pro upgrade", "Sponsor" */
+      .btn-secondary {
+        background: var(--accent);
+        color: var(--accent-on);
+        border-color: var(--accent);
+      }
+      .btn-secondary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+      /* ─── Inputs ────────────────────────────────────────────── */
+      .field { display: flex; flex-direction: column; gap: var(--space-2); }
+      .field label {
+        font-family: var(--font-display);
+        font-size: var(--text-sm); font-weight: 500;
+      }
+      .field input {
+        padding: 8px 12px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-sm);
+        outline: none;
+        transition: border-color var(--motion-fast) var(--ease-standard),
+                    box-shadow var(--motion-fast) var(--ease-standard);
+      }
+      .field input:focus-visible {
+        border-color: var(--fg);
+        box-shadow: var(--focus-ring);
+      }
+      .field input::placeholder { color: var(--muted); }
+      .field-help { font-size: var(--text-xs); color: var(--muted); }
+
+      /* ─── Cards — model card style ──────────────────────────── */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 16px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+      }
+      /* Yellow header strip — featured model card indicator */
+      .card.featured { border-top: 4px solid var(--accent); }
+
+      /* ─── Badges — task category tags ───────────────────────── */
+      .badge {
+        display: inline-flex; align-items: center; gap: var(--space-2);
+        padding: 2px 8px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-display);
+        font-size: var(--text-xs); font-weight: 500; line-height: 1.2;
+      }
+      .badge-success { color: #16a34a; background: #dcfce7; }          /* Vision green */
+      .badge-muted { color: var(--muted); background: var(--border-soft); }
+      .badge-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+      /* ─── Links, Kbd ────────────────────────────────────────── */
+      a { color: var(--fg); text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      kbd {
+        font-family: var(--font-display);
+        font-size: var(--text-xs);
+        padding: 2px 6px; border-radius: var(--radius-sm);
+        border: 1px solid var(--border); background: var(--border-soft); color: var(--muted);
+      }
+
+      /* ─── Layout helpers ────────────────────────────────────── */
+      .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-12); align-items: end; }
+      @media (max-width: 1023px) { .hero-grid { grid-template-columns: 1fr; gap: var(--space-8); } }
+      .hero-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-6); flex-wrap: wrap; }
+      .hero-meta {
+        display: flex; flex-direction: column; gap: var(--space-3);
+        padding: var(--space-4); border: 1px solid var(--border);
+        border-radius: var(--radius-md); background: var(--surface);
+      }
+      .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-5); }
+      @media (max-width: 1023px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 639px) { .features-grid { grid-template-columns: 1fr; } }
+      .form-row { display: grid; grid-template-columns: 1.4fr 1fr; gap: var(--space-12); align-items: start; }
+      @media (max-width: 1023px) { .form-row { grid-template-columns: 1fr; } }
+      .form { display: flex; flex-direction: column; gap: var(--space-4); max-width: 420px; }
+      .form-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-2); }
+      .icon { width: 16px; height: 16px; flex-shrink: 0; }
+      .row-between { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/huggingface/tokens.css
+ *
+ * Structured token bindings for "Design System Inspired by Hugging Face".
+ * ML community hub: sunshine yellow badge accent, monospace identity,
+ * crisp 1px borders, brutalist-adjacent low radius, dense power-user layout.
+ *
+ * Key brand decisions encoded here:
+ *   - HF Yellow (#ffd21e) as the lone saturated accent — badge/badge/header strip
+ *   - Ink on off-white: deep slate (#0d1117) text on #fafafa canvas
+ *   - IBM Plex Mono for headings and tags — "config file is the README" vibe
+ *   - Source Sans Pro for body prose — contrasting readable counterpart
+ *   - 4–6px radii — closer to brutalist than rounded
+ *   - Crisp 1px borders (#e5e7eb) — borders that announce themselves
+ *   - Dense tables and tight padding — built for power users
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface ─────────────────────────────────────────────────────
+   * Off-white canvas with white cards — the yellow accent on a
+   * neutral foundation maximizes its signal impact. */
+  --bg: #fafafa;             /* Canvas Subtle — the default off-white hub background */
+  --surface: #ffffff;        /* Canvas — card surfaces, white panels */
+  --surface-warm: #fff4cc;   /* HF Yellow Soft — callout backgrounds, warm tint */
+
+  /* ─── Foreground ──────────────────────────────────────────────────
+   * Deep slate — dark, readable, technical. */
+  --fg: #0d1117;             /* Ink Primary — primary text, headings */
+  --fg-2: #374151;           /* Ink Secondary — body prose */
+  --muted: #6b7280;          /* Ink Muted — captions, file paths, model authors */
+  --meta: var(--muted);      /* alias — same muted for metadata */
+
+  /* ─── Border ──────────────────────────────────────────────────────
+   * Crisp, visible borders — they announce themselves rather than hiding. */
+  --border: #e5e7eb;         /* Border Default — standard 1px hairline */
+  --border-soft: #f3f4f6;    /* Border Subtle — inner divider, row separator */
+
+  /* ─── Accent ──────────────────────────────────────────────────────
+   * HF Yellow — the sunshine yellow that makes Hugging Face instantly
+   * recognizable. Used for "new" pill, model-card header strip, badges.
+   * Dark text on yellow (--accent-on: #0d1117) for contrast. */
+  --accent: #ffd21e;
+  --accent-on: #0d1117;      /* Dark text on yellow — sufficient contrast */
+  --accent-hover: #f59e0b;   /* HF Yellow Deep — hover/active */
+  --accent-active: color-mix(in oklab, var(--accent), black 20%);
+
+  /* ─── Semantic ────────────────────────────────────────────────────
+   * Task-category colors used for model badges. Success uses vision green.
+   * Warning uses HF Yellow Deep (same as hover — reinforces the brand). */
+  --success: #16a34a;        /* Vision Green — also "build succeeded" */
+  --warn: #f59e0b;           /* HF Yellow Deep — warning / rate limit */
+  --danger: #dc2626;         /* Error Red — failed build, broken model */
+
+  /* ─── Typography ──────────────────────────────────────────────────
+   * IBM Plex Mono for headings and tags — they look like code strings.
+   * Source Sans Pro for body — readable, prose-optimized counterpart.
+   * Weight cap at 600 — 700 is too loud against yellow. */
+  --font-display: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-body: "Source Sans Pro", Inter, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Type scale — DESIGN.md §3. Display 48px, H1 32px, H2 24px, H3 18px. */
+  --text-xs: 12px;           /* Tag / Badge — IBM Plex Mono */
+  --text-sm: 13px;           /* Caption — author byline, timestamp */
+  --text-base: 15px;         /* Body — standard prose, model card */
+  --text-lg: 18px;           /* Body Large / H3 — sub-section */
+  --text-xl: 24px;           /* H2 — section heading */
+  --text-2xl: 32px;          /* H1 — page heading, model name */
+  --text-3xl: 40px;          /* Display — for marketing contexts */
+  --text-4xl: 48px;          /* Display Hero — marketing hero */
+
+  --leading-body: 1.55;      /* Source Sans Pro body reading */
+  --leading-tight: 1.1;      /* IBM Plex Mono display */
+  --tracking-display: -0.01em;
+
+  /* ─── Spacing ─────────────────────────────────────────────────────
+   * 4px base unit. Dense table padding (8px 16px per cell).
+   * Section rhythm 64–96px — community hub needs breathing room. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  --section-y-desktop: 80px;
+  --section-y-tablet: 48px;
+  --section-y-phone: 32px;
+
+  /* ─── Radius ──────────────────────────────────────────────────────
+   * 4–6px — brutalist-adjacent. Borders announce themselves.
+   * Do not round cards to 12px+ — the crisp geometry is intentional. */
+  --radius-sm: 4px;          /* Tags, small chips — nearest to sharp */
+  --radius-md: 6px;          /* Cards, inputs, buttons — the primary radius */
+  --radius-lg: 8px;          /* Slightly larger containers */
+  --radius-pill: 9999px;     /* Model task badges, status pills */
+
+  /* ─── Elevation ───────────────────────────────────────────────────
+   * Border-based containment — 1px borders are the primary depth cue.
+   * Table row hover uses background shift (#f3f4f6). */
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised: 0 2px 8px color-mix(in oklab, var(--fg), transparent 90%);
+
+  /* ─── Focus ring ──────────────────────────────────────────────────
+   * Dark ring matching the primary ink color. */
+  --focus-ring: 0 0 0 3px rgba(13, 17, 23, 0.1);
+
+  /* ─── Motion ──────────────────────────────────────────────────────
+   * Quick hover (120ms) — community hub interactions should feel snappy.
+   * Tag pop at 1.05× scale is the only exception to flat-on-hover. */
+  --motion-fast: 120ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ──────────────────────────────────────────────────────
+   * 1280px container with 280px sidebar for model browser.
+   * 24px gutter — content-dense layout. */
+  --container-max: 1280px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet: 16px;
+  --container-gutter-phone: 12px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #ffffff;
+  --accent-text: #956a00;
+  --success-text: #00822a;
+  --warn-text: #af5d00;
+  --danger-text: #dc2626;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="features">
+        <div class="stack-3">
+          <p class="eyebrow">what-this-fixture-exercises</p>
+          <h2 style="max-width: 28ch">Mono headings. Yellow accents. Crisp borders.</h2>
+        </div>
+        <div class="features-grid" style="margin-block-start: var(--space-8)">
+          <article class="card featured">
+            <h3>IBM Plex Mono</h3>
+            <p class="body-muted body-sm">
+              All headings and tags use IBM Plex Mono — they look like strings
+              developers paste into Python. Source Sans Pro for prose only.
+            </p>
+            <a href="./tokens.css" class="body-sm">Inspect →</a>
+          </article>
+          <article class="card">
+            <h3>HF Yellow (#ffd21e)</h3>
+            <p class="body-muted body-sm">
+              --accent: #ffd21e. The sunshine yellow for badge strips, "new" pills,
+              and sponsor CTAs. Dark text (--accent-on: #0d1117) for contrast.
+            </p>
+            <a href="./DESIGN.md" class="body-sm">Read the rule →</a>
+          </article>
+          <article class="card">
+            <h3>4–6px brutalist radius</h3>
+            <p class="body-muted body-sm">
+              --radius-md: 6px. Closer to brutalist than rounded. Borders announce
+              themselves. Tables are dense — this is a hub for power users.
+            </p>
+            <a href="./tokens.css" class="body-sm">Inspect radius →</a>
+          </article>
+        </div>
+      </section>
+</body>
+</html>

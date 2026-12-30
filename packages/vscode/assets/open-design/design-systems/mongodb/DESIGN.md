@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "MongoDB"
+description: "Document database. Green leaf branding, developer documentation focus."
+colors:
+  primary: "#00ed64"
+  on-primary: "#001e2b"
+  background: "#001e2b"
+  surface: "#1c2d38"
+  text: "#ffffff"
+  text-secondary: "#e8edeb"
+  muted: "#b8c4c2"
+  border: "#3d4f58"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "MongoDB Value Serif"
+    fontSize: "96px"
+    lineHeight: "1.2"
+  headline:
+    fontFamily: "MongoDB Value Serif"
+    fontSize: "36px"
+    lineHeight: "1.2"
+  title:
+    fontFamily: "MongoDB Value Serif"
+    fontSize: "24px"
+  body:
+    fontFamily: "Euclid Circular A"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Euclid Circular A"
+    fontSize: "14px"
+  code:
+    fontFamily: "Source Code Pro"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by MongoDB
 
 > Category: Backend & Data

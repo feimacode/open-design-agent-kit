@@ -21,9 +21,11 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   get_feima_design_icons: READS,
   recommend_feima_design_design_systems: READS,
   scan_feima_design_app: READS,
-  // Saves the chosen design system as the project's default (ChatGPT review).
-  prepare_feima_design_brief: WRITES,
-  create_feima_design_design_system: WRITES,
+  // Saves the chosen design system as the project's default and copies images
+  // into the design (ChatGPT review); locally a baseScreen URL is captured in a browser.
+  prepare_feima_design_brief: WRITES_ONLINE,
+  // sourceUrl reads a website for its colours and fonts (ChatGPT review).
+  create_feima_design_design_system: WRITES_ONLINE,
   port_feima_design_artifact_to_app: READS,
   pull_feima_design_figma_frame: READS,
   get_feima_design_artifact: READS,
@@ -32,6 +34,8 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   show_feima_design_design_systems: READS,
   show_feima_design_questions: READS,
   get_feima_design_preview_state: READS,
+  open_feima_design_home: READS,
+  open_feima_design_home_tab: READS,
   list_feima_design_integrations: READS,
   list_feima_design_print_houses: READS,
   find_feima_design_3d_assets: READS_ONLINE,
@@ -48,6 +52,9 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   report_feima_design_board_view: WRITES,
   set_active_design_system: WRITES,
   prepare_feima_design_component_library: WRITES,
+  share_feima_design_artifact_to_community: WRITES,
+  // Runs the design check in a browser on the user's own page.
+  preview_feima_design_for_gallery: WRITES,
   remix_feima_design_example: WRITES,
   // Renders the page in the browser (loading the URLs it references; standalone may download its assets).
   export_feima_design_artifact: WRITES_ONLINE,
@@ -57,6 +64,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   check_feima_design_artifact: WRITES_ONLINE,
   // Renders the page in the browser, which loads the URLs it references.
   proof_feima_design_print: WRITES_ONLINE,
+  review_feima_design_import: WRITES_ONLINE,
   save_feima_design_template: WRITES,
   fill_feima_design_template: WRITES,
   adapt_feima_design_artifact: WRITES,
@@ -106,6 +114,7 @@ export const TOOL_ANNOTATIONS: Record<string, ToolAnnotations> = {
   render_feima_design_photo_book: WRITES,
   edit_feima_design_photo_book: WRITES,
   render_feima_design_menu: WRITES,
+  build_feima_design_font: WRITES,
   edit_feima_design_menu: WRITES,
   sync_feima_design_menu: WRITES,
 
@@ -139,6 +148,8 @@ export const TOOL_TITLES: Record<string, string> = {
   show_feima_design_design_systems: 'Show design systems',
   show_feima_design_questions: 'Ask design questions',
   get_feima_design_preview_state: 'Load the preview',
+  open_feima_design_home: 'Feima Design',
+  open_feima_design_home_tab: 'Feima Design',
   list_feima_design_integrations: 'List integrations',
   list_feima_design_print_houses: 'List print services',
   find_feima_design_3d_assets: 'Find 3D assets',
@@ -153,12 +164,15 @@ export const TOOL_TITLES: Record<string, string> = {
   report_feima_design_board_view: 'Share what you see on a board',
   set_active_design_system: 'Set the design system',
   prepare_feima_design_component_library: 'Prepare a component library',
+  share_feima_design_artifact_to_community: 'Share a design in the gallery',
+  preview_feima_design_for_gallery: 'Preview a design in the gallery',
   remix_feima_design_example: 'Remix an example',
   export_feima_design_artifact: 'Export a design',
   export_feima_design_design_system: 'Export a design system for Claude Design',
   add_feima_design_diagram_runtime: 'Add the diagram runtime',
   check_feima_design_artifact: 'Check a design',
   proof_feima_design_print: 'Proof a print design',
+  review_feima_design_import: 'Review an import against the original',
   save_feima_design_template: 'Save a brand template',
   fill_feima_design_template: 'Fill a brand template',
   adapt_feima_design_artifact: 'Adapt a design to new sizes',
@@ -209,6 +223,7 @@ export const TOOL_TITLES: Record<string, string> = {
   render_feima_design_photo_book: 'Lay out a photo book',
   edit_feima_design_photo_book: 'Edit a photo book',
   render_feima_design_menu: 'Make a restaurant menu',
+  build_feima_design_font: 'Build a font',
   edit_feima_design_menu: 'Edit a restaurant menu',
   sync_feima_design_menu: 'Sync a menu\'s outputs',
   publish_feima_design_artifact: 'Publish a design',

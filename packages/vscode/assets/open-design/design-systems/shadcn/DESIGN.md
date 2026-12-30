@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Shadcn"
+description: "Shadcn/ui-inspired design with minimal, clean components, monochrome palette, and utility-first patterns."
+colors:
+  primary: "#000000"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#111827"
+  muted: "#64748b"
+  border: "#e5e7eb"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Geist"
+    fontSize: "48px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Geist"
+    fontSize: "32px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Geist"
+    fontSize: "24px"
+  body:
+    fontFamily: "Geist"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Geist"
+    fontSize: "14px"
+  code:
+    fontFamily: "Fira Code"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Shadcn
 
 > Category: Modern & Minimal

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tidewater Energy is hiring: LinkedIn carousel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=Inter:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #0b3a3f; --fg: #f3ead8; --accent: #7fe0c4; --ink: #0b3a3f; --muted: #b9cfc8; --paper-desk: #062226;
+  --font-display: "Sora", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif;
+  --image-treatment: saturate(0.95) contrast(1.05);
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+[data-od-card] { --od-w: 1080px; --od-h: 1350px; width: var(--od-w); height: var(--od-h); }
+[data-od-card] + [data-od-card] { margin-top: 40px; }
+.od-safe { inset: 72px; }
+
+.od-safe { display: grid; grid-template-rows: auto 1fr auto; font-family: var(--font-body); }
+.meta { display: flex; justify-content: space-between; font-size: 24px; color: var(--muted); }
+.meta b { color: var(--accent); font-weight: 500; }
+h1, h2 { font-family: var(--font-display); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+.c1 .photo { height: 54%; top: -1%; left: -1%; width: 102%; }
+.c1 .od-safe { top: calc(54% + 56px); grid-template-rows: auto auto; align-content: space-between; }
+.c1 h1 { font-size: 86px !important; }
+.c1 h1 { font-size: 78px; }
+.c1 h1 span { color: var(--accent); }
+.c1 .meta { order: 2; }
+.od-safe > div:nth-child(2) { align-self: center; }
+.c2 h2, .c4 h2 { font-size: 76px; margin-bottom: 56px; }
+.stat { border-top: 2px solid var(--accent); padding: 28px 0; display: grid; grid-template-columns: 380px 1fr; gap: 24px; align-items: start; }
+.stat strong { white-space: nowrap; font-family: var(--font-display); font-weight: 800; font-size: 88px; color: var(--accent); letter-spacing: -0.04em; line-height: 0.9; }
+.stat span { font-size: 34px; line-height: 1.35; padding-top: 8px; }
+.c3 { background: var(--fg); color: var(--ink); }
+.c3 .meta { color: var(--ink); } .c3 .meta b { color: var(--ink); }
+.c3 h2 { font-size: 76px; margin-bottom: 48px; }
+.role { border-top: 2px solid var(--ink); padding: 26px 0; }
+.role strong { display: block; font-family: var(--font-display); font-weight: 600; font-size: 48px; letter-spacing: -0.02em; }
+.role span { font-size: 32px; line-height: 1.4; }
+.point { display: grid; grid-template-columns: 96px 1fr; padding: 30px 0; border-top: 1px solid var(--muted); font-size: 40px; line-height: 1.35; }
+.point b { font-family: var(--font-display); color: var(--accent); font-weight: 800; }
+.c5 .photo { height: 44%; top: auto; bottom: -1%; left: -1%; width: 102%; object-position: 50% 50%; }
+.c2 .od-safe { bottom: 34%; }
+.c2 .band { position: absolute; left: -1%; width: 102%; bottom: -1%; height: 32%; object-fit: cover; object-position: 50% 70%; filter: var(--image-treatment); }
+.btn { display: inline-block; margin-top: 40px; background: var(--accent); color: var(--ink); font-weight: 600; font-size: 34px; padding: 18px 32px; }
+.c5 .od-safe { bottom: calc(44% + 56px); }
+.c5 .od-safe > div:nth-child(2) { align-self: end; }
+.c5 h2 { font-size: 88px; }
+.c5 .apply { margin-top: 36px; font-size: 34px; line-height: 1.4; }
+.c5 .apply b { color: var(--accent); font-weight: 500; }
+
+</style>
+</head>
+<body>
+<div data-od-card class="c1">
+  <img class="photo" src="assets/team-workshop.webp" alt="Three engineers laughing around a tidal turbine blade prototype in a bright workshop">
+  <div class="od-safe">
+    <h1>We're hiring three engineers to put <span>tidal power</span> on the grid.</h1>
+    <p class="meta"><span>Tidewater Energy · Hobart or remote in Australia</span><b>1 / 5</b></p>
+  </div>
+</div>
+<div data-od-card class="c2">
+  <img class="band" src="assets/turbines-seabed.webp" alt="">
+  <div class="od-safe">
+    <p class="meta"><span>What we're building</span><b>2 / 5</b></p>
+    <div>
+      <h2>A pilot array in Bass Strait, live in 2027.</h2>
+      <p class="stat"><strong>2.4 MW</strong><span>from eight turbines, enough for about 1,800 homes</span></p>
+      <p class="stat"><strong>94%</strong><span>predictable: tides are known years ahead, unlike wind and sun</span></p>
+      <p class="stat"><strong>23</strong><span>people today, from marine engineers to grid operators</span></p>
+    </div>
+    <div></div>
+  </div>
+</div>
+<div data-od-card class="c3">
+  <div class="od-safe">
+    <p class="meta"><span>The roles</span><b>3 / 5</b></p>
+    <div>
+      <h2>Three open roles</h2>
+      <p class="role"><strong>Senior Controls Engineer</strong><span>Turbine pitch and yaw control, PLCs, safety cases.</span></p>
+      <p class="role"><strong>Power Electronics Engineer</strong><span>Converters and grid connection, from bench to sea trials.</span></p>
+      <p class="role"><strong>Data Platform Engineer</strong><span>Sensor data from 400 channels per turbine, in near real time.</span></p>
+    </div>
+    <div></div>
+  </div>
+</div>
+<div data-od-card class="c4">
+  <div class="od-safe">
+    <p class="meta"><span>How we work</span><b>4 / 5</b></p>
+    <div>
+      <h2>Small team, real hardware</h2>
+      <p class="point"><b>01</b>You ship to the water, not just to a dashboard.</p>
+      <p class="point"><b>02</b>Four-day weeks during sea trials, and time back after.</p>
+      <p class="point"><b>03</b>Salary bands published in every listing.</p>
+      <p class="point"><b>04</b>Equity for everyone, from day one.</p>
+    </div>
+    <div></div>
+  </div>
+</div>
+<div data-od-card class="c5">
+  <img class="photo" src="assets/turbines-seabed.webp" alt="Illustration of three tidal turbines on the sea bed with a support boat above">
+  <div class="od-safe">
+    <p class="meta"><span>Apply</span><b>5 / 5</b></p>
+    <div>
+      <h2>Build the grid's most reliable renewable.</h2>
+      <p class="apply">Applications close 31 January.</p><p class="btn">Apply at tidewater.example/careers</p>
+    </div>
+    <div></div>
+  </div>
+</div>
+</body>
+</html>

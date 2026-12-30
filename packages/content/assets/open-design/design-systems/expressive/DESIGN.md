@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Expressive"
+description: "Vibrant, personality-driven design with bold colors, playful graphics, and dynamic layouts that balance creativity with structure."
+colors:
+  primary: "#7c3aed"
+  on-primary: "#ffffff"
+  background: "#fbf8ff"
+  surface: "#ffffff"
+  text: "#1f1730"
+  text-secondary: "#4d425f"
+  muted: "#776b88"
+  border: "#ded4ee"
+  success: "#16a34a"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "24px"
+  body:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Expressive
 
 > Category: Bold & Expressive

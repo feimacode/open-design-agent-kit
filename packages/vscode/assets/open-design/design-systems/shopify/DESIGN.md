@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Shopify"
+description: "E-commerce platform. Dark-first cinematic, neon green accent, ultra-light type."
+colors:
+  primary: "#36f4a4"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#02090a"
+  text: "#ffffff"
+  text-secondary: "#ffffff"
+  muted: "#a1a1aa"
+  border: "#1e2c31"
+  success: "#36f4a4"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "NeueHaasGrotesk"
+    fontSize: "96px"
+    lineHeight: "1.00"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "NeueHaasGrotesk"
+    fontSize: "48px"
+    lineHeight: "1.00"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "NeueHaasGrotesk"
+    fontSize: "32px"
+  body:
+    fontFamily: "Inter Variable"
+    fontSize: "18px"
+    lineHeight: "1.56"
+  label:
+    fontFamily: "Inter Variable"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "9999px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "28px"
+  xl: "36px"
+---
+
 # Design System Inspired by Shopify
 
 > Category: E-Commerce & Retail

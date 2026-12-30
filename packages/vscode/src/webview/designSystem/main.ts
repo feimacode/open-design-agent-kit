@@ -5,7 +5,7 @@
 
 export {}; // Force module scope — see gallery/main.ts for why.
 
-type Tab = 'visualize' | 'showcase';
+type Tab = 'visualize' | 'showcase' | 'components';
 type SideView = 'markdown' | 'css';
 
 interface PersistedState {
@@ -33,6 +33,7 @@ root.innerHTML = `
     <div class="ds-tabs" role="tablist">
       <button class="od-tab" data-tab="visualize" role="tab">Visualize</button>
       <button class="od-tab" data-tab="showcase" role="tab">Showcase</button>
+      <button class="od-tab" data-tab="components" role="tab" title="The brand's reference components, from Open Design" hidden>Components</button>
     </div>
     <div class="ds-actions">
       <button id="ds-set-active" class="od-btn od-btn-primary">Set as active</button>
@@ -138,7 +139,9 @@ window.addEventListener('message', (event) => {
       setActive(!!message.active);
       sources = { markdown: message.designMdHtml as string, css: (message.tokensCssHtml as string | null) ?? null };
       renderSide();
-      selectTab(state.tab);
+      // Only systems with upstream's component sheet get the Components tab.
+      for (const b of tabButtons) if (b.dataset.tab === 'components') b.hidden = !message.hasComponents;
+      selectTab(state.tab === 'components' && !message.hasComponents ? 'showcase' : state.tab);
       break;
     }
     case 'missing':

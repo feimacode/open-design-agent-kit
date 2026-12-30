@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Mono"
+description: "Monospace-driven, matrix-inspired design with high-contrast elements, compact density, and a hacker-chic aesthetic."
+colors:
+  primary: "#111111"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f7f7f7"
+  text: "#111111"
+  text-secondary: "#3a3a3a"
+  muted: "#707070"
+  border: "#d9d9d9"
+  success: "#168a46"
+  warning: "#b7791f"
+  danger: "#c53030"
+typography:
+  display:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "56px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "28px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "20px"
+  body:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "12px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "12px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Mono
 
 > Category: Modern & Minimal

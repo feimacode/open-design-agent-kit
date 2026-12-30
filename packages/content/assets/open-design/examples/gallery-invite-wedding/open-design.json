@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-invite-wedding",
+  "title": "Mara and Tom: wedding invitation",
+  "description": "A warm, elegant 5×7 in wedding invitation in terracotta, blush and ivory: an olive branch and serif names on the front, and a deep brown details back with ceremony, travel, accommodation, dress and an RSVP QR code.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A wedding invitation for Mara Lindqvist and Tom Achebe, Saturday 13 March 2027 at 3 pm, Glenvale Estate near Mudgee NSW, dinner and dancing after. 5×7 in, front and back: the invite on the front, details and RSVP by 1 February on the back. Terracotta and ivory, warm and elegant."
+      }
+    }
+  }
+}

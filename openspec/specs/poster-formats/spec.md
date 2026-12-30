@@ -54,7 +54,7 @@ When an artifact is registered with a `format`, the system SHALL record the form
 - **THEN** later exports with no preset SHALL use A1, and the HTML SHALL be unchanged
 
 ### Requirement: Campaign Channel Formats
-The canvas format catalog SHALL include the screen formats `linkedin-image` (1200×627), `og-image` (1200×630), `x-header` (1500×500), `linkedin-banner` (1584×396), `email-header` (600×200, captured at scale 2), `banner-mrec` (300×250), `banner-leaderboard` (728×90), `banner-skyscraper` (160×600) and `banner-mobile` (320×50). The four `banner-*` formats SHALL carry a 150,000-byte budget.
+The canvas format catalog SHALL include the screen formats `linkedin-image` (1200×627), `og-image` (1200×630), `x-header` (1500×500), `linkedin-banner` (1584×396), `yt-banner` (2560×1440, conservative 509 px safe inset, 6000000-byte budget), `email-header` (600×200, captured at scale 2), `banner-mrec` (300×250), `banner-leaderboard` (728×90), `banner-skyscraper` (160×600) and `banner-mobile` (320×50). The four `banner-*` formats SHALL carry a 150,000-byte budget.
 
 #### Scenario: Leaderboard export over budget
 - **WHEN** a fluid master is exported with `preset: "banner-leaderboard"` and the PNG is 210 KB

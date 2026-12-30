@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Tesla"
+description: "Electric automotive. Radical subtraction, full-viewport photography, near-zero UI."
+colors:
+  primary: "#3e6ae1"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f4f4f4"
+  text: "#171a20"
+  text-secondary: "#393c41"
+  muted: "#5c5e62"
+  border: "#d0d1d2"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Universal Sans Display"
+    fontSize: "40px"
+    lineHeight: "1.20"
+  headline:
+    fontFamily: "Universal Sans Display"
+    fontSize: "22px"
+    lineHeight: "1.20"
+  title:
+    fontFamily: "Universal Sans Display"
+    fontSize: "17px"
+  body:
+    fontFamily: "Universal Sans Text"
+    fontSize: "14px"
+    lineHeight: "1.43"
+  label:
+    fontFamily: "Universal Sans Text"
+    fontSize: "12px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "12px"
+rounded:
+  sm: "4px"
+  md: "12px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Tesla
 
 > Category: Automotive

@@ -5,6 +5,7 @@
 // checked at several viewports, card designs at their format size, and decks
 // slide by slide. Host-agnostic: the VS Code tool, the MCP tool and the CLI
 // all call checkArtifact().
+import { appealPass, isVisualKind } from './appealChecks';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import type { Browser, Page } from 'puppeteer-core';
@@ -15,6 +16,8 @@ import { checkMoments } from './momentReplay';
 import { VIRTUAL_CLOCK_SCRIPT } from './motion/virtualClock';
 import { COLLECT_CAPTIONS_SCRIPT, captionSafeArea, cuesFromPage, installCaptionOverlay, type RawCaptionCue } from './motion/captions';
 import { filmSoundFindings } from './motion/filmChecks';
+import { clipFindings } from './motion/clips';
+import { motionDocFindings, readMotionDoc } from '../generation/motionDoc';
 import { filmstripBeats, hasMotionSource, isFilm, motionFindings, playMotionInventory, type MotionInventory } from './motionAudit';
 import { readReferenceFacts, referenceBeats, timingDrift, type ReferenceFacts } from '../media/referenceVideo';
 import { extractRootTokens, isStyleTileSkill, missingTileTokens } from '../generation/styleTiles';
@@ -73,6 +76,7 @@ import {
 } from './editGuard';
 import { templateFindings } from '../templates/template';
 import { checkSvgDesign } from './svgRenderChecks';
+import { FONT_FALLBACK_SCRIPT, fontFallbackFindings } from './fontChecks';
 import { svgRoleOf } from './svgChecks';
 
 export interface CheckViewport {
@@ -534,7 +538,15 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
     if (cardCount > 0) {
       if (options.viewports !== undefined) warnings.push('viewports apply to pages without a [data-od-card]; this design was checked at its card size instead.');
       const aspectHint = sourceSkillId && options.lookupAspectHint ? await options.lookupAspectHint(sourceSkillId) : undefined;
-      return done('cards', await branded('cards', await checkCards(instance, page, artifact.entryContent, manifest, aspectHint, sourceSkillId, maxImages)));
+      const cards = await checkCards(instance, page, artifact.entryContent, manifest, aspectHint, sourceSkillId, maxImages);
+      // Visual appeal (openspec add-gallery-grade-bar): light range, palette and imagery on the first card.
+      try {
+        cards.findings.push(...(await appealPass(page, { cardSelector: CARD_SELECTOR, visual: isVisualKind(kind, sourceSkillId) })));
+      } catch (err) {
+        warnings.push(`The visual appeal checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      cards.findings.push(...(await fontFallbackPass(page, warnings)));
+      return done('cards', await branded('cards', cards));
     }
     // The review sheet goes second, after the first viewport's first screen; other screens fill the rest of the budget.
     const sheetSlot = reviewable && maxImages > 0 ? 1 : 0;
@@ -573,6 +585,16 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
       await page.evaluate('window.scrollTo(0, 0)');
       await settle(page);
       result.findings.push(...(await structuralPass(page, viewports[0], result.findings, /\bdata-od-email\b/.test(artifact.entryContent), warnings)));
+      // Visual appeal (openspec add-gallery-grade-bar): light range, palette and imagery on the first screen.
+      try {
+        await page.setViewport({ width: viewports[0].width, height: viewports[0].height, deviceScaleFactor: 1 });
+        await page.evaluate('window.scrollTo(0, 0)');
+        await settle(page);
+        result.findings.push(...(await appealPass(page, { cardSelector: CARD_SELECTOR, visual: isVisualKind(kind, sourceSkillId) })));
+      } catch (err) {
+        warnings.push(`The visual appeal checks didn't run: ${err instanceof Error ? err.message : String(err)}`);
+      }
+      result.findings.push(...(await fontFallbackPass(page, warnings)));
     }
     if (!isDiagram) {
       // The other colour scheme (openspec add-dark-mode-check): only when the page declares one.
@@ -617,6 +639,10 @@ async function runCheck(options: CheckArtifactOptions): Promise<CheckArtifactRes
     }
     // A film's sound and captions (openspec add-video-sound-and-captions).
     result.findings.push(...(await filmSoundFindings(options.workspaceRoot, options.entryPath, artifact.entryContent)));
+    // Clips in the film (openspec add-video-clips).
+    result.findings.push(...(await clipFindings(options.workspaceRoot, options.entryPath, artifact.entryContent)));
+    // The film's MOTION.md against its frames (openspec add-film-motion-doc).
+    result.findings.push(...motionDocFindings(artifact.entryContent, (await readMotionDoc(options.workspaceRoot, options.entryPath))?.text));
     // Designs on a design system saved from an app: token findings (openspec add-design-from-app).
     result.findings.push(...(await appTokenFindings(options.workspaceRoot, options.outputDir ?? '.open-design', manifest, artifact.entryContent)));
     // A redesign's base screen, beside the new design, second (openspec add-design-from-app).
@@ -1126,6 +1152,16 @@ async function statesPass(page: Page, viewport: CheckViewport, shoot: (label: st
     await page.evaluate('window.scrollTo(0, 0)');
   }
   return findings;
+}
+
+/** Text in a kit-built display font that uses characters the font lacks (openspec add-display-fonts). */
+async function fontFallbackPass(page: Page, warnings: string[]): Promise<Finding[]> {
+  try {
+    return fontFallbackFindings((await page.evaluate(FONT_FALLBACK_SCRIPT)) as Array<{ family: string; chars: string; selector: string; text: string }>);
+  } catch (err) {
+    warnings.push(`The display font check didn't run: ${err instanceof Error ? err.message : String(err)}`);
+    return [];
+  }
 }
 
 /**

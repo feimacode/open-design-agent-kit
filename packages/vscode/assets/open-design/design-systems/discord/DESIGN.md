@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Discord"
+description: "Voice / chat platform. Deep blurple, dark-first surfaces, playful accent moments."
+colors:
+  primary: "#5865f2"
+  on-primary: "#ffffff"
+  background: "#313338"
+  surface: "#2b2d31"
+  text: "#dbdee1"
+  text-secondary: "#f2f3f5"
+  muted: "#949ba4"
+  border: "rgba(255, 255, 255, 0.06)"
+  success: "#23a55a"
+  warning: "#f0b232"
+  danger: "#f23f43"
+typography:
+  display:
+    fontFamily: "gg sans"
+    fontSize: "56px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "gg sans"
+    fontSize: "24px"
+    lineHeight: "1.10"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "gg sans"
+    fontSize: "20px"
+  body:
+    fontFamily: "gg sans"
+    fontSize: "16px"
+    lineHeight: "1.375"
+  label:
+    fontFamily: "gg sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "gg mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Discord
 
 > Category: Productivity & SaaS

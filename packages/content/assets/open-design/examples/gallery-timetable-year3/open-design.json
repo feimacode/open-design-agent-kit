@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-timetable-year3",
+  "title": "Class timetable: Room 12, Year 3",
+  "description": "A playful Year 3 class timetable on A4 landscape in tomato, sky blue and butter yellow: a drawn banksia school mark, colour-coded subject tiles with hand-drawn icons across five days, wavy recess and lunch bands, and a specialist key with teachers.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A weekly class timetable for Room 12, Year 3 at Banksia Hill Primary: five days, sessions with a drawn icon for each subject, recess and lunch bands, and a key to the specialist lessons and their teachers. A4 landscape. Tomato, sky and butter, playful; drawn school mark and icons, no photo."
+      }
+    }
+  }
+}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wick &amp; Willow: shop product images</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,600;0,700;1,600&family=Mulish:wght@500;700;800&display=swap">
+<style>
+:root { --sage: #6f7d5c; --sage-deep: #424c35; --sage-soft: #dfe3cf; --amber: #e39a3b; --amber-deep: #a8601c; --cream: #f8f1e3; --ink: #2a2a1e; --paper-desk: #1d2116;
+  --font-display: "Cormorant", Georgia, serif; --font-body: "Mulish", system-ui, sans-serif;
+  --image-treatment: saturate(0.95) contrast(1.04); }
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] { --od-w: 2048px; --od-h: 2048px; width: var(--od-w); height: var(--od-h); container-type: size; position: relative; overflow: hidden; box-sizing: border-box; background: var(--sage-soft); color: var(--ink); font-family: var(--font-body); }
+[data-od-card] + [data-od-card] { margin-top: 60px; }
+p, h1, h2, h3, ul { margin: 0; padding: 0; list-style: none; }
+.mk { width: 1em; height: 1.2em; color: var(--sage-deep); flex: none; }
+.brand { display: flex; align-items: center; gap: 0.35em; font-family: var(--font-display); font-weight: 700; color: var(--sage-deep); }
+/* banner */
+.banner { --od-w: 1920px; --od-h: 800px; background: var(--sage-deep); color: var(--cream); }
+.banner .photo { position: absolute; left: 0; top: 0; width: 64%; height: 100%; object-fit: cover; object-position: 30% 60%; filter: var(--image-treatment); }
+.banner .fade { position: absolute; left: 44%; width: 20%; top: 0; bottom: 0; background: linear-gradient(90deg, rgba(66,76,53,0), var(--sage-deep)); }
+.banner .t { position: absolute; left: 62%; right: 120px; top: 50%; transform: translateY(-50%); color: var(--cream); }
+.banner .brand { font-size: 46px; color: var(--cream); }
+.banner .brand .mk { color: var(--cream); }
+.banner h1 { font-family: var(--font-display); font-weight: 600; font-size: 116px; line-height: 0.92; margin-top: 30px; color: var(--cream); }
+.banner h1 em { color: var(--amber); }
+.banner p.s { font-size: 30px; line-height: 1.4; margin-top: 26px; color: var(--sage-soft); }
+/* hero */
+.hero .photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+.lab { position: absolute; left: 50%; top: 57%; transform: translate(-59%, -50%); width: 24%; text-align: center; color: var(--sage-deep); }
+.lab .mk { width: 80px; height: 96px; display: block; margin: 0 auto 10px; }
+.lab b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 70px; line-height: 0.95; color: var(--sage-deep); }
+.lab span { display: block; font-weight: 800; font-size: 28px; letter-spacing: 0.24em; text-transform: uppercase; margin-top: 14px; color: var(--amber-deep); }
+.hero .tag { position: absolute; left: 120px; top: 120px; background: var(--cream); color: var(--sage-deep); font-weight: 800; font-size: 40px; letter-spacing: 0.14em; text-transform: uppercase; padding: 22px 36px; border-radius: 99px; }
+.hero .price { position: absolute; right: 120px; top: 120px; width: 300px; height: 300px; border-radius: 50%; background: var(--amber); color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 700; font-size: 110px; line-height: 1; }
+.hero .price small { font-family: var(--font-body); font-weight: 800; font-size: 30px; letter-spacing: 0.1em; margin-top: 6px; }
+/* notes */
+.notes { background: var(--cream); }
+.notes .in, .sizes .in { position: absolute; inset: 150px; display: flex; flex-direction: column; }
+.notes .brand, .sizes .brand { font-size: 66px; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 230px; line-height: 0.9; margin-top: 60px; color: var(--ink); }
+h2 em { color: var(--amber-deep); }
+.nl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; margin-top: auto; margin-bottom: 40px; }
+.nl li { text-align: center; }
+.nl svg { width: 100%; height: 820px; }
+.nl h3 { font-weight: 800; font-size: 34px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--amber-deep); margin-top: 30px; }
+.nl small { display: block; font-size: 34px; margin-top: 18px; color: var(--ink-soft, #6b5a4a); }
+.nl p { font-family: var(--font-display); font-style: italic; font-weight: 600; font-size: 64px; line-height: 1; margin-top: 12px; color: var(--ink); }
+/* sizes */
+.sizes { background: var(--sage-deep); color: var(--cream); }
+.sizes .brand { color: var(--cream); }
+.sizes .brand .mk { color: var(--cream); }
+.sizes h2 { color: var(--cream); }
+.sizes h2 em { color: #f6c27a; }
+.jars { display: flex; align-items: flex-end; justify-content: space-between; margin-top: auto; }
+.jar { display: flex; flex-direction: column; align-items: center; color: var(--cream); }
+.jar .g { position: relative; background: linear-gradient(180deg, #6a3810 0 7%, #f3e2c0 7% 9.5%, rgba(0,0,0,0) 9.5% 91%, #74400f 91%), linear-gradient(90deg, #9c561a, #d48a35 45%, #a85f1d); border-radius: 28px 28px 40px 40px; box-shadow: inset 0 0 0 6px rgba(255,255,255,0.12); }
+.jar .g::before { display: none; content: ""; }
+.jar .lid { position: absolute; right: -150px; bottom: 0; width: 64px; height: 560px; border-radius: 22px; background: linear-gradient(90deg, #8a5a32, #b07a4a 40%, #c99566 60%, #8f5e36); transform: rotate(-9deg); transform-origin: bottom left; }
+.jar .lid + .x { display: none; position: absolute; left: -6%; right: -6%; top: -9%; height: 11%; border-radius: 16px; background: #c49a6c; }
+.jar .g i { position: absolute; left: 14%; right: 14%; top: 30%; bottom: 22%; background: var(--cream); border-radius: 10px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 44px; line-height: 1; color: var(--sage-deep); text-align: center; white-space: nowrap; }
+.jar .g i em { font-family: var(--font-body); font-style: normal; font-weight: 800; font-size: 28px; letter-spacing: 0.2em; text-transform: uppercase; color: #8a4a12; margin-top: 8px; }
+.jar .g i .mk { width: 30%; height: auto; margin-bottom: 8px; }
+.jar .flame { width: 70px; height: 110px; margin-bottom: -6px; }
+.jar b { font-family: var(--font-display); font-weight: 700; font-size: 96px; margin-top: 50px; line-height: 1; color: var(--cream); }
+.jar span { font-weight: 700; font-size: 36px; margin-top: 12px; color: var(--sage-soft); }
+</style>
+</head>
+<body>
+<div data-od-card class="hero">
+  <img class="photo" src="assets/candle-single.webp" alt="One lit amber jar candle with a wooden lid on a sage surface">
+  <div class="lab"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 4 C 26 12 30 18 20 30 C 10 18 14 12 20 4 Z" fill="var(--amber)"/><path d="M20 30 V46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 40 C 12 40 6 34 6 28 C 13 28 19 32 20 40Z M20 36 C 28 36 34 30 34 24 C 27 24 21 28 20 36Z" fill="currentColor"/></svg><b>Wick &amp; Willow</b><span>Fireside</span></div>
+  <p class="tag">Small-batch soy · Daylesford</p>
+  <p class="price">$38<small>220 G</small></p>
+</div>
+<div data-od-card class="notes">
+  <div class="in">
+    <p class="brand"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 4 C 26 12 30 18 20 30 C 10 18 14 12 20 4 Z" fill="var(--amber)"/><path d="M20 30 V46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 40 C 12 40 6 34 6 28 C 13 28 19 32 20 40Z M20 36 C 28 36 34 30 34 24 C 27 24 21 28 20 36Z" fill="currentColor"/></svg>Wick &amp; Willow</p>
+    <h2>What <em>Fireside</em><br>smells like</h2>
+    <ul class="nl">
+      <li><svg viewBox="0 0 200 200" aria-hidden="true"><g fill="var(--sage)"><ellipse cx="70" cy="70" rx="22" ry="44" transform="rotate(-30 70 70)"/><ellipse cx="130" cy="70" rx="22" ry="44" transform="rotate(30 130 70)"/><ellipse cx="65" cy="135" rx="20" ry="40" transform="rotate(-40 65 135)"/><ellipse cx="135" cy="135" rx="20" ry="40" transform="rotate(40 135 135)"/></g><path d="M100 30 V190" stroke="var(--sage-deep)" stroke-width="6" stroke-linecap="round"/></svg><h3>Top</h3><p>Eucalyptus</p><small>Crisp, green, just-cut</small></li>
+      <li><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M100 26 V190" stroke="var(--sage-deep)" stroke-width="6" stroke-linecap="round"/><g fill="#9a7aa8"><ellipse cx="116" cy="34" rx="18" ry="11" transform="rotate(30 116 34)"/><ellipse cx="84" cy="48" rx="18" ry="11" transform="rotate(-30 84 48)"/><ellipse cx="116" cy="62" rx="18" ry="11" transform="rotate(30 116 62)"/><ellipse cx="84" cy="76" rx="18" ry="11" transform="rotate(-30 84 76)"/><ellipse cx="116" cy="90" rx="18" ry="11" transform="rotate(30 116 90)"/><ellipse cx="84" cy="104" rx="18" ry="11" transform="rotate(-30 84 104)"/><ellipse cx="116" cy="118" rx="18" ry="11" transform="rotate(30 116 118)"/><ellipse cx="84" cy="132" rx="18" ry="11" transform="rotate(-30 84 132)"/><ellipse cx="116" cy="146" rx="18" ry="11" transform="rotate(30 116 146)"/></g></svg><h3>Heart</h3><p>Lavender</p><small>Soft, floral, calming</small></li>
+      <li><svg viewBox="0 -20 200 220" aria-hidden="true"><path d="M100 26 C 140 70 150 110 100 170 C 50 110 60 70 100 26 Z" fill="var(--amber)"/><path d="M100 80 C 118 104 120 124 100 150 C 80 124 82 104 100 80 Z" fill="#f6c27a"/><g stroke-linecap="round"><path d="M44 186 L156 166" stroke="#7a4a26" stroke-width="16"/><path d="M44 166 L156 186" stroke="#94603a" stroke-width="16"/></g><g fill="none" stroke="#8a7a6e" stroke-width="4" stroke-linecap="round" opacity="0.7"><path d="M100 20 C 88 8 112 -2 100 -14"/><path d="M118 30 C 110 18 130 10 122 -2"/></g></svg><h3>Base</h3><p>Amber &amp; smoke</p><small>Warm resin and woodsmoke</small></li>
+    </ul>
+  </div>
+</div>
+<div data-od-card class="sizes">
+  <div class="in">
+    <p class="brand"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 4 C 26 12 30 18 20 30 C 10 18 14 12 20 4 Z" fill="var(--amber)"/><path d="M20 30 V46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 40 C 12 40 6 34 6 28 C 13 28 19 32 20 40Z M20 36 C 28 36 34 30 34 24 C 27 24 21 28 20 36Z" fill="currentColor"/></svg>Wick &amp; Willow</p>
+    <h2>Three sizes,<br><em>long, clean burns</em></h2>
+    <div class="jars">
+      <div class="jar"><svg class="flame" viewBox="0 0 40 64" aria-hidden="true"><path d="M20 4 C 30 18 34 30 20 50 C 6 30 10 18 20 4 Z" fill="var(--amber)"/><path d="M20 24 C 26 32 26 40 20 48 C 14 40 14 32 20 24Z" fill="#f6c27a"/><path d="M20 50 V62" stroke="var(--cream)" stroke-width="3"/></svg><div class="g" style="width:380px;height:420px"><i style="font-size:30px"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 4 C 26 12 30 18 20 30 C 10 18 14 12 20 4 Z" fill="var(--amber)"/><path d="M20 30 V46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 40 C 12 40 6 34 6 28 C 13 28 19 32 20 40Z M20 36 C 28 36 34 30 34 24 C 27 24 21 28 20 36Z" fill="currentColor"/></svg>Wick &amp; Willow<em>Fireside</em></i></div><b>90 g</b><span>20 hours · $18</span></div>
+      <div class="jar"><svg class="flame" viewBox="0 0 40 64" aria-hidden="true"><path d="M20 4 C 30 18 34 30 20 50 C 6 30 10 18 20 4 Z" fill="var(--amber)"/><path d="M20 24 C 26 32 26 40 20 48 C 14 40 14 32 20 24Z" fill="#f6c27a"/><path d="M20 50 V62" stroke="var(--cream)" stroke-width="3"/></svg><div class="g" style="width:480px;height:560px"><i style="font-size:40px"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 4 C 26 12 30 18 20 30 C 10 18 14 12 20 4 Z" fill="var(--amber)"/><path d="M20 30 V46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 40 C 12 40 6 34 6 28 C 13 28 19 32 20 40Z M20 36 C 28 36 34 30 34 24 C 27 24 21 28 20 36Z" fill="currentColor"/></svg>Wick &amp; Willow<em>Fireside</em></i></div><b>220 g</b><span>45 hours · $38</span></div>
+      <div class="jar"><svg class="flame" viewBox="0 0 40 64" aria-hidden="true"><path d="M20 4 C 30 18 34 30 20 50 C 6 30 10 18 20 4 Z" fill="var(--amber)"/><path d="M20 24 C 26 32 26 40 20 48 C 14 40 14 32 20 24Z" fill="#f6c27a"/><path d="M20 50 V62" stroke="var(--cream)" stroke-width="3"/></svg><div class="g" style="width:580px;height:700px"><i style="font-size:52px"><svg class="mk" viewBox="0 0 40 48" aria-hidden="true"><path d="M20 4 C 26 12 30 18 20 30 C 10 18 14 12 20 4 Z" fill="var(--amber)"/><path d="M20 30 V46" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20 40 C 12 40 6 34 6 28 C 13 28 19 32 20 40Z M20 36 C 28 36 34 30 34 24 C 27 24 21 28 20 36Z" fill="currentColor"/></svg>Wick &amp; Willow<em>Fireside</em></i></div><b>480 g</b><span>90 hours · $64</span></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -68,3 +68,53 @@ jobs:
           npm run test:unit --workspace=packages/mcp-gateway
           npm run test:unit --workspace=packages/cli
           node --test scripts/test/*.test.mjs
+
+  # The example scorecard (openspec add-example-gallery-tiers): a pull request
+  # that touches packages/content/ checks the featured examples and any example
+  # it changes. Only featured examples with errors fail the job; the rest are
+  # reported. The weekly example-scorecard.yml run checks every example.
+  examples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Which examples changed
+        id: changed
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          files=$(git diff --name-only "origin/$BASE...HEAD" -- packages/content/)
+          if [ -z "$files" ]; then
+            echo "No changes under packages/content/."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          ids=$(printf '%s\n' "$files" | sed -nE 's#^packages/content/(assets/open-design|local)/examples/([^/]+)/.*#\2#p' | sort -u | paste -sd, -)
+          echo "run=true" >> "$GITHUB_OUTPUT"
+          echo "ids=$ids" >> "$GITHUB_OUTPUT"
+          echo "Changed examples: ${ids:-none}"
+
+      - uses: actions/setup-node@v4
+        if: steps.changed.outputs.run == 'true'
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: 'package-lock.json'
+
+      - if: steps.changed.outputs.run == 'true'
+        run: npm ci
+
+      - name: Check featured and changed examples
+        if: steps.changed.outputs.run == 'true'
+        env:
+          IDS: ${{ steps.changed.outputs.ids }}
+        run: |
+          args="--featured --format github"
+          if [ -n "$IDS" ]; then args="$args --only $IDS"; fi
+          set +e
+          npm run check:examples -- $args
+          code=$?
+          cat .tmp/example-scorecard/scorecard.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null
+          exit $code

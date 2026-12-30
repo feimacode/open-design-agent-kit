@@ -1,3 +1,66 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "IBM"
+description: "Enterprise technology. Carbon design system, structured blue palette."
+colors:
+  primary: "#0f62fe"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f4f4f4"
+  text: "#161616"
+  text-secondary: "#525252"
+  muted: "#6f6f6f"
+  border: "#c6c6c6"
+  success: "#24a148"
+  warning: "#f1c21b"
+  danger: "#da1e28"
+  dark:
+    primary: "#78A9FF"
+    on-primary: "#111111"
+    background: "#161616"
+    surface: "#262626"
+    text: "#F4F4F4"
+    text-secondary: "#757575"
+    muted: "#C6C6C6"
+    border: "#393939"
+typography:
+  display:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "60px"
+    lineHeight: "1.17"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "32px"
+    lineHeight: "1.17"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "20px"
+  body:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "IBM Plex Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "0px"
+  md: "0px"
+  lg: "0px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by IBM
 
 > Category: Media & Consumer

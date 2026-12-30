@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Application"
+description: "App dashboard with purple-themed aesthetic, top-bar navigation, card-based layouts, and developer-first workflows."
+colors:
+  primary: "#9333ea"
+  on-primary: "#ffffff"
+  background: "#f6f7f9"
+  surface: "#ffffff"
+  text: "#09090b"
+  text-secondary: "#3b4658"
+  muted: "#6b7689"
+  border: "#d8dee8"
+  success: "#10b981"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "58px"
+    lineHeight: "1.12"
+    letterSpacing: "-0.015em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "30px"
+    lineHeight: "1.12"
+    letterSpacing: "-0.015em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "18px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Application
 
 > Category: Professional & Corporate

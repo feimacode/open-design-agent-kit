@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-onboarding",
+  "title": "Teal and White Clean Onboarding Workshop",
+  "description": "A first-week workshop for a 40-person physio practice with a training timetable, safety rehearsal and a guide to getting help.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Training workshop, teal and white, clean. New-starter onboarding for a 40-person physiotherapy group: values, first week, systems, who to ask, safety. 10 slides. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies."
+      }
+    }
+  }
+}

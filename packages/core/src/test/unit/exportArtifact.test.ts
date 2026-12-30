@@ -214,6 +214,34 @@ describe('exportArtifact', () => {
       <div data-od-card style="width:300px;height:400px;background:#33e"></div>
       <img src="missing.png"></body></html>`;
 
+    it('checks and exports a YouTube channel banner at the preset size and budget', async () => {
+      const html = (left: number) => `<!doctype html><html><body style="margin:0">
+        <div data-od-card style="width:2560px;height:1440px;position:relative;overflow:hidden;background:#fff;color:#111">
+          <h1 style="position:absolute;left:${left}px;top:600px;margin:0;font:64px sans-serif">Channel name</h1>
+        </div></body></html>`;
+      const root = await workspace(html(600));
+      const entryPath = '.open-design/post/post.html';
+      const options = { workspaceRoot: root, entryPath, browserPath, settleMs: 0, preset: 'yt-banner' };
+      const checked = await exportArtifact({ ...options, checkOnly: true });
+      assert.ok(checked.ok && !('output' in checked) && !('inline' in checked), JSON.stringify(checked));
+      assert.deepStrictEqual(checked.files, []);
+      assert.ok(!checked.findings?.some((f) => f.check === 'safe-area' || f.severity === 'error'), JSON.stringify(checked.findings));
+      const exported = await exportArtifact(options);
+      assert.ok(exported.ok && !('output' in exported) && !('inline' in exported), JSON.stringify(exported));
+      assert.strictEqual(exported.files.length, 1);
+      const file = exported.files[0];
+      assert.deepStrictEqual([file.width, file.height, file.format], [2560, 1440, 'png']);
+      const png = await fs.readFile(path.join(root, file.path));
+      assert.deepStrictEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [2560, 1440]);
+      assert.ok(png.length <= 6_000_000);
+
+      await fs.writeFile(path.join(root, entryPath), html(100));
+      const clipped = await exportArtifact({ ...options, checkOnly: true });
+      assert.ok(clipped.ok && !('output' in clipped) && !('inline' in clipped), JSON.stringify(clipped));
+      assert.deepStrictEqual(clipped.files, []);
+      assert.ok(clipped.findings?.some((f) => f.check === 'safe-area' && /509px/.test(f.message)), JSON.stringify(clipped.findings));
+    });
+
     it('exports at the source skill hint size and records it in the manifest', async () => {
       const root = await workspace('<!doctype html><h1>Hello</h1>');
       const result = await exportArtifact({

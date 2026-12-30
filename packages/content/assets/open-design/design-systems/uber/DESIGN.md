@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Uber"
+description: "Mobility platform. Bold black and white, tight type, urban energy."
+colors:
+  primary: "#000000"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#000000"
+  text-secondary: "#000000"
+  muted: "#4b4b4b"
+  border: "#000000"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "UberMove"
+    fontSize: "52px"
+    lineHeight: "1.23"
+  headline:
+    fontFamily: "UberMove"
+    fontSize: "32px"
+    lineHeight: "1.23"
+  title:
+    fontFamily: "UberMove"
+    fontSize: "24px"
+  body:
+    fontFamily: "UberMoveText"
+    fontSize: "16px"
+    lineHeight: "1.50"
+  label:
+    fontFamily: "UberMoveText"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "999px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Uber
 
 > Category: Media & Consumer

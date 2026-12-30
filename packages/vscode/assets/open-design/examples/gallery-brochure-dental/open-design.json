@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-brochure-dental",
+  "title": "Riverside Dental: tri-fold brochure",
+  "description": "A clean A4 tri-fold brochure for a family dental clinic in teal, white and coral: a cover with a calm reception photo, a $0 gap badge and a tooth-and-river mark; first-visit steps, hours, a drawn map and a QR to book outside; prices, the team and reasons to choose them inside.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A tri-fold brochure for Riverside Dental: services with prices, what happens at a first visit, opening hours and a map, the two dentists, free children's check-ups and a QR code to book. A4 tri-fold. Teal and white, clean, with its own mark."
+      }
+    }
+  }
+}

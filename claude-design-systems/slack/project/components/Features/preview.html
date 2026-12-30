@@ -1,0 +1,473 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slack — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/slack. Every visible
+        value comes from tokens.css. Slack's signature moves: aubergine
+        sidebar (#4A154B), white content surfaces, Larsseit display,
+        4px button radius, logo-color semantic palette."
+    />
+
+    <style>
+      :root {
+        --bg:           #ffffff;
+        --surface:      #f8f8f8;
+        --surface-warm: var(--surface);
+
+        --fg:   #1d1c1d;
+        --fg-2: #1d1c1d;
+        --muted: #616061;
+        --meta:  #616061;
+
+        --border:      #dddddd;
+        --border-soft: #f1f1f1;
+
+        --accent:        #4a154b;
+        --accent-on:     #ffffff;
+        --accent-hover:  #611f69;
+        --accent-active: #350d36;
+
+        --success: #2eb67d;
+        --warn:    #ecb22e;
+        --danger:  #e01e5a;
+
+        --font-display: "Larsseit", "Helvetica Neue", Arial, sans-serif;
+        --font-body:    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        --font-mono:    "Monaco", "Menlo", "Courier New", Courier, monospace;
+
+        --text-xs:   12px;
+        --text-sm:   13px;
+        --text-base: 15px;
+        --text-lg:   16px;
+        --text-xl:   22px;
+        --text-2xl:  28px;
+        --text-3xl:  36px;
+        --text-4xl:  48px;
+
+        --leading-body:     1.5;
+        --leading-tight:    1.10;
+        --tracking-display: -0.021em;
+
+        --space-1:  4px;
+        --space-2:  8px;
+        --space-3:  12px;
+        --space-4:  16px;
+        --space-5:  20px;
+        --space-6:  24px;
+        --space-8:  32px;
+        --space-12: 48px;
+
+        --section-y-desktop: 80px;
+        --section-y-tablet:  48px;
+        --section-y-phone:   32px;
+
+        --radius-sm:   4px;
+        --radius-md:   8px;
+        --radius-lg:   12px;
+        --radius-pill: 9999px;
+
+        --elev-flat:   none;
+        --elev-ring:   0 0 0 1px var(--border);
+        --elev-raised: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+        --focus-ring: 0 0 0 2px rgba(18, 100, 163, 0.25);
+
+        --motion-fast:   150ms;
+        --motion-base:   200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max:            1200px;
+        --container-gutter-desktop: 24px;
+        --container-gutter-tablet:  16px;
+        --container-gutter-phone:   16px;
+      }
+
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      .container {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--container-gutter-desktop);
+      }
+      section { padding-block: var(--section-y-desktop); }
+      section + section { border-top: 1px solid var(--border-soft); }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography ─────────────────────────── */
+      h1, h2, h3 {
+        font-family: var(--font-display);
+        font-weight: 700;
+        margin: 0;
+        line-height: var(--leading-tight);
+        color: var(--fg);
+      }
+      h1 {
+        font-size: var(--text-4xl);
+        letter-spacing: var(--tracking-display);
+      }
+      h2 {
+        font-size: var(--text-3xl);
+        /* 36px section hero: line-height 1.15, tracking -0.5px (-0.014em). */
+        line-height: 1.15;
+        letter-spacing: -0.014em;
+      }
+      h3 {
+        font-size: var(--text-2xl);
+        /* 28px heading 1: line-height 1.25 per DESIGN.md.
+           Overrides the shared 1.10 set above. */
+        line-height: 1.25;
+      }
+      p { margin: 0; }
+      .lead {
+        font-size: var(--text-lg);
+        line-height: 1.5;
+        color: var(--muted);
+      }
+      .body-muted { color: var(--muted); }
+      .body-sm { font-size: var(--text-sm); }
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons ─────────────────────────────── */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 0 var(--space-4);
+        height: 36px;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        font-weight: 700;
+        line-height: 1;
+        cursor: pointer;
+        border: none;
+        transition: background-color var(--motion-fast) var(--ease-standard);
+        text-decoration: none;
+      }
+      .btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+      .btn-primary {
+        background: var(--accent);
+        color: var(--accent-on);
+      }
+      .btn-primary:hover { background: var(--accent-hover); }
+      .btn-secondary {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--border);
+      }
+      .btn-secondary:hover { background: var(--surface); }
+      .btn-danger {
+        background: var(--danger);
+        color: #ffffff;
+      }
+
+      /* ─── Sidebar ─────────────────────────────── */
+      .sidebar {
+        background: var(--accent);
+        border-radius: var(--radius-md);
+        padding: var(--space-4);
+        color: rgba(255, 255, 255, 0.9);
+        font-size: var(--text-base);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-1);
+        min-width: 220px;
+      }
+      .sidebar-title {
+        font-weight: 700;
+        color: #ffffff;
+        font-size: var(--text-base);
+        padding: var(--space-2) var(--space-4);
+        margin-bottom: var(--space-2);
+      }
+      .channel-item {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        height: 28px;
+        padding: 0 var(--space-4);
+        border-radius: 6px;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: var(--text-base);
+        font-weight: 400;
+        cursor: pointer;
+        transition: background-color var(--motion-fast) var(--ease-standard),
+                    color var(--motion-fast) var(--ease-standard);
+      }
+      .channel-item:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+      }
+      .channel-item.active {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+      }
+      .channel-item.unread {
+        color: #ffffff;
+        font-weight: 700;
+      }
+
+      /* ─── Reaction ───────────────────────────── */
+      .reaction {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        background: var(--surface);
+        padding: 2px 8px;
+        font-size: var(--text-sm);
+        cursor: pointer;
+        transition: background-color var(--motion-fast) var(--ease-standard);
+      }
+      .reaction:hover { background: var(--border-soft); }
+      .reaction.active {
+        background: rgba(18, 100, 163, 0.1);
+        border-color: #1264a3;
+      }
+
+      /* ─── Input ──────────────────────────────── */
+      .field { display: flex; flex-direction: column; gap: var(--space-2); }
+      .field label { font-size: var(--text-base); font-weight: 700; color: var(--fg); }
+      .field input {
+        background: var(--bg);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        padding: 8px 12px;
+        font-size: var(--text-base);
+        height: 36px;
+        outline: none;
+        transition: border-color var(--motion-fast) var(--ease-standard),
+                    box-shadow var(--motion-fast) var(--ease-standard);
+      }
+      .field input::placeholder { color: var(--muted); }
+      .field input:focus {
+        border-color: #1264a3;
+        box-shadow: var(--focus-ring);
+      }
+
+      /* ─── Layout ─────────────────────────────── */
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.3fr 1fr;
+        gap: var(--space-12);
+        align-items: center;
+      }
+      @media (max-width: 1023px) { .hero-grid { grid-template-columns: 1fr; } }
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-5);
+      }
+      @media (max-width: 1023px) { .features-grid { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 639px)  { .features-grid { grid-template-columns: 1fr; } }
+      .hero-actions { display: flex; gap: var(--space-3); margin-block-start: var(--space-6); flex-wrap: wrap; }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/slack/tokens.css
+ *
+ * Structured token bindings for the "Slack" brand — aubergine sidebar,
+ * light content surfaces, warm and human workplace communication.
+ *
+ * Brand identity in three sentences:
+ *   1. Light-first content surfaces (white #FFFFFF / near-white #F8F8F8)
+ *      anchored by the iconic deep aubergine (#4A154B) sidebar — the most
+ *      recognizable UI element in workplace software.
+ *   2. Larsseit for marketing display headings; system-ui for all product
+ *      UI at 15px base (slightly below 16px for density); bold (700)
+ *      channel names are the primary unread indicator.
+ *   3. Four logo accent colors (blue, green, yellow, red) are strictly
+ *      semantic (info/success/warn/danger) — never decorative accents;
+ *      #1264A3 for links and focus rings.
+ *
+ * Schema decisions:
+ *   - --bg: #FFFFFF; --surface: #F8F8F8 (thread panels, secondary).
+ *   - --surface-warm aliases --surface (no warm tier in Slack's system).
+ *   - --fg: #1D1C1D (near-black — not pure black per brand spec).
+ *   - --accent: #4A154B (aubergine — primary CTAs and the sidebar).
+ *   - --accent-hover: #611f69 (active aubergine).
+ *   - --leading-tight: 1.10 (display compression at 48px).
+ *   - h2 (36px) → 1.15; h3 (28px) → 1.25 per DESIGN.md type table.
+ *   - --tracking-display: -0.021em (-1px / 48px normalized).
+ *   - --radius-sm: 4px (buttons/inputs — Slack uses conservative radius).
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface ──────────────────────────────────────────────────── */
+  --bg:           #ffffff;
+  --surface:      #f8f8f8;              /* thread panels, secondary surfaces */
+  --surface-warm: var(--surface);       /* no warm tier in Slack's system */
+
+  /* ─── Foreground ───────────────────────────────────────────────── */
+  --fg:   #1d1c1d;                      /* near-black — not pure black */
+  --fg-2: #1d1c1d;                      /* same ink; no split tier */
+  --muted: #616061;                     /* timestamps, muted labels */
+  --meta:  #616061;                     /* same muted tier */
+
+  /* ─── Border ───────────────────────────────────────────────────── */
+  --border:      #dddddd;              /* standard dividers, card borders */
+  --border-soft: #f1f1f1;             /* subtle row separators */
+
+  /* ─── Accent ───────────────────────────────────────────────────── */
+  --accent:        #4a154b;            /* aubergine — primary CTAs, sidebar bg */
+  --accent-on:     #ffffff;
+  --accent-hover:  #611f69;            /* active/hover aubergine */
+  --accent-active: #350d36;            /* deep aubergine — pressed */
+
+  /* ─── Semantic ─────────────────────────────────────────────────── */
+  /* Logo palette: these ARE the semantic colors (info/success/warn/danger). */
+  --success: #2eb67d;                  /* Slack teal green — online, success */
+  --warn:    #ecb22e;                  /* Slack gold — away, warning */
+  --danger:  #e01e5a;                  /* Slack ruby — notifications, errors */
+
+  /* ─── Typography ───────────────────────────────────────────────── */
+  --font-display: "Larsseit", "Helvetica Neue", Arial, sans-serif;
+  --font-body:    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono:    "Monaco", "Menlo", "Courier New", Courier, monospace;
+
+  /* Type scale — DESIGN.md §Type Scale.
+   * Slack base size is 15px (density). Display: 48px marketing hero.
+   * Schema maps: xs=12, sm=15, base=15(=body), lg=18, xl=22, 2xl=28,
+   * 3xl=36, 4xl=48. */
+  --text-xs:   12px;                   /* caption / timestamp */
+  --text-sm:   13px;                   /* body SM — secondary metadata */
+  --text-base: 15px;                   /* default UI text (Slack's base) */
+  --text-lg:   16px;                   /* body L — messages, descriptions */
+  --text-xl:   22px;                   /* heading 2 — card titles */
+  --text-2xl:  28px;                   /* heading 1 — modal titles */
+  --text-3xl:  36px;                   /* display L — section heroes */
+  --text-4xl:  48px;                   /* display XL — marketing hero */
+
+  /* Leading + tracking.
+   * --leading-tight=1.10: display hero compression.
+   * h2 (36px) → 1.15; h3 (28px) → 1.25 per DESIGN.md.
+   * --tracking-display: -0.021em = -1px / 48px normalized. */
+  --leading-body:     1.5;
+  --leading-tight:    1.10;
+  --tracking-display: -0.021em;
+
+  /* ─── Spacing ──────────────────────────────────────────────────── */
+  /* 4px base grid per DESIGN.md §Spacing System. */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-12: 48px;
+
+  /* Section rhythm. */
+  --section-y-desktop: 80px;
+  --section-y-tablet:  48px;
+  --section-y-phone:   32px;
+
+  /* ─── Radius ───────────────────────────────────────────────────── */
+  /* 4px is Slack's standard for buttons and inputs — not cartoonish. */
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-pill: 9999px;
+
+  /* ─── Elevation ────────────────────────────────────────────────── */
+  /* Light shadows on a light surface. */
+  --elev-flat:   none;
+  --elev-ring:   0 0 0 1px var(--border);
+  --elev-raised: 0 4px 12px rgba(0, 0, 0, 0.12);
+
+  /* ─── Focus ────────────────────────────────────────────────────── */
+  /* Slack focus: blue ring on #1264A3. */
+  --focus-ring: 0 0 0 2px rgba(18, 100, 163, 0.25);
+
+  /* ─── Motion ───────────────────────────────────────────────────── */
+  --motion-fast:   150ms;
+  --motion-base:   200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ───────────────────────────────────────────────────── */
+  --container-max:            1200px;
+  --container-gutter-desktop: 24px;
+  --container-gutter-tablet:  16px;
+  --container-gutter-phone:   16px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #ffffff;
+  --accent-text: #4a154b;
+  --success-text: #00824d;
+  --warn-text: #9e6700;
+  --danger-text: #cf345b;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="features">
+        <h2 style="max-width:28ch;margin-bottom:var(--space-6)">Warm, professional, human.</h2>
+
+        <div class="features-grid">
+          <article style="border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-6)" class="stack-3">
+            <h3>Aubergine sidebar</h3>
+            <p class="body-muted body-sm">
+              #4A154B — the most recognizable UI element in workplace software.
+              Channel items: 28px height, 6px radius, bold when unread.
+            </p>
+          </article>
+          <article style="border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-6)" class="stack-3">
+            <h3>Logo palette</h3>
+            <p class="body-muted body-sm">
+              Blue (#36C5F0), green (#2EB67D), yellow (#ECB22E), red (#E01E5A) —
+              strictly semantic. Info, success, warning, danger. Never decorative.
+            </p>
+            <div style="display:flex;gap:var(--space-2);margin-top:var(--space-3)">
+              <span style="display:inline-block;width:20px;height:20px;border-radius:4px;background:#36c5f0"></span>
+              <span style="display:inline-block;width:20px;height:20px;border-radius:4px;background:#2eb67d"></span>
+              <span style="display:inline-block;width:20px;height:20px;border-radius:4px;background:#ecb22e"></span>
+              <span style="display:inline-block;width:20px;height:20px;border-radius:4px;background:#e01e5a"></span>
+            </div>
+          </article>
+          <article style="border:1px solid var(--border);border-radius:var(--radius-md);padding:var(--space-6)" class="stack-3">
+            <h3>Reactions</h3>
+            <p class="body-muted body-sm">
+              Pill border-radius 24px, 1px border, surface background. Active
+              state: tinted blue. Timestamps show on hover only.
+            </p>
+            <div style="display:flex;gap:var(--space-2);margin-top:var(--space-3);flex-wrap:wrap">
+              <span class="reaction active">👍 3</span>
+              <span class="reaction">🎉 1</span>
+              <span class="reaction">❤️ 2</span>
+            </div>
+          </article>
+        </div>
+      </section>
+</body>
+</html>

@@ -1,3 +1,56 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Booking.com (iOS)"
+description: "Travel booking. Booking navy #003580 + bright-blue #0071C2 action + yellow #FEBB02, the review-score badge, dense property cards, Genius banner"
+colors:
+  primary: "#0071C2"
+  on-primary: "#FFFFFF"
+  background: "#FFFFFF"
+  surface: "#F2F2F2"
+  text: "#1A1A1A"
+  muted: "#6B6B6B"
+  border: "#E0E0E0"
+  success: "#008009"
+  warning: "#F5A623"
+  danger: "#CC0000"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "29px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "18px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "17px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "15px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Booking.com (iOS)
 
 > Category: Mobile Apps

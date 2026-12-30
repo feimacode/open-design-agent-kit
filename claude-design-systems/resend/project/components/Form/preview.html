@@ -1,0 +1,1009 @@
+<!-- @dsCard height=480 -->
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Resend — reference components</title>
+    <meta
+      name="description"
+      content="Reference fixture for design-systems/resend. Every visible
+        value comes from tokens.css; the page itself follows Resend's
+        rules — void-black canvas, near-white text, frost-blue borders
+        instead of gray, one accent at a time (Resend Orange), ABC
+        Favorit with -0.05em display tracking, Inter for body, Commit
+        Mono for code."
+    />
+
+    <style>
+      /* :root paste — sourced verbatim from design-systems/resend/tokens.css. */
+      :root {
+        --bg: #000000;
+        --surface: #000000;
+        --surface-warm: var(--surface);
+
+        --fg: #f0f0f0;
+        --fg-2: #a1a4a5;
+        --muted: #5c5c5c;
+        --meta: #464a4d;
+
+        --border: rgba(214, 235, 253, 0.19);
+        --border-soft: rgba(217, 237, 254, 0.145);
+
+        --accent: #ff801f;
+        --accent-on: #000000;
+        --accent-hover: color-mix(in oklab, var(--accent), white 10%);
+        --accent-active: color-mix(in oklab, var(--accent), black 12%);
+
+        --success: #11ff99;
+        --warn: #ffc53d;
+        --danger: #ff2047;
+
+        --font-display: "ABC Favorit", "Inter", -apple-system, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        --font-body: "Inter", -apple-system, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+        --font-mono: "Commit Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+        --text-xs: 12px;
+        --text-sm: 14px;
+        --text-base: 16px;
+        --text-lg: 20px;
+        --text-xl: 24px;
+        --text-2xl: 36px;
+        --text-3xl: 56px;
+        --text-4xl: 96px;
+
+        --leading-body: 1.5;
+        --leading-tight: 1.0;
+        --tracking-display: -0.05em;
+
+        --space-1: 4px;
+        --space-2: 8px;
+        --space-3: 12px;
+        --space-4: 16px;
+        --space-5: 20px;
+        --space-6: 24px;
+        --space-8: 32px;
+        --space-12: 48px;
+
+        --section-y-desktop: 120px;
+        --section-y-tablet: 80px;
+        --section-y-phone: 48px;
+
+        --radius-sm: 4px;
+        --radius-md: 8px;
+        --radius-lg: 16px;
+        --radius-pill: 9999px;
+
+        --elev-flat: none;
+        --elev-ring: 0 0 0 1px var(--border);
+        --elev-raised:
+          0 0 0 1px rgba(176, 199, 217, 0.145),
+          0 1px 3px rgba(0, 0, 0, 0.4),
+          0 1px 2px -1px rgba(0, 0, 0, 0.4);
+
+        --focus-ring: 0 0 0 2px var(--accent);
+
+        --motion-fast: 150ms;
+        --motion-base: 200ms;
+        --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+        --container-max: 1200px;
+        --container-gutter-desktop: 32px;
+        --container-gutter-tablet: 24px;
+        --container-gutter-phone: 16px;
+      }
+
+      /* ─── Reset (minimal) ─────────────────────────────────────── */
+      *, *::before, *::after { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--fg);
+        font-family: var(--font-body);
+        font-size: var(--text-base);
+        line-height: var(--leading-body);
+        font-weight: 400;
+        /* OpenType ligatures + ABC Favorit / Domaine stylistic sets per
+           DESIGN.md §3: ss01 / ss03 / ss04 / ss11 are part of the
+           typographic identity. Browsers without those faces simply
+           ignore the directives — no fallback ugliness. */
+        font-feature-settings: "liga" 1, "ss01" 1, "ss04" 1, "ss11" 1;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* ─── Layout primitives ─────────────────────────────────── */
+      .container {
+        max-width: var(--container-max);
+        margin-inline: auto;
+        padding-inline: var(--container-gutter-desktop);
+      }
+      section {
+        padding-block: var(--section-y-desktop);
+      }
+      section + section {
+        /* Single frost hairline between major sections — DESIGN.md §4
+           "Sticky dark header with frost border bottom"; we extend
+           the same idea to inter-section dividers so the page reads
+           as a stack of gallery rooms rather than a continuous wash. */
+        border-top: 1px solid var(--border);
+      }
+      @media (max-width: 1023px) {
+        .container { padding-inline: var(--container-gutter-tablet); }
+        section { padding-block: var(--section-y-tablet); }
+      }
+      @media (max-width: 639px) {
+        .container { padding-inline: var(--container-gutter-phone); }
+        section { padding-block: var(--section-y-phone); }
+      }
+
+      /* ─── Typography ────────────────────────────────────────────
+       * Three-font hierarchy: display uses ABC Favorit via the display
+       * font token with aggressive negative tracking; body uses Inter
+       * via the body font token; code uses Commit Mono via the mono
+       * font token. Hierarchy comes from size + tracking, not weight —
+       * DESIGN.md §3 keeps weight at 400 / 500 / 600 only. */
+      h1, h2, h3, h4 {
+        font-family: var(--font-display);
+        line-height: var(--leading-tight);
+        margin: 0;
+        color: var(--fg);
+      }
+      h1 {
+        font-size: var(--text-4xl);
+        font-weight: 400;
+        letter-spacing: var(--tracking-display);
+      }
+      h2 {
+        font-size: var(--text-3xl);
+        font-weight: 400;
+        /* DESIGN.md §3 Section Heading line-height 1.20 — overrides
+           the shared --leading-tight (1.0) used by the 96px hero. */
+        line-height: 1.20;
+        letter-spacing: var(--tracking-display);
+      }
+      h3 {
+        font-size: var(--text-xl);
+        font-weight: 500;
+        /* DESIGN.md §3 Feature Title (24px Inter weight 500, line-
+           height 1.50). Feature titles use Inter, not the display
+           face — opt out of var(--font-display) inline. */
+        font-family: var(--font-body);
+        line-height: 1.5;
+        letter-spacing: normal;
+      }
+      h4 {
+        font-size: var(--text-lg);
+        font-weight: 400;
+        line-height: 1.3;
+      }
+      p { margin: 0; }
+
+      .lede {
+        font-family: var(--font-display);
+        font-size: var(--text-lg);
+        line-height: 1.3;
+        color: var(--fg-2);
+        letter-spacing: normal;
+      }
+      .body-muted { color: var(--fg-2); }
+      .body-meta  { color: var(--muted); font-size: var(--text-sm); }
+      .body-sm    { font-size: var(--text-sm); }
+
+      /* Eyebrow uses Commit Mono uppercase with positive tracking —
+         the documented nav-link pattern from DESIGN.md §3:
+         "ABC Favorit nav links use +0.35px letter-spacing — the only
+         positive tracking in the system." We extend the same airy
+         tracking to mono eyebrows so they read as a technical label
+         rather than a heading. */
+      .eyebrow {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        font-weight: 500;
+        line-height: 1;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+      }
+
+      .stack-3 > * + * { margin-block-start: var(--space-3); }
+      .stack-4 > * + * { margin-block-start: var(--space-4); }
+      .stack-6 > * + * { margin-block-start: var(--space-6); }
+
+      /* ─── Buttons ───────────────────────────────────────────────
+       * DESIGN.md §4 documents three primary patterns:
+       *   .btn-pill          transparent fill + frost border + pill radius
+       *   .btn-pill-white    white solid fill + black label + pill radius
+       *   .btn-ghost         transparent, no border, sharp 4px radius
+       * The hero CTA pair below pairs a white-pill (max contrast)
+       * with a frost-pill (subtle) — Resend's signature CTA shape. */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: 8px 18px;
+        border: none;
+        border-radius: var(--radius-sm);
+        font-family: var(--font-body);
+        font-size: var(--text-sm);
+        font-weight: 500;
+        line-height: 1.43;
+        cursor: pointer;
+        text-decoration: none;
+        background: transparent;
+        color: inherit;
+        transition:
+          background-color var(--motion-fast) var(--ease-standard),
+          color var(--motion-fast) var(--ease-standard),
+          box-shadow var(--motion-fast) var(--ease-standard);
+      }
+      .btn:focus-visible {
+        outline: none;
+        box-shadow: var(--focus-ring);
+      }
+      .btn-pill {
+        border-radius: var(--radius-pill);
+        padding: 8px 18px;
+        background: transparent;
+        color: var(--fg);
+        box-shadow: 0 0 0 1px var(--border);
+      }
+      .btn-pill:hover {
+        /* White-glass hover from DESIGN.md §4: rgba(255,255,255,0.28).
+           Expressed via color-mix so it stays token-clean. */
+        background: color-mix(in oklab, var(--fg), transparent 72%);
+        box-shadow: 0 0 0 1px color-mix(in oklab, var(--fg), transparent 60%);
+      }
+      .btn-pill-white {
+        border-radius: var(--radius-pill);
+        padding: 8px 18px;
+        background: #ffffff;
+        color: #000000;
+      }
+      .btn-pill-white:hover {
+        background: color-mix(in oklab, #ffffff, var(--accent) 6%);
+      }
+      .btn-ghost {
+        background: transparent;
+        color: var(--fg-2);
+        padding-inline: var(--space-3);
+      }
+      .btn-ghost:hover {
+        color: var(--fg);
+        background: color-mix(in oklab, var(--fg), transparent 92%);
+      }
+
+      /* ─── Inputs ────────────────────────────────────────────────
+       * DESIGN.md §4: "Radius: 4px. Focus: shadow-based ring."
+       * Inputs use the frost-border via box-shadow so the focus
+       * state can swap the shadow to the accent ring without a
+       * layout shift. */
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-2);
+      }
+      .field label {
+        font-size: var(--text-sm);
+        font-weight: 500;
+        color: var(--fg);
+        font-family: var(--font-body);
+      }
+      .field input {
+        padding: 10px 14px;
+        border: none;
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--fg);
+        font-family: inherit;
+        font-size: var(--text-sm);
+        line-height: 1.43;
+        outline: none;
+        box-shadow: 0 0 0 1px var(--border);
+        transition: box-shadow var(--motion-fast) var(--ease-standard);
+      }
+      .field input::placeholder { color: var(--muted); }
+      .field input:hover {
+        box-shadow: 0 0 0 1px color-mix(in oklab, var(--border), white 30%);
+      }
+      .field input:focus-visible {
+        box-shadow: var(--focus-ring);
+      }
+      .field-help {
+        font-size: var(--text-xs);
+        color: var(--muted);
+      }
+
+      /* ─── Cards ─────────────────────────────────────────────────
+       * DESIGN.md §4: "Background: transparent or very subtle dark
+       * tint. Border: 1px solid rgba(214, 235, 253, 0.19)." Radius
+       * 16px (--radius-lg) for feature cards. Depth comes from the
+       * frost border alone — no opaque blur shadow, which would
+       * vanish into the void. */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        padding: var(--space-6);
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        transition:
+          border-color var(--motion-base) var(--ease-standard),
+          background-color var(--motion-base) var(--ease-standard);
+      }
+      .card:hover {
+        /* Intensify the frost edge on hover — luminance step, not
+           a shadow drop. Faintly tint the background with the same
+           cool blue at near-zero opacity so the card warms up. */
+        border-color: color-mix(in oklab, var(--border), white 30%);
+        background: color-mix(in oklab, var(--bg), white 2%);
+      }
+
+      /* ─── Badges ────────────────────────────────────────────────
+       * DESIGN.md §4 "Multi-color Accent Badges": background at
+       * 12–42% opacity of the accent, text at full opacity.
+       * `.badge-accent` uses the orange accent; `.badge-success` /
+       * `.badge-danger` reach the semantic tokens. Pill radius
+       * (9999px) is the brand-default badge shape. */
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-1);
+        padding: 4px 12px;
+        border-radius: var(--radius-pill);
+        font-size: var(--text-xs);
+        font-weight: 500;
+        line-height: 1.5;
+        font-family: var(--font-body);
+      }
+      .badge-accent {
+        color: var(--accent);
+        background: color-mix(in oklab, var(--accent), transparent 80%);
+      }
+      .badge-muted {
+        color: var(--fg-2);
+        background: transparent;
+        box-shadow: 0 0 0 1px var(--border);
+      }
+      .badge-success {
+        color: var(--success);
+        background: color-mix(in oklab, var(--success), transparent 85%);
+      }
+      .badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+      }
+
+      /* ─── Links ─────────────────────────────────────────────────
+       * Resend's link voice from DESIGN.md §2: link highlights are
+       * the pure-white moment. We pair an underline that thickens
+       * on hover with `--fg` (near-white) for body links — leaving
+       * the orange accent for explicit CTA badges only, so the ≤2
+       * accent uses per screen rule holds even in copy-dense
+       * sections. */
+      a {
+        color: var(--fg);
+        text-decoration: underline;
+        text-decoration-color: var(--border);
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+        transition: text-decoration-color var(--motion-fast) var(--ease-standard);
+      }
+      a:hover {
+        text-decoration-color: var(--fg);
+      }
+      a.link-accent {
+        color: var(--accent);
+        text-decoration-color: color-mix(in oklab, var(--accent), transparent 50%);
+      }
+      a.link-accent:hover { text-decoration-color: var(--accent); }
+      a:focus-visible {
+        outline: none;
+        border-radius: 2px;
+        box-shadow: var(--focus-ring);
+      }
+
+      /* ─── Kbd ───────────────────────────────────────────────────
+       * Commit Mono, frost shadow-border edge. The mono face is
+       * the "developer console voice" connecting marketing copy
+       * to the product surface. */
+      kbd {
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        padding: 2px 8px;
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        color: var(--fg-2);
+        box-shadow: 0 0 0 1px var(--border);
+      }
+
+      /* ─── Distinctive: Code preview panel ───────────────────────
+       * DESIGN.md §4 "Code Preview Panels": dark code blocks using
+       * Commit Mono, frost borders, syntax-highlighted with multi-
+       * color accent tokens. The 24px radius is the brand "Section"
+       * radius (panel tier); reached inline because the schema's
+       * --radius-lg caps at 16px and adding a fifth radius slot
+       * would require a C-extension. */
+      .code-panel {
+        border: 1px solid var(--border);
+        border-radius: 24px;
+        background: var(--surface);
+        overflow: hidden;
+        box-shadow: var(--elev-raised);
+      }
+      .code-panel-head {
+        display: flex;
+        align-items: center;
+        gap: var(--space-2);
+        padding: var(--space-3) var(--space-4);
+        border-bottom: 1px solid var(--border-soft);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        color: var(--muted);
+      }
+      .code-panel-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: color-mix(in oklab, var(--fg), transparent 80%);
+      }
+      .code-panel-title { margin-inline-start: auto; }
+      .code-panel pre {
+        margin: 0;
+        padding: var(--space-5) var(--space-6);
+        font-family: var(--font-mono);
+        font-size: var(--text-sm);
+        line-height: 1.6;
+        color: var(--fg);
+        overflow-x: auto;
+      }
+      .code-panel .tok-key { color: var(--accent); }
+      .code-panel .tok-str { color: var(--success); }
+      .code-panel .tok-fn  { color: var(--warn); }
+      .code-panel .tok-com { color: var(--meta); font-style: italic; }
+
+      /* ─── Section-specific layout ─────────────────────────────── */
+      .hero {
+        text-align: left;
+        position: relative;
+        overflow: hidden;
+      }
+      /* Atmospheric warm gradient glow behind the hero — DESIGN.md
+         §6 "Decorative Depth: subtle warm gradient glows behind hero
+         content (orange/amber tints)". A radial wash of the accent
+         at very low opacity, blurred heavily — token-clean because
+         it mixes var(--accent) over var(--bg) rather than
+         introducing a raw hex. */
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: -20% -10% auto -10%;
+        height: 80%;
+        background: radial-gradient(
+          ellipse at 20% 30%,
+          color-mix(in oklab, var(--accent), var(--bg) 70%) 0%,
+          color-mix(in oklab, var(--accent), var(--bg) 90%) 35%,
+          var(--bg) 70%
+        );
+        filter: blur(80px);
+        opacity: 0.5;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .hero > * { position: relative; z-index: 1; }
+      .hero .eyebrow { margin-block-end: var(--space-6); }
+      .hero h1 { max-width: 16ch; }
+      .hero .lede {
+        max-width: 52ch;
+        margin-block-start: var(--space-6);
+      }
+      .hero-actions {
+        display: flex;
+        gap: var(--space-3);
+        margin-block-start: var(--space-8);
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .hero-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin-block-start: var(--space-6);
+        color: var(--muted);
+        font-size: var(--text-sm);
+        flex-wrap: wrap;
+      }
+
+      .features-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: var(--space-5);
+        margin-block-start: var(--space-12);
+      }
+      @media (max-width: 1023px) {
+        .features-grid { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 639px) {
+        .features-grid { grid-template-columns: 1fr; }
+      }
+      .feature-card .feature-icon {
+        width: 32px;
+        height: 32px;
+        border-radius: var(--radius-md);
+        background: color-mix(in oklab, var(--accent), transparent 85%);
+        color: var(--accent);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .form-row {
+        display: grid;
+        grid-template-columns: 1.1fr 1fr;
+        gap: var(--space-12);
+        align-items: start;
+        margin-block-start: var(--space-8);
+      }
+      @media (max-width: 1023px) {
+        .form-row { grid-template-columns: 1fr; gap: var(--space-8); }
+      }
+      .form {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-4);
+        max-width: 460px;
+        padding: var(--space-6);
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+      }
+      .form-actions {
+        display: flex;
+        gap: var(--space-3);
+        margin-block-start: var(--space-2);
+        align-items: center;
+      }
+
+      .row-between {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-3);
+      }
+      .icon { width: 16px; height: 16px; flex-shrink: 0; }
+    </style>
+  <style data-feima-tokens>
+/* ─────────────────────────────────────────────────────────────────────────
+ * design-systems/resend/tokens.css
+ *
+ * Structured token bindings for "Resend" — the developer-first email
+ * API whose marketing surface treats a pure-black canvas like a
+ * gallery wall and lights every container with a single, icy blue-
+ * tinted hairline.
+ *
+ * Brand identity in three sentences:
+ *   1. Void-black (#000000) canvas with near-white (#f0f0f0) ink —
+ *      theatrical darkness; the page is the stage and content
+ *      performs on it without competing chrome.
+ *   2. Frost borders (rgba(214, 235, 253, 0.19)) replace gray borders
+ *      everywhere — every divider, button, card, and tab is a thin
+ *      icy line on the void; depth is by border luminance, not by
+ *      blur shadows that cannot cast against pure black.
+ *   3. ABC Favorit (geometric sans) for display headings with
+ *      aggressive negative tracking, Inter for body and UI, Commit
+ *      Mono for code — one accent at a time (here: Resend Orange
+ *      #ff801f) so the chromatic moment lands hard against the gray.
+ *
+ * Brand-specific schema decisions (each one bends a schema convention
+ * to match Resend's voice rather than the cross-brand default):
+ *
+ *   1. `--bg` and `--surface` both bind to `#000000`. DESIGN.md §7 is
+ *      explicit: "Don't lighten the background above #000000 — the
+ *      pure black void is non-negotiable." Cards on Resend do not
+ *      lift via fill; they read by their frost border alone. Setting
+ *      `--surface` to the same void as `--bg` honors that rule and
+ *      forces every card-like component to express elevation through
+ *      `--border` / `--elev-ring`, not through tinted backgrounds.
+ *      `--surface-warm` aliases to `--surface` because the brand has
+ *      no warm tier — there is no second background color anywhere.
+ *
+ *   2. `--border` is `rgba(214, 235, 253, 0.19)` — the literal
+ *      "frost border" alpha named in DESIGN.md §1 as "the signature"
+ *      of the entire system. Binding the slot to the alpha (not a
+ *      solid hex) lets `--elev-ring` (`0 0 0 1px var(--border)`)
+ *      reproduce the icy line by default, and lets every component
+ *      reach the same value via `border: 1px solid var(--border)`.
+ *      `--border-soft` drops to `rgba(217, 237, 254, 0.145)` for
+ *      inner row separators that should not compete with the
+ *      container's outer frost edge.
+ *
+ *   3. `--fg` is `#f0f0f0`, not `#ffffff`. DESIGN.md §2 names this
+ *      the "Near White" — a deliberately softened text tier that
+ *      lets pure white (`#ffffff`) stay reserved for the maximum-
+ *      emphasis moments DESIGN.md describes as "link highlights"
+ *      and the white-pill CTA. The four-level foreground ramp
+ *      (`#f0f0f0 → #a1a4a5 → #5c5c5c → #464a4d`) maps directly onto
+ *      DESIGN.md §2's documented neutral scale (Near White, Silver,
+ *      Mid Gray, Dark Gray) so `--fg-2` and `--meta` are
+ *      independently bound rather than aliased.
+ *
+ *   4. `--accent` is Resend Orange (`#ff801f`, "Orange 10" in
+ *      DESIGN.md §2). Resend's product surface uses a multi-color
+ *      accent system (orange/green/blue/yellow/red), but the shared
+ *      schema slot must pick one — and Orange 10 is the only entry
+ *      DESIGN.md prefixes with "primary orange accent". The blue
+ *      and green variants live as semantic / inline values in
+ *      components.html; promoting any of them to a second accent
+ *      slot would require a C-extension, which the brand contract
+ *      defers until ≥2 brands need the same name. `--accent-on` is
+ *      `#000000` because saturated orange against black reads best
+ *      with black labels (DESIGN.md §4 confirms the white-pill
+ *      pattern is for `#ffffff` solid backgrounds, not for the
+ *      orange accent fill).
+ *
+ *   5. `--accent-hover` brightens toward white (10%) and
+ *      `--accent-active` darkens toward black (12%) — the inverse
+ *      of the schema's default mid-luminance pattern. On Resend's
+ *      void canvas, a "pressed" state reads as a small recession
+ *      into the dark, while a "lifted" hover reads as a luminance
+ *      step up. This matches the Linear / dark-system convention
+ *      and avoids the schema default's all-darken pattern that
+ *      would make the orange disappear into the void on hover.
+ *
+ *   6. Semantic colors come straight from DESIGN.md §2's multi-
+ *      color accent scale — `--success: #11ff99` (Green 4),
+ *      `--warn: #ffc53d` (Yellow 9), `--danger: #ff2047` (Red 5).
+ *      These are the saturated source values; components that want
+ *      the documented "12–42% opacity" tints reach them via
+ *      `color-mix(in oklab, var(--success), transparent 80%)` in
+ *      situ, keeping the alpha-blend decision at the component
+ *      layer rather than in the token slot.
+ *
+ *   7. Type scale is documented in DESIGN.md §3: 96px display,
+ *      56px section, 24px feature title, 20px sub-heading, 18px
+ *      body-large, 16px body, 14px caption, 12px small. The schema
+ *      has 8 slots; `--text-2xl` is bound to `36px` as the
+ *      intermediate that bridges 24px (feature title) to 56px
+ *      (section heading) — DESIGN.md does not enumerate this stop,
+ *      but a 24 → 56 jump without a mid-tier would force every H2
+ *      to either undershoot or overshoot. `--leading-tight: 1.0`
+ *      matches the documented Display Hero rhythm; `--leading-body:
+ *      1.5` matches the documented Body / Body Large / Feature
+ *      Title leading.
+ *
+ *   8. `--tracking-display` is `-0.05em`, derived from DESIGN.md
+ *      §3 Section Heading (`-2.8px at 56px = -0.05em`). ABC Favorit
+ *      compresses harder than Domaine Display (`-0.01em` at 96px),
+ *      so binding the slot to the ABC Favorit characteristic value
+ *      gives every display-tier element the brand's "engineered
+ *      masthead" feel. The hero in components.html can opt back
+ *      into the gentler Domaine tracking inline if needed.
+ *
+ *   9. `--font-display` lists ABC Favorit first, with Inter as the
+ *      structural fallback. Inter is documented in DESIGN.md §3 as
+ *      the body / UI font, but it shares the geometric voice well
+ *      enough to carry display weight when ABC Favorit is not
+ *      loaded — far better than falling through to a generic system
+ *      sans. Domaine Display (the editorial serif hero font) is
+ *      deliberately not in the stack: it is a paid Klim Type
+ *      Foundry face whose absence would surface as a jarring serif
+ *      drop. Heroes that want Domaine layer it in via
+ *      `font-family: "Domaine Display", var(--font-display)` at the
+ *      component level.
+ *
+ *  10. Section rhythm is generous: 120px desktop, 80px tablet, 48px
+ *      phone. DESIGN.md §5 names "Cinematic black space" with "80–
+ *      120px+ vertical spacing between sections" as a defining
+ *      property — "the black background IS the whitespace". 120px
+ *      desktop sits at the top of that documented range.
+ *
+ *  11. `--radius-sm` is `4px` (DESIGN.md "Sharp": buttons-ghost,
+ *      inputs); `--radius-md` is `8px` (tabs / content blocks);
+ *      `--radius-lg` is `16px` (feature cards / images / main
+ *      buttons); `--radius-pill` is `9999px` (primary CTAs / tags
+ *      / badges). The 24px "Section" radius from DESIGN.md is
+ *      component-specific (large panels) and reached inline rather
+ *      than via the shared schema.
+ *
+ *  12. `--elev-raised` layers the documented `rgba(176, 199, 217,
+ *      0.145) 0 0 0 1px` ring shadow with the subtle drop from
+ *      DESIGN.md §6 Level 2. On pure black, opaque blur shadows
+ *      vanish — the ring carries the edge, and the soft drop adds
+ *      just enough atmospheric tint to read as "lifted" against
+ *      the void. Never strip the ring when overriding this token.
+ *
+ *  13. `--focus-ring` is a sharp 2px ring at `var(--accent)`, not
+ *      the schema's 3px alpha glow. DESIGN.md §6 Level 3 documents
+ *      a heavy 8px black focus ring that works in product context
+ *      (against non-black surroundings); on this brand fixture the
+ *      black canvas would swallow that ring, so we substitute the
+ *      orange accent at 2px — sharp, engineered, legible against
+ *      both the void and any card surface.
+ *
+ *  14. `--container-max` caps at `1200px` with generous 32px
+ *      desktop gutters — Resend's marketing pages center contained
+ *      content in vast dark space, treating the gutter as part of
+ *      the gallery margin rather than as edge-bleed.
+ *
+ * Source contracts:
+ *   - Standard token names: design-systems/_schema/tokens.schema.ts
+ *   - A2 fallback parity:   design-systems/_schema/defaults.css
+ *   - Lint enforcement:     apps/daemon/src/lint-artifact.ts
+ *
+ * Keep this file additive: never invent token names not also
+ * documented in DESIGN.md or the schema. ABC Favorit, Domaine
+ * Display, and Commit Mono are paid faces — the stacks list
+ * defensible OS fallbacks so artifacts render legibly even when
+ * the brand faces are not loaded.
+ * ─────────────────────────────────────────────────────────────────── */
+
+:root {
+  /* ─── Surface (3 levels — schema slot) ─────────────────────────────
+   * The void is the canvas. DESIGN.md §7: "Don't lighten the
+   * background above #000000 — the pure black void is non-
+   * negotiable." `--surface` matches `--bg` because cards on Resend
+   * read by their frost border alone, not by a tinted fill.
+   * `--surface-warm` aliases to surface — the brand has no second
+   * background color anywhere. */
+  --bg: #000000;
+  --surface: #000000;
+  --surface-warm: var(--surface);          /* alias — Resend has no warm tier */
+
+  /* ─── Foreground ramp (4 levels) ──────────────────────────────────
+   * Near White → Silver → Mid Gray → Dark Gray, the documented
+   * neutral scale from DESIGN.md §2. `#f0f0f0` instead of `#ffffff`
+   * matters — pure white is reserved for the white-pill CTA and link
+   * highlights; the softened near-white keeps body type calm against
+   * the void. All four tiers are independently bound (not aliased)
+   * because DESIGN.md names four distinct neutral roles: primary
+   * text, secondary / link-muted, hover / caption, tertiary /
+   * quaternary timestamp. */
+  --fg: #f0f0f0;                           /* Near White — primary text, button labels */
+  --fg-2: #a1a4a5;                         /* Silver — secondary text, muted links */
+  --muted: #5c5c5c;                        /* Mid Gray — captions, hover, subtle emphasis */
+  --meta: #464a4d;                         /* Dark Gray — tertiary text, timestamps */
+
+  /* ─── Border (2 levels) ──────────────────────────────────────────
+   * Frost-as-border is THE signature: `rgba(214, 235, 253, 0.19)`
+   * at 1px replaces every gray border in the system. Binding
+   * `--border` to the alpha (not a solid hex) lets `--elev-ring`
+   * reproduce the icy line by default, and lets
+   * `border: 1px solid var(--border)` paint the same value when a
+   * real CSS border is structurally required (e.g. the bottom edge
+   * of the sticky nav per DESIGN.md §4). `--border-soft` drops to
+   * `0.145` alpha for inner row separators that must not compete
+   * with the container's outer frost edge. */
+  --border: rgba(214, 235, 253, 0.19);     /* signature frost border alpha */
+  --border-soft: rgba(217, 237, 254, 0.145); /* inner row separator — lighter frost */
+
+  /* ─── Accent ─────────────────────────────────────────────────────
+   * Resend Orange (Orange 10 from DESIGN.md §2). Hard cap of ≤2
+   * visible uses per screen — DESIGN.md §7 forbids cross-mixing
+   * accent colors within a single component. The multi-color
+   * scale (green/blue/yellow/red) lives at the semantic / inline
+   * layer; only the orange slot rides on `--accent`.
+   *
+   * `--accent-on` is BLACK, not white — saturated #ff801f against
+   * black reads cleanest with black labels (the white-pill CTA in
+   * DESIGN.md §4 uses #ffffff fill with #000000 text, not the
+   * orange accent). Hover brightens 10% toward white, active
+   * darkens 12% toward black — the inverse of the schema's all-
+   * darken default, matching the dark-theme convention where
+   * "pressed" reads as recession into the void. */
+  --accent: #ff801f;                       /* Resend Orange — primary chromatic accent */
+  --accent-on: #000000;                    /* black label on saturated orange fill */
+  --accent-hover: color-mix(in oklab, var(--accent), white 10%);
+  --accent-active: color-mix(in oklab, var(--accent), black 12%);
+
+  /* ─── Semantic ───────────────────────────────────────────────────
+   * Saturated source values from DESIGN.md §2's multi-color accent
+   * scale. Components reach the documented 12–42% opacity tints
+   * via `color-mix(in oklab, var(--success), transparent 80%)` in
+   * situ, keeping the alpha-blend decision at the component layer. */
+  --success: #11ff99;                      /* Green 4 — emerald success indicator */
+  --warn: #ffc53d;                         /* Yellow 9 — warm gold warning */
+  --danger: #ff2047;                       /* Red 5 — error / destructive */
+
+  /* ─── Typography ─────────────────────────────────────────────────
+   * Three-font editorial hierarchy from DESIGN.md §3. ABC Favorit
+   * carries display; Inter carries body and UI; Commit Mono
+   * carries code and technical labels. Domaine Display (the
+   * editorial serif hero face) is intentionally not in the
+   * `--font-display` stack — it is a paid Klim Type Foundry face
+   * whose absence would surface as a jarring serif drop. Heroes
+   * that want Domaine layer it in via `font-family: "Domaine
+   * Display", var(--font-display)` at the component level. */
+  --font-display: "ABC Favorit", "Inter", -apple-system, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", -apple-system, system-ui, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Commit Mono", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Type scale (px) — derived from DESIGN.md §3 hierarchy table.
+   * 12 / 14 / 16 / 18 / 20 / 24 / 56 / 96 are all documented; the
+   * 36px `--text-2xl` is the synthesized intermediate that bridges
+   * 24px feature-title to 56px section-heading. Without it, every
+   * H2 would have to undershoot at 24 or overshoot at 56 and the
+   * type rhythm would jump. */
+  --text-xs: 12px;                         /* Small — tags, meta, fine print */
+  --text-sm: 14px;                         /* Caption, button, nav link */
+  --text-base: 16px;                       /* Body — standard reading */
+  --text-lg: 20px;                         /* Sub-heading — ABC Favorit */
+  --text-xl: 24px;                         /* Feature Title — Inter weight 500 */
+  --text-2xl: 36px;                        /* Synthesized H2 — bridges 24 → 56 */
+  --text-3xl: 56px;                        /* Section Heading — ABC Favorit */
+  --text-4xl: 96px;                        /* Display Hero — Domaine / ABC Favorit */
+
+  /* Leading + tracking.
+   * --leading-body 1.5: DESIGN.md body / feature-title / body-large.
+   * --leading-tight 1.0: DESIGN.md Display Hero (96px).
+   * --tracking-display -0.05em: ABC Favorit Section Heading
+   *   (-2.8px / 56px). Harder compression than Domaine's -0.01em;
+   *   binding the slot to the ABC Favorit value gives display tiers
+   *   the brand's "engineered masthead" feel. */
+  --leading-body: 1.5;
+  --leading-tight: 1.0;
+  --tracking-display: -0.05em;
+
+  /* ─── Spacing ────────────────────────────────────────────────────
+   * Standard 4px-grid base scale. DESIGN.md §5 also documents 5px,
+   * 6px, 7px, 10px, 30px, 40px micro-tiers — those are too fine to
+   * belong in the shared schema and are inlined per-component when
+   * needed (button padding `5px 12px`, etc.). The 4/8/12/16/20/
+   * 24/32/48 tier covers the structural rhythm. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* Section rhythm — DESIGN.md §5: "Cinematic black space" with
+   * 80–120px+ vertical padding between sections. 120px desktop sits
+   * at the top of the documented range, dropping to 80px tablet
+   * (still generous) and 48px phone (the documented mobile floor). */
+  --section-y-desktop: 120px;
+  --section-y-tablet: 80px;
+  --section-y-phone: 48px;
+
+  /* ─── Radius ─────────────────────────────────────────────────────
+   * DESIGN.md §5 radius scale: 4 / 6 / 8 / 10 / 12 / 16 / 24 / 9999.
+   * We bind the four schema tiers to: 4 (sharp — ghost button,
+   * inputs), 8 (standard — tabs, content), 16 (large — feature
+   * cards, images, main buttons), 9999 (pill — primary CTAs, tags,
+   * badges). The 24px "Section" radius is component-specific (large
+   * panels) and reached inline. */
+  --radius-sm: 4px;                        /* Sharp — ghost button, input */
+  --radius-md: 8px;                        /* Standard — tab, content block */
+  --radius-lg: 16px;                       /* Large — feature card, image, main button */
+  --radius-pill: 9999px;                   /* Pill — primary CTA, tag, badge */
+
+  /* ─── Elevation (3 levels) ───────────────────────────────────────
+   * Resend barely uses shadows — DESIGN.md §6: "On a pure black
+   * background, traditional shadows are invisible — you can't cast
+   * a shadow into the void. Instead, Resend creates depth through
+   * its signature frost borders."
+   *
+   *   --elev-flat    no shadow (page background, text blocks)
+   *   --elev-ring    the signature frost hairline (most surfaces)
+   *   --elev-raised  ring + subtle drop for true "lifted" feel
+   *
+   * `--elev-raised` layers the documented `rgba(176, 199, 217, 0.145)
+   * 0 0 0 1px` ring with the §6 Level 2 subtle drop. Never strip
+   * the ring when overriding — it is the edge mechanism that lets
+   * a card read against the void at all. */
+  --elev-flat: none;
+  --elev-ring: 0 0 0 1px var(--border);
+  --elev-raised:
+    0 0 0 1px rgba(176, 199, 217, 0.145),
+    0 1px 3px rgba(0, 0, 0, 0.4),
+    0 1px 2px -1px rgba(0, 0, 0, 0.4);
+
+  /* ─── Focus ring ─────────────────────────────────────────────────
+   * Sharp 2px ring at `var(--accent)`, NOT the schema's 3px alpha
+   * glow. DESIGN.md §6 documents an 8px black ring that works in
+   * product context (against non-black surroundings); on this
+   * brand fixture the black canvas would swallow that ring, so we
+   * substitute the orange accent at 2px — sharp, engineered,
+   * legible against both the void and any card surface. */
+  --focus-ring: 0 0 0 2px var(--accent);
+
+  /* ─── Motion ─────────────────────────────────────────────────────
+   * Two durations + one easing curve. Resend's micro-states are
+   * quick and unobtrusive — pill buttons crossfade to white glass,
+   * frost borders intensify on focus, no choreographed entrances. */
+  --motion-fast: 150ms;
+  --motion-base: 200ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+
+  /* ─── Layout ─────────────────────────────────────────────────────
+   * 1200px max content width — DESIGN.md §5 "Centered content with
+   * generous max-width". Gutters stay wide on desktop (32px) so
+   * the gallery margin around the void canvas reads as intentional
+   * framing; mobile narrows to 16px to preserve readable measure. */
+  --container-max: 1200px;
+  --container-gutter-desktop: 32px;
+  --container-gutter-tablet: 24px;
+  --container-gutter-phone: 16px;
+}
+
+/* Readable colour pairs (each at least 4.5:1), added by Feima Design. */
+:root {
+  --success-on: #111111;
+  --warn-on: #111111;
+  --danger-on: #111111;
+  --accent-text: #ff801f;
+  --success-text: #11ff99;
+  --warn-text: #ffc53d;
+  --danger-text: #ff2047;
+}
+
+</style>
+<style>/* cut from the sheet: its page wrapper's padding is gone */ body { padding: 24px 32px; }</style>
+</head>
+<body>
+<section data-od-id="form">
+        <p class="eyebrow">Form components</p>
+        <h2 style="margin-block-start: var(--space-3); max-width: 28ch">
+          Inputs inherit the same tokens.
+        </h2>
+
+        <div class="form-row">
+          <div class="stack-4">
+            <p class="body-muted" style="max-width: 48ch">
+              Focus rings, edges, placeholder color — all derive from
+              <code style="font-family: var(--font-mono); font-size: 0.95em">--accent</code>
+              and <code style="font-family: var(--font-mono); font-size: 0.95em">--border</code>.
+              The submit button reuses
+              <code style="font-family: var(--font-mono); font-size: 0.95em">.btn-pill-white</code>
+              unchanged — white fill, black label, 9999px radius.
+            </p>
+            <p class="body-muted body-sm">
+              No new token is introduced for this section. The form
+              card uses the standard frost border + 16px radius;
+              input shadow-borders read as recessed beneath the
+              card's outer frost line.
+            </p>
+            <p class="body-meta">
+              Full reference at <a href="./tokens.css">tokens.css</a> ·
+              spec at <a href="./DESIGN.md">DESIGN.md</a>.
+            </p>
+          </div>
+
+          <form class="form">
+            <div class="row-between">
+              <p class="eyebrow">Join the beta</p>
+              <span class="badge badge-muted">
+                <span class="badge-dot" aria-hidden="true" style="color: var(--success)"></span>
+                Open
+              </span>
+            </div>
+            <div class="field">
+              <label for="email">Work email</label>
+              <input
+                id="email"
+                type="email"
+                placeholder="you@team.dev"
+                autocomplete="email"
+                required
+              />
+              <p class="field-help">
+                We'll send the API key and nothing else.
+              </p>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-pill-white">
+                Get the API key
+              </button>
+              <button type="button" class="btn btn-pill">
+                Read the docs
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+</body>
+</html>

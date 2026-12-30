@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Claude (Anthropic)"
+description: "Anthropic's AI assistant. Warm terracotta accent, clean editorial layout."
+colors:
+  primary: "#c96442"
+  on-primary: "#171614"
+  background: "#f5f4ed"
+  surface: "#faf9f5"
+  text: "#141413"
+  text-secondary: "#3d3d3a"
+  muted: "#5e5d59"
+  border: "#f0eee6"
+  success: "#17a34a"
+  warning: "#eab308"
+  danger: "#b53333"
+typography:
+  display:
+    fontFamily: "Anthropic Serif"
+    fontSize: "64px"
+    lineHeight: "1.1"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "Anthropic Serif"
+    fontSize: "32px"
+    lineHeight: "1.1"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "Anthropic Serif"
+    fontSize: "25px"
+  body:
+    fontFamily: "Anthropic Sans"
+    fontSize: "16px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "Anthropic Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "Anthropic Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Claude (Anthropic)
 
 > Category: AI & LLM

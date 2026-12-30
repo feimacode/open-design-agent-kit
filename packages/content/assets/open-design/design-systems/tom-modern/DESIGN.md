@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Tom Modern Design"
+description: "Editorial-technical design system. Neutral canvas, single vermillion accent, sharp corners, Geist typography, hard shadows, structured composition."
+colors:
+  primary: "#ff5a00"
+  on-primary: "#292929"
+  background: "#fafafa"
+  surface: "#ffffff"
+  text: "#27272a"
+  text-secondary: "#52525b"
+  muted: "#71717a"
+  border: "#969696"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Geist Sans"
+    fontSize: "48px"
+    lineHeight: "0.96"
+    letterSpacing: "-0.04em"
+  headline:
+    fontFamily: "Geist Sans"
+    fontSize: "28px"
+    lineHeight: "0.96"
+    letterSpacing: "-0.04em"
+  title:
+    fontFamily: "Geist Sans"
+    fontSize: "22px"
+  body:
+    fontFamily: "Geist Sans"
+    fontSize: "15px"
+    lineHeight: "1.65"
+  label:
+    fontFamily: "Geist Sans"
+    fontSize: "13px"
+  code:
+    fontFamily: "Geist Mono"
+    fontSize: "13px"
+rounded:
+  sm: "0px"
+  md: "0px"
+  lg: "0px"
+  full: "0px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Tom Modern Design
 
 > Category: Starter

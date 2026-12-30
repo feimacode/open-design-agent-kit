@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Stitch"
+description: "A clean, high-contrast enterprise system for data-driven workflows: warm cream canvas, deep forest-green ink/accent, and a refined serif headline face."
+colors:
+  primary: "#0f2e20"
+  on-primary: "#f6f4ea"
+  background: "#edeade"
+  surface: "#f6f4ea"
+  text: "#1c1b17"
+  text-secondary: "#33312a"
+  muted: "#6e6a5c"
+  border: "#dbd6c4"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Lora"
+    fontSize: "62px"
+    lineHeight: "1.15"
+    letterSpacing: "0em"
+  headline:
+    fontFamily: "Lora"
+    fontSize: "34px"
+    lineHeight: "1.15"
+    letterSpacing: "0em"
+  title:
+    fontFamily: "Lora"
+    fontSize: "24px"
+  body:
+    fontFamily: "Ubuntu"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Ubuntu"
+    fontSize: "14px"
+  code:
+    fontFamily: "Ubuntu Mono"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "10px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Stitch
 
 > Category: Professional & Corporate

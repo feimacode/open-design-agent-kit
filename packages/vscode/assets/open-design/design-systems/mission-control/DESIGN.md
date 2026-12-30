@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Mission Control Design System"
+description: "Space/aerospace mission monitoring. Dark command center, amber telemetry, monospace precision. Functional clarity above all else."
+colors:
+  primary: "#60a5fa"
+  on-primary: "#06101d"
+  background: "#090b12"
+  surface: "#121722"
+  text: "#f8fafc"
+  text-secondary: "#cbd5e1"
+  muted: "#94a3b8"
+  border: "#2a3447"
+  success: "#26de81"
+  warning: "#fbbf24"
+  danger: "#ff4757"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "56px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "28px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "20px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "14px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Inter"
+    fontSize: "12px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "12px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Mission Control Design System
 
 > Category: Developer Tools

@@ -74,7 +74,7 @@ export function codexPluginManifest(claude) {
       shortDescription: 'Posters, decks, pages, posts',
       developerName: 'feimacode',
       category: 'Productivity',
-      capabilities: ['Read', 'Write'],
+      capabilities: ['Interactive', 'Read', 'Write'],
       websiteURL: REPO_URL,
       supportURL: `${REPO_URL}/issues`,
       privacyPolicyURL: claude.privacyPolicyUrl,

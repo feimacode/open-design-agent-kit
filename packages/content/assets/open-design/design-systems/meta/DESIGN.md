@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Meta (Store)"
+description: "Tech retail store. Photography-first, binary light/dark surfaces, Meta Blue CTAs."
+colors:
+  primary: "#0064e0"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f7f8fa"
+  text: "#1c2b33"
+  text-secondary: "#5d6c7b"
+  muted: "#65676b"
+  border: "#ced0d4"
+  success: "#31a24c"
+  warning: "#f7b928"
+  danger: "#e41e3f"
+typography:
+  display:
+    fontFamily: "Optimistic VF"
+    fontSize: "64px"
+    lineHeight: "1.16"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Optimistic VF"
+    fontSize: "36px"
+    lineHeight: "1.16"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Optimistic VF"
+    fontSize: "28px"
+  body:
+    fontFamily: "Optimistic VF"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Optimistic VF"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "20px"
+  lg: "24px"
+  full: "100px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Meta (Store)
 
 > Category: E-Commerce & Retail

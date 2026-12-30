@@ -1,12 +1,20 @@
+import { loadExampleTitles } from './exampleTitles';
+import { loadExampleTiers, type GalleryTier, type ResolvedExampleTier } from './exampleTiers';
 import { BRAND_FILE, parseBrandRecord, type BrandRecord } from '../generation/brandKit';
 import { promises as fs } from 'node:fs';
 import { APP_COMPONENTS_FILE, parseAppComponentsFile, type AppComponentsFile } from '../generation/appDesignSystem';
 import * as path from 'node:path';
+import { designMdBody, hasDesignMdFrontMatter, readDesignMdSpec, type DesignMdComponentRecipe } from '../generation/designMdSpec';
+import { isSafeCssValue } from '../generation/designSystemTokens';
 import matter from 'gray-matter';
 import { loadIntegrationRegistry, type IntegrationRegistry } from '../integrations/registry';
 import { loadPrintHouses, type PrintHouse } from '../poster/printHouses';
 import { DESIGN_SECTIONS_FILE, applyDesignSections } from './designSections';
-import { loadGallerySite, type GallerySite } from './gallerySite';
+import { exampleTitle, galleryExampleUrl, loadGallerySite, type GallerySite } from './gallerySite';
+import type { LineageCreator, LineageEntry, RemixSource } from '../workspace/lineage';
+import { CommunityDesignError, type CommunityCatalogue, type CommunityEntry } from '../community/communityCatalogue';
+import { COMMUNITY_DS_PREFIX, communityDesignSystemSlug } from '../community/communityDesignSystems';
+import { COMMUNITY_PREFIX } from '../community/communityRecords';
 import { readExampleSource, type ExampleSource } from './exampleSource';
 import { MIN_FEATURES, distinctiveFeatures, featureCount, styleVector, vectorDistance, vectorScale, type StyleVector, type VectorScale } from './styleVector';
 import { computeDesignSystemFacets, designSystemTokenMap, loadDesignSystemDescriptors, matchesAllWords, rankDesignSystems, type DesignProfile, type DesignSystemDescriptor, type DesignSystemFacets, type MatchCandidate, type RecommendationResult } from './designSystemMatching';
@@ -90,17 +98,31 @@ export interface SkillSummary {
   exampleSource?: ExampleSource;
   /** A catalog stub: its SKILL.md only advertises an upstream skill and the entry ships nothing else. */
   stub?: boolean;
+  /** A built-in example's gallery tier (openspec add-example-gallery-tiers); unset means listed. Hidden examples are left out of every listing. */
+  galleryTier?: GalleryTier;
+  /** Why the example is hidden or featured, from example-tiers.json. */
+  galleryTierReason?: string;
+  /** Set on a design from the gallery's community (openspec add-community-designs): its text and files are its creator's content. */
+  community?: { login: string; name: string; licence: string; page: string };
 }
 
 export interface SkillDetail extends SkillSummary {
   body: string;
+  /** The licence an example is shared under (openspec add-remix-credit), e.g. "MIT". */
+  licence?: string;
+  /** A community design's creator. */
+  creator?: LineageCreator;
+  /** The design system a community design was made with (openspec add-community-design-systems). */
+  designSystem?: string;
+  /** The designs this one was remixed from, oldest first. */
+  lineage?: LineageEntry[];
   /** Upstream's free-form canvas-size hint, e.g. "1600×900 (16:9)" — see parseAspectHint. */
   aspectHint?: string;
   /** `od.craft.requires`: the craft docs this skill asks for (upstream semantics; see resolveCraftSections). */
   craftRequires: string[];
 }
 
-export type DesignSystemSource = 'built-in' | 'user';
+export type DesignSystemSource = 'built-in' | 'user' | 'community';
 
 export interface DesignSystemSummary {
   id: string;
@@ -111,6 +133,8 @@ export interface DesignSystemSummary {
   source: DesignSystemSource;
   /** Whether the design system ships a `tokens.css` (upstream's canonical token source). Custom systems may not yet. */
   hasTokens: boolean;
+  /** A community design system from the gallery (openspec add-community-design-systems): its text is its creator's content. */
+  community?: { login: string; name: string; licence: string; page: string };
 }
 
 export interface DesignSystemDetail extends DesignSystemSummary {
@@ -129,6 +153,10 @@ export interface DesignSystemDetail extends DesignSystemSummary {
   brand?: BrandRecord;
   /** Built-in only: the extension's additive local override (content overlay `tokens.override.css`), applied on top of `tokensCss`. */
   tokensOverrideCss?: string;
+  /** Values taken from awesome-design-md for this bundled system (refresh.json; openspec refresh-brands-from-awesome-design-md). Its tokens are already in tokensOverrideCss. */
+  refresh?: DesignSystemRefresh;
+  /** Built-in only: path of upstream's component sheet (components.html), when vendored (openspec vendor-upstream-component-sheets). Read it with readComponentSheet. */
+  componentSheetPath?: string;
 }
 
 async function readOptional(p: string): Promise<string | undefined> {
@@ -151,6 +179,8 @@ interface LoadedContent {
   surfaces: Surface[];
   goals: Goal[];
   descriptors: Map<string, DesignSystemDescriptor>;
+  /** Featured examples' positions in example-tiers.json, by directory id. */
+  featuredOrder: Map<string, number>;
 }
 
 /** A kind of thing to make (openspec add-surface-picker): the extension-owned surfaces.json at the assets root. */
@@ -374,12 +404,14 @@ async function loadExamples(assetsRoot: string, source: SkillSource = 'example')
 
     let examplePrompt: string | undefined;
     let exampleSource: ExampleSource | undefined;
+    let licence: string | undefined;
     const manifestPath = path.join(dir, entry.name, 'open-design.json');
     if (await pathExists(manifestPath)) {
       try {
         const manifest = JSON.parse(await fs.readFile(manifestPath, 'utf8'));
         const query = manifest?.od?.useCase?.query;
         if (typeof query?.en === 'string' && query.en.trim()) examplePrompt = query.en.trim();
+        if (typeof manifest?.license === 'string' && manifest.license.trim()) licence = manifest.license.trim();
         const read = readExampleSource(entry.name, manifest?.od);
         if (read.warning) console.warn(`[feima-design] ${read.warning}`);
         exampleSource = read.source;
@@ -400,6 +432,7 @@ async function loadExamples(assetsRoot: string, source: SkillSource = 'example')
       featured: false,
       exampleArtifactPath: path.posix.join('examples', entry.name, 'example.html'),
       ...(exampleSource ? { exampleSource } : {}),
+      ...(licence ? { licence } : {}),
       body: content.trim(),
       aspectHint: typeof data.aspect_hint === 'string' ? data.aspect_hint : undefined,
       craftRequires: craftRequiresOf(od),
@@ -433,6 +466,73 @@ function parseDesignSystemMarkdown(id: string, raw: string): { name: string; sum
     i++;
   }
   return { name, summary: summaryLines.join(' ').trim() };
+}
+
+/**
+ * Name and summary of a DESIGN.md: a DESIGN.md spec file's front matter `name`
+ * and `description` when it has them (openspec read-design-md-spec), else the
+ * `# Heading` + blockquote convention read from the body after any front matter.
+ */
+function designSystemNameAndSummary(id: string, raw: string): { name: string; summary: string } {
+  const fallback = parseDesignSystemMarkdown(id, designMdBody(raw));
+  if (!hasDesignMdFrontMatter(raw)) return fallback;
+  const spec = readDesignMdSpec(raw);
+  const heading = /^\s*#\s+\S/m.test(designMdBody(raw));
+  return {
+    name: readableSpecName(spec.name) || (heading ? fallback.name : id),
+    summary: spec.description?.trim() || fallback.summary,
+  };
+}
+
+/** A spec `name` written as a slug ("Stripe-Inspired-design-analysis") reads as words. */
+function readableSpecName(name: string | undefined): string | undefined {
+  const n = name?.trim();
+  if (!n || /\s/.test(n) || !/[-_]/.test(n)) return n;
+  const words = n.split(/[-_]+/).filter(Boolean).join(' ');
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
+/** A bundled system's awesome-design-md refresh file (openspec refresh-brands-from-awesome-design-md). */
+export const REFRESH_FILE = 'refresh.json';
+/** Upstream's per-brand component sheet (openspec vendor-upstream-component-sheets). */
+export const COMPONENT_SHEET_FILE = 'components.html';
+
+/** The design system's component sheet, or undefined when it has none. */
+export async function readComponentSheet(detail: Pick<DesignSystemDetail, 'componentSheetPath'>): Promise<string | undefined> {
+  return detail.componentSheetPath ? readOptional(detail.componentSheetPath) : undefined;
+}
+
+export interface DesignSystemRefresh {
+  source: string;
+  commit: string;
+  /** Contract token → value, applied after tokens.override.css. */
+  tokens: Record<string, string>;
+  /** Component recipes for the generated DESIGN.md front matter and the brief. */
+  components: DesignMdComponentRecipe[];
+}
+
+/** A bundled system's refresh.json, or undefined when absent or malformed (the overlay's check rejects a bad one). */
+export function parseDesignSystemRefresh(raw: string | undefined): DesignSystemRefresh | undefined {
+  if (raw === undefined) return undefined;
+  try {
+    const data = JSON.parse(raw) as Partial<DesignSystemRefresh>;
+    if (typeof data.commit !== 'string' || !data.tokens || typeof data.tokens !== 'object') return undefined;
+    const tokens: Record<string, string> = {};
+    for (const [k, v] of Object.entries(data.tokens)) if (/^--[a-z0-9-]+$/.test(k) && typeof v === 'string' && isSafeCssValue(v)) tokens[k] = v;
+    const components = Array.isArray(data.components)
+      ? data.components.filter((c): c is DesignMdComponentRecipe => !!c && typeof c.name === 'string' && !!c.props && typeof c.props === 'object')
+      : [];
+    return { source: typeof data.source === 'string' ? data.source : 'awesome-design-md', commit: data.commit, tokens, components };
+  } catch {
+    return undefined;
+  }
+}
+
+/** The refresh's tokens as a `:root` block appended to the override, so every reader of tokensOverrideCss sees them. */
+function withRefreshTokens(overrideCss: string | undefined, refresh: DesignSystemRefresh | undefined): string | undefined {
+  if (!refresh || Object.keys(refresh.tokens).length === 0) return overrideCss;
+  const block = `/* from ${refresh.source}@${refresh.commit.slice(0, 7)} (refresh.json) */\n:root {\n${Object.entries(refresh.tokens).map(([k, v]) => `  ${k}: ${v};`).join('\n')}\n}\n`;
+  return overrideCss ? `${overrideCss.replace(/\s*$/, '\n')}\n${block}` : block;
 }
 
 interface DesignSystemManifest {
@@ -471,8 +571,16 @@ async function loadDesignSystems(assetsRoot: string): Promise<Map<string, Design
     const vendoredMd = await fs.readFile(designMdPath, 'utf8');
     const raw = withDesignSections(entry.name, vendoredMd, await readOptional(path.join(dsDir, entry.name, DESIGN_SECTIONS_FILE)));
     const tokensCss = await readOptional(path.join(dsDir, entry.name, 'tokens.css'));
-    const tokensOverrideCss = await readOptional(path.join(dsDir, entry.name, 'tokens.override.css'));
-    const tokens = { hasTokens: tokensCss !== undefined, tokensCss, tokensOverrideCss };
+    const refresh = parseDesignSystemRefresh(await readOptional(path.join(dsDir, entry.name, REFRESH_FILE)));
+    const tokensOverrideCss = withRefreshTokens(await readOptional(path.join(dsDir, entry.name, 'tokens.override.css')), refresh);
+    const sheetPath = path.join(dsDir, entry.name, COMPONENT_SHEET_FILE);
+    const tokens = {
+      hasTokens: tokensCss !== undefined,
+      tokensCss,
+      tokensOverrideCss,
+      ...(refresh ? { refresh } : {}),
+      ...((await pathExists(sheetPath)) ? { componentSheetPath: sheetPath } : {}),
+    };
 
     const manifestPath = path.join(dsDir, entry.name, 'manifest.json');
     let manifest: DesignSystemManifest | undefined;
@@ -498,7 +606,7 @@ async function loadDesignSystems(assetsRoot: string): Promise<Map<string, Design
         ...tokens,
       });
     } else {
-      const fallback = parseDesignSystemMarkdown(entry.name, raw);
+      const fallback = designSystemNameAndSummary(entry.name, raw);
       result.set(entry.name, {
         id: entry.name,
         name: fallback.name,
@@ -548,7 +656,7 @@ async function loadUserDesignSystems(dir: string | undefined): Promise<Map<strin
     // (both are otherwise plain directory names), and so it reads
     // unambiguously wherever an id surfaces (tool output, QuickPick).
     const id = `user:${entry.name}`;
-    const fallback = parseDesignSystemMarkdown(id, raw);
+    const fallback = designSystemNameAndSummary(id, raw);
     // Never an override for custom systems: the user owns tokens.css directly.
     const tokensCss = await readOptional(path.join(dir, entry.name, 'tokens.css'));
     const appComponents = parseAppComponentsFile(await readOptional(path.join(dir, entry.name, APP_COMPONENTS_FILE)));
@@ -592,6 +700,33 @@ async function loadCraftRequiresMap(assetsRoot: string): Promise<Map<string, str
     if (!id.startsWith('$')) result.set(id, normalizeStringArray(craftIds));
   }
   return result;
+}
+
+function tierFields(skill: SkillDetail): Pick<SkillSummary, 'galleryTier' | 'galleryTierReason'> {
+  return { ...(skill.galleryTier ? { galleryTier: skill.galleryTier } : {}), ...(skill.galleryTierReason ? { galleryTierReason: skill.galleryTierReason } : {}) };
+}
+
+/** Gives the examples named in example-titles.json their display names. */
+function applyExampleTitles(examples: Map<string, SkillDetail>, titles: Map<string, string>): Map<string, SkillDetail> {
+  if (titles.size === 0) return examples;
+  return new Map([...examples].map(([id, skill]) => [id, titles.has(skill.id) ? { ...skill, name: titles.get(skill.id) as string } : skill]));
+}
+
+/** Stamps each built-in example with its gallery tier; featured examples are also `featured`. */
+function applyExampleTiers(examples: Map<string, SkillDetail>, tiers: Map<string, ResolvedExampleTier>): Map<string, SkillDetail> {
+  if (tiers.size === 0) return examples;
+  const out = new Map<string, SkillDetail>();
+  for (const [id, skill] of examples) {
+    const t = tiers.get(skill.id);
+    out.set(id, t ? { ...skill, galleryTier: t.tier, ...(t.reason ? { galleryTierReason: t.reason } : {}), featured: skill.featured || t.tier === 'featured' } : skill);
+  }
+  return out;
+}
+
+/** Featured examples first, in example-tiers.json order; everything else keeps its place. Stable. */
+export function featuredFirst<T extends { galleryTier?: GalleryTier; id: string }>(items: T[], orderOf: (item: T) => number | undefined): T[] {
+  const featured = items.filter((i) => i.galleryTier === 'featured').sort((a, b) => (orderOf(a) ?? 0) - (orderOf(b) ?? 0));
+  return [...featured, ...items.filter((i) => i.galleryTier !== 'featured')];
 }
 
 /** Adds each mapped entry's extra craft docs after its own `od.craft.requires`, without duplicates. */
@@ -662,6 +797,51 @@ function mergeSkillPools(...pools: Map<string, SkillDetail>[]): Map<string, Skil
   return result;
 }
 
+const COMMUNITY_MODES: Partial<Record<CommunityEntry['kind'], SkillMode>> = { slides: 'deck', motion: 'video' };
+
+/** The kinds a surface's own entries are followed by. */
+const SURFACE_COMMUNITY_KINDS: Record<string, readonly CommunityEntry['kind'][]> = {
+  prototype: ['web', 'effect'],
+  'app-screens': ['app'],
+  mobile: ['app'],
+  slides: ['slides'],
+  document: ['document'],
+  animation: ['motion'],
+  'data-report': ['dashboard'],
+  poster: ['poster'],
+  social: ['social'],
+  cards: ['card'],
+};
+const SURFACE_COMMUNITY_MAX = 12;
+
+function communitySkill(d: CommunityEntry): SkillDetail {
+  return {
+    id: d.id,
+    name: d.title,
+    description: d.description,
+    triggers: d.tags,
+    category: d.kind,
+    mode: COMMUNITY_MODES[d.kind] ?? 'prototype',
+    source: 'community',
+    examplePrompt: d.brief,
+    featured: d.level === 'featured',
+    exampleArtifactPath: 'index.html',
+    community: { login: d.creator.login, name: d.creator.name, licence: d.licence, page: d.page },
+    body: 'This is a finished design from the community, with no instructions of its own. Call remix_feima_design_example with its id to start from it.',
+    licence: d.licence,
+    creator: { githubId: d.creator.githubId, login: d.creator.login },
+    lineage: d.lineage,
+    ...(d.designSystem ? { designSystem: d.designSystem } : {}),
+    craftRequires: [],
+  };
+}
+
+/** The slug in `community:<slug>`, or undefined for any other id. */
+function communitySlug(id: string): string | undefined {
+  const trimmed = id.trim();
+  return trimmed.startsWith(COMMUNITY_PREFIX) ? trimmed.slice(COMMUNITY_PREFIX.length) : undefined;
+}
+
 export class ContentIndex {
   private loaded: Promise<LoadedContent> | undefined;
   private integrations: Promise<IntegrationRegistry> | undefined;
@@ -687,7 +867,48 @@ export class ContentIndex {
     // command's write is visible on the very next query with no reload —
     // see loadedSkills().
     private readonly getCommunityContentDir?: () => string | undefined,
+    // The gallery's community designs (openspec add-community-designs); absent
+    // where a host doesn't offer them.
+    private readonly community?: CommunityCatalogue,
   ) {}
+
+  /** The listed community designs: featured in the maintainers' order, then the newest first. */
+  private async communitySkills(): Promise<SkillDetail[]> {
+    const designs = (await this.community?.designs(await this.getLiveGallery())) ?? [];
+    const featured = designs.filter((d) => d.level === 'featured');
+    const listed = designs.filter((d) => d.level === 'listed').sort((a, b) => b.submitted.localeCompare(a.submitted));
+    return [...featured, ...listed].map(communitySkill);
+  }
+
+  /**
+   * The folder a design's exampleArtifactPath is relative to. A community design is
+   * downloaded and checked first, so this can throw a CommunityDesignError to show.
+   */
+  async exampleRoot(skill: Pick<SkillDetail, 'id' | 'source' | 'community' | 'mode' | 'name'>): Promise<string> {
+    if (!skill.community) return (skill.source === 'community' && this.getCommunityContentDir?.()) || this.assetsRoot;
+    try {
+      return await this.community!.files(await this.getLiveGallery(), communitySlug(skill.id)!);
+    } catch (err) {
+      if (!(err instanceof CommunityDesignError)) throw err;
+      const similar = (await this.listSkills(undefined, skill.mode, 'example', true)).slice(0, 5);
+      throw new CommunityDesignError(`${err.message}${similar.length ? ` Bundled examples of the same kind: ${similar.map((s) => `${s.id} (${s.name})`).join(', ')}.` : ''}`);
+    }
+  }
+
+  /** What to say about an id getSkill doesn't know. */
+  async unknownSkillMessage(id: string): Promise<string> {
+    const slug = communitySlug(id);
+    const available = (await this.listSkills()).filter((s) => !s.community).map((s) => s.id).slice(0, 20);
+    const why =
+      slug === undefined
+        ? `Unknown skillId "${id}".`
+        : !this.community?.enabled
+          ? `"${id}" is a community design, and community designs are turned off here.`
+          : !(await this.getLiveGallery())
+            ? `"${id}" is a community design, and the gallery they come from isn't open yet.`
+            : `There is no community design "${id}". It may have been removed, or the gallery can't be reached.`;
+    return `${why} Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`;
+  }
 
   /** Trusted third-party MCP servers (openspec add-integration-registry): `<assetsRoot>/integrations.json`, empty when absent. */
   getIntegrationRegistry(): Promise<IntegrationRegistry> {
@@ -714,8 +935,11 @@ export class ContentIndex {
         loadGoals(this.assetsRoot),
         loadDesignSystemDescriptors(this.assetsRoot),
         loadCraftRequiresMap(this.assetsRoot),
-      ]).then(([skills, templates, examples, designSystems, craft, surfaces, goals, descriptors, craftRequiresMap]) => ({
-        skills: applyCraftRequiresMap(mergeSkillPools(skills, templates, examples), craftRequiresMap),
+        loadExampleTiers(this.assetsRoot),
+        loadExampleTitles(this.assetsRoot),
+      ]).then(([skills, templates, examples, designSystems, craft, surfaces, goals, descriptors, craftRequiresMap, tiers, titles]) => ({
+        skills: applyCraftRequiresMap(mergeSkillPools(skills, templates, applyExampleTiers(applyExampleTitles(examples, titles), tiers)), craftRequiresMap),
+        featuredOrder: new Map([...tiers].filter(([, t]) => t.order !== undefined).map(([id, t]) => [id, t.order as number])),
         designSystems,
         craft,
         surfaces,
@@ -744,15 +968,19 @@ export class ContentIndex {
   }
 
   async listSkills(query?: string, mode?: string, source?: string, remixableOnly?: boolean): Promise<SkillSummary[]> {
-    const skills = await this.loadedSkills();
+    const community = await this.communitySkills();
+    let skills = await this.loadedSkills();
+    // The older VS Code catalog's best designs are in the gallery's community now; the rest stay usable by id.
+    if (community.length) skills = new Map([...skills].filter(([, s]) => s.source !== 'community'));
     const wantedMode = mode?.trim().toLowerCase();
     const wantedSource = source?.trim().toLowerCase();
     const results: SkillSummary[] = [];
-    for (const [publicId, skill] of skills) {
+    for (const [publicId, skill] of [...community.map((c) => [c.id, c] as const), ...skills]) {
       if (wantedMode && skill.mode !== wantedMode) continue;
       if (wantedSource && skill.source !== wantedSource) continue;
       if (remixableOnly && !skill.exampleArtifactPath) continue;
-      if (query && !matchesQuery([skill.id, skill.name, skill.description, ...skill.triggers], query)) continue;
+      if (skill.galleryTier === 'hidden') continue;
+      if (query && !matchesQuery([skill.id, skill.name, skill.description, ...skill.triggers, ...(skill.community ? [skill.community.name, skill.community.login, skill.category!] : [])], query)) continue;
       results.push({
         id: publicId,
         name: skill.name,
@@ -765,10 +993,38 @@ export class ContentIndex {
         featured: skill.featured,
         exampleArtifactPath: skill.exampleArtifactPath,
         stub: skill.stub,
+        ...tierFields(skill),
+        ...(skill.community ? { community: skill.community } : {}),
       });
     }
-    results.sort((a, b) => a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name));
-    return results;
+    const ours = results.filter((r) => !r.community).sort((a, b) => a.mode.localeCompare(b.mode) || a.name.localeCompare(b.name));
+    return this.withCommunity(await this.featuredFirst(ours, skills), results.filter((r) => r.community));
+  }
+
+  /** Featured examples first, in example-tiers.json order (openspec add-example-gallery-tiers). */
+  private async featuredFirst(results: SkillSummary[], skills: Map<string, SkillDetail>): Promise<SkillSummary[]> {
+    const { featuredOrder } = await this.ensureLoaded();
+    if (featuredOrder.size === 0) return results;
+    return featuredFirst(results, (r) => featuredOrder.get(skills.get(r.id)?.id ?? r.id));
+  }
+
+  /** The gallery's order: featured designs, the community's among them, then its other designs, then the rest of ours. */
+  private withCommunity(ours: SkillSummary[], theirs: SkillSummary[]): SkillSummary[] {
+    if (!theirs.length) return ours;
+    const at = ours.findIndex((r) => r.galleryTier !== 'featured');
+    const head = at < 0 ? ours.length : at;
+    return [...ours.slice(0, head), ...theirs, ...ours.slice(head)];
+  }
+
+  /** Hidden built-in examples with their reasons, for a gallery's "show hidden" list. They still remix by id. */
+  async listHiddenExamples(): Promise<SkillSummary[]> {
+    const skills = await this.loadedSkills();
+    const out: SkillSummary[] = [];
+    for (const [publicId, skill] of skills) {
+      if (skill.galleryTier !== 'hidden') continue;
+      out.push({ id: publicId, name: skill.name, description: skill.description, triggers: skill.triggers, category: skill.category, mode: skill.mode, source: skill.source, examplePrompt: skill.examplePrompt, featured: skill.featured, exampleArtifactPath: skill.exampleArtifactPath, ...tierFields(skill) });
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   /** Ready surfaces, in catalog order, each with how many entries it resolves to. */
@@ -823,6 +1079,7 @@ export class ContentIndex {
         .filter(([, s]) => s.id === dirId && !s.stub)
         .sort(([, a], [, b]) => SKILL_SOURCES.indexOf(a.source) - SKILL_SOURCES.indexOf(b.source));
       for (const [publicId, skill] of matches) {
+        if (skill.galleryTier === 'hidden') continue;
         out.push({
           id: publicId,
           name: skill.name,
@@ -834,13 +1091,24 @@ export class ContentIndex {
           examplePrompt: skill.examplePrompt,
           featured: skill.featured,
           exampleArtifactPath: skill.exampleArtifactPath,
+          ...tierFields(skill),
         });
       }
+    }
+    const kinds = SURFACE_COMMUNITY_KINDS[surface.id] ?? [];
+    if (kinds.length) {
+      const theirs = (await this.communitySkills()).filter((s) => (kinds as string[]).includes(s.category!)).slice(0, SURFACE_COMMUNITY_MAX);
+      for (const s of theirs) out.push({ id: s.id, name: s.name, description: s.description, triggers: s.triggers, category: s.category, mode: s.mode, source: s.source, examplePrompt: s.examplePrompt, featured: s.featured, exampleArtifactPath: s.exampleArtifactPath, community: s.community });
     }
     return out;
   }
 
   async getSkill(id: string): Promise<SkillDetail | undefined> {
+    const slug = communitySlug(id);
+    if (slug !== undefined) {
+      const design = await this.community?.design(await this.getLiveGallery(), slug);
+      return design && communitySkill(design);
+    }
     const skills = await this.loadedSkills();
     const trimmed = id.trim();
     // Exact match against the map's own (collision-safe) public ids first —
@@ -858,6 +1126,29 @@ export class ContentIndex {
     if (candidates.length === 0) return undefined;
     candidates.sort((a, b) => SKILL_SOURCES.indexOf(a.source) - SKILL_SOURCES.indexOf(b.source));
     return candidates[0];
+  }
+
+  /**
+   * A remixable design as the source of a remix (openspec add-remix-credit): its credit,
+   * the chain it carries, and its gallery page while the gallery is live. A hidden or
+   * community-synced (VS Code) design has no page.
+   */
+  async getRemixSource(id: string): Promise<RemixSource | undefined> {
+    const skills = await this.loadedSkills();
+    const skill = await this.getSkill(id);
+    if (!skill?.exampleArtifactPath) return undefined;
+    if (skill.community) return { id: skill.id, title: skill.name, creator: skill.creator, licence: skill.licence, url: skill.community.page, lineage: skill.lineage };
+    const publicId = [...skills].find(([, s]) => s === skill)?.[0] ?? (id.trim());
+    const gallery = await this.getLiveGallery();
+    const hasPage = gallery && skill.source === 'example' && skill.galleryTier !== 'hidden';
+    return {
+      id: publicId,
+      title: exampleTitle(skill.name, skill.id),
+      ...(skill.creator ? { creator: skill.creator } : {}),
+      ...(skill.licence ? { licence: skill.licence } : {}),
+      ...(hasPage ? { url: galleryExampleUrl(gallery, skill.id) } : {}),
+      ...(skill.lineage?.length ? { lineage: skill.lineage } : {}),
+    };
   }
 
   async listSkillModes(): Promise<SkillMode[]> {
@@ -888,6 +1179,9 @@ export class ContentIndex {
       const descriptorWords = d ? [d.kind, ...d.moods, ...d.industries, ...d.surfaces] : [];
       if (query && !matchesAllWords([ds.id, ds.name, ds.summary, ds.category ?? '', ...descriptorWords], query)) continue;
       results.push({ id: ds.id, name: ds.name, summary: ds.summary, category: ds.category, source: ds.source, hasTokens: ds.hasTokens });
+    }
+    if (!wantedCategory || wantedCategory === 'community') {
+      for (const s of await this.communityDesignSystems()) if (!query || matchesAllWords([s.id, s.name, s.summary, 'community'], query)) results.push(s);
     }
     results.sort((a, b) => (a.category ?? '').localeCompare(b.category ?? '') || a.name.localeCompare(b.name));
     return results;
@@ -977,8 +1271,31 @@ export class ContentIndex {
   }
 
   async getDesignSystem(id: string): Promise<DesignSystemDetail | undefined> {
+    const slug = communityDesignSystemSlug(id);
+    if (slug) return this.communityDesignSystem(slug);
     const designSystems = await this.loadedDesignSystems();
     return designSystems.get(id);
+  }
+
+  /** The gallery's community design systems, without their files; empty while off or not live. */
+  private async communityDesignSystems(): Promise<DesignSystemSummary[]> {
+    const systems = (await this.community?.designSystems(await this.getLiveGallery()).catch(() => [])) ?? [];
+    return systems.map((s) => ({ id: s.id, name: s.title, summary: s.description, category: 'Community', source: 'community' as const, hasTokens: s.files.some((f) => f.path === 'tokens.css'), community: { login: s.creator.login, name: s.creator.name, licence: s.licence, page: s.page } }));
+  }
+
+  /** A community design system with its DESIGN.md and tokens.css, downloaded and checked against the gallery's index. */
+  private async communityDesignSystem(slug: string): Promise<DesignSystemDetail | undefined> {
+    const summary = (await this.communityDesignSystems()).find((s) => s.id === `${COMMUNITY_DS_PREFIX}${slug}`);
+    if (!summary || !this.community) return undefined;
+    try {
+      const dir = await this.community.designSystemFiles(await this.getLiveGallery(), slug);
+      const body = await fs.readFile(path.join(dir, 'DESIGN.md'), 'utf8');
+      const tokensCss = await readOptional(path.join(dir, 'tokens.css'));
+      return { ...summary, body, craftSuggested: [], craftApplies: [], craftExemptions: [], ...(tokensCss ? { tokensCss } : {}) };
+    } catch (err) {
+      if (err instanceof CommunityDesignError) return undefined;
+      throw err;
+    }
   }
 
   async craftSections(): Promise<CraftSection[]> {

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Morrow Kettle launch: post, story and banner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #2f463b; --fg: #f6efe4; --accent: #e0855a; --accent-ink: #a5461f; --muted: #cfd8cc; --paper-desk: #1c2a23;
+  --font-display: "DM Serif Display", Georgia, serif; --font-body: "DM Sans", system-ui, sans-serif;
+  --image-treatment: saturate(0.95) contrast(1.05);
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+[data-od-card] { --od-w: 1080px; --od-h: 1350px; }
+.od-safe { inset: max(48px, 6cqmin); }
+
+.photo { object-position: 60% 70%; }
+.shade { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--bg) 0%, transparent 42%); }
+.od-safe { display: grid; grid-template-rows: auto auto 1fr auto; font-family: var(--font-body); }
+.brand { font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; font-size: max(14px, 2.2cqmin); color: var(--muted); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 11cqmin; line-height: 0.95; margin-top: 2cqmin; letter-spacing: -0.01em; }
+.lede { font-size: max(14px, 3.2cqmin); line-height: 1.35; margin-top: 2cqmin; max-width: 22ch; color: var(--fg); }
+.buy { justify-self: start; display: flex; gap: 2.4cqmin; align-items: baseline; background: var(--fg); color: var(--bg); padding: 2cqmin 3cqmin; font-size: max(14px, 2.8cqmin); font-weight: 500; }
+.buy strong { font-family: var(--font-display); font-weight: 400; font-size: 1.6em; color: var(--accent-ink); }
+@container (aspect-ratio > 2) {
+  .photo { left: 40%; width: 60%; object-position: 50% 62%; -webkit-mask-image: linear-gradient(to right, transparent, var(--fg) 25%); mask-image: linear-gradient(to right, transparent, var(--fg) 25%); }
+  .shade { display: none; }
+  .od-safe { right: 58%; grid-template-rows: auto auto auto auto 1fr; align-content: center; }
+  h1 { font-size: 13cqmin; } .lede { font-size: max(14px, 4.4cqmin); margin-top: 2.4cqmin; max-width: none; }
+  .buy { grid-row: 4; margin-top: 4cqmin; font-size: max(14px, 4cqmin); }
+}
+@container (aspect-ratio < 0.6) { h1 { font-size: 14cqmin; } .photo { top: 30%; height: 70%; object-position: 55% 100%; } .shade { background: linear-gradient(to bottom, var(--bg) 0%, var(--bg) 30%, transparent 42%); } .od-safe { top: 13cqh; bottom: 15cqh; } }
+
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <img class="photo" src="assets/kettle-pour.webp" alt="A speckled cream ceramic pour-over kettle pouring into a glass server on a terracotta plinth">
+  <div class="shade"></div>
+  <div class="od-safe">
+    <p class="brand">Morrow Ceramics</p>
+    <h1>The Morrow<br>Kettle</h1>
+    <p class="lede">Hand-thrown in small batches. A slow, even pour for better&nbsp;coffee.</p>
+    <p class="buy"><strong>A$189</strong>Out now at morrow.example</p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-lesson-water",
+  "title": "Sky Blue and Sunshine Yellow Playful Water Cycle Lesson",
+  "description": "Trace a drop from sea to sky with a labelled cycle diagram, a classroom experiment, a chart and a quiz.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "School lesson, sky blue and sunshine yellow, playful. Year 5 science: the water cycle, with a diagram, a quick quiz slide and a hands-on activity. 10 slides. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies."
+      }
+    }
+  }
+}

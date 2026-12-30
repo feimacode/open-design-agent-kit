@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-bookmark-library",
+  "title": "Fairfield Library: summer reading club bookmark",
+  "description": "A playful summer reading club bookmark in teal, coral and sun yellow: a drawn open-book-and-sun library mark, a big rounded headline, a ten-book tracker to colour in on the front, and library hours, how to join and a QR code on the back.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Bookmarks for Fairfield Library's summer reading club for kids: a front with the club name and a reading tracker of 10 books to colour in, a back with the library's hours, how to join and a QR code. Bookmark 2×6 in, front and back. Teal and coral, playful, with the library's own mark."
+      }
+    }
+  }
+}

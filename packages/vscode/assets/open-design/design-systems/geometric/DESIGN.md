@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Geometric"
+description: "A structured, geometric interface: neutral cool-gray surfaces, precise shapes, clean sans typography, and a single confident blue accent."
+colors:
+  primary: "#3b82f6"
+  on-primary: "#1e1e1e"
+  background: "#f5f6f8"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#1f2937"
+  muted: "#5b6472"
+  border: "#e2e5ea"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "68px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "34px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Geometric
 
 > Category: Modern & Minimal

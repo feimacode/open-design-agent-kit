@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Dithered"
+description: "Dot-pattern rendering technique that simulates shades with a limited palette for nostalgic, retro, high-contrast visuals."
+colors:
+  primary: "#d24b1f"
+  on-primary: "#070707"
+  background: "#fff4cf"
+  surface: "#fffaf0"
+  text: "#2a1810"
+  text-secondary: "#593625"
+  muted: "#8a6652"
+  border: "#d9aa7a"
+  success: "#3d8f4f"
+  warning: "#f2a93b"
+  danger: "#b83a2f"
+typography:
+  display:
+    fontFamily: "Space Grotesk"
+    fontSize: "56px"
+    lineHeight: "1.06"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Space Grotesk"
+    fontSize: "28px"
+    lineHeight: "1.06"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Space Grotesk"
+    fontSize: "20px"
+  body:
+    fontFamily: "Open Sans"
+    fontSize: "14px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Open Sans"
+    fontSize: "12px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "12px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Dithered
 
 > Category: Retro & Nostalgic

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Friendly"
+description: "Approachable, intuitive design with rounded elements, ample whitespace, and soft pastel color palettes."
+colors:
+  primary: "#ff6b00"
+  on-primary: "#303030"
+  background: "#fff8d7"
+  surface: "#ffffff"
+  text: "#1d1836"
+  text-secondary: "#4c426c"
+  muted: "#796f91"
+  border: "#eadfba"
+  success: "#2e9d57"
+  warning: "#ffb020"
+  danger: "#e5484d"
+typography:
+  display:
+    fontFamily: "Noto Serif Display"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Noto Serif Display"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Noto Serif Display"
+    fontSize: "24px"
+  body:
+    fontFamily: "Noto Serif Display"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Noto Serif Display"
+    fontSize: "14px"
+  code:
+    fontFamily: "Space Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Friendly
 
 > Category: Creative & Artistic

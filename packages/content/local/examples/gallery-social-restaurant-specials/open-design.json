@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-restaurant-specials",
+  "title": "Bếp Hồng weekly specials: post and story",
+  "description": "A Vietnamese kitchen's weekly specials as an Instagram post and story: an overhead phở photo, a red panel with three dishes, prices and small photos of each.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "This week's specials for our Vietnamese restaurant Bếp Hồng as an Instagram post and story: phở bò tái, bánh xèo and egg coffee with prices."
+      }
+    }
+  }
+}

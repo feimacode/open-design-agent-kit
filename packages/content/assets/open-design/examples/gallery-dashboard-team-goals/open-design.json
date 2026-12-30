@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-dashboard-team-goals",
+  "title": "Canopy City Library — Team goals",
+  "description": "A community library’s three illustrated goal shelves show quarterly pace, named owners and a recovery plan for school visits.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Canopy City Library — Team goals. At 31 May 2027, show how many April–June goals are on track above a panoramic library illustration. Build three stacked shelves of book spines showing progress against targets, with owner names, a pace marker and a recovery note at the one at-risk shelf. Reflow each shelf into a compact labelled row for phones. Forest #114734, sky #BCE5F6 and parchment #FFFBEE. Use Manrope. Open-book civic seal, original streetscape with library facade and trees, book-spine progress illustrations. No photos. Responsive HTML with labelled sample data, local fonts and no network dependencies."
+      }
+    }
+  }
+}

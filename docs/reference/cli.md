@@ -105,14 +105,21 @@ npx @feimacode/open-design-agent-kit export <entryPath> [options]
 | `--name-field <column>` | The data column that names each row's file. Default: row numbers. |
 | `--split` | PDF data exports: one PDF per row instead of one multi-page PDF. |
 | `--presets <list>` | Fluid designs: several shapes in one export, comma-separated, e.g. `a3,ig-portrait,story`. |
-| `--fps <n>` | `mp4`/`webm`/`gif`: frames per second, 1–60. Default 30 (15 for GIF). |
-| `--duration <seconds>` | `mp4`/`webm`/`gif`: length, 0.5–60. Default: from the page. |
+| `--fps <n>` | `mp4`/`webm`/`gif`/`mov`: frames per second, 1–60. Default 30 (15 for GIF). |
+| `--duration <seconds>` | `mp4`/`webm`/`gif`/`mov`: length, 0.5 to the film length cap. Default: from the page. |
+| `--scene <n\|id>` | Films: export one scene, a frame number from 1 or a frame's `data-od-id`. |
+| `--range <start,end>` | Films: export only these seconds. |
+| `--max-film-seconds <n>` | Films: the film length cap, 1–300. Default: [`OPEN_DESIGN_MAX_FILM_SECONDS`](settings-and-env.md#open_design_max_film_seconds), else 300. |
 | `--loop`, `--no-loop` | `gif`: loop forever (the default) or play once. |
-| `--transparent` | `png`: capture without the page background, for cut-outs such as a [3D product shot](../guides/3d-objects.md). |
+| `--transparent` | `png`, `mov`, `webm`: capture without the page background, for cut-outs such as a [3D product shot](../guides/3d-objects.md) or a logo sting over footage. |
 | `--audio <file>` | `mp4`/`webm`: a sound file laid under the whole film, trimmed to it with a short fade out. Use a file you may use; nothing is downloaded. `<audio>` tracks in the page are mixed too. See [Sound](../guides/export-animations.md#sound). |
 | `--audio-volume <0-1>` | Volume of `--audio`. Default 1. |
-| `--captions <file>` | `mp4`/`webm`/`gif`: an SRT or WebVTT file, drawn into the frames inside the safe area and written as `exports/<name>.vtt`. See [Captions](../guides/export-animations.md#captions). |
+| `--captions <file>` | `mp4`/`webm`/`gif`/`mov`: an SRT, WebVTT or JSON transcript file, drawn into the frames inside the safe area and written as `exports/<name>.vtt`. See [Captions](../guides/export-animations.md#captions). |
 | `--no-burn-captions` | Write only the `.vtt` file, without drawing captions into the frames. |
+| `--caption-style <style>` | Films: `plain`, `boxed`, `lower-third`, `karaoke`, `pop` or `outline`. |
+| `--caption-position <bottom\|middle\|top>` | Films: where captions sit. Default `bottom`. |
+| `--caption-size <s\|m\|l>` | Films: caption size. Default `m`. |
+| `--captions-by-language <lang=file,...>` | Films: one video and `.vtt` per language, e.g. `en=en.vtt,es=es.vtt`. |
 | `--ffmpeg <path>` | ffmpeg executable. Default: [`OPEN_DESIGN_FFMPEG_PATH`](settings-and-env.md#open_design_ffmpeg_path), then auto-detect. |
 | `--campaign-sheet` | Fluid designs: also write `campaign-sheet.png`, every shape plus the other pieces in the master's collection. See [Run a campaign](../guides/campaigns.md). |
 | `--shape-sheet` | Fluid designs: also write `<name>-shapes.png`, the design at every shape (all formats unless `--presets`). |
@@ -245,6 +252,27 @@ Output: the preview URL on **stdout**, then how it was opened on stderr. Exit co
 npx @feimacode/open-design-agent-kit preview .open-design/landing/landing.html
 ```
 
+### examples
+
+Lists the designs you can start from, one per line with its id: the bundled examples, and [community designs](../guides/community-designs.md) with their creator and licence once the gallery is open.
+
+```bash
+npx @feimacode/open-design-agent-kit examples [query] [--community]
+```
+
+| Argument / option | Meaning |
+|---|---|
+| `query` | Free text, matched against the name, description and, for a community design, the creator. |
+| `--community` | Only community designs. |
+
+### remix
+
+Copies one of them into the designs folder and registers it, with its creator's credit. A community design is downloaded and checked first. Exits 1, writing nothing, when the id is unknown or the download fails. A menu or photo book example is made from a data file, so remix it in an assistant.
+
+```bash
+npx @feimacode/open-design-agent-kit remix <id> [--output-dir <dir>] [--workspace <dir>]
+```
+
 ### photos
 
 Photo sets for [photo albums](../guides/photo-albums.md). Two subcommands, `import` and `show`. Sets live in `<designs folder>/photos/<set>/`; the designs folder is `--output-dir`, else `Open Design` when the workspace has one, else `.open-design`.
@@ -327,6 +355,23 @@ Renders every output of a menu again and checks they agree, the same as [`sync_f
 | `--browser <path>` | Browser executable to fit the menu with. |
 | `--output-dir <dir>` | Designs folder relative to the workspace. |
 | `--workspace <dir>` | Workspace root. Default: the current directory. |
+
+### font
+
+Display fonts: a font folder of SVG glyphs to an OTF, a WOFF2, `font.css` and a specimen. One subcommand, `build`. See [Display fonts](../guides/svg-logos-icons.md#display-fonts).
+
+### build
+
+```bash
+npx @feimacode/open-design-agent-kit font build <folder> [options]
+```
+
+Builds and checks the font folder (`font.json` and `glyphs/*.svg`), the same as [`build_feima_design_font`](tools.md#build_feima_design_font). Exits `1` when a finding is an error.
+
+| Option | Meaning |
+|---|---|
+| `--install-to <dir>` | A design system folder to install the font into (`fonts/`, `--font-display`, a `DESIGN.md` line). |
+| `--workspace <dir>` | Workspace root. Default: the current folder. |
 
 ### render-video
 

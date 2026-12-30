@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Intercom"
+description: "Customer messaging. Friendly blue palette, conversational UI patterns."
+colors:
+  primary: "#ff5600"
+  on-primary: "#292929"
+  background: "#faf9f6"
+  surface: "#ffffff"
+  text: "#111111"
+  text-secondary: "#111111"
+  muted: "#7b7b78"
+  border: "#dedbd6"
+  success: "#00da00"
+  warning: "#eab308"
+  danger: "#c41c1c"
+typography:
+  display:
+    fontFamily: "Saans"
+    fontSize: "80px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Saans"
+    fontSize: "32px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Saans"
+    fontSize: "24px"
+  body:
+    fontFamily: "Saans"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Saans"
+    fontSize: "14px"
+  code:
+    fontFamily: "SaansMono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Intercom
 
 > Category: Productivity & SaaS

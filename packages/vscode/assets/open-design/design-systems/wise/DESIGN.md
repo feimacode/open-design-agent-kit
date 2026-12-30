@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Wise"
+description: "Money transfer. Bright green accent, friendly and clear."
+colors:
+  primary: "#9fe870"
+  on-primary: "#163300"
+  background: "#ffffff"
+  surface: "#e8ebe6"
+  text: "#0e0f0c"
+  text-secondary: "#0e0f0c"
+  muted: "#868685"
+  border: "rgba(14, 15, 12, 0.12)"
+  success: "#054d28"
+  warning: "#ffd11a"
+  danger: "#d03238"
+typography:
+  display:
+    fontFamily: "Wise Sans"
+    fontSize: "96px"
+    lineHeight: "0.85"
+  headline:
+    fontFamily: "Wise Sans"
+    fontSize: "40px"
+    lineHeight: "0.85"
+  title:
+    fontFamily: "Wise Sans"
+    fontSize: "26px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "18px"
+    lineHeight: "1.44"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "16px"
+  md: "30px"
+  lg: "40px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Wise
 
 > Category: Fintech & Crypto

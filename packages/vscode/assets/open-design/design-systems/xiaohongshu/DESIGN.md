@@ -1,3 +1,64 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Xiaohongshu"
+description: "Lifestyle UGC social platform. Singular brand red, generous radius, content-first."
+colors:
+  primary: "#ff2442"
+  on-primary: "#1b1b1b"
+  background: "#f5f5f5"
+  surface: "#ffffff"
+  text: "rgba(0, 0, 0, 0.8)"
+  text-secondary: "rgba(0, 0, 0, 0.62)"
+  muted: "rgba(0, 0, 0, 0.45)"
+  border: "rgba(0, 0, 0, 0.08)"
+  success: "#02b940"
+  warning: "#ff7d03"
+  danger: "#ff2442"
+  dark:
+    primary: "#FF2E4D"
+    on-primary: "#111111"
+    background: "#0E0E11"
+    surface: "#19191E"
+    text: "#D8D8D9"
+    muted: "#959596"
+typography:
+  display:
+    fontFamily: "PingFang SC"
+    fontSize: "32px"
+    lineHeight: "1.25"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "PingFang SC"
+    fontSize: "24px"
+    lineHeight: "1.25"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "PingFang SC"
+    fontSize: "20px"
+  body:
+    fontFamily: "PingFang SC"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "PingFang SC"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Xiaohongshu
 
 > Category: Media & Consumer

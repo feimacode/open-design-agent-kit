@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Minimal"
+description: "Stripped-back design emphasizing whitespace, clean typography, and restrained color for maximum clarity and focus."
+colors:
+  primary: "#111111"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#fafafa"
+  text: "#111111"
+  text-secondary: "#3a3a3a"
+  muted: "#777777"
+  border: "#e2e2e2"
+  success: "#168a46"
+  warning: "#b7791f"
+  danger: "#c53030"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "64px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "32px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Open Sans"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Open Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "Inconsolata"
+    fontSize: "14px"
+rounded:
+  sm: "2px"
+  md: "4px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Minimal
 
 > Category: Modern & Minimal

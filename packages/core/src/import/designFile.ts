@@ -17,6 +17,7 @@ import type { JsonRecord } from '../vendored/artifactManifest';
 import { DEFAULT_CANVA_EXPORT_HOSTS, fetchExportFile, isAllowedExportUrl, parseCanvaUrl } from '../generation/canvaLink';
 import type { FidelityLabels } from './importFidelity';
 import { pictureToPng, svgToPng } from './importBrowser';
+import { layoutSourceElements, pictureSourceElements, REVIEW_OFFER } from './importSource';
 import { layoutBoxes, renderLayoutPage, type LayoutPage, type LayoutRenderContext } from './layoutModel';
 import { groupFlattened, pageDocument, slugifyPart, stableJson, statusCounts, writeImportedDesigns, type ImportedPage, type PageToWrite } from './layoutWriter';
 import { MAX_PDF_PAGES, readPdfLayout } from './pdfLayout';
@@ -24,6 +25,7 @@ import { decodePng, encodePng, fillPlate, measurePlate, printSizes } from './cle
 import { acceptRebuildHtml, composeVisualRebuildSteps, designSizeFor, pictureColors, pictureSize, type PendingRebuild, type PlateInfo } from './pictureRebuild';
 import { readPptxLayout } from './pptxLayout';
 import { readSvgLayout } from './svgLayout';
+import { HYPERFRAMES_RELEASE, readHyperframesProject } from '../export/motion/hyperframes';
 
 export const DESIGN_FILE_IMPORT_TOOL = 'import_feima_design_file';
 /** The largest file read. */
@@ -130,6 +132,8 @@ export type DesignFileImportResult =
       offerRefine: boolean;
     }
   | { ok: true; kind: 'handoff'; to: 'claude-artifact'; path: string; name?: string }
+  /** A HyperFrames project ZIP (openspec refresh-hyperframes): one motion design. */
+  | { ok: true; kind: 'hyperframes'; entryPath: string; origin: 'kit' | 'hyperframes'; files: string[]; motionDoc: boolean; notCarried: string[]; title: string }
   | { ok: false; error: string };
 
 async function loadFile(input: DesignFileImportInput): Promise<{ data: Buffer; fileName: string; relPath?: string }> {
@@ -212,6 +216,33 @@ export function c2paGenerator(data: Buffer): { present: boolean; name?: 'chatgpt
   return { present: true, name: 'other' };
 }
 
+/** A HyperFrames project ZIP becomes one motion design under <outputDir>/imports/hyperframes-<name>/; undefined for another ZIP. */
+async function importHyperframesZip(workspaceRoot: string, outputDir: string, file: { data: Buffer; fileName: string }, name?: string): Promise<DesignFileImportResult | undefined> {
+  const read = await readHyperframesProject(file.data).catch((err: unknown) => ({ error: err instanceof Error ? err.message : String(err) }));
+  if ('error' in read) return undefined;
+  const title = name?.trim() || read.name || path.basename(file.fileName, path.extname(file.fileName));
+  const slug = slugifyPart(title, 'film');
+  const dirRel = path.posix.join(outputDir, 'imports', `hyperframes-${slug}`.slice(0, 64));
+  const dirAbs = path.join(workspaceRoot, dirRel);
+  await fs.mkdir(dirAbs, { recursive: true });
+  const entryPath = path.posix.join(dirRel, `${slug}.html`);
+  await fs.writeFile(path.join(workspaceRoot, entryPath), read.html);
+  for (const a of read.assets) {
+    const out = path.join(dirAbs, a.path);
+    if (!path.resolve(out).startsWith(path.resolve(dirAbs) + path.sep)) continue;
+    await fs.mkdir(path.dirname(out), { recursive: true });
+    await fs.writeFile(out, a.data);
+  }
+  if (read.motionDoc !== undefined) await fs.writeFile(path.join(dirAbs, 'MOTION.md'), read.motionDoc);
+  const sha256 = createHash('sha256').update(file.data).digest('hex');
+  await writeArtifactManifest({
+    workspaceRoot,
+    entryPath,
+    artifactManifest: { kind: 'html', renderer: 'html', exports: ['html'], title, sourceSkillId: 'video-hyperframes', metadata: { importedFrom: { tool: DESIGN_FILE_IMPORT_TOOL, format: 'hyperframes', fileName: file.fileName, sha256, origin: read.origin, release: HYPERFRAMES_RELEASE } } },
+  });
+  return { ok: true, kind: 'hyperframes', entryPath, origin: read.origin, files: read.assets.map((a) => a.path), motionDoc: read.motionDoc !== undefined, notCarried: read.notCarried, title };
+}
+
 /** Reads, rebuilds and writes the file's pages under <outputDir>/imports/file-<name>/. */
 export async function importDesignFile(input: DesignFileImportInput): Promise<DesignFileImportResult> {
   const outputDir = input.outputDir ?? '.open-design';
@@ -236,7 +267,11 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
     return { ok: true, kind: 'handoff', to: 'claude-artifact', path: rel, name: input.name };
   }
   if (format === 'docx' || format === 'xlsx') return { ok: false, error: `${file.fileName} is a ${format === 'docx' ? 'Word document' : 'spreadsheet'}, whose layout isn't rebuilt as a design. Save it as PDF and import that, or read its content with read_feima_design_source to make a new design from it.` };
-  if (format === 'zip') return { ok: false, error: `${file.fileName} is a ZIP. A Claude Design export ZIP goes to import_feima_design_claude_artifact (kind "export-zip"); for anything else, unpack it and import the file inside.` };
+  if (format === 'zip') {
+    const hf = await importHyperframesZip(input.workspaceRoot, outputDir, file, input.name);
+    if (hf) return hf;
+  }
+  if (format === 'zip') return { ok: false, error: `${file.fileName} is a ZIP. A HyperFrames project ZIP needs index.html and meta.json or hyperframes.json at its top. A Claude Design export ZIP goes to import_feima_design_claude_artifact (kind "export-zip"); for anything else, unpack it and import the file inside.` };
   if (format === 'unknown') return { ok: false, error: `${file.fileName} isn't a PowerPoint, PDF, SVG, PNG, JPEG or WebP file (checked from its content). Keynote and Google Slides files: export them as PowerPoint or PDF first. Illustrator and Photoshop files: export as PDF, SVG or PNG.` };
 
   const sha256 = createHash('sha256').update(file.data).digest('hex');
@@ -379,11 +414,11 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
     const body = renderLayoutPage(layout, ctx);
     const pageTitle = many ? `${title} (page ${layout.number})` : title;
     const html = pageDocument({ title: pageTitle, width: layout.width, height: layout.height, families: ctx.usedFamilies, source: 'file', pageClass: 'od-import-page', body });
-    toWrite.push({ number: layout.number, width: layout.width, height: layout.height, title: pageTitle, html, body, families: [...ctx.usedFamilies], hash: createHash('sha256').update(stableJson(layout)).digest('hex').slice(0, 16), boxes: layoutBoxes(layout.elements), referencePng });
+    toWrite.push({ number: layout.number, width: layout.width, height: layout.height, title: pageTitle, html, body, families: [...ctx.usedFamilies], hash: createHash('sha256').update(stableJson(layout)).digest('hex').slice(0, 16), boxes: layoutBoxes(layout.elements), referencePng, source: layoutSourceElements(layout.elements) });
   }
   for (const r of rebuiltPages) {
     const pageTitle = many ? `${title} (page ${r.number})` : title;
-    toWrite.push({ number: r.number, width: r.width, height: r.height, title: pageTitle, html: r.html, body: r.body, families: r.families, hash: createHash('sha256').update(r.html).digest('hex').slice(0, 16), boxes: [], referencePng: r.reference });
+    toWrite.push({ number: r.number, width: r.width, height: r.height, title: pageTitle, html: r.html, body: r.body, families: r.families, hash: createHash('sha256').update(r.html).digest('hex').slice(0, 16), boxes: [], referencePng: r.reference, source: pictureSourceElements(r.html), estimate: true });
   }
   toWrite.sort((a, b) => a.number - b.number);
   findings.push(...groupFlattened(renderFindings));
@@ -406,6 +441,7 @@ export async function importDesignFile(input: DesignFileImportInput): Promise<De
       deck,
       collectionId,
       source: 'file',
+      route: fmt,
       pageClass: 'od-import-page',
       pages: toWrite,
       fonts: [...substitutions.keys()],
@@ -562,7 +598,16 @@ const FORMAT_NAMES: Record<string, string> = { pptx: 'PowerPoint', pdf: 'PDF', s
 export function formatDesignFileImportResult(result: DesignFileImportResult, fidelity: Finding[] = [], options: { hosted?: boolean; callArgs?: string; canva?: boolean } = {}): string {
   if (!result.ok) return `Not imported: ${result.error}`;
   if (result.kind === 'handoff') return `This file is HTML: import it with import_feima_design_claude_artifact (kind "html", path "${result.path}").`;
+  if (result.kind === 'hyperframes') {
+    return [
+      `Imported the HyperFrames project "${result.title}" as a motion design: ${result.entryPath}${result.origin === 'kit' ? ' (a Feima Design page kept inside the ZIP, restored as it was)' : ' (its composition, filmed on the kit\'s clock by seeking its timelines)'}, with ${result.files.length} other file(s)${result.motionDoc ? ' and its MOTION.md' : ''}.`,
+      ...(result.notCarried.length ? ['Not carried:', ...result.notCarried.map((n) => `- ${n}`)] : []),
+      'Next: check it with check_feima_design_artifact at a few times (at: [0, 2, 4]), then export mp4, or format "hyperframes" to send it back.',
+    ].join('\n');
+  }
   const lines: string[] = [];
+  // Font stand-ins come first (openspec add-import-diff-review).
+  if (result.substitutions.length) lines.push(`Fonts (tell the person these first): the file names fonts the kit can't link to, so these stand in (Google Fonts): ${result.substitutions.map((s) => `${s.original} → ${s.standIn}`).join(', ')}. If the person owns a font, save its file in the design's folder and pass it to review_feima_design_import (use-font).`);
   const what = `${result.canvaFile ? 'Canva ' : ''}${FORMAT_NAMES[result.format]} "${result.title}"`;
   if (result.pages.length) {
     const entries = [...new Set(result.pages.map((p) => p.entryPath))];
@@ -575,7 +620,6 @@ export function formatDesignFileImportResult(result: DesignFileImportResult, fid
     if (result.approximatePages.length) lines.push(`Reconstruction: page${result.approximatePages.length === 1 ? '' : 's'} ${result.approximatePages.join(', ')} were rebuilt by eye from a picture (origin.approximate). Tell the person it is a close copy, not the original file.`);
   }
   if (!result.pages.length && !result.pending.length) lines.push('No pages were read: check the pages you asked for.');
-  if (result.substitutions.length) lines.push(`Fonts: the file names fonts the kit can't link to, so these stand in (Google Fonts): ${result.substitutions.map((s) => `${s.original} → ${s.standIn}`).join(', ')}. If the person owns a font, put its files in the design's assets/ and add an @font-face.`);
   for (const f of [...result.findings, ...fidelity]) lines.push(`${f.severity.toUpperCase()} [${f.check}] ${f.message}`);
   if (result.askCanvaPhotos) lines.push(`This is a Canva download. Ask the person once whether it uses photos or graphics from Canva's library (Canva licenses those for their own designs only), then import again with usesCanvaPhotos true or false. With true, it can't become a template and public links and shops get a licence note.`);
   if (result.format === 'picture') {
@@ -587,9 +631,10 @@ export function formatDesignFileImportResult(result: DesignFileImportResult, fid
     lines.push('', `Status: needs-visual-rebuild (${result.pending.length} page${result.pending.length === 1 ? '' : 's'})`, '', composeVisualRebuildSteps({ tool: DESIGN_FILE_IMPORT_TOOL, pending: result.pending, callArgs: options.callArgs ?? 'the same file (path or data)', hosted: options.hosted, canva: options.canva }));
   }
   if (result.pages.length) {
+    lines.push('', `${REVIEW_OFFER}${result.approximatePages.length ? ' For a picture its values are estimates: under strict, say so, and that the original file is a better start for exact work.' : ''}`);
     lines.push(
       '',
-      'Next: the structure pass, so the design can be remixed. The rebuild places every part at its box from the file, which looks right but resists resizing and steering. For each page: group the parts into named regions (headline, details, picture, footer…) with flex or grid inside the same fixed page, keep sizes, colours and positions, mark text and pictures that change from one use to the next with data-od-field, and give each region a data-od-id. Keep the replica as the first version (the library keeps it), then run compare_feima_design_before_after or check_feima_design_artifact to show nothing visible changed. Then steering edits, other sizes (adapt_feima_design_artifact), campaigns and exports work as on any kit design.',
+      'Next: the structure pass, so the design can be remixed. The rebuild places every part at its box from the file, which looks right but resists resizing and steering. For each page: group the parts into named regions (headline, details, picture, footer…) with flex or grid inside the same fixed page, keep sizes, colours and positions, mark text and pictures that change from one use to the next with data-od-field, and give each region a data-od-id, keeping each part\'s data-od-import-id so the import review still finds it. Keep the replica as the first version (the library keeps it), then run compare_feima_design_before_after or check_feima_design_artifact to show nothing visible changed. Then steering edits, other sizes (adapt_feima_design_artifact), campaigns and exports work as on any kit design.',
       'Before a public link, a shop listing or a template, the kit asks whether the person owns the original file.',
     );
     if (result.offerRefine) lines.push('', REFINE_ROUND);

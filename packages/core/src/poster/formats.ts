@@ -45,6 +45,33 @@ export interface CanvasFormat {
   book?: BookSpec;
   /** A restaurant menu (openspec add-menu-format) or menu board (add-menu-channels). Made with render_feima_design_menu, not by hand. */
   menu?: MenuSpec;
+  /** Print only: a folded sheet that is not a menu, such as a tri-fold brochure (openspec add-flagship-examples-wave-2). Made by hand: one card per side, outside first. */
+  fold?: FoldSpec;
+}
+
+/** A folded print sheet: panel sizes per side along one axis. Card 1 is the outside of the sheet, card 2 the inside. */
+export interface FoldSpec {
+  sides: number;
+  /** Folds run across x (vertical folds, panels side by side) or y (horizontal folds, panels stacked). */
+  axis: 'x' | 'y';
+  /** Panel sizes in mm along the axis, per side, left to right (or top to bottom). */
+  panels: number[][];
+  /** Where the panel sizes come from. */
+  source: string;
+}
+
+/** The fold positions of a folded format (a menu or a brochure) per side, in mm from the trim's left (x) or top (y); undefined when it doesn't fold. */
+export function foldLinesMm(format: CanvasFormat | undefined): { axis: 'x' | 'y'; at: number[][] } | undefined {
+  const spec = format?.fold ?? format?.menu;
+  if (!spec || !spec.panels.some((p) => p.length > 1)) return undefined;
+  const at = Array.from({ length: spec.sides }, (_, s) => {
+    const sizes = spec.panels[Math.min(s, spec.panels.length - 1)];
+    const out: number[] = [];
+    let acc = 0;
+    for (const size of sizes.slice(0, -1)) out.push((acc += size));
+    return out;
+  });
+  return { axis: spec.axis, at };
 }
 
 /** A menu panel: one face a reader sees, on one side of the sheet. */
@@ -97,6 +124,10 @@ const LIST: CanvasFormat[] = [
   { id: 'story', label: 'Story / Reels / TikTok cover', fileLabel: 'story', medium: 'screen', width: 1080, height: 1920, unit: 'px', safeInset: 48, maxBytes: 8_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'xhs-card', label: 'Xiaohongshu cards', fileLabel: 'xiaohongshu', medium: 'screen', width: 1080, height: 1440, unit: 'px', safeInset: 48, multiCard: true, skillHint: 'od:prototype:card-xiaohongshu' },
   { id: 'yt-thumbnail', label: 'YouTube thumbnail', fileLabel: 'youtube-thumbnail', medium: 'screen', width: 1280, height: 720, unit: 'px', safeInset: 48, maxBytes: 2_000_000, skillHint: 'od:prototype:social-youtube-thumbnail' },
+  // YouTube Help: https://support.google.com/youtube/answer/10456525
+  // Scale its 1235×338 safe rectangle at 2048×1152 by 1.25, then round the
+  // larger centered inset up (508.75 → 509px): a conservative 1542×422px area.
+  { id: 'yt-banner', label: 'YouTube channel banner', fileLabel: 'youtube-banner', medium: 'screen', width: 2560, height: 1440, unit: 'px', safeInset: 509, maxBytes: 6_000_000, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'linkedin-image', label: 'LinkedIn image', fileLabel: 'linkedin', medium: 'screen', width: 1200, height: 627, unit: 'px', safeInset: 48, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero' },
   { id: 'og-image', label: 'Link preview (Open Graph)', fileLabel: 'link-preview', medium: 'screen', width: 1200, height: 630, unit: 'px', safeInset: 60, maxBytes: 5_000_000, skillHint: 'od:prototype:poster-hero' },
   // A small uniform inset keeps the short canvas checkable; paste-html.md documents WeChat's centered square crop separately.
@@ -126,6 +157,10 @@ const LIST: CanvasFormat[] = [
   { id: 'a1', label: 'A1 (594×841 mm)', fileLabel: 'A1', medium: 'print', width: 594, height: 841, unit: 'mm', safeInset: 10, bleed: ISO_BLEED, minTypePt: 18, skillHint: 'od:prototype:poster-hero' },
   { id: 'a0', label: 'A0 (841×1189 mm)', fileLabel: 'A0', medium: 'print', width: 841, height: 1189, unit: 'mm', safeInset: 15, bleed: ISO_BLEED, minTypePt: 24, skillHint: 'od:prototype:poster-hero' },
   // Small print (openspec add-card-and-shop-formats): parcel inserts, postcards, cards. A business card also fits jewelry display cards and swing tags.
+  // Landscape sheets and a 5×7 in card (openspec add-flagship-examples-wave-2): certificates, invitations.
+  { id: 'a4-landscape', label: 'A4 landscape (297×210 mm)', fileLabel: 'A4-landscape', medium: 'print', width: 297, height: 210, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 9, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  { id: 'letter-landscape', label: 'US Letter landscape (11×8.5 in)', fileLabel: 'letter-landscape', medium: 'print', width: 279.4, height: 215.9, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 9, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  { id: 'card-5x7', label: 'Card 5×7 in (invitations, greeting cards)', fileLabel: 'card-5x7in', medium: 'print', width: 127, height: 177.8, unit: 'mm', safeInset: 5, bleed: US_BLEED, minTypePt: 7, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'a5', label: 'A5 (148×210 mm)', fileLabel: 'A5', medium: 'print', width: 148, height: 210, unit: 'mm', safeInset: 5, bleed: ISO_BLEED, minTypePt: 8, skillHint: 'od:prototype:poster-hero' },
   { id: 'a6', label: 'A6 (105×148 mm)', fileLabel: 'A6', medium: 'print', width: 105, height: 148, unit: 'mm', safeInset: 4, bleed: ISO_BLEED, minTypePt: 7, skillHint: 'od:prototype:poster-hero' },
   { id: 'a7', label: 'A7 (74×105 mm)', fileLabel: 'A7', medium: 'print', width: 74, height: 105, unit: 'mm', safeInset: 3, bleed: ISO_BLEED, minTypePt: 6, skillHint: 'od:prototype:poster-hero' },
@@ -137,6 +172,12 @@ const LIST: CanvasFormat[] = [
   { id: 'trading-card', label: 'Trading card 2.5×3.5 in', fileLabel: 'trading-card', medium: 'print', width: 63.5, height: 88.9, unit: 'mm', safeInset: 3.175, bleed: US_BLEED, cornerRadius: 3.175, minTypePt: 6, multiCard: true, skillHint: 'od:prototype:card-set', inDefaultSheet: false },
   { id: 'tarot-card', label: 'Tarot card 2.75×4.75 in', fileLabel: 'tarot-card', medium: 'print', width: 69.85, height: 120.65, unit: 'mm', safeInset: 3.175, bleed: US_BLEED, cornerRadius: 3.175, minTypePt: 6, multiCard: true, skillHint: 'od:prototype:card-set', inDefaultSheet: false },
   { id: 'mini-card', label: 'Mini card 1.75×2.5 in', fileLabel: 'mini-card', medium: 'print', width: 44.45, height: 63.5, unit: 'mm', safeInset: 3.175, bleed: US_BLEED, cornerRadius: 3.175, minTypePt: 5, multiCard: true, skillHint: 'od:prototype:card-set', inDefaultSheet: false },
+  { id: 'dl-card', label: 'DL card 210×99 mm (gift vouchers, rack cards)', fileLabel: 'DL-card', medium: 'print', width: 210, height: 99, unit: 'mm', safeInset: 5, bleed: ISO_BLEED, minTypePt: 7, multiCard: true, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  { id: 'ticket', label: 'Event ticket 5.5×2 in, with a tear-off stub', fileLabel: 'ticket', medium: 'print', width: 139.7, height: 50.8, unit: 'mm', safeInset: 3.175, bleed: US_BLEED, minTypePt: 6, multiCard: true, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false, fold: { sides: 1, axis: 'x', panels: [[101.6, 38.1]], source: 'Common event ticket: 5.5×2 in with a 1.5 in stub on the right, perforated at 4 in.' } },
+  { id: 'bookmark', label: 'Bookmark 2×6 in', fileLabel: 'bookmark', medium: 'print', width: 50.8, height: 152.4, unit: 'mm', safeInset: 3.175, bleed: US_BLEED, minTypePt: 6, multiCard: true, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  { id: 'flashcard', label: 'Flashcard 5×3 in (index card)', fileLabel: 'flashcard', medium: 'print', width: 127, height: 76.2, unit: 'mm', safeInset: 3.175, bleed: US_BLEED, minTypePt: 7, multiCard: true, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
+  // Name badge: 4×3 in is the insert size of the common horizontal badge holder.
+  { id: 'name-badge', label: 'Name badge 4×3 in', fileLabel: 'name-badge', medium: 'print', width: 101.6, height: 76.2, unit: 'mm', safeInset: 3.175, bleed: US_BLEED, minTypePt: 7, multiCard: true, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'sticker-3x3', label: 'Sticker 3×3 in', fileLabel: 'sticker-3x3', medium: 'print', width: 76.2, height: 76.2, unit: 'mm', safeInset: 3.175, bleed: 1.5875, minTypePt: 6, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false },
   { id: 'letter', label: 'US Letter (8.5×11 in)', fileLabel: 'letter', medium: 'print', width: 215.9, height: 279.4, unit: 'mm', safeInset: 5, bleed: US_BLEED, minTypePt: 9, skillHint: 'od:prototype:poster-hero' },
   { id: 'tabloid', label: 'Tabloid (11×17 in)', fileLabel: 'tabloid', medium: 'print', width: 279.4, height: 431.8, unit: 'mm', safeInset: 5, bleed: US_BLEED, minTypePt: 10, skillHint: 'od:prototype:poster-hero' },
@@ -151,6 +192,10 @@ const LIST: CanvasFormat[] = [
   { id: 'menu-4x9', label: 'Menu insert, 4×9 in', fileLabel: 'menu-4x9in', medium: 'print', width: 101.6, height: 228.6, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'x', panels: [[101.6]], order: [{ side: 0, index: 0, role: 'flow' }] } },
   { id: 'menu-a4-trifold', label: 'Menu, A4 tri-fold (folds to 100×210 mm)', fileLabel: 'menu-A4-trifold', medium: 'print', width: 297, height: 210, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[97, 100, 100], [100, 100, 97]], order: [{ side: 0, index: 2, role: 'cover' }, { side: 0, index: 0, role: 'flow' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 1, index: 2, role: 'flow' }, { side: 0, index: 1, role: 'back' }], source: 'Roll-fold template: panels 100/100/97 mm, the inside flap narrower (common A4 tri-fold printer templates).' } },
   { id: 'menu-letter-trifold', label: 'Menu, US Letter tri-fold (folds to 3.69×8.5 in)', fileLabel: 'menu-letter-trifold', medium: 'print', width: 279.4, height: 215.9, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[92.08, 93.66, 93.66], [93.66, 93.66, 92.08]], order: [{ side: 0, index: 2, role: 'cover' }, { side: 0, index: 0, role: 'flow' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 1, index: 2, role: 'flow' }, { side: 0, index: 1, role: 'back' }], source: 'Roll-fold template: panels 3.6875/3.6875/3.625 in, the inside flap narrower (common US Letter tri-fold printer templates).' } },
+  // Tri-fold brochures (openspec add-flagship-examples-wave-2): the menu tri-fold panels without the menu planning.
+  // Card 1 is the outside (inside flap, back, cover from left to right), card 2 the inside.
+  { id: 'brochure-a4-trifold', label: 'Brochure, A4 tri-fold (folds to 100×210 mm)', fileLabel: 'brochure-A4-trifold', medium: 'print', width: 297, height: 210, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 8, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false, fold: { sides: 2, axis: 'x', panels: [[97, 100, 100], [100, 100, 97]], source: 'Roll-fold template: panels 100/100/97 mm, the inside flap narrower (common A4 tri-fold printer templates).' } },
+  { id: 'brochure-letter-trifold', label: 'Brochure, US Letter tri-fold (folds to 3.69×8.5 in)', fileLabel: 'brochure-letter-trifold', medium: 'print', width: 279.4, height: 215.9, unit: 'mm', safeInset: 6, bleed: US_BLEED, minTypePt: 8, skillHint: 'od:prototype:poster-hero', inDefaultSheet: false, fold: { sides: 2, axis: 'x', panels: [[92.08, 93.66, 93.66], [93.66, 93.66, 92.08]], source: 'Roll-fold template: panels 3.6875/3.6875/3.625 in, the inside flap narrower (common US Letter tri-fold printer templates).' } },
   { id: 'menu-a3-bifold', label: 'Menu, A3 bi-fold (folds to A4)', fileLabel: 'menu-A3-bifold', medium: 'print', width: 420, height: 297, unit: 'mm', safeInset: 8, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[210, 210], [210, 210]], order: [{ side: 0, index: 1, role: 'cover' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'back' }], source: 'Half fold: two equal A4 panels per side.' } },
   { id: 'menu-tabloid-bifold', label: 'Menu, tabloid bi-fold (folds to US Letter)', fileLabel: 'menu-tabloid-bifold', medium: 'print', width: 431.8, height: 279.4, unit: 'mm', safeInset: 8, bleed: US_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 2, axis: 'x', panels: [[215.9, 215.9], [215.9, 215.9]], order: [{ side: 0, index: 1, role: 'cover' }, { side: 1, index: 0, role: 'flow' }, { side: 1, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'back' }], source: 'Half fold: two equal Letter panels per side.' } },
   { id: 'menu-a6-tent', label: 'Table tent, A6 faces (folded A5 sheet)', fileLabel: 'table-tent-A6', medium: 'print', width: 105, height: 296, unit: 'mm', safeInset: 6, bleed: ISO_BLEED, minTypePt: 9, inDefaultSheet: false, menu: { sides: 1, axis: 'y', panels: [[148, 148]], order: [{ side: 0, index: 1, role: 'flow' }, { side: 0, index: 0, role: 'flow', rotated: true }], source: 'Tent fold: one sheet folded across the middle, two A6 faces back to back; the top face prints upside down.' } },
@@ -293,7 +338,7 @@ body { margin: 0; }
 - **What to drop on small or extreme shapes:** mark secondary elements \`data-od-priority="2"\` (supporting details) or \`"3"\` (decoration) and hide them with \`display: none\` inside the wide or tall rule when space is tight. Never hide the headline, date/time/place, call to action, QR code or logo.
 - **Photos:** \`object-fit: cover\` with an \`object-position\` on the part that matters (e.g. a face at \`50% 25%\`), so wide and tall crops keep it.
 - ${typeRule}
-${print ? '- **Bleed:** build at the trim size. Backgrounds fill the whole card; export grows the card by the bleed and moves `.od-safe` in by the same amount.\n' + cornerRule(format) + '- Raster images need at least 150 ppi at their printed size; prefer SVG and CSS for graphics.\n' : ''}
+${format.id === 'yt-banner' ? '- **YouTube crop:** at the 2560×1440 default size, keep text and logos in the centered 1542×422 px area (509 px from each edge); adapt the layout for this size instead of relying on the generic fluid inset. Backgrounds fill the entire canvas.\n' : ''}${print ? '- **Bleed:** build at the trim size. Backgrounds fill the whole card; export grows the card by the bleed and moves `.od-safe` in by the same amount.\n' + cornerRule(format) + '- Raster images need at least 150 ppi at their printed size; prefer SVG and CSS for graphics.\n' : ''}
 ${SHARED_CANVAS_RULES}`;
 }
 

@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "ClickHouse"
+description: "Fast analytics database. Yellow-accented, technical documentation style."
+colors:
+  primary: "#faff69"
+  on-primary: "#151515"
+  background: "#000000"
+  surface: "#141414"
+  text: "#ffffff"
+  text-secondary: "#a0a0a0"
+  muted: "#a0a0a0"
+  border: "rgba(65, 65, 65, 0.8)"
+  success: "#166534"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "96px"
+    lineHeight: "1.0"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "36px"
+    lineHeight: "1.0"
+  title:
+    fontFamily: "Inter"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "Inconsolata"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by ClickHouse
 
 > Category: Backend & Data

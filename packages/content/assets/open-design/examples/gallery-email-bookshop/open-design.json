@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-email-bookshop",
+  "title": "Paper Lantern Books: January newsletter",
+  "description": "An editorial bookshop newsletter in plum and cream: a lantern logo, a lamp-lit shop photo, three new books with covers drawn in table cells, a plum author-evening panel with a gold button, a staff pick and a compliant footer; table layout for every mail client.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "The January newsletter for Paper Lantern Books in Fitzroy: three new books, an author evening with Mara Ellison on Thursday 28 January at 6.30 pm, and a staff pick from Ines. 600 px email that works in Gmail, Outlook and Apple Mail. Plum and cream, editorial."
+      }
+    }
+  }
+}

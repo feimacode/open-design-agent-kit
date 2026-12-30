@@ -30,9 +30,16 @@ Made one with Gemini's Nano Banana, ChatGPT or another image tool, or only have 
 | Podcast show cover | `podcast-cover` | 3000×3000 px |
 | Pinterest Pin | `pinterest-pin` | 1000×1500 px (2:3), up to 20 MB |
 | Facebook Event Cover | `facebook-event-cover` | 1920×1005 px |
+| YouTube channel banner | `yt-banner` | 2560×1440 px, up to 6 MB |
 | YouTube thumbnail, Xiaohongshu card | `yt-thumbnail`, `xhs-card` | 1280×720, 1080×1440 px |
 | WeChat article cover | `wechat-cover` | 900×383 px (2.35:1) |
 | Insert, care card, postcard, invitation | `a5`, `a6`, `a7`, `postcard-4x6` | 148×210, 105×148, 74×105 mm, 4×6 in |
+| Invitation or greeting card | `card-5x7` | 5×7 in |
+| Certificate, landscape flyer | `a4-landscape`, `letter-landscape` | 297×210 mm, 11×8.5 in |
+| Tri-fold brochure (two cards: the outside, then the inside; the check keeps text off the folds and the PDF marks them) | `brochure-a4-trifold`, `brochure-letter-trifold` | 297×210 mm, 11×8.5 in |
+| Gift voucher or rack card (front and back) | `dl-card` | 210×99 mm |
+| Event ticket with a tear-off stub, or a bookmark (sets: one card each) | `ticket`, `bookmark` | 5.5×2 in, 2×6 in |
+| Flashcards or name badges (sets: one card each, backs after their fronts) | `flashcard`, `name-badge` | 5×3 in, 4×3 in |
 | Business card, jewelry display card, swing tag | `business-card`, `business-card-us` | 85×55 mm, 3.5×2 in |
 | Game cards (corners cut round) | `trading-card`, `tarot-card`, `mini-card` | 2.5×3.5, 2.75×4.75, 1.75×2.5 in |
 | Shop product image and banners | `shop-product`, `shop-banner`, `shop-collection` | 2048×2048, 1920×800, 1920×600 px |

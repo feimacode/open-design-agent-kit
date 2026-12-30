@@ -10,6 +10,7 @@
 // Everything interpolated is either HTML-escaped (DESIGN.md-derived text,
 // attribute values) or a token value that already passed isSafeCssValue().
 
+import { designMdBody } from './designMdSpec';
 import { TOKEN_SCHEMA } from '../vendored/designTokenSchema';
 import { parseDesignMd, type ParsedDesignMd, type ParsedFont } from '../vendored/designMdParse';
 import { escapeHtml, renderKitHtml } from '../vendored/designSystemKit';
@@ -255,7 +256,7 @@ function truncate(text: string, max: number): string {
 }
 
 export function renderDesignSystemVisualize(input: DesignSystemVisualizeInput): string {
-  const parsed = parseDesignMd(input.designMd);
+  const parsed = parseDesignMd(designMdBody(input.designMd));
   const modules = [
     identityModule(input, parsed),
     typographyModule(input, parsed),

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Replicate"
+description: "Run ML models via API. Clean white canvas, code-forward."
+colors:
+  primary: "#ea2804"
+  on-primary: "#0a0a0a"
+  background: "#ffffff"
+  surface: "#f8f8f8"
+  text: "#202020"
+  text-secondary: "#4e4e4e"
+  muted: "#646464"
+  border: "#202020"
+  success: "#2b9a66"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "rb-freigeist-neue"
+    fontSize: "128px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "rb-freigeist-neue"
+    fontSize: "48px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "rb-freigeist-neue"
+    fontSize: "30px"
+  body:
+    fontFamily: "basier-square"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "basier-square"
+    fontSize: "14px"
+  code:
+    fontFamily: "jetbrains-mono"
+    fontSize: "14px"
+rounded:
+  sm: "9999px"
+  md: "9999px"
+  lg: "9999px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Replicate
 
 > Category: AI & LLM

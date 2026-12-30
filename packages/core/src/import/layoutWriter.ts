@@ -11,6 +11,7 @@ import type { Finding } from '../poster/preflight';
 import { readArtifact, writeArtifactManifest } from '../vendored/artifactCreate';
 import type { JsonRecord } from '../vendored/artifactManifest';
 import { googleFontLinks } from './importFonts';
+import { writeImportSource, type SourceElement } from './importSource';
 
 const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
 export const escHtml = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -106,6 +107,10 @@ export interface PageToWrite {
   boxes: ImportBox[];
   /** The reference picture, relative to the import folder. */
   referencePng?: string;
+  /** Source values of the rebuilt elements, for the import review (import-source.json). */
+  source?: SourceElement[];
+  /** Every value was read off a picture. */
+  estimate?: boolean;
 }
 
 export interface WriteImportedInput {
@@ -125,6 +130,8 @@ export interface WriteImportedInput {
   origin: (info: { pages: number[]; hash: string; pageHashes?: string[]; previous?: Record<string, unknown> }) => Record<string, unknown>;
   /** More metadata to merge in (after the previous version's). */
   metadata?: JsonRecord;
+  /** The route, for import-source.json (canva, pptx, pdf, svg, picture). */
+  route?: string;
 }
 
 /** Writes each page as a design (or all as one deck) and registers it; returns each page with its status. */
@@ -163,8 +170,10 @@ export async function writeImportedDesigns(input: WriteImportedInput): Promise<I
         } as JsonRecord,
       },
     });
+    await writeSourceFor(input, input.pages.map((p, i) => ({ p, entryPath, index: i })));
     return out;
   }
+  const placed: Array<{ p: PageToWrite; entryPath: string; index: number }> = [];
   for (const [i, p] of input.pages.entries()) {
     const entryPath = path.posix.join(input.dirRel, `page-${p.number}.html`);
     const previous = await readArtifact({ workspaceRoot: input.workspaceRoot, entryPath }).catch(() => null);
@@ -192,8 +201,29 @@ export async function writeImportedDesigns(input: WriteImportedInput): Promise<I
       },
     });
     out.push({ page: p.number, entryPath, status, width: p.width, height: p.height, boxes: p.boxes, referencePng: ref(p) });
+    placed.push({ p, entryPath, index: 0 });
   }
+  await writeSourceFor(input, placed);
   return out;
+}
+
+/** import-source.json for the pages just written (openspec add-import-diff-review). */
+async function writeSourceFor(input: WriteImportedInput, placed: Array<{ p: PageToWrite; entryPath: string; index: number }>): Promise<void> {
+  if (!input.route) return;
+  await writeImportSource(input.workspaceRoot, input.dirRel, {
+    route: input.route,
+    writtenAt: new Date().toISOString(),
+    pages: placed.map(({ p, entryPath, index }) => ({
+      page: p.number,
+      entryPath,
+      index,
+      width: p.width,
+      height: p.height,
+      ...(p.referencePng ? { reference: path.posix.join(input.dirRel, p.referencePng) } : {}),
+      ...(p.estimate ? { estimate: true } : {}),
+      elements: p.source ?? [],
+    })),
+  });
 }
 
 /** One line per page for elements shown as pictures, not one per element. */

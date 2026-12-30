@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Goodreads (iOS)"
+description: "Books, reviews & reading tracking. Warm tan paper canvas (#F4F1EA light, ink-brown #161310 dark) with literary brown #382110 chrome, full-color cover grids, the load-bearing amber five-star rating #E9A100, a green Want-to-Read CTA #409D69, teal links #00635D, and a serif 1.6 reading rhythm."
+colors:
+  primary: "#409D69"
+  on-primary: "#252525"
+  background: "#F4F1EA"
+  surface: "#FFFFFF"
+  text: "#382110"
+  muted: "#6B5E47"
+  border: "#DDD6C7"
+  success: "#409D69"
+  warning: "#E9A100"
+  danger: "#D9534F"
+  dark:
+    primary: "#6FB3AD"
+    on-primary: "#111111"
+    background: "#161310"
+    surface: "#211C16"
+    text: "#EDE6D8"
+    text-secondary: "#9b8270"
+    muted: "#B3A88F"
+    border: "#3A3226"
+    success: "#409d69"
+    warning: "#e9a100"
+    danger: "#d9534f"
+typography:
+  display:
+    fontFamily: "Merriweather"
+    fontSize: "39px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Merriweather"
+    fontSize: "23px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Merriweather"
+    fontSize: "19px"
+  body:
+    fontFamily: "Merriweather"
+    fontSize: "15px"
+    lineHeight: "1.6"
+  label:
+    fontFamily: "Merriweather"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "4px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Goodreads (iOS)
 
 > Category: Mobile Apps

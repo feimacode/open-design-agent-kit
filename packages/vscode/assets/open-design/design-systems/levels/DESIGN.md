@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Levels"
+description: "Conversion-focused design that removes friction and guides users toward action through clarity, trust, and speed."
+colors:
+  primary: "#2f8f46"
+  on-primary: "#141414"
+  background: "#fbf7ef"
+  surface: "#ffffff"
+  text: "#1f2a24"
+  text-secondary: "#435147"
+  muted: "#788276"
+  border: "#dbe3d7"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "66px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "34px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "24px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.56"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "18px"
+  lg: "28px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Levels
 
 > Category: Layout & Structure

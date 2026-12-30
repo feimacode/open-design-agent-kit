@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-social-youtube-cooking",
+  "title": "Fire & Rice with Mai: YouTube thumbnail and channel banner",
+  "description": "A cooking channel's thumbnail and channel banner from one design: a wok over a burst of flame, huge yellow condensed type and an orange tag.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A YouTube thumbnail for my video on getting wok hei at home without a restaurant burner, plus a channel banner for Fire & Rice with Mai. Loud, hungry, readable on a phone."
+      }
+    }
+  }
+}

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "BMW M"
+description: "Motorsport performance sub-brand. Near-black cockpit surfaces, BMW M tricolor accents, sharp engineering geometry."
+colors:
+  primary: "#0066b1"
+  on-primary: "#ffffff"
+  background: "#f7f8fa"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#334155"
+  muted: "#64748b"
+  border: "#d7dee8"
+  success: "#16a34a"
+  warning: "#f59e0b"
+  danger: "#e4002b"
+typography:
+  display:
+    fontFamily: "BMWTypeNext"
+    fontSize: "78px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "BMWTypeNext"
+    fontSize: "36px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "BMWTypeNext"
+    fontSize: "24px"
+  body:
+    fontFamily: "BMWTypeNext"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "BMWTypeNext"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "14px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by BMW M
 
 > Category: Automotive

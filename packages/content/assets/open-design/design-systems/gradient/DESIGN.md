@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Gradient"
+description: "Smooth color transitions and gradient-rich surfaces for modern, playful interfaces with visual depth."
+colors:
+  primary: "#7c3aed"
+  on-primary: "#ffffff"
+  background: "#f7f3ff"
+  surface: "#ffffff"
+  text: "#191225"
+  text-secondary: "#443856"
+  muted: "#746985"
+  border: "#ddd2f2"
+  success: "#10b981"
+  warning: "#f59e0b"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "Space Grotesk"
+    fontSize: "86px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Space Grotesk"
+    fontSize: "40px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Space Grotesk"
+    fontSize: "26px"
+  body:
+    fontFamily: "Montserrat"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Montserrat"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "12px"
+  md: "20px"
+  lg: "32px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Gradient
 
 > Category: Morphism & Effects

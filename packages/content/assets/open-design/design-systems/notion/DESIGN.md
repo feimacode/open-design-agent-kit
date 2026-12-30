@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Notion"
+description: "All-in-one workspace. Warm minimalism, serif headings, soft surfaces."
+colors:
+  primary: "#0075de"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f6f5f4"
+  text: "rgba(0, 0, 0, 0.95)"
+  text-secondary: "#31302e"
+  muted: "#615d59"
+  border: "rgba(0, 0, 0, 0.1)"
+  success: "#1aae39"
+  warning: "#dd5b00"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "NotionInter"
+    fontSize: "64px"
+    lineHeight: "1.00"
+    letterSpacing: "-0.033em"
+  headline:
+    fontFamily: "NotionInter"
+    fontSize: "40px"
+    lineHeight: "1.00"
+    letterSpacing: "-0.033em"
+  title:
+    fontFamily: "NotionInter"
+    fontSize: "26px"
+  body:
+    fontFamily: "NotionInter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "NotionInter"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Notion
 
 > Category: Productivity & SaaS

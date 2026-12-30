@@ -4,7 +4,7 @@ Thanks for helping. You don't need to write code to make a difference here: a de
 
 ## Ways to help
 
-- **Show what you made.** Post it in [Show and tell](https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell) with the prompt you used, or add it to the community gallery, [awesome-open-design](https://github.com/feimacode/awesome-open-design), so others can remix it.
+- **Show what you made.** Post it in [Show and tell](https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell) with the prompt you used, or [submit it to the gallery](docs/guides/create-for-the-gallery.md#submit-a-design) so others can remix it, with your name on it. The guide says what makes a good one and what sharing means.
 - **Report a bug.** Open a [bug report](https://github.com/feimacode/open-design-agent-kit/issues/new?template=bug.yml). Say which agent you used (VS Code, Claude Code, Claude Desktop, Codex, Cursor) and attach the design if you can.
 - **Ask for a design kind or a design system.** Use the [design request](https://github.com/feimacode/open-design-agent-kit/issues/new?template=design-request.yml) or [design system request](https://github.com/feimacode/open-design-agent-kit/issues/new?template=design-system-request.yml) forms.
 - **Ask a question.** Use [Q&A](https://github.com/feimacode/open-design-agent-kit/discussions/categories/q-a). If the answer should have been in the docs, say so, and we'll fix the docs too.
@@ -42,6 +42,26 @@ To try your change in an agent, see [Architecture](docs/contributing/architectur
 ## How we reply
 
 Some first replies on issues and discussions are drafted with AI, and say so. A maintainer reads every thread. If an AI reply got it wrong, say so in the thread and a person will follow up.
+
+## Contributors
+
+Everyone who has shared a design in the [gallery](https://gallery.feimacode.com/) is listed here with 🎨, added by the gallery's build. Thanks!
+
+<!-- ALL-CONTRIBUTORS-LIST:START - Do not remove or modify this section -->
+<!-- prettier-ignore-start -->
+<!-- markdownlint-disable -->
+<table>
+  <tbody>
+    <tr>
+      <td align="center" valign="top" width="14%"><a href="https://gallery.feimacode.com/creators/ivenxu/"><img src="https://avatars.githubusercontent.com/u/248655?v=4&amp;s=100" width="64px;" alt="Iven Xu"/><br /><sub><b>Iven Xu</b></sub></a><br />🎨 Design</td>
+      <td align="center" valign="top" width="14%"><a href="https://gallery.feimacode.com/creators/phantom6paradise7/"><img src="https://avatars.githubusercontent.com/u/246823359?v=4&amp;s=100" width="64px;" alt="Phantom6Paradise7"/><br /><sub><b>Phantom6Paradise7</b></sub></a><br />🎨 Design</td>
+      <td align="center" valign="top" width="14%"><a href="https://gallery.feimacode.com/creators/haitsoumen007/"><img src="https://avatars.githubusercontent.com/u/328813904?v=4&amp;s=100" width="64px;" alt="Soumen Hait"/><br /><sub><b>Soumen Hait</b></sub></a><br />🎨 Design</td>
+    </tr>
+  </tbody>
+</table>
+<!-- markdownlint-restore -->
+<!-- prettier-ignore-end -->
+<!-- ALL-CONTRIBUTORS-LIST:END -->
 
 ## License
 

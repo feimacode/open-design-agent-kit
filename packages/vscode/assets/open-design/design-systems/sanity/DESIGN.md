@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Sanity"
+description: "Headless CMS. Red accent, content-first editorial layout."
+colors:
+  primary: "#f03e2f"
+  on-primary: "#171717"
+  background: "#f8f8f7"
+  surface: "#ffffff"
+  text: "#171717"
+  text-secondary: "#3f3f46"
+  muted: "#71717a"
+  border: "#e4e4e7"
+  success: "#16a34a"
+  warning: "#f59e0b"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Inter"
+    fontSize: "64px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "Inter"
+    fontSize: "32px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "Inter"
+    fontSize: "22px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "Roboto Mono"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "10px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Sanity
 
 > Category: Backend & Data

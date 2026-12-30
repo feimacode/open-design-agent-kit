@@ -188,6 +188,18 @@ describe('design system export and refresh', () => {
     assert.match(page, /Use gradients/);
   });
 
+  it('exports the system\'s own built font from fonts/', async () => {
+    const root = await brandWorkspace('own');
+    const dir = path.join(root, '.open-design', 'design-systems', 'acme');
+    await fs.mkdir(path.join(dir, 'fonts'), { recursive: true });
+    for (const f of ['AcmeDisplay-Regular.woff2', 'AcmeDisplay-Regular.otf', 'font.css', 'readme.txt']) await fs.writeFile(path.join(dir, 'fonts', f), 'x');
+    const index = new ContentIndex(ASSETS, () => path.join(root, '.open-design', 'design-systems'));
+    const out = await exportDesignSystemForClaude({ workspaceRoot: root, outputDir: '.open-design', detail: (await index.getDesignSystem('user:acme'))! });
+    for (const f of ['AcmeDisplay-Regular.woff2', 'AcmeDisplay-Regular.otf', 'font.css']) assert.ok(out.files.includes(`${out.dir}/project/assets/fonts/${f}`), f);
+    assert.ok(!out.files.some((f) => f.endsWith('readme.txt')));
+    assert.ok(out.notes.some((n) => /project\/assets\/fonts/.test(n)));
+  });
+
   it('exports no marks for a reference system', async () => {
     const root = await brandWorkspace('reference');
     const dir = path.join(root, '.open-design', 'design-systems', 'acme');

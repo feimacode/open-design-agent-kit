@@ -31,6 +31,8 @@ interface GalleryExample {
   category?: string;
   mode: string;
   source?: string;
+  /** A community design's creator. */
+  by?: string;
 }
 
 // Unreviewed, runtime-fetched, third-party content — unlike every other
@@ -74,6 +76,7 @@ let query = '';
 let activeCategory: string | undefined;
 
 const previewCache = new Map<string, string>();
+const motionCache = new Map<string, MotionPreview>();
 const sourceById = new Map<string, string | undefined>();
 const requestedIds = new Set<string>();
 let observer: IntersectionObserver | undefined;
@@ -84,7 +87,49 @@ function requestPreview(id: string): void {
   vscode.postMessage({ type: 'get-preview', id });
 }
 
-function renderThumbnail(thumbEl: HTMLElement, html: string, source?: string): void {
+interface MotionPreview {
+  video: string;
+  poster: string;
+}
+
+const MOTION_CHIP = 'Motion';
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// A motion example plays its own rendered film, muted, while the card is hovered or focused, and shows its poster
+// otherwise; under reduced motion it never plays (openspec add-motion-examples).
+function renderMotionThumbnail(thumbEl: HTMLElement, motion: MotionPreview): void {
+  thumbEl.innerHTML = '';
+  const video = document.createElement('video');
+  video.className = 'og-thumb-video';
+  video.muted = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = 'none';
+  video.poster = motion.poster;
+  video.src = motion.video;
+  video.setAttribute('aria-hidden', 'true');
+  thumbEl.appendChild(video);
+  const card = thumbEl.closest('.og-card') as HTMLElement | null;
+  if (!card) return;
+  const play = (): void => {
+    if (reducedMotion.matches) return;
+    void video.play().catch(() => undefined);
+  };
+  const stop = (): void => {
+    video.pause();
+    video.currentTime = 0;
+  };
+  card.addEventListener('mouseenter', play);
+  card.addEventListener('focusin', play);
+  card.addEventListener('mouseleave', stop);
+  card.addEventListener('focusout', stop);
+}
+
+function renderThumbnail(thumbEl: HTMLElement, html: string, source?: string, motion?: MotionPreview): void {
+  if (motion) {
+    renderMotionThumbnail(thumbEl, motion);
+    return;
+  }
   thumbEl.innerHTML = '';
   if (!html) {
     const placeholder = document.createElement('div');
@@ -127,7 +172,9 @@ function render(): void {
   const categories = [...new Set(examples.map((e) => e.category ?? 'Uncategorized'))].sort((a, b) => a.localeCompare(b));
 
   chipsEl.innerHTML = '';
-  for (const category of categories) {
+  // One Motion chip for every film (mode video), whatever its category.
+  const chipNames = examples.some((e) => e.mode === 'video') ? [MOTION_CHIP, ...categories] : categories;
+  for (const category of chipNames) {
     const chip = document.createElement('button');
     chip.className = `og-chip od-badge ${activeCategory === category ? 'od-badge-active' : ''}`;
     chip.textContent = category;
@@ -140,7 +187,9 @@ function render(): void {
 
   const q = query.toLowerCase().trim();
   const filtered = examples.filter((e) => {
-    if (activeCategory && (e.category ?? 'Uncategorized') !== activeCategory) return false;
+    if (activeCategory === MOTION_CHIP) {
+      if (e.mode !== 'video') return false;
+    } else if (activeCategory && (e.category ?? 'Uncategorized') !== activeCategory) return false;
     if (!q) return true;
     return (
       e.name.toLowerCase().includes(q) ||
@@ -182,7 +231,7 @@ function render(): void {
       <div class="og-card-meta">
         ${example.category ? `<span class="od-badge">${escapeHtml(example.category)}</span>` : ''}
         <span class="od-badge">${escapeHtml(example.mode)}</span>
-        ${example.source === 'community' ? `<span class="od-badge" title="Community-contributed, not reviewed by the extension author">Community</span>` : ''}
+        ${example.source === 'community' ? `<span class="od-badge" title="Community-contributed, not reviewed by the extension author">Community</span>${example.by ? `<span class="od-badge">by ${escapeHtml(example.by)}</span>` : ''}` : ''}
       </div>
       <div class="og-actions">
         <button class="og-remix-btn od-btn od-btn-primary">Remix</button>
@@ -209,7 +258,7 @@ function render(): void {
     const thumbEl = card.querySelector('.og-thumb') as HTMLElement;
     const cached = previewCache.get(example.id);
     if (cached !== undefined) {
-      renderThumbnail(thumbEl, cached, example.source);
+      renderThumbnail(thumbEl, cached, example.source, motionCache.get(example.id));
     } else {
       observer.observe(thumbEl);
     }
@@ -230,8 +279,10 @@ window.addEventListener('message', (event) => {
   } else if (message?.type === 'preview') {
     const html = (message.html as string) ?? '';
     previewCache.set(message.id, html);
+    const motion = message.motion as MotionPreview | undefined;
+    if (motion) motionCache.set(message.id, motion);
     const thumbEl = gridEl.querySelector<HTMLElement>(`.og-thumb[data-id="${message.id}"]`);
-    if (thumbEl) renderThumbnail(thumbEl, html, (message.source as string | undefined) ?? sourceById.get(message.id));
+    if (thumbEl) renderThumbnail(thumbEl, html, (message.source as string | undefined) ?? sourceById.get(message.id), motion);
   }
 });
 

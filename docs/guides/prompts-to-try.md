@@ -80,6 +80,46 @@ A print-ready photo book with a story in chapters, checked for print and exporte
 
 [Photo albums](photo-albums.md)
 
+## Dashboards
+
+Paste one of these, changing the data file to yours:
+
+```
+Make a weekly KPI dashboard for the leadership meeting from data/kpis.csv, as a one-page PDF.
+```
+
+```
+Make a support team dashboard from data/tickets.xlsx for the screen in the team room, with open tickets, first reply time and our targets.
+```
+
+```
+Make a sales dashboard for our analysts from data/orders.csv, comparing this month with last month, with a table beside each chart.
+```
+
+A dashboard shaped for the person who reads it, with KPI cards and charts drawn from your file, checked and ready to send as a PDF or slides.
+
+[Dashboards](dashboards.md)
+
+## Logos and icons
+
+Paste one of these, changing the made-up business to yours:
+
+```
+Design a logo for Tidewren Kayaks, a small kayak hire on a tidal estuary, for the website and the sign on the boathouse. Calm and outdoorsy, in deep teal. I also need a one-colour version and a reversed version for dark backgrounds.
+```
+
+```
+Make a favicon for Tidewren Kayaks, a small kayak hire, to match its deep teal logo: one simple symbol that reads at 16 px, with PNGs at 16, 32, 180 and 512 px.
+```
+
+```
+Draw 8 icons for the Tidewren Kayaks booking page: kayak, paddle, life jacket, tide times, map pin, calendar, group size and dry bag. Rounded ends, regular line weight, shown at 24 px.
+```
+
+A logo as clean SVG files with one-colour and reversed versions, a favicon and a usage sheet (`/feima-design-logo`), or an icon set in one style with a sprite and a specimen sheet (`/feima-design-icons`), each checked at small sizes.
+
+[SVG files, logos and icons](svg-logos-icons.md)
+
 ## Design systems
 
 ```

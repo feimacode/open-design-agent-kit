@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "MiniMax"
+description: "AI model provider. Bold dark interface with neon accents."
+colors:
+  primary: "#1456f0"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#fafafa"
+  text: "#222222"
+  text-secondary: "#18181b"
+  muted: "#45515e"
+  border: "#e5e7eb"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Outfit"
+    fontSize: "80px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Outfit"
+    fontSize: "32px"
+    lineHeight: "1.1"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Outfit"
+    fontSize: "24px"
+  body:
+    fontFamily: "DM Sans"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "DM Sans"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "13px"
+  lg: "20px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by MiniMax
 
 > Category: AI & LLM

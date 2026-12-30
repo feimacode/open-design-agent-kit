@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-resume-designer",
+  "title": "Priya Raman: product designer résumé",
+  "description": "A one-page minimalist résumé for a senior product designer in ink, paper and one terracotta accent: a serif name with an italic surname, a skills sidebar, three roles with measured outcomes and four selected-work tiles with big numbers.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A résumé for Priya Raman, a senior product designer with seven years in fintech and health (Ledgerly, CareBook, Northwind Digital): skills, tools, education, a talk, three roles with measured results and selected work. A4, one page, no photo. Black and white, minimalist, one warm accent. Reading order must survive text extraction."
+      }
+    }
+  }
+}

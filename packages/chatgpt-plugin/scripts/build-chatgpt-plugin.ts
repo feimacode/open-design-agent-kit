@@ -147,9 +147,15 @@ export function parseArgs(argv: string[]): { content?: string; out?: string; hos
   return { content: args.content, out: args.out };
 }
 
-/** mcp.json for the directory-listing variant: the hosted gateway over streamable HTTP. */
+/**
+ * mcp.json for the directory-listing variant: the hosted gateway over streamable HTTP.
+ * The directory requires extensions["com.openai"].auth.type on the server entry
+ * (developers.openai.com/plugins/deploy/submission). The production gateway runs
+ * without sign-in (its /healthz says signIn: false), so it is "none"; once sign-in
+ * is on (anonymous still allowed) it becomes "mixed" with the OAuth endpoints.
+ */
 export function hostedMcpJson(url: string): string {
-  return `${JSON.stringify({ $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json', mcpServers: { 'feima-design': { type: 'streamable-http', url } } }, null, 2)}\n`;
+  return `${JSON.stringify({ $schema: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json', mcpServers: { 'feima-design': { type: 'streamable-http', url, extensions: { 'com.openai': { auth: { type: 'none' } } } } } }, null, 2)}\n`;
 }
 
 /** The hosted variant's long description: no local install, no Documents folder, no Node.js. */

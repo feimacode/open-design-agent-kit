@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bếp Hồng weekly specials: post and story</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Playfair+Display:wght@700;900&display=swap">
+<style>
+:root {
+  --bg: #8f1d17; --fg: #fff4e6; --card: #fff4e6; --ink: #2a1412; --accent: #f2b134; --muted: #7a5a52; --paper-desk: #3a0f0c;
+  --font-display: "Playfair Display", Georgia, serif; --font-body: "Be Vietnam Pro", system-ui, sans-serif;
+  --image-treatment: saturate(1.08) contrast(1.05);
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+[data-od-card] { --od-w: 1080px; --od-h: 1350px; }
+.od-safe { inset: max(48px, 6cqmin); }
+
+.photo { height: 54%; object-position: 50% 60%; -webkit-mask-image: linear-gradient(to top, transparent, var(--fg) 14%); mask-image: linear-gradient(to top, transparent, var(--fg) 14%); }
+.od-safe { display: grid; grid-template-rows: auto 1fr auto; font-family: var(--font-body); }
+.top { display: flex; justify-content: space-between; align-items: start; }
+.name { background: var(--card); color: var(--ink); font-family: var(--font-display); font-weight: 900; font-size: 5cqmin; padding: 1cqmin 2.4cqmin; }
+.week { background: var(--accent); color: var(--ink); font-weight: 800; font-size: max(14px, 2.4cqmin); padding: 1.2cqmin 2cqmin; text-transform: uppercase; letter-spacing: 0.06em; }
+.menu { color: var(--fg); }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 7.4cqmin; line-height: 1; margin-bottom: 2.4cqmin; }
+.dish { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 0.4cqmin 3cqmin; padding: 1.8cqmin 0; border-top: 1px solid var(--accent); }
+.dish strong { font-weight: 600; font-size: max(14px, 3.4cqmin); }
+.dish span { font-weight: 800; font-size: max(14px, 3.4cqmin); color: var(--accent); }
+.dish img { grid-row: span 2; grid-column: 3; width: 10cqmin; height: 10cqmin; border-radius: 50%; object-fit: cover; border: 0.5cqmin solid var(--accent); filter: var(--image-treatment); }
+.dish em { grid-column: 1 / 3; font-style: normal; font-size: max(14px, 2.4cqmin); opacity: 0.85; }
+.where { font-size: max(14px, 2.4cqmin); color: var(--fg); margin-top: 1.4cqmin; }
+@container (aspect-ratio < 0.6) { .photo { height: 52%; } .od-safe { top: 13cqh; bottom: 15cqh; } h1 { font-size: 9cqmin; } .dish strong, .dish span { font-size: max(14px, 4cqmin); } }
+
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <img class="photo" src="assets/pho-table.webp" alt="A bowl of beef pho with herbs, lime and chilli on a red lacquered table">
+  <div class="od-safe">
+    <div class="top"><p class="name">Bếp Hồng</p><p class="week">This week</p></div>
+    <div></div>
+    <div class="menu">
+      <h1>Specials, Tue to Sun</h1>
+      <p class="dish"><strong>Phở bò tái, 18-hour broth</strong><span>$19</span><img src="assets/pho-table.webp" alt="" style="object-position: 60% 50%"><em>Rare beef, brisket, Thai basil, lime</em></p>
+      <p class="dish"><strong>Bánh xèo with prawns</strong><span>$17</span><img src="assets/banh-xeo.webp" alt="Bánh xèo with prawns"><em>Crisp turmeric crêpe, lettuce wraps, nước chấm</em></p>
+      <p class="dish"><strong>Cà phê trứng</strong><span>$7</span><img src="assets/egg-coffee.webp" alt="Egg coffee in a glass cup"><em>Hanoi egg coffee, whipped to order</em></p>
+      <p class="where">88 Victoria Street, Richmond · walk-ins welcome</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "brief": "A gift voucher for Saltwater Day Spa in Byron Bay: $150 towards any treatment, with the recipient, who it's from, a voucher number, the expiry date and how to book. DL card (210×99 mm), front and back. Clay and cream, calm, with the spa's own mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "dl-card"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

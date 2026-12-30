@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Dramatic"
+description: "High-contrast, theatrical design with bold layouts, immersive visuals, and unconventional compositions that command attention."
+colors:
+  primary: "#60a5fa"
+  on-primary: "#06101d"
+  background: "#090b12"
+  surface: "#121722"
+  text: "#f8fafc"
+  text-secondary: "#cbd5e1"
+  muted: "#94a3b8"
+  border: "#2a3447"
+  success: "#22c55e"
+  warning: "#fbbf24"
+  danger: "#fb7185"
+typography:
+  display:
+    fontFamily: "Outfit"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Outfit"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Outfit"
+    fontSize: "24px"
+  body:
+    fontFamily: "Outfit"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Outfit"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Dramatic
 
 > Category: Bold & Expressive

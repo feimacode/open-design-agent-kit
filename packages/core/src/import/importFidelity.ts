@@ -47,18 +47,24 @@ function sample(png: PNG, x: number, y: number): [number, number, number] {
   return [png.data[i]! * a + 255 * (1 - a), png.data[i + 1]! * a + 255 * (1 - a), png.data[i + 2]! * a + 255 * (1 - a)];
 }
 
-/**
- * Compares a render with the reference, both mapped onto the page's own size
- * (width × height in the page's own units). Pure: no browser.
- */
-export function comparePageImages(rendered: PNG, reference: PNG, page: { page: number; width: number; height: number; boxes: FidelityBox[] }): PageFidelity {
+/** The comparison grid: cells along each side and which cells differ, row by row. */
+export interface CellGrid {
+  cols: number;
+  rows: number;
+  /** Cell size in the page's own units. */
+  cw: number;
+  ch: number;
+  differing: boolean[];
+}
+
+/** Compares a render with the reference cell by cell, both mapped onto the page's own size. Pure: no browser. */
+export function compareCells(rendered: PNG, reference: PNG, page: { width: number; height: number }): CellGrid {
   const cell = Math.max(page.width, page.height) / FIDELITY_GRID;
   const cols = Math.max(1, Math.round(page.width / cell));
   const rows = Math.max(1, Math.round(page.height / cell));
   const cw = page.width / cols;
   const ch = page.height / rows;
   const steps = 4;
-  let matching = 0;
   const differing: boolean[] = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
@@ -72,11 +78,19 @@ export function comparePageImages(rendered: PNG, reference: PNG, page: { page: n
           sum += (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])) / 3;
         }
       }
-      const bad = sum / (steps * steps) > FIDELITY_CELL_THRESHOLD;
-      differing.push(bad);
-      if (!bad) matching++;
+      differing.push(sum / (steps * steps) > FIDELITY_CELL_THRESHOLD);
     }
   }
+  return { cols, rows, cw, ch, differing };
+}
+
+/**
+ * Compares a render with the reference, both mapped onto the page's own size
+ * (width × height in the page's own units). Pure: no browser.
+ */
+export function comparePageImages(rendered: PNG, reference: PNG, page: { page: number; width: number; height: number; boxes: FidelityBox[] }, options: { elementMax?: number } = {}): PageFidelity {
+  const { cols, rows, cw, ch, differing } = compareCells(rendered, reference, page);
+  const matching = differing.filter((d) => !d).length;
   // Each differing cell is blamed on the smallest box holding its centre.
   const blame = new Map<string, { total: number; bad: number; area: number }>();
   for (let r = 0; r < rows; r++) {
@@ -96,7 +110,7 @@ export function comparePageImages(rendered: PNG, reference: PNG, page: { page: n
     }
   }
   const elements = [...blame.entries()]
-    .filter(([, e]) => e.total >= 2 && e.bad / e.total > FIDELITY_ELEMENT_MAX)
+    .filter(([, e]) => e.total >= 2 && e.bad / e.total > (options.elementMax ?? FIDELITY_ELEMENT_MAX))
     .sort((a, b) => b[1].bad - a[1].bad)
     .map(([id, e]) => ({ id, differing: e.bad / e.total }));
   return { page: page.page, score: matching / (rows * cols), elements };

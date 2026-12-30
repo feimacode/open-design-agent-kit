@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-app-recipes",
+  "title": "Sugo — Recipe app",
+  "description": "Choose between two Italian dinners, tick off a shopping list and cook along with a working tomato timer.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Sugo — Recipe app. Find a two-person dinner on a photo-led recipe page. Build a grouped grocery checklist, then cook from one instruction at a time with a working countdown in a tomato-shaped dial. Switching dishes updates the list and method. Tomato #BC3426, cream #FFF9EB, olive #34452B. Set in Fraunces and DM Sans. Tomato icon, pappardelle and saffron risotto photos, illustrated kitchen timer. Show 3 responsive phone screens, 390 px wide, on one page with no inner scrolling, an original app icon, local fonts and 44 px minimum controls."
+      }
+    }
+  }
+}

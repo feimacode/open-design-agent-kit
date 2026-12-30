@@ -1,0 +1,292 @@
+{
+  "$comment": "Other people's work in the bundled content, and the licence text of each (openspec open-public-gallery). check-content-sync fails when a LICENSE file here has no row, or a bundled skill, template or example is made from a project that has none (catalogue entries that only point to one are fine). The gallery's Licences and credits page shows the rows with \"gallery\": true.",
+  "sources": [
+    {
+      "id": "open-design",
+      "name": "Open Design",
+      "url": "https://github.com/nexu-io/open-design",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-open-design.txt",
+      "used": "Many of the design systems, examples, skills and design guides. We changed some of them, for example with our own colour tokens and DESIGN.md sections.",
+      "gallery": true
+    },
+    {
+      "id": "html-anything",
+      "name": "html-anything",
+      "url": "https://github.com/nexu-io/html-anything",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-html-anything.txt",
+      "used": "Document templates and some of the slide, article and video examples. We changed the document templates to fit the kit.",
+      "gallery": true
+    },
+    {
+      "id": "awesome-design-md",
+      "name": "awesome-design-md",
+      "url": "https://github.com/VoltAgent/awesome-design-md",
+      "licence": "MIT",
+      "file": "LICENSE-awesome-design-md.txt",
+      "used": "The brand-inspired design systems that came through Open Design, and later updates to them.",
+      "gallery": true
+    },
+    {
+      "id": "awesome-ios-design-md",
+      "name": "awesome-ios-design-md",
+      "url": "https://github.com/Meliwat/awesome-ios-design-md",
+      "licence": "MIT",
+      "file": "LICENSE-awesome-ios-design-md.txt",
+      "used": "The mobile app design systems. We added our own headers and colour tokens.",
+      "gallery": true
+    },
+    {
+      "id": "awesome-design-skills",
+      "name": "awesome-design-skills",
+      "url": "https://github.com/bergside/awesome-design-skills",
+      "licence": "MIT",
+      "file": "LICENSE-awesome-design-skills.txt",
+      "used": "The ideas behind some of the style-named design systems, such as Riso and Terracotta.",
+      "gallery": true
+    },
+    {
+      "id": "cloudflare-kumo",
+      "name": "Kumo",
+      "url": "https://github.com/cloudflare/kumo",
+      "licence": "MIT",
+      "file": "LICENSE-cloudflare-kumo.txt",
+      "used": "The Cloudflare Kumo UI design system.",
+      "gallery": true
+    },
+    {
+      "id": "kami",
+      "name": "Kami",
+      "url": "https://github.com/tw93/Kami",
+      "licence": "MIT",
+      "file": "LICENSE-kami.txt",
+      "used": "The kami design system, and the deck, landing page and document made in its style.",
+      "gallery": true
+    },
+    {
+      "id": "beautiful-html-templates",
+      "name": "beautiful-html-templates",
+      "url": "https://github.com/zarazhangrui/beautiful-html-templates",
+      "licence": "MIT",
+      "file": "LICENSE-beautiful-html-templates.txt",
+      "used": "Slide deck examples.",
+      "gallery": true
+    },
+    {
+      "id": "frontend-slides",
+      "name": "frontend-slides",
+      "url": "https://github.com/zarazhangrui/frontend-slides",
+      "licence": "MIT",
+      "file": "LICENSE-frontend-slides.txt",
+      "used": "Slide deck examples.",
+      "gallery": true
+    },
+    {
+      "id": "html-ppt-skill",
+      "name": "html-ppt-skill",
+      "url": "https://github.com/lewislulu/html-ppt-skill",
+      "licence": "MIT",
+      "file": "LICENSE-html-ppt-skill.txt",
+      "used": "Slide deck examples.",
+      "gallery": true
+    },
+    {
+      "id": "huashu-design",
+      "name": "huashu-design",
+      "url": "https://github.com/alchaincyf/huashu-design",
+      "licence": "MIT",
+      "file": "LICENSE-huashu-design.txt",
+      "used": "Slide deck examples, and the critique and tweaks examples.",
+      "gallery": true
+    },
+    {
+      "id": "guizang-ppt-skill",
+      "name": "guizang-ppt-skill",
+      "url": "https://github.com/op7418/guizang-ppt-skill",
+      "licence": "MIT",
+      "file": "LICENSE-guizang-ppt-skill.txt",
+      "used": "A slide deck template, and the style of the two decks inspired by it. The project moved to AGPL-3.0 in May 2026; Open Design ships its earlier MIT version.",
+      "gallery": true
+    },
+    {
+      "id": "visual-explainer",
+      "name": "visual-explainer",
+      "url": "https://github.com/nicobailon/visual-explainer",
+      "licence": "MIT",
+      "file": "LICENSE-visual-explainer.txt",
+      "used": "Two slide deck examples.",
+      "gallery": true
+    },
+    {
+      "id": "taste-skill",
+      "name": "taste-skill",
+      "url": "https://github.com/Leonxlnx/taste-skill",
+      "licence": "MIT",
+      "file": "LICENSE-taste-skill.txt",
+      "used": "Design skills, and the web page and deck examples made with them.",
+      "gallery": true
+    },
+    {
+      "id": "codrops-depth-gallery",
+      "name": "Depth gallery, by Houmahani Kane for Codrops",
+      "url": "https://github.com/houmahani/codrops-depth-gallery",
+      "licence": "MIT",
+      "file": "LICENSE-codrops-depth-gallery.txt",
+      "used": "The effect in the WebGL depth gallery example.",
+      "gallery": true
+    },
+    {
+      "id": "codrops-shader-on-scroll",
+      "name": "Shader on scroll, by Jan Kohlbach for Codrops",
+      "url": "https://github.com/jankohlbach/codrops-shader-on-scroll",
+      "licence": "MIT",
+      "file": "LICENSE-codrops-shader-on-scroll.txt",
+      "used": "The effect in the WebGL distortion grain example.",
+      "gallery": true
+    },
+    {
+      "id": "codrops-horizontal-parallax-gallery",
+      "name": "Horizontal parallax gallery, by David Faure for Codrops",
+      "url": "https://github.com/davidfaure/horizontal-parallax-gallery-codrops",
+      "licence": "MIT",
+      "file": "LICENSE-codrops-horizontal-parallax-gallery.txt",
+      "used": "The effect in the WebGL horizontal parallax example.",
+      "gallery": true
+    },
+    {
+      "id": "codrops-gsap-threejs",
+      "name": "Pixel reveal, by J0SUKE for Codrops",
+      "url": "https://github.com/J0SUKE/gsap-threejs-codrops",
+      "licence": "MIT",
+      "file": "LICENSE-codrops-gsap-threejs.txt",
+      "used": "The effect in the WebGL pixel reveal gallery example.",
+      "gallery": true
+    },
+    {
+      "id": "lucide",
+      "name": "Lucide",
+      "url": "https://github.com/lucide-icons/lucide",
+      "licence": "ISC",
+      "file": "LICENSE-lucide.txt",
+      "used": "The bundled icon set.",
+      "gallery": true
+    },
+    {
+      "id": "ux-ui-agent-skills",
+      "name": "ux-ui-agent-skills",
+      "url": "https://github.com/plugin87/ux-ui-agent-skills",
+      "licence": "MIT",
+      "file": "LICENSE-ux-ui-agent-skills.txt",
+      "used": "Ideas in the guide to writing interface text.",
+      "gallery": false
+    },
+    {
+      "id": "threejs-game-skills",
+      "name": "threejs-game-skills",
+      "url": "https://github.com/majidmanzarpour/threejs-game-skills",
+      "licence": "MIT",
+      "file": "LICENSE-threejs-game-skills.txt",
+      "used": "Parts of the 3D skills and the 3D review.",
+      "gallery": false
+    },
+    {
+      "id": "emilkowalski-skills",
+      "name": "emilkowalski/skills",
+      "url": "https://github.com/emilkowalski/skills",
+      "licence": "MIT",
+      "file": "LICENSE-emilkowalski-skills.txt",
+      "used": "The emil-design-eng and review-animations skills.",
+      "gallery": false
+    },
+    {
+      "id": "vercel-web-design-guidelines",
+      "name": "web-interface-guidelines",
+      "url": "https://github.com/vercel-labs/web-interface-guidelines",
+      "licence": "MIT",
+      "file": "LICENSE-vercel-web-design-guidelines.txt",
+      "used": "The web-design-guidelines skill.",
+      "gallery": false
+    },
+    {
+      "id": "vercel-writing-guidelines",
+      "name": "writing-guidelines",
+      "url": "https://github.com/vercel-labs/writing-guidelines",
+      "licence": "MIT",
+      "file": "LICENSE-vercel-writing-guidelines.txt",
+      "used": "The writing-guidelines skill.",
+      "gallery": false
+    },
+    {
+      "id": "web-clone",
+      "name": "web-clone",
+      "licence": "MIT",
+      "file": "LICENSE-web-clone.txt",
+      "used": "The web-clone skill, by Jane (@xiaoerzhan).",
+      "gallery": false
+    },
+    {
+      "id": "last30days",
+      "name": "last30days",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "licence": "MIT",
+      "file": "LICENSE-last30days.txt",
+      "used": "The last30days template.",
+      "gallery": false
+    },
+    {
+      "id": "openai-skills",
+      "name": "OpenAI skills",
+      "url": "https://github.com/openai/skills",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-openai-skills.txt",
+      "used": "The hatch-pet skill.",
+      "gallery": false
+    },
+    {
+      "id": "anthropic-skills",
+      "name": "Anthropic skills",
+      "url": "https://github.com/anthropics/skills",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-anthropic-skills.txt",
+      "used": "The frontend-design skill.",
+      "gallery": false
+    },
+    {
+      "id": "gsap-skills",
+      "name": "GSAP skills",
+      "url": "https://github.com/greensock/gsap-skills",
+      "licence": "MIT",
+      "file": "LICENSE-gsap-skills.txt",
+      "used": "The eight gsap skills.",
+      "gallery": false
+    },
+    {
+      "id": "agent-browser",
+      "name": "agent-browser",
+      "url": "https://github.com/vercel-labs/agent-browser",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-agent-browser.txt",
+      "used": "The agent-browser skill.",
+      "gallery": false
+    },
+    {
+      "id": "anthropic-financial-services",
+      "name": "financial-services",
+      "url": "https://github.com/anthropics/financial-services",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-anthropic-financial-services.txt",
+      "used": "The ib-pitch-book template, adapted by Open Design.",
+      "gallery": false
+    },
+    {
+      "id": "impeccable",
+      "name": "Impeccable",
+      "url": "https://github.com/pbakaus/impeccable",
+      "licence": "Apache-2.0",
+      "file": "LICENSE-impeccable.txt",
+      "used": "The impeccable-design-polish skill, which Open Design wrote after it.",
+      "gallery": false
+    }
+  ]
+}

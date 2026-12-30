@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-ticket-jazz-night",
+  "title": "Lantern Room: New Year's Eve tickets",
+  "description": "An art deco ticket set for a jazz club's New Year's Eve in oxblood and gold: general, table and VIP tickets with a drawn lantern mark, a sunburst, stepped gold frames, and a numbered tear-off stub with a QR code on each.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Tickets for New Year's Eve at Lantern Room Jazz Club, Melbourne: general, table and VIP, each with a numbered tear-off stub, the date, doors and show times, the venue and a QR code. Event ticket (5.5×2 in), three tickets. Oxblood and gold, art deco, with the club's own mark."
+      }
+    }
+  }
+}

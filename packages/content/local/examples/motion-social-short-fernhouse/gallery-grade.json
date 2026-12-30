@@ -1,0 +1,21 @@
+{
+  "brief": "A 12-second vertical short for Fernhouse, our plant shop, announcing free repotting this Saturday 10 to 2. Earthy and warm, captions for the voice-over, ends on the address.",
+  "check": {
+    "errors": 0,
+    "warnings": 2,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 5,
+    "note": "Final round judged after the panel had scored the film and asked for fixes; the critic was told the panel scores."
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

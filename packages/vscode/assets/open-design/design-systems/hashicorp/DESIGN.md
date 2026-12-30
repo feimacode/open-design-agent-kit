@@ -1,3 +1,55 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "HashiCorp"
+description: "Infrastructure automation. Enterprise-clean, black and white."
+colors:
+  primary: "#1060ff"
+  on-primary: "#ffffff"
+  background: "#15181e"
+  surface: "#0d0e12"
+  text: "#efeff1"
+  text-secondary: "#d5d7db"
+  muted: "#b2b6bd"
+  border: "rgba(178, 182, 189, 0.4)"
+  success: "#16a34a"
+  warning: "#bb5a00"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "HashiCorp Sans"
+    fontSize: "82px"
+    lineHeight: "1.17"
+  headline:
+    fontFamily: "HashiCorp Sans"
+    fontSize: "42px"
+    lineHeight: "1.17"
+  title:
+    fontFamily: "HashiCorp Sans"
+    fontSize: "26px"
+  body:
+    fontFamily: "system-ui"
+    fontSize: "16px"
+    lineHeight: "1.63"
+  label:
+    fontFamily: "system-ui"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "5px"
+  md: "8px"
+  lg: "8px"
+  full: "5px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by HashiCorp
 
 > Category: Backend & Data

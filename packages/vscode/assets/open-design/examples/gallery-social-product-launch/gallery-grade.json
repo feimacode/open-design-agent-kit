@@ -1,0 +1,20 @@
+{
+  "brief": "An Instagram launch for our hand-thrown ceramic pour-over kettle, A$189, as a post, a story and a website banner. Calm, crafted, premium.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "format": "ig-portrait"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-24"
+  }
+}

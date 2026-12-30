@@ -6,6 +6,6 @@ contact_links:
   - name: Show what you made
     url: https://github.com/feimacode/open-design-agent-kit/discussions/categories/show-and-tell
     about: Share a design and the prompt you used.
-  - name: Add a design to the community gallery
-    url: https://github.com/feimacode/awesome-open-design
-    about: Contribute a remixable design to awesome-open-design.
+  - name: Add a design to the gallery
+    url: https://github.com/feimacode/open-design-agent-kit/blob/dev/docs/guides/create-for-the-gallery.md
+    about: Share a design for others to remix, with your name on it.

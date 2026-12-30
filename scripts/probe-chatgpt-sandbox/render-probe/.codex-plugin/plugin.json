@@ -1,0 +1,16 @@
+{
+  "name": "feima-render-probe",
+  "version": "0.0.2",
+  "description": "Feima render probe: checks whether ChatGPT's sandbox Chromium can render a page to PNG and PDF.",
+  "author": { "name": "Feng Xu" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Feima render probe",
+    "shortDescription": "Skills-only render probe",
+    "longDescription": "Skills-only probe for Feima Design rendering. No MCP server, no app.",
+    "developerName": "Feng Xu",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": ["Run the Feima render probe"]
+  }
+}

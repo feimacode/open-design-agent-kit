@@ -1,0 +1,20 @@
+{
+  "brief": "A printable reading log for January from the made-up Paperbark Library: a bookshelf with a spine to colour in for each book finished, a month of days with minutes read, a favourite-quote box, a book-of-the-month review with stars and a space for the librarian's stamp. A4. Plum and peach, cosy; drawn shelf, lamp and owl mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

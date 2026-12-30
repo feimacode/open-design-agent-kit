@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Lamborghini"
+description: "Supercar brand. True black surfaces, gold accents, dramatic uppercase typography."
+colors:
+  primary: "#d4af37"
+  on-primary: "#050505"
+  background: "#050505"
+  surface: "#141414"
+  text: "#f8f4e6"
+  text-secondary: "#d8ceb0"
+  muted: "#9b927d"
+  border: "#3a321d"
+  success: "#39a852"
+  warning: "#f7c948"
+  danger: "#e63946"
+typography:
+  display:
+    fontFamily: "Lamborghini"
+    fontSize: "90px"
+    lineHeight: "0.96"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Lamborghini"
+    fontSize: "42px"
+    lineHeight: "0.96"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Lamborghini"
+    fontSize: "26px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.48"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "2px"
+  md: "6px"
+  lg: "10px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Lamborghini
 
 > Category: Automotive

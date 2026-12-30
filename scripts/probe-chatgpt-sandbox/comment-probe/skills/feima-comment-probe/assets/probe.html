@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Feima comment probe</title>
+<style>
+  body { margin: 0; font: 15px/1.45 system-ui, sans-serif; color: #1d1a16; background: #f4efe6; }
+  .poster { width: 360px; margin: 24px auto; padding: 28px; background: #fff8ee; border: 1px solid #d9cbb4; }
+  .poster h1 { font: 700 44px/1 Georgia, serif; margin: 0 0 12px; }
+  .poster p { margin: 0 0 12px; }
+  .poster .badge { display: inline-block; padding: 10px 16px; border-radius: 999px; background: #e8b7c4; font-weight: 600; }
+  .poster .cta { display: block; margin-top: 18px; padding: 12px; text-align: center; background: #2f4a3a; color: #fff; border-radius: 999px; }
+  .od-hover { outline: 2px dashed #ff5a1f !important; outline-offset: 2px; cursor: crosshair; }
+  .od-picked { outline: 3px solid #ff5a1f !important; outline-offset: 2px; }
+  #panel { position: fixed; right: 12px; bottom: 12px; width: 300px; max-height: 70vh; overflow: auto; background: #fff; border: 1px solid #ccc; border-radius: 10px; padding: 12px; box-shadow: 0 6px 24px rgba(0,0,0,.15); font-size: 13px; }
+  #panel h2 { font-size: 14px; margin: 0 0 6px; }
+  #panel textarea { width: 100%; box-sizing: border-box; font: 12px ui-monospace, monospace; }
+  #panel button { margin: 4px 4px 0 0; padding: 6px 10px; border-radius: 6px; border: 1px solid #999; background: #f6f6f6; cursor: pointer; }
+  #steps { max-width: 560px; margin: 0 auto 24px; padding: 0 16px; }
+  .ok { color: #1b7a3a; } .bad { color: #b3261e; }
+</style>
+</head>
+<body>
+<div id="steps">
+  <h2>Steps</h2>
+  <ol>
+    <li>Press <b>Comment mode</b> in the panel, then hover the poster: parts should get a dashed outline.</li>
+    <li>Click the headline, type a note in the box that appears, press <b>Add note</b>. Do the same for the pink badge.</li>
+    <li>Press <b>Copy feedback</b>, then paste into the chat box (don't send) to see if it arrived.</li>
+    <li>Reload the page (or close and reopen it) and check whether the notes are still listed.</li>
+    <li>Press <b>Copy results</b> and paste the results into the chat.</li>
+  </ol>
+</div>
+
+<div class="poster" data-od-id="poster">
+  <h1 data-od-id="headline">Spring Sale</h1>
+  <p data-od-id="tagline">Fresh season. Fresh finds.</p>
+  <span class="badge" data-od-id="badge">Save up to 30%</span>
+  <a class="cta" data-od-id="cta" href="#">Shop the sale</a>
+</div>
+
+<div id="panel">
+  <h2>Feima notes</h2>
+  <button id="mode">Comment mode</button>
+  <div id="editor" hidden>
+    <div id="target"></div>
+    <textarea id="note" rows="3" placeholder="What should change?"></textarea>
+    <button id="add">Add note</button>
+  </div>
+  <ol id="notes"></ol>
+  <button id="copy">Copy feedback</button>
+  <textarea id="feedback" rows="4" readonly placeholder="Feedback text appears here if copying is blocked"></textarea>
+  <h2>Results</h2>
+  <textarea id="results" rows="10" readonly></textarea>
+  <button id="copyResults">Copy results</button>
+</div>
+
+<script>
+(function () {
+  var R = {}, KEY = 'feima-comment-probe-notes';
+  function log(k, v) { R[k] = v; document.getElementById('results').value = Object.keys(R).map(function (x) { return x + ': ' + R[x]; }).join('\n'); }
+  log('script runs', 'yes');
+  log('user agent', navigator.userAgent);
+  log('top-level page', (function () { try { return window.top === window ? 'yes' : 'no (in a frame)'; } catch (e) { return 'no (cross-origin frame)'; } })());
+  log('origin', location.origin + ' ' + location.protocol);
+  var store = null;
+  try { localStorage.setItem('feima-test', '1'); store = localStorage; log('localStorage', 'works'); } catch (e) { log('localStorage', 'blocked: ' + e.name); }
+  try { sessionStorage.setItem('feima-test', '1'); log('sessionStorage', 'works'); } catch (e) { log('sessionStorage', 'blocked: ' + e.name); }
+  log('clipboard API present', navigator.clipboard && navigator.clipboard.writeText ? 'yes' : 'no');
+
+  var notes = [];
+  try { notes = JSON.parse((store && store.getItem(KEY)) || '[]'); } catch (e) {}
+  log('notes kept after reload', notes.length ? 'yes (' + notes.length + ')' : 'none yet');
+
+  var mode = false, picked = null, hovered = null, sawHover = false, sawClick = false;
+  function label(el) { return el.getAttribute('data-od-id') || el.tagName.toLowerCase(); }
+  function render() {
+    document.getElementById('notes').innerHTML = notes.map(function (n) { return '<li><b>' + n.id + '</b>: ' + n.note.replace(/</g, '&lt;') + '</li>'; }).join('');
+    if (store) try { store.setItem(KEY, JSON.stringify(notes)); } catch (e) {}
+  }
+  function feedbackText() {
+    return 'Feedback on poster.html:\n' + notes.map(function (n, i) { return (i + 1) + '. [data-od-id="' + n.id + '"] "' + n.text + '": ' + n.note; }).join('\n');
+  }
+  render();
+
+  document.getElementById('mode').onclick = function () {
+    mode = !mode; this.textContent = mode ? 'Stop commenting' : 'Comment mode'; log('comment mode toggled', 'yes');
+  };
+  document.querySelector('.poster').addEventListener('mouseover', function (e) {
+    if (!mode) return; var el = e.target.closest('[data-od-id]'); if (!el) return;
+    if (hovered) hovered.classList.remove('od-hover'); hovered = el; el.classList.add('od-hover');
+    if (!sawHover) { sawHover = true; log('hover outline', 'fired'); }
+  });
+  document.querySelector('.poster').addEventListener('click', function (e) {
+    if (!mode) return; e.preventDefault(); e.stopPropagation();
+    var el = e.target.closest('[data-od-id]'); if (!el) return;
+    if (picked) picked.classList.remove('od-picked'); picked = el; el.classList.add('od-picked');
+    document.getElementById('editor').hidden = false;
+    document.getElementById('target').textContent = 'Selected: ' + label(el);
+    document.getElementById('note').focus();
+    if (!sawClick) { sawClick = true; log('click to select', 'fired'); }
+  }, true);
+  document.getElementById('add').onclick = function () {
+    var t = document.getElementById('note'); if (!picked || !t.value.trim()) return;
+    notes.push({ id: label(picked), text: picked.textContent.trim().slice(0, 40), note: t.value.trim() });
+    t.value = ''; render(); log('notes added', String(notes.length)); log('typing in note box', 'works');
+  };
+  document.getElementById('copy').onclick = function () {
+    var text = feedbackText(), box = document.getElementById('feedback'); box.value = text;
+    var done = function (how) { log('copy feedback', how); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done('clipboard API ok'); }, function (err) {
+        box.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+        done('clipboard API refused (' + err.name + '); execCommand ' + (ok ? 'ok' : 'failed'));
+      });
+    } else {
+      box.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      done('execCommand ' + (ok ? 'ok' : 'failed'));
+    }
+  };
+  document.getElementById('copyResults').onclick = function () {
+    var box = document.getElementById('results'); box.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(box.value).catch(function () { try { document.execCommand('copy'); } catch (e) {} });
+    else try { document.execCommand('copy'); } catch (e) {}
+  };
+  // Can the page talk to ChatGPT directly? (Expected: no.)
+  try { window.parent.postMessage({ type: 'feima-probe' }, '*'); log('postMessage to parent', window.parent === window ? 'no parent' : 'sent (no reply expected)'); } catch (e) { log('postMessage to parent', 'error ' + e.name); }
+})();
+</script>
+</body>
+</html>

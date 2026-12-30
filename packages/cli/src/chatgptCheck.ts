@@ -6,12 +6,13 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, promises as fs } from 'node:fs';
 import * as path from 'node:path';
+import { parse as parseToml } from 'smol-toml';
 import { LEGACY_PLUGIN_NAME, PLUGIN_NAME, legacyPluginDir, type ChatGptPaths } from './chatgptSetup';
 
 export type CheckStatus = 'ok' | 'fail' | 'warn' | 'info';
 
 export interface CheckItem {
-  id: 'plugin' | 'layout' | 'stale-copy' | 'marketplace' | 'node' | 'leftovers' | 'account-copy' | 'wsl' | 'codex-version' | 'server';
+  id: 'plugin' | 'layout' | 'stale-copy' | 'marketplace' | 'node' | 'leftovers' | 'account-copy' | 'codex-config' | 'wsl' | 'codex-version' | 'server';
   status: CheckStatus;
   message: string;
   fix?: string;
@@ -291,6 +292,23 @@ async function readProcVersion(): Promise<string | null> {
   }
 }
 
+/** The Codex config file when it registers a server named feima-design itself, else undefined. */
+export async function codexConfigServer(configPath: string): Promise<string | undefined> {
+  let raw: string;
+  try {
+    raw = await fs.readFile(configPath, 'utf8');
+  } catch {
+    return undefined;
+  }
+  try {
+    const parsed = parseToml(raw) as { mcp_servers?: Record<string, unknown> };
+    return parsed.mcp_servers && Object.prototype.hasOwnProperty.call(parsed.mcp_servers, PLUGIN_NAME) ? configPath : undefined;
+  } catch {
+    // An unreadable file: fall back to the table header.
+    return new RegExp(`^\\s*\\[mcp_servers\\.(?:"${PLUGIN_NAME}"|${PLUGIN_NAME})\\]`, 'm').test(raw) ? configPath : undefined;
+  }
+}
+
 export async function runChatGptChecks(paths: ChatGptPaths, options: CheckOptions = {}): Promise<CheckItem[]> {
   const install = options.installCommand ?? DEFAULT_INSTALL;
   const items: CheckItem[] = [];
@@ -392,6 +410,19 @@ export async function runChatGptChecks(paths: ChatGptPaths, options: CheckOption
       status: version ? 'warn' : 'info',
       message: `A copy of the plugin uploaded to your ChatGPT account is in ${working.join(', ')}${version ? '. With this install too, ChatGPT may run either one' : ''}`,
       ...(version ? { fix: 'Turn on only one Feima Design in ChatGPT\'s Plugins page: the one under Personal, or the one you uploaded' } : {}),
+    });
+  }
+
+  // 5b. A Codex config entry under the same server name, from the Codex CLI setup
+  // (`init`), takes the plugin's place: ChatGPT desktop runs that server instead,
+  // so the plugin's tools and pages (the sidebar home page) never show.
+  const configEntry = await codexConfigServer(path.join(paths.home, '.codex', 'config.toml'));
+  if (configEntry) {
+    items.push({
+      id: 'codex-config',
+      status: 'warn',
+      message: `${configEntry} has its own [mcp_servers.${PLUGIN_NAME}] entry. ChatGPT desktop runs that server in place of the plugin's, so you get its version, not the plugin's, and no Feima Design page in the sidebar`,
+      fix: `Delete the [mcp_servers.${PLUGIN_NAME}] section from ${configEntry}, then quit and reopen ChatGPT. The plugin brings its own server`,
     });
   }
 

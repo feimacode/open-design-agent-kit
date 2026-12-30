@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Duolingo"
+description: "Language-learning platform. Bright owl green, chunky shadows, gamified joy."
+colors:
+  primary: "#58cc02"
+  on-primary: "#444444"
+  background: "#ffffff"
+  surface: "#f7f7f7"
+  text: "#3c3c3c"
+  text-secondary: "#3c3c3c"
+  muted: "#777777"
+  border: "#e5e5e5"
+  success: "#58cc02"
+  warning: "#ffc800"
+  danger: "#ff4b4b"
+typography:
+  display:
+    fontFamily: "Feather Bold"
+    fontSize: "56px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Feather Bold"
+    fontSize: "32px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Feather Bold"
+    fontSize: "24px"
+  body:
+    fontFamily: "Mona Sans"
+    fontSize: "15px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Mona Sans"
+    fontSize: "13px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "13px"
+rounded:
+  sm: "12px"
+  md: "16px"
+  lg: "20px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Duolingo
 
 > Category: Productivity & SaaS

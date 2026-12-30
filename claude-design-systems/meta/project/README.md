@@ -410,4 +410,4 @@ Chart colours derived from this system's accent, background and status colours. 
 - Written as literal colours computed from color-mix(): --focus-ring. They won't follow later edits to the colours they mix.
 - Motion tokens are not Claude tokens (there is no motion family); they are listed under Motion above as guidance.
 - Fonts are named by family only (hosted faces); no font files were copied.
-- No components or assets: Open Design design systems carry tokens and guidance only.
+- Components are cut from Open Design's reference component sheet (Hero, Features, Form); no assets.

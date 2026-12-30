@@ -22,6 +22,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { applyLocalOverlay } from './apply-local-overlay.mjs';
+import { COMPONENT_SHEET_FILE, prepareComponentSheet } from './component-sheet.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -84,6 +85,8 @@ async function copyDesignSystems() {
   let count = 0;
   let tokensBytes = 0;
   let tokensCount = 0;
+  let sheetsCount = 0;
+  const sheetsRejected = [];
   for (const entry of entries) {
     if (!entry.isDirectory() || entry.name.startsWith('_')) continue;
     const designMd = path.join(srcDir, entry.name, 'DESIGN.md');
@@ -101,19 +104,32 @@ async function copyDesignSystems() {
     }
     // tokens.css is upstream's canonical token source (its token contract,
     // packages/contracts/src/design-systems/token-schema.ts) and what the
-    // design-system preview renders from. Nothing else in the package
-    // (pre-rendered kit HTML, components.html, design-tokens.json, …) is
-    // vendored: the preview re-renders those from these tokens at runtime.
+    // design-system preview renders from. Besides components.html (below),
+    // nothing else in the package (USAGE.md, components.manifest.json,
+    // design-tokens.json, tailwind-v4.css, preview/, translations) is vendored.
     const tokensCss = path.join(srcDir, entry.name, 'tokens.css');
     if (await pathExists(tokensCss)) {
       await fs.copyFile(tokensCss, path.join(dstDir, entry.name, 'tokens.css'));
       tokensBytes += (await fs.stat(tokensCss)).size;
       tokensCount++;
     }
+    // The brand's reference component sheet (openspec vendor-upstream-component-sheets),
+    // only when it is safe to show: see component-sheet.mjs.
+    const sheet = path.join(srcDir, entry.name, COMPONENT_SHEET_FILE);
+    if (await pathExists(sheet)) {
+      const prepared = prepareComponentSheet(await fs.readFile(sheet, 'utf8'));
+      if ('html' in prepared) {
+        await fs.writeFile(path.join(dstDir, entry.name, COMPONENT_SHEET_FILE), prepared.html);
+        sheetsCount++;
+      } else {
+        sheetsRejected.push(`${entry.name} (${prepared.reason})`);
+      }
+    }
     count++;
   }
   console.log(`Vendored design-system tokens.css: ${tokensCount} files, ${(tokensBytes / 1024).toFixed(0)} KiB total.`);
-  return { count, tokensCount };
+  console.log(`Vendored ${sheetsCount} component sheets.` + (sheetsRejected.length ? ` Left out as unsafe to show: ${sheetsRejected.join(', ')}.` : ''));
+  return { count, tokensCount, sheetsCount, sheetsRejected };
 }
 
 const MAX_EXAMPLE_DIR_BYTES = 2 * 1024 * 1024; // see SOURCE.md: caps vendored size, ~2 outlier examples excluded out of 169
@@ -257,10 +273,12 @@ async function main() {
         designTemplates: templateCount,
         designSystems: designSystemsResult.count,
         designSystemTokens: designSystemsResult.tokensCount,
+        componentSheets: designSystemsResult.sheetsCount,
         craft: craftCount,
         examples: examplesResult.count,
         examplesSkippedForSize: examplesResult.skippedForSize,
       },
+      componentSheetsLeftOut: designSystemsResult.sheetsRejected,
     };
     await fs.writeFile(path.join(targetRoot, 'MANIFEST.json'), JSON.stringify(manifest, null, 2) + '\n');
 

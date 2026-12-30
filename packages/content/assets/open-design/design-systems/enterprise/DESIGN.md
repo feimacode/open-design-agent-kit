@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Enterprise"
+description: "Clean, high-contrast enterprise design for data-driven workflows with intuitive drag-and-drop patterns and structured layouts."
+colors:
+  primary: "#1d4ed8"
+  on-primary: "#ffffff"
+  background: "#f8fafc"
+  surface: "#ffffff"
+  text: "#0f172a"
+  text-secondary: "#334155"
+  muted: "#64748b"
+  border: "#d8dee8"
+  success: "#15803d"
+  warning: "#b45309"
+  danger: "#b91c1c"
+typography:
+  display:
+    fontFamily: "Oswald"
+    fontSize: "64px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.018em"
+  headline:
+    fontFamily: "Oswald"
+    fontSize: "34px"
+    lineHeight: "1.08"
+    letterSpacing: "-0.018em"
+  title:
+    fontFamily: "Oswald"
+    fontSize: "24px"
+  body:
+    fontFamily: "Ubuntu"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Ubuntu"
+    fontSize: "14px"
+  code:
+    fontFamily: "Ubuntu Mono"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "10px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Enterprise
 
 > Category: Professional & Corporate

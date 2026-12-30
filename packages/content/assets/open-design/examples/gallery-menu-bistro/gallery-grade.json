@@ -1,0 +1,20 @@
+{
+  "brief": "A one-page dinner menu for Le Petit Clos, a made-up French bistro on Drummond Street, Carlton: a drawn striped awning header and walled-vineyard mark, entrées, plats, cheese and desserts with prices on one shared grid, a set menu of the evening, and a photo of the duck confit in an arched window. Menu A4. Burgundy and butter, classic; Cormorant with Jost.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "menu-a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 1
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-26"
+  }
+}

@@ -100,6 +100,9 @@ async function main() {
     for (const icon of [manifest.extensions['com.openai'].interface?.composerIcon, manifest.extensions['com.openai'].interface?.logo]) {
       if (icon) assert(await fs.stat(path.join(pluginRoot, icon)).catch(() => null), `icon ${icon} is missing`);
     }
+    // ChatGPT/Codex list a plugin's sidebar page (openai/ui global entrypoint) only
+    // with "Interactive" (openspec add-sidebar-home-page, probe 2026-12-23).
+    assert((manifest.extensions['com.openai'].interface?.capabilities ?? []).includes('Interactive'), 'plugin.json interface.capabilities must include "Interactive"');
     log(`plugin.json ${manifest.name}@${manifest.version} OK`);
 
     if (hostedUrl) {
@@ -107,6 +110,8 @@ async function main() {
       const mcp = JSON.parse(await fs.readFile(path.join(pluginRoot, 'mcp.json'), 'utf8'));
       const entry = mcp.mcpServers?.['feima-design'];
       assert(entry?.type === 'streamable-http' && entry.url === hostedUrl, `mcp.json must name ${hostedUrl} over streamable-http, not ${JSON.stringify(entry)}`);
+      // The ChatGPT directory refuses an upload whose remote server doesn't declare its auth type.
+      assert(['none', 'oauth', 'mixed'].includes(entry?.extensions?.['com.openai']?.auth?.type), `mcp.json must set extensions["com.openai"].auth.type, not ${JSON.stringify(entry?.extensions)}`);
       assert(!(await fs.stat(path.join(pluginRoot, 'server')).catch(() => null)), 'the hosted zip must not carry server/');
       const review = manifest.extensions['com.openai'].review;
       assert((review?.test_cases?.positive ?? []).length >= 5 && (review?.test_cases?.negative ?? []).length >= 3, 'plugin.json needs review test cases (5 positive, 3 negative)');
@@ -126,6 +131,7 @@ async function main() {
     const codexEntry = codexMcp.mcpServers?.['feima-design'];
     assert(codexEntry?.command === 'node' && codexEntry.cwd === '.' && codexEntry.args?.[0] === './server/out/index.js', '.codex-mcp.json must run node ./server/out/index.js with cwd "."');
     assert(!JSON.stringify(codexMcp).includes('${'), '.codex-mcp.json must hold no placeholder (Codex expands none there)');
+    assert((codexManifest.interface?.capabilities ?? []).includes('Interactive'), '.codex-plugin/plugin.json interface.capabilities must include "Interactive"');
     log('.codex-plugin layout OK');
 
     const ours = await listFiles(path.join(repoRoot, '.agents', 'skills'));

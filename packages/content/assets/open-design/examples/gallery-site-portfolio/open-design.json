@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-portfolio",
+  "title": "Noa Ferreira: photographer portfolio",
+  "description": "An editorial one-page portfolio for a documentary photographer: a full-bleed dawn hero, three long stories in a staggered grid, a full-bleed quote band, recent unfinished work with notes, a dark about section and a large commission call.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A portfolio site for Noa Ferreira, a documentary photographer in Lisbon: three long stories with dates and photo counts, recent unfinished work, a short about with clients and awards, and a way to commission her. Quiet and editorial, the photos come first."
+      }
+    }
+  }
+}

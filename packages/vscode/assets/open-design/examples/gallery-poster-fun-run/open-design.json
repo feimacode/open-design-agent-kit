@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-fun-run",
+  "title": "Riverbend 5K: community fun run poster",
+  "description": "A charity fun run poster: heavy navy type on warm yellow over a navy and yellow duotone of runners, a seedling mark and a navy card with the start time and registration.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A poster for the Riverbend 5K, a community charity run on Sunday 7 March at 7:30 am, with a 2K kids' loop. Everyone welcome, lots of energy, every finisher plants a tree."
+      }
+    }
+  }
+}

@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "The Verge"
+description: "Tech editorial media. Acid-mint and ultraviolet accents, Manuka display, rave-flyer story tiles."
+colors:
+  primary: "#ff00a8"
+  on-primary: "#1e1e1e"
+  background: "#050505"
+  surface: "#111111"
+  text: "#ffffff"
+  text-secondary: "#e5e7eb"
+  muted: "#9ca3af"
+  border: "#2b2b2b"
+  success: "#22c55e"
+  warning: "#facc15"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "PolySans"
+    fontSize: "96px"
+    lineHeight: "0.95"
+    letterSpacing: "-0.035em"
+  headline:
+    fontFamily: "PolySans"
+    fontSize: "42px"
+    lineHeight: "0.95"
+    letterSpacing: "-0.035em"
+  title:
+    fontFamily: "PolySans"
+    fontSize: "26px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.48"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by The Verge
 
 > Category: Media & Consumer

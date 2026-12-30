@@ -79,6 +79,8 @@ export interface ProjectDesignSystemSource {
   body: string;
   tokensCss?: string;
   tokensOverrideCss?: string;
+  /** Component recipes to write as the spec's `components` (a bundled system's refresh.json). */
+  components?: ReadonlyArray<{ name: string; props: Record<string, string> }>;
 }
 
 const PLAIN_COLOR = /^(#[0-9a-f]{3,8}|(rgb|rgba|hsl|hsla|oklch|oklab|lab|lch)\([^()]*\))$/i;
@@ -87,20 +89,25 @@ function yamlString(value: string): string {
   return JSON.stringify(value);
 }
 
+const DIMENSION = /^-?\d+(\.\d+)?(px|rem|em)$/;
+
 function firstFamily(stack: string | undefined): string | undefined {
   const first = stack?.split(',')[0]?.trim().replace(/^["']|["']$/g, '');
   return first || undefined;
 }
 
 /**
- * YAML front matter in the DESIGN.md format Impeccable's detector reads
- * (name, description, colors, typography, rounded, spacing), built from the
- * design system's resolved tokens so it can't disagree with what renders.
+ * YAML front matter in Google's DESIGN.md spec format (version alpha), which
+ * Impeccable's detector also reads (name, description, colors, typography,
+ * rounded, spacing), built from the design system's resolved tokens so it
+ * can't disagree with what renders. Its names are the first of each row in
+ * designMdSpec.ts's tables, so readDesignMdSpec reads it back to the same tokens.
  */
 export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
-  const { tokens } = resolveDesignSystemTokens({ designMd: ds.body, tokensCss: ds.tokensCss, overrideCss: ds.tokensOverrideCss });
+  const resolved = resolveDesignSystemTokens({ designMd: ds.body, tokensCss: ds.tokensCss, overrideCss: ds.tokensOverrideCss });
+  const { tokens } = resolved;
   const value = (name: string) => resolveTokenValue(tokens, name)?.trim();
-  const lines = ['---', `name: ${yamlString(ds.name)}`];
+  const lines = ['---', 'version: alpha', `name: ${yamlString(ds.name)}`];
   if (ds.summary?.trim()) lines.push(`description: ${yamlString(ds.summary.trim())}`);
 
   const colors: Array<[string, string]> = [
@@ -120,6 +127,15 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
     const v = value(token);
     return v && PLAIN_COLOR.test(v) ? [`  ${key}: ${yamlString(v)}`] : [];
   });
+  // The other scheme, when the system states one (not when it would be derived): a `dark` or `light` group, as the spec suggests.
+  const other = resolved.otherScheme;
+  const otherLines = other.derived
+    ? []
+    : colors.flatMap(([key, token]) => {
+        const v = resolveTokenValue(other.tokens, token)?.trim();
+        return v && PLAIN_COLOR.test(v) && v !== value(token) ? [`    ${key}: ${yamlString(v)}`] : [];
+      });
+  if (otherLines.length) colorLines.push(`  ${other.mode}:`, ...otherLines);
   if (colorLines.length) lines.push('colors:', ...colorLines);
 
   const type: Array<[string, string, string, string | undefined]> = [
@@ -133,13 +149,14 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
   const typeLines = type.flatMap(([key, family, size, leading]) => {
     const fontFamily = firstFamily(value(family));
     const fontSize = value(size);
-    if (!fontFamily || !fontSize) return [];
+    if (!fontFamily || !fontSize || !DIMENSION.test(fontSize)) return [];
     const out = [`  ${key}:`, `    fontFamily: ${yamlString(fontFamily)}`, `    fontSize: ${yamlString(fontSize)}`];
     const lineHeight = leading ? value(leading) : undefined;
-    if (lineHeight) out.push(`    lineHeight: ${yamlString(lineHeight)}`);
+    if (lineHeight && (/^\d+(\.\d+)?$/.test(lineHeight) || DIMENSION.test(lineHeight))) out.push(`    lineHeight: ${yamlString(lineHeight)}`);
     if (key === 'display' || key === 'headline') {
       const tracking = value('--tracking-display');
-      if (tracking) out.push(`    letterSpacing: ${yamlString(tracking)}`);
+      // The spec's linter wants a unit on every dimension, zero included.
+      if (tracking && (tracking === '0' || DIMENSION.test(tracking))) out.push(`    letterSpacing: ${yamlString(tracking === '0' ? '0px' : tracking)}`);
     }
     return out;
   });
@@ -148,7 +165,8 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
   const scale = (pairs: Array<[string, string]>) =>
     pairs.flatMap(([key, token]) => {
       const v = value(token);
-      return v && /^-?\d+(\.\d+)?(px|rem|em)$/.test(v) ? [`  ${key}: ${yamlString(v)}`] : [];
+      if (v === '0') return [`  ${key}: "0px"`];
+      return v && DIMENSION.test(v) ? [`  ${key}: ${yamlString(v)}`] : [];
     });
   const rounded = scale([
     ['sm', '--radius-sm'],
@@ -165,6 +183,12 @@ export function designMdFrontMatter(ds: ProjectDesignSystemSource): string {
     ['xl', '--space-8'],
   ]);
   if (spacing.length) lines.push('spacing:', ...spacing);
+
+  const componentLines = (ds.components ?? []).flatMap((c) => {
+    const props = Object.entries(c.props).filter(([k, v]) => /^[A-Za-z][A-Za-z0-9-]*$/.test(k) && typeof v === 'string' && v.trim());
+    return /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(c.name) && props.length ? [`  ${c.name}:`, ...props.map(([k, v]) => `    ${k}: ${yamlString(v)}`)] : [];
+  });
+  if (componentLines.length) lines.push('components:', ...componentLines);
 
   lines.push('---');
   return lines.join('\n');

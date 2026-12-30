@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Northwind Data Summit 2027 · 22 April, Wellington</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root {
+  --bg: #071226; --bg-2: #0c1c38; --panel: #10244a; --fg: #eef4ff; --muted: #b7c6dc; --line: #22385f;
+  --accent: #5ee1ff; --on-accent: #04101f; --warm: #ffcf5c;
+  --paper: #f1f5fb; --paper-fg: #071226; --paper-muted: #44526b; --paper-line: #d3dbe8;
+  --font-display: "Space Grotesk", system-ui, sans-serif; --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --image-duotone-dark: #071226; --image-duotone-light: #5ee1ff;
+  --space-0: 4px; --space-1: 8px; --space-1h: 12px; --space-2: 16px; --space-2h: 20px; --space-3: 24px; --space-4: 32px; --space-5: 48px; --space-6: 72px; --space-7: 112px;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-display); font-size: 17px; line-height: 1.55; }
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { width: min(1240px, 100% - 2 * clamp(20px, 5vw, 56px)); margin-inline: auto; }
+.mono { font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.02em; }
+.duo { position: absolute; inset: 0; overflow: hidden; }
+.duo img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.2) url(#duo-summit); }
+h2 { font-weight: 700; font-size: clamp(40px, 5.6vw, 76px); line-height: 0.95; letter-spacing: -0.04em; text-wrap: balance; }
+h2 span { color: var(--accent); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1); min-height: 48px; padding: var(--space-1h) var(--space-3); border-radius: 999px; font-weight: 700; font-size: 16px; text-decoration: none; border: 2px solid currentColor; transition: background 160ms, color 160ms; }
+.btn-accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-accent:hover { background: #9aedff; border-color: #9aedff; }
+.btn-line:hover { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+a:focus-visible, .btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* hero */
+.hero { position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; isolation: isolate; }
+.hero .duo { z-index: -2; }
+.hero .duo img { object-position: 50% 30%; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, var(--bg) 4%, rgb(7 18 38 / 0.6) 45%, rgb(7 18 38 / 0.35) 70%, var(--bg) 100%); }
+.nav { display: flex; align-items: center; justify-content: space-between; min-height: 84px; gap: var(--space-3); }
+.mark { display: flex; align-items: center; gap: var(--space-1h); font-weight: 700; font-size: 20px; text-decoration: none; letter-spacing: -0.02em; }
+.mark svg { width: 30px; height: 30px; }
+.nav ul { display: flex; gap: var(--space-4); list-style: none; margin: 0; padding: 0; font-weight: 500; }
+.nav ul a { text-decoration: none; display: inline-block; padding: var(--space-1h) 0; }
+.nav ul a:hover { color: var(--accent); }
+.hero-main { align-self: end; padding-bottom: var(--space-5); }
+.hero .when { color: var(--accent); }
+.hero h1 { font-weight: 700; font-size: clamp(64px, 12.5vw, 196px); line-height: 0.86; letter-spacing: -0.055em; margin-top: var(--space-3); }
+.hero h1 span { color: var(--accent); }
+.hero .row { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-4); margin-top: var(--space-4); }
+.hero .row p { font-size: 21px; color: var(--muted); max-width: 40ch; }
+.hero .ctas { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.facts { border-top: 1px solid rgb(238 244 255 / 0.2); }
+.facts .wrap { display: grid; grid-template-columns: repeat(4, 1fr); }
+.facts div { padding: var(--space-3) 0; }
+.facts b { display: block; font-size: 40px; line-height: 1; letter-spacing: -0.03em; }
+.facts span { color: var(--muted); font-size: 15px; }
+
+/* keynotes */
+.keynotes { padding: var(--space-7) 0; }
+.keynotes .top { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
+.keynotes .top p { color: var(--muted); max-width: 40ch; }
+.kn { display: grid; grid-template-columns: 1.35fr 1fr; gap: var(--space-3); margin-top: var(--space-5); }
+.lead-kn { position: relative; border-radius: var(--radius); overflow: hidden; min-height: 560px; display: grid; align-content: end; padding: var(--space-4); isolation: isolate; }
+.lead-kn .duo { z-index: -1; }
+.lead-kn .duo img { object-position: 50% 40%; }
+.lead-kn::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to top, rgb(7 18 38 / 0.97) 0%, rgb(7 18 38 / 0.9) 38%, transparent 72%); }
+.lead-kn .mono { color: var(--accent); }
+.lead-kn h3 { font-size: clamp(36px, 4vw, 56px); line-height: 0.95; letter-spacing: -0.04em; margin-top: var(--space-1h); }
+.lead-kn p.talk { font-size: 22px; margin-top: var(--space-1h); color: var(--fg); }
+.lead-kn p.bio { color: var(--muted); margin-top: var(--space-1); max-width: 46ch; }
+.side-kn { display: grid; gap: var(--space-3); }
+.card-kn { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4); display: grid; grid-template-columns: auto 1fr; gap: var(--space-2) var(--space-3); align-items: start; }
+.mono-av { width: 88px; height: 88px; border-radius: 50%; display: grid; place-items: center; font-size: 30px; font-weight: 700; letter-spacing: -0.03em; color: var(--on-accent); }
+.card-kn h3 { font-size: 30px; line-height: 1; letter-spacing: -0.03em; }
+.card-kn .mono { color: var(--accent); display: block; margin-bottom: var(--space-1); }
+.card-kn p.talk { font-size: 19px; margin-top: var(--space-1h); }
+.card-kn p.bio { color: var(--muted); font-size: 16px; margin-top: var(--space-1); }
+
+/* schedule */
+.schedule { background: var(--paper); color: var(--paper-fg); padding: var(--space-7) 0; }
+.schedule h2 span { color: #0a6f8a; }
+.schedule .top { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
+.legend { display: flex; gap: var(--space-2); flex-wrap: wrap; font-weight: 500; }
+.legend span { display: inline-flex; align-items: center; gap: var(--space-1); padding: var(--space-1) var(--space-2); border-radius: 999px; background: #fff; border: 1px solid var(--paper-line); }
+.legend i { width: 12px; height: 12px; border-radius: 50%; }
+.slots { margin-top: var(--space-5); border-top: 2px solid var(--paper-fg); }
+.slot { display: grid; grid-template-columns: 120px repeat(3, 1fr); gap: var(--space-2); padding: var(--space-2) 0; border-bottom: 1px solid var(--paper-line); align-items: stretch; }
+.slot .t { font-family: var(--font-mono); font-size: 16px; padding-top: var(--space-1h); }
+.ses { border-radius: 10px; padding: var(--space-1h) var(--space-2); background: #fff; border: 1px solid var(--paper-line); border-left: 6px solid var(--c); }
+.ses b { display: block; font-size: 18px; line-height: 1.2; letter-spacing: -0.01em; }
+.ses span { color: var(--paper-muted); font-size: 15px; display: block; margin-top: var(--space-0); }
+.slot .all { grid-column: 2 / -1; background: var(--paper-fg); color: var(--paper); border: 0; border-left: 6px solid var(--accent); }
+.slot .all span { color: #c4d1e6; }
+.slot .break { grid-column: 2 / -1; background: transparent; border: 1px dashed #9aa8bf; border-left: 1px dashed #9aa8bf; color: var(--paper-muted); }
+.slot .break b { font-size: 16px; font-weight: 500; }
+.c1 { --c: #0a8fb0; } .c2 { --c: #7a5cff; } .c3 { --c: #e0812b; }
+.legend .c1 i { background: #0a8fb0; } .legend .c2 i { background: #7a5cff; } .legend .c3 i { background: #e0812b; }
+
+/* venue */
+.venue { display: grid; grid-template-columns: 1fr 1fr; min-height: 640px; }
+.venue .pic { position: relative; }
+.venue .pic .duo img { object-position: 40% 50%; }
+.venue .copy { padding: var(--space-7) clamp(20px, 5vw, var(--space-6)); align-self: center; }
+.venue .copy p { color: var(--muted); margin-top: var(--space-3); max-width: 46ch; }
+.venue dl { margin: var(--space-4) 0 0; display: grid; grid-template-columns: auto 1fr; gap: var(--space-1h) var(--space-3); }
+.venue dt { font-family: var(--font-mono); font-size: 15px; color: var(--accent); padding-top: 2px; }
+.venue dd { margin: 0; }
+.last { position: relative; isolation: isolate; padding: var(--space-7) 0; overflow: hidden; }
+.last .duo { z-index: -2; }
+.last::after { content: ""; position: absolute; inset: 0; z-index: -1; background: rgb(7 18 38 / 0.78); }
+.last blockquote { margin: 0; font-size: clamp(30px, 3.8vw, 52px); line-height: 1.08; letter-spacing: -0.03em; font-weight: 500; max-width: 26ch; }
+.last figcaption { margin-top: var(--space-3); color: var(--muted); }
+.last .nums { display: flex; flex-wrap: wrap; gap: var(--space-5); margin-top: var(--space-5); }
+.last .nums b { display: block; font-size: 52px; line-height: 1; letter-spacing: -0.04em; color: var(--accent); }
+.last .nums span { color: var(--muted); font-size: 15px; }
+
+/* tickets */
+.tickets { padding: var(--space-7) 0; }
+.tiers { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-2); margin-top: var(--space-5); }
+.tier { border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-4) var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); background: var(--bg-2); }
+.tier h3 { font-size: 22px; letter-spacing: -0.02em; }
+.tier .price { font-size: 48px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.tier .price small { font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; display: block; margin-top: var(--space-1); }
+.tier ul { margin: 0; padding: 0; list-style: none; color: var(--muted); font-size: 16px; display: grid; gap: var(--space-1); }
+.tier ul { flex: 1; align-content: start; }
+.tier.hot { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tier.hot ul, .tier.hot .price small { color: #0d3442; }
+.tier.hot .btn { border-color: var(--on-accent); background: var(--on-accent); color: var(--accent); }
+.tier.hot .btn:hover { background: #12294a; }
+.tier.hot .btn:focus-visible { outline-color: var(--on-accent); }
+.tier .flag { align-self: flex-start; font-family: var(--font-mono); font-size: 14px; padding: var(--space-0) var(--space-1h); border-radius: 999px; background: var(--on-accent); color: var(--accent); }
+.tier .left { font-family: var(--font-mono); font-size: 14px; color: var(--warm); }
+.tier.hot .left { color: #0d3442; }
+
+footer { border-top: 1px solid var(--line); padding: var(--space-5) 0; }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); align-items: center; }
+footer p { color: var(--muted); font-size: 15px; }
+footer .sp { display: flex; flex-wrap: wrap; gap: var(--space-4); font-weight: 700; color: var(--muted); }
+footer a { display: inline-block; padding: var(--space-1h) 0; }
+
+@media (max-width: 960px) {
+  .nav ul { display: none; }
+  .facts .wrap { grid-template-columns: 1fr 1fr; }
+  .kn, .venue { grid-template-columns: 1fr; }
+  .lead-kn { min-height: 480px; }
+  .venue .pic { min-height: 340px; }
+  .slot { grid-template-columns: 1fr; gap: var(--space-1); }
+  .slot .t { padding-top: 0; }
+  .slot .all, .slot .break { grid-column: auto; }
+  .tiers { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .hero .row p { font-size: 18px; color: var(--fg); }
+  .hero::after { background: linear-gradient(to top, var(--bg) 4%, rgb(7 18 38 / 0.82) 50%, rgb(7 18 38 / 0.45) 75%, var(--bg) 100%); }
+  footer .wrap { flex-direction: column; align-items: flex-start; gap: var(--space-3); }
+  footer .sp { gap: var(--space-1h) var(--space-3); }
+  .facts b { font-size: 32px; }
+  .card-kn { grid-template-columns: 1fr; padding: var(--space-3); }
+  .mono-av { width: 64px; height: 64px; font-size: 22px; }
+  .tiers { grid-template-columns: 1fr; }
+  .lead-kn { padding: var(--space-3); }
+  .last .nums { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+  .last .nums > div:last-child { grid-column: 1 / -1; }
+  .legend { gap: var(--space-1); }
+  .legend span { padding: var(--space-1) var(--space-1h); font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="duo-summit" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0.027 0.369"/><feFuncG type="table" tableValues="0.071 0.882"/><feFuncB type="table" tableValues="0.149 1.000"/></feComponentTransfer></filter></svg>
+
+<header class="hero" id="top">
+  <div class="duo"><img src="assets/lecture-theatre.webp" alt="" ></div>
+  <div class="wrap">
+    <div class="nav">
+      <a class="mark" href="#top" aria-label="Northwind Data Summit, home"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M3 26L15 4l12 22" fill="none" stroke="#5ee1ff" stroke-width="3" stroke-linejoin="round"/><path d="M9 26l6-11 6 11" fill="none" stroke="#eef4ff" stroke-width="3" stroke-linejoin="round"/></svg>Northwind</a>
+      <nav aria-label="Main"><ul><li><a href="#speakers">Speakers</a></li><li><a href="#schedule">Schedule</a></li><li><a href="#venue">Venue</a></li></ul></nav>
+      <a class="btn btn-accent" href="#tickets">Get tickets</a>
+    </div>
+  </div>
+  <div class="wrap hero-main">
+    <p class="mono when">Thursday 22 April 2027 · Wellington</p>
+    <h1>Northwind Data Summit <span>2027</span></h1>
+    <div class="row">
+      <p>One day of streaming, lakehouses and data people can trust, from the engineers who run them in production.</p>
+      <div class="ctas"><a class="btn btn-accent" href="#tickets">Tickets from NZ$290</a><a class="btn btn-line" href="#schedule">See the schedule</a></div>
+    </div>
+  </div>
+  <div class="facts">
+    <div class="wrap">
+      <div><b>1 day</b><span>8:30 am to 6 pm, then drinks</span></div>
+      <div><b>3 tracks</b><span>Streaming, platforms, people</span></div>
+      <div><b>24 talks</b><span>All recorded for ticket holders</span></div>
+      <div><b>600</b><span>engineers and analysts</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="keynotes" id="speakers">
+    <div class="wrap">
+      <div class="top"><h2>Three keynotes, <span>no vendor pitches.</span></h2><p>Every talk at Northwind is from someone who built the thing. No sponsored slots on the main stage.</p></div>
+      <div class="kn">
+        <article class="lead-kn">
+          <div class="duo"><img src="assets/audience-screen.webp" alt="A full hall of people facing a talk on the big screen"></div>
+          <span class="mono-av" style="background:var(--fg);margin-bottom:var(--space-2)">PN</span>
+          <p class="mono">Opening keynote · 9:00 am</p>
+          <h3>Priya Natarajan</h3>
+          <p class="talk">Streaming at the edge</p>
+          <p class="bio">Principal engineer on a national payments network. Moving 40,000 events a second without losing one.</p>
+        </article>
+        <div class="side-kn">
+          <article class="card-kn"><span class="mono-av" style="background:var(--accent)">TO</span><div><span class="mono">Midday keynote · 12:30 pm</span><h3>Tomás Okafor</h3><p class="talk">Lakehouses that stay tidy</p><p class="bio">Data platform lead at a logistics firm. Four years of tables, and how they kept them findable.</p></div></article>
+          <article class="card-kn"><span class="mono-av" style="background:#b6f1ff">HW</span><div><span class="mono">Closing keynote · 5:00 pm</span><h3>Hine Walker</h3><p class="talk">Data people can trust</p><p class="bio">Head of data governance in public health. Consent, lineage and saying no to a dashboard.</p></div></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="schedule" id="schedule">
+    <div class="wrap">
+      <div class="top"><h2>The day, <span>hour by hour.</span></h2><div class="legend"><span class="c1"><i></i>Streaming</span><span class="c2"><i></i>Platforms</span><span class="c3"><i></i>People</span></div></div>
+      <div class="slots">
+        <div class="slot"><span class="t">8:30</span><div class="ses break"><b>Doors open, coffee and registration</b></div></div>
+        <div class="slot"><span class="t">9:00</span><div class="ses all"><b>Streaming at the edge</b><span>Priya Natarajan · Main hall</span></div></div>
+        <div class="slot"><span class="t">10:15</span><div class="ses c1"><b>Exactly-once is a lie, mostly</b><span>Sione Fifita</span></div><div class="ses c2"><b>Iceberg tables at 2 PB</b><span>Mei Lin</span></div><div class="ses c3"><b>Hiring your first data engineer</b><span>Ana Ruiz</span></div></div>
+        <div class="slot"><span class="t">11:15</span><div class="ses c1"><b>Backpressure, explained with trains</b><span>Rawiri Tane</span></div><div class="ses c2"><b>dbt without the sprawl</b><span>Jess Okoro</span></div><div class="ses c3"><b>On-call that doesn't burn people out</b><span>Liam Byrne</span></div></div>
+        <div class="slot"><span class="t">12:30</span><div class="ses all"><b>Lakehouses that stay tidy</b><span>Tomás Okafor · Main hall, then lunch on the waterfront</span></div></div>
+        <div class="slot"><span class="t">2:00</span><div class="ses c1"><b>CDC from Postgres, the boring way</b><span>Hannah Cho</span></div><div class="ses c2"><b>Cost per query, not per cluster</b><span>Arjun Mehta</span></div><div class="ses c3"><b>Metrics everyone agrees on</b><span>Kiri Paewai</span></div></div>
+        <div class="slot"><span class="t">5:00</span><div class="ses all"><b>Data people can trust</b><span>Hine Walker · Main hall, then drinks on the deck</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="venue" id="venue">
+    <div class="pic"><div class="duo"><img src="assets/wellington-harbour.webp" alt="Wellington harbour at dusk with the city lights reflected in the water"></div></div>
+    <div class="copy">
+      <h2>On the harbour, <span>in the middle of town.</span></h2>
+      <p>Harbourside Hall sits on Wellington's waterfront, a ten-minute walk from the train station and twenty minutes from the airport.</p>
+      <dl>
+        <dt>Where</dt><dd>Harbourside Hall, 4 Queens Wharf, Wellington</dd>
+        <dt>Getting there</dt><dd>Airport bus to Courtenay Place, or walk from the station</dd>
+        <dt>Stay</dt><dd>Ticket holders get 15% off at three hotels nearby</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="last">
+    <div class="duo"><img src="assets/stage-light.webp" alt=""></div>
+    <div class="wrap">
+      <figure style="margin:0">
+        <blockquote>“The only data conference where I took notes in every session, and stayed for the drinks.”</blockquote>
+        <figcaption>Sam Ellery, analytics engineer, at Northwind 2026</figcaption>
+      </figure>
+      <div class="nums"><div><b>4.8 / 5</b><span>average talk rating in 2026</span></div><div><b>92%</b><span>said they'd come back</span></div><div><b>Sold out</b><span>six weeks before the day</span></div></div>
+    </div>
+  </section>
+
+  <section class="tickets" id="tickets">
+    <div class="wrap">
+      <h2>Tickets, <span>prices in NZ dollars.</span></h2>
+      <div class="tiers">
+        <div class="tier hot"><span class="flag">Ends 28 Feb</span><h3>Early bird</h3><p class="price">$290<small>+ GST, per person</small></p><ul><li>All talks and workshops</li><li>Lunch and drinks</li><li>Recordings</li></ul><p class="left">142 left</p><a class="btn" href="#tickets">Buy early bird</a></div>
+        <div class="tier"><h3>Standard</h3><p class="price">$390<small>+ GST, per person</small></p><ul><li>All talks and workshops</li><li>Lunch and drinks</li><li>Recordings</li><li>Transferable until 1 April</li></ul><a class="btn btn-line" href="#tickets">Buy standard</a></div>
+        <div class="tier"><h3>Team of five</h3><p class="price">$1,550<small>+ GST, save $400</small></p><ul><li>Five standard tickets</li><li>One invoice</li><li>Names can change later</li><li>Lunch, drinks and recordings</li></ul><a class="btn btn-line" href="#tickets">Buy for a team</a></div>
+        <div class="tier"><h3>Student</h3><p class="price">$90<small>+ GST, with ID</small></p><ul><li>All talks</li><li>Lunch</li><li>Mentoring hour</li><li>Recordings</li></ul><a class="btn btn-line" href="#tickets">Buy student</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p>Northwind Data Summit · 22 April 2027 · Wellington</p>
+    <div class="sp" aria-label="Partners"><span class="mono" style="font-weight:400;color:var(--accent)">Partners</span><span>Kōrero Cloud</span><span>Tidewater Energy</span><span>Ledgerly</span></div>
+    <p><a href="#top">hello@northwindsummit.example</a></p>
+  </div>
+</footer>
+</body>
+</html>

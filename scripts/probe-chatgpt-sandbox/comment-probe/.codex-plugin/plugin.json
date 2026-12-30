@@ -1,0 +1,16 @@
+{
+  "name": "feima-comment-probe",
+  "version": "0.0.1",
+  "description": "Feima comment probe: checks whether a page in ChatGPT's side browser can select elements, collect notes and copy them back.",
+  "author": { "name": "Feng Xu" },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Feima comment probe",
+    "shortDescription": "Skills-only side browser probe",
+    "longDescription": "Skills-only probe for Feima Design comments in ChatGPT's side browser. No MCP server, no app.",
+    "developerName": "Feng Xu",
+    "category": "Productivity",
+    "capabilities": [],
+    "defaultPrompt": ["Run the Feima comment probe"]
+  }
+}

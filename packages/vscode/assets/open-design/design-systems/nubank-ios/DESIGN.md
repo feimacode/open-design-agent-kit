@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Nubank (iOS)"
+description: "Latin America's purple neobank. Full-bleed Nu Purple hero (#820AD1) over a calm tile stack on deep aubergine #15101C, the Roxinho credit card as a #9B2BE0 gradient, pill buttons, and Pix-first quick actions with positive green #2ED47A."
+colors:
+  primary: "#820AD1"
+  on-primary: "#FFFFFF"
+  background: "#F4F2F7"
+  surface: "#FFFFFF"
+  text: "#1A1523"
+  muted: "#6B6178"
+  border: "#E6E1EE"
+  success: "#1FB76A"
+  warning: "#D9821F"
+  danger: "#E03A4A"
+  dark:
+    primary: "#853ac9"
+    on-primary: "#ffffff"
+    background: "#15101C"
+    surface: "#1F1729"
+    text: "#F3EEF8"
+    text-secondary: "#9995a4"
+    muted: "#B6A8C8"
+    border: "#362B47"
+    success: "#1fb76a"
+    warning: "#d9821f"
+    danger: "#e03a4a"
+typography:
+  display:
+    fontFamily: "Graphik"
+    fontSize: "42px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Graphik"
+    fontSize: "26px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Graphik"
+    fontSize: "22px"
+  body:
+    fontFamily: "Graphik"
+    fontSize: "16px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Graphik"
+    fontSize: "15px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "15px"
+rounded:
+  sm: "12px"
+  md: "16px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Nubank (iOS)
 
 > Category: Mobile Apps

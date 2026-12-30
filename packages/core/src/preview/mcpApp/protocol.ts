@@ -29,6 +29,9 @@ export const PREVIEW_STATE_TOOL = 'get_feima_design_preview_state';
 export const BOARD_EDITS_TOOL = 'apply_feima_design_board_edits';
 export const BOARD_VIEW_TOOL = 'report_feima_design_board_view';
 export const SHOW_QUESTIONS_TOOL = 'show_feima_design_questions';
+/** The sidebar home page's tools (openspec add-sidebar-home-page): a global and a thread entrypoint. */
+export const HOME_TOOL = 'open_feima_design_home';
+export const HOME_TAB_TOOL = 'open_feima_design_home_tab';
 
 /** Remote hosts every preview may load from: Google Fonts' stylesheets and font files. */
 export const PREVIEW_APP_BASE_DOMAINS: readonly string[] = ['https://fonts.googleapis.com', 'https://fonts.gstatic.com'];
@@ -70,6 +73,15 @@ export function appOnlyToolMeta(): Record<string, unknown> {
   return { ui: { resourceUri: PREVIEW_APP_URI, visibility: ['app'] } };
 }
 
+/**
+ * An app-only tool the person opens themselves (OpenAI MCP Extensions entrypoints,
+ * openspec add-sidebar-home-page): "global" lists it in the ChatGPT / Codex sidebar,
+ * "thread" as a tab in a thread's side panel. Other hosts ignore `openai/ui`.
+ */
+export function entrypointToolMeta(type: 'global' | 'thread'): Record<string, unknown> {
+  return { ...appOnlyToolMeta(), 'openai/ui': { entrypoints: [{ type }] } };
+}
+
 /** True when the client's capabilities say it renders MCP App HTML resources. */
 export function clientSupportsMcpApps(capabilities: unknown): boolean {
   const extensions = (capabilities as { extensions?: Record<string, unknown> } | null | undefined)?.extensions;
@@ -99,7 +111,65 @@ export type ShowTarget =
   | ({ view: 'examples'; title: string } & ExampleFilters)
   | ({ view: 'design-systems'; title: string } & DesignSystemFilters)
   | { view: 'campaign'; entryPath: string; title: string }
-  | ({ view: 'ask'; title: string } & Pick<AskSchema, 'questions'>);
+  | ({ view: 'ask'; title: string } & Pick<AskSchema, 'questions'>)
+  | ({ view: 'home'; title: string } & PreviewAppHome);
+
+// ── The sidebar home page (openspec add-sidebar-home-page) ──────────────────
+export interface PreviewAppHomeStarter {
+  id: string;
+  label: string;
+  /** Opened as a draft for the person to finish; brackets mark what they fill in. */
+  prompt: string;
+}
+
+export interface PreviewAppHomeRecent {
+  title: string;
+  kind?: string;
+  /** Workspace-relative entry when the design is in this workspace's library. */
+  entryPath?: string;
+  /** Absolute path, for a design in another library. */
+  path: string;
+  updatedAt?: string;
+  library?: string;
+  /** The chat that made it, as a link the host opens (codex://threads/<id> in ChatGPT desktop and Codex). */
+  chatUrl?: string;
+}
+
+export interface PreviewAppHome {
+  /** Which entrypoint opened it: the sidebar (picks start new chats) or a thread tab (picks go to that thread). */
+  entry: 'global' | 'thread';
+  starters: PreviewAppHomeStarter[];
+  /** Local server only: the newest designs in the person's libraries. */
+  recent?: PreviewAppHomeRecent[];
+  /** A few typical remixable examples shown on the page (HOME_FEATURED_EXAMPLES that exist). */
+  featured?: PreviewAppExample[];
+  galleryUrl?: string;
+  docsUrl: string;
+  issuesUrl: string;
+}
+
+/** The examples the home page shows under Browse: one each of a poster, a social carousel, a deck and a landing page. */
+export const HOME_FEATURED_EXAMPLES: readonly { id: string; label: string }[] = [
+  { id: 'od:prototype:gallery-poster-gig-night:example', label: 'Poster' },
+  { id: 'od:prototype:gallery-social-product-launch:example', label: 'Social post' },
+  { id: 'od:deck:html-ppt-product-launch:example', label: 'Slide deck' },
+  { id: 'od:prototype:gallery-site-saas-clinic:example', label: 'Landing page' },
+];
+
+export const HOME_STARTERS: readonly PreviewAppHomeStarter[] = [
+  { id: 'poster', label: 'Poster or flyer', prompt: 'With Feima Design, make a poster for [what, when, where]. Size: [A4 / A3 / Instagram].' },
+  { id: 'social', label: 'Social post', prompt: 'With Feima Design, design an Instagram post announcing [news]. Brand or style: [name or describe].' },
+  { id: 'slides', label: 'Slide deck', prompt: 'With Feima Design, make a [10]-slide deck about [topic] for [audience].' },
+  { id: 'landing', label: 'Landing page', prompt: 'With Feima Design, design a landing page for [product], aimed at [who it is for].' },
+  { id: 'dashboard', label: 'Dashboard', prompt: 'With Feima Design, build a dashboard of [metrics] from [attach a CSV or describe the data].' },
+  { id: 'logo', label: 'Logo', prompt: 'With Feima Design, design a logo for [name], a [kind of business]. Feel: [three words].' },
+];
+
+/** "Continue" on a recent design: names it so the agent can open it. */
+export function continueDesignMessage(design: Pick<PreviewAppHomeRecent, 'title' | 'entryPath' | 'path'>): string {
+  const where = design.entryPath ? `entryPath "${design.entryPath}"` : `"${design.path}" (another library: open its workspace first)`;
+  return `Let's keep working on my Feima Design design "${design.title}", ${where}. Read it with get_feima_design_artifact, then ask me what to change.`;
+}
 
 export interface PreviewAppCheckImage {
   label: string;
@@ -159,6 +229,9 @@ export interface PreviewAppExample {
   name: string;
   mode: string;
   summary: string;
+  /** A community design's creator: the name to show and the GitHub username. */
+  by?: string;
+  login?: string;
 }
 
 /** One page of the gallery; each card's preview is fetched on its own (PreviewAppExamplePreview). */
@@ -204,6 +277,8 @@ export interface PreviewAppDesignSystemsState {
   unknownIds?: string[];
   /** The public gallery's design-systems hub, while it is live (openspec link-public-gallery). */
   galleryUrl?: string;
+  /** For a shortlist (ids) with two or more bundled systems: the gallery's compare page (openspec add-gallery-compare). */
+  compareUrl?: string;
 }
 
 /** A design system's Visualize page: script-free, shown in a view-only frame. */
@@ -245,7 +320,7 @@ export type PreviewAppState = PreviewAppArtifactState | PreviewAppExplorationSta
 
 export const PREVIEW_APP_VIEWS: readonly PreviewAppState['view'][] = ['artifact', 'exploration', 'examples', 'design-systems', 'campaign'];
 
-/** The chat message "Ask Claude to apply" sends. */
+/** The chat message "Send to chat" sends. */
 export function applyCommentsMessage(entryPath: string, comments: (Pick<ArtifactComment, 'id' | 'note'> & Partial<Pick<ArtifactComment, 'book' | 'bookVerb' | 'pick' | 'menu' | 'board' | 'kind'>>)[], board = false): string {
   if (board || comments.some(isBoardComment)) return `${boardCommentsMessage(entryPath, comments)} The board I commented on updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
   if (comments.some(isBookComment)) return `${bookCommentsMessage(entryPath, comments)} The preview I commented in updates by itself, so don't call ${SHOW_ARTIFACT_TOOL} again.`;
@@ -268,7 +343,9 @@ export function pickDirectionMessage(explorationId: string, direction: Pick<Prev
 // agent should use; the page itself never calls a model-visible tool.
 
 /** "Remix this": the agent asks what to make first when the person hasn't said. */
-export function remixExampleMessage(example: Pick<PreviewAppExample, 'id' | 'name'>): string {
+export function remixExampleMessage(example: Pick<PreviewAppExample, 'id' | 'name' | 'login'>): string {
+  // The message is the user's own words, so another person's title stays out of it.
+  if (example.login) return `I'd like to remix the community design "${example.id}" by @${example.login}. If I haven't said what to make with it, ask me first; then call remix_feima_design_example with skillId "${example.id}".`;
   return `I'd like to remix the Feima Design example "${example.name}" (skillId "${example.id}"). If I haven't said what to make with it, ask me first; then call remix_feima_design_example with skillId "${example.id}".`;
 }
 

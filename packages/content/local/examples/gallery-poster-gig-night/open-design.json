@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-gig-night",
+  "title": "Low Light Sessions: jazz residency poster",
+  "description": "A gig poster for a jazz trio's Friday residency in a basement bar: one warm spotlight, condensed amber type, dates and door price. Fluid A4, reflows to Instagram and X.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A poster for our jazz trio's Friday residency in March at a 90-seat basement bar, the Cellar. Moody and intimate, one warm spotlight, $25 at the door."
+      }
+    }
+  }
+}

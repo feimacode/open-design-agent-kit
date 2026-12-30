@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Lingo"
+description: "Playful, minimal design with bright colors, rounded shapes, tactile 3D borders, and friendly illustrations for approachable interfaces."
+colors:
+  primary: "#58cc02"
+  on-primary: "#111111"
+  background: "#fbf9ff"
+  surface: "#ffffff"
+  text: "#3c3c3c"
+  text-secondary: "#4f4863"
+  muted: "#786f8f"
+  border: "#ded7f0"
+  success: "#58cc02"
+  warning: "#ffc800"
+  danger: "#ff4b4b"
+typography:
+  display:
+    fontFamily: "Nunito"
+    fontSize: "70px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Nunito"
+    fontSize: "34px"
+    lineHeight: "1.05"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Nunito"
+    fontSize: "24px"
+  body:
+    fontFamily: "Nunito"
+    fontSize: "16px"
+    lineHeight: "1.55"
+  label:
+    fontFamily: "Nunito"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Lingo
 
 > Category: Creative & Artistic

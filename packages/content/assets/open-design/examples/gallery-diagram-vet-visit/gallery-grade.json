@@ -1,0 +1,20 @@
+{
+  "brief": "A process flow for pet owners at Pinegrove Vets, a made-up vet clinic: what happens when your pet has surgery, from the night before to the stitches coming out, in three lanes (you, your pet, our team) across seven stages with times, one decision (is the blood test OK?) and when to call the clinic. A4 landscape. Lilac and pine, calm and kind; drawn pet, icons and mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-26",
+    "kit": "dev d5d38ea2",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-26"
+  }
+}

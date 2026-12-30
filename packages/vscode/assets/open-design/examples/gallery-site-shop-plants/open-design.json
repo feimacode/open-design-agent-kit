@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-shop-plants",
+  "title": "Sprigfolk — The indoor nursery",
+  "description": "Build a Melbourne indoor plant shop with a big shop sign, a row of clipped product photographs, live light and pet filters, care notes and a persistent basket with quantities.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Sprigfolk — The indoor nursery. Build a Melbourne indoor plant shop with a big shop sign, a row of clipped product photographs, live light and pet filters, care notes and a persistent basket with quantities. Leaf green and powder pink. Bricolage Grotesque and Nunito. Six potted plants on studio colour grounds and a sprouting tote. Responsive website for 1440, 390 and 320 px."
+      }
+    }
+  }
+}

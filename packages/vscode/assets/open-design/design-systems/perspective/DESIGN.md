@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Perspective"
+description: "Spatial depth design with isometric views, vanishing points, and layered elements that guide attention through 3D-like realism."
+colors:
+  primary: "#00bd7d"
+  on-primary: "#111111"
+  background: "#f5f8ff"
+  surface: "#ffffff"
+  text: "#111827"
+  text-secondary: "#344054"
+  muted: "#667085"
+  border: "#d7e0ef"
+  success: "#16a34a"
+  warning: "#d97706"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "Oswald"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Oswald"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Oswald"
+    fontSize: "24px"
+  body:
+    fontFamily: "Poppins"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Poppins"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Perspective
 
 > Category: Layout & Structure

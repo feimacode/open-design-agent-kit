@@ -1,0 +1,20 @@
+{
+  "brief": "A poster for the Riverbend 5K, a community charity run on Sunday 7 March at 7:30 am, with a 2K kids' loop. Everyone welcome, lots of energy, every finisher plants a tree.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-23",
+    "kit": "dev be6c1852",
+    "note": "Fluid poster checked at A4; the one warning is image-ppi (about 120 ppi at A4)."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-23"
+  }
+}

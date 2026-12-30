@@ -1,3 +1,56 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Netflix (iOS)"
+description: "Streaming. Netflix Red #E50914 on #141414 canvas, hero trailer auto-play, Top 10 numeral row, Continue Watching progress bar, Netflix Sans"
+colors:
+  primary: "#E50914"
+  on-primary: "#FFFFFF"
+  background: "#141414"
+  surface: "#1F1F1F"
+  text: "#FFFFFF"
+  muted: "#AAAAAA"
+  border: "#2B2B2B"
+  success: "#AAAAAA"
+  warning: "#FF9500"
+  danger: "#E50914"
+typography:
+  display:
+    fontFamily: "Netflix Sans"
+    fontSize: "42px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Netflix Sans"
+    fontSize: "20px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Netflix Sans"
+    fontSize: "17px"
+  body:
+    fontFamily: "Netflix Sans"
+    fontSize: "14px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "Netflix Sans"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "4px"
+  lg: "4px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Netflix (iOS)
 
 > Category: Mobile Apps

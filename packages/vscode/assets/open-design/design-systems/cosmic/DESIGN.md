@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Cosmic"
+description: "Futuristic sci-fi aesthetic with dark themes, vibrant neon accents, and immersive spatial elements."
+colors:
+  primary: "#c084fc"
+  on-primary: "#13051f"
+  background: "#070711"
+  surface: "#111126"
+  text: "#f8f7ff"
+  text-secondary: "#d6ccff"
+  muted: "#9d8ad4"
+  border: "#34265e"
+  success: "#39ff88"
+  warning: "#fff34d"
+  danger: "#ff4d8d"
+typography:
+  display:
+    fontFamily: "Audiowide"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "Audiowide"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "Audiowide"
+    fontSize: "24px"
+  body:
+    fontFamily: "Audiowide"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Audiowide"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Cosmic
 
 > Category: Creative & Artistic

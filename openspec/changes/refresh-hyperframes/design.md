@@ -1,0 +1,17 @@
+# Design notes: refresh-hyperframes
+
+## Release read (task 1.1, 2026-12-25)
+
+- **Pinned release:** HyperFrames `0.10.70` (npm `hyperframes`, published 2026-12-25), Apache-2.0, from `heygen-com/hyperframes`. Recorded in the README's provenance line and as `HYPERFRAMES_RELEASE` in `packages/core/src/export/motion/hyperframes.ts`.
+- **Markup:** a root element with `data-composition-id`, `data-width`, `data-height` and `data-duration` (seconds); clips with `class="clip"`, `data-start`, `data-duration` and `data-track-index`; paused GSAP timelines registered on `window.__timelines`. Unchanged in meaning from the upstream recipe the kit carries; the kit's own frames use `data-duration` in milliseconds, so a composition is recognised by `data-composition-id`.
+- **Project files:** HyperFrames treats a folder as a project when it has `index.html` and one of `hyperframes.json`, `meta.json` or `project.json`. `init` writes `meta.json` (`id`, `name`, `createdAt`) and `hyperframes.json` (`$schema`, `registry`, `paths`, `media`). The kit writes both (without `registry`, which is HyperFrames' own default).
+- **`@hyperframes/lint` 0.10.70:** Apache-2.0, 0.9 MB unpacked, plus `linkedom`, `htmlparser2`, `postcss`, `acorn` and `@hyperframes/parsers`.
+- **`@hyperframes/shader-transitions` 0.10.70:** Apache-2.0, 0.8 MB unpacked, needs GSAP and `html2canvas`; 14 shaders; scenes are composited through HyperFrames' engine bridge (`window.__hf`, `__hf_page_composite_prepare`).
+
+## Decisions
+
+- **Recipe:** the upstream template stays vendored as is; the kit's host override (`generation/hostOverrides.ts`) pins every CLI command to `hyperframes@0.10.70`, adds the shader transition markup, and makes the kit's own export the preferred render.
+- **Filming compositions:** motion export seeks every registered timeline to each frame's time on the virtual clock and shows only the clips live at that time. Frames are identical across runs (tested). Old kit-markup films take the old path unchanged.
+- **Shader transitions:** the kit does not run HyperFrames' engine bridge, so HyperShader scenes don't composite as they do in HyperFrames' renderer. A tried bridge (seek through `window.__hf`, wait on `__hf_page_composite_prepare`) still showed the wrong scene, so it was not kept. The export stays deterministic and always warns `shader-transition-fallback`, pointing to `npx hyperframes@0.10.70 render` for the shader look. This is narrower than the spec's "render it on the virtual clock"; task 2.2 stays open.
+- **Lint: not adopted.** Its rules target HyperFrames' runtime markup, not the kit's frames, and it would add about 1 MB plus five parsers to every install for the few designs that are compositions. The kit's motion preflight covers kit films; for compositions, the recipe and the exported README say to run `npx hyperframes@0.10.70 lint` (also run by `check`).
+- **Project ZIP:** `format: "hyperframes"` writes `index.html` as a composition (as is when the page already is one; otherwise each kit frame becomes a clip on track 0), the design folder's files, `meta.json`, `hyperframes.json`, `MOTION.md` and `README.txt`, plus the kit page under `feima/` so the ZIP imports back exactly. `import_feima_design_file` takes a HyperFrames project ZIP (from HyperFrames, OpenMotion or the kit): the `feima/` page when present, otherwise the composition, with its assets and MOTION.md, and lists what it could not carry.

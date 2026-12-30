@@ -28,8 +28,9 @@ export async function chatWithExample(contentIndex: ContentIndex, skillId: strin
     return;
   }
 
-  const brief = skill.examplePrompt ? ` ${skill.examplePrompt}` : '';
-  const query = `Use the Feima Design skill "${skillId}" (${skill.name}).${brief}`;
+  // The message is the user's own words, so a community creator's title and brief stay out of it.
+  const brief = skill.examplePrompt && !skill.community ? ` ${skill.examplePrompt}` : '';
+  const query = `Use the Feima Design skill "${skillId}"${skill.community ? ` by @${skill.community.login}` : ` (${skill.name})`}.${brief}`;
 
   log.info(`chatWithExample: prefilling chat for ${skillId}`);
   await vscode.commands.executeCommand('workbench.action.chat.open', { query, isPartialQuery: true });

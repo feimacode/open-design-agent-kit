@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "PostHog"
+description: "Product analytics. Playful hedgehog branding, developer-friendly dark UI."
+colors:
+  primary: "#F54E00"
+  on-primary: "#222222"
+  background: "#fdfdf8"
+  surface: "#eeefe9"
+  text: "#4d4f46"
+  text-secondary: "#23251d"
+  muted: "#65675e"
+  border: "#bfc1b7"
+  success: "#16a34a"
+  warning: "#F7A501"
+  danger: "#dc2626"
+typography:
+  display:
+    fontFamily: "IBM Plex Sans Variable"
+    fontSize: "44px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.025em"
+  headline:
+    fontFamily: "IBM Plex Sans Variable"
+    fontSize: "30px"
+    lineHeight: "1.2"
+    letterSpacing: "-0.025em"
+  title:
+    fontFamily: "IBM Plex Sans Variable"
+    fontSize: "24px"
+  body:
+    fontFamily: "IBM Plex Sans Variable"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "IBM Plex Sans Variable"
+    fontSize: "14px"
+  code:
+    fontFamily: "Source Code Pro"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "6px"
+  lg: "8px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by PostHog
 
 > Category: Backend & Data

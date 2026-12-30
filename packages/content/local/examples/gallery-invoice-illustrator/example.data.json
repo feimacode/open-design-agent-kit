@@ -1,0 +1,20 @@
+{
+  "locale": "en-AU",
+  "currency": "AUD",
+  "invoice": {
+    "number": "INV-2027-014",
+    "issued": "2027-02-03",
+    "due": "2027-02-17",
+    "client": { "name": "Tidewater Magazine", "contact": "Accounts, attn. Sam Okafor", "address": "Level 2, 88 Gertrude Street, Fitzroy VIC 3065", "abn": "57 612 004 318" },
+    "project": "Autumn 2027 issue: cover and feature illustrations",
+    "lines": [
+      { "description": "Cover illustration, “The Long Coast”", "detail": "Final art, print and digital rights for one issue", "qty": 1, "rate": 1800, "amount": 1800 },
+      { "description": "Feature spot illustrations", "detail": "Four spots for “Slow Rivers”, 2 rounds of changes each", "qty": 4, "rate": 280, "amount": 1120 },
+      { "description": "Social media crops", "detail": "Cover art resized for Instagram, Stories and the newsletter", "qty": 3, "rate": 60, "amount": 180 },
+      { "description": "Extra round of changes on the cover", "detail": "Requested 27 January, colour of the sea and sky", "qty": 1.5, "rate": 120, "amount": 180 }
+    ],
+    "subtotal": 3280,
+    "gst": 328,
+    "total": 3608
+  }
+}

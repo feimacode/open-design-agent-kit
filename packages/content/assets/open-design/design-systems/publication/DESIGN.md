@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Publication"
+description: "Print-inspired visual language for books, magazines, and reports with editorial grids and expressive typography."
+colors:
+  primary: "#c1121f"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f6f6f6"
+  text: "#0b0b0b"
+  text-secondary: "#333333"
+  muted: "#666666"
+  border: "#d6d6d6"
+  success: "#0f8a3b"
+  warning: "#d99a00"
+  danger: "#b00020"
+typography:
+  display:
+    fontFamily: "Franklin Gothic"
+    fontSize: "88px"
+    lineHeight: "0.98"
+    letterSpacing: "-0.018em"
+  headline:
+    fontFamily: "Franklin Gothic"
+    fontSize: "42px"
+    lineHeight: "0.98"
+    letterSpacing: "-0.018em"
+  title:
+    fontFamily: "Franklin Gothic"
+    fontSize: "28px"
+  body:
+    fontFamily: "Georgia"
+    fontSize: "17px"
+    lineHeight: "1.58"
+  label:
+    fontFamily: "Georgia"
+    fontSize: "14px"
+  code:
+    fontFamily: "IBM Plex Mono"
+    fontSize: "14px"
+rounded:
+  sm: "0px"
+  md: "0px"
+  lg: "0px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Publication
 
 > Category: Creative & Artistic

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-proposal",
+  "title": "Black and Tangerine Bold Agency Proposal",
+  "description": "A co-op wine shop pitch with three creative concepts, a launch schedule and a comparison of project fees.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Agency sales proposal, black and tangerine, bold. Studio Ferro pitching a website rebuild to a regional wine co-op: the problem, three concepts, timeline, price options ($38k / $54k / $72k), team, next steps. 10 slides. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies."
+      }
+    }
+  }
+}

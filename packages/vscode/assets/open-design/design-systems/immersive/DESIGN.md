@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Immersive"
+description: "An exhibit-style, game-like interface: a continuous deep-green canvas, chunky comic-panel outlines, and a bright magenta pop reserved for highlights."
+colors:
+  primary: "#f062b0"
+  on-primary: "#1a0d15"
+  background: "#0b5c34"
+  surface: "#14713f"
+  text: "#f5faf6"
+  text-secondary: "#dcefe0"
+  muted: "#b9d6c2"
+  border: "#f5faf6"
+  success: "#4ade80"
+  warning: "#fbbf24"
+  danger: "#f87171"
+typography:
+  display:
+    fontFamily: "Oswald"
+    fontSize: "76px"
+    lineHeight: "1.05"
+    letterSpacing: "0.01em"
+  headline:
+    fontFamily: "Oswald"
+    fontSize: "40px"
+    lineHeight: "1.05"
+    letterSpacing: "0.01em"
+  title:
+    fontFamily: "Oswald"
+    fontSize: "27px"
+  body:
+    fontFamily: "Inter"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Inter"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "10px"
+  md: "16px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Immersive
 
 > Category: Bold & Expressive

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-travel-rail",
+  "title": "Wattle Spur Railway — Blue Mountains",
+  "description": "A 1930s travel print for a scenic railway from Blackheath. Frame the valley with gum leaves, then take a steam train across a high arched viaduct against layers of sandstone. An inset keyline leads to a destination name in the lower margin and a winged wheel mark.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Wattle Spur Railway — Blue Mountains. A 1930s travel print for a scenic railway from Blackheath. Frame the valley with gum leaves, then take a steam train across a high arched viaduct against layers of sandstone. An inset keyline leads to a destination name in the lower margin and a winged wheel mark. Eucalypt #184e43, ochre #d07430 and cream. Josefin Sans / Libre Baskerville. A3 plus a square social crop with print bleed and local fonts."
+      }
+    }
+  }
+}

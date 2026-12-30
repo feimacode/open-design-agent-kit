@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Noa Ferreira · Documentary photographer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #eeeae2; --surface: #f7f4ee; --fg: #161412; --muted: #5a544c; --line: #d3ccc0;
+  --ink: #161412; --on-ink: #eeeae2; --on-ink-muted: #b3aca1;
+  --accent: #b0432a; --accent-on-ink: #f08a6c;
+  --font-display: "Newsreader", Georgia, serif; --font-body: "Inter Tight", system-ui, sans-serif; --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --image-treatment: saturate(0.9) contrast(1.04);
+  --space-0: 4px; --space-1: 8px; --space-1h: 12px; --space-2: 16px; --space-2h: 20px; --space-3: 24px; --space-4: 32px; --space-5: 48px; --space-6: 72px; --space-7: 112px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 17px; line-height: 1.6; }
+h1, h2, h3, p, figure { margin: 0; }
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.wrap { width: min(1320px, 100% - 2 * clamp(20px, 4vw, 48px)); margin-inline: auto; }
+.photo { width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+.cap { font-family: var(--font-mono); font-size: 14px; color: var(--muted); letter-spacing: 0.01em; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(40px, 5.4vw, 80px); line-height: 1; letter-spacing: -0.02em; }
+h2 em { font-style: italic; color: var(--accent); }
+a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+/* nav */
+.nav { position: absolute; top: 0; left: 0; right: 0; z-index: 5; color: var(--on-ink); }
+.nav .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 80px; gap: var(--space-3); }
+.name { font-family: var(--font-display); font-size: 24px; text-decoration: none; }
+.nav ul { display: flex; gap: var(--space-4); list-style: none; margin: 0; padding: 0; font-weight: 500; }
+.nav ul a { text-decoration: none; display: inline-block; padding: var(--space-1h) 0; }
+.nav ul a:hover { text-decoration: underline; text-underline-offset: 6px; }
+.nav a:focus-visible, .hero a:focus-visible { outline-color: var(--on-ink); }
+
+/* hero */
+.hero { background: var(--ink); position: relative; height: 100vh; height: 100svh; min-height: 640px; max-height: 1000px; color: var(--on-ink); display: grid; align-items: end; overflow: hidden; }
+.hero > .photo { position: absolute; inset: 0; object-position: 50% 60%; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgb(22 20 18 / 0.85), rgb(22 20 18 / 0.2) 45%, transparent 65%), linear-gradient(to bottom, rgb(22 20 18 / 0.45), transparent 20%); }
+.hero > .wrap { position: relative; z-index: 1; padding-bottom: var(--space-5); display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--space-5); align-items: end; }
+.hero h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(48px, 7vw, 108px); line-height: 0.95; letter-spacing: -0.025em; }
+.hero h1 em { font-style: italic; }
+.hero p { font-size: 19px; color: #e4ded4; max-width: 38ch; }
+.hero .cap { color: #d8d1c6; margin-top: var(--space-2); }
+
+/* stories */
+.stories { padding: var(--space-7) 0; }
+.stories .head { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; }
+.stories .head p { color: var(--muted); max-width: 40ch; }
+.grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: var(--space-3); margin-top: var(--space-6); align-items: start; }
+.story { text-decoration: none; display: grid; gap: var(--space-2); }
+.story .frame { overflow: hidden; background: #d9d2c6; }
+.story .photo { transition: transform 400ms cubic-bezier(.2,.7,.2,1); }
+.story:hover .photo { transform: scale(1.03); }
+.story h3 { font-family: var(--font-display); font-weight: 400; font-size: clamp(30px, 3vw, 44px); line-height: 1; letter-spacing: -0.015em; }
+.story .meta span:last-child { color: var(--fg); margin-left: auto; }
+.story .meta { display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+.story p.dek { color: var(--muted); max-width: 46ch; }
+.s1 { grid-column: 1 / 8; }
+.s1 .frame { aspect-ratio: 4 / 3; }
+.s2 { grid-column: 9 / 13; margin-top: var(--space-7); }
+.s2 .frame { aspect-ratio: 2 / 3; }
+.s3 { grid-column: 1 / 9; margin-top: calc(-1 * var(--space-6)); }
+.s3 .frame { aspect-ratio: 16 / 9; }
+
+/* quote band */
+.band { background: var(--ink); position: relative; min-height: 640px; display: grid; align-items: center; color: var(--on-ink); overflow: hidden; }
+.band > .photo { position: absolute; inset: 0; }
+.band::after { content: ""; position: absolute; inset: 0; background: rgb(22 20 18 / 0.5); }
+.band .wrap { position: relative; z-index: 1; }
+.band blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(34px, 4.6vw, 68px); line-height: 1.05; letter-spacing: -0.02em; max-width: 20ch; }
+.band .cap { color: #e4ded4; margin-top: var(--space-3); }
+
+/* recent */
+.recent { padding: var(--space-7) 0; }
+.pair { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-3); margin-top: var(--space-5); align-items: end; }
+.pair figure .frame { aspect-ratio: 2 / 3; overflow: hidden; }
+.pair figure.wide .frame { aspect-ratio: auto; height: 100%; }
+.pair figcaption { margin-top: var(--space-1h); }
+.pair .text { align-self: end; display: grid; align-content: start; gap: var(--space-4); padding: var(--space-4); background: var(--surface); border: 1px solid var(--line); }
+.pair .text p { font-family: var(--font-display); font-size: 26px; line-height: 1.4; }
+.pair .text ul { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-1); }
+.pair .text li { display: flex; justify-content: space-between; gap: var(--space-2); border-bottom: 1px solid var(--line); padding-bottom: var(--space-1); }
+
+/* about */
+.about { background: var(--ink); color: var(--on-ink); padding: var(--space-7) 0; }
+.about .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-6); align-items: center; }
+.about .frame { aspect-ratio: 3 / 2; overflow: hidden; }
+.about h2 em { color: var(--accent-on-ink); }
+.about p { color: var(--on-ink-muted); margin-top: var(--space-3); max-width: 48ch; font-size: 18px; }
+.about dl { margin: var(--space-5) 0 0; display: grid; grid-template-columns: auto 1fr; gap: var(--space-1h) var(--space-4); }
+.about dt { font-family: var(--font-mono); font-size: 14px; color: var(--accent-on-ink); padding-top: 3px; }
+.about dd { margin: 0; color: var(--on-ink); }
+.about a:focus-visible { outline-color: var(--accent-on-ink); }
+
+/* contact */
+.contact { padding: var(--space-7) 0 var(--space-5); }
+.contact h2 { font-size: clamp(48px, 8vw, 128px); line-height: 0.95; max-width: 12ch; }
+.contact .row { display: flex; justify-content: space-between; align-items: end; gap: var(--space-4); flex-wrap: wrap; margin-top: var(--space-5); }
+.contact .mail { overflow-wrap: anywhere; max-width: 100%; font-family: var(--font-display); font-size: clamp(24px, 3.6vw, 48px); text-decoration-thickness: 1px; text-underline-offset: 8px; display: inline-block; padding: var(--space-1) 0; }
+.contact .mail:hover { color: var(--accent); }
+.contact p { color: var(--muted); max-width: 40ch; }
+footer { border-top: 1px solid var(--line); margin-top: var(--space-6); padding-top: var(--space-3); display: flex; justify-content: space-between; gap: var(--space-2); flex-wrap: wrap; }
+footer a { display: inline-block; padding: var(--space-1h) 0; margin-left: var(--space-3); }
+
+@media (max-width: 900px) {
+  .nav ul { gap: var(--space-3); }
+  .hero .wrap, .about .wrap { grid-template-columns: 1fr; gap: var(--space-3); }
+  .grid { grid-template-columns: 1fr; gap: var(--space-6); }
+  .s1, .s2, .s3 { grid-column: auto; margin-top: 0; }
+  .s2 .frame { aspect-ratio: 4 / 5; }
+  .pair { grid-template-columns: 1fr 1fr; }
+  .pair .text { grid-column: 1 / -1; }
+  .band { min-height: 480px; }
+}
+@media (max-width: 560px) {
+  body { font-size: 16px; }
+  .nav ul li:not(:last-child) { display: none; }
+  .nav .wrap { flex-wrap: nowrap; }
+  .hero { min-height: 600px; }
+  .pair { grid-template-columns: 1fr; }
+  .pair figure .frame { aspect-ratio: 4 / 5; }
+  .pair .text p { font-size: 22px; }
+  footer a { margin-left: 0; margin-right: var(--space-3); }
+}
+@media (prefers-reduced-motion: reduce) { .story .photo { transition: none; } .story:hover .photo { transform: none; } }
+</style>
+</head>
+<body>
+<main id="top">
+  <section class="hero">
+<header class="nav">
+  <div class="wrap">
+    <a class="name" href="#top">Noa Ferreira</a>
+    <nav aria-label="Main"><ul><li><a href="#stories">Stories</a></li><li><a href="#recent">Recent</a></li><li><a href="#about">About</a></li><li><a href="#contact">Contact</a></li></ul></nav>
+  </div>
+</header>
+    <img class="photo" src="assets/salt-pans-dawn.webp" alt="Salt evaporation pans at dawn under a pink sky, two small figures with rakes on a far path">
+    <div class="wrap">
+      <h1>Work, water and the hour <em>before the day starts.</em></h1>
+      <div>
+        <p>Noa Ferreira is a documentary photographer based in Lisbon, making long stories about the people who keep places running.</p>
+        <p class="cap">Above: Salinas, Aveiro, from “Salt”, 2025</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stories" id="stories">
+    <div class="wrap">
+      <div class="head">
+        <h2>Three <em>long</em> stories.</h2>
+        <p>Each one took between one and three years, going back in every season until the place stopped noticing the camera.</p>
+      </div>
+      <div class="grid">
+        <a class="story s1" id="before-light" href="#before-light">
+          <div class="frame"><img class="photo" src="assets/harbour-blue-hour.webp" alt="A small fishing harbour at blue hour, boats with lit lamps and nets piled on a wet quay"></div>
+          <div class="meta"><span class="cap">01 · 2024–2026 · 48 photographs</span><span class="cap">View story →</span></div>
+          <h3>Before Light</h3>
+          <p class="dek">The fishing families of Póvoa de Varzim, who start work at three and finish before the town wakes.</p>
+        </a>
+        <a class="story s2" id="last-ferry" href="#last-ferry">
+          <div class="frame"><img class="photo" src="assets/river-ferry-rain.webp" alt="A small wooden ferry crossing a wide grey river in heavy rain, mist on the far bank"></div>
+          <div class="meta"><span class="cap">02 · 2023 · 31 photographs</span><span class="cap">View story →</span></div>
+          <h3>The Last Ferry</h3>
+          <p class="dek">A river crossing that closes when the new bridge opens, and the ferryman's final season.</p>
+        </a>
+        <a class="story s3" id="salt" href="#salt">
+          <div class="frame"><img class="photo" src="assets/salt-rake.webp" alt="A worn wooden rake leaning on a pile of fresh sea salt at sunrise, a wheelbarrow beside the pans"></div>
+          <div class="meta"><span class="cap">03 · 2022–2025 · 60 photographs · book 2026</span><span class="cap">View story →</span></div>
+          <h3>Salt</h3>
+          <p class="dek">Three summers with the last salt makers of Aveiro, raking by hand as their grandparents did.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="band">
+    <img class="photo" src="assets/tea-terraces-fog.webp" alt="Green tea terraces in drifting fog, with three distant pickers carrying baskets">
+    <div class="wrap">
+      <blockquote>“I photograph work because it's where people are most themselves, and least aware of it.”</blockquote>
+      <p class="cap">Tea terraces, Gorreana, Azores, 2026</p>
+    </div>
+  </section>
+
+  <section class="recent" id="recent">
+    <div class="wrap">
+      <h2>Recent, <em>unfinished.</em></h2>
+      <div class="pair">
+        <figure><div class="frame"><img class="photo" src="assets/laundry-alley.webp" alt="White sheets drying on lines between old balconies in a sunlit alley"></div><figcaption class="cap">Alfama, Lisbon, 2026</figcaption></figure>
+        <figure><div class="frame"><img class="photo" src="assets/night-market.webp" alt="A street market at dusk under strings of bulbs, with oranges and greens on the stalls"></div><figcaption class="cap">Mercado, Porto, 2026</figcaption></figure>
+        <div class="text">
+          <p>A new series about the city's small trades, shot on a 35 mm rangefinder and printed by hand.</p>
+          <blockquote class="cap" style="margin:0;font-size:15px;line-height:1.6;color:var(--fg)">“The market starts before the trams do. By eight the oranges are gone.” <br>Dona Lurdes, fruit seller</blockquote>
+          <ul class="cap"><li><span>Format</span><span>35 mm, Portra 400</span></li><li><span>Started</span><span>March 2026</span></li><li><span>Show</span><span>Galeria Rio, Oct 2027</span></li></ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about">
+    <div class="wrap">
+      <div class="frame"><img class="photo" src="assets/contact-sheets.webp" alt="Black-and-white contact sheets, a loupe, a red grease pencil and a rangefinder camera on a wooden desk"></div>
+      <div>
+        <h2>On film, <em>slowly.</em></h2>
+        <p>I trained as a newspaper photographer and left to work on stories that need years, not hours. I shoot film, edit on contact sheets, and stay in touch with everyone I photograph.</p>
+        <dl>
+          <dt>Clients</dt><dd>Atlas Review, Harbour Quarterly, Fundação Mar, Ponte Press</dd>
+          <dt>Awards</dt><dd>Lisbon Photo Grant 2024 · Shortlist, New Documentary Prize 2025</dd>
+          <dt>Teaching</dt><dd>Workshops on long-form storytelling, twice a year</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <h2>Have a story that <em>needs time?</em></h2>
+      <div class="row">
+        <a class="mail" href="mailto:studio@noaferreira.example">studio@noaferreira.example</a>
+        <p>Taking assignments and commissions from spring 2027, in Portugal and abroad. Prints of every series are available.</p>
+      </div>
+      <footer class="cap"><span>© 2026 Noa Ferreira</span><span><a href="#top">Instagram</a><a href="#top">Prints</a></span></footer>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,3 +1,68 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Nike Run Club (iOS)"
+description: "Run coaching. True-black canvas + Volt #CCFF00 accent on the 280pt progress ring, 88pt Trade Gothic Heavy Condensed elapsed time, hexagonal achievement medals, white-pill primary CTA, heavy haptics on START RUN"
+colors:
+  primary: "#CCFF00"
+  on-primary: "#000000"
+  background: "#000000"
+  surface: "#1A1A1A"
+  text: "#FFFFFF"
+  muted: "#B3B3B3"
+  border: "#333333"
+  success: "#CCFF00"
+  warning: "#FFC400"
+  danger: "#E50916"
+  light:
+    primary: "#7c9d00"
+    on-primary: "#111111"
+    background: "#FFFFFF"
+    surface: "#F4F4F4"
+    text: "#0A0A0A"
+    text-secondary: "#0b0b0b"
+    muted: "#1e1e1e"
+    border: "#989898"
+    success: "#7c9d00"
+    warning: "#be8d00"
+    danger: "#e50916"
+typography:
+  display:
+    fontFamily: "Trade Gothic Next LT W04 Heavy Condensed"
+    fontSize: "114px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "Trade Gothic Next LT W04 Heavy Condensed"
+    fontSize: "56px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "Trade Gothic Next LT W04 Heavy Condensed"
+    fontSize: "32px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "15px"
+    lineHeight: "1.45"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "13px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "13px"
+rounded:
+  sm: "4px"
+  md: "16px"
+  lg: "32px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Nike Run Club (iOS)
 
 > Category: Mobile Apps

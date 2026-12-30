@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Cohere"
+description: "Enterprise AI platform. Vibrant gradients, data-rich dashboard aesthetic."
+colors:
+  primary: "#1863dc"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#fafafa"
+  text: "#000000"
+  text-secondary: "#212121"
+  muted: "#93939f"
+  border: "#d9d9dd"
+  success: "#16a34a"
+  warning: "#eab308"
+  danger: "#ef4444"
+typography:
+  display:
+    fontFamily: "CohereText"
+    fontSize: "72px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.02em"
+  headline:
+    fontFamily: "CohereText"
+    fontSize: "32px"
+    lineHeight: "1.0"
+    letterSpacing: "-0.02em"
+  title:
+    fontFamily: "CohereText"
+    fontSize: "24px"
+  body:
+    fontFamily: "Unica77 Cohere Web"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Unica77 Cohere Web"
+    fontSize: "14px"
+  code:
+    fontFamily: "CohereMono"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "22px"
+  lg: "22px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Cohere
 
 > Category: AI & LLM

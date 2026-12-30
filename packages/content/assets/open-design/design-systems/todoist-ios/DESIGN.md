@@ -1,3 +1,67 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Todoist (iOS)"
+description: "Tasks + projects. Todoist Red #DC4C3E for FAB + P1 flag + brand, tinted-red FAB shadow, four-tier priority via checkbox stroke (P1 red, P2 #EB8909, P3 #246FE0, P4 gray), 52pt edge-to-edge task rows, SF Pro system font"
+colors:
+  primary: "#DC4C3E"
+  on-primary: "#141414"
+  background: "#FFFFFF"
+  surface: "#FAFAFA"
+  text: "#202020"
+  muted: "#808080"
+  border: "#EEEEEE"
+  success: "#058527"
+  warning: "#EB8909"
+  danger: "#D1453B"
+  dark:
+    primary: "#dc4c3e"
+    on-primary: "#111111"
+    background: "#1F1F1F"
+    surface: "#282828"
+    text: "#E8E8E8"
+    text-secondary: "#8d8d8d"
+    muted: "#A0A0A0"
+    border: "#3D3D3D"
+    warning: "#eb8909"
+    danger: "#d1453b"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "44px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "34px"
+    lineHeight: "1.15"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "28px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "17px"
+    lineHeight: "1.4"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "16px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "16px"
+rounded:
+  sm: "6px"
+  md: "8px"
+  lg: "16px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Todoist (iOS)
 
 > Category: Mobile Apps

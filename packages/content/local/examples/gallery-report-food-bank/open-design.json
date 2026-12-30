@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-report-food-bank",
+  "title": "Northside Food Bank 2026 impact report",
+  "description": "A warm four-page A4 impact report in orange and navy for a community food bank: a photo cover, a numbers page with big figures, a quarterly bar chart and a food-source donut, a stories page with pull quotes and a money page with a spending donut and income bars.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An annual impact report for Northside Food Bank, 2026: a cover, the year in numbers with charts, two stories from the year and where the money went. A4, four pages. Orange and navy, warm and hopeful; a photo of the pantry shelves, drawn charts and the food bank's mark."
+      }
+    }
+  }
+}

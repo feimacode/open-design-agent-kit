@@ -1,0 +1,21 @@
+{
+  "brief": "A 2027 calendar for Riverdale Community Garden: a cover and twelve months, two to a page, each page with a seasonal garden photo, each month with a sowing tip, the working bee (first Saturday, 9 am) and garden events (harvest festival 20 March, seed swap 11 September, picnic 11 December). A4 portrait. Earth tones, retro.",
+  "check": {
+    "errors": 0,
+    "warnings": 7,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "note": "image-ppi warnings (about 100 to 111 ppi): the 400 KB image budget for seven photos keeps them near 900 px wide; replace with larger files for real print.",
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-24"
+  }
+}

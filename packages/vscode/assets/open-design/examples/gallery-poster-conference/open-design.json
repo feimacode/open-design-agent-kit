@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-conference",
+  "title": "Northwind Data Summit: conference poster",
+  "description": "A one-day data conference poster: a keynote speaker in a navy and cyan duotone, a tight grotesk title with a cyan year, and three keynote speakers.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A poster for Northwind Data Summit, a one-day data engineering conference on 22 April 2027 in Wellington, with our three keynote speakers. Technical but human."
+      }
+    }
+  }
+}

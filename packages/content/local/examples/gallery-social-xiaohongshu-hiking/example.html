@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>云栖岭环线：周末两天徒步攻略（小红书笔记）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+:root {
+  --bg: #f6f1e7; --fg: #1f3d2b; --accent: #b4481a; --muted: #5d6b5f; --soft: #e6ddc9; --on-photo: #ffffff; --paper-desk: #2e3a30;
+  --font-display: "Noto Serif SC", serif; --font-body: "Noto Sans SC", system-ui, sans-serif;
+  --image-treatment: saturate(1.05) contrast(1.04);
+}
+
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 210mm; --od-h: 297mm;
+  --od-bleed: 0mm;
+  width: calc(var(--od-w) + 2 * var(--od-bleed));
+  height: calc(var(--od-h) + 2 * var(--od-bleed));
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--bg); color: var(--fg);
+}
+.od-safe { position: absolute; inset: calc(var(--od-bleed) + max(48px, 6cqmin)); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: var(--image-treatment); }
+p, h1, h2 { margin: 0; }
+
+
+[data-od-card] { --od-w: 1080px; --od-h: 1440px; width: var(--od-w); height: var(--od-h); }
+[data-od-card] + [data-od-card] { margin-top: 40px; }
+.od-safe { inset: 72px; }
+
+.od-safe { display: grid; grid-template-rows: auto 1fr auto; font-family: var(--font-body); }
+.od-safe > div:nth-child(2) { align-self: start; margin-top: 90px; }
+.cover .od-safe > div:nth-child(2) { align-self: center; margin-top: 0; }
+.page { font-size: 26px; color: var(--muted); display: flex; justify-content: space-between; }
+.page b { color: var(--accent); font-weight: 700; }
+h1, h2 { font-family: var(--font-display); font-weight: 900; line-height: 1.15; }
+.cover { background: var(--fg); }
+.cover .shade { position: absolute; inset: 0; background: linear-gradient(to bottom, var(--fg) 0%, transparent 30%, transparent 32%, color-mix(in srgb, var(--fg) 70%, transparent) 46%, color-mix(in srgb, var(--fg) 70%, transparent) 62%, transparent 75%); }
+.cover .od-safe { color: var(--on-photo); }
+.cover .page { color: var(--on-photo); } .cover .page b { color: var(--on-photo); }
+.cover h1 { font-size: 112px; margin-top: 24px; }
+.cover .sub { font-size: 40px; font-weight: 500; margin-top: 20px; }
+.cover .chip { justify-self: start; align-self: end; background: var(--accent); color: var(--on-photo); font-weight: 700; font-size: 34px; padding: 12px 26px; }
+h2 { font-size: 88px; margin: 8px 0 48px; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 40px; }
+.fact { background: var(--soft); padding: 26px 28px; }
+.fact strong { display: block; font-family: var(--font-display); font-size: 60px; color: var(--accent); line-height: 1.1; }
+.fact span { font-size: 30px; color: var(--muted); }
+.map { width: 100%; height: 520px; margin-top: 20px; }
+.step { display: grid; grid-template-columns: 170px 1fr; gap: 20px; padding: 30px 0; border-top: 2px solid var(--soft); font-size: 38px; line-height: 1.55; }
+.step b { font-family: var(--font-display); color: var(--accent); font-size: 40px; }
+.half .photo { height: 34%; top: auto; bottom: -1%; left: -1%; width: 102%; }
+.half .step { font-size: 34px; padding: 24px 0; }
+.half .list { font-size: 38px; line-height: 1.9; }
+.half .od-safe { bottom: calc(34% + 40px); }
+.tall .photo { height: 56%; }
+.tall .od-safe { bottom: calc(56% + 40px); }
+.end .photo { height: 30%; bottom: 15%; }
+.end .od-safe { bottom: 72px; }
+.end .save { position: relative; z-index: 1; }
+.half .od-safe > div:nth-child(2) { align-self: start; margin-top: 40px; }
+.half h2 { margin-bottom: 32px; }
+.list { columns: 2; column-gap: 40px; font-size: 42px; line-height: 2.1; padding: 0; margin: 0; list-style: none; }
+.list li::before { content: "✓ "; color: var(--accent); font-weight: 700; }
+.tip { font-size: 40px; line-height: 1.6; padding: 30px 0; border-top: 2px solid var(--soft); }
+.tip b { color: var(--accent); }
+.save { justify-self: start; background: var(--fg); color: var(--bg); font-size: 32px; font-weight: 700; padding: 14px 28px; }
+
+</style>
+</head>
+<body>
+<div data-od-card class="cover">
+  <img class="photo" src="assets/ridge-golden-hour.webp" alt="山脊步道上一位徒步者，远处是层叠的青山和落日">
+  <div class="shade"></div>
+  <div class="od-safe">
+    <p class="page"><span>周末去哪儿</span><b>1/6</b></p>
+    <div><h1>云栖岭环线<br>两天走完</h1><p class="sub">18 公里 · 山脊日落 · 湖边露营</p></div>
+    <p class="chip">新手也能走 · 附装备清单</p>
+  </div>
+</div>
+<div data-od-card>
+  <div class="od-safe">
+    <p class="page"><span>路线总览</span><b>2/6</b></p>
+    <div>
+      <h2>先看这四个数</h2>
+      <div class="facts">
+        <p class="fact"><strong>18 km</strong><span>环线全程</span></p>
+        <p class="fact"><strong>860 m</strong><span>累计爬升</span></p>
+        <p class="fact"><strong>2 天</strong><span>第一天 11 km，第二天 7 km</span></p>
+        <p class="fact"><strong>★★☆</strong><span>难度：有基础体力即可</span></p>
+      </div>
+      <svg class="map" viewBox="0 0 936 380" role="img" aria-label="环线示意图：停车场出发，经松林、云栖岭山脊、镜湖营地返回">
+        <path d="M80 300 C 200 320, 240 180, 360 150 S 560 60, 660 110 S 860 240, 760 300 S 300 360, 80 300 Z" fill="none" stroke="var(--fg)" stroke-width="6" stroke-dasharray="2 14" stroke-linecap="round"/>
+        <g fill="var(--accent)"><circle cx="80" cy="300" r="14"/><circle cx="360" cy="150" r="12"/><circle cx="660" cy="110" r="12"/><circle cx="760" cy="300" r="12"/></g>
+        <g font-family="Noto Sans SC, sans-serif" font-size="26" fill="var(--fg)"><text x="40" y="350">停车场</text><text x="300" y="120">松林</text><text x="600" y="80">云栖岭</text><text x="720" y="350">镜湖营地</text></g>
+      </svg>
+    </div>
+    <div></div>
+  </div>
+</div>
+<div data-od-card class="half">
+  <img class="photo" src="assets/ridge-sunset.webp" alt="两位徒步者坐在山脊上看日落，远处是层层叠叠的山">
+  <div class="od-safe">
+    <p class="page"><span>第一天</span><b>3/6</b></p>
+    <div>
+      <h2>上山脊，看日落</h2>
+      <p class="step"><b>08:30</b>停车场出发，沿溪谷步道进松林，前 3 公里都是缓坡。</p>
+      <p class="step"><b>12:00</b>松林垭口午饭，这里有最后一个补水点。</p>
+      <p class="step"><b>15:30</b>登上云栖岭山脊，最陡的一段约 40 分钟。</p>
+      <p class="step"><b>18:10</b>山脊日落，往西看能数出七层山。下山 1 小时到镜湖营地。</p>
+    </div>
+    <div></div>
+  </div>
+</div>
+<div data-od-card class="half tall">
+  <img class="photo" src="assets/trail-rest-stop.webp" alt="山间岩石上的保温壶、两杯热茶和一张纸地图，下面是晨雾中的湖">
+  <div class="od-safe">
+    <p class="page"><span>第二天</span><b>4/6</b></p>
+    <div>
+      <h2>湖边早茶，慢慢下山</h2>
+      <p class="step"><b>06:20</b>镜湖晨雾最浓的时候，记得早起。</p>
+      <p class="step"><b>09:00</b>沿湖东岸回程，全程下坡，中午前回到停车场。</p>
+    </div>
+    <div></div>
+  </div>
+</div>
+<div data-od-card class="half">
+  <img class="photo" src="assets/gear-flat-lay.webp" alt="整齐摆放的徒步装备：背包、冲锋衣、抓绒、登山杖、头灯、水壶、炉头">
+  <div class="od-safe">
+    <p class="page"><span>装备清单</span><b>5/6</b></p>
+    <div>
+      <h2>背包控制在 9 公斤内</h2>
+      <ul class="list"><li>40L 背包</li><li>防水冲锋衣</li><li>抓绒中层</li><li>登山杖</li><li>头灯</li><li>2L 水</li><li>帐篷睡袋</li><li>炉头气罐</li><li>能量棒</li><li>急救包</li><li>充电宝</li><li>垃圾袋</li></ul>
+    </div>
+    <div></div>
+  </div>
+</div>
+<div data-od-card class="half end">
+  <img class="photo" src="assets/lake-camp-dusk.webp" alt="黄昏时分湖边草地上两顶亮着灯的帐篷，倒映在湖面">
+  <div class="od-safe">
+    <p class="page"><span>出发前看一眼</span><b>6/6</b></p>
+    <div>
+      <h2>三个小提醒</h2>
+      <p class="tip"><b>营地要预约：</b>镜湖营地周末常满，提前一周在景区公众号登记。</p>
+      <p class="tip"><b>山脊风大：</b>日落后气温会降到 8°C 左右，抓绒别省。</p>
+      <p class="tip"><b>无痕山林：</b>垃圾全部带下山，营地不能生明火。</p>
+    </div>
+    <p class="save">收藏这篇，周末就出发</p>
+  </div>
+</div>
+</body>
+</html>

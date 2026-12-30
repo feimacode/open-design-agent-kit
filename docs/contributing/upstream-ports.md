@@ -81,6 +81,7 @@ The app-screens surface, the states checks and linked flows (openspec `add-app-s
 ## Rules for porting
 
 1. Start every ported file with a header naming the upstream file and commit, and the license.
-2. Keep the code close to upstream so future fixes can be compared side by side. Record each divergence, and why, in the header and in `SOURCE.md`.
-3. In-page scripts (functions serialized into a browser page) must be **self-contained**: no references to module scope, because the VS Code bundle is minified. `pageScripts.test.ts` checks both the compiled and the minified output.
-4. Don't edit vendored content (`packages/content/assets/open-design/`). To change agent behavior for a specific skill, add a host override in `packages/core/src/generation/hostOverrides.ts`.
+2. For content other people made, put its licence text in `packages/content/local/notices/LICENSE-<name>.txt` and add its row to `sources.json` there. The content sync check fails without both, and the row with `"gallery": true` shows on the gallery's Licences and credits page.
+3. Keep the code close to upstream so future fixes can be compared side by side. Record each divergence, and why, in the header and in `SOURCE.md`.
+4. In-page scripts (functions serialized into a browser page) must be **self-contained**: no references to module scope, because the VS Code bundle is minified. `pageScripts.test.ts` checks both the compiled and the minified output.
+5. Don't edit vendored content (`packages/content/assets/open-design/`). To change agent behavior for a specific skill, add a host override in `packages/core/src/generation/hostOverrides.ts`.

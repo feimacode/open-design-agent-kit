@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-invite-baby-shower",
+  "title": "Baby shower invitation: Ivy",
+  "description": "A sweet garden baby-shower invitation in apricot and cream: a drawn arch of ivy, apricot blooms and a little watering can frames the name Ivy in big soft lettering, with the date, place, RSVP and a books-for-baby note below.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An invitation to a garden baby shower for baby Ivy, hosted by Nadia for Priya Shah: Saturday 6 March 2027, 11 am to 2 pm, in Nadia's garden at 14 Fern Street, Northcote; RSVP by 20 February, and a gift note (books instead of cards). A6. Apricot and cream, sweet; drawn botanical illustration."
+      }
+    }
+  }
+}

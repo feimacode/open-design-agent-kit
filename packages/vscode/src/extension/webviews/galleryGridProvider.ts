@@ -1,10 +1,23 @@
+import { promises as fs } from 'node:fs';
+import * as path from 'node:path';
 import * as vscode from 'vscode';
-import { injectScriptNonce, loadExampleHtml, resolveContentRoot, type ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import type { ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import { exampleHtmlFor } from '../../workspace/exampleHtml';
 import { remixAndOpen } from '../commands/remixAndOpen';
 import { chatWithExample } from '../commands/chatWithExample';
 import type { ILogService } from '../log/logService';
 import { ExamplePreviewProvider } from './examplePreviewProvider';
 import { OD_TOKENS_CSS, odFontFaceCss } from './openDesignTheme';
+
+/** A motion example's own preview film and poster (preview.mp4, poster.webp beside example.html), as data URIs; none when either is missing. */
+export async function loadMotionPreview(exampleDir: string): Promise<{ video: string; poster: string } | undefined> {
+  try {
+    const [video, poster] = await Promise.all([fs.readFile(path.join(exampleDir, 'preview.mp4')), fs.readFile(path.join(exampleDir, 'poster.webp'))]);
+    return { video: `data:video/mp4;base64,${video.toString('base64')}`, poster: `data:image/webp;base64,${poster.toString('base64')}` };
+  } catch {
+    return undefined;
+  }
+}
 
 function nonce(): string {
   let text = '';
@@ -32,9 +45,7 @@ export class GalleryGridProvider {
   static open(
     context: vscode.ExtensionContext,
     contentIndex: ContentIndex,
-    assetsRoot: string,
     log: ILogService,
-    communityContentDir?: string,
   ): void {
     if (GalleryGridProvider.instance) {
       GalleryGridProvider.instance.panel.reveal();
@@ -47,16 +58,14 @@ export class GalleryGridProvider {
       localResourceRoots: [context.extensionUri],
     });
 
-    GalleryGridProvider.instance = new GalleryGridProvider(context, panel, contentIndex, assetsRoot, log, communityContentDir);
+    GalleryGridProvider.instance = new GalleryGridProvider(context, panel, contentIndex, log);
   }
 
   private constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly panel: vscode.WebviewPanel,
     private readonly contentIndex: ContentIndex,
-    private readonly assetsRoot: string,
     private readonly log: ILogService,
-    private readonly communityContentDir?: string,
   ) {
     this.log.info('GalleryGridProvider: opened');
     this.panel.webview.html = this.buildHtml(this.panel.webview);
@@ -68,13 +77,13 @@ export class GalleryGridProvider {
           await this.sendExamples();
           break;
         case 'remix':
-          await remixAndOpen(this.contentIndex, this.assetsRoot, message.id as string, this.log, this.communityContentDir);
+          await remixAndOpen(this.contentIndex, message.id as string, this.log);
           break;
         case 'get-preview':
           await this.sendPreview(message.id as string);
           break;
         case 'open-preview':
-          ExamplePreviewProvider.show(this.context, this.contentIndex, this.assetsRoot, message.id as string, this.log, this.communityContentDir);
+          ExamplePreviewProvider.show(this.context, this.contentIndex, message.id as string, this.log);
           break;
         case 'open-chat':
           await chatWithExample(this.contentIndex, message.id as string, this.log);
@@ -96,7 +105,7 @@ export class GalleryGridProvider {
   private async sendExamples(): Promise<void> {
     const examples = (await this.contentIndex.listSkills())
       .filter((s) => s.exampleArtifactPath)
-      .map((s) => ({ id: s.id, name: s.name, description: s.description, category: s.category, mode: s.mode, source: s.source }));
+      .map((s) => ({ id: s.id, name: s.name, description: s.description, category: s.category, mode: s.mode, source: s.source, by: s.community?.name }));
     const surfaces = (await this.contentIndex.listSurfaces()).map((s) => ({ id: s.id, label: s.label, description: s.description }));
     this.panel.webview.postMessage({ type: 'update', examples, surfaces });
   }
@@ -114,9 +123,10 @@ export class GalleryGridProvider {
       return;
     }
     try {
-      const root = resolveContentRoot(skill.source, { assetsRoot: this.assetsRoot, communityContentDir: this.communityContentDir });
-      const html = await loadExampleHtml(root, skill.exampleArtifactPath);
-      this.panel.webview.postMessage({ type: 'preview', id, html: injectScriptNonce(html, this.panelNonce), source: skill.source });
+      const html = await exampleHtmlFor(this.contentIndex, id, skill, this.panelNonce);
+      const root = await this.contentIndex.exampleRoot(skill);
+      const motion = skill.community ? undefined : await loadMotionPreview(path.join(root, path.dirname(skill.exampleArtifactPath)));
+      this.panel.webview.postMessage({ type: 'preview', id, html, source: skill.source, ...(motion ? { motion } : {}) });
     } catch (err) {
       this.log.error(err, `GalleryGridProvider: failed to read thumbnail for ${id}`);
       this.panel.webview.postMessage({ type: 'preview', id, html: '' });
@@ -129,6 +139,9 @@ export class GalleryGridProvider {
       `default-src 'none'`,
       `style-src ${webview.cspSource} 'unsafe-inline'`,
       `font-src ${webview.cspSource}`,
+      // A motion example's card shows its poster and plays its preview film (openspec add-motion-examples), sent as data URIs.
+      `img-src data:`,
+      `media-src data:`,
       // 'nonce-<panelNonce>' + 'strict-dynamic' (not 'unsafe-inline'): a
       // `srcdoc` iframe inherits its embedder's CSP, and vendored example
       // HTML can contain inline `type="module"` scripts (CSP's
@@ -185,6 +198,7 @@ ${OD_TOKENS_CSS}
     background: linear-gradient(135deg, color-mix(in srgb, var(--od-brand) 6%, var(--od-bg-panel)), var(--od-bg-panel));
   }
   .og-thumb iframe { position: absolute; top: 0; left: 0; width: 1200px; height: 675px; border: none; pointer-events: none; transform-origin: top left; background: white; }
+  .og-thumb-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #111; pointer-events: none; }
   .og-thumb-placeholder { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; color: var(--od-text-faint); }
   .og-card-title { font-weight: 600; font-size: 13px; color: var(--od-text-strong); }
   .og-card-desc { font-size: 12px; color: var(--od-text-muted); flex: 1; }

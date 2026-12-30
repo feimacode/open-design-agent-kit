@@ -9,7 +9,7 @@ import { DEFAULT_SHEET_FORMAT_IDS, FORMAT_IDS, formatCatalogSummary, getFormat }
 import { writeArtifactManifest } from '../../vendored/artifactCreate';
 
 const ENTRY = '.open-design/campaign/master.html';
-const CAMPAIGN_FORMATS = ['linkedin-image', 'og-image', 'x-header', 'linkedin-banner', 'email-header', 'banner-mrec', 'banner-leaderboard', 'banner-skyscraper', 'banner-mobile'];
+const CAMPAIGN_FORMATS = ['linkedin-image', 'og-image', 'x-header', 'linkedin-banner', 'yt-banner', 'email-header', 'banner-mrec', 'banner-leaderboard', 'banner-skyscraper', 'banner-mobile'];
 
 /** A screen-sized fluid master: one headline and a call to action, laid out by aspect ratio. */
 const master = (body = '<h1 data-od-field="headline">Ship reports on Monday</h1><p class="cta" data-od-field="cta">Try it free</p>', css = '') => `<!doctype html><html><head><meta charset="utf-8"><style>
@@ -44,7 +44,7 @@ describe('campaign channel formats', () => {
   });
 
   it('keeps headers, banners and ads out of a default shape sheet', () => {
-    for (const id of ['x-header', 'linkedin-banner', 'email-header', 'banner-mrec', 'banner-leaderboard', 'banner-skyscraper', 'banner-mobile']) assert.ok(!DEFAULT_SHEET_FORMAT_IDS.includes(id), id);
+    for (const id of ['x-header', 'linkedin-banner', 'yt-banner', 'email-header', 'banner-mrec', 'banner-leaderboard', 'banner-skyscraper', 'banner-mobile']) assert.ok(!DEFAULT_SHEET_FORMAT_IDS.includes(id), id);
     for (const id of ['linkedin-image', 'og-image', 'ig-portrait', 'a3']) assert.ok(DEFAULT_SHEET_FORMAT_IDS.includes(id), id);
   });
 });

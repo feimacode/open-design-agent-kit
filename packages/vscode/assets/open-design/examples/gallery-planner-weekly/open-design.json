@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-planner-weekly",
+  "title": "Weekly planner: sage and blush printable",
+  "description": "A calm printable weekly planner in sage and blush on A4 landscape: three numbered priorities, a seven-day habit tracker, lined columns for each weekday with a shared weekend box, a notes panel and a small sprig mark from a made-up paper studio.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A printable weekly planner from Sprout Paper Co.: one A4 landscape page with the week's dates, top three priorities, a habit tracker, a column for each weekday, a shared weekend box and notes. A4 landscape. Sage and blush, minimalist; drawn sprig mark, no photo."
+      }
+    }
+  }
+}

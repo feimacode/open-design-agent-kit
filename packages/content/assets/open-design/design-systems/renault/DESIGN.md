@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Renault"
+description: "French automotive. Vibrant aurora gradients, NouvelR typography, bold energy."
+colors:
+  primary: "#ffcc33"
+  on-primary: "#111111"
+  background: "#f7f4ef"
+  surface: "#ffffff"
+  text: "#111111"
+  text-secondary: "#3f3f3f"
+  muted: "#6f6b63"
+  border: "#dfd8ca"
+  success: "#198754"
+  warning: "#f59e0b"
+  danger: "#d92d20"
+typography:
+  display:
+    fontFamily: "Renault Group"
+    fontSize: "82px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.03em"
+  headline:
+    fontFamily: "Renault Group"
+    fontSize: "38px"
+    lineHeight: "1.02"
+    letterSpacing: "-0.03em"
+  title:
+    fontFamily: "Renault Group"
+    fontSize: "26px"
+  body:
+    fontFamily: "Renault Group"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "Renault Group"
+    fontSize: "14px"
+  code:
+    fontFamily: "SF Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "14px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Renault
 
 > Category: Automotive

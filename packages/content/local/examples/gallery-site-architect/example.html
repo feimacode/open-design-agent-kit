@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Field &amp; Frame Architects · Fitzroy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root { --stone: #e7e2da; --stone-2: #d8d1c6; --paper: #f2efea; --rust: #a4461f; --rust-dk: #833615; --ink: #1f1c19; --muted: #5d564e;
+  --font-display: "Instrument Serif", Georgia, serif; --font-body: "Inter", system-ui, sans-serif; --image-treatment: saturate(.9) contrast(1.03); }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--stone); color: var(--ink); font: 400 16px/1.6 var(--font-body); }
+img { display: block; max-width: 100%; filter: var(--image-treatment); }
+h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--rust-dk); outline-offset: 3px; }
+.wrap { max-width: 1360px; margin: 0 auto; padding: 0 clamp(20px, 4vw, 48px); }
+.nav { display: flex; justify-content: space-between; align-items: center; padding: 22px 0; border-bottom: 1px solid var(--stone-2); }
+.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; letter-spacing: .02em; text-decoration: none; }
+.mk { width: 28px; height: 28px; }
+.nav ul { list-style: none; display: flex; gap: 30px; font-size: 15px; }
+.nav ul a { text-decoration: none; padding: 10px 0; }
+.nav ul a:hover { color: var(--rust-dk); }
+.intro { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px; align-items: end; padding: clamp(48px, 8vw, 112px) 0 clamp(32px, 4vw, 48px); }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: clamp(48px, 7vw, 108px); line-height: .95; letter-spacing: -.01em; }
+h1 em { color: var(--rust); }
+.intro p { color: #4a443d; max-width: 26em; font-size: 17px; line-height: 1.55; }
+.lead-img { aspect-ratio: 21 / 9; object-fit: cover; width: 100%; }
+.cap { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); padding: 12px 0 0; }
+section { padding: clamp(64px, 9vw, 120px) 0 0; }
+.sh { display: flex; justify-content: space-between; align-items: baseline; border-top: 1px solid var(--ink); padding-top: 14px; margin-bottom: 32px; gap: 20px; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: clamp(34px, 4vw, 54px); line-height: 1; }
+.all { font-size: 15px; text-decoration: none; }
+.all:hover { text-decoration: underline; }
+.sh span { font-size: 14px; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.p a { text-decoration: none; display: block; }
+.p img { aspect-ratio: 4 / 5; object-fit: cover; width: 100%; transition: filter .3s; }
+.p a:hover img { filter: var(--image-treatment) brightness(.92); }
+.p a:hover h3 { text-decoration: underline; }
+.p div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-top: 14px; border-top: 1px solid var(--stone-2); padding-top: 10px; }
+.p h3 { font-weight: 600; font-size: 16px; }
+.p span { font-size: 14px; color: var(--muted); white-space: nowrap; }
+.p p { font-size: 15px; color: var(--muted); margin-top: 6px; }
+.feat { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); }
+.feat img { width: 100%; aspect-ratio: 2 / 3; object-fit: cover; }
+.feat .txt { display: flex; flex-direction: column; gap: 22px; justify-content: space-between; }
+.feat blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(28px, 3vw, 40px); line-height: 1.15; }
+.feat blockquote em { color: var(--rust); }
+.feat p { color: #4a443d; max-width: 34em; font-size: 17px; }
+dl { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--stone-2); margin-top: 8px; }
+dl div { padding: 14px 0; border-bottom: 1px solid var(--stone-2); }
+dl div:nth-child(odd) { padding-right: 20px; }
+dt { font-size: 13px; color: var(--muted); }
+dd { font-size: 18px; font-weight: 500; }
+.band { background: var(--rust); color: var(--paper); margin-top: clamp(64px, 9vw, 120px); padding: clamp(56px, 8vw, 104px) 0; }
+.band .wrap { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(28px, 5vw, 72px); }
+.band h2 { color: var(--paper); }
+.band p { font-size: 18px; max-width: 34em; }
+.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 30px; }
+.team div { border-top: 1px solid #d9a58c; padding-top: 10px; }
+.team b { display: block; font-weight: 600; }
+.team span { font-size: 14px; color: #f5dccf; }
+.contact { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: 40px; padding: clamp(64px, 9vw, 120px) 0 clamp(40px, 6vw, 72px); align-items: end; }
+.contact a.mail { font-family: var(--font-display); font-size: clamp(28px, 5.4vw, 80px); line-height: 1; text-decoration: none; border-bottom: 2px solid var(--rust); overflow-wrap: anywhere; justify-self: start; max-width: 100%; }
+.contact a.mail:hover { color: var(--rust-dk); }
+.contact p { color: var(--muted); }
+footer { border-top: 1px solid var(--stone-2); padding: 22px 0 36px; display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font-size: 14px; color: var(--muted); }
+.band :focus-visible { outline-color: var(--paper); }
+@media (max-width: 960px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  .nav ul { gap: 16px; }
+  .intro, .feat, .band .wrap, .contact { grid-template-columns: 1fr; }
+  .lead-img { aspect-ratio: 4 / 3; }
+  .feat img { aspect-ratio: 4 / 5; }
+  .team { grid-template-columns: 1fr; }
+}
+@media (max-width: 460px) { .grid { grid-template-columns: 1fr; } dl { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="nav"><a class="brand" href="#top"><svg class="mk" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 21h26M14 3v26" stroke="currentColor" stroke-width="2"/><rect x="14" y="21" width="15" height="8" fill="var(--rust)"/></svg>Field &amp; Frame</a><ul><li><a href="#work">Work</a></li><li><a href="#studio">Studio</a></li><li><a href="#contact">Contact</a></li></ul></header>
+  <main id="top">
+    <div class="intro"><h1>Buildings that sit <em>quietly</em> in their ground.</h1><p>Field &amp; Frame is a studio of six in Fitzroy. We design houses, small public buildings and workplaces from earth, timber and steel.</p></div>
+    <img class="lead-img" src="assets/ridge-house.webp" alt="Ridge House: rammed earth walls and a long glass pavilion in dry grassland at dusk">
+    <p class="cap"><span>Ridge House, Flinders</span><span>Photo: studio</span></p>
+    <section id="work"><div class="sh"><h2>Selected work</h2><a class="all" href="#contact">All 31 projects →</a></div><div class="grid"><article class="p"><a href="#featured"><img src="assets/tide-office.webp" alt="Tide Office: A timber workplace for a surf company, on the dunes." loading="lazy"><div><h3>Tide Office</h3><span>Torquay, 2025</span></div><p>A timber workplace for a surf company, on the dunes.</p></a></article><article class="p"><a href="#featured"><img src="assets/corten-library.webp" alt="Sawtooth Library: A small town library in weathered steel." loading="lazy"><div><h3>Sawtooth Library</h3><span>Castlemaine, 2024</span></div><p>A small town library in weathered steel.</p></a></article><article class="p"><a href="#featured"><img src="assets/arch-terrace.webp" alt="Arch Terrace: A back extension for a family of five." loading="lazy"><div><h3>Arch Terrace</h3><span>Fitzroy North, 2023</span></div><p>A back extension for a family of five.</p></a></article><article class="p"><a href="#featured"><img src="assets/kiln-studio.webp" alt="Kiln Studio: A ceramicist’s studio in charred timber." loading="lazy"><div><h3>Kiln Studio</h3><span>Daylesford, 2022</span></div><p>A ceramicist’s studio in charred timber.</p></a></article></div></section>
+    <section id="featured"><div class="sh"><h2>Ridge House</h2><span>Featured project</span></div>
+      <div class="feat"><img src="assets/slot-room.webp" alt="Inside Ridge House: a rammed earth wall, an oak bench and a band of sun from a slot window">
+        <div class="txt"><blockquote>“We wanted a house that would feel <em>older</em> every year, not newer.”</blockquote>
+        <p>The clients farm the ridge. The house uses earth dug on site for its walls, faces away from the wind and opens north to a long view of the bay. A single slot window tracks the sun across the main wall through the day.</p>
+        <dl><div><dt>Place</dt><dd>Flinders, Victoria</dd></div><div><dt>Completed</dt><dd>2025</dd></div><div><dt>Size</dt><dd>214 m²</dd></div><div><dt>Walls</dt><dd>Rammed earth from site</dd></div><div><dt>Energy</dt><dd>8.4 stars, off grid</dd></div><div><dt>Builder</dt><dd>Cape Joinery</dd></div></dl></div></div>
+    </section>
+  </main>
+</div>
+<section class="band" id="studio"><div class="wrap"><h2>A small studio, on purpose.</h2><div><p>We take on six projects a year so every one gets a principal from the first sketch to the last site visit. Most of our clients come to us through a building they walked past.</p>
+  <div class="team"><div><b>Ana Kovač</b><span>Principal architect</span></div><div><b>Tom Reyes</b><span>Principal architect</span></div><div><b>Liv Archer</b><span>Studio lead, interiors</span></div></div></div></div></section>
+<div class="wrap">
+  <div class="contact" id="contact"><a class="mail" href="mailto:hello@fieldandframe.example">hello@fieldandframe.example</a><p>Level 1, 88 Smith Street<br>Fitzroy VIC 3065<br>(03) 9555 0177</p></div>
+  <footer><span>Field &amp; Frame Architects</span><span>Houses, libraries and public rooms</span></footer>
+</div>
+</body>
+</html>

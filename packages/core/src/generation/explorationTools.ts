@@ -69,8 +69,7 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
 
   const skill = await ctx.contentIndex.getSkill(input.skillId);
   if (!skill) {
-    const available = (await ctx.contentIndex.listSkills()).map((s) => s.id).slice(0, 20);
-    return `Unknown skillId "${input.skillId}". Call list_feima_design_skills to see available ids. A few available ids: ${available.join(', ')}`;
+    return ctx.contentIndex.unknownSkillMessage(input.skillId);
   }
 
   const resolution = await resolveActiveDesignSystem(input.designSystemId, ctx.store, (id) => ctx.contentIndex.getDesignSystem(id));
@@ -111,6 +110,7 @@ export async function prepareExploration(ctx: ExplorationToolContext, input: Pre
     skillBody: skill.body,
     designSystemTitle: appliedDesignSystem?.name,
     designSystemBody: appliedDesignSystem?.body,
+    designSystemTokensCss: [appliedDesignSystem?.tokensCss, appliedDesignSystem?.tokensOverrideCss].filter(Boolean).join('\n') || undefined,
     craftSections,
     brief: input.brief,
     suggestedEntryPath: directions[0].entryPath,
@@ -385,6 +385,7 @@ export async function chooseDirection(ctx: ExplorationToolContext, input: Choose
       skillBody: skill.body,
       designSystemTitle: designSystem?.name,
       designSystemBody: designSystem?.body,
+      designSystemTokensCss: [designSystem?.tokensCss, designSystem?.tokensOverrideCss].filter(Boolean).join('\n') || undefined,
       craftSections: resolveCraftSections(await ctx.contentIndex.craftSections(), craftRequirementsFor(skill, designSystem)),
       brief: briefParts.join('\n\n'),
       suggestedEntryPath,

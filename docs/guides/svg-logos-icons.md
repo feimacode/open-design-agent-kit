@@ -1,6 +1,6 @@
 # SVG files, logos and icons
 
-Feima Design makes most designs as HTML, and SVG where vectors are the point: a logo, a favicon, an icon set, a chart or a diagram you want to edit in another app. This page covers SVG export from any design, SVG designs (logos and icons drawn as `.svg` files), the icon library and the SVG checks.
+Feima Design makes most designs as HTML, and SVG where vectors are the point: a logo, a favicon, an icon set, a display font, a chart or a diagram you want to edit in another app. This page covers SVG export from any design, SVG designs (logos and icons drawn as `.svg` files), the icon library, display fonts built from SVG letters and the SVG checks.
 
 ## Before you start
 
@@ -77,6 +77,41 @@ For a whole set in your style:
 The agent starts from Lucide where an icon fits, draws the rest on the same grid and keylines, writes one SVG per icon with a `sprite.svg` and a `specimen.html`, checks the set and offers to save it to your design system's `icons/`.
 
 The `icon-set` sample (Ledgerly, a made-up banking app) is a finished set to remix: 14 icons in `assets/icons/`, a `sprite.svg` and a specimen with the icons in an app screen.
+
+## Display fonts
+
+A brand can have headline letters of its own: the agent draws each letter as an SVG file and the kit builds them into a font you can type with on the web, in Office and in print. It's for display sizes (headlines, signs, a logo's name); body text stays in a proven text font.
+
+> **In VS Code:** `/feima-design-font turn our Kiln wordmark into a headline font`
+
+The agent writes a font folder:
+
+```
+font-kiln-display/
+  font.json        family, style, weight, metrics, characters, owner, licence, kerning
+  glyphs/A.svg     one per character, named by glyph name (zero.svg, period.svg, uni00E9.svg)
+  build/           what the build writes; never edited by hand
+```
+
+Each glyph is drawn on a 1000-unit grid: viewBox `0 0 <width> 1000`, where the width is the letter's advance, with the baseline at y = 800 (so the cap height of 700 is the line at y = 100). Letters can be filled shapes or strokes: the build outlines strokes and merges overlapping parts. Registering a glyph from `glyphs/` shows it on the stage over the font's baseline, x-height, cap height and overshoot lines.
+
+It draws H, O, N, S and 0 first for you to agree the stem, curves, spacing and figures, then the rest, and calls [`build_feima_design_font`](../reference/tools.md#build_feima_design_font) (or the CLI's [`font build`](../reference/cli.md#font)). The build writes `<Family>-<Style>.otf`, a `.woff2`, a `font.css` with the `@font-face` rule (WOFF2 first, with a `unicode-range` of the characters it has) and a `specimen.html`, and checks the font:
+
+| Code | What it means |
+|---|---|
+| `font-missing-glyph` | A character in `characters` has no glyph (error). |
+| `font-open-contour`, `font-glyph-file` | A part that draws nothing, or a glyph file that doesn't parse (error). |
+| `font-name-clash` | The family is the name of a well-known font (error). |
+| `font-off-metrics` | A letter past the baseline, cap height or x-height by more than the overshoot. |
+| `font-stem-mismatch` | A stem more than 10% off the set's (H, I, L, E and friends). |
+| `font-spacing` | A letter with much more or less side space than its group. |
+| `font-small-size`, `font-kerning-pair` | Notes: detail that fills in at 16 px, and kerning to try for pairs like A V or L T. |
+
+Kerning pairs in `font.json` are written as a GPOS `kern` feature, which browsers, Office and design apps apply. With `installTo` set to a design system's folder, the build copies the files into its `fonts/`, puts the family first in `--font-display` and adds a line to `DESIGN.md`; Claude Design exports carry `fonts/` too. In a design, text set in the font that uses characters it lacks gets `font-fallback-text` from the design check, and SVG exports for print or Canva outline text in the font from its OTF.
+
+The agent draws original letters only: it won't trace, copy or rename an existing font. `font.json` names the owner and the licence (`all-rights-reserved`, or `OFL-1.1` to share it under the SIL Open Font License), and both go into the font file.
+
+The `display-font` sample is Kiln Display, 49 glyphs grown from the Kiln logo's wordmark, with its glyph SVGs, built files and a specimen to remix.
 
 ## Checks
 

@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import { designFacts } from '@feimacode/open-design-agent-kit-core/src/preview/views/facts';
+import { designFacts, readOriginalOverlay } from '@feimacode/open-design-agent-kit-core/src/preview/views/facts';
 import { readRehearsal } from '@feimacode/open-design-agent-kit-core/src/preview/present/report';
 import { saveDeckRehearsal } from '@feimacode/open-design-agent-kit-core/src/preview/present/rehearsal';
 import { promises as fs } from 'node:fs';
@@ -52,11 +52,12 @@ import {
   isBoardComment,
   boardCommentsMessage,
   menuCommentsMessage,
+  type ContentIndex,
 } from '@feimacode/open-design-agent-kit-core';
 import type { ILogService } from '../log/logService';
 import { OD_TOKENS_CSS, odFontFaceCss } from '../webviews/openDesignTheme';
 import { PREVIEW_CHROME_CSS } from '@feimacode/open-design-agent-kit-core/src/preview/chromeCss';
-import { renderSvgStage } from '@feimacode/open-design-agent-kit-core/src/preview/svgStage';
+import { fontGuidesForFile, renderSvgStage } from '@feimacode/open-design-agent-kit-core/src/preview/svgStage';
 import { getOutputDirectory } from '../../workspace/artifactWriter';
 import { getActiveDesignSystemId } from '../../workspace/activeDesignSystem';
 
@@ -200,10 +201,11 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
   constructor(
     private readonly context: vscode.ExtensionContext,
     private readonly log: ILogService,
+    private readonly contentIndex: ContentIndex,
   ) {}
 
-  static register(context: vscode.ExtensionContext, log: ILogService): vscode.Disposable {
-    const provider = new ArtifactEditorProvider(context, log);
+  static register(context: vscode.ExtensionContext, log: ILogService, contentIndex: ContentIndex): vscode.Disposable {
+    const provider = new ArtifactEditorProvider(context, log, contentIndex);
     return vscode.window.registerCustomEditorProvider(ARTIFACT_EDITOR_VIEW_TYPE, provider, {
       webviewOptions: { retainContextWhenHidden: true },
       supportsMultipleEditorsPerDocument: true,
@@ -265,10 +267,12 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     // SVG designs (openspec add-logo-and-icon-designs) show on the stage page: light, dark and 16/32/128 px.
     // The copies load the file as a data: URI, since a srcdoc frame has no URL to resolve it against.
     const svgEntry = /\.svg$/i.test(document.uri.fsPath);
+    // A glyph in a font folder also shows its font's metric lines (openspec add-display-fonts).
+    const glyphGuides = svgEntry ? await fontGuidesForFile(document.uri.fsPath) : undefined;
     const svgStageHtml = () =>
       injectScriptNonce(
         injectPreviewBridge(
-          prepareHtml(renderSvgStage(document.getText(), path.basename(document.uri.fsPath), undefined, `data:image/svg+xml;base64,${Buffer.from(document.getText(), 'utf8').toString('base64')}`), documentDir),
+          prepareHtml(renderSvgStage(document.getText(), path.basename(document.uri.fsPath), undefined, `data:image/svg+xml;base64,${Buffer.from(document.getText(), 'utf8').toString('base64')}`, glyphGuides), documentDir),
           bridgeCode,
         ),
         panelNonce,
@@ -334,7 +338,14 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
     };
     const viewFacts = async () => {
       const artifact = location ? await readArtifact(location).catch(() => null) : null;
-      return designFacts({ manifest: (artifact?.manifest ?? null) as Record<string, unknown> | null, html: document.getText() });
+      const facts = designFacts({ manifest: (artifact?.manifest ?? null) as Record<string, unknown> | null, html: document.getText() });
+      // The Original overlay for imported designs (openspec add-import-diff-review): pictures as webview URIs.
+      const original = location ? await readOriginalOverlay(location.workspaceRoot, location.entryPath, (artifact?.manifest ?? null) as Record<string, unknown> | null).catch(() => undefined) : undefined;
+      if (original && location) {
+        const uri = (rel: string) => webviewPanel.webview.asWebviewUri(vscode.Uri.joinPath(vscode.Uri.file(location.workspaceRoot), ...rel.split('/'))).toString();
+        facts.original = { ...original, image: uri(original.image), ...(original.heatmap ? { heatmap: uri(original.heatmap) } : {}) };
+      }
+      return facts;
     };
     const changeSub = vscode.workspace.onDidChangeTextDocument(async (e) => {
       if (e.document.uri.toString() === document.uri.toString()) {
@@ -760,7 +771,7 @@ export class ArtifactEditorProvider implements vscode.CustomTextEditorProvider {
 
   private async downloadStandalone(location: { workspaceRoot: string; entryPath: string }): Promise<void> {
     const config = vscode.workspace.getConfiguration('openDesign');
-    const result = await exportArtifact({ ...location, format: 'standalone', badgeSetting: config.get<boolean>('share.badge', true) });
+    const result = await exportArtifact({ ...location, format: 'standalone', badgeSetting: config.get<boolean>('share.badge', true), remixSource: (id) => this.contentIndex.getRemixSource(id) });
     if (!result.ok) {
       vscode.window.showErrorMessage(`Feima Design: ${formatExportResult(result)}`);
       return;

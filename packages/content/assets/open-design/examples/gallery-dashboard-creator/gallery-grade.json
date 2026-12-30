@@ -1,0 +1,20 @@
+{
+  "brief": "Kiln Notes — Creator analytics. For a pottery creator, lead with February 2027 views and follower growth against January. Make the ranked video stills the centrepiece of a wide contact sheet, with a thumbnail, play count and runtime for each. End with a specific next episode supported by the results. Use a single lead tile above two smaller ones on mobile. Plum #441E40, peach #FFAC86 and porcelain #FFF2E9. Use Bricolage Grotesque. Wheel-thrown vessel mark and three separate public-domain or CC0 ceramic photographs, one per post. Responsive HTML with labelled sample data, local fonts and no network dependencies.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-25",
+    "kit": "dev cb4eaf66",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-26"
+  }
+}

@@ -1,3 +1,64 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "GitHub"
+description: "Code-forward platform. Functional density, blue-on-white precision, Primer foundations."
+colors:
+  primary: "#0969da"
+  on-primary: "#ffffff"
+  background: "#ffffff"
+  surface: "#f6f8fa"
+  text: "#1f2328"
+  text-secondary: "#1f2328"
+  muted: "#656d76"
+  border: "#d0d7de"
+  success: "#1a7f37"
+  warning: "#9a6700"
+  danger: "#cf222e"
+  dark:
+    background: "#0D1117"
+    surface: "#161B22"
+    text: "#E6EDF3"
+    text-secondary: "#a8adb4"
+    muted: "#767d87"
+    border: "#30363D"
+typography:
+  display:
+    fontFamily: "-apple-system"
+    fontSize: "32px"
+    lineHeight: "1.25"
+    letterSpacing: "-0.01em"
+  headline:
+    fontFamily: "-apple-system"
+    fontSize: "24px"
+    lineHeight: "1.25"
+    letterSpacing: "-0.01em"
+  title:
+    fontFamily: "-apple-system"
+    fontSize: "20px"
+  body:
+    fontFamily: "-apple-system"
+    fontSize: "14px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "-apple-system"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "6px"
+  md: "6px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by GitHub
 
 > Category: Developer Tools

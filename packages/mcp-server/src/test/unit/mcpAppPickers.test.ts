@@ -204,11 +204,11 @@ describe('preview MCP App pickers over MCP', function () {
     });
     after(() => client?.close());
 
-    it('lists neither picker tool but keeps show_feima_design_artifact', async () => {
+    it('lists both picker tools (text answers there) but not the questions card (openspec link-gallery-in-every-host)', async () => {
       const names = (await client.listTools()).tools.map((t) => t.name);
       assert.ok(names.includes('show_feima_design_artifact'));
-      assert.ok(!names.includes('show_feima_design_examples'));
-      assert.ok(!names.includes('show_feima_design_design_systems'));
+      assert.ok(names.includes('show_feima_design_examples'));
+      assert.ok(names.includes('show_feima_design_design_systems'));
       assert.ok(!names.includes('show_feima_design_questions'));
     });
 

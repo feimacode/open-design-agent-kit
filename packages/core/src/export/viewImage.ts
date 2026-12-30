@@ -38,6 +38,7 @@ export type ViewImageResult =
 /** The design's own size inside a view: what is captured before the view is drawn around it. */
 export function viewDesignSize(facts: DesignFacts, view: string): { width: number; height: number } {
   if (view.startsWith('mockup:')) return mockupDesignSize(facts);
+  if (view.startsWith('original:') && facts.original) return { width: Math.ceil(facts.original.width), height: Math.ceil(facts.original.height) };
   if (view === 'inbox') return { width: 640, height: 960 };
   if (facts.card) return { width: facts.card.width, height: facts.card.height * (view === 'slide' ? 1 : Math.max(1, facts.card.count)) };
   return { width: 1440, height: 900 };
@@ -64,7 +65,7 @@ return new Promise(function(resolve){frame.onload=function(){var img=frame.conte
     )) as boolean;
     if (!ok) throw new Error('the view did not render');
     // Scene backgrounds that are images need to load too.
-    await page.evaluate(`Promise.all(Array.from(document.querySelectorAll('.od-view-bg img')).map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r})}))`);
+    await page.evaluate(`Promise.all(Array.from(document.querySelectorAll('.od-view-bg img, .od-orig-sheet img')).map(function(i){return i.complete?0:new Promise(function(r){i.onload=i.onerror=r})}))`);
     // A paper sheet is shot on a neutral table, so its shadow shows; other views are shot to their own edges.
     const handle = await page.$(mount.view === 'paper' ? '#stage' : '.od-view');
     if (!handle) throw new Error('the view did not render');
@@ -94,6 +95,13 @@ export async function exportViewImage(options: ViewImageOptions): Promise<ViewIm
       const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
       m.image = `data:${mime};base64,${(await fs.readFile(path.join(options.workspaceRoot, m.image))).toString('base64')}`;
     }
+  }
+  // The Original overlay's pictures are inlined the same way (openspec add-import-diff-review).
+  if (facts.original) {
+    const inline = async (rel: string) => `data:image/png;base64,${(await fs.readFile(path.join(options.workspaceRoot, rel))).toString('base64')}`;
+    facts.original.image = await inline(facts.original.image);
+    if (facts.original.heatmap) facts.original.heatmap = await inline(facts.original.heatmap).catch(() => '');
+    if (!facts.original.heatmap) delete facts.original.heatmap;
   }
   const scene = view.startsWith('mockup:') ? buildScene(view, facts) : undefined;
   if (view.startsWith('mockup:') && !scene) return { ok: false, code: 'invalid-args', error: `The mockup ${view} doesn't suit this design.` };

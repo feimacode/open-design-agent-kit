@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fruit Count Fun: Year 2 addition worksheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Andika:wght@400;700&display=swap">
+<style>
+:root { --paper: #fffdf8; --ink: #2c2a4a; --muted: #5f5b80; --pink: #ff8fa3; --lilac: #c9a0e8; --mint: #9fdcc0; --sun: #ffd56b;
+  --font-display: "Baloo 2", system-ui, sans-serif; --font-body: "Andika", system-ui, sans-serif; }
+[data-od-card] { --od-bleed: 3mm; width: calc(210mm + 2 * var(--od-bleed)); height: calc(297mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; }
+body { margin: 0; background: #d6d1c8; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+p, h1, h2, h3, ul, ol, dl, dd, figure { margin: 0; }
+[data-od-card] { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 12pt; line-height: 1.4; }
+.dots { position: absolute; inset: 0; background-image: radial-gradient(#f1e7d6 1.2px, transparent 1.4px); background-size: 7mm 7mm; }
+.safe { position: absolute; inset: calc(var(--od-bleed) + 12mm) calc(var(--od-bleed) + 13mm) calc(var(--od-bleed) + 11mm); display: flex; flex-direction: column; }
+.name { display: flex; gap: 6mm; font-size: 11pt; color: var(--muted); }
+.name span { flex: 1; border-bottom: 0.4mm dashed #c9c3dc; padding-bottom: 1mm; }
+.name span:last-child { flex: 0 0 45mm; }
+header { display: grid; grid-template-columns: 1fr auto; align-items: center; margin-top: 6mm; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: 40pt; line-height: 0.95; color: var(--ink); }
+h1 em { font-style: normal; color: #e0475b; }
+.sub { font-size: 12.5pt; margin-top: 2mm; color: var(--ink); }
+.badge { width: 30mm; height: 30mm; border-radius: 50%; background: var(--sun); display: grid; place-items: center; text-align: center; font-family: var(--font-display); font-weight: 800; font-size: 13pt; line-height: 1; transform: rotate(8deg); color: var(--ink); }
+.badge b { display: block; font-size: 25pt; }
+ol { list-style: none; padding: 0; margin: 6mm 0 5mm; flex: 1; display: grid; grid-template-columns: 1fr 1fr; grid-auto-rows: 1fr; gap: 4mm; }
+li { background: var(--tint); border-radius: 5mm; padding: 4mm; position: relative; display: grid; align-content: center; gap: 3mm; }
+.qn { position: absolute; left: -2mm; top: -2mm; width: 8mm; height: 8mm; border-radius: 50%; background: var(--ink); color: #fff; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 12pt; }
+.sum { display: flex; align-items: center; justify-content: center; gap: 2mm; min-height: 15mm; }
+.grp { display: flex; flex-wrap: wrap; justify-content: center; max-width: 36mm; gap: 0.5mm; }
+.f { width: 10.5mm; height: 10.5mm; }
+.op { font-family: var(--font-display); font-weight: 800; font-size: 20pt; color: var(--muted); }
+.eq { display: flex; align-items: center; justify-content: center; gap: 3mm; font-family: var(--font-display); font-weight: 700; font-size: 18pt; }
+.box { width: 15mm; height: 11mm; border-radius: 2.5mm; background: #fff; border: 0.6mm solid var(--ink); }
+.stars { margin-top: auto; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6mm; background: #f4effd; border-radius: 5mm; padding: 4mm 6mm; }
+.stars p { font-size: 11.5pt; }
+.stars b { font-family: var(--font-display); font-size: 15pt; display: block; line-height: 1.1; }
+.row { display: flex; gap: 1.5mm; }
+.row svg { width: 10mm; height: 10mm; }
+.foot { margin-top: 3mm; display: flex; justify-content: space-between; font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="apple" viewBox="0 0 40 40"><path d="M20 12c-3-3-13-3-13 9 0 9 6 15 10 15 2 0 2-1 3-1s1 1 3 1c4 0 10-6 10-15 0-12-10-12-13-9z" fill="#f0766b"/><path d="M20 12c0-4 1-6 3-8" stroke="#6b4a2b" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M22 9c3-4 8-4 9-2-2 3-6 4-9 2z" fill="#7cc58a"/><ellipse cx="13" cy="20" rx="2.2" ry="4" fill="#fff" opacity=".55"/></symbol>
+<symbol id="pear" viewBox="0 0 40 40"><path d="M20 8c-3 0-4 4-4 8-4 3-7 7-7 12 0 6 5 9 11 9s11-3 11-9c0-5-3-9-7-12 0-4-1-8-4-8z" fill="#b9d86a"/><path d="M20 8c0-3 0-4 2-6" stroke="#6b4a2b" stroke-width="2.2" fill="none" stroke-linecap="round"/><ellipse cx="15" cy="27" rx="2" ry="4" fill="#fff" opacity=".5"/></symbol>
+<symbol id="orange" viewBox="0 0 40 40"><circle cx="20" cy="22" r="14" fill="#ffad4d"/><path d="M20 8c2-3 6-4 8-2-2 3-6 4-8 2z" fill="#7cc58a"/><circle cx="14" cy="17" r="2.5" fill="#fff" opacity=".5"/><g fill="#e8902c"><circle cx="24" cy="27" r=".9"/><circle cx="27" cy="22" r=".9"/><circle cx="21" cy="31" r=".9"/></g></symbol>
+<symbol id="banana" viewBox="0 0 40 40"><path d="M7 14c2 14 14 21 27 15 2-1 1-3-1-3-10 3-19-3-21-13 0-2-5-2-5 1z" fill="#ffd84d"/><path d="M7 14c-1-2 0-4 2-4" stroke="#6b4a2b" stroke-width="2.2" fill="none" stroke-linecap="round"/></symbol>
+<symbol id="cherry" viewBox="0 0 40 40"><path d="M14 26c2-8 6-14 14-18M26 26c0-8 0-14 2-18" stroke="#5c8a3b" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="13" cy="29" r="7" fill="#e0475b"/><circle cx="27" cy="29" r="7" fill="#e0475b"/><circle cx="11" cy="27" r="1.8" fill="#fff" opacity=".6"/><circle cx="25" cy="27" r="1.8" fill="#fff" opacity=".6"/></symbol>
+<symbol id="star" viewBox="0 0 40 40"><path d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="none" stroke="#c9a0e8" stroke-width="2.5" stroke-linejoin="round"/></symbol>
+</defs></svg>
+<div data-od-card>
+  <div class="dots" aria-hidden="true"></div>
+  <div class="safe">
+    <p class="name"><span>Name:</span><span>Date:</span></p>
+    <header>
+      <div><h1>Fruit Count <em>Fun!</em></h1><p class="sub">Count the fruit in each box, add them up and write the answer in the box.</p></div>
+      <div class="badge"><span>Year<b>2</b></span></div>
+    </header>
+    <ol><li style="--tint:#ffe3e0"><span class="qn">1</span><div class="sum"><span class="grp"><svg class="f"><use href="#apple"/></svg><svg class="f"><use href="#apple"/></svg><svg class="f"><use href="#apple"/></svg></span><span class="op">+</span><span class="grp"><svg class="f"><use href="#apple"/></svg><svg class="f"><use href="#apple"/></svg></span></div><div class="eq"><span>3 + 2 =</span><span class="box"></span></div></li><li style="--tint:#eef6d9"><span class="qn">2</span><div class="sum"><span class="grp"><svg class="f"><use href="#pear"/></svg><svg class="f"><use href="#pear"/></svg><svg class="f"><use href="#pear"/></svg><svg class="f"><use href="#pear"/></svg></span><span class="op">+</span><span class="grp"><svg class="f"><use href="#pear"/></svg></span></div><div class="eq"><span>4 + 1 =</span><span class="box"></span></div></li><li style="--tint:#fff0dc"><span class="qn">3</span><div class="sum"><span class="grp"><svg class="f"><use href="#orange"/></svg><svg class="f"><use href="#orange"/></svg></span><span class="op">+</span><span class="grp"><svg class="f"><use href="#orange"/></svg><svg class="f"><use href="#orange"/></svg><svg class="f"><use href="#orange"/></svg><svg class="f"><use href="#orange"/></svg><svg class="f"><use href="#orange"/></svg></span></div><div class="eq"><span>2 + 5 =</span><span class="box"></span></div></li><li style="--tint:#fff7cf"><span class="qn">4</span><div class="sum"><span class="grp"><svg class="f"><use href="#banana"/></svg><svg class="f"><use href="#banana"/></svg><svg class="f"><use href="#banana"/></svg><svg class="f"><use href="#banana"/></svg><svg class="f"><use href="#banana"/></svg></span><span class="op">+</span><span class="grp"><svg class="f"><use href="#banana"/></svg><svg class="f"><use href="#banana"/></svg><svg class="f"><use href="#banana"/></svg></span></div><div class="eq"><span>5 + 3 =</span><span class="box"></span></div></li><li style="--tint:#e4f1fb"><span class="qn">5</span><div class="sum"><span class="grp"><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg></span><span class="op">+</span><span class="grp"><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg></span></div><div class="eq"><span>4 + 4 =</span><span class="box"></span></div></li><li style="--tint:#ffe3e0"><span class="qn">6</span><div class="sum"><span class="grp"><svg class="f"><use href="#apple"/></svg><svg class="f"><use href="#apple"/></svg><svg class="f"><use href="#apple"/></svg><svg class="f"><use href="#apple"/></svg><svg class="f"><use href="#apple"/></svg><svg class="f"><use href="#apple"/></svg></span><span class="op">+</span><span class="grp"><svg class="f"><use href="#apple"/></svg></span></div><div class="eq"><span>6 + 1 =</span><span class="box"></span></div></li><li style="--tint:#efe6fb"><span class="qn">7</span><div class="sum"><span class="grp"><svg class="f"><use href="#orange"/></svg><svg class="f"><use href="#orange"/></svg><svg class="f"><use href="#orange"/></svg></span><span class="op">+</span><span class="grp"><svg class="f"><use href="#pear"/></svg><svg class="f"><use href="#pear"/></svg><svg class="f"><use href="#pear"/></svg></span></div><div class="eq"><span>3 + 3 =</span><span class="box"></span></div></li><li style="--tint:#e3f5ec"><span class="qn">8</span><div class="sum"><span class="grp"><svg class="f"><use href="#banana"/></svg><svg class="f"><use href="#banana"/></svg></span><span class="op">+</span><span class="grp"><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg><svg class="f"><use href="#cherry"/></svg></span></div><div class="eq"><span>2 + 6 =</span><span class="box"></span></div></li></ol>
+    <div class="stars">
+      <p><b>Colour a star for every answer you got right!</b>Ask a grown-up to check with you.</p>
+      <div class="row"><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg><svg><use href="#star"/></svg></div>
+    </div>
+    <p class="foot"><span>Maths, addition within 10</span><span>Leafy Lane Primary, Room 6</span></p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-seating-chart",
+  "title": "Seating chart: Hana and Tomás",
+  "description": "An elegant seating chart in sage and gold: a drawn monogram, a welcome line, and eight round tables named after Yarra Valley vines, each drawn with its chairs and its guests listed beside it, around a dance floor.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A seating chart for Hana and Tomás's wedding dinner at Coldstream: a welcome line, the couple's monogram and eight round tables, each with its name and eight guests, shown as a drawn floor plan with the dance floor. 18×24 in poster. Sage and gold, elegant; drawn."
+      }
+    }
+  }
+}

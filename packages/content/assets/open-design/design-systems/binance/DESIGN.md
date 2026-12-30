@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Binance.US"
+description: "Crypto exchange. Bold yellow accent on monochrome, trading-floor urgency."
+colors:
+  primary: "#f0b90b"
+  on-primary: "#1e2026"
+  background: "#ffffff"
+  surface: "#ffffff"
+  text: "#1e2026"
+  text-secondary: "#32313a"
+  muted: "#848e9c"
+  border: "#e6e8ea"
+  success: "#0ecb81"
+  warning: "#eab308"
+  danger: "#f6465d"
+typography:
+  display:
+    fontFamily: "BinancePlex"
+    fontSize: "60px"
+    lineHeight: "1.0"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "BinancePlex"
+    fontSize: "28px"
+    lineHeight: "1.0"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "BinancePlex"
+    fontSize: "24px"
+  body:
+    fontFamily: "BinancePlex"
+    fontSize: "16px"
+    lineHeight: "1.5"
+  label:
+    fontFamily: "BinancePlex"
+    fontSize: "14px"
+  code:
+    fontFamily: "ui-monospace"
+    fontSize: "14px"
+rounded:
+  sm: "8px"
+  md: "12px"
+  lg: "24px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Binance.US
 
 > Category: Fintech & Crypto

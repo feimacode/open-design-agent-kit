@@ -1,3 +1,57 @@
+---
+x-generated-by: "Feima Design, from tokens.css; edit tokens.css or the overlay, not this block"
+version: alpha
+name: "Retro"
+description: "Throwback design with vintage-inspired typography, high-contrast retro palettes, and nostalgic visual elements."
+colors:
+  primary: "#d24b1f"
+  on-primary: "#070707"
+  background: "#fff4cf"
+  surface: "#fffaf0"
+  text: "#2a1810"
+  text-secondary: "#593625"
+  muted: "#8a6652"
+  border: "#d9aa7a"
+  success: "#3d8f4f"
+  warning: "#f2a93b"
+  danger: "#b83a2f"
+typography:
+  display:
+    fontFamily: "Macondo"
+    fontSize: "76px"
+    lineHeight: "1.06"
+    letterSpacing: "0px"
+  headline:
+    fontFamily: "Macondo"
+    fontSize: "36px"
+    lineHeight: "1.06"
+    letterSpacing: "0px"
+  title:
+    fontFamily: "Macondo"
+    fontSize: "24px"
+  body:
+    fontFamily: "Macondo"
+    fontSize: "16px"
+    lineHeight: "1.52"
+  label:
+    fontFamily: "Macondo"
+    fontSize: "14px"
+  code:
+    fontFamily: "JetBrains Mono"
+    fontSize: "14px"
+rounded:
+  sm: "4px"
+  md: "8px"
+  lg: "12px"
+  full: "9999px"
+spacing:
+  xs: "4px"
+  sm: "8px"
+  md: "16px"
+  lg: "24px"
+  xl: "32px"
+---
+
 # Design System Inspired by Retro
 
 > Category: Retro & Nostalgic

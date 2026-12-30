@@ -100,9 +100,9 @@ describe('video captions: pure parts', () => {
     assert.deepStrictEqual(await filmSoundFindings(root, 'film/index.html', '<p>still</p>'), []);
   });
 
-  it('says a silent film needs a supplied file (spec: agent asks for background music)', () => {
+  it('says sound for a silent film is the user\'s choice: their file or sound made in code (openspec add-film-sound-choice)', () => {
     const r = { ok: true, motion: 'mp4', files: [{ path: 'x.mp4', bytes: 1000, width: 10, height: 10 }], fps: 30, frames: 30, durationMs: 1000, durationSource: 'explicit', warnings: [], ffmpegPath: 'f', browserPath: 'b' } as MotionExportResult;
-    assert.match(formatMotionExportResult(r), /Sound: none \(silent video\)\. For music or sound, the user supplies a file/);
+    assert.match(formatMotionExportResult(r), /Sound: none \(silent video\)\. Sound is the user's choice: their own file[\s\S]*sound made in code/);
   });
 });
 
