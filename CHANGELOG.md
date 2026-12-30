@@ -4,8 +4,13 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-30
+
+**Hosted server (ChatGPT and Claude):** design tools no longer need a project started first, so a model that can't find the start tool still works; it needs the 0.7.1 gateway. **Desktop extension, ChatGPT desktop plugin, VS Code:** no change worth updating for.
+
 - **Hosted tools work without starting a project first:** on the hosted server, a design tool called with no `project` starts one, and its result opens with the new handle to pass from then on (ChatGPT review 6.2a, "each tool operates independently"). Seen in ChatGPT desktop: Codex's tool search didn't surface `start_feima_design_project`, so every design tool refused and the model fell back to its own image tool. `project` is no longer a required argument.
 - **Plugins 0.7.0:** the Claude plugin and the Copilot plugin start MCP server 0.7.0 (they ran 0.6.3); the Claude plugins' manifests say 0.7.0, so Claude Desktop syncs them.
+
 ## [0.7.0] - 2026-12-30
 
 **ChatGPT directory:** the resubmission release after the second review. The hosted tools have honest hints and descriptions, ChatGPT's list relies on no other app, and the directory zip declares its auth type, Creativity category and publisher (Feng Xu); it needs the 0.7.0 gateway. **Online gallery:** community designs, creator pages, badges, comments and a redesigned site at gallery.feimacode.com. **Everyone:** 17 waves of gallery-grade examples, longer films with sound and captions, display fonts, Google DESIGN.md support and new print formats. **Update:** the Claude Desktop extension (.mcpb), the ChatGPT desktop plugin, the Claude plugins and VS Code are all worth updating.
