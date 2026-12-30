@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Plugins 0.7.0:** the Claude plugin and the Copilot plugin start MCP server 0.7.0 (they ran 0.6.3); the Claude plugins' manifests say 0.7.0, so Claude Desktop syncs them.
 ## [0.7.0] - 2026-12-30
 
 **ChatGPT directory:** the resubmission release after the second review. The hosted tools have honest hints and descriptions, ChatGPT's list relies on no other app, and the directory zip declares its auth type, Creativity category and publisher (Feng Xu); it needs the 0.7.0 gateway. **Online gallery:** community designs, creator pages, badges, comments and a redesigned site at gallery.feimacode.com. **Everyone:** 17 waves of gallery-grade examples, longer films with sound and captions, display fonts, Google DESIGN.md support and new print formats. **Update:** the Claude Desktop extension (.mcpb), the ChatGPT desktop plugin, the Claude plugins and VS Code are all worth updating.
