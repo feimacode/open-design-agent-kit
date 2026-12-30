@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Hosted tools work without starting a project first:** on the hosted server, a design tool called with no `project` starts one, and its result opens with the new handle to pass from then on (ChatGPT review 6.2a, "each tool operates independently"). Seen in ChatGPT desktop: Codex's tool search didn't surface `start_feima_design_project`, so every design tool refused and the model fell back to its own image tool. `project` is no longer a required argument.
 - **Plugins 0.7.0:** the Claude plugin and the Copilot plugin start MCP server 0.7.0 (they ran 0.6.3); the Claude plugins' manifests say 0.7.0, so Claude Desktop syncs them.
 ## [0.7.0] - 2026-12-30
 

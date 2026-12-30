@@ -200,7 +200,7 @@ describe('hosted gateway over HTTP', function () {
       for (const hidden of Object.keys(REMOTE_HIDDEN_TOOLS)) assert.ok(!names.includes(hidden), `${hidden} is hidden`);
       for (const t of tools) assert.ok(t.title, `${t.name} has a title`);
       const write = tools.find((t) => t.name === 'write_feima_design_file')!;
-      assert.ok((write.inputSchema.required ?? []).includes('project'));
+      assert.ok('project' in (write.inputSchema.properties ?? {}) && !(write.inputSchema.required ?? []).includes('project'), 'project is optional: a call without one starts a project');
       const listSkills = tools.find((t) => t.name === 'list_feima_design_skills')!;
       assert.ok(!('project' in (listSkills.inputSchema.properties ?? {})));
       assert.match(client.getInstructions() ?? '', /start_feima_design_project/);
@@ -249,9 +249,14 @@ describe('hosted gateway over HTTP', function () {
       const a = path.join(dataDir, 'anon', handleA, 'files', 'cafe-poster', 'cafe-poster.html');
       assert.strictEqual(await fs.readFile(a, 'utf8'), '<!doctype html><body><p>A</p></body>');
       await assert.rejects(fs.access(path.join(dataDir, 'anon', handleB, 'files', 'cafe-poster', 'cafe-poster.html')));
-      const missing = await client.callTool({ name: 'write_feima_design_file', arguments: { path: 'x/x.html', content: 'x' } });
-      assert.strictEqual(missing.isError, true);
-      assert.match(text(missing), /start_feima_design_project/);
+      // ChatGPT review 6.2a: a call without a project starts one and names its handle.
+      const missing = await client.callTool({ name: 'use_feima_design_managed_workspace', arguments: { name: 'loose poster' } });
+      assert.ok(!missing.isError, text(missing));
+      const started = text(missing).match(/project: "(odp_[a-z0-9]+)"/)?.[1];
+      assert.ok(started && started !== handleA && started !== handleB, text(missing));
+      const wroteNew = await client.callTool({ name: 'write_feima_design_file', arguments: { project: started, path: 'loose-poster/loose-poster.html', content: 'x' } });
+      assert.ok(!wroteNew.isError, text(wroteNew));
+      await fs.access(path.join(dataDir, 'anon', started, 'files', 'loose-poster', 'loose-poster.html'));
       const unknown = await client.callTool({ name: 'get_feima_design_artifact', arguments: { project: `odp_${'0'.repeat(32)}`, entryPath: 'x.html' } });
       assert.strictEqual(unknown.isError, true);
       assert.match(text(unknown), /unknown or has expired/);

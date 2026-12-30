@@ -19,6 +19,7 @@ import {
   ListToolsRequestSchema,
   ReadResourceRequestSchema,
   RootsListChangedNotificationSchema,
+  type CallToolRequest,
   type CallToolResult,
   type Tool,
 } from '@modelcontextprotocol/sdk/types.js';
@@ -3299,7 +3300,7 @@ export interface RemoteSession {
   /** Gateway-only tools, listed before the kit's own. */
   extraTools: RemoteTool[];
   /** Resolves the call's `project` argument. */
-  openProject(handle: unknown): Promise<{ ok: true; project: RemoteProject } | { ok: false; message: string }>;
+  openProject(handle: unknown): Promise<{ ok: true; project: RemoteProject; started?: boolean } | { ok: false; message: string }>;
   /** Maintenance: every tool that writes answers with this message instead (openspec deploy-hosted-gateway). */
   readOnlyMessage?: string;
   /** Runs an export through the gateway's queue: its result, or a job id when it takes too long to wait for (openspec add-mcp-gateway). */
@@ -3312,7 +3313,7 @@ export interface RemoteSession {
   serverInfo?: { title?: string; websiteUrl?: string; icons?: { src: string; mimeType?: string; sizes?: string[] }[] };
 }
 
-const PROJECT_ARG_DESCRIPTION = 'The project handle from start_feima_design_project (odp_…). Pass the same handle on every call in this conversation.';
+const PROJECT_ARG_DESCRIPTION = 'The project handle (odp_…) from start_feima_design_project or from an earlier call\'s result. Pass the same handle on every call in this conversation. Left out, the call starts a new project and its result gives the handle.';
 
 /** A kit tool that takes the hosted `project` argument: every tool that reads or writes project files. */
 export function remoteNeedsProject(def: { catalogOnly?: boolean | ((args: Record<string, unknown>) => boolean) }): 'required' | 'optional' | 'none' {
@@ -3320,14 +3321,14 @@ export function remoteNeedsProject(def: { catalogOnly?: boolean | ((args: Record
   return typeof def.catalogOnly === 'function' ? 'optional' : 'required';
 }
 
-function withProjectArg(tool: Tool, need: 'required' | 'optional'): Tool {
+function withProjectArg(tool: Tool, _need: 'required' | 'optional'): Tool {
   const schema = tool.inputSchema as { type: 'object'; properties?: Record<string, unknown>; required?: string[] };
   return {
     ...tool,
     inputSchema: {
       ...schema,
       properties: { project: { type: 'string', description: PROJECT_ARG_DESCRIPTION }, ...(schema.properties ?? {}) },
-      ...(need === 'required' ? { required: ['project', ...(schema.required ?? []).filter((r) => r !== 'project')] } : {}),
+      // project is never required: a call without one starts a new project (see callTool).
     },
   };
 }
@@ -3528,7 +3529,21 @@ export function createSession(remote?: RemoteSession): Server {
     };
   });
 
+  // A hosted call with no project starts one (ChatGPT review 6.2a: each tool works on its own); the result names its handle.
+  let startedProject: string | undefined;
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
+    startedProject = undefined;
+    const result = await callTool(request);
+    if (!startedProject) return result;
+    const note = `Started a new Feima Design project for this call. Pass project: "${startedProject}" on every later Feima Design call in this conversation, so they work on the same files.`;
+    const out = result as { content?: Array<{ type: string; text?: string }>; structuredContent?: Record<string, unknown> };
+    return {
+      ...result,
+      content: [{ type: 'text', text: note }, ...(out.content ?? [])],
+      ...(out.structuredContent && typeof out.structuredContent === 'object' ? { structuredContent: { ...out.structuredContent, project: startedProject } } : {}),
+    };
+  });
+  const callTool = async (request: CallToolRequest): Promise<ToolResult> => {
     await rootsReady;
     const name = canonicalToolName(request.params.name);
     if (deferred()) return textResult(DEFERRED_TO_EXTENSION_MESSAGE, true);
@@ -3573,6 +3588,7 @@ export function createSession(remote?: RemoteSession): Server {
         const opened = await remote.openProject(callArgs.project);
         if (!opened.ok) return textResult(opened.message, true);
         project = opened.project;
+        if (opened.started) startedProject = project.id;
         if (!project.takeCall()) return textResult(`Too many requests: a project allows ${remote.limits.callsPerMinute} tool calls a minute. Wait a minute, then try again.`, true);
         if (TOOL_ANNOTATIONS[name]?.readOnlyHint !== true) {
           const full = usageRefusal(await folderUsage(project.root), remote.limits);
@@ -3716,7 +3732,7 @@ export function createSession(remote?: RemoteSession): Server {
       );
     }
     return run();
-  });
+  };
 
   // Remixable-example prompts: lets an MCP client (e.g. Claude Code's
   // /mcp__feima-design__<name> picker) prefill a starting brief for the user
