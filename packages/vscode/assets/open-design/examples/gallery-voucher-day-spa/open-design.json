@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-voucher-day-spa",
+  "title": "Saltwater Day Spa: gift voucher",
+  "description": "A calm two-sided gift voucher for a seaside day spa in clay and cream: a drawn scallop-shell mark and soft wave lines on the front with a large $150, and a back with lines for the recipient and giver, the voucher number, expiry and how to book.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A gift voucher for Saltwater Day Spa in Byron Bay: $150 towards any treatment, with the recipient, who it's from, a voucher number, the expiry date and how to book. DL card (210×99 mm), front and back. Clay and cream, calm, with the spa's own mark."
+      }
+    }
+  }
+}

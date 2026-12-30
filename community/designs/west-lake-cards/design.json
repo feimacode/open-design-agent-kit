@@ -1,0 +1,14 @@
+{
+  "title": "West Lake travel cards",
+  "description": "A seven-card Xiaohongshu travel guide to West Lake in Hangzhou, in Chinese with bilingual titles, on warm cream paper.",
+  "kind": "social",
+  "tags": [
+    "carousel",
+    "travel",
+    "chinese"
+  ],
+  "creatorId": 248655,
+  "licence": "MIT",
+  "brief": "Make a Xiaohongshu travel-guide card carousel for Hangzhou West Lake — seven vertical 1080×1440 (3:4) cards in Chinese, all in one self-contained HTML file. Warm cream paper (#FBF2EA) with rose and sage accents and brown ink, rounded 40px card corners, soft shadows, decorative blurred color blobs, and CJK system fonts (PingFang SC / Microsoft YaHei).",
+  "submitted": "2026-10-10"
+}

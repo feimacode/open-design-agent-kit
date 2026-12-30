@@ -34,6 +34,17 @@ Chat (on claude.ai, in Desktop and on your phone) [ignores a plugin's local serv
 
 Install one Feima Design plugin at a time. **Feima Design** and **Feima Design Hosted** share a name, so their skills and tools would clash.
 
+## In the Chrome side panel
+
+Claude in Chrome's side panel runs your skills and connectors next to the page you're on, but it can't reach files on your computer (Max and Team plans, rolling out to Pro, since 12 August 2026). With the Feima Design Hosted plugin or the custom connector, and the Canva connector:
+
+- **Start from the tab.** Ask "import this design" with a Canva design open and the agent imports that design; you don't paste a link. With a website open, ask for its design system, an audit or a redesign.
+- **Canva templates.** On a template page, the agent asks once whether to click **Customize this template** for you (it adds a design to your Canva account), then imports the new design. Canva's connector can't open templates any other way.
+- **Full-size pictures.** The import downloads Canva's own exports on our hosted server, so photos come in full size. The agent never copies pictures off the page one by one.
+- **Results open in a tab**, because the panel is narrow; replies stay short and in-chat pickers sit in one column.
+
+Without the hosted server (the serverless directory plugin), imports from Canva can't download the exports, so pictures come in screen size; the reply says so and how to swap in your originals.
+
 ## Next
 
 - [Claude Code](claude-code.md), [Claude Desktop](claude-desktop.md), [Claude and ChatGPT on the web](claude-and-chatgpt-web.md)

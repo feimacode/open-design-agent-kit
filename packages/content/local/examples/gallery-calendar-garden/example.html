@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riverdale Community Garden: 2027 calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,600..900,100&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+:root { --paper: #f4ead7; --ink: #33241a; --muted: #6a5646; --rust: #9c431d; --olive: #5f6a2a; --mustard: #dba33b; --line: #dccbb0;
+  --font-display: "Fraunces", Georgia, serif; --font-body: "Work Sans", system-ui, sans-serif; }
+[data-od-card] { --od-bleed: 3mm; width: calc(210mm + 2 * var(--od-bleed)); height: calc(297mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; }
+body { margin: 0; background: #d6d1c8; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+p, h1, h2, h3, ul, ol, dl, dd, figure { margin: 0; }
+[data-od-card] { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 10pt; line-height: 1.4; }
+.photo { position: absolute; left: -1mm; right: -1mm; top: -1mm; height: calc(var(--od-bleed) + 128mm); overflow: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: sepia(0.12) saturate(0.95); }
+.tab { position: absolute; left: calc(var(--od-bleed) + 14mm); top: calc(var(--od-bleed) + 112mm); background: var(--rust); color: var(--paper); padding: 4mm 6mm; border-radius: 3mm; display: flex; align-items: baseline; gap: 4mm; }
+.tab span { font-family: var(--font-display); font-weight: 800; font-size: 22pt; line-height: 1; font-variation-settings: "SOFT" 100; }
+.tab b { font-weight: 600; font-size: 11pt; letter-spacing: 0.1em; }
+.months { position: absolute; left: calc(var(--od-bleed) + 14mm); right: calc(var(--od-bleed) + 14mm); top: calc(var(--od-bleed) + 144mm); bottom: calc(var(--od-bleed) + 24mm); display: grid; grid-template-columns: 1fr 1fr; gap: 12mm; }
+h3 { font-family: var(--font-display); font-weight: 800; font-size: 24pt; line-height: 1; color: var(--olive); font-variation-settings: "SOFT" 100; margin-bottom: 4mm; }
+.grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.2mm; text-align: center; }
+.grid i { font-style: normal; font-size: 9pt; font-weight: 600; color: var(--muted); padding-bottom: 1mm; border-bottom: 0.3mm solid var(--line); margin-bottom: 1mm; }
+.grid span { font-size: 10.5pt; width: 8mm; height: 8mm; justify-self: center; display: grid; place-items: center; border-radius: 50%; }
+.grid { row-gap: 1.2mm; }
+.lines { margin-top: 4mm; display: grid; gap: 6mm; }
+.lines p { font-size: 9pt; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.lines span { border-bottom: 0.3mm dashed var(--line); height: 0; }
+.month { display: flex; flex-direction: column; }
+.grid .we { color: var(--rust); }
+.grid .bee { background: var(--mustard); color: var(--ink); font-weight: 600; }
+.grid .ev { background: var(--olive); color: var(--paper); font-weight: 600; }
+.notes { list-style: none; padding: 0; margin-top: 5mm; display: grid; gap: 2mm; font-size: 10pt; }
+.notes b { font-weight: 600; margin-right: 1.5mm; }
+.notes .tip { background: #ead9b9; padding: 3mm 3.5mm; border-radius: 2mm; }
+.notes .tip b { display: block; color: var(--rust); font-size: 9pt; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 0.5mm; }
+.foot { position: absolute; left: calc(var(--od-bleed) + 14mm); right: calc(var(--od-bleed) + 14mm); bottom: calc(var(--od-bleed) + 10mm); display: flex; justify-content: space-between; align-items: center; font-size: 9pt; color: var(--muted); border-top: 0.3mm solid var(--line); padding-top: 3mm; margin: 0; }
+.key { display: inline-block; width: 3mm; height: 3mm; border-radius: 50%; margin: 0 1.5mm 0 4mm; vertical-align: -0.3mm; }
+.key.bee { background: var(--mustard); } .key.ev { background: var(--olive); }
+.cover .photo { height: calc(var(--od-bleed) + 150mm); }
+.cover .shade { position: absolute; left: 0; right: 0; bottom: 0; top: calc(var(--od-bleed) + 149mm); background: var(--paper); }
+.cover .title { position: absolute; left: calc(var(--od-bleed) + 14mm); right: calc(var(--od-bleed) + 14mm); bottom: calc(var(--od-bleed) + 14mm); top: 16mm; display: flex; flex-direction: column; }
+.cover .year { font-family: var(--font-display); font-weight: 900; font-size: 150pt; line-height: 0.8; color: var(--rust); margin-left: -2mm; font-variation-settings: "SOFT" 100; letter-spacing: -0.03em; }
+.cover h1 { font-family: var(--font-display); font-weight: 800; font-size: 30pt; line-height: 1.02; color: var(--ink); margin-top: 6mm; font-variation-settings: "SOFT" 100; }
+.cover .sub { margin-top: 8mm; display: flex; justify-content: space-between; align-items: flex-end; font-size: 11pt; }
+.cover .inside { list-style: none; padding: 5mm 0 0; margin-top: auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6mm; border-top: 0.4mm solid var(--rust); }
+.cover .inside li { font-size: 11pt; color: var(--ink); }
+.cover .inside b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 30pt; line-height: 1; color: var(--olive); font-variation-settings: "SOFT" 100; }
+.cover .badge { position: absolute; right: calc(var(--od-bleed) + 17mm); top: calc(var(--od-bleed) + 162mm); width: 44mm; height: 44mm; }
+</style>
+</head>
+<body>
+<div data-od-card class="cover">
+  <div class="photo"><img src="assets/cover.webp" alt="Raised beds of tomatoes and sunflowers beside the garden shed in late-summer light"></div>
+  <div class="shade">
+  <div class="title" style="bottom: 14mm; left: 17mm; right: 17mm; position:absolute;">
+    <p class="year">2027</p>
+    <h1>A year in the<br>Riverdale Community Garden</h1>
+    <p class="sub"><span>What to sow each month, working bees<br>and the dates to keep free.</span><span>Working bees: first Saturday, 9 am</span></p>
+    <ul class="inside"><li><b>12</b>months of sowing tips</li><li><b>12</b>working bees</li><li><b>3</b>garden days to keep free</li></ul>
+  </div></div>
+  <svg class="badge" viewBox="0 0 100 100" role="img" aria-label="Riverdale Community Garden badge"><defs><path id="ring" d="M50 50 m-36 0 a36 36 0 1 1 72 0 a36 36 0 1 1 -72 0"/></defs><circle cx="50" cy="50" r="48" fill="#5f6a2a"/><circle cx="50" cy="50" r="44" fill="none" stroke="#f4ead7" stroke-width="0.8"/><text font-family="Work Sans, sans-serif" font-size="12.5" font-weight="600" letter-spacing="0.6" fill="#f4ead7"><textPath href="#ring">RIVERDALE · GARDEN · 2027 ·</textPath></text><circle cx="50" cy="50" r="25" fill="#f4ead7"/><path d="M50 66 V46 M50 54 c-9 -1 -12 -8 -11 -14 c8 0 11 6 11 14 M50 50 c8 -1 11 -8 9 -13 c-7 0 -10 5 -9 13" fill="#9c431d" stroke="#9c431d" stroke-width="2" stroke-linejoin="round"/></svg>
+</div>
+
+<div data-od-card>
+  <div class="photo"><img src="assets/summer-harvest.webp" alt="A crate of tomatoes, zucchini and basil on the potting bench"></div>
+  <div class="tab"><span>Summer</span><b>01–02</b></div>
+  <div class="months"><section class="month"><h3>January</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span></span><span></span><span></span><span class="">1</span><span class="bee we">2</span><span class="we">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="we">9</span><span class="we">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="we">16</span><span class="we">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="we">23</span><span class="we">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="we">30</span><span class="we">31</span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Sow beans, basil and carrots. Water deeply at dawn.</li><li><b>2 Jan</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section><section class="month"><h3>February</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="bee we">6</span><span class="we">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="we">13</span><span class="we">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="we">20</span><span class="we">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="we">27</span><span class="we">28</span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Sow broccoli and cabbage in trays for autumn.</li><li><b>6 Feb</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section></div>
+  <p class="foot"><span>Riverdale Community Garden 2027</span><span><i class="key bee"></i>Working bee <i class="key ev"></i>Garden event</span></p>
+</div>
+<div data-od-card>
+  <div class="photo"><img src="assets/autumn-pumpkins.webp" alt="Pumpkins curing on straw beside a bed of garlic cloves"></div>
+  <div class="tab"><span>Autumn</span><b>03–04</b></div>
+  <div class="months"><section class="month"><h3>March</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="bee we">6</span><span class="we">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="we">13</span><span class="we">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="ev we">20</span><span class="we">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="we">27</span><span class="we">28</span><span class="">29</span><span class="">30</span><span class="">31</span><span></span><span></span><span></span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Plant out brassicas; sow spinach, beetroot and coriander.</li><li><b>6 Mar</b> Working bee, 9 am</li><li><b>20 Mar</b> Harvest festival</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section><section class="month"><h3>April</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span></span><span></span><span class="">1</span><span class="">2</span><span class="bee we">3</span><span class="we">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="we">10</span><span class="we">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="we">17</span><span class="we">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="we">24</span><span class="we">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span></span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Plant garlic around Anzac Day; sow broad beans.</li><li><b>3 Apr</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section></div>
+  <p class="foot"><span>Riverdale Community Garden 2027</span><span><i class="key bee"></i>Working bee <i class="key ev"></i>Garden event</span></p>
+</div>
+<div data-od-card>
+  <div class="photo"><img src="assets/winter-beds.webp" alt="Kale, broad beans and leeks on a misty winter morning"></div>
+  <div class="tab"><span>Early winter</span><b>05–06</b></div>
+  <div class="months"><section class="month"><h3>May</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span></span><span></span><span></span><span></span><span class="bee we">1</span><span class="we">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="we">8</span><span class="we">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="we">15</span><span class="we">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="we">22</span><span class="we">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="we">29</span><span class="we">30</span><span class="">31</span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Sow peas and onions; mulch beds before the frosts.</li><li><b>1 May</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section><section class="month"><h3>June</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="bee we">5</span><span class="we">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="we">12</span><span class="we">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="we">19</span><span class="we">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="we">26</span><span class="we">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span></span><span></span><span></span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Plant bare-root fruit trees and asparagus crowns.</li><li><b>5 Jun</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section></div>
+  <p class="foot"><span>Riverdale Community Garden 2027</span><span><i class="key bee"></i>Working bee <i class="key ev"></i>Garden event</span></p>
+</div>
+<div data-od-card>
+  <div class="photo"><img src="assets/winter-pruning.webp" alt="A freshly pruned apple tree and a basket of twigs on a frosty morning"></div>
+  <div class="tab"><span>Winter</span><b>07–08</b></div>
+  <div class="months"><section class="month"><h3>July</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span></span><span></span><span class="">1</span><span class="">2</span><span class="bee we">3</span><span class="we">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="we">10</span><span class="we">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="we">17</span><span class="we">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="we">24</span><span class="we">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="we">31</span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Prune fruit trees; start tomato seeds indoors.</li><li><b>3 Jul</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section><section class="month"><h3>August</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span></span><span></span><span></span><span></span><span></span><span class="we">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="bee we">7</span><span class="we">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="we">14</span><span class="we">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="we">21</span><span class="we">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="we">28</span><span class="we">29</span><span class="">30</span><span class="">31</span><span></span><span></span><span></span><span></span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Sow lettuce and potatoes; top beds with compost.</li><li><b>7 Aug</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section></div>
+  <p class="foot"><span>Riverdale Community Garden 2027</span><span><i class="key bee"></i>Working bee <i class="key ev"></i>Garden event</span></p>
+</div>
+<div data-od-card>
+  <div class="photo"><img src="assets/spring-peas.webp" alt="Peas on a bamboo trellis with calendula and borage"></div>
+  <div class="tab"><span>Spring</span><b>09–10</b></div>
+  <div class="months"><section class="month"><h3>September</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span></span><span class="">1</span><span class="">2</span><span class="">3</span><span class="bee we">4</span><span class="we">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="ev we">11</span><span class="we">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="we">18</span><span class="we">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="we">25</span><span class="we">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span></span><span></span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Sow tomatoes, capsicum and zucchini in trays.</li><li><b>4 Sep</b> Working bee, 9 am</li><li><b>11 Sep</b> Seed swap</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section><section class="month"><h3>October</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span></span><span></span><span></span><span class="">1</span><span class="bee we">2</span><span class="we">3</span><span class="">4</span><span class="">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="we">9</span><span class="we">10</span><span class="">11</span><span class="">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="we">16</span><span class="we">17</span><span class="">18</span><span class="">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="we">23</span><span class="we">24</span><span class="">25</span><span class="">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="we">30</span><span class="we">31</span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Plant out tomatoes after the last frost; sow corn.</li><li><b>2 Oct</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section></div>
+  <p class="foot"><span>Riverdale Community Garden 2027</span><span><i class="key bee"></i>Working bee <i class="key ev"></i>Garden event</span></p>
+</div>
+<div data-od-card>
+  <div class="photo"><img src="assets/summer-table.webp" alt="The shared table under festoon lights on a summer evening"></div>
+  <div class="tab"><span>Early summer</span><b>11–12</b></div>
+  <div class="months"><section class="month"><h3>November</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span class="">1</span><span class="">2</span><span class="">3</span><span class="">4</span><span class="">5</span><span class="bee we">6</span><span class="we">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="">11</span><span class="">12</span><span class="we">13</span><span class="we">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="">18</span><span class="">19</span><span class="we">20</span><span class="we">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="">25</span><span class="">26</span><span class="we">27</span><span class="we">28</span><span class="">29</span><span class="">30</span><span></span><span></span><span></span><span></span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Sow pumpkins, cucumbers and basil; stake tomatoes.</li><li><b>6 Nov</b> Working bee, 9 am</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section><section class="month"><h3>December</h3>
+      <div class="grid"><i>M</i><i>T</i><i>W</i><i>T</i><i>F</i><i>S</i><i>S</i><span></span><span></span><span class="">1</span><span class="">2</span><span class="">3</span><span class="bee we">4</span><span class="we">5</span><span class="">6</span><span class="">7</span><span class="">8</span><span class="">9</span><span class="">10</span><span class="ev we">11</span><span class="we">12</span><span class="">13</span><span class="">14</span><span class="">15</span><span class="">16</span><span class="">17</span><span class="we">18</span><span class="we">19</span><span class="">20</span><span class="">21</span><span class="">22</span><span class="">23</span><span class="">24</span><span class="we">25</span><span class="we">26</span><span class="">27</span><span class="">28</span><span class="">29</span><span class="">30</span><span class="">31</span><span></span><span></span></div>
+      <ul class="notes"><li class="tip"><b>Sow and plant</b> Harvest every day; sow lettuce under shade cloth.</li><li><b>4 Dec</b> Working bee, 9 am</li><li><b>11 Dec</b> End-of-year picnic</li></ul><div class="lines"><p>Notes</p><span></span><span></span></div></section></div>
+  <p class="foot"><span>Riverdale Community Garden 2027</span><span><i class="key bee"></i>Working bee <i class="key ev"></i>Garden event</span></p>
+</div>
+</body>
+</html>

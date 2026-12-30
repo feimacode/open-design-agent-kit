@@ -1,0 +1,12 @@
+{
+  "name": "example-display-font",
+  "title": "Display font: Kiln Display",
+  "description": "An original display font grown from a made-up ceramics studio's wordmark, built into OTF and WOFF2, with a specimen.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Turn the Kiln wordmark into a headline font we can type with: capitals, figures and basic punctuation, the same stem and square ends. Build it and show me a specimen."
+      }
+    }
+  }
+}

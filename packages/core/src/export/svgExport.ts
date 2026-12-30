@@ -295,6 +295,11 @@ async function makeFontLoader(page: Page, faces: SvgFontFace[], override?: (url:
             const loaded = parse(face, await bytes(face.url));
             if (loaded) return loaded;
           }
+          // A kit-built font (openspec add-display-fonts) ships its OTF beside the WOFF2: read that.
+          if (face && /\.woff2(\?|$)/i.test(face.url)) {
+            const loaded = parse(face, await bytes(face.url.replace(/\.woff2(\?|$)/i, '.otf$1')));
+            if (loaded) return loaded;
+          }
           // A Google family (or one served only as WOFF2 from Google): ask the CSS API for TrueType.
           if (!fam || (face && !/fonts\.gstatic\.com|fonts\.googleapis\.com/.test(face.url) && !override)) return undefined;
           if (override) return parse(face ?? { family: fam, weight: String(weight), style, url: '' }, await override(googleTtfCssUrl(fam, weight, style)));

@@ -9,7 +9,7 @@
 
 import { hasDesignMdFrontMatter } from './designMdSpec';
 import { getAllSchemaNames } from '../vendored/designTokenSchema';
-import { parseTokensCss } from './designSystemTokens';
+import { parseTokensCss, specTokensCss } from './designSystemTokens';
 import { roleForName } from './sourceExtraction';
 import { extractFontFamilies, extractHexColors, rankColors } from './tokenExtraction';
 
@@ -80,12 +80,14 @@ export function buildDesignSystemMarkdown(input: BuildDesignSystemMarkdownInput)
  * (`--color-primary`, `--background`, `--font-heading`) are copied under that
  * contract name (openspec add-brand-from-screenshot-or-css, the same name table
  * as extraction). Values are never assigned to roles by inference: a colour
- * with no telling name stays out. Returns undefined when nothing maps (or the
- * source is itself a DESIGN.md); the preview then shows the design system as
+ * with no telling name stays out. A DESIGN.md spec file gives its front-matter
+ * tokens. Returns undefined when nothing maps (or the source is a prose
+ * DESIGN.md); the preview then shows the design system as
  * approximated, with a Generate tokens.css action.
  */
 export function buildDesignSystemTokensCss(rawContent: string, sourceLabel: string): string | undefined {
-  if (looksLikeDesignMd(rawContent)) return undefined;
+  // A DESIGN.md spec file states its tokens: write them as tokens.css (openspec read-design-md-spec).
+  if (looksLikeDesignMd(rawContent)) return specTokensCss(rawContent)?.replace(/^\/\* From DESIGN\.md's front matter/, `/* Imported from ${sourceLabel.replace(/\*\//g, '* /')}: DESIGN.md front matter`);
   const contract = new Set(getAllSchemaNames());
   const all = [...parseTokensCss(rawContent)];
   const declared = all.filter(([name]) => contract.has(name));

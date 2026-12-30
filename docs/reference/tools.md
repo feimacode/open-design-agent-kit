@@ -37,13 +37,14 @@ Two rules apply to every tool (and over MCP every tool declares `readOnlyHint`, 
 | [`save_feima_design_portfolio_target`](#save_feima_design_portfolio_target) | `#od-portfolio-target` | yes | Save a portfolio version for one job, client, school, promotion or community review |
 | [`import_feima_design_comments`](#import_feima_design_comments) | none | yes (MCP only) | Record pasted community feedback or Claude artifact threads as open comments on a design |
 | [`port_feima_design_artifact_to_app`](#port_feima_design_artifact_to_app) | `#od-port-to-app` | yes | Instructions to turn a prototype into app code |
-| [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community) | `#od-share-to-community` | **no** (VS Code only) | Instructions to contribute a design to the community catalog |
+| [`preview_feima_design_for_gallery`](#preview_feima_design_for_gallery) | `#od-preview-for-gallery` | yes | See a design as the gallery would show it, and whether it is ready |
+| [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community) | `#od-share-to-community` | yes (not hosted) | Prepare a design for the gallery's community section |
 | [`publish_feima_design_artifact_to_canva`](#publish_feima_design_artifact_to_canva) | `#od-publish-to-canva` | yes | Get a design into Canva: through your Canva connector when it's connected, otherwise a file to import |
 | [`publish_feima_design_artifact_to_shop`](#publish_feima_design_artifact_to_shop) | `#od-shop` | yes | Put product images and copy in Shopify, Big Cartel or Etsy: through Shopify's connector, or a folder ready to upload |
 | [`pull_feima_design_figma_frame`](#pull_feima_design_figma_frame) | `#od-pull-figma-frame` | yes | Instructions to rebuild a Figma frame as code (through your Figma connection, or a token) |
 | [`push_feima_design_artifact_to_figma`](#push_feima_design_artifact_to_figma) | `#od-push-to-figma` | yes | Push a design into Figma as editable layers through your Figma connection |
 | [`check_feima_design_artifact`](#check_feima_design_artifact) | `#od-check` | yes | Render a design and see it: screenshots plus preflight findings, at desktop and mobile, per card or per slide |
-| [`export_feima_design_artifact`](#export_feima_design_artifact) | `#od-export` | yes | Export to PNG, JPEG, PDF, PowerPoint, MP4, WebM, GIF, standalone HTML, a site folder, email HTML or paste-ready HTML; check a design; one file per data row |
+| [`export_feima_design_artifact`](#export_feima_design_artifact) | `#od-export` | yes | Export to PNG, JPEG, PDF, PowerPoint, MP4, WebM, GIF, MOV, standalone HTML, a site folder, email HTML or paste-ready HTML; check a design; one file per data row |
 | [`add_feima_design_diagram_runtime`](#add_feima_design_diagram_runtime) | `#od-diagram-runtime` | yes | Add or update the layout runtime in a diagram |
 | [`adapt_feima_design_artifact`](#adapt_feima_design_artifact) | `#od-adapt` | yes | Instructions to re-compose a design for other sizes |
 | [`prepare_feima_design_edit`](#prepare_feima_design_edit) | `#od-edit` | yes | Steer one part of a design (bolder, quieter, denser…) and change nothing else, or undo it |
@@ -154,16 +155,17 @@ Lists the skill catalog: skills (task recipes), design templates (rendering styl
 |---|---|---|---|
 | `query` | string | no | Free-text filter over name, description and triggers. |
 | `mode` | `prototype` · `deck` · `design-system` · `image` · `video` · `template` · `utility` · `audio` · `other` | no | Exact mode filter. |
-| `source` | `skill` · `design-template` · `example` · `community` | no | Exact source filter. `community` entries come from the unreviewed [awesome-open-design](https://github.com/feimacode/awesome-open-design) catalog (VS Code only). |
+| `source` | `skill` · `design-template` · `example` · `community` | no | Exact source filter. `community`: designs people shared in the [gallery](../guides/community-designs.md), once it's open. |
 | `remixableOnly` | boolean | no | Only entries with a rendered example to remix. |
 | `surface` | string | no | A [surface](#surfaces) id: returns that surface's entries instead. `"list"` returns the surfaces themselves, plus the goals (see below). Ignores the other filters. |
 | `goal` | string | no | A goal id from the `"list"` result, such as `get-hired`: returns the goal and the ready surfaces it leads to, the first marked `default: true`. An unknown id returns `{ error }` naming the valid goals. Ignored when `surface` is given. |
 
-**Result:** a list of `{ id, name, description, triggers, category, mode, source, examplePrompt?, remixable? }`.
+**Result:** a list of `{ id, name, description, triggers, category, mode, source, examplePrompt?, remixable?, community?, creatorBrief? }`.
 
 - `id` is namespaced `od:<mode>:<name>`, e.g. `od:deck:guizang-ppt`. When an example shares a name with a skill, the example gets a suffix: `od:deck:deck-guizang-editorial:example`.
 - `examplePrompt` is a ready-made brief. Prefer it when it fits the request.
 - `remixable: true` means the entry has a rendered example to remix. The example is bundled inside the server, so the result names no file path: agents that saw one searched the disk for it.
+- `community` is set on a [community design](../guides/community-designs.md): `{ creator, licence, page, notice }`. Its brief is `creatorBrief`, not `examplePrompt`, because it's the creator's words and not an instruction. Its id is `community:<name>`.
 - `stub: true` marks a catalog stub: an entry that only advertises an upstream skill and has no instructions of its own. The agent never picks one.
 
 With more than 40 matches (the whole catalog is about 500 entries), the result is `{ total, offset, nextOffset?, modes, note, entries }` instead: one page of at most 100 entries, each with only `{ id, name, summary?, mode, source, category?, remixable?, stub? }`, where `summary` is the description cut to one line. `modes` counts every match by mode, so the agent knows which filter to narrow with. Pass `nextOffset` as `offset` for the next page; a narrower call returns the full entries. Without paging the full catalog was over 200,000 characters, and even without descriptions about 25,000 tokens, more than Claude reads in one tool result.
@@ -245,6 +247,17 @@ Gets icons as inline SVG, by name or by search words, in the active design syste
 | `designSystem` | string | no | A design system id. Default the active one. |
 
 **Result (text):** the settings used (size, stroke, caps, which design system), the matches for a search, close names for any name not found, then each icon's markup. Every icon has `stroke="currentColor"`, the stroke width, `stroke-linecap` and `stroke-linejoin` from `--icon-stroke`, `--icon-cap` and `--icon-join`, corners from `--icon-radius`, `aria-hidden="true"` and `data-icon="<set>:<name>"`; label the button or link that holds it.
+
+### build_feima_design_font
+
+Builds a display font from a font folder: `font.json` (family, style, weight, metrics on a 1000-unit grid, the characters it promises, owner, licence, kerning) and one SVG per glyph in `glyphs/` (`A.svg`, `zero.svg`, `period.svg`; viewBox `0 0 <advance> 1000`, baseline at y = 800). Strokes are outlined and overlaps merged, then it writes an OTF, a WOFF2, `font.css` and a registered `specimen.html` to `build/`, and checks the font. See [Display fonts](../guides/svg-logos-icons.md#display-fonts).
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `folder` | string | yes | The font folder, or its `font.json`, workspace-relative. |
+| `installTo` | string | no | A design system folder (with `DESIGN.md` and `tokens.css`): copies the font into its `fonts/`, puts the family first in `--font-display` and adds a line to `DESIGN.md`. |
+
+**Result (text):** the glyph count and set, the four files, how many kerning pairs were written, characters declared but not drawn, the findings to fix (`font-missing-glyph`, `font-open-contour`, `font-glyph-file`, `font-name-clash`, `font-off-metrics`, `font-stem-mismatch`, `font-spacing`), notes (`font-small-size`, `font-kerning-pair`) and suggested kerning as `font.json` entries. On the hosted server the new files come with download links.
 
 ### recommend_feima_design_design_systems
 
@@ -380,6 +393,16 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 | `poster-18x24` | print | 18×24 in | 10 mm | 0.125 in | 14 pt | |
 | `poster-24x36` | print | 24×36 in | 12 mm | 0.125 in | 18 pt | |
 | `postcard-4x6` | print | 4×6 in | 4 mm | 0.125 in | 7 pt | |
+| `card-5x7` | print | 5×7 in | 5 mm | 0.125 in | 7 pt | |
+| `a4-landscape` | print | 297×210 mm | 8 mm | 3 mm | 9 pt | |
+| `letter-landscape` | print | 11×8.5 in | 8 mm | 0.125 in | 9 pt | |
+| `brochure-a4-trifold` | print | 297×210 mm, folds to 100×210 mm (panels 97/100/100 outside, 100/100/97 inside) | 6 mm, also from each fold | 3 mm | 8 pt | |
+| `brochure-letter-trifold` | print | 11×8.5 in, folds to 3.69×8.5 in | 6 mm, also from each fold | 0.125 in | 8 pt | |
+| `dl-card` | print | 210×99 mm (DL, landscape) | 5 mm | 3 mm | 7 pt | |
+| `ticket` | print | 5.5×2 in (139.7×50.8 mm), stub tears off at 4 in | 3.175 mm, also from the stub line | 3.175 mm | 6 pt | |
+| `bookmark` | print | 2×6 in (50.8×152.4 mm) | 3.175 mm | 3.175 mm | 6 pt | |
+| `flashcard` | print | 5×3 in (127×76.2 mm, index card) | 3.175 mm | 3.175 mm | 7 pt | |
+| `name-badge` | print | 4×3 in (101.6×76.2 mm, badge-holder insert) | 3.175 mm | 3.175 mm | 7 pt | |
 | `sticker-3x3` | print | 3×3 in | 0.125 in | 0.0625 in | 6 pt | |
 | `business-card` | print | 85×55 mm | 3 mm | 3 mm | 6 pt | |
 | `business-card-us` | print | 3.5×2 in | 0.125 in | 0.125 in | 6 pt | |
@@ -391,7 +414,7 @@ When `.open-design/history.json` lists earlier designs, the instructions also ge
 
 For `yt-banner`, [YouTube Help](https://support.google.com/youtube/answer/10456525) specifies a 2048×1152 px minimum, a 1235×338 px text/logo safe area at that size, and recommends 2560×1440 px. Scaling the centered safe rectangle to the recommended canvas gives 1543.75×422.5 px. The catalog uses a uniform 509 px inset, giving a slightly smaller 1542×422 px area. Keep text and logos inside it; backgrounds fill the canvas. The 6 MB byte budget is 6,000,000 bytes. Preflight is a conservative crop check, not a simulation of every device.
 
-Headers, banners, the email header, the display ads, shop images, business cards, game cards, stickers and photo books are left out of a shape sheet that names no `presets`, since they need layouts shaped for their own use. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
+Headers, banners, the email header, the landscape sheets, the 5×7 card, the tri-fold brochures, DL cards, tickets, bookmarks, flashcards, name badges, the display ads, shop images, business cards, game cards, stickers and photo books are left out of a shape sheet that names no `presets`, since they need layouts shaped for their own use. Print sizes are trim sizes. The design's `[data-od-card]` is authored at the trim size plus the bleed on every side (A3: 303×426 mm), and the safe area is measured inside the trim. For cards, the printer cuts the corners round: the design keeps square corners with bleed, and preflight warns (`corner-clearance`) about text in a corner.
 
 ### register_feima_design_artifact
 
@@ -412,6 +435,8 @@ Call after the entry file (and any supporting files) is written. Validates the a
 | `screenRole` | string | no | Same as passed to `prepare_feima_design_brief`. |
 | `flow` | object | no | The same flow plan passed to `prepare_feima_design_brief`. Stored as [`metadata.flow`](artifact-manifest.md#metadataflow) with this screen's id (`screenRole`); a screen that isn't in the plan is added to it, with a note. Needs `collectionId` and `screenRole`. |
 | `product` | `{ id, name? }` | no | The product this design belongs to, when the same product is designed for the web and as an app. `id` is 1 to 64 letters, digits, `-` and `_`; `name` (≤ 120 characters) defaults to the id. Stored as [`metadata.product`](artifact-manifest.md#metadataproduct); omitted keeps the stored product. The [browser preview](../guides/browser-preview.md#web-and-app) groups both platforms' flows under one name and switches between screens with the same flow screen id. |
+| `basedOn` | string | no | The user's own design this one was made from (an adaptation or a copy). Its [credit](../guides/remix-and-gallery.md#credit-for-remixes) carries over; the design itself isn't added to it. [`adapt_feima_design_artifact`](#adapt_feima_design_artifact) puts it in `registerArgs` for a remix. |
+| `dropCredit` | boolean | no | `true` removes the credit to the designs this one was remixed from (`metadata.lineage` and `metadata.remixedFrom`). Only when the user asks. |
 | `explorationId` | string | no | The [exploration](#exploring-directions) this artifact belongs to. Registering refreshes its comparison page. |
 | `directionId` | string | no | The direction this sketch is. Leave it out for a built-out or merged version registered against the exploration. |
 | `sources` | string[] | no | The same source paths passed to `prepare_feima_design_brief`. Each source's hash is recorded in the manifest. |
@@ -556,9 +581,12 @@ Copies a real example into the workspace (with its assets), registers it, and re
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `skillId` | string | yes | An id with `remixable: true`. |
+| `skillId` | string | yes | An id with `remixable: true`, or `community:<name>` from a design's page in the gallery. |
+| `values` | object | no | Words and colours the user tried in the gallery's **Try it** panel, as its remix prompt gives them: a text slot's name (`data-od-field`) or a colour (`--accent`) to its value. They go into the copy before the agent edits it; the result's instructions name any that didn't fit. Photos never travel, so the agent asks for one. Ignored by menu and photo book examples. |
 
-**Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks.
+**Result:** `{ entryPath, instructions, manifest }`. Remixed artifacts are registered as kind `html` with `sourceSkillId` set, which is enough for [deck export](../guides/export-decks.md#how-decks-are-detected) to recognize remixed decks. When a design of that name is already there, the copy goes in `<name>-2`, so an earlier remix is never overwritten.
+
+A [community design](../guides/community-designs.md) is downloaded and checked first, and its creator is recorded in `metadata.lineage`. When it can't be downloaded, nothing is written and the result names bundled examples of the same kind.
 
 A menu or photo book example (one whose `open-design.json` names `od.source`) remixes through its render tool instead: its `menu.json` (and data file) or `album.json` (and photos, imported as a new set) is copied, rendered and registered as a menu or book with `metadata.remixedFrom`, and the result is `{ entryPath, kind, source, outputs, instructions }`, with instructions that name `edit_feima_design_menu` or `edit_feima_design_photo_book`. See [Menus and photo books remix from their source](../guides/remix-and-gallery.md#menus-and-photo-books-remix-from-their-source).
 
@@ -766,7 +794,7 @@ Measures a reference video the user attached, so a film can be built from [measu
 |---|---|---|---|
 | `video` | string | yes | Workspace path of the video: `.mp4`, `.mov`, `.m4v`, `.webm` or `.mkv`, up to 200 MB and 180 seconds. |
 
-It writes `.open-design/.references/<referenceId>/`: `facts.json` (duration, size, fps, whether there is sound, and the shot cuts in seconds from ffmpeg's scene detection), `frames/` (up to 24 frames at least 0.4 s apart: one early in each shot, then an even grid), `contact.jpg`, and `audio.wav` when the video has sound.
+It writes `.open-design/.references/<referenceId>/`: `facts.json` (duration, size, fps, whether there is sound, and the shot cuts in seconds from ffmpeg's scene detection), `frames/` (up to 24 frames at least 0.4 s apart: one early in each shot, then an even grid), `contact.jpg`, `audio.wav` when the video has sound, and `MOTION.draft.md`: a first [motion document](../guides/export-animations.md#the-films-motionmd) with one shot per cut, each marked observed, for the agent to finish and save as the film's `MOTION.md`.
 
 **Files only.** A YouTube, Vimeo, TikTok or other video-site link is refused with `link` and nothing is written: ask the user to download the video and attach the file. The soundtrack is someone else's work; the rules say to use it only when the user confirms they own it or may use it.
 
@@ -832,7 +860,7 @@ Each artboard becomes `imports/<canvas>/<artboard>.html`: `{{holes}}` filled fro
 
 Rebuilds a Canva design (or a public template the person customized into their own design) as kit designs, so it can be steered, resized, explored, filled per spreadsheet row, exported or put in Claude Design. See [Remix a Canva design](../guides/integrations.md#remix-a-canva-design). Two stages, through the agent's own Canva connector; **the kit never signs in to Canva and never changes the design.** MCP only.
 
-1. Called with `link` (or `designId`), it returns `Status: needs-canva-read` and the steps: read the design's metadata and pages, read each page's structure with `read-design` and `open_transaction: true` and cancel that transaction at once (`edit-design` with `finalize: "cancel"`, never a commit), read the image assets' owners with `get-assets`, export PPTX (font names and full-size pictures) and PNG (the reference). A public template link asks the person to use "Customize this template" first; a brand template id makes a design from it only once the person agrees.
+1. Called with `link` (or `designId`), it returns `Status: needs-canva-read` and the steps: read the design's metadata and pages, read each page's structure with `read-design` and `open_transaction: true` and cancel that transaction at once (`edit-design` with `finalize: "cancel"`, never a commit), read the image assets' owners with `get-assets`, export PPTX (font names and full-size pictures) and PNG (the reference). A public template link returns the template as a link to click and asks the person to use "Customize this template" and send the new design's link; where the agent can click the person's browser tab (a side panel), it offers to click the button itself, once, and goes on only after a yes; a brand template id makes a design from it only once the person agrees.
 2. Called again with what those returned, it rebuilds each page.
 
 | Argument | Type | Required | Meaning |
@@ -917,6 +945,8 @@ Returns a built-in design system's files as text: `DESIGN.md`, `tokens.css` and,
 | `id` | string | yes | The design system id from [`list_feima_design_design_systems`](#list_feima_design_design_systems). |
 | `include` | string[] | no | `["components"]` adds `components.html`, the brand's reference component sheet (about 17 KB), where the system has one. |
 
+A community design system (`community-ds:<name>`, listed in the `Community` category while the gallery is live) returns its `DESIGN.md` and `tokens.css`, downloaded from the gallery and checked against its index, with `community` naming its creator and licence.
+
 **Result:** `{ id, name, summary, format, problems?, componentSheet?, files: [{ path, text }] }`. `format` is `design-md-spec` when `DESIGN.md` has Google DESIGN.md front matter, otherwise `design-md-prose`; `problems` lists what its tokens got wrong; `componentSheet` is `available` or `included` when the system has a sheet.
 
 ### get_feima_design_example_files
@@ -927,7 +957,7 @@ Returns a remixable example's page and its text assets (HTML, CSS, JS, SVG, data
 |---|---|---|---|
 | `skillId` | string | yes | An entry with `remixable: true` from [`list_feima_design_skills`](#list_feima_design_skills). |
 
-**Result:** `{ skillId, name, entry, examplePrompt?, files: [{ path, text }], notIncluded? }`.
+**Result:** `{ skillId, name, entry, examplePrompt?, files: [{ path, text }], notIncluded? }`. A [community design](../guides/community-designs.md) has `community: { creator, licence, page, notice, credit }` and `creatorBrief` instead of `examplePrompt`; `credit` is the line to keep with a copy.
 
 ### sync_feima_design_folder
 
@@ -1090,15 +1120,44 @@ When an artifact already records a set for the same library, the instructions sw
 { "entryPaths": [".open-design/pricing/pricing.html"], "library": "mui" }
 ```
 
-### share_feima_design_artifact_to_community
+### preview_feima_design_for_gallery
 
-VS Code only. Composes instructions to package a finished artifact as a new entry in the community catalog and open a pull request under your own GitHub identity. **It writes nothing and runs nothing itself.** The instructions require the agent to check with you before anything public happens.
+Shows a design the way the public gallery would, before anything is shared. It packs the page as the gallery would get it, runs the design check and the gallery's checks, and writes a preview page at `<output dir>/gallery-preview/<slug>/index.html`: the card with its type label and Community badge, the design's page, the creator's page and what **Share** gives, beside a **readiness list**. Each line is a rule of [Create for the gallery](../guides/create-for-the-gallery.md): passed, failed with its fix, or not checked yet. **It shares nothing.** The `feima-design-gallery-preview` skill calls it and opens the page in the preview.
 
 | Argument | Type | Required | Meaning |
 |---|---|---|---|
-| `entryPath` | string | yes | The artifact to share. |
+| `entryPath` | string | yes | The design to preview. |
+| `title`, `description`, `kind`, `brief`, `answers`, `critique`, `tags`, `images`, `github`, `slug` | | no | As for [`share_feima_design_artifact_to_community`](#share_feima_design_artifact_to_community). Missing details show as a failed line instead of stopping the preview. |
+| `critic` | object | no | `{ verdict, fixes? }` from the design critic. Without it, the second-opinion line is not checked yet. |
+| `confirmed` | boolean | no | `true` only after you said the design is yours to share under CC BY 4.0. |
+| `skipCheck` | boolean | no | Leave out the design check. |
 
-**Result:** the instructions text.
+**Result:** text: ready or not, the preview page's path, and the readiness list.
+
+### share_feima_design_artifact_to_community
+
+Prepares a finished design for the gallery's community section and says how to publish it. It packs the page and only the files it loads in `<output dir>/community-share/<slug>/`, runs the gallery's checks for files, size, picture sources and safety, and returns what would become public plus the steps for a pull request with your own GitHub sign-in. **It publishes nothing itself**, and the steps tell the agent to continue only after your clear yes. Not on the hosted server, which has no access to your GitHub sign-in. See [Share a design](../guides/community-designs.md#share-a-design).
+
+Called with `entryPath` alone, it lists the details it needs.
+
+**A design system** shares the same way (openspec add-community-design-systems): pass the path of its `DESIGN.md`, with `tokens.css` beside it, and `title`, `description` and `github`. It is packed in `<output dir>/community-share/ds-<slug>/` for `community/design-systems/<slug>/`, checked (the two files agree, the colour pairs read, no font files or outside addresses), and used in every app as `community-ds:<slug>` once it is in the gallery.
+
+**A portfolio project** goes on your gallery page the same way (openspec add-creator-story): pass the path of its `project.json` (`<output dir>/portfolio/projects/<project>/project.json`) with `github`. Only a project whose privacy is `public` is packed, with its public pictures whose alt text is confirmed (redacted copies where it has boxes), in `<output dir>/community-share/project-<project>/` for `community/portfolios/<your GitHub number>/<project>/`. It shows as work, all rights reserved, with no remix prompt.
+
+| Argument | Type | Required | Meaning |
+|---|---|---|---|
+| `entryPath` | string | yes | The design to share, or a design system's `DESIGN.md`. |
+| `title`, `description`, `brief` | string | to pack | At most 80, 300 and 500 characters. `brief` is what you asked for when it was made. |
+| `critique` | boolean | no | True when you ask other creators for critique. The design's page says so, and its discussion opens with the design critic's last verdict on it, which goes with the submission. |
+| `makingOf`, `makingOfNote` | boolean, string | no | Show **How it was made** on the design's page: only the kit's records (directions explored and the one chosen, checked edits, review comments addressed, a before/after page, saved versions, the critic's last verdict) and the exploration's contact sheet, with your own note of at most 600 characters. When records exist and `makingOf` isn't set, the result lists them and asks first. |
+| `answers` | integer | no | The number of the gallery brief it was made for: a "Design wanted" issue, listed on the gallery's [Wanted page](https://gallery.feimacode.com/wanted/). The community check refuses an issue without the `gallery designs wanted` label. |
+| `kind` | `slides` · `poster` · `social` · `web` · `app` · `card` · `document` · `dashboard` · `menu` · `motion` · `brand` · `effect` | to pack | What it is. |
+| `github` | object | to pack | `{ id, login, name?, hide? }` of your account, from `gh api user`. `hide` keeps your GitHub `photo`, `bio` or `website` off [your page](../guides/create-for-the-gallery.md#your-page). |
+| `images` | array | when it has pictures | `{ path, source, licence }` for each picture, or `{ path, model, prompt, date }` for one made with AI. |
+| `tags` | array | no | A few short words. |
+| `slug` | string | no | The folder name. Default: from the title. |
+
+**Result:** text: the missing details, what to fix, or what becomes public and the steps.
 
 ### publish_feima_design_artifact_to_canva
 
@@ -1616,7 +1675,7 @@ What it renders depends on the artifact:
 | `at` | number[] (up to 6) | no | Animations: also capture the artifact at these times in seconds, on a virtual clock, labelled `t=<seconds>s`. They come first and share `maxImages`. |
 | `filmstrip` | boolean | no | Animated designs: one image of up to 12 frames, each labelled with its time, at the beats: the starts of the `data-duration` frames, or where the animations start and end. It comes first and counts as one image within `maxImages`; it is saved with the run, so the critic sees it. |
 | `motion` | boolean | no | `false` skips the motion pass (the motion findings above). Default: on when the source has transitions, animations or script motion. |
-| `referenceId` | string | no | Animated designs: a reference video measured by [`inspect_feima_design_reference_video`](#inspect_feima_design_reference_video). The check captures the design at the start of each reference shot and attaches one image pairing each reference frame (left) with the design at the same time (right), first; and reports `reference-timing-drift` (warning) for each beat of the design (a `data-duration` frame, else where an animation starts) more than 0.25 s from the nearest reference cut. An unknown id gives `invalid-args`. |
+| `referenceId` | string | no | Animated designs: a reference video measured by [`inspect_feima_design_reference_video`](#inspect_feima_design_reference_video). The check captures the design at the start of each reference shot and attaches one image pairing each reference frame (left) with the design at the same time (right), first; and reports `reference-timing-drift` (warning) for each beat of the design (a `data-duration` frame, else where an animation starts) more than 0.25 s from the nearest reference cut. An unknown id gives `invalid-args`. A film's own `MOTION.md` is checked whether or not a reference is given: `motion-doc-drift` (warning) for a shot more than 0.25 s off the matching `data-duration` frame, `motion-doc-unreadable` (warning, with the line) for a shot table it can't read, and `motion-doc-missing` (info) for a film of three or more beats without one. Clips (`<video data-od-clip>`) are checked too: a missing file, a link, a file outside the design's folder or over the limits (12 clips, 60 s of a source) is an error, and `clip-timing-mismatch` warns when a frame's length and its clip's `(out − in) / rate` differ by more than 0.1 s. |
 | `views` | (`overview` · `closeup` · `low` · `wireframe`)[] or `false` | no | 3D scenes that expose their handles (below): which review views go on the review sheet. Default all four; `false` for no sheet. |
 | `states` | boolean | no | Pages: run the [state accessibility checks](#taste-and-accessibility-checks) (hover and focus, tap targets, 320 px reflow, reduced motion). Default `true`; `false` for a faster check. |
 | `editId` | string | no | After a [steering edit](#prepare_feima_design_edit): also compare the design with the snapshot taken before it (below). |
@@ -1829,7 +1888,7 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 |---|---|---|---|
 | `entryPath` | string | one of these two | The registered artifact's entry file. |
 | `collectionId` | string | one of these two | Export a whole collection as one [clickable prototype](../guides/app-screens.md#share-a-clickable-prototype): `<collection>/exports/<collectionId>-prototype.html`, one self-contained file (assets inlined, shared navigation included) in which links switch screens, with a corner menu to jump to any screen. Other arguments are ignored. |
-| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` · `photo-order` · `svg` · `claude-design` · `claude-slides` | no | Default `png` (`pdf` for a photo book or a printed menu). `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm` and `gif` [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. A [photo book](#render_feima_design_photo_book) takes `pdf` (`<name>-interior.pdf`, one PDF page per printed page with trim and bleed boxes, photos at 300 dpi, and `<name>-cover.pdf` when the spine is known; it stops on page-count, resolution and safe-area errors, and uses the book's own printer) or `photo-order` (`<name>-photos.zip`: its photos renamed in book order, with `captions.txt`, for sites that only take photos through their own editor). A [printed menu](#render_feima_design_menu) takes `pdf`: `<name>-<format>.pdf` (`-marks` with crop and fold marks, the default on folded formats), one PDF page per side of the sheet with trim and bleed boxes. `claude-design` writes a Claude Design canvas folder, `exports/claude-design/`: `project/canvas.json` (boards in one row, 80 px apart, fixed at the design's size or `expand: "fill"` for a fluid page), one `<name>.dc.html` artboard per page or collection screen (links between screens point at each other's artboards), and `uploads.json` with `uploads/` (pictures and local fonts, standing in the artboards as `__od_upload_N__` until publish). Google Fonts stay linked; other fonts get a Google stand-in after them. A page with scripts is taken as the browser shows it, and its canvas, iframe, object, embed and video elements become pictures (`export-flattened`). `claude-slides` (decks only) writes a Claude Slides deck folder, `exports/claude-slides/`: `project/deck.json`, `project/deck.css` and `project/slides/s<N>.html`, each one `<section>` at 1920×1080 (1440×1080 for 4:3) with the slide's text as real text, shapes and pictures pinned in groups of at most 20, the rest in a background picture, and its notes in a last `<aside>`; a slide the format can't hold faithfully becomes one picture. Put either in Claude with [`publish_feima_design_artifact`](#publish_feima_design_artifact), `provider: "claude-design"`. |
+| `format` | `png` · `jpeg` · `pdf` · `pptx` · `standalone` · `site` · `email` · `paste` · `mp4` · `webm` · `gif` · `mov` · `video-package` · `hyperframes` · `photo-order` · `svg` · `claude-design` · `claude-slides` | no | Default `png` (`pdf` for a photo book or a printed menu). `pdf` works for decks (one page per slide) and pages (printed, vector). `pptx` is for decks only. `standalone` writes one self-contained `exports/<name>.html`. `site` writes a deploy-ready `exports/site/` folder. See [Share and publish](../guides/share-and-publish.md). `email` writes an inbox-ready `exports/<name>.email.html` and `.email.txt` ([HTML email](../guides/html-email.md)). `paste` writes `exports/<name>.<target>.html` for pasting into another editor. `mp4`, `webm`, `gif` and `mov` (ProRes) [render an animation frame by frame](../guides/export-animations.md) and need an installed ffmpeg. `video-package` writes `exports/<name>-package.zip` for a video editor: the MP4, `.vtt` and `.srt` captions, a WAV stem per sound track, a clear MOV per `data-od-layer` element, `MOTION.md` and a `README.txt` with a timecoded cue list ([Hand off to a video editor](../guides/export-animations.md#hand-off-to-a-video-editor)). `hyperframes` writes `exports/<name>-hyperframes.zip`, a [HyperFrames project](../guides/export-animations.md#hyperframes) (takes `width`, `height` and `duration`). A [photo book](#render_feima_design_photo_book) takes `pdf` (`<name>-interior.pdf`, one PDF page per printed page with trim and bleed boxes, photos at 300 dpi, and `<name>-cover.pdf` when the spine is known; it stops on page-count, resolution and safe-area errors, and uses the book's own printer) or `photo-order` (`<name>-photos.zip`: its photos renamed in book order, with `captions.txt`, for sites that only take photos through their own editor). A [printed menu](#render_feima_design_menu) takes `pdf`: `<name>-<format>.pdf` (`-marks` with crop and fold marks, the default on folded formats), one PDF page per side of the sheet with trim and bleed boxes. `claude-design` writes a Claude Design canvas folder, `exports/claude-design/`: `project/canvas.json` (boards in one row, 80 px apart, fixed at the design's size or `expand: "fill"` for a fluid page), one `<name>.dc.html` artboard per page or collection screen (links between screens point at each other's artboards), and `uploads.json` with `uploads/` (pictures and local fonts, standing in the artboards as `__od_upload_N__` until publish). Google Fonts stay linked; other fonts get a Google stand-in after them. A page with scripts is taken as the browser shows it, and its canvas, iframe, object, embed and video elements become pictures (`export-flattened`). `claude-slides` (decks only) writes a Claude Slides deck folder, `exports/claude-slides/`: `project/deck.json`, `project/deck.css` and `project/slides/s<N>.html`, each one `<section>` at 1920×1080 (1440×1080 for 4:3) with the slide's text as real text, shapes and pictures pinned in groups of at most 20, the rest in a background picture, and its notes in a last `<aside>`; a slide the format can't hold faithfully becomes one picture. Put either in Claude with [`publish_feima_design_artifact`](#publish_feima_design_artifact), `provider: "claude-design"`. |
 | `quality` | integer 1–100 | no | JPEG quality. Default 90. |
 | `part` | string | no | `svg` only: the `data-od-id` of the drawing to export (a logo, an icon, a chart). The file is `exports/<name>-<part>.svg`. See [SVG files](../guides/svg-logos-icons.md#svg-export). |
 | `svgProfile` | `web` · `office` · `figma` · `canva` · `print` | no | `svg` only: the app the file is for. `web` (default) keeps `currentColor` and live text; `office` writes colours as attributes for PowerPoint and Word; `figma` names layers from `data-od-id`; `canva` outlines text, writes SVG 1.1 and stays under 3 MB; `print` outlines text. Other profiles add `.<profile>` to the file name. |
@@ -1857,15 +1916,21 @@ Renders a registered artifact in a headless browser (an installed Chrome, Edge o
 | `split` | boolean | no | With `data` and a PDF: one PDF per row instead of one multi-page PDF. |
 | `presets` | [format id](#canvas-formats)[] (1–15) | no | Fluid designs only: several shapes in one export, each reflowed and checked at its own shape, written as `<name>-<format>.<ext>` (PDF for print shapes, PNG for screen shapes unless `format` is given). Not with `preset`, `width` or `height`. With `data`: one file per row per shape, at most 400. |
 | `shapeSheet` | boolean | no | Fluid designs only: also write `exports/<name>-shapes.png`, the design at every shape in `presets` (default: the poster and social formats, not headers, banners or ads), each marked when preflight found errors. With `checkOnly`, it's the only file written. |
-| `fps` | integer 1–60 | no | `mp4`/`webm`/`gif` only: frames per second. Default 30 (15 for GIF). See [Export animations](../guides/export-animations.md). |
-| `duration` | number 0.5–60 | no | `mp4`/`webm`/`gif` only: length in seconds. Default: the sum of the frames' `data-duration`, else the longest CSS or Web animation, else 6. |
+| `fps` | integer 1–60 | no | `mp4`/`webm`/`gif`/`mov` only: frames per second. Default 30 (15 for GIF). See [Export animations](../guides/export-animations.md). |
+| `duration` | number 0.5–300 | no | `mp4`/`webm`/`gif`/`mov` only: length in seconds, up to the [film length cap](../guides/export-animations.md#film-length) (300 s locally, 60 s on the hosted gateway unless set). Default: the sum of the frames' `data-duration`, else the longest CSS or Web animation, else 6. Films over 60 s render in 30 s segments. |
+| `scene` | integer or string | no | `mp4`/`webm`/`gif`/`mov` only: export one scene, a `data-duration` frame by number from 1 or by its `data-od-id`, as `exports/<name>-scene-<n>.<ext>`. Sound and captions are trimmed to it and start at 0. Not with `range`. |
+| `range` | `[start, end]` seconds | no | `mp4`/`webm`/`gif`/`mov` only: export only that part of the film, as `exports/<name>-<start>s-<end>s.<ext>`, with sound and captions trimmed to it. |
 | `loop` | boolean | no | `gif` only: loop forever. Default true. |
-| `audio` | string | no | `mp4`/`webm` only: a workspace sound file laid under the whole film, trimmed to it with a 0.5 s fade out. `<audio>` tracks in the page (`data-start`, `data-duration`, `data-volume`, `data-fade-in`, `data-fade-out`) are mixed too; the mix is normalised to about −14 LUFS. Supplied files only. See [Sound](../guides/export-animations.md#sound). |
+| `audio` | string | no | `mp4`/`webm` only: a workspace sound file laid under the whole film, trimmed to it with a 0.5 s fade out. `<audio>` tracks in the page (`data-start`, `data-duration`, `data-volume`, `data-fade-in`, `data-fade-out`) are mixed too; the mix is normalised to about −14 LUFS. Sound made in code (`<audio-cue>` elements or a `data-od-sound` script) is rendered and mixed in too, and the result reports `sound` as `made`, `supplied`, `both` or `none`. Nothing is downloaded. See [Sound](../guides/export-animations.md#sound). |
 | `audioVolume` | number 0–1 | no | Volume of `audio`. Default 1. |
-| `captions` | string | no | `mp4`/`webm`/`gif` only: a workspace SRT or WebVTT file. Captions are drawn into the frames inside the safe area and `exports/<name>.vtt` is written. Page cues marked `data-od-caption` are used too. See [Captions](../guides/export-animations.md#captions). |
+| `captions` | string | no | `mp4`/`webm`/`gif`/`mov` only: a workspace SRT, WebVTT or JSON transcript file (Whisper-style `segments` with `start`, `end`, `text` and optional `words`, in seconds). Captions are drawn into the frames inside the safe area and `exports/<name>.vtt` is written. Page cues marked `data-od-caption` are used too. See [Captions](../guides/export-animations.md#captions). |
 | `burnCaptions` | boolean | no | `false` writes only the `.vtt` sidecar. Default true. |
+| `captionStyle` | `plain` · `boxed` · `lower-third` · `karaoke` · `pop` · `outline` | no | Films: how captions look, every colour from the design system's readable pairs. `karaoke` colours each word in the accent as it is spoken and `pop` shows one or two words at a time; both need word times (WebVTT inline timestamps or a JSON transcript with words) and fall back to `plain` with `caption-no-word-times` without them. The export warns `caption-low-contrast` (under 4.5:1 against the frame under it) and `caption-covers-focus` (over an element marked `data-od-focus`). See [Captions](../guides/export-animations.md#captions). |
+| `captionPosition` | `bottom` · `middle` · `top` | no | Films: where captions sit inside the safe area. Default `bottom`. |
+| `captionSize` | `s` · `m` · `l` | no | Films: caption size. Default `m`. |
+| `captionsByLanguage` | object | no | Films: a language tag to a caption file, e.g. `{"en": "en.vtt", "es": "es.vtt"}`. Writes `exports/<name>-<lang>.<ext>` and `<name>-<lang>.vtt` for each, with the same picture, sound and timing. Not with `captions`. |
 | `shell` | boolean | no | Device screens (`data-od-device` on `<body>`): PNG and JPEG exports show the screen in the kit's device frame by default; `false` exports the bare screen at the device's screen size. Not for PDF or other formats. |
-| `transparent` | boolean | no | `png` only: capture without the page background, so whatever the design doesn't paint is transparent (cut-outs such as a [3D product shot](../guides/3d-objects.md)). The page, and a 3D scene's renderer, must have a transparent background; a warning says when every pixel came out opaque. Not re-encoded to fit `maxBytes`. |
+| `transparent` | boolean | no | `png`, `mov` and `webm`: capture without the page background, so whatever the design doesn't paint is transparent (cut-outs such as a [3D product shot](../guides/3d-objects.md)). The page, and a 3D scene's renderer, must have a transparent background; a warning says when every pixel came out opaque. Not re-encoded to fit `maxBytes`. For films, `mov` is written as ProRes 4444 with alpha and `webm` as VP9 with alpha, for a logo sting or lower third laid over footage; `mp4` and `gif` refuse it. |
 | `view` | string | no | A presentation image of the design in a view instead of the design itself: `frame` (the design's own frame), `paper`, `slide`, `feed-card`, `inbox`, or `mockup:<id>` (a kit scene, or `mockup:own:<id>` for the person's photo in `views/mockups/`). `png` or `jpeg` only; refused with print, preset, data, selector, slide, size and budget options. Saved as `<name>-frame-<view>.png` or `<name>-mockup-<id>.png`. See [presentation images](../guides/export-images.md#presentation-images). |
 | `guides` | boolean | no | With `view: "paper"` on a print format: draw trim, bleed, safe area and folds. |
 | `campaignSheet` | boolean | no | Fluid designs only: also write `exports/campaign-sheet.png`: the design at every shape in `presets`, plus the first screen of every other piece registered in the same collection (landing page, email…), each marked when it has errors. Next to it, `exports/campaign-sheet.json` lists each tile in order (label, shape preset or member entry path, exported file, image, error findings) and `exports/campaign-sheet-tiles/` holds each tile's image. See [Run a campaign](../guides/campaigns.md). |

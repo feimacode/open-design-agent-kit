@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kicks Lab 48-hour sale: three Instagram stories</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@500;700;800&display=swap">
+<style>
+:root { --red: #cc0f1a; --pink: #ff4f9a; --cream: #fff1e6; --ink: #1a0a10; --paper-desk: #2a0c14;
+  --font-display: "Archivo Black", Impact, sans-serif; --font-body: "Archivo", system-ui, sans-serif; }
+body { margin: 0; background: var(--paper-desk); display: flex; gap: 40px; padding: 40px; flex-wrap: wrap; }
+[data-od-card] { width: 1080px; height: 1920px; position: relative; overflow: hidden; box-sizing: border-box; font-family: var(--font-body); color: var(--cream); flex: none; }
+p, h1, h2 { margin: 0; }
+/* Story UI covers the top 250 px and bottom 340 px: keep words between. */
+.safe { position: absolute; left: 80px; right: 80px; top: 260px; bottom: 360px; display: flex; flex-direction: column; }
+.logo { display: flex; align-items: center; gap: 22px; color: var(--cream); --logo-ink: var(--red); font-family: var(--font-display); font-size: 50px; text-transform: uppercase; letter-spacing: 0.02em; }
+.logo svg { width: 104px; height: 104px; }
+.photo { position: absolute; left: 0; width: 100%; object-fit: cover; }
+/* 1: tease */
+.s1 { background: #e0232a; }
+.s1 .photo { top: 1000px; height: 920px; object-position: 50% 40%; }
+.s1 .fade { position: absolute; left: 0; right: 0; top: 998px; height: 260px; background: linear-gradient(#e0232a, rgba(224,35,42,0)); }
+.s1 h1 { font-family: var(--font-display); font-weight: 400; font-size: 200px; line-height: 0.82; letter-spacing: -0.03em; margin-top: 40px; color: var(--cream); }
+.s1 .sub { font-family: var(--font-display); font-size: 92px; line-height: 1; text-transform: uppercase; margin-top: 22px; color: #ffc2d6; }
+.s1 .start { font-family: var(--font-body); font-weight: 800; font-size: 50px; line-height: 1; margin-top: 16px; color: var(--cream); }
+/* 2: product */
+.s2 { background: #fc438a; color: var(--ink); }
+.s2 .logo { color: var(--ink); --logo-ink: #fd4489; }
+.s2 .photo { top: 400px; height: 960px; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); object-position: 50% 45%; }
+.s2 .tag { position: absolute; right: 70px; top: 520px; width: 300px; height: 300px; border-radius: 50%; background: var(--red); color: var(--cream); display: grid; place-items: center; text-align: center; font-family: var(--font-display); font-size: 92px; line-height: 0.85; transform: rotate(-12deg); }
+.s2 .tag small { display: block; font-family: var(--font-body); font-weight: 800; font-size: 40px; }
+.s2 .info { margin-top: auto; background: var(--cream); color: var(--ink); border-radius: 36px; padding: 44px 48px; position: relative; }
+.s2 h2 { font-family: var(--font-display); font-weight: 400; font-size: 84px; line-height: 0.95; }
+.s2 .price { display: flex; align-items: baseline; gap: 26px; margin-top: 22px; font-weight: 800; font-size: 64px; }
+.s2 .price s { font-weight: 500; font-size: 46px; color: #6b2a45; }
+.s2 .sizes { margin-top: 14px; font-weight: 500; font-size: 38px; color: #4a2333; }
+/* 3: countdown */
+.s3 { background: linear-gradient(#e0102f, #8f0a22); }
+.s3 .photo { top: 0; height: 100%; opacity: 0.14; mix-blend-mode: multiply; object-position: 40% 50%; }
+.s3 h1 { font-family: var(--font-display); font-weight: 400; font-size: 150px; line-height: 0.88; text-transform: uppercase; margin-top: 70px; color: var(--cream); }
+.s3 h1 em { font-style: normal; color: #ffc2d6; }
+.ends-l { margin-top: 60px; font-weight: 800; font-size: 40px; text-transform: uppercase; letter-spacing: 0.12em; color: #ffc2d6; }
+.clock { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 20px; margin-top: 18px; }
+.clock div { background: var(--ink); border-radius: 30px; padding: 26px 24px 20px; text-align: center; }
+.clock b { display: block; font-family: var(--font-display); font-weight: 400; font-size: 100px; line-height: 1.1; color: var(--cream); }
+.clock span { font-weight: 800; font-size: 36px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--cream); }
+.ends { font-weight: 700; font-size: 48px; margin-top: 40px; color: var(--cream); }
+.code { margin-top: auto; border: 6px dashed var(--pink); border-radius: 30px; padding: 34px 40px; display: flex; justify-content: space-between; align-items: center; background: rgba(26,10,16,0.85); }
+.code p { font-weight: 700; font-size: 40px; color: var(--cream); }
+.code b { font-family: var(--font-display); font-weight: 400; font-size: 76px; color: var(--pink); letter-spacing: 0.04em; }
+.link.dark { color: var(--ink); }
+.link { margin-top: 28px; text-align: center; font-weight: 800; font-size: 44px; color: var(--cream); }
+</style>
+</head>
+<body>
+<div data-od-card class="s1">
+  <img class="photo" src="assets/sneaker-flatlay.webp" alt="Three pairs of retro sneakers in red, pink and cream on a red background">
+  <div class="fade"></div>
+  <div class="safe">
+    <p class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="10" fill="currentColor"/><path d="M13 9 V31 M13 21 L26 9 M18 17 L28 31" stroke="var(--logo-ink)" stroke-width="5" fill="none" stroke-linecap="square"/></svg>Kicks Lab</p>
+    <h1>48<br>HRS</h1>
+    <p class="sub">Up to 40% off</p>
+    <p class="start">Starts Friday 6 pm</p>
+  </div>
+</div>
+<div data-od-card class="s2">
+  <img class="photo" src="assets/sneaker-float.webp" alt="A white, coral and hot-pink retro runner floating on pink">
+  <div class="tag"><span>32%<small>off</small></span></div>
+  <div class="safe">
+    <p class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="10" fill="currentColor"/><path d="M13 9 V31 M13 21 L26 9 M18 17 L28 31" stroke="var(--logo-ink)" stroke-width="5" fill="none" stroke-linecap="square"/></svg>Kicks Lab</p>
+    <div class="info"><h2>Racer 88<br>Coral Rush</h2><p class="price">$129 <s>$189</s></p><p class="sizes">Sale price for 48 hours only</p></div>
+    <p class="link dark">Tap the link to shop</p>
+  </div>
+</div>
+<div data-od-card class="s3">
+  <img class="photo" src="assets/sneaker-flatlay.webp" alt="">
+  <div class="safe">
+    <p class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="10" fill="currentColor"/><path d="M13 9 V31 M13 21 L26 9 M18 17 L28 31" stroke="var(--logo-ink)" stroke-width="5" fill="none" stroke-linecap="square"/></svg>Kicks Lab</p>
+    <h1>Last<br><em>call</em></h1>
+    <p class="ends-l">Ends</p><div class="clock"><div><b>SUN</b></div><div><b>11.59</b></div><div><b>PM</b></div></div>
+    <p class="ends">Up to 40% off ends Sunday night.</p>
+    <div class="code"><p>Use code at checkout</p><b>KICKS48</b></div>
+    <p class="link">Tap the link to shop</p>
+  </div>
+</div>
+</body>
+</html>

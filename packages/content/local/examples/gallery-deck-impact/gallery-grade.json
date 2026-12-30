@@ -1,0 +1,20 @@
+{
+  "brief": "Nonprofit impact report, forest green and gold, elegant. Riverbend Landcare's 2026 year: 12,400 trees planted, 38 volunteer days, water quality up, donors thanked, 2027 goals. 10 slides, 2 charts. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

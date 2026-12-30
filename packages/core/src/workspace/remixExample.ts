@@ -1,5 +1,6 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
+import { readArtifact } from '../vendored/artifactCreate';
 
 export interface CopyExampleResult {
   /** Paths of copied supporting files, relative to the entry file's own directory. */
@@ -24,8 +25,7 @@ async function listFilesRecursive(dir: string, baseDir: string): Promise<string[
  * Copies a vendored example artifact (example.html + a sibling assets/
  * folder, if present) into the workspace at entryPath. `assetsRoot` is
  * always one of a small, caller-resolved set of known roots (the bundled
- * built-in assets, or the runtime-fetched community-content cache — see
- * resolveContentRoot) — never a path derived from arbitrary user/model
+ * built-in assets, or a community cache — see ContentIndex.exampleRoot) — never a path derived from arbitrary user/model
  * input — so only the destination needs a workspace-escape guard.
  */
 export async function copyExampleArtifact(options: {
@@ -49,6 +49,8 @@ export async function copyExampleArtifact(options: {
 
   await fs.mkdir(destDir, { recursive: true });
   await fs.copyFile(sourceHtmlAbs, destHtmlAbs);
+  // The example's MOTION.md (openspec add-film-motion-doc) goes with it, so the remix keeps its structure.
+  await fs.copyFile(path.join(sourceDir, 'MOTION.md'), path.join(destDir, 'MOTION.md')).catch(() => undefined);
 
   const sourceAssetsDir = path.join(sourceDir, 'assets');
   let supportingFiles: string[] = [];
@@ -62,4 +64,15 @@ export async function copyExampleArtifact(options: {
   }
 
   return { supportingFiles };
+}
+
+/**
+ * The metadata of the user's own design another one is made from (register's
+ * `basedOn`), for its credit chain. The design itself isn't added to the chain.
+ */
+export async function creditedMetadata(workspaceRoot: string, basedOn: string | undefined): Promise<{ ok: true; metadata?: unknown } | { ok: false; error: string }> {
+  if (basedOn === undefined) return { ok: true };
+  const source = await readArtifact({ workspaceRoot, entryPath: basedOn }).catch(() => null);
+  if (!source?.manifest) return { ok: false, error: `basedOn "${basedOn}" isn't a registered design in this workspace.` };
+  return { ok: true, metadata: source.manifest.metadata };
 }

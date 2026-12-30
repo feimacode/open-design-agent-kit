@@ -1,29 +1,53 @@
 name: Gallery
 
 # Builds the design-system and example gallery (scripts/build-gallery.ts) and
-# deploys it to GitHub Pages. Run by hand only while it's a pilot: the site is
-# public once deployed, so nothing goes live on a push. Needs Pages enabled with
-# "GitHub Actions" as the source (Settings > Pages).
+# deploys it to GitHub Pages. `live` in packages/content/local/gallery-site.json
+# is the one switch for public (openspec open-public-gallery):
 #
-# Inputs: `all` builds every bundled design system and example instead of the
-# pilot in gallery/pilot.json; `index` lets search engines index the site.
+#   live: false  runs by hand only, builds the pilot (or everything with `all`)
+#                and keeps the noindex tag on every page.
+#   live: true   also runs after a merge into dev that changes the gallery,
+#                always builds everything, and lets search engines in. A weekly run
+#                picks up changed GitHub photos, bios and usernames of creators
+#                (openspec add-creator-profiles). GitHub runs a schedule from the
+#                default branch, main, so it needs this file there, `main` allowed
+#                in the environment too, and checks dev out itself.
+#
+# Needs Pages enabled with "GitHub Actions" as the source (Settings > Pages) and
+# `dev` allowed in the github-pages environment (Settings > Environments).
 
 on:
+  push:
+    branches: [dev]
+    paths:
+      - 'packages/content/**'
+      - 'claude-design-systems/**'
+      - 'gallery/**'
+      - 'community/**'
+      - 'scripts/build-gallery.ts'
+      - 'scripts/communityDesigns.ts'
+      - 'scripts/gallery*.ts'
+      - 'scripts/community-credit.ts'
+      - 'scripts/gallery/**'
+      - 'packages/core/src/community/**'
+      - 'packages/core/src/content/**'
+      - 'packages/core/src/preview/**'
+      - 'packages/core/src/generation/designSystemPreview.ts'
+      - '.github/workflows/gallery.yml'
+  schedule:
+    - cron: '20 3 * * 1'
   workflow_dispatch:
     inputs:
       all:
-        description: 'Build every design system and example, not just the pilot'
-        required: false
-        type: boolean
-        default: false
-      index:
-        description: 'Let search engines index the site (drops the noindex tag)'
+        description: 'Build every design system and example, not just the pilot (always on while live)'
         required: false
         type: boolean
         default: false
 
 permissions:
   contents: read
+  # The briefs for the Wanted page are issues.
+  issues: read
   pages: write
   id-token: write
 
@@ -32,11 +56,38 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
+  # A merge deploys only while the gallery is live; a run by hand always does.
+  switch:
     runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.live.outputs.deploy }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+
+      - name: Is the gallery live?
+        id: live
+        run: |
+          live=$(jq -r '.live' packages/content/local/gallery-site.json)
+          if [ "$live" = "true" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then deploy=true; else deploy=false; fi
+          echo "deploy=$deploy" >> "$GITHUB_OUTPUT"
+          echo "live: $live, deploy: $deploy" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: switch
+    if: needs.switch.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      # The release tags say which version first has each design; file contents
+      # of older commits aren't needed.
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'dev' || github.ref }}
+          fetch-depth: 0
+          filter: blob:none
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -52,12 +103,19 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
 
+      # The runner has no Chinese, Japanese or Korean font, so that text would be
+      # pictured as empty boxes.
+      - name: Install fonts for the pictures
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends fonts-noto-cjk
+
       # ubuntu-latest ships Google Chrome, which the thumbnails use.
+      # The token only raises GitHub's limit for reading creators' public profiles.
       - name: Build the gallery
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
-          ARGS="--out dist/gallery --base-url ${{ steps.pages.outputs.base_url }}"
+          ARGS="--out dist/gallery --profiles --base-url ${{ steps.pages.outputs.base_url }}"
           if [ "${{ inputs.all }}" == "true" ]; then ARGS="$ARGS --all"; fi
-          if [ "${{ inputs.index }}" == "true" ]; then ARGS="$ARGS --index"; fi
           npx tsx scripts/build-gallery.ts $ARGS
 
       - name: Upload the site
@@ -75,3 +133,46 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+  # Credit on GitHub (openspec add-creator-reach): the README's "Made by the
+  # community" strip and the contributors list in CONTRIBUTING.md, proposed as a
+  # pull request into dev so a maintainer sees it. Only from dev's own code.
+  # A pull request opened with this token starts no other workflow; it changes
+  # only those three files.
+  credit:
+    needs: build
+    if: github.ref == 'refs/heads/dev' || github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: dev
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npx tsx scripts/community-credit.ts --readme
+      - name: Propose the change
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { execFileSync } = require('child_process');
+            const git = (...args) => execFileSync('git', args, { encoding: 'utf8' });
+            const files = ['README.md', 'CONTRIBUTING.md', '.all-contributorsrc'];
+            if (!git('status', '--porcelain', '--', ...files).trim()) return core.info('The credit is up to date.');
+            const branch = 'gallery/community-credit';
+            git('config', 'user.name', 'github-actions[bot]');
+            git('config', 'user.email', '41898282+github-actions[bot]@users.noreply.github.com');
+            git('switch', '-c', branch);
+            git('add', '--', ...files);
+            git('commit', '-m', 'Credit the newest community creators\n\nThe README strip and the contributors list, from community/.');
+            git('push', '--force', 'origin', branch);
+            const body = 'The README\'s "Made by the community" strip and the contributors list in CONTRIBUTING.md, brought up to date with the creators whose designs are listed in the gallery. Made by the gallery workflow from `community/`.\n\nThis pull request was opened by a workflow, so other checks don\'t start on their own; close and reopen it to run them.';
+            const open = await github.rest.pulls.list({ owner: context.repo.owner, repo: context.repo.repo, head: `${context.repo.owner}:${branch}`, state: 'open' });
+            if (open.data[0]) return core.info(`Updated #${open.data[0].number}.`);
+            const pr = await github.rest.pulls.create({ owner: context.repo.owner, repo: context.repo.repo, base: 'dev', head: branch, title: 'Credit the newest community creators', body });
+            core.info(`Opened #${pr.data.number}.`);

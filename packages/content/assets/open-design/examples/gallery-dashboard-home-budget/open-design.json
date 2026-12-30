@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-dashboard-home-budget",
+  "title": "The Bell household — Household budget",
+  "description": "A family’s spending wheel reserves money for three bills and shows progress towards a lakeside camping trip.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "The Bell household — Household budget. For 18 March 2027 put the amount left in a segmented spending wheel. Wrap the budget breakdown around the wheel and separate the next bills from a camping savings scene below it. Distinguish amounts committed from free spending. Use a centred wheel with a vertical bill list on mobile. Sage #C5D9B6, coral #E98068 and pine #173C34. Use Nunito. House mark and original illustrated lakeside campsite with tent, trees and sun. No photos. Responsive HTML with labelled sample data, local fonts and no network dependencies."
+      }
+    }
+  }
+}

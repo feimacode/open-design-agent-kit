@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-app-plant-care",
+  "title": "Leaf plant care app: three phone screens",
+  "description": "Three soft phone screens in forest and cream for a plant care app: a Today list with plant photos and tick buttons, a plant detail page with a photo hero, care needs and a watering countdown, and a month care calendar with coloured task dots.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Three phone screens for Leaf, a plant care app: today's care list, a plant's detail page with its care needs and next watering, and a care calendar for the month. Forest and cream, soft and friendly; real plant photos and the app's leaf mark."
+      }
+    }
+  }
+}

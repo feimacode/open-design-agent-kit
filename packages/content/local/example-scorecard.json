@@ -746,6 +746,510 @@
         "contrast": 1
       }
     },
+    "gallery-app-ferry-tickets": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-app-language": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-app-onboarding-running": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-app-recipes": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-app-sleep": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-app-trip-planner": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-brochure-winery": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-catalogue-furniture": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-certificate-swim": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-dashboard-bakery-sales": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 1,
+      "codes": {
+        "cream-palette": 1
+      }
+    },
+    "gallery-dashboard-creator": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 1,
+      "codes": {
+        "screen-economy": 1
+      }
+    },
+    "gallery-dashboard-finance-quarter": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 1,
+      "codes": {
+        "screen-economy": 1
+      }
+    },
+    "gallery-dashboard-home-budget": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-dashboard-solar-farm": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-dashboard-team-goals": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 1,
+      "codes": {
+        "cream-palette": 1
+      }
+    },
+    "gallery-deck-impact": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-lesson-water": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-marketing-plan": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-onboarding": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-proposal": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-qbr": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-roadmap": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-talk": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-doc-field-guide": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-doc-magazine-feature": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-doc-meeting-notes": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-doc-new-starter": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-doc-product-spec": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-doc-runbook": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-digest-running": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-invite-gallery": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-launch-tent": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-order-shipped": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-thanks-foodbank": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-email-welcome-coffee": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-flyer-clay-kids": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-newsletter-school": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-photo-book-road-trip": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-farmers-market": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-film-festival": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-ocean-pool": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-theatre": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-poster-travel-rail": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-resume-chef": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-charity-reef": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-devtool": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-home-listing": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-lodge": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-shop-plants": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-site-wedding": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-social-before-after-chairs": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-social-carousel-library-year": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-social-carousel-stretches": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-social-giveaway-honey": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-social-quotes-poetry": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-social-story-adopt": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-webapp-clinic-calendar": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-webapp-docs": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-webapp-film-board": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-webapp-inbox": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-webapp-podcast-editor": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-webapp-stock": {
+      "mode": "prototype",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gamified-app": {
       "mode": "prototype",
       "tier": "listed",
@@ -2246,7 +2750,7 @@
     },
     "webgl-depth-gallery": {
       "mode": "prototype",
-      "tier": "listed",
+      "tier": "hidden",
       "ok": true,
       "errors": 0,
       "warnings": 7,
@@ -2261,7 +2765,7 @@
     },
     "webgl-distortion-grain": {
       "mode": "prototype",
-      "tier": "listed",
+      "tier": "hidden",
       "ok": true,
       "errors": 0,
       "warnings": 7,
@@ -2302,7 +2806,7 @@
     },
     "webgl-horizontal-parallax": {
       "mode": "prototype",
-      "tier": "listed",
+      "tier": "hidden",
       "ok": true,
       "errors": 8,
       "warnings": 7,
@@ -2356,7 +2860,7 @@
     },
     "webgl-pixel-reveal-gallery": {
       "mode": "prototype",
-      "tier": "listed",
+      "tier": "hidden",
       "ok": true,
       "errors": 2,
       "warnings": 8,

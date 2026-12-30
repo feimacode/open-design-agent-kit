@@ -16,11 +16,11 @@ Default: empty (none). The workspace's active design system, applied by `prepare
 
 ### openDesign.communityContentEnabled
 
-Default: `true`. Show community-contributed designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design) next to the built-in gallery. This content isn't reviewed by the extension's authors. It's fetched once on first activation, then again whenever you run **Feima Design: Sync Community Designs**. See [Community designs](../guides/community-designs.md).
+Default: `true`. Show designs from the gallery's community, and the older [awesome-open-design](https://github.com/feimacode/awesome-open-design) catalog until the gallery opens. Off, nothing is listed or downloaded. See [Community designs](../guides/community-designs.md).
 
 ### openDesign.communityContentRef
 
-Default: `v0.1.0`. The awesome-open-design tag to fetch. Change it, then run **Feima Design: Sync Community Designs**.
+Default: `v0.1.0`. The tag of the older awesome-open-design catalog to fetch. Change it, then run **Feima Design: Sync Community Designs**. It goes away in a later release, with [that catalog](../guides/community-designs.md#the-older-vs-code-catalog).
 
 ### openDesign.export.browserPath
 
@@ -29,6 +29,10 @@ Default: empty (auto-detect). The Chrome, Edge or Chromium executable used by [`
 ### openDesign.export.ffmpegPath
 
 Default: empty (auto-detect). The `ffmpeg` executable used to [export animations](../guides/export-animations.md) as MP4, WebM or GIF. It takes precedence over [`OPEN_DESIGN_FFMPEG_PATH`](#open_design_ffmpeg_path).
+
+### openDesign.export.maxFilmSeconds
+
+Default: `300`. The longest film (MP4, WebM, GIF or MOV) an export may make, from 1 to 300 seconds. A longer film is capped at this length and the result says so. It takes precedence over [`OPEN_DESIGN_MAX_FILM_SECONDS`](#open_design_max_film_seconds).
 
 ### openDesign.experimental.servedPreview
 
@@ -76,6 +80,10 @@ In Claude Desktop, when this is unset, designs go in a visible folder instead: `
 
 MCP server. A Figma personal access token (Figma → Settings → Personal access tokens), needed by [`pull_feima_design_figma_frame`](tools.md#pull_feima_design_figma_frame) when Figma isn't connected. When it's unset, the server reads the token from the file `~/.config/open-design/figma-token` (under `$XDG_CONFIG_HOME` when that's set), so a token saved there works in the Claude Code plugin and Claude Desktop without editing any config. The [desktop extension](../getting-started/claude-desktop.md#install-the-desktop-extension) sets it from its **Figma access token** setting; an empty setting falls back to the file. In VS Code, use **Feima Design: Set Figma Access Token** instead; it stores the token encrypted.
 
+### OPEN_DESIGN_COMMUNITY
+
+MCP server and CLI. `0`, `off`, `false` or `no` turns [community designs](../guides/community-designs.md) off: they aren't listed, and nothing is downloaded from the gallery. In VS Code, use [`openDesign.communityContentEnabled`](#opendesigncommunitycontentenabled).
+
 ### OPEN_DESIGN_SHARE_BADGE
 
 All hosts. `1`/`true` or `0`/`false`. Overrides the default for the footer badge on `standalone` and `site` exports and on publish bundles; a call's own `badge` argument (or the CLI's `--badge`/`--no-badge`) still wins. In VS Code it also overrides [`openDesign.share.badge`](#opendesignsharebadge).
@@ -83,6 +91,10 @@ All hosts. `1`/`true` or `0`/`false`. Overrides the default for the footer badge
 ### OPEN_DESIGN_FFMPEG_PATH
 
 All hosts. The `ffmpeg` executable used to [export animations](../guides/export-animations.md). When unset, the exporter tries `ffmpeg` on `PATH`, then the usual install locations (Homebrew, `/usr/bin`, `/usr/local/bin`, `~/.local/bin`, WinGet), then Playwright's cache. Playwright's bundled ffmpeg only makes WebM (VP8), so a full build is needed for MP4 and GIF. Each one found is checked for the encoder the format needs, and the first that has it is used. ffmpeg is never downloaded.
+
+### OPEN_DESIGN_MAX_FILM_SECONDS
+
+All hosts. The film length cap in seconds, 1 to 300. When unset, films may run up to 300 seconds, or 60 seconds under the remote profile (the hosted gateway), where render time is limited. A capped or refused duration names the cap and where it is set.
 
 ### OPEN_DESIGN_BROWSER_PATH
 

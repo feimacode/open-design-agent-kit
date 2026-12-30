@@ -56,6 +56,10 @@ function catalog(registry: IntegrationRegistry, agent: IntegrationAgent): string
       );
     }
   }
+  if (registry.fileHandoffs?.length) {
+    lines.push('', '## File hand-offs (no connector)', '', 'Apps that take an export as files: nothing to connect. Export the format named, then tell the user how to bring it in.');
+    for (const h of registry.fileHandoffs) lines.push('', `### ${h.displayName} (\`${h.id}\`)`, `- Export: ${h.formats.map((f) => `\`${f}\``).join(', ')}`, `- Bring it in: ${h.howTo}`);
+  }
   return lines.join('\n');
 }
 

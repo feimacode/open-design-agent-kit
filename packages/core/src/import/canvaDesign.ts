@@ -18,7 +18,7 @@ import type { JsonRecord } from '../vendored/artifactManifest';
 import { canvaSourceElements, REVIEW_OFFER } from './importSource';
 import { groupFlattened, pageDocument, stableJson, writeImportedDesigns, type ImportedPage, type PageToWrite } from './layoutWriter';
 import { chooseFont, splitTypeface, type FontChoice } from './importFonts';
-import { DEFAULT_CANVA_EXPORT_HOSTS, fetchExportFile, isAllowedExportUrl, parseCanvaUrl, type CanvaLinkRef } from '../generation/canvaLink';
+import { canvaTemplateSteps, DEFAULT_CANVA_EXPORT_HOSTS, fetchExportFile, isAllowedExportUrl, parseCanvaUrl, type CanvaLinkRef } from '../generation/canvaLink';
 
 export const CANVA_IMPORTS_DIR = 'imports';
 export const CANVA_IMPORT_TOOL = 'import_feima_design_canva_design';
@@ -44,7 +44,7 @@ export function composeCanvaReadInstructions(input: ComposeCanvaReadInput): stri
   if (ref?.kind === 'template') {
     return `# Import a Canva design: this is a public template
 
-This is a public Canva template (\`${ref.templateId}\`), not a design of theirs, and Canva's tools read designs only. Ask the person once to open it in Canva with "Customize this template", which makes it a design in their account, and send that design's link. Then call \`${CANVA_IMPORT_TOOL}\` again with that link. Don't read canva.com template pages any other way.`;
+${canvaTemplateSteps(ref, 'read', `Then call \`${CANVA_IMPORT_TOOL}\` again with that link.`)}`;
   }
   if (input.brandTemplateId && !ref && !input.designId) {
     return `# Import a Canva design: this is a brand template

@@ -28,14 +28,23 @@ A restaurant menu or a photo book is made from a source file (`menu.json`, or `a
 
 The restaurants, dishes and prices are made up. On the online gallery, each one's page also offers its source files.
 
-The photo book example, a 24-page travel book of the Cinque Terre from 20 public-domain photos, isn't built in, because its photos would make every install bigger. It is in the [community catalog](community-designs.md) as `photo-book-travel`, so it can be remixed from VS Code once a catalog release that has it is synced.
+## Motion examples
+
+Twelve films made with the kit, one per common use: a 9:16 social short with captions, an animated poster loop, a logo sting with a clear background, an animated chart, a product launch, an explainer with a narration slot, a talking-head caption layout, a brand film template, a countdown in three sizes, a slide build, a set of app micro-interactions and an email or web hero loop. Their ids start with `motion-`. Each has its `MOTION.md` (the shot list, what stays and what to replace), and remixing one copies it, so the agent keeps the film's timing when it swaps in your brand. Sound, where a film has it, is the kit's own code-made cues; footage slots (the clinician's camera clip, a screen recording) are marked in `MOTION.md` for your own files.
+
+In the online gallery and in VS Code's gallery, the **motion** tag shows only films. A film's card plays its preview, muted, while you point at it or tab to it, and shows a still frame otherwise; with reduced motion turned on, it never plays.
+
+The photo book example, a 24-page travel book of the Cinque Terre from 20 public-domain photos, isn't built in, because its photos would make every install bigger. It is in the [older VS Code catalog](community-designs.md#the-older-vs-code-catalog) as `photo-book-travel`, so it can be remixed from VS Code once a catalog release that has it is synced.
 
 ## The online gallery
 
-The [Feima Design gallery](https://feimacode.github.io/open-design-agent-kit/) shows every example and design system as a web page, with no install. Search or filter by tag (a link can carry the filter, such as `examples/#tag=poster`), open one full size, and download its files. Each page hands the next step to your agent:
+The [Feima Design gallery](https://gallery.feimacode.com/) opens on the designs themselves, with no install: search them or pick a type, such as Posters or Presentations (a link can carry the filter, such as `#type=poster` or `examples/#tag=poster`). The design systems are under them and in the header. Open one to see it large and download its files. Each page hands the next step to your agent:
 
-- **An example** gives the remix prompt ("Remix the Feima Design example …") and the brief it was made from, each with **Open in Claude** and **Open in ChatGPT**, or paste it into any agent with Feima Design.
+- **A design** gives the remix prompt ("Remix the Feima Design example …") under **Remix this design**, and the brief it was made from, each with **Open in Claude** and **Open in ChatGPT**, or paste it into any agent with Feima Design.
+- **Put it in Claude** on an example makes it a Claude artifact of your own without Feima Design. In Claude Code or Claude Desktop, copy the prompt: Claude downloads the example's `artifact.html` and publishes it unchanged as a private artifact, pictures and all. A small example with no pictures (under 60 KB) also has **Open in Claude** for a claude.ai chat, where Claude fetches the page and writes it out as an artifact. Or download `artifact.html` and upload it anywhere that takes an HTML file. A few examples that load data or pictures from other sites have no artifact page, because the artifact viewer blocks those sites.
 - **A design system** gives a prompt to use it with Feima Design, with **Open in Claude** and **Open in ChatGPT** to start a chat with it (Feima Design must be on in that chat), and one to add it to Claude Design, with **Open in Claude**. See [Use one in Claude Design](design-systems.md#use-one-in-claude-design). Systems you made yourself aren't in the online gallery; the agent exports one for Claude Design with `export_feima_design_design_system`.
+
+Each page also says which Feima Design version first has the design. A design marked **New** comes with the next release, so an installed Feima Design may not find it yet. **Report this design** opens a form for a rights, safety or quality problem. To make designs for the gallery, see [Create for the gallery](create-for-the-gallery.md).
 
 Agents can read the same list as data from `gallery.json` at the site root. How the site is built: [gallery/README.md](../../gallery/README.md).
 
@@ -53,13 +62,23 @@ Three ways into the same examples:
 | **Gallery view** (Feima Design activity-bar icon) | Tree grouped by category | prefills Copilot Chat with the example's brief (not sent). Inline icons preview or remix directly |
 | **Feima Design: Browse Gallery** | Keyboard quick-pick | remixes it |
 
-## Community designs (VS Code)
+## Community designs
 
-The gallery also shows designs contributed to [awesome-open-design](https://github.com/feimacode/awesome-open-design), labelled **Community**. They aren't reviewed by this project. You can also share your own designs back with `#od-share-to-community`. See [Community designs](community-designs.md) for how syncing, safety and contributing work.
+Designs people shared in the gallery are listed with the kit's own once the gallery opens, with a **Community** badge and the creator's name, and remix the same way in every app. See [Community designs](community-designs.md) for how they are checked, what is downloaded, how to turn them off and how to share yours.
 
 ## What you get
 
 A normal artifact, registered as kind `html`, with `metadata.remixedFrom` naming the example it came from. Remixed decks still [export as decks](export-decks.md#how-decks-are-detected). A remixed menu or photo book is registered by its own tool, as a menu or a book, with the same `metadata.remixedFrom`.
+
+## Credit for remixes
+
+A remix remembers the designs it came from, oldest first, in [`metadata.lineage`](../reference/artifact-manifest.md#metadatalineage). A remix of a remix lists both. The credit stays when you edit, adapt, restore or export the design, and when you import a page the kit exported.
+
+- **Web pages** (`site` and one-file HTML) name every one of those designs in the page's head, with the creator and licence, whether or not the badge is on. The [badge](share-and-publish.md#the-made-with-feima-design-badge), when it's on, names the nearest one.
+- **Images, PDFs, slides and videos** aren't changed. When a design came from a community design, the export gives you a line for the caption, such as "Based on Night Market by @ana (CC BY 4.0)".
+- **Feima Design's own examples** need no credit from you, so remixing one adds no note and no caption line.
+
+If your design no longer has anything from the original, ask the agent to remove the credit. It never does that on its own.
 
 ## Related
 

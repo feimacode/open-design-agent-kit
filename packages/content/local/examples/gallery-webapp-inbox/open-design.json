@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-webapp-inbox",
+  "title": "Spoke Works — Workshop inbox",
+  "description": "Show bike-shop conversations between a compact thread index and an order docket. Include saved answers, a local reply, search and empty results.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Spoke Works — Workshop inbox. Show bike-shop conversations between a compact thread index and an order docket. Include saved answers, a local reply, search and empty results. Sand and ink. Space Grotesk and Manrope. Bicycle diagram, chainring logo and repair docket. Working desktop app with a mobile view, keyboard controls and reachable alternate states."
+      }
+    }
+  }
+}

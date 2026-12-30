@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-card-thank-you",
+  "title": "Thank-you card: Fernwood Florist",
+  "description": "A warm florist's thank-you card in marigold and plum: big looping “Thank you” lettering under Fernwood's drawn flower-and-frond mark; inside, a note from the florist, three care tips with little drawn icons and a ticket-style reorder code.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Fernwood Florist's thank-you card that goes in every order: a front with big hand-feel lettering and the shop's drawn flower mark; inside, a short note from the florist, care tips for the flowers and a reorder code (FERN10, 10% off the next order) with the shop's address. A6, front and inside. Marigold and plum, warm; drawn flower mark."
+      }
+    }
+  }
+}

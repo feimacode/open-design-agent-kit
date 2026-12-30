@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-tent-gelato",
+  "title": "Pista Gelato Bar: table tent",
+  "description": "A playful A6 table tent in pistachio and raspberry: one face lists the week’s eight summer flavours with drawn dripping scoops and vegan marks, the other a big drawn two-scoop cone with cup and cone sizes, affogato and take-home tubs, under a Shrikhand name and a drawn cone mark.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A table tent for Pista Gelato Bar, a made-up gelateria on Bay Road, Sandringham: one face lists the week’s eight summer flavours with drawn scoop swatches and vegan marks, the other shows cup and cone sizes with prices beside a big drawn two-scoop cone, plus affogato and take-home tubs. Table tent, A6 faces. Pistachio and raspberry, playful; Shrikhand with Nunito."
+      }
+    }
+  }
+}

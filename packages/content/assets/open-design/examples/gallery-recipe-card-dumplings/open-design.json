@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-recipe-card-dumplings",
+  "title": "Nana Lin's pork and cabbage dumplings: recipe card",
+  "description": "A homely A5 recipe card in butter yellow and tomato red: a full-bleed overhead photo of pan-fried dumplings, a red family seal, a big serif title with times and yield, grouped ingredients beside six numbered steps, and a handwritten tip from Nana.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A recipe card for Nana Lin's pork and cabbage dumplings, from the Lin family's kitchen: a photo of the dumplings, makes 40, times, ingredients for the filling, wrappers and dipping sauce, six steps and a tip from Nana. A5, one page. Butter yellow and tomato red, homely, with a family seal."
+      }
+    }
+  }
+}

@@ -220,9 +220,14 @@ export async function startGateway(config: GatewayConfig, serverVersion: string,
     // No user-content domain: no viewer, share links or shared boards, so those tools aren't offered.
     viewer: Boolean(viewer),
     openProject: async (handle) => {
-      const { user, origin } = caller();
+      const { user, origin, ip } = caller();
       if (handle === undefined || handle === '') {
-        return { ok: false, message: 'This tool needs a project. Call start_feima_design_project first, then pass its handle as "project". Nothing was changed.' };
+        // No handle: start a project, so every tool works on its own (ChatGPT review 6.2a); the result names the handle.
+        if (!user && !store.allowNewProject(ip)) {
+          return { ok: false, message: 'Too many new projects from this network in the last hour. Pass the project handle from an earlier call as "project", or try again later. Nothing was changed.' };
+        }
+        const ref = await store.create({ user });
+        return { ok: true, project: remoteProject(ref, origin), started: true };
       }
       const ref = await store.find(handle, user);
       if (!ref) return { ok: false, message: UNKNOWN_PROJECT };

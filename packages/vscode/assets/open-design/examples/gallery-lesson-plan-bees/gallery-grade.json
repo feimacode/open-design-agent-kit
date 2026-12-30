@@ -1,0 +1,20 @@
+{
+  "brief": "A one-page lesson plan for Year 4 science at Wattle Creek Primary, “Why do bees dance?”: learning outcomes, materials, a timed three-part lesson (hook, explore, share), support and extension, key words and an exit ticket. A4. Mustard and charcoal, organised; drawn bee and honeycomb motifs, a drawn school mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

@@ -79,6 +79,10 @@ The agent also:
 
 In Canva, use **Share › Download** and pick **PowerPoint** (best, because its text stays editable) or **PDF**, then give the agent the file. The agent asks you once whether the design uses photos or graphics from Canva's library. If it does, it gets the same licence guards as a [connector import](integrations.md#remix-a-canva-design). With the connector, the agent reads the design exactly instead.
 
+## Canva templates
+
+Canva's connector reads designs in your account, never Canva's public templates, free or Pro. A template becomes a design of yours when you click **Customize this template** on its page. Paste a template link and the agent links the template back to you and asks for the new design's link. In a browser side panel (Claude in Chrome), it offers to click the button on your tab instead and goes on with the new design once you say yes.
+
 ## Files that aren't yours
 
 Every design records the file it came from. Before a design from a file goes on a public link, into a shop or into a template, the agent asks you once whether you own it or have the right to reuse it, and records your answer.

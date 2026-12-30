@@ -1,0 +1,38 @@
+{
+  "projectName": "open-design-agent-kit",
+  "projectOwner": "feimacode",
+  "files": [
+    "CONTRIBUTING.md"
+  ],
+  "imageSize": 64,
+  "contributorsPerLine": 7,
+  "contributors": [
+    {
+      "login": "ivenxu",
+      "name": "Iven Xu",
+      "avatar_url": "https://avatars.githubusercontent.com/u/248655?v=4",
+      "profile": "https://gallery.feimacode.com/creators/ivenxu/",
+      "contributions": [
+        "design"
+      ]
+    },
+    {
+      "login": "Phantom6Paradise7",
+      "name": "Phantom6Paradise7",
+      "avatar_url": "https://avatars.githubusercontent.com/u/246823359?v=4",
+      "profile": "https://gallery.feimacode.com/creators/phantom6paradise7/",
+      "contributions": [
+        "design"
+      ]
+    },
+    {
+      "login": "haitsoumen007",
+      "name": "Soumen Hait",
+      "avatar_url": "https://avatars.githubusercontent.com/u/328813904?v=4",
+      "profile": "https://gallery.feimacode.com/creators/haitsoumen007/",
+      "contributions": [
+        "design"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wedding programme: Hana and Tomás</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Italiana&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Pinyon+Script&display=swap">
+<style>
+:root { --terra: #a4482b; --terra-deep: #7d3520; --ivory: #fbf6ec; --cream: #f3e8d6; --sage: #5c6a45; --ink: #33261f; --muted: #6a5546;
+  --font-display: "Italiana", Georgia, serif; --font-body: "EB Garamond", Georgia, serif; --font-script: "Pinyon Script", cursive; }
+body { margin: 0; background: #e8dfd2; display: flex; gap: 10mm; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3mm; width: calc(148mm + 2 * var(--od-bleed)); height: calc(210mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; font-family: var(--font-body); color: var(--ink); }
+p, h1, h2, h3, ol, ul { margin: 0; padding: 0; }
+.cover { background: var(--terra); }
+.cover .panel { position: absolute; inset: calc(var(--od-bleed) + 9mm); background: var(--ivory); border-radius: 64mm 64mm 2mm 2mm; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 15mm 10mm 12mm; box-sizing: border-box; }
+.cover .panel::after { content: ""; position: absolute; inset: 2.6mm; border: 0.3mm solid var(--terra); border-radius: 61mm 61mm 1mm 1mm; pointer-events: none; }
+.mark { position: relative; width: 74mm; height: 74mm; margin-top: -4mm; }
+.wreath { width: 100%; height: 100%; display: block; }
+.mark p { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--font-script); font-size: 56pt; color: var(--terra-deep); line-height: 1; padding-top: 3mm; }
+.mark p i { font-style: normal; font-family: var(--font-script); font-size: 32pt; color: var(--sage); margin: 0 0.6mm; padding-bottom: 2mm; }
+.kicker { font-size: 9pt; letter-spacing: 0.34em; text-transform: uppercase; color: var(--muted); margin-top: 5mm; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 34pt; line-height: 1; color: var(--terra-deep); margin-top: 3mm; letter-spacing: 0.02em; }
+h1 span { display: block; font-family: var(--font-script); font-size: 26pt; color: var(--sage); margin: 1mm 0; }
+.sprig { width: 40mm; height: 10mm; color: var(--sage); margin-top: 5mm; }
+.when { font-size: 10.5pt; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink); margin-top: 4mm; line-height: 1.7; }
+.when b { font-weight: 600; color: var(--terra-deep); }
+.inside { background: var(--ivory); }
+.inside::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(var(--od-bleed) + 4mm); background: var(--terra); }
+.inside .in { position: absolute; inset: calc(var(--od-bleed) + 12mm) calc(var(--od-bleed) + 11mm) calc(var(--od-bleed) + 9mm); display: grid; grid-template-rows: auto auto 1fr auto; gap: 4mm; background: var(--ivory); }
+.inside header { text-align: center; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 26pt; color: var(--terra-deep); letter-spacing: 0.02em; line-height: 1; }
+h3 { font-weight: 500; font-size: 8.5pt; letter-spacing: 0.3em; text-transform: uppercase; color: var(--terra); margin-bottom: 2mm; }
+ol { list-style: none; position: relative; width: max-content; margin: 0 auto; }
+ol::before { content: ""; position: absolute; left: 15.2mm; top: 2mm; bottom: 2mm; border-left: 0.4mm dotted var(--terra); }
+ol li { display: grid; grid-template-columns: 12mm 1fr; gap: 6.5mm; align-items: baseline; padding: 1mm 0; position: relative; }
+ol li::after { content: ""; position: absolute; left: 14.3mm; top: 2.8mm; width: 2mm; height: 2mm; border-radius: 50%; background: var(--ivory); border: 0.35mm solid var(--terra); box-sizing: border-box; }
+time { font-size: 9.5pt; font-variant-numeric: tabular-nums; color: var(--muted); text-align: right; }
+ol b { font-weight: 600; font-size: 11pt; }
+ol span { font-style: italic; font-size: 9.5pt; color: var(--muted); margin-left: 2mm; }
+.reads { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; border-top: 0.3mm solid #e0cdb4; border-bottom: 0.3mm solid #e0cdb4; padding: 3mm 0; }
+.reads p { font-style: italic; font-size: 9.5pt; line-height: 1.4; }
+.reads small { display: block; font-style: normal; font-size: 8.5pt; color: var(--muted); margin-top: 1.4mm; }
+.party { display: grid; grid-template-columns: 1fr 1fr; gap: 1mm 6mm; align-content: start; }
+.party h3 { grid-column: 1 / -1; }
+.party p { font-size: 10pt; line-height: 1.35; display: flex; justify-content: space-between; border-bottom: 0.25mm dotted #d9c2a6; padding: 0.8mm 0; }
+.party p em { font-size: 9pt; color: #5a4538; }
+.thanks { background: var(--cream); border-radius: 2mm; padding: 4mm 5mm; text-align: center; }
+.thanks .sig .sprig { width: 22mm; height: 5.5mm; margin: 0; }
+.thanks p { font-size: 10pt; line-height: 1.45; }
+.thanks .sig { font-family: var(--font-script); font-size: 20pt; color: var(--terra-deep); line-height: 1; margin-top: 1.4mm; }
+</style>
+</head>
+<body>
+<div data-od-card class="cover">
+  <div class="panel">
+    <div class="mark"><svg class="wreath" viewBox="0 0 160 160" aria-hidden="true"><circle cx="80" cy="80" r="62" fill="none" stroke="var(--sage)" stroke-width="0.8"/><g fill="var(--sage)"><ellipse cx="66.0" cy="136.1" rx="5.6" ry="2.2" transform="rotate(159 66.0 136.1)"/><ellipse cx="64.0" cy="144.2" rx="5.6" ry="2.2" transform="rotate(229 64.0 144.2)"/><ellipse cx="54.8" cy="132.0" rx="5.6" ry="2.2" transform="rotate(171 54.8 132.0)"/><ellipse cx="51.2" cy="139.6" rx="5.6" ry="2.2" transform="rotate(241 51.2 139.6)"/><ellipse cx="44.7" cy="125.8" rx="5.6" ry="2.2" transform="rotate(183 44.7 125.8)"/><ellipse cx="39.5" cy="132.4" rx="5.6" ry="2.2" transform="rotate(253 39.5 132.4)"/><ellipse cx="36.0" cy="117.5" rx="5.6" ry="2.2" transform="rotate(194 36.0 117.5)"/><ellipse cx="29.7" cy="123.0" rx="5.6" ry="2.2" transform="rotate(264 29.7 123.0)"/><ellipse cx="29.3" cy="107.7" rx="5.6" ry="2.2" transform="rotate(206 29.3 107.7)"/><ellipse cx="21.9" cy="111.8" rx="5.6" ry="2.2" transform="rotate(276 21.9 111.8)"/><ellipse cx="24.7" cy="96.7" rx="5.6" ry="2.2" transform="rotate(218 24.7 96.7)"/><ellipse cx="16.6" cy="99.2" rx="5.6" ry="2.2" transform="rotate(288 16.6 99.2)"/><ellipse cx="22.4" cy="85.0" rx="5.6" ry="2.2" transform="rotate(230 22.4 85.0)"/><ellipse cx="14.1" cy="85.8" rx="5.6" ry="2.2" transform="rotate(300 14.1 85.8)"/><ellipse cx="22.6" cy="73.1" rx="5.6" ry="2.2" transform="rotate(242 22.6 73.1)"/><ellipse cx="14.3" cy="72.1" rx="5.6" ry="2.2" transform="rotate(312 14.3 72.1)"/><ellipse cx="25.2" cy="61.5" rx="5.6" ry="2.2" transform="rotate(254 25.2 61.5)"/><ellipse cx="17.3" cy="58.8" rx="5.6" ry="2.2" transform="rotate(324 17.3 58.8)"/><ellipse cx="30.2" cy="50.7" rx="5.6" ry="2.2" transform="rotate(266 30.2 50.7)"/><ellipse cx="23.0" cy="46.4" rx="5.6" ry="2.2" transform="rotate(336 23.0 46.4)"/><ellipse cx="37.3" cy="41.1" rx="5.6" ry="2.2" transform="rotate(277 37.3 41.1)"/><ellipse cx="31.1" cy="35.4" rx="5.6" ry="2.2" transform="rotate(347 31.1 35.4)"/><ellipse cx="46.2" cy="33.1" rx="5.6" ry="2.2" transform="rotate(289 46.2 33.1)"/><ellipse cx="41.2" cy="26.3" rx="5.6" ry="2.2" transform="rotate(359 41.2 26.3)"/><ellipse cx="56.5" cy="27.2" rx="5.6" ry="2.2" transform="rotate(301 56.5 27.2)"/><ellipse cx="53.1" cy="19.5" rx="5.6" ry="2.2" transform="rotate(371 53.1 19.5)"/><ellipse cx="94.0" cy="136.1" rx="5.6" ry="2.2" transform="rotate(131 94.0 136.1)"/><ellipse cx="96.0" cy="144.2" rx="5.6" ry="2.2" transform="rotate(201 96.0 144.2)"/><ellipse cx="105.2" cy="132.0" rx="5.6" ry="2.2" transform="rotate(119 105.2 132.0)"/><ellipse cx="108.8" cy="139.6" rx="5.6" ry="2.2" transform="rotate(189 108.8 139.6)"/><ellipse cx="115.3" cy="125.8" rx="5.6" ry="2.2" transform="rotate(107 115.3 125.8)"/><ellipse cx="120.5" cy="132.4" rx="5.6" ry="2.2" transform="rotate(177 120.5 132.4)"/><ellipse cx="124.0" cy="117.5" rx="5.6" ry="2.2" transform="rotate(96 124.0 117.5)"/><ellipse cx="130.3" cy="123.0" rx="5.6" ry="2.2" transform="rotate(166 130.3 123.0)"/><ellipse cx="130.7" cy="107.7" rx="5.6" ry="2.2" transform="rotate(84 130.7 107.7)"/><ellipse cx="138.1" cy="111.8" rx="5.6" ry="2.2" transform="rotate(154 138.1 111.8)"/><ellipse cx="135.3" cy="96.7" rx="5.6" ry="2.2" transform="rotate(72 135.3 96.7)"/><ellipse cx="143.4" cy="99.2" rx="5.6" ry="2.2" transform="rotate(142 143.4 99.2)"/><ellipse cx="137.6" cy="85.0" rx="5.6" ry="2.2" transform="rotate(60 137.6 85.0)"/><ellipse cx="145.9" cy="85.8" rx="5.6" ry="2.2" transform="rotate(130 145.9 85.8)"/><ellipse cx="137.4" cy="73.1" rx="5.6" ry="2.2" transform="rotate(48 137.4 73.1)"/><ellipse cx="145.7" cy="72.1" rx="5.6" ry="2.2" transform="rotate(118 145.7 72.1)"/><ellipse cx="134.8" cy="61.5" rx="5.6" ry="2.2" transform="rotate(36 134.8 61.5)"/><ellipse cx="142.7" cy="58.8" rx="5.6" ry="2.2" transform="rotate(106 142.7 58.8)"/><ellipse cx="129.8" cy="50.7" rx="5.6" ry="2.2" transform="rotate(24 129.8 50.7)"/><ellipse cx="137.0" cy="46.4" rx="5.6" ry="2.2" transform="rotate(94 137.0 46.4)"/><ellipse cx="122.7" cy="41.1" rx="5.6" ry="2.2" transform="rotate(13 122.7 41.1)"/><ellipse cx="128.9" cy="35.4" rx="5.6" ry="2.2" transform="rotate(83 128.9 35.4)"/><ellipse cx="113.8" cy="33.1" rx="5.6" ry="2.2" transform="rotate(1 113.8 33.1)"/><ellipse cx="118.8" cy="26.3" rx="5.6" ry="2.2" transform="rotate(71 118.8 26.3)"/><ellipse cx="103.5" cy="27.2" rx="5.6" ry="2.2" transform="rotate(-11 103.5 27.2)"/><ellipse cx="106.9" cy="19.5" rx="5.6" ry="2.2" transform="rotate(59 106.9 19.5)"/></g><g fill="var(--terra)"><circle cx="80" cy="142" r="3.2"/><circle cx="18" cy="80" r="2.4"/><circle cx="142" cy="80" r="2.4"/></g></svg><p>H<i>&amp;</i>T</p></div>
+    <p class="kicker">The wedding of</p>
+    <h1>Hana Sato<span>and</span>Tomás Ruiz</h1>
+    <svg class="sprig" viewBox="0 0 80 20" aria-hidden="true"><path d="M2 10h76" stroke="currentColor" stroke-width="0.8"/><g fill="currentColor"><ellipse cx="14" cy="14" rx="4.2" ry="1.7" transform="rotate(28 14 14)"/><ellipse cx="21" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 21 6)"/><ellipse cx="28" cy="14" rx="4.2" ry="1.7" transform="rotate(28 28 14)"/><ellipse cx="35" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 35 6)"/><ellipse cx="42" cy="14" rx="4.2" ry="1.7" transform="rotate(28 42 14)"/><ellipse cx="49" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 49 6)"/><ellipse cx="56" cy="14" rx="4.2" ry="1.7" transform="rotate(28 56 14)"/><ellipse cx="63" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 63 6)"/></g><circle cx="40" cy="10" r="2.2" fill="var(--terra)"/></svg>
+    <p class="when"><b>Sunday 14 November 2027</b><br>Four o’clock<br>Coldstream · Yarra Valley</p>
+  </div>
+</div>
+<div data-od-card data-od-side="back" class="inside">
+  <div class="in">
+    <header><h2>Order of service</h2><svg class="sprig" viewBox="0 0 80 20" aria-hidden="true"><path d="M2 10h76" stroke="currentColor" stroke-width="0.8"/><g fill="currentColor"><ellipse cx="14" cy="14" rx="4.2" ry="1.7" transform="rotate(28 14 14)"/><ellipse cx="21" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 21 6)"/><ellipse cx="28" cy="14" rx="4.2" ry="1.7" transform="rotate(28 28 14)"/><ellipse cx="35" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 35 6)"/><ellipse cx="42" cy="14" rx="4.2" ry="1.7" transform="rotate(28 42 14)"/><ellipse cx="49" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 49 6)"/><ellipse cx="56" cy="14" rx="4.2" ry="1.7" transform="rotate(28 56 14)"/><ellipse cx="63" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 63 6)"/></g><circle cx="40" cy="10" r="2.2" fill="var(--terra)"/></svg></header>
+    <ol><li><time>3:45</time><div><b>Guests arrive</b><span>Drinks on the lawn</span></div></li><li><time>4:00</time><div><b>Processional</b><span>“Clair de lune”, Debussy</span></div></li><li><time>4:05</time><div><b>Welcome</b><span>Celebrant Rose Okafor</span></div></li><li><time>4:12</time><div><b>First reading</b><span>Read by Mei Lin</span></div></li><li><time>4:18</time><div><b>Second reading</b><span>Read by Luis Ortega</span></div></li><li><time>4:25</time><div><b>Vows and rings</b></div></li><li><time>4:35</time><div><b>Signing</b><span>“La vie en rose”, string trio</span></div></li><li><time>4:45</time><div><b>Recessional</b><span>Then out to the vines</span></div></li></ol>
+    <div>
+      <div class="reads">
+        <div><h3>First reading</h3><p>“Love is patient, love is kind. It always protects, always trusts, always hopes.”<small>1 Corinthians 13</small></p></div>
+        <div><h3>Second reading</h3><p>“We are most alive when we’re in love.”<small>John Updike</small></p></div>
+      </div>
+      <div class="party" style="margin-top:4mm">
+        <h3>The wedding party</h3>
+        <p>Aiko Sato <em>maid of honour</em></p><p>Diego Ruiz <em>best man</em></p>
+        <p>Grace Huang <em>bridesmaid</em></p><p>Sam Whitford <em>groomsman</em></p>
+        <p>Kenji Sato <em>father of the bride</em></p><p>Lucía Ruiz <em>mother of the groom</em></p>
+      </div>
+    </div>
+    <div class="thanks"><p>Thank you for travelling to the valley to stand with us.<br>Stay for dinner, dancing and a long night under the lights.</p><p class="sig"><svg class="sprig" viewBox="0 0 80 20" aria-hidden="true"><path d="M2 10h76" stroke="currentColor" stroke-width="0.8"/><g fill="currentColor"><ellipse cx="14" cy="14" rx="4.2" ry="1.7" transform="rotate(28 14 14)"/><ellipse cx="21" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 21 6)"/><ellipse cx="28" cy="14" rx="4.2" ry="1.7" transform="rotate(28 28 14)"/><ellipse cx="35" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 35 6)"/><ellipse cx="42" cy="14" rx="4.2" ry="1.7" transform="rotate(28 42 14)"/><ellipse cx="49" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 49 6)"/><ellipse cx="56" cy="14" rx="4.2" ry="1.7" transform="rotate(28 56 14)"/><ellipse cx="63" cy="6" rx="4.2" ry="1.7" transform="rotate(-28 63 6)"/></g><circle cx="40" cy="10" r="2.2" fill="var(--terra)"/></svg><br>Hana &amp; Tomás</p></div>
+  </div>
+</div>
+</body>
+</html>

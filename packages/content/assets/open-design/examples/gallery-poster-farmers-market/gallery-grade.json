@@ -1,0 +1,19 @@
+{
+  "brief": "Plum Yard — Plum Yard Farmers Market. An Adelaide summer produce market. Print a dense, playful repeat of January tomatoes, stone fruit, cucumbers and aubergines around one scalloped paper label. Give the date, hours and square together under a two-plum seal. Tomato #cf3923, leaf #114c34 and butter #ffe797. Fraunces / Karla. A3 plus a square social crop with print bleed and local fonts.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-28"
+  }
+}

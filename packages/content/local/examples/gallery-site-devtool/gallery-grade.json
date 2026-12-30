@@ -1,0 +1,20 @@
+{
+  "brief": "Tracefin — Search the log stream. Open on a working filterable stream of service logs with an oversized search prompt. Follow the event through a pipeline diagram, copyable query, pricing and questions. Carbon, white and acid lime. Space Grotesk and JetBrains Mono. A scanline fish, terminal traces and a connected pipeline. Responsive website for 1440, 390 and 320 px.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 4210c9fa",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-27"
+  }
+}

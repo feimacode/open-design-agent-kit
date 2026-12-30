@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roast Club: display ad set</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root { --espresso: #2a1910; --espresso-2: #3d2516; --cream: #f6ead8; --crema: #e9a23b; --paper-desk: #140b06;
+  --font-display: "Space Grotesk", system-ui, sans-serif; --font-body: "Space Grotesk", system-ui, sans-serif;
+  --image-treatment: saturate(0.95) contrast(1.05); }
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] { --od-w: 300px; --od-h: 250px; width: var(--od-w); height: var(--od-h); container-type: size; position: relative; overflow: hidden; box-sizing: border-box; background: var(--espresso); color: var(--cream); font-family: var(--font-body); }
+p, h1 { margin: 0; }
+.photo { position: absolute; right: 0; bottom: 0; width: 51%; height: 66%; object-fit: cover; object-position: 60% 52%; filter: var(--image-treatment); border-top-left-radius: 22px; object-position: 50% 40%; }
+.logo { position: absolute; left: 14px; top: 14px; display: flex; align-items: center; gap: 6px; font-family: var(--font-display); font-weight: 700; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--cream); }
+.logo svg { width: 22px; height: 22px; flex: none; }
+h1 { position: absolute; left: 14px; top: 48px; width: 48%; font-family: var(--font-display); font-weight: 700; font-size: 26px; line-height: 0.98; letter-spacing: -0.02em; color: var(--cream); }
+h1 em { font-style: normal; color: var(--crema); }
+.sub span { display: none; }
+.sub { position: absolute; left: 14px; top: 140px; width: 38%; font-size: 14px; line-height: 1.25; color: #d9c7ae; }
+.cta { position: absolute; left: 14px; bottom: 14px; background: var(--crema); color: var(--espresso); font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 99px; white-space: nowrap; }
+/* 728x90 */
+@container (aspect-ratio > 7) {
+  .logo { top: 50%; transform: translateY(-50%); left: 14px; font-size: 14px; }
+  .logo svg { width: 30px; height: 30px; }
+  h1 { left: 158px; top: 18px; width: auto; white-space: nowrap; font-size: 22px; }
+  .sub { left: 158px; top: 50px; width: auto; white-space: nowrap; }
+  .photo { right: 128px; width: 160px; height: 100%; top: 0; bottom: auto; border-radius: 0; object-position: 66% 55%; -webkit-mask-image: linear-gradient(90deg, transparent, #000 35%); mask-image: linear-gradient(90deg, transparent, #000 35%); }
+  .cta { left: auto; right: 14px; bottom: 50%; transform: translateY(50%); font-size: 14px; padding: 10px 16px; }
+}
+/* 320x50 */
+@container (aspect-ratio > 5) and (aspect-ratio <= 7) {
+  .logo { top: 50%; transform: translateY(-50%); left: 8px; gap: 0; }
+  .logo span { display: none; }
+  .logo svg { width: 28px; height: 28px; }
+  h1 { left: 42px; top: 50%; transform: translateY(-50%); width: auto; white-space: nowrap; font-size: 14px; letter-spacing: -0.01em; line-height: 1.0; }
+  .sub { display: none; }
+  .photo { display: none; }
+  .cta { left: auto; right: 6px; bottom: 50%; transform: translateY(50%); font-size: 14px; padding: 7px 10px; }
+}
+/* 160x600 */
+@container (aspect-ratio < 0.5) {
+  .logo { left: 12px; top: 16px; font-size: 14px; }
+  h1 { left: 12px; top: 62px; width: 136px; font-size: 30px; }
+  .sub { display: block; left: 12px; top: 176px; width: 136px; font-size: 14px; }
+  .sub span { display: inline; }
+  .photo { left: 0; right: 0; width: 100%; height: 44%; bottom: 66px; border-radius: 0; object-position: 66% 50%; }
+  .cta { left: 12px; right: 12px; bottom: 14px; text-align: center; font-size: 14px; padding: 10px 0; }
+}
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <img class="photo" src="assets/coffee-bag-labelled.webp" alt="A kraft coffee bag beside a cup of black coffee and a few roasted beans">
+  <p class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="var(--crema)"/><ellipse cx="20" cy="20" rx="8.5" ry="12" transform="rotate(28 20 20)" fill="var(--espresso)"/><path d="M15 11 C 22 16 18 24 25 29" fill="none" stroke="var(--crema)" stroke-width="2.2" stroke-linecap="round"/></svg><span>Roast Club</span></p>
+  <h1>Your first bag is <em>on&nbsp;us.</em></h1>
+  <p class="sub">Fresh beans every two weeks.<span> Cancel any time.</span></p>
+  <p class="cta">Get free bag</p>
+</div>
+</body>
+</html>

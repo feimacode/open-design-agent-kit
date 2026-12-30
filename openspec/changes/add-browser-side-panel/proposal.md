@@ -27,7 +27,7 @@ The sandboxes in these apps can't reach websites, but the side panel's browser c
   It never reads canva.com pages to get layout or text: the connector reads the design.
 - **Template link reply, made clickable.** Outside side panels, the template reply gains the template link as a link the person clicks, and one line on what to paste back. No change to what the tool reads.
 - **Full-size pictures in the side panel.**
-  - Hosted route: the Canva import steps tell the agent to pass the export links (PPTX, PNG) to the kit, which downloads them on the gateway. That already works for `import_feima_design_file`; the Canva tool gets the same `exportUrls` input and host list.
+  - Hosted route: the Canva import already takes the export links (`pptx.fileUrl`, `pngs[].fileUrl`) and downloads them on the gateway from Canva's export host only (found while building, 24 December 2026; no new `exportUrls` input). The side panel section tells the agent to use them and never to capture pictures from the page.
   - Serverless Claude route: probe first whether Claude's artifact tools can take a remote picture by link. If they can, use the export links; if not, the import reply says the pictures are screen size and how to swap in the originals (Iven's run already said this in plain words).
   - Never capture pictures from the page one by one when an export link exists.
 - **Results fit the panel.** In a side panel, open the result in a tab (the Claude Design canvas, the hosted viewer link, the artifact) instead of an in-chat view, keep replies under about 120 words with a link, and lay out the MCP App views (pickers, preview, review panel) in one column below 480 px.
@@ -49,6 +49,6 @@ None. The Canva import keeps its read steps; `exportUrls` is an added input.
 ## Impact
 
 - Skills: `packages/content/local/overview/SKILL.md` (side panel section, template reply), hosted and serverless renders via `npm run sync-content`.
-- `packages/core/src/import/canvaDesign.ts` (template reply link, `exportUrls`), `packages/core/src/generation/canvaLink.ts` (same reply), mcp-server tool schema and the hosted description layer.
+- `packages/core/src/import/canvaDesign.ts` (template reply link), `packages/core/src/generation/canvaLink.ts` (same reply), mcp-server tool schema and the hosted description layer.
 - `packages/core/src/preview/mcpApp` (one-column layout below 480 px).
 - Docs: `docs/getting-started/claude.md`, `docs/getting-started/chatgpt.md`, `docs/guides/import-a-design-file.md`, `docs/reference/tools.md`, `docs/ROADMAP.md`.

@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dayfold • Medicine reminders</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#103c33;--green:#065943;--paper:#fffcf4;--mint:#d9efde;--rust:#90351b;--peach:#ffe1cd;--line:#c5cdc0}
+body{margin:0;background:#ebeadd;color:var(--ink);font:1.18rem/1.32 "Segoe UI",Arial,sans-serif}
+main{max-width:1720px;margin:auto;padding:clamp(22px,3vw,56px)}
+header,.controls,.bar,button,.status,.person,footer,.brand{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap}
+header,footer,.bar{justify-content:space-between}
+header{margin-bottom:2rem}
+.brand{font:bold 2.65rem Georgia;letter-spacing:-.135rem}
+.brand svg{width:1.27em;height:1em}
+.controls{font-weight:bold}
+button{font:inherit;font-weight:700;line-height:1.22;color:inherit;justify-content:center;border:2px solid var(--ink);border-radius:16px;padding:.75rem;background:transparent;cursor:pointer;min-height:3.35rem;overflow-wrap:anywhere}
+.controls button,.bar button{min-height:48px;min-width:48px;border-radius:40px;padding:.55rem;border:1.5px solid}
+.bar button{border:none;padding:0;justify-content:start}
+button:hover{box-shadow:inset 0 0 0 3px currentColor}
+:focus-visible{outline:4px solid #195cca;outline-offset:3px}
+svg{flex:none;width:1.23em;height:1.23em}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.55vw,30px)}
+section{background:var(--paper);border:5px solid #163f36;border-radius:38px;box-shadow:0 5px 0 #b9c2af,0 14px 22px #1233250f;display:flex;flex-direction:column;padding:1rem clamp(16px,1.5vw,28px) 1.35rem;min-width:0;overflow-wrap:anywhere}
+.bar{font-weight:bold;min-height:48px}
+h1,h2,h3,p{margin:0}
+h1{font:bold 2.38rem/1.08 Georgia;letter-spacing:-.04em;margin:1rem 0 .68rem}
+h2{font-size:1.73rem;line-height:1.12;letter-spacing:-.035em}
+footer button{color:var(--rust)}.sub{font-weight:bold;font-size:1.29rem}
+.land{width:calc(100% + 2 * var(--pad));margin:0 calc(-1 * var(--pad));height:auto;display:block}
+section{--pad:clamp(16px,1.5vw,28px)}
+#today h1{margin:.42rem 0 .25rem}
+#today .bar{justify-content:start}
+.rows{margin-bottom:1rem}
+.row{padding:1.06rem 0;border:0;border-bottom:1px solid var(--line);border-radius:0;text-align:left;width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:.7rem;align-items:center;font-weight:400}
+.row strong{display:block;font-size:1.36rem;margin:.1rem 0 .32rem;letter-spacing:-.03em}
+.status{font-weight:bold;gap:.33rem;font-size:1.08rem}
+.status svg{width:1.1em}
+.taken{color:var(--green)}
+.missed{color:var(--rust)}
+.now{background:#ffdb77;width:fit-content;padding:.2rem .55rem;border-radius:.5rem}
+.pill{font-size:10px;display:block;width:4.2em;height:2.1em;border-radius:3em;transform:rotate(-40deg);background:linear-gradient(90deg,#fff9eb 50%,#13806a 50%);box-shadow:inset 0 -.32em .13em #16392738,inset 0 .18em .14em #ffffff80,0 0 0 .125em var(--ink),-.38em .48em 0 #183d3017;position:relative}
+.pill:after{content:"";position:absolute;left:49%;top:0;height:100%;width:.12em;background:#173a3255}
+.round{width:3.2em;height:3.2em;margin:.5em;background:#ffae74;transform:rotate(45deg)}
+.round:after{top:8%;height:80%;background:#bd6037;width:.18em;box-shadow:.15em 0 #ffdbb1}
+.blue{background:#afc6e8}
+.art{height:9.6rem;margin:.85rem 0 1.2rem;display:grid;place-items:center;border-radius:22px;background:#ffebac;position:relative}
+.art .pill{font-size:25px;transform:rotate(-34deg)}
+#miss .art{background:var(--peach)}
+#miss .pill{transform:rotate(49deg)}
+.art>svg{position:absolute;width:100%;height:100%}
+.summary{display:flex;flex-direction:column;gap:.4rem}
+.summary p{font-size:1.32rem}
+.note{margin:1.1rem 0 1.45rem}
+.actions{margin-top:auto;display:grid;gap:.68rem;grid-template-columns:minmax(0,1fr)}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.person{margin:.55rem 0 1rem;gap:.8rem;font-weight:bold;font-size:1.38rem}
+.person span{display:block;font-size:1.15rem;font-weight:400}
+.person b{background:#f8d57b;border-radius:50%;width:3.7rem;height:3.7rem;display:grid;place-items:center;font: bold 1.45rem Georgia}
+.preview{background:var(--mint);padding:1rem;border-radius:18px;margin:1rem 0}
+.preview p:not(.sub){margin-top:.55rem}
+footer{margin-top:1.8rem;font-size:1.05rem}
+footer button{border:0;min-height:48px;padding:.4rem}
+[hidden]{display:none!important}
+@media(max-width:81rem){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:2rem}main{max-width:900px}}
+@media(max-width:44rem){
+body{background:var(--paper)}
+main{padding:0}
+header{margin:0;padding:1rem;border-bottom:1px solid var(--line)}
+.brand{font-size:1.94rem}
+.controls span{display:none}
+section{border:0;box-shadow:none;border-radius:0;--pad:1.15rem;padding:1rem var(--pad);min-height:75svh}
+.grid{display:block}section:not(.active){display:none}
+footer{margin:1rem;padding-top:1rem;border-top:1px solid var(--line)}
+}
+@media(max-width:24rem){.row{grid-template-columns:minmax(0,1fr) auto}.row .pill{display:none}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 56 44" aria-hidden="true"><circle cx="28" cy="17" r="15" fill="#ed8b3a"/><path fill="#105643" d="M1 16Q24 16 30 41Q2 40 1 16M31 30Q39 16 55 16Q54 36 34 40Z"/></svg>Dayfold</div>
+<div class="controls"><span>Text size</span><button id="smaller" title="Smaller text">A−</button><button id="larger" title="Larger text">A+</button></div></header>
+<div class="grid">
+<section id="today" class="active" aria-label="Today's medicines">
+<div class="bar"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-calendar-days" data-icon="lucide:calendar-days"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg> Tuesday, 12 May</div>
+<h1 tabindex="-1">Today</h1>
+<svg class="land" viewBox="0 0 360 104" aria-hidden="true">
+<circle cx="246" cy="52" r="42" fill="#ffbc49"/>
+<path fill="#ef9957" d="M80 104Q205 6 360 59V104"/>
+<path fill="#97b588" d="M0 22Q76 15 165 64T360 94V104H0"/>
+<path fill="#367962" d="M360 28Q304 25 224 69T50 104H360"/>
+<path fill="#104d3f" d="M0 59Q89 46 211 104H0M310 62Q290 -17 281 62Z"/>
+<path fill="#174f40" d="M333 53Q321 -48 309 53Z"/>
+<path d="M106 21q7 -2 12 5q3 -7 11 -7M142 10q5 -1 8 4q2 -5 8 -5" fill="none" stroke="#154c40" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
+<div class="rows">
+<div class="row"><i class="pill blue"></i><div>7:00 am<strong>Beluna</strong><span class="status taken"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-circle-check" data-icon="lucide:circle-check"><circle cx="12" cy="12" r="10"/><path d="m16 9-5.5 5.5L8 12"/></svg> Taken at 7:05</span></div></div>
+<button class="row" data-go="miss"><i class="pill round"></i><span>9:00 am<strong>Orivelle</strong><span class="status missed" id="early"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-clock" data-icon="lucide:clock"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Missed?</span></span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-chevron-right" data-icon="lucide:chevron-right"><path d="m9 18 6-6-6-6"/></svg></button>
+<button class="row" data-go="dose"><i class="pill"></i><span>1:00 pm<strong>Fenora</strong><span class="status now" id="current"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-bell" data-icon="lucide:bell"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg> Due now</span></span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-chevron-right" data-icon="lucide:chevron-right"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
+<div class="actions"><button data-go="family"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-users" data-icon="lucide:users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg> Family sharing</button></div>
+</section>
+<section id="dose" aria-label="Medicine reminder">
+<div class="bar"><button data-go="today"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-arrow-left" data-icon="lucide:arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Today</button><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-bell" data-icon="lucide:bell"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg></div>
+<h1 tabindex="-1" id="dueTitle">Due now</h1>
+<p class="sub">1:00 pm</p>
+<div class="art"><svg viewBox="0 0 300 150" aria-hidden="true"><path d="M64 46l18 10M89 22l11 18M58 77l19 1M230 74l19 1M222 99l17 10M204 115l10 16" stroke="#c47918" stroke-width="4" stroke-linecap="round"/></svg><i class="pill"></i></div>
+<div class="summary"><h2>Fenora</h2><p>1 capsule</p></div>
+<p class="note" id="dueNote">Green and white capsule</p>
+<div class="actions"><button class="primary" id="record"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-check" data-icon="lucide:check"><path d="M20 6 9 17l-5-5"/></svg> I took it</button><button id="later"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-clock" data-icon="lucide:clock"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg> Remind in 10 min</button></div>
+</section>
+<section id="miss" aria-label="Missed dose">
+<div class="bar"><button data-go="today"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-arrow-left" data-icon="lucide:arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Today</button><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-clock" data-icon="lucide:clock"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+<h1 tabindex="-1" id="missTitle" style="color:var(--rust)">Missed dose</h1>
+<p class="sub">9:00 am</p>
+<div class="art"><i class="pill round"></i></div>
+<div class="summary"><h2>Orivelle</h2><p>1 tablet</p></div>
+<p class="note" id="missNote">There’s no record for 9:00 am. Did you take it?</p>
+<div class="actions"><button class="primary" id="confirm">I missed it</button><button id="correct">I took it earlier</button></div>
+</section>
+<section id="family" aria-label="Family sharing">
+<div class="bar"><button data-go="today"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-arrow-left" data-icon="lucide:arrow-left"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Today</button><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-users" data-icon="lucide:users"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></svg></div>
+<h1 tabindex="-1">Sharing</h1>
+<div class="person"><b>JR</b><div>Jo Reed<span>Daughter</span></div></div>
+<p>Share today’s times and dose status with Jo?</p>
+<div class="preview"><p class="sub">Jo’s preview</p><p>7:00 am · Taken</p><p id="joEarly">9:00 am · No record</p><p id="joNow">1:00 pm · Due now</p></div>
+<p class="note" id="privacy">Medicine names stay private.</p>
+<div class="actions"><button class="primary" id="share"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-share-2" data-icon="lucide:share-2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" x2="15.42" y1="13.51" y2="17.49"/><line x1="15.41" x2="8.59" y1="6.51" y2="10.49"/></svg> Share for today</button><button data-go="today" id="cancel">Cancel</button></div>
+</section>
+</div>
+<footer><span>Demo only · Fictional medicines · No alerts or messages are sent.</span><button id="reset"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" class="icon icon-rotate-ccw" data-icon="lucide:rotate-ccw"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg> Reset demo</button></footer>
+<div id="live" role="status" style="position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;left:0;top:0"></div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+function go(id){
+ document.querySelectorAll('section').forEach(s=>s.classList.toggle('active',s.id===id));
+ el(id).querySelector('h1').focus({preventScroll:true});
+ el(id).scrollIntoView({block:'start'});
+}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+let size=100;
+function resize(step){
+ size=Math.min(200,Math.max(100,size+step));
+ document.documentElement.style.fontSize=size+'%';
+ el('live').textContent='Text size '+size+'%';
+}
+el('larger').onclick=()=>resize(25);
+el('smaller').onclick=()=>resize(-25);
+let taken=false,snoozed=false,early='',sharing=false;
+function update(){
+ const state=taken?'Taken at 1:00 pm':snoozed?'Reminder at 1:10 pm':'Due now';
+ el('current').textContent=state;
+ el('current').className='status '+(taken?'taken':'now');
+ el('dueTitle').textContent=taken?'Taken':snoozed?'Reminder set':'Due now';
+ el('dueNote').textContent=taken?'Recorded at 1:00 pm.':snoozed?'Next reminder at 1:10 pm in this demo.':'Green and white capsule';
+ el('record').textContent=taken?'Undo entry':'I took it';
+ el('later').textContent=snoozed?'Cancel reminder':'Remind in 10 min';
+ el('later').hidden=taken;
+ el('early').textContent=early||'Missed?';
+ el('early').className='status '+(early==='Taken'?'taken':'missed');
+ el('missTitle').textContent=early==='Taken'?'Taken':'Missed dose';
+ el('missTitle').style.color=early==='Taken'?'var(--green)':'var(--rust)';
+ el('missNote').textContent=early?'You marked this dose as '+early.toLowerCase()+'.':'There’s no record for 9:00 am. Did you take it?';
+ el('confirm').textContent=early?'Undo entry':'I missed it';
+ el('correct').hidden=!!early;
+ el('joEarly').textContent='9:00 am · '+(early||'No record');
+ el('joNow').textContent='1:00 pm · '+(taken?'Taken':snoozed?'Pending':'Due now');
+ document.querySelector('.person + p').textContent=sharing?'Jo can see today’s times and dose status.':'Share today’s times and dose status with Jo?';
+ el('privacy').textContent=sharing?'Sharing is on for today in this demo. No message was sent.':'Medicine names stay private.';
+ el('share').textContent=sharing?'Stop sharing':'Share for today';
+ el('cancel').textContent=sharing?'Done':'Cancel';
+ el('live').textContent='9 am '+(early||'No record')+'. 1 pm '+state+'. Sharing '+(sharing?'on':'off');
+}
+el('record').onclick=()=>{taken=!taken;snoozed=false;update()};
+el('later').onclick=()=>{snoozed=!snoozed;update()};
+el('confirm').onclick=()=>{early=early?'':'Missed';update()};
+el('correct').onclick=()=>{early='Taken';update();el('confirm').focus()};
+el('share').onclick=()=>{sharing=!sharing;update()};
+el('reset').onclick=()=>location.reload();
+</script>
+</html>

@@ -1,0 +1,19 @@
+{
+  "brief": "Wattle Spur Railway — Blue Mountains. A 1930s travel print for a scenic railway from Blackheath. Frame the valley with gum leaves, then take a steam train across a high arched viaduct against layers of sandstone. An inset keyline leads to a destination name in the lower margin and a winged wheel mark. Eucalypt #184e43, ochre #d07430 and cream. Josefin Sans / Libre Baskerville. A3 plus a square social crop with print bleed and local fonts.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-28"
+  }
+}

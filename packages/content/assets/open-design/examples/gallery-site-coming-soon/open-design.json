@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-coming-soon",
+  "title": "Little Ember: coming-soon page",
+  "description": "A warm coming-soon page in espresso and peach: a drawn ember-and-loaf mark, a big headline beside a glowing wood-oven photo, a live countdown in tiles, a one-field sign-up, the opening-day offer on a peach ticket and a short what-we’ll-bake list.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A coming-soon page for Little Ember, a wood-fired bakery opening on High Street, Northcote, on Saturday 6 March 2027: a countdown, an email sign-up, the opening offer (a free loaf for the first 100 through the door) and a drawn mark. Espresso and peach, warm."
+      }
+    }
+  }
+}

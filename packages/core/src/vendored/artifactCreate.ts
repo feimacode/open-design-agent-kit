@@ -8,6 +8,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { inferLegacyManifest, validateArtifactManifestInput, type JsonRecord } from './artifactManifest';
+import { carryLineage, dropLineage } from '../workspace/lineage';
 import { newUlid } from '../library/ulid';
 
 export class ArtifactManifestRequiredError extends Error {
@@ -77,6 +78,8 @@ export async function writeArtifactManifest(options: {
   workspaceRoot: string;
   entryPath: string;
   artifactManifest?: unknown;
+  /** Removes the credit to the designs this one was remixed from. Without it, a rewrite that names none keeps it. */
+  dropCredit?: boolean;
 }): Promise<JsonRecord> {
   const absEntry = assertWorkspaceRelative(options.workspaceRoot, options.entryPath);
   try {
@@ -99,6 +102,9 @@ export async function writeArtifactManifest(options: {
     const record = input as JsonRecord;
     if (typeof record.id !== 'string') record.id = typeof previous?.id === 'string' ? previous.id : newUlid();
     if (typeof record.createdAt !== 'string' && typeof previous?.createdAt === 'string') record.createdAt = previous.createdAt;
+    // The credit to the designs it was remixed from stays too (openspec add-remix-credit).
+    const metadata = options.dropCredit ? dropLineage(record.metadata) : carryLineage(record.metadata, previous?.metadata);
+    if (metadata) record.metadata = metadata;
   }
   const manifest = resolveArtifactManifest({ entry: options.entryPath, artifactManifest: input });
   await fs.writeFile(absSidecar, JSON.stringify(manifest, null, 2) + '\n', 'utf8');

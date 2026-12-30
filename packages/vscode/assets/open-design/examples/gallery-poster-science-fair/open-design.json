@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-science-fair",
+  "title": "Science fair poster: which mulch keeps soil wettest?",
+  "description": "A clear A3 science fair poster in teal and lemon laid out like a three-panel fair board: question and hypothesis, a drawn method with four pots, a big bar chart of soil moisture by mulch, results, a conclusion and next steps, signed by a Year 6 student.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A science fair poster by Priya S., Year 6 at Riverside Primary: “Which mulch keeps soil wettest?”, laid out like a real fair board with the question, hypothesis, method, a bar chart of soil moisture after seven days, results, conclusion and what she would test next. A3. Teal and lemon, clear; drawn chart, pots and mark, no photo."
+      }
+    }
+  }
+}

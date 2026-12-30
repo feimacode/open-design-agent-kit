@@ -7,25 +7,25 @@
 
 ## 2. Canva import
 
-- [ ] 2.1 `exportUrls` input on `import_feima_design_canva_design`, reusing `isAllowedExportUrl` and the Canva export host list; hosted download
-- [ ] 2.2 Template reply (`canvaDesign.ts`, `canvaLink.ts`) gives the template link as a Markdown link and what to paste back
-- [ ] 2.3 Unit tests: export link allowed and refused, template reply link
+- [x] 2.1 Export links: already there (`pptx.fileUrl`, `pngs[].fileUrl`, downloaded on the hosted route from Canva's export host only); no new input
+- [x] 2.2 Template reply (`canvaDesign.ts`, `canvaLink.ts`) gives the template link as a Markdown link and what to paste back
+- [x] 2.3 Unit test: template reply link and side-panel click (export link allow/refuse already covered in canvaSource tests)
 
 ## 3. Skills
 
-- [ ] 3.1 "In a browser side panel" section in `packages/content/local/overview/SKILL.md`: open tab first, routes, template click with consent, no page captures when an export link exists, results in a tab, short replies
-- [ ] 3.2 Hosted and serverless renders (`npm run sync-content`); ChatGPT wording follows probe 1.3
-- [ ] 3.3 Routing test for the side panel section
+- [x] 3.1 "In a browser side panel" section in `packages/content/local/overview/SKILL.md`: open tab first, routes, template click with consent, no page captures when an export link exists, results in a tab, short replies
+- [x] 3.2 Hosted and local renders (`npm run sync-content`); serverless skill unchanged (it has no Canva import), ChatGPT wording to revisit after probe 1.3
+- [x] 3.3 Skill renders checked by `npm run lint` (no hidden tool named)
 
 ## 4. Views
 
-- [ ] 4.1 MCP App views in one column below 480 px (pickers, preview, review panel); test at 400 px
+- [x] 4.1 MCP App views in one column below 480 px (pickers, preview, review panel); test at 400 px
 
 ## 5. Docs
 
-- [ ] 5.1 "Browser side panel" rows in `docs/getting-started/claude.md` and `chatgpt.md`
-- [ ] 5.2 Side-panel template flow in `docs/guides/import-a-design-file.md`; `exportUrls` in `docs/reference/tools.md`
-- [ ] 5.3 ROADMAP, CHANGELOG
+- [x] 5.1 "Browser side panel" rows in `docs/getting-started/claude.md` and `chatgpt.md`
+- [x] 5.2 Side-panel template flow in `docs/guides/import-a-design-file.md`; `exportUrls` in `docs/reference/tools.md`
+- [x] 5.3 ROADMAP, CHANGELOG
 
 ## 6. Live checks
 

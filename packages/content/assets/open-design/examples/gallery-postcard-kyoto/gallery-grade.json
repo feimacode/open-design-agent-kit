@@ -1,0 +1,20 @@
+{
+  "brief": "A retro travel postcard for Paper Crane Travel's autumn Kyoto tour: a full-bleed film photo of an old lane on the front with a big \"Greetings from Kyoto\" headline, and a back with a short note, a stamp box, an address block and the travel company's mark. Postcard 4×6 in, front and back. Vermilion and sand, retro.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "postcard-4x6"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

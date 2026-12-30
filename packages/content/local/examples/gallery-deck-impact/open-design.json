@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-impact",
+  "title": "Forest Green and Gold Elegant Impact Report",
+  "description": "A planting year along the river with two charts, seasonal fieldwork, donor thanks and a call for autumn volunteers.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Nonprofit impact report, forest green and gold, elegant. Riverbend Landcare's 2026 year: 12,400 trees planted, 38 volunteer days, water quality up, donors thanked, 2027 goals. 10 slides, 2 charts. Include a photo cover, agenda, section break, chart, full-bleed photo and closing action. Self-contained horizontal HTML slides, local images, no network dependencies."
+      }
+    }
+  }
+}

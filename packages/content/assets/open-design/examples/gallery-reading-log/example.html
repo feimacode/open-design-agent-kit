@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reading log: a month of books</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root { --plum: #6b2f5b; --plum-deep: #45193a; --peach: #ffc3a1; --peach-deep: #e8875b; --peach-soft: #ffe7d8; --cream: #fff9f3; --ink: #2d1a27; --muted: #6a5563; --rule: #ecd6cb;
+  --font-display: "Young Serif", Georgia, serif; --font-body: "Outfit", system-ui, sans-serif; }
+body { margin: 0; background: #eadfd8; display: flex; justify-content: center; padding: 14mm; }
+[data-od-card] { --od-bleed: 3mm; width: calc(210mm + 2 * var(--od-bleed)); height: calc(297mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; flex-shrink: 0; font-family: var(--font-body); background: var(--cream); color: var(--ink); }
+p, h1, h2, h3 { margin: 0; }
+.top { position: absolute; left: 0; right: 0; top: 0; height: calc(var(--od-bleed) + 140mm); background: var(--peach-soft); }
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -0.2mm; height: 8mm; background: radial-gradient(circle at 5mm -1mm, var(--peach-soft) 5mm, transparent 5.2mm) 0 0 / 10mm 8mm repeat-x, var(--cream); }
+.lamp { position: absolute; left: calc(var(--od-bleed) + 118mm); top: -1mm; width: 40mm; height: 92mm; }
+.hd { position: absolute; left: calc(var(--od-bleed) + 14mm); top: calc(var(--od-bleed) + 12mm); right: calc(var(--od-bleed) + 90mm); }
+.shelf-wrap { z-index: 1; }
+.lib { display: flex; align-items: center; gap: 2.4mm; font-weight: 600; font-size: 9pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--plum); }
+.mk { width: 16mm; height: 16mm; }
+h1 { font-family: var(--font-display); font-weight: 400; font-size: 40pt; line-height: 0.98; margin-top: 5mm; color: var(--plum-deep); }
+h1 em { font-style: normal; color: #c25a2c; }
+.nm { display: flex; gap: 2mm; align-items: flex-end; margin-top: 4mm; font-size: 10pt; color: var(--muted); width: 100mm; }
+.nm i { flex: 1; border-bottom: 0.35mm solid var(--plum); height: 5mm; }
+.shelf-wrap { position: absolute; left: calc(var(--od-bleed) + 14mm); width: 150mm; top: calc(var(--od-bleed) + 64mm); }
+.shelf { width: 100%; height: auto; display: block; }
+.shelf-wrap p { font-size: 9.5pt; color: var(--muted); margin-top: 1.6mm; }
+.main { position: absolute; left: calc(var(--od-bleed) + 14mm); right: calc(var(--od-bleed) + 14mm); top: calc(var(--od-bleed) + 150mm); bottom: calc(var(--od-bleed) + 12mm); display: grid; grid-template-columns: 1fr 58mm; gap: 8mm; }
+h2 { font-family: var(--font-display); font-weight: 400; font-size: 17pt; color: var(--plum-deep); margin-bottom: 3mm; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1.4mm; }
+.wd { font-weight: 700; font-size: 9pt; text-align: center; color: var(--plum); letter-spacing: 0.06em; }
+.d { aspect-ratio: 1 / 0.92; border: 0.35mm solid var(--rule); border-radius: 1.6mm; padding: 1.2mm 1.4mm; display: flex; flex-direction: column; justify-content: space-between; background: #fff; }
+.d b { font-weight: 700; font-size: 9.5pt; color: var(--plum); }
+.d span { font-size: 9pt; color: var(--muted); align-self: flex-end; }
+.pad { display: block; }
+.tot { display: flex; align-items: center; justify-content: space-between; margin-top: 4mm; background: var(--plum); color: var(--cream); border-radius: 2mm; padding: 3mm 4mm; font-weight: 600; font-size: 11pt; }
+.tot i { display: inline-block; width: 26mm; height: 7mm; border-radius: 1.2mm; background: var(--cream); }
+.side { display: flex; flex-direction: column; gap: 4mm; }
+.card { border-radius: 3mm; padding: 4mm; }
+.quote { background: var(--peach); position: relative; }
+.quote .qm { font-family: var(--font-display); font-size: 40pt; line-height: 0.6; color: var(--plum); display: block; height: 7mm; }
+.lines i { display: block; border-bottom: 0.3mm solid var(--plum); height: 6mm; opacity: 0.6; }
+.quote p { font-size: 9pt; color: var(--plum-deep); margin-top: 2mm; }
+.botm { border: 0.4mm solid var(--rule); background: #fff; }
+.botm h3 { font-weight: 700; font-size: 9pt; letter-spacing: 0.12em; text-transform: uppercase; color: var(--plum); }
+.botm .lab { font-size: 9pt; color: var(--muted); margin-top: 3mm; }
+.stars { display: flex; gap: 1.4mm; margin-top: 1.4mm; }
+.stars svg { width: 7mm; height: 7mm; }
+.stamp { margin-top: 0; display: flex; align-items: center; gap: 3mm; }
+.stamp .c { width: 24mm; height: 24mm; border-radius: 50%; border: 0.5mm dashed var(--plum); display: grid; place-items: center; text-align: center; font-size: 9pt; color: var(--muted); line-height: 1.15; flex: none; }
+.stamp p { font-size: 9.5pt; color: var(--ink); line-height: 1.35; }
+.stamp b { color: var(--plum); }
+</style>
+</head>
+<body>
+<div data-od-card>
+  <div class="top"></div>
+  <svg class="lamp" viewBox="0 0 34 78" preserveAspectRatio="none" aria-hidden="true"><path d="M17 0v18" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M6 31l-6 47h34l-6-47z" fill="#ffe3a6" opacity="0.75"/><path d="M6 30c0-8 5-12 11-12s11 4 11 12z" fill="var(--plum)"/><path d="M4 30h26" stroke="var(--plum-deep)" stroke-width="2" stroke-linecap="round"/><circle cx="17" cy="32" r="3" fill="#ffd36b"/></svg>
+  <div class="hd">
+    <p class="lib"><svg class="mk" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="var(--plum)"/><path d="M12 34V20c0-7 5-11 12-11s12 4 12 11v14z" fill="var(--peach)"/><path d="M16 9l3 5M32 9l-3 5" stroke="var(--peach)" stroke-width="3" stroke-linecap="round"/><circle cx="19" cy="21" r="4.5" fill="var(--cream)"/><circle cx="29" cy="21" r="4.5" fill="var(--cream)"/><circle cx="19" cy="21" r="2" fill="var(--plum)"/><circle cx="29" cy="21" r="2" fill="var(--plum)"/><path d="M22 26l2 3l2-3z" fill="var(--peach-deep)"/><path d="M10 34h28" stroke="var(--plum-deep)" stroke-width="3" stroke-linecap="round"/><path d="M14 37c4-2 7-2 10 0c3-2 6-2 10 0" fill="none" stroke="var(--plum-deep)" stroke-width="2"/></svg><span>Paperbark Library</span></p>
+    <h1>My January<br><em>reading log</em></h1>
+    <p class="nm">Reader <i></i></p>
+  </div>
+  <div class="shelf-wrap"><svg class="shelf" viewBox="0 0 190 78" aria-hidden="true"><g transform="rotate(0 11.5 62)"><rect x="6" y="18" width="11" height="44" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M6 24h11M6 56h11" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="11.5" cy="40.0" r="2.8" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 22.9 62)"><rect x="18.4" y="24" width="9" height="38" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M18.4 30h9M18.4 56h9" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="22.9" cy="43.0" r="2.2" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 34.8 62)"><rect x="28.799999999999997" y="14" width="12" height="48" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M28.799999999999997 20h12M28.799999999999997 56h12" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="34.8" cy="38.0" r="3.0" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 47.199999999999996 62)"><rect x="42.199999999999996" y="21" width="10" height="41" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M42.199999999999996 27h10M42.199999999999996 56h10" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="47.199999999999996" cy="41.5" r="2.5" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(-8 57.599999999999994 62)"><rect x="53.599999999999994" y="26" width="8" height="36" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M53.599999999999994 32h8M53.599999999999994 56h8" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="57.599999999999994" cy="44.0" r="2.0" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 72.1 62)"><rect x="65.6" y="16" width="13" height="46" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M65.6 22h13M65.6 56h13" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="72.1" cy="39.0" r="3.2" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 85.0 62)"><rect x="80.0" y="22" width="10" height="40" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M80.0 28h10M80.0 56h10" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="85.0" cy="42.0" r="2.5" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 96.9 62)"><rect x="91.4" y="12" width="11" height="50" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M91.4 18h11M91.4 56h11" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="96.9" cy="37.0" r="2.8" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 108.30000000000001 62)"><rect x="103.80000000000001" y="25" width="9" height="37" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M103.80000000000001 31h9M103.80000000000001 56h9" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="108.30000000000001" cy="43.5" r="2.2" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(6 120.20000000000002 62)"><rect x="114.20000000000002" y="19" width="12" height="43" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M114.20000000000002 25h12M114.20000000000002 56h12" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="120.20000000000002" cy="40.5" r="3.0" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 135.20000000000002 62)"><rect x="130.20000000000002" y="15" width="10" height="47" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M130.20000000000002 21h10M130.20000000000002 56h10" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="135.20000000000002" cy="38.5" r="2.5" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="rotate(0 147.10000000000002 62)"><rect x="141.60000000000002" y="23" width="11" height="39" rx="1.5" fill="var(--cream)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M141.60000000000002 29h11M141.60000000000002 56h11" stroke="var(--plum-deep)" stroke-width="0.9"/><circle cx="147.10000000000002" cy="42.5" r="2.8" fill="none" stroke="var(--plum-deep)" stroke-width="0.9"/></g><g transform="translate(168 18)"><path d="M6 44h14l-3-14H9z" fill="var(--peach-deep)" stroke="var(--plum-deep)" stroke-width="1.4"/><path d="M13 30c-6-4-8-12-4-18c3 6 5 10 4 18zM13 30c2-8 6-12 11-13c-1 7-5 11-11 13zM13 30c-4-6-10-8-14-6c3 5 8 7 14 6z" fill="#7fae7a" stroke="var(--plum-deep)" stroke-width="1.2"/></g><rect x="0" y="62" width="190" height="6" rx="1.5" fill="var(--plum)"/><path d="M8 68v8M182 68v8" stroke="var(--plum)" stroke-width="4"/></svg><p>Colour in a spine for every book you finish. Twelve books earns a gold bookmark.</p></div>
+  <div class="main">
+    <div>
+      <h2>Minutes I read each day</h2>
+      <div class="cal"><p class="wd">Mon</p><p class="wd">Tue</p><p class="wd">Wed</p><p class="wd">Thu</p><p class="wd">Fri</p><p class="wd">Sat</p><p class="wd">Sun</p><i class="pad"></i><i class="pad"></i><i class="pad"></i><i class="pad"></i><div class="d"><b>1</b><span>min</span></div><div class="d"><b>2</b><span>min</span></div><div class="d"><b>3</b><span>min</span></div><div class="d"><b>4</b><span>min</span></div><div class="d"><b>5</b><span>min</span></div><div class="d"><b>6</b><span>min</span></div><div class="d"><b>7</b><span>min</span></div><div class="d"><b>8</b><span>min</span></div><div class="d"><b>9</b><span>min</span></div><div class="d"><b>10</b><span>min</span></div><div class="d"><b>11</b><span>min</span></div><div class="d"><b>12</b><span>min</span></div><div class="d"><b>13</b><span>min</span></div><div class="d"><b>14</b><span>min</span></div><div class="d"><b>15</b><span>min</span></div><div class="d"><b>16</b><span>min</span></div><div class="d"><b>17</b><span>min</span></div><div class="d"><b>18</b><span>min</span></div><div class="d"><b>19</b><span>min</span></div><div class="d"><b>20</b><span>min</span></div><div class="d"><b>21</b><span>min</span></div><div class="d"><b>22</b><span>min</span></div><div class="d"><b>23</b><span>min</span></div><div class="d"><b>24</b><span>min</span></div><div class="d"><b>25</b><span>min</span></div><div class="d"><b>26</b><span>min</span></div><div class="d"><b>27</b><span>min</span></div><div class="d"><b>28</b><span>min</span></div><div class="d"><b>29</b><span>min</span></div><div class="d"><b>30</b><span>min</span></div><div class="d"><b>31</b><span>min</span></div></div>
+      <p class="tot"><span>Total minutes this month</span><i></i></p>
+    </div>
+    <div class="side">
+      <div class="card quote"><span class="qm">“</span><div class="lines"><i></i><i></i><i></i></div><p>A line I loved, and the book it came from.</p></div>
+      <div class="card botm"><h3>Book of the month</h3><p class="lab">Title</p><div class="lines"><i></i></div><p class="lab">Why I liked it</p><div class="lines"><i></i><i></i><i></i></div><div class="stars"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1l6.6.8l-4.9 4.5l1.3 6.6L12 17.3l-5.9 3.2l1.3-6.6l-4.9-4.5l6.6-.8z" fill="none" stroke="var(--plum)" stroke-width="1.8" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1l6.6.8l-4.9 4.5l1.3 6.6L12 17.3l-5.9 3.2l1.3-6.6l-4.9-4.5l6.6-.8z" fill="none" stroke="var(--plum)" stroke-width="1.8" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1l6.6.8l-4.9 4.5l1.3 6.6L12 17.3l-5.9 3.2l1.3-6.6l-4.9-4.5l6.6-.8z" fill="none" stroke="var(--plum)" stroke-width="1.8" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1l6.6.8l-4.9 4.5l1.3 6.6L12 17.3l-5.9 3.2l1.3-6.6l-4.9-4.5l6.6-.8z" fill="none" stroke="var(--plum)" stroke-width="1.8" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6.1l6.6.8l-4.9 4.5l1.3 6.6L12 17.3l-5.9 3.2l1.3-6.6l-4.9-4.5l6.6-.8z" fill="none" stroke="var(--plum)" stroke-width="1.8" stroke-linejoin="round"/></svg></div></div>
+      <div class="stamp"><div class="c">Librarian’s<br>stamp</div><p>Bring your log to the desk by <b>31 January</b> to collect your reward.</p></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

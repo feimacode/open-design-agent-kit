@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-menu-board-ramen",
+  "title": "Akari Ramen: menu board",
+  "description": "A bold 1920×1080 ramen menu board in vermilion and ink: a dark hero photo of a steaming tonkotsu bowl under a huge Anton name and a drawn rising-sun bowl mark, four numbered ramen with large prices, toppings as chips, and sides and drinks sized to read from three metres.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A screen menu board for Akari Ramen, a made-up ramen bar on Little Bourke Street: one hero photo of a tonkotsu bowl, four numbered ramen with big prices, toppings, sides and drinks, readable from three metres. Menu board 1920×1080. Vermilion and ink, bold; Anton with Barlow Semi Condensed."
+      }
+    }
+  }
+}

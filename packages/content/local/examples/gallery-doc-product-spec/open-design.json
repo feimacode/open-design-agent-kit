@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-doc-product-spec",
+  "title": "Bellbird Clinic — Appointment reminders",
+  "description": "A two-page clinic product spec with annotated phone wireframes, a missed-visit target, edge cases and a staged release plan.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Bellbird Clinic — Appointment reminders. Show the missed-visit problem and measurable goals next to two annotated wireframes. Follow one reminder from eligibility to confirmation, then specify exceptions, rollout and a stop condition. Ink #12243B and coral #FF725E. Set in Manrope and DM Sans. Bellbird mark, phone screens, reminder sequence and baseline chart. 2 A4 pages for print and screen, with local fonts."
+      }
+    }
+  }
+}

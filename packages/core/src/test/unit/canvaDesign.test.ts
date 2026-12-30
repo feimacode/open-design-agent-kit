@@ -115,6 +115,16 @@ describe('Canva design import (add-canva-design-import)', () => {
     assert.match(composeCanvaReadInstructions({ ref }), /Customize this template/);
   });
 
+  it('links a public template and offers the click in a browser side panel', () => {
+    const ref = parseCanvaUrl('https://www.canva.com/templates/EAFxyz12345-art-poster/');
+    assert.ok(ref);
+    const text = composeCanvaReadInstructions({ ref });
+    assert.match(text, /\[open the template in Canva\]\(https:\/\/www\.canva\.com\/templates\/EAFxyz12345-art-poster\/\)/);
+    assert.match(text, /browser side panel/);
+    assert.match(text, /ask once whether to click Customize this template/);
+    assert.match(text, /canva\.com\/design\//);
+  });
+
   it('refuses pages the connector cannot read', () => {
     const bad = parseCanvaPage({ type: 'unsupported', dimensions: { width: 10, height: 10 }, elements: [] });
     assert.ok('error' in bad);

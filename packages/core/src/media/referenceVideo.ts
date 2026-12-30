@@ -6,6 +6,7 @@
 // through the kit's own ffmpeg discovery and for files only: no links, no
 // yt-dlp, no downloads. Turns a video into facts the agent reads; nothing
 // here interprets the film.
+import { MOTION_DRAFT_FILE, motionDocDraft } from '../generation/motionDoc';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
@@ -198,6 +199,8 @@ export async function inspectReferenceVideo(input: { workspaceRoot: string; outp
     inspectedAt: new Date().toISOString(),
   };
   await fs.writeFile(path.join(dir, 'facts.json'), `${JSON.stringify(facts, null, 2)}\n`);
+  // A first MOTION.md, one shot per cut, marked observed (openspec add-film-motion-doc).
+  await fs.writeFile(path.join(dir, MOTION_DRAFT_FILE), motionDocDraft(facts));
   return { ok: true, facts, contact };
 }
 
@@ -236,7 +239,7 @@ export function formatReferenceFacts(f: ReferenceFacts): string {
     `Shots: ${referenceBeats(f)
       .map((s, i, all) => `${i + 1}) ${s.toFixed(2)}–${(all[i + 1] ?? f.durationSec).toFixed(2)} s`)
       .join('; ')}.`,
-    `Files in ${f.dir}: facts.json, contact.jpg, ${f.frames.length} frames in frames/ (at ${f.frames.map((x) => `${x.at}s`).join(', ')})${f.audio ? ', audio.wav' : ''}.`,
+    `Files in ${f.dir}: facts.json, ${MOTION_DRAFT_FILE}, contact.jpg, ${f.frames.length} frames in frames/ (at ${f.frames.map((x) => `${x.at}s`).join(', ')})${f.audio ? ', audio.wav' : ''}.`,
     f.audio ? 'The soundtrack (audio.wav) may be reused in the film only after the user confirms they own it or may use it.' : '',
   ]
     .filter(Boolean)
@@ -261,6 +264,8 @@ export function referenceBriefSection(facts: ReferenceFacts, designSystemName?: 
     '**Measure the timeline; never estimate it.** Build every beat start and length from the cuts above (as `data-duration` frames or timeline positions), and use the frames as the evidence for what happens inside a shot.',
     '',
     `${brand} The reference's logos, people, footage and words are not reused unless the user asks and has the right to. Only rebuild the film as it is ("make the same film") for the user's own material.`,
+    '',
+    `**Finish the motion document first.** \`${facts.dir}/${MOTION_DRAFT_FILE}\` has one shot per cut, marked observed. Fill in its transitions (easing as motion tokens), invariants and replaceable inputs, then save it as \`MOTION.md\` in the film's folder before building; keep its shot table in step with the frames.`,
     '',
     `After building, check it with \`check_feima_design_artifact\` and \`referenceId: "${facts.referenceId}"\`: it pairs the design with the reference at each cut and reports \`reference-timing-drift\`.`,
   ].join('\n');

@@ -1,0 +1,50 @@
+name: Community designs comment
+
+# Posts the community check's summary, with the readiness list for each design
+# (openspec add-gallery-preview-skill), as one comment on the pull request, and
+# updates it on each push. It runs after "Community designs" with a token that
+# may comment, and only reads the summary that run saved: it never checks out
+# or runs anything from the submission.
+
+on:
+  workflow_run:
+    workflows: ['Community designs']
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: The saved summary
+        uses: actions/download-artifact@v4
+        with:
+          name: community-summary
+          path: summary
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
+
+      - name: Comment on the pull request
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            if (!fs.existsSync('summary/summary.md') || !fs.existsSync('summary/pr.txt')) return core.info('No summary was saved.');
+            const number = Number(fs.readFileSync('summary/pr.txt', 'utf8').trim());
+            if (!Number.isSafeInteger(number) || number <= 0) return core.setFailed('The saved pull request number is not a number.');
+            // The pull request must be the one the run was for, so a submission can't aim the comment elsewhere.
+            const runPrs = (context.payload.workflow_run.pull_requests || []).map((p) => p.number);
+            const { data: pr } = await github.rest.pulls.get({ owner: context.repo.owner, repo: context.repo.repo, pull_number: number });
+            if (!runPrs.includes(number) && pr.head.sha !== context.payload.workflow_run.head_sha) return core.setFailed('The saved number names another pull request.');
+            const marker = '<!-- community-designs-summary -->';
+            const body = `${marker}\n${fs.readFileSync('summary/summary.md', 'utf8').slice(0, 60000)}`;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner: context.repo.owner, repo: context.repo.repo, issue_number: number, per_page: 100 });
+            const mine = comments.find((c) => c.user && c.user.type === 'Bot' && c.body && c.body.startsWith(marker));
+            if (mine) await github.rest.issues.updateComment({ owner: context.repo.owner, repo: context.repo.repo, comment_id: mine.id, body });
+            else await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: number, body });

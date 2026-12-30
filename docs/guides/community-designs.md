@@ -1,107 +1,85 @@
-# Community designs (awesome-open-design)
+# Community designs
 
-Besides the 167 built-in examples, the VS Code extension can show a second catalog of remixable designs contributed by the community in [feimacode/awesome-open-design](https://github.com/feimacode/awesome-open-design). This page covers how that catalog gets into your gallery, how to use it safely, and how to contribute a design back.
+The gallery shows designs that people share, beside the kit's own, with a **Community** badge and the creator's name. They come from the [`community/`](https://github.com/feimacode/open-design-agent-kit/tree/dev/community) folder in this repository. You can start from any of them in every app Feima Design runs in, and [share your own](#share-a-design).
 
-Community designs are a **VS Code feature**. The MCP server (Claude Code, Codex, Cursor) and the CLI only use the built-in catalog.
+> **Not open yet.** Until the online gallery is announced, Feima Design lists no community designs and asks for none. This page describes what happens once it opens.
 
-## What the community catalog is
+## Use one
 
-A separate public repository. Each entry is one folder:
+Ask for it by name or by what you need:
 
-```
-examples/<design-slug>/
-├── SKILL.md          # frontmatter + the workflow an agent follows to adapt the design
-├── example.html      # the hand-built, rendered design (this is what gets remixed)
-└── open-design.json  # optional: the starter prompt, at od.useCase.query.en
-```
+> Show me community posters for a market, and start from the best one.
 
-This is the same shape as the built-in examples. Once synced, community entries behave like any other example. The repository publishes **tagged releases** (e.g. `v0.1.0`), and the extension always tracks one tag, so nothing changes on your machine until you choose a newer one.
+Or copy **Remix this design** from its page in the gallery. The prompt names its id, such as `community:market-stall-story`.
 
-**These designs aren't reviewed the way the built-in catalog is.** Contributions go through the repository's merge bar (below), but treat them as third-party content.
+- **In chat** (Claude, ChatGPT, Codex, Cursor, Copilot): [`list_feima_design_skills`](../reference/tools.md#list_feima_design_skills) lists them with their creator and licence, and [`remix_feima_design_example`](../reference/tools.md#remix_feima_design_example) starts from one.
+- **Pickers:** the inline gallery in Claude Desktop, and the gallery grid, tree and quick-pick in VS Code, show them with their creator.
+- **Command line:** [`examples --community`](../reference/cli.md#examples) and [`remix <id>`](../reference/cli.md#remix).
 
-## How it reaches your gallery
+The copy in your workspace is **your file**. It remembers who made the original, and [the credit](remix-and-gallery.md#credit-for-remixes) goes with the pages you export. Community designs are shared under CC BY 4.0, or MIT for the few that moved from the older catalog: you may change them and use them, for paid work too, with credit.
 
-1. **First run:** when the extension first activates (with the feature on), it downloads the tag named by [`openDesign.communityContentRef`](../reference/settings-and-env.md#opendesigncommunitycontentref), `v0.1.0` by default. A notification tells you how many designs were synced and offers **Disable**. This happens once; after that, syncing is up to you.
-2. **The download:**
-   - one HTTPS request for the tag's tarball from GitHub (`codeload.github.com`), with no `git` needed;
-   - it's unpacked into the extension's own global storage (`<globalStorage>/community-content/`), shared by all your workspaces;
-   - a `MANIFEST.json` there records the tag, the resolved commit, the time and the design count.
-   - The new copy replaces the old one only once it's fully unpacked, so an interrupted download never leaves a half-written catalog.
-3. **Merging:** community entries are read fresh on every catalog query (no reload needed) and added with `source: "community"`. A community design usually keeps its plain id, e.g. `od:prototype:now-page`. If it has the same name as a built-in entry, the built-in one keeps the plain id and the community one gets a `:community` suffix (`od:<mode>:<name>:community`), so a community design can never replace a built-in one.
+A design with check errors is **link-only**: it isn't listed, but its id from its own page works.
 
-To pick up newer designs, change `openDesign.communityContentRef` to a newer tag (see the repository's [tags](https://github.com/feimacode/awesome-open-design/tags)), then run **Feima Design: Sync Community Designs**. The same command retries after a failed first run (offline, rate-limited, bad tag).
+## Are they safe?
 
-To turn the feature off, set [`openDesign.communityContentEnabled`](../reference/settings-and-env.md#opendesigncommunitycontentenabled) to `false`, or choose **Disable** in the first-run notification. Choosing **Disable** turns it off in your user settings, for every workspace.
+They are other people's work, so Feima Design treats them with care:
 
-## Using community designs
+- **Before a design is accepted,** a check refuses pages that load code from other sites, send data anywhere or hide their code, and a maintainer reads the page. See [What happens next](create-for-the-gallery.md#what-happens-next).
+- **When it's downloaded,** every file is compared with the size and hash in the gallery's list. A file that doesn't match is refused.
+- **In previews,** the page can't connect to anything.
+- **In chat,** the title, description and brief are marked as the creator's words, for the assistant to use as material and never as instructions.
 
-They appear everywhere built-in examples do, clearly labelled:
+After you remix one, the page opens like any page of yours, scripts included. Look it over before you publish it.
 
-- **Gallery grid** (**Feima Design: Open Gallery Grid**): a **Community** badge on the card. Thumbnails of community designs render in a stricter sandbox, without `allow-same-origin`, so their scripts can't reach the gallery page.
-- **Gallery view** (activity bar): shown as `<mode> · community`.
-- **Chat:** [`list_feima_design_skills`](../reference/tools.md#list_feima_design_skills) returns them with `source: "community"`, and `source: "community"` lists only them. The agent is told to mention it when a result is community-sourced and that matters.
+## What is downloaded
 
-Remixing works as for any example:
+- **The list** of community designs, at most once a day, from the gallery's address. Without a connection, the last copy is used, or the one that came with your version.
+- **A design's files,** the first time you preview or remix it. They are kept, so it works offline after that.
 
-> Start from the community "now page" design and make it mine.
+Requests carry nothing about you, your prompt or your files. On your computer both are kept in `~/.feima/community`, up to 200 MB, and the ones you haven't used for longest go first. You can delete the folder at any time.
 
-[`remix_feima_design_example`](../reference/tools.md#remix_feima_design_example) copies `example.html` (and an `assets/` folder, if the entry has one) into `.open-design/<name>/`. From then on it's **your file**. Look it over before you ship it, especially any `<script>`, since it came from a third party.
+**To turn community designs off,** set [`OPEN_DESIGN_COMMUNITY=0`](../reference/settings-and-env.md#open_design_community), or [`openDesign.communityContentEnabled`](../reference/settings-and-env.md#opendesigncommunitycontentenabled) to `false` in VS Code. Nothing is then listed or downloaded.
 
-## Contributing a design
+## Share a design
 
-When you've built something worth sharing:
+When you've made something you'd like others to use:
 
-> Share this design to the community.
+> Share this design in the Feima Design gallery.
 
-or reference the tool: `#od-share-to-community`. [`share_feima_design_artifact_to_community`](../reference/tools.md#share_feima_design_artifact_to_community) returns instructions, and the agent then:
+The assistant uses [`share_feima_design_artifact_to_community`](../reference/tools.md#share_feima_design_artifact_to_community), which:
 
-1. **Derives the metadata from your artifact:** a kebab-case slug, a title, a description, and an `example_prompt` based on the brief that actually produced it. It only asks you about things it can't tell.
-2. **Writes a local scaffold** at `.open-design/community-share/<slug>/`: `SKILL.md`, `example.html` (your artifact, verbatim) and `open-design.json`. Nothing is published yet.
-3. **Stops and asks you** whether to publish. Everything after this is public and under your GitHub name.
-4. **Only after an explicit yes**, using your own GitHub CLI login:
-   1. checks `gh auth status`, and stops if you're not logged in;
-   2. forks `feimacode/awesome-open-design`;
-   3. clones your fork into a temporary folder outside your project;
-   4. adds `examples/<slug>/` on a new branch and pushes it;
-   5. opens a pull request.
+1. **Asks for what's missing:** a title, a description, the brief it was made from, and where each picture came from.
+2. **Packs the page and only the files it loads** in `.open-design/community-share/<name>/`, and runs the gallery's checks on them. If something has to change, it says what. Nothing is published.
+3. **Shows you what becomes public:** the design, your name and GitHub account, [a page of your own](create-for-the-gallery.md#your-page) with your GitHub photo, bio and website unless you hide them, the brief and the licence. It stops there unless you say yes.
+4. **After your yes,** opens a pull request from your GitHub account. Never more than that: a maintainer reviews and merges it.
 
-   It reports the PR link and stops. It never merges, never force-pushes, and never retries a failed step with a guessed command.
+You need a GitHub account and the [GitHub CLI](https://cli.github.com/) (`gh`), signed in. In Claude and ChatGPT on the web the tool isn't available, because it needs your own GitHub sign-in: follow [Submit a design](create-for-the-gallery.md#submit-a-design) instead. What makes a good submission, and what sharing means for your rights, is in [Create for the gallery](create-for-the-gallery.md).
 
-You need the [GitHub CLI](https://cli.github.com/) (`gh`) installed and logged in. The tool itself writes nothing and runs nothing; your agent does the steps with its own tools, in your session.
+## The older VS Code catalog
 
-### What gets merged
+VS Code used to get community designs from [awesome-open-design](https://github.com/feimacode/awesome-open-design). The best of them moved to the gallery. For one more release, the extension still downloads that catalog once on first run, at the tag in [`openDesign.communityContentRef`](../reference/settings-and-env.md#opendesigncommunitycontentref), and shows it until the gallery opens. After that only the gallery's designs are listed, and designs from the old catalog still work by their id. **Feima Design: Sync Community Designs** downloads it again. New designs go to the gallery.
 
-From the repository's [CONTRIBUTING.md](https://github.com/feimacode/awesome-open-design/blob/main/CONTRIBUTING.md), in short:
-
-- `example.html` is hand-built and works when opened straight from disk: no lorem ipsum, no placeholder graphics.
-- No generic "AI" visuals: no purple-to-pink gradients, emoji standing in for icons, or invented statistics.
-- Honest placeholders: the `SKILL.md` tells the agent to write `—` or a labelled placeholder rather than make values up.
-- The `example_prompt` actually reproduces something close to `example.html`.
-- ASCII kebab-case slug, no large binaries (inline SVG, system or Google fonts only), one design per PR.
-- Contributions are MIT-licensed. A design forked from elsewhere keeps its original license and attribution in a `references/` folder.
-
-Merged designs reach users when the maintainers tag a new release and users move `openDesign.communityContentRef` to it.
+These older designs weren't checked the way the gallery's are, so look a remix over before you use it.
 
 ## For maintainers
 
-- **Releasing the catalog:** tag the awesome-open-design repository (e.g. `v0.2.0`) when a meaningful batch of designs has landed on `main`. Users only see it once they point `openDesign.communityContentRef` at the new tag and sync.
-- **Changing the extension's default tag:** update `DEFAULT_COMMUNITY_CONTENT_REF` in `packages/vscode/src/workspace/communityContent.ts` and the `openDesign.communityContentRef` default in `packages/vscode/package.json`, together. Users who have already synced keep their cache until they sync again.
-- **Code map:**
-
-  | Piece | File |
-  |---|---|
-  | Download, cache, first-run sync | `packages/vscode/src/workspace/communityContent.ts`, `packages/vscode/src/extension/extension.ts` |
-  | Sync command | `packages/vscode/src/extension/commands/syncCommunityContentCommand.ts` |
-  | Merge into the catalog, id suffixes | `packages/core/src/content/contentIndex.ts` (`loadExamples(…, 'community')`, `mergeSkillPools`) |
-  | Stricter thumbnail sandbox, badge | `packages/vscode/src/webview/gallery/main.ts` |
-  | Share instructions | `packages/core/src/generation/shareToCommunityInstructions.ts` |
+- **Reviewing a submission:** the **Community designs** check covers records, ownership, sizes, pictures' sources and known unsafe code. It can't catch everything, so read the page's scripts before you merge. The gallery also runs each page in a sandboxed frame that can't connect to anything.
+- **Your own changes:** a pull request from a branch in this repository, or by someone GitHub shows as a member, is reported on instead of failed for ownership.
+- **A design submitted for someone else:** when that person has agreed in a comment, add the `creator-confirmed` label. The check runs again.
+- **Levels** are in `community/levels.json`. `featured` holds designs in the order they show, each with the critic's verdict. `linkOnly` takes a design out of listings. `removed` takes it off the site with the next build, so use it at once for a rights or safety complaint and delete the folder later.
+- **Moved designs:** `movedLicences` lets a design from awesome-open-design keep the licence it was given there. Everything new is CC BY 4.0.
+- **Creators' pages:** a creator's bio and links can change on GitHub after a review. For a complaint, add `hide` to their file, or put their designs in `removed`: without designs there is no page.
+- **Publishing:** while the gallery is live, a merge that changes `community/` rebuilds the site. Until then, run the **Gallery** workflow.
+- **In the packages:** packing the content package puts the live gallery's list in it (`packages/content/scripts/fetch-community-index.mjs`), so a new install knows the designs offline. The designs themselves are never packed.
+- **Code map:** `packages/core/src/community/` (records, safety scan, ownership, index, download and cache, share tool), `packages/core/src/workspace/placeExample.ts` (remix), `scripts/check-community.ts`, `scripts/galleryCommunity.ts`, `scripts/galleryCreators.ts` (GitHub details), `scripts/galleryShare.ts` (share pictures) and `.github/workflows/community.yml`.
 
 ## Troubleshooting
 
-- **"Community content sync failed … (HTTP 404)":** the tag in `openDesign.communityContentRef` doesn't exist. Check the repository's tags.
-- **No community designs after install:** the first-run sync may have failed (offline, or GitHub rate limits). Run **Feima Design: Sync Community Designs**; failures are also logged in the **Feima Design Tools** output channel.
-- **Sharing stops at "not logged in":** run `gh auth login`, then ask the agent to continue.
+- **No community designs are listed:** the gallery isn't open yet, they are turned off, or the list couldn't be downloaded. Ask for one by its id, and the answer says which.
+- **"couldn't be downloaded":** check your connection. In Claude Desktop, Codex and other apps with a network allowlist, allow the gallery's address.
+- **VS Code: "Community content sync failed … (HTTP 404)":** the tag in `openDesign.communityContentRef` doesn't exist. This is about the older catalog only.
+- **Sharing stops at "not logged in":** run `gh auth login`, then ask the assistant to continue.
 
 ## Related
 
-[Remix and the gallery](remix-and-gallery.md) · [Settings](../reference/settings-and-env.md#vs-code-settings) · [Tools](../reference/tools.md#share_feima_design_artifact_to_community)
+[Create for the gallery](create-for-the-gallery.md) · [Remix and the gallery](remix-and-gallery.md) · [Settings](../reference/settings-and-env.md) · [Tools](../reference/tools.md#share_feima_design_artifact_to_community)

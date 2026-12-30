@@ -1,0 +1,19 @@
+{
+  "brief": "Estuary Press — The Tin Roof Sea. Set four new lines of coastal poetry as visual poems, in one serif. Stage a moon, descending rain, folding sheets and the horizon with type, negative space and a small open-book tide mark. 4 ig-portrait cards, plum, rose and cream, libre-baskerville 400 and josefin-sans 700.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "ig-portrait"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-28"
+  }
+}

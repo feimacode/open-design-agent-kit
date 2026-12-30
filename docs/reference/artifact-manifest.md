@@ -50,7 +50,7 @@ Sidecars are named after the entry file (`<entry>.artifact.json`, and so on), so
 | `collectionId`, `collectionName`, `screenRole`, `screenIndex` | string / number | Collection membership. See [Collections](../guides/generate-a-design.md#collections). |
 | `sources` | `{ path, sha256 }[]` | The documents the design was [built from](../guides/deck-from-a-document.md), with their hashes at registration, so [`get_feima_design_artifact`](tools.md#get_feima_design_artifact) can report sources that changed since. At most 10. |
 | `explorationId`, `directionId` | string | Exploration membership: a sketch carries both; a built-out or merged version carries only `explorationId`. See [Explore design directions](../guides/explore-directions.md). |
-| `metadata` | object | Free-form, at most 16 KB. Uses so far: `metadata.exports`, `metadata.format`, `metadata.fluid`, `metadata.shares`, `metadata.sync`, `metadata.componentLibrary`, `metadata.critique`, `metadata.flow` and `metadata.product` (below), `metadata.origin` (where a design [copied into a library](../guides/libraries.md#copy-designs-between-libraries) came from: `path`, `label`, `repo`, `commit`, `copiedAt`), `metadata.library` (`product` and `group` when it was placed under them), `metadata.remixedFrom` (the example a remix came from) and `metadata.description` (used for link previews when present). |
+| `metadata` | object | Free-form, at most 16 KB. Uses so far: `metadata.exports`, `metadata.format`, `metadata.fluid`, `metadata.shares`, `metadata.sync`, `metadata.componentLibrary`, `metadata.critique`, `metadata.flow` and `metadata.product` (below), `metadata.origin` (where a design [copied into a library](../guides/libraries.md#copy-designs-between-libraries) came from: `path`, `label`, `repo`, `commit`, `copiedAt`), `metadata.library` (`product` and `group` when it was placed under them), `metadata.remixedFrom` (the example a remix came from), `metadata.lineage` (every design it came from, below) and `metadata.description` (used for link previews when present). |
 
 ### metadata.exports
 
@@ -157,6 +157,14 @@ The product a design belongs to, written when the agent passes `product` to [`re
 
 ```json
 "metadata": { "product": { "id": "habit", "name": "Habit" } }
+```
+
+### metadata.lineage
+
+The designs a [remix](../guides/remix-and-gallery.md#credit-for-remixes) came from, oldest first, each `{ id, title, creator?, licence?, url? }`. `creator` is `{ githubId, login }` and only on community designs; `url` is the design's gallery page, recorded while the online gallery is open. At most 20: past that, the first design and the most recent 19 stay. Every tool that rewrites the manifest keeps it; [`register_feima_design_artifact`](tools.md#register_feima_design_artifact) removes it with `dropCredit`. A manifest with only `remixedFrom` is read as a chain of one.
+
+```json
+"metadata": { "remixedFrom": "community:night-market", "lineage": [{ "id": "od:image:gallery-poster-gig-night", "title": "Gig night", "licence": "MIT" }, { "id": "community:night-market", "title": "Night Market", "creator": { "githubId": 42, "login": "ana" }, "licence": "CC-BY-4.0" }] }
 ```
 
 ### metadata.moments

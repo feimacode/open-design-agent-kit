@@ -1,0 +1,20 @@
+{
+  "brief": "Alba & Kit — A weekend in the vines. Frame the names in an illustrated orchard arch with paired dates. Use a winding weekend itinerary, illustrated travel route, dress swatches and local RSVP. Apricot and olive. Cormorant Garamond and Manrope. Botanical fruit trees, hand-drawn travel map and vineyard view. Responsive website for 1440, 390 and 320 px.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-27",
+    "kit": "dev 080aed9a",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-27"
+  }
+}

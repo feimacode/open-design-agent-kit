@@ -72,7 +72,7 @@ Copilot also receives Feima Design's chat instructions on every request, so a pl
 | Feima Design: Show Integration Setup | `openDesign.showIntegration` | Open an integration's setup view (from the Integrations view). |
 | Feima Design: Open Comparison in Browser | `openDesign.openExplorationComparison` | Open an [exploration's](../guides/explore-directions.md) comparison page in your browser (from the Collections view). |
 | Feima Design: Open Flow Map in Browser | `openDesign.openFlowMap` | Write a collection's [flow map](../guides/app-screens.md#check-a-flow) and open it in your browser (from the Collections view). |
-| Feima Design: Sync Community Designs | `openDesign.syncCommunityContent` | Fetch the community catalog at [`openDesign.communityContentRef`](settings-and-env.md#opendesigncommunitycontentref). |
+| Feima Design: Sync Community Designs | `openDesign.syncCommunityContent` | Fetch the [older community catalog](../guides/community-designs.md#the-older-vs-code-catalog) at [`openDesign.communityContentRef`](settings-and-env.md#opendesigncommunitycontentref). |
 | Feima Design: Open Docs | `openDesign.openDocs` | Open this documentation in the browser. |
 
 The Feima Design activity-bar icon has four views: **Gallery** (examples by category), **Design Systems** (every design system by category, with a [preview](../guides/design-systems.md#preview-a-design-system)), **Collections** (multi-screen collections and [explorations](../guides/explore-directions.md) in the workspace) and **Integrations** ([which services are connected](../guides/integrations.md#see-whats-connected)).
@@ -98,6 +98,7 @@ Installed by the plugin (`/plugin install feima-design`) or by [`init --tools cl
 | `feima-design-dashboard` | `/feima-design:feima-design-dashboard` (plugin) or `/feima-design-dashboard` (init) | yes, from requests for a dashboard, KPI page, metrics report or scorecard. See [Dashboards](../guides/dashboards.md) |
 | `feima-design-recurring` | `/feima-design:feima-design-recurring` (plugin) or `/feima-design-recurring` (init) | yes, from requests for a design every day, week or month, and from "Run the Feima Design job …" prompts. See [Recurring design jobs](../guides/recurring-jobs.md) |
 | `feima-design-preview` | `/feima-design:feima-design-preview` (plugin) or `/feima-design-preview` (init) | yes, from requests to see, preview or comment on a design. Opens the [browser preview](../guides/browser-preview.md) |
+| `feima-design-gallery-preview` | `/feima-design:feima-design-gallery-preview` (plugin) or `/feima-design-gallery-preview` (init) | yes, from questions about how a design will look in the gallery or whether it is ready to share, and before sharing one. See [Create for the gallery](../guides/create-for-the-gallery.md#check-it-first) |
 | `feima-design-design-system-from-url` | `/feima-design:feima-design-design-system-from-url` (plugin) or `/feima-design-design-system-from-url` (init) | yes, from requests to take a design system, theme or tokens from a website |
 | `feima-design-critique` | `/feima-design:feima-design-critique` (plugin) or `/feima-design-critique` (init) | yes, before a design is called done and from requests for a second opinion. See [Second opinion](../guides/generate-a-design.md#second-opinion) |
 | curated entries | see [Curated entries](#curated-entries) | no |
@@ -106,7 +107,7 @@ The plugin also has one agent, `design-critic` (`feima-design:design-critic`): t
 
 The MCP server also offers **MCP prompts**. In Claude Code they appear as `/mcp__feima-design__<name>`:
 
-- `feima-design-new`, `feima-design-campaign`, `feima-design-docs`, `feima-design-social-post`, `feima-design-poster`, `feima-design-explore`, `feima-design-publish`, `feima-design-deck-from-source`, `feima-design-integrations`, `feima-design-dashboard`, `feima-design-recurring`, `feima-design-preview`, `feima-design-design-system-from-url` and `feima-design-critique` take an optional `brief` argument.
+- `feima-design-new`, `feima-design-campaign`, `feima-design-docs`, `feima-design-social-post`, `feima-design-poster`, `feima-design-explore`, `feima-design-publish`, `feima-design-deck-from-source`, `feima-design-integrations`, `feima-design-dashboard`, `feima-design-recurring`, `feima-design-preview`, `feima-design-gallery-preview`, `feima-design-design-system-from-url` and `feima-design-critique` take an optional `brief` argument.
 - There's one prompt per remixable example, named `od-<mode>-<id>`, e.g. `od-deck-deck-guizang-editorial-example`. Selecting one prefills a remix request; nothing runs until you send it.
 
 ## Codex
@@ -126,6 +127,7 @@ Skills in `.agents/skills/` (from [`init --tools codex`](cli.md#init) or copied 
 | `feima-design-deck-from-source` | yes |
 | `feima-design-integrations` | yes |
 | `feima-design-preview` | yes |
+| `feima-design-gallery-preview` | yes |
 | `feima-design-dashboard` | yes |
 | `feima-design-recurring` | yes |
 | `feima-design-design-system-from-url` | yes |

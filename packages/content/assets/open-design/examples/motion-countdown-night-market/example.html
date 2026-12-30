@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>Harbourside Night Market: countdown in three sizes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+:root{--bg:#14112b;--fg:#fff5e1;--accent:#ff5d73;--bulb:#ffd36e;--ease-enter:cubic-bezier(.3,1.3,.5,1);--motion-slow:600ms;--motion-scene:900ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body{font-family:"Bricolage Grotesque",system-ui,sans-serif}
+.lights{position:absolute;left:-5vw;right:-5vw;top:4vh;height:14vh}
+.lights svg{width:100%;height:100%}
+.lights g{filter:drop-shadow(0 0 1.4vmin rgba(255,211,110,.9))}
+.stage{background:radial-gradient(130% 45% at 50% 108%,#4a3478 0%,rgba(74,52,120,0) 70%),var(--bg)}
+.twinkle{animation:tw 1.5s steps(2,jump-none) calc(var(--at) + var(--d,0ms)) 6 both}
+@keyframes tw{from{opacity:1}to{opacity:.45}}
+.name{margin-bottom:6vmin;text-align:center;font:800 6vmin/1 "Bricolage Grotesque";text-transform:uppercase;letter-spacing:.02em;color:var(--bulb)}
+.count{position:absolute;left:8vw;right:8vw;top:20vh;display:flex;flex-direction:column;align-items:center}
+.num{height:42vmin;display:flex;align-items:center;justify-content:center;text-align:center;font:800 52vmin/0.8 "Bricolage Grotesque";color:var(--fg);letter-spacing:-.05em}
+.unit{margin-top:5vmin;text-align:center;font:800 8vmin "Bricolage Grotesque";color:var(--accent)}
+.when{position:absolute;left:8vw;right:8vw;bottom:22vh;text-align:center;font:600 4.6vmin/1.25 "Bricolage Grotesque"}
+.when b{display:block;font-weight:800;font-size:7vmin;color:var(--bulb)}
+@media (min-aspect-ratio: 1/1){.count{top:16vh;right:44vw}.num{font-size:44vmin;height:36vmin}.when{left:auto;width:40vw;bottom:auto;top:40vh;right:6vw;text-align:left}}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Harbourside Night Market: countdown in three sizes">
+<section class="beat cut" data-duration="2600" style="--at:0ms;--len:2600ms"><div class="lights"><svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 Q100 52 200 18 Q300 52 400 12" stroke="#5a4f86" stroke-width="2" fill="none"/><g fill="#ffd36e"><circle class="twinkle" cx="40" cy="25" r="5"/><circle class="twinkle" style="--d:300ms" cx="100" cy="33" r="5"/><circle class="twinkle" style="--d:600ms" cx="160" cy="29" r="5"/><circle class="twinkle" style="--d:200ms" cx="240" cy="29" r="5"/><circle class="twinkle" style="--d:500ms" cx="300" cy="33" r="5"/><circle class="twinkle" style="--d:100ms" cx="360" cy="25" r="5"/></g></svg></div>
+<div class="count"><div class="name a fade">Harbourside Night Market</div><div class="num a pop" style="--d:200ms">3</div><div class="unit a rise" style="--d:500ms">days to go</div></div><div class="when a fade" style="--d:800ms"><b>Friday 7 November</b>From 5 pm · Wharf 3</div></section>
+<section class="beat poster cut" data-duration="2200" style="--at:2600ms;--len:2200ms"><div class="lights"><svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 Q100 52 200 18 Q300 52 400 12" stroke="#5a4f86" stroke-width="2" fill="none"/><g fill="#ffd36e"><circle cx="40" cy="25" r="5"/><circle cx="100" cy="33" r="5"/><circle cx="160" cy="29" r="5"/><circle cx="240" cy="29" r="5"/><circle cx="300" cy="33" r="5"/><circle cx="360" cy="25" r="5"/></g></svg></div>
+<div class="count"><div class="name">Harbourside Night Market</div><div class="num a pop">2</div><div class="unit">days to go</div></div><div class="when"><b>Friday 7 November</b>From 5 pm · Wharf 3</div></section>
+<section class="beat last cut" data-duration="4200" style="--at:4800ms;--len:4200ms"><div class="lights"><svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 12 Q100 52 200 18 Q300 52 400 12" stroke="#5a4f86" stroke-width="2" fill="none"/><g fill="#ffd36e"><circle class="twinkle" cx="40" cy="25" r="5"/><circle class="twinkle" style="--d:300ms" cx="100" cy="33" r="5"/><circle class="twinkle" style="--d:600ms" cx="160" cy="29" r="5"/><circle class="twinkle" style="--d:200ms" cx="240" cy="29" r="5"/><circle class="twinkle" style="--d:500ms" cx="300" cy="33" r="5"/><circle class="twinkle" style="--d:100ms" cx="360" cy="25" r="5"/></g></svg></div>
+<div class="count"><div class="name">Harbourside Night Market</div><div class="num a pop" style="color:var(--accent)">1</div><div class="unit a rise" style="--d:200ms;color:var(--fg)">day to go</div></div>
+<div class="when a rise" style="--d:700ms"><b>Friday 7 November</b>From 5 pm · Wharf 3</div></section>
+
+</main>
+<audio-cue data-cue="tick" data-start="0.2"></audio-cue>
+<audio-cue data-cue="tick" data-start="2.6"></audio-cue>
+<audio-cue data-cue="hit" data-start="4.8" data-volume="0.7"></audio-cue>
+</body>
+</html>

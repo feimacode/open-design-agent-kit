@@ -1,0 +1,19 @@
+{
+  "brief": "Turnbolt — One chair, another life. Put one restored armchair on the same studio plinth at a fixed angle. Show torn fabric, exposed webbing and the new golden upholstery, then an itemised job ticket with turnaround and total. A joint forms the logo. 4 ig-portrait cards, walnut and mustard, fraunces 900 and ibm-plex-mono 600.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "ig-portrait"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-28"
+  }
+}

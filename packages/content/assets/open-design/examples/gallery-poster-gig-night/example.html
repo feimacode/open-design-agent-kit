@@ -53,14 +53,14 @@ h1 span { display: block; font-family: var(--font-body); text-transform: none; c
 </head>
 <body>
 <div data-od-card data-od-fluid>
-  <img class="photo" src="assets/bass-spotlight.webp" alt="A double bass player in a single warm spotlight on a small dark stage">
+  <img class="photo" data-od-field="photo" src="assets/bass-spotlight.webp" alt="A double bass player in a single warm spotlight on a small dark stage">
   <div class="shade"></div>
   <div class="od-safe">
-    <p class="presents">The Cellar, 14 Hartley Lane, presents</p>
-    <h1>Low Light<br>Sessions<span>The Ana Ruiz Trio, live every Friday</span></h1>
+    <p class="presents" data-od-field="venue">The Cellar, 14 Hartley Lane, presents</p>
+    <h1><b data-od-field="headline" style="font-weight:inherit">Low Light<br>Sessions</b><span data-od-field="lineup">The Ana Ruiz Trio, live every Friday</span></h1>
     <div class="info">
-      <p class="dates">March 6, 13, 20, 27<small>Doors 8 pm, music 8:30. 90 seats, first come.<br>cellarlowlight.example</small></p>
-      <p class="ticket"><strong>$25</strong>at the door</p>
+      <p class="dates"><span data-od-field="dates">March 6, 13, 20, 27</span><small>Doors 8 pm, music 8:30. 90 seats, first come.<br>cellarlowlight.example</small></p>
+      <p class="ticket"><strong data-od-field="price">$25</strong>at the door</p>
     </div>
   </div>
 </div>

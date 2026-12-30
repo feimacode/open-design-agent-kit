@@ -1,0 +1,13 @@
+{
+  "title": "Now page",
+  "description": "A minimal personal page about what you are working on, reading and learning, in one column with one accent color.",
+  "kind": "web",
+  "tags": [
+    "personal",
+    "minimal"
+  ],
+  "creatorId": 248655,
+  "licence": "MIT",
+  "brief": "Build a 'now page' for me — a single-page personal site section listing what I'm currently focused on, reading, and learning. Keep it to one restrained accent color, system fonts, no stock photography or generic icons, and use my real content instead of placeholder text.",
+  "submitted": "2026-09-23"
+}

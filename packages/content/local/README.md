@@ -71,7 +71,9 @@ the extension adds lives here instead:
   redundant by shipping its own block; drafts are only listed.
 - `notices/`: licence notices for content ported from other projects,
   copied verbatim to `assets/open-design/notices/` so every host that mirrors
-  the assets carries them.
+  the assets carries them. `notices/sources.json` says what each one covers;
+  the gallery's Licences and credits page is made from it, and the sync check
+  fails when a licence and its row don't match.
 - `curated.json`: extra entry ids that get a curated slash command even
   though upstream frontmatter doesn't flag them. Read by
   `scripts/curatedEntries.mjs`. An unknown id fails generation.
@@ -88,6 +90,11 @@ the extension adds lives here instead:
   fails on an unknown id, an unknown `replaces`, a bad tier, a hidden
   example with no reason, or a featured example that has an error (or no
   row) in `example-scorecard.json`.
+- `example-titles.json`: display names for upstream examples that ship
+  without one, keyed by example folder id. The name says what the design
+  shows, then what it is ("Quartz: Series A memo deck"). Copied to the assets
+  root; every listing reads it. The sync fails on an unknown id, a name used
+  twice, or a listed example that would go by its folder's name.
 
   ```json
   {

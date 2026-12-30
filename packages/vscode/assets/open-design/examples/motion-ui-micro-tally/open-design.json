@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-ui-micro-tally",
+  "title": "Tally: UI micro-interaction set",
+  "description": "A 9-second square reel of four micro-interactions from a habit-tracking app (a checkbox tick, a streak flame, a toggle and a button press), each on its own card with the timing written beside it.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Show the four signature micro-interactions of Tally, our habit app, for the design case study: checking off a habit, the streak counter, the reminders toggle, the save button. Square, clean, show the timing."
+      }
+    }
+  }
+}

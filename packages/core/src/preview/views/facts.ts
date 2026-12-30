@@ -83,7 +83,7 @@ export function designFacts(input: { manifest: JsonRecord | null | undefined; ht
     if (format.medium === 'print') {
       const bleed = format.bleed ?? 0;
       facts.card = { width: cardPx(mmToPx(format.width + 2 * bleed)), height: cardPx(mmToPx(format.height + 2 * bleed)), count: cardCount };
-      const panels = format.menu?.panels[0] ?? [];
+      const panels = (format.fold ?? format.menu)?.panels[0] ?? [];
       const atMm: number[] = [];
       let acc = 0;
       for (const p of panels.slice(0, -1)) atMm.push((acc += p));
@@ -92,7 +92,7 @@ export function designFacts(input: { manifest: JsonRecord | null | undefined; ht
         trimHeightMm: format.height,
         bleedMm: bleed,
         safeMm: format.safeInset,
-        folds: { axis: format.menu?.axis ?? 'x', atMm },
+        folds: { axis: (format.fold ?? format.menu)?.axis ?? 'x', atMm },
         ...(format.cornerRadius ? { cornerRadiusMm: format.cornerRadius } : {}),
       };
     } else {

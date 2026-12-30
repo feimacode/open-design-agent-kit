@@ -1,0 +1,19 @@
+{
+  "brief": "Low Sun Editions — Seven days west. A 20-page Great Ocean Road diary by two friends. A low sun imprint opens a week from Torquay to Port Campbell with a hand-drawn route, eight photographic impressions, seven day chapters, precise captions, collected sketches and a quiet page. Allow 10 mm at the spine. 20 photobook-square-20 print pages, sand and rust, barlow-condensed 700 and libre-baskerville 400.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-28",
+    "kit": "dev 0a3acf94",
+    "format": "photobook-square-20"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-28"
+  }
+}

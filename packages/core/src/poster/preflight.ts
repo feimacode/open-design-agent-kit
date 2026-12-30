@@ -2,7 +2,7 @@
 // deterministic checks run in the export browser before capture. They never
 // block an export; findings come back for the agent to fix and re-check.
 import type { Page } from 'puppeteer-core';
-import { bleedBox, mmToPx, type CanvasFormat } from './formats';
+import { bleedBox, foldLinesMm, mmToPx, type CanvasFormat } from './formats';
 import { applyShape, collectPreflight, measureScalables, type PageFinding, type ShapeCss } from './pageScripts';
 import { measureCardMm } from './printPdf';
 import { collectPrintChecks } from './printChecks';
@@ -75,6 +75,7 @@ export async function runPreflight(page: Page, options: PreflightOptions): Promi
   const format = options.format;
   const print = format?.medium === 'print';
   const bleedMm = print ? (options.bleed ?? format?.bleed ?? 0) : 0;
+  const folds = foldLinesMm(format);
   const raw: PageFinding[] = await page.evaluate(collectPreflight, {
     cardSelector: options.cardSelector,
     print,
@@ -83,6 +84,7 @@ export async function runPreflight(page: Page, options: PreflightOptions): Promi
     minTypePt: print ? format?.minTypePt : undefined,
     minTypePx: format && !print ? SCREEN_MIN_TYPE_PX * Math.max(1, format.width / 1080) : undefined,
     cornerRadiusPx: print && format?.cornerRadius ? mmToPx(format.cornerRadius) : undefined,
+    folds: print && folds ? { axis: folds.axis, atPx: folds.at.map((side) => side.map(mmToPx)) } : undefined,
   });
   const findings: Finding[] = [...raw];
 

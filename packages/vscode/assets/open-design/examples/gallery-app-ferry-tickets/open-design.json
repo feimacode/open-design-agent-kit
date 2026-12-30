@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-app-ferry-tickets",
+  "title": "WakeLine — Ferry tickets",
+  "description": "Choose a harbour ferry, adjust fares, scan a demo pass and check revised sailing times after a delay.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "WakeLine — Ferry tickets. Book a fictional harbour crossing from North Quay to Seal Island. Select a sailing from a departure board, review the fare, issue a perforated demo pass with a scannable QR code and read a delay notice with the revised arrival. No payment is taken. Harbour #003E71, yellow #FFD748, sea foam #D9F4F7. Set in IBM Plex Sans. Ferry icon, passenger ferry photo, route diagram, generated offline QR and harbour signals. Show 4 responsive phone screens, 390 px wide, on one page with no inner scrolling, an original app icon, local fonts and 44 px minimum controls."
+      }
+    }
+  }
+}

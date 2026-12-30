@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-card-business",
+  "title": "Kiln & Co: business card",
+  "description": "A minimalist two-sided business card for a ceramic studio in black and brass, with its own logo: a kiln arch with a vase in negative space and a small-caps serif wordmark on a split brass and black front, and a paper back with the mark, name, contacts and a QR code to the shop.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A logo and business cards for Kiln & Co, a ceramic studio in Marrickville: cards for Hana Mori, ceramicist and studio lead, with phone, email, studio address and a QR code to the online shop. 85×55 mm, front and back. Black and brass, minimalist."
+      }
+    }
+  }
+}

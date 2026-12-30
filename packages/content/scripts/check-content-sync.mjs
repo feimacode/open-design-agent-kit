@@ -6,7 +6,7 @@
 // `npm run sync-content` and committing the refreshed content — the two
 // would otherwise silently drift apart with nothing to notice it. Wired
 // into `npm run lint`, which this project already runs every round.
-import { promises as fs, readFileSync } from 'node:fs';
+import { existsSync, promises as fs, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_OPEN_DESIGN_REF } from './sync-open-design-content.mjs';
@@ -19,7 +19,9 @@ import { checkPorts } from './ports.mjs';
 import { checkCraftRequires, checkSupersededQuotes } from './craftRequires.mjs';
 import { checkAppShellBlocks } from './appShell.mjs';
 import { checkDescriptors } from './designSystemDescriptors.mjs';
+import { checkNoticeSources } from './noticeSources.mjs';
 import { checkGallerySite } from './gallerySite.mjs';
+import { checkExampleTitles, loadExampleTitles } from './exampleTitles.mjs';
 import { EXAMPLE_SCORECARD_FILE, checkExampleTiers, loadExampleTiers } from './exampleTiers.mjs';
 import { checkGalleryGrade } from './galleryGrade.mjs';
 import matter from 'gray-matter';
@@ -217,6 +219,23 @@ async function checkExampleTierConfig() {
   }
 }
 
+// Every example a list shows has a name of its own, not its folder's.
+async function checkExampleTitleConfig() {
+  const tiers = await loadExampleTiers(assetsRoot);
+  const examples = new Map();
+  for (const entry of readdirSync(path.join(assetsRoot, 'examples'), { withFileTypes: true })) {
+    const at = (file) => path.join(assetsRoot, 'examples', entry.name, file);
+    if (!entry.isDirectory() || !existsSync(at('SKILL.md')) || !existsSync(at('example.html'))) continue;
+    const { data } = matter(readFileSync(at('SKILL.md'), 'utf8'));
+    examples.set(entry.name, { name: String(data.en_name || data.name || entry.name).trim(), hidden: tiers.get(entry.name)?.tier === 'hidden' });
+  }
+  const problems = checkExampleTitles(await loadExampleTitles(assetsRoot), examples);
+  if (problems.length > 0) {
+    console.error(`Example name problems (packages/content/local/example-titles.json):\n- ${problems.join('\n- ')}`);
+    process.exit(1);
+  }
+}
+
 // The gallery-grade bar (openspec add-gallery-grade-bar): records, images and content lint
 // for new overlay examples; featured examples without a record are listed.
 async function checkGalleryGradeExamples() {
@@ -258,6 +277,15 @@ async function checkPortProvenance() {
   }
 }
 
+// Other people's licences ship with their work (openspec open-public-gallery).
+async function checkNotices() {
+  const problems = await checkNoticeSources(assetsRoot);
+  if (problems.length > 0) {
+    console.error(`Licence notice problems (packages/content/local/notices/):\n- ${problems.join('\n- ')}`);
+    process.exit(1);
+  }
+}
+
 // Kit craft: the requirements map names real skills and craft docs, and an
 // addendum still quotes the upstream line it supersedes (openspec add-states-and-microcopy-craft).
 async function checkLocalCraft() {
@@ -291,8 +319,10 @@ async function main() {
   await checkDesignSystemDescriptors();
   await checkGallerySiteConfig();
   await checkExampleTierConfig();
+  await checkExampleTitleConfig();
   await checkGalleryGradeExamples();
   await checkPortProvenance();
+  await checkNotices();
   await checkLocalCraft();
   await checkRedundantOverrides();
   await checkDesignSystemConsistency();

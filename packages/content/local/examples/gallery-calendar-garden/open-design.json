@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-calendar-garden",
+  "title": "Riverdale Community Garden: 2027 calendar",
+  "description": "A retro 2027 wall calendar for a community garden in earth tones: a cover with a sunlit garden photo, a big soft-serif 2027 and a seedling badge, then six pages of two months each with a seasonal photo, sowing tips, working-bee dates in mustard, garden events in olive and lines for notes.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A 2027 calendar for Riverdale Community Garden: a cover and twelve months, two to a page, each page with a seasonal garden photo, each month with a sowing tip, the working bee (first Saturday, 9 am) and garden events (harvest festival 20 March, seed swap 11 September, picnic 11 December). A4 portrait. Earth tones, retro."
+      }
+    }
+  }
+}

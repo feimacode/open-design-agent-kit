@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-site-festival",
+  "title": "Night Garden: festival landing page",
+  "description": "A loud lantern-festival landing page in hot pink and deep green: a glowing garden hero with huge stacked dates, a three-night program in tabs, three ticket tiers with the middle one lit up, a drawn trail map and FAQs that open in place.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A landing page for Night Garden, a three-night lantern festival in the botanic gardens, 19 to 21 March 2027: the dates, the program for each night, tickets in three tiers, a map of the trail and FAQs. Hot pink and deep green, loud and magical."
+      }
+    }
+  }
+}

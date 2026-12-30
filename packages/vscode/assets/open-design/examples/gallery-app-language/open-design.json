@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-app-language",
+  "title": "Mochi Mile — Language practice",
+  "description": "A Japanese lesson with a Kyoto trail, an illustrated multiple-choice question, hints and a seven-day streak reward.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Mochi Mile — Language practice. Learn a Japanese phrase for ordering tea in Kyoto. Follow a winding lesson path, choose a translation in a speech-bubble quiz, then collect a seven-day streak reward on a full violet celebration screen. Give a helpful hint after a miss. Violet #5726AF, lime #D4FB61, lilac #EEE5FF. Set in Nunito. Fox icon, Kyoto lane photo, tea cup and original fox mascot, gold medal and confetti. Show 3 responsive phone screens, 390 px wide, on one page with no inner scrolling, an original app icon, local fonts and 44 px minimum controls."
+      }
+    }
+  }
+}

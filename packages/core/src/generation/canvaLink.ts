@@ -27,6 +27,22 @@ export interface CanvaLinkRef {
 }
 
 /**
+ * What to do with a public template link (openspec add-browser-side-panel):
+ * the person makes it a design with "Customize this template". The template
+ * is linked so they can open it in one click; in a browser side panel the
+ * agent may click the button itself, once the person agrees.
+ */
+export function canvaTemplateSteps(ref: CanvaLinkRef, verb: 'read' | 'export', thenStep: string): string {
+  const safe = ref.link.replace(/[()\s]/g, encodeURIComponent);
+  return `This is a public Canva template (\`${ref.templateId}\`), not a design of theirs, and Canva's tools ${verb} designs only. A template becomes a design in their account when they click "Customize this template" on its page.
+
+- **In a browser side panel** (you can read and click the person's open tab): ask once whether to click Customize this template for them, saying it adds a design to their Canva account. After a yes, open the template in their tab if it isn't open, click it, wait until the address becomes a \`canva.com/design/…\` link, and use that link.
+- **Otherwise:** give them the template as a link they can click, [open the template in Canva](${safe}), ask them to click Customize this template there (or to pick one of their own designs made from it), and to send the new design's link from the address bar.
+
+${thenStep} Don't read canva.com template pages any other way.`;
+}
+
+/**
  * Parses a Canva link:
  * - `canva.com/design/<D…>/…` (edit, view, watch): a design;
  * - `canva.com/d/<code>`: a design's share link (read-design takes it as is);
@@ -170,7 +186,7 @@ export function composeCanvaExportInstructions(input: ComposeCanvaExportInstruct
         ? `This is a share link: call \`read-design\` with \`design_id\` set to the whole link and \`filter.fields: ["design_metadata", "page_metadata"]\`; the design id is \`design_metadata.id\`.`
         : ref.kind === 'shortlink'
           ? `This is a short link: call \`resolve-shortlink\` with \`shortlink_id: "${ref.code}"\`, then take the design id (\`D…\`) from the design link it returns.`
-          : `This is a public Canva template (\`${ref.templateId}\`), not a design of theirs, and Canva's tools export designs only. Ask the person once to open it in Canva with "Customize this template" (or to pick one of their own designs made from it) and send that design's link; then start again with that link.`;
+          : canvaTemplateSteps(ref, 'export', 'Then start again with that link.');
   const manual = input.hosted
     ? 'If they would rather not connect it, ask them to download the design from Canva themselves (Share → Download: PPTX, and PNG for up to 4 pages) and attach the files; pass the PPTX as `{ "kind": "template", "data": "<base64>", "name": "<file name>" }` and each PNG as a `screenshot` with `data`.'
     : 'If they would rather not connect it, ask them to download the design from Canva themselves (Share → Download: PPTX, and PNG for up to 4 pages) into the workspace, and pass the files by `path` as a `template` and `screenshot` sources.';

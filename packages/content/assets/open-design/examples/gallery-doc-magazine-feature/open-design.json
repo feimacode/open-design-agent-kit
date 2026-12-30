@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-doc-magazine-feature",
+  "title": "Crossings — The last wok on Wharf Street",
+  "description": "A three-page black, white and red magazine feature following a noodle stall through the last hour of a night market.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Crossings — The last wok on Wharf Street. Begin with a full-page night market photograph. Follow a fictional noodle stall through the evening in narrow newspaper columns, with a pull quote and a close-up of the wok. Black #111111, white #FFFFFF and red #CA201D. Set in Archivo and Fraunces. Crossings masthead, night-market and flaming-wok photographs, and a red market receipt. 3 A4 pages for print and screen, with local fonts."
+      }
+    }
+  }
+}

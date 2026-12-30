@@ -1,0 +1,82 @@
+name: Community designs
+
+# Checks a pull request that touches community/ (openspec add-community-designs):
+# whose design it is, its records, picture sources and sizes, the safety of its
+# page, and the kit's own design check, which sets the level it starts at.
+#
+# Runs on `pull_request` with a read-only token and no secrets, because the pages
+# are other people's code. Never change it to `pull_request_target`.
+# `labeled` is here for `creator-confirmed`, a maintainer's word that the person
+# whose design it is agreed.
+
+on:
+  pull_request:
+    branches: [dev]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+    paths:
+      - 'community/**'
+
+permissions:
+  contents: read
+  # To ask whether a design's "answers" names a gallery brief.
+  issues: read
+
+concurrency:
+  group: community-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The pull request as merged; its first parent is the branch it merges into.
+      - name: The pull request
+        uses: actions/checkout@v4
+        with:
+          path: submission
+          fetch-depth: 2
+          persist-credentials: false
+
+      # The checks come from the target branch, so a submission can't change them.
+      - name: The checks
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: kit
+          persist-credentials: false
+
+      # Only the pull request that first adds the checks runs its own.
+      - name: Use the pull request's checks when the target has none yet
+        run: |
+          if [ ! -f kit/scripts/check-community.ts ]; then rm -rf kit && cp -r submission kit; fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: kit/package-lock.json
+
+      - run: npm ci
+        working-directory: kit
+
+      - name: Check the community designs
+        working-directory: kit
+        env:
+          COMMUNITY_SUMMARY_FILE: ${{ runner.temp }}/comment/summary.md
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/comment"
+          echo "${{ github.event.pull_request.number }}" > "$RUNNER_TEMP/comment/pr.txt"
+          npm run check:community -- --root "$GITHUB_WORKSPACE/submission" --base HEAD^1 --event "$GITHUB_EVENT_PATH"
+
+      # The summary goes to community-comment.yml, which posts it on the pull request
+      # with a token that may comment, without running anything from the submission.
+      - name: Keep the summary for the comment
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: community-summary
+          path: ${{ runner.temp }}/comment/
+          if-no-files-found: ignore
+          retention-days: 7

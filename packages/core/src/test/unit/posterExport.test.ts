@@ -132,7 +132,9 @@ describe('poster export (real browser; skipped when none is installed)', functio
       <img src="missing.png" style="position:absolute;left:30mm;top:60mm;width:1mm">
       <span style="position:absolute;left:150mm;top:330mm;font-size:30pt;background:#000">Collides</span>
       <span style="position:absolute;left:155mm;top:333mm;font-size:30pt;background:#000">With this</span>
-      <div style="position:absolute;left:150mm;top:380mm;font-size:30pt;line-height:.85;background:#000">Tight<br>leading</div>`;
+      <div style="position:absolute;left:150mm;top:380mm;font-size:30pt;line-height:.85;background:#000">Tight<br>leading</div>
+      <section style="visibility:hidden"><span style="position:absolute;left:150mm;top:250mm;font-size:30pt;background:#000">Later beat</span></section>
+      <span style="position:absolute;left:152mm;top:252mm;font-size:30pt;background:#000">Shown now</span>`;
     const root = await workspace(a3Poster(extra));
     const result = await exportArtifact({ workspaceRoot: root, entryPath: ENTRY, browserPath, settleMs: 0, preset: 'a3' });
     assert.ok(result.ok && !('output' in result), JSON.stringify(result));
@@ -153,6 +155,7 @@ describe('poster export (real browser; skipped when none is installed)', functio
     has('broken-asset', 'warning', /missing\.png/);
     has('overlap', 'warning', /"Collides" overlaps span "With this"/);
     assert.ok(!findings.some((f) => f.check === 'overlap' && /Tight/.test(f.message)), 'tight leading in one element is not an overlap');
+    assert.ok(!findings.some((f) => f.check === 'overlap' && /Later beat/.test(f.message)), 'hidden text (a later film beat) overlaps nothing');
     const text = formatExportResult(result);
     assert.ok(text.indexOf('ERROR') < text.indexOf('WARNING'), 'errors listed first');
   });

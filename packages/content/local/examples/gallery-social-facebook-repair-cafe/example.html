@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brunswick Repair Café: Facebook post and event cover</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito+Sans:opsz,wght@6..12,600;6..12,800&display=swap">
+<style>
+:root {
+  --blue: #2346c4; --blue-deep: #16389a; --yellow: #ffd23f; --cream: #fff8e7; --ink: #0f1d4a; --paper-desk: #0c1838;
+  --font-display: "Baloo 2", system-ui, sans-serif; --font-body: "Nunito Sans", system-ui, sans-serif;
+  --image-treatment: saturate(1.05) contrast(1.03);
+}
+body { margin: 0; background: var(--paper-desk); }
+[data-od-card] {
+  --od-w: 1080px; --od-h: 1350px;
+  width: var(--od-w); height: var(--od-h);
+  container-type: size; position: relative; overflow: hidden; box-sizing: border-box;
+  background: var(--blue); color: var(--cream); font-family: var(--font-body);
+}
+p, h1 { margin: 0; }
+.photo { position: absolute; left: 0; right: 0; top: 0; height: 50%; width: 100%; object-fit: cover; object-position: 50% 60%; filter: var(--image-treatment); }
+.wave { position: absolute; left: 0; right: 0; top: calc(50% - 5cqh); height: 10cqh; width: 100%; }
+.od-safe { position: absolute; left: max(48px, 6cqmin); right: max(48px, 6cqmin); top: calc(50% + 4cqh); bottom: max(48px, 5cqmin); display: flex; flex-direction: column; }
+.brand { position: absolute; left: max(48px, 5cqmin); top: max(48px, 5cqmin); display: flex; align-items: center; gap: 1.6cqmin; background: var(--cream); color: var(--ink); padding: 1.2cqmin 2.4cqmin 1.2cqmin 1.4cqmin; border-radius: 999px; font-family: var(--font-display); font-weight: 800; font-size: max(16px, 3cqmin); line-height: 1; }
+.brand svg { width: 6cqmin; height: 6cqmin; }
+h1 { font-family: var(--font-display); font-weight: 800; font-size: 10.5cqmin; line-height: 0.92; color: var(--yellow); }
+.lede { font-weight: 600; font-size: max(16px, 3.6cqmin); line-height: 1.3; margin-top: 2.4cqmin; max-width: 30ch; color: var(--cream); }
+.when { margin-top: auto; display: flex; gap: 2cqmin; align-items: stretch; }
+.when div { white-space: nowrap; background: var(--yellow); color: var(--ink); border-radius: 2.6cqmin; padding: 2cqmin 2.6cqmin; }
+.when b { display: block; font-family: var(--font-display); font-weight: 800; font-size: 4.6cqmin; line-height: 1; }
+.when span { font-weight: 800; font-size: max(16px, 2.5cqmin); }
+.when .where { background: var(--blue-deep); color: var(--cream); flex: 1; white-space: normal; }
+.when .where b { color: var(--yellow); white-space: nowrap; }
+@container (aspect-ratio > 1.2) {
+  .photo { left: 46%; height: 100%; width: 54%; object-position: 40% 50%; }
+  .wave { left: calc(46% - 6cqw); top: 0; width: 12cqw; height: 100%; }
+  .od-safe { top: max(180px, 22cqh); left: max(80px, 5cqw); right: calc(54% + 6cqw); bottom: max(80px, 8cqh); }
+  .brand { left: max(80px, 5cqw); top: max(64px, 7cqh); font-size: 3.6cqh; }
+  .wave { display: none; }
+  .photo { clip-path: ellipse(100% 125% at 100% 50%); }
+  .brand svg { width: 7cqh; height: 7cqh; }
+  h1 { font-size: 10cqh; }
+  .lede { font-size: 3.6cqh; margin-top: 2cqh; }
+  .when { gap: 1.2cqw; margin-top: 5cqh; }
+  .when { flex-wrap: wrap; max-width: 30cqw; }
+  .when .where { flex: 1 1 100%; }
+  .when .where b { font-size: 4cqh; }
+  .od-safe { justify-content: center; }
+  .when div { padding: 1.8cqh 1.2cqw; border-radius: 2.4cqh; }
+  .when b { font-size: 4.4cqh; }
+  .when span { font-size: 2.5cqh; }
+}
+</style>
+</head>
+<body>
+<div data-od-card data-od-fluid>
+  <img class="photo" src="assets/repair-bench.webp" alt="A repair café workbench with an open vintage radio, a lamp, a toaster, a sewing machine and tools">
+  <svg class="wave" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 5 C20 0 35 10 55 5 S85 0 100 4 V10 H0Z" fill="#2346c4"/><path d="M0 5 C20 0 35 10 55 5 S85 0 100 4" fill="none" stroke="#ffd23f" stroke-width="0.35" stroke-dasharray="1.2 0.9"/></svg>
+  <p class="brand"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43 C8 32 3 24 3 15 A10.5 10.5 0 0 1 24 10 A10.5 10.5 0 0 1 45 15 C45 24 40 32 24 43Z" fill="#2346c4"/><g transform="rotate(45 24 24)" fill="#ffd23f"><rect x="21.2" y="20" width="5.6" height="17" rx="2.8"/><circle cx="24" cy="15.5" r="7.6"/><rect x="21.3" y="6" width="5.4" height="8.5" rx="1" fill="#2346c4"/></g></svg>Brunswick Repair Café</p>
+  <div class="od-safe">
+    <h1>Bring us<br>something broken</h1>
+    <p class="lede">Volunteer fixers mend toasters, lamps, bikes, jeans and phones with you, for free. Tea and cake while you wait.</p>
+    <div class="when"><div><b>1st Sat</b><span>10 am to 1 pm</span></div><div><b>Free</b><span>drop in, no booking</span></div><div class="where"><b>Brunswick Hall</b><span>233 Sydney Road</span></div></div>
+  </div>
+</div>
+</body>
+</html>

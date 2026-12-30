@@ -34,9 +34,11 @@ describe('hostOverrides', () => {
     const skillAt = text.indexOf('## Active skill');
     const overrideAt = text.indexOf('## Host override — takes precedence over the skill text above');
     assert.ok(skillAt >= 0 && overrideAt > skillAt);
-    assert.match(text, /npx hyperframes render <artifact-dir> --quality high --output <artifact-dir>\/exports\/.*\.mp4/);
+    assert.match(text, /npx hyperframes@\d+\.\d+\.\d+ render <artifact-dir> --quality high --output <artifact-dir>\/exports\/.*\.mp4/);
+    assert.match(text, /export_feima_design_artifact with `format: "mp4"`/);
+    assert.match(text, /shader-transition-fallback/);
     assert.match(text, /1920×1080 at 30 fps/);
-    assert.match(text, /ffmpeg -version/);
+    assert.match(text, /installed ffmpeg/);
     assert.ok(text.includes(HOST_OVERRIDES.hyperframes));
   });
 

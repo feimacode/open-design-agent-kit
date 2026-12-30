@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-hero-loop-saltwater",
+  "title": "Saltwater Swim School: email and web hero loop",
+  "description": "A 6-second seamless 2:1 hero loop for a swim school's summer term email and homepage: waves roll under the headline and a lane rope drifts, with the headline readable on every frame.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A hero loop for Saltwater Swim School's summer term: email header and homepage banner. Bookings open 1 December. Bright, splashy but calm, headline readable all the time, small file."
+      }
+    }
+  }
+}

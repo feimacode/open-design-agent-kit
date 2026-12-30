@@ -65,7 +65,8 @@
         "import-design-from-url needs a public HTTPS URL (a PDF, PPTX or webpage) and returns an editable design; create-upload-url plus a raw POST puts a private file in the user's Uploads (a fileId, not a design). Both tested 2026-10-10.",
         "list-brand-kits returns only each kit's id, name and thumbnail: no tool reads a Brand Kit's colours, fonts or logos. To draft a design system from Canva, export a design made with the kit (PPTX plus PNG pages) and pass the export links to extract_feima_design_design_system. export-design links come from export-download.canva.com (checked 2026-11-09).",
         "To remix a Canva design, import_feima_design_canva_design reads each page's structure with read-design and open_transaction: true (cancelled at once with edit-design finalize: cancel, never committed), the assets' owners with get-assets, and PPTX plus PNG exports for font names, full-size pictures and the reference image (checked 2026-12-08).",
-        "To refine an AI-made picture whose words are painted into the art, separate-image-layers turns a flat image already in the user's Canva account into a design with text, objects and background as separate elements (flat graphics convert well, photos poorly); import_feima_design_canva_design then reads it. The picture must be uploaded to Canva first (upload-asset-from-url needs a public URL). Read from the tool description 2026-12-12, not yet run live."
+        "To refine an AI-made picture whose words are painted into the art, separate-image-layers turns a flat image already in the user's Canva account into a design with text, objects and background as separate elements (flat graphics convert well, photos poorly); import_feima_design_canva_design then reads it. The picture must be uploaded to Canva first (upload-asset-from-url needs a public URL). Read from the tool description 2026-12-12, not yet run live.",
+        "Sending a kit film to Canva (upload-asset-from-url or import-claude-motion-from-url, then create-video) is not yet probed: it needs the MP4 at a public HTTPS URL and writes to the user's Canva account. Until a probe passes, offer the MP4 download for the user to upload in Canva (noted 2026-12-25)."
       ],
       "docsUrl": "https://canva.dev/docs/mcp/",
       "docs": { "summary": "Import a design, upload assets, export, read brand kits", "signIn": "Canva account", "notes": "Also a claude.ai connector" },
@@ -238,6 +239,53 @@
       "manualFallback": "Call publish_feima_design_artifact_to_shop with folder: true for a folder of images named by product, copy.md and a products.csv to import in Shopify admin.",
       "verifiedAt": "2026-10-24",
       "toolsVerified": false
+    }
+  ],
+  "fileHandoffs": [
+    {
+      "id": "descript",
+      "displayName": "Descript",
+      "formats": [
+        "video-package",
+        "mp4"
+      ],
+      "howTo": "Unzip the package; create a project and drag in the MP4, import the .srt as captions, and drop the WAV stems on their own tracks."
+    },
+    {
+      "id": "capcut",
+      "displayName": "CapCut",
+      "formats": [
+        "video-package",
+        "mp4"
+      ],
+      "howTo": "Unzip; import the MP4 and stems into the media panel, Text > Local captions to import the .srt, and put each layer MOV on a track above the film."
+    },
+    {
+      "id": "premiere-pro",
+      "displayName": "Adobe Premiere Pro",
+      "formats": [
+        "video-package",
+        "mov"
+      ],
+      "howTo": "Unzip; File > Import the folder, make a sequence from the MP4, import the .srt as a caption track, stems on audio tracks from 00:00:00:00, layer MOVs (alpha) on video tracks above."
+    },
+    {
+      "id": "davinci-resolve",
+      "displayName": "DaVinci Resolve",
+      "formats": [
+        "video-package",
+        "mov"
+      ],
+      "howTo": "Unzip; import into the Media Pool, create a timeline from the MP4, File > Import > Subtitle for the .srt, stems and layer MOVs at the start."
+    },
+    {
+      "id": "final-cut-pro",
+      "displayName": "Final Cut Pro",
+      "formats": [
+        "video-package",
+        "mov"
+      ],
+      "howTo": "Unzip; File > Import > Media, add the MP4 to a project, File > Import > Captions for the .srt, connect the stems and layer MOVs at the start."
     }
   ]
 }

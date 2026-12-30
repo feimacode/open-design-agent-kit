@@ -1,0 +1,20 @@
+{
+  "brief": "A short brand film for Marrow Coffee Roasters: we roast small batches on Thursdays and deliver by Saturday. Warm and crafted, five beats, ends on our line \"Roasted Thursday. Yours by Saturday.\"",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2026-12-25",
+    "kit": "dev 313e0931",
+    "note": "Film checked with the kit's motion checks and screen checks at its own size."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

@@ -1,7 +1,7 @@
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import { createLogService } from './log/logService';
-import { ContentIndex } from '@feimacode/open-design-agent-kit-core';
+import { CommunityCatalogue, ContentIndex, defaultCommunityCacheDir } from '@feimacode/open-design-agent-kit-core';
 import { getOutputDirectory } from '../workspace/artifactWriter';
 import {
   getCommunityContentDir,
@@ -43,18 +43,20 @@ export function activate(context: vscode.ExtensionContext): void {
       const folder = vscode.workspace.workspaceFolders?.[0];
       return folder ? path.join(folder.uri.fsPath, getOutputDirectory(), 'design-systems') : undefined;
     },
-    () => communityContentDir,
+    () => (isCommunityContentEnabled() ? communityContentDir : undefined),
+    // The gallery's community designs (openspec add-community-designs), once it is live.
+    new CommunityCatalogue({ cacheDir: defaultCommunityCacheDir(), assetsRoot, enabled: isCommunityContentEnabled }),
   );
 
-  registerTools(context, contentIndex, log, assetsRoot, communityContentDir);
+  registerTools(context, contentIndex, log, assetsRoot);
   registerBrowseDesignSystemsCommand(context, contentIndex, log);
   registerActiveDesignSystemStatusBarItem(context, contentIndex, log);
   registerOpenArtifactPreviewCommand(context, log);
-  registerBrowseGalleryCommand(context, contentIndex, assetsRoot, log, communityContentDir);
-  registerRemixExampleCommand(context, contentIndex, assetsRoot, log, communityContentDir);
-  registerPreviewExampleCommand(context, contentIndex, assetsRoot, log, communityContentDir);
+  registerBrowseGalleryCommand(context, contentIndex, log);
+  registerRemixExampleCommand(context, contentIndex, log);
+  registerPreviewExampleCommand(context, contentIndex, log);
   registerChatWithExampleCommand(context, contentIndex, log);
-  registerOpenGalleryGridCommand(context, contentIndex, assetsRoot, log, communityContentDir);
+  registerOpenGalleryGridCommand(context, contentIndex, log);
   const galleryTreeProvider = registerGalleryTreeView(context, contentIndex);
   registerDesignSystemsTreeView(context, contentIndex, log);
   registerCollectionsTreeView(context);
@@ -65,7 +67,7 @@ export function activate(context: vscode.ExtensionContext): void {
   registerRevealFigmaPluginCommand(context, log);
   registerOpenDocsCommand(context, log);
   registerSyncCommunityContentCommand(context, log, () => galleryTreeProvider.refresh());
-  context.subscriptions.push(ArtifactEditorProvider.register(context, log));
+  context.subscriptions.push(ArtifactEditorProvider.register(context, log, contentIndex));
 
   maybeAutoSyncCommunityContent(context, log, () => galleryTreeProvider.refresh());
 

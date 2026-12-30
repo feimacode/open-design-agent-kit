@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voltwise: seed pitch deck</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root { --indigo: #1c1a4f; --indigo-2: #2a2870; --lime: #c6f432; --white: #ffffff; --soft: #c9c7f0; --paper: #f4f3fb;
+  --font-display: "Space Grotesk", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--indigo); color: var(--white); font-family: var(--font-body); display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; }
+body::-webkit-scrollbar { display: none; }
+.slide { flex: 0 0 100vw; height: 100vh; scroll-snap-align: start; position: relative; overflow: hidden; container-type: size; padding: 12cqh 7cqw 12cqh; display: flex; flex-direction: column; justify-content: flex-start; background: var(--indigo); }
+p, h1, h2, h3, ul, ol { margin: 0; }
+.eyebrow { font-family: var(--font-display); font-weight: 700; font-size: max(14px, 1.6cqw); letter-spacing: 0.12em; text-transform: uppercase; color: var(--lime); margin-bottom: 2.4cqh; }
+h1 { font-family: var(--font-display); font-weight: 700; font-size: 4.8cqw; line-height: 1; letter-spacing: -0.02em; }
+h2 { font-family: var(--font-display); font-weight: 700; font-size: 4.2cqw; line-height: 1.05; letter-spacing: -0.015em; max-width: 24ch; margin-bottom: 5cqh; }
+.body { font-size: max(16px, 1.85cqw); line-height: 1.5; color: var(--soft); max-width: 60ch; margin-top: 4cqh; }
+.mark { width: 1em; height: 1em; display: inline-block; vertical-align: -0.15em; margin-right: 0.4em; }
+.foot { position: absolute; left: 7cqw; right: 7cqw; bottom: 5cqh; display: flex; justify-content: space-between; font-family: var(--font-display); font-weight: 500; font-size: max(14px, 1.2cqw); color: var(--soft); }
+.cover { padding: 0; display: block; }
+.cover-img { position: absolute; inset: 0 0 0 44%; }
+.cover-img img { width: 100%; height: 100%; object-fit: cover; object-position: 60% 50%; }
+.cover-text { position: absolute; left: 7cqw; top: 12cqh; bottom: 12cqh; width: 36cqw; display: flex; flex-direction: column; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 2.2cqw; color: var(--white); }
+.cover h1 { margin-top: auto; font-size: 4.3cqw; }
+.lede { margin-top: 4cqh; font-family: var(--font-display); font-size: max(16px, 1.7cqw); color: var(--lime); }
+.cols3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4cqw; }
+.stat b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 7cqw; line-height: 1; color: var(--lime); }
+.stat span { display: block; font-size: max(15px, 1.75cqw); color: var(--soft); margin-top: 1.4cqh; max-width: 22ch; }
+.split { display: grid; grid-template-columns: 1fr 1fr; gap: 5cqw; align-items: start; height: auto; }
+.split.wide { grid-template-columns: 0.85fr 1.15fr; height: auto; }
+.photo { height: 70cqh; border-radius: 2cqw; overflow: hidden; }
+.photo img { width: 100%; height: 100%; object-fit: cover; }
+.ticks { list-style: none; padding: 0; margin-top: 4cqh; display: grid; gap: 2cqh; font-size: max(16px, 1.9cqw); }
+.ticks li::before { content: ""; display: inline-block; width: 0.9em; height: 0.9em; border-radius: 50%; background: var(--lime); margin-right: 0.7em; vertical-align: -0.1em; }
+.flow { width: 100%; height: auto; max-height: 50cqh; }
+.chart { width: 100%; height: auto; }
+.kpis { display: grid; gap: 3.4cqh; }
+.kpis .stat b { font-size: 5cqw; }
+.stat.soft b { color: var(--white); font-size: 4.6cqw; padding-top: 2.4cqw; }
+.rings { display: flex; justify-content: flex-start; }
+.split.mkt { grid-template-columns: auto 1fr; gap: 6cqw; align-items: center; height: auto; margin-top: 3cqh; }
+.legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 4cqh; }
+.legend li { display: grid; grid-template-columns: 2.4cqw 1fr; column-gap: 1.4cqw; align-items: center; }
+.legend i { width: 2cqw; height: 2cqw; border-radius: 50%; box-sizing: border-box; }
+.legend b { font-family: var(--font-display); font-weight: 700; font-size: 4.4cqw; line-height: 1; color: var(--white); }
+.legend span { grid-column: 2; font-size: max(16px, 1.8cqw); color: var(--soft); margin-top: 0.8cqh; }
+.photo.drawn { height: auto; align-self: center; background: var(--indigo-2); display: grid; place-items: center; padding: 5cqh 2.4cqw 3cqh; box-sizing: border-box; }
+.street { width: 100%; height: auto; }
+.cap { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; width: 100%; margin-top: 4cqh; border-top: 1px solid #4a47a8; padding-top: 3cqh; }
+.cap span { font-size: max(15px, 1.5cqw); color: var(--soft); }
+.cap b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 3.4cqw; line-height: 1.05; color: var(--lime); }
+.split.why { grid-template-columns: 1.1fr 0.9fr; align-items: center; height: auto; margin-top: 2cqh; gap: 4cqw; }
+.cells { width: 100%; height: auto; }
+.ring { border-radius: 50%; display: flex; align-items: flex-end; justify-content: center; position: relative; }
+.r1 { width: 66cqh; height: 66cqh; background: var(--indigo-2); }
+.r2 { width: 46cqh; height: 46cqh; background: #3e3ba0; position: absolute; left: 8cqh; bottom: 0; }
+.r3 { width: 26cqh; height: 26cqh; background: var(--lime); color: var(--indigo); position: absolute; left: 9cqh; bottom: 0; align-items: center; text-align: center; }
+.r3 span { font-size: max(14px, 1.25cqw); line-height: 1.25; padding: 0 1.4cqh; }
+.r3 b { display: block; font-family: var(--font-display); font-size: 2.2cqw; }
+.lbl { position: absolute; left: calc(100% + 3cqw); white-space: nowrap; font-size: max(15px, 1.7cqw); color: var(--soft); }
+
+.card { background: var(--indigo-2); border-radius: 1.6cqw; padding: 4cqh 2.2cqw; }
+.card b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 5.4cqw; color: var(--lime); line-height: 1; }
+.card h3 { font-family: var(--font-display); font-weight: 700; font-size: 2.2cqw; margin-top: 2.4cqh; }
+.card p { font-size: max(15px, 1.65cqw); color: var(--soft); margin-top: 1cqh; }
+.list { list-style: none; padding: 0; display: grid; gap: 2.6cqh; counter-reset: n; max-width: 70cqw; }
+.list li { counter-increment: n; display: grid; grid-template-columns: 6cqw 1fr; font-size: max(16px, 2.2cqw); line-height: 1.4; color: var(--soft); }
+.list li::before { content: counter(n, decimal-leading-zero); font-family: var(--font-display); font-weight: 700; color: var(--lime); }
+.list b { color: var(--white); font-weight: 600; }
+.people { align-items: start; }
+.people > div { display: grid; gap: 1cqh; align-content: start; }
+.people i { font-style: normal; width: 13cqw; height: 13cqw; border-radius: 50%; background: var(--lime); color: var(--indigo); display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 2.8cqw; margin-bottom: 1.4cqh; }
+.people b { font-family: var(--font-display); font-size: 2.5cqw; }
+.people span { font-size: max(15px, 1.75cqw); color: var(--soft); max-width: 26ch; }
+.ask { background: var(--paper); color: var(--indigo); }
+.ask .eyebrow { color: #4b48b8; }
+.ask .body { color: #3c3a6e; }
+.ask .foot { color: #4f4d80; }
+.contact { display: flex; gap: 0.8cqw; align-items: flex-start; margin-top: 5cqh; font-family: var(--font-display); font-weight: 500; font-size: max(16px, 1.8cqw); }
+.funds { display: grid; gap: 6cqh; }
+.funds div { display: grid; grid-template-columns: 9cqw 1fr; align-items: center; gap: 0 2cqw; }
+.funds b { font-family: var(--font-display); font-weight: 700; font-size: 4.4cqw; color: var(--indigo); }
+.funds p { display: grid; gap: 1.2cqh; }
+.funds span { font-size: max(16px, 1.8cqw); }
+.funds i { display: block; height: 16px; border-radius: 8px; background: linear-gradient(90deg, var(--indigo) var(--w), #dcdaf0 var(--w)); }
+#counter { display: none; }
+</style>
+</head>
+<body>
+<section class="slide cover" data-screen-label="01 Cover">
+  <div class="cover-img"><img src="assets/battery-garage.webp" alt="A slim white Voltwise battery with a lime light strip on an indigo garage wall"></div>
+  <div class="cover-text"><p class="brand"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg> Voltwise</p><h1>Home batteries<br>that trade power<br>with the street</h1><p class="lede">Seed round · February 2027</p></div>
+  
+</section>
+<section class="slide problem" data-screen-label="02 Problem">
+  <p class="eyebrow">01 · The problem</p><h2>Rooftop solar sells at 5c and buys back at 35c</h2>
+  <div class="cols3"><div class="stat soft"><b>3.9&nbsp;m</b><span>Australian homes with rooftop solar</span></div><div class="stat"><b>5c</b><span>typical feed-in tariff per kWh at midday</span></div><div class="stat"><b>35c</b><span>what the same home pays for power at 7 pm</span></div></div>
+  <p class="body">A battery helps, but at $12,000 it takes ten years to pay back. Most of the spare midday power still goes to the grid for almost nothing.</p>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>02 / 10</span></p>
+</section>
+<section class="slide product" data-screen-label="03 Product">
+  <div class="split"><div><p class="eyebrow">02 · The product</p><h2>A smaller battery, shared</h2><p class="body">Voltwise is a 6 kWh wall battery for $4,900 installed. Each one joins a neighbourhood pool, so a home short at 7 pm buys from the house next door at 18c, not the grid at 35c.</p>
+  <ul class="ticks"><li>Pays back in 4.2 years, not 10</li><li>Trades automatically, no app needed</li><li>Keeps the lights on in a blackout</li></ul></div>
+  <div class="photo drawn"><svg class="street" viewBox="0 160 1100 235" role="img" aria-label="A street of five homes, three with solar panels; each has a small Voltwise battery and they share power along a lime line"><path d="M178 330 Q283.0 230 388 330" fill="none" stroke="#c6f432" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M388 330 Q493.0 230 598 330" fill="none" stroke="#c6f432" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M598 330 Q703.0 230 808 330" fill="none" stroke="#c6f432" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><path d="M808 330 Q913.0 230 1018 330" fill="none" stroke="#c6f432" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/><g transform="translate(40,0)"><polygon points="0,250 90,170 180,250" fill="#3e3ba0"/><rect x="15" y="250" width="150" height="130" fill="#4a47a8"/><rect x="70" y="320" width="40" height="60" fill="#1c1a4f"/><polygon points="30,232 90,180 120,206 60,258" fill="#c6f432" opacity="0.9"/><rect x="125" y="330" width="26" height="40" rx="4" fill="#f2f2f7"/><rect x="136" y="338" width="4" height="22" rx="2" fill="#c6f432"/></g><g transform="translate(250,0)"><polygon points="0,250 90,170 180,250" fill="#3e3ba0"/><rect x="15" y="250" width="150" height="130" fill="#4a47a8"/><rect x="70" y="320" width="40" height="60" fill="#1c1a4f"/><rect x="35" y="275" width="34" height="30" fill="#ffd96a" opacity="0.85"/><rect x="111" y="275" width="34" height="30" fill="#ffd96a" opacity="0.85"/><rect x="125" y="330" width="26" height="40" rx="4" fill="#f2f2f7"/><rect x="136" y="338" width="4" height="22" rx="2" fill="#c6f432"/></g><g transform="translate(460,0)"><polygon points="0,250 90,170 180,250" fill="#3e3ba0"/><rect x="15" y="250" width="150" height="130" fill="#4a47a8"/><rect x="70" y="320" width="40" height="60" fill="#1c1a4f"/><polygon points="30,232 90,180 120,206 60,258" fill="#c6f432" opacity="0.9"/><rect x="125" y="330" width="26" height="40" rx="4" fill="#f2f2f7"/><rect x="136" y="338" width="4" height="22" rx="2" fill="#c6f432"/></g><g transform="translate(670,0)"><polygon points="0,250 90,170 180,250" fill="#3e3ba0"/><rect x="15" y="250" width="150" height="130" fill="#4a47a8"/><rect x="70" y="320" width="40" height="60" fill="#1c1a4f"/><rect x="35" y="275" width="34" height="30" fill="#ffd96a" opacity="0.85"/><rect x="111" y="275" width="34" height="30" fill="#ffd96a" opacity="0.85"/><rect x="125" y="330" width="26" height="40" rx="4" fill="#f2f2f7"/><rect x="136" y="338" width="4" height="22" rx="2" fill="#c6f432"/></g><g transform="translate(880,0)"><polygon points="0,250 90,170 180,250" fill="#3e3ba0"/><rect x="15" y="250" width="150" height="130" fill="#4a47a8"/><rect x="70" y="320" width="40" height="60" fill="#1c1a4f"/><polygon points="30,232 90,180 120,206 60,258" fill="#c6f432" opacity="0.9"/><rect x="125" y="330" width="26" height="40" rx="4" fill="#f2f2f7"/><rect x="136" y="338" width="4" height="22" rx="2" fill="#c6f432"/></g><rect x="0" y="380" width="1100" height="8" rx="4" fill="#3e3ba0"/></svg><p class="cap"><span><b>6 kWh</b>in every home</span><span><b>1 pool</b>per street</span><span><b>$4,900</b>installed</span></p></div></div>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>03 / 10</span></p>
+</section>
+<section class="slide how" data-screen-label="04 How">
+  <p class="eyebrow">03 · How it works</p><h2>One street, one pool</h2>
+  <svg class="flow" viewBox="0 0 1200 360" role="img" aria-label="Solar homes store midday power, the pool matches sellers and buyers, and homes short in the evening buy from neighbours at 18c">
+    <g font-family="Inter, sans-serif" text-anchor="middle">
+      <rect x="20" y="70" width="300" height="220" rx="28" fill="#2a2870"/><text x="170" y="150" font-size="56" fill="#c6f432">☀</text><text x="170" y="210" font-size="28" fill="#fff" font-weight="600">Midday surplus</text><text x="170" y="248" font-size="21" fill="#c9c7f0">stored, not sold at 5c</text>
+      <path d="M335 180 H435" stroke="#c6f432" stroke-width="6" marker-end="url(#a)"/>
+      <rect x="450" y="40" width="300" height="280" rx="150" fill="#c6f432"/><text x="600" y="168" font-size="32" fill="#1c1a4f" font-weight="700">Voltwise pool</text><text x="600" y="208" font-size="22" fill="#1c1a4f">matches every 5 min</text><text x="600" y="240" font-size="22" fill="#1c1a4f">within 2 km</text>
+      <path d="M765 180 H865" stroke="#c6f432" stroke-width="6" marker-end="url(#a)"/>
+      <rect x="880" y="70" width="300" height="220" rx="28" fill="#2a2870"/><text x="1030" y="150" font-size="56" fill="#c6f432">☾</text><text x="1030" y="210" font-size="28" fill="#fff" font-weight="600">Evening demand</text><text x="1030" y="248" font-size="21" fill="#c9c7f0">bought at 18c, not 35c</text>
+    </g>
+    <defs><marker id="a" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="#c6f432"/></marker></defs>
+  </svg>
+  <p class="body">Trades settle through our retail partner on the normal power bill. Voltwise keeps 2c per kWh traded.</p>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>04 / 10</span></p>
+</section>
+<section class="slide traction" data-screen-label="05 Traction">
+  <p class="eyebrow">04 · Traction</p><div class="split wide"><div><h2>2,340 homes in twelve months</h2><div class="kpis"><div class="stat"><b>$11.5&nbsp;m</b><span>2026 hardware revenue</span></div><div class="stat"><b>24%</b><span>month-on-month growth, H2</span></div><div class="stat"><b>0.4%</b><span>monthly churn from the pool</span></div></div></div><svg class="chart" viewBox="0 0 1000 450" role="img" aria-label="Homes on Voltwise grew from 120 in January to 2,340 in December 2026">
+  <g stroke="#3a3880" stroke-width="1"><line x1="90" x2="960" y1="390" y2="390"/><line x1="90" x2="960" y1="302" y2="302"/><line x1="90" x2="960" y1="215" y2="215"/><line x1="90" x2="960" y1="128" y2="128"/><line x1="90" x2="960" y1="40" y2="40"/></g>
+  <g fill="#b9b7e8" font-family="Inter, sans-serif" font-size="22"><text x="80" y="394" text-anchor="end">0</text><text x="80" y="219" text-anchor="end">1,200</text><text x="80" y="44" text-anchor="end">2,400</text><text x="90" y="434" text-anchor="middle">Jan</text><text x="169" y="434" text-anchor="middle">Feb</text><text x="248" y="434" text-anchor="middle">Mar</text><text x="327" y="434" text-anchor="middle">Apr</text><text x="406" y="434" text-anchor="middle">May</text><text x="485" y="434" text-anchor="middle">Jun</text><text x="565" y="434" text-anchor="middle">Jul</text><text x="644" y="434" text-anchor="middle">Aug</text><text x="723" y="434" text-anchor="middle">Sep</text><text x="802" y="434" text-anchor="middle">Oct</text><text x="881" y="434" text-anchor="middle">Nov</text><text x="960" y="434" text-anchor="middle">Dec</text></g>
+  <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c6f432" stop-opacity="0.32"/><stop offset="1" stop-color="#c6f432" stop-opacity="0"/></linearGradient></defs><polygon points="90,390 90,372 169,362 248,352 327,336 406,320 485,297 565,272 644,238 723,202 802,160 881,109 960,49 960,390" fill="url(#g)"/>
+  <polyline points="90,372 169,362 248,352 327,336 406,320 485,297 565,272 644,238 723,202 802,160 881,109 960,49" fill="none" stroke="#c6f432" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="960" cy="49" r="9" fill="#c6f432"/><text x="940" y="55" text-anchor="end" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="34" fill="#c6f432">2,340</text><text x="90" y="24" font-family="Inter, sans-serif" font-size="22" fill="#b9b7e8">Homes in the pool, 2026</text>
+</svg></div>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>05 / 10</span></p>
+</section>
+<section class="slide market" data-screen-label="06 Market">
+  <p class="eyebrow">05 · Market</p><h2>Every solar roof without a battery</h2>
+  <div class="split mkt"><div class="rings"><div class="ring r1"><div class="ring r2"><div class="ring r3"></div></div></div></div>
+  <ul class="legend"><li><i style="background:#2a2870;border:2px solid #5d5ac0"></i><b>$19&nbsp;bn</b><span>Total: 3.9&nbsp;m solar homes in Australia</span></li><li><i style="background:#3e3ba0"></i><b>$9.6&nbsp;bn</b><span>Serviceable: suburbs in NSW, VIC and QLD</span></li><li><i style="background:#c6f432"></i><b>$310&nbsp;m</b><span>Our target: 60,000 homes by 2030</span></li></ul></div>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>06 / 10</span></p>
+</section>
+<section class="slide model" data-screen-label="07 Model">
+  <p class="eyebrow">06 · Business model</p><h2>Hardware margin now, trading income for life</h2>
+  <div class="cols3"><div class="card"><b>$4,900</b><h3>Battery, installed</h3><p>32% gross margin after installer payment</p></div><div class="card"><b>2c</b><h3>Per kWh traded</h3><p>About $140 a home a year, 85% margin</p></div><div class="card"><b>$9</b><h3>Monthly care plan</h3><p>Optional; 38% of homes take it</p></div></div>
+  <p class="body">Lifetime value per home is $3,050 against $610 to acquire, through installers who are paid per battery.</p>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>07 / 10</span></p>
+</section>
+<section class="slide why" data-screen-label="08 Why">
+  <p class="eyebrow">07 · Why now</p><h2>Three changes made it possible</h2>
+  <div class="split why"><ol class="list"><li><span><b>Rule change, 2025.</b> Retailers may now settle peer trades on one bill in NSW and Victoria.</span></li><li><span><b>Cell prices fell 48%</b> since 2023, so a 6 kWh battery costs less than a split-system air conditioner.</span></li><li><span><b>Smart meters in 82% of homes</b>, so we read five-minute data without new hardware.</span></li></ol><svg class="cells" viewBox="0 0 900 420" role="img" aria-label="Battery cell prices fell 48% from 2023 to 2026"><g fill="#b9b7e8" font-family="Inter, sans-serif" font-size="26" text-anchor="middle"><text x="80" y="400">2023</text><text x="340" y="400">2024</text><text x="600" y="400">2025</text><text x="860" y="400">2026</text></g><line x1="40" x2="860" y1="350" y2="350" stroke="#3a3880"/><polyline points="80,60 340,154 600,247 860,310" fill="none" stroke="#c6f432" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="80" cy="60" r="9" fill="#c6f432"/><circle cx="340" cy="154" r="9" fill="#c6f432"/><circle cx="600" cy="247" r="9" fill="#c6f432"/><circle cx="860" cy="310" r="9" fill="#c6f432"/><text x="860" y="230" text-anchor="end" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="64" fill="#c6f432">−48%</text><text x="80" y="40" font-family="Inter, sans-serif" font-size="24" fill="#b9b7e8">Cell price index, 2023 = 100</text></svg></div>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>08 / 10</span></p>
+</section>
+<section class="slide team" data-screen-label="09 Team">
+  <p class="eyebrow">08 · Team</p><h2>Built by people who ran the grid</h2>
+  <div class="cols3 people"><div><i>AM</i><b>Amira Malik</b><span>CEO. Eight years at an energy retailer, led its solar buy-back product.</span></div><div><i>DO</i><b>Dan O'Brien</b><span>CTO. Built trading systems for a market operator; two exits.</span></div><div><i>LC</i><b>Lena Cho</b><span>COO. Ran a 300-installer network across three states.</span></div></div>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>09 / 10</span></p>
+</section>
+<section class="slide ask" data-screen-label="10 Ask">
+  <p class="eyebrow">09 · The ask</p><div class="split wide"><div><h2>$4&nbsp;m seed to reach 15,000 homes</h2><p class="body">18 months of runway. Already committed: $1.2&nbsp;m from Southern Current Ventures and two angels.</p><p class="contact"><span class="ci"><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg></span><span>amira@voltwise.example<br>voltwise.example</span></p></div>
+  <div class="funds"><div style="--w:45%"><b>45%</b><p><span>Installer network in QLD and SA</span><i></i></p></div><div style="--w:30%"><b>30%</b><p><span>Trading platform and retail licence</span><i></i></p></div><div style="--w:25%"><b>25%</b><p><span>Working capital for hardware</span><i></i></p></div></div></div>
+  <p class="foot"><span><svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#c6f432"/><path d="M22 6 L11 23 H19 L17 34 L29 16 H21 Z" fill="#1c1a4f"/></svg>Voltwise</span><span>10 / 10</span></p>
+</section>
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let active = 0;
+  function scroller() { return document.body.scrollWidth > document.body.clientWidth + 1 ? document.body : (document.scrollingElement || document.documentElement); }
+  function go(i) { active = Math.max(0, Math.min(slides.length - 1, i)); scroller().scrollTo({ left: active * window.innerWidth, behavior: 'smooth' }); }
+  function onKey(e) {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); go(active + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(active - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); } else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  }
+  window.addEventListener('keydown', onKey, true);
+  document.addEventListener('scroll', () => { active = Math.round(scroller().scrollLeft / window.innerWidth); }, { passive: true, capture: true });
+</script>
+</body>
+</html>

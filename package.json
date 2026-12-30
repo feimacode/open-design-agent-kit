@@ -23,7 +23,8 @@
     "bench:extraction": "tsx evals/extraction/run.ts",
     "calibrate:taste": "tsx evals/taste-calibration/run.ts",
     "version": "node scripts/bump-version.mjs",
-    "check:examples": "tsx scripts/check-examples.ts"
+    "check:examples": "tsx scripts/check-examples.ts",
+    "check:community": "tsx scripts/check-community.ts"
   },
   "devDependencies": {
     "@google/design.md": "0.5.0",

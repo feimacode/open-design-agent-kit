@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-infographic-waste",
+  "title": "Where our bins go: household waste infographic",
+  "description": "A bold A3 infographic in yellow and black: a yellow header with three drawn wheelie bins and a 98,400 t headline, then tonnes by bin as bars, recovery rates as rings, what is in the red bin as a stacked bar, and three numbered changes.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An infographic for a fictional council, Port Ellis: where its household waste went in 2025 to 2026, tonnes by bin, recovery rates, what is in the landfill bin, and three things residents can change. A3 portrait. Yellow and black, bold. Charts drawn, no photo."
+      }
+    }
+  }
+}

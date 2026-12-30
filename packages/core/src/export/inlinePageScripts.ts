@@ -121,14 +121,34 @@ export function inlineComputedStyles(opts: InlineOptions): InlineResult {
       if (!hit) continue;
       for (const p of SIZES) {
         const v = r.style.getPropertyValue(p);
-        if (v && v !== 'auto' && !/var\(/.test(v)) found[p] = v;
+        if (v === 'auto') delete found[p];
+        else if (v && !/var\(/.test(v)) found[p] = v;
       }
     }
     for (const p of SIZES) {
       const v = el.style.getPropertyValue(p);
-      if (v && v !== 'auto' && !/var\(/.test(v)) found[p] = v;
+      if (v === 'auto') delete found[p];
+      else if (v && !/var\(/.test(v)) found[p] = v;
     }
     return Object.keys(found).map((p) => p + ':' + found[p]);
+  };
+  // Whether an image's height follows its width. The export writes a height attribute (Outlook needs it),
+  // which would stretch the image once a phone makes it narrower, unless `height:auto` goes with it.
+  const heightFollowsWidth = (img: any): boolean => {
+    let height = '';
+    for (const r of sizeRules) {
+      try {
+        if (img.matches(r.selector)) height = r.style.getPropertyValue('height') || height;
+      } catch {
+        // A selector this browser can't match.
+      }
+    }
+    height = img.style.getPropertyValue('height') || height;
+    if (height ? height !== 'auto' : img.hasAttribute('height')) return false;
+    // Cropped on purpose (aspect-ratio with object-fit): keep the drawn size.
+    const r = img.getBoundingClientRect();
+    if (!img.naturalWidth || !r.width) return true;
+    return Math.abs((r.height / r.width) * (img.naturalWidth / img.naturalHeight) - 1) < 0.05;
   };
 
   const escText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -205,7 +225,9 @@ export function inlineComputedStyles(opts: InlineOptions): InlineResult {
       if (!el.hasAttribute('width') && r.width > 0) attrs += ' width="' + Math.round(r.width) + '"';
       if (!el.hasAttribute('height') && r.height > 0) attrs += ' height="' + Math.round(r.height) + '"';
     }
-    const style = declarations(el, cs, parent, tag).join(';');
+    const decls = declarations(el, cs, parent, tag);
+    if (tag === 'img' && heightFollowsWidth(el)) decls.push('height:auto');
+    const style = decls.join(';');
     const open = '<' + tag + attrs + (style ? ' style="' + escAttr(style) + '"' : '') + '>';
     if (VOID.has(tag)) return open;
     let inner = '';

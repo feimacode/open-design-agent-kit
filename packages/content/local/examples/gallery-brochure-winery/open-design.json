@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-brochure-winery",
+  "title": "Lark Ridge — Visit the cellar door",
+  "description": "A family vineyard in Mudgee. A sun and vine mark tops a wraparound woodcut valley. Place the cover at outside right, a vineyard map and directions on the back and tasting prices on the tuck flap. Walk through four bottles inside.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Lark Ridge — Visit the cellar door. A family vineyard in Mudgee. A sun and vine mark tops a wraparound woodcut valley. Place the cover at outside right, a vineyard map and directions on the back and tasting prices on the tuck flap. Walk through four bottles inside. 2 brochure-a4-trifold print pages, burgundy and straw, libre-baskerville 400 and karla 700."
+      }
+    }
+  }
+}

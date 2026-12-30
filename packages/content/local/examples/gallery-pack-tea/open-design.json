@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-pack-tea",
+  "title": "Tea labels: Plum Hollow Tea Co.",
+  "description": "Three tea tin labels for a made-up Dandenong Ranges blender in deep plum and saffron: one family of arched windows, each holding a drawn botanical (tea sprig, chamomile, lemon myrtle), with the blend name in a tall serif, tasting notes, a three-part steeping guide and the net weight.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Front labels for Plum Hollow Tea Co., a small blender in the Dandenong Ranges, Victoria: three loose-leaf blends (Morning Ember breakfast black, Moonlit Chamomile, Lemon Myrtle Green) as one family, each with a drawn botanical, the blend, tasting notes, a steeping guide and net weight. A7 label (74×105 mm), three labels. Plum and saffron, botanical."
+      }
+    }
+  }
+}

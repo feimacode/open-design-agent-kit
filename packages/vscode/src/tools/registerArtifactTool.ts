@@ -6,6 +6,8 @@ import {
   prepareSvgDesign,
   SVG_ROLES,
   svgRoleOf,
+  carryLineage,
+  creditedMetadata,
   critiqueSummary,
   exportsForKind,
   getFormat,
@@ -57,6 +59,8 @@ interface RegisterArtifactInput {
   moments?: unknown;
   product?: unknown;
   svgRole?: string;
+  basedOn?: string;
+  dropCredit?: boolean;
 }
 
 /** metadata.svg.role on an SVG design (openspec add-logo-and-icon-designs). */
@@ -143,10 +147,12 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
         ? await prepareSourceRegistration({ workspaceRoot: getWorkspaceRoot(), outputDir: getOutputDirectory(), entryPath, sourcePaths: sources })
         : undefined;
       const previousManifest = (await readArtifact({ workspaceRoot: getWorkspaceRoot(), entryPath }).catch(() => null))?.manifest;
+      const credited = await creditedMetadata(getWorkspaceRoot(), options.input.basedOn);
+      if (!credited.ok) return new vscode.LanguageModelToolResult([new vscode.LanguageModelTextPart(`Failed to register artifact: ${credited.error}`)]);
       const metadata = withProductMetadata(
         withMomentsMetadata(
           withPortfolioMetadata(
-            withFlowMetadata(withBriefMetadata(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), registeredBrief.brief), registered.record),
+            withFlowMetadata(withBriefMetadata(carryLineage(await posterRegistrationMetadata(getWorkspaceRoot(), entryPath, format), credited.metadata), registeredBrief.brief), registered.record),
             portfolioRecord?.ok ? portfolioRecord.value : undefined,
           ),
           registeredMoments?.ok ? registeredMoments.moments : undefined,
@@ -157,6 +163,7 @@ export class RegisterArtifactTool implements vscode.LanguageModelTool<RegisterAr
       );
       const manifest = await registerArtifact({
         entryPath,
+        dropCredit: options.input.dropCredit === true,
         artifactManifest: {
           kind,
           renderer,

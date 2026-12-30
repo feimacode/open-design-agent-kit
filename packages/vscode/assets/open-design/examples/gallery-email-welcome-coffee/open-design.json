@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-email-welcome-coffee",
+  "title": "First Tram — Coffee club welcome",
+  "description": "Introduce a Geelong coffee subscription, first delivery and numbered brewing recipe beside a bag portrait.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "First Tram — Coffee club welcome. Introduce a Geelong coffee subscription, first delivery and numbered brewing recipe beside a bag portrait. Espresso and apricot. Fraunces and DM Sans. Coffee bag, roasted beans and tram logo. 600 px table email with a mobile layout, illustrated logo, alternative text and a readable dark theme."
+      }
+    }
+  }
+}

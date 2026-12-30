@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>Harbour Credit Union: savings growth chart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Serif:wght@600&display=swap">
+<style>
+:root{--bg:#f7f5f0;--fg:#14213d;--accent:#0f7b6c;--muted:#6b7280;--grid:#d8d4ca;--ease-enter:cubic-bezier(.2,.7,.2,1);--motion-slow:700ms;--motion-scene:1100ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body{font-family:"IBM Plex Sans",system-ui,sans-serif}
+.head{position:absolute;left:7vw;top:8vh}
+.head .k{font:600 2.2vh "IBM Plex Sans";letter-spacing:.2em;text-transform:uppercase;color:var(--accent)}
+.head h1{margin:1.2vh 0 0;font:600 6vh/1.05 "IBM Plex Serif",serif;max-width:80vw}
+.chart{position:absolute;left:7vw;right:28vw;bottom:12vh;height:52vh}
+.grid{position:absolute;left:4vw;right:0;height:0;border-top:1px solid var(--grid)}
+.grid span{position:absolute;left:-4.6vw;top:-1.5vh;font:400 2.4vh "IBM Plex Sans";color:var(--muted)}
+.bars{position:absolute;left:4vw;right:0;top:0;bottom:0;display:flex;align-items:flex-end;gap:3vw}
+.bar{flex:1;position:relative;background:#9fc9c1;border-radius:.6vh .6vh 0 0}
+.bar.now{background:var(--accent)}
+.bar .v{position:absolute;left:0;right:0;top:-4vh;text-align:center;font:700 2.4vh "IBM Plex Sans";color:var(--fg)}
+.years{position:absolute;left:4vw;right:0;bottom:-5vh;display:flex;gap:3vw}
+.years span{flex:1;text-align:center;font:600 min(2.6vh,1.6vw) "IBM Plex Sans";color:var(--muted)}
+.bar .y{position:absolute;left:0;right:0;bottom:-4.6vh;text-align:center;font:600 2.6vh "IBM Plex Sans";color:var(--muted)}
+.call{position:absolute;right:8vw;top:30vh;width:17vw}
+.call .n{font:700 11vh/1 "IBM Plex Sans";color:var(--accent);letter-spacing:-.03em}
+.call p{font:400 2.4vh/1.35 "IBM Plex Sans";margin:1.5vh 0 0}
+.src{position:absolute;left:7vw;bottom:2.4vh;font:400 2.6vh "IBM Plex Sans";color:#4b5563}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Harbour Credit Union: savings growth chart">
+<section class="beat poster last " data-duration="7000" style="--at:0ms;--len:7000ms"><div class="head"><div class="k a fade">Members report 2026</div><h1 class="a rise" style="--d:105ms">Member savings grew every year</h1></div>
+<div class="chart">
+<div class="grid a fade" style="bottom:0;--d:280ms"><span>$0</span></div><div class="grid a fade" style="bottom:25%;--d:315ms"><span>$20M</span></div><div class="grid a fade" style="bottom:50%;--d:350ms"><span>$40M</span></div><div class="grid a fade" style="bottom:75%;--d:385ms"><span>$60M</span></div><div class="grid a fade" style="bottom:100%;--d:420ms"><span>$80M</span></div>
+<div class="bars">
+<div class="bar a grow" style="height:51.25%;--d:630ms"><span class="v a fade" style="--d:1050ms">$41M</span></div>
+<div class="bar a grow" style="height:60%;--d:1050ms"><span class="v a fade" style="--d:1470ms">$48M</span></div>
+<div class="bar a grow" style="height:70%;--d:1470ms"><span class="v a fade" style="--d:1890ms">$56M</span></div>
+<div class="bar a grow" style="height:78.75%;--d:1890ms"><span class="v a fade" style="--d:2310ms">$63M</span></div>
+<div class="bar now a grow" style="height:90%;--d:2310ms;--dur:700ms"><span class="v a fade" style="--d:2940ms">$72M</span></div>
+</div><div class="years"><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div></div>
+<div class="call"><div class="n a rise" style="--d:3360ms">+76%</div><p class="a rise" style="--d:3570ms">more saved by members since 2022.</p></div>
+<div class="src a fade" style="--d:3920ms">Year-end member deposits, audited. Harbour Credit Union.</div></section>
+
+</main>
+<audio-cue data-cue="tick" data-start="0.63"></audio-cue>
+<audio-cue data-cue="tick" data-start="1.05"></audio-cue>
+<audio-cue data-cue="tick" data-start="1.47"></audio-cue>
+<audio-cue data-cue="tick" data-start="1.89"></audio-cue>
+<audio-cue data-cue="hit" data-start="2.31" data-volume="0.6"></audio-cue>
+</body>
+</html>

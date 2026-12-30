@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Riverside Dental: tri-fold brochure</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+:root { --teal: #0d6b66; --teal-deep: #0a4f4c; --mint: #e3f3f0; --sand: #f7f3ec; --coral: #e07a5f; --coral-ink: #b2492c; --ink: #15302e; --muted: #4f6663; --white: #ffffff;
+  --font-display: "Outfit", system-ui, sans-serif; --font-body: "Inter", system-ui, sans-serif; }
+body { margin: 0; background: #c9d6d3; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+[data-od-card] { --od-bleed: 3mm; width: calc(297mm + 2 * var(--od-bleed)); height: calc(210mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; background: var(--white); color: var(--ink); font-family: var(--font-body); font-size: 9.5pt; line-height: 1.5; }
+p, h1, h2, h3, ul, ol, dl, dd { margin: 0; }
+/* Panels: outside side is flap 97 | back 100 | cover 100; inside side is 100 | 100 | 97 (mm). */
+.panel { position: absolute; top: 0; bottom: 0; box-sizing: border-box; padding: calc(var(--od-bleed) + 12mm) 8mm calc(var(--od-bleed) + 10mm); display: flex; flex-direction: column; }
+.o1 { left: 0; width: calc(var(--od-bleed) + 97mm); padding-left: calc(var(--od-bleed) + 9mm); background: var(--mint); }
+.o2 { left: calc(var(--od-bleed) + 97mm); width: 100mm; }
+.o3 { left: calc(var(--od-bleed) + 197mm); width: calc(var(--od-bleed) + 100mm); padding: 0; background: var(--teal); color: var(--white); }
+.i1 { left: 0; width: calc(var(--od-bleed) + 100mm); padding-left: calc(var(--od-bleed) + 9mm); }
+.i2 { left: calc(var(--od-bleed) + 100mm); width: 100mm; background: var(--sand); }
+.i3 { left: calc(var(--od-bleed) + 200mm); width: calc(var(--od-bleed) + 97mm); padding-right: calc(var(--od-bleed) + 9mm); }
+.mark { width: 13mm; height: 13mm; color: var(--teal); --mark-wave: #8fd0c6; flex: none; }
+.brand { display: flex; align-items: center; gap: 3mm; font-family: var(--font-display); font-weight: 700; font-size: 14pt; line-height: 1; color: var(--teal); }
+.brand small { display: block; font-family: var(--font-body); font-weight: 500; font-size: 8pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 1mm; }
+h2 { font-family: var(--font-display); font-weight: 600; font-size: 17pt; line-height: 1.1; color: var(--teal-deep); margin-bottom: 4mm; }
+h3 { font-family: var(--font-display); font-weight: 600; font-size: 10.5pt; color: var(--ink); }
+.kicker { font-weight: 600; font-size: 8pt; letter-spacing: 0.14em; text-transform: uppercase; color: var(--coral-ink); margin-bottom: 2mm; }
+/* cover */
+.o3 img { position: absolute; left: 0; right: -1mm; top: -1mm; height: calc(var(--od-bleed) + 122mm); width: calc(100% + 30mm); object-fit: cover; object-position: 0% 62%; }
+.o3 .cover { position: absolute; left: 8mm; right: calc(var(--od-bleed) + 8mm); bottom: calc(var(--od-bleed) + 10mm); top: calc(var(--od-bleed) + 126mm); display: flex; flex-direction: column; justify-content: center; }
+.o3 .brand { color: var(--white); }
+.o3 .brand small { color: #cfe9e5; }
+.o3 .mark { color: var(--white); --mark-wave: #8fd0c6; }
+.o3 h1 { font-family: var(--font-display); font-weight: 700; font-size: 25pt; line-height: 1.02; letter-spacing: -0.01em; margin-top: 6mm; color: var(--white); }
+.o3 .sub { margin-top: 4mm; font-size: 9.5pt; color: #e6f4f2; }
+.badge { position: absolute; right: calc(var(--od-bleed) + 8mm); top: calc(var(--od-bleed) + 92mm); background: var(--coral); color: var(--ink); border-radius: 50%; width: 32mm; height: 32mm; padding: 0 4mm; box-sizing: border-box; display: grid; place-items: center; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 8.5pt; line-height: 1.1; }
+.badge b { display: block; font-size: 17pt; }
+/* flap: first visit */
+.steps { list-style: none; padding: 0; display: grid; gap: 9mm; counter-reset: s; margin-top: 2mm; }
+.steps li { display: grid; grid-template-columns: 9mm 1fr; gap: 2mm; counter-increment: s; }
+.steps li::before { content: counter(s); width: 7mm; height: 7mm; border-radius: 50%; background: var(--teal); color: var(--white); display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 10pt; }
+.steps p { color: var(--muted); }
+.quote { margin-top: auto; border-left: 1mm solid var(--coral); padding-left: 4mm; font-family: var(--font-display); font-size: 14pt; line-height: 1.25; color: var(--teal-deep); }
+.quote span { display: block; font-family: var(--font-body); font-size: 8pt; color: var(--muted); margin-top: 2mm; }
+/* back */
+.o2 { justify-content: flex-start; }
+.hours { display: grid; grid-template-columns: auto 1fr; gap: 1.2mm 5mm; margin-bottom: 5mm; }
+.hours dt { font-weight: 600; }
+.hours dd { color: var(--muted); }
+.mapw { position: relative; }
+.mapw span { position: absolute; font-size: 8pt; font-weight: 600; color: var(--teal-deep); }
+.map { width: 100%; height: 82mm; border-radius: 3mm; overflow: hidden; display: block; }
+.addr { margin-top: 3mm; }
+.addr b { font-weight: 600; }
+.book { margin-top: auto; display: grid; grid-template-columns: 27mm 1fr; gap: 4.5mm; align-items: center; background: var(--teal); color: var(--white); border-radius: 3mm; padding: 4.5mm 5mm 4.5mm 4.5mm; }
+.book .url { font-size: 8pt; }
+.book p { color: #e6f4f2; }
+.book .tel { display: block; font-family: var(--font-display); font-weight: 600; font-size: 12.5pt; color: var(--white); margin-top: 2mm; }
+.book .qr { background: #fff; padding: 1.5mm; }
+.book b { font-family: var(--font-display); font-weight: 600; font-size: 13pt; line-height: 1.15; color: var(--white); display: block; margin-bottom: 1.5mm; }
+/* inside */
+.i1 .photo { margin: 0 -8mm 6mm calc(-1 * (var(--od-bleed) + 9mm)); height: calc(var(--od-bleed) + 70mm); position: relative; overflow: hidden; }
+.i1 .photo img { position: absolute; left: -1mm; top: -1mm; width: calc(100% + 1mm); height: calc(100% + 1mm); object-fit: cover; object-position: 50% 55%; }
+.i1 p + p { margin-top: 2.5mm; }
+.dq { margin-top: 8mm; border-left: 1mm solid var(--coral); padding-left: 4mm; font-family: var(--font-display); font-size: 11.5pt; line-height: 1.3; color: var(--teal-deep); }
+.dq span { display: block; font-family: var(--font-body); font-size: 8pt; color: var(--muted); margin-top: 1.5mm; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; margin-top: auto; }
+.stats div { background: var(--mint); border-radius: 3mm; padding: 3.5mm 4mm; }
+.stats b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 20pt; line-height: 1; color: var(--teal); }
+.stats span { font-size: 8.5pt; color: var(--muted); }
+.team { margin-top: 9mm; display: grid; grid-template-columns: 1fr 1fr; gap: 5mm; }
+.team i { display: grid; place-items: center; width: 34mm; height: 34mm; border-radius: 50%; background: var(--mint); color: var(--teal); font-style: normal; font-family: var(--font-display); font-weight: 700; font-size: 24pt; margin-bottom: 4mm; }
+.team div:nth-child(2) i { background: #fbe3da; color: var(--coral-ink); }
+.team p { color: var(--muted); font-size: 8.5pt; margin-top: 1.5mm; }
+.team b { display: block; font-weight: 600; }
+.team span { color: var(--muted); font-size: 8.5pt; }
+.prices { display: grid; gap: 0; }
+.prices div { display: grid; grid-template-columns: 1fr auto; gap: 0.5mm 4mm; padding: 6.2mm 0; border-bottom: 0.25mm solid #d9d2c5; }
+.prices b { font-weight: 600; }
+.prices span { grid-column: 1; color: var(--muted); font-size: 8.5pt; }
+.prices em { grid-row: 1; grid-column: 2; font-style: normal; font-family: var(--font-display); font-weight: 600; font-size: 12.5pt; color: var(--teal); }
+.fine { margin-top: auto; font-size: 8pt; color: var(--muted); }
+.cards { display: grid; gap: 6mm; margin-top: 2mm; }
+.cards > div { display: grid; grid-template-columns: 10mm 1fr; gap: 3mm; align-items: start; }
+.cards svg { width: 10mm; height: 10mm; }
+.cards p { color: var(--muted); }
+.kids { margin-top: 8mm; flex: 1; background: var(--teal); color: var(--white); border-radius: 3mm; padding: 6mm; display: flex; flex-direction: column; justify-content: flex-end; position: relative; overflow: hidden; }
+.kids .wm { position: absolute; right: 3mm; top: 3mm; width: 40mm; height: 40mm; color: rgba(255,255,255,0.12); --mark-wave: rgba(255,255,255,0.2); }
+.kids .zero { font-family: var(--font-display); font-weight: 700; font-size: 64pt; line-height: 0.9; color: #ffc9b8; position: relative; }
+.kids b { font-family: var(--font-display); font-weight: 600; font-size: 14pt; margin-top: 2mm; display: block; line-height: 1.15; color: var(--white); }
+.kids p { color: #e6f4f2; margin-top: 1.5mm; }
+</style>
+</head>
+<body>
+<div data-od-card>
+  <section class="panel o1">
+    <p class="kicker">New to us?</p>
+    <h2>Your first visit, step by step</h2>
+    <ol class="steps">
+      <li><div><h3>Book online or call</h3><p>Pick a time that suits you. Evening and Saturday times fill first.</p></div></li>
+      <li><div><h3>A relaxed hello</h3><p>Fill in a short health form on a tablet, then meet your dentist over a chat, not a chair.</p></div></li>
+      <li><div><h3>Check, clean and photos</h3><p>A full check-up, a gentle clean and low-dose digital X-rays if you need them.</p></div></li>
+      <li><div><h3>A plan with prices</h3><p>We explain what we saw on screen, and give you a written plan with every cost before any treatment.</p></div></li>
+    </ol>
+    <p class="quote">"I hadn't been to a dentist in eight years. Nobody made me feel bad about it."<span>Sam, patient since 2024</span></p>
+  </section>
+  <section class="panel o2">
+    <p class="kicker">Find us</p>
+    <h2>Open six days</h2>
+    <dl class="hours"><dt>Mon to Thu</dt><dd>8 am to 7 pm</dd><dt>Friday</dt><dd>8 am to 5 pm</dd><dt>Saturday</dt><dd>8.30 am to 1 pm</dd><dt>Sunday</dt><dd>Closed</dd></dl>
+    <div class="mapw"><svg class="map" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Map: the clinic on River Parade, by the footbridge and two blocks from Riverside station">
+      <rect width="200" height="140" fill="#eef1ec"/>
+      <path d="M-5 78 C40 66 70 92 110 78 S170 60 205 70 V145 H-5Z" fill="#bfe1db"/>
+      <path d="M0 58 H200 M60 0 V100 M140 0 V60" stroke="#ffffff" stroke-width="7"/>
+      <path d="M104 58 L112 86" stroke="#ffffff" stroke-width="3"/>
+      <rect x="150" y="18" width="34" height="14" rx="2" fill="#d5d9d2"/>
+      <circle cx="96" cy="44" r="9" fill="#0d6b66" fill-opacity="0.18"/><circle cx="96" cy="44" r="5" fill="#0d6b66"/>
+      <circle cx="160" cy="25" r="5" fill="#e07a5f"/>
+    </svg><span style="left:62%;top:21%">Riverside stn</span><span style="left:4%;top:38%">River Parade</span><span style="left:6%;top:84%">River</span></div>
+    <p class="addr"><b>12 River Parade, Riverside</b><br>Free parking behind the clinic · two minutes from Riverside station</p>
+    <div class="book"><div class="qr"><svg data-od-qr="https://riversidedental.example/book" role="img" aria-label="QR code" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 37 37" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h37v37H0z"/><path stroke="#000000" d="M4 4.5h7m3 0h1m2 0h1m1 0h1m1 0h4m1 0h7M4 5.5h1m5 0h1m2 0h1m2 0h5m3 0h1m1 0h1m5 0h1M4 6.5h1m1 0h3m1 0h1m1 0h2m2 0h2m4 0h1m3 0h1m1 0h3m1 0h1M4 7.5h1m1 0h3m1 0h1m1 0h3m1 0h1m1 0h1m2 0h2m3 0h1m1 0h3m1 0h1M4 8.5h1m1 0h3m1 0h1m1 0h2m6 0h5m1 0h1m1 0h3m1 0h1M4 9.5h1m5 0h1m1 0h1m2 0h1m3 0h3m4 0h1m5 0h1M4 10.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M12 11.5h1m3 0h1m1 0h1m1 0h1m1 0h1m1 0h1M4 12.5h1m1 0h5m4 0h2m4 0h1m2 0h1m1 0h5M5 13.5h3m3 0h3m2 0h3m1 0h1m1 0h3m1 0h3m3 0h1M4 14.5h3m3 0h2m3 0h1m1 0h4m4 0h1m1 0h2M4 15.5h1m3 0h1m2 0h1m4 0h2m2 0h1m2 0h7m1 0h1M6 16.5h2m1 0h2m5 0h1m1 0h1m2 0h1m1 0h1m5 0h2M4 17.5h2m2 0h1m4 0h2m5 0h2m1 0h2m1 0h3m3 0h1M4 18.5h5m1 0h1m1 0h1m2 0h1m3 0h1m2 0h1m1 0h2m3 0h2M4 19.5h1m1 0h1m1 0h2m4 0h1m3 0h1m3 0h1m1 0h1m1 0h3m2 0h1M5 20.5h2m1 0h3m2 0h1m1 0h2m2 0h1m1 0h1m5 0h1m1 0h2M4 21.5h6m1 0h1m1 0h6m1 0h1m1 0h7m1 0h1m1 0h1M4 22.5h1m1 0h1m1 0h4m3 0h6m1 0h1m2 0h4m1 0h1M4 23.5h1m1 0h4m2 0h1m1 0h1m1 0h2m2 0h1m3 0h1m6 0h1M4 24.5h1m2 0h1m1 0h2m4 0h2m1 0h1m2 0h1m2 0h5m1 0h3M12 25.5h2m7 0h2m1 0h1m3 0h5M4 26.5h7m3 0h2m3 0h2m2 0h2m1 0h1m1 0h3M4 27.5h1m5 0h1m1 0h4m2 0h3m2 0h2m3 0h1m2 0h1M4 28.5h1m1 0h3m1 0h1m1 0h1m3 0h1m2 0h1m1 0h1m2 0h5m1 0h1M4 29.5h1m1 0h3m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m5 0h4M4 30.5h1m1 0h3m1 0h1m1 0h1m4 0h3m2 0h2m1 0h7M4 31.5h1m5 0h1m2 0h1m1 0h2m2 0h2m1 0h1m1 0h1m4 0h1m1 0h1M4 32.5h7m1 0h1m3 0h1m4 0h1m1 0h1m1 0h1m2 0h3"/></svg></div><p><b>Scan to book your first visit</b><span class="url">riversidedental.example/<wbr>book</span><span class="tel">(02) 9555 0142</span></p></div>
+  </section>
+  <section class="panel o3">
+    <img src="assets/clinic-reception.webp" alt="The calm reception at Riverside Dental: a timber desk, a teal wall and a large plant">
+    <p class="badge"><span><b>$0</b>check-ups with most funds*</span></p>
+    <div class="cover">
+      <p class="brand"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9c-4-4-15-4-15 7 0 7 3 9 4 16 1 6 2 10 5 10 3 0 3-9 6-9s3 9 6 9c3 0 4-4 5-10 1-7 4-9 4-16 0-11-11-11-15-7z" fill="currentColor"/><path d="M2 26c6-4 10 3 16 0s10-4 16 0 9 3 12 0" fill="none" stroke="var(--mark-wave)" stroke-width="4.5" stroke-linecap="round"/></svg><span>Riverside Dental<small>Family dentistry</small></span></p>
+      <h1>Gentle dental care,<br>by the river</h1>
+      <p class="sub">Check-ups, children's care, whitening and implants, with prices up front.</p>
+    </div>
+  </section>
+</div>
+<div data-od-card data-od-side="back">
+  <section class="panel i1">
+    <p class="kicker">About us</p>
+    <h2>A small team that takes its time</h2>
+    <p>Riverside Dental opened in 2011 and is still run by its two founding dentists. Appointments are never shorter than 45 minutes, so nobody is rushed.</p>
+    <div class="team"><div><i>LH</i><b>Dr Leila Haddad</b><span>General and children's dentistry</span><p>Leila's chair has a ceiling screen with cartoons, and a jar of stickers.</p></div><div><i>TN</i><b>Dr Tom Nguyen</b><span>Implants and nervous patients</span><p>Tom trained in sedation and talks you through every step before he starts.</p></div></div>
+    <p class="dq">"We would rather spend ten more minutes talking than have you dread coming back."<span>Dr Leila Haddad</span></p>
+    <div class="stats"><div><b>4.9</b><span>from 620 Google reviews</span></div><div><b>2,400</b><span>local families</span></div></div>
+  </section>
+  <section class="panel i2">
+    <p class="kicker">Treatments</p>
+    <h2>Prices, up front</h2>
+    <div class="prices">
+      <div><b>Check-up and clean</b><em>$0*</em><span>With most health funds; $195 without</span></div>
+      <div><b>Children's check-up</b><em>$0</em><span>Bulk-billed under the Child Dental Benefits Schedule</span></div>
+      <div><b>Tooth-coloured filling</b><em>from $180</em><span>One surface, same visit</span></div>
+      <div><b>Take-home whitening</b><em>$450</em><span>Custom trays and two weeks of gel</span></div>
+      <div><b>Single implant</b><em>from $4,900</em><span>Includes the crown and follow-ups</span></div>
+      <div><b>Emergency visit</b><em>$120</em><span>Same-day times kept free every morning</span></div>
+    </div>
+    <p class="fine">*No gap for preventive check-ups with most private health funds. Ask us to check your cover before you book.</p>
+  </section>
+  <section class="panel i3">
+    <p class="kicker">Why Riverside</p>
+    <h2>Made for people who don't love dentists</h2>
+    <div class="cards">
+      <div><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e3f3f0"/><path d="M12 21l5 5 11-12" fill="none" stroke="#0d6b66" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h3>Written plans and prices</h3><p>No surprises at the front desk.</p></div></div>
+      <div><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e3f3f0"/><path d="M13 23c2 4 12 4 14 0M15 16h.1M25 16h.1" fill="none" stroke="#0d6b66" stroke-width="3.2" stroke-linecap="round"/></svg><div><h3>Calm by design</h3><p>Headphones, ceiling screens and a stop signal you control.</p></div></div>
+      <div><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e3f3f0"/><circle cx="20" cy="20" r="9" fill="none" stroke="#0d6b66" stroke-width="3"/><path d="M20 15v5l3 2" fill="none" stroke="#0d6b66" stroke-width="3" stroke-linecap="round"/></svg><div><h3>Early, late and Saturdays</h3><p>From 8 am, until 7 pm four nights a week.</p></div></div>
+    </div>
+    <div class="kids"><svg class="mark wm" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 9c-4-4-15-4-15 7 0 7 3 9 4 16 1 6 2 10 5 10 3 0 3-9 6-9s3 9 6 9c3 0 4-4 5-10 1-7 4-9 4-16 0-11-11-11-15-7z" fill="currentColor"/><path d="M2 26c6-4 10 3 16 0s10-4 16 0 9 3 12 0" fill="none" stroke="var(--mark-wave)" stroke-width="4.5" stroke-linecap="round"/></svg><p class="zero">$0</p><b>Free check-ups for under-18s</b><p>Most children qualify for the Child Dental Benefits Schedule. Bring their Medicare card.</p></div>
+  </section>
+</div>
+</body>
+</html>

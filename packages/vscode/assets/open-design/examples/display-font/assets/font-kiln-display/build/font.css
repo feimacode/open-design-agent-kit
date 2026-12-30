@@ -1,0 +1,10 @@
+/* feima-design-font */
+/* Kiln Display Regular: built by Feima Design from SVG glyphs. SIL Open Font License 1.1. */
+@font-face {
+  font-family: "Kiln Display";
+  src: url("KilnDisplay-Regular.woff2") format("woff2"), url("KilnDisplay-Regular.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0020-0024, U+0027, U+002B-003B, U+003F, U+0041-005A;
+}

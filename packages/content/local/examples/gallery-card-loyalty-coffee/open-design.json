@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-card-loyalty-coffee",
+  "title": "Small Hours Coffee: loyalty card",
+  "description": "A warm coffee loyalty card in espresso and apricot: a dark front with a drawn crescent-moon-and-bean mark, Young Serif name and address, and an apricot back with ten stamp circles, three stamped with the mark, the tenth marked free, and a line for your name.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A coffee loyalty card for Small Hours Coffee, a made-up roaster and espresso bar on Rose Lane, Brunswick: a front with a drawn moon-and-bean mark, the name and the address, and a back with ten stamp circles, three already stamped, the tenth marked free, and a line for the owner’s name. Business card 85×55 mm, front and back. Espresso and apricot, warm; Young Serif with Work Sans."
+      }
+    }
+  }
+}

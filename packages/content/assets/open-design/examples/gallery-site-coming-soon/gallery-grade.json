@@ -1,0 +1,20 @@
+{
+  "brief": "A coming-soon page for Little Ember, a wood-fired bakery opening on High Street, Northcote, on Saturday 6 March 2027: a countdown, an email sign-up, the opening offer (a free loaf for the first 100 through the door) and a drawn mark. Espresso and peach, warm.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 366f685c",
+    "format": "web"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

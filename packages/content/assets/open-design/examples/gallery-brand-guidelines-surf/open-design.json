@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-brand-guidelines-surf",
+  "title": "Brand guidelines: Low Tide Surf School",
+  "description": "An eight-page brand book for a made-up Victorian surf school in deep teal and coral: a photo cover, voice, the sun-and-wave logo and its versions, clear space and misuse, colour values, type specimens, photo style with three beach photos, and the brand on a business card and a social post.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Brand guidelines for Low Tide Surf School in Wreck Point, Victoria: the logo and its versions, clear space and minimum size, misuse, colours with values, type, photo style and two uses (a business card and a social post). A4 landscape, 8 pages. Deep teal and coral, sunny and calm; AI beach photos with no people, a drawn sun-and-wave mark."
+      }
+    }
+  }
+}

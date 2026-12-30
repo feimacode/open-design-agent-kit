@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Ashby &amp; Kerr Lawyers: letterhead and client letter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap">
+<style>
+:root { --paper: #fdfbf6; --ink: #1d2420; --muted: #56605a; --green: #1f4a37; --green-soft: #e7efe9; --gold: #a8843f;
+  --font-display: "Cormorant Garamond", Georgia, serif; --font-body: "Source Sans 3", system-ui, sans-serif; }
+[data-od-card] { --od-bleed: 3mm; width: calc(210mm + 2 * var(--od-bleed)); height: calc(297mm + 2 * var(--od-bleed)); position: relative; overflow: hidden; box-sizing: border-box; }
+body { margin: 0; background: #d6d1c8; display: grid; gap: 12mm; justify-content: center; padding: 12mm 0; }
+p, h1, h2, h3, ul, ol, dl, dd, figure { margin: 0; }
+[data-od-card] { background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 11pt; line-height: 1.6; }
+.band { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--od-bleed) + 12mm); background: var(--green); }
+.band::after { content: ""; position: absolute; right: 2mm; top: 0; bottom: 0; width: 0.35mm; background: var(--gold); }
+.safe { position: absolute; top: calc(var(--od-bleed) + 16mm); bottom: calc(var(--od-bleed) + 14mm); left: calc(var(--od-bleed) + 28mm); right: calc(var(--od-bleed) + 20mm); display: flex; flex-direction: column; }
+.head { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 6mm; border-bottom: 0.3mm solid var(--gold); }
+.brand { display: flex; align-items: center; gap: 4.5mm; color: var(--green); }
+.brand svg { width: 17mm; height: 17mm; flex: none; }
+.word { font-family: var(--font-display); font-size: 25pt; font-weight: 600; line-height: 1; letter-spacing: 0.01em; }
+.word small { display: block; font-family: var(--font-body); font-size: 9pt; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; margin-top: 2mm; color: var(--muted); }
+.addr { text-align: right; font-size: 9pt; line-height: 1.6; color: var(--muted); }
+.meta { display: flex; justify-content: space-between; margin-top: 18mm; font-size: 10pt; }
+.meta .to { line-height: 1.5; }
+.meta .ref { text-align: right; color: var(--muted); }
+.meta .ref b { color: var(--ink); font-weight: 600; }
+h1 { font-family: var(--font-display); font-size: 19pt; font-weight: 600; color: var(--green); margin: 12mm 0 5mm; line-height: 1.15; }
+.body p + p { margin-top: 3.2mm; }
+.steps { margin: 5mm 0; padding: 1mm 0 1mm 6mm; border-left: 0.7mm solid var(--green); display: grid; gap: 2.2mm; counter-reset: s; list-style: none; }
+.steps li { display: grid; grid-template-columns: 7mm 1fr; counter-increment: s; }
+.steps li::before { content: counter(s); font-variant-numeric: lining-nums; font-family: var(--font-display); font-weight: 600; font-size: 15pt; line-height: 1.1; color: var(--gold); }
+.steps b { font-weight: 600; }
+.sign { margin-top: 6mm; }
+.sig { font-family: var(--font-display); font-style: italic; font-size: 24pt; color: var(--green); line-height: 1; margin: 3mm 0 1mm; }
+.foot { margin-top: auto; padding-top: 4mm; border-top: 0.3mm solid var(--gold); display: flex; justify-content: space-between; font-size: 9pt; color: var(--muted); }
+</style>
+</head>
+<body>
+<div data-od-card>
+  <div class="band" aria-hidden="true"></div>
+  <div class="safe">
+    <div class="head">
+      <div class="brand">
+        <svg viewBox="0 0 60 60" role="img" aria-label="Ashby &amp; Kerr mark">
+          <circle cx="30" cy="30" r="28.5" fill="#1f4a37"/>
+          <circle cx="30" cy="30" r="25" fill="none" stroke="#a8843f" stroke-width="1"/>
+          <path d="M14 43 L24 15 L34 43 M18.5 33 H29.5" fill="none" stroke="#fdfbf6" stroke-width="2.6" stroke-linejoin="miter"/>
+          <path d="M34 15 V43 M34 31 L45 17 M37.5 27 L46 43" fill="none" stroke="#a8843f" stroke-width="2.6"/>
+        </svg>
+        <div class="word">Ashby &amp; Kerr<small>Lawyers</small></div>
+      </div>
+      <p class="addr">Level 4, 120 Collins Street<br>Hobart TAS 7000<br>(03) 6200 4810<br>ashbykerr.example</p>
+    </div>
+    <div class="meta">
+      <p class="to">Ms Elena Vasquez<br>Director, Saltbush Café Pty Ltd<br>22 Elizabeth Street<br>Hobart TAS 7000</p>
+      <p class="ref">14 January 2027<br>Our ref: <b>AK-27-0031</b><br>Your matter: Lease, 22 Elizabeth St</p>
+    </div>
+    <h1>Your lease review: what happens next</h1>
+    <div class="body">
+      <p>Dear Elena,</p>
+      <p>Thank you for meeting with us on Tuesday. We have now read the draft lease from Derwent Property Group, and overall it is a fair document for a café of your size. There are three clauses we would like to change before you sign, and the steps below set out how we will get there.</p>
+      <ol class="steps">
+        <li><span><b>We send our changes to the landlord's solicitor by 21 January.</b> These cover the make-good clause, the rent review cap and your option to renew.</span></li>
+        <li><span><b>You confirm your fit-out budget with us.</b> The landlord's contribution depends on it, so a rough figure by 19 January is enough.</span></li>
+        <li><span><b>We meet again once the landlord replies,</b> usually within two weeks, to go through their answers before anything is final.</span></li>
+      </ol>
+      <p>Our fixed fee for this review remains $1,650 including GST, as quoted. Nothing further is payable unless the negotiation goes beyond two rounds, and we will tell you first if it looks likely.</p>
+      <p>If you have questions in the meantime, please call me directly on (03) 6200 4815.</p>
+    </div>
+    <div class="sign">
+      <p>Kind regards,</p>
+      <p class="sig">Margaret Kerr</p>
+      <p><b style="font-weight:600">Margaret Kerr</b>, Principal<br><span style="color:var(--muted)">Direct line (03) 6200 4815 · m.kerr@ashbykerr.example</span></p>
+    </div>
+    <p class="foot"><span>Ashby &amp; Kerr Lawyers ABN 41 600 218 904</span><span>Liability limited by a scheme approved under Professional Standards Legislation</span></p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "brief": "A podcast cover for \"Second Helpings\", a weekly show where hosts Priya and Dan cook a listener's family recipe and hear the story behind it. Podcast cover (3000×3000), readable at thumbnail size. Tomato and cream, bold; drawn type and a plate mark, no photo.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "podcast-cover"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

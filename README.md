@@ -177,16 +177,24 @@ Everything lives in [`docs/`](docs/README.md):
 
 ## Community
 
-- **Gallery:** browse every bundled example and design system in the [online gallery](https://feimacode.github.io/open-design-agent-kit/), with prompts to remix one or add a design system to Claude Design. Remixable designs from the community live in [awesome-open-design](https://github.com/feimacode/awesome-open-design). Made something good? Add it there.
+- **Gallery:** browse every bundled example and design system in the [online gallery](https://gallery.feimacode.com/), with prompts to remix one or add a design system to Claude Design. It shows designs from the community too. Made something good? [Submit it](docs/guides/create-for-the-gallery.md#submit-a-design).
 - **Questions and show-and-tell:** [GitHub Discussions](https://github.com/feimacode/open-design-agent-kit/discussions).
 - **Bugs and requests:** [open an issue](https://github.com/feimacode/open-design-agent-kit/issues/new/choose).
 - **Roadmap:** what's shipped, in progress and next, grouped by northstar area, in [docs/ROADMAP.md](docs/ROADMAP.md).
 - **Contributing:** start with [CONTRIBUTING.md](CONTRIBUTING.md) and the [`good first issue`](https://github.com/feimacode/open-design-agent-kit/labels/good%20first%20issue) label.
 
+**Made by the community.** The newest people to share designs in the gallery:
+
+<!-- community-creators:start -->
+<a href="https://gallery.feimacode.com/creators/haitsoumen007/" title="Soumen Hait"><img src="https://avatars.githubusercontent.com/u/328813904?s=96&v=4" width="48" height="48" alt="Soumen Hait"></a> <a href="https://gallery.feimacode.com/creators/phantom6paradise7/" title="Phantom6Paradise7"><img src="https://avatars.githubusercontent.com/u/246823359?s=96&v=4" width="48" height="48" alt="Phantom6Paradise7"></a> <a href="https://gallery.feimacode.com/creators/ivenxu/" title="Iven Xu"><img src="https://avatars.githubusercontent.com/u/248655?s=96&v=4" width="48" height="48" alt="Iven Xu"></a>
+
+3 people have shared designs in the [gallery](https://gallery.feimacode.com/). See [every creator](https://gallery.feimacode.com/creators/).
+<!-- community-creators:end -->
+
 ## Provenance
 
-Some code is adapted from open-design (Apache-2.0): the artifact manifest logic, parts of the preview editor, and deck export. See [Upstream ports](docs/contributing/upstream-ports.md), and [`packages/core/src/vendored/SOURCE.md`](packages/core/src/vendored/SOURCE.md) for the exact record.
+A film's `MOTION.md` follows the Motion.md format of [OpenMotion](https://github.com/nexu-io/openmotion) (Apache-2.0, `docs/motion-md.md` at ce1962a). HyperFrames compositions and project ZIPs follow [HyperFrames](https://github.com/heygen-com/hyperframes) 0.10.70 (Apache-2.0); no HyperFrames code is bundled. Some code is adapted from open-design (Apache-2.0): the artifact manifest logic, parts of the preview editor, and deck export. See [Upstream ports](docs/contributing/upstream-ports.md), and [`packages/core/src/vendored/SOURCE.md`](packages/core/src/vendored/SOURCE.md) for the exact record.
 
 ## License
 
-MIT — see [LICENSE](LICENSE). Skill/design-system/craft/example content is vendored from [open-design](https://github.com/nexu-io/open-design), licensed Apache-2.0; see [Provenance](#provenance) above for which files that applies to.
+MIT — see [LICENSE](LICENSE). Skill/design-system/craft/example content is vendored from [open-design](https://github.com/nexu-io/open-design), licensed Apache-2.0; see [Provenance](#provenance) above for which files that applies to. The licence texts of open-design and the other projects the content comes from are in [`packages/content/assets/open-design/notices/`](packages/content/assets/open-design/notices/).

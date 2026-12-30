@@ -43,7 +43,7 @@ export interface ResolveDesignSystemTokensInput {
 export interface ResolvedDesignSystemTokens {
   /** Final `--name → CSS value` map; values may still contain `var(--…)` references (see resolveTokenValue). */
   tokens: Map<string, string>;
-  /** True when the design system has no tokens.css, so identity tokens were guessed from DESIGN.md. */
+  /** True when the design system has no tokens.css and no DESIGN.md spec tokens, so identity tokens were guessed from DESIGN.md prose. */
   approximated: boolean;
   /** Names whose value came from DESIGN.md heuristics. */
   fromDesignMd: string[];
@@ -275,7 +275,8 @@ export function resolveDesignSystemTokens(input: ResolveDesignSystemTokensInput)
     adjusted: pairs.adjusted,
     scheme,
     otherScheme: { mode: otherMode, tokens: otherTokens, derived: own.size === 0 },
-    approximated: input.tokensCss === undefined,
+    // Spec tokens are the file's own values, not guesses (openspec read-design-md-spec).
+    approximated: input.tokensCss === undefined && fromSpec.length === 0,
     fromDesignMd,
     fromSpec,
     spec: { isSpec: spec.isSpec, components: spec.components, unmapped: spec.unmapped, problems: spec.problems },
@@ -304,6 +305,17 @@ export function resolveTokenValue(tokens: Map<string, string>, name: string, dep
  * `:root` block (openspec add-readable-colour-pairs), for exports that carry
  * tokens.css as written (Claude Design). Unchanged when nothing was derived.
  */
+/**
+ * A `:root` block of the tokens a DESIGN.md spec file states (openspec read-design-md-spec),
+ * for a system with no tokens.css, so exports carry its real values; undefined for a prose file.
+ */
+export function specTokensCss(designMd: string): string | undefined {
+  const r = resolveDesignSystemTokens({ designMd });
+  if (!r.spec.isSpec || r.fromSpec.length === 0) return undefined;
+  const lines = r.fromSpec.filter((n) => r.tokens.has(n)).map((n) => `  ${n}: ${r.tokens.get(n)};`);
+  return `/* From DESIGN.md's front matter (Google DESIGN.md format), by Feima Design. */\n:root {\n${lines.join('\n')}\n}\n`;
+}
+
 export function tokensCssWithPairs(input: { designMd: string; tokensCss?: string }): string | undefined {
   if (input.tokensCss === undefined) return undefined;
   const r = resolveDesignSystemTokens({ designMd: input.designMd, tokensCss: input.tokensCss });

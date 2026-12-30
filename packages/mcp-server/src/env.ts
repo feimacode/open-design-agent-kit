@@ -2,6 +2,7 @@ import { readFileSync, statSync } from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { CommunityCatalogue, communityEnabled, defaultCommunityCacheDir } from '@feimacode/open-design-agent-kit-core';
 
 /**
  * The workspace root this server starts with: the launching process's own
@@ -231,6 +232,27 @@ export function workspaceRootFromArg(value: unknown): string {
 export function getAssetsRoot(): string {
   const contentPackageJson = require.resolve('@feimacode/open-design-agent-kit-content/package.json');
   return path.join(path.dirname(contentPackageJson), 'assets', 'open-design');
+}
+
+const catalogues = new Map<boolean, CommunityCatalogue>();
+
+/**
+ * The gallery's community designs (openspec add-community-designs), one for the
+ * process so its index is read once. OPEN_DESIGN_COMMUNITY=0 turns them off. The
+ * hosted server keeps them in its temporary folder, with tighter limits: a slow
+ * gallery must not hold its calls, and its disk is shared by every user.
+ */
+export function getCommunityCatalogue(hosted = false): CommunityCatalogue {
+  let catalogue = catalogues.get(hosted);
+  if (!catalogue) {
+    catalogue = new CommunityCatalogue({
+      assetsRoot: getAssetsRoot(),
+      enabled: communityEnabled,
+      ...(hosted ? { cacheDir: path.join(os.tmpdir(), 'feima-community'), timeoutMs: 8_000, maxCacheBytes: 50 * 1024 * 1024 } : { cacheDir: defaultCommunityCacheDir() }),
+    });
+    catalogues.set(hosted, catalogue);
+  }
+  return catalogue;
 }
 
 /**

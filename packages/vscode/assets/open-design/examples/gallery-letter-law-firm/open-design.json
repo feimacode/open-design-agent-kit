@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-letter-law-firm",
+  "title": "Ashby & Kerr Lawyers: letterhead and client letter",
+  "description": "An elegant A4 letterhead and one-page client letter for a law firm in forest green and gold: an AK monogram and serif wordmark, a green side band with a gold rule, the letter laid out with numbered next steps in a tinted panel and a script signature.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A letterhead for Ashby & Kerr Lawyers in Hobart, with a one-page letter from principal Margaret Kerr to a café owner confirming the next steps of her lease review: three steps with dates, the fixed fee, and a direct phone number. A4. Forest green, elegant, with a real brand mark."
+      }
+    }
+  }
+}

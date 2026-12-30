@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-programme-wedding",
+  "title": "Wedding programme: Hana and Tomás",
+  "description": "A classic ceremony programme in terracotta and ivory: a cover with a drawn wreath monogram and the date in small capitals; inside, the order of service on a dotted timeline, the readings, the wedding party in two columns and a thank-you.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A ceremony programme for Hana and Tomás's wedding, Sunday 14 November 2027 at Coldstream in the Yarra Valley: a cover with their monogram, the date and place; inside, the order of service, the two readings, the wedding party and a thank-you. A5, front and inside. Terracotta and ivory, classic; drawn monogram and sprig."
+      }
+    }
+  }
+}

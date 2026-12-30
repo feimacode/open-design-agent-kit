@@ -1,0 +1,20 @@
+{
+  "brief": "An open home flyer for 14 Wattle Street, Ashgrove: a renovated 3-bedroom 1960s brick house, price guide $1.15M to $1.25M, 142 m² on 650 m², open Saturday 9 January 11 to 11.30 am and Wednesday 13 January 5.30 to 6 pm, agent Dana Whitlock of Hartwell Property. A4. Charcoal and terracotta, modern.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-24",
+    "kit": "dev 464824ed",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2026-12-24"
+  }
+}

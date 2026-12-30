@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="none">
+<title>Pinecrest Health: board update slide build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{--bg:#ffffff;--fg:#1c2b39;--accent:#2a6f97;--good:#2e8b57;--muted:#6b7a88;--rule:#e3e8ed;--ease-enter:cubic-bezier(.2,.7,.2,1);--motion-slow:600ms;--motion-scene:900ms}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);overflow:hidden;-webkit-font-smoothing:antialiased}
+.stage{position:relative;width:100vw;height:100vh;overflow:hidden;background:var(--bg)}
+.beat{position:absolute;inset:0;visibility:hidden;animation:beat var(--len) linear var(--at) 1}
+.beat.last{animation-name:beat-last;animation-fill-mode:forwards}
+@keyframes beat{0%{visibility:visible;opacity:0}4%{opacity:1}96%{opacity:1}100%{visibility:visible;opacity:0}}
+@keyframes beat-last{0%{visibility:visible;opacity:0}4%{opacity:1}100%{visibility:visible;opacity:1}}
+.cut{animation-name:beat-cut}
+@keyframes beat-cut{from,to{visibility:visible}}
+.a{animation-duration:var(--dur,var(--motion-slow));animation-timing-function:var(--ease-enter);animation-delay:calc(var(--at) + var(--d,0ms));animation-fill-mode:both}
+.rise{animation-name:rise}@keyframes rise{from{opacity:0;transform:translateY(5vmin)}}
+.drop{animation-name:drop}@keyframes drop{from{opacity:0;transform:translateY(-5vmin)}}
+.fade{animation-name:fade}@keyframes fade{from{opacity:0}}
+.pop{animation-name:pop;animation-timing-function:cubic-bezier(.3,1.4,.5,1)}@keyframes pop{from{opacity:0;transform:scale(.4)}}
+.wipe{animation-name:wipe}@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.wipeup{animation-name:wipeup}@keyframes wipeup{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0 0 0 0)}}
+.grow{animation-name:grow;transform-origin:50% 100%}@keyframes grow{from{transform:scaleY(0)}}
+.growx{animation-name:growx;transform-origin:0 50%}@keyframes growx{from{transform:scaleX(0)}}
+.slidel{animation-name:slidel}@keyframes slidel{from{opacity:0;transform:translateX(12vmin)}}
+.slider{animation-name:slider}@keyframes slider{from{opacity:0;transform:translateX(-12vmin)}}
+.zoom{animation-name:zoom;animation-timing-function:cubic-bezier(.3,0,.2,1);animation-duration:var(--len)}@keyframes zoom{from{transform:scale(1.08)}to{transform:scale(1)}}
+.drift{animation-name:drift;animation-timing-function:linear;animation-duration:var(--len)}@keyframes drift{from{transform:translateX(-3vmin)}to{transform:translateX(3vmin)}}
+.spin{animation-name:spin;animation-timing-function:linear;animation-duration:var(--len)}@keyframes spin{to{transform:rotate(360deg)}}
+.cap{position:absolute;left:50%;transform:translateX(-50%);visibility:hidden;animation:beat-cut calc(var(--cd) * 1s) linear calc(var(--cs) * 1s) 1}
+@media (prefers-reduced-motion: reduce){
+  .beat,.beat.last,.cap{animation:none;visibility:hidden}
+  .beat.poster{visibility:visible;opacity:1}
+  .a{animation:none}
+  *,*::before,*::after{animation:none!important}
+  .beat.poster{visibility:visible!important;opacity:1!important}
+  .switch{background:var(--accent)!important}.knob{transform:translateX(11vmin)!important}
+  .stroke,.line,.path,.tick path{stroke-dashoffset:0!important}
+  .fill{transform:none!important}
+  .sweep,.old,.fact,.book{opacity:0!important}
+}
+
+
+body{font-family:"Source Sans 3",system-ui,sans-serif}
+.top{position:absolute;left:6vw;right:6vw;top:6vh;display:flex;justify-content:space-between;font:600 1.8vh "Source Sans 3";color:var(--muted);letter-spacing:.06em;text-transform:uppercase;border-bottom:1px solid var(--rule);padding-bottom:1.6vh}
+h1{position:absolute;left:6vw;right:30vw;top:12vh;margin:0;font:600 5.2vh/1.15 "Source Serif 4",serif;color:var(--fg)}
+.cards{position:absolute;left:6vw;right:6vw;top:31vh;display:grid;grid-template-columns:repeat(3,1fr);gap:3vw}
+.card{padding:3vh 2vw;border-top:.5vh solid var(--accent);background:#f5f8fa}
+.card .v{font:700 min(8vh,5.4vw)/1 "Source Sans 3";overflow-wrap:anywhere;color:var(--fg);letter-spacing:-.02em}
+.card .v small{font-size:min(3.4vh,2.4vw);color:var(--good);font-weight:700;margin-left:.8vw}
+.card p{margin:1.6vh 0 0;font:400 min(2.8vh,1.7vw)/1.4 "Source Sans 3";color:var(--muted)}
+.trend{position:absolute;left:10vw;right:10vw;bottom:12vh;height:26vh}
+.tl{font-size:2.8vh!important}
+.trend svg{width:100%;height:100%;overflow:visible}
+.path{stroke-dasharray:1000;stroke-dashoffset:1000;animation:draw 1200ms cubic-bezier(.4,0,.2,1) calc(var(--at) + var(--d)) both}
+@keyframes draw{to{stroke-dashoffset:0}}
+.foot{position:absolute;left:6vw;bottom:3vh;font:400 2.2vh "Source Sans 3";color:var(--muted)}
+.tl{position:absolute;font:600 2.2vh "Source Sans 3";color:var(--muted);white-space:nowrap}
+.tl b{color:var(--accent);font-weight:700}
+
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Pinecrest Health: board update slide build">
+<section class="beat poster last " data-duration="8000" style="--at:0ms;--len:8000ms"><div class="top a fade"><span>Pinecrest Health · Board update</span><span>Q3 2026 · Slide 4 of 12</span></div>
+<h1 class="a rise" style="--d:200ms">Patients are seen sooner, and more of them say so.</h1>
+<div class="cards">
+<div class="card a rise" style="--d:600ms"><div class="v">11 days <small>−7</small></div><p>Average wait for a first appointment, down from 18.</p></div>
+<div class="card a rise" style="--d:1733ms"><div class="v">+2,140</div><p>More patients seen than in Q3 last year.</p></div>
+<div class="card a rise" style="--d:2867ms"><div class="v">91%</div><p>Rated their visit good or very good in the Q3 survey.</p></div>
+</div>
+<div class="trend"><svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><line class="a fade" style="--d:4934ms" x1="0" y1="100" x2="1000" y2="100" stroke="#e3e8ed" stroke-width="2"/><path class="path" style="--d:5067ms" d="M0 20 L125 26 L250 30 L375 42 L500 50 L625 61 L750 70 L875 78 L1000 86" stroke="#2a6f97" stroke-width="3" fill="none" vector-effect="non-scaling-stroke"/></svg></div>
+<div class="tl a fade" style="--d:4934ms;left:10vw;bottom:36vh"><b>18 days</b><br>Jan</div><div class="tl a fade" style="--d:6200ms;right:10vw;bottom:19vh;text-align:right"><b>11 days</b><br>Sep</div>
+<div class="foot a fade" style="--d:6267ms">Wait time by month, Jan to Sep (lower is better). Source: Pinecrest booking system.</div></section>
+
+</main>
+
+</body>
+</html>

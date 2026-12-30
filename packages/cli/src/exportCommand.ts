@@ -2,9 +2,9 @@ import { spawn } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { runMenuExport } from './menuCommands';
-import { ASSET_RESOLUTIONS, menuMetadata, readArtifact, ContentIndex, exportArtifact, formatExportResult, isMenu, isPhotoBook, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
+import { ASSET_RESOLUTIONS, menuMetadata, readArtifact, exportArtifact, formatExportResult, isMenu, isPhotoBook, PASTE_TARGETS, resolvePrintHouse, type AssetResolution, type ExportArtifactOptions, type ExportFormat, type PasteTarget } from '@feimacode/open-design-agent-kit-core';
 import { TROUBLESHOOTING_URL } from './docsLinks';
-import { getContentAssetsRoot } from './env';
+import { getContentIndex } from './env';
 import { runPhotoBookExport } from './photoCommands';
 
 export interface ExportCliOptions {
@@ -54,6 +54,12 @@ export interface ExportCliOptions {
   transparent?: boolean;
   fps?: string;
   duration?: string;
+  /** A frame number from 1 or a frame's data-od-id. */
+  scene?: string;
+  /** "start,end" in seconds. */
+  range?: string;
+  /** Film length cap in seconds (also OPEN_DESIGN_MAX_FILM_SECONDS). */
+  maxFilmSeconds?: string;
   /** --loop / --no-loop (gif). */
   loop?: boolean;
   ffmpeg?: string;
@@ -62,9 +68,32 @@ export interface ExportCliOptions {
   captions?: string;
   /** --no-burn-captions sets false. */
   burnCaptions?: boolean;
+  captionStyle?: string;
+  captionPosition?: string;
+  captionSize?: string;
+  /** "en=en.vtt,es=es.vtt" */
+  captionsByLanguage?: string;
 }
 
 export class ExportArgsError extends Error {}
+
+function parseLanguageMap(value: string | undefined): Record<string, string> | undefined {
+  if (value === undefined) return undefined;
+  const out: Record<string, string> = {};
+  for (const pair of value.split(',').map((s) => s.trim()).filter(Boolean)) {
+    const at = pair.indexOf('=');
+    if (at <= 0) throw new ExportArgsError(`--captions-by-language takes lang=file pairs, e.g. en=en.vtt,es=es.vtt; got "${pair}".`);
+    out[pair.slice(0, at).trim()] = pair.slice(at + 1).trim();
+  }
+  return out;
+}
+
+function parseRange(value: string | undefined): [number, number] | undefined {
+  if (value === undefined) return undefined;
+  const parts = value.split(',').map((s) => Number(s.trim()));
+  if (parts.length !== 2 || parts.some((n) => !Number.isFinite(n))) throw new ExportArgsError(`--range takes "start,end" in seconds, e.g. 12,18; got "${value}".`);
+  return [parts[0], parts[1]];
+}
 
 function parseIntFlag(name: string, value: string | undefined): number | undefined {
   if (value === undefined) return undefined;
@@ -98,9 +127,9 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
   let format: ExportFormat | undefined;
   if (flags.format !== undefined) {
     const f = flags.format.toLowerCase();
-    if (f === 'png' || f === 'pdf' || f === 'pptx' || f === 'standalone' || f === 'site' || f === 'email' || f === 'paste' || f === 'mp4' || f === 'webm' || f === 'gif' || f === 'svg') format = f;
+    if (f === 'png' || f === 'pdf' || f === 'pptx' || f === 'standalone' || f === 'site' || f === 'email' || f === 'paste' || f === 'mp4' || f === 'webm' || f === 'gif' || f === 'mov' || f === 'video-package' || f === 'hyperframes' || f === 'svg') format = f;
     else if (f === 'jpeg' || f === 'jpg') format = 'jpeg';
-    else throw new ExportArgsError(`--format must be png, jpeg, pdf, pptx, standalone, site, email, paste, mp4, webm, gif or svg (got "${flags.format}").`);
+    else throw new ExportArgsError(`--format must be png, jpeg, pdf, pptx, standalone, site, email, paste, mp4, webm, gif, mov, video-package, hyperframes or svg (got "${flags.format}").`);
   }
   let slides: number[] | undefined;
   if (flags.slides !== undefined) {
@@ -144,12 +173,19 @@ export function parseExportFlags(flags: ExportCliOptions): Omit<ExportArtifactOp
     transparent: flags.transparent,
     fps: parseIntFlag('fps', flags.fps),
     duration: parseNumberFlag('duration', flags.duration),
+    scene: flags.scene === undefined ? undefined : /^\d+$/.test(flags.scene.trim()) ? Number(flags.scene.trim()) : flags.scene.trim(),
+    range: parseRange(flags.range),
+    maxFilmSeconds: parseNumberFlag('max-film-seconds', flags.maxFilmSeconds),
     loop: flags.loop,
     ffmpegPath: flags.ffmpeg,
     audio: flags.audio,
     audioVolume: parseNumberFlag('audio-volume', flags.audioVolume),
     captions: flags.captions,
     burnCaptions: flags.burnCaptions === false ? false : undefined,
+    captionStyle: flags.captionStyle as ExportArtifactOptions['captionStyle'],
+    captionPosition: flags.captionPosition as ExportArtifactOptions['captionPosition'],
+    captionSize: flags.captionSize as ExportArtifactOptions['captionSize'],
+    captionsByLanguage: parseLanguageMap(flags.captionsByLanguage),
   };
 }
 
@@ -200,7 +236,7 @@ export async function runExport(entryArg: string, flags: ExportCliOptions, cwd =
   }
   const options = parseExportFlags(flags);
   if (options.data !== undefined) options.data = path.relative(workspaceRoot, path.resolve(cwd, options.data));
-  const contentIndex = new ContentIndex(getContentAssetsRoot());
+  const contentIndex = getContentIndex();
   if (flags.printHouse !== undefined) {
     const house = await resolvePrintHouse(contentIndex, flags.printHouse);
     if (!house.ok) {
@@ -216,6 +252,7 @@ export async function runExport(entryArg: string, flags: ExportCliOptions, cwd =
     entryPath,
     // Saved by Claude Desktop in a visible folder: images, PDFs and slides go beside the design, as there.
     ...(visible ? { layout: 'visible' as const, outputDir: designsDir } : {}),
+    remixSource: (id) => contentIndex.getRemixSource(id),
     lookupAspectHint: async (id) => (await contentIndex.getSkill(id))?.aspectHint,
   });
   if (!result.ok) {

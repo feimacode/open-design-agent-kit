@@ -1,0 +1,20 @@
+{
+  "brief": "Bookmarks for Fairfield Library's summer reading club for kids: a front with the club name and a reading tracker of 10 books to colour in, a back with the library's hours, how to join and a QR code. Bookmark 2×6 in, front and back. Teal and coral, playful, with the library's own mark.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2026-12-25",
+    "kit": "dev 8b267d61",
+    "format": "bookmark"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2026-12-25"
+  }
+}

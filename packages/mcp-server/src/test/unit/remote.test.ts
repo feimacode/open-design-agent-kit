@@ -63,6 +63,13 @@ describe('remote profile (add-remote-mcp-server)', () => {
   it('refuses URL fetching and asset embedding', () => {
     assert.match(remoteArgRefusal('create_feima_design_design_system', { sourceUrl: 'http://169.254.169.254/' }) ?? '', /does not fetch websites/);
     assert.strictEqual(remoteArgRefusal('create_feima_design_design_system', { brief: 'calm' }), undefined);
+    // ChatGPT review 0.6.3: ChatGPT's extract takes only material the user hands over.
+    assert.match(remoteArgRefusal('extract_feima_design_design_system', { url: 'https://www.figma.com/design/abc/x' }, { chatgpt: true }) ?? '', /does not open websites or design-tool links/);
+    assert.match(remoteArgRefusal('extract_feima_design_design_system', { sources: [{ kind: 'measured', data: '{}' }] }, { chatgpt: true }) ?? '', /screenshot/);
+    assert.strictEqual(remoteArgRefusal('extract_feima_design_design_system', { sources: [{ kind: 'css', text: ':root{}' }] }, { chatgpt: true }), undefined);
+    assert.match(remoteArgRefusal('import_feima_design_file', { fileUrl: 'https://export-download.canva.com/x' }, { chatgpt: true }) ?? '', /download the design/);
+    assert.match(remoteArgRefusal('prepare_feima_design_brief', { baseScreen: 'http://localhost:3000/' }) ?? '', /baseScreen/);
+    assert.strictEqual(remoteArgRefusal('prepare_feima_design_brief', { baseScreen: 'shots/home.png' }), undefined);
     assert.match(remoteArgRefusal('export_feima_design_artifact', { embedAssets: true }) ?? '', /embedAssets/);
     assert.strictEqual(remoteArgRefusal('export_feima_design_artifact', { format: 'pdf' }), undefined);
     // Photo intake (openspec add-photo-intake): no user folders on the server; links, data and the upload page are fine.
