@@ -1,8 +1,13 @@
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/hero/hero-still.jpg">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/hero/hero.gif" alt="Feima Design: pro-grade design, in the coding agent you already use. Four requests are typed one after another, and each becomes a finished design: a poster, a website, a trip planner app and a lesson slide." width="100%">
+</picture>
+
 # Feima Design
 
 **Pro-grade UI design, built right into GitHub Copilot Chat.**
 
-Ask Copilot for a pitch deck, a landing page, a dashboard, or a mobile prototype, and get something that looks designed, not generated. Feima Design gives Copilot [Open Design](https://github.com/nexu-io/open-design)'s library: 310+ design skills and templates, 190+ brand design systems, 190+ remixable examples, and the craft rules that keep output from looking like AI slop. Copilot's own model then builds the result as real files in your workspace.
+Ask Copilot for a pitch deck, a landing page, a dashboard, or a mobile prototype, and get something that looks designed, not generated. Feima Design gives Copilot [Open Design](https://github.com/nexu-io/open-design)'s library: 310+ design skills and templates, 190+ brand design systems, 300+ remixable examples, and the craft rules that keep output from looking like AI slop. Copilot's own model then builds the result as real files in your workspace.
 
 **No desktop app. No daemon. No MCP server. No API keys, no model settings, no extra account.** Install it and ask.
 
@@ -21,27 +26,33 @@ Most design tools for AI make you leave your editor: another app to install, a b
 
 ## See what it builds
 
-Six of the ~310 bundled skills and templates, rendered exactly as-is, and four of the newest design types (photo books, boards, restaurant menus and logos):
+Flagship examples from the library, rendered as they ship (click one to open it in the [online gallery](https://gallery.feimacode.com/)), then four more design types: photo books, boards, restaurant menus and logos.
 
 <table>
 <tr>
-<td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/dating-web.png" alt="Consumer dating-app dashboard, editorial typography" width="100%"/><br/>
-<sub><b>"Design a dating-site dashboard — mutuals, match rate, a 30-day trend."</b></sub>
-</td>
-<td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/gamified-app.png" alt="Gamified habit-tracking mobile app, three phone frames" width="100%"/><br/>
-<sub><b>"A habit-tracking app with daily quests and XP."</b></sub>
+<td colspan="2" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/posters.jpg" alt="Three posters: a turquoise ocean pool reopening with a swimmer between lane ropes, a red theatre poster whose title forms a lighthouse, and a blue winter sale with stacked knitwear" width="100%"/></a><br/>
+<sub><b>"A poster for our ocean pool reopening, seen from above." "A two-hander set in a lighthouse." "Our winter clearance, loud and colourful."</b></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/deck-swiss-international.png" alt="Board strategy deck, Swiss International style" width="100%"/><br/>
-<sub><b>"A board-ready strategy deck, Swiss International style."</b></sub>
+<a href="https://gallery.feimacode.com/examples/gallery-site-lodge/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/lodge-website.jpg" alt="Website for six cabins: a lit timber cabin under a starry sky, with a night picker below" width="100%"/></a><br/>
+<sub><b>"A website for our six cabins under the stars, with a night picker."</b></sub>
 </td>
 <td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/data-report.png" alt="Weekly metrics report with KPI cards and trend charts" width="100%"/><br/>
-<sub><b>"Turn this CSV into a weekly metrics report."</b></sub>
+<a href="https://gallery.feimacode.com/examples/gallery-app-trip-planner/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/trip-planner-app.jpg" alt="Trip planner app on three phones: dated stops, a hand-drawn route map and a shared-costs receipt" width="100%"/></a><br/>
+<sub><b>"A trip planner for three friends: days, a map and who owes whom."</b></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-dashboard-home-budget/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/budget-dashboard.jpg" alt="Household budget dashboard with a spending wheel, upcoming bills and a savings goal" width="100%"/></a><br/>
+<sub><b>"A household budget that shows what is left to spend."</b></sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-deck-lesson-water/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/lesson-deck.jpg" alt="Four slides from a water cycle lesson: cover, diagram, full-photo slide and experiment steps" width="100%"/></a><br/>
+<sub><b>"A Year 5 lesson on the water cycle, with a diagram and an activity."</b></sub>
 </td>
 </tr>
 <tr>
@@ -68,9 +79,9 @@ Six of the ~310 bundled skills and templates, rendered exactly as-is, and four o
 
 ## What you get
 
-- **A 313-entry skill catalog.** 199 skills and 114 design templates covering prototypes, decks, dashboards, images, video, and more. Browse with `#od-skills` or just ask; Copilot's agent mode calls `list_feima_design_skills` on its own.
+- **A 314-entry skill catalog.** 200 skills and 114 design templates covering prototypes, decks, dashboards, images, video, and more. Browse with `#od-skills` or just ask; Copilot's agent mode calls `list_feima_design_skills` on its own.
 - **198 brand design systems.** Use `#od-design-systems`, or **Feima Design: Browse Design Systems** in the Command Palette or status bar (fuzzy-searchable, grouped into ~22 categories). Picking one makes it the workspace's active design system, and `prepare_feima_design_brief` applies its tokens automatically from then on. Say "use Starbucks" once per session, not on every request.
-- **199 remixable examples,** browsable as a searchable card grid with live thumbnails (above) via **Feima Design: Open Gallery** (the same gallery page as ChatGPT's sidebar), or from the Feima Design activity-bar icon. Picking one copies it into your workspace and tells the model to modify it instead of starting from scratch.
+- **300+ remixable examples,** browsable as a searchable card grid with live thumbnails (above) via **Feima Design: Open Gallery** (the same gallery page as ChatGPT's sidebar), or from the Feima Design activity-bar icon. Picking one copies it into your workspace and tells the model to modify it instead of starting from scratch.
 - **Community designs.** Designs people share appear next to the built-in gallery with their creator's name, and you can turn them off. When you're proud of something you built, `#od-share-to-community` packs it, checks it and opens a pull request to share it in the gallery. It always checks with you before publishing.
 - **27 one-click slash commands** for the most-curated entries: `/od-deck-guizang-ppt`, `/od-prototype-data-report`, `/od-deck-deck-swiss-international` and more. There's also `/feima-design-new` (pick what to make: a wireframe, a poster, a diagram…), `/feima-design-generate` and `/feima-design-list-skills` as general entry points, workflow commands such as `/feima-design-social-post`, `/feima-design-poster`, `/feima-design-campaign` and `/feima-design-explore`, and `/feima-design-custom-design-system` for inventing a design system. [All prompts and commands](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/reference/prompts-and-commands.md).
 - **Explore before you commit.** `/feima-design-explore` builds 2–4 genuinely different directions (or style tiles) side by side, with a comparison page and contact sheet; pick one and it becomes the full design. [Guide](https://github.com/feimacode/open-design-agent-kit/blob/main/docs/guides/explore-directions.md).

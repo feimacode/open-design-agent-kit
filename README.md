@@ -1,3 +1,8 @@
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/hero/hero-still.jpg">
+<img src="docs/screenshots/hero/hero.gif" alt="Feima Design: pro-grade design, in the coding agent you already use. Four requests are typed one after another, and each becomes a finished design: a poster, a website, a trip planner app and a lesson slide." width="100%">
+</picture>
+
 # Feima Design
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)
@@ -10,7 +15,7 @@ Feima Design brings [Open Design](https://github.com/nexu-io/open-design)'s desi
 
 ## Why built-in beats another app
 
-Open Design itself is a full local-first desktop app with its own daemon, project database, and model setup. It's excellent, but it's one more thing to install, keep running, configure, and switch into. Most of what makes it valuable day to day isn't the app. It's the **content**: 199 skills, 114 design templates, 198 brand design systems, 199 remixable example artifacts, and 18 craft docs (typography, color, accessibility, anti-"AI slop"). Feima Design takes that content and the generation workflow around it and builds them directly into your agent:
+Open Design itself is a full local-first desktop app with its own daemon, project database, and model setup. It's excellent, but it's one more thing to install, keep running, configure, and switch into. Most of what makes it valuable day to day isn't the app. It's the **content**: 200 skills, 114 design templates, 198 brand design systems, more than 300 remixable examples, and 18 craft docs (typography, color, accessibility, anti-"AI slop"). Feima Design takes that content, adds 150+ flagship examples of its own, and builds it all into your agent with the generation workflow around it:
 
 | | Open Design desktop app | Feima Design |
 |---|---|---|
@@ -25,7 +30,7 @@ Open Design itself is a full local-first desktop app with its own daemon, projec
 
 - **Native to each agent.** It isn't a wrapper or a separate UI; each integration uses the agent's own mechanism. In Copilot, that's VS Code `languageModelTools`, chat instructions, and slash commands. In Claude Code, it's a plugin with skills and a bundled MCP server. In Codex, it's `.agents/skills` plus MCP. The agent finds the tools on its own, so you just describe what you want.
 - **A curated library, not a prompt.** Task-specific recipes, brand-accurate design tokens, and hard-won craft rules. That's the difference between "a generic gradient card layout" and something that looks designed.
-- **Remix, don't start blank.** Start from any of 199 real rendered examples, plus a growing community catalog, and let the model adapt one instead of inventing from scratch.
+- **Remix, don't start blank.** Start from any of 300+ real rendered examples, plus a growing community catalog, and let the model adapt one instead of inventing from scratch.
 - **Brand-consistent by default.** Pick a design system once (bundled, invented from a brief, or imported from your own) and every generation after that uses it.
 - **Grounded in your codebase, and headed there.** Generation looks at your real components first. When the prototype is right, one tool call ports it into your app as idiomatic production code.
 - **Checked before it's done.** The agent renders every design in a real browser, fixes what the checks find (clipped text, low contrast, missing focus states, print bleed, a generic "AI" look), then asks a critic with fresh eyes for a verdict. It asks at most three questions up front, and keeps new designs from all looking alike.
@@ -47,42 +52,48 @@ Published under the **feimacode** entity; the VS Code extension's publisher id i
 
 ## See what it builds
 
-Six of the ~310 vendored skills and templates, rendered exactly as-is — no retouching, no cherry-picked crops:
+Some of the 150+ flagship examples made for Feima Design, rendered as they ship. The quotes are short versions of the briefs behind them. Click one to open it in the [online gallery](https://gallery.feimacode.com/), or ask your agent to remix it:
 
 <table>
 <tr>
-<td width="50%" valign="top">
-<img src="docs/screenshots/examples/dating-web.png" alt="Consumer dating-app dashboard, editorial typography, left-rail navigation" width="100%"/><br/>
-<sub><b>"Design a dating-site dashboard — mutuals, match rate, a 30-day trend."</b><br/>Editorial dashboard, left-rail nav, one restrained accent color.</sub>
-</td>
-<td width="50%" valign="top">
-<img src="docs/screenshots/examples/gamified-app.png" alt="Gamified habit-tracking mobile app, three phone frames" width="100%"/><br/>
-<sub><b>"A habit-tracking app with daily quests and XP."</b><br/>Three-screen mobile prototype, vivid quest tiles, level bar.</sub>
+<td colspan="2" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/"><img src="docs/screenshots/flagships/posters.jpg" alt="Three posters: a turquoise ocean pool reopening with a swimmer between lane ropes, a red theatre poster whose title forms a lighthouse, and a blue winter sale with stacked knitwear" width="100%"/></a><br/>
+<sub><b>"A poster for our ocean pool reopening, seen from above." "A two-hander set in a lighthouse." "Our winter clearance, loud and colourful."</b><br/>Print posters with real type, drawn or photographic images, and PDF export: <a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/">ocean pool</a>, <a href="https://gallery.feimacode.com/examples/gallery-poster-theatre/">theatre</a>, <a href="https://gallery.feimacode.com/examples/gallery-poster-seasonal-sale/">winter sale</a>.</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/screenshots/examples/deck-swiss-international.png" alt="Board strategy deck, Swiss International style, cover slide" width="100%"/><br/>
-<sub><b>"A board-ready strategy deck, Swiss International style."</b><br/>Decision-grade corporate deck — this is slide one of ten.</sub>
+<a href="https://gallery.feimacode.com/examples/gallery-site-lodge/"><img src="docs/screenshots/flagships/lodge-website.jpg" alt="Website for six cabins: a lit timber cabin under a starry sky, with a night picker below" width="100%"/></a><br/>
+<sub><b>"A website for our six cabins under the stars, with a night picker."</b><br/>A responsive site where the picker shows free cabins and the price for the dates you choose.</sub>
 </td>
 <td width="50%" valign="top">
-<img src="docs/screenshots/examples/data-report.png" alt="Weekly metrics report with KPI cards and trend charts" width="100%"/><br/>
-<sub><b>"Turn this CSV into a weekly metrics report."</b><br/>KPI cards, trend charts, and a raw-data table.</sub>
+<a href="https://gallery.feimacode.com/examples/gallery-app-trip-planner/"><img src="docs/screenshots/flagships/trip-planner-app.jpg" alt="Trip planner app on three phones: dated stops, a hand-drawn route map and a shared-costs receipt" width="100%"/></a><br/>
+<sub><b>"A trip planner for three friends: days, a map and who owes whom."</b><br/>Three linked phone screens with a drawn map and a receipt that splits the costs.</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/screenshots/examples/card-xiaohongshu.png" alt="Xiaohongshu-style swipeable knowledge card" width="100%"/><br/>
-<sub><b>"5 tips, as a Xiaohongshu-style swipeable card carousel."</b><br/>Social-native knowledge cards, ready to export as images.</sub>
+<a href="https://gallery.feimacode.com/examples/gallery-dashboard-home-budget/"><img src="docs/screenshots/flagships/budget-dashboard.jpg" alt="Household budget dashboard with a spending wheel, upcoming bills and a savings goal" width="100%"/></a><br/>
+<sub><b>"A household budget that shows what is left to spend."</b><br/>One clear number, a segmented wheel, the next bills and a savings goal, on sample data.</sub>
 </td>
 <td width="50%" valign="top">
-<img src="docs/screenshots/examples/resume-modern.png" alt="Modern minimal resume, single A4 page" width="100%"/><br/>
-<sub><b>"A modern, print-ready resume."</b><br/>Single A4 page, ready for PDF export.</sub>
+<a href="https://gallery.feimacode.com/examples/gallery-deck-lesson-water/"><img src="docs/screenshots/flagships/lesson-deck.jpg" alt="Four slides from a water cycle lesson: cover, diagram, full-photo slide and experiment steps" width="100%"/></a><br/>
+<sub><b>"A Year 5 lesson on the water cycle, with a diagram and an activity."</b><br/>Four of ten slides, in one playful style.</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-social-story-adopt/"><img src="docs/screenshots/flagships/stories.jpg" alt="Four yellow story cards for a dog rescue: Milo, Pip, Bea and a meet-and-greet invitation" width="100%"/></a><br/>
+<sub><b>"Instagram stories for three dogs looking for homes."</b><br/>Four cards at story size, ready to export as images.</sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-pack-tea/"><img src="docs/screenshots/flagships/tea-labels.jpg" alt="Three tea labels in plum, violet and green, each with a drawn botanical" width="100%"/></a><br/>
+<sub><b>"Labels for our three teas, as one family."</b><br/>A7 print labels with a drawn plant, tasting notes and a steeping guide on each.</sub>
 </td>
 </tr>
 </table>
 
-Every one of these started from `remix_feima_design_example` (copy a real example, then modify it) or `prepare_feima_design_brief` (compose instructions and generate from scratch) — the same two tools regardless of which surface below you use.
+To make your own, your agent uses `remix_feima_design_example` (copy an example, then change it) or `prepare_feima_design_brief` (write a brief and build from scratch). They are the same two tools in every app below. The businesses and people shown are made up, and many of the photos are AI-generated; each example's `IMAGES.md` says where its images came from.
 
 ## Beyond the screen: menus, photo books, boards and logos
 
