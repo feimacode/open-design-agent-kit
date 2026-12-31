@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brindle Quay Studio — Weekly numbers</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --ink: #1c1b18;
+      --muted: #5b564c;
+      --line: #d8d2c6;
+      --card: #fffdf8;
+      --accent: #1f4d3a;
+      --worse: #8a3b2a;
+      --font-display: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+      --font-body: "Candara", "Calibri", "Trebuchet MS", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      line-height: 1.5;
+    }
+
+    body { min-height: 100dvh; }
+
+    .page {
+      width: min(1080px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 36px 0 48px;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 13px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    h1 {
+      margin: 8px 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.15;
+      font-weight: 650;
+    }
+
+    .meta {
+      text-align: right;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .sample {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 2px 8px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .headline {
+      margin: 22px 0 0;
+      max-width: 46rem;
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 14px 16px 16px;
+      min-width: 0;
+    }
+
+    .kpi .label {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .kpi .value {
+      margin: 8px 0 0;
+      font-family: var(--font-display);
+      font-size: 28px;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+
+    .kpi .period,
+    .kpi .delta {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .kpi .delta.better { color: var(--accent); }
+    .kpi .delta.worse { color: var(--worse); }
+
+    .charts {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+    }
+
+    figure {
+      margin: 0;
+      background: var(--card);
+      border: 1px solid var(--line);
+      padding: 14px 14px 12px;
+      min-width: 0;
+    }
+
+    figcaption {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.4;
+    }
+
+    .plot {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .ylabels {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    figure svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .xlabels {
+      position: relative;
+      height: 1.4em;
+      margin: 6px 0 0 44px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .xlabels span {
+      position: absolute;
+      top: 0;
+      transform: translateX(-50%);
+      white-space: nowrap;
+    }
+
+    .xlabels span.first { transform: none; }
+    .xlabels span.last { transform: translateX(-100%); }
+
+    .note {
+      margin: 16px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 860px) {
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .charts { grid-template-columns: 1fr; }
+      .top { flex-direction: column; }
+      .meta { text-align: left; }
+    }
+
+    @media (max-width: 520px) {
+      .page { width: min(1080px, calc(100% - 24px)); padding-top: 20px; }
+      .kpis { grid-template-columns: 1fr; }
+      .kpi .value { font-size: 26px; }
+      .xlabels { font-size: 11px; }
+      .xlabels .hide-sm { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="top" data-od-id="header">
+      <div>
+        <p class="brand">Brindle Quay Studio · Weekly numbers</p>
+        <h1>Week ending 21 Dec 2026</h1>
+      </div>
+      <div class="meta">
+        <div>As of 21 Dec 2026</div>
+        <div>Compared with week ending 14 Dec 2026</div>
+        <div class="sample">Sample data</div>
+      </div>
+    </header>
+
+    <p class="headline" data-od-id="headline">Revenue closed at $22,480, up 9.0% versus the week ending 14 Dec 2026, with 289 orders and on-time delivery at 94.6%.</p>
+
+    <section class="kpis" data-od-id="kpis" aria-label="Key figures for the week ending 21 Dec 2026">
+      <article class="kpi">
+        <p class="label">Revenue</p>
+        <p class="value">$22,480</p>
+        <p class="period">Week ending 21 Dec 2026</p>
+        <p class="delta better">▲ 9.0% vs 14 Dec 2026</p>
+      </article>
+      <article class="kpi">
+        <p class="label">Orders</p>
+        <p class="value">289</p>
+        <p class="period">Week ending 21 Dec 2026</p>
+        <p class="delta better">▲ 8.6% vs 14 Dec 2026</p>
+      </article>
+      <article class="kpi">
+        <p class="label">On-time delivery</p>
+        <p class="value">94.6%</p>
+        <p class="period">Week ending 21 Dec 2026</p>
+        <p class="delta better">▲ 1.7 pp vs 14 Dec 2026</p>
+      </article>
+      <article class="kpi">
+        <p class="label">Returns</p>
+        <p class="value">2.3%</p>
+        <p class="period">Week ending 21 Dec 2026</p>
+        <p class="delta better">▼ 0.4 pp vs 14 Dec 2026, better</p>
+      </article>
+    </section>
+
+    <section class="charts" data-od-id="charts">
+      <figure data-od-id="revenue-chart">
+        <figcaption>Revenue by week, USD. Axis starts at $16,000.</figcaption>
+        <div class="plot">
+          <div class="ylabels" aria-hidden="true">
+            <span>24k</span><span>22k</span><span>20k</span><span>18k</span><span>16k</span>
+          </div>
+          <svg viewBox="-8 -8 672 196" role="img" aria-labelledby="revenue-title revenue-desc">
+            <title id="revenue-title">Revenue by week, USD</title>
+            <desc id="revenue-desc">Line chart of weekly revenue from 2 Nov 2026 to 21 Dec 2026. The axis starts at $16,000. Revenue was $18,420, $19,110, $17,640, $20,350, $19,880, $21,140, $20,620 and $22,480.</desc>
+            <g fill="none" stroke="#d8d2c6" stroke-width="1">
+              <line x1="0" y1="0" x2="656" y2="0"></line>
+              <line x1="0" y1="45" x2="656" y2="45"></line>
+              <line x1="0" y1="90" x2="656" y2="90"></line>
+              <line x1="0" y1="135" x2="656" y2="135"></line>
+              <line x1="0" y1="180" x2="656" y2="180"></line>
+            </g>
+            <polyline fill="none" stroke="#1f4d3a" stroke-width="2.5" points="0.00,125.55 93.71,110.02 187.43,143.10 281.14,82.13 374.86,92.70 468.57,64.35 562.29,76.05 656.00,34.20"></polyline>
+            <g fill="#1f4d3a">
+              <circle cx="0.00" cy="125.55" r="3.5"></circle>
+              <circle cx="93.71" cy="110.02" r="3.5"></circle>
+              <circle cx="187.43" cy="143.10" r="3.5"></circle>
+              <circle cx="281.14" cy="82.13" r="3.5"></circle>
+              <circle cx="374.86" cy="92.70" r="3.5"></circle>
+              <circle cx="468.57" cy="64.35" r="3.5"></circle>
+              <circle cx="562.29" cy="76.05" r="3.5"></circle>
+              <circle cx="656.00" cy="34.20" r="3.5"></circle>
+            </g>
+          </svg>
+        </div>
+        <div class="xlabels" aria-hidden="true">
+          <span class="first" style="left: 1.2%">2 Nov</span><span style="left: 29.1%">16 Nov</span><span style="left: 57%">30 Nov</span><span class="hide-sm" style="left: 84.9%">14 Dec</span><span class="last" style="left: 98.8%">21 Dec</span>
+        </div>
+      </figure>
+
+      <figure data-od-id="orders-chart">
+        <figcaption>Orders by week. Axis starts at 0.</figcaption>
+        <div class="plot">
+          <div class="ylabels" aria-hidden="true">
+            <span>320</span><span>240</span><span>160</span><span>80</span><span>0</span>
+          </div>
+          <svg viewBox="-8 -8 672 196" role="img" aria-labelledby="orders-title orders-desc">
+            <title id="orders-title">Orders by week</title>
+            <desc id="orders-desc">Bar chart of weekly orders from 2 Nov 2026 to 21 Dec 2026. Bars start at zero. Orders were 246, 251, 238, 268, 259, 274, 266 and 289.</desc>
+            <g fill="none" stroke="#d8d2c6" stroke-width="1">
+              <line x1="0" y1="0" x2="656" y2="0"></line>
+              <line x1="0" y1="45" x2="656" y2="45"></line>
+              <line x1="0" y1="90" x2="656" y2="90"></line>
+              <line x1="0" y1="135" x2="656" y2="135"></line>
+              <line x1="0" y1="180" x2="656" y2="180"></line>
+            </g>
+            <g fill="#1f4d3a">
+              <rect x="23.00" y="41.63" width="36" height="138.38"></rect>
+              <rect x="105.00" y="38.81" width="36" height="141.19"></rect>
+              <rect x="187.00" y="46.13" width="36" height="133.88"></rect>
+              <rect x="269.00" y="29.25" width="36" height="150.75"></rect>
+              <rect x="351.00" y="34.31" width="36" height="145.69"></rect>
+              <rect x="433.00" y="25.88" width="36" height="154.13"></rect>
+              <rect x="515.00" y="30.38" width="36" height="149.63"></rect>
+              <rect x="597.00" y="17.44" width="36" height="162.56"></rect>
+            </g>
+          </svg>
+        </div>
+        <div class="xlabels" aria-hidden="true">
+          <span style="left: 7.3%">2 Nov</span><span style="left: 56.1%">30 Nov</span><span class="last" style="left: 92.7%">21 Dec</span>
+        </div>
+      </figure>
+    </section>
+
+    <p class="note">Source: assets/weekly-kpis.csv. Figures are made up for this gallery example and are labelled Sample data.</p>
+  </main>
+</body>
+</html>
