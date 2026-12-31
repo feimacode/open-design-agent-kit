@@ -33,12 +33,12 @@ Or be explicit:
 
 - `/od-deck-guizang-ppt A 10-slide pitch deck for…` runs a [curated recipe](../reference/prompts-and-commands.md#curated-entries).
 - `/feima-design-social-post An X post announcing our v2 launch` designs a post and exports the PNG.
-- **Feima Design: Open Gallery Grid** starts with **New design** tiles: pick what you want to make (a wireframe, a poster, a diagram…) and chat opens with `/feima-design-new` ready to send. Below them, pick a real example to remix instead of starting blank.
+- **Feima Design: Open Gallery** (or the home icon on the **Gallery** section's header) opens the same page ChatGPT's sidebar shows: "What will you design today?" with ready prompts (poster, social post, slide deck, landing page, dashboard, logo), four typical examples, every remixable example with large previews, the design systems, and your recent designs. Each prompt and **Remix this** opens a draft in a new chat for you to finish and send.
 - "Use the Starbucks design system, then build me a landing page" sets the active design system and uses it from then on.
 
 ## Where things are
 
-- **The Feima Design activity-bar icon:** the **Gallery** (examples to remix), **Design Systems** (browse and preview them), **Collections** (multi-screen flows and [explorations](../guides/explore-directions.md)) and **Integrations** ([which services are connected](../guides/integrations.md#see-whats-connected)).
+- **The Feima Design activity-bar icon:** the **Gallery** (examples to remix; the home icon on its header opens the full gallery page), **Design Systems** (browse and preview them), **Collections** (multi-screen flows and [explorations](../guides/explore-directions.md)) and **Integrations** ([which services are connected](../guides/integrations.md#see-whats-connected)).
 - **The status bar:** the active design system. Click it to change it.
 - **Right-click an `.html` file → Open Artifact Preview:** view, comment on, edit or tweak any artifact, and export or share it from the toolbar. See [Preview, comment and edit](../guides/preview-comments-edit.md).
 - **Feima Design: Open Docs:** opens this documentation.
