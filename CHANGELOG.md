@@ -128,6 +128,8 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 - **Prompts to try:** the guide now includes copy-ready dashboard prompts and links to the dashboards guide.
 - **Prompts to try, logos and icons:** the guide has a Logos and icons section with copy-ready prompts for a logo, a favicon and an icon set, and links to the SVG logos and icons guide.
 
+- **VS Code walkthrough:** a step for auditing a website, after the website design-system step.
+
 ## [0.6.3] - 2026-12-18
 
 **ChatGPT directory:** the hosted tools now meet the directory's review findings (tool hints and descriptions); they need the 0.6.3 gateway, and the ChatGPT directory zip should be resubmitted at 0.6.3. **Claude Desktop extension, ChatGPT desktop and VS Code:** no change worth updating for, apart from a portrait photo-book size and a VS Code walkthrough step.
