@@ -19,6 +19,7 @@ import { registerRemixExampleCommand } from './commands/remixAndOpen';
 import { registerPreviewExampleCommand } from './commands/previewExampleCommand';
 import { registerChatWithExampleCommand } from './commands/chatWithExample';
 import { registerOpenGalleryGridCommand } from './commands/openGalleryGridCommand';
+import { registerOpenGalleryCommand } from './webviews/galleryHomeProvider';
 import { registerSyncCommunityContentCommand } from './commands/syncCommunityContentCommand';
 import { registerGalleryTreeView } from './views/galleryTreeProvider';
 import { registerCollectionsTreeView } from './views/collectionsTreeProvider';
@@ -57,6 +58,7 @@ export function activate(context: vscode.ExtensionContext): void {
   registerPreviewExampleCommand(context, contentIndex, log);
   registerChatWithExampleCommand(context, contentIndex, log);
   registerOpenGalleryGridCommand(context, contentIndex, log);
+  registerOpenGalleryCommand(context, contentIndex, log);
   const galleryTreeProvider = registerGalleryTreeView(context, contentIndex);
   registerDesignSystemsTreeView(context, contentIndex, log);
   registerCollectionsTreeView(context);

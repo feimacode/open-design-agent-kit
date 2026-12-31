@@ -197,6 +197,7 @@ import {
   buildDesignFilePreview,
   buildExamplePreview,
   buildExamplesState,
+  buildHomeState,
   designSystemsFallbackText,
   exampleRemoteUrls,
   examplesFallbackText,
@@ -317,8 +318,6 @@ import {
   getFormat as getCanvasFormat,
   saveTemplate as saveTemplateCore,
   fillTemplate as fillTemplateCore,
-  HOME_FEATURED_EXAMPLES,
-  HOME_STARTERS,
   type PreviewAppHome,
   COMPONENT_SHEET_FILE,
   REFRESH_FILE,
@@ -1153,23 +1152,8 @@ export const HOME_ISSUES_URL = 'https://github.com/feimacode/open-design-agent-k
  * ChatGPT / Codex sidebar or a thread tab): the home page's whole state in the result.
  */
 export async function openHome(ctx: ToolContext, entry: 'global' | 'thread'): Promise<ToolOutput> {
-  const recent = await homeRecent(ctx);
-  const site = await ctx.contentIndex.getLiveGallery();
-  const featured: PreviewAppHome['featured'] = [];
-  // The typical four by kind; a hidden one is left out (openspec add-example-gallery-tiers).
-  for (const { id, label } of HOME_FEATURED_EXAMPLES) {
-    const skill = await ctx.contentIndex.getSkill(id).catch(() => undefined);
-    if (skill?.exampleArtifactPath && !skill.stub && skill.galleryTier !== 'hidden') featured.push({ id, name: label, mode: skill.mode, summary: skill.description.replace(/\s+/g, ' ').trim().slice(0, 160) });
-  }
-  const home: PreviewAppHome = {
-    entry,
-    starters: [...HOME_STARTERS],
-    ...(featured.length ? { featured } : {}),
-    ...(recent?.length ? { recent } : {}),
-    ...(site ? { galleryUrl: site.url } : {}),
-    docsUrl: HOME_DOCS_URL,
-    issuesUrl: HOME_ISSUES_URL,
-  };
+  const recent = ctx.hosted ? undefined : await recentDesigns(ctx).catch(() => []);
+  const home = await buildHomeState(ctx.contentIndex, { entry, recent, docsUrl: HOME_DOCS_URL, issuesUrl: HOME_ISSUES_URL });
   return {
     text: `The Feima Design home page is open${entry === 'global' ? ' from the sidebar' : ' in a thread tab'}. The person starts from it; nothing to do until they send a message.`,
     structuredContent: { view: 'home', title: 'Feima Design', ...home },

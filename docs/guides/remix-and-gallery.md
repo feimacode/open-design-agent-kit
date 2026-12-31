@@ -54,11 +54,11 @@ Where the inline preview shows (see [Inline preview](inline-preview.md#pick-an-e
 
 ## Browse the gallery (VS Code)
 
-Three ways into the same examples:
+Three ways into the same examples (the older **Open Gallery Grid** still runs by its command id, `openDesign.openGalleryGrid`, but is no longer in the palette):
 
 | Where | How | Clicking an example… |
 |---|---|---|
-| **Feima Design: Open Gallery Grid** | **New design** tiles for starting from a kind of thing (wireframe, poster, diagram…), then a searchable card grid with live thumbnails and category filters | a tile prefills `/feima-design-new` in chat; a card's Remix remixes it |
+| **Feima Design: Open Gallery** (or the home button on the Gallery view's header) | The page ChatGPT's sidebar shows, in an editor tab: ready prompts per kind of design, four typical examples, every example with large previews and mode filters, the design systems and your recent designs | **Remix this** opens a draft in a new chat naming the example (not sent); the expand button shows it larger |
 | **Gallery view** (Feima Design activity-bar icon) | Tree grouped by category | prefills Copilot Chat with the example's brief (not sent). Inline icons preview or remix directly |
 | **Feima Design: Browse Gallery** | Keyboard quick-pick | remixes it |
 

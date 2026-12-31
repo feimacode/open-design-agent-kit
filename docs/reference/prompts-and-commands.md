@@ -60,7 +60,8 @@ Copilot also receives Feima Design's chat instructions on every request, so a pl
 | Feima Design: Generate tokens.css | `openDesign.generateDesignSystemTokens` | Prefill Copilot Chat asking the agent to write a custom design system's `tokens.css` (not sent). |
 | Feima Design: Refresh Design Systems | `openDesign.refreshDesignSystems` | Rescan the Design Systems view. |
 | Feima Design: Browse Gallery | `openDesign.browseGallery` | Quick-pick the remixable examples; picking one remixes it. |
-| Feima Design: Open Gallery Grid | `openDesign.openGalleryGrid` | **New design** tiles (one per [surface](tools.md#surfaces); a click prefills `/feima-design-new` in chat), then a searchable card grid of examples with live thumbnails. |
+| Feima Design: Open Gallery | `openDesign.openGallery` | The gallery page ChatGPT's sidebar shows, in an editor tab (also the home button on the Gallery view's header): ready prompts, examples with large previews, design systems and recent designs; prompts and Remix open chat drafts. |
+| (not in the palette) | `openDesign.openGalleryGrid` | The older card grid: **New design** tiles (one per [surface](tools.md#surfaces); a click prefills `/feima-design-new` in chat), then examples with live thumbnails. |
 | Feima Design: Open Artifact Preview | `openDesign.openArtifactPreview` | Open an HTML file in the preview (also on the Explorer's right-click menu). |
 | Feima Design: Remix | `openDesign.remixExample` | Remix the selected gallery example (Gallery view). |
 | Feima Design: Preview Example | `openDesign.previewExample` | Read-only preview of a gallery example. |

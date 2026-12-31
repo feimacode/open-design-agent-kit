@@ -38,6 +38,9 @@ async function main() {
       // shared with the browser preview, openspec add-browser-preview).
       { in: '../core/src/preview/bridge.ts', out: 'bridge' },
       { in: 'src/webview/gallery/main.ts', out: 'gallery' },
+      // The Gallery panel (openspec add-vscode-home-gallery): its host page and the shared MCP App page it hosts.
+      { in: 'src/webview/home/main.ts', out: 'home' },
+      { in: '../core/src/preview/mcpApp/main.ts', out: 'mcp-app' },
       { in: 'src/webview/preview/main.ts', out: 'preview' },
       { in: 'src/webview/designSystem/main.ts', out: 'designSystem' },
     ],

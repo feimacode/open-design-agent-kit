@@ -5227,6 +5227,12 @@
         "icon": "$(preview)"
       },
       {
+        "command": "openDesign.openGallery",
+        "title": "Open Gallery",
+        "category": "Feima Design",
+        "icon": "$(home)"
+      },
+      {
         "command": "openDesign.openGalleryGrid",
         "title": "Open Gallery Grid",
         "category": "Feima Design",
@@ -5391,6 +5397,10 @@
         {
           "command": "openDesign.showIntegration",
           "when": "false"
+        },
+        {
+          "command": "openDesign.openGalleryGrid",
+          "when": "false"
         }
       ],
       "explorer/context": [
@@ -5401,6 +5411,11 @@
         }
       ],
       "view/title": [
+        {
+          "command": "openDesign.openGallery",
+          "when": "view == openDesign.galleryView",
+          "group": "navigation@1"
+        },
         {
           "command": "openDesign.importDesignSystem",
           "when": "view == openDesign.designSystemsView",
@@ -5549,12 +5564,12 @@
           {
             "id": "gallery",
             "title": "Start from a real example",
-            "description": "Browse 193 rendered examples and remix one instead of starting blank.\n[Open the gallery](command:openDesign.openGalleryGrid)",
+            "description": "Browse 193 rendered examples and remix one instead of starting blank.\n[Open the gallery](command:openDesign.openGallery)",
             "media": {
               "markdown": "media/walkthrough/gallery.md"
             },
             "completionEvents": [
-              "onCommand:openDesign.openGalleryGrid"
+              "onCommand:openDesign.openGallery"
             ]
           },
           {
