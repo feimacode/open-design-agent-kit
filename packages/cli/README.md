@@ -1,3 +1,8 @@
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/hero/hero-still.jpg">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/hero/hero.gif" alt="Feima Design: pro-grade design, in the coding agent you already use. Four requests are typed one after another, and each becomes a finished design: a poster, a website, a trip planner app and a lesson slide." width="100%">
+</picture>
+
 # @feimacode/open-design-agent-kit
 
 **Give Claude Code and Codex the skills to design, not just code.**

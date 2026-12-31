@@ -1,3 +1,8 @@
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/hero/hero-still.jpg">
+<img src="docs/screenshots/hero/hero.gif" alt="Feima Design: pro-grade design, in the coding agent you already use. Four requests are typed one after another, and each becomes a finished design: a poster, a website, a trip planner app and a lesson slide." width="100%">
+</picture>
+
 # Feima Design
 
 English | [简体中文](README.zh-CN.md) | [日本語](README.ja.md)

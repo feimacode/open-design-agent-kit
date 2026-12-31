@@ -4,7 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
-- **READMEs show the flagship designs:** the repo, npm and VS Code READMEs open with new flagship examples (posters, a website, an app, a dashboard, slides, stories, labels) that link to the online gallery, and their library counts are current. The Chinese README has the section too.
+- **READMEs show the flagship designs:** a new animated hero opens the READMEs, with a still for people who prefer less motion. The repo, npm and VS Code READMEs also show new flagship examples (posters, a website, an app, a dashboard, slides, stories, labels) that link to the online gallery, and their library counts are current. The Chinese README has the section too.
 - **Hosted tools work without starting a project first:** on the hosted server, a design tool called with no `project` starts one, and its result opens with the new handle to pass from then on (ChatGPT review 6.2a, "each tool operates independently"). Seen in ChatGPT desktop: Codex's tool search didn't surface `start_feima_design_project`, so every design tool refused and the model fell back to its own image tool. `project` is no longer a required argument.
 - **Plugins 0.7.0:** the Claude plugin and the Copilot plugin start MCP server 0.7.0 (they ran 0.6.3); the Claude plugins' manifests say 0.7.0, so Claude Desktop syncs them.
 ## [0.7.0] - 2026-12-30

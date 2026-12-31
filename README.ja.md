@@ -1,3 +1,8 @@
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/hero/hero-still.jpg">
+<img src="docs/screenshots/hero/hero.gif" alt="Feima Design：いつものコーディングエージェントで、プロレベルのデザインを。4 つの依頼が順に入力され、ポスター、ウェブサイト、旅行計画アプリ、授業スライドが完成します。" width="100%">
+</picture>
+
 # Feima Design
 
 [English](README.md) | [简体中文](README.zh-CN.md) | 日本語

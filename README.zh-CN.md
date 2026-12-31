@@ -1,3 +1,8 @@
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/hero/hero-still.jpg">
+<img src="docs/screenshots/hero/hero.gif" alt="Feima Design：在你常用的编程助手中获得专业级设计。依次输入四个需求，分别生成海报、网站、旅行规划应用和课程幻灯片。" width="100%">
+</picture>
+
 # Feima Design
 
 [English](README.md) | 简体中文 | [日本語](README.ja.md)
