@@ -8,7 +8,7 @@
 //   mcp.json                           runs the pinned server with `npx`, so
 //                                      Copilot sees and manages the server
 //                                      process itself (no wrapper script)
-//   assets/icon.png                    the icon the Copilot app shows
+//   assets/icon.png                    the plugin's icon (no manifest field for it)
 //   skills/                            standard skills
 //   com.github.copilot/agents/*.md     Copilot-specific content: the agent, with
 //                                      Copilot tool names in its frontmatter
@@ -20,6 +20,7 @@
 import { promises as fs } from 'node:fs';
 import * as path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import matter from 'gray-matter';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const sourceRoot = path.join(repoRoot, 'packages', 'claude-plugin');
@@ -41,6 +42,29 @@ const REPO_URL = 'https://github.com/feimacode/open-design-agent-kit';
  */
 export const COPILOT_TOOL_NOTE =
   '> **Tool names in GitHub Copilot:** Copilot lists this plugin\'s tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.';
+
+/** The top-level fields the Agent Plugins 1.0 manifest schema allows; awesome-copilot refuses any other. */
+const MANIFEST_FIELDS = ['$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions'];
+
+/** What awesome-copilot's checks would refuse in the built files (path -> content): unknown manifest fields, frontmatter that isn't valid YAML. */
+export function listingProblems(files) {
+  const problems = [];
+  for (const [rel, content] of files) {
+    const text = content.toString('utf8');
+    if (rel === 'plugin.json') {
+      for (const field of Object.keys(JSON.parse(text))) {
+        if (!MANIFEST_FIELDS.includes(field)) problems.push(`plugin.json: "${field}" is not an Agent Plugins 1.0 field`);
+      }
+    } else if (rel.endsWith('.md') && text.startsWith('---\n')) {
+      try {
+        matter(text, {}); // options given, so gray-matter doesn't answer from its cache
+      } catch (err) {
+        problems.push(`${rel}: frontmatter is not valid YAML (${err.reason ?? err.message}); a value containing ": " needs quotes or other wording`);
+      }
+    }
+  }
+  return problems;
+}
 
 const readJson = async (file) => JSON.parse(await fs.readFile(file, 'utf8'));
 
@@ -105,9 +129,8 @@ async function expectedFiles() {
     repository: REPO_URL,
     license: claude.license,
     keywords: [...claude.keywords, 'copilot', 'mcp'],
-    // Not an Agent Plugins 1.0 field (spec clients report and ignore it), but the
-    // GitHub Copilot app shows it as the plugin's icon, as it does for Claude's.
-    icon: claude.icon,
+    // No `icon`: the GitHub Copilot app would show it, but it isn't an Agent
+    // Plugins 1.0 field and awesome-copilot refuses a manifest that has it.
   };
   files.set('plugin.json', Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`));
 
@@ -129,6 +152,8 @@ export function copilotMcpConfig(version) {
 async function main() {
   const check = process.argv.includes('--check');
   const expected = await expectedFiles();
+  const refused = listingProblems(expected);
+  if (refused.length) throw new Error(`awesome-copilot would refuse packages/copilot-plugin:\n  ${refused.join('\n  ')}`);
   const problems = [];
 
   for (const [rel, content] of expected) {
