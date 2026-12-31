@@ -58,6 +58,10 @@ describe('print houses: catalog', () => {
     const { printHouses, problems } = await loadPrintHouses(SHIPPED_ASSETS);
     assert.deepStrictEqual(problems, []);
     assert.ok(printHouses.some((h) => h.id === 'boardgamesmaker'));
+    const moo = printHouses.find((h) => h.id === 'moo');
+    assert.ok(moo, 'moo is listed');
+    assert.deepStrictEqual(moo.formats, [{ format: 'business-card-us', width: 1098, height: 648, type: 'png', dpi: 300 }]);
+    assert.strictEqual(moo.backs, 'per-card');
     for (const h of printHouses) {
       for (const f of h.formats) {
         const format = getFormat(f.format);

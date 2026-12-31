@@ -117,6 +117,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 - **More print formats:** `dl-card` (210×99 mm, for gift vouchers and rack cards), `ticket` (5.5×2 in with a tear-off stub line) and `bookmark` (2×6 in).
 - **New print formats:** `a4-landscape`, `letter-landscape`, `card-5x7`, and the tri-fold brochures `brochure-a4-trifold` and `brochure-letter-trifold` with their real panel sizes. The check flags text that crosses a fold or sits too close to one, and the print PDF adds fold and crop marks.
 - **YouTube channel banner:** new `yt-banner` canvas at 2560×1440 px with a crop-safe text and logo area and a 6 MB upload budget.
+- **MOO print house:** business cards can be exported sized for MOO (1098 × 648 px including bleed at 300 dpi, per-card backs via Printfinity), alongside VistaPrint.  
 
 ### Other
 
