@@ -80,6 +80,42 @@ The book opens on one spread, fitted to the window, in the browser preview, the 
 
 Ask in plain words: "swap the photo on page 9 for the one of the temple", "use a grid for the Kyoto market", "make the second chapter quieter", "move the sunset to the end". The agent changes the plan with `edit_feima_design_photo_book`, not the pages, and renders again; only the spreads that changed are checked again. "Undo that" restores the plan from before the last change (the last 20 are kept).
 
+<details>
+<summary>What a plan looks like</summary>
+
+A 30 cm square book with a title page, two chapters and a closing page. It is cut to 12 pages to keep it short; the check asks for at least 20.
+
+```json
+{
+  "format": "photobook-square-30",
+  "photoSet": "japan",
+  "title": "Japan, April 2026",
+  "opening": { "layout": "title-photo-page", "slots": { "photo": 1, "title": "Japan", "subtitle": "April 2026" } },
+  "chapters": [
+    {
+      "title": "Tokyo",
+      "spreads": [
+        { "layout": "opener-right-text", "slots": { "photo": 2, "title": "Tokyo" } },
+        { "layout": "hero-plus-two", "slots": { "hero": { "photo": 3, "focus": [0.4, 0.3] }, "p1": 4, "p2": 5 } },
+        { "layout": "grid-4", "slots": { "p1": 6, "p2": 7, "p3": 8, "p4": 9 } }
+      ]
+    },
+    {
+      "title": "Kyoto",
+      "spreads": [
+        { "layout": "opener-left-text", "slots": { "title": "Kyoto", "photo": 10 } },
+        { "layout": "caption-pair", "slots": { "left": 11, "leftCaption": "Fushimi Inari at 7 am", "right": 12 } }
+      ]
+    }
+  ],
+  "closing": { "layout": "closing-page", "slots": { "text": "Thanks for coming along." } }
+}
+```
+
+Page 1 is the opening and each spread is two pages, so page 9 is the right-hand page of Kyoto's first spread. "Swap the photo on page 9 for the one of the temple" changes `"photo": 10` there to the temple photo's number.
+
+</details>
+
 Or comment in the preview: switch to **Comment** and click a photo. Besides writing a note, you can pick a change:
 
 | Button | What you pick |
