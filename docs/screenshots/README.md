@@ -2,7 +2,9 @@
 
 Images used by the READMEs.
 
-- `examples/`: bundled examples rendered as they are.
+- `hero/`: the image at the top of the READMEs. `hero.gif` is an 11-second loop (its first frame is the finished picture); `hero-still.jpg` is shown to people who ask their system for less motion, and suits link previews and posts. The designs in it are flagship examples.
+- `flagships/`: flagship examples (`packages/content/local/examples/gallery-*`) rendered as they ship, and shown first in every README. Websites, apps and dashboards are browser screenshots. Posters, stories, labels and slides are whole pages set side by side on a plain ground. Their photos are AI-generated; each example's `IMAGES.md` has the source.
+- `examples/`: older example images. The current READMEs no longer use them, but the npm and Marketplace pages of versions up to 0.7.0 load them from `main`, so keep them until those pages are replaced.
 - `vscode/`: the VS Code extension's gallery and preview.
 - `features/`: newer design types, made with the kit's own tools (`render_feima_design_menu`, `render_feima_design_photo_book`, `create_feima_design_board`, a logo pack example, `set_up_feima_design_library`) and captured from the browser preview (`open_feima_design_preview`). `menu.png` puts the printed menu, the phone menu and the menu board, each rendered by the kit, on one image.
 

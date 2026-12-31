@@ -1,3 +1,8 @@
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="docs/screenshots/hero/hero-still.jpg">
+<img src="docs/screenshots/hero/hero.gif" alt="Feima Design：在你常用的编程助手中获得专业级设计。依次输入四个需求，分别生成海报、网站、旅行规划应用和课程幻灯片。" width="100%">
+</picture>
+
 # Feima Design
 
 [English](README.md) | 简体中文 | [日本語](README.ja.md)
@@ -21,6 +26,51 @@ Feima Design 将 [Open Design](https://github.com/nexu-io/open-design) 的设计
 - **立足于真实代码，并融入实际项目。** 生成内容时会优先参考项目中现有的组件。原型确认后，只需调用相应工具，就能将其转换为符合项目规范的生产代码。
 
 - **所有内容都是普通文件。** 设计产物、清单、注释和自定义设计系统都以文件形式保存在工作区中，无需数据库，不受特定平台锁定，也不需要额外导出。
+
+## 看看能做出什么
+
+以下是为 Feima Design 制作的 150 多个旗舰示例中的一部分，均按随附的原样渲染。引号中的文字是原始需求的简写。点击图片可在[在线作品库](https://gallery.feimacode.com/)中打开，也可以让 AI 助手在此基础上改造：
+
+<table>
+<tr>
+<td colspan="2" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/"><img src="docs/screenshots/flagships/posters.jpg" alt="三张海报：泳道绳之间的泳者与海水泳池重开、标题拼成灯塔的红色戏剧海报、叠放毛衣的蓝色冬季促销" width="100%"/></a><br/>
+<sub><b>“海水泳池重新开放的海报，俯视构图。”“一出发生在灯塔里的双人剧。”“冬季清仓，要醒目、色彩鲜艳。”</b><br/>使用插画或照片的印刷海报，可导出 PDF：<a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/">海水泳池</a>、<a href="https://gallery.feimacode.com/examples/gallery-poster-theatre/">戏剧</a>、<a href="https://gallery.feimacode.com/examples/gallery-poster-seasonal-sale/">冬季促销</a>。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-site-lodge/"><img src="docs/screenshots/flagships/lodge-website.jpg" alt="六间小木屋的网站：星空下亮着灯的木屋，下方是入住日期选择栏" width="100%"/></a><br/>
+<sub><b>“为我们星空下的六间小木屋做一个网站，可以选择入住日期。”</b><br/>响应式网站，按所选日期显示空房和价格。</sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-app-trip-planner/"><img src="docs/screenshots/flagships/trip-planner-app.jpg" alt="三部手机上的旅行规划应用：每日行程、手绘风格路线图和费用分摊单" width="100%"/></a><br/>
+<sub><b>“三个朋友的旅行规划应用：行程、地图、谁欠谁多少钱。”</b><br/>三个相互联动的手机界面，配有手绘地图和费用分摊单。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-dashboard-home-budget/"><img src="docs/screenshots/flagships/budget-dashboard.jpg" alt="家庭预算仪表板：支出环形图、即将到期的账单和储蓄目标" width="100%"/></a><br/>
+<sub><b>“一个能看出还剩多少钱可花的家庭预算仪表板。”</b><br/>一个醒目的余额、环形图、近期账单和储蓄目标，使用示例数据。</sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-deck-lesson-water/"><img src="docs/screenshots/flagships/lesson-deck.jpg" alt="水循环课程的四张幻灯片：封面、示意图、全幅照片和实验步骤" width="100%"/></a><br/>
+<sub><b>“五年级的水循环课，带示意图和动手活动。”</b><br/>十张幻灯片中的四张，风格活泼统一。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-social-story-adopt/"><img src="docs/screenshots/flagships/stories.jpg" alt="小狗救助机构的四张黄色快拍：Milo、Pip、Bea 和见面会邀请" width="100%"/></a><br/>
+<sub><b>“为三只等待领养的小狗做 Instagram 快拍。”</b><br/>四张快拍尺寸的卡片，可直接导出为图片。</sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-pack-tea/"><img src="docs/screenshots/flagships/tea-labels.jpg" alt="李子色、紫色和绿色的三款茶标签，各配一幅植物插画" width="100%"/></a><br/>
+<sub><b>“为我们的三款茶设计成套标签。”</b><br/>A7 印刷标签，每款都有植物插画、风味说明和冲泡指南。</sub>
+</td>
+</tr>
+</table>
+
+图中的商家和人物均为虚构，许多照片由 AI 生成；每个示例的 `IMAGES.md` 都注明了图片来源。
 
 ## 新增：菜单、相册、白板和标志
 

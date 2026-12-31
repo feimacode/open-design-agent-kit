@@ -1,8 +1,13 @@
+<picture>
+<source media="(prefers-reduced-motion: reduce)" srcset="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/hero/hero-still.jpg">
+<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/hero/hero.gif" alt="Feima Design: pro-grade design, in the coding agent you already use. Four requests are typed one after another, and each becomes a finished design: a poster, a website, a trip planner app and a lesson slide." width="100%">
+</picture>
+
 # @feimacode/open-design-agent-kit-mcp
 
 **Pro-grade design for any MCP-capable coding agent. One command, nothing else to run.**
 
-This is [Open Design](https://github.com/nexu-io/open-design)'s design library and workflow, packaged as a plain stdio MCP server for Claude Code, Codex, Cursor, and anything else that speaks MCP. It includes 199 skills, 114 design templates, 198 brand design systems, and 199 remixable examples. Ask your agent for a deck, a landing page, a dashboard, or a prototype, and it builds one that looks designed rather than generated, as real files in your project.
+This is [Open Design](https://github.com/nexu-io/open-design)'s design library and workflow, packaged as a plain stdio MCP server for Claude Code, Codex, Cursor, and anything else that speaks MCP. It includes 200 skills, 114 design templates, 198 brand design systems, and 300+ remixable examples. Ask your agent for a deck, a landing page, a dashboard, or a prototype, and it builds one that looks designed rather than generated, as real files in your project.
 
 - **No desktop app, no daemon, no account.** Your agent launches the server on demand over stdio, and it exits when the agent does.
 - **No API keys or model settings.** The server never calls a model. Your agent's own selected model does the generation with its normal file-editing tools. The server supplies the library and handles the bookkeeping (manifests, active design system).
@@ -13,27 +18,33 @@ It has the same core tools and the same content as the [VS Code extension](https
 
 ## See what it builds
 
-Four of the ~310 vendored skills and templates, rendered exactly as-is, and four of the newest design types (photo books, boards, restaurant menus and logos):
+Flagship examples from the library, rendered as they ship (click one to open it in the [online gallery](https://gallery.feimacode.com/)), then four more design types: photo books, boards, restaurant menus and logos.
 
 <table>
 <tr>
-<td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/dating-web.png" alt="Consumer dating-app dashboard, editorial typography" width="100%"/><br/>
-<sub><b>"Design a dating-site dashboard — mutuals, match rate, a 30-day trend."</b></sub>
-</td>
-<td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/gamified-app.png" alt="Gamified habit-tracking mobile app, three phone frames" width="100%"/><br/>
-<sub><b>"A habit-tracking app with daily quests and XP."</b></sub>
+<td colspan="2" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/posters.jpg" alt="Three posters: a turquoise ocean pool reopening with a swimmer between lane ropes, a red theatre poster whose title forms a lighthouse, and a blue winter sale with stacked knitwear" width="100%"/></a><br/>
+<sub><b>"A poster for our ocean pool reopening, seen from above." "A two-hander set in a lighthouse." "Our winter clearance, loud and colourful."</b></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/deck-swiss-international.png" alt="Board strategy deck, Swiss International style" width="100%"/><br/>
-<sub><b>"A board-ready strategy deck, Swiss International style."</b></sub>
+<a href="https://gallery.feimacode.com/examples/gallery-site-lodge/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/lodge-website.jpg" alt="Website for six cabins: a lit timber cabin under a starry sky, with a night picker below" width="100%"/></a><br/>
+<sub><b>"A website for our six cabins under the stars, with a night picker."</b></sub>
 </td>
 <td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/card-xiaohongshu.png" alt="Xiaohongshu-style swipeable knowledge card" width="100%"/><br/>
-<sub><b>"5 tips, as a Xiaohongshu-style swipeable card carousel."</b></sub>
+<a href="https://gallery.feimacode.com/examples/gallery-app-trip-planner/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/trip-planner-app.jpg" alt="Trip planner app on three phones: dated stops, a hand-drawn route map and a shared-costs receipt" width="100%"/></a><br/>
+<sub><b>"A trip planner for three friends: days, a map and who owes whom."</b></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-dashboard-home-budget/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/budget-dashboard.jpg" alt="Household budget dashboard with a spending wheel, upcoming bills and a savings goal" width="100%"/></a><br/>
+<sub><b>"A household budget that shows what is left to spend."</b></sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-deck-lesson-water/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/lesson-deck.jpg" alt="Four slides from a water cycle lesson: cover, diagram, full-photo slide and experiment steps" width="100%"/></a><br/>
+<sub><b>"A Year 5 lesson on the water cycle, with a diagram and an activity."</b></sub>
 </td>
 </tr>
 <tr>
@@ -58,7 +69,7 @@ Four of the ~310 vendored skills and templates, rendered exactly as-is, and four
 </tr>
 </table>
 
-Each one started from `remix_feima_design_example` (copy a real example, then modify it) or `prepare_feima_design_brief` (compose instructions and generate from scratch) — call `list_feima_design_skills` to browse the other ~309.
+To make your own, your agent uses `remix_feima_design_example` (copy an example, then change it) or `prepare_feima_design_brief` (write a brief and build from scratch). Call `list_feima_design_skills` to browse the rest. The businesses shown are made up, and some photos are AI-generated.
 
 ## Quick start
 
