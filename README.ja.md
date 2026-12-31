@@ -10,7 +10,7 @@ Feima Design は、[Open Design](https://github.com/nexu-io/open-design) のデ�
 
 ## 別のアプリより組み込み型が優れている理由
 
-Open Design 自体は、独自のデーモン、プロジェクトデータベース、モデル設定を備えた、ローカルファーストの本格的なデスクトップアプリです。優れたアプリですが、インストールし、起動し続け、設定し、切り替えて使うものがもう 1 つ増えることになります。日々の作業で価値をもたらしているものの大半は、アプリそのものではありません。それは**コンテンツ**です：199 のスキル、114 のデザインテンプレート、198 のブランドデザインシステム、199 のリミックス可能なサンプル成果物、そして 18 のクラフトドキュメント（タイポグラフィ、カラー、アクセシビリティ、「AI スロップ」対策）。Feima Design は、そのコンテンツとそれを取り巻く生成ワークフローを、エージェントに直接組み込みます：
+Open Design 自体は、独自のデーモン、プロジェクトデータベース、モデル設定を備えた、ローカルファーストの本格的なデスクトップアプリです。優れたアプリですが、インストールし、起動し続け、設定し、切り替えて使うものがもう 1 つ増えることになります。日々の作業で価値をもたらしているものの大半は、アプリそのものではありません。それは**コンテンツ**です：200 のスキル、114 のデザインテンプレート、198 のブランドデザインシステム、300 を超えるリミックス可能なサンプル、そして 18 のクラフトドキュメント（タイポグラフィ、カラー、アクセシビリティ、「AI スロップ」対策）。Feima Design は、そのコンテンツに独自のフラッグシップ作品 150 点以上を加え、生成ワークフローとともにエージェントに直接組み込みます：
 
 | | Open Design デスクトップアプリ | Feima Design |
 |---|---|---|
@@ -25,7 +25,7 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 
 - **各エージェントにネイティブ対応。** ラッパーでも別の UI でもありません。各インテグレーションはエージェント自身の仕組みを使います。Copilot では VS Code の `languageModelTools`、チャットの指示、スラッシュコマンド。Claude Code ではスキルと同梱の MCP サーバーを備えたプラグイン。Codex では `.agents/skills` と MCP です。エージェントが自分でツールを見つけるので、欲しいものを説明するだけです。
 - **プロンプトではなく、厳選されたライブラリ。** タスク別のレシピ、ブランドに忠実なデザイントークン、苦労して得たクラフトのルール。それが「ありがちなグラデーションのカードレイアウト」と、デザインされたように見えるものとの違いです。
-- **白紙から始めず、リミックスする。** 199 の実際にレンダリングされたサンプルと、拡大し続けるコミュニティカタログのどれからでも始められ、モデルがゼロから作り出すのではなく、それを応用します。
+- **白紙から始めず、リミックスする。** 300 を超える実際にレンダリングされたサンプルと、拡大し続けるコミュニティカタログのどれからでも始められ、モデルがゼロから作り出すのではなく、それを応用します。
 - **デフォルトでブランドの一貫性を維持。** デザインシステムを一度選べば（同梱のもの、概要から作り出したもの、自分のものをインポートしたもの）、それ以降のすべての生成でそれが使われます。
 - **コードベースに根ざし、コードベースへ向かう。** 生成ではまず実際のコンポーネントを参照します。プロトタイプが完成したら、1 回のツール呼び出しで、慣用的な本番コードとしてアプリに移植できます。
 - **すべてがファイル。** 成果物、マニフェスト、コメント、カスタムデザインシステムは、ワークスペース内のプレーンなファイルです。データベースもロックインもなく、エクスポートするものもありません。
@@ -43,42 +43,48 @@ Open Design 自体は、独自のデーモン、プロジェクトデータベ�
 
 ## 作れるものを見る
 
-約 310 ある同梱スキルとテンプレートのうち 6 つを、そのままレンダリングしたものです — レタッチも、都合のよい切り抜きもしていません：
+Feima Design のために作った 150 以上のフラッグシップ作品の一部を、同梱のままレンダリングしたものです。引用は元の依頼文を短くしたものです。クリックすると[オンラインギャラリー](https://gallery.feimacode.com/)で開けます。エージェントにリミックスを頼むこともできます：
 
 <table>
 <tr>
-<td width="50%" valign="top">
-<img src="docs/screenshots/examples/dating-web.png" alt="一般向け出会い系アプリのダッシュボード。エディトリアルなタイポグラフィと左側のナビゲーション" width="100%"/><br/>
-<sub><b>「出会い系サイトのダッシュボードをデザインして — 相互マッチ、マッチ率、30 日間の推移。」</b><br/>エディトリアルなダッシュボード、左側のナビゲーション、控えめなアクセントカラー 1 色。</sub>
-</td>
-<td width="50%" valign="top">
-<img src="docs/screenshots/examples/gamified-app.png" alt="ゲーム要素のある習慣トラッキングのモバイルアプリ。3 つのスマートフォンフレーム" width="100%"/><br/>
-<sub><b>「デイリークエストと XP がある習慣トラッキングアプリ。」</b><br/>3 画面のモバイルプロトタイプ、鮮やかなクエストタイル、レベルバー。</sub>
+<td colspan="2" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/"><img src="docs/screenshots/flagships/posters.jpg" alt="3 枚のポスター：コースロープの間を泳ぐ人を描いた海水プール再開、タイトルが灯台の形になった赤い演劇ポスター、ニットを積み重ねた青い冬のセール" width="100%"/></a><br/>
+<sub><b>「海水プールの再開ポスターを、真上から見た構図で。」「灯台が舞台の二人芝居。」「冬のクリアランスを、派手でカラフルに。」</b><br/>イラストや写真を使った印刷用ポスター。PDF でエクスポートできます：<a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/">海水プール</a>、<a href="https://gallery.feimacode.com/examples/gallery-poster-theatre/">演劇</a>、<a href="https://gallery.feimacode.com/examples/gallery-poster-seasonal-sale/">冬のセール</a>。</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/screenshots/examples/deck-swiss-international.png" alt="スイス・インターナショナル・スタイルの取締役会向け戦略デッキの表紙スライド" width="100%"/><br/>
-<sub><b>「取締役会にそのまま出せる、スイス・インターナショナル・スタイルの戦略デッキ。」</b><br/>意思決定に使える水準の企業向けデッキ — これは 10 枚中の 1 枚目です。</sub>
+<a href="https://gallery.feimacode.com/examples/gallery-site-lodge/"><img src="docs/screenshots/flagships/lodge-website.jpg" alt="6 棟のキャビンのウェブサイト：星空の下で明かりのともる木造キャビンと、その下の宿泊日の選択欄" width="100%"/></a><br/>
+<sub><b>「星空の下にある 6 棟のキャビンのサイトを。宿泊日を選べるように。」</b><br/>選んだ日付に応じて空いているキャビンと料金を示す、レスポンシブなサイト。</sub>
 </td>
 <td width="50%" valign="top">
-<img src="docs/screenshots/examples/data-report.png" alt="KPI カードと推移グラフを含む週次メトリクスレポート" width="100%"/><br/>
-<sub><b>「この CSV を週次のメトリクスレポートにして。」</b><br/>KPI カード、推移グラフ、生データの表。</sub>
+<a href="https://gallery.feimacode.com/examples/gallery-app-trip-planner/"><img src="docs/screenshots/flagships/trip-planner-app.jpg" alt="3 台のスマートフォンに表示した旅行計画アプリ：日ごとの行き先、手描き風のルート地図、費用の割り勘" width="100%"/></a><br/>
+<sub><b>「友だち 3 人の旅行計画アプリ。日程、地図、誰がいくら払うか。」</b><br/>連動する 3 画面。イラストの地図と、費用を分けるレシート付き。</sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="docs/screenshots/examples/card-xiaohongshu.png" alt="小紅書（Xiaohongshu）風のスワイプできる知識カード" width="100%"/><br/>
-<sub><b>「5 つのヒントを、小紅書風のスワイプできるカードカルーセルに。」</b><br/>SNS ネイティブな知識カード。そのまま画像としてエクスポートできます。</sub>
+<a href="https://gallery.feimacode.com/examples/gallery-dashboard-home-budget/"><img src="docs/screenshots/flagships/budget-dashboard.jpg" alt="支出の円グラフ、今後の請求、貯金目標がある家計ダッシュボード" width="100%"/></a><br/>
+<sub><b>「あといくら使えるかがわかる家計ダッシュボード。」</b><br/>一目でわかる残額、円グラフ、次の請求、貯金目標。サンプルデータを使用。</sub>
 </td>
 <td width="50%" valign="top">
-<img src="docs/screenshots/examples/resume-modern.png" alt="モダンでミニマルな履歴書。A4 1 ページ" width="100%"/><br/>
-<sub><b>「モダンで、そのまま印刷できる履歴書。」</b><br/>A4 1 ページで、PDF としてエクスポートできます。</sub>
+<a href="https://gallery.feimacode.com/examples/gallery-deck-lesson-water/"><img src="docs/screenshots/flagships/lesson-deck.jpg" alt="水の循環の授業スライド 4 枚：表紙、図解、全面写真、実験の手順" width="100%"/></a><br/>
+<sub><b>「小学 5 年生向けの水の循環の授業。図解と実験つきで。」</b><br/>全 10 枚のうち 4 枚。遊び心のある統一されたスタイル。</sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-social-story-adopt/"><img src="docs/screenshots/flagships/stories.jpg" alt="犬の保護団体の黄色いストーリーズ 4 枚：Milo、Pip、Bea、そして譲渡会の案内" width="100%"/></a><br/>
+<sub><b>「家族を探している 3 匹の犬の Instagram ストーリーズ。」</b><br/>ストーリーズサイズの 4 枚。そのまま画像としてエクスポートできます。</sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-pack-tea/"><img src="docs/screenshots/flagships/tea-labels.jpg" alt="プラム、紫、緑の 3 種類の紅茶・ハーブティーのラベル。それぞれに植物のイラスト" width="100%"/></a><br/>
+<sub><b>「3 種類のお茶のラベルを、ひとつのシリーズとして。」</b><br/>A7 の印刷用ラベル。植物のイラスト、味わい、淹れ方を記載。</sub>
 </td>
 </tr>
 </table>
 
-これらはすべて、`remix_feima_design_example`（実際のサンプルをコピーしてから修正）または `prepare_feima_design_brief`（指示を組み立ててゼロから生成）から始まっています — 以下のどの利用方法でも、使うのはこの同じ 2 つのツールです。
+自分の作品を作るときは、エージェントが `remix_feima_design_example`（サンプルをコピーして変更）または `prepare_feima_design_brief`（ブリーフを書いてゼロから作成）を使います。どの利用方法でも同じ 2 つのツールです。登場する店や人物は架空のもので、写真の多くは AI で生成しています。画像の出典は各サンプルの `IMAGES.md` にあります。
 
 ## 新しく加わったもの：メニュー、フォトブック、ボード、ロゴ
 

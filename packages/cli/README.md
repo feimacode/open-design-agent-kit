@@ -2,7 +2,7 @@
 
 **Give Claude Code and Codex the skills to design, not just code.**
 
-Run one command in your project and your agent can build decks, landing pages, dashboards, prototypes, social posts, and videos that look designed rather than generated. It works by writing [Open Design](https://github.com/nexu-io/open-design)'s skills straight into your repo, in each agent's own native skill format, plus the MCP server that goes with them — drawing on 199 skills, 114 design templates, 198 brand design systems, and 199 remixable examples so your agent has real design taste to work from instead of guessing.
+Run one command in your project and your agent can build decks, landing pages, dashboards, prototypes, social posts, and videos that look designed rather than generated. It works by writing [Open Design](https://github.com/nexu-io/open-design)'s skills straight into your repo, in each agent's own native skill format, plus the MCP server that goes with them — drawing on 200 skills, 114 design templates, 198 brand design systems, and 300+ remixable examples so your agent has real design taste to work from instead of guessing.
 
 - **No desktop app, no daemon, no account.** Nothing runs in the background — the skills are plain files in your repo.
 - **No API keys or model settings.** Your agent's own model does all the generation.
@@ -11,27 +11,33 @@ Run one command in your project and your agent can build decks, landing pages, d
 
 ## See what it builds
 
-Four of the ~310 vendored skills and templates, rendered exactly as-is, and four of the newest design types (photo books, boards, restaurant menus and logos):
+Flagship examples from the library, rendered as they ship (click one to open it in the [online gallery](https://gallery.feimacode.com/)), then four more design types: photo books, boards, restaurant menus and logos.
 
 <table>
 <tr>
-<td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/dating-web.png" alt="Consumer dating-app dashboard, editorial typography" width="100%"/><br/>
-<sub><b>"Design a dating-site dashboard — mutuals, match rate, a 30-day trend."</b></sub>
-</td>
-<td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/gamified-app.png" alt="Gamified habit-tracking mobile app, three phone frames" width="100%"/><br/>
-<sub><b>"A habit-tracking app with daily quests and XP."</b></sub>
+<td colspan="2" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-poster-ocean-pool/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/posters.jpg" alt="Three posters: a turquoise ocean pool reopening with a swimmer between lane ropes, a red theatre poster whose title forms a lighthouse, and a blue winter sale with stacked knitwear" width="100%"/></a><br/>
+<sub><b>"A poster for our ocean pool reopening, seen from above." "A two-hander set in a lighthouse." "Our winter clearance, loud and colourful."</b></sub>
 </td>
 </tr>
 <tr>
 <td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/deck-swiss-international.png" alt="Board strategy deck, Swiss International style" width="100%"/><br/>
-<sub><b>"A board-ready strategy deck, Swiss International style."</b></sub>
+<a href="https://gallery.feimacode.com/examples/gallery-site-lodge/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/lodge-website.jpg" alt="Website for six cabins: a lit timber cabin under a starry sky, with a night picker below" width="100%"/></a><br/>
+<sub><b>"A website for our six cabins under the stars, with a night picker."</b></sub>
 </td>
 <td width="50%" valign="top">
-<img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/examples/card-xiaohongshu.png" alt="Xiaohongshu-style swipeable knowledge card" width="100%"/><br/>
-<sub><b>"5 tips, as a Xiaohongshu-style swipeable card carousel."</b></sub>
+<a href="https://gallery.feimacode.com/examples/gallery-app-trip-planner/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/trip-planner-app.jpg" alt="Trip planner app on three phones: dated stops, a hand-drawn route map and a shared-costs receipt" width="100%"/></a><br/>
+<sub><b>"A trip planner for three friends: days, a map and who owes whom."</b></sub>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-dashboard-home-budget/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/budget-dashboard.jpg" alt="Household budget dashboard with a spending wheel, upcoming bills and a savings goal" width="100%"/></a><br/>
+<sub><b>"A household budget that shows what is left to spend."</b></sub>
+</td>
+<td width="50%" valign="top">
+<a href="https://gallery.feimacode.com/examples/gallery-deck-lesson-water/"><img src="https://raw.githubusercontent.com/feimacode/open-design-agent-kit/main/docs/screenshots/flagships/lesson-deck.jpg" alt="Four slides from a water cycle lesson: cover, diagram, full-photo slide and experiment steps" width="100%"/></a><br/>
+<sub><b>"A Year 5 lesson on the water cycle, with a diagram and an activity."</b></sub>
 </td>
 </tr>
 <tr>
