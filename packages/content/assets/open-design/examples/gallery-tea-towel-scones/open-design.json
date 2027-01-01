@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-tea-towel-scones",
+  "title": "Tea towel: lemonade scones",
+  "description": "A lemonade scone recipe you can dry the dishes with. One huge scone comes apart in layers beside its three ingredients, in three screen-print inks on cream cloth, with woven stripes that cross at the corners.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A screen-printed tea towel for the made-up Korumburra Bakers' Table, a country baking club in Victoria. It carries the lemonade scone recipe so you can cook from it. One huge scone comes apart in layers on the right, the three ingredients stand down the left, and five steps run along the bottom. A2, three inks only on cream cloth: tomato, golden yellow and navy, with woven stripes that cross at the corners. Caprasimo and Gabarito."
+      }
+    }
+  }
+}

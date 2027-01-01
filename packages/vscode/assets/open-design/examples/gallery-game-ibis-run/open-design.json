@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-game-ibis-run",
+  "title": "Board game: Bin Night",
+  "description": "A family board game where the board is one giant ibis. Thirty spaces climb its leg, round its back and down its long curved bill into an open wheelie bin, with the rules printed on its white body. Print it at A3, find a dice and play.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A print-at-home board game for the made-up Wattle Lane Toy Library in Brunswick, Melbourne. Bin Night: you are an ibis and the bins are out. The board is one giant ibis, and the 30 spaces climb its leg, run round its back, up its neck and down its long curved bill into an open wheelie bin. The rules sit on its white body. A3, turmeric, white and black with tomato, teal and bin green. Two to four players, a dice and a button each. Bowlby One and Hanken Grotesk."
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "brief": "A print-at-home board game for the made-up Wattle Lane Toy Library in Brunswick, Melbourne. Bin Night: you are an ibis and the bins are out. The board is one giant ibis, and the 30 spaces climb its leg, run round its back, up its neck and down its long curved bill into an open wheelie bin. The rules sit on its white body. A3, turmeric, white and black with tomato, teal and bin green. Two to four players, a dice and a button each. Bowlby One and Hanken Grotesk.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 14270c04",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}

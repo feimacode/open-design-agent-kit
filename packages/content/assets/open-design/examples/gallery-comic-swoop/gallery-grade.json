@@ -1,0 +1,15 @@
+{
+  "brief": "A one-page comic called Swoop for a made-up street newspaper, the Plenty Road Post. In September a magpie dad guards his nest from a cyclist, until the cyclist turns round and there are eyes on the back of the helmet. Seven panels on A4, each with its own ground colour: wattle yellow, tomato, sky, plum and grass green. The dive breaks out of its panel. Bangers, and Patrick Hand for the talking.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 14270c04",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 6
+  }
+}
