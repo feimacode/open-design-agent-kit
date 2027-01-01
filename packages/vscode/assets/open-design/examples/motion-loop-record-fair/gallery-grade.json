@@ -1,0 +1,20 @@
+{
+  "brief": "An animated poster for a Sunday record fair at Thornbury Town Hall, Melbourne, for Instagram and the foyer screen. The record is a little planet with a parade of crate diggers walking around it. Happy, a bit silly, mustard, tomato and teal. It must loop without a jump, and the date and place must be readable at every moment. Bowlby One and DM Sans.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev f107cc55",
+    "note": "Checked at the film's own size, at the start, middle and end of each shot."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-01"
+  }
+}

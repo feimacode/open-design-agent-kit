@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-loop-record-fair",
+  "title": "Record fair: animated poster loop",
+  "description": "A 6-second seamless 4:5 loop for a record fair. A giant record spins under a parade: a cat in headphones, a magpie, a crocodile with a crate and a wallaby stroll around its edge with their finds.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An animated poster for a Sunday record fair at Thornbury Town Hall, Melbourne, for Instagram and the foyer screen. The record is a little planet with a parade of crate diggers walking around it. Happy, a bit silly, mustard, tomato and teal. It must loop without a jump, and the date and place must be readable at every moment. Bowlby One and DM Sans."
+      }
+    }
+  }
+}

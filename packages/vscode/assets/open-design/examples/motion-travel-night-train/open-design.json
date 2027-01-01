@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-travel-night-train",
+  "title": "The Saltbush: night train film",
+  "description": "A 14-second travel film for a sleeper train. The camera slides along the carriages as the world behind goes from a city at dusk to stars to a red desert sunrise, with people busy in every window.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A short film for The Saltbush, a made-up sleeper train from Melbourne to Broken Hill. Sell the feeling of going to sleep in one place and waking in another. Three carriages, three times of day, people in every window, then the whole train in the desert with emus and the price. Rich, warm and drawn, like a railway poster that moves. 16:9. Yeseva One and Jost."
+      }
+    }
+  }
+}

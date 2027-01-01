@@ -1,0 +1,20 @@
+{
+  "brief": "A four-card Instagram set for the Fennel Street Pumpkin Trail, a made-up neighbourhood Halloween walk in Daylesford, Victoria, on Saturday 30 October 2027. The pumpkin does the talking: lit means knock, dark means walk past. Card one is a giant grinning pumpkin, two explains the rule with a lit and an unlit one, three is a map of Fennel Street with the nine lit houses, four says when to come, what to bring and when it ends. 1080 x 1350. Plum night, glowing orange and lime. Londrina Solid and Outfit.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 5c69170b",
+    "format": "ig-portrait"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2027-01-01"
+  }
+}

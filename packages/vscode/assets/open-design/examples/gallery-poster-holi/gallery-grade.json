@@ -1,0 +1,20 @@
+{
+  "brief": "A poster for Holi in the Park, a free festival of colour by the made-up Gulmohar Collective in Parramatta, Sydney, on Sunday 21 March 2027, the day before Holi. The four letters of HOLI fill the sheet, each in its own flat colour, and powder bursts from every letter into its neighbours. A3, magenta, turmeric, teal and orange with white. Times, place, what to wear and what the powder is made of sit in one clear strip. Dela Gothic One and Hind.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 5c69170b",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2027-01-01"
+  }
+}

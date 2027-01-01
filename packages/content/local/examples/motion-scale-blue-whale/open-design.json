@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-scale-blue-whale",
+  "title": "How big is a blue whale? Museum film",
+  "description": "A 15-second museum film drawn to scale. It starts on a diver, moves to an eye, then pulls back until the whole 30-metre blue whale fits, with two and a half buses for company.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A film for the entrance screen of a whale exhibition at Point Merrin Sea Museum, a made-up museum. Make people feel the size of a blue whale with one camera move, not with a list of numbers. Everything must be drawn to the same scale: the diver, the whale and the buses. Bright turquoise water, an orange diver, yellow for measurements. 16:9. Bricolage Grotesque."
+      }
+    }
+  }
+}

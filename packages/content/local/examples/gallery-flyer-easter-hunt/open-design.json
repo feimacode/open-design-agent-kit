@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-flyer-easter-hunt",
+  "title": "Easter egg hunt flyer: Cocoa Wren",
+  "description": "In Australia the bilby brings the eggs, so a big drawn one with tall pink ears hugs a painted egg on the front. The back is a garden trail map with six numbered stops, a clue for each, session times and prices. A two-sided A5 flyer for a chocolate maker.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A flyer for the Great Bilby Egg Hunt, run by Cocoa Wren, a made-up chocolate maker in the Dandenong Ranges near Melbourne, in its garden on Easter Saturday, 27 March 2027. In Australia the bilby brings the eggs, so a big drawn bilby with tall pink ears peeks out of its burrow, hugging one. The back is a trail map of the garden with six numbered stops and a clue for each, plus session times, price and how to book. A5, front and back. Apricot, chocolate, mint and pink. Bagel Fat One and Nunito."
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "brief": "A Valentine's Day poster for Larkstem Flowers, a made-up florist in Yarraville, Melbourne, for the shop window and the station noticeboard. A whole field of cut-paper tulips leans one way, except two that lean in to each other. A3, crimson and two pinks with one cream and one butter tulip. It says what to order, the prices, the order-by date and how to collect. No hearts anywhere. Young Serif and Figtree.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 5c69170b",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 5
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-01"
+  }
+}

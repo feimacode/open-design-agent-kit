@@ -1,5 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
 <title>Bellwhey Dairy — symbol</title>
-<path fill="#123E31" d="M39 17V11Q39 1 50 1Q61 1 61 11V17H55V12Q55 7 50 7Q45 7 45 12V17Z"/>
-<path fill="#123E31" d="M9 66Q21 55 22 40C22 6 78 6 78 40Q79 55 91 66V71H9ZM32 86L69 76V97H32ZM54 88a4 4 0 1 0 8 0a4 4 0 1 0-8 0" fill-rule="evenodd"/>
+<path fill="#123E31" d="M23 19V10Q23 2 31 2H69Q77 2 77 10V19H69V10H31V19ZM20 17H80L94 68H84L80 42L40 68H6Z"/>
+<rect fill="#123E31" x="52" y="49" width="7" height="23" rx="0"/>
+<path fill="#FFDF83" d="M12 95L75 54L80 95Z" stroke="#123E31" stroke-width="5" stroke-linejoin="round"/>
+<path fill="#123E31" d="M60 73a4 4 0 1 0 8 0a4 4 0 1 0-8 0M43 85a4.3 4.3 0 1 0 8.6 0a4.3 4.3 0 1 0-8.6 0M64 86a3.6 3.6 0 1 0 7.2 0a3.6 3.6 0 1 0-7.2 0"/>
 </svg>

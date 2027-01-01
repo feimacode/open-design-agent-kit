@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>Night Shift: documentary title sequence</title>
+<style>
+@font-face { font-family: "Familjen Grotesk"; src: url("assets/familjen-grotesk-normal-500.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Familjen Grotesk"; src: url("assets/familjen-grotesk-normal-700.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+:root { --ground: #232660; --ease-enter: cubic-bezier(.2, .8, .2, 1); --motion-slow: 600ms; --motion-scene: 1400ms; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--ground); color: #ffffff; overflow: hidden; }
+.film { width: 100vw; height: 100vh; }
+.title { position: absolute; margin: 0; max-width: 90%; font-size: 16px; clip-path: inset(50%); }
+svg { display: block; width: 100%; height: 100%; }
+text { font-family: "Familjen Grotesk", sans-serif; }
+.tm { font-weight: 700; font-size: 78px; fill: #ffcb52; letter-spacing: -2px; }
+.ln { font-weight: 500; font-size: 46px; fill: #fff1d3; }
+.e { font-size: 58px; letter-spacing: -1px; }
+.warm { fill: #ffcb52; font-weight: 700; font-size: 46px; letter-spacing: 0; }
+</style>
+</head>
+<body>
+<h1 class="title">Night Shift: documentary title sequence</h1>
+<main class="film" data-duration="15500">
+<svg id="film" viewBox="0 0 1920 1080" role="img" aria-label="At night, the camera visits three lit windows in one building: a baker kneading dough, a nurse writing notes and a radio host on air. It pulls back to the whole building, and the lit windows spell Night Shift."></svg>
+</main>
+<audio-cue data-cue="soft-bed" data-start="0" data-volume="0.35" data-duration="15.5"></audio-cue>
+<audio-cue data-cue="tick" data-start="0.35" data-volume="0.6"></audio-cue>
+<audio-cue data-cue="tick" data-start="3.9" data-volume="0.3"></audio-cue>
+<audio-cue data-cue="tick" data-start="6.9" data-volume="0.3"></audio-cue>
+<audio-cue data-cue="hit" data-start="12.4" data-volume="0.4"></audio-cue>
+<script>
+const LENGTH = 15.5, HOLD = 1.5, POSTER = 15, W = 1920, H = 1080;
+// One clock: every position below is a function of t (seconds), so the film can be paused, scrubbed or exported frame by frame.
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,k)=>a+(b-a)*k;
+const E={lin:k=>k,in:k=>k*k*k,out:k=>1-(1-k)**3,io:k=>k<.5?4*k**3:1-(-2*k+2)**3/2,sine:k=>.5-.5*Math.cos(Math.PI*k),back:k=>1+2.7*(k-1)**3+1.7*(k-1)**2,spring:k=>k<=0?0:k>=1?1:1-Math.exp(-6*k)*Math.cos(11*k)*(1-k*k)};
+const P=(t,a,b,e='io')=>E[e](clamp((t-a)/(b-a)));
+const K=(t,...k)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return mix(k[i-1][1],k[i][1],E[k[i][2]||'io']((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
+const rng=s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0),((s^s>>>13)>>>0)/4294967296);
+const els={},$=id=>els[id]||(els[id]=document.getElementById(id));
+const put=(id,x=0,y=0,r=0,sx=1,sy=sx,skew=0)=>$(id).setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) skewX(${skew.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})`);
+const show=(id,o)=>{const e=$(id);e.setAttribute('opacity',clamp(o).toFixed(3));e.style.visibility=o>0?'visible':'hidden'};
+const attr=(id,n,v)=>$(id).setAttribute(n,v);
+
+const WALL='#232660',WALL2='#2b2f72',DARK='#14163f',FR='#3a3f8c',LIT='#ffcb52',CR='#fff1d3',OR='#ff8a4c',TEAL='#3fa7a3',PK='#f58a8f',INK='#1a1338';
+const CW=72,CH=72,X0=24,COLS=26,ROWS=13,WW=46,WH=52;
+const wx=c=>X0+c*CW+(CW-WW)/2,wy=r=>r*CH+(CH-WH)/2+4;
+const GL={N:['1001','1101','1011','1001','1001'],I:['111','010','010','010','111'],G:['0111','1000','1011','1001','0111'],H:['1001','1001','1111','1001','1001'],T:['11111','00100','00100','00100','00100'],S:['0111','1000','0110','0001','1110'],F:['1111','1000','1110','1000','1000']};
+const on=new Set();[['NIGHT',1],['SHIFT',7]].forEach(([w,r0])=>{let c=1;for(const ch of w){GL[ch].forEach((row,r)=>[...row].forEach((v,k)=>v==='1'&&on.add((r0+r)*COLS+c+k)));c+=GL[ch][0].length+1}});
+// Three rooms, drawn in window units (46 x 52) and seen about eleven times larger.
+const head=(x,y,skin,hair)=>`<ellipse cx="${x}" cy="${y}" rx="5" ry="5.9" fill="${skin}"/>${hair}`;
+const eyes=(id,x,y)=>`<g id="${id}"><ellipse cx="${x-2}" cy="${y}" rx=".62" ry=".75" fill="${INK}"/><ellipse cx="${x+2}" cy="${y}" rx=".62" ry=".75" fill="${INK}"/></g>`;
+const baker=`<rect width="46" height="52" fill="#ffb648"/><rect width="46" height="21" fill="#ffc96a"/><path d="M0 14H46" stroke="#c46a2c" stroke-width="1.4"/>${[3,11,31,38].map((x,i)=>`<path d="M${x} 13.3C${x-1} 9 ${x+6} 9 ${x+5} 13.3Z" fill="${i%2?'#a9571f':'#c46a2c'}"/><path d="M${x+1.4} 10.8L${x+2.4} 12M${x+3} 10.6L${x+4} 12" stroke="#ffe0a0" stroke-width=".5"/>`).join('')}<path d="M8 0V5" stroke="${INK}" stroke-width=".4"/><path d="M4.5 7.5L8 4L11.5 7.5Z" fill="#d8432e"/>
+<g id="bk"><path d="M13 44C12 31 16 28.5 23 28.5C30 28.5 34 31 33 44Z" fill="${CR}"/><path d="M17.5 44V33H28.5V44Z" fill="#d8432e"/><path d="M19 29L20 33M27 29L26 33" stroke="#d8432e" stroke-width="1"/><rect x="21" y="25" width="4" height="5" fill="#a5623c"/>${head(23,21.5,'#b97048','')}<path d="M18 20C17 14.6 29 14.6 28 20C26 18.3 20 18.3 18 20Z" fill="${INK}"/><path d="M17.6 17.4C15 11.6 19 9.6 20.6 11C21.6 8.6 25.4 8.6 26.2 11C28.6 9.8 31 12.4 28.4 17.4C25 16.4 21 16.4 17.6 17.4Z" fill="#fff"/><path d="M19.8 24.2C20.6 26.8 25.4 26.8 26.2 24.2C24.6 25 24 23.4 23 23.6C22 23.4 21.4 25 19.8 24.2Z" fill="${INK}"/>${eyes('e1',23,21)}</g>
+<g id="dough"><path d="M13 44.6C12 39.6 17 38 23 38.4C29 38 34 39.6 33 44.6Z" fill="#fff3dc"/><path d="M17 41.5C19 40.4 20 40.6 21 41.4" stroke="#e6cda0" stroke-width=".6" fill="none" stroke-linecap="round"/></g>
+<g id="ba"><path d="M15.4 32.6C10.6 36 12 40 18 41" stroke="${CR}" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M30.6 32.6C35.4 36 34 40 28 41" stroke="${CR}" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="18.8" cy="41" r="2.1" fill="#b97048"/><circle cx="27.2" cy="41" r="2.1" fill="#b97048"/></g>
+<rect y="44" width="46" height="8" fill="#8a4526"/><rect y="44" width="46" height="1.2" fill="#a95c33"/><g id="flour" fill="#fff">${[[9,42],[12,40],[34,41],[37,42.5],[15,37],[31,37]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r=".7"/>`).join('')}</g>`;
+const nurse=`<rect width="46" height="52" fill="#8fd2c8"/><rect y="30" width="46" height="22" fill="#6bb9b0"/><rect x="3" y="6" width="14" height="11" rx="1.2" fill="${INK}"/><path id="beat" d="M4 12H7L8.2 9L9.8 15L11 12H16" stroke="#7dffb0" stroke-width=".8" fill="none" stroke-linejoin="round" pathLength="1" stroke-dasharray="1"/><path d="M10 17V23M6 23H14" stroke="${INK}" stroke-width="1"/><path d="M40 0V12" stroke="#4f9d95" stroke-width=".7"/><rect x="37.5" y="12" width="5" height="8" rx="1.5" fill="#e9fbff"/><rect x="37.5" y="15.4" width="5" height="4.6" rx="1.5" fill="#f4c95a"/>
+<path d="M-2 52V42C6 39 14 40 18 43V52Z" fill="#fff"/><path d="M-2 52V46C6 43.6 13 45 17 48V52Z" fill="${OR}"/><ellipse cx="4.5" cy="40" rx="5" ry="4.2" fill="#f0b48e"/><path d="M-.6 39C-1 34.5 9.4 34.5 9.6 39.4C7 37.6 2 37.6 -.6 39Z" fill="#dfe3ea"/><path d="M2 41H4M6 41H7.6" stroke="${INK}" stroke-width=".6" stroke-linecap="round"/>
+<g id="ns"><path d="M18.5 54C17 38 21 32.5 28 32.5C35 32.5 39 38 37.5 54Z" fill="#2c5fa8"/><path d="M25 32.6L28 37L31 32.6Z" fill="#7a4630"/><rect x="26" y="28.4" width="4" height="5" fill="#7a4630"/>${head(28,24.5,'#8d5439','')}<path d="M22.4 25C21 16.6 35 16.6 33.6 25C32.4 21.4 29 21.4 27 20.8C25 21.6 23.4 22.4 22.4 25Z" fill="${INK}"/><circle cx="28" cy="16.6" r="3.4" fill="${INK}"/>${eyes('e2',28,24.4)}<path d="M26.4 27.4C27.2 28.4 28.8 28.4 29.6 27.4" stroke="${INK}" stroke-width=".7" fill="none" stroke-linecap="round"/><rect x="31.2" y="37" width="3.4" height="4.4" rx=".5" fill="#fff"/></g>
+<g id="na"><path d="M35.4 36.6C39 42 36 46 30.6 46" stroke="#2c5fa8" stroke-width="4.2" fill="none" stroke-linecap="round"/><circle cx="29.8" cy="46" r="2" fill="#8d5439"/><path d="M29 47L26.4 43" stroke="${INK}" stroke-width=".9" stroke-linecap="round"/></g><g transform="rotate(-10 24 46)"><rect x="18.5" y="41" width="9.4" height="11.6" rx=".8" fill="${CR}"/><path d="M20.4 44.4H26M20.4 46.6H25M20.4 48.8H26" stroke="#9aa3b5" stroke-width=".7"/><rect x="21.4" y="40" width="3.6" height="1.8" rx=".5" fill="#9aa3b5"/><circle cx="18.6" cy="48.6" r="1.9" fill="#8d5439"/></g>`;
+const radio=`<rect width="46" height="52" fill="#e0655c"/>${Array.from({length:30},(_,i)=>`<path d="M${(i%6)*8+(Math.floor(i/6)%2?4:0)} ${Math.floor(i/6)*7+4}l2.4 2.4l-2.4 2.4l-2.4 -2.4Z" fill="#c94f4c"/>`).join('')}<g id="air"><rect x="26" y="3.6" width="17" height="6.6" rx="1.2" fill="${CR}"/><path d="M28.6 7a.9 1.4 0 1 0 1.8 0a.9 1.4 0 1 0 -1.8 0M31.5 8.4V5.5L33.3 8.4V5.5M35.3 8.4L36.3 5.5L37.3 8.4M35.7 7.5H36.9M38.3 5.5V8.4M39.4 8.4V5.5H40.4C41.5 5.5 41.5 7.1 40.4 7.1H39.4M40.5 7.1L41.3 8.4" stroke="#d8432e" stroke-width=".62" fill="none"/></g>
+<g id="dj"><path d="M11 54C9.6 38 14 33 21.5 33C29 33 33 38 32 54Z" fill="${LIT}"/><path d="M13 42H31M12 47H32" stroke="#e39a2c" stroke-width="1.6"/><rect x="19.5" y="29" width="4" height="5" fill="#d79a72"/>${head(21.5,24.6,'#f0b995','')}<path d="M16 26C13.6 16 19 14.6 22 15.6C28 14.6 29.6 20 27.2 25C26.6 20.6 24 20 20 20C17.6 20.6 16.6 22.6 16 26Z" fill="#dfe3ea"/><path d="M15.6 25C13.4 12.4 29.6 12.4 27.4 25" stroke="${INK}" stroke-width="1.3" fill="none"/><rect x="14" y="22.4" width="3" height="5.6" rx="1.4" fill="${INK}"/><rect x="26" y="22.4" width="3" height="5.6" rx="1.4" fill="${INK}"/>${eyes('e3',21.5,24.4)}<path d="M17.8 24.4a1.8 1.8 0 1 0 3.5 0a1.8 1.8 0 1 0 -3.5 0M21.7 24.4a1.8 1.8 0 1 0 3.5 0a1.8 1.8 0 1 0 -3.5 0" stroke="${INK}" stroke-width=".5" fill="none"/><ellipse id="lips" cx="21.6" cy="28" rx="1.2" ry=".9" fill="#8a2a34"/></g>
+<path d="M44 46L36 36L29 31" stroke="${INK}" stroke-width="1.4" fill="none" stroke-linejoin="round"/><rect x="25.6" y="27.6" width="4.4" height="6.6" rx="2.2" transform="rotate(-52 27.8 30.8)" fill="${INK}"/><rect y="44.6" width="46" height="8" fill="#5a2340"/><rect x="5" y="42.8" width="13" height="2.6" rx=".6" fill="${INK}"/><g id="rec"><ellipse cx="11.5" cy="42.6" rx="5.4" ry="1.3" fill="#3a2a60"/><ellipse cx="11.5" cy="42.5" rx="1.7" ry=".45" fill="${LIT}"/></g><path d="M33 44.6V40.6H38V44.6Z" fill="${TEAL}"/><path id="steam" d="M34.6 39.4C33.6 38 35.8 37.4 34.8 35.8M36.8 39.4C35.8 38 38 37.4 37 35.8" stroke="${CR}" stroke-width=".5" fill="none" stroke-linecap="round"/>`;
+const rooms=[{c:6,r:8,art:baker},{c:12,r:3,art:nurse},{c:22,r:9,art:radio}];
+const r=rng(23);let cells='',lead='',sil='';const info=[];
+const small=[()=>'<path d="M31 52V20M25 52H37" stroke="#1a1338" stroke-width="2" opacity=".55"/><path d="M22 22L27 10H35L40 22Z" fill="#1a1338" opacity=".55"/><path d="M4 52V40H20V52Z" fill="#1a1338" opacity=".55"/>',c=>'<path d="M0 0H15C15 20 11 36 8 52H0ZM46 0H31C31 20 35 36 38 52H46Z" fill="#b5483a" opacity=".55"/>',()=>'<g opacity=".6"><path d="M9 52C9 40 14 36 20 35V31C15 29 14 18 21 16C23 11 30 14 28 18C31 22 29 30 26 31V35C31 36 33 39 33 44L38 38V33H44V40H41L35 50L32 52Z" fill="#1a1338"/></g>',()=>'<path d="M14 52L16 42H28L30 52ZM22 42C20 34 14 30 10 30C12 36 16 40 22 42C22 32 26 24 32 22C34 32 28 38 22 42Z" fill="#1f5a4c" opacity=".75"/>',()=>'',()=>'',()=>'<path d="M12 52C11 42 17 40 20 41L19 33L23 36L28 36L31 33C33 42 36 46 34 52ZM34 50C42 50 42 40 38 38" fill="#1a1338" stroke="#1a1338" stroke-width="2" opacity=".6"/>'];
+for(let i=0;i<COLS*ROWS;i++){const c=i%COLS,w=Math.floor(i/COLS),q=rooms.findIndex(o=>o.c===c&&o.r===w),hue=[LIT,LIT,'#ffb45e','#ffd98a','#8fd2c8','#f08a78'][Math.floor(r()*6)],x=wx(c),y=wy(w);
+ const near=[[9,7],[10,5],[15,4],[17,6],[19,7]].findIndex(p=>p[0]===c&&p[1]===w);info.push({at:near>=0?[2.3,2.5,5.4,5.5,5.6][near]:9.3+r()*1.7,amb:near>=0||r()<.5,room:q});
+ const one=`<rect x="${x-3}" y="${y-3}" width="${WW+6}" height="${WH+6}" fill="${FR}" id="f${i}"/><rect x="${x}" y="${y}" width="${WW}" height="${WH}" fill="${DARK}"/><svg x="${x}" y="${y}" width="${WW}" height="${WH}" viewBox="0 0 46 52" id="c${i}">${q>=0?rooms[q].art:`<rect width="46" height="52" fill="${hue}"/>${small[near>=0?[6,2,3,6,1][near]:Math.floor(r()*small.length)](0)}`}</svg><rect x="${x}" y="${y}" width="${WW}" height="${WH}" fill="${LIT}" id="g${i}"/><path d="M${x+WW/2} ${y}V${y+WH}M${x} ${y+19}H${x+WW}" stroke="${FR}" stroke-width="3" id="m${i}"/><rect x="${x-6}" y="${y+WH+2}" width="${WW+12}" height="5" fill="#4a50a6"/>`;if(q>=0)lead+=`<g id="big${q}">${one}</g>`;else cells+=one}
+let bricks='';for(let i=0;i<520;i++){bricks+=`<rect x="${(r()*1910).toFixed(0)}" y="${Math.floor(r()*93)*10}" width="13" height="4" fill="${WALL2}"/>`}
+let sky='',nb='';for(let i=0;i<46;i++)sky+=`<circle cx="${(-60+r()*2040).toFixed(0)}" cy="${(-95+r()*80).toFixed(0)}" r="${(1+r()*1.6).toFixed(1)}" fill="#fff1d3" opacity=".8"/>`;for(let i=0;i<14;i++)nb+=`<rect x="${i%2?-62:1958}" y="${150+i*56}" width="20" height="26" fill="${LIT}" opacity="${r()<.5?.75:0}"/>`;
+$('film').innerHTML=`<defs><radialGradient id="glow"><stop offset="0" stop-color="${LIT}" stop-opacity=".5"/><stop offset="1" stop-color="${LIT}" stop-opacity="0"/></radialGradient><linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${INK}" stop-opacity="0"/><stop offset="1" stop-color="${INK}" stop-opacity=".96"/></linearGradient></defs>
+<rect width="${W}" height="${H}" fill="${WALL}"/><g id="cam"><rect x="-500" y="-500" width="2920" height="700" fill="#15133c"/>${sky}<path d="M-500 90H-70V60H-20V1000H-500ZM1940 130H1990V40H2420V1000H1940Z" fill="#1b1a4e"/>${nb}<path d="M120 -10V-52H210V-10ZM112 -52H218L165 -84ZM1500 -10V-78M1470 -66H1530M1480 -52H1520" fill="#34397f" stroke="#34397f" stroke-width="5"/><rect x="-8" y="-4" width="1936" height="1000" fill="${WALL}"/><rect x="-20" y="-16" width="1960" height="16" fill="#4a50a6"/>${bricks}${rooms.map((o,i)=>`<ellipse id="gl${i}" cx="${wx(o.c)+23}" cy="${wy(o.r)+26}" rx="72" ry="76" fill="url(#glow)"/>`).join('')}${cells}${lead}
+<rect x="-400" y="936" width="2720" height="500" fill="${INK}"/><g id="taxi" ><path d="M-70 1052V1034C-60 1030 -52 1030 -44 1028L-28 1014H14L32 1030H52C58 1032 60 1040 60 1052Z" fill="${LIT}"/><path d="M-36 1029L-24 1018H-8V1029ZM-2 1018H11L23 1029H-2Z" fill="${DARK}"/><rect x="-16" y="1007" width="20" height="7" rx="2" fill="${OR}"/><circle cx="-40" cy="1052" r="10" fill="#0c0a22"/><circle cx="34" cy="1052" r="10" fill="#0c0a22"/><circle cx="-40" cy="1052" r="4" fill="${CR}"/><circle cx="34" cy="1052" r="4" fill="${CR}"/><path d="M58 1038L230 1020V1064L58 1046Z" fill="${CR}" opacity=".22"/></g></g>
+<rect id="shade" y="700" width="${W}" height="380" fill="url(#fade)"/>
+${[['1.10 am','Sami starts the bread.'],['3.25 am','Ruth does her rounds.'],['4.40 am','Noel plays one for the truckies.']].map((l,i)=>`<g id="l${i}"><text x="110" y="952" class="tm">${l[0]}</text><text x="110" y="1022" class="ln">${l[1]}</text></g>`).join('')}
+<g id="end"><text x="98" y="1022" class="ln e">Six stories from while you were asleep.</text><text x="1822" y="1022" class="ln e warm" text-anchor="end">Thursdays from 4 February</text></g>`;
+const view=(o)=>({x:wx(o.c)+23,y:wy(o.r)+38,z:13.2});
+function draw(t){
+ const A=view(rooms[0]),B=view(rooms[1]),C=view(rooms[2]),wide={x:960,y:500,z:.92};
+ const keys=[[0,{...A,x:A.x-14,z:12.2}],[3.1,{...A,x:A.x-5,z:13.6},'lin'],[3.9,{...B,x:B.x-13,z:12.6},'io'],[6.1,{...B,x:B.x-5,z:13.6},'lin'],[6.9,{...C,x:C.x-13,z:12.6},'io'],[9,{...C,x:C.x-6,z:13.2},'lin'],[11.2,wide,'io']];
+ // Zoom in log space, so the pull-back feels even; the centre follows the zoom so the room never slides off screen.
+ const lz=K(t,...keys.map(k=>[k[0],Math.log(k[1].z),k[2]])),z=Math.exp(lz)*(t>3.1&&t<3.9?1-.35*Math.sin(Math.PI*(t-3.1)/.8):t>6.1&&t<6.9?1-.35*Math.sin(Math.PI*(t-6.1)/.8):1);
+ let x,y;if(t>9){const k=clamp((1-1/ (z/1))/(1-1/13.2));x=mix(960,keys[5][1].x,k);y=mix(540,keys[5][1].y,k);const kk=clamp((13.2/z-1)/(13.2/.92-1));x=mix(keys[5][1].x,960,kk);y=mix(keys[5][1].y,500,kk)}else{x=K(t,...keys.slice(0,6).map(k=>[k[0],k[1].x,k[2]]));y=K(t,...keys.slice(0,6).map(k=>[k[0],k[1].y,k[2]]))}
+ $('cam').setAttribute('transform',`translate(960 540) scale(${z.toFixed(4)}) translate(${(-x).toFixed(3)} ${(-y).toFixed(3)})`);
+ const flick=(a)=>t<a?0:t<a+.07?.7:t<a+.14?.1:t<a+.22?.9:1;
+ const lit=[flick(.35),flick(.9),flick(1.5)],form=11.5;
+ for(let i=0;i<info.length;i++){const f=info[i],c=i%COLS,w=Math.floor(i/COLS),order=form+(c/COLS)*.9+(w%3)*.05,L=on.has(i);let o=f.room>=0?lit[f.room]:f.amb?P(t,f.at,f.at+.1,'lin'):0;
+  if(!L)o*=1-P(t,order,order+.12,'lin');show('c'+i,f.room>=0?lit[f.room]:o*(L?1-P(t,order,order+.12,'lin'):1));show('g'+i,L?P(t,order,order+.12,'lin')*(f.room<0?1:.1):0);if(f.room>=0)show('m'+i,1-lit[f.room]);if(!L)show('f'+i,1-.55*P(t,order,order+.3));else if(f.room<0)attr('f'+i,'fill',t>order+.06?'#a87a45':FR)}
+ for(let i=0;i<3;i++){const X=wx(rooms[i].c)+23,Y=wy(rooms[i].r)+26,s=1+.3*P(t,12.5+i*.35,12.85+i*.35,'back');$('big'+i).setAttribute('transform',`translate(${X} ${Y}) scale(${s.toFixed(3)}) translate(${-X} ${-Y})`);show('gl'+i,lit[i]);attr('f'+(rooms[i].r*COLS+rooms[i].c),'fill',s>1.01?LIT:FR)}
+ // rooms
+ const kn=Math.sin(t*5.2),dn=Math.max(0,kn);put('bk',0,dn*1.5);put('ba',0,dn*1.6);$('dough').setAttribute('transform',`translate(23 44.6) scale(${1+dn*.16} ${1-dn*.24}) translate(-23 -44.6)`);put('flour',0,-dn*2.2);show('flour',.3+dn*.7);
+ put('ns',Math.sin(t*1.1)*.3,Math.sin(t*2)*.25,0);put('na',Math.sin(t*9)*.7,Math.cos(t*7)*.35);attr('beat','stroke-dashoffset',(1-((t*.9)%1)*1.0).toFixed(3));
+ const say=Math.abs(Math.sin(t*8)*Math.sin(t*3.1));$('lips').setAttribute('ry',(.35+say*1.3).toFixed(2));put('dj',0,Math.sin(t*4)*.35,0);put('steam',0,-((t*1.2)%1));show('steam',1-((t*1.2)%1));put('rec',Math.sin(t*10)*.12,0);show('air',.78+.22*(Math.sin(t*4)>0));
+ const bl=b=>Math.abs(t-b)<.06?0:1;show('e1',bl(1.9));show('e2',bl(4.9)*bl(5.05));show('e3',bl(7.9));
+ put('taxi',mix(-200,2300,P(t,10,12.6,'lin')),-72,0,1.06);
+ [[.9,3],[4,6],[7,8.9]].forEach(([a,b],i)=>{const k=P(t,a,a+.5,'out');put('l'+i,0,(1-k)*24);show('l'+i,k*(1-P(t,b,b+.3,'in')))});
+ show('shade',1-P(t,9,9.8));show('end',P(t,12.6,13.2,'out'));
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let t0;
+function frame(now){t0??=now;draw(still?POSTER:((now-t0)/1000)%(LENGTH+HOLD)>LENGTH?LENGTH:((now-t0)/1000)%(LENGTH+HOLD));if(!still)requestAnimationFrame(frame)}
+draw(still?POSTER:0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

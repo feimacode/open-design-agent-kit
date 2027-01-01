@@ -1,0 +1,20 @@
+{
+  "brief": "A flyer for the Great Bilby Egg Hunt, run by Cocoa Wren, a made-up chocolate maker in the Dandenong Ranges near Melbourne, in its garden on Easter Saturday, 27 March 2027. In Australia the bilby brings the eggs, so a big drawn bilby with tall pink ears peeks out of its burrow, hugging one. The back is a trail map of the garden with six numbered stops and a clue for each, plus session times, price and how to book. A5, front and back. Apricot, chocolate, mint and pink. Bagel Fat One and Nunito.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 5c69170b",
+    "format": "a5"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-01"
+  }
+}

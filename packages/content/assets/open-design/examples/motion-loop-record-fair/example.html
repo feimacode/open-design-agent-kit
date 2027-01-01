@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="none">
+<title>Record fair: animated poster loop</title>
+<style>
+@font-face { font-family: "Bowlby One"; src: url("assets/bowlby-one-normal-400.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+@font-face { font-family: "DM Sans"; src: url("assets/dm-sans-normal-700.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+:root { --ground: #ffc23d; --ease-enter: cubic-bezier(.2, .8, .2, 1); --motion-slow: 600ms; --motion-scene: 1400ms; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--ground); color: #1b1016; overflow: hidden; }
+.film { width: 100vw; height: 100vh; }
+.title { position: absolute; margin: 0; max-width: 90%; font-size: 16px; clip-path: inset(50%); }
+svg { display: block; width: 100%; height: 100%; }
+text { fill: #2b1717; }
+.h { font-family: "Bowlby One", sans-serif; font-size: 134px; letter-spacing: -2px; }
+.s, .f, .v { font-family: "DM Sans", sans-serif; font-weight: 700; }
+.s { font-size: 54px; }
+.v { font-size: 66px; fill: #fff1d8; letter-spacing: -1px; }
+.f { font-size: 46px; fill: #fff1d8; }
+</style>
+</head>
+<body>
+<h1 class="title">Record fair: animated poster loop</h1>
+<main class="film" data-duration="6000">
+<svg id="film" viewBox="0 0 1080 1350" role="img" aria-label="A giant record spins. A cat in headphones, a magpie, a crocodile with a crate and a wallaby stroll around its edge with records under their arms. Record fair, Sunday 11 April, Thornbury Town Hall."></svg>
+</main>
+<script>
+const LENGTH = 6, HOLD = 0, POSTER = 1, W = 1080, H = 1350;
+// One clock: every position below is a function of t (seconds), so the film can be paused, scrubbed or exported frame by frame.
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,k)=>a+(b-a)*k;
+const E={lin:k=>k,in:k=>k*k*k,out:k=>1-(1-k)**3,io:k=>k<.5?4*k**3:1-(-2*k+2)**3/2,sine:k=>.5-.5*Math.cos(Math.PI*k),back:k=>1+2.7*(k-1)**3+1.7*(k-1)**2,spring:k=>k<=0?0:k>=1?1:1-Math.exp(-6*k)*Math.cos(11*k)*(1-k*k)};
+const P=(t,a,b,e='io')=>E[e](clamp((t-a)/(b-a)));
+const K=(t,...k)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return mix(k[i-1][1],k[i][1],E[k[i][2]||'io']((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
+const rng=s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0),((s^s>>>13)>>>0)/4294967296);
+const els={},$=id=>els[id]||(els[id]=document.getElementById(id));
+const put=(id,x=0,y=0,r=0,sx=1,sy=sx,skew=0)=>$(id).setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) skewX(${skew.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})`);
+const show=(id,o)=>{const e=$(id);e.setAttribute('opacity',clamp(o).toFixed(3));e.style.visibility=o>0?'visible':'hidden'};
+const attr=(id,n,v)=>$(id).setAttribute(n,v);
+
+const INK='#2b1717',RED='#e8452c',MU='#ffc23d',CR='#fff1d8',TE='#1f8a83',PK='#ff9f9a',TAN='#c98745';
+const CX=540,CY=1078,R=455;
+let grooves='';for(let i=0;i<15;i++)grooves+=`<circle r="${200+i*16.5}" fill="none" stroke="${i%5==4?'#5a3a36':'#452927'}" stroke-width="${i%5==4?5:3}"/>`;
+let rays='';for(let i=0;i<18;i++)rays+=`<path transform="rotate(${i*20})" d="M-13 -118L0 -${i%2?158:176}L13 -118Z" fill="${MU}"/>`;
+const disc=`<circle r="${R}" fill="${INK}"/><circle r="${R-8}" fill="none" stroke="#5a3a36" stroke-width="4"/>${grooves}<g transform="scale(.82)"><circle r="222" fill="${TE}"/><circle r="206" fill="none" stroke="${MU}" stroke-width="5"/>${rays}<circle r="116" fill="${RED}"/><path d="M-56 -18C-48 -36 -30 -36 -22 -18M22 -18C30 -36 48 -36 56 -18" stroke="${CR}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M-60 22C-36 70 36 70 60 22Z" fill="${CR}"/><circle cx="-70" cy="14" r="13" fill="${MU}"/><circle cx="70" cy="14" r="13" fill="${MU}"/><circle r="13" fill="${INK}"/></g>`;
+const sheen=`<g fill="${CR}" opacity=".13"><path d="M0 0L-203 -407A455 455 0 0 1 -73 -449Z"/><path d="M0 0L268 -368A455 455 0 0 1 341 -301Z"/><path d="M0 0L203 407A455 455 0 0 1 73 449Z"/></g>`;
+// Each walker stands on y=0. Legs are strokes that swing from the hip, so a step is one number.
+const legs=(id,c,x1,x2,hip,w,shoe)=>[x1,x2].map((x,i)=>`<g transform="translate(${x} ${-hip})"><g id="${id}l${i}"><path d="M0 0V${hip-7}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/><path d="M-9 ${hip}H15C17 ${hip-13} 6 ${hip-15} -2 ${hip-15}H-9Z" fill="${shoe}"/></g></g>`);
+const sleeve=(x,y,a,b,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-36" y="-36" width="72" height="72" rx="3" fill="${a}"/><circle r="23" fill="${b}"/><circle r="6" fill="${a}"/></g>`;
+const cat=id=>{const l=legs(id,RED,-15,15,52,19,CR);return `${l[0]}${l[1]}<path id="${id}t" d="M-26 -72C-66 -64 -76 -104 -60 -126" stroke="${TAN}" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M-33 -50C-37 -100 -25 -126 0 -126C25 -126 37 -100 33 -50Z" fill="${TE}"/><path d="M-34 -62H34M-34 -82H34M-31 -102H31" stroke="${CR}" stroke-width="7"/><g id="${id}h"><path d="M-38 -150L-34 -196L-10 -178ZM38 -150L34 -196L10 -178Z" fill="${TAN}"/><ellipse cy="-150" rx="41" ry="34" fill="${TAN}"/><path d="M-44 -148C-48 -212 48 -212 44 -148" stroke="${INK}" stroke-width="9" fill="none"/><rect x="-54" y="-166" width="19" height="36" rx="9" fill="${RED}"/><rect x="35" y="-166" width="19" height="36" rx="9" fill="${RED}"/><path d="M-20 -152C-16 -160 -8 -160 -4 -152M8 -152C12 -160 20 -160 24 -152" stroke="${INK}" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M-3 -143H7L2 -137ZM2 -137C0 -130 -8 -130 -9 -134M2 -137C4 -130 12 -130 13 -134" fill="${INK}" stroke="${INK}" stroke-width="3" fill-rule="evenodd" stroke-linecap="round"/></g>${sleeve(42,-86,MU,RED,12)}<path d="M20 -106C34 -96 36 -84 44 -76" stroke="${TAN}" stroke-width="13" fill="none" stroke-linecap="round"/>`};
+const bird=id=>{const l=legs(id,RED,-8,13,58,9,RED);return `${l[0]}${l[1]}<path d="M-58 -96L-96 -84L-90 -104L-102 -118L-56 -116Z" fill="${INK}"/><path d="M-62 -100C-60 -46 46 -40 50 -98C52 -128 30 -142 -4 -138C-36 -136 -60 -124 -62 -100Z" fill="${INK}"/><path d="M-22 -58C2 -46 42 -56 48 -92C40 -98 26 -102 14 -100C6 -84 -6 -66 -22 -58Z" fill="${CR}"/><g id="${id}h"><path d="M8 -118C4 -170 20 -190 42 -190C66 -190 76 -170 68 -152C62 -138 56 -120 50 -110Z" fill="${INK}"/><path d="M24 -126C14 -140 16 -158 26 -166C32 -150 40 -134 50 -124Z" fill="${CR}"/><path d="M68 -174L108 -160L70 -154Z" fill="#cfd6d8"/><circle cx="52" cy="-168" r="7" fill="${RED}"/><path d="M24 -190C30 -210 62 -210 66 -186Z" fill="${RED}"/><path d="M56 -192H84" stroke="${RED}" stroke-width="8" stroke-linecap="round"/></g><g id="${id}w"><path d="M-44 -112C-20 -128 20 -118 24 -96C6 -76 -34 -78 -44 -112Z" fill="#4b302d"/></g>`};
+const croc=id=>{const l=legs(id,'#3f9a5b',-17,17,40,21,'#2c7344');return `${l[0]}<path id="${id}t" d="M-24 -44C-58 -42 -84 -24 -112 -30C-90 -52 -60 -84 -26 -88Z" fill="#3f9a5b"/>${l[1]}<path d="M-34 -38C-42 -96 -30 -134 2 -134C32 -134 40 -96 34 -38Z" fill="#3f9a5b"/><path d="M-10 -38C-14 -80 -6 -116 12 -116C32 -110 36 -76 32 -38Z" fill="#d9e68c"/><g id="${id}h"><path d="M-26 -128C-30 -176 6 -184 24 -166L96 -158C112 -156 112 -138 98 -136L20 -122Z" fill="#3f9a5b"/><path d="M28 -138H100" stroke="${INK}" stroke-width="4"/><path d="M40 -138L46 -127L52 -138M62 -138L68 -127L74 -138M82 -138L87 -128L92 -138" fill="${CR}"/><circle cx="4" cy="-174" r="15" fill="#3f9a5b"/><circle cx="6" cy="-174" r="8" fill="${CR}"/><circle cx="9" cy="-174" r="4" fill="${INK}"/><circle cx="98" cy="-155" r="3.5" fill="${INK}"/></g><path d="M-6 -66H66V-30H-6Z" fill="${TAN}"/><path d="M-6 -48H66" stroke="#8d5526" stroke-width="5"/><path d="M2 -66V-92H10V-66M16 -66V-98H24V-66M30 -66V-90H38V-66M44 -66V-96H52V-66" fill="${RED}"/><path d="M16 -66V-98H24V-66M44 -66V-96H52V-66" fill="${PK}"/><path d="M14 -104C32 -96 36 -78 34 -56" stroke="#3f9a5b" stroke-width="14" fill="none" stroke-linecap="round"/>`};
+const wal=id=>{const l=legs(id,TAN,-14,18,34,20,'#8d5526');return `<path id="${id}t" d="M-34 -30C-64 -24 -86 -8 -118 -8C-96 -30 -64 -56 -34 -62Z" fill="#a86a35"/>${l[0]}${l[1]}<path d="M-42 -40C-46 -88 -22 -132 6 -134C34 -130 40 -80 34 -34C10 -22 -30 -22 -42 -40Z" fill="${TAN}"/><path d="M-4 -34C-6 -70 2 -100 16 -108C34 -96 36 -64 32 -34Z" fill="${CR}"/><g id="${id}h"><path d="M-6 -176C-26 -206 -22 -236 -8 -240C6 -228 8 -202 8 -180ZM18 -178C14 -208 26 -236 40 -236C46 -220 40 -196 32 -176Z" fill="${TAN}"/><path d="M-4 -186C-14 -206 -14 -222 -8 -228C0 -216 2 -200 4 -186Z" fill="${PK}"/><path d="M-14 -152C-16 -180 10 -190 28 -184C46 -176 66 -158 70 -146C66 -132 36 -126 16 -128C-2 -130 -12 -138 -14 -152Z" fill="${TAN}"/><circle cx="26" cy="-160" r="5.5" fill="${INK}"/><path d="M62 -154C72 -154 74 -144 68 -140C60 -140 58 -150 62 -154Z" fill="${INK}"/><path d="M-10 -128C4 -116 22 -116 36 -126L42 -112C22 -100 0 -102 -14 -114Z" fill="${TE}"/></g>${sleeve(46,-92,PK,INK,-10)}<path d="M14 -104C30 -100 36 -92 46 -84" stroke="#a86a35" stroke-width="12" fill="none" stroke-linecap="round"/>`};
+const kinds=[cat,bird,croc,wal];let walkers='';for(let i=0;i<12;i++)walkers+=`<g id="p${i}"><g id="q${i}">${kinds[i%4]('a'+i)}</g></g>`;
+let sun='';for(let i=0;i<24;i++)sun+=`<path transform="rotate(${i*15})" d="M0 0L-95 -1500H95Z" fill="#ffb52e"/>`;
+$('film').innerHTML=`<rect width="${W}" height="${H}" fill="${MU}"/><g transform="translate(${CX} ${CY})"><g id="sunb">${sun}</g></g>
+<text x="540" y="190" class="h" text-anchor="middle">RECORD FAIR</text><text x="540" y="266" class="s" text-anchor="middle">Sunday 11 April, 9 am to 3 pm</text>
+<g transform="translate(${CX} ${CY})"><g id="disc">${disc}</g>${sheen}<g id="walk">${walkers}</g></g>
+<rect y="1188" width="${W}" height="162" fill="${RED}"/><text x="540" y="1262" class="v" text-anchor="middle">Thornbury Town Hall</text><text x="540" y="1318" class="f" text-anchor="middle">40 stalls. Gold coin entry.</text>`;
+function draw(t){
+ const k=t/LENGTH,T=Math.PI*2;
+ put('disc',0,0,k*360*2);put('sunb',0,0,k*15);put('walk',0,0,-k*120);
+ for(let i=0;i<12;i++){const ph=k*12*T+i*1.9,st=Math.sin(ph),b=Math.abs(Math.cos(ph)),a='a'+i,tp=i%4;
+  const u=i*30*Math.PI/180;put('p'+i,Math.sin(u)*(R-4),-Math.cos(u)*(R-4),i*30,-1.14,1.14);
+  put('q'+i,0,-b*(tp==3?20:9),st*(tp==2?2.5:3.5));
+  put(a+'l0',0,0,st*26);put(a+'l1',0,0,-st*26);
+  put(a+'h',0,b*5,Math.sin(ph*.5+i)*5);
+  if(tp==1)$(a+'w').setAttribute('transform',`rotate(${(b*-12).toFixed(1)} -40 -108)`);
+  if(tp!=1)$(a+'t').setAttribute('transform',`rotate(${(st*5).toFixed(1)} -28 -60)`);}
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let t0;
+function frame(now){t0??=now;draw(still?POSTER:((now-t0)/1000)%(LENGTH+HOLD)>LENGTH?LENGTH:((now-t0)/1000)%(LENGTH+HOLD));if(!still)requestAnimationFrame(frame)}
+draw(still?POSTER:0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "brief": "A vertical recipe short for jam drops, the thumbprint biscuits. All from above, bright and quick, with every quantity on screen so people can cook from it. The thumb pressing the biscuits is the joke and the star. Candy pink, raspberry, butter yellow and one blue bowl. Keep text out of the areas covered by app buttons. Lilita One and Nunito Sans.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev f107cc55",
+    "note": "Checked at the film's own size, at the start, middle and end of each shot."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-01"
+  }
+}
