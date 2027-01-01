@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-brand-logo-puppets",
+  "title": "Logo pack: Buttonjaw Puppet Theatre",
+  "description": "A logo and four illustrated A4 landscape sheets for a fictional touring puppet theatre in Ballarat, Victoria. A pair of wooden cheeks hinge at two buttons, giving one puppet three different expressions.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Create a four-page A4 landscape logo guide and a set of standalone SVGs for Buttonjaw Puppet Theatre in Ballarat, Victoria. Raspberry #A5194C, mustard #FFBD32 and blush. Shrikhand and Nunito. A pair of wooden cheeks hinge at two buttons, giving one puppet three different expressions. A scalloped proscenium frames a big character and looping title. A cast line-up becomes three enamel badges. A folded playbill places rules on a ticket stub beside the reversed and one-ink names. The touring van pulls up beside a show poster with a branded corner. Include horizontal, stacked, symbol, one-colour and reversed versions, a clear-space diagram and real 16 and 32 px tests."
+      }
+    }
+  }
+}

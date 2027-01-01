@@ -1,0 +1,15 @@
+{
+  "brief": "Create a four-page A4 landscape logo guide and a set of standalone SVGs for Bendmark Ferries on the Brisbane River, Queensland. River blue #004B80, signal orange #FF721F and ice. Barlow Condensed and DM Sans. The lower curve of a B forms a ferry bow above a single line of wake. A tall blue funnel cuts into a wide river panorama, with a low white name board. A route diagram connects alternate signatures as stops. An engineering drawing uses a tenth of the symbol width to set clear space. A jetty sign and a pocket timetable share an orange wharf wall. Include horizontal, stacked, symbol, one-colour and reversed versions, a clear-space diagram and real 16 and 32 px tests.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 5c69170b",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": null
+}

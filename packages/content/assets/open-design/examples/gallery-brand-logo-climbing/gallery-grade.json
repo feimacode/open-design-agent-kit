@@ -1,0 +1,15 @@
+{
+  "brief": "Create a four-page A4 landscape logo guide and a set of standalone SVGs for Uptilt Bouldering in Preston, Victoria. Vermilion #D63220, chalk #FFF8E8 and near-black. Bespoke stepped lettering, Anton and Barlow. Six cut letters step up the wall, with the first two forming the short signature. Open on a climbing-wall mural with oversized rising letters, bolts and angular holds. A steep stepped split contrasts two inks. A type proof uses the U as a measuring gauge. A chalk bag and a punch card sit on diagonal bands like taped routes. Include horizontal, stacked, symbol, one-colour and reversed versions, a clear-space diagram and real 16 and 32 px tests.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 5c69170b",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5
+  },
+  "panel": null
+}

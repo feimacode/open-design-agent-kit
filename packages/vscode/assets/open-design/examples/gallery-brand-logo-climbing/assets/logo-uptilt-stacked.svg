@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 199 265" width="199" height="265">
+<title>Uptilt Bouldering — stacked</title>
+<g transform="translate(0 0) rotate(0) scale(1)">
+<g transform="translate(0 26) rotate(0) scale(1)">
+<path fill="#211F1B" d="M0 0H21V78Q21 85 30 85Q39 85 39 78V0H60V78L43 103H17L0 87Z" fill-rule="evenodd"/>
+</g>
+<g transform="translate(68 13) rotate(0) scale(1)">
+<path fill="#211F1B" d="M0 0H45L60 15V53L44 71H21V103H0ZM21 19V52H39V19Z" fill-rule="evenodd"/>
+</g>
+<g transform="translate(136 0) rotate(0) scale(1)">
+<path fill="#211F1B" d="M0 0H61V21H41V103H20V21H0Z" fill-rule="evenodd"/>
+</g>
+</g>
+<g transform="translate(37 134) rotate(0) scale(1.03 1)">
+<g transform="translate(0 26) rotate(0) scale(1)">
+<path fill="#211F1B" d="M0 0H22V103H0Z" fill-rule="evenodd"/>
+</g>
+<g transform="translate(30 13) rotate(0) scale(1)">
+<path fill="#211F1B" d="M0 0H21V82H55V103H0Z" fill-rule="evenodd"/>
+</g>
+<g transform="translate(93 0) rotate(0) scale(1)">
+<path fill="#211F1B" d="M0 0H61V21H41V103H20V21H0Z" fill-rule="evenodd"/>
+</g>
+</g>
+</svg>

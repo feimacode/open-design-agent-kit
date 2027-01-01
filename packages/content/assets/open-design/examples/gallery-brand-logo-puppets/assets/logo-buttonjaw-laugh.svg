@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<title>Buttonjaw Puppet Theatre — laugh</title>
+<path fill="#A5194C" d="M7 53V33Q7 12 27 12H73Q93 12 93 33V53Q93 90 50 90Q7 90 7 53Z"/>
+<circle fill="#A5194C" cx="22" cy="15" r="12"/>
+<circle fill="#A5194C" cx="78" cy="15" r="12"/>
+<circle fill="#FFBD32" cx="25" cy="16" r="5"/>
+<circle fill="#FFBD32" cx="75" cy="16" r="5"/>
+<path fill="none" d="M22 39Q30 25 38 39M62 39Q70 25 78 39" stroke="#FFF3D9" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path fill="#FFF3D9" d="M17 54Q50 61 83 54Q50 103 17 54"/>
+<circle fill="#FFBD32" cx="11" cy="55" r="11"/>
+<circle fill="#FFBD32" cx="89" cy="55" r="11"/>
+<circle fill="#A5194C" cx="8" cy="55" r="2"/>
+<circle fill="#A5194C" cx="14" cy="55" r="2"/>
+<circle fill="#A5194C" cx="86" cy="55" r="2"/>
+<circle fill="#A5194C" cx="92" cy="55" r="2"/>
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100">
+<title>Cone &amp; Quill Native Nursery — symbol</title>
+<path fill="none" d="M50 57V96" stroke="#224E43" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(49 91) rotate(-42) scale(0.72)">
+<g transform="scale(-1 1)">
+<path fill="#224E43" d="M0 0Q-7 -7 -11 -24L-7 -23L-15 -39L-10 -38L-17 -55L-11 -52L-16 -68L-11 -65L-12 -81L-7 -78L-5 -93L0 -100L8 -87L10 -76L15 -80L11 -63L17 -67L12 -51L17 -54L12 -38L16 -40L9 -24L12 -25Z"/>
+</g>
+</g>
+<g transform="translate(51 91) rotate(42) scale(0.72)">
+<path fill="#224E43" d="M0 0Q-7 -7 -11 -24L-7 -23L-15 -39L-10 -38L-17 -55L-11 -52L-16 -68L-11 -65L-12 -81L-7 -78L-5 -93L0 -100L8 -87L10 -76L15 -80L11 -63L17 -67L12 -51L17 -54L12 -38L16 -40L9 -24L12 -25Z"/>
+</g>
+<rect fill="#AF422C" x="34" y="4" width="32" height="59" rx="15"/>
+<path fill="none" d="M31 17l13 4M69 17l-13 4M31 30l13 4M69 30l-13 4M31 43l13 4M69 43l-13 4" stroke="#224E43" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
