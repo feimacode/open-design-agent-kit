@@ -1,0 +1,15 @@
+{
+  "brief": "A short road safety film for Tallowood Shire Council, a made-up council on the NSW north coast, for social feeds and the library screens. Drivers hit koalas at dusk. No crash, no guilt: make people smile and slow down. The words are the car. Square, 11 seconds, sunset plum and orange. Archivo Black and Figtree.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev f107cc55",
+    "note": "Checked at the film's own size, at the start, middle and end of each shot."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

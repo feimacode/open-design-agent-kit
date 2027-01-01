@@ -1,0 +1,15 @@
+{
+  "brief": "A short film for The Saltbush, a made-up sleeper train from Melbourne to Broken Hill. Sell the feeling of going to sleep in one place and waking in another. Three carriages, three times of day, people in every window, then the whole train in the desert with emus and the price. Rich, warm and drawn, like a railway poster that moves. 16:9. Yeseva One and Jost.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev f107cc55",
+    "note": "Checked at the film's own size, at the start, middle and end of each shot."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 1
+  }
+}

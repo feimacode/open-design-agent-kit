@@ -1,0 +1,15 @@
+{
+  "brief": "A film for the entrance screen of a whale exhibition at Point Merrin Sea Museum, a made-up museum. Make people feel the size of a blue whale with one camera move, not with a list of numbers. Everything must be drawn to the same scale: the diver, the whale and the buses. Bright turquoise water, an orange diver, yellow for measurements. 16:9. Bricolage Grotesque.",
+  "check": {
+    "errors": 0,
+    "warnings": 1,
+    "at": "2027-01-01",
+    "kit": "dev f107cc55",
+    "note": "Checked at the film's own size, at the start, middle and end of each shot."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 6
+  }
+}

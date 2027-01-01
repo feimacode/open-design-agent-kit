@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-psa-koala-crossing",
+  "title": "Koala crossing: road safety film",
+  "description": "An 11-second square road safety film for a shire council. The sentence “Late for dinner” is the car: it speeds, brakes and waits while a koala and her joey cross at their own pace.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A short road safety film for Tallowood Shire Council, a made-up council on the NSW north coast, for social feeds and the library screens. Drivers hit koalas at dusk. No crash, no guilt: make people smile and slow down. The words are the car. Square, 11 seconds, sunset plum and orange. Archivo Black and Figtree."
+      }
+    }
+  }
+}

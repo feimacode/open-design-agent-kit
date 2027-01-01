@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-recipe-jam-drops",
+  "title": "Jam drops: recipe short",
+  "description": "A 20-second vertical recipe film. From butter to first bite, all from above: a bowl, a busy thumb, a spoon of raspberry jam and a tray that turns gold. Every quantity is on screen.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A vertical recipe short for jam drops, the thumbprint biscuits. All from above, bright and quick, with every quantity on screen so people can cook from it. The thumb pressing the biscuits is the joke and the star. Candy pink, raspberry, butter yellow and one blue bowl. Keep text out of the areas covered by app buttons. Lilita One and Nunito Sans."
+      }
+    }
+  }
+}
