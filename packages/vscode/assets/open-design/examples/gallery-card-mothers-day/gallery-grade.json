@@ -1,0 +1,15 @@
+{
+  "brief": "A Mother's Day greeting card by Tin Kettle, a made-up card maker in Hobart. A wobbling tower of odd cups and mugs climbs off the top of the card beside the line “About 10,950 cups of tea.” Inside, the sum is explained (one a day for 30 years), with room to write a message and one last steaming cup. 5 x 7 in, front and inside. Butter yellow, tomato, cobalt and leaf green. Caprasimo and Karla.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 5c69170b",
+    "format": "card-5x7"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  }
+}

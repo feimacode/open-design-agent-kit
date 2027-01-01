@@ -515,5 +515,23 @@
   },
   "gallery-certificate-swim": {
     "tier": "listed"
+  },
+  "gallery-poster-valentines-florist": {
+    "tier": "listed"
+  },
+  "gallery-invite-iftar": {
+    "tier": "listed"
+  },
+  "gallery-flyer-easter-hunt": {
+    "tier": "listed"
+  },
+  "gallery-poster-holi": {
+    "tier": "listed"
+  },
+  "gallery-card-mothers-day": {
+    "tier": "listed"
+  },
+  "gallery-social-pumpkin-trail": {
+    "tier": "listed"
   }
 }

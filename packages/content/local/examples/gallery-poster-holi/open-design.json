@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-poster-holi",
+  "title": "Holi festival poster: Gulmohar Collective",
+  "description": "Four giant letters, four flat colours, and powder that bursts from each one into its neighbours. An A3 poster for a free Holi festival in Parramatta, with times, place, what to wear and what the powder is made of.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A poster for Holi in the Park, a free festival of colour by the made-up Gulmohar Collective in Parramatta, Sydney, on Sunday 21 March 2027, the day before Holi. The four letters of HOLI fill the sheet, each in its own flat colour, and powder bursts from every letter into its neighbours. A3, magenta, turmeric, teal and orange with white. Times, place, what to wear and what the powder is made of sit in one clear strip. Dela Gothic One and Hind."
+      }
+    }
+  }
+}

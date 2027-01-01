@@ -65,6 +65,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ### Examples
 
+- **Gallery-grade flagship examples, wave 21:** Six pieces for holidays and celebrations: a Valentine’s Day florist poster, a street iftar invitation, an Easter egg hunt flyer with a trail map, a Holi poster, a Mother’s Day card and a pumpkin trail carousel. The gallery now labels Mother’s Day cards as greeting cards.
 - **Gallery-grade flagship examples, wave 17:** Six print examples cover a chef’s résumé, a cellar-door brochure, a furniture catalogue, a school newsletter, a coastal photo book and swim certificates. The gallery now labels catalogues, newsletters and photo books under Documents.
 - **Gallery-grade flagship examples, wave 16:** Six social sets cover desk stretches, a honey giveaway, poetry, chair restoration, rescue dogs and a library’s year in numbers.
 - **Gallery-grade flagship examples, wave 15:** Five illustrated A3 posters cover outdoor cinema, theatre, rail travel, a farmers market and an ocean pool. Each includes a square social crop. A two-sided A5 flyer pairs clay animals with a school holiday class timetable and booking QR code.
