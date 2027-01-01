@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>The Saltbush: night train film</title>
+<style>
+@font-face { font-family: "Jost"; src: url("assets/jost-normal-500.woff2") format("woff2"); font-style: normal; font-weight: 500; font-display: swap; }
+@font-face { font-family: "Jost"; src: url("assets/jost-normal-700.woff2") format("woff2"); font-style: normal; font-weight: 700; font-display: swap; }
+@font-face { font-family: "Yeseva One"; src: url("assets/yeseva-one-normal-400.woff2") format("woff2"); font-style: normal; font-weight: 400; font-display: swap; }
+:root { --ground: #a13c6b; --ease-enter: cubic-bezier(.2, .8, .2, 1); --motion-slow: 600ms; --motion-scene: 1400ms; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--ground); color: #ffffff; overflow: hidden; }
+.film { width: 100vw; height: 100vh; }
+.title { position: absolute; margin: 0; max-width: 90%; font-size: 16px; clip-path: inset(50%); }
+svg { display: block; width: 100%; height: 100%; }
+.h, .big { font-family: "Yeseva One", serif; fill: #fff0d2; }
+.h { font-size: 128px; }
+.big { font-size: 168px; fill: #4a1638; }
+.ln { font-family: "Jost", sans-serif; font-weight: 500; font-size: 50px; fill: #4a1638; }
+.ln:not(.b) { font-size: 62px; }
+.b { font-weight: 700; font-size: 76px; }
+.dk { fill: #4a1638; }
+#cam text { font-family: "Jost", sans-serif; }
+</style>
+</head>
+<body>
+<h1 class="title">The Saltbush: night train film</h1>
+<main class="film" data-duration="14000">
+<svg id="film" viewBox="0 0 1920 1080" role="img" aria-label="A red sleeper train runs from a city at dusk, under a sky full of stars, into a red desert at sunrise. Through its windows people eat dinner, read by torch, sleep and wave. At the end, three emus run beside it."></svg>
+</main>
+<script type="text/od-sound" data-od-sound>
+// Wheels on rail joints: two soft double knocks a second over a low rumble.
+const noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate), d = noise.getChannelData(0);
+let seed = 7; for (let i = 0; i < d.length; i++) { seed = (seed * 16807) % 2147483647; d[i] = seed / 1073741823.5 - 1; }
+const rumble = ctx.createBufferSource(); rumble.buffer = noise; rumble.loop = true;
+const low = ctx.createBiquadFilter(); low.type = 'lowpass'; low.frequency.value = 130;
+const bed = ctx.createGain(); bed.gain.setValueAtTime(0, 0); bed.gain.linearRampToValueAtTime(.3, .6); bed.gain.setValueAtTime(.3, 12.6); bed.gain.linearRampToValueAtTime(0, 13.9);
+rumble.connect(low).connect(bed).connect(out); rumble.start(0); rumble.stop(14);
+for (let t = .3; t < 13.2; t += .7) for (const [o, f, v] of [[0, 210, .3], [.13, 165, .22]]) {
+  const hit = ctx.createOscillator(), g = ctx.createGain(); hit.type = 'triangle';
+  hit.frequency.setValueAtTime(f, t + o); hit.frequency.exponentialRampToValueAtTime(f * .5, t + o + .09);
+  g.gain.setValueAtTime(v, t + o); g.gain.exponentialRampToValueAtTime(.001, t + o + .12);
+  hit.connect(g).connect(out); hit.start(t + o); hit.stop(t + o + .14);
+}
+</script>
+<script>
+const LENGTH = 14, HOLD = 1.5, POSTER = 13.4, W = 1920, H = 1080;
+// One clock: every position below is a function of t (seconds), so the film can be paused, scrubbed or exported frame by frame.
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,k)=>a+(b-a)*k;
+const E={lin:k=>k,in:k=>k*k*k,out:k=>1-(1-k)**3,io:k=>k<.5?4*k**3:1-(-2*k+2)**3/2,sine:k=>.5-.5*Math.cos(Math.PI*k),back:k=>1+2.7*(k-1)**3+1.7*(k-1)**2,spring:k=>k<=0?0:k>=1?1:1-Math.exp(-6*k)*Math.cos(11*k)*(1-k*k)};
+const P=(t,a,b,e='io')=>E[e](clamp((t-a)/(b-a)));
+const K=(t,...k)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return mix(k[i-1][1],k[i][1],E[k[i][2]||'io']((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
+const rng=s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0),((s^s>>>13)>>>0)/4294967296);
+const els={},$=id=>els[id]||(els[id]=document.getElementById(id));
+const put=(id,x=0,y=0,r=0,sx=1,sy=sx,skew=0)=>$(id).setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) skewX(${skew.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})`);
+const show=(id,o)=>{const e=$(id);e.setAttribute('opacity',clamp(o).toFixed(3));e.style.visibility=o>0?'visible':'hidden'};
+const attr=(id,n,v)=>$(id).setAttribute(n,v);
+
+const INK='#2a1638',RED='#c8362f',RD='#96242b',CR='#fff0d2',GO='#ffc451',TE='#2f8f8b',SK=['#f2b48c','#a9683f','#7a4630','#ffd0ab'];
+const lerp=(a,b,k)=>{const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),A=p(a),B=p(b);return '#'+A.map((v,i)=>Math.round(v+(B[i]-v)*k).toString(16).padStart(2,'0')).join('')};
+const r=rng(11),f=n=>n.toFixed(0);
+// ---- people, in window units: a window is 130 x 84 and the sill is y = 84
+const face=(x,y,s,skin,hair,id,mood='')=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse rx="11" ry="12.6" fill="${skin}"/><g id="${id}">${mood==='zz'?'':`<circle cx="-4" cy="-1" r="1.5" fill="${INK}"/><circle cx="4" cy="-1" r="1.5" fill="${INK}"/>`}</g>${mood==='zz'?`<path d="M-6.4 0Q-4 2 -1.8 0M1.8 0Q4 2 6.4 0" stroke="${INK}" stroke-width="1.3" fill="none" stroke-linecap="round"/>`:''}<path d="M-4 5Q0 ${mood==='zz'?6.4:9} 4 5" stroke="${INK}" stroke-width="1.5" fill="none" stroke-linecap="round"/>${hair}</g>`;
+const bob=c=>`<path d="M-13 7C-17 -20 17 -20 13 7C10 6 10 -3 7 -6C0 -3 -6 -5 -9 -6C-10 0 -10 6 -13 7Z" fill="${c}"/>`,crop=c=>`<path d="M-11.6 -2C-13 -18 13 -18 11.6 -2C8 -8 -6 -9 -11.6 -2Z" fill="${c}"/>`,bun=c=>`<circle cy="-15" r="6" fill="${c}"/>${crop(c)}`,curls=c=>[[-10,-5],[-7,-11],[0,-13],[7,-11],[10,-5]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5.4" fill="${c}"/>`).join('');
+const win=(x,art,bg='#ffd27a')=>`<svg x="${x}" y="50" width="130" height="84" viewBox="0 0 130 84"><rect width="130" height="84" fill="${bg}"/>${art}</svg><rect x="${x-3}" y="47" width="136" height="90" rx="9" fill="none" stroke="${GO}" stroke-width="6"/>`;
+const lamp=x=>`<path d="M${x} 78V66" stroke="${RD}" stroke-width="2"/><path d="M${x-7} 67L${x-4} 57H${x+4}L${x+7} 67Z" fill="${RED}"/>`,cloth=`<path d="M22 74H108V84H22Z" fill="#fff"/>`;
+const dine1=`<path d="M0 0H18C18 24 10 40 0 46ZM130 0H112C112 24 120 40 130 46Z" fill="${TE}"/><g id="a1"><path d="M10 84C10 58 18 50 32 50C46 50 52 60 52 84Z" fill="${TE}"/>${face(32,36,1.12,SK[1],bob(INK),'b1')}<path d="M44 62L57 50" stroke="${TE}" stroke-width="8" stroke-linecap="round"/><path d="M54 44H62L60 52H56ZM58 52V60" fill="#d8432e" stroke="#fff" stroke-width="1.4"/></g><g id="a2"><path d="M78 84C78 60 84 50 98 50C112 50 120 58 120 84Z" fill="#3b3f8f"/><path d="M92 51L98 60L104 51Z" fill="#fff"/>${face(98,36,1.12,SK[0],crop('#b65a24'),'b2')}<path d="M86 62L73 50" stroke="#3b3f8f" stroke-width="8" stroke-linecap="round"/><path d="M68 44H76L74 52H70ZM72 52V60" fill="#d8432e" stroke="#fff" stroke-width="1.4"/></g>${cloth}${lamp(65)}`;
+const waiter=`<path d="M0 62H130V84H0Z" fill="#e7a24a"/><g id="a3"><path d="M42 84C40 58 50 50 64 50C78 50 86 58 84 84Z" fill="#fff"/><path d="M50 54L58 84H44ZM78 54L70 84H84Z" fill="${RED}"/><path d="M58 53L64 56L70 53V60L64 57L58 60Z" fill="${INK}"/>${face(64,35,1.12,SK[2],crop(INK),'b3')}<path d="M80 60L98 48L98 36" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M80 32H118" stroke="#9aa3b5" stroke-width="3.4" stroke-linecap="round"/><path d="M86 30C86 16 110 16 110 30Z" fill="#dfe5ee"/><circle cx="98" cy="18" r="2.6" fill="#9aa3b5"/></g>`;
+const dine2=`<path d="M0 0H18C18 24 10 40 0 46ZM130 0H112C112 24 120 40 130 46Z" fill="${TE}"/><g id="a4"><path d="M14 84C14 60 22 52 36 52C50 52 56 62 56 84Z" fill="#f58a5f"/>${face(36,38,1.1,SK[3],bun('#dfe3ea'),'b4')}</g><g><path d="M82 84C82 64 88 58 98 58C108 58 114 64 114 84Z" fill="${GO}"/>${face(98,46,.96,SK[3],curls('#8d4a22'),'b5')}</g>${cloth}<path d="M26 74C26 64 46 64 46 74Z" fill="#c46a2c"/><path id="spag" d="M92 72Q98 62 98 54" stroke="#fff3c4" stroke-width="2.6" fill="none"/><path d="M84 74C86 68 108 68 110 74Z" fill="#fff3c4"/>${lamp(65)}`;
+const kid=`<rect width="130" height="84" fill="#3a3470"/><path d="M28 76L124 6V84H28Z" fill="#ffe9a0" opacity=".85" id="beamk"/><path d="M0 72H130V84H0Z" fill="#fff"/><g id="a5"><path d="M10 84C8 56 20 30 44 32C66 34 70 60 68 84Z" fill="${RED}"/><path d="M18 60C30 50 50 50 64 62M14 72C30 62 52 62 67 74" stroke="${RD}" stroke-width="3" fill="none"/>${face(44,54,1.15,SK[1],curls(INK),'b6')}</g><path d="M78 82L72 58L96 54L100 78Z" fill="${TE}"/><path d="M96 54L118 56L124 80L100 78Z" fill="#fff"/><path d="M103 62L115 63M104 67L117 68M105 72L114 72.6" stroke="#9aa3b5" stroke-width="1.6"/><path d="M104 20L106 26L112 28L106 30L104 36L102 30L96 28L102 26Z" fill="${CR}"/>`;
+const sleeper=`<rect width="130" height="84" fill="#2b2a62"/><path d="M0 40H130" stroke="#4a4694" stroke-width="4"/><rect x="4" y="54" width="42" height="22" rx="10" fill="#fff"/><g id="a6"><g transform="rotate(-12 30 52)">${face(32,50,1.15,SK[0],crop('#dfe3ea'),'b7','zz')}</g><path d="M40 84C38 62 52 52 74 52C100 52 122 58 130 66V84Z" fill="${TE}"/><path d="M62 54L58 84M82 53L80 84M102 57L102 84M120 61L122 84" stroke="#257470" stroke-width="4"/></g><g fill="none" stroke="${CR}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path id="z1" d="M57 31H64L57 40H64"/><path id="z2" d="M69 15H78L69 27H78"/></g><path d="M100 54C96 40 112 34 120 40C128 42 128 54 122 58Z" fill="#c98745"/><path d="M106 42L104 32L113 37ZM119 39L126 32L126 43Z" fill="#c98745"/><path d="M108 47Q111 49 113 47M117 47Q120 49 122 47" stroke="${INK}" stroke-width="1.4" fill="none"/>`;
+const blind=`<rect width="130" height="84" fill="#ffc97a"/><path d="M0 0H130V58H0Z" fill="#b5483a"/><path d="M0 14H130M0 28H130M0 42H130" stroke="#9a3a30" stroke-width="2.5"/><path d="M65 58V68" stroke="${INK}" stroke-width="2"/><circle cx="65" cy="70" r="3" fill="${INK}"/><path d="M26 84C26 70 44 70 44 84Z" fill="#8fd2c8"/><path d="M88 84V72H102V84M102 75C109 75 109 82 102 82" fill="#fff" stroke="#fff" stroke-width="2"/>`;
+const coffee=`<g id="a7"><path d="M34 84C32 58 44 50 62 50C80 50 90 60 90 84Z" fill="#3b6fb5"/>${face(60,35,1.18,SK[2],bun(INK),'b8')}<path d="M84 70C96 72 96 60 84 58" stroke="#3b6fb5" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M68 48H86V62C86 66 68 66 68 62Z" fill="#fff"/><path d="M86 51C92 51 92 60 86 60" stroke="#fff" stroke-width="2.6" fill="none"/></g><path id="stm" d="M74 44C71 40 77 37 74 32M81 44C78 40 84 37 81 32" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+const wave=`<g><path d="M30 84C30 62 38 56 50 56C62 56 70 62 70 84Z" fill="${GO}"/>${face(50,44,1.15,SK[0],curls('#8d4a22'),'b9')}<path d="M44 51C46 57 54 57 56 51Z" fill="#8a2a34"/></g><g id="hand"><path d="M70 72L82 44" stroke="${GO}" stroke-width="8" stroke-linecap="round"/><circle cx="84" cy="38" r="7" fill="#e59a6e"/><path d="M80 34L77 27M84 32L84 24M88 34L92 28" stroke="#e59a6e" stroke-width="4" stroke-linecap="round"/></g><path d="M96 84C92 62 98 52 108 52C118 52 124 62 122 84Z" fill="#c98745"/><path d="M98 54L97 42L105 48ZM118 54L120 42L112 48Z" fill="#c98745"/><circle cx="105" cy="57" r="1.5" fill="${INK}"/><circle cx="113" cy="57" r="1.5" fill="${INK}"/><path d="M107 61H111L109 63.4Z" fill="${INK}"/>`;
+const brek=`<g id="a8"><path d="M8 84C8 60 16 50 30 50C44 50 52 58 52 84Z" fill="#8a4f9e"/>${face(30,37,1.1,SK[0],crop('#dfe3ea'),'b10')}<path d="M21 43C24 48 36 48 39 43C36 45 33 42 30 44C27 42 24 45 21 43Z" fill="#dfe3ea"/></g><path d="M78 84C78 60 86 50 100 50C114 50 122 58 122 84Z" fill="#f58a5f"/>${face(100,37,1.1,SK[1],bob('#dfe3ea'),'b11')}${cloth}<ellipse cx="44" cy="74" rx="13" ry="3.4" fill="#dfe5ee"/><ellipse cx="44" cy="72" rx="7" ry="3" fill="#fff"/><circle cx="44" cy="71" r="2.6" fill="${GO}"/><path d="M60 74V62H68V74Z" fill="#ff9a3d"/><path d="M78 74C78 66 94 66 94 74Z" fill="#c46a2c"/>`;
+const wheel=(x,i)=>`<g transform="translate(${x} 196)"><circle r="21" fill="#1b0f28"/><g class="w"><circle r="14" fill="#8b8299"/><path d="M-14 0H14M0 -14V14M-10 -10L10 10M-10 10L10 -10" stroke="#1b0f28" stroke-width="3"/></g><circle r="4.5" fill="${CR}"/></g>`;
+const bogie=x=>`<rect x="${x-52}" y="176" width="104" height="16" rx="5" fill="#35244a"/>${wheel(x-30)}${wheel(x+30)}`;
+const car=(x,wins,name)=>`<g transform="translate(${x} 0)"><rect x="-14" y="150" width="22" height="12" fill="#1b0f28"/><path d="M0 30C0 12 10 6 28 6H632C650 6 660 12 660 30V176H0Z" fill="${RED}"/><path d="M0 30C0 12 10 6 28 6H632C650 6 660 12 660 30V34H0Z" fill="#d9dce6"/><path d="M0 148H660V160H0Z" fill="${CR}"/><path d="M0 160H660V176H0Z" fill="${RD}"/>${wins}<rect x="14" y="46" width="44" height="130" rx="6" fill="${RD}"/><rect x="21" y="56" width="30" height="44" rx="4" fill="#ffd27a"/><rect x="602" y="46" width="44" height="130" rx="6" fill="${RD}"/><rect x="609" y="56" width="30" height="44" rx="4" fill="#ffd27a"/>${bogie(116)}${bogie(544)}</g>`;
+const W3=[86,265,444],cars=[car(0,win(W3[0],coffee,'#f9c77c')+win(W3[1],wave,'#f9c77c')+win(W3[2],brek,'#f9c77c')),car(682,win(W3[0],kid)+win(W3[1],sleeper)+win(W3[2],blind)),car(1364,win(W3[0],dine1)+win(W3[1],waiter)+win(W3[2],dine2))];
+const loco=`<g transform="translate(2046 0)"><rect x="-14" y="150" width="22" height="12" fill="#1b0f28"/><path d="M0 26H330C400 26 452 74 492 130C502 146 500 176 484 176H0Z" fill="${RED}"/><path d="M0 26H330C352 26 372 31 390 40H0Z" fill="#d9dce6"/><path d="M344 48C388 54 418 82 438 108H344Z" fill="#ffe1a8"/><path d="M362 108C362 90 370 84 380 84C392 84 398 92 398 108Z" fill="#3b3f8f"/><circle cx="380" cy="75" r="10" fill="${SK[1]}"/><path d="M369 72C369 60 391 60 391 70L397 73H369Z" fill="${INK}"/><path d="M0 148H499C500 152 500 156 499 160H0Z" fill="${CR}"/><path d="M0 160H499C497 170 492 176 484 176H0Z" fill="${RD}"/>${[30,76,122,168].map(x=>`<path d="M${x} 62H${x+32}M${x} 74H${x+32}M${x} 86H${x+32}M${x} 98H${x+32}" stroke="${RD}" stroke-width="5"/>`).join('')}<path d="M230 76C230 62 250 62 250 75C250 84 234 90 230 99H251M260 76C260 62 280 62 280 75C280 84 264 90 260 99H281" stroke="${CR}" stroke-width="6" fill="none"/><circle cx="480" cy="134" r="9" fill="${GO}"/>${bogie(96)}${bogie(380)}</g><path id="lampb" d="M2530 134L3300 60V240Z" fill="url(#bm)"/>`;
+// ---- landscape: two scrolling strips plus skies that cross-fade
+let far='',near='';
+for(let x=-60;x<2300;x+=0){const w=70+r()*80,h=130+r()*215*(x<1900?1:.5);far+=`<rect x="${f(x)}" y="${f(700-h)}" width="${f(w)}" height="${f(h)}" fill="${['#5a2f6b','#6b3878','#4b275e'][Math.floor(r()*3)]}"/>`;for(let yy=700-h+18;yy<690;yy+=26)for(let xx=x+12;xx<x+w-14;xx+=20)if(r()<.42)far+=`<rect x="${f(xx)}" y="${f(yy)}" width="8" height="12" fill="${GO}"/>`;x+=w+(r()<.3?16:0)}
+far+=`<path d="M1180 700V380L1195 330L1210 380V700Z" fill="#7c4488"/><path d="M1195 330V290" stroke="#7c4488" stroke-width="5"/>`;
+const gum=(x,y,s,c,tr)=>`<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><path d="M-8 0C-4 -60 -10 -90 -30 -130M0 0C0 -60 14 -100 34 -140M-4 -70C10 -100 4 -140 2 -170" stroke="${tr}" stroke-width="12" fill="none" stroke-linecap="round"/><ellipse cx="-44" cy="-150" rx="54" ry="30" fill="${c}"/><ellipse cx="42" cy="-162" rx="58" ry="32" fill="${c}"/><ellipse cx="0" cy="-196" rx="60" ry="34" fill="${c}"/></g>`;
+const silo=x=>`<g transform="translate(${x} 92)"><rect x="0" y="470" width="76" height="240" fill="#39407e"/><rect x="80" y="470" width="76" height="240" fill="#424a8e"/><rect x="160" y="470" width="76" height="240" fill="#39407e"/><path d="M0 470L38 446L76 470ZM80 470L118 446L156 470ZM160 470L198 446L236 470Z" fill="#525ba4"/><rect x="238" y="400" width="44" height="310" fill="#323873"/><rect x="252" y="414" width="14" height="18" fill="${GO}"/></g>`;
+for(const [x,s] of [[2380,1.2],[2640,1],[3330,1.25],[3600,1.05]])near+=gum(x,760,s,'#1d2554','#39407e');near+=silo(2960);near+=`<g transform="translate(3900 740)"><path d="M0 0L16 -190L32 0M5 -60H27M8 -110H24" stroke="#39407e" stroke-width="6" fill="none"/><g transform="translate(16 -190)"><g id="mill">${[0,60,120,180,240,300].map(a=>`<path transform="rotate(${a})" d="M0 0L-12 -52H12Z" fill="#525ba4"/>`).join('')}</g></g></g>`;
+const bush=(x,y,s)=>`<g transform="translate(${f(x)} ${f(y)}) scale(${s})"><ellipse rx="42" ry="22" cy="-16" fill="#7fa08a"/><ellipse cx="-22" cy="-10" rx="26" ry="16" fill="#6a8c7c"/><ellipse cx="14" cy="-26" rx="22" ry="14" fill="#a3bd9f"/></g>`;
+for(let i=0;i<16;i++)near+=bush(5000+i*230+r()*90,770+r()*30,.9+r()*.7);near+=gum(5350,760,.95,'#55785f','#7c3b2c')+gum(6050,760,.72,'#55785f','#7c3b2c')+gum(7600,760,.72,'#55785f','#7c3b2c');
+let stars='';for(let i=0;i<190;i++)stars+=`<circle cx="${f(r()*1920)}" cy="${f(r()*640)}" r="${(1+r()*2.4).toFixed(1)}" fill="${r()<.2?GO:'#fff'}" opacity="${(.4+r()*.6).toFixed(2)}"/>`;for(let i=0;i<260;i++){const u=r(),v=(r()+r()+r()-1.5)*150;stars+=`<circle cx="${f(200+u*1600+v*.4)}" cy="${f(620-u*560+v)}" r="${(.8+r()*1.7).toFixed(1)}" fill="#cfd4ff" opacity=".7"/>`}
+const emu=id=>`<g id="${id}"><g id="${id}a"><path d="M0 0L-8 36L6 70L18 72" stroke="#3a2230" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><g id="${id}b"><path d="M0 0L-8 36L6 70L18 72" stroke="#55333f" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><path d="M-66 8C-70 -34 -30 -52 6 -46C38 -42 50 -20 38 0C22 20 -30 26 -66 8Z" fill="#6b4238"/><path d="M-66 8C-50 -6 -30 -14 -8 -14M-60 14C-40 4 -20 0 6 2" stroke="#4f2f2c" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M26 -24C44 -44 40 -80 50 -104" stroke="#4f2f2c" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M42 -106C42 -122 62 -124 68 -112L84 -106L66 -100C56 -96 44 -98 42 -106Z" fill="#3a2230"/><circle cx="58" cy="-110" r="3" fill="${GO}"/><path d="M44 -84L56 -82" stroke="#7fb0c0" stroke-width="8"/></g>`;
+const g=(id,a)=>`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${a.map(([o,c,q])=>`<stop offset="${o}" stop-color="${c}" stop-opacity="${q??1}"/>`).join('')}</linearGradient>`;
+$('film').innerHTML=`<defs>${g('s1',[[0,'#3b1d5e'],[.35,'#a13c6b'],[.55,'#f0774f'],[.7,'#ffc065']])}${g('s2',[[0,'#0d1140'],[.5,'#1e2468'],[.72,'#3b3f8f']])}${g('s3',[[0,'#9cc3e4'],[.26,'#ffc9a8'],[.46,'#ffc27a'],[.62,'#ffe6a3']])}<linearGradient id="bm"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".6"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>${g('sh',[[0,INK,0],[1,INK,.8]])}</defs>
+<rect width="${W}" height="${H}" fill="url(#s1)"/><g id="nsky"><rect width="${W}" height="${H}" fill="url(#s2)"/><g id="stars">${stars}</g></g><g id="dsky"><rect width="${W}" height="${H}" fill="url(#s3)"/><circle id="sun" cx="1420" cy="0" r="118" fill="#fff6d6"/></g>
+<g id="land"><g id="city">${far}</g><path id="hill" d="M-10 700C240 640 420 690 660 660C900 630 1120 690 1340 660C1560 632 1760 680 1940 650V1200H-10Z"/><rect id="plain" x="-10" y="700" width="1940" height="900"/><g id="nr">${near}</g></g>
+<g id="ground"><rect id="fg" x="-10" y="0" width="1940" height="900"/><g id="tuft"></g></g>
+<g id="cam"><ellipse cx="1270" cy="250" rx="1330" ry="20" fill="#5e1f22" opacity=".45"/><path d="M-3000 217H6000" stroke="#1b0f28" stroke-width="7"/><path id="ties" d="M-3000 226H6000" stroke="#1b0f28" stroke-width="10" stroke-dasharray="16 20"/>${cars.join('')}${loco}</g><g id="emus">${emu('m2')}${emu('m1')}${emu('m3')}</g><g id="fb">${[0,1,2,3,4].map(i=>bush(i*620+60,[1075,1096,1080,1100,1070][i],[3.2,2.4,3.6,2.8,3][i])).join('')}</g>
+${[['Dinner in the city.'],['Stars over the Mallee.'],['Breakfast in the desert.']].map((l,i)=>`<g id="l${i}"><text x="100" y="186" class="h${i===2?' dk':''}">${l[0]}</text></g>`).join('')}
+<g id="end"><text x="96" y="222" class="big">The Saltbush</text><text x="104" y="316" class="ln">Melbourne to Broken Hill, overnight.</text><text x="104" y="412" class="ln b">Sleeper berths from $189.</text></g>`;
+let tuft='';for(let i=0;i<14;i++)tuft+=`<path d="M${i*210+r()*80} ${60+r()*90}l-10 -26l14 18l4 -30l8 30l14 -16l-10 24Z"/>`;$('tuft').innerHTML=tuft;
+const wheels=[...document.querySelectorAll('.w')];
+function draw(t){
+ const n=P(t,2.9,4.3,'sine'),d=P(t,6.5,8,'sine'),pull=P(t,9.4,11.4,'io');
+ show('nsky',n*(1-d*.0));show('dsky',d);$('sun').setAttribute('cy',mix(700,430,P(t,7,13.5,'out')).toFixed(1));
+ const c3=(a,b,c)=>lerp(lerp(a,b,n),c,d);
+ attr('hill','fill',c3('#7a3566','#232a6a','#c2573f'));attr('plain','fill',c3('#4b2a55','#1c2258','#d86a3c'));attr('fg','fill',c3('#3a2148','#151a47','#b94a2e'));attr('tuft','fill',c3('#533061','#232a6a','#8fa887'));
+ const s=t*560;put('land',0,mix(-250,-105,pull));put('city',-s*.5,120);show('city',1-P(t,3.4,4.4));put('nr',-s*.93,0);$('mill').setAttribute('transform',`rotate(${t*130})`);put('stars',-t*5,0);
+ // camera along the train: x is the point of the train held at the centre of the frame
+ const cx=K(t,[0,1800],[2.9,1690,'lin'],[3.7,1060,'io'],[6.3,960,'lin'],[7.1,385,'io'],[9.4,300,'lin'],[11.4,1272,'io']),sc=Math.exp(K(t,[0,Math.log(2.8)],[9.4,Math.log(2.8)],[11.4,Math.log(.715)],[14,Math.log(.71)]));
+ const base=mix(1010,838,pull),bob=Math.sin(t*9)*.5;
+ $('cam').setAttribute('transform',`translate(960 ${(base+bob).toFixed(2)}) scale(${sc.toFixed(4)}) translate(${(-cx).toFixed(2)} -217)`);
+ put('ground',0,mix(985,800,pull));put('tuft',-(s*1.3)%210,0);
+ attr('ties','stroke-dashoffset',((s/2.8*3)%36).toFixed(1));wheels.forEach(w=>w.setAttribute('transform',`rotate(${(s*1.7).toFixed(1)})`));
+ show('lampb',(1-d)*.9);
+ const sw=Math.sin(t*3.1);['a1','a2','a4','a7','a8'].forEach((q,i)=>put(q,Math.sin(t*3+i)*.8,Math.sin(t*6+i*2)*.5));put('a3',Math.sin(t*2)*3,Math.sin(t*6)*.6);put('a6',0,Math.sin(t*1.9)*1);
+ $('hand').setAttribute('transform',`rotate(${Math.sin(t*9)*16} 70 74)`);for(let i=1;i<=11;i++)if(i!==7)show('b'+i,Math.abs(((t+i*.7)%3.1)-.1)<.07?0:1);
+ for(const [id,o] of [['z1',0],['z2',.5]]){const k=(t*.6+o)%1;put(id,k*7,-k*12);show(id,Math.sin(k*Math.PI))}{const k=(t*.8)%1;put('stm',0,-k*6);show('stm',Math.sin(k*Math.PI))}show('beamk',.72+.12*sw);
+ ['m1','m2','m3'].forEach((m,i)=>{const a=t*11+i*1.3;put(m,mix(-500,1000,P(t,9.6,14,'lin'))+[0,-230,-420][i],[975,945,985][i]-Math.abs(Math.sin(a))*12,0,[1,.8,.9][i],[1,.8,.9][i]);put(m+'a',0,0,Math.sin(a)*42);put(m+'b',0,0,-Math.sin(a)*42)});show('emus',P(t,9.4,9.6));put('fb',500-(s*1.5)%1240,mix(200,0,pull));show('fb',pull);
+ [[.35,2.9],[3.7,6.4],[7.1,9.3]].forEach(([a,b],i)=>{const k=P(t,a,a+.55,'out');put('l'+i,(1-k)*-40,0);show('l'+i,k*(1-P(t,b-.3,b,'in')))});
+ const e=P(t,10.9,11.7,'out');put('end',0,(1-e)*40);show('end',e);
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let t0;
+function frame(now){t0??=now;draw(still?POSTER:((now-t0)/1000)%(LENGTH+HOLD)>LENGTH?LENGTH:((now-t0)/1000)%(LENGTH+HOLD));if(!still)requestAnimationFrame(frame)}
+draw(still?POSTER:0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

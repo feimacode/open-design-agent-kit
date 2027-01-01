@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="od-motion-audio" content="required">
+<title>How big is a blue whale? Museum film</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("assets/bricolage-grotesque-normal-600.woff2") format("woff2"); font-style: normal; font-weight: 600; font-display: swap; }
+@font-face { font-family: "Bricolage Grotesque"; src: url("assets/bricolage-grotesque-normal-800.woff2") format("woff2"); font-style: normal; font-weight: 800; font-display: swap; }
+:root { --ground: #0a4a78; --ease-enter: cubic-bezier(.2, .8, .2, 1); --motion-slow: 600ms; --motion-scene: 1400ms; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--ground); color: #ffffff; overflow: hidden; }
+.film { width: 100vw; height: 100vh; }
+.title { position: absolute; margin: 0; max-width: 90%; font-size: 16px; clip-path: inset(50%); }
+svg { display: block; width: 100%; height: 100%; }
+text { font-family: "Bricolage Grotesque", sans-serif; fill: #f3fbf4; }
+.h { font-weight: 800; font-size: 116px; letter-spacing: -3px; }
+.num { font-weight: 800; font-size: 84px; fill: #ffd24a; letter-spacing: -2px; }
+.ln { font-weight: 600; font-size: 46px; }
+.m { font-size: 56px; font-weight: 800; }
+.g { font-size: 280px; letter-spacing: -12px; }
+.tag { font-size: 52px; font-weight: 800; fill: #ffd24a; }
+.b { font-weight: 800; fill: #ffd24a; }
+</style>
+</head>
+<body>
+<h1 class="title">How big is a blue whale? Museum film</h1>
+<main class="film" data-duration="15000">
+<svg id="film" viewBox="0 0 1920 1080" role="img" aria-label="A diver in orange waves. The camera moves to a large brown eye in blue skin, then pulls back to show a whole blue whale with the tiny diver at its nose. A line marks 30 metres, and two and a half white buses roll in below."></svg>
+</main>
+<audio-cue data-cue="soft-bed" data-start="0" data-volume="0.4" data-duration="15"></audio-cue>
+<audio-cue data-cue="riser" data-start="6.4" data-volume="0.3"></audio-cue>
+<audio-cue data-cue="hit" data-start="9.2" data-volume="0.45"></audio-cue>
+<audio-cue data-cue="whoosh" data-start="10.5" data-volume="0.3"></audio-cue>
+<script>
+const LENGTH = 15, HOLD = 1.5, POSTER = 14.4, W = 1920, H = 1080;
+// One clock: every position below is a function of t (seconds), so the film can be paused, scrubbed or exported frame by frame.
+const clamp=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),mix=(a,b,k)=>a+(b-a)*k;
+const E={lin:k=>k,in:k=>k*k*k,out:k=>1-(1-k)**3,io:k=>k<.5?4*k**3:1-(-2*k+2)**3/2,sine:k=>.5-.5*Math.cos(Math.PI*k),back:k=>1+2.7*(k-1)**3+1.7*(k-1)**2,spring:k=>k<=0?0:k>=1?1:1-Math.exp(-6*k)*Math.cos(11*k)*(1-k*k)};
+const P=(t,a,b,e='io')=>E[e](clamp((t-a)/(b-a)));
+const K=(t,...k)=>{if(t<=k[0][0])return k[0][1];for(let i=1;i<k.length;i++)if(t<k[i][0])return mix(k[i-1][1],k[i][1],E[k[i][2]||'io']((t-k[i-1][0])/(k[i][0]-k[i-1][0])));return k[k.length-1][1]};
+const rng=s=>()=>((s=Math.imul(s^s>>>15,2246822519)+0x9e3779b9|0),((s^s>>>13)>>>0)/4294967296);
+const els={},$=id=>els[id]||(els[id]=document.getElementById(id));
+const put=(id,x=0,y=0,r=0,sx=1,sy=sx,skew=0)=>$(id).setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${r.toFixed(2)}) skewX(${skew.toFixed(2)}) scale(${sx.toFixed(4)} ${sy.toFixed(4)})`);
+const show=(id,o)=>{const e=$(id);e.setAttribute('opacity',clamp(o).toFixed(3));e.style.visibility=o>0?'visible':'hidden'};
+const attr=(id,n,v)=>$(id).setAttribute(n,v);
+
+// The world is in units of 1 cm: the whale is 3000 units (30 metres) from nose to fluke.
+const INK='#06283f',OR='#ff7a2e',OD='#d9541a',YE='#ffd24a',CR='#f3fbf4',W1='#3b82c4',W2='#2a68a6',W3='#86bfe6',BE='#c8dfe3';
+const r=rng(31),f=n=>n.toFixed(1);
+const body='M1500 -20C1470 -95 1330 -150 1130 -172C860 -205 520 -200 180 -180C-240 -156 -640 -116 -980 -74C-1120 -58 -1240 -44 -1330 -38L-1330 22C-1200 34 -1000 66 -780 104C-420 166 0 214 420 224C860 232 1260 190 1430 90C1484 54 1510 14 1500 -20Z';
+const belly='M1494 22C1380 62 1180 84 960 78C700 74 420 92 120 126C-80 148 -240 152 -380 150C-120 198 160 220 420 224C860 232 1260 190 1430 90C1468 64 1488 44 1494 22Z';
+let gro='';for(let i=0;i<15;i++){const y=84+i*9.4,e=-300+Math.abs(i-8)*34,sx=1478-i*i*2.1;gro+=`<path d="M${f(sx)} ${f(38+i*10)}C${f(sx-240)} ${f(y+14+i*1.3)} 620 ${f(y+18+i*1.6)} ${f(e)} ${f(122+i*5)}" stroke="#8fb4c4" stroke-width="3.4" fill="none"/>`}
+const blot=(a,b)=>{const n=9,p=[];for(let i=0;i<n;i++){const u=i/n*6.283,k=.62+r()*.7;p.push([Math.cos(u)*a*k,Math.sin(u)*b*k])}return p.map((q,i)=>{const z=p[(i+1)%n],m=[(q[0]+z[0])/2,(q[1]+z[1])/2];return (i?'':`M${f((p[n-1][0]+q[0])/2)} ${f((p[n-1][1]+q[1])/2)}`)+`Q${f(q[0])} ${f(q[1])} ${f(m[0])} ${f(m[1])}`}).join('')+'Z'};
+let mot='';for(let i=0;i<330;i++){const x=-1150+r()*2450,y=-165+r()*190,w=4+r()*r()*40;mot+=`<path d="${blot(w,w*(.3+r()*.35))}" fill="${r()<.6?W3:W2}" opacity="${f(.22+r()*.3)}" transform="translate(${f(x)} ${f(y)}) rotate(${f(-14+r()*28)})"/>`}
+const whale=`<g id="fluke2"><path d="M-1290 -40C-1370 -50 -1440 -50 -1504 -40C-1440 -26 -1370 -18 -1290 -8Z" fill="#235a92"/></g><path d="M-700 -106C-738 -128 -756 -150 -792 -158C-790 -134 -796 -112 -806 -94Z" fill="${W2}"/><clipPath id="bc"><path d="${body}"/></clipPath><path d="${body}" fill="${W1}"/><g clip-path="url(#bc)"><path d="M1500 -20C1470 -95 1330 -150 1130 -172C860 -205 520 -200 180 -180C-240 -156 -640 -116 -1330 -38V-10C-900 -60 -300 -120 180 -138C560 -150 1060 -130 1500 20Z" fill="${W2}" opacity=".55"/>${mot}<path d="${belly}" fill="${BE}"/>${gro}</g>
+<path d="M1496 14C1380 50 1200 62 1020 52C970 48 930 60 900 86" stroke="${INK}" stroke-width="6" fill="none" stroke-linecap="round"/>
+<g id="eye" transform="translate(904 23) scale(.36) translate(-904 -23)"><path d="M850 24C858 -10 944 -12 956 22C946 52 864 54 850 24Z" fill="#2a68a6"/><clipPath id="op"><path d="M872 24C880 6 926 4 938 21C926 40 884 42 872 24Z"/></clipPath><g id="ball"><path d="M872 24C880 6 926 4 938 21C926 40 884 42 872 24Z" fill="#cfe3e8"/><g clip-path="url(#op)"><circle cx="901" cy="23" r="25" fill="#3a2216"/><circle cx="901" cy="23" r="19" fill="#542f1a"/><ellipse cx="901" cy="23" rx="12" ry="9" fill="#08080f"/><ellipse cx="909" cy="15" rx="4.2" ry="3" fill="#fff"/><circle cx="893" cy="29" r="1.6" fill="#fff" opacity=".7"/></g></g><path d="M864 25C872 -2 930 -6 946 20C924 9 884 11 864 25Z" fill="#1d4f80"/><path d="M852 10C870 -18 934 -20 956 6M844 -2C868 -38 942 -38 968 -4M838 -16C866 -58 950 -58 982 -16M862 38C880 54 930 54 948 35M854 50C880 72 934 70 958 46M846 64C880 92 944 90 972 58M956 24C974 26 990 34 1000 46M956 14C978 12 998 18 1014 30M846 24C830 28 816 38 808 52M846 14C828 12 808 20 796 32" stroke="#1d4f80" stroke-width="3" fill="none" stroke-linecap="round"/></g>
+<g id="flip"><path d="M560 130C500 190 400 262 262 300C280 244 330 168 430 108Z" fill="${W2}"/><path d="M548 134C490 186 410 236 300 276" stroke="${W3}" stroke-width="5" fill="none" opacity=".6"/></g>`;
+const diver=`<g id="dl1"><path d="M-22 4C-60 2 -84 6 -108 4L-108 -8C-84 -10 -60 -12 -22 -12Z" fill="${OD}"/><path d="M-104 -10L-172 -24C-176 -6 -172 10 -168 16L-104 8Z" fill="${YE}"/></g><g id="dl2"><path d="M-22 8C-60 10 -84 14 -108 14L-108 2C-84 0 -60 -4 -22 -6Z" fill="${OR}"/><path d="M-104 0L-172 -2C-178 14 -174 28 -168 34L-104 18Z" fill="${YE}"/></g><path d="M-30 -12C0 -18 24 -18 36 -12C42 -2 40 8 32 12C10 14 -14 14 -30 8Z" fill="${OR}"/><rect x="-22" y="-38" width="52" height="21" rx="10" fill="${YE}"/><path d="M30 -28H40" stroke="${INK}" stroke-width="5"/><path d="M-10 -16V10M16 -17V12" stroke="${INK}" stroke-width="4"/><circle cx="50" cy="-3" r="15" fill="${INK}"/><ellipse cx="55" cy="-2" rx="11.5" ry="12.5" fill="#e7a47c"/><rect x="45" y="-12" width="22" height="12" rx="5" fill="#bff0f5" stroke="${YE}" stroke-width="3"/><circle cx="53" cy="-6" r="1.9" fill="${INK}"/><circle cx="61" cy="-6" r="1.9" fill="${INK}"/><rect x="53" y="3" width="10" height="6.4" rx="3" fill="${INK}"/><path d="M63 6C72 4 70 -24 40 -28" stroke="${INK}" stroke-width="3" fill="none"/><g id="darm"><path d="M22 0C36 14 56 18 78 10" stroke="${OD}" stroke-width="11" fill="none" stroke-linecap="round"/><circle cx="82" cy="8" r="5.4" fill="#e7a47c"/><path d="M84 5L90 -1M86 7L93 4M86 9L93 10" stroke="#e7a47c" stroke-width="3" stroke-linecap="round"/></g>`;
+const bus=x=>`<g transform="translate(${x} 0)"><path d="M0 -290C0 -304 8 -310 20 -310H1170C1190 -310 1200 -296 1200 -280V-46H0Z" fill="#f6f1e0"/><path d="M0 -112H1200V-90H0Z" fill="#f07a2a"/>${[40,200,360,520,680,840].map(a=>`<rect x="${a}" y="-270" width="140" height="120" rx="10" fill="#3d9fc0"/>`).join('')}<path d="M1010 -270H1086V-46H1010Z" fill="#3d9fc0"/><path d="M1048 -270V-46" stroke="#f6f1e0" stroke-width="9"/><path d="M1112 -270H1186V-150H1112Z" fill="#3d9fc0"/><circle cx="230" cy="-46" r="50" fill="${INK}"/><circle cx="230" cy="-46" r="22" fill="${CR}"/><circle cx="930" cy="-46" r="50" fill="${INK}"/><circle cx="930" cy="-46" r="22" fill="${CR}"/></g>`;
+const rim=`<g id="fluke"><path d="M-1120 -58C-1300 -38 -1420 -22 -1540 30C-1480 42 -1400 42 -1320 32C-1260 26 -1190 36 -1120 48Z" fill="url(#fg)"/><path d="M-1120 -54C-1300 -34 -1420 -19 -1534 29" stroke="#9fe6ee" stroke-width="8" fill="none" opacity=".8" stroke-linecap="round"/></g><path d="${body}" clip-path="url(#bc)" stroke="url(#rg)" stroke-width="20" fill="none"/><path d="M-700 -106C-738 -128 -756 -150 -792 -158" stroke="#9fe6ee" stroke-width="7" fill="none" opacity=".8" stroke-linecap="round"/><path d="M930 -183C1000 -190 1035 -203 1075 -202C1112 -201 1135 -186 1196 -163L1180 -132H940Z" fill="#3274b4"/><path d="M930 -182C1000 -189 1035 -201 1075 -200C1112 -199 1135 -184 1196 -161" stroke="#9fe6ee" stroke-width="9" fill="none" opacity=".85" stroke-linecap="round"/>`;
+let bub='';for(let i=0;i<10;i++)bub+=`<circle id="bb${i}" r="${f(2+r()*4.5)}" fill="none" stroke="${CR}" stroke-width="1.6"/>`;
+let krill='';for(let i=0;i<90;i++)krill+=`<circle cx="${f(r()*1920)}" cy="${f(r()*1080)}" r="${f(1.5+r()*3)}" fill="#d8fbf0" opacity="${f(.12+r()*.3)}"/>`;
+const fish=Array.from({length:22},(_,i)=>{const x=(i%7)*46+r()*26,y=Math.floor(i/7)*34+r()*20;return `<path transform="translate(${f(x)} ${f(y)})" d="M14 0C8 -7 -6 -7 -12 0L-20 -6V6L-12 0C-6 7 8 7 14 0Z" fill="${CR}"/>`}).join('');
+$('film').innerHTML=`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22b3b8"/><stop offset=".45" stop-color="#0f86a6"/><stop offset="1" stop-color="#0a4a78"/></linearGradient><linearGradient id="ray" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eafff4" stop-opacity=".2"/><stop offset="1" stop-color="#eafff4" stop-opacity="0"/></linearGradient><linearGradient id="fg" gradientUnits="userSpaceOnUse" x1="-1500" y1="0" x2="-1150" y2="0"><stop offset="0" stop-color="${W2}"/><stop offset="1" stop-color="${W1}"/></linearGradient><linearGradient id="rg" gradientUnits="userSpaceOnUse" x1="0" y1="-200" x2="0" y2="-10"><stop offset="0" stop-color="#9fe6ee" stop-opacity=".95"/><stop offset=".7" stop-color="#9fe6ee" stop-opacity=".7"/><stop offset="1" stop-color="#9fe6ee" stop-opacity="0"/></linearGradient><radialGradient id="halo"><stop offset="0" stop-color="#7fe6e0" stop-opacity=".55"/><stop offset="1" stop-color="#7fe6e0" stop-opacity="0"/></radialGradient><clipPath id="half"><rect x="2400" y="-320" width="600" height="330"/></clipPath></defs>
+<rect width="${W}" height="${H}" fill="url(#sea)"/><g id="rays">${[[150,90,-120],[520,170,-40],[980,110,60],[1400,200,160]].map(a=>`<path d="M${a[0]} -20H${a[0]+a[1]}L${a[0]+a[1]*2.4+a[2]*2} 1000H${a[0]+a[2]*2-90}Z" fill="url(#ray)"/>`).join('')}</g><g id="krill">${krill}</g>
+<g id="cam"><ellipse cx="0" cy="10" rx="1900" ry="430" fill="url(#halo)"/><g id="wh">${whale}${rim}</g><g id="dv">${diver}</g>${bub}<g id="fish">${fish}</g></g>
+<use href="#rays" opacity=".4"/><g id="bus"><g id="busin"></g></g>
+<g id="dim" stroke="${YE}" stroke-width="5" stroke-linecap="round"><path id="dl" d="M0 0"/><path id="dt1" d="M0 -14V14"/><path id="dt2" d="M0 -14V14"/></g><text id="num" x="960" y="0" class="num" text-anchor="middle">30 metres</text>
+<g id="l0"><text x="110" y="190" class="h">This is Mia.</text><text x="114" y="262" class="ln">1.7 metres, without the flippers.</text></g><g id="l1"><text x="110" y="190" class="h">This is an eye.</text></g><g id="l2"><text x="110" y="190" class="h">It’s looking at Mia.</text></g><g id="l3"><text x="110" y="156" class="h">A blue whale.</text></g>
+<text id="tag" class="tag" text-anchor="end">1.7 m</text><g id="end"><text x="106" y="276" class="h g">Giants</text><text x="1810" y="106" class="ln m" text-anchor="end">From 20 March</text><text x="1810" y="172" class="ln m" text-anchor="end">Point Merrin Sea Museum</text></g>`;
+$('busin').innerHTML=bus(0)+bus(1224)+`<clipPath id="hc"><rect x="2448" y="-330" width="576" height="340"/></clipPath><g clip-path="url(#hc)">${bus(2448)}</g><path d="M3024 -310V-46" stroke="${CR}" stroke-width="10" stroke-dasharray="22 18"/>`;
+const DX=1150,DY=-10;
+function draw(t){
+ const lz=K(t,[0,Math.log(5)],[2.6,Math.log(4.6)],[3.9,Math.log(13.6)],[6,Math.log(13)],[9.2,Math.log(.58),'io'],[15,Math.log(.575)]),z=Math.exp(lz);
+ const late=t>3.9,dvx=late?K(t,[4.2,738],[5.4,800,'out'],[6.6,803,'lin'],[10,985],[15,1030]):K(t,[0,1780],[2.6,1810],[5,1830]),dvy=late?K(t,[4.2,38],[6.6,36],[10,-262],[15,-270]):0;
+ const pan=P(t,2.6,3.9,'io'),pull=P(t,6,9.2,'io');
+ const kk=t>6?clamp((13/z-1)/(13/.58-1)):0;
+ const fx=mix(mix((late?1830:dvx)-10,898,pan),-18,kk),fy=mix(mix(-14,18,pan),30,kk);
+ $('cam').setAttribute('transform',`translate(960 ${mix(600,470,pull).toFixed(1)}) scale(${z.toFixed(4)}) translate(${(-fx).toFixed(2)} ${(-fy).toFixed(2)})`);
+ const sway=Math.sin(t*1.3);put('wh',Math.sin(t*.7)*2,sway*(t>3&&t<7?1+2*P(t,6,7):3));$('fluke').setAttribute('transform',`translate(-1120 0) skewY(${(sway*4.5).toFixed(2)}) scale(1 ${(1+Math.cos(t*1.3)*.12).toFixed(3)}) translate(1120 0)`);$('fluke2').setAttribute('transform',$('fluke').getAttribute('transform'));$('flip').setAttribute('transform',`rotate(${(sway*4).toFixed(2)} 500 120)`);
+ put('dv',dvx,dvy+Math.sin(t*2)*(late&&t<7?1:3),Math.sin(t*1.4)*2-(t>6.6?16*Math.sin(Math.PI*P(t,6.6,10)):0));$('dl1').setAttribute('transform',`rotate(${f(Math.sin(t*5)*11)} -24 -4)`);$('dl2').setAttribute('transform',`rotate(${f(-Math.sin(t*5)*11)} -24 0)`);$('darm').setAttribute('transform',`rotate(${f(K(t,[3,-52],[3.8,4],[7,4],[9,-52])+Math.sin(t*8)*(t>3.4&&t<7.5?3:20))} 22 2)`);
+ const bk=clamp(1.25-Math.abs(t-5.05)/.13);$('ball').setAttribute('transform',`translate(0 23) scale(1 ${f(1-bk*.94)}) translate(0 -23)`);
+ for(let i=0;i<10;i++){const k=(t*.45+i*.1)%1;put('bb'+i,dvx+58+Math.sin(k*9+i)*6+(i%3)*5,dvy-16-k*120);show('bb'+i,Math.sin(k*Math.PI)*.9*(1-P(t,3.4,3.9)*(1-P(t,7,7.6))))}
+ {const z2=z,sx=960+(dvx-196-fx)*z2,sy=mix(600,470,pull)+(dvy+18-fy)*z2;attr('tag','x',sx.toFixed(1));attr('tag','y',sy.toFixed(1));show('tag',P(t,9.7,10.2))}
+ put('fish',mix(-900,-300,t/14),-330);show('fish',pull*.8*(1-P(t,11.5,12)));put('krill',0,-t*9);put('rays',Math.sin(t*.5)*26,0);show('rays',.9);
+ const yl=772,half=873;const g=P(t,8.9,9.7,'io');$('dl').setAttribute('d',`M${f(960-half*g)} ${yl}H${f(960+half*g)}`);put('dt1',960-half*g,yl);put('dt2',960+half*g,yl);show('dim',g>0?1:0);put('num',0,yl-26);show('num',P(t,9.3,9.7));
+ const b=P(t,10.5,11.5,'out');$('bus').setAttribute('transform',`translate(${f(mix(-1900,87,b))} 1010) scale(.5755)`);show('bus',t>10.4?1:0);
+ $('num').textContent=t<11.1?'30 metres':'30 metres, or two and a half buses';
+ [['l0',.3,2.5],['l1',3.6,5.1],['l2',5.35,7],['l3',8.3,11.9]].forEach(([id,a,c])=>{const k=P(t,a,a+.5,'out');put(id,0,(1-k)*30);show(id,k*(1-P(t,c,c+.25,'in')))});
+ {const k=P(t,12.1,12.6,'out');put('end',0,(1-k)*30);show('end',k)};
+}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let t0;
+function frame(now){t0??=now;draw(still?POSTER:((now-t0)/1000)%(LENGTH+HOLD)>LENGTH?LENGTH:((now-t0)/1000)%(LENGTH+HOLD));if(!still)requestAnimationFrame(frame)}
+draw(still?POSTER:0);requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -65,6 +65,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ### Examples
 
+- **Gallery-grade flagship examples, wave 22:** Six animated pieces, drawn in code with their own sound or none: a road safety film where the words are the car and a koala crosses, a looping record fair poster, documentary titles spelled by lit windows, a night train film, a jam drops recipe short and a museum film that shows a blue whale at true scale.
 - **Gallery-grade flagship examples, wave 21:** Six pieces for holidays and celebrations: a Valentine’s Day florist poster, a street iftar invitation, an Easter egg hunt flyer with a trail map, a Holi poster, a Mother’s Day card and a pumpkin trail carousel. The gallery now labels Mother’s Day cards as greeting cards.
 - **Gallery-grade flagship examples, wave 17:** Six print examples cover a chef’s résumé, a cellar-door brochure, a furniture catalogue, a school newsletter, a coastal photo book and swim certificates. The gallery now labels catalogues, newsletters and photo books under Documents.
 - **Gallery-grade flagship examples, wave 16:** Six social sets cover desk stretches, a honey giveaway, poetry, chair restoration, rescue dogs and a library’s year in numbers.

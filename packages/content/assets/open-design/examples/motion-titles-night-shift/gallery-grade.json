@@ -1,0 +1,20 @@
+{
+  "brief": "The opening titles for Night Shift, a made-up six-part documentary about the people who keep a city going while it sleeps. One apartment building at night. We look in on a baker, a nurse and a radio host, then pull back until the lit windows spell the title. Warm windows on deep blue, drawn and friendly, not gloomy. 16:9, 15 seconds. Familjen Grotesk.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev f107cc55",
+    "note": "Checked at the film's own size, at the start, middle and end of each shot."
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 5,
+    "at": "2027-01-01"
+  }
+}

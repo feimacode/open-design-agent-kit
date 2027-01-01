@@ -1,0 +1,12 @@
+{
+  "name": "example-motion-titles-night-shift",
+  "title": "Night Shift: documentary title sequence",
+  "description": "A 15-second title sequence for a documentary series about people who work at night. The camera visits three lit windows, then pulls back until the whole building spells the title.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "The opening titles for Night Shift, a made-up six-part documentary about the people who keep a city going while it sleeps. One apartment building at night. We look in on a baker, a nurse and a radio host, then pull back until the lit windows spell the title. Warm windows on deep blue, drawn and friendly, not gloomy. 16:9, 15 seconds. Familjen Grotesk."
+      }
+    }
+  }
+}
