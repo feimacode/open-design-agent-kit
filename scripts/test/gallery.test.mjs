@@ -297,7 +297,7 @@ import { designSharing, drawsWebgl, renderHub, renderExampleSpoke } from './scri
 const item = { slug: 'display-font', title: 'Kiln Display', summary: '', tags: [], swatches: [], type: 'brand', featured: true };
 const hub = (i) => renderHub({ kind: 'examples', title: 'Examples', lede: 'x', index: false, items: [i], hidden: [] });
 process.stdout.write(JSON.stringify([
-  [['display-font', 'brand'], ['logo-pack-kiln', 'brand'], ['gallery-flyer-open-home', 'poster'], ['gallery-cards-reef', 'card'], ['gallery-card-business', 'card'], ['gallery-tags-knitwear', 'card'], ['gallery-name-tags-camp', 'card'], ['motion-poster-loop-tidewater', 'motion'], ['something-new', 'poster']].map(([s, t]) => designLabel(s, t)),
+  [['display-font', 'brand'], ['logo-pack-kiln', 'brand'], ['gallery-flyer-open-home', 'poster'], ['gallery-cards-reef', 'card'], ['gallery-card-business', 'card'], ['gallery-card-mothers-day', 'card'], ['gallery-tags-knitwear', 'card'], ['gallery-name-tags-camp', 'card'], ['motion-poster-loop-tidewater', 'motion'], ['something-new', 'poster']].map(([s, t]) => designLabel(s, t)),
   hub(item), hub({ ...item, type: undefined }),
   renderExampleSpoke({ sharing: designSharing(item, 'examples/s/', (r) => r, true), item, id: 'od:x', sourcePath: 'x', hasPreview: true, index: false }),
   [drawsWebgl("const gl=canvas.getContext('webgl2',{})"), drawsWebgl('<canvas data-od-webgl></canvas>'), drawsWebgl("c.getContext('2d')")],
@@ -306,7 +306,7 @@ process.stdout.write(JSON.stringify([
       { cwd: root, encoding: 'utf8' },
     ),
   );
-  assert.deepEqual(labels, ['Font', 'Logo', 'Flyer', 'Trading cards', 'Business card', 'Packaging', 'Name tags', 'Animation', 'Poster']);
+  assert.deepEqual(labels, ['Font', 'Logo', 'Flyer', 'Trading cards', 'Business card', 'Greeting card', 'Packaging', 'Name tags', 'Animation', 'Poster']);
   assert.match(card, /<span class="badge">Featured<\/span><\/span><span class="foot"><span class="badge kind">Font<\/span><\/span>/);
   assert.match(card, /data-search="[^"]*\bfont\b/, 'a search for the label finds it');
   assert.doesNotMatch(plain, /<span class="badge kind">/);

@@ -1,0 +1,20 @@
+{
+  "brief": "An invitation to a free community iftar for Station Street Neighbours, a made-up residents' group in Auburn, Sydney. One table for 120 people in a closed street on Saturday 20 February 2027, during Ramadan. The front looks down on a dark table where a round flatbread with one piece torn off becomes the crescent moon, with dates, tea, lentil soup, pomegranate and lemon around it. The back has the order of the evening, what to bring and how to reply. 5 x 7 in, front and back. Dusk teal, saffron and pomegranate. Reem Kufi and Mulish.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 5c69170b",
+    "format": "card-5x7"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-01"
+  }
+}

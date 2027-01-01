@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-invite-iftar",
+  "title": "Community iftar invitation: Station Street Neighbours",
+  "description": "A torn round of flatbread becomes the crescent moon on a dark teal table, with dates, tea, soup and pomegranate around it. A 5 × 7 in invitation to a free street iftar in Auburn, with the order of the evening on the back.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "An invitation to a free community iftar for Station Street Neighbours, a made-up residents' group in Auburn, Sydney. One table for 120 people in a closed street on Saturday 20 February 2027, during Ramadan. The front looks down on a dark table where a round flatbread with one piece torn off becomes the crescent moon, with dates, tea, lentil soup, pomegranate and lemon around it. The back has the order of the evening, what to bring and how to reply. 5 x 7 in, front and back. Dusk teal, saffron and pomegranate. Reem Kufi and Mulish."
+      }
+    }
+  }
+}
