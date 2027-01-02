@@ -11,5 +11,9 @@
     "verdict": "ship",
     "appeal": 4
   },
-  "panel": null
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
 }
