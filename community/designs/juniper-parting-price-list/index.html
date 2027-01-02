@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A3 salon price list for fictional Juniper Parting, with cuts, colour by length, treatments and add-ons.">
+  <title>Juniper Parting — Salon price list</title>
+  <style>
+    @page { size: A3 portrait; margin: 0; }
+    :root {
+      color-scheme: light;
+      --bg: #f8f1e1;
+      --fg: #252e29;
+      --accent: #983c2c;
+      --line: #bcb4a3;
+      --soft: #e9dfcc;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: Arial, Helvetica, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--soft); color: var(--fg); font-family: var(--sans); }
+    .sheet {
+      width: min(100%, 1122px); min-height: 1587px; margin: 0 auto;
+      padding: 48px 56px 43px; background: var(--bg);
+      display: flex; flex-direction: column; gap: 22px;
+    }
+    .masthead {
+      display: grid; grid-template-columns: minmax(0, 1fr) 132px; gap: 24px;
+      align-items: center; border-top: 5px solid var(--accent); padding-top: 17px;
+    }
+    .eyebrow, .section-index, thead th, .price-note, .footnote {
+      font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+    }
+    .eyebrow, .section-index { color: var(--accent); margin: 0; }
+    h1 { margin: 11px 0 7px; font: 400 clamp(55px, 7vw, 86px)/.98 var(--serif); letter-spacing: -.055em; }
+    .subhead { margin: 0; font-size: 21px; line-height: 1.4; max-width: 620px; }
+    .mark { color: var(--accent); width: 100%; display: block; }
+    .intro { display: flex; justify-content: space-between; align-items: baseline; gap: 24px; border-block: 1px solid var(--line); padding: 13px 0; }
+    .intro h2 { font: 400 37px/1.1 var(--serif); letter-spacing: -.025em; margin: 0; }
+    .price-note { text-align: right; line-height: 1.5; margin: 0; }
+    .sections { display: flex; flex-direction: column; flex: 1; gap: 21px; justify-content: space-between; }
+    .section { min-width: 0; }
+    .section-top { display: flex; gap: 14px; align-items: baseline; border-bottom: 2px solid var(--fg); padding: 0 0 8px; margin-bottom: 6px; }
+    .section-top h2 { font: 400 35px/1.1 var(--serif); letter-spacing: -.03em; margin: 0; }
+    .section-index { flex-shrink: 0; }
+    .section-desc { font-size: 18px; line-height: 1.38; margin: 9px 0; }
+    table { border-collapse: collapse; table-layout: fixed; width: 100%; font-size: 21px; }
+    th, td { text-align: right; padding: 9px 0 9px 9px; vertical-align: middle; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; line-height: 1.25; }
+    th:first-child, td:first-child { text-align: left; padding-left: 0; }
+    table th[scope="row"] { font-weight: 600; }
+    .lengths th:first-child { width: 49%; }
+    .lengths th:not(:first-child) { width: 17%; }
+    thead th { color: var(--accent); padding-top: 3px; padding-bottom: 8px; border-bottom: 1px solid var(--fg); }
+    .single th:first-child { width: 67%; }
+    .split { display: grid; grid-template-columns: 1fr 1fr; gap: 42px; }
+    .split table { font-size: 20px; }
+    .length-guide { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); margin-top: 11px; gap: 12px; font-size: 17px; line-height: 1.36; }
+    .length-guide > div { padding: 7px 12px; border-left: 3px solid var(--accent); background: var(--soft); }
+    .length-guide strong { display: block; margin-bottom: 2px; }
+    .extras { padding: 15px 22px 14px; border: 2px solid var(--accent); }
+    .extras .section-top { border: 0; margin: 0; padding: 0 0 10px; }
+    .extras-list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; margin: 0; }
+    .extras-list > div { border-top: 1px solid var(--line); padding-top: 9px; }
+    .extras-list dt { font-size: 18px; line-height: 1.3; margin-bottom: 6px; }
+    .extras-list dd { margin: 0; font: 400 29px/1.1 var(--serif); font-variant-numeric: tabular-nums; color: var(--accent); }
+    footer { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 18px; padding-top: 12px; border-top: 3px solid var(--accent); font-size: 16px; line-height: 1.42; }
+    footer p { margin: 0; }
+    .footnote { color: var(--accent); margin-bottom: 4px; }
+    @media screen and (max-width: 760px) {
+      .sheet { min-height: 0; padding: 30px 28px; gap: 25px; }
+      .masthead { grid-template-columns: minmax(0, 1fr) 105px; gap: 14px; }
+      .sections { gap: 27px; }
+      .section-top h2 { font-size: 31px; }
+      .split { gap: 26px; }
+      table, .split table { font-size: 18px; }
+      .lengths th:first-child { width: 43%; }
+      .lengths th:not(:first-child) { width: 19%; }
+      .subhead { font-size: 18px; }
+    }
+    @media screen and (max-width: 500px) {
+      .sheet { padding: 24px 18px 28px; gap: 22px; }
+      .masthead { grid-template-columns: minmax(0,1fr) 65px; gap: 10px; border-top-width: 4px; padding-top: 16px; }
+      h1 { font-size: 46px; }
+      .intro { display: block; padding: 16px 0; }
+      .intro h2 { font-size: 30px; margin-bottom: 7px; }
+      .price-note { text-align: left; font-size: 12px; }
+      .eyebrow, .section-index, thead th, .footnote { font-size: 12px; letter-spacing: .06em; }
+      .subhead { font-size: 16px; }
+      .section-top h2 { font-size: 29px; }
+      .section-desc { font-size: 15px; }
+      .split { grid-template-columns: 1fr; }
+      table, .split table { font-size: 16px; }
+      th, td { padding: 13px 0 13px 5px; }
+      .lengths th:first-child { width: 40%; }
+      .lengths th:not(:first-child) { width: 20%; }
+      .length-guide { font-size: 13px; gap: 6px; }
+      .length-guide > div { padding: 7px; }
+      .extras { padding: 16px; }
+      .extras-list { grid-template-columns: 1fr; gap: 11px; }
+      .extras-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+      .extras-list dt { margin: 0; font-size: 16px; }
+      .extras-list dd { font-size: 25px; }
+      footer { grid-template-columns: 1fr; font-size: 14px; }
+    }
+    @media print {
+      html, body { width: 297mm; height: 420mm; background: var(--bg); }
+      body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .sheet { margin: 0; width: 297mm; height: 420mm; min-height: 0; padding: 12.5mm 14.7mm 11mm; break-inside: avoid; }
+      h1 { font-size: 86px; }
+      tr, .length-guide, .extras, footer { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <main class="sheet" aria-label="Salon price list">
+    <header class="masthead">
+      <div>
+        <p class="eyebrow" data-od-field="salon-type">Neighbourhood hair studio</p>
+        <h1 data-od-field="salon-name">Juniper Parting</h1>
+        <p class="subhead" data-od-field="tagline">Good hair, at your own pace.</p>
+      </div>
+      <svg class="mark" viewBox="0 0 184 184" fill="none" aria-hidden="true">
+        <circle cx="92" cy="92" r="85" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M92 7v15M92 162v15M7 92h15M162 92h15" stroke="currentColor" stroke-width="2"/>
+        <path d="M62 110 127 36M121 109 56 36" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/>
+        <circle cx="51" cy="124" r="19" stroke="currentColor" stroke-width="5.5"/>
+        <circle cx="133" cy="124" r="19" stroke="currentColor" stroke-width="5.5"/>
+        <circle cx="92" cy="76" r="5" fill="currentColor"/>
+      </svg>
+    </header>
+
+    <div class="intro">
+      <h2 data-od-field="menu-title">Services &amp; prices</h2>
+      <p class="price-note" data-od-field="currency">All amounts in Indian rupees (₹)</p>
+    </div>
+
+    <div class="sections">
+      <section class="section" aria-labelledby="cuts-heading">
+        <div class="section-top"><span class="section-index">01 /</span><h2 id="cuts-heading" data-od-field="cuts-title">Cuts &amp; styling</h2></div>
+        <table class="lengths" aria-labelledby="cuts-heading">
+          <thead><tr><th scope="col">Service</th><th scope="col">Short</th><th scope="col">Mid</th><th scope="col">Long</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-od-field="cut-classic">Classic cut</th><td data-od-field="classic-short">350</td><td data-od-field="classic-mid">500</td><td data-od-field="classic-long">650</td></tr>
+            <tr><th scope="row" data-od-field="cut-finish">Cut + finish</th><td data-od-field="finish-short">500</td><td data-od-field="finish-mid">700</td><td data-od-field="finish-long">900</td></tr>
+            <tr><th scope="row" data-od-field="cut-restyle">Restyle</th><td data-od-field="restyle-short">650</td><td data-od-field="restyle-mid">850</td><td data-od-field="restyle-long">1,050</td></tr>
+            <tr><th scope="row" data-od-field="cut-wash">Wash &amp; blow-dry</th><td data-od-field="wash-short">300</td><td data-od-field="wash-mid">450</td><td data-od-field="wash-long">600</td></tr>
+          </tbody>
+        </table>
+        <div class="length-guide" aria-label="Hair length guide">
+          <div><strong>Short</strong><span data-od-field="short-definition">Above chin</span></div>
+          <div><strong>Mid</strong><span data-od-field="mid-definition">Chin to shoulder</span></div>
+          <div><strong>Long</strong><span data-od-field="long-definition">Below shoulder</span></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="colour-heading">
+        <div class="section-top"><span class="section-index">02 /</span><h2 id="colour-heading" data-od-field="colour-title">Colour</h2></div>
+        <p class="section-desc" data-od-field="colour-note">Starting prices by length. Final quote depends on technique and product.</p>
+        <table class="lengths" aria-labelledby="colour-heading">
+          <thead><tr><th scope="col">Service</th><th scope="col">Short</th><th scope="col">Mid</th><th scope="col">Long</th></tr></thead>
+          <tbody>
+            <tr><th scope="row" data-od-field="colour-root">Root touch-up</th><td data-od-field="root-short">900</td><td data-od-field="root-mid">1,100</td><td data-od-field="root-long">1,300</td></tr>
+            <tr><th scope="row" data-od-field="colour-full">Full colour</th><td data-od-field="full-short">1,500</td><td data-od-field="full-mid">2,000</td><td data-od-field="full-long">2,600</td></tr>
+            <tr><th scope="row" data-od-field="colour-highlights">Highlights</th><td data-od-field="highlights-short">1,800</td><td data-od-field="highlights-mid">2,600</td><td data-od-field="highlights-long">3,400</td></tr>
+            <tr><th scope="row" data-od-field="colour-gloss">Gloss &amp; tone</th><td data-od-field="gloss-short">750</td><td data-od-field="gloss-mid">950</td><td data-od-field="gloss-long">1,200</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <div class="split">
+        <section class="section" aria-labelledby="care-heading">
+          <div class="section-top"><span class="section-index">03 /</span><h2 id="care-heading" data-od-field="care-title">Care</h2></div>
+          <table class="single" aria-labelledby="care-heading">
+            <tbody>
+                <tr><th scope="row" data-od-field="spa-name">Hair spa</th><td data-od-field="spa-price">from 700</td></tr>
+                <tr><th scope="row" data-od-field="mask-name">Repair mask</th><td data-od-field="mask-price">500</td></tr>
+                <tr><th scope="row" data-od-field="scalp-name">Scalp care</th><td data-od-field="scalp-price">650</td></tr>
+            </tbody>
+          </table>
+        </section>
+        <section class="section" aria-labelledby="children-heading">
+          <div class="section-top"><span class="section-index">04 /</span><h2 id="children-heading" data-od-field="children-title">Little trims</h2></div>
+          <table class="single" aria-labelledby="children-heading">
+            <tbody>
+                <tr><th scope="row" data-od-field="kids-name">Kids’ cut (under 12)</th><td data-od-field="kids-price">250</td></tr>
+                <tr><th scope="row" data-od-field="kids-wash-name">Wash + kids’ cut</th><td data-od-field="kids-wash-price">350</td></tr>
+                <tr><th scope="row" data-od-field="fringe-name">Fringe trim</th><td data-od-field="fringe-price">150</td></tr>
+            </tbody>
+          </table>
+        </section>
+      </div>
+
+      <section class="extras" aria-labelledby="extras-heading">
+        <div class="section-top"><span class="section-index">05 /</span><h2 id="extras-heading" data-od-field="extras-title">A little extra</h2></div>
+        <dl class="extras-list">
+          <div><dt data-od-field="extra-massage">Head massage</dt><dd data-od-field="massage-price">₹200</dd></div>
+          <div><dt data-od-field="extra-hot-towel">Hot towel care</dt><dd data-od-field="towel-price">₹150</dd></div>
+          <div><dt data-od-field="extra-style">Iron or curls</dt><dd data-od-field="style-price">from ₹250</dd></div>
+        </dl>
+      </section>
+    </div>
+
+    <footer>
+      <div><p class="footnote" data-od-field="booking-label">Before your service</p><p data-od-field="booking-note">Confirm your hair length and any add-ons with your stylist before booking.</p></div>
+      <div><p class="footnote" data-od-field="sample-label">Sample design</p><p>Juniper Parting is fictional. Services and prices are illustrative, not an actual salon offer.</p></div>
+    </footer>
+  </main>
+</body>
+</html>
