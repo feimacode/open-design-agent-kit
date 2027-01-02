@@ -1,0 +1,16 @@
+{
+  "brief": "Create a 10-slide 16:9 presentation. Lintelwake Studio converts an indoor pool into a town library, using the old tank for a sunken reading room. Brick #ad3d26, pale blue #cde7ef and paper white. Newsreader 600 and Karla. A tile-and-arch monogram and a six-column drawing register. Start with a wide architectural rendering below a single serif masthead. Keep an outside folio, fine rules and figure numbers. Reconstruct the old 25 m hall and its new reading room from one viewpoint. Follow with a demolition overlay, a measured cut through the pool, an area plan, detail at the edge, before and after outcomes and a full-bleed interior. Include a full-slide picture and a single big idea. Bundle the fonts and artwork for offline use.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 25b480a1",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}

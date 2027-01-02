@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-keynote-ebike",
+  "title": "Cargo e-bike launch · Shift 01",
+  "description": "A cinematic launch for Kilnshift Cycles in Melbourne. Show a loading diagram, a slide-out battery, lights, price and a test ride date.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Create a 10-slide 16:9 presentation. A cinematic launch for Kilnshift Cycles in Melbourne. Show a loading diagram, a slide-out battery, lights, price and a test ride date. Near-black #0b0c0d and acid orange #ff5815. Unbounded 800 with IBM Plex Mono. Open on a low, full-width side elevation of a burnt-orange front-loader under a single spotlight, with a speed-stripe K above. Use the wheel and its spokes as the camera’s pivot. Alternate giant type, a split cargo diagram, a battery detail, a night street, motor, and lamp close-ups with a quiet booking frame. One feature per shot. Show where all 180 kg go and end on the Australian price and date. Include a full-slide picture and a single big idea. Bundle the fonts and artwork for offline use."
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ One version covers the VS Code extension and the npm packages (`content`, `mcp-s
 
 ## [Unreleased]
 
+- **Gallery-grade flagship examples, wave 19:** Six ten-slide presentations cover a cargo e-bike launch, a pool converted into a library, a phone photography workshop, a bakery team meeting, station wayfinding research and a children’s dive to the sea floor.
 - **Gallery-grade flagship examples, wave 24:** Six drawn pieces to use, wear and play with: wrapping paper where cockatoos steal the ribbon, a true-to-size sunflower height chart, a cassowary mask with a fold-out beak, four road trip bingo cards, a set of weather oracle cards and a T-shirt graphic for a slow bicycle club. The gallery labels each as what it is.
 - **Gallery-grade flagship examples, wave 23:** Six drawn pieces for play and gifts: a board game played up and down one giant ibis, a one-page magpie comic, a picture book about a wombat stuck in a doorway, a tea towel with a lemonade scone recipe, a fish shop placemat with a working maze and four fruit wallpapers for phones. The gallery now labels games, comics, picture books, placemats, tea towels and wallpapers as what they are.
 - **Gallery-grade flagship examples, wave 22:** Six animated pieces, drawn in code with their own sound or none: a road safety film where the words are the car and a koala crosses, a looping record fair poster, documentary titles spelled by lit windows, a night train film, a jam drops recipe short and a museum film that shows a blue whale at true scale.
