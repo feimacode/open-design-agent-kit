@@ -1,0 +1,15 @@
+{
+  "brief": "Six round beer mats for the made-up pub The Damp Heron. Each one is a pond seen from straight above, so the wet ring your glass leaves joins the ripples. A duck, a frog on its lily pad, two koi, a turtle, a dog swimming out for a stick and a person asleep in a rubber ring. Each pond is a different time of day and a different colour. 90 mm across, six to an A4 sheet with cut lines, plus the sheet of backs with a small game: pick a pond, flip it and do what it says. Rubik lettering on a curve.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 842c5e65",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

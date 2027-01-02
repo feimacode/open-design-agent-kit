@@ -1,0 +1,15 @@
+{
+  "brief": "A cut-out dress-up doll for children: Enid, an emu who can't decide on a job. She stands in the middle of the sheet in spotted bloomers, and round her are four outfits with fold-over tabs: lifeguard, astronaut, ballet dancer and firefighter. Each body piece fits her round body and each hat sits on her head, so a six-year-old can really cut it out and dress her. A3 on card, sunny and busy, with two short instructions. Chango and Figtree.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 842c5e65",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

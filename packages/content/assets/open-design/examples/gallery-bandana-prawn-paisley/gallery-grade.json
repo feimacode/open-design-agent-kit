@@ -1,0 +1,15 @@
+{
+  "brief": "A bandana for the made-up Cricket Lane Prawns, a seafood van. From across the car park it is a classic paisley bandana. Up close every paisley is a curled prawn, the flowers are lemon slices, the leaves are dill and the dots are peppercorns. Four-way symmetry, a proper border, inks of deep coral red, oxblood and cream with a touch of lemon. The words hide in the border. Square artwork at 12 inches, to be printed at 55 cm. Yeseva One.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 842c5e65",
+    "format": "photobook-square-12in"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}

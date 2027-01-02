@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-coasters-ponds",
+  "title": "Coasters: pond life",
+  "description": "Six beer mats that are ponds from above, so the ring your glass leaves becomes one more ripple. A second sheet has the backs, each with something to do once you've picked your pond.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Six round beer mats for the made-up pub The Damp Heron. Each one is a pond seen from straight above, so the wet ring your glass leaves joins the ripples. A duck, a frog on its lily pad, two koi, a turtle, a dog swimming out for a stick and a person asleep in a rubber ring. Each pond is a different time of day and a different colour. 90 mm across, six to an A4 sheet with cut lines, plus the sheet of backs with a small game: pick a pond, flip it and do what it says. Rubik lettering on a curve."
+      }
+    }
+  }
+}
