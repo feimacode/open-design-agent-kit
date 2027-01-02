@@ -794,6 +794,54 @@
       "warnings": 0,
       "codes": {}
     },
+    "gallery-brand-logo-cheese": {
+      "mode": "design-system",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-brand-logo-climbing": {
+      "mode": "design-system",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-brand-logo-ferry": {
+      "mode": "design-system",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-brand-logo-nursery": {
+      "mode": "design-system",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-brand-logo-observatory": {
+      "mode": "design-system",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-brand-logo-puppets": {
+      "mode": "design-system",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gallery-brochure-winery": {
       "mode": "prototype",
       "tier": "listed",

@@ -1,0 +1,19 @@
+{
+  "brief": "Create a four-page A4 landscape logo guide and a set of standalone SVGs for Cone & Quill Native Nursery in Batemans Bay, NSW. Eucalypt #224E43, terracotta #AF422C and flax. Libre Baskerville and Bricolage Grotesque. A bristly Banksia serrata flower spike and saw-toothed leaves become a two-ink botanical stamp. A botanical plate pairs an enlarged flowering branch with a label signed by the collector. A strip of test impressions contrasts relief and reverse. A propagation ledger pairs small-size studies with spacing. Show a pot tag beside a seed packet that overlaps the greenhouse door frame. Include horizontal, stacked, symbol, one-colour and reversed versions, a clear-space diagram and real 16 and 32 px tests.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 7d1bdbfb",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}
