@@ -1,0 +1,16 @@
+{
+  "brief": "Create a 10-slide 16:9 presentation. A two-hour Lightpip Club class in Hobart. Make four portraits of one ordinary object with just a phone, a window and white paper. Ink #172434, lemon #ffe342 and warm paper. Patrick Hand and Bricolage Grotesque. Open with a taped still life and huge handwritten strokes. Use the lens-sun stamp, skewed prints, pencil arrows, a hand-drawn time strip adding to 120 minutes and an overhead lighting setup. Pair actual photographs from the same shoot to show hard and soft shadows, then side and back light. Give timed tasks, a full-frame study, editing and a final partner review. Include a full-slide picture and a single big idea. Bundle the fonts and artwork for offline use.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 25b480a1",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}

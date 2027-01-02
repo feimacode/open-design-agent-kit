@@ -1,0 +1,16 @@
+{
+  "brief": "Create a 10-slide 16:9 presentation. Turnrail Research follows 60 travellers through a Brisbane suburban interchange to prioritise the first sign to move. Signal yellow #ffdb12 and charcoal #212528 with white. Barlow Semi Condensed and Work Sans. A forked arrow logo over suspended platform boards, a station-wide concourse illustration, a sampling map and five different route diagrams. Number findings like platforms. Follow the yellow line through a blocked view, a fork, a lift, a sign facing the wrong way and a missing confirmation. Show the counts, label the sample once and finish with a priority decision and a trial. Include a full-slide picture and a single big idea. Bundle the fonts and artwork for offline use.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 25b480a1",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}

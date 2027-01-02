@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-deck-museum-deep-sea",
+  "title": "Children’s museum talk · Down to the dark",
+  "description": "Fathomfin Museum invites children on an illustrated dive from the surface to the seabed, meeting animals that live at each stop.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Create a 10-slide 16:9 presentation. Fathomfin Museum invites children on an illustrated dive from the surface to the seabed, meeting animals that live at each stop. Daylight blue through midnight #03091d with coral #ff846e. Fredoka and Nunito. A diving tail mark and an illustrated water column darkening on every slide. Let animals swim across the frame, then zoom in on a single adaptation. Alternate a sunlit wave, shadow guessing game, a glowing close-up, habitat diagram, outsize question, wide encounters and a floor reveal. Keep a straight, proportional depth gauge on every view and explain the descent in metres. Check every species against marine science sources. Include a full-slide picture and a single big idea. Bundle the fonts and artwork for offline use."
+      }
+    }
+  }
+}

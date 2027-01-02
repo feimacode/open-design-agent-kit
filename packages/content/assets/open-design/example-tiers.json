@@ -587,5 +587,23 @@
   },
   "gallery-brand-logo-nursery": {
     "tier": "listed"
+  },
+  "gallery-deck-keynote-ebike": {
+    "tier": "listed"
+  },
+  "gallery-deck-case-study-library": {
+    "tier": "listed"
+  },
+  "gallery-deck-workshop-light": {
+    "tier": "listed"
+  },
+  "gallery-deck-all-hands-bakery": {
+    "tier": "listed"
+  },
+  "gallery-deck-research-station": {
+    "tier": "listed"
+  },
+  "gallery-deck-museum-deep-sea": {
+    "tier": "listed"
   }
 }

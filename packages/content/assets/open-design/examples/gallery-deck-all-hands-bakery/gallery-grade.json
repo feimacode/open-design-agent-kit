@@ -1,0 +1,16 @@
+{
+  "brief": "Create a 10-slide 16:9 presentation. Crumb Parade Bakehouses takes four Adelaide shops through six months of sales, a waste problem, team thanks and a new bake schedule. Tomato #c62718 and cream #fff0ce with golden kraft and charcoal. Shrikhand and Gabarito. A scored loaf mark above a torn-paper table scattered with pastry cut-outs, a bold flour-sack title, shop receipts, a pastry pictogram, a long counter panorama and a ripped waste ledger. Fold the next actions into a bake ticket and finish with a communal thank-you. Use a single fictional figures note and reconcile the shop and product totals. Include a full-slide picture and a single big idea. Bundle the fonts and artwork for offline use.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 25b480a1",
+    "format": "deck"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": null
+}

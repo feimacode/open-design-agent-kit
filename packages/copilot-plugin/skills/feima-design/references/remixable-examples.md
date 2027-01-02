@@ -2,7 +2,7 @@
 > **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
 # Remixable Feima Design examples
 
-348 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
+354 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
 
 ## Featured
 
@@ -246,6 +246,8 @@ Start with these when one fits: they meet the gallery bar.
 
 ## deck
 
+- **od:deck:gallery-deck-case-study-library** — Architecture case study · From laps to loans: Lintelwake Studio converts an indoor pool into a town library, using the old tank for a sunken reading room.
+- **od:deck:gallery-deck-all-hands-bakery** — Bakery team meeting · The first six months: Crumb Parade Bakehouses takes four Adelaide shops through six months of sales, a waste problem, team thanks and a new bake schedule.
 - **od:deck:gallery-deck-proposal** — Black and Tangerine Bold Agency Proposal: A co-op wine shop pitch with three creative concepts, a launch schedule and a comparison of project fees.
 - **od:deck:html-ppt-testing-safety-alert:example** — Brief a Health-System Board on Data Governance like a Chief Compliance Officer: A hospital data-governance briefing: patient-data risk, the control framework, accountability, and the approval the board must give. Built as a decision-grade policy briefing deck for health-system board, regulators.
 - **od:deck:html-ppt-zhangzara-neo-grid-bold:example** — Build a Designer Portfolio Narrative like a Hiring Bar-Raiser: A designer's portfolio narrative for a senior interview — three case studies, the craft, and the judgment behind each. Built as a decision-grade career deck for hiring panel.
@@ -253,7 +255,9 @@ Start with these when one fits: they meet the gallery bar.
 - **od:deck:huashu-pentagram-grid** — Build a Positioning & Messaging System like a Brand Strategist: OpenDesign's positioning & messaging system: the one-line promise, the pillars, and the proof — the source of truth for all copy. Built as a decision-grade marketing & GTM deck for brand & marketing team.
 - **od:deck:html-ppt-zhangzara-studio:example** — Build a Studio Portfolio & Rate Deck like a Creative Studio Owner: A photography studio's portfolio-and-rate deck — the signature work, the process, and the packages that win the brief. Built as a decision-grade design craft deck for prospective clients.
 - **od:deck:html-ppt-zhangzara-editorial-tri-tone:example** — Build an Editorial Design System like a Magazine Art Director: A type-and-color system for a culture magazine relaunch — the grid, the tri-tone palette, and the layout kit. Built as a decision-grade design craft deck for editorial & design team.
+- **od:deck:gallery-deck-keynote-ebike** — Cargo e-bike launch · Shift 01: A cinematic launch for Kilnshift Cycles in Melbourne. Show a loading diagram, a slide-out battery, lights, price and a test ride date.
 - **od:deck:gallery-deck-talk** — Charcoal and Electric Green Minimalist Conference Talk: A 20-minute story about the last ferry, a misleading average and a four-Friday timetable experiment.
+- **od:deck:gallery-deck-museum-deep-sea** — Children’s museum talk · Down to the dark: Fathomfin Museum invites children on an illustrated dive from the surface to the seabed, meeting animals that live at each stop.
 - **od:deck:html-ppt-zhangzara-biennale-yellow:example** — Curate an Art Biennale Deck like a Museum Exhibition Director: A curatorial deck for a contemporary art biennale — the thesis, the rooms, the works, and the visitor journey. Built as a decision-grade design craft deck for museum board, curators.
 - **od:deck:fs-notebook-tabs** — Defend a CS Capstone like a Top Thesis Advisor: A computer-science capstone: an on-device ML keyboard that predicts next words privately — problem, method, evaluation, and defense answers. Built as a decision-grade coursework defense deck for professor, defense committee.
 - **od:deck:html-ppt-zhangzara-soft-editorial:example** — Deliver a Digital-Transformation Roadmap like a Big-Four Partner: A digital-transformation roadmap for a legacy insurer — the diagnosis, the sequenced bets, and the operating rhythm to land them. Built as a decision-grade consulting deck for client executives.
@@ -282,6 +286,7 @@ Start with these when one fits: they meet the gallery bar.
 - **od:deck:weekly-update:example** — Run a Metrics Standup like a Data-Driven Ops Lead: OpenDesign's weekly metrics standup: this week's numbers, the one anomaly, and the single decision it forces. Built as a decision-grade data & finance deck for ops & growth team.
 - **od:deck:html-ppt-zhangzara-playful:example** — Run a Sales-Floor Training like a Top Retail Coach: A retail sales-floor training on consultative selling — the flow, the role-plays, and the daily habit that lifts conversion. Built as a decision-grade professional training deck for store associates, floor managers.
 - **od:deck:huashu-keynote-black** — Run an All-Hands Town Hall like a World-Class Founder-CEO: OpenDesign's all-hands: the year in review, the three priorities, and what every team owns next quarter. Built as a decision-grade corporate strategy deck for whole company.
+- **od:deck:gallery-deck-workshop-light** — See the light · Phone photography workshop: A two-hour Lightpip Club class in Hobart. Make four portraits of one ordinary object with just a phone, a window and white paper.
 - **od:deck:gallery-deck-lesson-water** — Sky Blue and Sunshine Yellow Playful Water Cycle Lesson: Trace a drop from sea to sky with a labelled cycle diagram, a classroom experiment, a chart and a quiz.
 - **od:deck:ve-terminal-mono** — Teach an AI CLI Workflow like a Developer-Tools Educator: OpenDesign from the CLI: driving the full design workflow with the `od` command — scripted, composable, agent-ready. Built as a decision-grade AI literacy deck for developers, power users.
 - **od:deck:hps-bauhaus** — Teach Design Fundamentals like a World-Class Studio Mentor: A visual-design fundamentals course for new brand designers — grid, type, color, and the exercises that build the eye. Built as a decision-grade professional training deck for junior designers, new hires.
@@ -298,6 +303,7 @@ Start with these when one fits: they meet the gallery bar.
 - **od:deck:hps-retro-tv** — Turn Home Movies into a Family-History Story like a Documentary Editor: A family history told through five decades of home movies — the opening question, the eras, and what the footage reveals. Built as a decision-grade story deck for family, close friends.
 - **od:deck:gallery-deck-roadmap** — Violet and Ink Modern Product Roadmap: A half-year clinic scheduling roadmap with a calendar mock-up, a pilot timeline and team requests.
 - **od:deck:gallery-deck-pitch-solar** — Voltwise: seed pitch deck: A modern ten-slide seed pitch deck in indigo and lime for a home-battery startup: a photo cover, the problem in three big numbers, the product, a pool diagram, a traction chart, market rings, the model in three cards, why now, the team and the ask with a use-of-funds bar.
+- **od:deck:gallery-deck-research-station** — Wayfinding research · Which platform?: Turnrail Research follows 60 travellers through a Brisbane suburban interchange to prioritise the first sign to move.
 - **od:deck:fs-electric-studio** — Write a B2B SaaS Sales Proposal like a Tier-1 Enterprise AE: OpenDesign as an enterprise design platform: a buyer-forwardable proposal for a design-org's economic buyer — pain, value, ROI, rollout. Built as a decision-grade B2B sales deck for economic buyer, design VP, procurement.
 - **od:deck:fs-emerald-editorial** — Write a Brand-Launch Narrative like a Growth Strategy Lead: OpenDesign's 'design on your desk' brand-launch narrative: the market moment, the story, and the proof that converts. Built as a decision-grade marketing & GTM deck for marketing team, press.
 - **od:deck:huashu-bento-insight** — Write a Competitive Displacement Deck like a Top Sales Engineer: OpenDesign vs closed cloud design tools: a side-by-side displacement case on control, cost (BYOK), and lock-in. Built as a decision-grade B2B sales deck for evaluation committee.

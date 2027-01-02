@@ -922,7 +922,31 @@
         "cream-palette": 1
       }
     },
+    "gallery-deck-all-hands-bakery": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-case-study-library": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gallery-deck-impact": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-keynote-ebike": {
       "mode": "deck",
       "tier": "listed",
       "ok": true,
@@ -939,6 +963,14 @@
       "codes": {}
     },
     "gallery-deck-marketing-plan": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-museum-deep-sea": {
       "mode": "deck",
       "tier": "listed",
       "ok": true,
@@ -970,6 +1002,14 @@
       "warnings": 0,
       "codes": {}
     },
+    "gallery-deck-research-station": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
     "gallery-deck-roadmap": {
       "mode": "deck",
       "tier": "listed",
@@ -979,6 +1019,14 @@
       "codes": {}
     },
     "gallery-deck-talk": {
+      "mode": "deck",
+      "tier": "listed",
+      "ok": true,
+      "errors": 0,
+      "warnings": 0,
+      "codes": {}
+    },
+    "gallery-deck-workshop-light": {
       "mode": "deck",
       "tier": "listed",
       "ok": true,
