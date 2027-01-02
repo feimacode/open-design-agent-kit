@@ -1,0 +1,15 @@
+{
+  "brief": "A set of playing cards for the made-up Compost Corner, a community garden that sells them to pay for its new shed. The court is the garden's own insects, seen from above: a stag beetle is the king of spades, a bee is the queen of hearts, a dragonfly is the jack of clubs, a moth is the joker and the ace of diamonds holds a ladybird. Court cards turn upside down and stay the same, as they should, and every one shares a back with a honeycomb of leaves. Poker size with rounded corners. Cream stock, red, ink, mustard, teal and pink. Limelight and Jost.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "trading-card"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

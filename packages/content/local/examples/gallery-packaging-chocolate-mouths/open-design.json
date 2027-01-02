@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-packaging-chocolate-mouths",
+  "title": "Chocolate wrappers: big mouths",
+  "description": "Four chocolate wrappers, four open mouths. A crocodile, a melting sun, a galah and a yawning koala each hold the bar's name between their teeth, with the full back panel below the fold.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Chocolate bar wrappers for the made-up Loud Corner Chocolate. Each of the four bars is a face that fills the front, and its wide-open mouth holds the name: a crocodile for the 85 percent, a melting sun for salted caramel, a galah for raspberry and a yawning koala for malted milk. Each wrapper is one flat A5 sheet that folds round a 148 by 90 mm bar: front on top, a spine, the back panel with the tasting line, ingredients and allergens, then a glue flap. Flat bright colour, no gradients, one loud rounded typeface. Chango and Figtree."
+      }
+    }
+  }
+}
