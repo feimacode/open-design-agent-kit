@@ -1,0 +1,15 @@
+{
+  "brief": "A colouring page for rainy days at a cafe, from the made-up Wet Day Press. An octopus chef runs the whole kitchen alone: eight arms, eight dishes, and three hungry fish waiting at the counter. The first page is the finished picture in full colour, as the cover and a place to copy from; the second is the same drawing in clean thick outlines, with every shape closed so a pencil can fill it. A4, sea green, coral, yellow and cream. Chango and Nunito Sans.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

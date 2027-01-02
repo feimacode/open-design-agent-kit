@@ -1,0 +1,15 @@
+{
+  "brief": "The sign at the top of the track to a dog beach, for the made-up Curlew Bay Council. A very long sausage dog flies across the whole sign with a ball in its mouth, under two words: Go long. Below it, the two things a dog owner needs are big enough to read from the car park: when dogs can be off the leash in each half of the year, and four rules with pictures. A2, coral, cream, teal and sand. Bagel Fat One and Outfit.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "a2"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

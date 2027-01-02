@@ -1,0 +1,15 @@
+{
+  "brief": "A family tree as a present for a made-up family reunion. Four generations live in one old Moreton Bay fig: the couple who started it sit in the trunk between the buttress roots, their three children's couples are big leaves on the main limbs, seven grandchildren are ripe figs, and the newest six are baby birds in the top of the tree. Every branch leads to the right person, so it reads at a glance and still works as a picture. A2, peach, fig purple, leaf green, cream and yellow. Young Serif and Hanken Grotesk.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "a2"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}
