@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-mask-cassowary",
+  "title": "Paper mask: cassowary",
+  "description": "A life-size cassowary face to cut out and wear. It has a horn casque, blue skin, red wattles and a beak that folds out in 3D, with four drawn steps and three true facts on the second page.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A cut-out paper mask from the made-up Little Scrub Kids, a school holiday club in Tropical North Queensland. Page one is a life-size cassowary face: a tall horn casque, blue skin, amber eyes, red wattles and a ruff of black feathers, with a clear cut line, two eye holes and two punch holes. Page two has a beak that folds out in 3D, four drawn steps and three true facts. A4, hot orange, blue, scarlet and ink. Rammetto One and Hanken Grotesk."
+      }
+    }
+  }
+}

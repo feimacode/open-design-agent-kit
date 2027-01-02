@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-tshirt-slow-rollers",
+  "title": "T-shirt graphic: Slow Rollers",
+  "description": "A snail with a bicycle wheel for a shell, for a club that never leaves anyone behind. Three flat screen-print inks at A3, ready for a plum shirt or an oatmeal one.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A T-shirt graphic for the made-up Slow Rollers, a Sunday bicycle club in Fremantle that never leaves anyone behind. A snail in a racing cap carries a bicycle wheel for a shell and a layer cake on the rack. Arched lettering sits above and the club's only two rules sit below. A3 print size, three flat screen-print inks, shown on two shirt colours: plum and oatmeal. Shrikhand and Barlow Condensed."
+      }
+    }
+  }
+}

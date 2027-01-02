@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-height-chart-sunflower",
+  "title": "Height chart: sunflower",
+  "description": "A height chart where the sunflower does the growing. A true-to-size ruler runs from 60 to 144 cm, and each leaf has room for a name and a date, with a garden creature beside it.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A children's height chart for the made-up Dig In Kitchen Garden, a school garden program in Adelaide. One giant sunflower grows up the whole poster beside a true-to-size ruler from 60 to 144 cm. Its leaves are the labels: each has lines for a name, a date and a height, and a garden creature sits by it. A1, printed at full scale and hung with its bottom edge 60 cm from the floor. Coral, yellow, leaf green, cream and plum. Chango and Nunito."
+      }
+    }
+  }
+}

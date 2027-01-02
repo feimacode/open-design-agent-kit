@@ -1,0 +1,15 @@
+{
+  "brief": "A T-shirt graphic for the made-up Slow Rollers, a Sunday bicycle club in Fremantle that never leaves anyone behind. A snail in a racing cap carries a bicycle wheel for a shell and a layer cake on the rack. Arched lettering sits above and the club's only two rules sit below. A3 print size, three flat screen-print inks, shown on two shirt colours: plum and oatmeal. Shrikhand and Barlow Condensed.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 7d1bdbfb",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 5,
+    "rounds": 3
+  }
+}

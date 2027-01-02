@@ -1,0 +1,15 @@
+{
+  "brief": "A set of four road trip bingo cards from the made-up Back Seat Press. Each card has sixteen drawn things to spot from an Australian highway, in a different mix, so four passengers can play at once. The first to get four in a row picks the next song. A5, four cards in four colours, flat shapes with thick outlines and big captions that read in a moving car. Lilita One and Figtree.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 7d1bdbfb",
+    "format": "a5"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

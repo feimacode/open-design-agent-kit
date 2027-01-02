@@ -1,0 +1,15 @@
+{
+  "brief": "A children's height chart for the made-up Dig In Kitchen Garden, a school garden program in Adelaide. One giant sunflower grows up the whole poster beside a true-to-size ruler from 60 to 144 cm. Its leaves are the labels: each has lines for a name, a date and a height, and a garden creature sits by it. A1, printed at full scale and hung with its bottom edge 60 cm from the floor. Coral, yellow, leaf green, cream and plum. Chango and Nunito.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 7d1bdbfb",
+    "format": "a1"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  }
+}

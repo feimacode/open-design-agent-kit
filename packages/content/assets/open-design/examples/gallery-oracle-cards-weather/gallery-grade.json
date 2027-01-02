@@ -1,0 +1,15 @@
+{
+  "brief": "A weather oracle from the made-up Saltbush & Moon, a small card maker on the New South Wales south coast. Six cards and a back: the sea breeze, the southerly, the sea fog, the king tide, the dry heat and the last light. Each card shows the weather at its most theatrical, then gives one piece of plain advice. Tarot size, four inks on every card, drawn in bands like an old woodcut. Federo and Alegreya Sans.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 7d1bdbfb",
+    "format": "tarot-card"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  }
+}
