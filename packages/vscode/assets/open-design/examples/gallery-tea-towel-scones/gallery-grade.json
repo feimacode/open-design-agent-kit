@@ -1,0 +1,20 @@
+{
+  "brief": "A screen-printed tea towel for the made-up Korumburra Bakers' Table, a country baking club in Victoria. It carries the lemonade scone recipe so you can cook from it. One huge scone comes apart in layers on the right, the three ingredients stand down the left, and five steps run along the bottom. A2, three inks only on cream cloth: tomato, golden yellow and navy, with woven stripes that cross at the corners. Caprasimo and Gabarito.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 14270c04",
+    "format": "a2"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 5
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

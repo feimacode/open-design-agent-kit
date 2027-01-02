@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-picture-book-wombat",
+  "title": "Picture book: Marge Will Not Budge",
+  "description": "A wombat falls asleep in the front doorway and nobody can get out. The cover and three pages of a picture book for new readers, with big flat shapes, very few words and toast served off a wombat's back.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "The cover and three pages of a made-up picture book, Marge Will Not Budge by Posy Hallam: a wombat falls asleep in the front doorway and nobody can get out. A4 landscape. On the cover a sleeping wombat's face fills the whole front door. Inside, the animals push, then it rains, then everyone has toast off her back. Butter yellow, tomato, duck egg blue and wombat brown. Chango and Andika, a typeface made for new readers."
+      }
+    }
+  }
+}

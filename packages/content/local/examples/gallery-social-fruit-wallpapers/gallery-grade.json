@@ -1,0 +1,20 @@
+{
+  "brief": "Four phone wallpapers, one for each season, that the made-up Basalt Lane Fruiterers in Kyneton, Victoria gives its customers. Each is one enormous piece of fruit that fills the lower two thirds and runs off the screen: a scored mango cheek for summer, a cut fig for autumn, peeled mandarin for winter and a strawberry for spring. The top stays plain so the clock is easy to read. The only words are on the fruit sticker. 1080 x 1920. Hot pink, butter, sky and lilac grounds. Gasoek One and Rubik.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 14270c04",
+    "format": "story"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

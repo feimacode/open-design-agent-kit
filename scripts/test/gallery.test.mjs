@@ -286,6 +286,30 @@ process.stdout.write(JSON.stringify(slugs.map((slug) => {
   ]);
 });
 
+test('games, comics, picture books and household prints are called what they are', () => {
+  const results = execFileSync(
+    tsx,
+    [
+      '-e',
+      `import { designLabel, designType } from './scripts/galleryDesigns.ts';
+const slugs = [['gallery-game-ibis-run', 'poster'], ['gallery-placemat-fish-shop', 'poster'], ['gallery-tea-towel-scones', 'poster'], ['gallery-comic-swoop', 'poster'], ['gallery-picture-book-wombat', 'poster'], ['gallery-social-fruit-wallpapers', 'social']];
+process.stdout.write(JSON.stringify(slugs.map(([slug, category]) => {
+  const type = designType(slug, 'prototype', category);
+  return [type, designLabel(slug, type)];
+})));`,
+    ],
+    { cwd: root, encoding: 'utf8' },
+  );
+  assert.deepEqual(JSON.parse(results), [
+    ['card', 'Board game'],
+    ['card', 'Placemat'],
+    ['card', 'Tea towel'],
+    ['document', 'Comic'],
+    ['document', 'Picture book'],
+    ['social', 'Wallpaper'],
+  ]);
+});
+
 test('a card and its page say what the design is', () => {
   const [labels, card, plain, spoke, gl] = JSON.parse(
     execFileSync(

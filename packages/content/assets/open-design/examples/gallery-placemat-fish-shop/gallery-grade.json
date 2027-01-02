@@ -1,0 +1,20 @@
+{
+  "brief": "A paper placemat that keeps kids busy while the chips cook, for the made-up Two Gulls Fish Shop in Port Albert, Victoria. A giant snapper fills the sheet and its body is a real maze: get the chip from the mouth to the sauce at the tail. Round it: six gulls to find, noughts and crosses and a plate to draw on. A4 landscape, coral, lemon and sea blue, with white left for colouring in. Titan One and Fredoka.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 14270c04",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}
