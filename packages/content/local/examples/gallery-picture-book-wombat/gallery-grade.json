@@ -1,0 +1,20 @@
+{
+  "brief": "The cover and three pages of a made-up picture book, Marge Will Not Budge by Posy Hallam: a wombat falls asleep in the front doorway and nobody can get out. A4 landscape. On the cover a sleeping wombat's face fills the whole front door. Inside, the animals push, then it rains, then everyone has toast off her back. Butter yellow, tomato, duck egg blue and wombat brown. Chango and Andika, a typeface made for new readers.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-01",
+    "kit": "dev 14270c04",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

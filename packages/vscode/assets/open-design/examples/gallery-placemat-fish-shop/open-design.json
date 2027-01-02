@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-placemat-fish-shop",
+  "title": "Kids' placemat: Two Gulls Fish Shop",
+  "description": "A paper placemat for the wait at a fish and chip shop. A giant snapper fills the sheet and its body is a maze that really works: chip in at the mouth, sauce at the tail, with six gulls to find and a plate to draw on.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A paper placemat that keeps kids busy while the chips cook, for the made-up Two Gulls Fish Shop in Port Albert, Victoria. A giant snapper fills the sheet and its body is a real maze: get the chip from the mouth to the sauce at the tail. Round it: six gulls to find, noughts and crosses and a plate to draw on. A4 landscape, coral, lemon and sea blue, with white left for colouring in. Titan One and Fredoka."
+      }
+    }
+  }
+}
