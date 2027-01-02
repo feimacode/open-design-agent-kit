@@ -1,0 +1,20 @@
+{
+  "brief": "Six embroidered patches for the made-up Owl Shift, a club for night walks in the bush. Members earn one for each thing they see or survive: an owl for joining, a possum's eye shine, the flying foxes setting out, a frog choir, a first glider and the leech that finds you. Round, 70 mm, drawn as stitching: satin-stitch fills that change direction from shape to shape and a thick overlocked edge. Six thread colours, each patch on its own bright ground. Bowlby One lettering.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "sticker-3x3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

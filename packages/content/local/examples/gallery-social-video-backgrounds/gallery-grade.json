@@ -1,0 +1,20 @@
+{
+  "brief": "Three backgrounds for video calls, made for the made-up Second Kettle, a remote design team. Each is somewhere you would rather be: a beach shack at breakfast, a greenhouse at sunset and an attic with a cat on a stormy night. The middle third stays calm for a head and shoulders, the interest sits at the sides and above, and nothing has lettering, because many apps mirror the picture. 1920 by 1080, three scenes, flat shapes in warm colour.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "menu-board-1080p"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

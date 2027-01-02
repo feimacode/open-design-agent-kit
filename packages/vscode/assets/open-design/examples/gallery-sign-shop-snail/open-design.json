@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-sign-shop-snail",
+  "title": "Shop sign: slow snail",
+  "description": "A shop sign with one joke on two sides. The snail is out when the bookshop is open, and when it's closed the shell has a shut door and a light in the window.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A two-sided door sign for the made-up Dawdle Books, a second-hand bookshop that is in no hurry. One side says Open and the snail is right out, stretched along the sign with its eyes up in the lettering. Flip it and it says Closed: the snail has gone in, shut its own front door and left the light on. Same shell in the same spot on both sides, so the flip feels like something happened. A4 landscape, sunny by day, deep plum by night. Gasoek One and Figtree."
+      }
+    }
+  }
+}

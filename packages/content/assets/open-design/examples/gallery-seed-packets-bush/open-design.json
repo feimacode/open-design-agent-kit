@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-seed-packets-bush",
+  "title": "Seed packets: bush colour",
+  "description": "Four wildflower seed packets, each with one giant flower on a hot colour. The backs show when to sow and when it flowers on a twelve-month strip.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A set of four flower seed packets for the made-up Slow Rain Seeds, a small grower of Australian wildflowers. Each front is one bold flower that fills the packet, in its own hot colour: Sturt's desert pea, red and green kangaroo paw, pink everlasting and billy buttons. Each back keeps the colour and answers the gardener's four questions: how to sow, how deep, how long until it's up and how tall it gets, with a twelve-month strip for sowing and flowering in southern Australia. A6, fronts and backs. Caprasimo and Instrument Sans."
+      }
+    }
+  }
+}

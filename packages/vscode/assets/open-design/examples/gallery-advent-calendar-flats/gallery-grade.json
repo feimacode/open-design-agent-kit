@@ -1,0 +1,20 @@
+{
+  "brief": "A cut-and-glue advent calendar from the made-up Wet Day Press. It is a hot December evening at a block of flats by the beach, and every window has a number. Cut three sides of each window, glue sheet two behind, and open one a day: a mango, a cicada, a cricket bat, prawns, a pudding, and Santa in his bathers behind the big door on the 24th. Two A3 sheets that line up exactly. Summer colours, not snow: coral sky, pink and teal flats, yellow light. Titan One and Figtree.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

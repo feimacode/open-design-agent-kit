@@ -1,0 +1,20 @@
+{
+  "brief": "A cover for the made-up Ladle, a quarterly food magazine, for its winter soup issue. One enormous bowl of noodle soup seen from above, used as a public pool: lap swimmers cut through the broth, someone naps on half an egg, a pair share a slice of carrot and a diver waits at the end of two chopsticks. The bowl runs off the page, the masthead sits big and red at the top with the chopsticks crossing it, and only three cover lines. A4, hot pink table, orange broth, teal bowl. Rammetto One and Outfit.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "brief": "A weekly chore chart for families, from the made-up Wet Day Press. It is an ants' nest cut in half: each tunnel is one job, with an ant hauling something far too big for it, and seven round chambers to tick, colour or sticker, one for each day. At the top the whole crew heads for a picnic, which is where the family writes its own reward. A3, tangerine soil, cream tunnels, sky blue and plum. Sniglet and Nunito Sans.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "a3"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

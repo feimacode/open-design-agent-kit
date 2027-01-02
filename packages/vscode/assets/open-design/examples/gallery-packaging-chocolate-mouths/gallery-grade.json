@@ -1,0 +1,20 @@
+{
+  "brief": "Chocolate bar wrappers for the made-up Loud Corner Chocolate. Each of the four bars is a face that fills the front, and its wide-open mouth holds the name: a crocodile for the 85 percent, a melting sun for salted caramel, a galah for raspberry and a yawning koala for malted milk. Each wrapper is one flat A5 sheet that folds round a 148 by 90 mm bar: front on top, a spine, the back panel with the tasting line, ingredients and allergens, then a glue flap. Flat bright colour, no gradients, one loud rounded typeface. Chango and Figtree.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "a5"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

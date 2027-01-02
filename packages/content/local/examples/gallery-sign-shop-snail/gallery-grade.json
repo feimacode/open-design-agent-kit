@@ -1,0 +1,20 @@
+{
+  "brief": "A two-sided door sign for the made-up Dawdle Books, a second-hand bookshop that is in no hurry. One side says Open and the snail is right out, stretched along the sign with its eyes up in the lettering. Flip it and it says Closed: the snail has gone in, shut its own front door and left the light on. Same shell in the same spot on both sides, so the flip feels like something happened. A4 landscape, sunny by day, deep plum by night. Gasoek One and Figtree.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev e45c52c1",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

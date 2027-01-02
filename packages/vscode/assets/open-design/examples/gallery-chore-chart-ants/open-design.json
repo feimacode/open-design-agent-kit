@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-chore-chart-ants",
+  "title": "Chore chart: ant crew",
+  "description": "A weekly chore chart drawn as an ants' nest. Six tunnels are six jobs, each with seven chambers to tick, and the family's own reward waits at the picnic on top.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A weekly chore chart for families, from the made-up Wet Day Press. It is an ants' nest cut in half: each tunnel is one job, with an ant hauling something far too big for it, and seven round chambers to tick, colour or sticker, one for each day. At the top the whole crew heads for a picnic, which is where the family writes its own reward. A3, tangerine soil, cream tunnels, sky blue and plum. Sniglet and Nunito Sans."
+      }
+    }
+  }
+}
