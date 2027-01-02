@@ -120,6 +120,17 @@ describe('visual check (real browser; skipped when none is installed)', function
     assert.deepStrictEqual(result.findings.filter((f) => f.check === 'horizontal-scroll'), []);
   });
 
+  it('does not flag text kept for screen readers only (a 1px clipped box), but still flags a short clipped box', async () => {
+    const root = await workspace(page(
+      '<h1 class="sr-only">Pannier logo pack</h1><div style="overflow:hidden;width:100px;height:20px;white-space:nowrap"><span>A label that is far too long for this small box</span></div>',
+      '.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}',
+    ));
+    const result = ok(await check(root, { maxImages: 0 }));
+    const overflow = result.findings.filter((f) => f.check === 'overflow');
+    assert.ok(overflow.every((f) => !/Pannier/.test(f.message)), JSON.stringify(overflow));
+    assert.ok(overflow.some((f) => /far too long/.test(f.message)), JSON.stringify(result.findings));
+  });
+
   it('does not flag a scrolling code block inside a rounded overflow: hidden box, a © sign, or contrast just under 4.5 as 4.5', async () => {
     const code = '<div class="code-box" style="overflow:hidden;border-radius:8px;width:300px"><pre style="overflow-x:auto;margin:0"><span>// project root — commit it so your team gets the same server config</span></pre></div>';
     // #777 on white is 4.48:1.

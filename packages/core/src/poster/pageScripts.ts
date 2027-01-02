@@ -256,6 +256,21 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
       return '';
     };
 
+    // Text kept for screen readers only (a "visually-hidden" or "sr-only" heading or label): a
+    // box about 1px square that clips its content. Nobody sees it, so it can't be cut off or low contrast.
+    const isVisuallyHidden = (el: any): boolean => {
+      for (let a = el; a; a = a.parentElement) {
+        const acs = getComputedStyle(a);
+        const clips = acs.overflowX === 'hidden' || acs.overflowX === 'clip' || acs.overflowY === 'hidden' || acs.overflowY === 'clip' || (acs.clipPath && acs.clipPath !== 'none') || (acs.clip && acs.clip !== 'auto');
+        if (clips) {
+          const ar = a.getBoundingClientRect();
+          if (ar.width <= 2 && ar.height <= 2) return true;
+        }
+        if (a === card) break;
+      }
+      return false;
+    };
+
     // ---- Text, grouped by its parent element ----
     const byElement = new Map();
     const walker = document.createTreeWalker(card, 4);
@@ -264,6 +279,7 @@ export async function collectPreflight(opts: PagePreflightOptions): Promise<Page
       if (!text.trim()) continue;
       const el = node.parentElement;
       if (!el || el.closest('script,style,noscript,template')) continue;
+      if (isVisuallyHidden(el)) continue;
       const range = document.createRange();
       range.selectNodeContents(node);
       const r = range.getBoundingClientRect();
