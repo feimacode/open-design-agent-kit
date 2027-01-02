@@ -1,0 +1,20 @@
+{
+  "brief": "A cut-out paper mask from the made-up Little Scrub Kids, a school holiday club in Tropical North Queensland. Page one is a life-size cassowary face: a tall horn casque, blue skin, amber eyes, red wattles and a ruff of black feathers, with a clear cut line, two eye holes and two punch holes. Page two has a beak that folds out in 3D, four drawn steps and three true facts. A4, hot orange, blue, scarlet and ink. Rammetto One and Hanken Grotesk.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 7d1bdbfb",
+    "format": "a4"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 2
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}

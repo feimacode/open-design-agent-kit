@@ -292,7 +292,7 @@ test('games, comics, picture books and household prints are called what they are
     [
       '-e',
       `import { designLabel, designType } from './scripts/galleryDesigns.ts';
-const slugs = [['gallery-game-ibis-run', 'poster'], ['gallery-placemat-fish-shop', 'poster'], ['gallery-tea-towel-scones', 'poster'], ['gallery-comic-swoop', 'poster'], ['gallery-picture-book-wombat', 'poster'], ['gallery-social-fruit-wallpapers', 'social']];
+const slugs = [['gallery-game-ibis-run', 'poster'], ['gallery-placemat-fish-shop', 'poster'], ['gallery-tea-towel-scones', 'poster'], ['gallery-comic-swoop', 'poster'], ['gallery-picture-book-wombat', 'poster'], ['gallery-social-fruit-wallpapers', 'social'], ['gallery-gift-wrap-cockatoos', 'poster'], ['gallery-height-chart-sunflower', 'poster'], ['gallery-mask-cassowary', 'poster'], ['gallery-bingo-road-trip', 'poster'], ['gallery-oracle-cards-weather', 'poster'], ['gallery-tshirt-slow-rollers', 'poster']];
 process.stdout.write(JSON.stringify(slugs.map(([slug, category]) => {
   const type = designType(slug, 'prototype', category);
   return [type, designLabel(slug, type)];
@@ -307,6 +307,12 @@ process.stdout.write(JSON.stringify(slugs.map(([slug, category]) => {
     ['document', 'Comic'],
     ['document', 'Picture book'],
     ['social', 'Wallpaper'],
+    ['card', 'Gift wrap'],
+    ['card', 'Height chart'],
+    ['card', 'Paper mask'],
+    ['card', 'Bingo cards'],
+    ['card', 'Oracle cards'],
+    ['card', 'T-shirt'],
   ]);
 });
 
