@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-matchbox-labels-count",
+  "title": "Matchbox labels: one to eight",
+  "description": "Eight matchbox labels that count themselves, from one crab to eight arms. Two printing colours on cream, drawn to stack up as a set.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Eight matchbox labels for the made-up Countback Matches, in the spirit of old two-colour label printing: one crab, two swans, three pears, four sardines, five fingers, six spots, seven candles and eight arms. The number is the name, and you can count it in the picture. Vermilion, peacock blue and cream only, flat shapes, a thick frame, a slightly different layout of colour on each so the set stacks well on a shelf. Real label size, 44 by 64 mm. Alfa Slab One."
+      }
+    }
+  }
+}

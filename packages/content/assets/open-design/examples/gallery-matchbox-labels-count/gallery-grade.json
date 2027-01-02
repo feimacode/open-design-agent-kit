@@ -1,0 +1,15 @@
+{
+  "brief": "Eight matchbox labels for the made-up Countback Matches, in the spirit of old two-colour label printing: one crab, two swans, three pears, four sardines, five fingers, six spots, seven candles and eight arms. The number is the name, and you can count it in the picture. Vermilion, peacock blue and cream only, flat shapes, a thick frame, a slightly different layout of colour on each so the set stacks well on a shelf. Real label size, 44 by 64 mm. Alfa Slab One.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 842c5e65",
+    "format": "mini-card"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4,
+    "rounds": 3
+  }
+}

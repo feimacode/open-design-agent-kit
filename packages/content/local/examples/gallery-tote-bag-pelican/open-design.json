@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-tote-bag-pelican",
+  "title": "Tote bag: pelican shop",
+  "description": "A market tote where the pelican's pouch is the shopping bag, full to bursting. One page shows the bag, the other is the print ready for the screen printer.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "A tote bag for the made-up Gannet Street Market. The joke is the bag itself: a pelican whose pouch has become the shopping bag, stretched round with the week's shop while a baguette, a leek and a pineapple poke out of the bill. Four screen-print inks on natural canvas: navy, coral, marigold and white. It has to read across a street. One page shows the finished bag on a deep teal ground, the other is the print on its own for the screen printer, with its ink colours. Lettering in Chango, small type in Figtree."
+      }
+    }
+  }
+}
