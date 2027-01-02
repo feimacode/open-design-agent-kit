@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Small Moments on a Late-Night Train — 8-Page Mini Zine</title>
+  <style>
+    :root {
+      --paper: #f6efe2;
+      --paper-edge: #e9dfc9;
+      --ink: #1c2f4a;
+      --ink-soft: #435570;
+      --coral: #d65a47;
+      --gold: #e6b86a;
+      --fold: rgba(28, 47, 74, 0.24);
+      --cut: rgba(214, 90, 71, 0.78);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #dfd8ca;
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 14px 48px;
+      gap: 14px;
+    }
+
+    .print-note {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: var(--ink);
+      opacity: 0.85;
+      text-align: center;
+      max-width: 297mm;
+    }
+
+    .sheet-wrap {
+      max-width: 100%;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    /* A4 Landscape sheet: 297mm × 210mm */
+    .sheet {
+      width: 297mm;
+      height: 210mm;
+      background: var(--paper);
+      background-image:
+        radial-gradient(rgba(28, 47, 74, 0.035) 0.55px, transparent 0.55px),
+        radial-gradient(rgba(214, 90, 71, 0.025) 0.5px, transparent 0.5px);
+      background-size: 11px 11px, 17px 17px;
+      background-position: 0 0, 5px 7px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      position: relative;
+      box-shadow:
+        0 20px 50px rgba(20, 28, 40, 0.2),
+        0 2px 6px rgba(20, 28, 40, 0.1);
+      overflow: hidden;
+    }
+
+    .page {
+      padding: 7.5mm 6mm 6.5mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-right: 0.28mm dashed var(--fold);
+      border-bottom: 0.28mm dashed var(--fold);
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .page:nth-child(4n) {
+      border-right: none;
+    }
+
+    .page:nth-child(n + 5) {
+      border-bottom: none;
+    }
+
+    /* Top row must be rotated 180° for single-sheet one-cut folding */
+    .upside-down {
+      transform: rotate(180deg);
+    }
+
+    /* Center cut slit marker */
+    .cut-line {
+      position: absolute;
+      top: 50%;
+      left: 25%;
+      width: 50%;
+      height: 0;
+      border-top: 0.55mm dashed var(--cut);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .cut-label {
+      position: absolute;
+      top: calc(50% - 3.3mm);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--paper);
+      color: var(--coral);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 6pt;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      padding: 0 4px;
+      text-transform: uppercase;
+      pointer-events: none;
+      z-index: 11;
+    }
+
+    .kicker {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 6pt;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--coral);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kicker::after {
+      content: "";
+      flex: 1;
+      height: 0.25mm;
+      background: rgba(214, 90, 71, 0.35);
+      margin-left: 3mm;
+    }
+
+    .title {
+      font-size: 16.5pt;
+      line-height: 1.06;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      margin-top: 2mm;
+    }
+
+    .subtitle {
+      font-size: 8.2pt;
+      font-style: italic;
+      line-height: 1.32;
+      color: var(--ink-soft);
+      margin-top: 2mm;
+    }
+
+    .heading {
+      font-size: 11.5pt;
+      line-height: 1.12;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--ink);
+      margin-top: 1.6mm;
+    }
+
+    .copy {
+      font-size: 8pt;
+      line-height: 1.44;
+      color: var(--ink-soft);
+    }
+
+    .art-frame {
+      width: 100%;
+      height: 46mm;
+      border: 0.35mm solid var(--ink);
+      border-radius: 1.5mm;
+      overflow: hidden;
+      background: var(--ink);
+      margin: 2mm 0;
+      box-shadow: 1.5mm 1.5mm 0 rgba(214, 90, 71, 0.22);
+    }
+
+    .art-frame svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .folio {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 6pt;
+      letter-spacing: 0.08em;
+      color: var(--ink);
+      opacity: 0.7;
+      border-top: 0.25mm solid rgba(28, 47, 74, 0.22);
+      padding-top: 1.8mm;
+    }
+
+    .folio .num {
+      font-weight: 700;
+      color: var(--coral);
+    }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: 2mm;
+      border: 0.45mm solid var(--coral);
+      color: var(--coral);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 5.8pt;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 1mm 2.2mm;
+      transform: rotate(-2deg);
+      align-self: flex-start;
+      border-radius: 0.8mm;
+    }
+
+    .steps {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6mm;
+      font-size: 7.4pt;
+      line-height: 1.32;
+      color: var(--ink-soft);
+    }
+
+    .steps strong {
+      color: var(--ink);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 6.8pt;
+    }
+
+    .fold-diagram {
+      width: 100%;
+      height: 22mm;
+      border: 0.3mm solid rgba(28, 47, 74, 0.28);
+      border-radius: 1.2mm;
+      background: rgba(255, 255, 255, 0.35);
+      padding: 1.5mm;
+    }
+
+    @media print {
+      @page {
+        size: A4 landscape;
+        margin: 0;
+      }
+      body {
+        background: none;
+        padding: 0;
+      }
+      .print-note {
+        display: none;
+      }
+      .sheet-wrap {
+        overflow: visible;
+        padding: 0;
+      }
+      .sheet {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-note">
+    Print on <strong>A4 Landscape</strong> (100% scale, no margins) → fold in half lengthwise → fold into quarters → snip the dashed coral center slit → fold into an 8-page booklet.
+  </div>
+
+  <div class="sheet-wrap">
+  <main class="sheet" aria-label="Eight-page A4 folding mini zine: Small Moments on a Late-Night Train">
+    <div class="cut-line" aria-hidden="true"></div>
+    <div class="cut-label" aria-hidden="true">✂ cut center slit</div>
+
+    <!-- TOP ROW (rotated 180°): Pages 5, 4, 3, 2 -->
+
+    <!-- Page 5 -->
+    <section class="page upside-down">
+      <div>
+        <div class="kicker">05 · Vending glow</div>
+        <h2 class="heading">Warm light at an empty stop</h2>
+      </div>
+      <div class="art-frame">
+        <svg viewBox="0 0 200 130" role="img" aria-label="Glowing vending machine on a dark night platform">
+          <rect width="200" height="130" fill="#1c2f4a"/>
+          <!-- soft glow halo -->
+          <ellipse cx="100" cy="68" rx="66" ry="44" fill="#e6b86a" opacity="0.16"/>
+          <ellipse cx="100" cy="68" rx="46" ry="34" fill="#f6efe2" opacity="0.14"/>
+          <!-- platform floor -->
+          <rect x="0" y="102" width="200" height="28" fill="#142237"/>
+          <line x1="0" y1="102" x2="200" y2="102" stroke="#e6b86a" stroke-width="1.2" opacity="0.65"/>
+          <!-- reflection on wet tiles -->
+          <polygon points="70,103 130,103 148,130 52,130" fill="#f6efe2" opacity="0.1"/>
+          <!-- machine body -->
+          <rect x="68" y="18" width="64" height="84" rx="2" fill="#f6efe2"/>
+          <rect x="74" y="24" width="52" height="46" rx="1.5" fill="#1c2f4a"/>
+          <!-- lit shelves of cans -->
+          <rect x="78" y="29" width="8" height="11" rx="1" fill="#d65a47"/>
+          <rect x="89" y="29" width="8" height="11" rx="1" fill="#e6b86a"/>
+          <rect x="100" y="29" width="8" height="11" rx="1" fill="#f6efe2" opacity="0.9"/>
+          <rect x="111" y="29" width="8" height="11" rx="1" fill="#d65a47" opacity="0.8"/>
+          <rect x="78" y="48" width="8" height="11" rx="1" fill="#f6efe2" opacity="0.85"/>
+          <rect x="89" y="48" width="8" height="11" rx="1" fill="#d65a47"/>
+          <rect x="100" y="48" width="8" height="11" rx="1" fill="#e6b86a" opacity="0.9"/>
+          <rect x="111" y="48" width="8" height="11" rx="1" fill="#f6efe2" opacity="0.8"/>
+          <!-- shelf lines -->
+          <line x1="76" y1="42" x2="124" y2="42" stroke="#f6efe2" stroke-width="0.9" opacity="0.5"/>
+          <line x1="76" y1="61" x2="124" y2="61" stroke="#f6efe2" stroke-width="0.9" opacity="0.5"/>
+          <!-- dispense slot -->
+          <rect x="78" y="78" width="44" height="16" rx="1.5" fill="#1c2f4a"/>
+          <rect x="83" y="81" width="34" height="4" rx="0.5" fill="#d65a47" opacity="0.7"/>
+          <!-- tiny stars -->
+          <circle cx="28" cy="26" r="1.1" fill="#f6efe2" opacity="0.6"/>
+          <circle cx="172" cy="34" r="1.3" fill="#e6b86a" opacity="0.7"/>
+          <circle cx="158" cy="18" r="0.9" fill="#f6efe2" opacity="0.5"/>
+        </svg>
+      </div>
+      <p class="copy">A hum of fluorescent light, a row of cold tins, and ten seconds where nobody is rushing anywhere.</p>
+      <div class="folio"><span>late-night train</span><span class="num">05</span></div>
+    </section>
+
+    <!-- Page 4 -->
+    <section class="page upside-down">
+      <div>
+        <div class="kicker">04 · Half-asleep</div>
+        <h2 class="heading">Stations you never leave</h2>
+      </div>
+      <div class="art-frame">
+        <svg viewBox="0 0 200 130" role="img" aria-label="Passing station signboard framed by motion streaks">
+          <rect width="200" height="130" fill="#f6efe2"/>
+          <!-- subtle top & bottom beams -->
+          <rect x="0" y="0" width="200" height="16" fill="#1c2f4a"/>
+          <rect x="0" y="114" width="200" height="16" fill="#1c2f4a"/>
+          <!-- signboard -->
+          <rect x="30" y="36" width="140" height="58" rx="3" fill="#1c2f4a"/>
+          <rect x="35" y="41" width="130" height="48" rx="2" fill="#f6efe2"/>
+          <rect x="35" y="61" width="130" height="8" fill="#d65a47"/>
+          <!-- station dots -->
+          <circle cx="56" cy="65" r="2.6" fill="#f6efe2"/>
+          <circle cx="100" cy="65" r="3.4" fill="#1c2f4a" stroke="#f6efe2" stroke-width="1.4"/>
+          <circle cx="144" cy="65" r="2.6" fill="#f6efe2"/>
+          <!-- abstract name bars -->
+          <rect x="64" y="48" width="72" height="6" rx="1" fill="#1c2f4a"/>
+          <rect x="44" y="76" width="32" height="4" rx="1" fill="#435570" opacity="0.55"/>
+          <rect x="124" y="76" width="32" height="4" rx="1" fill="#435570" opacity="0.55"/>
+          <!-- motion lines -->
+          <line x1="6" y1="28" x2="48" y2="28" stroke="#d65a47" stroke-width="1.2" opacity="0.55"/>
+          <line x1="142" y1="102" x2="194" y2="102" stroke="#1c2f4a" stroke-width="1.2" opacity="0.45"/>
+          <line x1="10" y1="98" x2="36" y2="98" stroke="#1c2f4a" stroke-width="0.9" opacity="0.35"/>
+        </svg>
+      </div>
+      <p class="copy">Every ride passes three quiet names you only know from the platform sign flashing past the glass.</p>
+      <div class="folio"><span>late-night train</span><span class="num">04</span></div>
+    </section>
+
+    <!-- Page 3 -->
+    <section class="page upside-down">
+      <div>
+        <div class="kicker">03 · Rain on glass</div>
+        <h2 class="heading">Two tracks, one song</h2>
+      </div>
+      <div class="art-frame">
+        <svg viewBox="0 0 200 130" role="img" aria-label="Train window streaked with rain over blurred coral city lights">
+          <rect width="200" height="130" fill="#142237"/>
+          <!-- distant city glow -->
+          <circle cx="48" cy="46" r="18" fill="#d65a47" opacity="0.35"/>
+          <circle cx="52" cy="46" r="9" fill="#e6b86a" opacity="0.65"/>
+          <circle cx="132" cy="60" r="24" fill="#d65a47" opacity="0.28"/>
+          <circle cx="130" cy="62" r="10" fill="#d65a47" opacity="0.72"/>
+          <circle cx="164" cy="36" r="6" fill="#f6efe2" opacity="0.55"/>
+          <circle cx="88" cy="82" r="8" fill="#e6b86a" opacity="0.45"/>
+          <circle cx="28" cy="90" r="11" fill="#d65a47" opacity="0.4"/>
+          <!-- rain streaks -->
+          <g stroke="#f6efe2" stroke-width="1.2" opacity="0.52" stroke-linecap="round">
+            <line x1="26" y1="12" x2="18" y2="38"/>
+            <line x1="62" y1="10" x2="52" y2="44"/>
+            <line x1="94" y1="16" x2="86" y2="42"/>
+            <line x1="118" y1="12" x2="108" y2="46"/>
+            <line x1="154" y1="18" x2="146" y2="48"/>
+            <line x1="42" y1="68" x2="32" y2="104"/>
+            <line x1="78" y1="64" x2="70" y2="96"/>
+            <line x1="138" y1="74" x2="128" y2="112"/>
+            <line x1="176" y1="62" x2="168" y2="94"/>
+          </g>
+          <!-- inner window frame -->
+          <rect x="8" y="8" width="184" height="114" rx="8" fill="none" stroke="#f6efe2" stroke-width="2" opacity="0.25"/>
+        </svg>
+      </div>
+      <p class="copy">Headphones in, streetlights turning into coral circles behind every streak of rain.</p>
+      <div class="folio"><span>late-night train</span><span class="num">03</span></div>
+    </section>
+
+    <!-- Page 2 -->
+    <section class="page upside-down">
+      <div>
+        <div class="kicker">02 · Platform 4</div>
+        <h2 class="heading">11:42 PM</h2>
+      </div>
+      <div class="art-frame">
+        <svg viewBox="0 0 200 130" role="img" aria-label="Minimalist station platform clock reading 11:42">
+          <rect width="200" height="130" fill="#f6efe2"/>
+          <!-- subtle hanging rod -->
+          <line x1="100" y1="0" x2="100" y2="20" stroke="#1c2f4a" stroke-width="3"/>
+          <!-- clock housing -->
+          <circle cx="100" cy="68" r="48" fill="#1c2f4a"/>
+          <circle cx="100" cy="68" r="42" fill="#f6efe2"/>
+          <circle cx="100" cy="68" r="37" fill="none" stroke="#d65a47" stroke-width="0.9" stroke-dasharray="1.5 4"/>
+          <!-- hour ticks -->
+          <g stroke="#1c2f4a" stroke-width="2" stroke-linecap="round">
+            <line x1="100" y1="31" x2="100" y2="38"/>
+            <line x1="100" y1="98" x2="100" y2="105"/>
+            <line x1="63" y1="68" x2="70" y2="68"/>
+            <line x1="130" y1="68" x2="137" y2="68"/>
+          </g>
+          <!-- hands (11:42) -->
+          <line x1="100" y1="68" x2="90" y2="45" stroke="#1c2f4a" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="100" y1="68" x2="68" y2="82" stroke="#1c2f4a" stroke-width="2.2" stroke-linecap="round"/>
+          <line x1="100" y1="68" x2="128" y2="48" stroke="#d65a47" stroke-width="1.3" stroke-linecap="round"/>
+          <circle cx="100" cy="68" r="4" fill="#d65a47"/>
+        </svg>
+      </div>
+      <p class="copy">The last fast train leaves on the dot. The platform echoes with one distant bell and cool air.</p>
+      <div class="folio"><span>late-night train</span><span class="num">02</span></div>
+    </section>
+
+    <!-- BOTTOM ROW (upright): Pages 6, 7, 8 (Back), 1 (Cover) -->
+
+    <!-- Page 6 -->
+    <section class="page">
+      <div>
+        <div class="kicker">06 · Two stops left</div>
+        <h2 class="heading">Empty seats ahead</h2>
+      </div>
+      <div class="art-frame">
+        <svg viewBox="0 0 200 130" role="img" aria-label="One-point perspective view down a quiet late-night train carriage">
+          <rect width="200" height="130" fill="#f6efe2"/>
+          <!-- perspective ceiling & floor -->
+          <polygon points="0,0 200,0 136,42 64,42" fill="#1c2f4a" opacity="0.1"/>
+          <polygon points="0,130 200,130 136,88 64,88" fill="#1c2f4a" opacity="0.16"/>
+          <!-- back door -->
+          <rect x="64" y="42" width="72" height="46" fill="#1c2f4a"/>
+          <rect x="82" y="48" width="36" height="22" rx="2" fill="#e6b86a" opacity="0.32"/>
+          <!-- receding lines -->
+          <line x1="0" y1="0" x2="64" y2="42" stroke="#1c2f4a" stroke-width="1.6"/>
+          <line x1="200" y1="0" x2="136" y2="42" stroke="#1c2f4a" stroke-width="1.6"/>
+          <line x1="0" y1="130" x2="64" y2="88" stroke="#1c2f4a" stroke-width="1.6"/>
+          <line x1="200" y1="130" x2="136" y2="88" stroke="#1c2f4a" stroke-width="1.6"/>
+          <!-- overhead coral light strip -->
+          <rect x="78" y="14" width="44" height="5" rx="2" fill="#d65a47"/>
+          <rect x="88" y="27" width="24" height="3.5" rx="1.5" fill="#e6b86a"/>
+          <!-- hanging hand straps -->
+          <g stroke="#1c2f4a" stroke-width="1.2" fill="none">
+            <line x1="42" y1="18" x2="42" y2="38"/>
+            <circle cx="42" cy="42" r="4"/>
+            <line x1="158" y1="18" x2="158" y2="38"/>
+            <circle cx="158" cy="42" r="4"/>
+          </g>
+          <!-- floor aisle stripe -->
+          <polygon points="88,130 112,130 105,88 95,88" fill="#d65a47" opacity="0.22"/>
+        </svg>
+      </div>
+      <p class="copy">The carriage sways side to side, overhead straps clicking softly in time with the rails.</p>
+      <div class="folio"><span>late-night train</span><span class="num">06</span></div>
+    </section>
+
+    <!-- Page 7 -->
+    <section class="page">
+      <div>
+        <div class="kicker">07 · Almost home</div>
+        <h2 class="heading">Blue hour begins</h2>
+      </div>
+      <div class="art-frame">
+        <svg viewBox="0 0 200 130" role="img" aria-label="Silhouette of city rooftops with a warm coral horizon glow">
+          <rect width="200" height="130" fill="#1c2f4a"/>
+          <!-- warm horizon glow -->
+          <circle cx="144" cy="64" r="36" fill="#d65a47" opacity="0.28"/>
+          <circle cx="144" cy="64" r="20" fill="#e6b86a" opacity="0.88"/>
+          <!-- distant hills -->
+          <path d="M0 84 Q55 62 115 80 T200 72 V130 H0 Z" fill="#283f61"/>
+          <!-- foreground rooftops -->
+          <rect x="0" y="92" width="200" height="38" fill="#142237"/>
+          <rect x="14" y="68" width="26" height="24" fill="#142237"/>
+          <rect x="46" y="58" width="22" height="34" fill="#142237"/>
+          <rect x="82" y="72" width="38" height="20" fill="#142237"/>
+          <rect x="156" y="66" width="28" height="26" fill="#142237"/>
+          <!-- glowing windows -->
+          <rect x="20" y="75" width="5" height="6" fill="#e6b86a" opacity="0.9"/>
+          <rect x="29" y="75" width="5" height="6" fill="#f6efe2" opacity="0.6"/>
+          <rect x="52" y="66" width="6" height="7" fill="#d65a47" opacity="0.85"/>
+          <rect x="92" y="79" width="6" height="5" fill="#f6efe2" opacity="0.75"/>
+          <rect x="104" y="79" width="6" height="5" fill="#e6b86a" opacity="0.85"/>
+          <rect x="164" y="74" width="6" height="6" fill="#f6efe2" opacity="0.7"/>
+          <!-- elevated train line -->
+          <line x1="0" y1="106" x2="200" y2="106" stroke="#d65a47" stroke-width="1.6"/>
+          <rect x="34" y="97" width="18" height="8" rx="1" fill="#f6efe2" opacity="0.9"/>
+          <rect x="56" y="97" width="18" height="8" rx="1" fill="#e6b86a" opacity="0.9"/>
+          <rect x="78" y="97" width="18" height="8" rx="1" fill="#f6efe2" opacity="0.9"/>
+        </svg>
+      </div>
+      <p class="copy">Fold your ticket into your pocket. Tomorrow can wait until morning.</p>
+      <div class="folio"><span>late-night train</span><span class="num">07</span></div>
+    </section>
+
+    <!-- Page 8 (Back Cover) -->
+    <section class="page">
+      <div>
+        <div class="kicker">08 · Colophon</div>
+        <h2 class="heading">How to fold</h2>
+      </div>
+      <svg class="fold-diagram" viewBox="0 0 180 62" role="img" aria-label="Folding map showing top row 5 4 3 2 upside down, bottom row 6 7 8 1 upright, and a center cut slit">
+        <rect x="4" y="4" width="172" height="54" fill="none" stroke="#1c2f4a" stroke-width="1.2"/>
+        <line x1="47" y1="4" x2="47" y2="58" stroke="#1c2f4a" stroke-width="0.7" stroke-dasharray="2 2"/>
+        <line x1="90" y1="4" x2="90" y2="58" stroke="#1c2f4a" stroke-width="0.7" stroke-dasharray="2 2"/>
+        <line x1="133" y1="4" x2="133" y2="58" stroke="#1c2f4a" stroke-width="0.7" stroke-dasharray="2 2"/>
+        <line x1="4" y1="31" x2="176" y2="31" stroke="#1c2f4a" stroke-width="0.7" stroke-dasharray="2 2"/>
+        <!-- center cut slit -->
+        <line x1="47" y1="31" x2="133" y2="31" stroke="#d65a47" stroke-width="2" stroke-dasharray="4 2"/>
+        <g font-family="ui-monospace, monospace" font-size="9" fill="#1c2f4a" text-anchor="middle">
+          <text x="25" y="21">5</text><text x="68" y="21">4</text><text x="111" y="21">3</text><text x="154" y="21">2</text>
+          <text x="25" y="48">6</text><text x="68" y="48">7</text><text x="111" y="48">8</text><text x="154" y="48" fill="#d65a47" font-weight="bold">1</text>
+        </g>
+      </svg>
+      <div class="steps">
+        <p><strong>01</strong> Print A4 landscape at 100% scale.</p>
+        <p><strong>02</strong> Fold in half lengthwise, then into quarters.</p>
+        <p><strong>03</strong> Unfold once and snip the coral center slit.</p>
+        <p><strong>04</strong> Refold &amp; push ends together so page 1 sits on top.</p>
+      </div>
+      <div class="stamp">2-ink · A4 · CC BY 4.0</div>
+      <div class="folio"><span>Avne · 2027</span><span class="num">08</span></div>
+    </section>
+
+    <!-- Page 1 (Front Cover) -->
+    <section class="page">
+      <div>
+        <div class="kicker">Mini zine · No. 01</div>
+        <h1 class="title">Small Moments on a Late-Night Train</h1>
+        <p class="subtitle">Eight tiny pages for the quiet ride home.</p>
+      </div>
+      <div class="art-frame">
+        <svg viewBox="0 0 200 130" role="img" aria-label="Cover illustration of a glowing night train under a crescent moon and stars">
+          <rect width="200" height="130" fill="#1c2f4a"/>
+          <!-- stars -->
+          <circle cx="28" cy="22" r="1.1" fill="#f6efe2" opacity="0.7"/>
+          <circle cx="58" cy="16" r="0.9" fill="#e6b86a" opacity="0.8"/>
+          <circle cx="102" cy="28" r="1.2" fill="#f6efe2" opacity="0.6"/>
+          <circle cx="128" cy="14" r="0.9" fill="#f6efe2" opacity="0.5"/>
+          <!-- crescent moon -->
+          <circle cx="158" cy="28" r="12" fill="#e6b86a"/>
+          <circle cx="163" cy="24" r="10.5" fill="#1c2f4a"/>
+          <!-- distant mountain silhouette -->
+          <path d="M0 78 L42 54 L86 72 L134 48 L200 76 V130 H0 Z" fill="#283f61"/>
+          <!-- train car -->
+          <rect x="16" y="66" width="168" height="36" rx="5" fill="#d65a47"/>
+          <rect x="16" y="94" width="168" height="3.5" fill="#e6b86a"/>
+          <!-- lit windows -->
+          <rect x="28" y="75" width="26" height="14" rx="1.5" fill="#f6efe2"/>
+          <rect x="64" y="75" width="26" height="14" rx="1.5" fill="#e6b86a"/>
+          <rect x="100" y="75" width="26" height="14" rx="1.5" fill="#f6efe2"/>
+          <rect x="136" y="75" width="26" height="14" rx="1.5" fill="#f6efe2"/>
+          <!-- rails -->
+          <rect x="0" y="106" width="200" height="24" fill="#142237"/>
+          <line x1="0" y1="108" x2="200" y2="108" stroke="#f6efe2" stroke-width="1.3" opacity="0.7"/>
+          <line x1="0" y1="114" x2="200" y2="114" stroke="#d65a47" stroke-width="1" opacity="0.75"/>
+        </svg>
+      </div>
+      <div class="folio"><span>by Avne</span><span class="num">01</span></div>
+    </section>
+  </main>
+  </div>
+</body>
+</html>
