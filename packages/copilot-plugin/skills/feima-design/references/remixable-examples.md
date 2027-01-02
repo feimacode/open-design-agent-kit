@@ -2,7 +2,7 @@
 > **Tool names in GitHub Copilot:** Copilot lists this plugin's tools with the server name in front, for example `feima-design-list_feima_design_skills` for `list_feima_design_skills`. Call every `*_feima_design_*` tool named below by the name your tool list shows.
 # Remixable Feima Design examples
 
-336 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
+342 vendored examples have an actual rendered starting artifact you can copy into the workspace and modify, via `remix_feima_design_example` with the `id` shown below as `skillId`, instead of generating from scratch with `prepare_feima_design_brief`.
 
 ## Featured
 
@@ -323,8 +323,14 @@ Start with these when one fits: they meet the gallery bar.
 
 - **od:design-system:display-font:example** — Display font: Kiln Display: Kiln Display, an original headline font grown from the Kiln wordmark: 49 glyphs (A to Z, 0 to 9, punctuation, + / $ #) drawn as SVG on a 1000-unit grid with squared, brick-like curves, built into OTF and WOFF2 with font.css and kerning, shown on a specimen with the font in use.
 - **od:design-system:icon-set:example** — Icon set: Ledgerly: Fourteen icons for Ledgerly, a made-up banking app: one 1.5 line weight with rounded ends on a 24-pixel grid, each as an SVG file plus a sprite, with a specimen sheet at 16, 24 and 48 px on light and dark and the icons in an app screen.
+- **od:design-system:gallery-brand-logo-cheese** — Logo pack: Bellwhey Dairy: A logo and four illustrated A4 landscape sheets for a fictional family cheesemaker in South Gippsland, Victoria. A cowbell with a wedge of holey cheese for its clapper sits inside a scalloped dairy badge.
+- **od:design-system:gallery-brand-logo-ferry** — Logo pack: Bendmark Ferries: A logo and four illustrated A4 landscape sheets for a fictional river ferry service on the Brisbane River, Queensland. A B forms the cabin above a ferry hull with a single line of wake.
+- **od:design-system:gallery-brand-logo-puppets** — Logo pack: Buttonjaw Puppet Theatre: A logo and four illustrated A4 landscape sheets for a fictional touring puppet theatre in Ballarat, Victoria. A pair of wooden cheeks hinge at two buttons, giving one puppet three different expressions.
+- **od:design-system:gallery-brand-logo-nursery** — Logo pack: Cone & Quill Native Nursery: A logo and four illustrated A4 landscape sheets for a fictional native plant nursery in Batemans Bay, NSW. A bristly Banksia serrata flower spike and saw-toothed leaves become a two-ink botanical stamp.
 - **od:design-system:logo-pack-kiln** — Logo pack: Kiln: A logo pack for Kiln, a made-up ceramics studio: an arch-and-flame mark with a geometric wordmark, every version as SVG, with a usage sheet. The craft-studio variant.
 - **od:design-system:logo-pack:example** — Logo pack: Luma: A logo pack for Luma, a made-up lighting studio: primary lockup, stacked version, mark, one-colour and reversed versions and a favicon as SVG files, with a usage sheet.
+- **od:design-system:gallery-brand-logo-observatory** — Logo pack: Nightfold Observatory: A logo and four illustrated A4 landscape sheets for a fictional country observatory in Coonabarabran, NSW. An opening in a split observatory dome points at a four-point star.
+- **od:design-system:gallery-brand-logo-climbing** — Logo pack: Uptilt Bouldering: A logo and four illustrated A4 landscape sheets for a fictional climbing gym in Preston, Victoria. Six cut letters step up the wall, with the first two forming the short signature.
 - **od:design-system:style-tile:example** — Style tile: Harbor: A style tile for a calm fintech brand: cool neutrals, a deep harbor-blue accent, a serif display face with a geometric sans, soft radii.
 
 ## video

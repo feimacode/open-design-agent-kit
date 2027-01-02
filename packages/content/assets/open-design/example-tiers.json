@@ -551,5 +551,23 @@
   },
   "gallery-social-fruit-wallpapers": {
     "tier": "listed"
+  },
+  "gallery-brand-logo-observatory": {
+    "tier": "listed"
+  },
+  "gallery-brand-logo-cheese": {
+    "tier": "listed"
+  },
+  "gallery-brand-logo-climbing": {
+    "tier": "listed"
+  },
+  "gallery-brand-logo-puppets": {
+    "tier": "listed"
+  },
+  "gallery-brand-logo-ferry": {
+    "tier": "listed"
+  },
+  "gallery-brand-logo-nursery": {
+    "tier": "listed"
   }
 }

@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-brand-logo-nursery",
+  "title": "Logo pack: Cone & Quill Native Nursery",
+  "description": "A logo and four illustrated A4 landscape sheets for a fictional native plant nursery in Batemans Bay, NSW. A bristly Banksia serrata flower spike and saw-toothed leaves become a two-ink botanical stamp.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Create a four-page A4 landscape logo guide and a set of standalone SVGs for Cone & Quill Native Nursery in Batemans Bay, NSW. Eucalypt #224E43, terracotta #AF422C and flax. Libre Baskerville and Bricolage Grotesque. A bristly Banksia serrata flower spike and saw-toothed leaves become a two-ink botanical stamp. A botanical plate pairs an enlarged flowering branch with a label signed by the collector. A strip of test impressions contrasts relief and reverse. A propagation ledger pairs small-size studies with spacing. Show a pot tag beside a seed packet that overlaps the greenhouse door frame. Include horizontal, stacked, symbol, one-colour and reversed versions, a clear-space diagram and real 16 and 32 px tests."
+      }
+    }
+  }
+}

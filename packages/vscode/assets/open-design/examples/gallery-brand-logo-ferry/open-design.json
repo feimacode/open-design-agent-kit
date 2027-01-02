@@ -1,0 +1,12 @@
+{
+  "name": "example-gallery-brand-logo-ferry",
+  "title": "Logo pack: Bendmark Ferries",
+  "description": "A logo and four illustrated A4 landscape sheets for a fictional river ferry service on the Brisbane River, Queensland. A B forms the cabin above a ferry hull with a single line of wake.",
+  "od": {
+    "useCase": {
+      "query": {
+        "en": "Create a four-page A4 landscape logo guide and a set of standalone SVGs for Bendmark Ferries on the Brisbane River, Queensland. River blue #004B80, signal orange #FF721F and ice. Barlow Condensed and DM Sans. A B forms the cabin above a ferry hull with a single line of wake. A tall blue funnel cuts into a wide river panorama, with a low white name board. A route diagram connects alternate signatures as stops. An engineering drawing uses a tenth of the symbol width to set clear space. A jetty sign and a pocket timetable share an orange wharf wall. Include horizontal, stacked, symbol, one-colour and reversed versions, a clear-space diagram and real 16 and 32 px tests."
+      }
+    }
+  }
+}

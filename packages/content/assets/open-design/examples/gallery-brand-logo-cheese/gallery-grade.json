@@ -1,0 +1,19 @@
+{
+  "brief": "Create a four-page A4 landscape logo guide and a set of standalone SVGs for Bellwhey Dairy in South Gippsland, Victoria. Butter #FFDF83, bottle green #123E31 and warm ivory. Fraunces with Karla. A cowbell with a wedge of holey cheese for its clapper sits inside a scalloped dairy badge. An overhead wax wheel and a diagonal ribbon seal start the story. A long band of wrapping paper shows the horizontal logo and a round lid takes the stacked version. A cheese board has measuring ticks and small marks. The last spread pairs a linen market apron with a wedge wrapped in greaseproof paper. Include horizontal, stacked, symbol, one-colour and reversed versions, a clear-space diagram and real 16 and 32 px tests.",
+  "check": {
+    "errors": 0,
+    "warnings": 0,
+    "at": "2027-01-02",
+    "kit": "dev 7d1bdbfb",
+    "format": "a4-landscape"
+  },
+  "critic": {
+    "verdict": "ship",
+    "appeal": 4
+  },
+  "panel": {
+    "by": "Iven",
+    "score": 4,
+    "at": "2027-01-02"
+  }
+}
